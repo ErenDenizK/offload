@@ -921,7 +921,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     const B = {x: 0, y: 0, s: 1};
     function botSet(state, info) {
       if (state !== 'nod' && state !== 'settle' && state !== 'travel') I.botState = state;
-      R.dataset.bot = I.botState;
+      R.dataset.botState = I.botState;
       try { I.bot && I.bot.set && I.bot.set(state, info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
     }
     const botRectAt = (x, y, s) => { const z = BOT() * s; return {x: x - z / 2, y: y - z / 2, w: z, h: z}; };

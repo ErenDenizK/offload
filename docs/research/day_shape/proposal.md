@@ -18,9 +18,10 @@ never appear in the flow and are never things.
   the next free stretch: "Şimdi Fizik · 13:00'ten sonra boşsun". Passed
   entries leave the line. Consecutive entries gather like a stack:
   "Okul 08:30–15:20 · 6 ders".
-- **Empty day:** no line. If a weekly schedule exists, the sub line says
-  "Bugün saatli bir şey yok." Without any schedule, nothing is said.
-- **Normal day:** "17:00 Grup toplantısı · 19:00 Coffs".
+- **Empty day:** no line. With a weekly schedule, the sub line says
+  "Bugün saatli bir şey yok."
+- **Normal day:** "Fizik 10–12 · 15:30 Diş hekimi" (routines faint,
+  appointments bright; see `timed_things.md`).
 - **Packed day:** "Şimdi Calculus · sonra 4 ders, 16:20'ye kadar · akşam boş".
 - **At 23:00 "now" means next:** "Yarın 09:00 Calculus". The overview
   sentence turns to tomorrow too.
@@ -34,9 +35,9 @@ never appear in the flow and are never things.
   the sentence says it once: "17:00'de iki şey üst üste." Opening it, the bot
   asks "Hangisine gidiyorsun?" and the other one is cancelled for that day.
 - **Self-chosen blocks differ from classes.** A class is shape: it passes;
-  only an occurrence can be cancelled. "19:00 Coffs'ta çalış" is a thing
-  with a time: it lives in the flow (with a mark, the time as a prefix), the
-  bot may propose moving it, and the line shows it only quieter, as busy time.
+  only an occurrence can be cancelled. "19:00 Coffs'ta çalış" is a timed
+  thing: only in the flow (mark, time prefix), movable by proposal, never on
+  the line but counted as busy. Full rule: `timed_things.md`.
 - **Other days without a grid.** Day stacks in Coming carry their shape in
   the title: "Pazartesi · 4 · dersler 09–15". Opened, the shape line comes
   first, then the things. "Haftaya bak" turns the rail pop into seven
@@ -52,8 +53,9 @@ never appear in the flow and are never things.
   tomorrow's day stack, opens it, the entry settles into "Fizik · iptal" and
   the free stretch grows. If spread work exists it offers once: "Yarın
   10–12 boş kaldı. Oraya bir şey koyayım mı?"
-- **Free time in planning.** Free time = day minus shape minus self-chosen
-  blocks minus sleep (00–08 unless said otherwise). Shares stay per day, not
+- **Free time in planning.** Free time = day minus routines, appointments
+  (plus 30 minutes to get there), timed things and sleep (00–08 unless said
+  otherwise). Shares stay per day, not
   per hour. When proposing, the bot opens the rail and the share lands inside
   the free stretch it uses, marked as a proposal ("14:00–17:00 · Literatür
   özeti · 3 saat"). For a week plan it opens "Haftaya bak" and the share
@@ -85,10 +87,11 @@ never appear in the flow and are never things.
 
 ## Two weakest points
 
-1. A self-chosen block shows in two places, bending the "once only" rule.
+1. Kinds are read from wording ("var" vs a verb of doing); a wrong reading
+   is fixed only after the fact, inside the opened item.
 2. Week sentences need fixed patterns or they vary day to day; undesigned.
 
 ## One question for the owner
 
-Should "19:00 Coffs'ta çalış" also show on the shape line, or only in the
-flow? It decides whether the line means "where I must be" or "when I am busy".
+"Her salı spora gidiyorum" becomes a weekly repeating thing, which brings
+repeating to-dos into V1. Accept that, or keep them for later?
