@@ -189,3 +189,28 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
   tried, what works, what does not, own ideas, and the question for Eren.
 - **Open — a better split than "Bugün / Bende".** Sketch 02 tries two.
 - pofu access is not needed for now.
+
+### 16. Sketch round 2 feedback (2026-11-28)
+
+- **Rejected — shelves / everything-as-dots in the overview.** Too dense,
+  tiring, anxious; weeks presented badly.
+- **Decided — home structure is one flow (Akış):** overview on top, today
+  below, later days further down, with a visible end. It limits what you see.
+- **Decided — the flow must adapt to any load** and show clearly: what is for
+  today, what has a deadline, split work, steps and descriptions. Items vary
+  in size from big to small. The UI's strength is being adaptive and clear;
+  it takes the best of a to-do list and a calendar.
+- **Decided — the bot scrolls and guides** the user to the changes it made.
+- **Decided — the bot talks a little,** not only "got it". Input is natural
+  conversation, not plain dictation; the app can mark the important parts of
+  what was said.
+- **Decided — understood items are shown at equal width.**
+- **Decided — one artifact is updated in place.** A new artifact is opened
+  only at big jumps, so old ones remain as a log.
+- **Decided — sketch notes are pinned on objects,** and wide screens can show
+  states side by side.
+- **Open — bot at the top or at the side** of the stage. Lead prefers side.
+- **Open — the "Yaz" (keyboard) button.** Eren is not sure it stays.
+- **Later — bot look concepts** (alternatives, fixed vs customizable), then
+  task-specific bot animations. **Later — the full design system,** when the
+  time is right.

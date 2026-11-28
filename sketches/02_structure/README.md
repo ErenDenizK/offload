@@ -1,20 +1,28 @@
 # Sketch 02 — Structure
 
-**Question.** Where does everything live when the top belongs to an overview
-and the items belong in thumb reach? How is the future reached?
+**Question.** One flow that adapts to any load: what does each kind of thing
+look like, and how does the bot show what it changed?
 
 **Stripped on purpose.** Neutral greys, system font, a white circle for the
-bot. Visual language is the next round; nothing here is a style proposal.
+bot. Visual language is a later round; nothing here is a style proposal.
 
-| World | Bet | Good | Weak |
-|---|---|---|---|
-| Akış (flow) | One surface, time runs downward, a visible end. | Zero learning; one look for day and week. | Unloaded items for later days fly out of view; a packed week is a long list. |
-| Raflar (shelves) | The overview holds four shelves (today, tomorrow, this week, later); every item is always a dot; tap a shelf to bring it into hand. | Everything visible in one place; the shelf metaphor becomes a real part; the hand area stays short. | Dots carry no names; "this week" packs five days into one shelf. |
+**History.** v1 compared Akış (flow) with Raflar (shelves). Eren rejected
+Raflar: seeing everything at once in the overview was tiring and anxious.
+Akış stayed, with one weakness: not adaptive enough. v2 works on that.
 
-**Ideas inside both.** Timed things are thin rows in clock order, loose things
-are cards. No tab bar: only the bot and a keyboard door. A clash is a yellow
-edge plus a sentence, never red.
+**What v2 tries.**
+- Size carries meaning: timed things are thin rows in clock order, work with
+  a deadline, parts or steps is a card, small things are half-width pills.
+- Split work shows its days as a bar; its parts reappear on later days.
+- Steps and descriptions open inside the card. No empty fields.
+- Later days collapse to one line and open on tap, or when the bot adds
+  something there.
+- After unloading, the bot scrolls the page and shows each item landing.
+- Stage: caught phrases light up inside the spoken sentence; understood items
+  are equal-width rows; the bot answers in a short sentence. Bot at the side
+  or on top is a toggle.
+- Wide screens show the light day and the packed week side by side.
+- Notes are pinned on objects (the "Notlar" button), in Turkish.
 
-**Lead's pick.** Raflar.
-
-The artifact carries these notes in Turkish under "Notlarım".
+**Open.** Should today itself fold when it is long? Is the keyboard button
+needed, or should a long press on the bot open typing?

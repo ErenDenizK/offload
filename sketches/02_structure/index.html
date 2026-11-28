@@ -1,7 +1,7 @@
 <title>Offload Sketch 02</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: structure only. Neutral greys and the system font on purpose, so nothing here reads as a visual language. */
+/* Layout: structure only. One flow that adapts to load. Neutral greys and the system font on purpose. */
 :root{
   color-scheme:dark;
   --ink:#141415; --page:#0a0a0b; --fill:rgba(255,255,255,.06); --fill-2:rgba(255,255,255,.035); --line:rgba(255,255,255,.1);
@@ -12,352 +12,399 @@
 }
 html,body{height:100%}
 body{background:var(--page);color:var(--fg);font:500 15px/1.35 var(--ui);display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
 button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+p{margin:0}
 
-.ctl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;max-width:430px;padding-block:8px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;padding-block:8px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
 .seg button,.ctl>button{font-size:12px;font-weight:700;color:var(--fg-2);padding:6px 9px;border-radius:8px}
 .seg button.on{background:rgba(255,255,255,.14);color:var(--fg)}
 .ctl>button{background:var(--fill)}
-.ctl>button.on{background:var(--fg);color:var(--ink)}
+.ctl>button.on{background:var(--butter);color:var(--ink)}
 
-.device{position:relative;flex:1;min-height:0;width:100%;max-width:430px;max-height:900px;overflow:hidden;background:var(--ink)}
-@media (min-width:460px){.device{border-radius:44px;margin-bottom:12px;box-shadow:0 0 0 1px var(--line)}}
-#home{position:absolute;inset:0;display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;gap:28px}
+.dev{margin:0;flex:0 1 430px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.dev figcaption{display:none;text-align:center;font-size:12px;font-weight:700;color:var(--fg-3);letter-spacing:.04em}
+.dev+.dev{display:none}
+@media (min-width:880px){
+  .dev{flex-basis:400px}.dev+.dev{display:flex}.dev figcaption{display:block}#segLoad{display:none}
+  .device{border-radius:40px;box-shadow:0 0 0 1px var(--line);margin-bottom:12px}
+}
+.device{position:relative;flex:1;min-height:0;max-height:880px;overflow:hidden;background:var(--ink)}
+.home{position:absolute;inset:0;display:flex;flex-direction:column}
 .pad{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-.date{margin:0;font-size:13px;font-weight:600;color:var(--fg-3)}
-.over h1{margin:8px 0 6px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-.over .sub{margin:0;color:var(--fg-2);font-size:16px}
-.note{margin:0;color:var(--fg-3);font-size:13px}
-.lab{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding-block:22px 120px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
 
-/* one item, four sizes */
-.it{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;text-align:left;min-width:0;transition:transform .45s var(--ease),opacity .45s var(--ease)}
-.it .t,.it .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.it .m{grid-column:2;color:var(--fg-2);font-size:13px}
-.tag{width:12px;height:12px;background:var(--c);flex:none;border-radius:50%}
+/* overview: tall when the day is light, shorter when it is full */
+.over{flex:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--oh,40%);padding-bottom:16px}
+.date{font-size:13px;font-weight:600;color:var(--fg-3)}
+.over h1{margin:8px 0 6px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.over .sub{color:var(--fg-2);font-size:16px;max-width:30ch}
+.lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3)}
+
+.sec{display:flex;flex-direction:column;gap:8px}
+.tag{width:12px;height:12px;background:var(--c);flex:none;border-radius:50%;display:block}
 .k-fixed{border-radius:3px}.k-due{border-radius:2px;transform:rotate(45deg) scale(.86)}.k-block{width:18px;border-radius:6px}
 .k-now{background:none;box-shadow:inset 0 0 0 2.5px var(--c)}
-.card,.tile{background:var(--fill);border:1px solid var(--line);border-radius:18px;font-weight:650}
-.card{padding:13px 16px;min-height:60px;font-size:17px}
-.tile{padding:9px 12px;min-height:50px;font-size:15px;border-radius:15px}.tile .m{font-size:12px}
-.timed{grid-template-columns:auto auto 1fr;padding:8px 12px;border-radius:12px;background:var(--fill-2);border:1px dashed var(--line);font-size:14px;font-weight:600;column-gap:8px}
-.timed .m{display:none}.timed .h{font-variant-numeric:tabular-nums;color:var(--fg-2);font-weight:700}
-.dot{padding:4px;display:inline-grid;grid-template-columns:auto}.dot .t,.dot .m{display:none}.dot .tag{width:9px;height:9px}.dot .k-block{width:14px}
+.it{position:relative;transition:transform .45s var(--ease),opacity .45s var(--ease)}
+.it .t,.it .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.it .m{color:var(--fg-2);font-size:13px;font-weight:500}
+.chk{flex:none;display:grid;place-items:center;width:40px;align-self:stretch}
+
+/* timed: a thin row in clock order */
+.timed{display:flex;align-items:center;gap:6px;padding-right:12px;min-height:42px;border-radius:12px;background:var(--fill-2);border:1px dashed var(--line);font-size:14px;font-weight:600}
+.timed .h{font-variant-numeric:tabular-nums;color:var(--fg-2);font-weight:700}
+.timed .m{margin-left:auto}
+.timed.clash{border-color:var(--butter)}
+.part{border-style:dotted;color:var(--fg-2);padding-left:14px;gap:10px}
+/* card: work with a deadline, parts or steps */
+.card{display:flex;flex-wrap:wrap;background:var(--fill);border:1px solid var(--line);border-radius:18px;font-weight:650;font-size:17px}
+.cbody{flex:1;min-width:0;padding:13px 16px 13px 0;display:flex;flex-direction:column;gap:2px}
+.plan{display:flex;gap:3px;margin-top:10px}
+.plan span{flex:var(--f);min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--fg-3);white-space:nowrap;overflow:hidden}
+.plan span::before{content:"";height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.plan .did::before{background:var(--c)}
+.plan .now{color:var(--fg)}.plan .now::before{background:var(--fg)}
+.more{flex-basis:100%;padding:0 16px 14px 40px;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:var(--fg-2);animation:open .3s var(--ease)}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+.more ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.more li{display:flex;gap:8px;align-items:center}.more li::before{content:"";width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+/* pill: small things look small */
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:46px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);font-size:15px;font-weight:600;min-width:0}
+.pill>span{min-width:0}.pill .m{font-size:11px}
 .it.going{transform:scale(.94) translateY(6px);opacity:0}
-.it.arriving{opacity:0}.it.landed{animation:land .5s var(--spring)}
+.it.arriving{opacity:0;transform:scale(.9)}.it.landed{animation:land .5s var(--spring)}
 @keyframes land{from{transform:scale(1.08)}to{transform:none}}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .card{grid-column:1/-1}
-.times{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.clash{border-color:var(--butter)}
-.sec{display:flex;flex-direction:column;gap:8px}
+/* a later day: one line until you (or the bot) open it */
+.day{border-top:1px solid var(--line);padding-block:4px;margin-top:6px}
+.dayline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px}
+.dayline .lab{flex:none;width:76px;color:var(--fg-2);font-size:13px;letter-spacing:0}
+.dayline .sum{flex:1;min-width:0;display:flex;align-items:center;gap:5px;color:var(--fg-3);font-size:13px;white-space:nowrap;overflow:hidden}
+.dayline .sum .tag{width:9px;height:9px}.dayline .sum .k-block{width:14px}
+.dayline .sum b{font-weight:500;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.dayline .cv{color:var(--fg-3);font-size:12px;transition:transform .3s}
+.day.open .cv{transform:rotate(90deg)}
+.day.open{padding-bottom:12px}.day.open .dayline .sum{visibility:hidden}
+.end{text-align:center;padding-top:18px;color:var(--fg-3);font-size:13px}
 
-/* A: one surface, time runs downward */
-.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:22px;padding-block:22px 110px;scrollbar-width:none}
-.scroll::-webkit-scrollbar{display:none}
-.scroll .over{min-height:39%;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
-.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.jump button{font-size:13px;font-weight:650;color:var(--fg-2);background:var(--fill);border-radius:10px;padding:6px 10px}
-.end{text-align:center;padding-top:8px}
-
-/* B: overview holds four shelves, one of them is in your hand */
-.fixed{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding-block:22px 12px}
-.fixed .over{flex:none;padding-top:6%}
-.shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
-.shelf{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:8px 8px 10px;border-radius:12px;border-bottom:2px solid var(--line);min-height:64px}
-.shelf.on{background:var(--fill);border-bottom-color:var(--fg)}
-.shelf .lab{color:var(--fg-2)}.shelf.on .lab{color:var(--fg)}
-.shelf .dots{display:flex;flex-wrap:wrap;gap:0}
-.hand{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:none;padding-bottom:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
-.hand::-webkit-scrollbar{display:none}
-.hand>.sec{margin-top:auto}
-.day{margin:6px 0 0}
-
-.nav{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding-block:10px 16px;pointer-events:none;background:linear-gradient(transparent,var(--ink) 55%)}
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding-block:26px 16px;pointer-events:none;background:linear-gradient(transparent,var(--ink) 60%)}
 .nav>*{pointer-events:auto}
-.fixed+.nav{position:static;background:none;padding-block:0 16px}
-.kb{font-size:14px;font-weight:650;color:var(--fg-2);background:var(--fill);border:1px solid var(--line);border-radius:22px;padding:12px 16px}
-.bot-home{width:60px;height:60px;border-radius:50%;flex:none;background:var(--fill);border:1px solid var(--line)}
+.kb{font-size:14px;font-weight:650;color:var(--fg-2);background:#222224;border:1px solid var(--line);border-radius:22px;padding:12px 16px}
+.bot-home{width:60px;height:60px;border-radius:50%;flex:none;background:#222224;border:1px solid var(--line)}
 
-#bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
-#bot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 5s ease-in-out infinite}
-#bot .body{fill:var(--fg)}
-#bot .eye{fill:var(--ink);transform-box:fill-box;transform-origin:center;transition:transform .3s var(--spring);animation:blink 6s infinite}
+.bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
+.bot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 5s ease-in-out infinite}
+.bot .body{fill:var(--fg)}
+.bot .eye{fill:var(--ink);transform-box:fill-box;transform-origin:center;transition:transform .3s var(--spring);animation:blink 6s infinite}
 @keyframes bob{50%{transform:translateY(-2px) rotate(-3deg)}}
 @keyframes blink{0%,96%,100%{scale:1 1}98%{scale:1 .1}}
-#bot.listen .eye{transform:scaleY(1.25)}
-#bot.think .eye{transform:translate(-3px,-3px) scaleY(.7)}
-#bot.think svg{animation:bob 1.6s ease-in-out infinite}
-#bot.nod svg{animation:nod .28s var(--ease)}
+.bot.listen .eye{transform:scaleY(1.25)}
+.bot.think .eye{transform:translate(-3px,-3px) scaleY(.7)}
+.bot.think svg{animation:bob 1.6s ease-in-out infinite}
+.bot.nod svg{animation:nod .28s var(--ease)}
 @keyframes nod{50%{transform:translateY(3px) rotate(4deg)}}
+/* the bot talks in short lines */
+.bub{position:absolute;z-index:31;font-size:16px;line-height:1.3;font-weight:600;color:var(--fg);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s var(--ease);pointer-events:none;text-wrap:balance}
+.bub.on{opacity:1;transform:none}
+.bub.athome{right:92px;bottom:26px;max-width:230px;text-align:right;background:#2a2a2c;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14px}
+.bub.side{left:86px;right:24px;top:58px;font-size:18px}
+.bub.top{left:24px;right:24px;top:166px;text-align:center;font-size:20px}
 
-#stage{position:absolute;inset:0;z-index:20;background:rgba(14,14,15,.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;transition:opacity .45s var(--ease)}
-#stage.on{opacity:1}
-.lines{position:absolute;left:24px;right:24px;top:170px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%);transition:opacity .5s,transform .5s var(--ease)}
+.stage{position:absolute;inset:0;z-index:20;background:rgba(14,14,15,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;transition:opacity .45s var(--ease)}
+.stage.on{opacity:1}
+.lines{position:absolute;left:24px;right:24px;top:130px;height:330px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 50%);mask-image:linear-gradient(transparent,#000 50%);transition:opacity .5s,transform .5s var(--ease)}
+.stage.top .lines{top:190px;height:300px}
 .lines.dim{opacity:.35}.lines.gone{opacity:0;transform:translateY(-16px)}
-.line{font-weight:800;font-size:30px;line-height:1.12;letter-spacing:-.01em;color:var(--fg-3);transition:color .5s,font-size .5s var(--ease)}
-.line.cur{color:var(--fg)}.line:not(.cur){font-size:22px}
-.w{display:inline-block;animation:word .32s var(--ease) both;margin-right:.26em}
+.line{font-weight:750;font-size:26px;line-height:1.16;letter-spacing:-.01em;color:var(--fg-3);transition:font-size .5s var(--ease)}
+.line.cur{color:var(--fg-2)}.line:not(.cur){font-size:19px}
+.w{display:inline-block;animation:word .32s var(--ease) both;margin-right:.26em;transition:color .5s,box-shadow .5s}
+/* what the app caught lights up inside your own sentence */
+.w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c)}
+.line:not(.cur) .w.mk{color:var(--fg-2)}
 @keyframes word{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
-.say{position:absolute;left:24px;right:24px;top:180px;margin:0;text-align:center;font-size:24px;font-weight:700;opacity:0;transition:opacity .4s}
-.say.on{opacity:1}
-.got{position:absolute;left:24px;right:24px;top:236px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.got .it{grid-template-columns:auto auto auto;padding:10px 14px;border-radius:13px;background:var(--fill);font-size:15px;font-weight:600;animation:word .4s var(--ease) both}
-.got .it .m{grid-column:auto;margin-left:6px}
-.ghost{position:absolute;z-index:40;left:0;top:0;pointer-events:none;transform-origin:0 0}
-#toast{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;color:var(--fg);font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:12;background:rgba(40,40,42,.95);border-radius:12px;padding:10px}
-#toast.on{opacity:1}
+.heard{position:absolute;left:24px;right:24px;top:130px;display:flex;flex-direction:column;gap:6px}
+.stage.top .heard{top:236px}
+.hrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:0 14px;min-height:48px;border-radius:14px;background:var(--fill);font-size:16px;font-weight:650;animation:word .4s var(--ease) both}
+.hrow .m{color:var(--fg-2);font-size:13px;font-weight:500}
+.toast{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:12;background:rgba(44,44,46,.97);border-radius:12px;padding:10px}
+.toast.on{opacity:1}
 
-/* notes */
-#notes{position:absolute;inset:0;z-index:50;background:var(--ink);overflow-y:auto;padding-block:24px 40px;font-size:15px;line-height:1.5}
-#notes h2{font-size:22px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
-#notes h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:26px 0 8px}
-#notes p{margin:0 0 10px;color:var(--fg-2);max-width:60ch}
-#notes p b,#notes li b{color:var(--fg)}
-#notes ul{margin:0 0 10px;padding-left:18px;color:var(--fg-2);display:flex;flex-direction:column;gap:6px}
-.pm{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0 0 10px;color:var(--fg-2)}
-.pm i{font-style:normal;font-weight:800;color:var(--fg)}
-.ask{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--fill-2)}
-.ask p{color:var(--fg);margin:0}
+/* notes pinned on objects */
+.notes [data-pin]{outline:1.5px dashed var(--butter);outline-offset:3px;border-radius:12px;cursor:help}
+.notes [data-pin]::after{content:attr(data-n);position:absolute;top:-9px;right:-5px;z-index:5;width:22px;height:22px;border-radius:50%;background:var(--butter);color:var(--ink);font:800 12px/22px var(--ui);text-align:center}
+.notes .over[data-pin]{position:relative}.notes .bot[data-pin]::after{top:-4px;right:-4px}
+#pop{box-sizing:border-box;position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:80;width:min(100%,460px);max-height:72%;overflow-y:auto;background:#232325;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px rgba(0,0,0,.5);font-size:15px;line-height:1.5}
+#pop h2{margin:0 36px 8px 0;font-size:19px;line-height:1.2;text-wrap:balance}
+#pop h3{margin:16px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+#pop p{color:var(--fg-2);margin-bottom:8px;max-width:60ch}#pop b{color:var(--fg)}
+#pop ul{margin:0 0 8px;padding-left:18px;color:var(--fg-2);display:flex;flex-direction:column;gap:5px}
+#pop .doubt{border-left:2px solid var(--butter);padding-left:10px;color:var(--fg)}
+#pop .ask{border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--fg);background:var(--fill-2)}
+#popx{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--fill);text-align:center;font-weight:800}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 
 <div class="ctl" aria-label="Sketch controls">
-  <div class="seg" id="segWorld"><button id="wA" data-world="A">Akış</button><button id="wB" data-world="B">Raflar</button></div>
-  <div class="seg" id="segData"><button id="dL" data-data="light">Hafif gün</button><button id="dP" data-data="packed">Dolu hafta</button></div>
+  <div class="seg" id="segLoad"><button id="dL" data-load="light">Hafif</button><button id="dP" data-load="packed">Dolu</button></div>
+  <div class="seg" id="segBot"><button id="bS" data-pos="side">Bot yanda</button><button id="bT" data-pos="top">Bot üstte</button></div>
   <button id="reset" aria-label="Baştan başlat">↺</button>
-  <button id="notesBtn">Notlarım</button>
+  <button id="notesBtn">Notlar</button>
 </div>
-
-<div class="device" id="device">
-  <div id="home"></div>
-  <div id="toast"></div>
-  <div id="stage" hidden><div class="lines" id="lines"></div><p class="say" id="say"></p><div class="got" id="got"></div></div>
-  <button id="bot" aria-label="Asistan: dokun, dinlesin">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><circle class="body" cx="28" cy="28" r="24"/><rect class="eye" x="20" y="20" width="5" height="12" rx="2.5"/><rect class="eye" x="31" y="20" width="5" height="12" rx="2.5"/></svg>
-  </button>
-
-  <section id="notes" class="pad" hidden>
-    <h2>Bu turda yalnızca yapıya bakıyoruz.</h2>
-    <p>Renk, doku, yazı tipi ve bot bilerek boş bırakıldı: gri zemin, sistem yazısı, beyaz bir daire. Geçen turda Nessie'nin kıyafetini giydirmiştim ve bu yapıyı görmeni zorlaştırdı. Görsel dil bundan sonraki turun konusu.</p>
-
-    <h3>Senden aldıklarım</h3>
-    <ul>
-      <li><b>Tek adım çıktı.</b> Tek işi göstermek sakinlik değil, belirsizlik yarattı. İhtiyaç her şeyi düzenli görmek.</li>
-      <li><b>Üst taraf selamlamaya ve genel bakışa ait.</b> İşler hemen tepeden başlamıyor.</li>
-      <li><b>İşler parmak hizasında.</b> Ufuk'ta sevdiğin şey buydu.</li>
-      <li><b>Kaydırma yasak değil.</b> Gerektiğinde, alt bölgede, sonu belli olacak şekilde.</li>
-      <li><b>"Bugün / Bende" ayrımı zayıf.</b> Bu turda iki farklı cevap deniyorum.</li>
-    </ul>
-
-    <h3>Akış</h3>
-    <p><b>Fikir:</b> Tek yüzey. Üstte genel bakış, altında bugün, aşağı kaydırdıkça yarın, bu hafta, sonra. En altta "Hepsi bu" yazıyor, yani gizli bir şey kalmıyor.</p>
-    <div class="pm"><i>+</i><span>Öğrenmesi sıfır. Her telefon kullanıcısı bunu bilir.</span><i>+</i><span>Gün ve hafta aynı görünüşte, iki ayrı tasarım gerekmiyor.</span><i>−</i><span>Boşalttığın işlerden bugüne ait olmayanlar ekranın altına uçup gözden kayboluyor. "Nereye kondu?" sorusu cevapsız kalıyor.</span><i>−</i><span>Dolu haftada liste uzuyor. Sonu olsa da uzun bir liste, kaçındığımız his.</span></div>
-
-    <h3>Raflar</h3>
-    <p><b>Fikir:</b> Genel bakışın içinde dört raf var: Bugün, Yarın, Bu hafta, Sonra. Her iş orada bir nokta olarak hep görünüyor. Bir rafa dokununca o raf elinin altına iniyor.</p>
-    <div class="pm"><i>+</i><span>Her şey tek bakışta ve hep aynı yerde. Boşalttığın iş hangi rafa konduysa oraya uçuyor ve sen görüyorsun.</span><i>+</i><span>Raf benzetmesi gerçek bir parçaya dönüşüyor: "Söyle, unut, ben tutuyorum" ekranda duruyor.</span><i>+</i><span>Alt bölge yalnızca bir rafı gösterdiği için dolu haftada bile kısa kalıyor.</span><i>−</i><span>Noktalar isim taşımıyor. Bir şeyin ne olduğunu görmek için rafa dokunman gerekiyor.</span><i>−</i><span>"Bu hafta" rafı beş günü tek kutuya sıkıştırıyor. Dersli bir haftada bu yetmeyebilir.</span></div>
-
-    <h3>Benim fikirlerim</h3>
-    <ul>
-      <li><b>Tercihim Raflar.</b> Güven duygusunu ikinci bir sayfaya ya da kaydırmaya bırakmıyor. Akış'ın tek üstün yanı tanıdık olması.</li>
-      <li><b>Saatli ve serbest işleri ayırdım.</b> Bugünün içinde saati olanlar (17:00 toplantı, 19:00 Coffs) kesik çizgili ince satırlar, serbest olanlar kart. Takvim ile liste arasındaki yer bence burada. İki dünyada da var, bak ve söyle.</li>
-      <li><b>Sekme çubuğuna gerek kalmadı.</b> İki dünyada da gidilecek ikinci bir sayfa yok. Altta yalnızca bot ve "Yaz" kapısı duruyor. Eskizindeki çubuk, ileride geçmiş ya da ayarlar gelirse geri döner.</li>
-      <li><b>Çakışma sarı kenarla gösteriliyor</b> ve üstteki cümlede söyleniyor. Kırmızı yok.</li>
-      <li><b>Emin olmadığım:</b> hafif günde iki kart ekranın en altında duruyor ve ortası boş kalıyor. Bu ferahlık mı, eksiklik mi, onu sen söyleyeceksin.</li>
-    </ul>
-
-    <h3>Denemen için</h3>
-    <ul>
-      <li>Bota dokun: boşaltma. Özellikle işlerin <b>nereye uçtuğuna</b> bak, iki dünyadaki fark orada.</li>
-      <li>Bir daha dokun: sesle iki işi kapatma.</li>
-      <li>"Dolu hafta"ya geç, sonra Raflar'da raflara dokun, Akış'ta aşağı kaydır.</li>
-    </ul>
-
-    <h3>Sorum</h3>
-    <div class="ask"><p>Akış mı, Raflar mı? Seçtiğinde seni en çok rahatsız eden tek şey ne?</p></div>
-  </section>
+<div class="wrap">
+  <figure class="dev"><figcaption id="cap0">Hafif gün</figcaption><div class="device" id="dev0"></div></figure>
+  <figure class="dev"><figcaption>Dolu hafta</figcaption><div class="device" id="dev1"></div></figure>
 </div>
+<aside id="pop" hidden><button id="popx" aria-label="Kapat">×</button><div id="popc"></div></aside>
 
 <script>
-const $ = s => document.querySelector(s);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const device = $('#device'), home = $('#home'), bot = $('#bot'), stage = $('#stage');
 const NUM = ['hiç','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on'];
 const num = n => NUM[n] || String(n);
 const cap = s => s[0].toLocaleUpperCase('tr') + s.slice(1);
 const DAY = {0:'Bugün',1:'Yarın',2:'Pazartesi',3:'Salı',4:'Çarşamba',5:'Perşembe',6:'Cuma',9:'Sonra'};
-const BUCKET = ['Bugün','Yarın','Bu hafta','Sonra'];
+const SHORT = ['Cmt','Paz','Pzt','Sal','Çar','Per','Cum'];
+const G = {pos:'side', notes:false};
 
-// id, title, kind (now|loose|due|fixed|block), day offset (0 today, 9 later), color, meta, clock time
-const I = (id,t,k,d,c,m='',h='') => ({id,t,k,d,c,m,h,done:false});
-const LIGHT = () => [I('l1','Duş','now',0,'sky','5 dk'), I('l2','Masayı topla','now',0,'sand')];
+// id, title, kind (now|loose|due|fixed|block), day offset (0 today, 9 later), color, meta, clock, extras
+const I = (id,t,k,d,c,m='',h='',x={}) => Object.assign({id,t,k,d,c,m,h,done:false}, x);
+const LIGHT = () => [I('l1','Duş','now',0,'sky'), I('l2','Masayı topla','now',0,'sand')];
 const PACKED = () => [
-  I('l1','Duş','now',0,'sky','5 dk'), I('p1','Fizik lab raporu','due',0,'sage','bugün 23:59'),
   I('p2','Grup toplantısı','fixed',0,'lilac','','17:00'), I('p3','Spor','fixed',0,'butter','','17:00'),
-  I('l2','Masayı topla','now',0,'sand'), I('p4','Staj başvuru maili','loose',0,'peach',"Perşembe'den beri bende"),
-  I('p5','Market','loose',0,'peach'), I('p6','Çamaşır','now',0,'sand'), I('p7','Annemi ara','loose',0,'butter'),
+  I('p1','Fizik lab raporu','due',0,'sage','bu gece 23:59','',{desc:'Deney 4. Şablon dersin sayfasında.', subs:['Grafikleri çiz','Sonuç bölümünü yaz']}),
+  I('p17','Dönem projesi','due',0,'sage','Cuma teslim · bugün 3 saat','',{plan:{done:6, parts:[[0,3],[1,4],[2,2],[3,2],[4,3]]}, desc:'20 saatlik iş. 6 saati bitti, kalanı beş güne böldüm.', subs:['Literatür özeti','Veri temizliği','Sunum taslağı']}),
+  I('l1','Duş','now',0,'sky'), I('l2','Masayı topla','now',0,'sand'),
+  I('p4','Staj maili','loose',0,'peach',"Perşembe'den beri"), I('p5','Market','loose',0,'peach'),
+  I('p6','Çamaşır','now',0,'sand'), I('p7','Annemi ara','loose',0,'butter'),
   I('p8','Kitap iade','loose',1,'sand'), I('p9','Haftalık plan','loose',1,'sky'),
   I('p10','Calculus','fixed',2,'sky','','09:00'), I('p11','Fizik','fixed',3,'sky','','10:00'), I('p12','Lab','fixed',3,'sky','','14:00'),
-  I('p13','Lineer cebir quiz','due',4,'sage'), I('p14','Diş hekimi','fixed',4,'lilac','','15:00'),
-  I('p15','Proje sunumu','fixed',5,'sage','','11:00'), I('p16','Kira','due',5,'butter'),
-  I('p17','Dönem projesi','due',6,'sage','20 saat · Cuma teslim'), I('p18','Doğum günü hediyesi','loose',6,'peach'),
+  I('p13','Lineer cebir quiz','due',4,'sage','Çarşamba'), I('p14','Diş hekimi','fixed',4,'lilac','','15:00'),
+  I('p15','Proje sunumu','fixed',5,'sage','','11:00'), I('p16','Kira','due',5,'butter','Perşembe'),
+  I('p18','Doğum günü hediyesi','loose',6,'peach'),
   I('p19','Pasaport yenile','loose',9,'sand'), I('p20','Bisiklet tamiri','loose',9,'sand')];
 const DUMP = () => [
-  I('n1','Algoritma ödevi','due',1,'sage','Pazar teslim'), I('n2',"Coffs'ta çalış",'block',0,'sage','ödev için','19:00'),
-  I('n3','Sticker al','loose',9,'peach','acelesi yok'), I('n4','Ekran koruyucu al','loose',2,'peach','2 gün içinde'),
-  I('n5','Online randevu','fixed',2,'lilac','','16:00')];
-const SCRIPT1 = ['Ödev pazara kadar,','akşam Coffs\'ta çalışacağım.','Sticker alacağım,','bir de screen protector.','Pazartesi dörtte randevum var.'];
-const SCRIPT2 = ['Duş tamam,','masa da tamam.'];
+  I('n2',"Coffs'ta çalış",'block',0,'sage','ödev için','19:00'),
+  I('n1','Algoritma ödevi','due',1,'sage','Pazar teslim'),
+  I('n4','Ekran koruyucu al','loose',2,'peach','2 gün içinde'), I('n5','Online randevu','fixed',2,'lilac','','16:00'),
+  I('n3','Sticker al','loose',9,'peach','acelesi yok')];
+const WHEN = {n2:'bugün 19:00', n1:'Pazar', n4:'2 gün içinde', n5:'Pzt 16:00', n3:'acelesi yok'};
+// a spoken line: plain words, and the spans the app catches (with the color of the item they become)
+const SCRIPT1 = [
+  [['Ya şimdi,'],['algoritma ödevi pazara kadar,','sage'],['unutmayayım.']],
+  [['Akşam'],["Coffs'ta çalışırım",'sage'],['herhalde.']],
+  [['Ha bir de'],['sticker alacaktım','peach'],['kaç haftadır,']],
+  [['screen protector','peach'],['da lazım.']],
+  [['Pazartesi dörtte','lilac'],['online randevum','lilac'],['var.']]];
+const SCRIPT2 = [[['Duş','sky'],['tamam,']],[['masayı da topladım.','sand']]];
 
-const S = {world:'B', data:'light', items:[], focus:0, dumps:0, busy:false};
-const bucket = d => d === 0 ? 0 : d === 1 ? 1 : d === 9 ? 3 : 2;
-const open = () => S.items.filter(i => !i.done);
-const inB = b => open().filter(i => bucket(i.d) === b);
+const NOTES = {
+  over:{t:'Genel bakış', b:'Ekranın üstü işlere değil, duruma ait. Hafif günde yüksek ve ferah, dolu günde kısalıyor ama hiç kaybolmuyor. Cümle iki soruya cevap veriyor: bugün bende ne var, gerisi güvende mi.', d:'Dolu günde burada "sıradaki şey" de yazmalı mı? Şimdilik yalnızca çakışmayı söylüyor.'},
+  timed:{t:'Saati olan şeyler', b:'Takvimin güçlü yanı: saat. Bunlar kesik çizgili ince satırlar ve saat sırasına göre duruyor. Çakışan iki satır sarı kenar alıyor, kırmızı yok.', d:'Saatli şeyler işlerin üstünde ayrı mı durmalı, yoksa günün içine saatine göre mi karışmalı?'},
+  card:{t:'Teslimi olan iş', b:'Listenin güçlü yanı: ağırlık. Teslim tarihi, alt adımı ya da açıklaması olan iş büyük bir kart. Gövdeye dokununca adımlar ve açıklama açılıyor, soldaki işarete dokununca kapanıyor. Boş alan hiç gösterilmiyor.', d:'Dokunma ile kapatma, dokunma ile açma aynı kartta. Parmakla karışır mı, cihazda denemek lazım.'},
+  plan:{t:'Bölünmüş iş', b:'20 saatlik iş günlere bölünmüş duruyor. Çubukta her parça bir gün: dolu olanlar bitti, parlak olan bugünün payı. Aynı iş ilerideki günlerde ince noktalı bir satır olarak tekrar görünüyor, böylece o günün yükü de dürüst kalıyor.', d:'Bu çubuk yeterince okunuyor mu, yoksa "bugün 3 saat" cümlesi tek başına yeter mi?'},
+  pill:{t:'Küçük şeyler küçük görünür', b:'Duş, market, çamaşır. Bunlar yarım genişlikte küçük haplar ve tek dokunuşla kapanıyor. Büyük iş ile duşun aynı boyda durması listelerin yorucu yanıydı.', d:'Büyüklüğe uygulama karar veriyor. Yanlış karar verirse sen nasıl düzeltirsin? Henüz cevabım yok.'},
+  day:{t:'İlerideki günler', b:'Akış burada uyum sağlıyor. Yakın gün açık, uzak gün tek satır: kaç şey var ve ilk ikisinin adı. Dokununca açılır. Böylece dolu hafta bile altı satır tutuyor. Bot bir şey eklediğinde ilgili günü kendisi açıp seni oraya götürüyor.', d:'"Bu hafta" diye bir ara başlık koymadım, günler doğrudan sıralanıyor. Eksikliğini hissediyor musun?'},
+  bot:{t:'Bot', b:'Üç şey değişti. Bir: dinlerken yakaladığı yerleri kendi cümlenin içinde işaretliyor, yani düz dikte değil, konuşmanı anlıyor. İki: "aldım" demek yerine kısa bir cümle kuruyor. Üç: işleri yerine koyarken sayfayı kendisi kaydırıp her birini sana gösteriyor. Üstteki düğmeyle botun sahnede yanda mı üstte mi durduğunu değiştirebilirsin.', d:'Tercihim yanda. Üstteyken sahnenin sahibi o oluyor, yandayken seni dinleyen biri gibi duruyor ve söze yer kalıyor. Botun görünüşü ve kişiselleştirme ayrı bir turun konusu, burada bilerek beyaz bir daire.'},
+  kb:{t:'Yaz', b:'Konuşamadığın yerler için ikinci kapı. Aynı sahneye açılacak, bu turda çizilmedi.', d:'Bundan emin değilsin, ben de değilim. Diğer yol: botu basılı tutmak klavyeyi açar ve bu düğme tamamen kalkar. Altta tek bir şey kalması daha sade olur.'},
+  end:{t:'Sonu olan kaydırma', b:'Kaydırma var ama sonsuz değil. En altta "Hepsi bu" yazıyor, altta gizli bir şey kalmadığını biliyorsun.', d:''}
+};
+const SUMMARY = `<h2>Tek akış, her yüke uyan.</h2>
+<p>Raflar ve Tek adım çıktı. Kalan tek yapı Akış ve bu turda onu uyumlu hale getirmeye çalıştım. Görsel dil hâlâ bilerek boş.</p>
+<h3>Bu turda değişenler</h3>
+<ul><li><b>Büyüklük anlam taşıyor.</b> Saatli şey ince satır, teslimi olan iş kart, küçük iş hap.</li>
+<li><b>Bölünmüş iş, alt adım, açıklama</b> kartın içinde. Dolu haftadaki "Dönem projesi"ne dokun.</li>
+<li><b>Uzak günler tek satıra iniyor,</b> dokununca açılıyor.</li>
+<li><b>Bot seni gezdiriyor:</b> boşalttıktan sonra sayfayı kaydırıp her işi yerinde gösteriyor.</li>
+<li><b>Sahne:</b> yakalanan yerler cümlende işaretleniyor, anlaşılanlar eşit genişlikte satırlar, bot kısa konuşuyor.</li>
+<li><b>Geniş ekranda</b> hafif gün ve dolu hafta yan yana.</li></ul>
+<h3>Nasıl bakılır</h3>
+<p>Sarı numaralara dokun. Her biri o parçanın neden öyle olduğunu ve emin olmadığım yeri söylüyor. Numaralar açıkken parçalar çalışmaz, kapatmak için üstteki "Notlar" düğmesine yeniden bas.</p>
+<h3>Sorum</h3>
+<p class="ask">Dolu haftada bugünün kendisi hâlâ uzun: üç saatli satır, iki kart, altı hap. Sence bugün de kendi içinde katlanmalı mı (örneğin küçük işler tek satırda "6 küçük iş" olarak), yoksa bugün her zaman açık mı kalmalı?</p>`;
 
-function el(i, size){
-  const hh = size === 'timed' ? `<span class="h">${i.h}</span>` : '';
-  const meta = size === 'timed' ? '' : [i.h, i.m].filter(Boolean).join(' · ');
-  return `<button class="it ${size}" data-id="${i.id}" style="--c:var(--${i.c})"><i class="tag k-${i.k}"></i>${hh}<span class="t">${i.t}</span>${meta ? `<span class="m">${meta}</span>` : ''}</button>`;
-}
-function overview(){
-  const t = inB(0).length, h = open().length - t;
-  const title = t ? `Bugün ${num(t)} şey sende.` : 'Bugün sende bir şey yok.';
-  let sub = h ? `${cap(num(h))} şey daha bende.` : 'Başka bir şey tutmuyorum.';
-  if (clashAt()) sub += ` ${clashAt()}'de iki şey çakışıyor.`;
-  return `<p class="date">Cumartesi, 28 Kasım</p><h1>${title}</h1><p class="sub">${sub}</p>`;
-}
-function clashAt(){ const hs = inB(0).filter(i => i.h).map(i => i.h); return hs.find((h, n) => hs.indexOf(h) !== n) || ''; }
-// a day: timed things as thin rows in clock order, loose things as cards
-function dayBlock(items, isToday){
-  const timed = items.filter(i => i.h).sort((a, b) => a.h.localeCompare(b.h)), loose = items.filter(i => !i.h);
-  const c = isToday ? clashAt() : '';
-  const rows = timed.length ? `<div class="times">${timed.map(i => el(i,'timed').replace('class="it timed"', `class="it timed${i.h === c ? ' clash' : ''}"`)).join('')}</div>` : '';
-  const cards = loose.length ? `<div class="grid">${loose.map(i => el(i, loose.length <= 4 ? 'card' : 'tile')).join('')}</div>` : '';
-  return rows + cards;
-}
-function bucketBlock(b){
-  const its = inB(b);
-  if (!its.length) return '<p class="note">Bu rafta bir şey yok.</p>';
-  if (b !== 2) return dayBlock(its, b === 0);
-  return [2,3,4,5,6].map(d => { const x = its.filter(i => i.d === d); return x.length ? `<p class="lab day">${DAY[d]}</p>${dayBlock(x, false)}` : ''; }).join('');
-}
-const nav = `<nav class="nav pad"><button class="kb" data-kb>Yaz</button><div class="bot-home"></div></nav>`;
+const TEMPLATE = `<div class="home"></div><div class="toast"></div>
+<div class="stage" hidden><div class="lines"></div><div class="heard"></div></div>
+<p class="bub"></p>
+<button class="bot" aria-label="Asistan: dokun, dinlesin"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="body" cx="28" cy="28" r="24"/><rect class="eye" x="20" y="20" width="5" height="12" rx="2.5"/><rect class="eye" x="31" y="20" width="5" height="12" rx="2.5"/></svg></button>`;
 
-function worldA(){
-  const jump = [1,2,3].map(b => inB(b).length ? `<button data-jump="${b}">${BUCKET[b]} ${inB(b).length}</button>` : '').join('');
-  const secs = [0,1,2,3].map(b => inB(b).length || b === 0 ? `<section class="sec pad" id="sec${b}"><p class="lab">${BUCKET[b]}${inB(b).length ? ' · ' + inB(b).length : ''}</p>${bucketBlock(b)}</section>` : '').join('');
-  return `<div class="scroll"><header class="over pad">${overview()}${jump ? `<div class="jump">${jump}</div>` : ''}</header>${secs}<p class="note end">Hepsi bu.</p></div>${nav}`;
-}
-function worldB(){
-  const shelves = [0,1,2,3].map(b => `<button class="shelf ${b === S.focus ? 'on' : ''}" data-focus="${b}"><span class="lab">${BUCKET[b]}</span><span class="dots">${inB(b).map(i => el(i,'dot').replace('<button','<span').replace('</button>','</span>')).join('')}</span></button>`).join('');
-  return `<div class="fixed pad"><header class="over">${overview()}<div class="shelves">${shelves}</div></header>
-    <div class="hand"><section class="sec"><p class="lab">${BUCKET[S.focus]}${inB(S.focus).length ? ' · ' + inB(S.focus).length : ''}</p>${bucketBlock(S.focus)}</section></div></div>${nav}`;
-}
-function render(keepScroll){
-  const sc = home.querySelector('.scroll'), top = sc ? sc.scrollTop : 0;
-  home.innerHTML = S.world === 'A' ? worldA() : worldB();
-  if (keepScroll && home.querySelector('.scroll')) home.querySelector('.scroll').scrollTop = top;
-  document.querySelectorAll('#segWorld button').forEach(b => b.classList.toggle('on', b.dataset.world === S.world));
-  document.querySelectorAll('#segData button').forEach(b => b.classList.toggle('on', b.dataset.data === S.data));
-  if (!S.busy) botHome();
-}
-const rel = e => { const r = e.getBoundingClientRect(), d = device.getBoundingClientRect(); return {x:r.left - d.left, y:r.top - d.top, w:r.width, h:r.height}; };
-function botTo(x, y, s){ bot.style.transform = `translate(${x - 28}px,${y - 28}px) scale(${s})`; }
-function botHome(){ const a = home.querySelector('.bot-home'); if (!a) return; const r = rel(a); botTo(r.x + r.w / 2, r.y + r.h / 2, .8); }
-function nod(){ bot.classList.remove('nod'); void bot.offsetWidth; bot.classList.add('nod'); }
-function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2600); }
-const target = id => home.querySelector(`button.it[data-id="${id}"]`) || home.querySelector(`[data-id="${id}"]`);
+function make(root, load){
+  root.innerHTML = TEMPLATE;
+  const q = s => root.querySelector(s);
+  const home = q('.home'), bot = q('.bot'), stage = q('.stage'), bub = q('.bub'), lines = q('.lines'), heard = q('.heard');
+  const S = {load, items:[], open:{}, exp:{}, arriving:new Set(), dumps:0, busy:false};
+  const live = () => S.items.filter(i => !i.done);
+  const on = d => live().filter(i => i.d === d);
+  const kind = i => i.h ? 'timed' : (i.k === 'due' || i.plan || i.subs || i.desc) ? 'card' : 'pill';
+  const arr = i => S.arriving.has(i.id) ? ' arriving' : '';
+  const tag = i => `<i class="tag k-${i.k}" style="--c:var(--${i.c})"></i>`;
 
-async function complete(id){
-  const e = target(id); if (e) e.classList.add('going');
-  nod(); await wait(460);
-  const it = S.items.find(i => i.id === id); if (it) it.done = true;
-  render(true);
-}
-async function speak(script){
-  const lines = $('#lines'); lines.innerHTML = ''; lines.className = 'lines';
-  for (const text of script){
-    lines.querySelectorAll('.line').forEach(l => l.classList.remove('cur'));
-    const l = document.createElement('div'); l.className = 'line cur'; lines.append(l);
-    for (const w of text.split(' ')){
-      const s = document.createElement('span'); s.className = 'w'; s.textContent = w; l.append(s);
-      await wait(210 + Math.random() * 140);
+  function clashAt(){ const hs = on(0).filter(i => i.h).map(i => i.h); return hs.find((h, n) => hs.indexOf(h) !== n) || ''; }
+  function overview(){
+    const t = on(0).length, h = live().length - t;
+    let sub = h ? `${cap(num(h))} şey daha bende.` : 'Başka bir şey tutmuyorum.';
+    if (clashAt()) sub += ` ${clashAt()}'de iki şey çakışıyor.`;
+    return `<header class="over pad" data-pin="over" style="--oh:${t > 5 ? 30 : 40}%"><p class="date">Cumartesi, 28 Kasım</p><h1>${t ? `Bugün ${num(t)} şey sende.` : 'Bugün sende bir şey yok.'}</h1><p class="sub">${sub}</p></header>`;
+  }
+  function timedRow(i, clash){
+    return `<div class="it timed${i.h === clash ? ' clash' : ''}${arr(i)}" data-id="${i.id}" data-pin="timed"><button class="chk" data-done="${i.id}" aria-label="Bitti">${tag(i)}</button><span class="h">${i.h}</span><span class="t">${i.t}</span>${i.m ? `<span class="m">${i.m}</span>` : ''}</div>`;
+  }
+  function card(i){
+    const open = S.exp[i.id], steps = i.subs ? `${i.subs.length} adım` : '';
+    const meta = [i.m, !open && steps].filter(Boolean).join(' · ');
+    const plan = i.plan ? `<span class="plan" style="--c:var(--${i.c})"><span class="did" style="--f:${i.plan.done}">bitti ${i.plan.done}s</span>${i.plan.parts.map(([d, h]) => `<span class="${d === 0 ? 'now' : ''}" style="--f:${h}">${SHORT[d]}${d === 0 ? ' ' + h + 's' : ''}</span>`).join('')}</span>` : '';
+    const more = open ? `<div class="more">${i.desc ? `<p>${i.desc}</p>` : ''}${i.subs ? `<ul>${i.subs.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}</div>` : '';
+    return `<div class="it card${arr(i)}" data-id="${i.id}" data-pin="${i.plan ? 'plan' : 'card'}"><button class="chk" data-done="${i.id}" aria-label="Bitti">${tag(i)}</button><button class="cbody" data-exp="${i.id}"><span class="t">${i.t}</span>${meta ? `<span class="m">${meta}</span>` : ''}${plan}</button>${more}</div>`;
+  }
+  const pill = i => `<button class="it pill${arr(i)}" data-id="${i.id}" data-done="${i.id}" data-pin="pill">${tag(i)}<span><span class="t">${i.t}</span>${i.m ? `<span class="m">${i.m}</span>` : ''}</span></button>`;
+  function block(d){
+    const its = on(d), clash = d === 0 ? clashAt() : '';
+    const timed = its.filter(i => kind(i) === 'timed').sort((a, b) => a.h.localeCompare(b.h)).map(i => timedRow(i, clash)).join('');
+    const parts = d === 0 ? '' : live().filter(i => i.plan).map(i => { const p = i.plan.parts.find(x => x[0] === d); return p ? `<div class="it timed part">${tag(i)}<span class="t">${i.t}</span><span class="m">${p[1]} saat</span></div>` : ''; }).join('');
+    const cards = its.filter(i => kind(i) === 'card').map(card).join('');
+    const pills = its.filter(i => kind(i) === 'pill');
+    return timed + cards + parts + (pills.length ? `<div class="pills">${pills.map(pill).join('')}</div>` : '');
+  }
+  const partsOn = d => live().filter(i => i.plan && i.plan.parts.some(x => x[0] === d && d !== 0));
+  const isOpen = d => d in S.open ? S.open[d] : (d === 1 && on(1).length <= 3 && live().length < 12);
+  function daySec(d){
+    const its = on(d), extra = partsOn(d);
+    if (!its.length && !extra.length) return '';
+    const all = its.concat(extra), names = all.slice(0, 2).map(i => (i.h ? i.h + ' ' : '') + i.t).join(', ') + (all.length > 2 ? ` +${all.length - 2}` : '');
+    const o = isOpen(d);
+    return `<section class="sec pad day ${o ? 'open' : ''}" data-d="${d}"><button class="dayline" data-day="${d}" data-pin="day"><span class="lab">${DAY[d]}</span><span class="sum">${all.map(tag).join('')}<b>${names}</b></span><span class="cv">›</span></button>${o ? block(d) : ''}</section>`;
+  }
+  function render(keep){
+    const sc = q('.scroll'), top = sc ? sc.scrollTop : 0;
+    home.innerHTML = `<div class="scroll">${overview()}<section class="sec pad">${block(0) || '<p class="lab">Bugün için bir şey yok.</p>'}</section>${[1,2,3,4,5,6,9].map(daySec).join('')}<p class="end" data-pin="end" style="position:relative">Hepsi bu.</p></div>
+      <nav class="nav pad"><button class="kb" data-kb data-pin="kb" style="position:relative">Yaz</button><div class="bot-home"></div></nav>`;
+    if (keep) q('.scroll').scrollTop = top;
+    const seen = {}; let n = 0;                       // one numbered pin per kind of object
+    root.querySelectorAll('[data-pin]').forEach(e => { const k = e.dataset.pin; if (seen[k]) e.removeAttribute('data-pin'); else { seen[k] = 1; } });
+    ['over','timed','card','plan','pill','day','end','kb'].forEach(k => { const e = home.querySelector(`[data-pin="${k}"]`); if (e) e.dataset.n = ++n; });
+    bot.dataset.pin = 'bot'; bot.dataset.n = n + 1;
+    if (!S.busy) botHome();
+  }
+  const rel = e => { const r = e.getBoundingClientRect(), d = root.getBoundingClientRect(); return {x:r.left - d.left, y:r.top - d.top, w:r.width, h:r.height}; };
+  const botTo = (x, y, s) => bot.style.transform = `translate(${x - 28}px,${y - 28}px) scale(${s})`;
+  function botHome(){ const a = q('.bot-home'); if (!a) return; const r = rel(a); botTo(r.x + r.w / 2, r.y + r.h / 2, .8); }
+  function nod(){ bot.classList.remove('nod'); void bot.offsetWidth; bot.classList.add('nod'); }
+  function toast(t){ const e = q('.toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2800); }
+  function say(text, where){ bub.className = 'bub ' + where; bub.textContent = text; void bub.offsetWidth; bub.classList.add('on'); }
+  const hush = () => bub.classList.remove('on');
+
+  async function complete(id){
+    const e = q(`.it[data-id="${id}"]`); if (e) e.classList.add('going');
+    nod(); await wait(460);
+    const it = S.items.find(i => i.id === id); if (it) it.done = true;
+    render(true);
+  }
+  async function speak(script){
+    lines.innerHTML = ''; lines.className = 'lines';
+    for (const segs of script){
+      lines.querySelectorAll('.line').forEach(l => l.classList.remove('cur'));
+      const l = document.createElement('div'); l.className = 'line cur'; lines.append(l);
+      const marks = [];
+      for (const [text, c] of segs) for (const w of text.split(' ')){
+        const s = document.createElement('span'); s.className = 'w'; s.textContent = w; l.append(s);
+        if (c) { s.style.setProperty('--c', `var(--${c})`); marks.push(s); }
+        await wait(190 + Math.random() * 130);
+      }
+      await wait(260); marks.forEach(s => s.classList.add('mk')); if (marks.length) nod();   // understanding arrives a beat after the words
+      await wait(380);
     }
-    nod(); await wait(420);
   }
-}
-async function openStage(){
-  S.busy = true; stage.hidden = false; $('#got').innerHTML = ''; $('#say').className = 'say';
-  await wait(20); stage.classList.add('on');
-  botTo(device.clientWidth / 2, 104, 1.9); bot.className = 'listen';
-  await wait(650);
-}
-async function think(ms){ bot.className = 'think'; $('#lines').classList.add('dim'); await wait(ms); bot.className = ''; }
-async function closeStage(){ stage.classList.remove('on'); await wait(60); setTimeout(() => stage.hidden = true, 450); }
+  async function openStage(){
+    S.busy = true; hush(); stage.hidden = false; stage.className = 'stage ' + G.pos; heard.innerHTML = '';
+    await wait(20); stage.classList.add('on');
+    if (G.pos === 'top') botTo(root.clientWidth / 2, 100, 1.8); else botTo(50, 74, 1.15);
+    bot.className = 'bot listen'; await wait(650);
+  }
+  async function think(ms){ bot.className = 'bot think'; lines.classList.add('dim'); await wait(ms); bot.className = 'bot'; }
+  async function closeStage(){ hush(); stage.classList.remove('on'); await wait(450); stage.hidden = true; }
 
-async function dump(){
-  await openStage(); await speak(SCRIPT1); await think(1700);
-  const fresh = DUMP(), got = $('#got'), say = $('#say');
-  $('#lines').classList.add('gone'); say.textContent = 'Beş şey aldım.'; say.classList.add('on'); nod();
-  for (const i of fresh){ got.insertAdjacentHTML('beforeend', el(i,'chip')); await wait(130); }
-  await wait(1300);
-  const from = [...got.children].map(c => ({r: rel(c), html: c.outerHTML}));
-  S.items.push(...fresh); S.focus = 0; render();
-  got.innerHTML = ''; say.classList.remove('on'); closeStage();
-  fresh.forEach((i, n) => {
-    const to = target(i.id); if (!to) return;
-    const t = rel(to), f = from[n]; to.classList.add('arriving');
-    const g = document.createElement('div'); g.className = 'ghost got'; g.style.cssText = 'right:auto;display:block'; g.innerHTML = f.html; device.append(g);
-    g.animate([{transform:`translate(${f.r.x}px,${f.r.y}px)`, opacity:1},
-               {transform:`translate(${t.x}px,${t.y}px) scale(${Math.max(.25, Math.min(1.1, t.w / f.r.w))})`, opacity:.5}],
-              {duration:720, delay:n * 130, easing:'cubic-bezier(.3,.7,.2,1)', fill:'both'}).finished.then(() => {
-      g.remove(); to.classList.remove('arriving'); to.classList.add('landed');
-    });
+  // the bot takes you to each change: scroll there, point, let it land
+  async function tour(ids, act){
+    const sc = q('.scroll');
+    for (const id of ids){
+      const e = q(`.it[data-id="${id}"]`); if (!e) continue;
+      let r = rel(e);
+      if (r.y < 140 || r.y + r.h > root.clientHeight - 120){ sc.scrollTo({top: sc.scrollTop + r.y - root.clientHeight * .42, behavior:'smooth'}); await wait(650); r = rel(e); }
+      botTo(Math.min(r.x + r.w - 2, root.clientWidth - 24), r.y + r.h / 2, .7); await wait(480);
+      act(e); nod(); await wait(440);
+    }
+    sc.scrollTo({top:0, behavior:'smooth'}); await wait(620);
+  }
+  async function dump(){
+    await openStage(); await speak(SCRIPT1); await think(1700);
+    const fresh = DUMP();
+    lines.classList.add('gone'); say("Tamam, beşi de bende. Sticker'a acele koymadım.", G.pos); nod();
+    for (const i of fresh){ heard.insertAdjacentHTML('beforeend', `<div class="hrow">${tag(i)}<span>${i.t}</span><span class="m">${WHEN[i.id]}</span></div>`); await wait(140); }
+    await wait(2400);
+    S.items.push(...fresh); fresh.forEach(i => { S.arriving.add(i.id); if (i.d) S.open[i.d] = true; }); render();
+    await closeStage();
+    await tour(fresh.map(i => i.id), e => { e.classList.remove('arriving'); e.classList.add('landed'); });
+    S.arriving.clear(); S.busy = false; render(); say('Hepsi yerinde.', 'athome'); setTimeout(hush, 2600);
+  }
+  async function batchDone(){
+    const ids = ['l1','l2'].filter(id => S.items.some(i => i.id === id && !i.done));
+    await openStage(); await speak(SCRIPT2); await think(1300);
+    lines.classList.add('gone'); say(ids.length ? 'İkisini de kapatıyorum.' : 'Onlar zaten kapalı.', G.pos); nod();
+    await wait(1500); await closeStage();
+    await tour(ids, e => e.classList.add('going'));
+    ids.forEach(id => S.items.find(i => i.id === id).done = true);
+    S.busy = false; render();
+    const left = on(0).length; say(left ? `Bugün ${num(left)} şey kaldı.` : 'Bugün için başka bir şey yok.', 'athome'); setTimeout(hush, 2600);
+  }
+  function onBot(){
+    if (G.notes) return showNote('bot');
+    if (S.busy) return;
+    if (S.dumps === 0) dump(); else if (S.dumps === 1) batchDone(); else { nod(); return toast('Bu eskizde iki cümlem var. Baştan başlatmak için ↺'); }
+    S.dumps++;
+  }
+  function reset(l){
+    if (l) S.load = l;
+    Object.assign(S, {items: S.load === 'light' ? LIGHT() : PACKED(), open:{}, exp:{}, dumps:0, busy:false}); S.arriving.clear();
+    stage.hidden = true; stage.classList.remove('on'); bot.className = 'bot'; hush(); render();
+  }
+  bot.addEventListener('click', onBot);
+  home.addEventListener('click', e => {
+    const t = s => e.target.closest(s); let b;
+    if (G.notes) { if ((b = t('[data-pin]'))) showNote(b.dataset.pin); return; }
+    if (S.busy) return;
+    if ((b = t('[data-done]'))) return complete(b.dataset.done);
+    if ((b = t('[data-exp]'))) { const i = S.items.find(x => x.id === b.dataset.exp); if (i.subs || i.desc) { S.exp[i.id] = !S.exp[i.id]; render(true); } return; }
+    if ((b = t('[data-day]'))) { const d = +b.dataset.day; S.open[d] = !isOpen(d); return render(true); }
+    if (t('[data-kb]')) return toast('Klavye, aynı sahneye açılan ikinci kapı. Bu turda çizilmedi.');
   });
-  await wait(760 + fresh.length * 130); S.busy = false; botHome();
+  home.addEventListener('scroll', () => { if (!S.busy) botHome(); }, true);
+  addEventListener('resize', () => { if (!S.busy) botHome(); });
+  reset(); bot.style.transition = 'none'; botHome(); requestAnimationFrame(() => bot.style.transition = '');
+  return {reset, root};
 }
-async function batchDone(){
-  const ids = ['l1','l2'].filter(id => S.items.some(i => i.id === id && !i.done));
-  await openStage(); await speak(SCRIPT2); await think(1300);
-  const say = $('#say'); $('#lines').classList.add('gone');
-  say.textContent = ids.length ? `${cap(num(ids.length))}${ids.length === 2 ? 'si' : 'i'} kapandı.` : 'Onlar zaten kapalı.'; say.classList.add('on'); nod();
-  await wait(1000); say.classList.remove('on'); S.focus = 0; render(); await closeStage(); await wait(250);
-  for (const id of ids){
-    const e = target(id);
-    if (e){ e.scrollIntoView({block:'nearest'}); const r = rel(e); botTo(Math.min(r.x + r.w - 6, device.clientWidth - 30), r.y + r.h / 2, .7); await wait(520); e.classList.add('going'); nod(); await wait(420); }
-    S.items.find(i => i.id === id).done = true;
-  }
-  S.busy = false; render(true);
-}
-function onBot(){
-  if (S.busy) return;
-  if (S.dumps === 0) dump(); else if (S.dumps === 1) batchDone(); else { nod(); toast('Bu eskizde iki cümlem var. Baştan başlatmak için ↺'); return; }
-  S.dumps++;
-}
-function reset(keep){
-  Object.assign(S, {items: S.data === 'light' ? LIGHT() : PACKED(), focus:0, dumps:0, busy:false}, keep);
-  stage.hidden = true; stage.classList.remove('on'); bot.className = ''; render();
-}
-function showNotes(on){ $('#notes').hidden = !on; $('#notesBtn').classList.toggle('on', on); $('#notesBtn').textContent = on ? 'Eskize dön' : 'Notlarım'; bot.hidden = on; }
 
-bot.addEventListener('click', onBot);
-home.addEventListener('click', e => {
-  if (S.busy) return;
-  const q = s => e.target.closest(s);
-  let b;
-  if ((b = q('[data-focus]'))) { S.focus = +b.dataset.focus; return render(); }
-  if ((b = q('[data-jump]'))) return $('#sec' + b.dataset.jump).scrollIntoView({behavior:'smooth', block:'start'});
-  if (q('[data-kb]')) return toast('Klavye, aynı sahneye açılan ikinci kapı. Bu turda çizilmedi.');
-  if ((b = q('button.it'))) return complete(b.dataset.id);
-});
-home.addEventListener('scroll', () => { if (!S.busy) botHome(); }, true);
-$('#segWorld').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { showNotes(false); reset({world: b.dataset.world}); } });
-$('#segData').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { showNotes(false); S.data = b.dataset.data; reset({}); } });
-$('#reset').addEventListener('click', () => { showNotes(false); reset({}); });
-$('#notesBtn').addEventListener('click', () => showNotes($('#notes').hidden));
-addEventListener('resize', () => { if (!S.busy) botHome(); });
-reset({}); bot.style.transition = 'none'; botHome(); requestAnimationFrame(() => bot.style.transition = '');
+const $ = s => document.querySelector(s);
+const devs = [make($('#dev0'), 'light'), make($('#dev1'), 'packed')];
+function showNote(k){
+  const n = NOTES[k];
+  $('#popc').innerHTML = n ? `<h2>${n.t}</h2><p>${n.b}</p>${n.d ? `<p class="doubt"><b>Emin olmadığım:</b> ${n.d}</p>` : ''}` : SUMMARY;
+  $('#pop').hidden = false; $('#pop').scrollTop = 0;
+}
+function setNotes(v){
+  G.notes = v; $('#notesBtn').classList.toggle('on', v); $('#notesBtn').textContent = v ? 'Notları kapat' : 'Notlar';
+  devs.forEach(d => d.root.classList.toggle('notes', v)); if (v) showNote(); else $('#pop').hidden = true;
+}
+function marks(){
+  document.querySelectorAll('#segBot button').forEach(b => b.classList.toggle('on', b.dataset.pos === G.pos));
+  document.querySelectorAll('#segLoad button').forEach(b => b.classList.toggle('on', b.dataset.load === G.load));
+}
+G.load = 'light';
+$('#segLoad').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; G.load = b.dataset.load; $('#cap0').textContent = G.load === 'light' ? 'Hafif gün' : 'Dolu hafta'; devs[0].reset(G.load); marks(); });
+$('#segBot').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { G.pos = b.dataset.pos; marks(); } });
+$('#reset').addEventListener('click', () => { devs[0].reset(); devs[1].reset(); });
+$('#notesBtn').addEventListener('click', () => setNotes(!G.notes));
+$('#popx').addEventListener('click', () => $('#pop').hidden = true);
+marks();
 </script>
