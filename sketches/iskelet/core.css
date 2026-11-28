@@ -125,7 +125,7 @@
 /* the pinned work: title, a thin band of its days, today's share inside; the mark is on the share only */
 .o-pinned{position:relative;display:flex;flex-direction:column;border-radius:var(--o-r-work);background:var(--o-surface);box-shadow:var(--o-depth-1);padding-bottom:4px}
 .o-pinned-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--o-u) * 3);width:100%;padding:14px 16px 0}
-.o-pinned-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-title);font-weight:var(--o-fw-strong);line-height:1.25}
+.o-pinned-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);line-height:1.25;color:var(--o-fg-2)}
 .o-pinned-meta{flex:none;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-band{display:flex;gap:2px;height:4px;margin:calc(var(--o-u) * 2.5) 16px calc(var(--o-u) * 1);pointer-events:none}
 .o-band-cell{position:relative;flex:0 1 0px;min-width:3px;border-radius:2px;background:var(--o-line-2);overflow:hidden;display:block;transition:flex-grow var(--o-d-stack) var(--o-e-move)}

@@ -1,0 +1,24 @@
+{"id": "c01", "transcript": "ya şey, çamaşırları asmam lazım", "existing": []}
+{"id": "c02", "transcript": "şey, bankaya gidip kartı yenilemem lazım, bir de markete uğrayıp süt yumurta alacağım, ha bir de annemi arayacağım ya", "existing": []}
+{"id": "c03", "transcript": "assignment'ı pazara kadar yollamam lazım ya, hani programlama olan", "existing": []}
+{"id": "c04", "transcript": "şey, lab report'un deadline'ı haftaya salı, onu yazmam lazım", "existing": []}
+{"id": "c05", "transcript": "dönem projesi var ya, yirmi saatlik iş çıkar herhalde, cumaya kadar bitirmem lazım", "existing": []}
+{"id": "c06", "transcript": "veri yapıları ödevini yapmam lazım, üç bölüm var, önce ağaç implementasyonu, sonra test yazmak, bir de rapor, perşembeye kadar", "existing": []}
+{"id": "c07", "transcript": "pazartesi dörtte randevum var, diş hekimi", "existing": []}
+{"id": "c08", "transcript": "her salı 10'da fizik var", "existing": []}
+{"id": "c09", "transcript": "bugün akşam yedide Coffs'ta ders çalışırım ya", "existing": []}
+{"id": "c10", "transcript": "duş tamam, masayı da topladım", "existing": [{"id": "t1", "title": "Duş al"}, {"id": "t2", "title": "Masayı topla"}, {"id": "t3", "title": "Faturayı öde"}]}
+{"id": "c11", "transcript": "şey, projeye bir saat baktım ya", "existing": [{"id": "p1", "title": "Dönem projesi"}]}
+{"id": "c12", "transcript": "şu raporu bugün yapmayacağım ya, bugün olmaz", "existing": [{"id": "r1", "title": "Fizik lab report'u"}]}
+{"id": "c13", "transcript": "şu sticker alma işini boşver ya, vazgeçtim", "existing": [{"id": "s1", "title": "Sticker al"}, {"id": "s2", "title": "Screen protector al"}]}
+{"id": "c14", "transcript": "cuma günü kuaföre gideceğim, yok yok cuma değil perşembe", "existing": []}
+{"id": "c15", "transcript": "ya bu dönem çok yoruldum, hiçbir şeye vaktim yok gibi geliyor", "existing": []}
+{"id": "c16", "transcript": "şu raporu bitirdim ya, tamam", "existing": [{"id": "r1", "title": "Fizik lab report'u"}, {"id": "r2", "title": "Veri yapıları raporu"}]}
+{"id": "c17", "transcript": "akşam annemi arayacağım", "existing": []}
+{"id": "c18", "transcript": "bankaya gidip kartı yenilemem lazım ya", "existing": [{"id": "b1", "title": "Bankada kartı yenile"}]}
+{"id": "c19", "now": "Pazartesi 30 Kasım 2026, 18:10", "transcript": "yarınki fizik iptal olmuş ya", "existing": [{"id": "f1", "title": "Fizik (her salı 10:00)"}]}
+{"id": "c20", "transcript": "ya şey, hani bugün biraz kafam dağınık ama, yani aslında iyiyim de, neyse, ya hani önce şu fizik lab report'u var ya, onu cumaya kadar bitirmem lazım, bir de hani annemin doğum günü var, ona bir şey almam lazım herhalde, ya da neyse bakarız, yani çiçek falan, şey, bir de yarın akşam Mert'le meeting var saat sekizde, online, ha bir de çamaşırları makineye atmam lazım aslında ya, yani şey, neyse işte bunlar ya, bir de belki unuturum diye söylüyorum hani", "existing": []}
+{"id": "c21", "transcript": "ya ayfonuma yeni kılıf almam lazım", "existing": []}
+{"id": "c22", "transcript": "bana bir çalışma planı yap ya, finallere", "existing": [{"id": "e1", "title": "Fizik finali (13 Ocak)"}, {"id": "e2", "title": "Kalkülüs finali (15 Ocak)"}]}
+{"id": "c23", "transcript": "bir ara pasaportu yenilemem lazım", "existing": []}
+{"id": "c24", "transcript": "şey, laptopa stiker alacağım bir de telefona screen protector, ikisini aynı yerden alırım, Kadıköy'deki teknoloji dükkanından", "existing": []}
