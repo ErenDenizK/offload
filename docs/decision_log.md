@@ -312,3 +312,27 @@ Rejected:
 
 - **Decided — start the visual language now.** The single grey look hides
   hierarchy and makes everything tiring to read.
+
+### 21. Details recovered from dictation 1 (2026-11-28)
+
+The raw dictation is kept verbatim in `docs/eren/`. A second pass found
+these points missing from section 20:
+
+- **The opened thing explains too little.** Its description and context must
+  be richer than a title and a meta line.
+- **While a question menu is shown, tapping the bot lets you give your own
+  answer** by typing or dictating; the menu itself offers ready examples.
+- **Idea — tap the bot to talk, hold the bot to type** (the reverse of the
+  "Bas konuş" variant). Eren doubted it is possible; it is. Worth testing.
+- **GA4 looked clean** even though its purpose was unclear; cleanliness of
+  the opened thing is valued.
+- **The past:** not everything in one place; browse earlier days, split done
+  things by dates or by something smarter.
+- **Rule — every long dictation is archived verbatim** in `docs/eren/` and
+  re-read against the decision log before the next round starts.
+- **Rule — a visual language is the whole atmosphere, not a palette:**
+  feeling, texture as a real material (mist, sand, water were his examples),
+  light and shaders, background, animation, typography with sizes and
+  alignment, and the feeling of every component.
+- **Rule — the lead solves shared problems once** (structure, content,
+  interaction rules) so makers spend their effort only on what differs.

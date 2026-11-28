@@ -25,6 +25,8 @@ Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
 - References are single hints, never a starting point. Do not borrow a
   reference's palette, type or layout. The visual language comes from the
   feelings in `docs/design_brief.md`.
+- Archive every long dictation from Eren verbatim in `docs/eren/` and re-read
+  it against the decision log before starting the next round.
 - Every sketch artifact includes a notes view in Turkish: what is tried, what
   works and what does not, the lead's own ideas, and one question for Eren.
 
