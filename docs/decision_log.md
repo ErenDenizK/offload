@@ -437,3 +437,18 @@ Raw text: `docs/eren/2026-11-28_dictation_4_spread_work.md`.
   test controls,** not design. They looked ugly because they were read as
   part of the component; future boards keep test controls visually outside
   the component.
+
+### 25. Dictation 5 (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_5_minimal_and_overnight.md`.
+
+- **Added — a third visual direction, "Minimal" (monochrome).** The texture
+  is only a simple, single-hue gradient at very high resolution, with
+  colors, light and glints; grain; and a light that reacts to speech and
+  sound rather than merely drifting. It keeps the minimalism of the current
+  neutral system, which Eren also finds beautiful.
+- **Possible outcome — three looks kept:** Minimal, Sakin (from Su) and
+  Neşeli (from Kil). Any of them may still be cut.
+- **Decided — work continues overnight, under control.** No runaway budget;
+  the lead chooses what is worth doing while Eren sleeps and reports in the
+  morning.
