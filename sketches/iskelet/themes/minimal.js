@@ -147,7 +147,7 @@
 .o-menu-head{background:rgba(21,22,31,.9);box-shadow:inset 0 0 0 1px rgba(196,202,255,.1);color:var(--o-fg-2)}
 .o-menu-or{color:var(--o-fg-3)}
 .o-say{color:var(--o-fg)}
-.o-say.is-float{text-shadow:0 1px 14px rgba(8,9,14,.9)}
+.o-say.is-float{text-shadow:0 0 6px rgba(8,9,14,.95),0 1px 16px rgba(8,9,14,.9)}
 
 /* the past pop */
 .o-past-range{color:var(--o-fg-3)}
@@ -300,7 +300,7 @@ void main(){
           const card = root.querySelector('.o-pop .o-pop-card');
           if (card) { const r = ctx.rel(card); if (r.h > 0) c = {x: r.x + r.w / 2, y: r.y + Math.min(r.h, H * .6) * .45, s: Math.max(r.w, Math.min(r.h, H * .6))}; }
           c = c || {x: W / 2, y: H * .3, s: W * .8};
-          a = {x: c.x, y: c.y, r: (c.s || W * .8) * .7, k: .58}; dim = .9; gl0 = .4; bb.k = .07;
+          a = {x: c.x, y: c.y, r: (c.s || W * .8) * .56, k: .74}; dim = .86; gl0 = .4; bb.k = .07;
         } else {
           a = {x: W * .67 + Math.sin(tau * .071) * W * .05 * drift, y: H * .11 + Math.cos(tau * .053) * H * .022 * drift, r: hyp * .32, k: .38 * (1 + Math.sin(tau * .42) * .05 * drift)};
           a.x += ((pointer && pointer.x ? pointer.x / W : .5) - .5) * W * .03;

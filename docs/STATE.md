@@ -26,49 +26,29 @@ every one verbatim in `docs/eren/` and trace its items before planning.
   (publish with `url` set to this link; capabilities db+user).
 - Sketch 01 (old): https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6.
 
-## Running right now (four Opus makers, the agreed maximum)
-Themes for İskelet, each writing `sketches/iskelet/themes/<id>.js`:
-- minimal — agent acb62f81d956a3d2e
-- sicak — agent a927ace3638060312
-- sakin — agent a12fc17ff48240657
-- kil — agent ab5fed023e62ebd50
-They were told (by message) Eren's texture-scale note. When each reports:
-look at its frames, do not start anything else expensive.
+## Running right now (updated after dictations 10–11)
+- Themes minimal (acb62f81d956a3d2e) and sakin (a12fc17ff48240657): still building.
+- Kil (ab5fed023e62ebd50): finished, resumed once for a revision (no window
+  background; stack rows readable). Sıcak: finished. Condensed reports and
+  the merged API-gap list: `sketches/iskelet/reports/themes_round2.md`.
+- Sonnet QA sweep (a28bc505d568ad1a9) → `sketches/iskelet/QA.md`.
+- Self-check trigger trig_01NNnG7FBVT46Dpa6ZLGPrVr; delete when done.
 
-Also running: a Sonnet QA sweep of the skeleton (agent a28bc505d568ad1a9) writing
-`sketches/iskelet/QA.md`. When it reports and the four themes are in, give
-QA.md to ONE maker for a single fix pass on `core.js`/`core.css` (themes
-must keep working), then rebuild and republish.
-
-A self-scheduled check fires at 2026-11-28T23:43Z (trigger
-trig_01NNnG7FBVT46Dpa6ZLGPrVr). Delete it once the night's work is done.
-
-## The rest of tonight's plan (do not go beyond it)
-1. When all four themes are in: `cd sketches/iskelet && python3 build.py`,
-   look at frames of each theme yourself (home light/packed, pop + menu,
-   stage), publish `dist/index.html` to the İskelet link (same file path).
-2. Add theme frames to the whiteboard as new rows (one cheap Sonnet runner,
-   or by hand with the existing capture script) and republish it.
-3. Write the morning report for Eren in Turkish, in chat: what was done,
-   what broke, what waits for him (lead with the first row of
-   `docs/OPEN_FOR_EREN.md`; mention the rest exist).
-4. Commit and push after every step (branch
-   `claude/affectionate-pasteur-sbr1kx`; commit trailer credits both, see
-   `CLAUDE.md`). No pull request yet: there is no `main` to target; asking
-   Eren to allow creating it is open question 1.
-
-## Owed to Eren: the work system, designed by the lead itself
-He asked several times and was not answered properly: design the
-orchestration from your own knowledge and judgment (not by restating his
-remarks), make agents stronger rather than more restricted, and report back.
-`docs/work_system.md` now has measured signals for day 1. Still to do, by
-the lead, as real design work (not a list of his rules): how context is
-packed for each kind of run; what a brief template looks like per model;
-when an unattended critic→revise loop runs and when it stops; how the lead
-keeps its own context small (contact sheets and written visual reports from
-runners instead of reading every frame); what is automated by scripts
-(capture, board, ledger delta, state file); how cost is tracked per stretch.
-Write it as "Work system v2" and tell him what changed and why, in Turkish.
+## Tonight's plan (Eren, dictation 11: the effort now goes into the skeleton)
+1. Themes: no more polishing after the running ones end. Build, make one
+   contact sheet per theme (`node sheet.js`), publish İskelet, add theme
+   rows to the whiteboard. They are material for tomorrow's talk.
+2. Skeleton: ONE Opus maker, one pass on `core.js`/`core.css`/`shell.html`:
+   QA.md + the API gaps + Eren's stage-scroll note + test chips outside the
+   phone (all listed in `reports/themes_round2.md`). Themes must keep
+   working. Then, style-independent, on the base theme only: build what is
+   planned but missing (check `docs/spread_work_model.md`,
+   `docs/research/day_shape/`, `docs/research/past/` against SPEC.md).
+   One maker at a time; no parallel variants.
+3. Morning report in Turkish: what was done, what broke, work system v2 in
+   five lines (what changed, why), what waits for him. First question: may
+   I create `main` so pull requests have a base.
+4. Commit and push after every step.
 
 ## Done tonight (already in the repo)
 Spread-work model draft 2 (`docs/spread_work_model.md`, critiqued) ·

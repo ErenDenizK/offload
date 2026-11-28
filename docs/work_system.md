@@ -114,6 +114,12 @@ ask before polishing) came from exactly that column. The budget line
 stated at the start of a stretch is checked against this file at its end.
 Ceiling unchanged: at most four Opus at once.
 
+**Parallel variants (Eren, dictation 11):** several Opus doing the same
+thing in different ways at once is not the default. Variants are explored
+as cheap first-look frames or one after another, with his eye between.
+General work happens style-independently on the skeleton; themes sit on
+top of it and are material for conversation, not products to finish.
+
 ### 9. What changed against v1, in one glance
 
 | Before | Now | Why |

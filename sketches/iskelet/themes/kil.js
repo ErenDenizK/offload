@@ -2,9 +2,11 @@
    Feeling: joy you can touch, held calmly. A dark table of hand-smoothed clay under afternoon window
    light; on it, calm matte slabs. Clay lives only on what is alive: the bot, the mark under your thumb,
    the menu that speaks to you, the controls you press, today's piece of a spread work.
-   Background meaning: the light is the room's afternoon light. It warms when the bot listens, a cloud
-   passes while it thinks, and where something settles the clay keeps a soft thumbprint that smooths away.
-   The table holds things. Texture is fine and dense, drawn at device pixels, so it reads as material.
+   Background meaning: the table is soft clay with a palm-sized hollow pressed into its top, the cup that
+   holds what you put down. A soft lamp slowly circles it, so the rim's light turns. Listening, the hollow
+   opens and deepens with a breath; thinking, the clay is kneaded and the light dims; on the stage the hollow
+   moves under the words; behind a pop it goes shallow. Where something settles a thumbprint is pressed in
+   and smooths away; where a stack spreads the clay lifts a little. The table holds things. Texture is fine and dense, drawn at device pixels, so it reads as material.
    Motion: press in fast, puff back with one soft overshoot. Springy, calm, never childish.
    Intended iOS faces: SF Pro Rounded (display Bold, text Medium). */
 (function () {
@@ -142,12 +144,19 @@
   transition:box-shadow var(--o-d-stack) var(--o-e-move)}
 .o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
 .o-stack[data-n="2"] .o-stack-title{box-shadow:0 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack:not(.is-open){margin-bottom:8px}
+.o-stack:not(.is-open){margin-bottom:4px}
 .o-stack.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
 .o-stack-name{font-weight:650}
 .o-stack-count{color:var(--o-fg-3);font-weight:600}
 .o-stack-hint{color:var(--o-fg-3)}
-.o-stack-inner{padding-left:10px}
+.o-stack-body{margin:4px 7px 0;border-radius:12px 12px 22px 22px;background:rgba(8,4,14,.2);box-shadow:inset 0 2px 5px rgba(8,4,14,.5),inset 0 -1px 0 rgba(255,240,228,.045)}
+.o-stack-inner{padding:7px 7px 8px;gap:6px}
+/* things inside a stack sit in its tray: a little smaller, a little lower, so they belong to it */
+.o-stack-inner>.o-thing{min-height:46px;border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05),0 1px 1px rgba(8,4,14,.45),0 6px 10px -8px rgba(8,4,14,.7)}
+.o-stack-inner>.o-thing .o-thing-body{padding-top:11px;padding-bottom:11px}
+.o-stack-inner>.o-thing .o-thing-title{font-size:15px}
+.o-stack-inner>.o-thing .o-mark .o-mark-dot{width:19px;height:19px}
+.o-stack-inner>.o-done,.o-stack-inner>.o-dropped{min-height:40px;border-radius:14px}
 .o-stack-chev::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:rgba(8,4,14,.22);box-shadow:${WELL};z-index:-1}
 .o-stack-chev{right:16px}
 /* Teslimler: dated slips piled loosely, offset to the right */
@@ -306,10 +315,10 @@
 `;
 
   /* =====================================================================
-     the background: a dark clay table under afternoon window light
+     the background: a table of soft clay with a hand-pressed hollow that holds what you put down
      ===================================================================== */
   const CACHE = {};
-  // a fine, tileable relief: the tooth of hand-smoothed clay, lit from the window (upper right). Device pixels, 1:1.
+  // a fine, tileable relief: the tooth of hand-smoothed clay, lit from the upper right. Device pixels, 1:1.
   function makeTooth(size) {
     if (CACHE['tooth' + size]) return CACHE['tooth' + size];
     const P = 64, rnd = new Float32Array(P * P);
@@ -351,113 +360,123 @@
     g.putImageData(img, 0, 0);
     return (CACHE.grain = cv);
   }
-  // the window's light: two panes with a mullion between, soft penumbra (drawn once; a shadow does the softening)
-  function makeWindow() {
-    if (CACHE.win) return CACHE.win;
-    const W = 520, H = 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), off = 4000;
-    g.shadowColor = '#fff'; g.shadowBlur = 26; g.shadowOffsetX = off;
-    const pane = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x - off, y, w, h, r) : g.rect(x - off, y, w, h); g.fill(); };
-    pane(52, 44, 196, 212, 14); pane(272, 44, 196, 212, 14);
-    g.shadowColor = 'transparent';
-    g.globalCompositeOperation = 'source-in';
-    const lg = g.createLinearGradient(0, 0, 0, H);
-    lg.addColorStop(0, 'rgba(255,226,202,1)'); lg.addColorStop(.6, 'rgba(255,210,184,.75)'); lg.addColorStop(1, 'rgba(240,190,196,.4)');
-    g.fillStyle = lg; g.fillRect(0, 0, W, H);
-    return (CACHE.win = cv);
+  // the tooth and the grain in one device-pixel layer, centred on mid grey, laid over the table with 'overlay'
+  function makeFine() {
+    if (CACHE.fine) return CACHE.fine;
+    const t = makeTooth(256), N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'); g.drawImage(t, 0, 0);
+    const gr = makeGrain(); g.fillStyle = g.createPattern(gr, 'repeat'); g.globalAlpha = 1; g.fillRect(0, 0, N, N);
+    return (CACHE.fine = cv);
   }
 
   const background = {
     create(layer, ctx) {
       const cv = layer.canvas, g = cv.getContext('2d');
-      let W = 390, H = 780, D = 1, still = null;
-      const tooth = makeTooth(256), grain = makeGrain(), win = makeWindow();
-      const L = {x: .62, y: .1, tx: .62, ty: .1, k: 1, tk: 1, warm: 0, tw: 0};
-      let think = 0, thinkK = 0, listen = 0, listenK = 0;
-      const dents = [];
-      // the still part (table, tooth, grain) at device pixels, redrawn only on resize
-      function bake() {
-        still = document.createElement('canvas'); still.width = Math.round(W * D); still.height = Math.round(H * D);
-        const s = still.getContext('2d'), w = still.width, h = still.height;
-        const bg = s.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#27212d'); bg.addColorStop(.42, '#1d1922'); bg.addColorStop(1, '#15121a');
-        s.fillStyle = bg; s.fillRect(0, 0, w, h);
-        s.globalCompositeOperation = 'overlay'; s.globalAlpha = .13;
-        s.fillStyle = s.createPattern(tooth, 'repeat'); s.fillRect(0, 0, w, h);
-        s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
-        s.fillStyle = s.createPattern(grain, 'repeat'); s.fillRect(0, 0, w, h);
-        // the table falls into shade toward you and around the bot's corner
-        const vg = s.createRadialGradient(w * .5, h * 1.08, 0, w * .5, h * 1.08, h * .62);
-        vg.addColorStop(0, 'rgba(8,4,14,.5)'); vg.addColorStop(1, 'rgba(8,4,14,0)');
-        s.fillStyle = vg; s.fillRect(0, 0, w, h);
+      const S = 4; // the relief is smooth: it is solved on a 4-point grid and drawn up; fine texture is added at device pixels
+      let W = 390, H = 780, D = 1, gw = 0, gh = 0, hf = null, small = null, sg = null, img = null, finePat = null;
+      const fine = makeFine();
+      // the hollow: where it sits, how deep, how wide; the light that rakes across it
+      const P = {cx: .6, cy: .15, tcx: .6, tcy: .15, A: 1, tA: 1, rx: .46, trx: .46, I: 1, tI: 1};
+      let think = 0, thinkK = 0, listen = 0, listenK = 0, phase = 0, wob = 0;
+      const marks = [];
+      function size() {
+        gw = Math.ceil(W / S) + 2; gh = Math.ceil(H / S) + 2;
+        hf = new Float32Array(gw * gh);
+        small = document.createElement('canvas'); small.width = gw; small.height = gh;
+        sg = small.getContext('2d'); img = sg.createImageData(gw, gh);
+        finePat = g.createPattern(fine, 'repeat');
       }
       const target = () => {
         const sc = ctx.scene;
-        if (sc === 'stage') { L.tx = .36; L.ty = .06; L.tk = 1.1; }
-        else if (sc === 'pop' || sc === 'past') { L.tx = .6; L.ty = .08; L.tk = .72; }
-        else { L.tx = .62; L.ty = .1; L.tk = 1; }
+        if (sc === 'stage') { P.tcx = .3; P.tcy = .24; P.tA = 1.15; P.trx = .5; P.tI = 1.05; }
+        else if (sc === 'pop' || sc === 'past') { P.tcx = .6; P.tcy = .13; P.tA = .55; P.trx = .44; P.tI = .7; }
+        else { P.tcx = .6; P.tcy = .15; P.tA = 1; P.trx = .46; P.tI = 1; }
       };
+      function paint(t, dt, p) {
+        const still = ctx.reduced, k = still ? 1 : Math.min(1, dt * 1.5);
+        P.cx += (P.tcx - P.cx) * k; P.cy += (P.tcy - P.cy) * k; P.A += (P.tA - P.A) * k; P.rx += (P.trx - P.rx) * k; P.I += (P.tI - P.I) * k;
+        listenK += (listen - listenK) * (still ? 1 : Math.min(1, dt * 2.2));
+        thinkK += (think - thinkK) * (still ? 1 : Math.min(1, dt * 1.6));
+        // the clay is slowly settling; kneaded faster while the bot thinks
+        if (!still) { phase += dt * (.05 + thinkK * .7); wob += dt * (1 + thinkK * 2.2); }
+        const breath = still ? 0 : Math.sin(t * 2.4) * .12 * listenK;
+        const A = 15 * P.A * (1 + listenK * .45 + breath), rx = W * P.rx * (1 + listenK * .1), ry = H * .19 * (1 + listenK * .08);
+        const cx = P.cx * W + (p.x / W - .5) * 6 + Math.cos(wob) * 5 * thinkK, cy = P.cy * H + Math.sin(wob * 1.3) * 4 * thinkK;
+        // heights: the cupped hollow with its soft rim, palm strokes that smoothed the clay, dents and swells
+        for (let j = 0; j < gh; j++) {
+          const y = (j - 1) * S, fadeY = Math.exp(-Math.pow(y / (H * .62), 2));
+          for (let i = 0; i < gw; i++) {
+            const x = (i - 1) * S, dx = (x - cx) / rx, dy = (y - cy) / ry, q = dx * dx + dy * dy;
+            // a cup pressed by a palm: a smooth bowl, a soft raised rim, slightly uneven like a hand made it
+            const th = Math.atan2(dy, dx), rr = Math.sqrt(q) / (1 + .07 * Math.sin(2 * th + .6) + .04 * Math.sin(3 * th - 1.1));
+            let h = rr < 1 ? -A * (1 - rr * rr) * (1 - rr * rr) : 0;
+            const rim = (rr - 1.03) / .2;
+            h += A * .3 * Math.exp(-rim * rim);
+            // the palm strokes that smoothed the table: long, fine, very shallow
+            const u = x * .93 + y * .37 + 14 * Math.sin(y * .005 + x * .003);
+            h += .14 * Math.sin(u * .33 + phase) * (.6 + .4 * Math.sin(y * .008 + x * .002 + phase * .3)) * fadeY;
+            hf[j * gw + i] = h;
+          }
+        }
+        for (let m = marks.length - 1; m >= 0; m--) {
+          const d = marks[m]; d.t += dt;
+          const inn = Math.min(1, d.t / .16), a = inn * Math.exp(-Math.max(0, d.t - .25) / 1.7) * d.a;
+          if (a < .02 && d.t > .5) { marks.splice(m, 1); continue; }
+          const r2 = d.r * d.r, i0 = Math.max(0, Math.floor((d.x - d.r * 2.4) / S) + 1), i1 = Math.min(gw - 1, Math.ceil((d.x + d.r * 2.4) / S) + 1);
+          const j0 = Math.max(0, Math.floor((d.y - d.r * 2.4) / S) + 1), j1 = Math.min(gh - 1, Math.ceil((d.y + d.r * 2.4) / S) + 1);
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const ex = (i - 1) * S - d.x, ey = (j - 1) * S - d.y, q = (ex * ex + ey * ey) / r2;
+            hf[j * gw + i] += d.depth * a * (-Math.exp(-q) + .45 * Math.exp(-q * .4));
+          }
+        }
+        // light: a soft lamp that slowly circles the hollow, so the rim's lit side turns; warmer when listening, dimmer under a passing thought
+        const az = -.85 + (still ? 0 : Math.sin(t * .045) * .55), el = .62;
+        const Lx = Math.cos(az) * Math.cos(el), Ly = Math.sin(az) * Math.cos(el), Lz = Math.sin(el);
+        const I = Math.max(0, P.I * (1 + listenK * .3 + breath * .6 - thinkK * (.22 + (still ? 0 : Math.sin(t * 1.7) * .06))));
+        const warm = listenK;
+        const data = img.data;
+        for (let j = 0; j < gh; j++) {
+          const y = (j - 1) * S, v = y / H, jm = Math.max(0, j - 1), jp = Math.min(gh - 1, j + 1);
+          // the table: lighter far away under the lamp, falling into shade toward you
+          const br = 39 - 13 * Math.min(1, v / .45) - 8 * Math.max(0, (v - .45) / .55);
+          for (let i = 0; i < gw; i++) {
+            const im = Math.max(0, i - 1), ip = Math.min(gw - 1, i + 1);
+            const hx = (hf[j * gw + ip] - hf[j * gw + im]) / (2 * S), hy = (hf[jp * gw + i] - hf[jm * gw + i]) / (2 * S);
+            const il = 1 / Math.sqrt(hx * hx + hy * hy + 1), sh = ((-hx * Lx - hy * Ly + Lz) * il - Lz) * I;
+            const x = (i - 1) * S, ddx = (x - cx) / (rx * 1.5), ddy = (y - cy) / (ry * 1.9);
+            const pool = Math.exp(-(ddx * ddx + ddy * ddy)) * I; // the lamp's light pooling in the cup
+            const lit = sh * 175, o = (j * gw + i) * 4;
+            data[o] = br + 3 + pool * (24 + warm * 10) + lit * 1.05;
+            data[o + 1] = br - 4 + pool * (16 + warm * 6) + lit * .9;
+            data[o + 2] = br + 6 + pool * (13 + warm * 2) + lit * .8;
+            data[o + 3] = 255;
+          }
+        }
+        sg.putImageData(img, 0, 0);
+        g.setTransform(D, 0, 0, D, 0, 0);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.drawImage(small, -S * 1.5, -S * 1.5, gw * S, gh * S);
+        // the clay's tooth and the film grain, one value per device pixel
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'overlay'; g.globalAlpha = .16;
+        g.fillStyle = finePat; g.fillRect(0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
       return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; bake(); },
+        resize(w, h, dpr) { W = w; H = h; D = dpr; size(); },
         event(type, d) {
           if (type === 'scene' || type === 'stage' || type === 'pop') target();
           if (type === 'listening') listen = d.on ? 1 : 0;
           if (type === 'thinking') think = d.on ? 1 : 0;
-          if ((type === 'settle' || type === 'gather') && d.x != null && !ctx.reduced) {
-            if (dents.length > 7) dents.shift();
-            dents.push({x: d.x, y: d.y, t: 0, r: type === 'settle' ? 46 : 34, a: type === 'settle' ? 1 : .6});
-          }
-          if (ctx.reduced) { L.x = L.tx; L.y = L.ty; L.k = L.tk; listenK = listen; thinkK = think; }
-        },
-        frame(t, dt, p) {
-          if (!still) bake();
-          const k = ctx.reduced ? 1 : Math.min(1, dt * 1.6);
-          L.x += (L.tx + (p.x / W - .5) * .025 - L.x) * k;
-          L.y += (L.ty + (p.y / H - .5) * .012 - L.y) * k;
-          L.k += (L.tk - L.k) * k;
-          listenK += (listen - listenK) * Math.min(1, dt * 2.4 || 1);
-          thinkK += (think - thinkK) * Math.min(1, dt * 1.4 || 1);
-          g.setTransform(1, 0, 0, 1, 0, 0);
-          g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-          g.drawImage(still, 0, 0);
-          g.setTransform(D, 0, 0, D, 0, 0);
-          // light intensity: a slow afternoon drift, warmer when listening, a passing cloud while thinking
-          const drift = ctx.reduced ? 0 : Math.sin(t * .11) * .04 + Math.sin(t * .037 + 1) * .05;
-          const breathe = ctx.reduced ? 0 : Math.sin(t * 2.6) * .06 * listenK;
-          const cloud = thinkK * (.28 + (ctx.reduced ? 0 : Math.sin(t * 1.9) * .08));
-          const I = Math.max(0, L.k * (1 + drift + listenK * .38 + breathe - cloud));
-          // the broad warm pool the window throws into the room
-          const cx = L.x * W, cy = L.y * H, R = Math.max(W, H) * .7;
-          const pool = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-          pool.addColorStop(0, `rgba(255,212,184,${.085 * I})`); pool.addColorStop(.5, `rgba(255,206,180,${.03 * I})`); pool.addColorStop(1, 'rgba(255,206,180,0)');
-          g.globalCompositeOperation = 'screen'; g.fillStyle = pool; g.fillRect(0, 0, W, H);
-          // the window itself, lying slanted on the table
-          const ww = W * 1.02, wh = ww * .56, sway = ctx.reduced ? 0 : Math.sin(t * .05) * .012;
-          g.save();
-          g.translate(cx, cy + H * .06); g.rotate(-.2 + sway); g.transform(1, 0, -.42, 1, 0, 0);
-          g.globalAlpha = Math.min(1, .2 * I); g.drawImage(win, -ww / 2, -wh / 2, ww, wh);
-          g.restore();
-          // a faint lilac bounce from the room, low left
-          const b = g.createRadialGradient(W * .05, H * .78, 0, W * .05, H * .78, W * .9);
-          b.addColorStop(0, 'rgba(200,178,236,.04)'); b.addColorStop(1, 'rgba(200,178,236,0)');
-          g.fillStyle = b; g.fillRect(0, 0, W, H);
-          g.globalAlpha = 1;
-          // thumbprints where things settled; the clay smooths them out
-          g.globalCompositeOperation = 'source-over';
-          for (let i = dents.length - 1; i >= 0; i--) {
-            const m = dents[i]; m.t += dt;
-            const inn = Math.min(1, m.t / .16), out = Math.exp(-Math.max(0, m.t - .3) / 1.6), a = inn * out * m.a;
-            if (a < .01 && m.t > .5) { dents.splice(i, 1); continue; }
-            const r = m.r * (.82 + .18 * inn);
-            const sh = g.createRadialGradient(m.x + r * .22, m.y - r * .2, 0, m.x + r * .1, m.y - r * .1, r);
-            sh.addColorStop(0, `rgba(8,4,14,${.4 * a})`); sh.addColorStop(.6, `rgba(8,4,14,${.14 * a})`); sh.addColorStop(1, 'rgba(8,4,14,0)');
-            g.fillStyle = sh; g.beginPath(); g.ellipse(m.x, m.y, r * 1.1, r * .8, -.3, 0, Math.PI * 2); g.fill();
-            const hl = g.createRadialGradient(m.x - r * .3, m.y + r * .28, 0, m.x - r * .3, m.y + r * .28, r * .7);
-            hl.addColorStop(0, `rgba(255,236,222,${.07 * a})`); hl.addColorStop(1, 'rgba(255,236,222,0)');
-            g.fillStyle = hl; g.beginPath(); g.ellipse(m.x, m.y, r * 1.1, r * .8, -.3, 0, Math.PI * 2); g.fill();
+          if (d && d.x != null && !ctx.reduced && (type === 'settle' || type === 'gather' || type === 'spread')) {
+            if (marks.length > 9) marks.shift();
+            // settle: a thumbprint pressed in; gather: things pressed back into the pile; spread: the clay lifts a little where they come out
+            marks.push({x: d.x, y: d.y, t: 0, r: type === 'settle' ? 26 : 34, depth: type === 'spread' ? -4 : type === 'settle' ? 7 : 4.5, a: 1});
           }
         },
-        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); still = null; }
+        frame(t, dt, p) { if (!hf) size(); paint(t, dt, p); },
+        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); hf = null; }
       };
     }
   };
