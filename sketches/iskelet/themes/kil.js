@@ -44,7 +44,7 @@
     'fs-micro': '11px', 'fs-small': '13.5px', 'fs-body': '16px', 'fs-title': '18px', 'fs-lead': '21px', 'fs-display': '32px', 'fs-lyric': '30px', 'fs-lyric-old': '20px',
     'fw-body': '500', 'fw-strong': '620', 'fw-display': '700', 'lh-body': '1.4', 'lh-tight': '1.12', 'track-display': '-.02em',
     // space: roomy
-    u: '4.5px', gutter: '20px', 'r-thing': '18px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '26px', 'r-join': '6px', 'r-ctl': '999px',
+    u: '4.25px', gutter: '20px', 'r-thing': '18px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '26px', 'r-join': '6px', 'r-ctl': '999px',
     blur: '14px',
     'depth-1': 'inset 0 1px 0 rgba(255,240,228,.06), 0 1px 1px rgba(8,4,14,.45), 0 10px 18px -12px rgba(8,4,14,.8)',
     'depth-2': 'inset 0 1px 0 rgba(255,240,228,.08), 0 2px 3px rgba(8,4,14,.4), 0 34px 64px -20px rgba(8,4,14,.85)',
@@ -66,7 +66,7 @@
   const SLAB = (k = 6) => `linear-gradient(180deg, rgba(255,240,228,.028), rgba(255,240,228,0) 60%), color-mix(in oklab, var(--o-surface) ${100 - k}%, var(--o-c, var(--o-surface)))`;
 
   const css = `
-&{--k-puff:${SP.puff};--k-settle:${SP.settle};--k-press:${SP.press};--k-on:#2c2030;--k-voice:color-mix(in oklab, var(--o-tag-peach) 52%, var(--o-fg));
+&{--k-puff:${SP.puff};--k-settle:${SP.settle};--k-press:${SP.press};--k-on:#2c2030;--k-voice:color-mix(in oklab, var(--o-tag-peach) 52%, var(--o-fg));--k-p1:#3a3440;--k-p2:#2e2934;
   font-feature-settings:"ss01" 0;}
 
 /* ---------- overview ---------- */
@@ -87,7 +87,7 @@
 /* ---------- rows: calm matte slabs, each with its own body and a breath of its colour ---------- */
 .o-thing{background:${SLAB(6)};min-height:54px}
 .o-thing-title{font-weight:600}
-.o-small .o-thing-body{padding:14px 16px 14px 0}
+.o-small .o-thing-body{padding:13px 16px 13px 0}
 .o-share .o-thing-title{font-weight:650;letter-spacing:-.005em}
 .o-share .o-thing-meta{color:var(--o-fg-2)}
 .o-thing.is-passed .o-thing-meta,.o-thing.is-soon .o-thing-meta{color:color-mix(in oklab, var(--o-c) 55%, var(--o-fg-2));font-weight:600}
@@ -110,6 +110,7 @@
 .o-pinned{background:${SLAB(9)};box-shadow:var(--o-depth-1),inset 0 0 0 1px rgba(255,240,228,.03)}
 .o-pinned-title{font-weight:650;color:var(--o-fg-2)}
 .o-pinned .o-share,.o-pinned .o-share.is-quiet{background:none;box-shadow:none}
+.o-pinned>.o-done,.o-pinned>.o-dropped{width:calc(100% - 16px);margin:2px 8px 4px;border-radius:14px}
 .o-band{height:7px;gap:3px}
 .o-band-cell{border-radius:4px;background:rgba(8,4,14,.32);box-shadow:${WELL}}
 .o-band-cell.is-done{background:color-mix(in oklab, var(--o-c) 55%, var(--o-surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
@@ -137,12 +138,12 @@
 
 /* ---------- stacks: slabs laid on slabs ---------- */
 .o-stack-title{background:${SLAB(4)};min-height:58px;
-  box-shadow:var(--o-depth-1),0 7px 0 -3px #25212b,0 13px 0 -7px #201c26;
+  box-shadow:0 9px 0 -4px var(--k-p1),0 17px 0 -9px var(--k-p2),var(--o-depth-1);
   transition:box-shadow var(--o-d-stack) var(--o-e-move)}
-.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:var(--o-depth-1)}
-.o-stack[data-n="2"] .o-stack-title{box-shadow:var(--o-depth-1),0 7px 0 -3px #25212b}
-.o-stack:not(.is-open){margin-bottom:7px}
-.o-stack.is-open:not(.is-gathering)>.o-stack-title{box-shadow:var(--o-depth-1),0 0 0 -3px #25212b,0 0 0 -7px #201c26}
+.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack[data-n="2"] .o-stack-title{box-shadow:0 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack:not(.is-open){margin-bottom:8px}
+.o-stack.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
 .o-stack-name{font-weight:650}
 .o-stack-count{color:var(--o-fg-3);font-weight:600}
 .o-stack-hint{color:var(--o-fg-3)}
@@ -150,8 +151,9 @@
 .o-stack-chev::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:rgba(8,4,14,.22);box-shadow:${WELL};z-index:-1}
 .o-stack-chev{right:16px}
 /* Teslimler: dated slips piled loosely, offset to the right */
-.o-stack-due .o-stack-title{box-shadow:var(--o-depth-1),5px 7px 0 -3px #26222c,10px 13px 0 -7px #211d27}
-.o-stack-due[data-n="2"] .o-stack-title{box-shadow:var(--o-depth-1),5px 7px 0 -3px #26222c}
+.o-stack-due .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),12px 17px 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-due[data-n="2"] .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-due[data-n="1"] .o-stack-title,.o-stack-due.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
 .o-stack-due .o-stack-name{color:color-mix(in oklab, var(--o-tag-butter) 40%, var(--o-fg))}
 /* Bekleyenler: things resting in a hollow of the table, held */
 .o-stack-wait .o-stack-title,.o-stack-wait[data-n] .o-stack-title,.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title{background:rgba(8,4,14,.2);
@@ -173,10 +175,11 @@
 .o-explain-text{color:var(--o-fg-2)}
 
 /* the share bar: later days are hollows, today is a clay piece, done days are pressed flat */
-.o-sharebar{gap:5px}
-.o-sharebar-cell{gap:6px}
+.o-sharebar{gap:4px}
+.o-sharebar-cell{gap:6px;min-width:31px}
+.o-sharebar-cell.is-today{min-width:38px}
 .o-sharebar-cell>i{height:32px;border-radius:12px 12px 11px 13px / 12px 13px 12px 11px;background:rgba(8,4,14,.28);box-shadow:inset 0 2px 3px rgba(8,4,14,.55),0 1px 0 rgba(255,240,228,.06)}
-.o-sharebar-cell>i>em{font-size:12.5px;font-weight:650;color:var(--o-fg-2)}
+.o-sharebar-cell>i>em{font-size:12px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;color:var(--o-fg-2)}
 .o-sharebar-cell.is-today>i{background:radial-gradient(120% 90% at 30% 10%, rgba(255,252,246,.55), rgba(255,252,246,0) 50%),radial-gradient(circle at 70% 100%, rgba(58,26,54,.28), transparent 70%),var(--o-c);
   box-shadow:inset 0 -2px 3px rgba(50,24,48,.26),0 2px 2px rgba(8,4,14,.55),0 6px 8px -3px rgba(8,4,14,.5)}
 .o-sharebar-cell.is-today>i>em{color:var(--k-on)}
@@ -220,18 +223,17 @@
 .o-lyric-line{letter-spacing:-.012em}
 .o-lyric-line.is-current{letter-spacing:-.018em}
 /* caught meaning: a rolled coil of pastel clay under the words; every line's piece closes on itself with round ends */
-.o-block{padding-bottom:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone;--kil-t:.24em;
+.o-block{padding-bottom:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;--kil-t:.3em;
   background:
     radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left calc(100% * var(--kil-p)) bottom .03em / var(--kil-t) var(--kil-t) no-repeat,
-    linear-gradient(180deg, rgba(255,252,246,.45), rgba(255,252,246,0) 55%) left calc(var(--kil-t) * .6) bottom calc(.03em + var(--kil-t) * .45) / calc((100% - var(--kil-t) * 1.2) * var(--kil-p)) calc(var(--kil-t) * .4) no-repeat,
+    linear-gradient(180deg, rgba(255,252,246,.5), rgba(255,252,246,0)) left calc(var(--kil-t) * .7) bottom calc(.03em + var(--kil-t) * .5) / calc((100% - var(--kil-t) * 1.4) * var(--kil-p)) calc(var(--kil-t) * .36) no-repeat,
     linear-gradient(var(--o-c), var(--o-c)) left calc(var(--kil-t) / 2) bottom .03em / calc((100% - var(--kil-t)) * var(--kil-p)) var(--kil-t) no-repeat,
-    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left 0 bottom .03em / var(--kil-t) var(--kil-t) no-repeat,
-    linear-gradient(rgba(8,4,14,.4), rgba(8,4,14,.4)) left calc(var(--kil-t) / 2) bottom -.005em / calc((100% - var(--kil-t)) * var(--kil-p)) calc(var(--kil-t) * .5) no-repeat;
+    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left 0 bottom .03em / var(--kil-t) var(--kil-t) no-repeat;
   --kil-p:0;transition:--kil-p 640ms var(--k-settle), opacity 200ms}
 .o-block:not(.is-caught){background-image:none}
 .o-block.is-caught{--kil-p:1}
-.o-lyric-line:not(.is-current) .o-block.is-caught{opacity:.72}
-.o-ex-said .o-block{--kil-p:1;--kil-t:.2em;opacity:.7}
+.o-lyric-line:not(.is-current) .o-block.is-caught{opacity:.8}
+.o-ex-said .o-block{--kil-p:1;--kil-t:.24em;opacity:.75}
 .o-caret{width:3px;border-radius:2px;background:var(--o-accent)}
 .o-type-hint{color:var(--o-fg-4)}
 
@@ -259,20 +261,20 @@
 .kb-clay{left:3px;right:3px;bottom:2px;height:46px;transform-origin:50% 100%;border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;
   background:radial-gradient(circle at 32% 22%, rgba(255,250,242,.46), rgba(255,250,242,0) 48%),
     radial-gradient(ellipse 70% 50% at 50% 104%, rgba(255,214,190,.3), transparent 70%),
-    radial-gradient(circle at 70% 78%, rgba(122,52,58,.42), rgba(122,52,58,0) 60%),
-    radial-gradient(circle at 46% 40%, #f6c3a8, #f2b498 52%, #d98f78 100%);
-  box-shadow:inset -4px -6px 10px rgba(120,48,52,.28), inset 3px 4px 8px rgba(255,236,222,.4), 0 1px 2px rgba(8,4,14,.3);
+    radial-gradient(circle at 70% 78%, rgba(140,66,44,.4), rgba(140,66,44,0) 60%),
+    radial-gradient(circle at 46% 40%, #f8c9a4, #f3b48e 52%, #db9270 100%);
+  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28), inset 3px 4px 8px rgba(255,236,222,.4), 0 1px 2px rgba(8,4,14,.3);
   animation:kil-breathe 4.4s ease-in-out infinite}
 .kb-print{right:7px;top:14px;width:12px;height:16px;border-radius:50%;transform:rotate(-18deg);background:radial-gradient(closest-side at 46% 40%, rgba(130,56,58,.2), transparent 80%);box-shadow:1px 1px 1px rgba(255,236,222,.16)}
 .kb-face{left:0;right:0;top:20px;height:16px;transform:translate(var(--lx,0px),var(--ly,0px));transition:transform 600ms var(--k-puff)}
 .kb-eyes{inset:0;transform-origin:50% 50%}
-.kb-eye{top:1px;width:6.5px;height:10px;border-radius:50%;background:#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45), 0 1px 0 rgba(255,232,216,.5);
+.kb-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%, rgba(255,246,236,.9) 0 1.1px, transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45), 0 1px 0 rgba(255,232,216,.5);
   transition:height 320ms var(--k-puff), top 320ms var(--k-puff), width 320ms var(--k-puff), border-radius 320ms ease}
-.kb-eye.l{left:18px}.kb-eye.r{right:18px}
-.kb-blush{top:12px;width:9px;height:5px;border-radius:50%;background:rgba(236,140,138,.3);filter:blur(1px);transition:opacity 400ms}
-.kb-blush.l{left:11px}.kb-blush.r{right:11px}
+.kb-eye.l{left:16px}.kb-eye.r{right:16px}
+.kb-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.2);filter:blur(1px);transition:opacity 400ms}
+.kb-blush.l{left:8px}.kb-blush.r{right:8px}
 .kil-bot.is-listen .kb-tilt{transform:rotate(7deg) translateX(1.5px)}
-.kil-bot.is-listen .kb-eye{height:11px;top:0}
+.kil-bot.is-listen .kb-eye{height:12px;top:-1px}
 .kil-bot.is-listen .kb-bob{animation-duration:3.4s}
 .kil-bot.is-listen .kb-sq{animation:kil-hum 1.7s ease-in-out infinite}
 .kil-bot.is-think .kb-clay{animation:kil-knead 1.5s ease-in-out infinite}
@@ -325,8 +327,8 @@
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       // features of a few device pixels: 64, then 32 cells across the tile; slightly smeared sideways like a palm stroke
       const u = x / N, v = y / N;
-      const w = vn(u * 16, v * 16, 16) * .9;
-      H[y * N + x] = vn(u * 64 + w * 2.2, v * 40, 64) * .55 + vn(u * 32 + w, v * 24 + w, 32) * .3 + vn(u * 128, v * 128, 64) * .15;
+      const w = vn(u * 8, v * 8, 8);
+      H[y * N + x] = vn(u * 128, v * 128, 64) * .5 + vn(u * 64 + w * 1.5, v * 48, 64) * .35 + vn(u * 32 + w * 2, v * 32, 32) * .15;
     }
     const cv = document.createElement('canvas'); cv.width = cv.height = N;
     const g = cv.getContext('2d'), img = g.createImageData(N, N), L = [.48, -.58, .66];
@@ -334,7 +336,7 @@
       const xl = (x + N - 1) % N, xr = (x + 1) % N, yu = (y + N - 1) % N, yd = (y + 1) % N;
       const dx = (H[y * N + xr] - H[y * N + xl]) * 3.2, dy = (H[yd * N + x] - H[yu * N + x]) * 3.2;
       const il = 1 / Math.hypot(dx, dy, 1), d = (-dx * L[0] - dy * L[1] + L[2]) * il;
-      const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 340)), i = (y * N + x) * 4;
+      const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230)), i = (y * N + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
     }
     g.putImageData(img, 0, 0);
@@ -380,7 +382,7 @@
         const bg = s.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, '#27212d'); bg.addColorStop(.42, '#1d1922'); bg.addColorStop(1, '#15121a');
         s.fillStyle = bg; s.fillRect(0, 0, w, h);
-        s.globalCompositeOperation = 'overlay'; s.globalAlpha = .34;
+        s.globalCompositeOperation = 'overlay'; s.globalAlpha = .13;
         s.fillStyle = s.createPattern(tooth, 'repeat'); s.fillRect(0, 0, w, h);
         s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
         s.fillStyle = s.createPattern(grain, 'repeat'); s.fillRect(0, 0, w, h);
@@ -620,9 +622,9 @@
       kids.forEach((k, i) => {
         const r = c.rel(k);
         k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.94,.7)`, opacity: .2, offset: .78}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.9,.6)`, opacity: 0}],
-          {duration: d * .9, delay: Math.min(n - 1 - i, 5) * 24, easing: SP.tuck, fill: 'forwards'});
+          {duration: d * .9, delay: Math.min(n - 1 - i, 5) * 18, easing: c.ease('move'), fill: 'forwards'});
       });
-      const total = d * .9 + Math.min(n - 1, 5) * 24;
+      const total = d * .9 + Math.min(n - 1, 5) * 18;
       setTimeout(() => { if (title && stack.classList.contains('is-gathering')) title.animate([{transform: 'scale(1.018,.94)'}, {transform: 'none'}], {duration: 560, easing: SP.puff}); }, total * .8);
       return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: total, easing: c.ease('move'), fill: 'forwards'}));
     },

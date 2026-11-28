@@ -15,8 +15,8 @@
 
   const tokens = {
     // colour: a warm dusk, cream text, pastel tags with a little more life than the default
-    ink: '#191416', fg: '#f7eee4', 'fg-2': 'rgba(247,238,228,.76)', 'fg-3': 'rgba(247,238,228,.56)', 'fg-4': 'rgba(247,238,228,.34)',
-    surface: 'rgba(255,236,222,.07)', 'surface-2': '#281f21', 'surface-3': '#382d2e',
+    ink: '#191416', fg: '#f7eee4', 'fg-2': 'rgba(247,238,228,.76)', 'fg-3': 'rgba(247,238,228,.56)', 'fg-4': 'rgba(247,238,228,.4)',
+    surface: 'rgba(255,236,222,.07)', 'surface-2': '#2a2025', 'surface-3': '#3a2d32',
     line: 'rgba(255,236,222,.08)', 'line-2': 'rgba(255,236,222,.17)', scrim: 'rgba(22,14,16,.42)', accent: '#fbe7c6',
     'tag-sand': '#e2c9a0', 'tag-peach': '#f0ab8e', 'tag-sage': '#a9cf9f', 'tag-butter': '#f1d98a', 'tag-sky': '#9fc0ea', 'tag-lilac': '#c4b0e6',
     // type: soft rounded, heavy display against a calm body
@@ -31,7 +31,7 @@
     'depth-3': '0 14px 30px -12px rgba(6,2,4,.6)',
     'hl-h': '.11em',
     // motion: unhurried and soft, with one small warm bounce where something lands
-    'd-quick': '260ms', 'd-pop': '360ms', 'd-stack': '400ms', 'd-travel': '660ms', 'd-word': '260ms', 'd-think': '1600ms',
+    'd-quick': '260ms', 'd-pop': '360ms', 'd-stack': '400ms', 'd-travel': '660ms', 'd-word': '230ms', 'd-think': '1600ms',
     'e-move': 'cubic-bezier(.3,.75,.2,1)', 'e-enter': 'cubic-bezier(.22,.85,.25,1)', 'e-exit': 'cubic-bezier(.5,0,.75,.3)', 'e-spring': 'cubic-bezier(.34,1.5,.55,1)',
     'bot-size': '56px'
   };
@@ -60,7 +60,7 @@
 .o-rail-row.is-free .o-rail-text{color:var(--o-tag-sage)}
 
 /* ---------- a thing: a soft raised plate; its own colour glows in from the mark like light ---------- */
-.o-thing{min-height:52px;background:
+.o-thing{min-height:50px;background:
   radial-gradient(170px 80px at 0 50%,color-mix(in oklab,var(--o-c) 25%,transparent),transparent 74%),
   linear-gradient(180deg,rgba(255,238,224,.082),rgba(255,236,222,.056))}
 .o-thing-body{padding-top:13px;padding-bottom:13px}
@@ -108,21 +108,19 @@
 /* dropped: no plate at all, a soft dash, the name let go */
 .o-dropped{min-height:40px;background:transparent}
 .o-dropped>.o-mark-dot{width:13px;height:2.5px;margin:0 17px 0 16px;border-radius:2px;background:rgba(255,236,222,.3)}
-.o-dropped .o-done-title{color:var(--o-fg-4);font-weight:480}
-.o-dropped .o-done-note{color:var(--o-fg-4);font-style:italic}
+.o-dropped .o-done-title{color:var(--o-fg-3);font-weight:460}
+.o-dropped .o-done-note{color:var(--o-fg-3);font-style:italic;font-weight:460}
 .o-pinned .o-done{background:transparent}
 
 /* ---------- the stack: a plate with paper-thin plates under it and a little pile of the colours inside ---------- */
-.o-stack-title{-sk-dots:radial-gradient(circle at 23px 50%,var(--sk-c1) 0 5px,var(--sk-r1) 5px 7px,transparent 7.5px),
+.o-stack-title{--sk-dots:radial-gradient(circle at 23px 50%,var(--sk-c1) 0 5px,var(--sk-r1) 5px 7px,transparent 7.5px),
     radial-gradient(circle at 31px 50%,var(--sk-c2) 0 5px,var(--sk-r2) 5px 7px,transparent 7.5px),
-    radial-gradient(circle at 39px 50%,var(--sk-c3) 0 5px,var(--sk-r3) 5px 7px,transparent 7.5px);min-height:58px;padding-left:58px;
+    radial-gradient(circle at 39px 50%,var(--sk-c3) 0 5px,var(--sk-r3) 5px 7px,transparent 7.5px);min-height:56px;padding-left:56px;
   background:
     var(--sk-dots),
     linear-gradient(180deg,rgba(255,238,224,.082),rgba(255,236,222,.056));
   box-shadow:0 8px 0 -4px var(--sk-plate),0 15px 0 -9px var(--sk-plate-2),var(--o-depth-1);
   transition:box-shadow var(--o-d-stack) var(--o-e-move),background-color var(--o-d-quick)}
-.o-stack[data-n="2"] .o-stack-title{padding-left:50px}
-.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{padding-left:42px}
 .o-stack[data-n="2"] .o-stack-title{box-shadow:0 8px 0 -4px var(--sk-plate),0 0 0 0 transparent,var(--o-depth-1)}
 .o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--o-depth-1)}
 .o-stack.is-open:not(.is-gathering) .o-stack-title{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--o-depth-1)}
@@ -149,8 +147,8 @@ ${pile}
 
 /* ---------- the opened thing ---------- */
 .o-pop-card{background:
-  radial-gradient(340px 170px at 0 0,color-mix(in oklab,var(--o-c) 14%,transparent),transparent 72%),
-  linear-gradient(180deg,#2c2224,#251d1f)}
+  radial-gradient(360px 190px at 0 0,color-mix(in oklab,var(--o-c) 19%,transparent),transparent 72%),
+  linear-gradient(180deg,#2e2328,#261e23)}
 .o-pop-close{color:var(--o-fg-3);background:rgba(255,236,222,.06)}
 .o-pop-kind{color:var(--o-fg-3);font-weight:650}
 .o-pop-kind::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--o-c);vertical-align:.02em}
@@ -175,9 +173,9 @@ ${pile}
 .o-say.is-float{font-weight:640;text-shadow:0 1px 14px rgba(20,10,12,.9),0 0 3px rgba(20,10,12,.6)}
 /* the menu: one warm bubble, parts as wide as the bot's column, flat joins inside */
 .o-menu{max-width:320px;gap:2px;filter:drop-shadow(0 14px 26px rgba(8,3,6,.42))}
-.o-menu-part{min-height:52px;padding:0 20px;font-size:var(--o-fs-body);font-weight:660;background:linear-gradient(180deg,#3c3032,#362b2d);box-shadow:inset 0 1px 0 rgba(255,240,225,.05)}
+.o-menu-part{min-height:52px;padding:0 20px;font-size:var(--o-fs-body);font-weight:660;background:linear-gradient(180deg,#403237,#3a2d32);box-shadow:inset 0 1px 0 rgba(255,240,225,.05)}
 .o-menu>:first-child{border-top-left-radius:8px}
-.o-menu-head{min-height:40px;background:#2a2123;box-shadow:inset 0 0 0 1.25px #3d3133;color:var(--o-fg-2);font-weight:600}
+.o-menu-head{min-height:40px;background:#2b2126;box-shadow:inset 0 0 0 1.25px #413338;color:var(--o-fg-2);font-weight:600}
 .o-menu-part.is-chosen{background:var(--o-accent);color:#2a1f20;box-shadow:0 6px 18px -6px rgba(251,215,160,.35)}
 .o-menu-or{color:var(--o-fg-3);font-weight:560}
 /* the past pop */
@@ -191,7 +189,7 @@ ${pile}
 .o-lyric-line.is-current{letter-spacing:-.018em}
 /* caught meaning: a soft pastel light behind the block that closes, round, on every line */
 .o-block{padding:0 .12em;margin:0 -.12em;border-radius:.34em;
-  background:linear-gradient(180deg,color-mix(in oklab,var(--o-c,var(--o-fg)) 10%,transparent),color-mix(in oklab,var(--o-c,var(--o-fg)) 30%,transparent)) 0 0/0% 100% no-repeat}
+  background:linear-gradient(180deg,transparent 34%,color-mix(in oklab,var(--o-c,var(--o-fg)) 16%,transparent) 58%,color-mix(in oklab,var(--o-c,var(--o-fg)) 38%,transparent)) 0 0/0% 100% no-repeat}
 .o-block.is-caught{background-size:100% 100%}
 .o-ex-said .o-block{background-size:100% 100%}
 .o-stage .o-stage-say{font-weight:640}
@@ -216,7 +214,7 @@ ${pile}
 .sk-bot .halo{fill:url(#sicak-halo);transform-box:view-box;transform-origin:28px 30px;transform:scale(.7);opacity:.45;transition:opacity .6s,transform .7s var(--o-e-move)}
 .sk-bot .body{fill:url(#sicak-body)}
 .sk-bot .rim{fill:none;stroke:rgba(255,250,236,.55);stroke-width:1.2;stroke-linecap:round}
-.sk-bot .cheek{fill:#f19a86;opacity:.42;transition:opacity .4s}
+.sk-bot .cheek{fill:#f19a86;opacity:.3;transition:opacity .4s}
 .sk-bot .face{transform:translate(var(--lx),var(--ly));transition:transform .5s var(--o-e-move)}
 .sk-bot .eyes{transform-box:view-box;transform-origin:28px 26px;animation:sicak-blink 6.4s infinite}
 .sk-bot .eye{fill:#2e1f1f;transform-box:fill-box;transform-origin:center;transition:transform .35s var(--o-e-spring),opacity .2s}
@@ -253,7 +251,7 @@ ${pile}
 .sk-bot.is-nod .bob{animation:sicak-nod .5s var(--o-e-move)}
 .sk-bot.is-nod .eye,.sk-bot.is-nod .glint{opacity:0}
 .sk-bot.is-nod .happy{opacity:1}
-.sk-bot.is-nod .cheek{opacity:.7}
+.sk-bot.is-nod .cheek{opacity:.55}
 @keyframes sicak-bob{50%{transform:translateY(-2px) rotate(-2deg)}}
 @keyframes sicak-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
 @keyframes sicak-breathe{50%{transform:scale(1.13);opacity:.62}}
@@ -275,7 +273,7 @@ ${pile}
       let W = 390, H = 780, D = 1, grain = null, panes = null, PW = 0, PH = 0;
       const hour = new Date().getHours();
       const night = hour >= 21 || hour < 6 ? 1 : 0;           // late: the same room, a little dimmer and rosier
-      const L = {k: 1, tk: 1, x: 0, tx: 0, y: 0, ty: 0, still: 0, tstill: 0, wind: 0, lean: 0, tlean: 0};
+      const L = {pk: 1, tpk: 1, k: 1, tk: 1, x: 0, tx: 0, y: 0, ty: 0, still: 0, tstill: 0, wind: 0, lean: 0, tlean: 0};
       const motes = [], puffs = [], glows = [];
       let seed = 7;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -295,7 +293,7 @@ ${pile}
           img.data[i] = v; img.data[i + 1] = v * .94; img.data[i + 2] = v * .88; img.data[i + 3] = Math.random() < .5 ? 0 : 11;
         }
         c.putImageData(img, 0, 0);
-        grain = g.createPattern(n, 'repeat');
+        grain = n;
       }
       // the light itself (the shaft and the four panes) is softened once into an offscreen canvas at half
       // resolution; shadow-blur gives soft edges everywhere, and each frame only draws the image with an alpha
@@ -319,6 +317,16 @@ ${pile}
           }
         });
       }
+      // the wall and its grain at device resolution: one blit per frame
+      let room = null;
+      function makeRoom() {
+        room = document.createElement('canvas'); room.width = cv.width || Math.round(W * D); room.height = cv.height || Math.round(H * D);
+        const c = room.getContext('2d');
+        const bg = c.createLinearGradient(0, 0, 0, room.height);
+        bg.addColorStop(0, night ? '#271a22' : '#2c1b20'); bg.addColorStop(.3, '#22161c'); bg.addColorStop(.62, '#1a131b'); bg.addColorStop(1, '#14111b');
+        c.fillStyle = bg; c.fillRect(0, 0, room.width, room.height);
+        c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, room.width, room.height);
+      }
       function seedMotes() {
         motes.length = 0;
         for (let i = 0; i < 46; i++) motes.push({u: rnd(), v: rnd(), z: .35 + rnd() * .65, ph: rnd() * 6.28, sp: .4 + rnd() * .6});
@@ -334,13 +342,13 @@ ${pile}
       }
       let ready = false;
       return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; geometry(); makePanes(); ready = true; },
+        resize(w, h, dpr) { W = w; H = h; D = dpr; geometry(); makePanes(); room = null; ready = true; },
         event(type, d) {
           if (type === 'listening') { L.tk = d.on ? 1.45 : 1; L.tlean = d.on ? 1 : 0; }
           if (type === 'thinking') L.tstill = d.on ? 1 : 0;
           if (type === 'pop') L.tk = d.open ? .62 : 1;
-          if (type === 'stage') { L.tx = d.open ? -W * .08 : 0; L.ty = d.open ? H * .04 : 0; L.tk = d.open ? 1.12 : 1; if (!d.open) { L.tlean = 0; L.tstill = 0; } }
-          if (type === 'scene' && d.to === 'home') { L.tk = 1; L.tx = 0; L.ty = 0; }
+          if (type === 'stage') { L.tpk = d.open ? .5 : 1; L.tx = d.open ? W * .06 : 0; L.ty = d.open ? -H * .05 : 0; L.tk = d.open ? 1.12 : 1; if (!d.open) { L.tlean = 0; L.tstill = 0; } }
+          if (type === 'scene' && d.to === 'home') { L.tk = 1; L.tpk = 1; L.tx = 0; L.ty = 0; }
           if ((type === 'spread' || type === 'gather')) L.wind += type === 'spread' ? .9 : -.9;
           if (type === 'settle' && d.x != null) {
             if (glows.length < 5) glows.push({x: d.x, y: d.y, t: 0});
@@ -351,19 +359,19 @@ ${pile}
           if (!ready) { geometry(); makePanes(); ready = true; }
           const still = ctx.reduced;
           const k = still ? 1 : Math.min(1, dt * 1.8);
-          L.k += (L.tk - L.k) * k; L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k;
+          L.k += (L.tk - L.k) * k; L.pk += (L.tpk - L.pk) * k; L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k;
           L.still += (L.tstill - L.still) * k; L.lean += (L.tlean - L.lean) * k;
           L.wind *= still ? 0 : Math.max(0, 1 - dt * 1.4);
           const dim = night ? .82 : 1;
           g.setTransform(D, 0, 0, D, 0, 0);
-          // the room: warm wall above, a violet dusk shade below
-          const bg = g.createLinearGradient(0, 0, 0, H);
-          bg.addColorStop(0, night ? '#271a22' : '#2c1b20'); bg.addColorStop(.3, '#22161c'); bg.addColorStop(.62, '#1a131b'); bg.addColorStop(1, '#14111b');
-          g.fillStyle = bg; g.fillRect(0, 0, W, H);
+          // the room (warm wall above, a violet dusk shade below) with its fine grain, cached once per size
+          if (!room) makeRoom();
+          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(room, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
           // a slow cloud passing the sun: the light breathes over ~23 s, gently
           const cloud = still ? 1 : .9 + .1 * Math.sin(t * .27) * Math.sin(t * .11 + 1);
           const think = 1 + L.still * .12 * Math.sin(t * 2.4);
           const K = L.k * cloud * think * dim;
+          const home = layer.root.querySelector('.o-home'), sc = home ? Math.min(1, home.scrollTop / 520) : 0;
           const px = (p.x / W - .5) * 6, cx = B.cx + L.x + px, cy = B.cy + L.y;
           // the warm wash of the low sun around the panes
           const wr = Math.max(W, H) * .62;
@@ -376,7 +384,7 @@ ${pile}
           // the shaft from the window off-screen to the panes
           g.save();
           g.globalCompositeOperation = 'lighter';
-          if (panes) { g.globalAlpha = Math.min(1, .34 * K); g.drawImage(panes, -M + L.x + px, -M + L.y, PW / S, PH / S); g.globalAlpha = 1; }
+          if (panes) { g.globalAlpha = Math.min(1, .34 * K * L.pk * (1 - sc * .5)); g.drawImage(panes, -M + L.x + px, -M + L.y, PW / S, PH / S); g.globalAlpha = 1; }
           // dust in the beam: slow, lit only where the light is
           const sp = still ? 0 : (1 - L.still * .75) * (1 + L.lean * .6);
           for (const m of motes) {
@@ -408,9 +416,6 @@ ${pile}
             g.fillStyle = `rgba(255,232,200,${.5 * Math.sin(Math.min(1, q * 4) * Math.PI / 2) * (1 - q)})`;
             g.beginPath(); g.arc(m.x, m.y, m.r, 0, 6.283); g.fill();
           }
-          // fine quiet grain, at device resolution so it stays sharp
-          g.setTransform(1, 0, 0, 1, 0, 0);
-          g.fillStyle = grain; g.fillRect(0, 0, cv.width, cv.height);
         },
         destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); motes.length = puffs.length = glows.length = 0; }
       };

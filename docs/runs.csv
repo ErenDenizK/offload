@@ -1,0 +1,13 @@
+date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
+2026-11-28,maker,opus,workbench shell+kit,292,32,worked,no (surface abandoned)
+2026-11-28,maker,opus,prototypes grouping/touch/talk (x3),810,90,9 variants,parts
+2026-11-28,maker,opus,spread-work board,246,28,5 directions,fed model
+2026-11-28,maker,opus,whiteboard,209,19,review surface,yes
+2026-11-28,maker,opus,skeleton,435,53,merged structure,pending
+2026-11-28,thinker,opus,past + day shape (x2),247,4,merged answers,pending
+2026-11-28,thinker,opus,spread-work proposals (x3),330,5,merged model,pending
+2026-11-28,critic,opus,spread-work model,109,2,7 holes found,pending
+2026-11-28,auditor,sonnet,ledger,200,6,273 items; 6 recovered,yes
+2026-11-28,runner,sonnet+haiku,capture test,278,4,21/24 pass,pending
+2026-11-28,maker,opus,theme sicak,261,23,all checks pass,pending
+2026-11-28,maker,opus,theme kil,290,23,all checks pass,pending

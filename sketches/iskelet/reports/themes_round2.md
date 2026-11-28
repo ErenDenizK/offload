@@ -1,0 +1,45 @@
+# Themes on the skeleton — maker reports, condensed by the lead
+
+Full frames: `sketches/iskelet/.shots/<id>/` (not committed).
+
+## Sıcak (261k tokens, 23 min)
+Feeling: warm evening light in a room; window light on the wall, dust in
+the beam. Rose-umber to violet base; sand, peach, sage, butter, sky,
+lilac. Rounded type. Bot: a small bun of evening light.
+Quiet forms: no-date = outline only; done = flat tinted plate, filled
+mark; closed share = half-full mark; dropped = no plate, dash, italic.
+Stacks show a pile of the colours inside; Teslimler solid butter plate,
+Bekleyenler outline.
+Choice parts: full width (one object; the only buttons; generous).
+Checks: all pass; packed home 2.07 screens (limit 2.1).
+Weakest (maker's own words): the pop scene is uniform warm grey-brown;
+window panes soft and blocky up close; bot at the edge of cute.
+
+## Kil (290k tokens, 23 min)
+Clay only on what is alive (bot, mark, menu, stage controls, today's
+piece). Background: dark plum table, fine tooth, afternoon window light
+with a mullion; settled things leave a thumbprint that smooths away.
+Quiet forms: no-date = hairline outline; done = imprint with pressed
+well and check; closed share = imprint with half-filled well; dropped =
+short groove only.
+Stacks: Teslimler offset plates; Bekleyenler a recessed hollow.
+Choice parts: full width, 54 px, cut pieces of one cream bar.
+Checks: all pass; packed home 2.09 screens (spacing unit tightened).
+Weakest: window light reads as a literal window; rows inside an open
+stack look like top-level rows (10 px indent only); height at the limit.
+
+## Not verifiable in the container (both)
+Real rounded type (only Inter here), real fps, iOS Safari rendering.
+
+## API gaps (for ONE batched fix pass on core, with QA.md)
+1. Stacks carry no colour of their items (`--o-c` list on `.o-stack`).
+   Sıcak reads children with `:has()` on inline styles (fragile).
+2. Background painter gets no scroll position.
+3. No voice "level" event while listening.
+4. No theme-owned notes text (CLAUDE.md asks for a Turkish notes view).
+5. Bot gets no pointer/press input; no size helper.
+6. No way to register CSS properties from a theme (Kil calls
+   `CSS.registerProperty` globally).
+7. Both themes built a window-light background: too similar. Lead's
+   call: Kil keeps the table and thumbprints and loses the literal
+   window; Sıcak keeps the room light.

@@ -3,6 +3,129 @@
 How Offload gets built. This file is kept short on purpose and changes only
 when a measured signal says it should.
 
+## Work system v2 (designed by the lead, 2026-11-28 night)
+
+Day 1 showed where the system really leaks. It is not the makers' skill.
+It leaks at four joints: (a) between Eren's words and a brief, (b) between
+a maker's work and the lead's eyes, (c) between parallel makers who meet
+the same gap, and (d) in the lead's own context, which filled up and had
+to be compacted in the middle of a night's work. v2 is built around those
+four joints. Everything below is a decision of the lead; change it only
+when a measured signal says so.
+
+### 1. The lead's context is the scarcest resource
+
+A maker's context is thrown away after its run; the lead's has to last the
+whole project. So nothing large flows *into* the lead that a file can hold.
+
+- **Reports are two-layer.** An agent writes its full report to a file next
+  to its work (`REPORT.md` or `reports/<id>.md`) and hands back at most
+  ~150 words: verdict, what failed, what it needs from the lead, where the
+  frames are. Day 1 hand-backs ran 700–900 words each; four at once is a
+  tenth of a compaction.
+- **One image per piece.** Every build ends by producing a *contact sheet*
+  (one JPEG, the fixed set of key frames in a grid). The lead reviews the
+  sheet, and opens single frames only where the sheet shows a doubt.
+- **State is on disk, always.** `docs/STATE.md` is rewritten at every
+  step (what runs, what is next, what is owed). A compaction or a stray
+  stop then costs minutes, not the thread.
+- **The lead reads Eren raw, everything else distilled.** His words are
+  never summarized for the lead; agents' words always are.
+
+### 2. Context packs: makers stop re-reading the project
+
+Each maker spent 100k+ tokens re-deriving what is decided. For each round
+the lead writes one **pack** (`<work folder>/PACK.md`, like `THEMES.md`
+tonight): the feeling, the question, what is decided, what is rejected and
+why, Eren's exact sentences that judge this work (quoted, with file
+references), the files that may be touched, the check command, the report
+format. A brief is then three lines: role, pack, your piece. The pack is
+the single place a mid-round correction is written, so every maker and
+every later critic sees the same truth.
+
+### 3. Eren's eye, written down
+
+The lead's reviews missed things Eren saw at once. `docs/eren/EYE.md`
+collects his recurring judgments as concrete tests (things separate
+clearly; no flag repeated on every thing; texture quiet and fine; no fake
+glass; one meaning per gesture; test controls outside; …). It is grown
+from the ledger after each of his reviews. Critics and the lead's own
+review run against it. It is a checklist of *his* taste, not a style
+guide: it says what he rejects, never what to draw.
+
+### 4. Briefs by model (strengthen, do not restrict)
+
+- **Opus maker:** goal, feeling, pack, boundaries, check. No path, no
+  step list. Ask for its own decision on every open point and the reason.
+  Ask for "the weakest part, honestly": that line was the most useful
+  sentence in every report tonight.
+- **Opus thinker / critic:** one question; the material; Eren's words. The
+  critic never sees the maker's rationale, only the thing and `EYE.md`,
+  so it judges what a tired user would see.
+- **Sonnet (auditor, QA, runner):** exact inputs, exact outputs, steps,
+  the file to write, what not to touch, and a worked example of one output
+  row. Sonnet does well what is specified and guesses badly what is not.
+- **Haiku:** one transformation, one schema, examples. Never judgment.
+- **The lead itself** makes a piece when taste is the whole point and a
+  brief would lose it, and always merges.
+
+### 5. The unattended loop (how work improves while Eren sleeps)
+
+    maker builds → contact sheet → critic (EYE.md + frames, no rationale)
+      → blocking items? → the SAME maker is resumed with the list → sheet
+      → lead looks
+
+- At most **two** critic passes per piece. After the second, what remains
+  goes into the report as known weaknesses; the loop does not chase
+  perfection without Eren's eye.
+- The critic sorts findings: *blocking* (breaks a rule in EYE.md or the
+  spec, unreadable, broken) and *taste* (arguable). Only blocking items
+  go back to the maker. Taste items wait for Eren; deciding them for him
+  is how the borrowed look happened.
+- Resume, never respawn: the maker that built it holds 250k tokens of
+  context that a new one would pay for again.
+- A critic costs ~110k tokens, a rebuild ~250k+. The loop is worth it
+  only for pieces Eren will actually look at next.
+
+### 6. Shared gaps are batched, never patched in parallel
+
+Tonight two themes independently met the same holes in the theme API
+(a stack has no colour, the background gets no scroll position, no voice
+level, no per-theme notes). Rule: a maker never edits a shared file; it
+works around the gap and lists it under "API gaps" in its report. After
+the round the lead merges all gap lists and QA findings into **one** fix
+pass by **one** maker on the shared files, then every piece is re-checked
+by script. Shared checks live in the shared folder and take the piece as
+a parameter (`shoot.js --theme <id>`), so makers do not fork the checker.
+
+### 7. What scripts do, so no model has to
+
+Build (`build.py`), capture and assertions (`shoot.js`), contact sheets
+(`sheet.js`), the whiteboard (`whiteboard/build.py`), the run log below.
+Anything done by hand twice becomes a script the third time. Scripts are
+the memory that survives every compaction.
+
+### 8. Cost is logged, per run
+
+`docs/runs.csv`: date, role, model, piece, tokens, minutes, outcome, and
+later whether the result was **kept by Eren**. Tokens per kept result is
+the number the system is tuned on; day 1's lesson (text before builds,
+ask before polishing) came from exactly that column. The budget line
+stated at the start of a stretch is checked against this file at its end.
+Ceiling unchanged: at most four Opus at once.
+
+### 9. What changed against v1, in one glance
+
+| Before | Now | Why |
+|---|---|---|
+| Long hand-backs into the lead | File report + 150-word verdict | The lead's context ran out |
+| Lead reads many frames | One contact sheet per piece | Same |
+| Makers read the whole project | One pack per round | 100k+ tokens saved per maker, one truth |
+| Lead reviews by feel | `EYE.md` tests + critic | Eren caught what the lead missed |
+| Critic used for models only | Critic → same maker, max two passes, blocking only | Quality without deciding taste for him |
+| Makers work around gaps silently | "API gaps" list → one batched fix | Parallel makers met the same hole |
+| Costs remembered | `runs.csv`, tokens per kept result | Tune on what Eren keeps |
+
 ## Stages
 
 1. **Sketch (browser).** Fast, divergent studies of interaction logic, layout,
@@ -28,7 +151,7 @@ Smallest team that works. A role is added only when a recurring job exists.
 Every agent brief states: the feeling the work serves, the question it
 answers, what is already ruled out, and how the result will be checked.
 
-## Orchestration (from sketch round 4)
+## History: orchestration v0 (sketch round 4, superseded)
 
 The lead no longer writes prototype code. The lead writes the product logic
 (`docs/product_logic.md`), decides which question each prototype answers and
@@ -45,7 +168,7 @@ which variants it compares, briefs the makers, and reviews their frames.
 - Eren answers questions inside the artifact; the lead reads them from the
   artifact's data store at the start of the next round.
 
-## Orchestration playbook (from 2026-11-28 night)
+## Orchestration playbook v1 (still valid where v2 is silent)
 
 **The lead (Fable) does:** understand Eren; decide what question each piece
 of work answers; write the shared systems first (structure spec, contracts,

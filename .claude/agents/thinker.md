@@ -19,3 +19,9 @@ Write one file, at most 900 words: the answer (concrete, Turkish UI copy
 where copy matters), why not the others, hard cases, the two weakest
 points, and one question for the owner only if a real decision is his.
 No hedging and no menu of options.
+
+Reporting (work system v2): write your full report to the file the brief
+names (default: `REPORT.md` or `reports/<piece>.md` next to your work).
+Hand back at most 150 words: the verdict, what failed or is weakest, what
+you need from the lead (including any gap in a shared system, which you
+work around and never patch), and where the frames or files are.

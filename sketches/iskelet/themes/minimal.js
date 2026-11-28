@@ -18,7 +18,7 @@
     // colour: one hue (blue-violet dusk), pearl text; the tags are the only other colour, kept quiet
     ink: '#0b0c12', fg: '#eeecf3', 'fg-2': 'rgba(234,233,246,.72)', 'fg-3': 'rgba(228,228,244,.52)', 'fg-4': 'rgba(224,224,242,.32)',
     surface: 'rgba(196,202,255,.052)', 'surface-2': '#15161f', 'surface-3': '#21232f',
-    line: 'rgba(196,202,255,.08)', 'line-2': 'rgba(196,202,255,.16)', scrim: 'rgba(7,8,13,.46)', accent: '#c3c9f6',
+    line: 'rgba(196,202,255,.08)', 'line-2': 'rgba(196,202,255,.16)', scrim: 'rgba(7,8,13,.36)', accent: '#c3c9f6',
     'tag-sand': '#cfc2a8', 'tag-peach': '#d8ae9f', 'tag-sage': '#a7c0ad', 'tag-butter': '#d6cda1', 'tag-sky': '#a2b6e0', 'tag-lilac': '#bcb0e0',
     // type: one family, a precise scale, display a touch lighter and tighter than the base
     'font-ui': '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif',
@@ -98,6 +98,7 @@
 .o-pinned-meta{color:var(--o-fg-3)}
 .o-band{height:3px;gap:3px}
 .o-band-cell{border-radius:2px;background:rgba(196,202,255,.13)}
+.o-band-cell.is-done{background:var(--o-c)}
 .o-band-cell.is-today{background:rgba(195,201,246,.3);box-shadow:0 0 0 1px rgba(195,201,246,.55),0 0 8px rgba(195,201,246,.35)}
 .o-pinned.is-quiet .o-pinned-title{color:var(--o-fg-2)}
 
@@ -130,6 +131,7 @@
 .o-explain-label{color:var(--o-fg-3)}
 .o-explain-text{color:var(--o-fg-2)}
 .o-sharebar-cell>i{background:rgba(196,202,255,.08);border-radius:8px}
+.o-sharebar-cell.is-done>i{background:var(--o-c)}
 .o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px rgba(195,201,246,.6),0 0 12px -2px rgba(195,201,246,.3)}
 .o-sharebar-cell.is-today>u{color:var(--o-accent)}
 .o-steps-label{color:var(--o-fg-3)}
@@ -218,28 +220,27 @@
   /* ---------------- the light ---------------- */
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `precision highp float;
-uniform vec2 R;uniform float D;uniform float T;uniform vec4 A;uniform vec4 B;uniform vec3 S;uniform vec4 P[6];
+uniform vec2 R;uniform float D;uniform vec4 A;uniform vec4 B;uniform vec4 C;uniform vec3 S;uniform vec4 P[6];uniform vec4 W;uniform vec3 G;uniform vec4 GP;uniform vec2 GQ;uniform float N;
 float h21(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
-float lf(vec2 p,vec4 L,float w){vec2 d=p-L.xy;float a=atan(d.y,d.x);
-  float r=L.z*(1.+w*(.07*sin(a*2.+T*.13)+.045*sin(a*3.-T*.09+1.3)));float q=dot(d,d)/(r*r);
+float lf(vec2 p,vec4 L,float w){vec2 d=p-L.xy;float dd=dot(d,d);vec2 u=d*inversesqrt(dd+1.);
+  float c2=u.x*u.x-u.y*u.y,s2=2.*u.x*u.y,c3=u.x*(4.*u.x*u.x-3.),s3=u.y*(3.-4.*u.y*u.y);
+  float r=L.z*(1.+w*(.07*(s2*W.x+c2*W.y)+.045*(s3*W.z+c3*W.w)));float q=dd/(r*r);
   return L.w*(.68*exp(-q*2.2)+.32/(1.+q*2.6));}
+float gl1(vec2 p,vec2 c,float tw){vec2 d=p-c;return (exp(-dot(d,d)/3.)+.35*exp(-(d.x*d.x*.012+d.y*d.y*1.4)))*tw;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;
   float h=p.y/R.y;
   vec3 col=mix(vec3(.058,.06,.098),vec3(.03,.031,.046),smoothstep(0.,.95,h));
-  float I=lf(p,A,1.)+lf(p,B,.35)+lf(p,vec4(R.x*(.08+.04*sin(T*.031)),R.y*(.62+.03*cos(T*.027)),length(R)*.42,.06*S.x),.5);
+  float I=lf(p,A,1.)+lf(p,B,.35)+lf(p,C,.5);
   for(int i=0;i<6;i++){vec4 r=P[i];if(r.w>0.){float d=length(p-r.xy);float w=16.+r.z*.32;float x=(d-r.z)/w;I+=r.w*exp(-x*x);}}
   float g=0.;
-  for(int j=0;j<3;j++){float f=float(j);float an=T*(.045+.017*f)+f*2.3;
-    vec2 c=A.xy+vec2(cos(an),sin(an)*.62)*A.z*(.3+.14*f);vec2 d=p-c;
-    float tw=pow(max(0.,sin(T*(.19+.05*f)+f*1.9)),10.);
-    g+=(exp(-dot(d,d)/3.)+.35*exp(-(d.x*d.x*.012+d.y*d.y*1.4)))*tw;}
+  if(G.x>.001)g+=gl1(p,GP.xy,G.x);if(G.y>.001)g+=gl1(p,GP.zw,G.y);if(G.z>.001)g+=gl1(p,GQ,G.z);
   g*=S.z*A.w*2.6;
   vec3 hue=vec3(.34,.38,.92),pearl=vec3(1.,.93,.9);
   col+=hue*I*.72+pearl*I*I*.62+pearl*g*.5;
   col*=S.x;
   vec2 v=(p/R-vec2(.5,.42))*vec2(1.,.85);col*=1.-S.y*.3*smoothstep(.35,.9,length(v));
-  float n=h21(floor(gl_FragCoord.xy));float n2=h21(gl_FragCoord.xy+fract(T*3.7)*97.);
+  float n=h21(floor(gl_FragCoord.xy/N));float n2=h21(gl_FragCoord.xy+N*91.7);
   col+=(n-.5)*.017+(n2-.5)/255.;
   gl_FragColor=vec4(col,1.);}`;
 
@@ -271,7 +272,7 @@ void main(){
           const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
           const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-          ['R', 'D', 'T', 'A', 'B', 'S', 'P'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+          ['R', 'D', 'A', 'B', 'C', 'S', 'P', 'W', 'G', 'GP', 'GQ', 'N'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
           layer.dom.appendChild(cv);
         }
       } catch (e) { gl = null; if (cv) cv.remove(); }
@@ -283,6 +284,8 @@ void main(){
         c.putImageData(img, 0, 0); grain = g2.createPattern(n, 'repeat');
       }
       const P = new Float32Array(24);
+      let q = 1, slow = 0, skip = 1, fn = 0, snap0 = false;
+      function size() { if (!cv) return; const d = Math.min(3, DPR) * q; cv.width = Math.max(1, Math.round(W * d)); cv.height = Math.max(1, Math.round(H * d)); }
 
       function targets(t, pointer) {
         const hyp = Math.hypot(W, H), b = botC();
@@ -297,7 +300,7 @@ void main(){
           const card = root.querySelector('.o-pop .o-pop-card');
           if (card) { const r = ctx.rel(card); if (r.h > 0) c = {x: r.x + r.w / 2, y: r.y + Math.min(r.h, H * .6) * .45, s: Math.max(r.w, Math.min(r.h, H * .6))}; }
           c = c || {x: W / 2, y: H * .3, s: W * .8};
-          a = {x: c.x, y: c.y, r: (c.s || W * .8) * .66, k: .46}; dim = .9; gl0 = .4; bb.k = .07;
+          a = {x: c.x, y: c.y, r: (c.s || W * .8) * .7, k: .58}; dim = .9; gl0 = .4; bb.k = .07;
         } else {
           a = {x: W * .67 + Math.sin(tau * .071) * W * .05 * drift, y: H * .11 + Math.cos(tau * .053) * H * .022 * drift, r: hyp * .32, k: .38 * (1 + Math.sin(tau * .42) * .05 * drift)};
           a.x += ((pointer && pointer.x ? pointer.x / W : .5) - .5) * W * .03;
@@ -322,7 +325,13 @@ void main(){
         rip.forEach((r, i) => { const q = r.t / r.life, rad = r.dir > 0 ? r.r0 + r.t * r.spd : r.r0 * (1 - q) + 6; P.set([r.x, r.y, rad, r.k * Math.sin(Math.PI * Math.min(1, q * 4)) * (1 - q) * (1 - q)], i * 4); });
         if (gl) {
           gl.viewport(0, 0, cv.width, cv.height);
-          gl.uniform2f(U.R, W, H); gl.uniform1f(U.D, cv.width / W); gl.uniform1f(U.T, tau);
+          gl.uniform2f(U.R, W, H); gl.uniform1f(U.D, cv.width / W); gl.uniform1f(U.N, 1);
+          gl.uniform4f(U.W, Math.cos(tau * .13), Math.sin(tau * .13), Math.cos(1.3 - tau * .09), Math.sin(1.3 - tau * .09));
+          gl.uniform4f(U.C, W * (.08 + .04 * Math.sin(tau * .031)), H * (.62 + .03 * Math.cos(tau * .027)), Math.hypot(W, H) * .42, .06 * v.dim);
+          const gp = [], gt = [];
+          for (let j = 0; j < 3; j++) { const an = tau * (.045 + .017 * j) + j * 2.3, rr = A.r * (.3 + .14 * j);
+            gp.push(A.x + Math.cos(an) * rr, A.y + Math.sin(an) * .62 * rr); gt.push(Math.pow(Math.max(0, Math.sin(tau * (.19 + .05 * j) + j * 1.9)), 10)); }
+          gl.uniform3f(U.G, gt[0], gt[1], gt[2]); gl.uniform4f(U.GP, gp[0], gp[1], gp[2], gp[3]); gl.uniform2f(U.GQ, gp[4], gp[5]);
           gl.uniform4f(U.A, A.x, A.y, A.r, A.k); gl.uniform4f(U.B, B.x, B.y, B.r, B.k);
           gl.uniform3f(U.S, v.dim, v.vig, v.glint); gl.uniform4fv(U.P, P);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -341,9 +350,18 @@ void main(){
         resize(w, h, dpr) {
           W = w; H = h; DPR = dpr || 1; snap = true;
           // full device resolution: the grain is one sample per device pixel, so it reads as material
-          if (cv) { const d = Math.min(3, DPR); cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+          size();
         },
-        frame(t, dt, pointer) { step(t, dt || 0, pointer); draw(); },
+        frame(t, dt, pointer) {
+          snap0 = snap || !dt;
+          step(t, dt || 0, pointer);
+          // only when the GPU clearly cannot keep up (software GL): fewer pixels, so the page stays responsive
+          if (cv && dt) {
+            slow = slow * .95 + (dt > .024 ? .05 : 0);
+            if (slow > .55) { slow = 0; if (q > .25) { q = Math.max(.25, q * .6); size(); } else if (skip < 4) skip++; }
+          }
+          if (++fn % skip === 0 || snap0) draw();
+        },
         event(type, d) {
           if (type === 'scene') { scene = d.to; if (d.to === 'home') { listen = false; think = false; } if (d.from === d.to) snap = true; }
           else if (type === 'stage') { if (d.open) { const b = botC(); ripple(b.x, b.y, {k: .05, spd: 240, life: 2.4}); } }

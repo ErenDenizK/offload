@@ -51,7 +51,7 @@
     dropRules += `.o-stack:has(>.o-stack-body>.o-stack-inner>:nth-child(${i} of .o-thing,.o-done,.o-dropped)[style*="tag-${t}"]){--sk${i}:var(--o-tag-${t})}\n`;
 
   const css = `
-&{--sk1:transparent;--sk2:transparent;--sk3:transparent;--sk-bot:${C.jade};--sk-row:linear-gradient(180deg,rgba(31,68,58,.84),rgba(20,48,41,.84))}
+&{--sk1:transparent;--sk2:transparent;--sk3:transparent;--sk-bot:${C.jade};--sk-row:linear-gradient(180deg,rgba(32,66,62,.86),rgba(21,47,45,.86))}
 button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 .sk-water,.sk-grain{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sk-grain{opacity:.55;mix-blend-mode:soft-light}
@@ -78,7 +78,7 @@ button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 .o-rail-row.is-free .o-rail-text{color:rgba(159,200,216,.75)}
 
 /* a thing: a leaf on the water — a calm solid with an edge, a shadow, and its colour at the stem */
-.o-thing{background:linear-gradient(100deg,color-mix(in srgb,var(--o-c) 15%,transparent) 0,transparent 44%),var(--sk-row);min-height:52px;
+.o-thing{background:linear-gradient(100deg,color-mix(in srgb,var(--o-c) 20%,transparent) 0,transparent 48%),var(--sk-row);min-height:52px;
   transition:background-color var(--o-d-quick),box-shadow var(--o-d-quick)}
 .o-small .o-thing-title{font-weight:560}
 .o-thing-meta{color:var(--o-fg-3)}
@@ -103,7 +103,7 @@ button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 @media (hover:hover){
   .o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px color-mix(in srgb,var(--o-c) 12%,transparent),0 0 14px -2px var(--o-c)}
   .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
-  .o-menu-part:hover:not(:disabled):not(.is-chosen){background:linear-gradient(180deg,#285247,#1f443a)}
+  .o-menu-part:hover:not(:disabled):not(.is-chosen){background:linear-gradient(180deg,#2b5660,#21474f)}
   .o-ctl:hover{color:var(--o-fg)}
   .o-done:hover .o-done-title,.o-dropped:hover .o-done-title{color:var(--o-fg-2)}
 }
@@ -163,10 +163,11 @@ button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 .o-stack-due .o-stack-count{color:rgba(232,213,144,.9)}
 /* Bekleyenler: sunk, cool and still — pebbles resting on the floor of the pond */
 .o-stack-wait>.o-stack-title{background:linear-gradient(180deg,rgba(6,22,19,.55),rgba(10,30,26,.5));box-shadow:inset 0 2px 8px rgba(0,6,4,.55),inset 0 0 0 1px rgba(159,200,216,.12)}
-.o-stack-wait>.o-stack-title::before{left:12px;width:22px;height:8px;margin-top:-1px;
-  background:radial-gradient(ellipse 3.6px 2.4px,rgba(159,200,216,.7) 90%,transparent),radial-gradient(ellipse 3.2px 2.2px,rgba(159,200,216,.5) 90%,transparent),radial-gradient(ellipse 2.8px 2px,rgba(159,200,216,.36) 90%,transparent);
-  background-size:8px 6px,7px 5px,6px 5px;background-position:0 2px,8px 3px,15px 3px;filter:none}
-.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title::before{background-position:0 1px,9px 1px,17px 1px}
+.o-stack-wait>.o-stack-title::before{left:11px;width:24px;height:12px;margin-top:-3px;
+  background:radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.72) 0 58%,transparent 66%),radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.5) 0 58%,transparent 66%),radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.34) 0 58%,transparent 66%),
+    linear-gradient(90deg,transparent,rgba(159,200,216,.22) 20% 80%,transparent);
+  background-size:9px 7px,8px 6px,7px 5px,24px 1px;background-repeat:no-repeat;background-position:1px 4px,9px 5px,16px 6px,0 11px;filter:none}
+.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title::before{background-position:0 3px,9px 3px,18px 4px,0 11px}
 .o-stack-wait>.o-stack-title::after{box-shadow:none}
 .o-stack-wait .o-stack-name{font-weight:560;color:var(--o-fg-2)}
 .o-stack-wait .o-stack-count,.o-stack-wait .o-stack-hint{color:rgba(159,200,216,.72)}
@@ -192,7 +193,8 @@ button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 /* the share bar: pebbles of hours */
 .o-sharebar{gap:4px}
 .o-sharebar-cell>i{height:26px;border-radius:9px;background:rgba(200,236,218,.08);box-shadow:inset 0 1px 2px rgba(0,8,5,.45),inset 0 0 0 1px rgba(200,236,218,.05)}
-.o-sharebar-cell>i>b{background:linear-gradient(90deg,var(--o-c),color-mix(in srgb,var(--o-c) 60%,${C.sun}))}
+.o-sharebar-cell>i>b{background:linear-gradient(90deg,color-mix(in srgb,var(--o-c) 42%,transparent),color-mix(in srgb,var(--o-c) 30%,rgba(239,226,174,.3)))}
+.o-sharebar-cell.is-today>i>em{color:var(--o-fg)}
 .o-sharebar-cell.is-done>i{background:linear-gradient(180deg,color-mix(in srgb,var(--o-c) 82%,#fff),var(--o-c));box-shadow:0 0 10px -2px var(--o-c)}
 .o-sharebar-cell.is-done>i>em{color:#08201a}
 .o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px rgba(239,226,174,.75),0 0 12px -2px rgba(239,226,174,.45)}
@@ -207,12 +209,12 @@ button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
 .o-say{color:${C.jade};font-weight:560;letter-spacing:-.005em}
 .o-say.is-float{text-shadow:0 1px 12px rgba(2,12,9,.9),0 0 2px rgba(2,12,9,.8)}
 /* the menu: one bubble of calm solid parts, small, hanging from the bot's line */
-.o-menu{gap:3px;max-width:272px;filter:drop-shadow(0 14px 22px rgba(0,6,4,.5))}
+.o-menu{gap:2px;max-width:236px;filter:drop-shadow(0 14px 22px rgba(0,6,4,.5))}
 .o-menu-part{min-height:50px;font-size:16px;font-weight:600;color:var(--o-fg);
-  background:linear-gradient(180deg,#22493f,#1a3c33);box-shadow:inset 0 1px 0 rgba(226,250,238,.11),inset 0 -1px 0 rgba(0,8,5,.3)}
+  background:linear-gradient(180deg,#244a52,#1b3c43);box-shadow:inset 0 1px 0 rgba(226,246,250,.12),inset 0 -1px 0 rgba(0,8,8,.3)}
 .o-menu-part.is-chosen{background:linear-gradient(180deg,#f4e9bd,${C.sun});color:#0a231c;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 18px -4px rgba(239,226,174,.6)}
 .o-menu-part:disabled:not(.is-chosen){opacity:.4}
-.o-menu-head{min-height:40px;color:${C.jade};background:rgba(20,46,40,.9);box-shadow:inset 0 0 0 1px rgba(207,233,220,.12)}
+.o-menu-head{min-height:40px;color:${C.jade};background:rgba(18,40,44,.92);box-shadow:inset 0 0 0 1px rgba(159,200,216,.16)}
 .o-menu-or{color:rgba(207,233,220,.6)}
 
 /* the stage: the lyric rises out of the water; meaning is caught by a line of its colour, rounded on every line */
@@ -253,15 +255,17 @@ ${dropRules}`;
 uniform vec2 uRes;uniform float uScale;uniform float uT;uniform float uRT;
 uniform vec4 uRip[8];uniform vec3 uRipC[8];
 uniform vec4 uRect[12];uniform vec2 uRectP[12];
-uniform float uDim;uniform float uGlow;uniform float uStill;uniform float uWord;
+uniform float uDim;uniform float uCa;uniform float uGlow;uniform float uStill;uniform float uWord;
 uniform vec3 uBot;uniform vec2 uSun;
 float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float caustic(vec2 p,float t){
-  vec2 i=p;float c=1.;float inten=.005;
-  for(int n=0;n<4;n++){float tt=t*(1.-(3.5/float(n+1)));
-    i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
-    c+=1./length(vec2(p.x/(sin(i.x+tt)/inten),p.y/(cos(i.y+tt)/inten)));}
-  c/=4.;c=1.17-pow(c,1.4);return clamp(pow(abs(c),8.),0.,1.6);}
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float net(vec2 x,float t){
+  x+=.34*vec2(sin(x.y*.7+t*.5),cos(x.x*.6-t*.45));
+  vec2 n=floor(x),f=fract(x);float F1=8.,F2=8.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=h2(n+g);o=.5+.42*sin(t*.9+6.2831*o);
+    vec2 r=g+o-f;float d=dot(r,r);if(d<F1){F2=F1;F1=d;}else if(d<F2)F2=d;}
+  float e=sqrt(F2)-sqrt(F1);
+  return pow(1.-smoothstep(0.,.2,e),3.)+.22*pow(1.-smoothstep(0.,.5,e),2.);}
 void main(){
   vec2 fc=gl_FragCoord.xy/uScale;vec2 p=vec2(fc.x,uRes.y-fc.y);
   float depth=clamp(p.y/uRes.y,0.,1.);
@@ -274,26 +278,29 @@ void main(){
   for(int k=0;k<12;k++){vec2 P=uRectP[k];if(P.y<=.001)continue;vec4 R=uRect[k];vec2 hb=R.zw*.5;vec2 c=R.xy+hb;
     float sdS=sdRB(p-c-vec2(5.,16.),hb,P.x);shadow=max(shadow,(1.-smoothstep(-10.,30.,sdS))*P.y);}
   float t=uT*.16;
-  float sc=mix(64.,96.,depth);
-  vec2 cp=q/sc*6.2831+vec2(t*.35,-t*.2)-250.;
-  float ca=caustic(cp,t);
-  float ca2=caustic(q/(sc*1.9)*6.2831+31.+vec2(-t*.12,t*.1),t*.7+4.);
-  vec3 top=vec3(.072,.17,.142);vec3 mid=vec3(.024,.074,.062);vec3 bot=vec3(.008,.022,.026);
+  float sc=mix(24.,34.,depth);
+  float ca=0.,ca2=0.;
+  if(depth<.82){float fade=1.-smoothstep(.7,.82,depth);
+    ca=net(q/sc,t*3.)*(.18+1.25*net(q/(sc*1.17)+5.3,t*2.6+1.))*fade;
+    ca2=net(q/(sc*.55)+17.,t*3.6+3.)*net(q/(sc*.62)+9.,t*3.+2.)*fade;}
+  float patch=.5+.5*sin(q.x*.0105+t*.55+sin(q.y*.006-t*.3)*1.6)*sin(q.y*.0078-t*.42+sin(q.x*.004)*1.2);
+  patch=smoothstep(.15,.95,patch);
+  vec3 top=vec3(.05,.13,.112);vec3 mid=vec3(.018,.058,.05);vec3 bot=vec3(.006,.018,.022);
   vec3 col=mix(top,mid,smoothstep(0.,.5,depth));col=mix(col,bot,smoothstep(.42,1.,depth));
-  vec2 mp=(p-uRes*vec2(.92,.78))/vec2(260.,300.);col+=vec3(.006,.03,.05)*exp(-dot(mp,mp));
-  vec2 dp=(p-uRes*vec2(.05,.98))/vec2(240.,200.);col+=vec3(.03,.018,.05)*exp(-dot(dp,dp));
-  vec2 lp=(p-uRes*vec2(.86,.2)-vec2(sin(uT*.05)*30.,0.))/vec2(160.,120.);col+=vec3(.05,.03,.025)*exp(-dot(lp,lp))*(1.-uStill*.5);
+  vec2 mp=(p-uRes*vec2(.92,.78))/vec2(260.,300.);col+=vec3(.006,.03,.055)*exp(-dot(mp,mp));
+  vec2 dp=(p-uRes*vec2(.05,.98))/vec2(240.,200.);col+=vec3(.035,.02,.055)*exp(-dot(dp,dp));
+  vec2 lp=(p-uRes*vec2(.86,.2)-vec2(sin(uT*.05)*30.,0.))/vec2(160.,120.);col+=vec3(.06,.032,.028)*exp(-dot(lp,lp))*(1.-uStill*.5);
   vec2 sp=(p-uSun)/vec2(300.,360.);float sun=exp(-dot(sp,sp));
   float breath=.5+.5*sin(uRT*1.6);
-  col+=vec3(.17,.21,.13)*sun*(.5+uGlow*(.3+.25*breath)-uStill*.18);
+  col+=vec3(.16,.2,.12)*sun*(.5+uGlow*(.3+.25*breath)-uStill*.18);
   float ang=p.x*.93+p.y*.36;
   float rays=pow(.5+.5*sin(ang*.017+sin(p.y*.004+t*.8)*1.4+t*.7),6.)*.65+pow(.5+.5*sin(ang*.043-t*1.1+1.3),10.)*.45;
   rays*=(1.-smoothstep(0.,.72,depth))*(.6+.4*sun);
-  float camt=mix(.5,.08,smoothstep(0.,.9,depth))*(1.+uGlow*(.35+.3*breath)+uWord*.45)*(1.-uStill*.45);
-  vec3 cc=mix(vec3(.58,.86,.70),vec3(.96,.88,.6),.5+.5*sin(p.x*.007-p.y*.003+t*1.3));
-  cc=mix(cc,vec3(.6,.78,.86),smoothstep(.35,1.,depth)*.6);
-  col+=cc*(ca*.36+ca2*.16)*camt;
-  col+=vec3(.3,.42,.33)*exp(-p.y/70.)*(.16+.2*ca2);
+  float camt=mix(.42,.07,smoothstep(0.,.9,depth))*(1.+uGlow*(.35+.3*breath)+uWord*.45)*(1.-uStill*.45)*(.6+.55*patch)*uCa;
+  vec3 cc=mix(vec3(.62,.88,.72),vec3(.98,.88,.6),.5+.5*sin(p.x*.007-p.y*.003+t*1.3));
+  cc=mix(cc,vec3(.62,.8,.9),smoothstep(.35,1.,depth)*.6);
+  col+=cc*(ca*.62+ca2*.2)*camt;
+  col+=vec3(.3,.42,.33)*exp(-p.y/70.)*(.14+.12*ca2);
   col+=vec3(.42,.62,.5)*rays*.05;
   col*=1.-shadow*.42;
   col+=ringC*.09;
@@ -317,7 +324,7 @@ void main(){
       const cv = document.createElement('canvas'); cv.className = 'sk-water';
       const gc = document.createElement('canvas'); gc.className = 'sk-grain';
       layer.dom.appendChild(cv); layer.dom.appendChild(gc);
-      let W = 390, H = 780, D = 1, scale = 1;
+      let W = 390, H = 780, D = 1, scale = 1, target = 1, win = 0, wn = 0, every = 1, fi = 0;
       let gl = null, U = {};
       // core already took a 2D context on layer.canvas, so WebGL lives on our own canvas; layer.canvas is the fallback
       try { gl = cv.getContext('webgl', {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power'}); } catch (e) { gl = null; }
@@ -331,14 +338,14 @@ void main(){
           const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
           const al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-          ['uRes', 'uScale', 'uT', 'uRT', 'uRip', 'uRipC', 'uRect', 'uRectP', 'uDim', 'uGlow', 'uStill', 'uWord', 'uBot', 'uSun'].forEach(n => { U[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
+          ['uRes', 'uScale', 'uT', 'uRT', 'uRip', 'uRipC', 'uRect', 'uRectP', 'uDim', 'uCa', 'uGlow', 'uStill', 'uWord', 'uBot', 'uSun'].forEach(n => { U[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
         } catch (e) { console.info('Sakin: WebGL water unavailable, using the still pool', e.message); gl = null; }
       }
       if (!gl) cv.remove();
       const g2 = gl ? null : layer.canvas.getContext('2d');
 
       // state: current values ease toward targets
-      const s = {dim: 1, tDim: 1, glow: 0, tGlow: 0, still: 0, tStill: 0, word: 0, sx: .3, sy: -70, tsx: .3, tsy: -70, bz: .5};
+      const s = {dim: 1, tDim: 1, ca: 1, tCa: 1, glow: 0, tGlow: 0, still: 0, tStill: 0, word: 0, sx: .3, sy: -70, tsx: .3, tsy: -70, bz: .5};
       let clock = 40, real = 0;
       const rips = new Float32Array(32), ripC = new Float32Array(24); let ripI = 0;
       const rects = new Float32Array(48), rectP = new Float32Array(24);
@@ -399,17 +406,27 @@ void main(){
         g.fillStyle = lg; g.fillRect(0, 0, W, H);
         if (s.dim < 1) { g.fillStyle = `rgba(2,8,6,${1 - s.dim})`; g.fillRect(0, 0, W, H); }
       }
+      function size() { if (gl) { cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); gl.viewport(0, 0, cv.width, cv.height); } }
+      // if a device cannot keep up, draw the water less often first (it moves slowly, so it still reads as water),
+      // and only then lower its resolution a little; fine lines must stay crisp, so never below .6
+      function adapt(dt) {
+        if (!dt) return; win += dt; wn++;
+        if (wn < (win / wn > .05 ? 6 : 24)) return;
+        const avg = win / wn; win = 0; wn = 0;
+        if (avg > .03) { if (every < 4) every++; else if (scale > target * .6) { scale = Math.max(target * .6, scale * .8); size(); } }
+        else if (avg < .019) { if (scale < target) { scale = Math.min(target, scale / .8); size(); } else if (every > 1) every--; }
+      }
       const api = {
         resize(w, h, dpr) {
           W = w; H = h; D = dpr;
-          scale = Math.min(2, dpr || 1); // device resolution: the light must be crisp
-          if (gl) { cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); gl.viewport(0, 0, cv.width, cv.height); }
+          target = scale = Math.min(2, dpr || 1); // device resolution: the light must be crisp
+          size();
           makeGrain();
         },
         event(type, d) {
           if (type === 'scene') { const st = d.to === 'stage'; s.tsx = st ? .14 : .3; s.tsy = st ? -20 : -70; }
           if (type === 'pop') { s.tDim = d.open ? .6 : 1; if (d.open && d.x != null) ripple(d.x, d.y, .45); }
-          if (type === 'stage') s.tDim = d.open ? .9 : 1;
+          if (type === 'stage') { s.tDim = d.open ? .86 : 1; s.tCa = d.open ? .55 : 1; }
           if (type === 'listening') s.tGlow = d.on ? 1 : 0;
           if (type === 'thinking') { s.tStill = d.on ? 1 : 0; if (!d.on) { const b = botPos(); ripple(b[0], b[1], .8, hex(C.sun)); } }
           if (type === 'settle' && d.x != null) ripple(d.x, d.y, 1, colorAt(d.x, d.y));
@@ -419,19 +436,23 @@ void main(){
         pulse(amt, at, col) { s.word = Math.min(1.4, s.word + amt); if (at) ripple(at.x, at.y, .55, col ? parseColor(col) : null); },
         frame(t, dt, p) {
           const red = ctx.reduced, k = red ? 1 : 1 - Math.exp(-dt * 1.8);
-          for (const key of ['dim', 'glow', 'still']) s[key] += (s['t' + key[0].toUpperCase() + key.slice(1)] - s[key]) * k;
+          for (const key of ['dim', 'ca', 'glow', 'still']) s[key] += (s['t' + key[0].toUpperCase() + key.slice(1)] - s[key]) * k;
           s.sx += (s.tsx + (p && p.x != null ? (p.x / W - .5) * .03 : 0) - s.sx) * k; s.sy += (s.tsy - s.sy) * k;
           s.word *= red ? 0 : Math.exp(-dt * 2.6);
           const speed = (1 - s.still * .88) * (1 + s.glow * .3) * (s.tDim < .8 ? .6 : 1);
           if (!red) { clock += dt * speed; real += dt; }
-          const b = botPos();
           const bz = root.dataset.scene === 'stage' ? (.7 + s.glow * .5) : root.dataset.scene === 'pop' ? .35 : .55;
           s.bz += (bz - s.bz) * k;
           if (!gl) { draw2d(); return; }
-          track(dt);
+          // under the opened thing the water is blurred: half the frames are enough
+          const step = root.dataset.scene === 'pop' ? Math.max(2, every) : every;
+          if (!red) adapt(dt);
+          if (!red && (++fi % step)) return;
+          track(dt * step);
+          const b = botPos();
           gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uT, clock); gl.uniform1f(U.uRT, real);
           gl.uniform4fv(U.uRip, rips); gl.uniform3fv(U.uRipC, ripC); gl.uniform4fv(U.uRect, rects); gl.uniform2fv(U.uRectP, rectP);
-          gl.uniform1f(U.uDim, s.dim); gl.uniform1f(U.uGlow, s.glow); gl.uniform1f(U.uStill, s.still); gl.uniform1f(U.uWord, s.word);
+          gl.uniform1f(U.uDim, s.dim); gl.uniform1f(U.uCa, s.ca); gl.uniform1f(U.uGlow, s.glow); gl.uniform1f(U.uStill, s.still); gl.uniform1f(U.uWord, s.word);
           gl.uniform3f(U.uBot, b[0], b[1], s.bz); gl.uniform2f(U.uSun, s.sx * W, s.sy);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         },
@@ -549,13 +570,13 @@ void main(){
         c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-R * .1, -R * .68, 1.3, 0, 6.283); c.fill();
         // eyes: two short slanted strokes; they look where it goes
         const ex = B.lx + dx * s * R * .35, ey = -R * .02 + B.ly + dy * s * R * .35 + hang * 1.4;
-        const bl = B.blink > 0 ? Math.max(.08, Math.abs(1 - 2 * B.blink)) : 1, open = Math.max(.08, B.open * bl), sep = R * .34;
+        const bl = B.blink > 0 ? Math.max(.08, Math.abs(1 - 2 * B.blink)) : 1, open = Math.max(.08, B.open * bl), sep = R * .36;
         c.fillStyle = '#0b2620'; c.strokeStyle = '#0b2620'; c.lineCap = 'round';
         for (let sd = -1; sd <= 1; sd += 2) {
           const cx = ex + sd * sep;
           if (B.happy < .98) {
             c.save(); c.globalAlpha = 1 - B.happy; c.translate(cx, ey); c.rotate(sd * .13);
-            const w = 4.4 * B.eyeS; let h = Math.max(w * .5, 10 * B.eyeS * open); if (open < .3) h = 2.2;
+            const w = 5 * B.eyeS; let h = Math.max(w * .5, 11.5 * B.eyeS * open); if (open < .3) h = 2.2;
             c.beginPath(); if (c.roundRect) c.roundRect(-w / 2, -h / 2, w, h, w / 2); else c.rect(-w / 2, -h / 2, w, h); c.fill(); c.restore();
           }
           if (B.happy > .02) { c.save(); c.globalAlpha = B.happy; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, ey + 2.6, 3.5, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); c.restore(); }

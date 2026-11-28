@@ -14,3 +14,9 @@ status: Decided, Built, In progress, Open (waiting for a prototype or his
 answer), Deferred (with where it is parked), Rejected (with the reason and
 who rejected it), or LOST (no trace anywhere). Quote the place. Be strict:
 a vague mention is not a trace.
+
+Reporting (work system v2): write your full report to the file the brief
+names (default: `REPORT.md` or `reports/<piece>.md` next to your work).
+Hand back at most 150 words: the verdict, what failed or is weakest, what
+you need from the lead (including any gap in a shared system, which you
+work around and never patch), and where the frames or files are.

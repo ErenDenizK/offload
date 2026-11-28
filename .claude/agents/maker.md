@@ -24,3 +24,9 @@ Rules:
 Report briefly: what you made, what you verified in frames, what you could
 not verify, what you changed in shared contracts, and your own honest read
 of the weakest part.
+
+Reporting (work system v2): write your full report to the file the brief
+names (default: `REPORT.md` or `reports/<piece>.md` next to your work).
+Hand back at most 150 words: the verdict, what failed or is weakest, what
+you need from the lead (including any gap in a shared system, which you
+work around and never patch), and where the frames or files are.
