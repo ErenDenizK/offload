@@ -19,8 +19,10 @@ for f in files:
 
 out = shell.replace("<!--MODULES-->", "\n".join(parts))
 assert out.startswith('<title>Offload Yönler</title>\n<meta name="claude:viewport-fit-sides" content="cover">')
-for bad in ("<html", "<head", "<body", "http://", "https://"):
-    assert bad not in out.replace("https://claude", ""), bad
+import re
+chk = out.replace("http://www.w3.org/", "")
+for bad in (r"<html[\s>]", r"<head[\s>]", r"<body[\s>]", r"https?://"):
+    assert not re.search(bad, chk), bad
 dist = HERE / "dist"
 dist.mkdir(exist_ok=True)
 (dist / "index.html").write_text(out, encoding="utf-8")

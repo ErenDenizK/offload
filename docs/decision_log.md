@@ -336,3 +336,46 @@ these points missing from section 20:
   alignment, and the feeling of every component.
 - **Rule — the lead solves shared problems once** (structure, content,
   interaction rules) so makers spend their effort only on what differs.
+
+### 22. Dictation 2, after trying the prototypes by hand (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_2.md`.
+
+Home:
+- **Gün rayı is the base** (liked overall), minus the Günler rows of lines.
+- **Rejected again, with reasons:** the timeline (against the app); life
+  areas (it makes you pick a folder instead of informing you).
+- **Decided — "whenever" things are not put aside.** Separating things with
+  no time (a tray, a "Ne zaman olursa" corner) makes them fall out of sight;
+  they matter too at some point. (Changes product_logic P3.)
+- **Decided — collapsing needs a real gathering animation,** not only a hide.
+- **Open — a smarter past.** A past that keeps growing downward is disliked.
+- **Decided — floating bottom controls, maybe a very light blur;** no bar or
+  line cutting the bottom off.
+
+Talking:
+- **Proposal to build — tap the bot: it listens for a short moment.** If you
+  speak, it keeps listening and the stage continues. If you say nothing, it
+  understands you are reading and drops to a waiting state where the recent
+  exchange is visible and two small, minimal controls (keyboard, talk) sit
+  in thumb reach.
+- **Decided — the bot moves with you on the stage;** it is not parked on a
+  talk button at the bottom right.
+- **Liked — a stage with no past showing** while you talk.
+- **Kept for elsewhere — the pull-up panel of "Bas konuş":** a good component,
+  wrong place; it costs too much of the screen's feeling here.
+- **Doubt — two taps to start talking** (the log-first variant).
+- **Decided — the highlight covers a whole block of meaning** with one
+  continuous line ("Kargoyu aldım, faturayı da ödedim"), never word by word.
+
+Touching:
+- **Rejected — editing by hand with fields and chips ("Elle").** Manual
+  editing needs a different form.
+- **Decided — after a tap the bot comes beside the thing and names the
+  possible changes and additions itself.**
+- **Open — steps are confusing:** opening, ticking, finishing, closing a
+  thing that has steps takes too many meanings at once. Simplify.
+
+Process:
+- **Decided — design is not independent of structure.** Makers are not fully
+  free: they work inside shared systems and decide the details within them.
