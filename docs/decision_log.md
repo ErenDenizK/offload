@@ -167,3 +167,25 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
 - **Open — bot as cursor vs speed** in batch edits.
 - **Leaning — keep Prototype 0 worlds narrow** (first glance, unloading,
   packed day, waiting) so the exploration itself can be finished.
+
+### 15. Sketch round 1 feedback (2026-11-28)
+
+- **Rejected — a single "next step" home.** It felt like chaos, not calm.
+  The need is to see everything, organized.
+- **Decided — the top of the home is a generous greeting and overview.**
+  Items gather lower, in thumb reach.
+- **Decided — scrolling is allowed when needed,** below the overview, judged
+  by thumb reach, hierarchy and simplicity. (Refines "no endless scrolling":
+  a scroll must be bounded and its end visible.)
+- **Decided — no reference is a starting point for the visual language.**
+  Each reference is a single hint. Offload's language (color, texture, type,
+  light, motion, sound, bot) is designed from the feelings in the design
+  brief. Nessie's navy gradient, light blob and italic serif are not ours.
+- **Decided — order of work:** settle structure first, then propose several
+  truly different visual language directions (each with color and texture
+  world, typography, motion personality, bot character). Eren picks one and
+  it is then applied to the structure.
+- **Decided — every sketch artifact carries the lead's notes:** what is being
+  tried, what works, what does not, own ideas, and the question for Eren.
+- **Open — a better split than "Bugün / Bende".** Sketch 02 tries two.
+- pofu access is not needed for now.

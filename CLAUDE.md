@@ -22,6 +22,11 @@ Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
 - Ask Eren before installing anything external (non-Apple package, skill,
   plugin, MCP server), before spending money, and before creating accounts.
 - When a decision is made, record it in `docs/decision_log.md`.
+- References are single hints, never a starting point. Do not borrow a
+  reference's palette, type or layout. The visual language comes from the
+  feelings in `docs/design_brief.md`.
+- Every sketch artifact includes a notes view in Turkish: what is tried, what
+  works and what does not, the lead's own ideas, and one question for Eren.
 
 ## Engineering habits
 
