@@ -242,3 +242,21 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
   direction and review (see work_system "Orchestration").
 - **Decided — audit every scenario and gap, then compress** into few
   principles. First draft: `docs/product_logic.md`.
+
+### 18. Workbench feedback (2026-11-28)
+
+- **Decided — the version log drops "Üç ev"** and numbering restarts at 1
+  from the structure rounds.
+- **Decided — no drawers.** Eren is not a drawer person. Opened things and
+  panels grow as a pop-up from the object, with a light blur behind. Tapping
+  may open the description; the bot may also come to the thing and offer the
+  options itself. Alternatives stay open on purpose.
+- **Priority — the completion model.** "Done" and "drop" get confused, and
+  for split work it is unclear whether the whole work or today's share is
+  finished. This is one of the problems the app exists to solve. Lead's
+  proposal to test: the mark closes what you see (today's share for split
+  work, the whole thing otherwise); three endings only: Bitti, Bugün değil,
+  Bırak.
+- **Decided (small) — the transcript highlight is continuous,** not broken
+  per word. The top overview gets more room (space and structure, not font
+  size). Bottom controls float over the content instead of sitting in a box.
