@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+/* Drive İskelet with Playwright and screenshot the main moments into .shots/.
+     node sketches/iskelet/shoot.js          every flow at 390×780, a few at 1440×900, widths 360 and 430
+     node sketches/iskelet/shoot.js --theme  also load .shots/theme-test.js and switch to it live
+   Prints console warnings/errors and page errors; exit code 1 if any error or failed check.
+   If require('playwright') fails: NODE_PATH=$(npm root -g) node shoot.js */
+const {chromium} = require('playwright');
+const fs = require('fs'), path = require('path');
+
+const HERE = __dirname, SHOTS = path.join(HERE, '.shots'), DIST = path.join(HERE, 'dist', 'index.html');
+const wrap = body => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`;
+const errors = [], fails = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
+
+async function open(browser, vp, label) {
+  const ctx = await browser.newContext({viewport: vp, deviceScaleFactor: 1});
+  const page = await ctx.newPage();
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${label}] ${m.type()}: ${m.text()}`); });
+  page.on('pageerror', e => errors.push(`[${label}] page: ${e.message}`));
+  await page.setContent(wrap(fs.readFileSync(DIST, 'utf8')), {waitUntil: 'load'});
+  await sleep(500);
+  return {ctx, page};
+}
+const R = '.sh-phone .oli';
+const shotter = (page, prefix) => name => page.screenshot({path: path.join(SHOTS, `${prefix}-${name}.png`)});
+const phase = (page, p, ms = 20000) => page.waitForFunction(p => window.oli.state.phase === p, p, {timeout: ms});
+const idle = (page, ms = 30000) => page.waitForFunction(() => !window.oli.state.busy && window.oli.state.scene === 'home', null, {timeout: ms});
+const click = (page, sel) => page.click(`${R} ${sel}`);
+const scrollHome = (page, y) => page.evaluate(y => document.querySelector('.o-home').scrollTo(0, y), y);
+const scrollTo = (page, sel) => page.evaluate(s => { const e = document.querySelector(s), h = document.querySelector('.o-home'); h.scrollTo(0, h.scrollTop + e.getBoundingClientRect().top - 260); }, `${R} ${sel}`);
+
+// text that is clipped (not by a deliberate ellipsis) or elements that overlap their siblings
+async function layoutCheck(page, label) {
+  const bad = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('.oli .o-flow *').forEach(e => {
+      const cs = getComputedStyle(e);
+      if (cs.textOverflow === 'ellipsis') return;
+      if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible' && e.clientWidth > 0) out.push('clip: ' + e.className + ' "' + e.textContent.trim().slice(0, 30) + '"');
+    });
+    const flow = document.querySelector('.oli .o-flow');
+    if (flow.scrollWidth > flow.clientWidth + 1) out.push('flow wider than screen');
+    const rows = [...document.querySelectorAll('.oli .o-today > *, .oli .o-coming > *')].map(e => e.getBoundingClientRect()).filter(r => r.height);
+    for (let i = 1; i < rows.length; i++) if (rows[i].top < rows[i - 1].bottom - 1) out.push('overlap at row ' + i);
+    return out;
+  });
+  check(!bad.length, `${label}: layout clean${bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''}`);
+}
+
+async function phoneFlows(browser) {
+  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'phone');
+  const shot = shotter(page, 'p');
+  // home, light
+  await shot('01-home-light');
+  await scrollHome(page, 420); await sleep(200); await shot('02-home-light-scrolled');
+  await layoutCheck(page, 'light 390');
+  await scrollHome(page, 0);
+  // the shape line opens into the rail
+  await click(page, '.o-shape-line'); await sleep(140); await shot('03-rail-mid');
+  await sleep(500); await shot('04-rail-open');
+  await click(page, '.o-shape-line'); await sleep(600);
+  // packed week
+  await page.click('[data-load=packed]'); await sleep(500);
+  await shot('05-home-packed');
+  await scrollHome(page, 460); await sleep(200); await shot('06-home-packed-scrolled');
+  await scrollHome(page, 900); await sleep(200); await shot('07-home-packed-end');
+  await layoutCheck(page, 'packed 390');
+  const height = await page.evaluate(() => document.querySelector('.o-flow').scrollHeight / document.querySelector('.o-home').clientHeight);
+  check(height < 2.1, `packed home is about ${height.toFixed(2)} screens`);
+  // stack spread and gather, mid-motion
+  await scrollTo(page, '[data-k="stack:g:Ev"]'); await sleep(200);
+  await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(150); await shot('08-stack-spread-mid');
+  await sleep(450); await shot('09-stack-open');
+  await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(170); await shot('10-stack-gather-mid');
+  await sleep(450); await shot('11-stack-gathered');
+  // rapid taps never break state
+  for (let i = 0; i < 7; i++) { await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(40 + i * 13); }
+  await sleep(700);
+  const st = await page.evaluate(() => { const e = document.querySelector('[data-k="stack:g:Ev"]'), b = e.querySelector('.o-stack-body'); return {open: e.classList.contains('is-open'), gathering: e.classList.contains('is-gathering'), h: b.style.height, kids: [...e.querySelectorAll('.o-stack-inner > *')].map(k => getComputedStyle(k).opacity)}; });
+  check(st.open && !st.gathering && st.h === '' && st.kids.every(o => o === '1'), `rapid stack taps settle open and clean (${JSON.stringify(st)})`);
+  await shot('12-stack-after-rapid');
+  // mark → done → tap the done row → Geri aç
+  await click(page, '[data-k="dus"] .o-mark'); await sleep(120); await shot('13-mark-mid');
+  await sleep(500); await shot('14-done');
+  await click(page, '[data-k="dus"]'); await phase(page, 'off'); await sleep(1300); await shot('15-done-opened');
+  await click(page, '.o-pop .o-menu-part'); await idle(page); await sleep(600); await shot('16-reopened');
+  check(await page.evaluate(() => document.querySelector('[data-k="dus"]').dataset.form === 'open'), 'Geri aç brings the thing back');
+  await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(600);
+  await scrollHome(page, 0); await sleep(200);
+  // today's share inside the pinned card
+  await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(160); await shot('17-pop-share-mid');
+  await sleep(1400); await shot('18-pop-share');
+  await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(500); await shot('19-menu-less');
+  await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(1800); await shot('20-less-redistributed');
+  await click(page, '.o-pop-close'); await sleep(700); await shot('21-pinned-after-less');
+  // the closed share opened again: Hepsi bitti / Biraz daha yaptım… / Geri aç
+  await click(page, '[data-k="share:donem"]'); await sleep(1500); await shot('22-closed-share-opened');
+  await click(page, '.o-pop .o-menu-part[data-i="2"]'); await sleep(900);
+  // a work with steps, due tonight
+  await click(page, '[data-k="share:fizik"] .o-thing-body'); await sleep(1500); await shot('23-pop-steps');
+  await click(page, '.o-scrim'); await sleep(100); await click(page, '.o-scrim').catch(() => {}); await sleep(700);
+  // the passed deadline
+  await click(page, '[data-k="burs"] .o-thing-body'); await sleep(1500); await shot('24-pop-passed');
+  await page.keyboard.press('Escape'); await sleep(700);
+  // the menu two levels deep and back (Staj maili)
+  await scrollTo(page, '[data-k="staj"]'); await sleep(200);
+  await click(page, '[data-k="staj"] .o-thing-body'); await sleep(1500); await shot('25-pop-small');
+  await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(120); await shot('26-menu-step-mid');
+  await sleep(400); await shot('27-menu-level2');
+  await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(500); await shot('28-menu-level3');
+  await click(page, '.o-pop .o-menu-head'); await sleep(500); await shot('29-menu-back');
+  await click(page, '.o-pop .o-menu-part[data-i="0"]'); await sleep(250); await shot('30-move-mid'); await idle(page); await sleep(900); await shot('31-moved-to-tomorrow');
+  // the past pop
+  await scrollHome(page, 2000); await sleep(200);
+  await click(page, '.o-past-line'); await sleep(500); await shot('32-past');
+  await click(page, '.o-pop .o-stack-title'); await sleep(550); await shot('33-past-day-open');
+  await click(page, '.o-past-more'); await sleep(700); await shot('34-past-week-before');
+  await click(page, '.o-pop-close'); await sleep(600);
+  await ctx.close();
+}
+
+async function stageFlows(browser) {
+  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'stage');
+  const shot = shotter(page, 's');
+  await page.click('[data-load=packed]'); await sleep(400);
+  // silent → waiting
+  await click(page, '.o-bot'); await sleep(500); await shot('01-listening');
+  await phase(page, 'wait'); await sleep(900); await shot('02-waiting');
+  // the typed path: keyboard control, the prova types the first turn
+  await click(page, '.o-ctl-key'); await sleep(400); await shot('03-typing-empty');
+  await click(page, '.o-proto-aid'); await sleep(2600); await shot('04-typing-mid');
+  await sleep(3200); await shot('05-typed');
+  await page.keyboard.press('Enter'); await sleep(500); await shot('06-thinking');
+  await phase(page, 'ask'); await sleep(1100); await shot('07-question');
+  await click(page, '.o-stage-ask .o-menu-part[data-i="2"]');
+  await phase(page, 'heard'); await sleep(900); await shot('08-heard');
+  await page.waitForFunction(() => window.oli.state.busy, null, {timeout: 8000});
+  await sleep(1500); await shot('09-placing');
+  await sleep(1400); await shot('10-placing-2');
+  await sleep(1400); await shot('11-placing-3');
+  await idle(page); await sleep(500); await shot('12-placed');
+  const placed = await page.evaluate(() => ['alg', 'anne', 'pil', 'cop', 'sac'].map(k => !!document.querySelector(`[data-k="${k}"]`)));
+  check(placed.every(Boolean), `typed turn placed five things (${placed})`);
+  await ctx.close();
+
+  // the spoken path, then the second turn closes two things by voice
+  const o2 = await open(browser, {width: 390, height: 780}, 'speak');
+  const p2 = o2.page, shot2 = shotter(p2, 's');
+  await click(p2, '.o-bot'); await sleep(450);
+  await click(p2, '.o-proto-aid'); await sleep(2200); await shot2('20-speaking');
+  await sleep(4200); await shot2('21-speaking-more');
+  await click(p2, '.o-bot'); // finish
+  await phase(p2, 'ask'); await sleep(1100);
+  await click(p2, '.o-bot'); await sleep(900); await shot2('22-answer-by-voice'); // answer by voice
+  await phase(p2, 'heard'); await sleep(900); await shot2('23-heard');
+  await sleep(3200); await shot2('24-landing-in-stack');
+  await idle(p2); await sleep(400); await shot2('25-placed');
+  await click(p2, '.o-bot'); await sleep(400); await click(p2, '.o-proto-aid');
+  await sleep(2000); await shot2('26-close-two');
+  await phase(p2, 'heard', 15000); await sleep(700); await shot2('27-close-heard');
+  await p2.waitForFunction(() => window.oli.state.busy, null, {timeout: 8000}); await sleep(1700); await shot2('28-closing-in-stack');
+  await idle(p2); await sleep(400);
+  const closed = await p2.evaluate(() => ['dus', 'masa'].map(k => document.querySelector(`[data-k="${k}"]`).dataset.form));
+  check(closed.every(f => f === 'done'), `second turn closed two things (${closed})`);
+  // waiting again shows this session's exchanges
+  await click(p2, '.o-bot'); await phase(p2, 'wait'); await sleep(900); await shot2('29-waiting-recent');
+  await click(p2, '.o-bot'); await sleep(800);
+  // talking about one thing from its pop ("ya da söyle")
+  await click(p2, '[data-k="burs"] .o-thing-body'); await sleep(1400);
+  await click(p2, '.o-pop .o-menu-or'); await sleep(500); await click(p2, '.o-proto-aid'); await sleep(1500); await shot2('30-ctx-speaking');
+  await idle(p2, 20000); await sleep(600); await shot2('31-ctx-done');
+  await o2.ctx.close();
+}
+
+async function wide(browser) {
+  const {ctx, page} = await open(browser, {width: 1440, height: 900}, 'wide');
+  const shot = shotter(page, 'w');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wide: no horizontal scroll');
+  await shot('01-home');
+  await page.click('[data-load=packed]'); await sleep(400);
+  await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(1500); await shot('02-pop');
+  await page.keyboard.press('Escape'); await sleep(700);
+  await click(page, '.o-bot'); await phase(page, 'wait'); await sleep(900); await shot('03-waiting');
+  await page.click('[data-notes]'); await sleep(200); await shot('04-notes');
+  await ctx.close();
+}
+
+async function widths(browser) {
+  for (const w of [360, 430]) {
+    const {ctx, page} = await open(browser, {width: w, height: w === 360 ? 720 : 900}, 'w' + w);
+    const shot = shotter(page, 'x' + w);
+    for (const load of ['light', 'packed']) {
+      await page.click(`[data-load=${load}]`); await sleep(400);
+      await page.evaluate(() => document.querySelectorAll('.oli .o-stack:not(.is-open) .o-stack-title, .oli .o-shape-line').forEach(b => b.click()));
+      await sleep(700);
+      await layoutCheck(page, `${load} ${w} all open`);
+      await shot(`${load}-top`);
+      await scrollHome(page, 600); await sleep(200); await shot(`${load}-mid`);
+      await scrollHome(page, 0);
+    }
+    await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(1500); await shot('pop');
+    await ctx.close();
+  }
+}
+
+async function themeTest(browser) {
+  const f = path.join(SHOTS, 'theme-test.js');
+  if (!fs.existsSync(f)) { console.log('skip theme test: .shots/theme-test.js missing'); return; }
+  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'theme');
+  const shot = shotter(page, 't');
+  await page.addScriptTag({content: fs.readFileSync(f, 'utf8')});
+  await sleep(100);
+  check(await page.evaluate(() => OLI.themes().some(t => t.id === 'test')), 'test theme registered');
+  await page.click('[data-themes]'); await sleep(200); await shot('01-picker');
+  await page.click('.sh-menu [data-id=test]'); await sleep(700); await shot('02-home');
+  check(await page.evaluate(() => document.querySelector('.oli').dataset.theme === 'test' && !!document.querySelector('.tt-bot')), 'switched live: tokens, bot');
+  await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(200); await shot('03-spread-replaced');
+  check(await page.evaluate(() => window.__ttSpread > 0), 'replaced motion hook ran');
+  await sleep(500);
+  await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(1500); await shot('04-pop');
+  await page.keyboard.press('Escape'); await sleep(600);
+  await click(page, '.o-bot'); await phase(page, 'wait'); await sleep(900); await shot('05-stage');
+  await click(page, '.o-bot'); await sleep(800);
+  // two instances on one page, different themes
+  await page.evaluate(() => { const a = document.createElement('div'); a.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:600px;z-index:50'; document.body.appendChild(a); window.two = OLI.mount(a, {theme: 'duz', load: 'packed'}); });
+  await sleep(600); await shot('06-two-instances');
+  check(await page.evaluate(() => document.querySelectorAll('.oli').length === 2 && document.querySelectorAll('.oli')[1].dataset.theme === 'duz'), 'second instance mounts with its own theme');
+  await page.evaluate(() => window.two.destroy());
+  await ctx.close();
+}
+
+(async () => {
+  fs.mkdirSync(SHOTS, {recursive: true});
+  const browser = await chromium.launch();
+  const only = process.argv[2];
+  try {
+    if (!only || only === '--phone') await phoneFlows(browser);
+    if (!only || only === '--stage') await stageFlows(browser);
+    if (!only || only === '--wide') await wide(browser);
+    if (!only || only === '--widths') await widths(browser);
+    if (!only || only === '--theme') await themeTest(browser);
+  } catch (e) { fails.push('crash: ' + e.message); console.log(e); }
+  await browser.close();
+  console.log(errors.length ? `\n${errors.length} console/page messages:\n` + errors.join('\n') : '\nno console or page errors');
+  if (fails.length) { console.log(`\n${fails.length} failed`); process.exit(1); }
+})();
