@@ -22,23 +22,24 @@
 .device .pad{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 
 /* ---------- overview and labels ---------- */
-.over{flex:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--oh,40%);padding-bottom:16px;transition:min-height .4s var(--ease)}
-.over .date{font-size:13px;font-weight:600;color:var(--fg-3)}
-.over h1{margin:8px 0 6px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-.over .sub{color:var(--fg-2);font-size:16px;max-width:30ch}
+.over{flex:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--oh,40%);padding-top:56px;padding-bottom:24px;transition:min-height .4s var(--ease)}
+/* three calm lines with room between them: where you are, the sentence, what else is held */
+.over .date{font-size:13px;line-height:1.3;font-weight:600;color:var(--fg-3);letter-spacing:.01em}
+.over h1{margin:14px 0 0;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.over .sub{margin-top:12px;color:var(--fg-2);font-size:16px;line-height:1.45;max-width:32ch;text-wrap:pretty}
 .lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3)}
 
 /* ---------- tags: kind is the shape, color is the quiet tint ---------- */
 .tag{width:12px;height:12px;background:var(--c,var(--fg-3));flex:none;border-radius:50%;display:block;transition:transform .2s var(--ease),box-shadow .2s}
-.k-fixed{border-radius:3px}
-.k-due{border-radius:2px;transform:rotate(45deg) scale(.86)}
-.k-block{width:18px;border-radius:6px}
-.k-now{background:none;box-shadow:inset 0 0 0 2.5px var(--c,var(--fg-3))}
+.tag.k-fixed{border-radius:3px}
+.tag.k-due{border-radius:2px;transform:rotate(45deg) scale(.86)}
+.tag.k-block{width:18px;border-radius:6px}
+.tag.k-now{background:none;box-shadow:inset 0 0 0 2.5px var(--c,var(--fg-3))}
 .tag.fill{background:var(--c,var(--fg-3));box-shadow:none}
 
 /* the mark: the only place that completes a thing (44px hit area) */
 .mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;align-self:stretch;border-radius:12px}
-@media (hover:hover){.mark:hover .tag{box-shadow:0 0 0 5px var(--fill-3)}.mark:hover .k-now{box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 5px var(--fill-3)}}
+@media (hover:hover){.mark:hover .tag{box-shadow:0 0 0 5px var(--fill-3)}.mark:hover .tag.k-now{box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 5px var(--fill-3)}}
 .mark:active .tag{scale:.78}
 
 /* ---------- item forms ---------- */
@@ -69,10 +70,10 @@
 .plan .now{color:var(--fg)}.plan .now::before{background:var(--fg)}
 
 /* pill: small things look small */
-.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.pills{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .pill{display:flex;align-items:center;min-height:46px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);font-size:15px;font-weight:600;min-width:0;padding-right:10px}
 .pill .mark{width:40px}
-.pill .body{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.pill .body{flex-direction:column;align-items:stretch;justify-content:center;gap:0;overflow:hidden}
 .pill .m{font-size:11px}
 
 /* done: a thin quiet line where the thing stood (P6). Tap brings it back. */
@@ -80,7 +81,7 @@
 .done-line.fresh{animation:settle .35s var(--ease) both}
 .done-line .mark{min-height:36px;width:44px}
 .done-line .tag{opacity:.55;width:10px;height:10px}
-.done-line .k-block{width:15px}
+.done-line .tag.k-block{width:15px}
 .done-line .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (hover:hover){.done-line:hover{background:var(--fill-2)}}
 @keyframes settle{from{opacity:0;transform:scaleY(.6)}}
@@ -93,25 +94,41 @@
 .it.lit{box-shadow:0 0 0 1.5px var(--line-2)}
 @keyframes land{from{transform:scale(1.06)}to{transform:none}}
 
-/* ---------- sheet: the opened thing ---------- */
-.sheet-scrim{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;transition:opacity .28s var(--ease)}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:80%;overflow-y:auto;background:var(--raise);border-top:1px solid var(--line);border-radius:22px 22px 0 0;
-  padding:10px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(102%);transition:transform .3s var(--ease);display:flex;flex-direction:column;gap:14px}
-.sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:var(--fill-3);flex:none}
-.sheet-scrim.on{opacity:1}.sheet.on{transform:none}
-.sheet .sh-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;line-height:1.25}
-.sheet .sh-head .tag{width:14px;height:14px}.sheet .sh-head .k-block{width:20px}
-.sheet .sh-meta{color:var(--fg-2);font-size:14px;margin-top:-8px;padding-left:26px}
-.sheet .sh-desc{color:var(--fg-2);font-size:15px;line-height:1.45}
-.sheet .sh-subs{display:flex;flex-direction:column}
-.sheet .sh-sub{display:flex;align-items:center;min-height:44px;gap:0;font-size:15px;font-weight:550;width:100%;border-radius:10px}
-.sheet .sh-sub .mark{width:36px;min-height:44px}
-.sheet .sh-sub .tag{width:11px;height:11px;box-shadow:inset 0 0 0 1.5px var(--fg-3);background:none}
-.sheet .sh-sub.on{color:var(--fg-3)}.sheet .sh-sub.on .tag{background:var(--fg-3)}
-.sheet .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-.sheet .acts button{min-height:46px;border-radius:13px;background:var(--fill);text-align:center;font-size:14px;font-weight:650;color:var(--fg)}
-@media (hover:hover){.sheet .acts button:hover{background:var(--fill-3)}}
-.sheet .acts button.quiet{color:var(--fg-2)}
+/* ---------- sheet: the opened thing, a pop-up that grows out of what opened it ---------- */
+/* the light blur is a behaviour cue (the home is still there, behind), not a style */
+.sheet-scrim{position:absolute;inset:0;z-index:40;background:rgba(8,8,9,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s var(--ease)}
+.sheet-scrim.on{opacity:1}
+.sheet{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:50%;z-index:41;max-height:78%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  background:var(--raise);border:1px solid var(--line-2);border-radius:24px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;
+  transform:translate(0,-50%);transform-origin:50% 50%;opacity:0}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.on{opacity:1}
+.sheet>*{transition:opacity .18s var(--ease)}
+.sheet.veil>*{opacity:0}
+.sheet>.sheet-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--fg-3);font-size:20px;line-height:1;text-align:center;z-index:1}
+@media (hover:hover){.sheet>.sheet-x:hover{background:var(--fill);color:var(--fg)}}
+/* steps and sheet parts: usable inside .sheet or any neutral .steps container */
+:is(.sheet,.steps) .sh-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;line-height:1.25}
+.sheet .sh-head{padding-right:34px}
+:is(.sheet,.steps) .sh-head .tag{width:14px;height:14px}:is(.sheet,.steps) .sh-head .tag.k-block{width:20px}
+:is(.sheet,.steps) .sh-meta{color:var(--fg-2);font-size:14px;margin-top:-8px;padding-left:26px}
+:is(.sheet,.steps) .sh-desc{color:var(--fg-2);font-size:15px;line-height:1.45}
+:is(.sheet,.steps) .sh-subs{display:flex;flex-direction:column}
+:is(.sheet,.steps) .sh-sub{display:flex;align-items:center;min-height:44px;gap:0;font-size:15px;font-weight:550;width:100%;border-radius:10px}
+:is(.sheet,.steps) .sh-sub .mark{width:36px;min-height:44px}
+:is(.sheet,.steps) .sh-sub .tag{width:11px;height:11px;box-shadow:inset 0 0 0 1.5px var(--fg-3);background:none}
+:is(.sheet,.steps) .sh-sub.on{color:var(--fg-3)}:is(.sheet,.steps) .sh-sub.on .tag{background:var(--fg-3)}
+:is(.sheet,.steps) .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+:is(.sheet,.steps) .acts button{min-height:46px;border-radius:13px;background:var(--fill);text-align:center;font-size:14px;font-weight:650;color:var(--fg);transition:background .2s var(--ease)}
+@media (hover:hover){:is(.sheet,.steps) .acts button:hover{background:var(--fill-3)}}
+:is(.sheet,.steps) .acts button.quiet{color:var(--fg-2)}
+
+/* ---------- floating controls: no bar, no band; the content fades out beneath ---------- */
+.floatbar{position:absolute;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border:0;pointer-events:none}
+.floatbar>*{pointer-events:auto}
+.floatfade{--fade:112px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.18) calc(100% - 26px),transparent);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.18) calc(100% - 26px),transparent)}
 
 /* ---------- the bot ---------- */
 .bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
@@ -144,6 +161,14 @@
 .stage .line{font-weight:750;font-size:19px;line-height:1.18;letter-spacing:-.01em;color:var(--fg-3);transition:font-size .45s var(--ease),opacity .45s,color .45s}
 .stage .line.cur{font-size:26px;line-height:1.16;color:var(--fg-2)}
 .stage .w{display:inline-block;animation:ol-word .32s var(--ease) both;margin-right:.26em;transition:color .5s,box-shadow .5s}
+/* a caught span: its words share one continuous underline, drawn left to right (clone keeps it on wrapped lines) */
+.mks{margin-right:.26em;padding-bottom:.06em;background:linear-gradient(var(--c),var(--c)) 0 100%/0% .13em no-repeat;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .42s var(--ease)}
+.mks>.w:last-child{margin-right:0}
+.mks.mk{background-size:100% .13em}
+.mks .w{transition:color .5s}
+.stage .mks.mk .w{color:var(--fg)}
+.stage .line:not(.cur) .mks.mk .w{color:var(--fg-2)}
 /* what the app caught lights up inside your own sentence */
 .stage .w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c)}
 .stage .line:not(.cur) .w.mk{color:var(--fg-2)}
@@ -156,6 +181,7 @@
 
 /* ---------- toast ---------- */
 .toast{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;font-size:14px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none;z-index:45;background:var(--raise-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.toast.top{top:24px;bottom:auto;transform:translateY(-4px)}
 .toast.on{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){.device *,.device *::before,.device *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
