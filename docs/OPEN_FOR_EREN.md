@@ -17,3 +17,9 @@ stretch.
 | 9 | Is a calendar side needed at all beyond the shape line, and should the weekly schedule enter V1 (the brief kept routines out)? | Scope | research/day_shape/ |
 | 10 | Ten real recorded sentences for the speech-to-text test | Only he can record | research/speech_to_text.md |
 | 11 | One clause of dictation 5 could not be read: "ikisi videolar artık gelecek sürümde" | Meaning unclear | eren/dictation_5 |
+
+12. **How many Opus makers for a round of visual directions?** (dictation
+    10) He doubts four at once is sensible in future. Lead's proposal to
+    discuss: two directions at a time, the second pair only after he has
+    seen the first; or one maker producing light "first look" frames of
+    all directions before any full theme is built.

@@ -43,3 +43,10 @@ Real rounded type (only Inter here), real fps, iOS Safari rendering.
 7. Both themes built a window-light background: too similar. Lead's
    call: Kil keeps the table and thumbprints and loses the literal
    window; Sıcak keeps the room light.
+
+## From Eren, dictation 10 (for the same core fix pass)
+- Stage, waiting state: scrolling the earlier exchanges must push the bot
+  down (as in workbench `talk`), and most of the opened view must be the
+  scroll area, not a small strip.
+- Lead's review: the test chips (Hafif / Dolu / theme / Notlar) overlap
+  the phone's content in frames; test controls must sit outside it.
