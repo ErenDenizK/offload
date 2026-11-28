@@ -11,3 +11,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-28,runner,sonnet+haiku,capture test,278,4,21/24 pass,pending
 2026-11-28,maker,opus,theme sicak,261,23,all checks pass,pending
 2026-11-28,maker,opus,theme kil,290,23,all checks pass,pending
+2026-11-28,maker,opus,theme minimal,256,27,all checks pass,pending

@@ -50,3 +50,22 @@ Real rounded type (only Inter here), real fps, iOS Safari rendering.
   scroll area, not a small strip.
 - Lead's review: the test chips (Hafif / Dolu / theme / Notlar) overlap
   the phone's content in frames; test controls must sit outside it.
+
+## Minimal (256k tokens, 27 min)
+One blue-violet hue, pearl text; the light is the only expressive element.
+Background: WebGL shader (own canvas in `layer.dom`; 2D fallback): single
+hue gradient, main light, counter-light, a small light following the bot,
+per-pixel grain, rare glints. Listening: light gathers to bot and lyric,
+swells per word, a ring when a block is caught. Thinking: time at 8%,
+light narrows. Settle/spread/gather: rings. Pop: light behind the card.
+Quiet forms: no-date = outline + dashed ring; done = filled dot + check;
+closed share = half-filled dot; dropped = dash + hairline through title.
+Teslimler lit accent edge; Bekleyenler outline only.
+Choice parts: full width of a compact bubble (max 300 px).
+Adaptive quality step when frames stay under ~45 fps (software GL only).
+Weakest: the light is hard to read without motion (listening vs open
+stage look alike in stills); pop light only a halo; rows depend on tag
+rings for colour.
+More API gaps: 8. core takes a 2D context on `layer.canvas` at every
+switch, so a theme cannot use WebGL on it. 9. The background gets no
+word/highlight events and no bot position.
