@@ -7,7 +7,7 @@
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 
-const HERE = __dirname, SHOTS = path.join(HERE, '.shots'), DIST = path.join(HERE, 'dist', 'index.html');
+const HERE = __dirname, SHOTS = process.env.OLI_SHOTS || path.join(HERE, '.shots'), DIST = path.join(process.env.OLI_DIST || path.join(HERE, 'dist'), 'index.html');
 const wrap = body => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`;
 const errors = [], fails = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));

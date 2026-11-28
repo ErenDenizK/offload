@@ -5,6 +5,7 @@ Stdlib only. The publishing tool adds its own doctype/html/head/body, so the out
 starts with <title> and the viewport meta, then style, markup and scripts.
 Every theme-*.js and themes/*.js present is included, after core.js.
 """
+import os
 import pathlib
 import re
 import sys
@@ -29,6 +30,9 @@ def main():
     # the base theme first, so it is the default
     themes.sort(key=lambda p: (p.name != 'theme-base.js', p.name))
     themes += sorted((HERE / 'themes').glob('*.js')) if (HERE / 'themes').is_dir() else []
+    only = os.environ.get('OLI_ONLY')  # build with the base theme plus this one theme
+    if only:
+        themes = [p for p in themes if p.name == 'theme-base.js' or p.stem == only]
     scripts = [script(HERE / 'core.js')] + [script(p) for p in themes]
     body = shell.replace('<!-- @scripts -->', '\n'.join(scripts))
     bad = re.search(r'<(html|head|body|!doctype)[\s>]', body, flags=re.I)
@@ -42,8 +46,8 @@ def main():
         '<style>\n' + (HERE / 'core.css').read_text(encoding='utf-8') + '\n</style>',
         body,
     ]) + '\n'
-    dist = HERE / 'dist'
-    dist.mkdir(exist_ok=True)
+    dist = pathlib.Path(os.environ['OLI_DIST']) if os.environ.get('OLI_DIST') else HERE / 'dist'
+    dist.mkdir(parents=True, exist_ok=True)
     (dist / 'index.html').write_text(out, encoding='utf-8')
     names = ', '.join(p.relative_to(HERE).as_posix() for p in themes)
     print(f'build: dist/index.html, {len(out.encode()) // 1024} KB, themes: {names}')
