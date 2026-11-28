@@ -1,0 +1,169 @@
+# Offload — Decision Log
+
+Source: planning conversation between Eren (EDK) and Claude, 2026-11-28.
+Status legend: **Decided** · **Leaning** (direction agreed, details open) · **Open** (to be explored in prototypes or by Fable) · **Parked** (good idea, after V1) · **Rejected**.
+
+---
+
+### 1. Product essence
+
+- **Decided — One job.** You pour out what is in your head by voice. The app turns it into a clear, doable picture of your days and takes the load off you. Everything else serves this loop.
+- **Decided — Product = UI + AI together.** A UI built exactly for managing your own time and tasks, and an AI that drives that UI for you (adds, groups, plans, moves, completes — with refined animation). The user mostly talks to the assistant instead of touching every control. "The AI is the hand that operates the UI."
+- **Decided — Feeling over features.** The goal is an emotional bond with the app: the relief of "done, clean, under control." Feature lists do not sell; feel does.
+- **Decided — Minimalism by synthesis, not by cutting.** Generate many ideas, then merge the essence of many into a few strong primitives. Ask "which primitive does this idea melt into?", not "does this feature get in?"
+- **Decided — Personal first.** Built for Eren's own daily use. Sharing with a few close people (via TestFlight) is fine. A public/commercial product is out of scope (it would need a paid backend and billing — a different project).
+- **Decided — Name: Offload.** Repo: `offload`. "Lightly" kept as a possible tagline feel.
+
+### 2. The real problem (from Eren's own examples)
+
+- Most items are **small and frequent**: shower, tidy the desk, send a mail, buy stickers, buy a screen protector. The pain is **forgetting while rushing around** and **the friction of capturing**.
+- Classic to-do apps create their own anxiety: delete or tick? too detailed or too short? too many items? Even paper feels easier. **The app must take these micro-decisions away from the user.**
+- Google Calendar is great for hard-timed things (meetings, classes, exams, flights) but feels absurd with 1–2 loose tasks and is unclear for week-long work.
+- **Leaning — Center of gravity:** instant capture + glanceable "what's on me" first. Planning big work second (but still core).
+
+### 3. What a "thing" is (data model draft)
+
+**Leaning — "Time hardness."** Every item relates to time differently:
+
+| Kind | Example | Notes |
+|---|---|---|
+| Fixed | Online appointment Monday 16:00; a class; a flight | Calendars do this well. Needs reminders. |
+| Deadline | Course assignment due Sunday; "finish by 19:00" | May have a time on the deadline. |
+| Window / loose | Buy a screen protector "in the next 2 days"; stickers "I've been putting off for weeks" | Nobody handles this well. Likely the app's identity. |
+| Instant | Shower, tidy desk — today, now | Tiny, frequent. |
+| With subtasks | "Tidy my room" → items | Subtasks optional. |
+| Time block | "Tonight at the café, work until 02:00" | Can be linked to a deadline task (the assignment). Linking is **Open** (may be too complex). |
+
+- **Decided — Done items do not vanish.** They are recorded as history ("done"), kept out of sight so clutter never sits in front of the user.
+- **Decided — No empty fields.** Progressive disclosure: an item shows only what it has. No "Add description" placeholders. If it has a description or subtasks, they appear when expanded.
+- **Open — Routines** (fixed weekly schedule like classes) as a quiet background layer behind user tasks. Concept liked, usefulness not confirmed.
+- **Open — Exact definition of "done"** for big work (tick vs. hours completed).
+
+### 4. Capture and completion
+
+- **Decided — Voice first, with a live word-by-word transcript.** Seeing the words appear removes the worry that the recording failed, and it feels like emptying your head.
+- **Decided — Eren does not trust Apple's built-in dictation.** Choose the best STT on accuracy / speed / cost. Hard requirement: **Turkish with English words mixed in mid-sentence** must transcribe correctly. Cloud streaming vs on-device is **Open** (Fable researches and tests).
+- **Decided — Batch completion by voice.** "Shower, desk, mail — done." The assistant completes them with a satisfying animation.
+- **Decided — The assistant decides the detail level.** However long you talk, the list shows a short title; details stay inside.
+- **Decided — Completion has a reward:** animation + haptic (+ maybe sound). Exact visual is **Open** — strike-through was only a paper metaphor, not the design.
+- **Leaning — Assistant entry point** is not a plain mic button; it should feel like "touch your assistant." iOS entry points (lock-screen widget, Control Center control, Action Button) are welcome.
+
+### 5. Assistant behavior
+
+- **Decided — Short and result-focused**, not a chat app. The visual result is the product. (Concept "C – chat assistant" rejected.)
+- **Decided — Question rule:** a clear instruction ("add this, due Friday") → just do it. An open-ended input ("I have this assignment, make me a study plan") → propose or ask ("Shall I put it like this, or do you want to?"), with ready-made answer options.
+- **Decided — Planning by conversation:** "~20 hours of work, due on day X" → splits it, suggests days based on free time, asks short questions with quick-reply chips, reschedules when something new comes up ("Something came up Tuesday" → shifts things, shows the new plan, "OK?").
+- *(Superseded by section 12b: the bot is decided; its form stays open.)* **Open — Visual presence / character.** Spectrum to prototype: none (text only) → an abstract living presence (e.g. light/form that breathes and reacts, fitting the texture/light aesthetic) → a full character (Duolingo / Tolan style). Goal is emotional bond without exploding scope.
+
+### 6. AI architecture (Fable designs; these are goals)
+
+- Models: Haiku for parsing/capture, Sonnet when real planning/reasoning is needed (routing rule). Local on-device LLM rejected for V1 (Turkish quality too low).
+- Context system: send a compact summary, not full history — active items, next ~2 weeks of fixed schedule, a few durable notes about the user. Must be **correct, fast, smart, and cheap**.
+- Memory: what to remember, what to forget, how to store it (e.g. tree/layers), how it improves itself — **Open**, Fable proposes.
+- Each person uses their **own API key** (separate key per person in the Anthropic Console with its own spend limit). No key in the repo or the build; entered on device and stored securely.
+
+### 7. Design direction
+
+- **Decided — Native iOS (SwiftUI, iOS 26), full dark mode only.** One theme, perfected.
+- **Decided — Subtle Liquid Glass**, clearly native; use native capabilities (widgets, haptics, Apple design system, ConcentricRectangle for corner harmony).
+- **Decided — Material behind the glass.** Natural, high-quality textures (grain, paper, light, water, motion). Must be **native/procedural (GPU shaders) or very high resolution** — low-res textures look cheap. Maybe 1–2 selectable textures, or one fixed.
+- **Decided — Control feeling.** Bounded, visible, glanceable: no endless scrolling, no "is something hidden below?" anxiety. Everything looks under control.
+- **Decided — Scales both ways.** 2 items and a packed week with classes must both look clear. No weak side.
+- **Decided — Sound effects, animations, haptics are first-class**, not decoration.
+- **Leaning — Layout:** a single vertical feed felt wrong; some mix of vertical and horizontal, bounded. Horizontal "week ribbon" felt scary. Eren approved none of the layouts discussed. → **Open for prototypes.** (See 12b for later leanings from his sketch; all are starting points, not decisions.)
+- **Reference** (not a target to copy): "Nessie" app screenshot — deep dark gradient with grain and a moving light, two fonts (italic serif display + sans body), glass cards, one hero element, grouped calm card, floating "Quick capture" pill.
+- ChatGPT image available for app icon, mood boards, illustrations. Not for in-app textures (resolution). UI icons: SF Symbols first.
+
+### 8. Quality bar ("the last 10%")
+
+- **Decided — V1 bar:** every page, menu, and motion passes Eren's eye, and the two core functions (capture, management/planning) work perfectly.
+- **Decided — Polish is a system, not a phase:** spacing scale (multiples of 4/8), type scale, limited color set, concentric radii, plus a screenshot-based audit loop (alignment, density, spacing, radius harmony) that every screen passes before it counts as done.
+- Human fine-tuning is where apps become good; so the app must stay small enough for every part to be fine-tuned.
+
+### 9. Process
+
+- **Decided — Prototype-driven.** Eren wants to learn the prototyping discipline. Several divergent prototypes per question (3–5 typical; one specific feature may need 10). Each prototype ships with a short rationale page: what question it answers, why it is built this way.
+- **Decided — V0 = "stage show":** fully fake, scripted, but the feel is real — a demo of how the app will feel. Purpose: find the ~90% right idea cheaply before building for real.
+- **Decided — Planning happens before building**; ADRs, research notes, good documentation.
+
+### 10. Build system (how the work is done)
+
+- **Decided — Fable 5.2 as orchestrator** of a multi-agent system: assigns each job to the right model (Opus / Sonnet / Haiku) with the right prompt and context, runs independent work in parallel, keeps the main context clean, and **designs, runs, measures and improves the work system itself**.
+- Eren talks mainly to the orchestrator (max two sessions at a time).
+- Keep the system light: an orchestrator plus a few clear roles, no more than the work needs.
+- Reference: Eren's `ErenDenizK/pofu` repo has a multi-agent system and a proven cloud→macOS-CI screenshot pipeline that Fable built for that project.
+- Every step, success and mistake is data; recurring lessons become skills.
+
+### 11. Tooling
+
+- **Decided — Karpathy guidelines** (forrestchang/andrej-karpathy-skills), added to the project CLAUDE.md (not the global plugin).
+- **Leaning —** skill-creator (Anthropic) and a skill-finder skill. Candidate iOS skills (Liquid Glass, Apple HIG audit) — Fable evaluates; every external skill is audited and approved by Eren before install.
+- Mobbin: not now (single project). Use own screenshots, Apple apps, free Dribbble; buy a month only if references fall short.
+- Apple Developer Program: Eren is now eligible and will join within days (needed for stable installs, TestFlight, widgets).
+- **Leaning — Repo may be public like pofu** (standard CI runners are free on public repos). Personal data and secrets stay out. Prototypes use fake data.
+- Planning docs live in the repo under `docs/`: `fable_brief.md`, `design_brief.md`, `prototype_0.md`, `decision_log.md`, plus `references/`.
+
+### 12. Parked (after V1)
+
+- Achievements / healthy history views of done work.
+- Location awareness / maps (e.g. knowing a favorite café).
+- Daily / journal version of the app.
+- Apple Calendar import/sync, Google Calendar sync.
+- Public release / monetization.
+
+### 12b. Design round (later the same day) — details in `design_brief.md` and `prototype_0.md`
+
+- **Decided — This is a design project.** Work like designers. Every touch and every motion is designed around identity, feeling and a "why". Use root-cause ("why?") chains.
+- **Decided — Promise: "Say it, forget it, I'm holding it."** ("Söyle, unut, ben tutuyorum.") Metaphor: a shelf you can lean on.
+- **Decided — Core emotion: relief** (a tense mind meets a calm hand). Arc: tension → release → order → relief.
+- **Decided — Control = trust + next step**, not seeing everything.
+- **Decided — The assistant is a living, moving bot** in the "Grokbot" spirit but exclusive to us. It flies to the task it edits, listens close, greets, and changes page with you. Its motion is the AI's cursor. **Open:** 2D/3D, how much face, name. Fable picks which directions to prototype.
+- **Decided — Prototype 0 is for design, not tech.** It explores about 3 complete worlds with realistic latency. Its output is a design language document.
+- **Leaning — Header first** (summary / control feeling). Quietly color-tagged task cards from soft palettes, with groups. Apple-style nav bar with the bot's home on the right (2+1 / 3+1), shifting dynamically when the bot leaves. Eren is fine with moving tabs; the "dock becomes stop/undo" idea did not convince him.
+- **Leaning — One tap on the bot starts listening.** The keyboard is a second door to the same lyric-style stage (newest line bright, older lines fade). The recent-conversation log is the continuation of the fade. Choice questions use big bold options on a blurred background.
+- **Decided — Material kit = color + texture + light + motion + sound**, all procedural. **Leaning — one dark base tone for the first prototype** (the reference was deep blue; the exact tone is open). Soft natural pastels (Tolan-like) for the bot, tasks and groups. Soft type. **Open:** light following the time of day.
+- **Decided — Model roles:** Fable leads and thinks; a Fable subagent only for rare hard problems; Opus makes; Sonnet checks; Haiku does light work.
+- **Decided — Fable is free to propose, change or reject** anything in these docs, with reasons.
+
+- **Decided — Feeling first, then utility, then technique** for every screen and micro-interaction. Technical work is built to serve a feeling.
+- **Decided — Fable's role evolves:** more hands-on at the very start, then steadily pure orchestration as the app grows.
+- **Decided — Every reference carries a note on what to take from it.** Nessie is used only for its material feeling (grain, light, dark, type pairing), not for its content. Grok Bot and Tolan notes are in `design_brief.md`.
+- Prototype 0 has no deadline.
+- **Decided — Main work runs in a cloud session**, so the project moves even while the Mac is off. The Mac is used sometimes, through a local session with Remote Control. The two sessions coordinate only through the repo. Fable designs a way to see the iOS UI without the Mac (for example a GitHub Actions macOS runner with Simulator screenshots).
+- **Decided — Fable's first step is to explain back what it understood**, and what it finds unclear or weak, before doing any work.
+
+### 13. Rejected
+
+- PWA (can't deliver Liquid Glass and native feel).
+- Chat-style assistant as the main UI.
+- Horizontal week ribbon as the main layout (felt scary).
+- Strike-through as a fixed completion design (it was only a metaphor).
+- Items silently disappearing forever.
+- On-device LLM for V1.
+- ChatGPT-image textures inside the app.
+
+### 14. Kickoff session with Fable (2026-11-28)
+
+- **Decided — Browser sketches come before SwiftUI.** Fast HTML studies narrow
+  the direction; SwiftUI on the iPhone remains the only place feel (haptics,
+  motion, thumb reach) is judged. Web is a sketchbook, never the product.
+  Eren's condition: this must raise quality, not lower it.
+- **Decided — Prototype 0 centers on interaction logic:** what lives where,
+  how the user and the app reach each other. Material, bot form and sound
+  serve that structure and are explored inside it.
+- **Decided — Technical choices are Fable's** to make and report. A local Mac
+  session can be proposed by Fable when it is needed.
+- **Open — the form of "held safely."** With no endless scrolling and done
+  items kept, where do the unseen items live and how are they reached?
+  Main question for Prototype 0.
+- **Open — the plan needs a schedule it does not have.** Routines are outside
+  V1 and calendar import is parked, yet planning by free time and a clear
+  "packed week with classes" both need the fixed schedule.
+- **Open — live transcript vs offline.** Speech-to-text needs a service other
+  than Anthropic (a second key). If it is cloud-only, offline capture cannot
+  show live words. Correcting a misheard word is also undefined.
+- **Open — calm vs honest.** A truly missed deadline must be stated truthfully
+  without red or guilt.
+- **Open — bot as cursor vs speed** in batch edits.
+- **Leaning — keep Prototype 0 worlds narrow** (first glance, unloading,
+  packed day, waiting) so the exploration itself can be finished.
