@@ -1,0 +1,145 @@
+# İskelet — the shared structure (v1)
+
+One structure for Offload, merged from Eren's two whiteboard dictations
+(`docs/eren/`) and decision log sections 20–22. Visual directions dress this
+skeleton; they do not invent their own structure. The skeleton decides what
+exists, where it lives, what a touch does and in which order things happen.
+A theme decides material, light, type, sizes within bounds, edges, depth,
+motion character and the bot's form.
+
+Everything below is a proposal until Eren has tried it.
+
+## One primitive for grouping: the stack
+
+A **stack** is several things gathered into one line, like notifications
+that arrived together: a title, a count, and a hint of what is inside. Tap:
+it opens in place and the things spread out below its title; tap the title
+again: they gather back. Gathering and spreading are real motions of the
+things themselves (they travel into / out of the stack), never a fade.
+
+Everything that groups is a stack:
+- by meaning, made by the bot: "Ev · 3", "Okul · 2", "Alışveriş · 2";
+- by day, for later days: "Yarın · 3", "Pazartesi · 4";
+- the steps of one work (the work is the title, its steps are inside).
+
+There are no tabs, no folders, no drawers, no trays and no separate corner
+for things without a time.
+
+## Home: one flow
+
+Top to bottom:
+1. **Empty top.** The top third carries no text. The background lives there.
+2. **Overview.** Date; one sentence ("Bugün beş şey sende."); one sub line
+   ("Yedi şey daha bende.").
+3. **The shape of the day.** One compact line of today's fixed-time entries
+   ("17:00 Grup toplantısı · 19:00 Coffs"). Tap: it opens in place into the
+   day's rail (entries in clock order, a "now" mark, free stretches named).
+   Fixed entries are never things; they are not ticked, they pass.
+4. **Today.** Things planned or due today, in one flow:
+   - a **work** (has a deadline, a description or steps): a larger form;
+   - a **share** of spread work: named after its next step when it has one
+     ("Literatür özeti" with small "Dönem projesi · bugün 3 saat");
+   - **small things**, alone or in meaning stacks;
+   - **things with no date** are not set aside: the bot keeps one or two of
+     them in today's flow, visibly quieter, and the rest sit in a stack
+     "Bekleyenler · n" in the same flow.
+5. **Coming.** Deadlines as one stack "Teslimler · n" (inside: nearest
+   first, each with a countdown), then later days as day stacks.
+6. **The past.** One quiet last line ("Dün dört şey kapandı"). Tap: a pop
+   with earlier days as stacks, a week at a time. It never grows the home.
+7. **Floating bot,** bottom right. No bar, no line; the flow fades out
+   softly beneath it. Nothing else lives at the bottom.
+
+Density adapts by stacking, not by scrolling: with a packed week more things
+are stacked and the home stays near one and a half screens.
+
+## Touch grammar
+
+- **The mark** at the left of a thing closes what you see: a small thing, a
+  whole work, or today's share of spread work. Closed things settle into a
+  quiet done form in place; tap that form to bring it back.
+- **Tap a thing:** it pops open from its place, the home behind blurs, and
+  the bot comes beside it. The opened thing explains itself in words (what
+  it is, when, why it is here today, how far along), shows the share bar if
+  the work is spread, and its steps.
+- **The bot speaks first** in the opened thing: one short line and a choice
+  menu with the changes that make sense for this thing. No buttons anywhere
+  else.
+- **Tap the stack title:** open / gather.
+- **Tap the bot:** talk (see below).
+- No long-press is required for anything. (Hold-to-talk on a thing may be
+  added later as a shortcut.)
+
+## The choice menu
+
+One bubble split into parts: outer corners round, inner joins flat. Parts
+are stacked vertically. Choosing a part that needs more opens the next step
+in the same bubble (the chosen part stays as a small header, the new parts
+grow beneath it): "Bugün değil" → "Yarına" / "Bir gün seç" / "Sonra".
+A back step is always possible by tapping the header part. Under the menu a
+quiet line "ya da söyle"; tapping the bot there lets you say or type your
+own answer.
+
+Menus by kind:
+- small thing: "Bitti" / "Bugün değil" / "Bırak"
+- today's share: "Bitti" / "1 saat yaptım" / "Bugün değil" / "Bütün iş…"
+  → "Hepsi bitti" / "Bırak"
+- a work with steps: "Sıradaki adım bitti" / "Bugün değil" / "Bütün iş…"
+- a deadline that has passed: "Yeni tarih" / "Tarihsiz kalsın" / "Bırak"
+
+Three endings only: **Bitti** (done), **Bugün değil** (not today, no guilt),
+**Bırak** (dropped; shown as a different quiet form from done).
+
+## Steps
+
+Steps are simple and never mean two things:
+- On the home, a work shows only "2/3 adım" and its next step's name.
+- Inside the opened work, steps are a short list; each has the same left
+  mark; ticking the last one closes the work.
+- A step is not itself a thing: it cannot be opened, moved or dropped.
+
+## Talking
+
+- **Tap the bot.** The stage opens over the home (full screen, airy), and
+  the bot travels with it to the top left, level with the first line.
+- **It listens for a short moment** (about 2 s, shown calmly).
+  - If you speak, words appear in lyric style and it keeps listening. Tap
+    the bot to finish, or it finishes on a long silence.
+  - If you say nothing, it understands you are reading: it settles into a
+    waiting state. The last few exchanges (what you said, what it did) fade
+    in above, by day, and two small quiet controls appear in thumb reach:
+    keyboard and talk.
+- **Typing** writes directly into the lyric area, in the same type. There is
+  no separate text field.
+- **Caught meaning** is marked with one continuous line under the whole
+  block of meaning ("Kargoyu aldım, faturayı da ödedim"), drawn once the
+  block is complete; never word by word.
+- **After you finish:** calm thinking (1.3–1.8 s), then the understood
+  things as equal rows and one short sentence from the bot. Then the stage
+  closes and the bot places each thing on the home: it travels there, opens
+  a stack itself when the place is inside one, lets the thing land, and
+  gathers the stack again.
+- **A question from the bot** uses the same choice menu, on the stage.
+
+## What a theme may and may not change
+
+A theme may change: every color; the background (a living material with
+light, drawn in a canvas or with CSS); typefaces, weights and the type scale
+within ±15% of the base sizes; spacing rhythm within the given gutters;
+corner and edge language; how depth and blur look; every duration within
+the allowed ranges and every easing; the form, face and states of the bot;
+the look of the mark, the done form, the highlight and the menu.
+
+A theme may not change: what exists and in which order; what a touch does;
+the three endings; the stack primitive; the stage sequence; the copy.
+
+## Motion rules (structure level)
+
+- Nothing appears, disappears, opens or reorders without a visible cause:
+  the finger, or the bot visibly doing it.
+- Every change travels from where it was to where it goes.
+- Ranges a theme chooses within: frequent actions 180–360 ms; pop open
+  260–420 ms; stack spread/gather 280–480 ms; bot travel 500–800 ms;
+  word arrival 160–320 ms; thinking 1.3–1.8 s.
+- Everything is interruptible; a second tap during a motion never breaks
+  state. Reduced motion: cross-fades only, same order of events.
