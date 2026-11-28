@@ -214,3 +214,31 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
 - **Later — bot look concepts** (alternatives, fixed vs customizable), then
   task-specific bot animations. **Later — the full design system,** when the
   time is right.
+
+### 17. Sketch round 3 feedback (2026-11-28)
+
+- **Decided — the bot does not go to a corner on the stage.** It stays at
+  the top side, or left, level with the first line of the dictation.
+- **Decided — one tap must never mean two things.** Consistency of touch is
+  a rule (see product_logic P4).
+- **Decided — things can be changed on the thing itself,** not only through
+  the bot. How (direct controls, the bot coming to the thing, both) is
+  prototyped.
+- **Decided — a deadline does not place a thing on its due day.** The user
+  may or may not want to do it today (product_logic P2).
+- **Decided — the home must not only grow downward.** Grouping is prototyped.
+  The fixed schedule and calendar cannot be listed as to-dos (P1).
+- **Open — where done things go, their form, and a log** (P6 is the proposal).
+- **Open — keyboard button alternatives, the conversation log, and whether
+  tapping the bot opens a dated log with "type" and "talk" buttons**
+  (Eren's proposal; prototyped as one of three variants).
+- **Open — a nav bar, only if a real use is found.**
+- **Decided — presentation:** one workbench artifact with all versions
+  logged, notes at the side or as a box near the object, wide screen used,
+  and answer fields for Eren.
+- **Decided — motion is continuous everywhere now,** before the full design
+  system exists (P7). Days are opened by the bot, visibly.
+- **Decided — plain prototyping goes to Opus.** The lead does logic,
+  direction and review (see work_system "Orchestration").
+- **Decided — audit every scenario and gap, then compress** into few
+  principles. First draft: `docs/product_logic.md`.

@@ -28,6 +28,23 @@ Smallest team that works. A role is added only when a recurring job exists.
 Every agent brief states: the feeling the work serves, the question it
 answers, what is already ruled out, and how the result will be checked.
 
+## Orchestration (from sketch round 4)
+
+The lead no longer writes prototype code. The lead writes the product logic
+(`docs/product_logic.md`), decides which question each prototype answers and
+which variants it compares, briefs the makers, and reviews their frames.
+
+- One Opus maker owns the shared foundation: the workbench shell and kit
+  (`sketches/workbench/`, contract in `CONTRACT.md`).
+- One Opus maker per prototype, in parallel, each writing only
+  `protos/<id>.js` against the contract.
+- Makers look at their own rendered frames before reporting. The lead looks
+  again before publishing.
+- Everything Eren sees is one artifact, updated in place. Old versions live
+  in its "Sürümler" log. A new artifact is opened only at a big jump.
+- Eren answers questions inside the artifact; the lead reads them from the
+  artifact's data store at the start of the next round.
+
 ## Checking
 
 - Sketches: rendered in headless Chromium at iPhone size; the lead looks at
