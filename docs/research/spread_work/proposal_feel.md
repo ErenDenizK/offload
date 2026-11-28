@@ -2,7 +2,7 @@
 
 ## 1. The model
 
-On the home, spread work appears only as **today's share**: one row named after what you will do ("Literatür özeti"), small line "Dönem projesi · bugün 3 saat". The mark closes exactly that row, today; the small line always says "bugün", so the touch is never in doubt. The whole work is never a second row on the same screen: while it has a share today, Teslimler does not repeat it. Opening the share shows the whole work in words ("Cuma teslim. 6 saat bitti, 14 kaldı, beş güne yaydım."), its steps and the bot's menu. Anything you tell about today closes today, so you leave with nothing half-open.
+On the home, spread work appears only as **today's share**: one row named after what you will do ("Literatür özeti"), small line "Dönem projesi · bugün 3 saat". The mark closes exactly that row, today; the small line always says "bugün". The whole work is never a second row on the same screen: while it has a share today, Teslimler does not repeat it. Opening the share shows the whole work in words ("Cuma teslim. 6 saat bitti, 14 kaldı, beş güne yaydım."), its steps and the bot's menu. Anything you tell about today closes today, so you leave with nothing half-open.
 
 ## 2. How it adapts (the bot decides)
 
@@ -24,7 +24,7 @@ Share menu, always four parts: **Bitti** / **Ne kadar yaptım…** / **Bugün de
 - **Whole work early.** "Bütün iş…" → "Hepsi bitti". → The band fills and gathers into one fuller line "Dönem projesi · bitti"; later shares lift out of day stacks; "Cuma boşaldı."
 - **Dropped.** "Bütün iş…" → "Bırak". → A dim "bırakıldı" line, unlike done; later shares leave.
 - **More than planned.** "Ne kadar yaptım…" → "5 saat". → Row closes; a later cell visibly shrinks: "Perşembe 1 saate indi."
-- **Missed several days.** Just opens the app. → Today's share, recalculated; overview "Dönem projesi Cuma'ya sığıyor." If not: one question, "Sığmıyor. Günleri uzatayım mı, tarihi mi konuşalım?" Never a list of missed days.
+- **Missed several days.** Just opens the app. → Today's share, recalculated; overview "Dönem projesi Cuma'ya sığıyor." If not: one question, "Sığmıyor. Günleri uzatayım mı, tarihi mi konuşalım?" No list of missed days.
 - **Deadline passed.** Taps the row, now "Cuma geçti". → "Bitti" / "Yeni tarih" / "Tarihsiz kalsın" / "Bırak".
 
 ## 4. Taken and left
