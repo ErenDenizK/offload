@@ -1,0 +1,173 @@
+{
+ "grouping": {
+  "title": "Gruplama",
+  "question": "Ana ekran aşağı doğru uzamadan nasıl gruplanır ve ders programı nerede durur?",
+  "variants": {
+   "a": {
+    "name": "Gün rayı",
+    "bet": "Zamanla ilgili dört ev (bugün, teslimler, ne zaman olursa, şekil) her yükte aynı kalır. Büyüme sayılara gider, ana ekran en fazla iki ekran olur.",
+    "plus": [
+     "Dolu haftada bile ana ekran iki ekranı geçmiyor; her grup kendi boyunu söylüyor.",
+     "Teslim, plan ve şekil ayrı yerlerde, birbirine karışmıyor (P1, P2).",
+     "Başka bir gün aynı düzende açılıyor; bir kez öğreniyorsun.",
+     "Günler ve Geçmiş gerçek yerler, nav süs için değil."
+    ],
+    "minus": [
+     "Dört blok alt alta: kısa ama yine bir liste hissi var.",
+     "Bugün sınırlı olunca bazı küçük şeyler bir dokunuşun arkasında kalıyor.",
+     "Ray ve Günler çubukları aynı bilgiyi iki ayrı biçimde söylüyor."
+    ]
+   },
+   "b": {
+    "name": "Zaman çizgisi",
+    "bet": "Önce takvimin gücü: günü saatiyle görmek, işlerin nereye sığacağını kendiliğinden söyler. Boşluklar katlandığı için hafif gün boş bir ızgaraya dönmez.",
+    "plus": [
+     "Ders programı ve boş saatler tek bakışta, gerçek bir takvim gibi.",
+     "Bot büyük işleri boşluklara öneri olarak koyuyor; \"ne zaman yapacağım\" sorusu cevabıyla geliyor.",
+     "Saati olmayan şeyler botun yanında, başparmağın altında.",
+     "Başka güne geçmek kaydırmak değil, sayfa çevirmek; sayfa hiç uzamıyor."
+    ],
+    "minus": [
+     "Teslimler ve \"ne zaman olursa\" ikinci planda kalıyor; haftanın toplu resmi yok.",
+     "Öneri bir söz gibi görünebilir; yapamazsan saat geçtiğinde suçluluk riski var.",
+     "Süreyi bot tahmin ediyor; tahmin yanlışsa düzen kayıyor.",
+     "Tepsi açılınca zaman çizgisinin altını örtüyor."
+    ]
+   },
+   "c": {
+    "name": "Alanlar",
+    "bet": "İnsan işlerini çoğu zaman zamanla değil anlamla düşünür: okul, ev, alışveriş. Alanlar az ve sabit olduğu için ekran yükle uzamaz; yalnızca kartların içi değişir.",
+    "plus": [
+     "Ana ekran her yükte tek ekran: bir şekil satırı ve en fazla dört kart.",
+     "Göz bir listeyi taramıyor, bir alan seçiyor; iki sütun aşağı uzamayı yarıya indiriyor.",
+     "Alanı bot seçiyor, sen hiç karar vermiyorsun.",
+     "Senin eskizindeki gruplu kartlara en yakın olan bu."
+    ],
+    "minus": [
+     "\"Bugün ne yapacağım\" dağınık: bugünkü şeyler dört kartın içine bölünmüş.",
+     "Ana ekranda işaret yok; bir şeyi bitirmek için önce alana girmek gerekiyor.",
+     "Bir şey iki alana ait olabilir (okul için alışveriş); bot yanlış seçerse bulmak zor.",
+     "Ders programı tek satıra sıkışıyor; plan yaparken açman gerekiyor."
+    ]
+   }
+  }
+ },
+ "talk": {
+  "title": "Konuşma ve yazma",
+  "question": "Nasıl konuşur ve yazarım; botun soruları ve konuşma günlüğü nerede durur?",
+  "variants": {
+   "a": {
+    "name": "Günlük",
+    "bet": "Konuşma bir yer olmalı: bota dokununca tarihli günlük açılır, konuşmak ve yazmak altta iki kapı. Dinlenmeye iki dokunuş: bot, sonra Konuş.",
+    "plus": [
+     "Ne söylediğin ve botun ne yaptığı her zaman aynı yerde, günlere bağlı duruyor.",
+     "Konuş büyük ve bot onun içinde oturuyor; mikrofon simgesine gerek kalmıyor.",
+     "Klavye ile Konuş yer değiştiriyor; yazınca aynı satırlar aynı yazıyla akıyor."
+    ],
+    "minus": [
+     "Konuşmak için iki dokunuş. Aklındakini hemen bırakmak istediğinde ilk dokunuş araya giriyor.",
+     "Günlük her seferinde önüne geliyor; çoğu zaman bakmak istemeyeceğin bir şey.",
+     "Konuşma bitince yüzey kendiliğinden kapanıyor; ne zaman kapanacağı sana kalmıyor."
+    ]
+   },
+   "b": {
+    "name": "Hemen dinle",
+    "bet": "Tek dokunuşla dinlenmek: bota dokun, dinliyor. Yakın geçmiş canlı satırın devamı olarak yukarıda. Dinlenmeye bir dokunuş.",
+    "plus": [
+     "En hızlı yol: bir dokunuş ve konuşuyorsun.",
+     "Geçmiş ile şimdi tek bir tasarım; yukarı kaydırınca aynı satırlar sönerek devam ediyor.",
+     "Yazmak aynı sahnenin içinde küçük bir anahtar; sahne değişmiyor."
+    ],
+    "minus": [
+     "Yalnızca geçmişe bakmak istesen bile açınca dinlemeye başlıyor.",
+     "Bitirmek için bota yeniden dokunman gerekiyor; unutulabilir.",
+     "Klavye anahtarı küçük ve sessiz; sessiz bir yerde ilk seferde bulunmayabilir.",
+     "Sesle cevap bu eskizde \"örnek söyle\" ile taklit ediliyor."
+    ]
+   },
+   "c": {
+    "name": "Bas konuş",
+    "bet": "Evden ayrılma: botu basılı tutunca dinliyor, küçük bir panel ondan yukarı büyüyor, yeni şeylerin yerine indiğini canlı görüyorsun. Dinlenmeye bir basılı tutuş.",
+    "plus": [
+     "Konuşurken işlerin görünür kalıyor; neyin nereye indiğini kaçırmıyorsun.",
+     "Ayrı bir klavye düğmesi yok: kısa dokunuş yazmak, basılı tutmak konuşmak.",
+     "Parmağı kaydırıp bırakınca iptal; yanlışlıkla başlayan konuşma iz bırakmıyor."
+    ],
+    "minus": [
+     "Basılı tutmak uzun düşünceler için yorucu; serbest konuşmayı kısaltabilir.",
+     "Basılı tutmak gizli bir hareket; ilk seferde bilinmez.",
+     "P4 ile çelişiyor: orada \"bota dokun, konuş\" diyor, burada dokunmak yazmak oluyor.",
+     "Panel küçük; dolu haftada yarım ekranı alınca ev yine sıkışıyor."
+    ]
+   }
+  }
+ },
+ "touch": {
+  "title": "Dokunma",
+  "question": "Bir işe dokununca ne olur; onu nasıl düzenler, bitirir, bırakır ve geri alırım?",
+  "variants": {
+   "a": {
+    "name": "Elle",
+    "bet": "Değiştirmek istediğin şey neredeyse orada değişmeli. İş kendi yerinde açılıyor ve içindeki her şey parmakla değişiyor; bot hiç devreye girmiyor.",
+    "plus": [
+     "En öngörülebilir olanı: ne gördüysen ona dokunuyorsun, sonuç anında orada.",
+     "Gün ve teslim çipleri iki zamanın farklı olduğunu (P2) kendiliğinden öğretiyor.",
+     "Sessiz yerde, sınıfta, kütüphanede tam çalışıyor."
+    ],
+    "minus": [
+     "Açılan iş büyük: Dönem projesinde ekranın yarısını kaplıyor, alttaki işler aşağı itiliyor.",
+     "Elle düzenlemek \"organize etmek\" demek; brief bu işi uygulamaya vermek istiyor.",
+     "Günü değiştirince iş kapanana kadar yerinde kalıyor; taşınmayı ancak kapatınca görüyorsun."
+    ]
+   },
+   "b": {
+    "name": "Aç ve söyle",
+    "bet": "Açılan iş az şey gösterir, değiştirmeyi sese bırakır. \"Bunun hakkında söyle\" bot'u o işin yanına getirir; ne söylersen orada, gözünün önünde olur.",
+    "plus": [
+     "Açılan iş sakin ve kısa: okumak için, düzenlemek için değil.",
+     "İki değişikliği tek cümlede yapıyor; elle dört dokunuş olurdu.",
+     "Bot değişikliğin olduğu yere gidiyor, neyin değiştiğini kaçırmıyorsun (P7)."
+    ],
+    "minus": [
+     "Elle yapılamayan şeyler var (başlığı düzeltmek, günü seçmek): P5'i tam karşılamıyor.",
+     "Konuşmak için önce açmak, sonra satıra dokunmak gerekiyor: iki adım.",
+     "Sessiz bir yerdeysen yalnızca dört eylem kalıyor."
+    ]
+   },
+   "c": {
+    "name": "Basılı tut",
+    "bet": "Bir işi basılı tutmak \"bunun hakkında konuşalım\" demek. Açmadan, aramadan: parmağını işin üstünde tut, bot gelsin ve yalnızca onu dinlesin.",
+    "plus": [
+     "En kısa yol: tek hareketle hem işi seçiyor hem konuşmaya başlıyorsun.",
+     "Dokunuş grameri (P4) tam: dokun açar, işaret bitirir, basılı tut konuşur.",
+     "Geçmiş tarih gibi zor bir anda bot tek soru soruyor, büyük seçenekler veriyor."
+    ],
+    "minus": [
+     "Basılı tutmak görünmez bir hareket. Kimse söylemezse bulunmaz; şimdilik açılan detaydaki bir satır söylüyor.",
+     "Kaydırırken yanlışlıkla basılı tutma riski var (8 px oynarsan iptal oluyor).",
+     "Detay küçük ve salt okunur: sesin yoksa yalnızca dört eylem kalıyor."
+    ]
+   }
+  }
+ },
+ "flow": {
+  "title": "Akış (şimdiki)",
+  "question": "Şimdiki akış, dokunma kuralı netleşince elde nasıl hissettiriyor?",
+  "variants": {
+   "a": {
+    "name": "Uyumlu akış",
+    "bet": "Tek bir akış her yüke uyar: büyüklük anlam taşır, uzak günler tek satıra iner, bot değişikliği yerinde gösterir.",
+    "plus": [
+     "Netlik: bugün, teslimi olan iş ve bölünmüş iş tek bakışta ayrılıyor.",
+     "Bot turu, neyin nereye gittiğini kaçırmamanı sağlıyor.",
+     "Artık bir dokunuş tek anlama geliyor: açmak."
+    ],
+    "minus": [
+     "Sayfa hâlâ yalnızca aşağı doğru büyüyor.",
+     "Cuma teslimi olan iş, plan günü yoksa Cuma satırında yaşıyor (P2 ile çelişiyor).",
+     "Biten satırlar dolu günde birikiyor."
+    ]
+   }
+  }
+ }
+}

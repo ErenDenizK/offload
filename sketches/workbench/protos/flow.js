@@ -31,7 +31,6 @@ OL.proto({
 .p-flow .day.open .cv{transform:rotate(90deg)}
 .p-flow .day.open{padding-bottom:12px}.p-flow .day.open .dayline .sum{opacity:0}
 .p-flow .end{text-align:center;padding-top:18px;color:var(--fg-3);font-size:13px;align-self:center;padding-inline:8px}
-.p-flow .nav{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding-block:12px 16px;background:var(--ink)}
 .p-flow .kb{font-size:14px;font-weight:650;color:var(--fg-2);background:var(--raise-2);border:1px solid var(--line);border-radius:22px;padding:12px 16px}
 `,
   variants: [{
@@ -52,7 +51,7 @@ OL.proto({
       over: {t: 'Genel bakış', b: 'Ekranın üstü işlere değil, duruma ait. Hafif günde yüksek ve ferah, dolu günde kısalıyor ama hiç kaybolmuyor. Cümle iki soruya cevap veriyor: bugün bende ne var, gerisi güvende mi.', d: 'Dolu günde burada "sıradaki şey" de yazmalı mı? Şimdilik yalnızca çakışmayı söylüyor.'},
       shape: {t: 'Günün şekli', b: 'Dersler ve randevular iş değil (P1). Yapsan da yapmasan da geçiyorlar, o yüzden işaretleri yok ve tiklenmiyorlar. Kesik çizgili, sessiz satırlar. Aynı saatte iki şey varsa ikisi de sarı kenar alıyor, kırmızı yok.', d: 'Şekil işlerin arasında saat sırasıyla mı durmalı, yoksa ayrı bir rayda mı? Gruplama prototipi bunu soruyor.'},
       timed: {t: 'Saati olan iş', b: 'Kendi seçtiğin bir zaman bloğu, örneğin akşam Coffs\'ta çalışmak. Bu bir iş, o yüzden solunda işareti var. Şekilden farkı düz kenarı.', d: ''},
-      card: {t: 'Teslimi olan iş', b: 'Teslim tarihi, alt adımı ya da açıklaması olan iş büyük bir kart. Gövdeye dokununca açılıyor, soldaki işarete dokununca bitiyor. Bir dokunuş artık iki anlama gelmiyor (P4).', d: 'Kart alttan açılan bir yüzeyle açılıyor. Yerinde açılması daha mı doğru? Dokunma prototipi bunu deniyor.'},
+      card: {t: 'Teslimi olan iş', b: 'Teslim tarihi, alt adımı ya da açıklaması olan iş büyük bir kart. Gövdeye dokununca açılıyor, soldaki işarete dokununca bitiyor. Bir dokunuş artık iki anlama gelmiyor (P4).', d: 'Kart, dokunduğun yerden büyüyen bir pencereyle açılıyor; arkası hafifçe bulanıklaşıyor. Yerinde açılması daha mı doğru? Dokunma prototipi bunu deniyor.'},
       plan: {t: 'Bölünmüş iş', b: '20 saatlik iş günlere bölünmüş duruyor. Çubukta her parça bir gün: dolu olanlar bitti, parlak olan bugünün payı. Aynı iş ilerideki günlerde ince noktalı bir satır olarak tekrar görünüyor, böylece o günün yükü de dürüst kalıyor.', d: 'Bu çubuk yeterince okunuyor mu, yoksa "bugün 3 saat" cümlesi tek başına yeter mi?'},
       pill: {t: 'Küçük şeyler küçük görünür', b: 'Duş, market, çamaşır. Yarım genişlikte küçük haplar. Soldaki işaretle bitiyor, gövdesine dokununca yalnızca başlığı ve dört eylemi olan küçük bir görünüm açılıyor.', d: 'Büyüklüğe uygulama karar veriyor. Yanlış karar verirse sen nasıl düzeltirsin? Henüz cevabım yok.'},
       mark: {t: 'Bitirme yeri', b: 'Her boyutta aynı yerde, en solda. Görünen işaret küçük ama parmak için 44 noktalık bir alanı var. Bitirmenin başka yolu yok, bu yüzden yanlışlıkla bitirmek zor.', d: 'Hapta işaretle gövde birbirine çok yakın. Telefonda dene, ıskalıyor musun?'},
@@ -132,8 +131,8 @@ OL.proto({
       }
       function render(keep){
         const top = sc() ? sc().scrollTop : 0;
-        home.innerHTML = `<div class="scroll">${overview()}<section class="sec pad">${block(0) || '<p class="lab">Bugün için bir şey yok.</p>'}</section>${[1, 2, 3, 4, 5, 6, 9].map(daySec).join('')}<p class="end" data-pin="end">Hepsi bu.</p></div>
-          <nav class="nav pad"><button class="kb" data-kb data-pin="kb">Yaz</button><div class="bot-home"></div></nav>`;
+        home.innerHTML = `<div class="scroll floatfade">${overview()}<section class="sec pad">${block(0) || '<p class="lab">Bugün için bir şey yok.</p>'}</section>${[1, 2, 3, 4, 5, 6, 9].map(daySec).join('')}<p class="end" data-pin="end">Hepsi bu.</p></div>
+          <nav class="nav floatbar pad"><button class="kb" data-kb data-pin="kb">Yaz</button><div class="bot-home"></div></nav>`;
         if (keep) sc().scrollTop = top;
         const m = home.querySelector('.mark[data-done]'); if (m) m.dataset.pin = 'mark';
         S.fresh.clear(); S.freshDay = null;
@@ -167,7 +166,7 @@ OL.proto({
       }
 
       // the opened thing (P5): only what it has, plus one row of actions
-      function openThing(id){
+      function openThing(id, opener){
         const i = find(id); if (!i) return;
         const d = dayOf(i), acts = [];
         if (d !== 0) acts.push(['today', 'Bugün']);
@@ -178,7 +177,7 @@ OL.proto({
         const subs = i.subs.length ? `<div class="sh-subs">${i.subs.map((s, n) => `<button class="sh-sub${s.done ? ' on' : ''}" data-sub="${n}"><span class="mark"><i class="tag"></i></span><span>${esc(s.t)}</span></button>`).join('')}</div>` : '';
         const html = `<div class="sh-head" data-pin="sheet">${tag(i)}<span>${esc(i.t)}</span></div>${meta ? `<p class="sh-meta">${esc(meta)}</p>` : ''}${i.desc ? `<p class="sh-desc">${esc(i.desc)}</p>` : ''}${subs}<div class="acts">${acts.map(([a, t]) => `<button data-act="${a}"${a === 'drop' ? ' class="quiet"' : ''}>${t}</button>`).join('')}</div>`;
         const e = q(`.it[data-id="${id}"]`); if (e) e.classList.add('lit');
-        const sh = S.sheet = OL.sheet(root, html, {onClose: () => { if (S.sheet === sh) S.sheet = null; const x = q(`.it[data-id="${id}"]`); if (x) x.classList.remove('lit'); }});
+        const sh = S.sheet = OL.sheet(root, html, {from: e || opener, onClose: () => { if (S.sheet === sh) S.sheet = null; const x = q(`.it[data-id="${id}"]`); if (x) x.classList.remove('lit'); }});
         sh.el.addEventListener('click', async ev => {
           const b = ev.target.closest('[data-act],[data-sub]'); if (!b) return;
           if (b.dataset.sub != null) {
@@ -254,7 +253,7 @@ OL.proto({
         const t = s => e.target.closest(s); let b;
         if ((b = t('[data-done]'))) return complete(b.dataset.done);
         if ((b = t('[data-undo]'))) return undo(b.dataset.undo);
-        if ((b = t('[data-open]'))) return openThing(b.dataset.open);
+        if ((b = t('[data-open]'))) return openThing(b.dataset.open, b);
         if ((b = t('[data-day]'))) { const d = +b.dataset.day; const o = !isOpen(d); S.open[d] = o; if (o) S.freshDay = d; return render(true); }
         if (t('[data-kb]')) return OL.toast(root, 'Klavye, aynı sahneye açılan ikinci kapı. Bu turda çizilmedi.');
       });

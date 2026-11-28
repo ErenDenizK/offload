@@ -2,13 +2,17 @@
 /* Render the workbench with Playwright for review.
      node sketches/workbench/shoot.js            frames into .shots/ and an end-to-end check of `flow`
      node sketches/workbench/shoot.js --proto <id>   frames of one prototype: default, notes, every variant (phone)
-     node sketches/workbench/shoot.js --thumbs   regenerate log/*.jpg (old versions from git, v4 from dist)
+     node sketches/workbench/shoot.js --thumbs   regenerate log/3-*.jpg (the current version) from dist
+     node sketches/workbench/shoot.js --thumbs --all   also versions 1 and 2, read from git history
+   Frames go to .shots/, or to $OL_SHOTS, or next to $OL_DIST (its parent folder) when only OL_DIST is set.
    Prints console and page errors. Exit code 1 if any check fails. */
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path'), {execSync} = require('child_process');
 
 const HERE = __dirname, REPO = path.resolve(HERE, '../..');
-const SHOTS = path.join(HERE, '.shots'), LOG = path.join(HERE, 'log');
+const DIST = process.env.OL_DIST || path.join(HERE, 'dist');
+const SHOTS = process.env.OL_SHOTS || (process.env.OL_DIST ? path.resolve(process.env.OL_DIST, '..') : path.join(HERE, '.shots'));
+const LOG = path.join(HERE, 'log');
 const wrap = body => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>${body}</body></html>`;
 const PHONE = {width: 390, height: 780}, WIDE = {width: 1440, height: 900};
 const errors = [], fails = [];
@@ -30,13 +34,13 @@ const waitSay = (page, text, ms = 40000) => page.waitForFunction(t => { const b 
 // select a prototype by id, at either size
 async function pick(page, size, id){
   if (size === 'phone') { await page.click('[data-picker]'); await sleep(250); await page.click(`[data-menu] [data-go="proto:${id}"]`); }
-  else await page.click(`.rail [data-go="proto:${id}"]`);
+  else await page.click(`[data-nav] [data-go="proto:${id}"]`);
   await sleep(600);
 }
 
 async function protoFrames(browser, id){
   fs.mkdirSync(SHOTS, {recursive: true});
-  const html = fs.readFileSync(path.join(process.env.OL_DIST || path.join(HERE, 'dist'), 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   for (const [size, vp] of [['phone', PHONE], ['wide', WIDE]]){
     const {ctx, page} = await open(browser, html, vp, size);
     const shot = name => page.screenshot({path: path.join(SHOTS, `${id}-${size}-${name}.png`)});
@@ -47,18 +51,19 @@ async function protoFrames(browser, id){
       if (tabs.length) { await page.click(`[data-tabs] [data-vi="${i}"]`); await sleep(600); }
       await shot(`${i + 1}-default`);
     }
-    await page.click(size === 'phone' ? '[data-act="pins"]' : '.toolbar [data-act="notes"]');
+    await page.click(size === 'phone' ? '[data-act="pins"]' : '.wb-toolbar [data-act="notes"]');
     await sleep(400);
-    const b = await page.$('.pin-b');
+    const b = await page.$('.wb-pin-b');
     if (b) { await b.click(); await sleep(500); }
     await shot('notes');
+    if (size === 'phone') { await page.click('.wb-topbar [data-act="panel"]'); await sleep(500); await shot('panel'); await page.click('[data-act="panel-close"]'); await sleep(400); }
     await ctx.close();
   }
 }
 
 async function frames(browser){
   fs.mkdirSync(SHOTS, {recursive: true});
-  const html = fs.readFileSync(path.join(process.env.OL_DIST || path.join(HERE, 'dist'), 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   for (const [size, vp] of [['phone', PHONE], ['wide', WIDE]]){
     const {ctx, page} = await open(browser, html, vp, size);
     const shot = name => page.screenshot({path: path.join(SHOTS, `${size}-${name}.png`)});
@@ -68,18 +73,27 @@ async function frames(browser){
     await shot('1-default');
 
     // notes mode with one pin selected
-    await page.click(size === 'phone' ? '[data-act="pins"]' : '.toolbar [data-act="notes"]');
+    await page.click(size === 'phone' ? '[data-act="pins"]' : '.wb-toolbar [data-act="notes"]');
     await sleep(400);
-    const badges = await page.$$eval('.pin-b', bs => bs.map(b => b.textContent));
+    const badges = await page.$$eval('.wb-pin-b', bs => bs.map(b => b.textContent));
     check(badges.length >= 4, `${size}: notes badges drawn (${badges.join(',')})`);
     const pin = badges.includes('5') ? '5' : badges[0];
-    await page.click(`.pin-b:text-is("${pin}")`);
+    await page.click(`.wb-pin-b:text-is("${pin}")`);
     await sleep(500);
     if (size === 'phone') check(await page.$eval('[data-pop]', p => !p.classList.contains('off')), 'phone: popover opens beside the object');
-    else check(await page.$eval('.pl li.hl', li => li.dataset.n).catch(() => null) === pin, 'wide: note highlighted in the side panel');
+    else check(await page.$eval('.wb-pl li.hl', li => li.dataset.n).catch(() => null) === pin, 'wide: note highlighted in the side panel');
     await shot('2-notes');
-    if (size === 'phone') { await page.click('[data-pop] [data-act="panel"]'); await sleep(450); await shot('2b-panel'); await page.click('[data-act="panel-close"]'); await sleep(350); }
-    await page.click(size === 'phone' ? '[data-act="pins"]' : '.toolbar [data-act="notes"]');
+    if (size === 'phone') {
+      await page.click('[data-pop] [data-act="panel"]'); await sleep(140); await shot('2a-panel-growing'); await sleep(400); await shot('2b-panel');
+      check(await page.$eval('[data-wb]', w => w.classList.contains('panel-open')), 'phone: notes panel opens as a pop-up');
+      await page.click('[data-act="panel-close"]'); await sleep(450);
+      check(await page.$eval('.wb-panel', p => getComputedStyle(p).visibility === 'hidden'), 'phone: notes panel closes back into its button');
+    } else {
+      check(await page.$$eval('.wb-dn', e => e.length) > 0, 'wide: strengths and weaknesses under the device');
+      await page.click('[data-more-vi="0"]'); await sleep(600);
+      check(await page.$eval('.wb-pv.hl', e => !!e).catch(() => false), 'wide: "devamı" shows the variant in the side panel');
+    }
+    await page.click(size === 'phone' ? '[data-act="pins"]' : '.wb-toolbar [data-act="notes"]');
     await sleep(300);
 
     // the scripted flow: tap bot → transcript → understood rows → tour
@@ -102,19 +116,21 @@ async function frames(browser){
 
     // P4: tap opens, mark completes
     await page.click('.device .pill .body');
-    await sleep(450);
+    await sleep(120); await shot('6a-growing');
+    await sleep(330);
     check(await page.$('.device .sheet.on') !== null, `${size}: tap on a thing opens it`);
     await shot('6-open');
-    await page.click('.device .sheet-scrim'); await sleep(400);
+    await page.click('.device .sheet-scrim', {position: {x: 20, y: 20}}); await sleep(120); await shot('6b-closing'); await sleep(300);
+    check(await page.$('.device .sheet') === null, `${size}: tap outside closes it`);
     const before = await page.$$eval('.device .done-line', e => e.length);
     await page.click('.device .pill .mark'); await sleep(700);
     check(await page.$$eval('.device .done-line', e => e.length) === before + 1, `${size}: mark completes into a done line`);
 
     // reset, then switch load, then run the dump again
-    await page.click(size === 'phone' ? '.topbar [data-act="reset"]' : '.toolbar [data-act="reset"]');
+    await page.click(size === 'phone' ? '.wb-topbar [data-act="reset"]' : '.wb-toolbar [data-act="reset"]');
     await sleep(500);
     check(await page.$$eval('.device .done-line', e => e.length) === 0, `${size}: reset clears state`);
-    await page.click(size === 'phone' ? '.topbar [data-load="light"]' : '.toolbar [data-load="light"]');
+    await page.click(size === 'phone' ? '.wb-topbar [data-load="light"]' : '.wb-toolbar [data-load="light"]');
     await sleep(500);
     await page.click('.device .bot');
     await waitSay(page, 'Hepsi yerinde');
@@ -123,17 +139,27 @@ async function frames(browser){
 
     // views
     if (size === 'phone') { await page.click('[data-picker]'); await sleep(300); await shot('8-picker'); await page.click('[data-menu] [data-go="log"]'); }
-    else await page.click('.rail [data-go="log"]');
+    else await page.click('[data-nav] [data-go="log"]');
     await sleep(500); await shot('9-versions');
     await page.evaluate(() => { const v = document.querySelector('[data-view="log"]'); v.scrollTop = 700; });
     await sleep(200); await shot('9b-versions-scrolled');
     if (size === 'phone') { await page.click('[data-picker]'); await sleep(250); await page.click('[data-menu] [data-go="logic"]'); }
-    else await page.click('.rail [data-go="logic"]');
+    else await page.click('[data-nav] [data-go="logic"]');
     await sleep(500); await shot('10-logic');
     await page.evaluate(() => { const v = document.querySelector('[data-view="logic"]'); v.scrollTop = 1600; });
     await sleep(200); await shot('10b-logic-scrolled');
     await page.evaluate(() => { const v = document.querySelector('[data-view="logic"]'); v.scrollTop = v.scrollHeight; });
     await sleep(200); await shot('10c-logic-end');
+    // the decision desk: one tap answers a card, and the choice is kept in this browser
+    if (size === 'phone') { await page.click('[data-picker]'); await sleep(250); await page.click('[data-menu] [data-go="desk"]'); }
+    else await page.click('[data-nav] [data-go="desk"]');
+    await sleep(500); await shot('11-desk');
+    await page.click('[data-ans="desk-1"] [data-choice="yes"]'); await sleep(200);
+    await page.fill('[data-ans="desk-2"] input', 'Kalanı bot dağıtmasın, bana sorsun'); await page.press('[data-ans="desk-2"] input', 'Enter'); await sleep(200);
+    check(await page.$eval('[data-ans="desk-1"] [data-choice="yes"]', b => b.classList.contains('on')), `${size}: desk card takes a yes`);
+    check(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('ol-ans-desk-1') || '{}'); return d.choice === 'yes'; }), `${size}: desk choice mirrored to localStorage`);
+    await page.evaluate(() => { const v = document.querySelector('[data-view="desk"]'); v.scrollTop = 0; }); await sleep(150); await shot('11b-desk-answered');
+    await page.evaluate(() => { const v = document.querySelector('[data-view="desk"]'); v.scrollTop = v.scrollHeight; }); await sleep(150); await shot('11c-desk-end');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size}: still no horizontal page scroll`);
     await ctx.close();
   }
@@ -142,20 +168,18 @@ async function frames(browser){
 async function thumbs(browser){
   fs.mkdirSync(LOG, {recursive: true});
   const git = (rev, file) => execSync(`git show ${rev}:${file}`, {cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 24});
-  const jobs = [
-    ['v1', git('5ae7d8c', 'sketches/01_three_homes/index.html'), [
-      async p => { await p.click('#dP'); await sleep(500); },
-      async p => { await p.click('#bot'); await sleep(5200); }]],
-    ['v2', git('4c0cb00', 'sketches/02_structure/index.html'), [
+  const jobs = [];
+  if (process.argv.includes('--all')) jobs.push(
+    ['1', git('4c0cb00', 'sketches/02_structure/index.html'), [
       async p => { await p.click('#dP'); await sleep(500); },
       async p => { await p.click('#wB'); await sleep(600); }]],
-    ['v3', git('a3cc258', 'sketches/02_structure/index.html'), [
+    ['2', git('a3cc258', 'sketches/02_structure/index.html'), [
       async p => { await p.click('#dP'); await sleep(500); },
-      async p => { await p.click('#dev0 .bot'); await sleep(5600); }]],
-    ['v4', fs.readFileSync(path.join(process.env.OL_DIST || path.join(HERE, 'dist'), 'index.html'), 'utf8'), [
-      async p => { await sleep(200); },
-      async p => { await p.click('[data-act="pins"]'); await sleep(400); await p.click('.pin-b:text-is("5")'); await sleep(500); }]]
-  ];
+      async p => { await p.click('#dev0 .bot'); await sleep(5600); }]]);
+  // the current version shows the real prototypes of this round
+  jobs.push(['3', fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), [
+    async p => { await pick(p, 'phone', 'grouping'); await sleep(300); },
+    async p => { await pick(p, 'phone', 'touch'); await sleep(300); }]]);
   for (const [v, html, steps] of jobs){
     for (const [n, step] of steps.entries()){
       const {ctx, page} = await open(browser, html, PHONE, v);
