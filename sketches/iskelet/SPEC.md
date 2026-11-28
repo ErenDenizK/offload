@@ -55,9 +55,12 @@ are stacked and the home stays near one and a half screens.
 
 ## Touch grammar
 
-- **The mark** at the left of a thing closes what you see: a small thing, a
-  whole work, or today's share of spread work. Closed things settle into a
-  quiet done form in place; tap that form to bring it back.
+- **The mark** at the left of a row closes what the row says: a small thing,
+  or today's share of a work (see `docs/spread_work_model.md`, which this
+  spec follows for every work that has hours or steps). Closed rows settle
+  into a quiet done form in place.
+- **Tap always opens, also on a closed row.** There the bot offers "Geri aç"
+  (and, for a share, "Hepsi bitti" / "Biraz daha yaptım…").
 - **Tap a thing:** it pops open from its place, the home behind blurs, and
   the bot comes beside it. The opened thing explains itself in words (what
   it is, when, why it is here today, how far along), shows the share bar if
@@ -82,10 +85,13 @@ own answer.
 
 Menus by kind:
 - small thing: "Bitti" / "Bugün değil" / "Bırak"
-- today's share: "Bitti" / "1 saat yaptım" / "Bugün değil" / "Bütün iş…"
-  → "Hepsi bitti" / "Bırak"
-- a work with steps: "Sıradaki adım bitti" / "Bugün değil" / "Bütün iş…"
-- a deadline that has passed: "Yeni tarih" / "Tarihsiz kalsın" / "Bırak"
+- today's share (hours or steps): "Bitti" / "Daha az yaptım…" /
+  "Bugün değil" / "Bütün iş…" → "Hepsi bitti" / "Bırak"
+- a closed share: "Hepsi bitti" / "Biraz daha yaptım…" / "Geri aç"
+- a closed small thing: "Geri aç"
+- a plan that no longer fits: "Yetiştiğim kadar" / "Yeni tarih" / "Bırak"
+- a deadline that has passed: "Bitti" / "Yeni tarih" / "Tarihsiz kalsın" /
+  "Bırak"
 
 Three endings only: **Bitti** (done), **Bugün değil** (not today, no guilt),
 **Bırak** (dropped; shown as a different quiet form from done).
@@ -93,9 +99,13 @@ Three endings only: **Bitti** (done), **Bugün değil** (not today, no guilt),
 ## Steps
 
 Steps are simple and never mean two things:
-- On the home, a work shows only "2/3 adım" and its next step's name.
+- On the home, a work with steps shows as today's share, named after its
+  current step, with a small line naming the work.
 - Inside the opened work, steps are a short list; each has the same left
   mark; ticking the last one closes the work.
+- A work planned over three or more days is pinned at the top of Today
+  until it ends: title, a thin band of days, and today's share inside it.
+  At most one pinned card.
 - A step is not itself a thing: it cannot be opened, moved or dropped.
 
 ## Talking
