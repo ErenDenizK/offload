@@ -452,3 +452,33 @@ Raw text: `docs/eren/2026-11-28_dictation_5_minimal_and_overnight.md`.
 - **Decided — work continues overnight, under control.** No runaway budget;
   the lead chooses what is worth doing while Eren sleeps and reports in the
   morning.
+
+### 26. Dictation 6 (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_6_orchestration_and_checks.md`.
+
+- **Decided — eight agent runs is a ceiling, not a target.** Eren finds the
+  number high. The lead plans fewer and says what each is for.
+- **Decided — the lead strengthens the orchestration itself:** roles,
+  models, briefs and rules are written down (`docs/work_system.md`,
+  `.claude/agents/`), and the repo may be reorganized as the work needs.
+- **Decided — an audit ledger.** Every message from Eren is itemized and
+  each item traced: decided, built, open, deferred, rejected or lost
+  (`docs/eren/LEDGER.md`). Earlier messages of the session were added to
+  the archive for this.
+- **Later — the bot's designs and whether it can be customized;** the
+  conversation menu details.
+- **Context — possible future:** if the app works for Eren, then friends,
+  then perhaps a public app; the current design-first route keeps that
+  easy. Not a goal now. This is Eren's first app that uses an AI API.
+- **Open — the technical side:** when and how it starts, and an honest
+  check of what was skipped on purpose and what was forgotten.
+- **Open — commits and pull requests.** Eren's habit in other repos: the
+  assistant commits with a standard convention and opens pull requests for
+  big steps, which he reviews. Whether fewer, larger steps suit this
+  project is to be agreed.
+- **Open — timed things:** what is a routine (school), what is "when I am
+  busy", and what is a thing I chose to do at a time (sport) that should
+  stay a to-do. An old idea: fixed things shown faint behind, own things in
+  front; Eren had not accepted it for fear of confusion. To be thought
+  through as its own question.
