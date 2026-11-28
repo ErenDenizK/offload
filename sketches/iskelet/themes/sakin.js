@@ -446,8 +446,8 @@ void main(){
           const bz = root.dataset.scene === 'stage' ? (.7 + s.glow * .5) : root.dataset.scene === 'pop' ? .35 : .55;
           s.bz += (bz - s.bz) * k;
           if (!gl) { draw2d(); return; }
-          // under the opened thing the water is blurred: half the frames are enough
-          const step = root.dataset.scene === 'pop' ? Math.max(2, every) : every;
+          // under the opened thing the water is blurred and dimmed: a fifth of the frames is enough
+          const step = root.dataset.scene === 'pop' ? Math.max(5, every) : every;
           if (!red) adapt(dt);
           if (!red && (++fi % step)) return;
           track(dt * step);
