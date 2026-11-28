@@ -578,7 +578,7 @@
       const names = open.map(e => esc(e.i.t)).join(', ') || 'Saati olmayan bir şey yok.';
       return `<div class="gb-bar pad"><div class="gb-tray${o ? ' open' : ''}" data-g="tray" data-pin="tray">
         <button class="gb-th" data-tray aria-expanded="${o}"><span class="gb-t1"><span class="lab">${lab}</span><span class="gb-n">${num(open.length)}</span><span class="cv">${o ? '⌄' : '⌃'}</span></span>${o ? '' : `<span class="gb-names">${names}</span>`}</button>
-        ${o ? `<div class="gb-tp" data-sc="tray"><div class="pills">${T.tray.map(e => pillOf(S, e)).join('')}</div></div>` : ''}</div><div class="bot-home"></div></div>`;
+        ${o ? `<div class="gb-tp" data-sc="tray">${T.tray.length ? `<div class="pills">${T.tray.map(e => pillOf(S, e)).join('')}</div>` : '<p class="gq-none">Saati olmayan bir şey yok.</p>'}</div>` : ''}</div><div class="bot-home"></div></div>`;
     },
     step(S, n){ S.ui.d = Math.max(0, Math.min(6, S.ui.d + n)); S.paint({dir: n > 0 ? 'in' : 'out'}); },
     click(S, t){
@@ -829,6 +829,7 @@
 .p-grouping .gb-n{font-size:12px;font-weight:700;color:var(--fg-2)}
 .p-grouping .gb-names{font-size:14px;font-weight:600;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-grouping .gb-tp{max-height:min(46vh,300px);overflow-y:auto;padding:0 8px 8px;scrollbar-width:none}
+.p-grouping .gb-tp .gq-none{padding:0 8px 8px}
 .p-grouping .gb-tp .pills{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* C: shape line, area cards, area view */

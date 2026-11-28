@@ -819,6 +819,2637 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 })();
 
 </script>
+<script>/* protos/grouping.js */
+/* Prototype: grouping — how the home groups the load without only growing downward,
+   and where the fixed schedule (shape, P1) lives. Three logics on the same data:
+   A  day rail + bounded groups by time (Today, Deadlines, Whenever, Days) with a nav
+   B  the day as a timeline: blocks, collapsed gaps, the bot's suggestions, a tray
+   C  groups by life area: bounded cards, one compact shape line, drill-in per area */
+(function(){
+  const {esc, num, cap, wait} = OL;
+  const WD = ['Cumartesi', 'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  const NOW = 12 * 60 + 40;                                   // the sketch's "now": Saturday 12:40
+  const STALE = {};
+  const EASE = 'cubic-bezier(.3,.7,.2,1)';
+  const AREAS = ['Okul', 'Ev', 'Alışveriş', 'Kişisel'];
+
+  // ---------- small words ----------
+  const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const dur = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h} saat${r ? ' ' + r + ' dk' : ''}` : `${r} dk`; };
+  const DATE = d => 28 + d <= 30 ? `${28 + d} Kasım` : `${28 + d - 30} Aralık`;
+  const dayWord = d => d === 0 ? 'bugün' : d === 1 ? 'yarın' : WD[d];
+  const dayTo = d => d === 0 ? 'bugüne' : d === 1 ? 'yarına' : `${WD[d]} gününe`;
+  const cd = d => d === 0 ? 'Bugün' : `${WD[d]} · ${d} gün`;  // the countdown
+  // locative suffix after a clock time, by how the last number is read ("17:00'de", "16:00'da")
+  const LOC = ["'da", "'de", "'de", "'te", "'te", "'te", "'da", "'de", "'de", "'da"], TEN = {0:"'da", 10:"'da", 20:"'de", 30:"'da", 40:"'ta", 50:"'de"};
+  const at = hm => { const [h, m] = hm.split(':').map(Number), n = m || h; return hm + (n % 10 ? LOC[n % 10] : TEN[n]); };
+  const isFixed = i => i.k === 'fixed';
+  const isCard = i => i.k === 'due' || i.subs.length > 0 || !!i.desc;
+
+  // ---------- the model: the same things, the four homes (P3) ----------
+  function Model(load){
+    const D = OL.data, M = {load, items: D.items(load), arriving: new Set()};
+    M.find = id => M.items.find(i => i.id === id);
+    M.all = () => M.items.filter(i => !i.dropped && !isFixed(i));            // including things the bot has not placed yet
+    M.live = () => M.items.filter(i => !i.dropped && !M.arriving.has(i.id));
+    M.open = () => M.live().filter(i => !isFixed(i) && !i.done);
+    // a thing shows in a day only if it is planned or due there, or a part of it is (P2)
+    const rank = (e, d) => e.i.due === d && !e.part ? 0 : e.part ? 1 : isCard(e.i) ? 2 : e.i.h ? 3 + toM(e.i.h) / 3000 : 4;
+    M.entries = d => {
+      const out = [];
+      M.live().forEach((i, n) => {
+        if (isFixed(i)) return;
+        const p = i.parts.find(x => x[0] === d);
+        if (p) out.push({key: `${i.id}@${d}`, i, d, part: p[1], n, done: i.done || (i._pd || []).includes(d)});
+        else if (i.plan === d || i.due === d) out.push({key: i.id, i, d, part: 0, n, done: i.done});
+      });
+      return out.sort((a, b) => rank(a, d) - rank(b, d) || a.n - b.n);
+    };
+    M.inToday = i => M.entries(0).some(e => e.i === i);
+    M.deadlines = () => M.live().filter(i => !isFixed(i) && i.due != null).sort((a, b) => a.due - b.due);
+    const whenP = i => !isFixed(i) && i.due == null && i.plan == null && !i.parts.length;
+    M.whenever = () => M.live().filter(whenP);
+    M.wheneverAll = () => M.all().filter(whenP);
+    // shape: the fixed schedule plus fixed things the bot caught (n5), never ticked (P1)
+    M.shape = d => D.shape(d, M.load)
+      .concat(M.live().filter(i => isFixed(i) && i.plan === d).map(i => ({h: i.h, end: fmt(toM(i.h) + 30), t: i.t, c: i.c, id: i.id})))
+      .sort((a, b) => a.h.localeCompare(b.h));
+    M.clash = d => {
+      const hs = M.shape(d).map(e => e.h).concat(M.entries(d).filter(e => e.i.h && !e.part && !e.done).map(e => e.i.h));
+      return hs.filter((h, n) => hs.indexOf(h) !== n);
+    };
+    M.held = () => M.open().filter(i => !M.inToday(i)).length;
+    M.todayLeft = () => M.entries(0).filter(e => !e.done).length;
+    M.planText = i => {
+      if (i.parts.length){
+        const pd = i._pd || [], left = i.parts.filter(p => !pd.includes(p[0])).reduce((a, p) => a + p[1], 0);
+        const p0 = i.parts.find(p => p[0] === 0);
+        const head = p0 ? (pd.includes(0) ? 'bugünkü pay bitti' : `bugün ${p0[1]} saat`) : `${dayWord(i.parts[0][0])} ${i.parts[0][1]} saat`;
+        return `${head} · ${left} saat kaldı`;
+      }
+      if (i.due === 0) return i.m || 'bugün';
+      if (i.plan != null) return i.plan === 0 ? 'bugüne aldın' : `${dayWord(i.plan)} planlı`;
+      return 'gün seçmedik';
+    };
+    return M;
+  }
+
+  // ---------- shared sentences ----------
+  function todaySentence(M){
+    const t = M.todayLeft(), h = M.held(), cl = M.clash(0);
+    return {
+      h1: t ? `Bugün ${num(t)} şey sende.` : 'Bugün sende bir şey yok.',
+      sub: (h ? `${cap(num(h))} şey daha bende.` : 'Başka bir şey tutmuyorum.') + (cl.length ? ` ${at(cl[0])} iki şey çakışıyor.` : '')
+    };
+  }
+  function shapeWords(M, d){
+    const sh = M.shape(d), cls = sh.filter(e => e.c === 'sky').length, other = sh.length - cls, cl = M.clash(d);
+    const w = [cls && `${num(cls)} ders`, other && `${num(other)} randevu`].filter(Boolean).join(', ');
+    return (w ? cap(w) + ' var.' : 'Sabit bir şey yok.') + (cl.length ? ` ${at(cl[0])} iki şey çakışıyor.` : '');
+  }
+  const over = (date, h1, sub, oh, pin) => `<header class="over pad"${pin ? ` data-pin="${pin}"` : ''} style="--oh:${oh}"><p class="date">${date}</p><h1>${h1}</h1><p class="sub">${sub}</p></header>`;
+
+  // ---------- shared forms ----------
+  const markBtn = (key, i) => `<button class="mark" data-done="${key}" aria-label="${esc(i.t)}: bitti">${OL.tag(i)}</button>`;
+  const kindOf = e => e.part ? 'part' : e.i.h ? 'row' : isCard(e.i) ? 'card' : 'pill';
+  const doneOf = (S, e) => OL.doneLine({...e.i, id: e.key, t: e.part ? `${e.i.t} · ${e.part} saat` : e.i.t}, S.fresh.has(e.key) || S.fresh.has(e.i.id));
+  function form(S, e){
+    if (e.done) return doneOf(S, e);
+    const i = e.i, c = S.cls(i.id, e.key), k = kindOf(e);
+    if (k === 'part') return `<div class="it row part${c}" data-id="${e.key}">${markBtn(e.key, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span><span class="m">${dayWord(e.d)} ${e.part} saat</span></button></div>`;
+    if (k === 'row') return `<div class="it row${c}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="h">${i.h}</span><span class="t">${esc(i.t)}</span>${i.m ? `<span class="m">${esc(i.m)}</span>` : ''}</button></div>`;
+    if (k === 'card'){
+      const meta = [i.due === e.d ? (e.d === 0 ? i.m || 'bugün teslim' : 'teslim günü') : i.due != null ? `teslim ${WD[i.due]}` : i.m, i.subs.length && `${i.subs.length} adım`].filter(Boolean).join(' · ');
+      return `<div class="it card${c}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${meta ? `<span class="m">${esc(meta)}</span>` : ''}</button></div>`;
+    }
+    return pillOf(S, e);
+  }
+  function pillOf(S, e){
+    if (e.done) return doneOf(S, e);
+    const i = e.i, m = e.part ? `${e.part} saat` : i.due === e.d ? (e.d === 0 && i.m ? i.m : 'teslim günü') : (i.m || i.win);
+    return `<div class="it pill${S.cls(i.id, e.key)}" data-id="${e.key}">${markBtn(e.key, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ''}</button></div>`;
+  }
+  const rowOf = (S, i, m) => i.done ? OL.doneLine(i, S.fresh.has(i.id)) :
+    `<div class="it row${S.cls(i.id)}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ''}</button></div>`;
+  const dueOf = (S, i) => i.done ? OL.doneLine(i, S.fresh.has(i.id)) :
+    `<div class="it gq-due${S.cls(i.id)}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="gq-dt"><span class="t">${esc(i.t)}</span><span class="m">${esc(S.M.planText(i))}</span></span><span class="gq-cd">${cd(i.due)}</span></button></div>`;
+
+  // a bounded group (P8): a few things, an honest count of the rest, opens in place
+  const moreBtn = (key, label, pin) => `<button class="gq-more" data-more="${key}"${pin ? ` data-pin="${pin}"` : ''}>${label}</button>`;
+  function bounded(S, list, key, limit, unit, pin){
+    const open = S.ui.more[key], vis = open ? list : list.slice(0, limit), rest = list.length - vis.length;
+    const btn = rest ? moreBtn(key, `${cap(num(rest))} ${unit} daha`, pin) : open && list.length > limit ? moreBtn(key, 'Topla') : '';
+    const blocks = vis.filter(e => kindOf(e) !== 'pill').map(e => form(S, e)).join('');
+    const pills = vis.filter(e => kindOf(e) === 'pill').map(e => form(S, e));
+    if (pills.length % 2 && btn) return blocks + `<div class="pills">${pills.join('')}${btn}</div>`;
+    return blocks + (pills.length ? `<div class="pills">${pills.join('')}</div>` : '') + btn;
+  }
+  function boundedRows(S, list, key, limit, unit, row){
+    const open = S.ui.more[key], vis = open ? list : list.slice(0, limit), rest = list.length - vis.length;
+    return vis.map(row).join('') + (rest ? moreBtn(key, `${cap(num(rest))} ${unit} daha`) : open && list.length > limit ? moreBtn(key, 'Topla') : '');
+  }
+  const head = (lab, n, extra = '') => `<div class="gq-head"><span class="lab">${lab}</span>${extra || (n != null ? `<span class="gq-n">${n}</span>` : '')}</div>`;
+
+  // the rail: the shape of a day in clock order, gaps named, compressed when crowded (P1)
+  function rail(S, d){
+    const M = S.M, cl = M.clash(d);
+    const ent = M.shape(d).map(e => ({...e, s: toM(e.h), e2: toM(e.end)}));
+    const big = ent.length > 3, open = !big || !!S.ui.rail[d];
+    const units = [];
+    for (const e of ent){
+      const u = units[units.length - 1];
+      if (!open && u && e.s - u.e < 60) { u.list.push(e); u.e = Math.max(u.e, e.e2); }
+      else units.push({s: e.s, e: e.e2, list: [e]});
+    }
+    const L = [];
+    let c = d === 0 ? NOW : (ent[0] ? ent[0].s : 8 * 60);
+    const gap = (a, b) => `<div class="gq-rl gap"><i></i><span class="h">${a}</span><span class="t">${b}</span></div>`;
+    if (d === 0) L.push(`<div class="gq-rl now"><i></i><span class="h">${fmt(NOW)}</span><span class="t">şimdi</span></div>`);
+    if (!ent.length) L.push(`<div class="gq-rl gap"><i></i><span class="t">${d === 0 ? 'Bugün sabit bir şey yok, gün boş.' : 'Sabit bir şey yok, gün boş.'}</span></div>`);
+    for (const u of units){
+      if (u.s - c >= 60) L.push(gap(`${fmt(c)}–${fmt(u.s)}`, `boş · ${dur(u.s - c)}`));
+      if (u.list.length === 1){
+        const e = u.list[0];
+        L.push(`<div class="gq-rl fix${cl.includes(e.h) ? ' clash' : ''}${e.id ? S.cls(e.id) : ''}"${e.id ? ` data-id="${e.id}"` : ''}><i style="--c:var(--${e.c})"></i><span class="h">${e.h}</span><span class="t">${esc(e.t)}</span><span class="m">${e.end}</span></div>`);
+      } else L.push(`<div class="gq-rl fix span"><i></i><span class="h">${fmt(u.s)}–${fmt(u.e)}</span><span class="t">${u.list.map(x => esc(x.t)).join(', ')}</span></div>`);
+      c = Math.max(c, u.e);
+    }
+    if (ent.length && c < 22 * 60) L.push(gap(fmt(c), 'sonrası boş'));
+    return {html: `<div class="gq-rail">${L.join('')}</div>`, big, open};
+  }
+  // shape density of a day as a tiny strip, 08:00–24:00
+  function strip(S, d){
+    const A = 8 * 60, B = 24 * 60, P = m => ((m - A) / (B - A) * 100).toFixed(2);
+    return `<span class="gq-strip" aria-hidden="true">${S.M.shape(d).map(e => { const s = Math.max(A, toM(e.h)), t = Math.min(B, toM(e.end)); return `<i style="left:${P(s)}%;width:${Math.max(2.5, (t - s) / (B - A) * 100).toFixed(2)}%"></i>`; }).join('')}${d === 0 ? `<b style="left:${P(NOW)}%"></b>` : ''}</span>`;
+  }
+
+  // ---------- the core every variant shares: model, paint, touch, sheet, bot, dump ----------
+  function core(root, ctx, V){
+    root.innerHTML = '<div class="gw"><div class="vw"></div></div><div class="chrome"></div>';
+    const wrap = root.querySelector('.gw'), chrome = root.querySelector('.chrome');
+    const bot = OL.bot(root); bot.el.dataset.pin = 'bot';
+    const stage = OL.stage(root, bot);
+    const S = {root, bot, stage, load: ctx.load, M: null, ui: null, gen: 0, busy: false, sheet: null, dumped: false,
+      fresh: new Set(), hold: new Set(), tops: {}};
+    const cur = () => { const v = wrap.querySelectorAll('.vw:not(.leaving)'); return v[v.length - 1]; };
+    S.$ = sel => cur().querySelector(sel) || chrome.querySelector(sel);
+    S.$$ = sel => [...cur().querySelectorAll(sel), ...chrome.querySelectorAll(sel), ...root.querySelectorAll(sel.split(',').map(x => `:scope > .sheet ${x}`).join(','))];
+    S.cls = (id, key) => (S.hold.has(id) ? ' arriving' : '') + (S.fresh.has(id) || (key && S.fresh.has(key)) ? ' landed' : '');
+    S.chk = g => { if (g !== S.gen) throw STALE; };
+    const home = () => bot.home(chrome.querySelector('.bot-home'));
+    // the bot's short line at the bottom; with a bar (nav, tray) it sits just above it, over the bot
+    S.say = text => {
+      const b = bot.say(text, {at: 'bottom', ms: 2600}), bar = chrome.firstElementChild;
+      if (bar && V.lift) { b.style.bottom = (bar.offsetHeight + 10) + 'px'; b.style.right = '18px'; }
+    };
+
+    // re-render; group heights animate from where they were (no abrupt jumps), views slide or fade
+    S.paint = (o = {}) => {
+      const old = cur(), hs = {};
+      [old, chrome].forEach(r => r.querySelectorAll('[data-g]').forEach(e => { hs[e.dataset.g] = e.offsetHeight; }));
+      wrap.querySelectorAll('.vw:not(.leaving) [data-sc]').forEach(e => { S.tops[e.dataset.sc] = e.scrollTop; });
+      const nv = document.createElement('div'); nv.className = 'vw'; nv.innerHTML = V.view(S);
+      chrome.innerHTML = V.chrome(S);
+      const slide = o.dir && !OL.reduced;
+      if (slide){ old.classList.add('leaving'); wrap.append(nv); }
+      else { old.remove(); wrap.append(nv); }
+      nv.querySelectorAll('[data-sc]').forEach(e => { if (S.tops[e.dataset.sc]) e.scrollTop = S.tops[e.dataset.sc]; });
+      if (slide){
+        if (o.dir === 'fade'){
+          nv.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 280, easing: EASE});
+          old.animate([{opacity: 1}, {opacity: 0}], {duration: 200, fill: 'forwards'});
+        } else if (o.dir === 'in'){
+          nv.animate([{transform: 'translateX(100%)'}, {transform: 'none'}], {duration: 340, easing: EASE});
+          old.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(-28%)', opacity: 0}], {duration: 340, easing: EASE, fill: 'forwards'});
+        } else {
+          old.style.zIndex = 2;
+          nv.animate([{transform: 'translateX(-28%)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 340, easing: EASE});
+          old.animate([{transform: 'none'}, {transform: 'translateX(100%)'}], {duration: 340, easing: EASE, fill: 'forwards'});
+        }
+        setTimeout(() => old.remove(), 360);
+      } else if (!OL.reduced){
+        [nv, chrome].forEach(r => r.querySelectorAll('[data-g]').forEach(e => {
+          const h0 = hs[e.dataset.g]; if (h0 == null) return;
+          const h1 = e.offsetHeight; if (Math.abs(h1 - h0) < 2) return;
+          e.style.overflow = 'hidden';
+          const a = e.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: 300, easing: EASE});
+          a.onfinish = a.oncancel = () => { e.style.overflow = ''; };
+        }));
+      }
+      S.fresh.clear();
+      if (!S.busy) home();
+    };
+
+    // the bot goes to an element: scroll it comfortably into view first (P7)
+    S.visit = async (el, g) => {
+      const sc = el.closest('[data-sc]');
+      if (sc){
+        const sr = sc.getBoundingClientRect(), er = el.getBoundingClientRect(), top = er.top - sr.top, H = sc.clientHeight;
+        if (top < 90 || top + er.height > H - 140){
+          sc.scrollTo({top: Math.max(0, sc.scrollTop + top - H * .4 + er.height / 2), behavior: OL.reduced ? 'auto' : 'smooth'});
+          await wait(560); S.chk(g);
+        }
+      }
+      await bot.toEl(el, {side: 'right', scale: .7}); S.chk(g);
+    };
+    S.press = async (sel, g) => { const b = S.$(sel); if (b) { await S.visit(b, g); bot.nod(); await wait(240); S.chk(g); } };
+    // the bot places a thing: either it lands as its own element, or into a group summary (o.at)
+    S.land = async (id, g, o = {}) => {
+      if (o.at){
+        const t = S.$(o.at); if (t) await S.visit(t, g);
+        S.M.arriving.delete(id); S.paint();
+        const n = S.$(o.at); if (n) { n.classList.remove('arriving', 'bump'); void n.offsetWidth; n.classList.add('bump'); }
+        bot.nod(); await wait(460); S.chk(g); return;
+      }
+      S.M.arriving.delete(id); S.hold.add(id); S.paint();
+      const sel = `[data-id="${id}"],[data-id^="${id}@"]`;
+      let el = S.$(sel);
+      if (!el && o.opener){                                  // hidden behind a count: the bot opens it itself
+        const b = S.$(o.opener);
+        if (b) { await S.visit(b, g); bot.nod(); await wait(200); o.open(); S.paint(); await wait(320); S.chk(g); el = S.$(sel); }
+      }
+      if (el) await S.visit(el, g);
+      S.hold.delete(id);
+      if (el){
+        el.classList.remove('arriving');
+        for (let p = el.parentElement; p && p !== root; p = p.parentElement) p.classList.remove('arriving');
+        el.classList.add('landed');
+      }
+      bot.nod(); await wait(440); S.chk(g);
+    };
+
+    // finishing, bringing back, dropping (P4, P6)
+    S.complete = async key => {
+      const [id, pd] = key.split('@'), i = S.M.find(id); if (!i) return;
+      const sel = pd != null ? `[data-id="${key}"]` : `[data-id="${id}"],[data-id^="${id}@"]`;
+      S.$$(sel).forEach(e => e.classList.add('settling'));
+      await wait(260);
+      if (pd != null) (i._pd = i._pd || []).push(+pd); else { i.done = true; i.subs.forEach(s => { s.done = true; }); }
+      S.fresh.add(key); S.paint();
+    };
+    S.undo = key => {
+      const [id, pd] = key.split('@'), i = S.M.find(id); if (!i) return;
+      if (pd != null) i._pd = (i._pd || []).filter(x => x !== +pd);
+      i.done = false; S.fresh.add(key); S.paint();
+    };
+    S.drop = async i => {
+      S.$$(`[data-id="${i.id}"],[data-id^="${i.id}@"]`).forEach(e => e.classList.add('going'));
+      await wait(340); i.dropped = true; S.paint();
+      OL.toast(root, 'Vazgeçtin. Kaydını tutuyorum.');
+    };
+    // Bugün / Sonra from the opened thing: the thing leaves, the bot carries it to its new home (P7)
+    S.move = async (i, a) => {
+      const g = S.gen; let line = 'Bugüne aldım.';
+      if (a === 'today'){
+        if (i.parts.length && !i.parts.some(p => p[0] === 0)) { const [, h] = i.parts.shift(); i.parts.unshift([0, h]); }
+        i.plan = 0;
+      } else {
+        const p0 = i.parts.findIndex(p => p[0] === 0);
+        if (p0 >= 0){
+          const h = i.parts[p0][1]; i.parts.splice(p0, 1);
+          if (i.parts.length) { i.parts[0][1] += h; line = `Bugünkü ${h} saati ${dayTo(i.parts[0][0])} ekledim.`; }
+        } else line = i.due != null ? 'Teslimlerde tutuyorum.' : 'Sonraya koydum, bende duruyor.';
+        i.plan = null;
+      }
+      S.$$(`[data-id="${i.id}"],[data-id^="${i.id}@"]`).forEach(e => e.classList.add('going'));
+      S.busy = true;
+      try {
+        await wait(300); S.chk(g);
+        S.M.arriving.add(i.id); S.paint();
+        await V.place(S, i, a, g); S.chk(g);
+        S.busy = false; S.paint();
+        S.say(line);
+      } catch (x) { if (x !== STALE) throw x; }
+    };
+
+    // the opened thing: only what it has, plus one row of actions (P5)
+    S.open = i => {
+      if (!i || S.busy) return;
+      const M = S.M, inT = M.inToday(i), acts = [];
+      if (!inT) acts.push(['today', 'Bugün']);
+      if (inT && i.due !== 0) acts.push(['later', 'Sonra']);
+      acts.push(['done', 'Bitti'], ['drop', 'Vazgeç']);
+      const meta = [i.h, i.due != null ? (i.due === 0 ? (i.m || 'bugün teslim') : `teslim ${cd(i.due)}`) : i.plan != null ? `${dayWord(i.plan)} planlı` : (i.m || 'günü yok, bende duruyor'),
+        i.win && i.win !== i.m ? i.win : '', i.parts.length ? M.planText(i) : ''].filter(Boolean).join(' · ');
+      const plan = i.parts.length ? `<span class="plan" style="--c:var(--${i.c})"><span class="did" style="--f:${i.doneHours}">bitti ${i.doneHours}s</span>${i.parts.map(([d, h]) => `<span class="${d === 0 ? 'now' : ''}" style="--f:${h}">${OL.SHORT[d]}${d === 0 ? ' ' + h + 's' : ''}</span>`).join('')}</span>` : '';
+      const subs = i.subs.length ? `<div class="sh-subs">${i.subs.map((s, n) => `<button class="sh-sub${s.done ? ' on' : ''}" data-sub="${n}"><span class="mark"><i class="tag"></i></span><span>${esc(s.t)}</span></button>`).join('')}</div>` : '';
+      const html = `<div class="sh-head">${OL.tag(i)}<span>${esc(i.t)}</span></div>${meta ? `<p class="sh-meta">${esc(meta)}</p>` : ''}${i.desc ? `<p class="sh-desc">${esc(i.desc)}</p>` : ''}${plan}${subs}<div class="acts">${acts.map(([a, t]) => `<button data-act="${a}"${a === 'drop' ? ' class="quiet"' : ''}>${t}</button>`).join('')}</div>`;
+      const lit = () => S.$$(`[data-id="${i.id}"],[data-id^="${i.id}@"]`);
+      lit().forEach(e => e.classList.add('lit'));
+      const sh = S.sheet = OL.sheet(root, html, {onClose: () => { if (S.sheet === sh) S.sheet = null; lit().forEach(e => e.classList.remove('lit')); }});
+      sh.el.addEventListener('click', async ev => {
+        const b = ev.target.closest('[data-act],[data-sub]'); if (!b) return;
+        if (b.dataset.sub != null){
+          const s = i.subs[+b.dataset.sub]; s.done = !s.done; b.classList.toggle('on', s.done);
+          if (i.subs.every(x => x.done)) { await wait(250); await sh.close(); S.complete(i.id); }
+          return;
+        }
+        const a = b.dataset.act; await sh.close();
+        if (a === 'done') S.complete(i.id);
+        else if (a === 'drop') S.drop(i);
+        else S.move(i, a);
+      });
+    };
+    // a compact list in a sheet (B: Teslimler, Ne zaman olursa); its rows follow the same touch grammar
+    S.list = (title, get, meta) => {
+      const html = () => `<div class="sh-head"><span>${title}</span></div><div class="gq-list">${get().map(i => rowOf(S, i, meta(i))).join('') || '<p class="sh-desc">Şu an burada bir şey yok.</p>'}</div>`;
+      const sh = S.sheet = OL.sheet(root, html(), {onClose: () => { if (S.sheet === sh) S.sheet = null; }});
+      sh.el.addEventListener('click', async ev => {
+        const b = ev.target.closest('[data-open],[data-done],[data-undo]'); if (!b) return;
+        if (b.dataset.open) { await sh.close(); return S.open(S.M.find(b.dataset.open)); }
+        const id = b.dataset.done || b.dataset.undo, i = S.M.find(id);
+        if (b.dataset.done) { const r = sh.el.querySelector(`[data-id="${id}"]`); if (r) r.classList.add('settling'); await wait(260); i.done = true; i.subs.forEach(s => { s.done = true; }); }
+        else i.done = false;
+        S.fresh.add(id); sh.el.innerHTML = html(); S.paint();
+      });
+    };
+
+    // the scripted brain-dump: the five things land in their groups, the bot visibly takes each one (P7)
+    async function dump(){
+      const g = S.gen, D = OL.data; S.busy = true;
+      try {
+        await stage.open(); S.chk(g);
+        await stage.speak(D.SCRIPT_DUMP); S.chk(g);
+        await stage.think(1700); S.chk(g);
+        const fresh = D.dump();
+        await stage.heard(fresh, D.WHEN, "Tamam, beşi de bende. Sticker'a acele koymadım."); S.chk(g);
+        await wait(2200); S.chk(g);
+        S.M.items.push(...fresh); fresh.forEach(i => S.M.arriving.add(i.id));
+        V.home(S); S.tops = {}; wrap.querySelectorAll('[data-sc]').forEach(e => { e.scrollTop = 0; }); S.paint();
+        await stage.close(); S.chk(g);
+        await V.tour(S, g); S.chk(g);
+        const sc = cur().querySelector('[data-sc]');
+        if (sc && sc.scrollTop > 0) { sc.scrollTo({top: 0, behavior: OL.reduced ? 'auto' : 'smooth'}); await wait(620); S.chk(g); sc.scrollTop = 0; }
+        S.busy = false; S.paint(); await wait(650); S.chk(g);
+        S.say('Hepsi yerinde.');
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+    bot.el.addEventListener('click', () => {
+      if (S.busy) return;
+      if (S.sheet) S.sheet.close();
+      if (!S.dumped) { S.dumped = true; dump(); }
+      else { bot.nod(); OL.toast(root, 'Bu eskizde tek cümlem var. Baştan başlatmak için ↺'); }
+    });
+    root.addEventListener('click', e => {
+      if (S.busy || !(wrap.contains(e.target) || chrome.contains(e.target))) return;
+      const t = s => e.target.closest(s); let b;
+      if ((b = t('[data-done]'))) return S.complete(b.dataset.done);
+      if ((b = t('[data-undo]'))) return S.undo(b.dataset.undo);
+      if ((b = t('[data-open]'))) return S.open(S.M.find(b.dataset.open));
+      if ((b = t('[data-more]'))) { S.ui.more[b.dataset.more] = !S.ui.more[b.dataset.more]; return S.paint(); }
+      V.click(S, t);
+    });
+
+    S.reset = () => {
+      S.gen++;
+      root.querySelectorAll('.sheet,.sheet-scrim').forEach(e => e.remove());
+      Object.assign(S, {M: Model(S.load), ui: V.ui(), busy: false, sheet: null, dumped: false, tops: {}});
+      wrap.querySelectorAll('[data-sc]').forEach(e => { e.scrollTop = 0; });
+      S.fresh.clear(); S.hold.clear();
+      stage.el.classList.remove('on'); stage.el.hidden = true;
+      bot.state('idle'); bot.hush(); S.paint();
+    };
+    new ResizeObserver(() => { if (!S.busy) home(); }).observe(root);
+    ctx.onLoad(l => { S.load = l; S.reset(); });
+    S.reset();
+    return {reset: S.reset};
+  }
+
+  // =====================================================================
+  // A — Gün rayı: overview, the day's rail, then bounded groups by time
+  // =====================================================================
+  const LOG = [
+    ['Dün', 'Cuma, 27 Kasım', [['Fizik ödevi 3', 'sage', 'due'], ['Market', 'peach', 'loose'], ['Spor salonu üyeliği', 'butter', 'loose', 1]]],
+    ['Perşembe', '26 Kasım', [['Kargo teslim al', 'sand', 'loose'], ['Lab önlüğü al', 'peach', 'loose'], ['Kuzenine mesaj at', 'butter', 'loose']]],
+    ['Çarşamba', '25 Kasım', [['Calculus alıştırmaları', 'sage', 'due']]]
+  ];
+  const A = {
+    lift: true,
+    ui: () => ({tab: 'today', day: null, from: 'today', more: {}, rail: {}}),
+    home: S => { S.ui.tab = 'today'; S.ui.day = null; },
+    view(S){
+      if (S.ui.day != null) return A.day(S, S.ui.day);
+      return S.ui.tab === 'days' ? A.week(S) : S.ui.tab === 'log' ? A.log(S) : A.today(S);
+    },
+    railSec(S, d){
+      const r = rail(S, d);
+      return `<section class="gq-sec pad" data-g="rail${d}">${head('Günün şekli', null, r.big ? `<button class="gq-tog" data-rail="${d}">${r.open ? 'Topla' : 'Hepsi'}</button>` : '')}<div data-pin="rail">${r.html}</div></section>`;
+    },
+    today(S){
+      const M = S.M, s = todaySentence(M), today = M.entries(0), dues = M.deadlines(), dueAll = M.all().some(i => i.due != null);
+      const when = M.whenever(), wopen = when.filter(i => !i.done), wAll = M.wheneverAll().length;
+      let h = `<div class="sc" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, today.length > 5 ? '24%' : '38%', 'over')}${A.railSec(S, 0)}`;
+      h += `<section class="gq-sec pad" data-g="today" data-pin="today">${head('Bugün', today.length ? num(today.filter(e => !e.done).length) : '')}${today.length ? bounded(S, today, 'today', 5, 'şey', 'more') : '<p class="gq-none">Bugün için bir şey yok.</p>'}</section>`;
+      if (dueAll) h += `<section class="gq-sec pad${dues.length ? '' : ' arriving'}" data-g="due" data-pin="deadline">${head('Teslimler', num(dues.filter(i => !i.done).length))}${boundedRows(S, dues, 'due', 3, 'teslim', i => dueOf(S, i))}</section>`;
+      if (wAll){
+        const names = wopen.slice(0, 2).map(i => esc(i.t)).join(', ') + (wopen.length > 2 ? ` +${wopen.length - 2}` : '');
+        h += `<section class="gq-sec pad${when.length ? '' : ' arriving'}" data-g="when" data-pin="whenever">${head('Ne zaman olursa', num(wopen.length))}${S.ui.more.when
+          ? when.map(i => rowOf(S, i, i.m || i.win)).join('') + moreBtn('when', 'Topla')
+          : `<button class="gq-sum" data-more="when"><span class="t">${names || 'Hepsi bitti.'}</span><span class="cv">›</span></button>`}</section>`;
+      }
+      h += `<section class="gq-sec pad" data-g="days" data-pin="days">${head('Günler')}<div class="gq-days">${[1, 2, 3, 4, 5, 6].map(d => A.dayLine(S, d)).join('')}</div></section>`;
+      return h + '<p class="gq-end">Hepsi bu.</p></div>';
+    },
+    dayLine(S, d){
+      const M = S.M, n = M.entries(d).filter(e => !e.done).length, due = M.deadlines().some(i => i.due === d && !i.done);
+      return `<button class="gq-dl" data-day="${d}"><span class="gq-dn">${d === 1 ? 'Yarın' : WD[d]}</span>${strip(S, d)}<span class="gq-ld">${due ? '<i class="tag k-due" style="--c:var(--fg-2)"></i>' : ''}${n ? `${num(n)} şey` : ''}</span><span class="cv">›</span></button>`;
+    },
+    day(S, d){
+      const M = S.M, ents = M.entries(d), n = ents.filter(e => !e.done).length;
+      return `<div class="sc" data-sc="day${d}"><div class="pad gq-bk"><button class="gq-back" data-back>‹ ${S.ui.from === 'days' ? 'Günler' : 'Bugün'}</button></div>${over(`${WD[d]}, ${DATE(d)}`, n ? `${cap(num(n))} şey planlı.` : 'Planlı bir şey yok.', shapeWords(M, d), '0', '')}${A.railSec(S, d)}
+        <section class="gq-sec pad" data-g="day${d}">${head(d === 1 ? 'Yarın' : WD[d], ents.length ? num(n) : '')}${ents.length ? bounded(S, ents, 'd' + d, 5, 'şey') : '<p class="gq-none">Bu güne bir şey koymadık.</p>'}</section><p class="gq-end">Hepsi bu.</p></div>`;
+    },
+    week(S){
+      const M = S.M, mins = d => M.shape(d).reduce((a, e) => a + toM(e.end) - toM(e.h), 0);
+      const top = [0, 1, 2, 3, 4, 5, 6].reduce((a, d) => mins(d) > mins(a) ? d : a, 0);
+      const dues = M.deadlines().filter(i => !i.done);
+      const rows = [0, 1, 2, 3, 4, 5, 6].map(d => {
+        const sh = M.shape(d).length, n = M.entries(d).filter(e => !e.done).length, dd = dues.filter(i => i.due === d);
+        const words = [sh && `${num(sh)} sabit saat`, n && `${num(n)} şey`].filter(Boolean).join(' · ') || 'boş gün';
+        return `<button class="gq-wk" data-day="${d}"><span class="gq-wt"><b>${d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : WD[d]}</b><span>${DATE(d)}</span><span class="cv">›</span></span>${strip(S, d)}<span class="gq-wm">${words}${dd.map(i => ` · <i class="tag k-due" style="--c:var(--fg-2)"></i>${esc(i.t)}`).join('')}</span></button>`;
+      }).join('');
+      return `<div class="sc" data-sc="week">${over('Bu hafta', mins(top) ? `En dolu gün ${WD[top]}.` : 'Hafta sakin.', dues.length ? `${cap(num(dues.length))} teslim var, en yakını ${dayWord(dues[0].due)}.` : 'Bu hafta teslim yok.', '24%', '')}<section class="gq-sec pad" data-g="week">${rows}</section><p class="gq-end">Sonrası "ne zaman olursa" grubunda.</p></div>`;
+    },
+    log(S){
+      const M = S.M, today = [];
+      M.items.forEach(i => {
+        (i._pd || []).forEach(d => { if (!i.done) today.push([`${i.t} · ${i.parts.find(p => p[0] === d) ? i.parts.find(p => p[0] === d)[1] + ' saat' : 'pay'}`, i.c, i.k]); });
+        if (i.done) today.push([i.t, i.c, i.k]); else if (i.dropped) today.push([i.t, i.c, i.k, 1]);
+      });
+      const line = ([t, c, k, dropped]) => `<div class="gq-log">${OL.tag({k, c}, 'fill')}<span class="t">${esc(t)}</span>${dropped ? '<span class="m">vazgeçtin</span>' : ''}</div>`;
+      const day = (a, b, list) => `<section class="gq-sec pad">${head(`${a} · ${b}`)}${list.length ? list.map(line).join('') : '<p class="gq-none">Bugün kapanan bir şey yok.</p>'}</section>`;
+      return `<div class="sc" data-sc="log">${over('Geçmiş', 'Kapanan şeyler.', 'Bitenler ve vazgeçtiklerin, gün gün. Gün bitince bugünküler de buraya gelir.', '24%', '')}${day('Bugün', '28 Kasım', today)}${LOG.map(([a, b, l]) => day(a, b, l)).join('')}<p class="gq-end">Daha eskisi yok, bu bir eskiz.</p></div>`;
+    },
+    chrome(S){
+      const t = S.ui.tab, tab = (k, l) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`;
+      return `<nav class="gq-nav pad"><div class="gq-tabs" data-pin="nav">${tab('today', 'Bugün')}${tab('days', 'Günler')}${tab('log', 'Geçmiş')}</div><div class="bot-home"></div></nav>`;
+    },
+    click(S, t){
+      let b;
+      if ((b = t('[data-rail]'))) { const d = +b.dataset.rail; S.ui.rail[d] = !S.ui.rail[d]; return S.paint(); }
+      if ((b = t('[data-day]'))){
+        const d = +b.dataset.day;
+        if (d === 0) { S.ui.tab = 'today'; return S.paint({dir: 'fade'}); }
+        S.ui.from = S.ui.tab; S.ui.day = d; return S.paint({dir: 'in'});
+      }
+      if (t('[data-back]')) { S.ui.day = null; return S.paint({dir: 'out'}); }
+      if ((b = t('[data-tab]'))){
+        const k = b.dataset.tab;
+        if (k === S.ui.tab && S.ui.day == null) return;
+        if (k === S.ui.tab) { S.ui.day = null; return S.paint({dir: 'out'}); }
+        S.ui.tab = k; S.ui.day = null; return S.paint({dir: 'fade'});
+      }
+    },
+    async place(S, i, a, g){
+      if (S.ui.day != null || S.ui.tab !== 'today') { await S.press('[data-tab="today"]', g); S.ui.tab = 'today'; S.ui.day = null; S.paint({dir: 'fade'}); await wait(320); S.chk(g); }
+      if (a === 'today') return S.land(i.id, g, {opener: '[data-more="today"]', open: () => { S.ui.more.today = true; }});
+      if (i.due != null) return S.land(i.id, g, {opener: '[data-more="due"]', open: () => { S.ui.more.due = true; }});
+      return S.land(i.id, g, S.ui.more.when ? {} : {at: '[data-g="when"]'});
+    },
+    async tour(S, g){
+      await S.land('n2', g, {opener: '[data-more="today"]', open: () => { S.ui.more.today = true; }});
+      await S.land('n1', g, {opener: '[data-more="due"]', open: () => { S.ui.more.due = true; }});
+      await S.land('n3', g, S.ui.more.when ? {} : {at: '[data-g="when"]'});
+      // Monday: the bot opens the day itself, places both, comes back
+      await S.press('[data-day="2"]', g);
+      S.ui.from = 'today'; S.ui.day = 2; S.paint({dir: 'in'}); await wait(400); S.chk(g);
+      await S.land('n5', g, {opener: '[data-rail="2"]', open: () => { S.ui.rail[2] = true; }});
+      await S.land('n4', g, {opener: '[data-more="d2"]', open: () => { S.ui.more.d2 = true; }});
+      await S.press('[data-back]', g);
+      S.ui.day = null; S.paint({dir: 'out'}); await wait(400); S.chk(g);
+    }
+  };
+
+  // =====================================================================
+  // B — Zaman çizgisi: the day as a line from now to midnight
+  // =====================================================================
+  function timeline(S, d){
+    const M = S.M, start = d === 0 ? NOW : 8 * 60, LAST = 23 * 60;
+    const ents = M.entries(d);
+    const fix = M.shape(d).map(x => ({k: 'fix', s: toM(x.h), e: toM(x.end), x}));
+    const own = ents.filter(e => e.i.h && !e.part).map(e => ({k: 'own', s: toM(e.i.h), e: toM(e.i.h) + 120, x: e}));
+    const busy = fix.concat(own).filter(b => b.e > start).sort((a, b) => a.s - b.s);
+    const free = []; let c = start;
+    for (const b of busy) { if (b.s > c) free.push([c, b.s]); c = Math.max(c, b.e); }
+    if (c < LAST) free.push([c, LAST]);
+    // the bot's suggestions: today's big work goes into the gaps, largest first (P2: planned, not timed)
+    const cands = ents.filter(e => !e.i.h && (e.part || e.i.k === 'due')).map((e, n) => ({e, len: e.part ? e.part * 60 : 90, n}))
+      .sort((a, b) => b.len - a.len || a.n - b.n);
+    const sug = [], left = [];
+    for (const k of cands){
+      const f = free.find(f => Math.ceil(f[0] / 30) * 30 + k.len <= f[1]);
+      if (f) { const s0 = Math.ceil(f[0] / 30) * 30; sug.push({k: 'sug', s: s0, e: s0 + k.len, x: k.e}); f[0] = s0 + k.len; }
+      else left.push(k.e);
+    }
+    const tray = ents.filter(e => !e.i.h && (left.includes(e) || !(e.part || e.i.k === 'due')));
+    return {start, evs: busy.concat(sug).sort((a, b) => a.s - b.s), tray};
+  }
+  const B = {
+    lift: true,
+    ui: () => ({d: 0, tray: false, more: {}}),
+    home: S => { S.ui.d = 0; S.ui.tray = false; },
+    view(S){
+      const M = S.M, d = S.ui.d, T = timeline(S, d), s = todaySentence(M);
+      const n = M.entries(d).filter(e => !e.done).length;
+      const date = d === 0 ? `Bugün · ${WD[0]}, ${DATE(0)}` : `${d === 1 ? 'Yarın · ' : ''}${WD[d]}, ${DATE(d)}`;
+      const h1 = d === 0 ? s.h1 : n ? `${cap(num(n))} şey planlı.` : 'Planlı bir şey yok.';
+      const sub = d === 0 ? (M.clash(0).length ? `${at(M.clash(0)[0])} iki şey çakışıyor.` : s.sub) : shapeWords(M, d);
+      const wAll = M.wheneverAll().length, wn = M.whenever().filter(i => !i.done).length;
+      const chips = (d > 0 ? '<button class="gb-chip" data-today>Bugüne dön</button>' : '') +
+        (wAll ? `<button class="gb-chip${M.whenever().length ? '' : ' arriving'}" data-when data-g="when" data-pin="counter">Ne zaman olursa · ${num(wn)}</button>` : '');
+      const arr = (n, ch) => (n < 0 ? d > 0 : d < 6) ? `<button class="gb-arr" data-step="${n}" aria-label="${n < 0 ? 'Önceki gün' : 'Sonraki gün'}">${ch}</button>` : '<span class="gb-arr off"></span>';
+      return `<header class="gb-head pad"><div class="gb-top"><p class="gb-date">${date}</p><div class="gb-sw" data-pin="switcher">${arr(-1, '‹')}${arr(1, '›')}</div></div>
+        <h1>${h1}</h1><p class="gb-sub">${sub}</p>${chips ? `<div class="gb-chips">${chips}</div>` : ''}</header>
+        <div class="sc gb-sc" data-sc="d${d}"><div class="gb-tl">${B.segs(S, d, T)}</div></div>`;
+    },
+    segs(S, d, T){
+      const M = S.M, out = [], END = 24 * 60, groups = [];
+      for (const e of T.evs){ const g = groups[groups.length - 1]; if (g && e.s < g.e) { g.list.push(e); g.e = Math.max(g.e, e.e); } else groups.push({s: e.s, e: e.e, list: [e]}); }
+      let c = T.start, gapPin = true;
+      const seg = (k, tm, body, x = '') => `<div class="gb-seg s-${k}"${x}><span class="tm">${tm}</span><i class="dot"></i><div class="cnt">${body}</div></div>`;
+      const gap = (a, b) => { const p = gapPin ? ' data-pin="gap"' : ''; gapPin = false; return seg('gap', '', `<span${p}>boş · ${dur(b - a)}</span>`); };
+      if (d === 0) out.push(seg('now', fmt(NOW), '<span class="gb-nowl"></span><span>şimdi</span>', ' data-pin="now"'));
+      for (const g of groups){
+        if (g.s - c >= 30) out.push(gap(c, g.s));
+        const clash = g.list.length > 1;
+        const h = Math.round(Math.max(52, Math.min(110, (g.e - g.s) * .5)));
+        out.push(seg(clash ? 'grp' : g.list[0].k, fmt(g.s), `<div class="gb-grp"${clash ? ' data-pin="clash"' : ''} style="--h:${h}px">${g.list.map(e => B.ev(S, e, clash)).join('')}</div>`));
+        c = Math.max(c, g.e);
+      }
+      if (END - c >= 30) out.push(gap(c, END));
+      const ahead = M.deadlines().filter(i => i.due > d && !i.done), days = [...new Set(ahead.map(i => i.due))];
+      const marks = days.length ? `<button class="gb-marks" data-marks aria-label="Teslimler">${days.slice(0, 4).map(x => `<span class="gb-mk"><i class="tag k-due" style="--c:var(--fg-2)"></i>${OL.SHORT[x]} →</span>`).join('')}${days.length > 4 ? `<span class="gb-mk">+${days.length - 4}</span>` : ''}</button>` : '';
+      out.push(seg('end', '24:00', `<span class="gb-endt">gün biter</span>${marks}`, ` data-g="marks"${marks ? ' data-pin="marks"' : ''}`));
+      return out.join('');
+    },
+    ev(S, e, clash){
+      const span = `${fmt(e.s)}–${fmt(e.e)}`;
+      if (e.k === 'fix'){
+        const x = e.x;
+        return `<div class="gb-ev fix${clash ? ' clash' : ''}${x.id ? S.cls(x.id) : ''}"${x.id ? ` data-id="${x.id}"` : ''}><span class="gb-b"><span class="t">${esc(x.t)}</span><span class="m">${x.h}–${x.end}</span></span></div>`;
+      }
+      const en = e.x, i = en.i;
+      if (en.done) return doneOf(S, en);
+      const m = e.k === 'sug' ? `öneri · ${span}${i.due === en.d ? (en.d === 0 && i.m ? ' · teslim ' + i.m.replace('bu gece ', '') : ' · teslim günü') : ''}` : [i.h, i.m].filter(Boolean).join(' · ');
+      return `<div class="it gb-ev ${e.k}${S.cls(i.id, en.key)}" data-id="${en.key}"${e.k === 'sug' ? ' data-pin="sugg"' : ''}>${markBtn(en.key, i)}<button class="body gb-b" data-open="${i.id}"><span class="t">${esc(i.t)}${e.k === 'sug' && en.part ? ` · ${en.part} saat` : ''}</span><span class="m">${esc(m)}</span></button></div>`;
+    },
+    chrome(S){
+      const d = S.ui.d, T = timeline(S, d), open = T.tray.filter(e => !e.done), o = S.ui.tray;
+      const lab = `${d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : WD[d]}, saati yok`;
+      const names = open.map(e => esc(e.i.t)).join(', ') || 'Saati olmayan bir şey yok.';
+      return `<div class="gb-bar pad"><div class="gb-tray${o ? ' open' : ''}" data-g="tray" data-pin="tray">
+        <button class="gb-th" data-tray aria-expanded="${o}"><span class="gb-t1"><span class="lab">${lab}</span><span class="gb-n">${num(open.length)}</span><span class="cv">${o ? '⌄' : '⌃'}</span></span>${o ? '' : `<span class="gb-names">${names}</span>`}</button>
+        ${o ? `<div class="gb-tp" data-sc="tray">${T.tray.length ? `<div class="pills">${T.tray.map(e => pillOf(S, e)).join('')}</div>` : '<p class="gq-none">Saati olmayan bir şey yok.</p>'}</div>` : ''}</div><div class="bot-home"></div></div>`;
+    },
+    step(S, n){ S.ui.d = Math.max(0, Math.min(6, S.ui.d + n)); S.paint({dir: n > 0 ? 'in' : 'out'}); },
+    click(S, t){
+      let b;
+      if ((b = t('[data-step]'))) return B.step(S, +b.dataset.step);
+      if (t('[data-today]')) { S.ui.d = 0; return S.paint({dir: 'out'}); }
+      if (t('[data-tray]')) { S.ui.tray = !S.ui.tray; return S.paint(); }
+      if (t('[data-marks]')) return S.list('Teslimler', () => S.M.deadlines(), i => cd(i.due));
+      if (t('[data-when]')) return S.list('Ne zaman olursa', () => S.M.whenever(), i => i.m || i.win);
+    },
+    async place(S, i, a, g){
+      if (S.ui.d !== 0) { await S.press('[data-today]', g); S.ui.d = 0; S.paint({dir: 'out'}); await wait(400); S.chk(g); }
+      if (a === 'today') return S.land(i.id, g, {opener: '[data-tray]', open: () => { S.ui.tray = true; }});
+      return S.land(i.id, g, {at: i.due != null ? '[data-g="marks"]' : '[data-g="when"]'});
+    },
+    async tour(S, g){
+      await S.land('n2', g);
+      await S.land('n1', g, {at: '[data-g="marks"]'});
+      await S.land('n3', g, {at: '[data-g="when"]'});
+      // Monday: the bot turns the days itself, places both, and returns to today
+      for (let k = 0; k < 2; k++) { await S.press('[data-step="1"]', g); B.step(S, 1); await wait(400); S.chk(g); }
+      await S.land('n5', g);
+      await S.land('n4', g, S.ui.tray ? {} : {at: '[data-g="tray"]'});
+      await S.press('[data-today]', g);
+      S.ui.d = 0; S.paint({dir: 'out'}); await wait(400); S.chk(g);
+    }
+  };
+
+  // =====================================================================
+  // C — Alanlar: the load grouped by life area, as bounded cards
+  // =====================================================================
+  const C = {
+    ui: () => ({area: null, rail: false, more: {}}),
+    home: S => { S.ui.area = null; S.ui.rail = false; },
+    view(S){ return S.ui.area ? C.area(S, S.ui.area) : C.home2(S); },
+    shapeText(S){
+      const M = S.M, xs = M.shape(0).map(e => ({h: e.h, t: e.t})).concat(M.entries(0).filter(e => e.i.h && !e.part && !e.done).map(e => ({h: e.i.h, t: e.i.t})))
+        .sort((a, b) => a.h.localeCompare(b.h));
+      const gs = [];
+      xs.forEach(x => { const g = gs[gs.length - 1]; if (g && g[0].h === x.h) g.push(x); else gs.push([x]); });
+      return gs.map(g => g.length > 1 ? `${at(g[0].h)} ${num(g.length)} şey var` : `${g[0].h} ${esc(g[0].t)}`).join(' · ') || 'Bugün sabit bir şey yok';
+    },
+    home2(S){
+      const M = S.M, s = todaySentence(M), o = S.ui.rail;
+      const week = [1, 2, 3, 4, 5, 6].map(d => `<div class="gc-wk"><span class="d">${OL.SHORT[d]}</span><span class="x">${M.shape(d).map(e => `<span${e.id ? ` data-id="${e.id}" class="gc-x${S.cls(e.id)}"` : ''}>${e.h} ${esc(e.t)}</span>`).join(' · ') || '<span class="none">sabit bir şey yok</span>'}</span></div>`).join('');
+      const box = o ? `<div class="gc-box">${rail(S, 0).html}<p class="lab gc-wl">Bu hafta</p>${week}</div>` : '';
+      return `<div class="sc" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, M.todayLeft() > 5 ? '30%' : '42%', 'over')}
+        <section class="gq-sec pad gc-shape" data-g="rail"><button class="gc-line${o ? ' on' : ''}" data-rail data-pin="shapeline" aria-expanded="${o}"><i class="tag k-fixed" style="--c:var(--fg-3)"></i><span class="t">${C.shapeText(S)}</span><span class="cv">${o ? 'Topla' : '›'}</span></button>${box}</section>
+        <section class="gq-sec pad" data-g="grid"><div class="gc-grid">${C.cards(S)}</div></section><p class="gq-end">Alanları bot seçiyor.</p></div>`;
+    },
+    cards(S){
+      const M = S.M;
+      return AREAS.filter(a => M.all().some(i => i.area === a)).map(a => {
+        const open = M.open().filter(i => i.area === a);
+        const today = M.entries(0).filter(e => e.i.area === a && !e.done);
+        const dl = M.deadlines().find(i => i.area === a && !i.done);
+        const any = M.live().some(i => !isFixed(i) && i.area === a);
+        const li = today.slice(0, 2).map(e => `<span class="gc-li">${OL.tag(e.i)}<span>${esc(e.i.t)}${e.part ? ` · ${e.part} saat` : ''}</span></span>`).join('');
+        return `<button class="gc-card${any ? '' : ' arriving'}" data-area="${a}" data-pin="card"><span class="gc-top"><span class="gc-name">${a}</span><span class="gc-n">${open.length ? num(open.length) : 'bitti'}</span></span>
+          <span class="gc-list">${li || '<span class="gc-li none">Bugün bir şey yok</span>'}${today.length > 2 ? `<span class="gc-li more">+${today.length - 2} bugün</span>` : ''}</span>${dl ? `<span class="gc-chip" data-pin="chip">${OL.tag(dl)}<span>${dl.due ? `${OL.SHORT[dl.due]} · ${dl.due} gün` : 'Bugün'}</span></span>` : ''}</button>`;
+      }).join('');
+    },
+    area(S, a){
+      const M = S.M, mine = i => i.area === a;
+      const today = M.entries(0).filter(e => mine(e.i));
+      const due = M.deadlines().filter(mine);
+      const plan = M.live().filter(i => mine(i) && !isFixed(i) && i.due == null && !i.parts.length && i.plan > 0).sort((x, y) => x.plan - y.plan);
+      const when = M.whenever().filter(mine);
+      const t = today.filter(e => !e.done).length, dn = due.filter(i => !i.done).length, wn = when.filter(i => !i.done).length;
+      const sub = cap([t && `bugün ${num(t)} şey`, dn && `${num(dn)} teslim`, plan.length && `${num(plan.length)} planlı`, wn && `${num(wn)} şey ne zaman olursa`].filter(Boolean).join(', ')) || 'Burada bir şey kalmadı';
+      const sec = (k, lab, n, body) => body ? `<section class="gq-sec pad" data-g="a-${k}">${head(lab, n)}${body}</section>` : '';
+      return `<div class="sc" data-sc="area-${a}" data-pin="area"><div class="pad gq-bk"><button class="gq-back" data-back>‹ Alanlar</button></div>${over('Alan', a, sub + '.', '0', '')}
+        ${sec('today', 'Bugün', num(t), today.length ? bounded(S, today, 'today', 4, 'şey') : '')}
+        ${sec('due', 'Teslimler', num(dn), boundedRows(S, due, 'due', 4, 'teslim', i => dueOf(S, i)))}
+        ${sec('plan', 'Planlı', num(plan.length), boundedRows(S, plan, 'plan', 4, 'şey', i => rowOf(S, i, OL.cap(dayWord(i.plan)))))}
+        ${sec('when', 'Ne zaman olursa', num(wn), boundedRows(S, when, 'when', 4, 'şey', i => rowOf(S, i, i.m || i.win)))}<p class="gq-end">Hepsi bu.</p></div>`;
+    },
+    chrome: () => '<div class="gc-bar pad"><div class="bot-home"></div></div>',
+    click(S, t){
+      let b;
+      if (t('[data-rail]')) { S.ui.rail = !S.ui.rail; return S.paint(); }
+      if ((b = t('[data-area]'))) { S.ui.area = b.dataset.area; S.ui.more = {}; return S.paint({dir: 'in'}); }
+      if (t('[data-back]')) { S.ui.area = null; return S.paint({dir: 'out'}); }
+    },
+    async place(S, i, a, g){
+      if (!S.ui.area) { S.ui.area = i.area; S.paint({dir: 'in'}); await wait(400); S.chk(g); }
+      const k = a === 'today' ? 'today' : i.due != null ? 'due' : 'when';
+      return S.land(i.id, g, {opener: `[data-more="${k}"]`, open: () => { S.ui.more[k] = true; }});
+    },
+    async tour(S, g){
+      for (const [id, a] of [['n2', 'Okul'], ['n1', 'Okul'], ['n4', 'Alışveriş'], ['n3', 'Alışveriş']]) await S.land(id, g, {at: `[data-area="${a}"]`});
+      // the Monday appointment is shape: the bot opens the shape line, places it in the week, closes it
+      await S.press('[data-rail]', g); S.ui.rail = true; S.paint(); await wait(340); S.chk(g);
+      await S.land('n5', g);
+      await wait(500); S.chk(g);
+      await S.press('[data-rail]', g); S.ui.rail = false; S.paint(); await wait(340); S.chk(g);
+    }
+  };
+
+  // ---------- the module ----------
+  OL.proto({
+    id: 'grouping',
+    title: 'Gruplama',
+    question: 'Ana ekran aşağı doğru uzamadan nasıl gruplanır ve ders programı nerede durur?',
+    note: `<p>Akış netti ama yük arttıkça yalnızca aşağı uzuyordu; bu da yapılacaklar listesinin kaygısını geri getirir. Üç varyant aynı veriyi üç farklı mantıkla sınırlıyor: <b>A</b> zamana göre evler (bugün, teslimler, ne zaman olursa, günler), <b>B</b> takvim gibi saatin kendisi, <b>C</b> hayatın alanları.</p>
+<p>Üçünde de ders programı iş değil, şekil: işareti yok, tiklenmiyor, yalnızca geçiyor (P1). Cuma teslimli iş Cuma'da yaşamıyor; teslimlerde geri sayımla duruyor ve yalnızca planlandığı ya da teslim olduğu günde görünüyor (P2). Her grup birkaç şey ve dürüst bir sayı gösteriyor, büyüme sayıya gidiyor, sayfanın boyuna değil (P8).</p>
+<p>Denemek için: hafif güne, sonra dolu haftaya bak. Dönem projesini bul. Lineer cebir quiz'ini aç ve "Bugün" de, nereye geldiğini izle. Sonra bota dokun ve botun beş yeni şeyi nereye koyduğunu takip et.</p>`,
+    ask: [
+      {id: 'grouping-1', q: 'Dolu haftada hangisi sana en az yük gibi geldi, neden?'},
+      {id: 'grouping-2', q: 'Ders programını ana ekranda görmek istiyor musun, yoksa yalnızca plan yapılırken mi lazım?'}
+    ],
+    css: `
+.p-grouping .gw{position:absolute;inset:0;overflow:hidden}
+.p-grouping .vw{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ink)}
+.p-grouping .vw.leaving{pointer-events:none}
+.p-grouping .sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:120px;scrollbar-width:none}
+.p-grouping .sc::-webkit-scrollbar{display:none}
+.p-grouping .sc>*{flex:none}
+.p-grouping .over{padding-top:24px}
+.p-grouping .arriving{opacity:0}
+.p-grouping .gq-sec,.p-grouping .gq-rl,.p-grouping .gc-card,.p-grouping .gb-chip,.p-grouping .gc-x{transition:opacity .35s var(--ease)}
+.p-grouping .landed:not(.it){animation:land .5s var(--spring)}
+.p-grouping .bump{animation:gq-bump .5s var(--spring)}
+@keyframes gq-bump{from{transform:scale(1.035)}}
+.p-grouping .cv{flex:none;color:var(--fg-3);font-size:13px;font-weight:600}
+
+/* sections and heads */
+.p-grouping .gq-sec{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.p-grouping .gq-head{display:flex;align-items:center;justify-content:space-between;min-height:20px}
+.p-grouping .gq-n{font-size:12px;font-weight:650;color:var(--fg-3)}
+.p-grouping .gq-none{color:var(--fg-3);font-size:14px;padding-block:4px}
+.p-grouping .gq-end{text-align:center;color:var(--fg-3);font-size:13px;padding:24px 18px 0}
+.p-grouping .gq-tog{min-height:44px;margin:-12px -10px;padding:0 10px;font-size:12px;font-weight:650;color:var(--fg-2)}
+.p-grouping .pill .body{align-items:stretch}
+.p-grouping .gq-more{width:100%;min-height:44px;border-radius:14px;border:1px dashed var(--line-2);color:var(--fg-2);font-size:14px;font-weight:600;text-align:center;padding:0 12px}
+.p-grouping .pills .gq-more{min-height:46px}
+@media (hover:hover){.p-grouping .gq-more:hover,.p-grouping .gq-sum:hover,.p-grouping .gq-dl:hover,.p-grouping .gq-wk:hover{background:var(--fill-2)}}
+.p-grouping .gq-bk{padding-top:12px}
+.p-grouping .gq-back{min-height:44px;padding-right:16px;font-size:15px;font-weight:650;color:var(--fg-2)}
+.p-grouping .gq-bk+.over{padding-top:8px}
+.p-grouping .gq-list{display:flex;flex-direction:column;gap:8px}
+
+/* the rail (A, C): the day's shape, quiet, in clock order */
+.p-grouping .gq-rail{position:relative;display:flex;flex-direction:column}
+.p-grouping .gq-rail::before{content:"";position:absolute;left:5px;top:16px;bottom:16px;width:1px;background:var(--line-2)}
+.p-grouping .gq-rl{position:relative;display:flex;align-items:center;gap:10px;min-height:32px;padding-left:24px;font-size:14px;font-weight:600;color:var(--fg-2);min-width:0}
+.p-grouping .gq-rl>i{position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:2px;background:var(--c,var(--fg-3))}
+.p-grouping .gq-rl .h{flex:none;font-variant-numeric:tabular-nums;font-weight:700;color:var(--fg-2)}
+.p-grouping .gq-rl .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gq-rl .m{margin-left:auto;flex:none;font-size:12px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.p-grouping .gq-rl.gap{color:var(--fg-3);font-weight:500}
+.p-grouping .gq-rl.gap .h{color:var(--fg-3);font-weight:600}
+.p-grouping .gq-rl.gap>i{background:var(--ink);border:1px solid var(--fg-4);border-radius:50%}
+.p-grouping .gq-rl.now{color:var(--fg)}
+.p-grouping .gq-rl.now .h{color:var(--fg)}
+.p-grouping .gq-rl.now>i{background:var(--fg);border-radius:50%}
+.p-grouping .gq-rl.clash>i{box-shadow:0 0 0 2px var(--ink),0 0 0 3.5px var(--butter)}
+.p-grouping .gq-rl.span>i{background:var(--fg-3)}
+
+/* deadline rows: the countdown on the right */
+.p-grouping .gq-due{display:flex;align-items:center;min-height:56px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);padding-right:14px}
+.p-grouping .gq-dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-block:8px}
+.p-grouping .gq-due .t{font-size:15px;font-weight:650}
+.p-grouping .gq-due .m{font-size:12.5px}
+.p-grouping .gq-cd{flex:none;font-size:13px;font-weight:650;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* whenever summary, day lines, week rows (A) */
+.p-grouping .gq-sum{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--fill-2);font-size:14px;font-weight:600;color:var(--fg-2)}
+.p-grouping .gq-sum .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gq-days{display:flex;flex-direction:column}
+.p-grouping .gq-dl{display:grid;grid-template-columns:96px 72px minmax(0,1fr) 12px;align-items:center;gap:12px;width:100%;min-height:44px;border-top:1px solid var(--line);border-radius:0;padding-inline:2px}
+.p-grouping .gq-dl:first-child{border-top:0}
+.p-grouping .gq-dn{font-size:15px;font-weight:650}
+.p-grouping .gq-ld{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;font-weight:600;color:var(--fg-2);white-space:nowrap;overflow:hidden}
+.p-grouping .gq-ld .tag,.p-grouping .gq-wm .tag{width:8px;height:8px;display:inline-block}
+.p-grouping .gq-strip{position:relative;display:block;height:8px}
+.p-grouping .gq-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-2)}
+.p-grouping .gq-strip i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--fg-3)}
+.p-grouping .gq-strip b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--fg)}
+.p-grouping .gq-wk{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 2px 14px;border-top:1px solid var(--line);border-radius:0}
+.p-grouping .gq-wk:first-child{border-top:0}
+.p-grouping .gq-wt{display:flex;align-items:baseline;gap:8px}
+.p-grouping .gq-wt b{font-size:16px;font-weight:700}
+.p-grouping .gq-wt span{font-size:13px;color:var(--fg-3)}
+.p-grouping .gq-wt .cv{margin-left:auto}
+.p-grouping .gq-wk .gq-strip{height:10px}
+.p-grouping .gq-wm{font-size:13px;font-weight:550;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-grouping .gq-wm .tag{margin:0 4px 0 2px;vertical-align:1px}
+.p-grouping .gq-log{display:flex;align-items:center;gap:14px;min-height:36px;padding-left:16px;color:var(--fg-3);font-size:14px}
+.p-grouping .gq-log .tag{width:10px;height:10px;opacity:.55}
+.p-grouping .gq-log .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gq-log .m{font-size:12px;color:var(--fg-4)}
+
+/* nav (A) */
+.p-grouping .gq-nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 16px;background:var(--ink);border-top:1px solid var(--line)}
+.p-grouping .gq-tabs{display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--raise);border:1px solid var(--line);min-width:0}
+.p-grouping .gq-tabs button{min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:650;color:var(--fg-2);white-space:nowrap;transition:background .25s var(--ease),color .25s}
+.p-grouping .gq-tabs button.on{background:var(--fill-3);color:var(--fg)}
+@container (max-width:370px){.p-grouping .gq-tabs button{padding:0 13px}.p-grouping .gq-dl{grid-template-columns:88px 64px minmax(0,1fr) 12px}}
+
+/* B: header, switcher, timeline, tray */
+.p-grouping .gb-head{flex:none;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.p-grouping .gb-top{display:flex;align-items:center;gap:12px;min-height:44px}
+.p-grouping .gb-date{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-grouping .gb-sw{display:flex;gap:8px}
+.p-grouping .gb-arr{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;text-align:center;font-size:22px;line-height:1;color:var(--fg)}
+.p-grouping .gb-arr.off{background:none}
+.p-grouping .gb-head h1{margin-top:4px;font-size:26px;line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.p-grouping .gb-sub{margin-top:6px;color:var(--fg-2);font-size:15px}
+.p-grouping .gb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.p-grouping .gb-chip{min-height:36px;padding:0 14px;border-radius:18px;background:var(--fill);border:1px solid var(--line);font-size:13px;font-weight:650;color:var(--fg-2)}
+.p-grouping .gb-sc{padding-top:12px}
+.p-grouping .gb-tl{position:relative;padding:0 18px;display:flex;flex-direction:column;gap:8px}
+.p-grouping .gb-tl::before{content:"";position:absolute;left:71px;top:8px;bottom:12px;width:1px;background:var(--line-2)}
+.p-grouping .gb-seg{position:relative;display:grid;grid-template-columns:44px 20px minmax(0,1fr);align-items:start}
+.p-grouping .gb-seg .tm{padding-top:4px;text-align:right;font-size:12px;font-weight:700;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.p-grouping .gb-seg .dot{justify-self:center;margin-top:9px;width:7px;height:7px;border-radius:2px;background:var(--fg-3)}
+.p-grouping .gb-seg .cnt{min-width:0;padding-left:8px}
+.p-grouping .s-now .tm{color:var(--fg)}
+.p-grouping .s-now .dot{background:var(--fg);border-radius:50%;width:9px;height:9px;margin-top:8px}
+.p-grouping .s-now .cnt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:700;color:var(--fg)}
+.p-grouping .gb-nowl{flex:1;height:1px;background:var(--fg-3);order:2}
+.p-grouping .s-gap{min-height:28px}
+.p-grouping .s-gap .dot{width:1px;height:28px;margin-top:0;border-radius:0;background:var(--ink);border-left:1px dashed var(--fg-3)}
+.p-grouping .s-gap .cnt{padding-top:5px;font-size:13px;color:var(--fg-3);font-weight:500}
+.p-grouping .s-end .dot{border-radius:50%;background:var(--ink);border:1px solid var(--fg-3)}
+.p-grouping .s-end .cnt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p-grouping .gb-endt{padding-top:4px;font-size:13px;color:var(--fg-3)}
+.p-grouping .gb-marks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-height:44px;margin-top:-10px;padding-top:8px;border-radius:12px}
+.p-grouping .gb-mk{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--fg-2)}
+.p-grouping .gb-mk .tag{width:8px;height:8px}
+.p-grouping .gb-grp{display:flex;gap:6px;min-height:var(--h)}
+.p-grouping .gb-grp>*{flex:1;min-width:0}
+.p-grouping .gb-ev{display:flex;align-items:stretch;min-height:var(--h);border-radius:14px;border:1px solid var(--line);background:var(--fill-2)}
+.p-grouping .gb-ev.fix{border-style:dashed;padding-left:14px;color:var(--fg-2)}
+.p-grouping .gb-ev.fix.clash{border-color:var(--butter)}
+.p-grouping .gb-ev.sug{border-style:dashed;border-color:var(--line-2);background:none}
+.p-grouping .gb-ev .mark{align-self:flex-start;min-height:48px}
+.p-grouping .it .gb-b,.p-grouping .gb-b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:12px 12px 10px 0}
+.p-grouping .gb-b .t{font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gb-b .m{font-size:12px;color:var(--fg-3);font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gb-ev.sug .m{color:var(--fg-2)}
+.p-grouping .gb-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:12px;padding-block:12px 16px;background:var(--ink);border-top:1px solid var(--line)}
+.p-grouping .gb-tray{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:20px;background:var(--raise);border:1px solid var(--line)}
+.p-grouping .gb-th{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:58px;padding:8px 16px}
+.p-grouping .gb-t1{display:flex;align-items:center;gap:8px}
+.p-grouping .gb-t1 .lab{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-grouping .gb-n{font-size:12px;font-weight:700;color:var(--fg-2)}
+.p-grouping .gb-names{font-size:14px;font-weight:600;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-grouping .gb-tp{max-height:min(46vh,300px);overflow-y:auto;padding:0 8px 8px;scrollbar-width:none}
+.p-grouping .gb-tp .gq-none{padding:0 8px 8px}
+.p-grouping .gb-tp .pills{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* C: shape line, area cards, area view */
+.p-grouping .gc-shape{gap:0}
+.p-grouping .gc-line{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--fg-2)}
+.p-grouping .gc-line .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gc-line .tag{width:9px;height:9px}
+.p-grouping .gc-box{padding:12px 2px 4px;animation:gq-open .3s var(--ease)}
+@keyframes gq-open{from{opacity:0;transform:translateY(-4px)}}
+.p-grouping .gc-wl{margin:16px 0 6px}
+.p-grouping .gc-wk{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding-block:5px;font-size:13px;line-height:1.4;color:var(--fg-2)}
+.p-grouping .gc-wk .d{font-weight:700;color:var(--fg-3)}
+.p-grouping .gc-wk .none{color:var(--fg-4)}
+.p-grouping .gc-x{display:inline-block}
+.p-grouping .gc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p-grouping .gc-card{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:148px;padding:14px;border-radius:18px;background:var(--fill);border:1px solid var(--line)}
+@media (hover:hover){.p-grouping .gc-card:hover{background:var(--fill-3)}.p-grouping .gc-line:hover{background:var(--fill)}}
+.p-grouping .gc-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.p-grouping .gc-name{font-size:17px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gc-n{flex:none;font-size:12px;font-weight:650;color:var(--fg-3)}
+.p-grouping .gc-list{display:flex;flex-direction:column;gap:6px}
+.p-grouping .gc-li{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;font-weight:600;color:var(--fg)}
+.p-grouping .gc-li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gc-li .tag{width:9px;height:9px}.p-grouping .gc-li .k-block{width:13px}
+.p-grouping .gc-li.none,.p-grouping .gc-li.more{color:var(--fg-3);font-weight:500}
+.p-grouping .gc-chip{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;max-width:100%;height:26px;padding:0 10px;border-radius:13px;background:var(--fill-2);border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--fg-2)}
+.p-grouping .gc-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-grouping .gc-chip .tag{width:8px;height:8px}
+.p-grouping .gc-bar{position:absolute;right:0;bottom:0;z-index:5;display:flex;justify-content:flex-end;padding-block:12px 16px;pointer-events:none}
+`,
+    variants: [
+      {
+        id: 'a', name: 'Gün rayı',
+        bet: 'Zamanla ilgili dört ev (bugün, teslimler, ne zaman olursa, şekil) her yükte aynı kalır. Büyüme sayılara gider, ana ekran en fazla iki ekran olur.',
+        plus: [
+          'Dolu haftada bile ana ekran iki ekranı geçmiyor; her grup kendi boyunu söylüyor.',
+          'Teslim, plan ve şekil ayrı yerlerde, birbirine karışmıyor (P1, P2).',
+          'Başka bir gün aynı düzende açılıyor; bir kez öğreniyorsun.',
+          'Günler ve Geçmiş gerçek yerler, nav süs için değil.'
+        ],
+        minus: [
+          'Dört blok alt alta: kısa ama yine bir liste hissi var.',
+          'Bugün sınırlı olunca bazı küçük şeyler bir dokunuşun arkasında kalıyor.',
+          'Ray ve Günler çubukları aynı bilgiyi iki ayrı biçimde söylüyor.'
+        ],
+        pins: {
+          over: {t: 'Genel bakış', b: 'Ekran işlerle değil durumla başlıyor: bugün kaç şey sende, gerisi bende mi, çakışma var mı. Hafif günde yüksek ve ferah, dolu günde kısalıyor ama kaybolmuyor.', d: ''},
+          rail: {t: 'Günün şekli', b: 'Dersler ve randevular iş değil, saat sırasıyla ince bir rayda duruyor (P1). Şimdi işareti ve boş aralıklar adıyla yazıyor: "12:40–17:00 boş". Üçten fazla sabit saat varsa birbirine yakın olanlar tek satıra iniyor, "Hepsi" ile açılıyor.', d: 'Boş aralıkların yazılması plan yapmana yardım ediyor mu, yoksa fazladan bir katman mı?'},
+          today: {t: 'Bugün, sınırlı', b: 'Bugüne planlı ya da bugün teslim olan şeyler (P2). En fazla beşi görünüyor. Dönem projesi burada bütün haliyle değil, bugünkü 3 saatlik payıyla duruyor; soldaki işaret yalnızca bu payı bitiriyor.', d: 'Beş doğru sınır mı? Küçük bir hap da bir kart kadar yer sayılıyor.'},
+          more: {t: 'Dürüst sayı', b: '"Üç şey daha" sakladığını söylüyor. Dokununca aynı yerde açılıyor, "Topla" ile kapanıyor. Bot gizli kısma bir şey koyacaksa önce burayı kendisi açıyor (P7).', d: ''},
+          deadline: {t: 'Teslimler', b: 'Teslimi olan her şey burada, en yakın üçü geri sayımla: "Pazar · 1 gün". Altında bir gün seçilip seçilmediği yazıyor. Cuma teslimli proje Cuma\'da değil burada yaşıyor. Birini açıp "Bugün" dersen Bugün grubuna da geliyor.', d: '"Gün seçmedik" cümlesi sana baskı gibi mi okunuyor, yoksa sakin bir bilgi mi?'},
+          whenever: {t: 'Ne zaman olursa', b: 'Günü olmayan şeyler tek satır: sayı ve iki isim. Dokununca yerinde açılıyor. Bot bunları hafif günlerde önerecek.', d: ''},
+          days: {t: 'Günler', b: 'Önümüzdeki günler birer satır. Çubuk o günün şeklinin ne kadar dolu olduğunu gösteriyor, sağda kaç şey planlı, teslim varsa küçük bir elmas. Dokununca o gün aynı düzende açılıyor, geri dönüş solda üstte.', d: 'Çubuk tek bakışta okunuyor mu, yoksa "üç ders" yazmak daha mı net?'},
+          nav: {t: 'Gezinme', b: 'Üç gerçek yer: Bugün, Günler (haftanın şekli ve yükü yan yana) ve Geçmiş (biten ve vazgeçilen şeyler, gün gün, toplam yok). Botun evi sağda, başparmağın altında.', d: 'Günler sekmesi ana ekrandaki Günler bloğuyla örtüşüyor. İkisi birden gerekli mi?'},
+          bot: {t: 'Bot', b: 'Yeni şeyleri tek tek gruplarına götürüyor. Pazartesiye bir şey koyacaksa o güne kendisi giriyor, sıkışık rayı açıyor, koyuyor ve geri dönüyor.', d: 'Pazartesi için gidip gelmesi uzun mu sürüyor?'}
+        },
+        mount: (root, ctx) => core(root, ctx, A)
+      },
+      {
+        id: 'b', name: 'Zaman çizgisi',
+        bet: 'Önce takvimin gücü: günü saatiyle görmek, işlerin nereye sığacağını kendiliğinden söyler. Boşluklar katlandığı için hafif gün boş bir ızgaraya dönmez.',
+        plus: [
+          'Ders programı ve boş saatler tek bakışta, gerçek bir takvim gibi.',
+          'Bot büyük işleri boşluklara öneri olarak koyuyor; "ne zaman yapacağım" sorusu cevabıyla geliyor.',
+          'Saati olmayan şeyler botun yanında, başparmağın altında.',
+          'Başka güne geçmek kaydırmak değil, sayfa çevirmek; sayfa hiç uzamıyor.'
+        ],
+        minus: [
+          'Teslimler ve "ne zaman olursa" ikinci planda kalıyor; haftanın toplu resmi yok.',
+          'Öneri bir söz gibi görünebilir; yapamazsan saat geçtiğinde suçluluk riski var.',
+          'Süreyi bot tahmin ediyor; tahmin yanlışsa düzen kayıyor.',
+          'Tepsi açılınca zaman çizgisinin altını örtüyor.'
+        ],
+        pins: {
+          switcher: {t: 'Gün değiştirici', b: 'Başka günler aşağıda uzayan bir listede değil, sayfa gibi çevriliyor. Bugünde değilsen "Bugüne dön" tek dokunuşla geri getiriyor.', d: 'Haftaya toplu bakmanın yolu yok. Eksikliğini hissediyor musun?'},
+          now: {t: 'Şimdi', b: 'Çizgi şimdiden başlıyor, geçmiş saatler yer kaplamıyor. Başka günlerde sabahtan başlıyor.', d: ''},
+          sugg: {t: 'Botun önerisi', b: 'Bugüne planlı ama saati olmayan büyük işleri bot boşluklara koyuyor, kesik çizgiyle ve "öneri" diye. Yine bir iş: soldan biter, dokununca açılır, Sonra ile taşınır.', d: 'Öneriyi kendin onaylamak mı istersin, yoksa sessizce durması yeter mi?'},
+          gap: {t: 'Katlanan boşluk', b: 'Boş saatler ızgara olarak çizilmiyor, tek etiketli satıra iniyor: "boş · 1 saat". Bu yüzden hafif gün boş bir takvim gibi görünmüyor.', d: ''},
+          clash: {t: 'Çakışma', b: 'Aynı saatte iki sabit şey yan yana, sarı kenarla duruyor. Kırmızı yok; üstteki cümle de söylüyor.', d: ''},
+          marks: {t: 'Teslim işaretleri', b: 'Günün sonunda ileriyi gösteren küçük işaretler: hangi günlere teslim düşüyor. Dokununca kısa bir Teslimler listesi açılıyor, oradan bir şeyi bugüne alabilirsin.', d: 'Günün en altında kalıyorlar. Yaklaşan bir teslimi buradan fark eder misin?'},
+          counter: {t: 'Ne zaman olursa', b: 'Günü olmayan şeyler sessiz bir sayının arkasında. Dokununca liste açılıyor.', d: ''},
+          tray: {t: 'Tepsi', b: 'O günün saati olmayan şeyleri, botun hemen yanında. Kapalıyken sayı ve isimler; dokununca yukarı doğru açılıyor, işaretle bitiyor.', d: 'Tepside duran şeyler unutulmuş gibi mi hissettiriyor?'},
+          bot: {t: 'Bot', b: 'Saatli yeni işi çizgiye koyuyor, teslimi işaretlere, sticker\'ı sayaca. Pazartesi randevusu için günleri kendisi çeviriyor ve seni bugüne geri getiriyor.', d: ''}
+        },
+        mount: (root, ctx) => core(root, ctx, B)
+      },
+      {
+        id: 'c', name: 'Alanlar',
+        bet: 'İnsan işlerini çoğu zaman zamanla değil anlamla düşünür: okul, ev, alışveriş. Alanlar az ve sabit olduğu için ekran yükle uzamaz; yalnızca kartların içi değişir.',
+        plus: [
+          'Ana ekran her yükte tek ekran: bir şekil satırı ve en fazla dört kart.',
+          'Göz bir listeyi taramıyor, bir alan seçiyor; iki sütun aşağı uzamayı yarıya indiriyor.',
+          'Alanı bot seçiyor, sen hiç karar vermiyorsun.',
+          'Senin eskizindeki gruplu kartlara en yakın olan bu.'
+        ],
+        minus: [
+          '"Bugün ne yapacağım" dağınık: bugünkü şeyler dört kartın içine bölünmüş.',
+          'Ana ekranda işaret yok; bir şeyi bitirmek için önce alana girmek gerekiyor.',
+          'Bir şey iki alana ait olabilir (okul için alışveriş); bot yanlış seçerse bulmak zor.',
+          'Ders programı tek satıra sıkışıyor; plan yaparken açman gerekiyor.'
+        ],
+        pins: {
+          over: {t: 'Genel bakış', b: 'A ile aynı cümle: bugün kaç şey sende, gerisi bende. Kartlar az olduğu için burada daha çok yer kalıyor.', d: ''},
+          shapeline: {t: 'Şekil satırı', b: 'Bugünün sabit saatleri ve saatli işler tek satır: "17:00\'de iki şey var · 19:00 Coffs\'ta çalış". Dokununca bugünün rayı ve haftanın dersleri yerinde açılıyor.', d: 'Ders programı burada fazla mı gizli kalıyor?'},
+          card: {t: 'Alan kartı', b: 'Alan adı, kaç şey olduğu, bugün önemli olan bir iki şey ve en yakın teslim. Kart sınırlı; ne kadar çok şey olursa olsun boyu değişmiyor (P8). Dokununca alan açılıyor.', d: 'Dört alan doğru sayı mı? "Kişisel" her şeyin çekmecesine dönebilir.'},
+          chip: {t: 'En yakın teslim', b: 'Kartın altında o alandaki en yakın teslimin günü ve kalan süresi. Dönem projesi Okul kartında "Bugün" değil, Fizik raporunun arkasında sırasını bekliyor.', d: ''},
+          area: {t: 'Alanın içi', b: 'Açılan alanda şeyler aynı sorularla diziliyor: bugün, teslimler, planlı, ne zaman olursa. Her biri en fazla dördü gösteriyor, gerisi sayıda. Bugün dediğin şey bu alanın Bugün grubuna geliyor.', d: 'Alanın içinde zaman gruplaması tekrar ediyor. Bu iki katman yorucu mu?'},
+          bot: {t: 'Bot', b: 'Yeni şeyleri kartlarına götürüyor; kart yoksa kartı o açıyor. Pazartesi randevusu şekil olduğu için şekil satırını açıp haftaya koyuyor ve kapatıyor.', d: ''}
+        },
+        mount: (root, ctx) => core(root, ctx, C)
+      }
+    ]
+  });
+})();
+
+</script>
+<script>/* protos/talk.js */
+/* Prototype: talk — how you talk and type, and where the bot's questions and the conversation log live.
+   Three answers on the same home: A a dated log behind the bot (Eren's proposal), B listening at once
+   with the recent past above the live line, C hold the bot to talk while the home stays in view.
+   Everything is scripted: the speech plays by itself, "örnek yaz" types for you. */
+(function(){
+  const {wait, esc} = OL, D = OL.data;
+  const GX = 44, STALE = {};                       // bot centre x in the log's left gutter
+  const SCRIPT_PROJ = [[['Dönem projesine', 'sage'], ['bugün başlasam', 'sage'], ['mı ya?']]];
+  const SCRIPT_YES = [[['Koy,', 'sage'], ['olur.']]];
+  const OPTS = [['koy', 'Koy'], ['yarin', 'Yarından başlat'], ['sen', 'Sen karar ver']];
+  const ASK = 'Bugün 3 saat koyayım mı?';
+  const LIMIT = 'Bu eskizde iki konuşma var. ↺ ile baştan.';
+
+  // ---------- words ----------
+  const norm = w => w.toLocaleLowerCase('tr').replace(/[.,?!«»"]/g, '');
+  const words = segs => segs.flatMap(([t, c]) => t.split(' ').map(w => [w, c || null]));
+  const plain = script => script.map(l => l.map(s => s[0]).join(' ')).join(' ');
+  const PAST_SAID = {
+    d1: [[['Kargoyu aldım,', 'sand'], ['faturayı da ödedim.', 'butter']]],
+    d2: [[['Yarın'], ['duş alayım,', 'sky'], ['bir de'], ['masayı toplarım.', 'sand']]],
+    d3: [[['Pasaportu', 'sand'], ['bir ara'], ['yenilemem lazım.', 'sand']]]
+  };
+  // the spans the app knows how to catch, so typed words light up like spoken ones
+  const PHR = [...D.SCRIPT_DUMP, ...SCRIPT_PROJ, ...SCRIPT_YES]
+    .flatMap(l => l.filter(s => s[1]).map(([t, c]) => ({w: t.split(' ').map(norm), c})));
+  // typed text → lines of [word, color]; a sentence is a line
+  function textLines(text){
+    return text.trim().split(/(?<=[.?!])\s+/).filter(Boolean).map(s => {
+      const ws = s.split(/\s+/).filter(Boolean).map(w => [w, null]), n = ws.map(x => norm(x[0]));
+      for (const p of PHR) for (let i = 0; i + p.w.length <= n.length; i++)
+        if (p.w.every((w, k) => n[i + k] === w)) for (let k = 0; k < p.w.length; k++) ws[i + k][1] = p.c;
+      return ws;
+    });
+  }
+  const quote = lines => lines.map(l => l.map(([w, c]) => c ? `<span class="w mk" style="--c:var(--${c})">${esc(w)}</span>` : esc(w)).join(' ')).join(' ');
+  const rowOf = (i, when) => ({k: i.k, c: i.c, t: i.t, when});
+  const rowHTML = r => `<div class="r">${OL.tag(r)}<span class="t">${esc(r.t)}</span><span class="m">${esc(r.when)}</span></div>`;
+  const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+  const TX = '<form class="tx" data-pin="tx"><input type="text" placeholder="Yaz, ben tutayım" autocomplete="off" enterkeyhint="send" aria-label="Yaz"><button class="send" type="submit" disabled>Gönder</button></form>';
+
+  // fake history: yesterday's exchanges (no real tasks)
+  const PAST = () => [
+    {id: 'd1', day: 1, time: '18:05', said: PAST_SAID.d1.map(words), line: 'İkisini kapattım.',
+      did: {label: '2 şeyi kapattı', rows: [{k: 'loose', c: 'sand', t: 'Kargoyu al', when: 'bitti'}, {k: 'due', c: 'butter', t: 'Faturayı öde', when: 'bitti'}]}},
+    {id: 'd2', day: 1, time: '21:40', said: PAST_SAID.d2.map(words), line: 'İkisini yarına koydum.',
+      did: {label: '2 şey ekledi', rows: [{k: 'now', c: 'sky', t: 'Duş', when: 'yarın'}, {k: 'now', c: 'sand', t: 'Masayı topla', when: 'yarın'}]}},
+    {id: 'd3', day: 1, time: '22:15', said: PAST_SAID.d3.map(words), ask: 'Bir tarih koyayım mı?', answer: 'Acelesi yok', line: 'Tarihsiz tutuyorum.',
+      did: {label: '1 şey ekledi', rows: [{k: 'loose', c: 'sand', t: 'Pasaport yenile', when: 'acelesi yok'}]}}
+  ];
+
+  // things: the kit's fake week, with Dönem projesi not yet planned (it waits on its Friday)
+  function items(load){
+    const its = D.items(load);
+    let p = its.find(i => i.id === 'p17');
+    if (!p) { p = D.items('packed').find(i => i.id === 'p17'); its.push(p); }
+    Object.assign(p, {plan: null, parts: [], m: 'Cuma teslim · 14 saat kaldı'});
+    return its;
+  }
+
+  // ---------- the lyric: live words, newest bright and large, older smaller and faded ----------
+  function Lyric(host){
+    host.classList.add('ly'); host.innerHTML = '<div class="fl"></div>';
+    const fl = host.firstChild; let said = [];
+    // offsetHeight, not scrollHeight: the words' entry motion must not count as overflow
+    const fit = () => { const over = fl.offsetHeight - host.clientHeight; fl.style.transform = over > 0 ? `translateY(${-over}px)` : ''; host.classList.toggle('shift', over > 0); };
+    const age = () => { const ls = [...fl.children]; ls.forEach((l, n) => { const k = ls.length - 1 - n; l.classList.toggle('cur', !k); l.style.opacity = k ? ([1, .72, .5, .36][k] ?? .26) : ''; }); };
+    const word = (w, c) => { const s = el('span', 'w'); s.textContent = w; if (c) s.style.setProperty('--c', `var(--${c})`); return s; };
+    return {
+      host, get said(){ return said.filter(l => l.length); },
+      // a script is lines of [[text, color?], …]; ctl.rush plays the rest at once, ctl.stop ends it
+      async speak(script, ctl, onMark){
+        host.classList.remove('typed');
+        for (const segs of script){
+          if (ctl.stop) return;
+          const l = el('div', 'line'); fl.append(l); age();
+          const line = []; said.push(line); const marks = [];
+          for (const [w, c] of words(segs)){
+            if (ctl.stop) return;
+            const s = word(w, c); l.append(s); line.push([w, c]); if (c) marks.push(s); fit();
+            if (!ctl.rush) await wait(190 + Math.random() * 130);
+          }
+          // understanding arrives a beat after the words
+          if (!ctl.rush) await wait(260);
+          marks.forEach(s => s.classList.add('mk')); if (marks.length && onMark) onMark();
+          if (!ctl.rush) await wait(380);
+        }
+      },
+      // typing mirror: the same typography; caught spans light up after a pause
+      show(text, marks){
+        host.classList.add('typed');
+        said = textLines(text); fl.innerHTML = '';
+        const lit = [];
+        said.forEach(line => { const l = el('div', 'line'); line.forEach(([w, c]) => { const s = word(w, c); l.append(s); if (c && marks) lit.push(s); }); fl.append(l); });
+        age(); fit();
+        if (lit.length) requestAnimationFrame(() => lit.forEach(s => s.classList.add('mk')));
+      },
+      text(){ return said.map(l => l.map(x => x[0]).join(' ')).join(' ').trim(); },
+      dim(on){ host.classList.toggle('dim', on); }
+    };
+  }
+
+  // replace a block with another, animating the height between them
+  async function swap(old, neu){
+    const h0 = old.offsetHeight;
+    old.style.transition = 'opacity .2s'; old.style.opacity = 0; await wait(200);
+    old.replaceWith(neu);
+    const h1 = neu.offsetHeight;
+    Object.assign(neu.style, {height: h0 + 'px', overflow: 'hidden', opacity: 0});
+    void neu.offsetWidth;
+    Object.assign(neu.style, {transition: 'height .35s var(--ease), opacity .3s .08s', height: h1 + 'px', opacity: 1});
+    await wait(370);
+    Object.assign(neu.style, {height: '', overflow: '', transition: ''});
+  }
+
+  // ---------- shared core: the home, the bot, the log, the exchange, landing and undo ----------
+  function core(root, load, G){
+    root.innerHTML = '<div class="tk"><div class="home"></div></div>';
+    const W = root.firstChild, home = W.firstChild;
+    const bot = OL.bot(W); bot.el.dataset.pin = 'bot';
+    const S = {load, items: items(load), log: PAST(), step: 0, eid: 0, busy: false, arriving: new Set(), pad: 0};
+    const check = g => { if (g !== G.gen) throw STALE; };
+    const find = id => S.items.find(i => i.id === id);
+    const sc = () => home.querySelector('.scroll');
+    const anchor = () => home.querySelector('.bot-home');
+
+    // home (static: this prototype is about talking, not touching)
+    const dayOf = i => i.plan ?? i.due ?? 9;
+    const on = d => S.items.filter(i => dayOf(i) === d);
+    const kind = i => i.h ? 'row' : (i.k === 'due' || i.parts.length || i.subs.length || i.desc) ? 'card' : 'pill';
+    const cls = i => S.arriving.has(i.id) ? ' arriving' : '';
+    const mk = i => `<span class="mark">${OL.tag(i)}</span>`;
+    const meta = i => i.m ? `<span class="m">${esc(i.m)}</span>` : '';
+    function clashAt(){
+      const hs = D.shape(0, S.load).map(e => e.h).concat(on(0).filter(i => i.h).map(i => i.h));
+      return hs.find((h, n) => hs.indexOf(h) !== n) || '';
+    }
+    function overview(){
+      const t = on(0).length, h = S.items.length - t, clash = clashAt();
+      let sub = h ? `${OL.cap(OL.num(h))} şey daha bende.` : 'Başka bir şey tutmuyorum.';
+      if (clash) sub += ` ${clash}'de iki şey çakışıyor.`;
+      return `<header class="over pad" style="--oh:${t > 5 ? 30 : 40}%"><p class="date">Cumartesi, 28 Kasım</p><h1>${t ? `Bugün ${OL.num(t)} şey sende.` : 'Bugün sende bir şey yok.'}</h1><p class="sub">${sub}</p></header>`;
+    }
+    const shapeRow = (e, clash) => `<div class="it row shape${e.h === clash ? ' clash' : ''}"><span class="mark">${OL.tag({k: 'fixed', c: e.c})}</span><span class="body"><span class="h">${e.h}</span><span class="t">${esc(e.t)}</span><span class="m">${e.end}</span></span></div>`;
+    const row = (i, clash, mini) => `<div class="it row${mini ? ' mini' : ''}${i.h && i.h === clash ? ' clash' : ''}${cls(i)}" data-id="${i.id}">${mk(i)}<span class="body">${i.h ? `<span class="h">${i.h}</span>` : ''}<span class="t">${esc(i.t)}</span>${meta(i)}</span></div>`;
+    const card = i => `<div class="it card${cls(i)}" data-id="${i.id}">${mk(i)}<span class="body"><span class="t">${esc(i.t)}</span>${meta(i)}</span></div>`;
+    const pill = i => `<div class="it pill${cls(i)}" data-id="${i.id}">${mk(i)}<span class="body"><span class="t">${esc(i.t)}</span>${meta(i)}</span></div>`;
+    function today(){
+      const its = on(0), clash = clashAt();
+      const timed = its.filter(i => kind(i) === 'row').map(i => ({h: i.h, html: row(i, clash)}))
+        .concat(D.shape(0, S.load).map(e => ({h: e.h, html: shapeRow(e, clash)})))
+        .sort((a, b) => a.h.localeCompare(b.h)).map(x => x.html).join('');
+      const pills = its.filter(i => kind(i) === 'pill');
+      const body = timed + its.filter(i => kind(i) === 'card').map(card).join('') + (pills.length ? `<div class="pills">${pills.map(pill).join('')}</div>` : '');
+      return `<section class="sec pad">${body || '<p class="lab">Bugün için bir şey yok.</p>'}</section>`;
+    }
+    function later(){
+      return [1, 2, 3, 4, 5, 6, 9].map(d => {
+        const its = on(d).sort((a, b) => (a.h || '99').localeCompare(b.h || '99'));
+        return its.length ? `<section class="sec pad later"><p class="lab">${OL.DAY[d]}</p>${its.map(i => row(i, '', true)).join('')}</section>` : '';
+      }).join('');
+    }
+    function render(keep){
+      const top = keep && sc() ? sc().scrollTop : 0;
+      home.innerHTML = `<div class="scroll"${S.pad ? ` style="padding-bottom:${S.pad}px"` : ''}>${overview()}${today()}${later()}<p class="end">Hepsi bu.</p></div><nav class="nav pad"><div class="bot-home"><i class="ring"></i></div></nav>`;
+      if (keep) sc().scrollTop = top;
+    }
+
+    // the bot in a log: it stands in the left gutter beside an element and follows it when the log scrolls
+    let fol = null, travel = 0;
+    const go = (x, y, s) => { travel = Date.now() + 650; return bot.to(x, y, s); };
+    function place(instant){
+      if (!fol || !fol.el.isConnected) return;
+      const r = OL.rel(W, fol.el); let y = r.y + fol.off;
+      if (fol.sc){ const b = OL.rel(W, fol.sc); y = Math.max(b.y + 24, Math.min(b.y + b.h - 24, y)); }
+      if (!instant || Date.now() < travel) return bot.to(GX, y, .8);
+      bot.el.style.transition = 'none'; bot.to(GX, y, .8); void bot.el.offsetWidth; bot.el.style.transition = '';
+    }
+    const follow = (e, scroller, off = 14) => { fol = {el: e, sc: scroller, off}; travel = Date.now() + 650; return place(false); };
+    const unfollow = () => { fol = null; };
+
+    // the log, grouped by day, newest at the bottom; undo only on the bot's latest action
+    const latestUndo = () => [...S.log].reverse().find(e => e.undo && !e.undone);
+    function entHTML(e, latest){
+      const ask = e.ask ? `<p class="bl ask">${esc(e.ask)}</p><p class="reply"><span>Sen</span>${esc(e.answer)}</p>` : '';
+      const did = e.did ? `<div class="did"><p class="lab">${e.did.label}</p><div class="rr">${e.did.rows.map(rowHTML).join('')}</div></div>` : '';
+      const tail = e.undone ? '<p class="undone">Geri aldın.</p>' : latest ? '<button class="undo" type="button" data-undo data-pin="undo">Geri al</button>' : '';
+      return `<article class="ent${e.undone ? ' was' : ''}" data-pin="entry"><span class="tm">${e.time}</span><p class="q">${quote(e.said)}</p>${ask}<p class="bl">${esc(e.line)}</p>${did}${tail}</article>`;
+    }
+    function logHTML(){
+      let out = '', day = null; const latest = latestUndo();
+      for (const e of S.log){
+        if (e.day !== day){ day = e.day; out += `<h3 class="dh" data-d="${day}" data-pin="day">${day ? 'Dün' : 'Bugün'}</h3>`; }
+        out += entHTML(e, e === latest);
+      }
+      return out;
+    }
+    // a new live exchange at the bottom of a log (the day header goes to hdr, the list that holds the past)
+    function liveEnt(list, hdr = list){
+      let h = null;
+      if (!S.log.some(e => e.day === 0) && !hdr.querySelector('.dh[data-d="0"]')) { h = el('h3', 'dh', 'Bugün'); h.dataset.d = 0; h.dataset.pin = 'day'; hdr.append(h); }
+      const time = '14:' + (20 + S.step * 4);
+      const a = el('article', 'ent live', `<span class="tm">${time}</span><div class="lyh"></div><div class="rest"></div>`);
+      a.dataset.pin = 'live'; list.append(a);
+      return {a, h, time, ly: Lyric(a.querySelector('.lyh')), rest: a.querySelector('.rest')};
+    }
+    const discard = L => { if (!L) return; L.a.remove(); if (L.h) L.h.remove(); };
+    const script = () => S.step === 0 ? D.SCRIPT_DUMP : SCRIPT_PROJ;
+    const sample = asking => asking ? 'Koy' : plain(script());
+
+    // after the words: calm thinking, then the bot's short sentence and what it understood.
+    // H = {g, beside(el, off), toBottom(), asking(on), orSay}. Returns what to do at home.
+    async function answer(L, H){
+      const g = H.g, step = S.step;
+      L.ly.dim(true); bot.state('think'); await wait(step ? 1400 : 1700); check(g); bot.state('idle');
+      const said = L.ly.said.length ? L.ly.said : [[['…', null]]];
+      const e = {id: 'e' + (++S.eid), day: 0, time: L.time, said, line: '', ask: '', answer: '', did: null, undo: null, undone: false};
+      await swap(L.ly.host, el('p', 'q', quote(said))); check(g);
+      L.a.style.minHeight = '0px'; L.a.classList.add('settled');
+      let apply;
+      if (step === 0){
+        const fresh = D.dump();
+        e.line = "Tamam, beşi de bende. Sticker'a acele koymadım.";
+        e.did = {label: '5 şey ekledi', rows: fresh.map(i => rowOf(i, D.WHEN[i.id]))};
+        e.undo = {kind: 'add', ids: fresh.map(i => i.id)};
+        apply = {add: fresh, say: 'Hepsi yerinde.'};
+      } else {
+        // a choice question: big options, answer by tap or voice
+        const ask = el('p', 'bl ask big', `${esc(ASK)}<small>Cumaya 14 saat kaldı.</small>`);
+        L.rest.append(ask); H.beside(ask, 14); bot.nod(); H.toBottom();
+        await wait(380); check(g);
+        const box = L.box = el('div', 'askbox', `<div class="opts" data-pin="opts">${OPTS.map(([k, t]) => `<button class="opt" type="button" data-opt="${k}">${t}</button>`).join('')}</div><p class="oh">${H.orSay}</p>`);
+        L.rest.append(box); L.toBottom = H.toBottom; H.asking(true); H.toBottom();
+        const pick = await new Promise(res => {
+          L.choose = k => { L.choose = null; res(k); };
+          box.addEventListener('click', ev => { const b = ev.target.closest('[data-opt]'); if (b && L.choose) L.choose(b.dataset.opt); });
+        });
+        check(g);
+        box.querySelector(`[data-opt="${pick}"]`).classList.add('picked');
+        box.querySelectorAll('.opt:not(.picked)').forEach(b => b.classList.add('off'));
+        await wait(320); check(g);
+        H.asking(false); ask.classList.remove('big');
+        const label = OPTS.find(o => o[0] === pick)[1];
+        await swap(box, el('p', 'reply', `<span>Sen</span>${esc(label)}`)); check(g);
+        const p = find('p17'), before = {plan: p.plan, m: p.m}, clash = !!clashAt();
+        const plan = pick === 'koy' ? 0 : pick === 'yarin' ? 1 : clash ? 1 : 0;
+        e.line = pick === 'koy' ? 'Bugüne 3 saat koydum. Cumaya 11 saat kalıyor.'
+          : pick === 'yarin' ? 'Yarına 3 saat koydum. Bugüne dokunmadım.'
+          : clash ? "Bugün 17:00'de çakışma var. Yarına 3 saat koydum." : 'Bugün boşsun, 3 saat koydum.';
+        const to = {plan, m: `Cuma teslim · ${plan ? 'yarın' : 'bugün'} 3 saat`};
+        e.ask = ASK; e.answer = label;
+        e.did = {label: '1 şeyi taşıdı', rows: [rowOf(p, plan ? 'yarın 3 saat' : 'bugün 3 saat')]};
+        e.undo = {kind: 'move', id: 'p17', before};
+        apply = {move: {id: 'p17', to}, say: plan ? 'Yarına koydum.' : 'Bugüne koydum.'};
+      }
+      const bl = el('p', 'bl', esc(e.line)); L.rest.append(bl); H.beside(bl, 11); bot.nod(); H.toBottom();
+      await wait(420); check(g);
+      const d = el('div', 'did', `<p class="lab">${e.did.label}</p><div class="rr"></div>`); L.rest.append(d);
+      for (const r of e.did.rows){ d.lastChild.insertAdjacentHTML('beforeend', rowHTML(r)); H.toBottom(); await wait(140); check(g); }
+      S.log.push(e); S.step++;
+      return apply;
+    }
+    async function voiceAnswer(L){
+      if (!L || !L.choose || L.voicing) return; const g = G.gen; L.voicing = true;
+      const host = el('div', 'va'); L.box.append(host);
+      bot.state('listen'); L.toBottom();
+      const keep = setInterval(L.toBottom, 250);
+      await Lyric(host).speak(SCRIPT_YES, {}, () => bot.nod()); clearInterval(keep); if (g !== G.gen) return;
+      await wait(300); if (L.choose) L.choose('koy');
+    }
+    function typedAnswer(L, v){
+      const n = norm(v.trim()).split(' ')[0];
+      const o = OPTS.find(([, t]) => norm(t).split(' ')[0] === n);
+      if (!o || !L || !L.choose) { OL.toast(W, 'Seçeneklerden birini yaz ya da dokun.'); return false; }
+      L.choose(o[0]); return true;
+    }
+
+    // the tour: the bot visits each change, keeping it inside the visible band
+    async function tour(ids, act, band, stay){
+      const s0 = sc();
+      for (const id of ids){
+        const e = home.querySelector(`[data-id="${id}"]`); if (!e) continue;
+        const s = OL.rel(W, s0), r = OL.rel(W, e);
+        const vt = Math.max(s.y, band ? band.top : 0) + 24, vb = Math.min(s.y + s.h - 96, band ? band.bottom : 1e9) - 16;
+        if (r.y < vt || r.y + r.h > vb){
+          s0.scrollTo({top: Math.max(0, s0.scrollTop + r.y + r.h / 2 - (vt + vb) / 2), behavior: OL.reduced ? 'auto' : 'smooth'});
+          await wait(650);
+        }
+        go(0, 0); bot.toEl(e, {side: 'right', scale: .7}); await wait(480);
+        if (act) act(e);
+        bot.nod(); await wait(440);
+      }
+      if (!stay && s0.scrollTop > 0){ s0.scrollTo({top: 0, behavior: OL.reduced ? 'auto' : 'smooth'}); await wait(620); }
+    }
+    async function arrive(ids, band, g){
+      ids.forEach(id => S.arriving.add(id)); render(true);
+      await tour(ids, e => { e.classList.remove('arriving'); e.classList.add('landed'); }, band); check(g);
+      S.arriving.clear(); render(true);
+    }
+    // a thing changes place: the bot visits where it was, then where it went (P7)
+    async function relocate(id, to, band, g){
+      await tour([id], e => e.classList.add('going'), band, true); check(g);
+      await wait(260); check(g);
+      Object.assign(find(id), to); await arrive([id], band, g);
+    }
+    async function land(apply, band, pad = 0){
+      const g = G.gen; S.busy = true; S.pad = pad; unfollow();
+      try {
+        if (apply.add){ S.items.push(...apply.add); await arrive(apply.add.map(i => i.id), band, g); }
+        else await relocate(apply.move.id, apply.move.to, band, g);
+        S.pad = 0; render(true);
+        await bot.home(anchor()); check(g);
+        S.busy = false; bot.say(apply.say, {at: 'bottom', ms: 2600});
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+    async function undo(band, pad = 0){
+      const e = latestUndo(); if (!e || S.busy) return;
+      const g = G.gen; S.busy = true; S.pad = pad; e.undone = true; unfollow();
+      try {
+        if (e.undo.kind === 'add'){
+          render(true);
+          await tour(e.undo.ids, x => x.classList.add('going'), band); check(g);
+          S.items = S.items.filter(i => !e.undo.ids.includes(i.id));
+        } else await relocate(e.undo.id, e.undo.before, band, g);
+        S.pad = 0; render(true);
+        await bot.home(anchor()); check(g);
+        S.busy = false; bot.say(e.undo.kind === 'add' ? 'Geri aldım. Beşini de çıkardım.' : 'Geri aldım, eski yerinde.', {at: 'bottom', ms: 2600});
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+
+    // a text field that mirrors into a live entry; o = {live, start, asking, send}
+    function typer(form, demo, o){
+      const inp = form.querySelector('input'), send = form.querySelector('.send');
+      let mt = 0, dt = 0;
+      const sync = () => {
+        const v = inp.value; send.disabled = !v.trim();
+        if (o.asking()) return;
+        const L = o.live() || (v.trim() ? o.start() : null); if (!L) return;
+        L.ly.show(v, false); clearTimeout(mt);
+        mt = setTimeout(() => { if (inp.value === v && v.trim() && o.live() === L) L.ly.show(v, true); }, 600);
+      };
+      inp.addEventListener('input', e => { if (e.isTrusted) clearInterval(dt); sync(); });
+      form.addEventListener('submit', e => { e.preventDefault(); clearInterval(dt); const v = inp.value.trim(); if (v) o.send(v); });
+      demo.addEventListener('click', () => {
+        clearInterval(dt); const text = sample(o.asking()); let n = 0; inp.value = ''; sync();
+        dt = setInterval(() => { if (!inp.isConnected) return clearInterval(dt); inp.value = text.slice(0, ++n); sync(); if (n >= text.length) clearInterval(dt); }, 22);
+      });
+      const api = {
+        inp,
+        clear(){ clearInterval(dt); clearTimeout(mt); inp.value = ''; send.disabled = true; },
+        set(v){ inp.value = v; send.disabled = !v.trim(); },
+        focus(){ if (matchMedia('(hover:hover)').matches) inp.focus({preventScroll: true}); }
+      };
+      return api;
+    }
+
+    render(); bot.home(anchor());
+    return {W, home, bot, S, check, render, sc, anchor, go, follow, unfollow, place, logHTML, liveEnt, discard, script,
+      answer, voiceAnswer, typedAnswer, land, undo, latestUndo, typer};
+  }
+
+  // ---------- A: Günlük — tap the bot, a dated log opens; Klavye and a large Konuş at the bottom ----------
+  function setupA(C, G){
+    const {W, bot, S} = C, q = s => W.querySelector(s);
+    W.insertAdjacentHTML('beforeend', `<section class="sf" aria-label="Konuşma">
+      <header class="sf-top"><p class="lab">Son konuşmalar</p><button class="close" type="button" data-pin="close">Kapat</button></header>
+      <div class="sf-log"><div class="log"></div></div>
+      <div class="sf-bar"><button class="demo" type="button">örnek yaz</button>
+        <div class="kb" data-pin="kb"><button class="kb-b" type="button">Klavye</button>${TX}</div>
+        <button class="talk" type="button" data-pin="talk"><span class="tl"><b>Konuş</b><small>dinlemeye hazırım</small></span><span class="dock"></span></button>
+      </div></section>`);
+    const sf = q('.sf'), lg = q('.sf-log'), list = q('.sf-log .log'), talk = q('.talk'), dock = q('.dock');
+    const U = {open: false, ph: 'idle', mode: 'talk', L: null, ctl: null};
+    const setPh = p => { U.ph = p; sf.dataset.ph = p; };
+    const label = (b, s) => { talk.querySelector('b').textContent = b; talk.querySelector('small').textContent = s; };
+    const toDock = () => { C.unfollow(); const r = OL.rel(W, dock); return C.go(r.x + r.w / 2, r.y + r.h / 2, .72); };
+    const bottom = smooth => lg.scrollTo({top: lg.scrollHeight, behavior: smooth && !OL.reduced ? 'smooth' : 'auto'});
+    const origin = () => { const r = OL.rel(W, C.anchor()); sf.style.setProperty('--ox', r.x + r.w / 2 + 'px'); sf.style.setProperty('--oy', r.y + r.h / 2 + 'px'); };
+    // the live entry takes the top of the log while it listens; the past waits above
+    const stretch = L => { L.a.style.minHeight = (lg.clientHeight - 48) + 'px'; L.ly.host.style.setProperty('--lyh', (lg.clientHeight - 110) + 'px'); };
+    const H = g => ({g, beside: (e, off) => C.follow(e, lg, off), toBottom: () => bottom(true), orSay: 'ya da söyle',
+      asking: on => { sf.classList.toggle('asking', on); if (on) { setPh('ask'); label('Söyle', 'ya da bir seçeneğe dokun'); talk.classList.add('on'); } else talk.classList.remove('on'); }});
+    lg.addEventListener('scroll', () => C.place(true));
+
+    function setMode(m){
+      U.mode = m; sf.classList.toggle('typing', m === 'type');
+      setTimeout(() => { if (U.open && !U.L) toDock(); }, 360);
+    }
+    async function open(){
+      if (U.open || S.busy) return;
+      U.open = true; origin(); list.innerHTML = C.logHTML(); setMode('talk'); setPh('idle'); label('Konuş', 'dinlemeye hazırım');
+      bot.hush(); sf.classList.add('on'); bottom(false);
+      await wait(80); if (U.open && !U.L) toDock();
+    }
+    async function close(){
+      if (!U.open) return;
+      U.open = false; C.unfollow(); bot.hush(); bot.state('idle');
+      if (U.L && U.ph === 'idle') { C.discard(U.L); U.L = null; }
+      tx.clear(); origin();
+      const p = bot.home(C.anchor()); await wait(140);
+      sf.classList.remove('on', 'asking'); sf.classList.remove('typing'); U.mode = 'talk';
+      await p;
+    }
+    async function startTalk(){
+      if (S.step >= 2){ bot.nod(); return OL.toast(W, LIMIT); }
+      const g = G.gen; setPh('listen'); label('Dinliyorum', 'bitirmek için dokun'); talk.classList.add('on');
+      const L = U.L || (U.L = C.liveEnt(list));
+      stretch(L); bottom(false); bot.state('listen'); C.follow(L.ly.host, lg, 14);
+      await wait(650); if (g !== G.gen || U.ph !== 'listen') return;
+      const ctl = U.ctl = {};
+      await L.ly.speak(C.script(), ctl, () => bot.nod());
+      if (g !== G.gen || ctl.stop) return;
+      U.ctl = null;
+      if (!ctl.rush) await wait(700);                 // a short silence ends it
+      if (g !== G.gen || U.ph !== 'listen') return;
+      process();
+    }
+    async function process(){
+      const g = G.gen; setPh('think'); talk.classList.remove('on'); label('Konuş', 'düşünüyorum');
+      try {
+        const apply = await C.answer(U.L, H(g)); C.check(g);
+        U.L = null; setPh('done'); label('Konuş', 'yerlerine koyuyorum');
+        await wait(2200); C.check(g);
+        await close(); C.check(g);
+        setPh('idle'); C.land(apply);
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+    function onTalk(){
+      if (!U.open) return open();
+      if (U.ph === 'idle'){
+        if (U.mode === 'type'){ setMode('talk'); if (U.L && !U.L.ly.said.length) { C.discard(U.L); U.L = null; } tx.clear(); }
+        return startTalk();
+      }
+      if (U.ph === 'listen'){ if (U.ctl) U.ctl.rush = true; return; }
+      if (U.ph === 'ask') return C.voiceAnswer(U.L);
+      bot.nod();
+    }
+    const tx = C.typer(q('.kb .tx'), q('.sf-bar .demo'), {
+      live: () => U.L,
+      start: () => {
+        if (S.step >= 2 || U.ph !== 'idle') return null;
+        const L = U.L = C.liveEnt(list); stretch(L); bottom(false); C.follow(L.ly.host, lg, 14); return L;
+      },
+      asking: () => U.ph === 'ask',
+      send: v => {
+        if (U.ph === 'ask'){ if (C.typedAnswer(U.L, v)) tx.clear(); return; }
+        if (S.step >= 2) return OL.toast(W, LIMIT);
+        if (U.ph !== 'idle' || !U.L) return;
+        U.L.ly.show(v, true); tx.clear(); setPh('think'); setTimeout(() => process(), 450);
+      }
+    });
+
+    bot.el.addEventListener('click', onTalk);
+    talk.addEventListener('click', onTalk);
+    q('.kb-b').addEventListener('click', () => {
+      if (!U.open) return;
+      if (U.ph === 'listen'){
+        // keep what was said: it moves into the field
+        if (U.ctl) U.ctl.stop = true; U.ctl = null;
+        setPh('idle'); talk.classList.remove('on'); label('Konuş', 'dinlemeye hazırım'); bot.state('idle');
+        tx.set(U.L ? U.L.ly.text() : '');
+      } else if (U.ph !== 'idle' && U.ph !== 'ask') return;
+      setMode('type'); tx.focus();
+    });
+    q('.close').addEventListener('click', () => { if (U.ph === 'idle') close(); });
+    list.addEventListener('click', async e => {
+      if (!e.target.closest('[data-undo]') || U.ph !== 'idle') return;
+      const g = G.gen; await close(); if (g === G.gen) C.undo();
+    });
+    G.onResize = () => { if (U.open) { if (U.L) C.place(true); else toDock(); } else if (!S.busy) bot.home(C.anchor()); };
+  }
+
+  // ---------- B: Hemen dinle — one tap and it listens; the recent past continues above the live line ----------
+  function setupB(C, G){
+    const {W, bot, S} = C, q = s => W.querySelector(s), TOP = 120;
+    W.insertAdjacentHTML('beforeend', `<section class="st" aria-label="Dinleme">
+      <div class="st-scroll"><div class="log past" data-pin="past"></div><div class="livebox"><div class="log now"></div></div></div>
+      <div class="st-foot"><button class="key" type="button" data-pin="key">Klavye</button><p class="hint"></p>${TX}
+        <button class="demo dy" type="button">örnek yaz</button><button class="demo ds" type="button">örnek söyle</button></div></section>`);
+    const st = q('.st'), sc = q('.st-scroll'), past = q('.past'), now = q('.now'), box = q('.livebox'), key = q('.key'), hintEl = q('.st-foot .hint');
+    const U = {ph: 'closed', mode: 'talk', L: null, ctl: null, speaking: null, spoken: false, waiting: false, pre: 0};
+    const hint = t => { hintEl.textContent = t; };
+    const atBottom = () => sc.scrollHeight - sc.scrollTop - sc.clientHeight < 8;
+    const fit = () => {
+      box.style.minHeight = (sc.clientHeight - TOP) + 'px'; past.style.paddingTop = TOP + 'px';
+      if (U.L) U.L.ly.host.style.setProperty('--lyh', (sc.clientHeight - TOP - 120) + 'px');
+    };
+    const H = g => ({g, beside: (e, off) => C.follow(e, sc, off), toBottom: () => sc.scrollTo({top: sc.scrollHeight, behavior: OL.reduced ? 'auto' : 'smooth'}), orSay: 'ya da söyle',
+      asking: on => { st.classList.toggle('asking', on); if (on) { U.ph = 'ask'; bot.state('listen'); hint(''); } }});
+    sc.addEventListener('scroll', () => { C.place(true); if (U.waiting && atBottom()) trySpeak(G.gen); });
+
+    function setMode(m){
+      U.mode = m; st.classList.toggle('typing', m === 'type'); key.textContent = m === 'type' ? 'Ses' : 'Klavye';
+      bot.state(m === 'type' ? 'idle' : U.ph === 'listen' || U.ph === 'ask' ? 'listen' : 'idle');
+      if (m === 'type') tx.focus(); else tx.clear();
+    }
+    async function open(){
+      if (U.ph !== 'closed' || S.busy) return;
+      U.ph = 'listen'; U.spoken = false; U.ctl = null; U.waiting = false;
+      past.innerHTML = C.logHTML(); now.innerHTML = '';
+      bot.hush(); st.classList.add('on');
+      U.L = C.liveEnt(now, past); fit(); sc.scrollTop = sc.scrollHeight;
+      bot.state('listen'); C.follow(U.L.ly.host, sc, 14);
+      setMode('talk');
+      hint(S.step >= 2 ? LIMIT : 'Dinliyorum. Bitince bana dokun.');
+      if (S.step < 2) preroll();
+    }
+    function preroll(){ clearTimeout(U.pre); const g = G.gen; U.pre = setTimeout(() => trySpeak(g), 1500); }
+    async function trySpeak(g){
+      if (g !== G.gen || U.ph !== 'listen' || U.mode !== 'talk' || U.ctl || U.spoken) return;
+      if (!atBottom()) { U.waiting = true; return; }        // reading the past: the words wait
+      U.waiting = false; st.classList.add('speaking');
+      const ctl = U.ctl = {};
+      U.speaking = U.L.ly.speak(C.script(), ctl, () => bot.nod());
+      await U.speaking; if (g !== G.gen) return;
+      st.classList.remove('speaking');
+      if (ctl.stop) return;
+      U.spoken = true; U.ctl = null;
+    }
+    async function finish(){
+      if (U.ph !== 'listen') return;
+      U.ph = 'finishing'; clearTimeout(U.pre); U.waiting = false;
+      const g = G.gen;
+      if (U.ctl){ U.ctl.rush = true; await U.speaking; if (g !== G.gen) return; }
+      if (U.L && U.L.ly.said.length) return process();
+      close();                                          // nothing said: just leave
+    }
+    async function process(){
+      const g = G.gen; U.ph = 'think'; hint(''); if (U.mode === 'type') setMode('talk');
+      try {
+        const apply = await C.answer(U.L, H(g)); C.check(g);
+        U.ph = 'done'; await wait(2200); C.check(g);
+        await close(); C.check(g); C.land(apply);
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+    async function close(){
+      U.ph = 'closing'; clearTimeout(U.pre); U.waiting = false; C.unfollow(); bot.state('idle'); tx.clear();
+      const p = bot.home(C.anchor()); await wait(120);
+      st.classList.remove('on', 'typing', 'asking', 'speaking'); key.textContent = 'Klavye'; U.mode = 'talk';
+      await p; U.ph = 'closed'; U.L = null;
+    }
+    function onBot(){
+      if (U.ph === 'closed') return open();
+      if (U.mode === 'type' && (U.ph === 'listen' || U.ph === 'ask')) return toTalk();
+      if (U.ph === 'listen') return finish();
+      bot.nod();
+    }
+    function toType(){
+      if (U.ctl){ U.ctl.stop = true; U.ctl = null; U.spoken = true; st.classList.remove('speaking'); }   // what was said stays
+      clearTimeout(U.pre); U.waiting = false;
+      setMode('type'); if (U.ph === 'listen') tx.set(U.L.ly.text());
+    }
+    function toTalk(){ setMode('talk'); if (U.ph === 'listen' && !U.spoken && S.step < 2) preroll(); }
+    const tx = C.typer(q('.st-foot .tx'), q('.dy'), {
+      live: () => U.L, start: () => null, asking: () => U.ph === 'ask',
+      send: v => {
+        if (U.ph === 'ask'){ if (C.typedAnswer(U.L, v)) tx.clear(); return; }
+        if (U.ph !== 'listen') return;
+        if (S.step >= 2) return OL.toast(W, LIMIT);
+        U.L.ly.show(v, true); U.ph = 'finishing'; setTimeout(() => process(), 450);
+      }
+    });
+
+    bot.el.addEventListener('click', onBot);
+    key.addEventListener('click', () => {
+      if (U.ph !== 'listen' && U.ph !== 'ask') return;
+      if (U.mode === 'talk') toType(); else toTalk();
+    });
+    q('.ds').addEventListener('click', () => { if (U.ph === 'ask') C.voiceAnswer(U.L); });
+    past.addEventListener('click', async e => {
+      if (!e.target.closest('[data-undo]') || U.ph !== 'listen' || U.ctl) return;
+      const g = G.gen; await close(); if (g === G.gen) C.undo();
+    });
+    G.onResize = () => { if (U.ph !== 'closed') { fit(); C.place(true); } else if (!S.busy) bot.home(C.anchor()); };
+  }
+
+  // ---------- C: Bas konuş — hold the bot to talk; a compact panel grows from it; tap it to type ----------
+  function setupC(C, G){
+    const {W, bot, S} = C, q = s => W.querySelector(s);
+    W.classList.add('vc');
+    W.insertAdjacentHTML('beforeend', `<section class="cp" data-pin="panel"><header class="cp-head"><p class="cp-hint"></p><button class="demo" type="button">örnek yaz</button></header>
+      <div class="cp-log"><div class="log"></div></div>${TX}</section>`);
+    const cp = q('.cp'), lg = q('.cp-log'), list = q('.cp-log .log'), hintEl = q('.cp-hint');
+    const U = {ph: 'idle', L: null, ctl: null, released: false, spoke: false};
+    const P = {down: false};
+    const HOLD = 'Bırakınca işlerim. Kaydırırsan iptal.';
+    const hint = t => { hintEl.textContent = t; cp.classList.toggle('nohint', !t); };
+    const bottom = smooth => lg.scrollTo({top: lg.scrollHeight, behavior: smooth && !OL.reduced ? 'smooth' : 'auto'});
+    const setMode = m => cp.classList.toggle('talkm', m === 'talk');
+    const H = g => ({g, beside: () => {}, toBottom: () => bottom(true), orSay: 'ya da botu basılı tut, söyle',
+      asking: on => { if (on) { U.ph = 'ask'; hint('Seç ya da söyle.'); } else hint(''); }});
+    bot.el.style.touchAction = 'none';
+    bot.el.setAttribute('aria-label', 'Asistan: basılı tut, konuş; dokun, yaz');
+
+    async function closePanel(){
+      cp.classList.remove('on'); W.classList.remove('listening');
+      if (U.L && U.ph === 'log') C.discard(U.L);
+      U.L = null; tx.clear(); U.ph = 'idle'; await wait(330);
+    }
+    function openLog(){
+      setMode('log'); list.innerHTML = C.logHTML(); hint(''); U.ph = 'log';
+      cp.classList.add('on'); bottom(false); tx.focus();
+    }
+    function holdStart(){
+      if (U.ph === 'ask'){                              // the voice answer to a question
+        W.classList.add('listening'); C.voiceAnswer(U.L).then(() => W.classList.remove('listening'));
+        return;
+      }
+      if (U.L) { C.discard(U.L); U.L = null; }
+      U.ph = 'listen'; U.released = false; U.spoke = false; W.classList.add('listening');
+      setMode('talk'); cp.classList.add('on'); bot.home(C.anchor(), .9);
+      if (S.step >= 2){ hint(LIMIT); return; }
+      hint(HOLD); bot.state('listen');
+      const L = U.L = C.liveEnt(list); L.ly.host.style.setProperty('--lyh', '180px'); bottom(false);
+      const ctl = U.ctl = {}, g = G.gen;
+      L.ly.speak(C.script(), ctl, () => bot.nod()).then(() => { if (g !== G.gen || ctl.stop) return; U.spoke = true; go(); });
+    }
+    function release(){
+      if (U.ph !== 'listen') return;
+      U.released = true; W.classList.remove('listening'); bot.home(C.anchor(), .8);
+      if (!U.L) { closePanel(); return; }               // nothing to say in this sketch
+      go();
+    }
+    function cancelHold(){
+      if (U.ph !== 'listen') { W.classList.remove('listening', 'armed'); return; }
+      if (U.ctl) U.ctl.stop = true;
+      W.classList.remove('listening', 'armed'); bot.state('idle'); bot.home(C.anchor(), .8);
+      const L = U.L; if (L) { L.a.classList.add('leaving'); }
+      cp.classList.remove('on'); U.ph = 'idle';
+      setTimeout(() => { if (L) C.discard(L); }, 330); U.L = null;
+      OL.toast(W, 'Vazgeçtin. Bir şey kaydetmedim.');
+    }
+    function go(){ if (U.released && U.spoke && U.ph === 'listen') process(); }
+    async function process(){
+      const g = G.gen; U.ph = 'think'; hint('');
+      try {
+        const apply = await C.answer(U.L, H(g)); C.check(g);
+        U.L = null; U.ph = 'done'; hint('Yerlerine koyuyorum.');
+        await wait(1100); C.check(g);
+        const top = OL.rel(W, cp).y;
+        await C.land(apply, {top: 0, bottom: top - 8}, W.clientHeight - top + 40); C.check(g);
+        await wait(1200); C.check(g);
+        await closePanel(); hint('');
+      } catch (x) { if (x !== STALE) throw x; }
+    }
+    function tap(){
+      if (S.busy) return bot.nod();
+      if (U.ph === 'idle') return openLog();
+      if (U.ph === 'log') return closePanel();
+      bot.nod();
+    }
+    const tx = C.typer(q('.cp .tx'), q('.cp .demo'), {
+      live: () => U.L,
+      start: () => { if (S.step >= 2 || U.ph !== 'log') return null; const L = U.L = C.liveEnt(list); L.ly.host.style.setProperty('--lyh', '160px'); bottom(false); return L; },
+      asking: () => U.ph === 'ask',
+      send: v => {
+        if (U.ph === 'ask'){ if (C.typedAnswer(U.L, v)) tx.clear(); return; }
+        if (S.step >= 2) return OL.toast(W, LIMIT);
+        if (U.ph !== 'log' || !U.L) return;
+        U.L.ly.show(v, true); tx.clear(); U.ph = 'think'; setTimeout(() => process(), 450);
+      }
+    });
+
+    // hold ≥ 300 ms talks, a short tap opens the log with the field; moving away and releasing cancels
+    bot.el.addEventListener('contextmenu', e => e.preventDefault());
+    bot.el.addEventListener('pointerdown', e => {
+      if (e.button > 0 || P.down) return;
+      if (S.busy || !['idle', 'log', 'ask'].includes(U.ph)) { bot.nod(); return; }
+      Object.assign(P, {down: true, x: e.clientX, y: e.clientY, hold: false, armed: false});
+      try { bot.el.setPointerCapture(e.pointerId); } catch (x) { /* synthetic pointer */ }
+      W.classList.add('held');
+      P.t = setTimeout(() => { P.hold = true; holdStart(); }, 300);
+    });
+    bot.el.addEventListener('pointermove', e => {
+      if (!P.down) return;
+      const d = Math.hypot(e.clientX - P.x, e.clientY - P.y);
+      if (!P.hold){ if (d > 24) { clearTimeout(P.t); P.down = false; W.classList.remove('held'); } return; }
+      const armed = d > 64;
+      if (armed !== P.armed && U.ph === 'listen'){ P.armed = armed; W.classList.toggle('armed', armed); hint(armed ? 'Bırakırsan iptal.' : HOLD); }
+    });
+    const up = cancelled => {
+      if (!P.down) return; P.down = false; clearTimeout(P.t); W.classList.remove('held');
+      if (!P.hold) return cancelled ? null : tap();
+      if (P.armed || cancelled) return cancelHold();
+      release();
+    };
+    bot.el.addEventListener('pointerup', () => up(false));
+    bot.el.addEventListener('pointercancel', () => up(true));
+    bot.el.addEventListener('click', e => { if (e.detail === 0) tap(); });   // keyboard
+    C.home.addEventListener('click', () => { if (U.ph === 'log') closePanel(); });
+    list.addEventListener('click', e => {
+      if (!e.target.closest('[data-undo]') || U.ph !== 'log' || S.busy) return;
+      const top = OL.rel(W, cp).y;
+      C.undo({top: 0, bottom: top - 8}, W.clientHeight - top + 40).then(() => { if (U.ph === 'log') { list.innerHTML = C.logHTML(); bottom(false); } });
+    });
+    G.onResize = () => { if (!S.busy) bot.home(C.anchor(), U.ph === 'listen' ? .9 : .8); };
+  }
+
+  // mount: a fresh world on every reset or load switch; stale async steps stop at their next check
+  const mountWith = setup => (root, ctx) => {
+    const G = {gen: 0, onResize: null}; let load = ctx.load;
+    const build = () => { G.gen++; G.onResize = null; setup(core(root, load, G), G); };
+    new ResizeObserver(() => { if (G.onResize) G.onResize(); }).observe(root);
+    ctx.onLoad(l => { load = l; build(); });
+    build();
+    return {reset: build};
+  };
+
+  OL.proto({
+    id: 'talk',
+    title: 'Konuşma ve yazma',
+    question: 'Nasıl konuşur ve yazarım; botun soruları ve konuşma günlüğü nerede durur?',
+    note: `<p>Aynı ev ekranında, aynı iki konuşmayla üç yolu karşılaştırıyorum. Önce kafandakileri boşaltıyorsun, sonra bot sana bir seçim soruyor. Üçünde de yazmak konuşmayla aynı sonuca varıyor ve evde "Yaz" düğmesi yok.</p>
+<p><b>A senin önerin:</b> bota dokununca tarihli bir günlük açılıyor, altta Klavye ve büyük bir Konuş. <b>B tasarım özetindeki fikir:</b> tek dokunuşla dinliyor, günlük canlı satırın üstünde, yukarı kaydırınca geçmişe doğru sönerek devam ediyor. <b>C ikisinden de farklı:</b> botu basılı tutunca dinliyor, ev görünür kalıyor, kısa dokunuş yazma kapısı.</p>
+<p>Asıl ölçtüğüm üç şey: dinlenmeye kaç dokunuşla ulaşıyorsun, günlük ne kadar önüne çıkıyor, bot iş yaparken değişikliği görebiliyor musun. Dinleme sahte: konuşma kendiliğinden akıyor, "örnek yaz" senin yerine yazıyor.</p>`,
+    ask: [
+      {id: 'talk-1', q: 'Konuşmaya başlamak için hangisi sana doğal geldi? İki dokunuş (A) seni yavaşlatıyor mu?'},
+      {id: 'talk-2', q: 'Günlüğü ne zaman açarsın: her konuşmada mı, yoksa yalnızca bir şey ters gittiğinde mi?'}
+    ],
+    css: `
+.p-talk .tk{position:absolute;inset:0}
+.p-talk .home{position:absolute;inset:0;display:flex;flex-direction:column}
+.p-talk .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding-block:22px 120px;scrollbar-width:none}
+.p-talk .scroll::-webkit-scrollbar{display:none}
+.p-talk .sec{display:flex;flex-direction:column;gap:8px}
+.p-talk .later{margin-top:12px;gap:6px}
+.p-talk .later .lab{padding:4px 0 2px}
+.p-talk .row.mini{min-height:40px;font-size:14px;background:none;border-color:transparent}
+.p-talk .row.mini .h{margin-right:2px}
+.p-talk .it .mark,.p-talk .row.shape .mark{cursor:default}
+.p-talk .end{text-align:center;padding-top:20px;color:var(--fg-3);font-size:13px}
+.p-talk .nav{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;padding-block:12px 16px;pointer-events:none}
+.p-talk .bot-home{position:relative}
+.p-talk .ring{position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--fg-3);opacity:0;transform:scale(.8);transition:transform .3s linear,opacity .15s,border-color .2s}
+.p-talk .tk.held .ring{opacity:1;transform:scale(1)}
+.p-talk .tk.listening .ring{opacity:1;border-color:var(--fg-2);animation:pt-ring 1.4s ease-in-out infinite}
+.p-talk .tk.armed .ring{border-style:dashed;border-color:var(--fg-4);animation:none;transform:scale(1)}
+@keyframes pt-ring{0%,100%{transform:scale(1.08)}50%{transform:scale(1.2);opacity:.55}}
+
+/* the log, shared by the three variants */
+.p-talk .log{display:flex;flex-direction:column;padding:4px 20px 12px 0}
+.p-talk .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0;padding:12px 0 8px 20px;background:var(--sfbg,#101011);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3);transition:filter .3s,opacity .3s}
+.p-talk .dh::after{content:"";flex:1;height:1px;background:var(--line)}
+.p-talk .ent{position:relative;display:flex;flex-direction:column;gap:8px;padding:8px 0 20px var(--cl,84px);transition:min-height .45s var(--ease),filter .3s,opacity .3s}
+.p-talk .ent .tm{position:absolute;left:20px;top:10px;font-size:12px;font-weight:600;color:var(--fg-3);font-variant-numeric:tabular-nums;transition:opacity .3s}
+.p-talk .ent.live:not(.settled) .tm{opacity:0}
+.p-talk .q{font-size:15px;line-height:1.45;color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.p-talk .q .w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.p-talk .bl{font-size:16px;font-weight:650;line-height:1.35;color:var(--fg);text-wrap:pretty;transition:font-size .3s var(--ease)}
+.p-talk .bl.ask.big{font-size:21px;line-height:1.25;font-weight:700}
+.p-talk .bl.ask small{display:block;margin-top:4px;font-size:14px;font-weight:550;color:var(--fg-2)}
+.p-talk .bl.ask:not(.big) small{display:none}
+.p-talk .reply{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:650}
+.p-talk .reply span{font-size:12px;font-weight:600;color:var(--fg-3)}
+.p-talk .did{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.p-talk .rr{display:flex;flex-direction:column;gap:4px}
+.p-talk .r{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;border-radius:10px;background:var(--fill-2);border:1px solid var(--line);font-size:14px;font-weight:600;animation:ol-word .4s var(--ease) both}
+.p-talk .log:not(.now) .r,.p-talk .ent:not(.live) .r{animation:none}
+.p-talk .r .tag{justify-self:center;width:10px;height:10px}
+.p-talk .r .k-block{width:15px}
+.p-talk .r .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-talk .r .m{color:var(--fg-2);font-size:12px;font-weight:500;white-space:nowrap}
+.p-talk .undo{align-self:flex-start;min-height:36px;margin:0 0 0 -12px;padding:0 12px;border-radius:18px;font-size:13px;font-weight:650;color:var(--fg-2);transition:background .2s,opacity .2s}
+@media (hover:hover){.p-talk .undo:hover{background:var(--fill)}}
+.p-talk .undone{font-size:13px;color:var(--fg-3)}
+.p-talk .ent.was .bl,.p-talk .ent.was .rr{opacity:.45}
+.p-talk .ent.leaving{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s var(--ease)}
+.p-talk .asking .ent:not(.live),.p-talk .asking .dh{filter:blur(2px);opacity:.25}
+
+/* the lyric: newest line bright and large, older smaller and faded (as the kit stage) */
+.p-talk .ly{position:relative;overflow:hidden;max-height:var(--lyh,260px);transition:opacity .4s}
+.p-talk .ly.shift{-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+.p-talk .ly.dim{opacity:.35}
+.p-talk .ly .fl{display:flex;flex-direction:column;gap:10px;transition:transform .5s var(--ease)}
+.p-talk .ly .line{font-weight:750;font-size:18px;line-height:1.2;letter-spacing:-.01em;color:var(--fg-3);transition:font-size .45s var(--ease),opacity .45s,color .45s}
+.p-talk .ly .line.cur{font-size:24px;line-height:1.16;color:var(--fg-2)}
+.p-talk .ly .w{display:inline-block;margin-right:.26em;animation:ol-word .32s var(--ease) both;transition:color .5s,box-shadow .5s}
+.p-talk .ly.typed .w{animation:none}
+.p-talk .ly .w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c)}
+.p-talk .ly .line:not(.cur) .w.mk{color:var(--fg-2)}
+
+/* choice question: big, clear options */
+.p-talk .askbox{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.p-talk .opts{display:flex;flex-direction:column;gap:8px}
+.p-talk .opt{display:flex;align-items:center;height:56px;padding:0 18px;border-radius:16px;background:var(--fill);border:1px solid var(--line-2);font-size:18px;font-weight:700;overflow:hidden;transition:background .2s,height .3s var(--ease),opacity .25s,border-color .2s,transform .15s var(--ease)}
+@media (hover:hover){.p-talk .opt:hover{background:var(--fill-3)}}
+.p-talk .opt:active{transform:scale(.98)}
+.p-talk .opt.picked{border-color:var(--fg-3);background:var(--fill-3)}
+.p-talk .opt.off{opacity:0;height:0;border-width:0;margin-top:-8px}
+.p-talk .oh{font-size:13px;color:var(--fg-3);padding-left:2px}
+.p-talk .va{margin-top:4px;--lyh:80px}
+
+/* text field (all variants) and the demo chip that types or speaks for you */
+.p-talk .tx{display:flex;align-items:center;gap:6px;min-width:0}
+.p-talk .tx input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--fg);font:500 16px var(--ui);padding:0 0 0 20px}
+.p-talk .tx input::placeholder{color:var(--fg-3)}
+.p-talk .tx .send{flex:none;min-height:44px;padding:0 16px;margin-right:9px;border-radius:22px;background:var(--fill-3);font-size:14px;font-weight:650;transition:opacity .2s}
+.p-talk .tx .send:disabled{opacity:.35;cursor:default}
+.p-talk .demo{font-size:12px;font-weight:600;color:var(--fg-2);border:1px dashed var(--line-2);border-radius:14px;padding:0 12px;min-height:28px;transition:opacity .2s}
+
+/* A: the log surface, opened from the bot */
+.p-talk .sf{--sfbg:#101011;position:absolute;inset:0;z-index:25;background:var(--sfbg);display:flex;flex-direction:column;clip-path:circle(0px at var(--ox,90%) var(--oy,94%));visibility:hidden;transition:clip-path .45s var(--ease),visibility 0s .45s}
+.p-talk .sf.on{clip-path:circle(150% at var(--ox,90%) var(--oy,94%));visibility:visible;transition:clip-path .5s var(--ease),visibility 0s}
+.p-talk .sf-top{flex:none;display:flex;align-items:center;justify-content:space-between;height:56px;padding:8px 12px 0 20px}
+.p-talk .close{min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:650;color:var(--fg-2);transition:opacity .2s}
+@media (hover:hover){.p-talk .close:hover{background:var(--fill)}}
+.p-talk .sf:not([data-ph="idle"]) .close{opacity:0;pointer-events:none}
+.p-talk .sf-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
+.p-talk .sf-log::-webkit-scrollbar{display:none}
+.p-talk .sf-log .log{margin-top:auto}
+.p-talk .sf-bar{position:relative;flex:none;display:flex;gap:8px;padding:12px 16px 16px}
+.p-talk .sf-bar .demo{position:absolute;left:16px;top:-28px}
+.p-talk .sf:not(.typing) .sf-bar .demo,.p-talk .sf[data-ph="ask"] .sf-bar .demo{opacity:0;pointer-events:none}
+.p-talk .kb,.p-talk .talk{position:relative;height:64px;border-radius:32px;background:var(--raise-2);border:1px solid var(--line);transition:flex-grow .35s var(--ease),border-color .3s}
+.p-talk .kb{flex:.0001 0 64px}
+.p-talk .talk{flex:1 0 64px;display:flex;align-items:center;padding-left:24px;overflow:hidden}
+.p-talk .kb-b{position:absolute;inset:0;border-radius:inherit;text-align:center;font-size:12px;font-weight:650;color:var(--fg-2);transition:opacity .2s}
+.p-talk .kb .tx{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .2s}
+.p-talk .typing .kb{flex-grow:1}
+.p-talk .typing .talk{flex-grow:.0001}
+.p-talk .typing .kb-b{opacity:0;pointer-events:none}
+.p-talk .typing .kb .tx{opacity:1;pointer-events:auto;transition-delay:.15s}
+.p-talk .talk .tl{display:flex;flex-direction:column;gap:1px;white-space:nowrap;transition:opacity .2s}
+.p-talk .talk .tl b{font-size:17px;font-weight:700}
+.p-talk .talk .tl small{font-size:12px;font-weight:550;color:var(--fg-3)}
+.p-talk .typing .talk .tl{opacity:0}
+.p-talk .talk .dock{position:absolute;right:3px;top:3px;width:56px;height:56px}
+/* the ear: a ring that breathes while it is ready, and moves faster while it listens */
+.p-talk .talk::after{content:"";position:absolute;right:7px;top:7px;width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-2);animation:pt-ear 3.2s ease-in-out infinite}
+.p-talk .talk.on{border-color:var(--line-2)}
+.p-talk .talk.on::after{animation-duration:1.3s;box-shadow:0 0 0 1.5px var(--fg-3)}
+.p-talk .sf[data-ph="think"] .talk,.p-talk .sf[data-ph="done"] .talk{opacity:.5}
+.p-talk .sf[data-ph="think"] .talk,.p-talk .sf[data-ph="done"] .talk,.p-talk .sf[data-ph="think"] .kb,.p-talk .sf[data-ph="done"] .kb{pointer-events:none}
+@keyframes pt-ear{0%,100%{transform:scale(1.1);opacity:.5}50%{transform:scale(1.28);opacity:1}}
+
+/* B: the stage; the recent past continues above the live line */
+.p-talk .st{--sfbg:#101011;position:absolute;inset:0;z-index:20;background:var(--sfbg);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
+.p-talk .st.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
+.p-talk .st-scroll{position:absolute;inset:0 0 76px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 120px);mask-image:linear-gradient(transparent,#000 120px)}
+.p-talk .st-scroll::-webkit-scrollbar{display:none}
+.p-talk .st .dh{position:static;background:none}
+.p-talk .st .past{padding-bottom:0}
+.p-talk .st .past .ent{opacity:.8}
+.p-talk .st .past .ent:last-child{padding-bottom:28px}
+.p-talk .st.speaking .undo{opacity:.3;pointer-events:none}
+.p-talk .st .now{padding-top:0}
+.p-talk .st-foot{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:8px;padding:0 16px 12px}
+.p-talk .key{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:650;color:var(--fg-3);border:1px solid var(--line)}
+@media (hover:hover){.p-talk .key:hover{color:var(--fg-2)}}
+.p-talk .st-foot .hint{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--fg-3);padding-right:4px}
+.p-talk .st-foot .tx{display:none;flex:1;height:52px;border-radius:26px;background:var(--raise-2);border:1px solid var(--line)}
+.p-talk .st.typing .st-foot .tx{display:flex;animation:ol-word .3s var(--ease) both}
+.p-talk .st.typing .st-foot .hint{display:none}
+.p-talk .st-foot .demo{position:absolute;right:16px;top:-30px}
+.p-talk .st:not(.typing) .dy,.p-talk .st.asking .dy,.p-talk .st:not(.asking) .ds{display:none}
+
+/* C: the compact panel grows from the bot and leaves the home in view */
+.p-talk .cp{--sfbg:var(--raise);--cl:64px;position:absolute;left:12px;right:12px;bottom:92px;z-index:26;display:flex;flex-direction:column;height:50%;background:var(--raise);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  transform-origin:calc(100% - 36px) calc(100% + 46px);transform:scale(.12);opacity:0;visibility:hidden;transition:transform .32s var(--ease),opacity .22s,visibility 0s .32s}
+.p-talk .cp.on{transform:none;opacity:1;visibility:visible;transition:transform .32s var(--ease),opacity .22s,visibility 0s}
+.p-talk .cp.talkm{height:auto;max-height:46%}
+.p-talk .cp-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 10px 0 16px}
+.p-talk .cp-hint{font-size:12px;font-weight:600;color:var(--fg-3)}
+.p-talk .cp.talkm.nohint .cp-head{display:none}
+.p-talk .cp.talkm.nohint .cp-log .log{padding-top:12px}
+.p-talk .cp-log{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px);overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
+.p-talk .cp-log::-webkit-scrollbar{display:none}
+.p-talk .cp-log .log{margin-top:auto;padding-right:16px}
+.p-talk .cp .dh{padding-left:16px}
+.p-talk .cp .ent .tm{left:16px}
+.p-talk .cp .ent.live .tm{opacity:1}
+.p-talk .cp .q{-webkit-line-clamp:3}
+.p-talk .cp .tx{flex:none;height:52px;margin:4px 10px 10px;border-radius:26px;background:var(--fill);border:1px solid var(--line)}
+.p-talk .cp.talkm .log > :not(.live),.p-talk .cp.talkm .tx,.p-talk .cp.talkm .demo{display:none}
+.p-talk .cp.talkm .ent.live{padding-bottom:12px}
+.p-talk .tk.vc .toast{top:16px;bottom:auto}
+`,
+    variants: [{
+      id: 'a',
+      name: 'Günlük',
+      bet: 'Konuşma bir yer olmalı: bota dokununca tarihli günlük açılır, konuşmak ve yazmak altta iki kapı. Dinlenmeye iki dokunuş: bot, sonra Konuş.',
+      plus: [
+        'Ne söylediğin ve botun ne yaptığı her zaman aynı yerde, günlere bağlı duruyor.',
+        'Konuş büyük ve bot onun içinde oturuyor; mikrofon simgesine gerek kalmıyor.',
+        'Klavye ile Konuş yer değiştiriyor; yazınca aynı satırlar aynı yazıyla akıyor.'
+      ],
+      minus: [
+        'Konuşmak için iki dokunuş. Aklındakini hemen bırakmak istediğinde ilk dokunuş araya giriyor.',
+        'Günlük her seferinde önüne geliyor; çoğu zaman bakmak istemeyeceğin bir şey.',
+        'Konuşma bitince yüzey kendiliğinden kapanıyor; ne zaman kapanacağı sana kalmıyor.'
+      ],
+      pins: {
+        bot: {t: 'Botun evi', b: 'Evde yazma düğmesi yok. Bota dokununca günlük, botun durduğu yerden büyüyerek açılıyor. Kapanınca yine ona toplanıyor.', d: ''},
+        talk: {t: 'Konuş', b: 'Mikrofon simgesi yok. Botun kendisi bu düğmenin içinde oturuyor, çevresindeki halka yavaşça nefes alıyor: dinlemeye hazırım demek bu. Dokununca bot yeni satırın başına geçiyor, halka hızlanıyor.', d: 'Sessizlik olunca kendisi bitiriyor. Yanlış anda keserse? Bitirmek için düğmeye dokunmak da mümkün.'},
+        kb: {t: 'Klavye', b: 'Konuş ile yer değiştiriyor: yazı alanı büyüyor, Konuş botla birlikte küçük bir daireye iniyor. Yazdıkların konuşmayla aynı yerde, aynı büyük yazıyla akıyor. Konuşurken Klavye\'ye geçersen söylediklerin yazı alanına taşınıyor.', d: '"örnek yaz" yalnızca bu eskiz için.'},
+        live: {t: 'Canlı satır', b: 'Konuşunca günlüğün en altında yeni bir kayıt açılıyor ve tepeye çıkıyor. En yeni satır parlak ve büyük, eskiler küçülüp sönüyor. Bot bu kaydın solunda, ilk satırla aynı hizada.', d: ''},
+        day: {t: 'Gün başlığı', b: 'Günlük günlere bağlı: Dün, Bugün. Kaydırırken başlık üstte kalıyor, nerede olduğunu biliyorsun.', d: 'Kaç gün geriye gitmeli? Ben bir hafta derim, sonrası Geçmiş\'e.'},
+        entry: {t: 'Bir konuşma', b: 'Üstte senin söylediğin, kısa bir alıntı; yakalanan yerler hâlâ altı çizili. Altında botun cümlesi ve yaptıkları küçük satırlar olarak. Soru sorduysa senin cevabın da burada.', d: ''},
+        opts: {t: 'Seçenekler', b: 'Bot sorunca günlüğün geri kalanı bulanıklaşıyor ve üç büyük seçenek çıkıyor. Dokunabilir ya da Söyle\'ye basıp sesle cevap verebilirsin. Seçtiğin cevap kayıtta kalıyor.', d: ''},
+        undo: {t: 'Geri al', b: 'Yalnızca botun son işinde. Dokununca günlük kapanıyor, bot evde o şeylere gidip geri alıyor, kayıtta "Geri aldın" kalıyor.', d: 'Günlükten çıkmadan geri almak daha rahat olurdu, ama o zaman değişikliği görmezsin (P7).'},
+        close: {t: 'Kapat', b: 'Önce bot evine dönüyor, yüzey onun arkasından ona doğru toplanıyor. Bir konuşma bitince bunu kendisi yapıyor ve yeni şeyleri yerlerine koyuyor.', d: ''}
+      },
+      mount: mountWith(setupA)
+    }, {
+      id: 'b',
+      name: 'Hemen dinle',
+      bet: 'Tek dokunuşla dinlenmek: bota dokun, dinliyor. Yakın geçmiş canlı satırın devamı olarak yukarıda. Dinlenmeye bir dokunuş.',
+      plus: [
+        'En hızlı yol: bir dokunuş ve konuşuyorsun.',
+        'Geçmiş ile şimdi tek bir tasarım; yukarı kaydırınca aynı satırlar sönerek devam ediyor.',
+        'Yazmak aynı sahnenin içinde küçük bir anahtar; sahne değişmiyor.'
+      ],
+      minus: [
+        'Yalnızca geçmişe bakmak istesen bile açınca dinlemeye başlıyor.',
+        'Bitirmek için bota yeniden dokunman gerekiyor; unutulabilir.',
+        'Klavye anahtarı küçük ve sessiz; sessiz bir yerde ilk seferde bulunmayabilir.',
+        'Sesle cevap bu eskizde "örnek söyle" ile taklit ediliyor.'
+      ],
+      pins: {
+        bot: {t: 'Bota bir dokunuş', b: 'Dokununca bot sol üste, ilk satırın hizasına uçuyor ve hemen dinliyor. Bitince yeniden ona dokunuyorsun; hiçbir şey demediysen sahne kapanıyor.', d: 'Açınca dinlemesi her zaman doğru mu? Geçmişe bakmak için açtığında da mikrofon açık.'},
+        live: {t: 'Canlı satır', b: 'Satırlar büyük ve parlak başlıyor, eskiler küçülüp sönüyor. Yakalanan yerler kendi cümlende renkli bir alt çizgiyle yanıyor.', d: ''},
+        past: {t: 'Yukarıda geçmiş', b: 'Canlı satırın hemen üstünde, sönerek. Yukarı kaydırınca dünkü ve bugünkü konuşmalar geliyor: ne dedin, bot ne yaptı. Yalnızca yakın geçmiş, kalıcı bir arşiv yok.', d: 'Eskizde yukarıdayken senaryo bekliyor, aşağı dönünce başlıyor. Gerçekte o sırada konuşursan yine duyar.'},
+        day: {t: 'Gün başlığı', b: 'Dün ve Bugün ayrı, sessiz başlıklar. Daha eskisi burada tutulmuyor.', d: ''},
+        key: {t: 'Klavye anahtarı', b: 'Sahnenin alt kenarında küçük ve sessiz. Dokununca aynı sahne yazmaya geçiyor; yazdıkların aynı yerde, aynı yazıyla çıkıyor. Konuşurken basarsan söylediklerin yazı alanına geçiyor.', d: 'Bu kadar sessiz olması bulunmasını zorlaştırıyor mu?'},
+        opts: {t: 'Seçenekler', b: 'Bot sorunca geçmiş bulanıklaşıyor, üç büyük seçenek çıkıyor. Dokun ya da söyle; bot zaten dinliyor.', d: 'Eskizde sesli cevabı "örnek söyle" taklit ediyor.'},
+        undo: {t: 'Geri al', b: 'Botun son işinde. Geçmişe kaydırıp dokununca sahne kapanıyor ve bot evde geri alıyor.', d: 'Geri almak için dinleyen bir sahneye girmek tuhaf.'}
+      },
+      mount: mountWith(setupB)
+    }, {
+      id: 'c',
+      name: 'Bas konuş',
+      bet: 'Evden ayrılma: botu basılı tutunca dinliyor, küçük bir panel ondan yukarı büyüyor, yeni şeylerin yerine indiğini canlı görüyorsun. Dinlenmeye bir basılı tutuş.',
+      plus: [
+        'Konuşurken işlerin görünür kalıyor; neyin nereye indiğini kaçırmıyorsun.',
+        'Ayrı bir klavye düğmesi yok: kısa dokunuş yazmak, basılı tutmak konuşmak.',
+        'Parmağı kaydırıp bırakınca iptal; yanlışlıkla başlayan konuşma iz bırakmıyor.'
+      ],
+      minus: [
+        'Basılı tutmak uzun düşünceler için yorucu; serbest konuşmayı kısaltabilir.',
+        'Basılı tutmak gizli bir hareket; ilk seferde bilinmez.',
+        'P4 ile çelişiyor: orada "bota dokun, konuş" diyor, burada dokunmak yazmak oluyor.',
+        'Panel küçük; dolu haftada yarım ekranı alınca ev yine sıkışıyor.'
+      ],
+      pins: {
+        bot: {t: 'Basılı tut', b: 'Basınca botun çevresinde bir halka dolmaya başlıyor; 300 ms sonra dinliyor ve panel ondan yukarı açılıyor. Bırakınca işliyor. Parmağını uzağa kaydırınca halka kesik çizgiye dönüyor; orada bırakırsan iptal.', d: 'Eskizde basılı tutmak zor olduğu için 300 ms sonra senaryo sonuna kadar akıyor, erken bıraksan da.'},
+        panel: {t: 'Küçük panel', b: 'Bottan yukarı büyüyor ama evi kapatmıyor. Konuşurken üstte işlerin duruyor; anlaşılanlar panelde, bot da evde onları yerlerine koyuyor.', d: 'Dolu haftada panel ekranın yarısını alınca ev yine sıkışıyor.'},
+        live: {t: 'Canlı satır', b: 'Aynı yazı, daha küçük bir alanda. Yakalanan yerler cümlenin içinde yanıyor.', d: ''},
+        tx: {t: 'Yazı alanı', b: 'Bota kısa dokununca panel günlük olarak açılıyor, yazı alanı hazır. Ayrı bir klavye düğmesi hiçbir yerde yok.', d: 'Kısa dokunuşun yazmak olduğunu nasıl öğrenirsin? Bir kerelik bir ipucu gerekebilir.'},
+        entry: {t: 'Günlük', b: 'Kısa dokunuşta yazı alanının üstünde son konuşmalar duruyor, günlere bağlı.', d: ''},
+        day: {t: 'Gün başlığı', b: 'Panel küçük olduğu için başlık kaydırırken üstte kalıyor.', d: ''},
+        opts: {t: 'Seçenekler', b: 'Panelin içinde üç büyük seçenek. Dokun ya da botu basılı tutup söyle.', d: ''},
+        undo: {t: 'Geri al', b: 'Panel açık kalıyor, bot evde o şeye gidip geri alıyor. Değişikliği panelin üstünden görüyorsun.', d: ''}
+      },
+      mount: mountWith(setupC)
+    }]
+  });
+})();
+
+</script>
+<script>/* protos/touch.js */
+/* Prototype: touch — what happens when you touch a thing: open, edit, finish, drop, undo.
+   One home, the same in all three variants; only the touch behaviour differs.
+   A: open in place, change everything by hand. B: open in place, few actions, "talk about this".
+   C: tap shows a small detail, hold the thing and the bot comes to it and listens. */
+(function(){
+  const {esc, tag, num, cap, wait, DAY, SHORT} = OL;
+  const EASE = 'cubic-bezier(.3,.7,.2,1)';
+
+  // ---------- local data: the same home for every variant ----------
+  function things(load){
+    const P = OL.data.items('packed'), D = OL.data.dump();
+    const by = id => P.find(i => i.id === id) || D.find(i => i.id === id);
+    const p1 = by('p1'); p1.dueNote = 'bu gece 23:59';
+    // a thing whose deadline has passed, stated plainly (not in the shared data)
+    const late = Object.assign(by('p16'), {id: 'x1', t: 'Burs formu', c: 'butter', due: -6, m: '', area: 'Okul'});
+    if (load === 'light') return [p1, late, by('p17'), by('l1'), by('p4')];
+    return [by('n2'), p1, late, by('p17'), by('l1'), by('l2'), by('p4'), by('p5'), by('p6'), by('n3')];
+  }
+  // fake past for the log peek (no totals, no streaks)
+  const EARLY = [['Çöpü çıkar', 'now', 'sand', 'done']];
+  const PAST = [
+    ['Dün', [['Market', 'loose', 'peach', 'done'], ['Lineer cebir ödevi', 'due', 'sage', 'done'], ['Spor salonu üyeliği', 'loose', 'butter', 'drop']]],
+    ['Perşembe', [['Fizik ön çalışma', 'due', 'sage', 'done'], ['Annemi ara', 'loose', 'butter', 'done']]]
+  ];
+
+  // ---------- time words ----------
+  const dayOf = i => i.plan != null ? i.plan : i.due != null ? Math.max(i.due, 0) : 9;
+  const dayName = d => DAY[d] || 'Sonra';
+  const dueMeta = i => i.due == null ? (i.undated ? 'tarihsiz' : '') : i.due < 0 ? 'Pazar geçti' : i.due === 0 ? (i.dueNote || 'bugün teslim') : `${DAY[i.due]} teslim`;
+  const partOn = (i, d) => (i.parts.find(p => p[0] === d) || [])[1];
+  const stepsMeta = i => { const n = i.subs.length, k = i.subs.filter(s => s.done).length; return n ? (k ? `${k}/${n} adım` : `${n} adım`) : ''; };
+  function cardMeta(i){
+    const h = partOn(i, 0);
+    return [dueMeta(i) || i.m, h && `bugün ${h} saat`, !i.parts.length && stepsMeta(i)].filter(Boolean).join(' · ');
+  }
+  function laterMeta(i){
+    const a = [];
+    if (i.plan != null || i.due == null) a.push(dayName(i.plan != null ? i.plan : 9));
+    const dm = dueMeta(i) || i.m; if (dm) a.push(dm);
+    return a.join(' · ');
+  }
+  function whereWord(d){ return d === 0 ? 'bugüne' : d === 1 ? 'yarına' : d === 9 ? 'sonraya' : `${DAY[d]} gününe`; }
+
+  // scripted speech for B and C, chosen by the thing. A line is [[text, color?], …]
+  function script(i){
+    if (i.id === 'x1') return {
+      words: [['Bunu'], ['yetiştiremedim.', 'butter']],
+      ask: 'Tamam. Bununla ne yapalım?',
+      options: [['new', 'Yeni tarih'], ['keep', 'Hâlâ lazım, tarihsiz kalsın'], ['drop', 'Vazgeç']],
+      pick(ch){
+        if (ch === 'new') return {changes: [['due', () => { i.due = 3; i.plan = null; }]], line: 'Salıya koydum. İstersen açıp değiştir.'};
+        if (ch === 'keep') return {changes: [['due', () => { i.due = null; i.undated = true; i.plan = null; }]], line: 'Tarihsiz tutuyorum, aşağıda duruyor.'};
+        return {changes: [], line: 'Bıraktım. Geçmişte duruyor.', after: 'drop'};
+      }
+    };
+    if (i.id === 'p17' && dayOf(i) === 0) return {
+      words: [['Bunu'], ['yarına al,', 'sage'], ['bir de'], ['kaynakça adımı', 'sage'], ['ekle.']],
+      changes: [['plan', () => { i.plan = 1; }], ['step', () => { i.subs.push({t: 'Kaynakça', done: false, nw: true}); }]],
+      line: 'Yarına aldım, kaynakçayı da ekledim.'
+    };
+    if (i.id === 'p1') {
+      const n = i.subs.findIndex(s => !s.done);
+      if (n >= 0) {
+        const last = i.subs.filter(s => !s.done).length === 1;
+        return {
+          words: n === 0 ? [['Grafikleri', 'sage'], ['çizdim.']] : [['Sonuç bölümünü', 'sage'], ['de yazdım.']],
+          changes: [['step', () => { i.subs[n].done = true; }, n]],
+          line: last ? 'İkisi de tamam, raporu kapatıyorum.' : 'Grafikleri işaretledim. Bir adım kaldı.',
+          after: last ? 'done' : ''
+        };
+      }
+    }
+    if (i.id === 'n2') {
+      const late8 = i.h === '20:00';
+      return {words: [['Bunu'], [late8 ? 'yediye al.' : 'sekize al.', i.c]], changes: [['plan', () => { i.h = late8 ? '19:00' : '20:00'; }]], line: late8 ? 'Yediye aldım.' : 'Sekize aldım.'};
+    }
+    if (dayOf(i) === 0) return {words: [['Bunu'], ['yarına bırak.', i.c]], changes: [['plan', () => { i.plan = 1; }]], line: 'Yarına koydum.'};
+    return {words: [['Bunu'], ['bugüne al.', i.c]], changes: [['plan', () => { i.plan = 0; }]], line: 'Bugüne aldım.'};
+  }
+
+  const BOT_LINE = {
+    a: 'Bu denemede işlerin üstünde çalışıyoruz. Bir işe dokun.',
+    b: 'Bir işi aç, sonra “Bunun hakkında söyle”ye dokun.',
+    c: 'Bir işi basılı tut, onu dinlerim.'
+  };
+  const RING = '<svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/></svg>';
+
+  // ---------- one home, three behaviours ----------
+  function mount(root, ctx, V){
+    const q = s => root.querySelector(s);
+    root.innerHTML = '<div class="home"><div class="sc"><div class="list"></div></div><nav class="nav pad"><div class="bot-home"></div></nav></div>';
+    const sc = q('.sc'), list = q('.list'), anchor = q('.bot-home');
+    const bot = OL.bot(root); bot.el.dataset.pin = 'bot';
+    const S = {load: ctx.load, items: [], open: null, pick: null, log: false, talk: null, talkEl: null, choose: null,
+      closed: [], fresh: new Set(), pend: new Set(), gen: 0, tg: 0, first: true, eat: false, botAt: 'home', final: new Map(), finalTop: 0};
+    const find = id => S.items.find(i => i.id === id);
+    const elOf = id => list.querySelector(`[data-k="${id}"]`);
+    const form = i => i.h ? 'row' : (i.k === 'due' || i.parts.length || i.subs.length || i.desc) ? 'card' : 'pill';
+    const live = i => !i.done && !i.dropped;
+
+    // ----- forms -----
+    const doneHTML = i => OL.doneLine(i, S.fresh.has(i.id)).replace('<button ', `<button data-k="${i.id}" data-pin="done" `);
+    const dropHTML = i => `<button class="done-line drop${S.fresh.has(i.id) ? ' fresh' : ''}" data-k="${i.id}" data-undo="${i.id}" data-pin="drop" aria-label="${esc(i.t)}: geri al"><span class="mark"><i class="dm"></i></span><span class="t">${esc(i.t)}</span><span class="w">bırakıldı</span></button>`;
+    const planBar = i => i.parts.length ? `<span class="plan" style="--c:var(--${i.c})"><span class="did" style="--f:${i.doneHours}">bitti ${i.doneHours}s</span>${i.parts.map(([d, h]) => `<span class="${d === dayOf(i) ? 'now' : ''}" style="--f:${h}">${SHORT[d]}${d === dayOf(i) ? ' ' + h + 's' : ''}</span>`).join('')}</span>` : '';
+    const hid = i => V === 'c' ? ` data-hid="${i.id}"` : '';
+
+    function collapsed(i, later){
+      const k = `data-k="${i.id}"${hid(i)}`;
+      if (later) return `<div class="it row lt" ${k}>${OL.mark(i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span><span class="m">${esc(laterMeta(i))}</span></button></div>`;
+      const f = form(i);
+      if (f === 'row') return `<div class="it row" ${k}>${OL.mark(i)}<button class="body" data-open="${i.id}"><span class="h">${i.h}</span><span class="t">${esc(i.t)}</span>${i.m ? `<span class="m">${esc(i.m)}</span>` : ''}</button></div>`;
+      if (f === 'card') { const m = cardMeta(i); return `<div class="it card${i.due < 0 ? ' late' : ''}" ${k}${i.due < 0 ? ' data-pin="late"' : ''}>${OL.mark(i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ''}${planBar(i)}</button></div>`; }
+      return `<div class="it pill" ${k}>${OL.mark(i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${i.m ? `<span class="m">${esc(i.m)}</span>` : ''}</button></div>`;
+    }
+
+    function acts(i){
+      const d = dayOf(i), a = [];
+      if (d !== 0) a.push(['today', 'Bugün']);
+      if (d === 0 && i.due !== 0) a.push(['later', 'Sonra']);
+      a.push(['done', 'Bitti'], ['drop', 'Vazgeç']);
+      return `<div class="acts">${a.map(([x, t]) => `<button data-act="${x}"${x === 'drop' ? ' class="quiet"' : ''}>${t}</button>`).join('')}</div>`;
+    }
+    const steps = (i, add) => (i.subs.length || add) ? `<div class="sts" data-pin="steps">${i.subs.map((s, n) => `<div class="st${s.done ? ' on' : ''}${s.nw ? ' nw' : ''}"><button class="mark" data-step="${n}" aria-label="${esc(s.t)}: ${s.done ? 'geri al' : 'bitti'}"><i class="sm"></i></button><span>${esc(s.t)}</span></div>`).join('')}${add ? `<label class="st add"><span class="mark"><i class="plus"></i></span><input class="addin" placeholder="adım ekle" enterkeyhint="done" autocomplete="off"></label>` : ''}</div>` : '';
+
+    // A: the times as tappable chips
+    function chips(i){
+      const d = dayOf(i), other = d !== 0 && d !== 1;
+      const c = (x, t, on) => `<button class="chip${on ? ' on' : ''}" data-chip="${x}">${t}</button>`;
+      let h = `<div class="tm" data-pin="chips"><span class="fl">Gün</span><div class="chips">${c('plan:0', 'Bugün', d === 0)}${c('plan:1', 'Yarın', d === 1)}${c('pick:plan', other ? dayName(d) : 'Gün seç…', other)}</div>`;
+      if (S.pick === 'plan') h += `<span></span><div class="chips pk">${[2, 3, 4, 5, 6, 9].map(x => c('plan:' + x, x === 9 ? 'Sonra' : SHORT[x], d === x)).join('')}</div>`;
+      if (i.due != null) {
+        h += `<span class="fl">Teslim</span><div class="chips">${c('pick:due', esc(dueMeta(i).replace(/ teslim$/, '')), S.pick === 'due')}</div>`;
+        if (S.pick === 'due') h += `<span></span><div class="chips pk">${[0, 1, 2, 3, 4, 5, 6].map(x => c('due:' + x, x < 2 ? DAY[x] : SHORT[x], i.due === x)).join('')}${c('due:none', 'Tarihsiz', false)}</div>`;
+      }
+      return h + '</div>';
+    }
+    // B, C: the times as one read-only line
+    function metaLine(i){
+      const a = [];
+      if (i.plan != null || i.due == null) a.push(`<span data-f="plan">${dayName(i.plan != null ? i.plan : 9)}${i.h ? ' ' + i.h : ''}</span>`);
+      const dm = dueMeta(i); if (dm) a.push(`<span data-f="due">${esc(dm)}</span>`);
+      else if (i.m) a.push(`<span>${esc(i.m)}</span>`);
+      return `<p class="om">${a.join('<span class="sep"> · </span>')}</p>`;
+    }
+
+    function opened(i){
+      const talking = S.talk && S.talk.id === i.id;
+      const x = '<button class="x" data-close aria-label="Kapat"></button>';
+      const head = V === 'a'
+        ? `<div class="oh">${OL.mark(i)}<input class="ti" value="${esc(i.t)}" aria-label="Başlık" enterkeyhint="done" autocomplete="off">${x}</div>`
+        : `<div class="oh">${OL.mark(i)}<button class="tt" data-close>${esc(i.t)}</button>${x}</div>`;
+      const pb = planBar(i);
+      const body = V === 'a'
+        ? chips(i) + (pb ? `<div class="pb">${pb}</div>` : '') + (i.desc ? `<textarea class="nt" rows="1" aria-label="Not">${esc(i.desc)}</textarea>` : '') + steps(i, true)
+        : metaLine(i) + (pb ? `<div class="pb">${pb}</div>` : '') + (i.desc ? `<p class="od">${esc(i.desc)}</p>` : '') + steps(i, false);
+      let foot = '';
+      if (V === 'a') foot = acts(i);
+      if (V === 'b') foot = acts(i) + (talking ? '<div class="tslot"></div>' : '<button class="say" data-say data-pin="say"><i class="dot"></i>Bunun hakkında söyle</button>');
+      if (V === 'c') foot = talking ? '<div class="tslot"></div>' : acts(i) + '<p class="hint">Basılı tutarsan bunu dinlerim.</p>';
+      return `<div class="it open${talking ? ' talking' : ''}" data-k="${i.id}"${hid(i)} data-pin="open">${head}<div class="ob">${body}</div>${foot}</div>`;
+    }
+
+    function thing(i, later){
+      if (i.done) return doneHTML(i);
+      if (i.dropped) return dropHTML(i);
+      if (S.open === i.id) return opened(i);
+      return collapsed(i, later);
+    }
+
+    function overview(){
+      const t = S.items.filter(i => live(i) && dayOf(i) === 0).length, h = S.items.filter(i => live(i) && dayOf(i) !== 0).length;
+      const sub = h ? `${cap(num(h))} şey daha bende, aşağıda duruyor.` : 'Başka bir şey tutmuyorum.';
+      return `<header class="over pad" data-k="over"><p class="date">Cumartesi, 28 Kasım</p><h1>${t ? `Bugün ${num(t)} şey sende.` : 'Bugün sende bir şey kalmadı.'}</h1><p class="sub">${sub}</p></header>`;
+    }
+
+    function logHTML(){
+      const n = EARLY.length + S.closed.length;
+      const row = ([t, k, c, st]) => `<li>${st === 'drop' ? '<i class="dm"></i>' : `<i class="tag k-${k} fill" style="--c:var(--${c})"></i>`}<span class="lt">${esc(t)}</span><span class="w">${st === 'drop' ? 'bırakıldı' : 'bitti'}</span></li>`;
+      const today = S.closed.slice().reverse().map(id => { const i = find(id); return [i.t, i.k, i.c, i.dropped ? 'drop' : 'done']; }).concat(EARLY);
+      const panel = S.log ? `<div class="logp" data-k="logp"><p class="lab">Bugün</p><ul>${today.map(row).join('')}</ul>${PAST.map(([d, rs]) => `<p class="lab">${d}</p><ul>${rs.map(row).join('')}</ul>`).join('')}</div>` : '';
+      return `<button class="logl${S.log ? ' on' : ''}" data-log data-k="logl" data-pin="log">Bugün ${num(n)} şey kapandı<span class="sep">·</span><b>Geçmiş</b><i class="cv"></i></button>${panel}`;
+    }
+
+    function html(){
+      // an opened thing stays where it was until you close it; then it moves to its new place
+      const gd = i => S.open === i.id && i.d0 != null ? i.d0 : dayOf(i);
+      const today = S.items.filter(i => gd(i) === 0), later = S.items.filter(i => gd(i) !== 0).sort((a, b) => gd(a) - gd(b));
+      const rows = today.filter(i => form(i) === 'row').sort((a, b) => a.h.localeCompare(b.h)), cards = today.filter(i => form(i) === 'card'), pills = today.filter(i => form(i) === 'pill');
+      const top = rows.concat(cards).map(i => thing(i)).join('') + (pills.length ? `<div class="pills">${pills.map(i => thing(i)).join('')}</div>` : '');
+      return overview()
+        + `<section class="grp pad">${top || '<p class="empty">Bugün için bir şey kalmadı.</p>'}</section>`
+        + (later.length ? `<section class="grp pad"><p class="lab ll" data-k="ll" data-pin="later">Bugünden sonra</p>${later.map(i => thing(i, true)).join('')}</section>` : '')
+        + `<section class="grp pad gl">${logHTML()}</section>`;
+    }
+
+    // render with FLIP: every keyed element animates from where it was to where it is (P7)
+    function render(){
+      const before = new Map();
+      if (!S.first) for (const e of list.querySelectorAll('[data-k]')) before.set(e.dataset.k, e.getBoundingClientRect());
+      commitStep();
+      S.rendering = true;
+      list.innerHTML = html();
+      S.rendering = false;
+      const slot = list.querySelector('.tslot'); if (slot && S.talkEl) slot.replaceWith(S.talkEl);
+      const m = list.querySelector('.mark[data-done]'); if (m) m.dataset.pin = 'mark';
+      if (V === 'c') { const b = list.querySelector('.card .body') || list.querySelector('.it .body'); if (b) b.dataset.pin = 'hold'; }
+      S.items.forEach(i => i.subs.forEach(s => delete s.nw));
+      list.querySelectorAll('.nt').forEach(grow);
+      S.final.clear(); S.finalTop = sc.scrollTop;
+      const els = [...list.querySelectorAll('[data-k]')];
+      els.forEach(e => S.final.set(e.dataset.k, e.getBoundingClientRect()));
+      const first = S.first; S.first = false; S.fresh.clear();
+      if (first || OL.reduced) return;
+      for (const e of els){
+        const b = before.get(e.dataset.k), a = S.final.get(e.dataset.k);
+        if (!b) { e.animate([{opacity: 0}, {opacity: 1}], {duration: 260, easing: EASE}); continue; }
+        const dx = b.left - a.left, dy = b.top - a.top, dw = b.width - a.width, dh = b.height - a.height;
+        const moved = Math.abs(dx) > .5 || Math.abs(dy) > .5, sized = Math.abs(dw) > .5 || Math.abs(dh) > .5;
+        if (!moved && !sized) continue;
+        // a fresh done line plays the kit's settle in place; only its position is animated here
+        const settle = e.classList.contains('fresh');
+        const k0 = {transform: `translate(${dx}px,${dy}px)`}, k1 = {transform: 'translate(0,0)'};
+        if (sized && !settle) { Object.assign(k0, {width: b.width + 'px', height: b.height + 'px'}); Object.assign(k1, {width: a.width + 'px', height: a.height + 'px'}); }
+        if (settle && !moved) continue;
+        e.style.overflow = 'hidden';
+        const an = e.animate([k0, k1], {duration: 320, easing: EASE});
+        an.onfinish = an.oncancel = () => { e.style.overflow = ''; };
+      }
+    }
+    // final layout rect of a keyed element (ignoring running animations), adjusted for scroll since render
+    function finalRect(id){
+      const r = S.final.get(id); if (!r) return null;
+      const d = S.finalTop - sc.scrollTop; return {top: r.top + d, bottom: r.bottom + d};
+    }
+    function inView(id){
+      const r = finalRect(id); if (!r) return false;
+      const s = sc.getBoundingClientRect(); return r.top >= s.top + 8 && r.bottom <= s.bottom - 92;
+    }
+    function ensureVisible(id){
+      const r = finalRect(id); if (!r) return wait(0);
+      const s = sc.getBoundingClientRect(), lo = s.top + 16, hi = s.bottom - 104;
+      let d = 0;
+      if (r.bottom > hi) d = r.bottom - hi;
+      if (r.top - d < lo) d = r.top - lo;
+      if (Math.abs(d) < 4) return wait(0);
+      sc.scrollBy({top: d, behavior: OL.reduced ? 'auto' : 'smooth'});
+      return wait(420);
+    }
+    // scroll so a live element is fully in view (used once its animation has ended)
+    function reveal(el){
+      if (!el || !el.isConnected) return wait(0);
+      const s = sc.getBoundingClientRect(), r = el.getBoundingClientRect(), lo = s.top + 16, hi = s.bottom - 104;
+      let d = 0;
+      if (r.top < lo) d = r.top - lo;
+      else if (r.bottom > hi) d = Math.min(r.bottom - hi, r.top - lo);
+      if (Math.abs(d) < 4) return wait(0);
+      sc.scrollBy({top: d, behavior: OL.reduced ? 'auto' : 'smooth'});
+      return wait(420);
+    }
+    const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+
+    // ----- A: typing -----
+    function commitStep(){
+      const inp = list.querySelector('.addin'); if (!inp) return false;
+      const w = inp.closest('[data-k]'), v = inp.value.trim(), i = w && find(w.dataset.k); if (!v || !i) return false;
+      i.subs.push({t: v, done: false, nw: true}); inp.value = ''; return true;
+    }
+
+    // ----- finishing, dropping, bringing back (P6) -----
+    async function close(){
+      if (S.talk) endTalk(true);
+      const i = find(S.open); if (!i) return;
+      const moved = dayOf(i) !== i.d0;
+      S.open = null; S.pick = null; render();
+      if (moved) told(i);
+    }
+    // a thing left where you were looking: a short line says where it went
+    async function told(i){
+      await wait(340);
+      if (live(i) && !inView(i.id)) {
+        const r = finalRect(i.id), below = r && r.top > sc.getBoundingClientRect().top;
+        OL.toast(root, `${i.t} ${whereWord(dayOf(i))} geçti, ${below ? 'aşağıda' : 'yukarıda'}.`);
+      }
+    }
+    async function finish(id, how, prev){
+      const i = find(id); if (!i || !live(i) || S.pend.has(id)) return;
+      if (S.talk) endTalk(true);
+      S.pend.add(id); const g = S.gen;
+      const e = elOf(id); if (e) e.classList.add('settling');
+      await wait(240); S.pend.delete(id); if (g !== S.gen || !live(i)) return;
+      if (how === 'done') { i.prev = prev || i.subs.map(s => s.done); i.done = true; i.subs.forEach(s => s.done = true); }
+      else i.dropped = true;
+      if (S.open === id) { S.open = null; S.pick = null; }
+      S.closed.push(id); S.fresh.add(id); render();
+    }
+    function undo(id){
+      const i = find(id); if (!i) return;
+      if (i.done) { i.done = false; if (i.prev) i.subs.forEach((s, n) => s.done = !!i.prev[n]); }
+      i.dropped = false;
+      S.closed = S.closed.filter(x => x !== id); render();
+    }
+    function tick(id, n){
+      const i = find(id); if (!i || !live(i) || S.pend.has(id)) return;
+      const prev = i.subs.map(s => s.done);
+      i.subs[n].done = !i.subs[n].done; render();
+      if (i.subs.every(s => s.done)) setTimeout(() => finish(id, 'done', prev), 320);
+    }
+    function openThing(id){
+      const i = find(id); if (!i || !live(i) || S.pend.has(id)) return;
+      if (S.talk) endTalk(true);
+      if (S.open && S.open !== id) { const o = find(S.open); if (o && dayOf(o) !== o.d0) setTimeout(() => told(o), 0); }
+      S.open = id; S.pick = null; i.d0 = dayOf(i); render();
+      ensureVisible(id);
+    }
+    function act(a){
+      const id = S.open, i = find(id); if (!i) return;
+      if (a === 'done') return finish(id, 'done');
+      if (a === 'drop') return finish(id, 'drop');
+      i.plan = a === 'today' ? 0 : 9;
+      close();
+    }
+    function chip(x){
+      const i = find(S.open); if (!i) return;
+      const [k, v] = x.split(':');
+      if (k === 'pick') S.pick = S.pick === v ? null : v;
+      else if (k === 'plan') { i.plan = +v; S.pick = null; }
+      else if (k === 'due') { if (v === 'none') { i.due = null; i.undated = true; } else { i.due = +v; i.undated = false; } S.pick = null; }
+      render();
+    }
+
+    // ----- B, C: talking about one thing -----
+    function botSpot(){
+      if (!S.talkEl || !S.talkEl.isConnected) return;
+      const r = OL.rel(root, S.talkEl); S.botAt = 'spot';
+      return bot.to(r.x + r.w - 26, r.y + 26, .6);
+    }
+    async function speak(words){
+      const tw = S.talkEl.querySelector('.tw'); tw.innerHTML = '';
+      const marks = [];
+      for (const [text, c] of words) for (const w of text.split(' ')){
+        const s = document.createElement('span'); s.className = 'w'; s.textContent = w; tw.append(s);
+        if (c) { s.style.setProperty('--c', `var(--${c})`); marks.push(s); }
+        await wait(190 + Math.random() * 130);
+      }
+      await wait(260); marks.forEach(s => s.classList.add('mk')); bot.nod(); await wait(360);
+    }
+    async function talk(id){
+      const i = find(id); if (!i || !live(i) || S.pend.has(id)) return;
+      if (S.talk) endTalk(true);
+      const tg = ++S.tg, g = S.gen, ok = () => tg === S.tg && g === S.gen;
+      if (S.open && S.open !== id) S.open = null;
+      S.talk = {id, wasOpen: S.open === id};
+      if (!S.talk.wasOpen) i.d0 = dayOf(i);
+      S.open = id; S.pick = null;
+      const t = S.talkEl = document.createElement('div');
+      t.className = 'talk'; t.dataset.pin = 'talk';
+      t.innerHTML = '<p class="tw"><span class="ph">Dinliyorum…</span></p><p class="tr"></p><div class="tq" data-pin="choice"></div>';
+      bot.hush(); render();
+      await wait(340); if (!ok()) return;
+      await ensureVisible(id); if (!ok()) return;
+      await reveal(t); if (!ok()) return;
+      bot.state('listen'); await botSpot(); if (!ok()) return;
+      const sp = script(i);
+      await speak(sp.words); if (!ok()) return;
+      bot.state('think'); t.classList.add('dim');
+      await wait(1500); if (!ok()) return;
+      bot.state('idle'); t.classList.remove('dim');
+      let plan = sp;
+      if (sp.ask) {
+        t.querySelector('.tr').textContent = sp.ask; bot.nod();
+        const tq = t.querySelector('.tq');
+        tq.innerHTML = sp.options.map(([k, l]) => `<button class="ch" data-ch="${k}">${l}</button>`).join('');
+        reveal(t);
+        const ch = await new Promise(r => { S.choose = r; });
+        if (!ok() || !ch) return;
+        S.choose = null; tq.innerHTML = ''; t.querySelector('.tr').textContent = '';
+        plan = sp.pick(ch);
+      }
+      // the bot goes to each change and makes it there
+      for (const [f, fn, n] of plan.changes){
+        const e = list.querySelector(`[data-k="${id}"] ` + (f === 'step' ? (n != null ? `.st:nth-child(${n + 1})` : '.st:last-child') : `[data-f="${f}"]`)) || elOf(id);
+        await reveal(e); if (!ok()) return;
+        S.botAt = 'visit'; await visit(e); if (!ok()) return;
+        fn(); render(); bot.nod();
+        const ne = list.querySelector(`[data-k="${id}"] ` + (f === 'step' ? (n != null ? `.st:nth-child(${n + 1})` : '.st:last-child') : `[data-f="${f}"]`));
+        if (ne) { ne.classList.add('flash'); await wait(340); if (!ok()) return; visit(ne); }
+        await wait(560); if (!ok()) return;
+      }
+      await reveal(t); if (!ok()) return;
+      await botSpot(); if (!ok()) return;
+      t.querySelector('.tr').textContent = plan.line; bot.nod();
+      await reveal(t); if (!ok()) return;
+      await wait(2200); if (!ok()) return;
+      endTalk(false, plan.after);
+    }
+    function endTalk(cancel, after){
+      const tk = S.talk; if (!tk) return;
+      S.tg++; S.talk = null; S.talkEl = null;
+      if (S.choose) { const c = S.choose; S.choose = null; c(null); }
+      const i = find(tk.id);
+      bot.state('idle');
+      if (after) { finish(tk.id, after === 'done' ? 'done' : 'drop'); goHome(); return; }
+      if (!tk.wasOpen && S.open === tk.id) S.open = null;
+      render();
+      if (cancel || !i || S.open) { goHome(); return; }
+      // the thing went back to its place: the bot shows where, then goes home
+      followHome(i);
+    }
+    async function followHome(i){
+      const tg = S.tg, g = S.gen;
+      await wait(340); if (tg !== S.tg || g !== S.gen) return;
+      if (dayOf(i) !== i.d0) {
+        if (inView(i.id)) { const e = elOf(i.id); if (e) { await visit(e); if (tg !== S.tg || g !== S.gen) return; bot.nod(); await wait(300); } }
+        else told(i);
+      }
+      if (tg === S.tg && g === S.gen && !S.talk) goHome();
+    }
+    // the bot stands just after the thing it changes, never on top of its text
+    function visit(e){
+      const r = OL.rel(root, e), w = root.clientWidth;
+      // a wide thing: sit on its top right corner; a short span: just after its last word
+      if (r.w > w * .6) return bot.to(r.x + r.w - 20, r.y + 2, .5);
+      return bot.to(Math.min(r.x + r.w + 22, w - 24), r.y + r.h / 2, .5);
+    }
+    function goHome(){ S.botAt = 'home'; bot.state('idle'); bot.home(anchor); }
+
+    // ----- input -----
+    list.addEventListener('click', e => {
+      if (S.eat) { S.eat = false; return; }
+      const t = s => e.target.closest(s); let b;
+      if (t('.talk')) { if ((b = t('[data-ch]')) && S.choose) { const c = S.choose; S.choose = null; c(b.dataset.ch); } return; }
+      if ((b = t('[data-done]'))) return finish(b.dataset.done, 'done');
+      if ((b = t('[data-undo]'))) return undo(b.dataset.undo);
+      if ((b = t('[data-step]'))) return tick(b.closest('[data-k]').dataset.k, +b.dataset.step);
+      if ((b = t('[data-act]'))) return act(b.dataset.act);
+      if ((b = t('[data-chip]'))) return chip(b.dataset.chip);
+      if ((b = t('[data-say]'))) return talk(S.open);
+      if ((b = t('[data-close]'))) return close();
+      if ((b = t('[data-open]'))) return openThing(b.dataset.open);
+      if ((b = t('[data-log]'))) {
+        if (S.talk) endTalk(true);
+        S.log = !S.log; render(); if (S.log) ensureVisible('logp'); return;
+      }
+      if (t('input,textarea,.open')) return;
+      if (S.talk) return endTalk(true);
+      if (S.open) close();
+    });
+    // A: inline editing writes straight into the thing
+    list.addEventListener('input', e => {
+      const i = find(S.open); if (!i) return;
+      if (e.target.matches('.ti')) { if (e.target.value.trim()) i.t = e.target.value.trim(); }
+      if (e.target.matches('.nt')) { i.desc = e.target.value; grow(e.target); }
+    });
+    list.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      if (e.target.matches('.ti')) { e.preventDefault(); e.target.blur(); }
+      if (e.target.matches('.addin')) { e.preventDefault(); if (commitStep()) { render(); const n = list.querySelector('.addin'); if (n) n.focus({preventScroll: true}); } }
+    });
+    list.addEventListener('focusout', e => {
+      if (S.rendering) return;
+      if (e.target.matches('.ti') && !e.target.value.trim()) { const i = find(S.open); if (i) e.target.value = i.t; }
+      // a typed step is kept when you leave the field; rendered on the next change, or now if nothing else is tapped
+      if (e.target.matches('.addin') && e.target.value.trim()) setTimeout(() => { if (list.querySelector('.addin') && list.querySelector('.addin').value.trim()) render(); }, 180);
+    });
+
+    // C: hold a thing to talk about it. A ring fills around its mark; moving away cancels.
+    if (V === 'c') {
+      let ht = 0, hel = null, hx = 0, hy = 0;
+      const cancel = () => { clearTimeout(ht); ht = 0; if (hel) hel.classList.remove('holding'); hel = null; };
+      list.addEventListener('pointerdown', e => {
+        S.eat = false;
+        if (e.button > 0 || e.target.closest('.mark,.acts,.talk,.x,.hint')) return;
+        const w = e.target.closest('[data-hid]'); if (!w) return;
+        const i = find(w.dataset.hid); if (!i || !live(i) || (S.talk && S.talk.id === i.id)) return;
+        cancel(); hel = w; hx = e.clientX; hy = e.clientY;
+        const m = w.querySelector('.mark[data-done]');
+        if (m && !m.querySelector('.ring')) m.insertAdjacentHTML('beforeend', RING);
+        void w.offsetWidth; w.classList.add('holding');
+        ht = setTimeout(() => { ht = 0; hel = null; S.eat = true; setTimeout(() => { S.eat = false; }, 700); talk(i.id); }, 380);
+      });
+      list.addEventListener('pointermove', e => { if (ht && Math.hypot(e.clientX - hx, e.clientY - hy) > 8) cancel(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => list.addEventListener(n, () => { if (ht) cancel(); }));
+      root.addEventListener('contextmenu', e => { if (e.target.closest('.it')) e.preventDefault(); });
+    }
+
+    bot.el.addEventListener('click', () => {
+      if (S.talk) return endTalk(true);
+      bot.nod(); bot.say(BOT_LINE[V], {at: 'bottom', ms: 3000});
+    });
+    let sr = 0;
+    sc.addEventListener('scroll', () => {
+      if (S.botAt !== 'spot' || !S.talk) return;
+      cancelAnimationFrame(sr); sr = requestAnimationFrame(() => { bot.el.style.transition = 'transform .15s linear'; botSpot(); clearTimeout(bot.el._t); bot.el._t = setTimeout(() => { bot.el.style.transition = ''; }, 200); });
+    }, {passive: true});
+    new ResizeObserver(() => { if (S.botAt === 'spot' && S.talk) botSpot(); else if (S.botAt === 'home') bot.home(anchor); }).observe(root);
+
+    function reset(){
+      S.gen++; S.tg++;
+      if (S.choose) { const c = S.choose; S.choose = null; c(null); }
+      Object.assign(S, {items: things(S.load), open: null, pick: null, log: false, talk: null, talkEl: null, closed: [], first: true, eat: false});
+      S.fresh.clear(); S.pend.clear();
+      sc.scrollTop = 0; bot.hush(); render(); goHome();
+    }
+    ctx.onLoad(l => { S.load = l; reset(); });
+    reset();
+    return {reset};
+  }
+
+  OL.proto({
+    id: 'touch',
+    title: 'Dokunma',
+    question: 'Bir işe dokununca ne olur; onu nasıl düzenler, bitirir, bırakır ve geri alırım?',
+    note: `<p>Üç varyantta ekran aynı, yalnızca dokunuş değişiyor. Kural üçünde de sabit: <b>dokunmak açar, soldaki işaret bitirir.</b> Biten iş olduğu yerde ince bir satıra dönüyor, vazgeçtiğin iş "bırakıldı" satırına; ikisi de dokununca geri geliyor.</p>
+<p>A her şeyi elle yaptırıyor: iş kendi yerinde açılıyor, başlık, gün, teslim ve adımlar orada değişiyor. B açılan işe tek bir "söyle" satırı ekliyor, bot gelip o işin yanında dinliyor. C açmadan konuşturuyor: işi basılı tutunca bot o işe uçuyor.</p>
+<p>Denemek için: Dönem projesini aç (B'de "Bunun hakkında söyle"), Burs formunu basılı tut (C), bir işi işaretiyle bitir ve satırına dokunup geri al, en alttaki Geçmiş'i aç. Asıl sorduğum şey: bir işi değiştirmek isteyince elin mi gidiyor, sesin mi.</p>`,
+    ask: [
+      {id: 'touch-1', q: 'Bir işi değiştirmek isteyince elin mi gidiyor, sesin mi? Hangi varyant doğal geldi?'},
+      {id: 'touch-2', q: 'Biten işin yerinde ince bir satıra dönüşmesi doğru mu, yoksa hemen gözden kaybolsun mu?'}
+    ],
+    css: `
+.p-touch .home{position:absolute;inset:0;display:flex;flex-direction:column}
+.p-touch .sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:112px}
+.p-touch .sc::-webkit-scrollbar{display:none}
+.p-touch .list{display:flex;flex-direction:column;gap:16px}
+.p-touch .over{min-height:0;padding-top:48px;padding-bottom:0}
+.p-touch .grp{display:flex;flex-direction:column;gap:8px}
+.p-touch .gl{gap:8px;padding-top:8px}
+.p-touch .empty{color:var(--fg-3);font-size:14px;padding:8px 0}
+.p-touch .lab.ll{margin:0 0 0 2px}
+.p-touch .pills{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense}
+.p-touch .pills>.open{grid-column:1/-1}
+.p-touch .it,.p-touch .done-line{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.p-touch .card.late .m{color:var(--fg)}
+.p-touch .row.lt{background:none}
+.p-touch .row.lt .t{color:var(--fg-2)}
+
+/* the opened thing grows in place; the mark stays where it was */
+.p-touch .open{display:flex;flex-direction:column;background:var(--raise);border:1px solid var(--line-2);border-radius:18px}
+.p-touch .oh{display:flex;align-items:flex-start}
+.p-touch .oh .mark{height:52px;min-height:52px}
+.p-touch .oh .tt,.p-touch .oh .ti{flex:1;min-width:0;min-height:52px;padding:15px 0 13px;font-size:17px;font-weight:700;line-height:1.4;color:var(--fg)}
+.p-touch .oh .ti{background:none;border:0;outline:0;font-family:inherit;border-radius:0;box-shadow:inset 0 -1px transparent;transition:box-shadow .2s}
+.p-touch .oh .ti:focus{box-shadow:inset 0 -1.5px var(--line-2)}
+.p-touch .x{flex:none;width:48px;height:52px;display:grid;place-items:center;border-radius:12px}
+.p-touch .x::before{content:"";width:8px;height:8px;border-left:2px solid var(--fg-3);border-top:2px solid var(--fg-3);transform:translateY(2px) rotate(45deg)}
+.p-touch .ob{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px 44px}
+.p-touch .ob:empty{display:none}
+.p-touch .om{color:var(--fg-2);font-size:14px;margin-top:-8px}
+.p-touch .om .sep{color:var(--fg-4)}
+.p-touch .od{color:var(--fg-2);font-size:14px;line-height:1.45}
+.p-touch .pb .plan{margin-top:0}
+.p-touch .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:0 12px 12px}
+.p-touch .acts button{min-height:44px;border-radius:12px;background:var(--fill);text-align:center;font-size:14px;font-weight:650}
+.p-touch .acts button.quiet{color:var(--fg-2);background:var(--fill-2)}
+@media (hover:hover){.p-touch .acts button:hover{background:var(--fill-3)}}
+
+/* A: times as chips, label column on the left */
+.p-touch .tm{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start;margin-top:-4px}
+.p-touch .fl{font-size:13px;font-weight:600;color:var(--fg-3);line-height:36px}
+@container (max-width:375px){.p-touch .tm{grid-template-columns:44px minmax(0,1fr)}.p-touch .tm .chip{padding:0 10px;font-size:13px}}
+.p-touch .chips{display:flex;flex-wrap:wrap;gap:6px}
+.p-touch .chip{position:relative;min-height:36px;padding:0 12px;border-radius:18px;background:var(--fill);color:var(--fg-2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;transition:background .2s,color .2s}
+.p-touch .chip::after{content:"";position:absolute;inset:-4px -2px}
+.p-touch .chip.on{background:var(--fg);color:var(--ink)}
+.p-touch .chips.pk{padding-bottom:4px;animation:pt-in .25s var(--ease) both}
+.p-touch .chips.pk .chip{min-height:32px;padding:0 10px;font-size:13px}
+.p-touch .nt{display:block;width:100%;resize:none;overflow:hidden;background:none;border:0;outline:0;padding:0;margin:0;color:var(--fg-2);font:500 14px/1.45 var(--ui);border-radius:0;box-shadow:inset 0 -1px transparent}
+.p-touch .nt:focus{box-shadow:inset 0 -1.5px var(--line-2)}
+.p-touch input,.p-touch textarea{-webkit-user-select:text;user-select:text}
+
+/* steps: their marks sit in the same left column as the thing's mark */
+.p-touch .sts{display:flex;flex-direction:column;margin-left:-44px}
+.p-touch .st{display:flex;align-items:center;min-height:40px;font-size:15px;font-weight:550;border-radius:10px;transition:color .25s}
+.p-touch .st .mark{width:44px;min-height:40px}
+.p-touch .st .sm{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-3);transition:background .2s}
+.p-touch .st.on{color:var(--fg-3)}
+.p-touch .st.on .sm{background:var(--fg-3)}
+.p-touch .st.nw{animation:pt-in .35s var(--ease) both}
+.p-touch .st.add{cursor:text}
+.p-touch .plus{position:relative;width:11px;height:11px}
+.p-touch .plus::before,.p-touch .plus::after{content:"";position:absolute;left:5px;top:0;width:1.5px;height:11px;background:var(--fg-3);border-radius:1px}
+.p-touch .plus::after{transform:rotate(90deg)}
+.p-touch .addin{flex:1;min-width:0;min-height:40px;background:none;border:0;outline:0;padding:0;color:var(--fg);font:550 15px/1.3 var(--ui);border-radius:0}
+.p-touch .addin::placeholder{color:var(--fg-3)}
+
+/* B: talk about this thing */
+.p-touch .say{display:flex;align-items:center;gap:10px;margin:0 12px 12px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--fg-2);font-size:14px;font-weight:600}
+.p-touch .say .dot{width:12px;height:12px;border-radius:50%;background:var(--fg);flex:none}
+@media (hover:hover){.p-touch .say:hover{background:var(--fill-2)}}
+/* C: the hint inside the small detail, and the hold ring */
+.p-touch .hint{padding:0 16px 14px;color:var(--fg-3);font-size:13px;text-align:center}
+.p-touch .mark{position:relative}
+.p-touch .ring{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;transform:rotate(-90deg);overflow:visible}
+.p-touch .ring circle{fill:none;stroke:var(--fg);stroke-width:2;stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:88;opacity:0;transition:stroke-dashoffset .2s var(--ease),opacity .2s}
+.p-touch .holding .ring circle{stroke-dashoffset:0;opacity:.9;transition:stroke-dashoffset .36s linear,opacity .1s}
+.p-touch .it.holding{transform:scale(.985)}
+
+/* the compact transcript, attached to the thing */
+.p-touch .talk{margin:0 12px 12px;padding:12px 14px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);animation:pt-in .3s var(--ease) both}
+.p-touch .tw{min-height:46px;padding-right:44px;font-size:17px;line-height:1.3;font-weight:650;color:var(--fg-2);transition:opacity .4s}
+.p-touch .tw .ph{color:var(--fg-3);font-weight:550;font-size:15px}
+.p-touch .talk.dim .tw{opacity:.4}
+.p-touch .tw .w{display:inline-block;margin-right:.26em;animation:ol-word .32s var(--ease) both;transition:color .5s,box-shadow .5s}
+.p-touch .tw .w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c)}
+.p-touch .tr{padding-right:44px;font-size:15px;font-weight:650;color:var(--fg);animation:pt-in .3s var(--ease) both}
+.p-touch .tr:empty{display:none}
+.p-touch .tr:not(:empty){margin-top:8px}
+.p-touch .tq{display:grid;gap:8px}
+.p-touch .tq:not(:empty){margin-top:12px}
+.p-touch .ch{min-height:52px;padding:0 16px;border-radius:14px;background:var(--fill);font-size:16px;font-weight:700;color:var(--fg);animation:pt-in .3s var(--ease) both}
+.p-touch .ch:nth-child(2){animation-delay:.06s}.p-touch .ch:nth-child(3){animation-delay:.12s;color:var(--fg-2)}
+@media (hover:hover){.p-touch .ch:hover{background:var(--fill-3)}}
+.p-touch .flash{animation:pt-flash 1.1s var(--ease)}
+
+/* dropped: an honest second ending, quieter than done, never red */
+.p-touch .done-line.drop .t{color:var(--fg-4)}
+.p-touch .done-line.drop .w{margin-left:auto;padding-left:8px;flex:none;color:var(--fg-4);font-size:12px}
+.p-touch .dm{display:block;width:10px;height:2px;border-radius:1px;background:var(--fg-4);flex:none}
+.p-touch .pills .done-line{min-height:46px}
+
+/* the log peek at the very end */
+.p-touch .logl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;color:var(--fg-3);font-size:13px;text-align:center;border-radius:12px}
+.p-touch .logl b{color:var(--fg-2);font-weight:600}
+.p-touch .logl .sep{color:var(--fg-4)}
+.p-touch .logl .cv{width:6px;height:6px;border-right:1.5px solid var(--fg-3);border-bottom:1.5px solid var(--fg-3);transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--ease)}
+.p-touch .logl.on .cv{transform:translateY(1px) rotate(225deg)}
+.p-touch .logp{background:var(--fill-2);border:1px solid var(--line);border-radius:16px;padding:4px 16px 12px}
+.p-touch .logp .lab{margin:12px 0 4px}
+.p-touch .logp li{display:flex;align-items:center;gap:12px;min-height:32px;font-size:14px;color:var(--fg-2)}
+.p-touch .logp li .tag{width:10px;height:10px;opacity:.55}.p-touch .logp li .k-block{width:15px}
+.p-touch .logp li .lt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-touch .logp li .w{margin-left:auto;flex:none;color:var(--fg-4);font-size:12px}
+
+.p-touch .nav{position:absolute;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:flex-end;padding-block:12px 16px;background:var(--ink)}
+@keyframes pt-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes pt-flash{0%{background:var(--fill-3);box-shadow:0 0 0 4px var(--fill-3)}100%{background:transparent;box-shadow:0 0 0 4px transparent}}
+`,
+    variants: [
+      {
+        id: 'a', name: 'Elle',
+        bet: 'Değiştirmek istediğin şey neredeyse orada değişmeli. İş kendi yerinde açılıyor ve içindeki her şey parmakla değişiyor; bot hiç devreye girmiyor.',
+        plus: [
+          'En öngörülebilir olanı: ne gördüysen ona dokunuyorsun, sonuç anında orada.',
+          'Gün ve teslim çipleri iki zamanın farklı olduğunu (P2) kendiliğinden öğretiyor.',
+          'Sessiz yerde, sınıfta, kütüphanede tam çalışıyor.'
+        ],
+        minus: [
+          'Açılan iş büyük: Dönem projesinde ekranın yarısını kaplıyor, alttaki işler aşağı itiliyor.',
+          'Elle düzenlemek "organize etmek" demek; brief bu işi uygulamaya vermek istiyor.',
+          'Günü değiştirince iş kapanana kadar yerinde kalıyor; taşınmayı ancak kapatınca görüyorsun.'
+        ],
+        pins: {
+          mark: {t: 'Bitirme yeri', b: 'Her boyutta aynı yerde, en solda. Açık işte de, adımlarda da bu sütun bitirir. Dokunmak hiçbir zaman bitirmiyor (P4).', d: 'Haplarda işaret ile gövde çok yakın. Telefonda ıskalıyor musun?'},
+          open: {t: 'Yerinde açılan iş', b: 'Alttan bir yüzey değil: iş kendi yerinden büyüyor, diğerleri yer açıyor. Başlığa dokunup düzeltebiliyorsun. Kapatmak için oka, boş bir yere ya da başka bir işe dokun.', d: 'Büyük işlerde diğerlerini çok mu itiyor? Hap açılınca komşu haplar yer değiştiriyor, bu rahatsız ediyor mu?'},
+          chips: {t: 'Zamanlar çip olarak', b: 'Gün (ne zaman dokunacaksın) ve Teslim (ne zamana bitmeli) ayrı satırlar. Yalnızca işin sahip olduğu zaman görünüyor. Gün seç… ve teslim çipi küçük bir gün sırası açıyor.', d: 'Saat çipi yok. Saati olan iş (Coffs) için saat de burada değişmeli mi?'},
+          steps: {t: 'Adımlar', b: 'Adımın işareti, işin işaretiyle aynı sütunda. Son adımı işaretleyince iş biter; işi bitirince adımlar da biter. "adım ekle" satırına yazıp Enter\'a bas.', d: 'Not ekleme kapısı koymadım: karar defteri "boş alan yok" diyor. Adım ekle de bir boş alan sayılır mı?'},
+          done: {t: 'Biten iş', b: 'Olduğu yerde ince bir satıra iniyor. Dokununca adımlarıyla birlikte eski haline dönüyor. Gün bitince Geçmiş\'e geçer.', d: ''},
+          drop: {t: 'Bırakılan iş', b: 'Vazgeç dürüst ikinci son. Bitmişten de sönük, kısa bir çizgi ve "bırakıldı". Kırmızı yok, sitem yok. Dokununca geri gelir.', d: 'Bitti ile Vazgeç yan yana. Aynı ağırlıkta durmaları doğru mu?'},
+          later: {t: 'Bugünden sonra', b: 'Bugünden çıkan iş kaybolmuyor, buraya kayıyor ve gününü yazıyor. Görüş alanından çıkarsa altta kısa bir satır nereye gittiğini söylüyor.', d: 'Bu grup ileride Günler ekranına taşınabilir. Gruplama prototipi bunu soruyor.'},
+          log: {t: 'Geçmiş', b: 'Ana ekranın en sonunda sessiz bir satır. Açınca gün gün kapanan ve bırakılan işler. Toplam yok, seri yok, övgü yok.', d: '"Bugün üç şey kapandı" bile bir sayı. Bu kadarı sayaç gibi hissettiriyor mu?'},
+          bot: {t: 'Bot', b: 'Bu varyantta yalnızca evde duruyor. Dokununca bu denemenin elle olduğunu söylüyor.', d: ''}
+        },
+        mount: (root, ctx) => mount(root, ctx, 'a')
+      },
+      {
+        id: 'b', name: 'Aç ve söyle',
+        bet: 'Açılan iş az şey gösterir, değiştirmeyi sese bırakır. "Bunun hakkında söyle" bot\'u o işin yanına getirir; ne söylersen orada, gözünün önünde olur.',
+        plus: [
+          'Açılan iş sakin ve kısa: okumak için, düzenlemek için değil.',
+          'İki değişikliği tek cümlede yapıyor; elle dört dokunuş olurdu.',
+          'Bot değişikliğin olduğu yere gidiyor, neyin değiştiğini kaçırmıyorsun (P7).'
+        ],
+        minus: [
+          'Elle yapılamayan şeyler var (başlığı düzeltmek, günü seçmek): P5\'i tam karşılamıyor.',
+          'Konuşmak için önce açmak, sonra satıra dokunmak gerekiyor: iki adım.',
+          'Sessiz bir yerdeysen yalnızca dört eylem kalıyor.'
+        ],
+        pins: {
+          mark: {t: 'Bitirme yeri', b: 'Her boyutta aynı yerde, en solda. Dokunmak açıyor, yalnızca işaret bitiriyor.', d: ''},
+          open: {t: 'Yerinde açılan iş', b: 'Yalnızca sahip olduğu şeyler, salt okunur: zamanı, açıklaması, adımları. Altında tek sıra eylem. Duş gibi küçük bir şeyde neredeyse yalnızca eylemler var.', d: 'Adımlar burada işaretlenebiliyor (işaret her yerde bitirir). Salt okunur ama tıklanabilir adım kafa karıştırır mı?'},
+          say: {t: 'Bunun hakkında söyle', b: 'Bota dokunmak "her şey hakkında" konuşmak. Bu satır "bu iş hakkında". Bot evden kalkıp bu işin yanına geliyor, ne dediğin bu işe uygulanıyor.', d: 'Satır, bot gibi görünmüyor. Küçük beyaz nokta botun izi olarak yeterli mi?'},
+          talk: {t: 'İşe bağlı konuşma', b: 'Tam ekran sahne yok. Sözlerin işin içinde küçük bir kutuda akıyor, yakalanan yerlerin altı çiziliyor. Bot düşünüyor, sonra değişikliği tek tek iş üzerinde yapıyor ve tek cümle söylüyor.', d: 'Kutu küçük. Uzun konuşmada sözler sığmazsa ne olacak?'},
+          done: {t: 'Biten iş', b: 'Olduğu yerde ince bir satır. Dokununca geri gelir.', d: ''},
+          drop: {t: 'Bırakılan iş', b: 'Vazgeç, bitmişten sönük bir satır bırakıyor: "bırakıldı". Dokununca geri gelir.', d: ''},
+          later: {t: 'Bugünden sonra', b: 'Yarına alınan iş buraya kayıyor. Açık iş kapanınca taşınıyor; görüş alanından çıkarsa kısa bir satır nereye gittiğini söylüyor.', d: ''},
+          log: {t: 'Geçmiş', b: 'Kapanan ve bırakılan işler, gün gün. Sayaç yok, seri yok.', d: ''},
+          bot: {t: 'Bot', b: 'Evde bekliyor. Bir işin söyle satırına dokununca o işe uçuyor, bitince eve dönüyor. Konuşurken bota dokunursan dinlemeyi bırakıyor.', d: ''}
+        },
+        mount: (root, ctx) => mount(root, ctx, 'b')
+      },
+      {
+        id: 'c', name: 'Basılı tut',
+        bet: 'Bir işi basılı tutmak "bunun hakkında konuşalım" demek. Açmadan, aramadan: parmağını işin üstünde tut, bot gelsin ve yalnızca onu dinlesin.',
+        plus: [
+          'En kısa yol: tek hareketle hem işi seçiyor hem konuşmaya başlıyorsun.',
+          'Dokunuş grameri (P4) tam: dokun açar, işaret bitirir, basılı tut konuşur.',
+          'Geçmiş tarih gibi zor bir anda bot tek soru soruyor, büyük seçenekler veriyor.'
+        ],
+        minus: [
+          'Basılı tutmak görünmez bir hareket. Kimse söylemezse bulunmaz; şimdilik açılan detaydaki bir satır söylüyor.',
+          'Kaydırırken yanlışlıkla basılı tutma riski var (8 px oynarsan iptal oluyor).',
+          'Detay küçük ve salt okunur: sesin yoksa yalnızca dört eylem kalıyor.'
+        ],
+        pins: {
+          mark: {t: 'Bitirme yeri', b: 'Her boyutta aynı yerde, en solda. Basılı tutunca halka da bu işaretin etrafında doluyor.', d: ''},
+          hold: {t: 'Basılı tut', b: 'Bir işin gövdesini yaklaşık üçte bir saniye tut. İşaretin etrafında bir halka doluyor, iş hafifçe içeri basıyor. Parmağını kaydırırsan iptal. Halka dolunca bot o işe uçuyor ve hemen dinliyor. Fareyle de çalışıyor.', d: 'Parmağı kaldırınca dinleme bitmeli mi (bas-konuş), yoksa sen susunca mı? Şimdilik sen susunca bitiyor; fareyle bas-konuş yorucu olurdu.'},
+          late: {t: 'Tarihi geçmiş iş', b: '"Pazar geçti" düz bir cümle, kırmızı yok. Basılı tutup "Bunu yetiştiremedim" de: bot tek bir soru soruyor.', d: ''},
+          open: {t: 'Küçük detay', b: 'Dokununca iş yerinde açılıyor ama küçük ve salt okunur: zamanı, açıklaması, adımları ve eylemler. Basılı tutma ipucu en altta.', d: 'İpucu her açılışta görünüyor. Bir kez öğrendikten sonra kaybolmalı mı?'},
+          talk: {t: 'İşe bağlı konuşma', b: 'Basılı tuttuğun iş açılıyor ve sözlerin onun içinde küçük bir kutuda akıyor. Bitince iş eski boyuna dönüyor; günü değiştiyse yeni yerine kayıyor ve bot oraya kadar eşlik ediyor.', d: ''},
+          choice: {t: 'Tek soru', b: 'Yetişmeyen işte bot üç büyük seçenek veriyor: yeni tarih, tarihsiz tut, vazgeç. Sohbet balonu değil, gerçek seçim. Yeni tarihte makul bir günü kendisi seçiyor ve söylüyor (Salı).', d: 'Yeni tarih için ikinci bir soru (hangi gün?) sormadım. Bot gün seçince sana danışmamış gibi mi geliyor?'},
+          done: {t: 'Biten iş', b: 'Olduğu yerde ince bir satır. Dokununca geri gelir.', d: ''},
+          drop: {t: 'Bırakılan iş', b: '"bırakıldı", bitmişten sönük. Sesle de, elle de aynı satır.', d: ''},
+          log: {t: 'Geçmiş', b: 'Kapanan ve bırakılan işler, gün gün. Sayaç yok, seri yok.', d: ''},
+          bot: {t: 'Bot', b: 'Evde bekliyor. Bir işi basılı tutunca oraya uçuyor. Bota dokunmak burada yalnızca ipucu veriyor; konuşurken dokunursan dinlemeyi bırakıyor.', d: ''}
+        },
+        mount: (root, ctx) => mount(root, ctx, 'c')
+      }
+    ]
+  });
+})();
+
+</script>
 <script>/* protos/flow.js */
 /* Prototype: flow — the current adaptive flow from sketch 02, ported to the kit.
    Changes while porting: tap opens (P4), only the left mark completes, a finished
