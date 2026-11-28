@@ -274,15 +274,17 @@ void main(){
     vec2 d=p-r.xy;float dist=length(d)+.001;float x=dist-age*130.;
     float env=exp(-x*x/900.)*exp(-age*1.15)*r.w*smoothstep(0.,.18,age);float w=sin(x*.16);
     q+=d/dist*w*env*6.;ringC+=uRipC[k]*max(w,0.)*env;}
-  float shadow=0.;
+  float shadow=0.,under=0.;
   for(int k=0;k<12;k++){vec2 P=uRectP[k];if(P.y<=.001)continue;vec4 R=uRect[k];vec2 hb=R.zw*.5;vec2 c=R.xy+hb;
-    float sdS=sdRB(p-c-vec2(5.,16.),hb,P.x);shadow=max(shadow,(1.-smoothstep(-10.,30.,sdS))*P.y);}
+    float sdS=sdRB(p-c-vec2(5.,16.),hb,P.x);shadow=max(shadow,(1.-smoothstep(-10.,30.,sdS))*P.y);
+    if(P.y>.9&&sdRB(p-c,hb-4.,P.x)<0.)under=1.;}
   float t=uT*.16;
   float sc=mix(24.,34.,depth);
   float ca=0.,ca2=0.;
-  if(depth<.82){float fade=1.-smoothstep(.7,.82,depth);
+  // the light is computed only where it can be seen: not under the solid things, not in the dark deep
+  if(depth<.82&&under<.5){float fade=1.-smoothstep(.7,.82,depth);
     ca=net(q/sc,t*3.)*(.18+1.25*net(q/(sc*1.17)+5.3,t*2.6+1.))*fade;
-    ca2=net(q/(sc*.55)+17.,t*3.6+3.)*net(q/(sc*.62)+9.,t*3.+2.)*fade;}
+    if(depth<.5)ca2=net(q/(sc*.55)+17.,t*3.6+3.)*net(q/(sc*.62)+9.,t*3.+2.)*(1.-smoothstep(.36,.5,depth));}
   float patch=.5+.5*sin(q.x*.0105+t*.55+sin(q.y*.006-t*.3)*1.6)*sin(q.y*.0078-t*.42+sin(q.x*.004)*1.2);
   patch=smoothstep(.15,.95,patch);
   vec3 top=vec3(.05,.13,.112);vec3 mid=vec3(.018,.058,.05);vec3 bot=vec3(.006,.018,.022);
@@ -382,7 +384,7 @@ void main(){
           if (r.w < 4 || r.h < 4 || r.y > H + 40 || r.y + r.h < -40) return;
           if (el.closest('.o-stack-body') && !el.closest('.o-stack.is-open')) return;
           seen.add(el);
-          const e = tracked.get(el) || {a: 0}; e.r = r; e.rad = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16, r.h / 2, r.w / 2); tracked.set(el, e);
+          const e = tracked.get(el) || {a: 0, br: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16}; e.r = r; e.rad = Math.min(e.br, r.h / 2, r.w / 2); tracked.set(el, e);
         });
         let n = 0;
         tracked.forEach((e, el) => {
