@@ -169,5 +169,81 @@
     ]
    }
   }
+ },
+ "share": {
+  "title": "Yayılmış iş",
+  "question": "Günlere yayılmış kalıcı bir işi nasıl görürüm ve nasıl kapatırım: hep karşımda mı dursun, yoksa her gün kendi payıyla mı gelsin?",
+  "variants": {
+   "a": {
+    "name": "Pay",
+    "bet": "Bugün yalnız bugünün payı görünür; bütün iş ayrı bir satırda sessizce ilerler.",
+    "plus": [
+     "İşaret tek bir şey kapatır: bugünkü payı. Bitti ile bugün karışmaz.",
+     "20 saatlik iş Duş kadar sıradan görünür; bugünkü liste hafif kalır.",
+     "Teslimler satırı bütün işin ilerlediğini gösterir: 9/20 saat."
+    ],
+    "minus": [
+     "Aynı isim iki yerde: bugünkü pay ve Teslimler. Hangisine dokunacağını düşünmen gerekebilir.",
+     "Paylaştırma uzaktaki ince çizgide olur; nereye gittiğini çoğunlukla cümleden okursun.",
+     "Hepsi bitti ve Bırak bugünkü listede yok, Teslimler satırında."
+    ]
+   },
+   "b": {
+    "name": "Kalıcı kart",
+    "bet": "İş bitene kadar her gün aynı kart karşında durur; işaret yalnız bugünü kapatır.",
+    "plus": [
+     "Bütün iş tek yerde: bugün, kalan günler ve teslim bir bakışta.",
+     "Bugünlük tamam olunca kart kalır ama susar; işin bitmediği açıkça görünür.",
+     "Paylaştırma kartın çubuğunda olur; günler gözünün önünde büyür, küçülür."
+    ],
+    "minus": [
+     "Bugünlük bitince de yer kaplar; dolu günlerde ağırlık yapar.",
+     "Kart bütün işi temsil ediyor ama işareti yalnız bugünü kapatıyor; ilk bakışta \"iş bitti\" sanılabilir.",
+     "Her gün aynı kart: bir süre sonra gözden kaybolabilir."
+    ]
+   },
+   "c": {
+    "name": "Saat",
+    "bet": "Bitti diye bir an yok; ne kadar yaptıysan onu eklersin, gerisini bot dengeler.",
+    "plus": [
+     "Yarım iş doğal: 1 saat yaptıysan 1 saat eklersin, eksik kalmış hissi yok.",
+     "Fazlası da sayılır; bot başka bir günü görünür şekilde kısaltır.",
+     "Bugünkü pay dolunca kart kendiliğinden susar."
+    ],
+    "minus": [
+     "Kapatacak bir işaret yok; \"soldaki işaret bitirir\" dilinin dışında kalıyor.",
+     "Yarım bırakınca bir dokunuş daha gerekiyor: \"Bugünlük bu kadar\".",
+     "Saat saymak her işe uymaz; okumak, düşünmek saatle ölçülmez."
+    ]
+   },
+   "d": {
+    "name": "Adımlar",
+    "bet": "Saat yok; bugün işin sıradaki adımı, sıradan küçük bir şey gibi gelir.",
+    "plus": [
+     "Bugünkü şey somut: \"3 saat\" değil, \"Literatür özeti\". Ne yapacağın belli.",
+     "Bitti her zaman gerçek bir şeyin bitişi; adım bitince iş ilerler.",
+     "Liste sade kalır; iş, adımın altındaki küçük isimde durur."
+    ],
+    "minus": [
+     "\"1 saat yaptım\" anlatılamıyor: adım açık kalır, \"başladın\" der, sıradakiler bir gün kayar.",
+     "Önceden yapılan 6 saat görünmüyor; adım bitene kadar ilerleme sıfır gibi.",
+     "Adımlar günlere eşit oturmaz; büyük bir adım günlerce aynı satır olur."
+    ]
+   },
+   "e": {
+    "name": "Şerit",
+    "bet": "İş listeden çıkar ve günlerin üstünde bir şerit olur; bugünün hücresi bugünkü payı tutar.",
+    "plus": [
+     "Bütün iş ve günleri tek bir şekil: ne bitti, ne nereye gitti hep görünür.",
+     "Paylaştırma en açık burada: hücreler büyür, küçülür, sayılar değişir.",
+     "Liste yalnız sıradan şeylere kalır; büyük iş onların arasında ağırlık yapmaz."
+    ],
+    "minus": [
+     "Soldaki işaret yok; kapatmak için hücreye dokunup seçmen gerekir.",
+     "Birkaç yayılmış iş olunca şeritler üst üste biner; yer sorunu.",
+     "Hücreler küçük: 2 saatlik gün parmağa dar, bugün değilse hücre neredeyse kaybolur."
+    ]
+   }
+  }
  }
 }

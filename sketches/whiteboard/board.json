@@ -336,6 +336,122 @@
    ]
   },
   {
+   "key": "Y",
+   "proto": "share",
+   "variants": [
+    {
+     "key": "A",
+     "id": "a",
+     "frames": [
+      {
+       "code": "YA1",
+       "caption": "duruyor"
+      },
+      {
+       "code": "YA2",
+       "caption": "bugünkü pay bitti"
+      },
+      {
+       "code": "YA3",
+       "caption": "1 saat, kalanı dağıttı"
+      },
+      {
+       "code": "YA4",
+       "caption": "bırakıldı"
+      }
+     ]
+    },
+    {
+     "key": "B",
+     "id": "b",
+     "frames": [
+      {
+       "code": "YB1",
+       "caption": "duruyor"
+      },
+      {
+       "code": "YB2",
+       "caption": "bugünkü pay bitti"
+      },
+      {
+       "code": "YB3",
+       "caption": "1 saat, kalanı dağıttı"
+      },
+      {
+       "code": "YB4",
+       "caption": "bırakıldı"
+      }
+     ]
+    },
+    {
+     "key": "C",
+     "id": "c",
+     "frames": [
+      {
+       "code": "YC1",
+       "caption": "duruyor"
+      },
+      {
+       "code": "YC2",
+       "caption": "bugünkü pay bitti"
+      },
+      {
+       "code": "YC3",
+       "caption": "1 saat, kalanı dağıttı"
+      },
+      {
+       "code": "YC4",
+       "caption": "bırakıldı"
+      }
+     ]
+    },
+    {
+     "key": "D",
+     "id": "d",
+     "frames": [
+      {
+       "code": "YD1",
+       "caption": "duruyor"
+      },
+      {
+       "code": "YD2",
+       "caption": "bugünkü pay bitti"
+      },
+      {
+       "code": "YD3",
+       "caption": "1 saat, kalanı dağıttı"
+      },
+      {
+       "code": "YD4",
+       "caption": "bırakıldı"
+      }
+     ]
+    },
+    {
+     "key": "E",
+     "id": "e",
+     "frames": [
+      {
+       "code": "YE1",
+       "caption": "duruyor"
+      },
+      {
+       "code": "YE2",
+       "caption": "bugünkü pay bitti"
+      },
+      {
+       "code": "YE3",
+       "caption": "1 saat, kalanı dağıttı"
+      },
+      {
+       "code": "YE4",
+       "caption": "bırakıldı"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "key": "A",
    "proto": "flow",
    "variants": [
