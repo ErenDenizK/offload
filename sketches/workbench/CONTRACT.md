@@ -38,7 +38,9 @@ exactly `Offload Sketch 01` (keep it stable).
 (`.wb-rail`, `.wb-toolbar`, `.wb-topbar`, `.wb-frame`, `.wb-tile`, `.wb-pin-b`,
 `.wb-panel` …), so shell styles never reach into a prototype and the other way
 round. Never use a `wb-` class in a prototype. Prototype classes stay under
-`.p-<id>`; kit classes (`.it`, `.row`, `.sheet`, `.floatbar` …) are shared.
+`.p-<id>`; kit classes (`.it`, `.row`, `.sheet`, `.floatbar` …) are shared. The shell's data
+hooks (`data-act`, `data-go`, `data-load`, `data-pop` …) are only read outside
+`.device`, so a prototype may use any data attribute inside its root.
 
 ## A prototype module
 

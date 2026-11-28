@@ -297,7 +297,9 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 <script>
 (function(){
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // the shell's own lookups never see inside a prototype's device: prototypes may use any data attribute or class
+  const own = e => !e.closest('.device');
+  const $ = (s, r = document) => [...r.querySelectorAll(s)].find(own) || null, $$ = (s, r = document) => [...r.querySelectorAll(s)].filter(own);
   const esc = OL.esc, wait = OL.wait;
   const wb = $('[data-wb]');
   const LETTER = 'ABCDEFGH';
@@ -750,6 +752,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 
   // ---------- events ----------
   wb.addEventListener('click', e => {
+    if (e.target.closest('.device')) { openMenu(false); return; }   // a prototype's own controls are never shell actions
     const t = s => e.target.closest(s); let b;
     if ((b = t('[data-go]'))) { const [v, id] = b.dataset.go.split(':'); return show(v, id); }
     if ((b = t('[data-picker]'))) return openMenu($('[data-menu]').classList.contains('off'));

@@ -1,0 +1,156 @@
+<title>Offload Yönler</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0;background:#111;color:#9a9a9a}
+.od,.od *{box-sizing:border-box}
+.od{position:relative;min-height:100%;background:#111;color:#9a9a9a;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.od-tabs{display:none;justify-content:center;padding:12px 16px 0}
+.od-narrow .od-tabs{display:flex}
+.od-seg{display:inline-flex;height:28px;padding:2px;border-radius:14px;background:#1b1b1b;box-shadow:0 0 0 1px #262626 inset;gap:2px}
+.od-seg button{all:unset;box-sizing:border-box;cursor:pointer;height:24px;padding:0 12px;border-radius:12px;font:12px/24px system-ui,sans-serif;color:#8d8d8d;white-space:nowrap}
+.od-seg button[aria-pressed="true"]{background:#2c2c2c;color:#e4e4e4}
+.od-seg button:focus-visible{outline:1px solid #666}
+.od-row{display:flex;justify-content:center;align-items:flex-start;gap:20px;padding:16px 16px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.od-narrow .od-row{padding-top:12px}
+.od-cell{flex:none}
+.od-slot{position:relative;overflow:visible}
+.od-stage{position:absolute;left:0;top:0;width:390px;height:780px;border-radius:40px;overflow:hidden;transform-origin:0 0;isolation:isolate;background:#161616;box-shadow:0 0 0 1px rgba(255,255,255,.06);cursor:zoom-in}
+.od-focus .od-stage{cursor:default}
+.od-stage>div{position:relative;width:390px;height:780px;border-radius:40px;overflow:hidden}
+.od-fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#666;font:13px system-ui,sans-serif}
+.od-narrow .od-cell.od-off .od-slot{height:0!important;overflow:hidden}
+.od-narrow .od-cell.od-off .od-text{display:none}
+.od-text{padding:14px 2px 0;color:#8a8a8a;min-width:200px}
+.od-text h2{margin:0 0 2px;font:600 13px/1.4 system-ui,sans-serif;color:#cfcfcf;letter-spacing:.01em}
+.od-text p{margin:0 0 10px;color:#a0a0a0}
+.od-text dl{margin:0 0 10px;display:grid;grid-template-columns:62px 1fr;column-gap:8px;row-gap:3px}
+.od-text dt{color:#666}
+.od-text dd{margin:0}
+.od-text ul{list-style:none;margin:0 0 8px;padding:0}
+.od-text li{position:relative;padding-left:16px;margin-bottom:3px}
+.od-text li::before{position:absolute;left:2px;top:0;color:#777}
+.od-text .od-plus li::before{content:"+"}
+.od-text .od-minus li::before{content:"\2212"}
+.od-text .od-minus{color:#7c7c7c}
+.od-narrow .od-text{width:min(100%,520px);margin:0 auto;padding:14px 16px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.od-narrow .od-row{flex-direction:column;align-items:center;padding:12px 0 0}
+.od-pad{height:84px}
+.od-veil{position:fixed;inset:0;z-index:20;background:rgba(14,14,14,.86);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.od-focus .od-veil{opacity:1;pointer-events:auto}
+.od-ctl{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:center;pointer-events:none}
+.od-ctl .od-seg{pointer-events:auto;background:rgba(27,27,27,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+</style>
+<div class="od" id="od-root">
+  <div class="od-tabs"><div class="od-seg" id="od-tabs"></div></div>
+  <div class="od-row" id="od-row"></div>
+  <div class="od-pad"></div>
+  <div class="od-veil" id="od-veil"></div>
+  <div class="od-ctl"><div class="od-seg" id="od-scenes">
+    <button type="button" data-scene="ev" aria-pressed="true">Ev</button>
+    <button type="button" data-scene="sahne" aria-pressed="false">Sahne</button>
+    <button type="button" data-scene="soru" aria-pressed="false">Soru</button>
+  </div></div>
+</div>
+<!--MODULES-->
+<script>
+(function(){
+  var ORDER=['kece','su','murekkep','kil'];
+  var LABELS=[['color','renk'],['type','yazı'],['motion','hareket'],['sound','ses'],['haptic','dokunuş'],['bot','bot']];
+  var root=document.getElementById('od-root'),row=document.getElementById('od-row'),
+      veil=document.getElementById('od-veil'),tabs=document.getElementById('od-tabs'),
+      sceneBar=document.getElementById('od-scenes');
+  var list=((window.OLD&&window.OLD.list)||[]).slice().sort(function(a,b){
+    var i=ORDER.indexOf(a.id),j=ORDER.indexOf(b.id);return (i<0?99:i)-(j<0?99:j);});
+  var cells=[],scene='ev',active=0,focused=null,scale=1,narrow=false;
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+  list.forEach(function(m,idx){
+    var cell=el('div','od-cell'),slot=el('div','od-slot'),stage=el('div','od-stage'),
+        r=el('div','d-'+m.id),handle=null;
+    r.style.cssText='position:relative;width:390px;height:780px;border-radius:40px;overflow:hidden';
+    if(m.css){var st=document.createElement('style');st.textContent=m.css;root.appendChild(st);}
+    stage.appendChild(r);slot.appendChild(stage);cell.appendChild(slot);
+    try{handle=m.mount(r)||null;}
+    catch(e){console.error('[direction '+m.id+']',e);r.textContent='';r.appendChild(el('div','od-fail','yüklenemedi'));}
+    // text block
+    var t=el('div','od-text');
+    t.appendChild(el('h2',null,m.name||m.id));
+    t.appendChild(el('p',null,m.idea||''));
+    var dl=el('dl'),w=m.words||{};
+    LABELS.forEach(function(p){if(w[p[0]]){dl.appendChild(el('dt',null,p[1]));dl.appendChild(el('dd',null,w[p[0]]));}});
+    t.appendChild(dl);
+    [['plus','od-plus'],['minus','od-minus']].forEach(function(k){
+      var ul=el('ul',k[1]);(m[k[0]]||[]).forEach(function(s){ul.appendChild(el('li',null,s));});t.appendChild(ul);});
+    cell.appendChild(t);row.appendChild(cell);
+    var c={m:m,cell:cell,slot:slot,stage:stage,handle:handle};cells.push(c);
+
+    // Unfocused stage on wide screens: first tap focuses instead of reaching the module.
+    ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'].forEach(function(ev){
+      stage.addEventListener(ev,function(e){
+        if(narrow||focused===c)return;
+        e.stopPropagation();
+        if(ev==='click'){e.preventDefault();focus(c);}
+      },true);
+    });
+    var b=el('button',null,m.name||m.id);b.type='button';b.addEventListener('click',function(){active=idx;layout();});tabs.appendChild(b);
+  });
+
+  function applyScene(s){
+    scene=s;
+    cells.forEach(function(c){try{c.handle&&c.handle.setScene&&c.handle.setScene(s);}catch(e){console.error('[setScene '+c.m.id+']',e);}});
+    [].forEach.call(sceneBar.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.scene===s));});
+  }
+  sceneBar.addEventListener('click',function(e){var b=e.target.closest('button');if(b)applyScene(b.dataset.scene);});
+
+  function place(c,s){c.stage.style.transform='scale('+s+')';}
+  function layout(){
+    exitFocus(true);
+    var vw=window.innerWidth,vh=window.innerHeight,n=cells.length||1;
+    narrow=vw<900;
+    root.classList.toggle('od-narrow',narrow);
+    if(narrow){scale=Math.min(vw/390,1.5);}
+    else{scale=Math.max(.2,Math.min((vw-32-(n-1)*20)/(n*390),(vh-16-60)/780,1.3));}
+    cells.forEach(function(c,i){
+      c.cell.style.width=(390*scale)+'px';
+      c.slot.style.width=(390*scale)+'px';c.slot.style.height=(780*scale)+'px';
+      c.cell.classList.toggle('od-off',narrow&&i!==active);
+      place(c,scale);
+    });
+    [].forEach.call(tabs.children,function(b,i){b.setAttribute('aria-pressed',String(i===active));});
+    tabs.parentNode.style.display=(narrow&&cells.length>1)?'flex':'none';
+  }
+
+  function target(){var vw=window.innerWidth,vh=window.innerHeight,fs=Math.min((vw-32)/390,(vh-32)/780);
+    return {fs:fs,left:(vw-390*fs)/2,top:(vh-780*fs)/2};}
+  var EASE='cubic-bezier(.2,.8,.2,1)',T='.25s';
+  function focus(c){
+    if(focused||narrow)return;
+    focused=c;
+    var r=c.slot.getBoundingClientRect(),s=c.stage.style,t=target();
+    s.transition='none';s.position='fixed';s.left=r.left+'px';s.top=r.top+'px';s.zIndex=30;
+    void c.stage.offsetWidth;
+    s.transition='left '+T+' '+EASE+',top '+T+' '+EASE+',transform '+T+' '+EASE;
+    root.classList.add('od-focus');
+    try{document.documentElement.style.overflow='hidden';}catch(e){}
+    s.left=t.left+'px';s.top=t.top+'px';s.transform='scale('+t.fs+')';
+  }
+  function exitFocus(instant){
+    var c=focused;if(!c)return;focused=null;
+    root.classList.remove('od-focus');
+    try{document.documentElement.style.overflow='';}catch(e){}
+    var s=c.stage.style;
+    function done(){s.transition='none';s.position='';s.left='';s.top='';s.zIndex='';s.transform='scale('+scale+')';}
+    if(instant){done();return;}
+    var r=c.slot.getBoundingClientRect();
+    s.left=r.left+'px';s.top=r.top+'px';s.transform='scale('+scale+')';
+    setTimeout(function(){if(focused!==c)done();},270);
+  }
+  veil.addEventListener('click',function(){exitFocus();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')exitFocus();});
+  var lastW=0,lastH=0;
+  window.addEventListener('resize',function(){layout();});
+  layout();applyScene('ev');
+  if(!cells.length)row.appendChild(el('div','od-fail','yön bulunamadı'));
+})();
+</script>
