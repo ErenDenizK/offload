@@ -982,6 +982,7 @@
       const grow = hook('pop', card, from, true);
       // make room for the bot's line and menu: the opened thing scrolls up a little when it is tall
       const items = menuFor(e).length, talk = pop.querySelector('.o-pop-talk');
+      talk.style.minHeight = (64 + items * 50 + 44) + 'px';
       const need = talk.offsetTop + 64 + items * 50 + 44 - pop.clientHeight;
       if (need > 0) { await grow; if (g !== S.gen) return; pop.scrollTo({top: need, behavior: ctx.reduced ? 'auto' : 'smooth'}); await waitScroll(pop); }
       else await W(ctx.dur('pop') * .35);
@@ -1240,7 +1241,7 @@
           if (!ST.rushSpeak) await W(190 + Math.random() * 120);
         }
         ST.lines.push(text);
-        if (!ST.rushSpeak) await W(380);
+        if (!ST.rushSpeak) { await W(380); followLine(line); }
       }
       if (g !== S.gen || ST.phase !== 'speak') return;
       if (ST.rushSpeak) { await W(300); return finish(); }
@@ -1446,7 +1447,7 @@
       if (MENU) MENU.busy = true;
       aid(null);
       const menu = askEl.querySelector('.o-menu');
-      menu.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick'), fill: 'forwards'});
+      [menu, askEl.querySelector('.o-menu-or')].forEach(x => x.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick'), fill: 'forwards'}));
       const line = document.createElement('div'); line.className = 'o-lyric-line is-current';
       line.style.marginTop = '8px';
       askEl.insertBefore(line, menu);
@@ -1472,7 +1473,8 @@
       }
       await sp;
       botSet('idle');
-      S.exchanges.push({day: 'Bugün', at: NOW, said: res.said, line: res.line, rows: res.rows.map(r => [r.title, r.where, r.t.c])});
+      const past = res.line.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım').replace(/koyuyorum/g, 'koydum').replace(/dağıtıyorum/g, 'dağıttım').replace(/Bırakıyorum/g, 'Bıraktım').replace(/Kapatıyorum/g, 'Kapattım').replace(/tutuyorum/g, 'tuttum');
+      S.exchanges.push({day: 'Bugün', at: NOW, said: res.said, line: past, rows: res.rows.map(r => [r.title, r.where, r.t.c])});
       const g = S.gen;
       stTimer(() => { if (ST.phase === 'heard' && g === S.gen) stageClose(res); }, 1900 + res.rows.length * 120);
     }
@@ -1550,7 +1552,7 @@
           botSet('idle'); botHome();
           await waitScroll();
           S.busy = false; S.rush = false;
-          if (line) floatSay(line.replace('yerleştiriyorum', 'yerleştirdim').replace('kapatıyorum', 'kapattım'));
+          if (line) floatSay(line.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım'));
         }
       }
     }

@@ -509,3 +509,38 @@ weak ones. Recovered here:
 - **Corrected — product_logic.md** now says which of its principles were
   overturned.
 - **Still owed — the morning report** for the overnight work.
+
+### 28. Dictation 7, before sleep (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_7_before_sleep.md`.
+
+- **Decided — a first technical step on cheap models,** inside the lead's
+  own environment and on Eren's Claude membership: test how well a small
+  model (Haiku) turns spoken, rambling Turkish into things. No API key and
+  no spending needed for this. Eren has an unused 200 USD API credit for
+  later.
+- **Decided — speech-to-text starts with free options** (Apple's on-device
+  recognizers, local Whisper-class models); paid cloud services only if
+  those fall short. The lead decides the technical route.
+- **Allowed — the Karpathy guidelines may be installed** if not present.
+  They are already written into `CLAUDE.md` in our own words; nothing is
+  installed for now.
+- **Decided — pull requests at big steps, no version numbers yet.** Numbers
+  make Eren anxious; the list of pull requests is the history. Both names
+  appear; it is stated openly that Claude did the work under Eren's
+  direction, and his direction is credited and visible on his account.
+- **Corrected — not every message is dictation.** Long unbroken text is
+  dictated; text with paragraphs and line breaks is typed by hand.
+- **Open — whether the app has a calendar side at all,** especially for
+  fixed routines. Eren is doubtful.
+- **Directions, as Eren now lists them (may change):** (1) Minimal, close to
+  the current monochrome system; (2) a slightly happy one with the kind of
+  colors he likes in Tolan — the current system plus those colors and a
+  little texture, close to the original brief, "closest to us"; (3) Sakin;
+  (4) Kil-like. He expects Kil and the happy one to merge, and perhaps
+  Sakin and Minimal too.
+- **Decided — budget:** many agents are fine on cheap models; on Opus at
+  most four at once (five as a hard ceiling).
+- **Asked — the lead reviews the whole process** and makes the system
+  stronger and more automatic: see work_system › Retrospective, Round
+  protocol, Budget rules.

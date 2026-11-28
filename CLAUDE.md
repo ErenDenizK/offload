@@ -22,11 +22,17 @@ Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
 - Ask Eren before installing anything external (non-Apple package, skill,
   plugin, MCP server), before spending money, and before creating accounts.
 - When a decision is made, record it in `docs/decision_log.md`.
+- Follow the round protocol and budget rules in `docs/work_system.md`
+  (at most four Opus runs at once). Decisions that are Eren's wait in
+  `docs/OPEN_FOR_EREN.md`; ask one at a time.
+- Commits credit both: end messages with
+  `Co-Authored-By: ErenDenizK <ErenDenizK@users.noreply.github.com>` next
+  to the assistant's line. Pull requests at big steps; no version numbers.
 - References are single hints, never a starting point. Do not borrow a
   reference's palette, type or layout. The visual language comes from the
   feelings in `docs/design_brief.md`.
-- Eren dictates; his messages are speech-to-text and contain mis-heard words.
-  Read for meaning, and keep `docs/eren/LEDGER.md` current: nothing he says
+- Long unbroken messages from Eren are dictated (speech-to-text, with
+  mis-heard words); messages with paragraphs are typed. Read for meaning, and keep `docs/eren/LEDGER.md` current: nothing he says
   may end without a trace.
 - Archive every long dictation from Eren verbatim in `docs/eren/` and re-read
   it against the decision log before starting the next round.

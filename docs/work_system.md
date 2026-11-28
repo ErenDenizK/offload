@@ -86,6 +86,74 @@ LOST and Open rows before starting a round.
 Eren looks; live prototypes are for trying by hand. Test controls never sit
 inside the component being judged.
 
+## Retrospective — day 1 (2026-11-28)
+
+**What worked**
+- Reading back the understanding before doing anything.
+- Fast browser sketches, then Eren's eye. Each round moved the design.
+- The whiteboard of coded screenshots: he could see everything and dictate.
+- Text loops (independent proposals → merge → critic). Cheap and sharp;
+  the critic found real holes before any code existed.
+- Verbatim archive plus the ledger: six lost statements were recovered.
+- First-look visual directions built in parallel against one brief.
+
+**What went wrong, and the rule that follows**
+1. *A borrowed look* (the first sketch wore a reference's costume).
+   → References are single hints; a maker's brief names the feelings, never
+   an app to resemble.
+2. *Tool before content* (the workbench was large and heavy; a round of
+   fixes was built for a surface Eren had already left).
+   → Ask first: does he need to look, or to try? Looking is the default and
+   it means the board. Never polish a surface before he has confirmed it.
+3. *Details lost between his words and my summaries.*
+   → Archive, then ledger, before planning (see the round protocol).
+4. *Makers re-solving structure* (directions ran before a shared skeleton).
+   → The shared system is written and built first; themes dress it.
+5. *Too many full prototypes at once.*
+   → Components on a board for logic questions; one merged full prototype
+   for feel.
+6. *A stray stop killed five makers;* their work survived by luck.
+   → Makers write working files early and improve in place ("working
+   first, polish after"). After any interruption: list agents, check files,
+   resume what is still wanted.
+7. *The technical track was silently parked* (speech-to-text waited for
+   recordings; the AI design was forgotten).
+   → A small technical step runs in every stretch, on cheap models.
+8. *Questions piled up* against "one question at a time".
+   → One question in chat; everything else waits in
+   `docs/OPEN_FOR_EREN.md`, shortest first.
+9. *Test controls inside the component* were read as design.
+   → Test controls sit outside, visibly different.
+10. *Noisy commit history* from the commit-on-stop hook during agent runs.
+   → Accept frequent commits on the working branch; mark big steps with a
+   pull request for Eren to review. No version numbers.
+
+## Round protocol
+
+1. **Archive** Eren's message verbatim (`docs/eren/`). Long unbroken text is
+   dictation (expect mis-heard words); text with paragraphs is typed.
+2. **Ledger delta:** itemize it; every item gets a home (decision log, spec,
+   idea pool, open list) before any work starts.
+3. **Plan with a budget line:** what runs, on which model, why, and the
+   ceiling. Say it to Eren.
+4. **Text loop** for anything unclear (thinker → lead merge → critic).
+5. **Build** inside the shared system (one maker per independent piece).
+6. **Lead review** of real frames before Eren sees anything.
+7. **Board** updated; live link only where trying by hand matters.
+8. **Recap:** what was done, what broke, what waits for him (one question
+   in chat, the rest in `docs/OPEN_FOR_EREN.md`).
+
+## Budget rules
+
+- At most **4 Opus runs at the same time** (5 is the hard limit, not used
+  without a reason stated to Eren). Sonnet and Haiku runs are cheap but
+  still listed.
+- Prefer resuming an agent that holds the context over starting a new one.
+- Prefer a text loop over a build; prefer one merged build over several.
+- Every stretch starts with a stated ceiling; work outside the stated plan
+  does not start without Eren.
+- A self-scheduled check exists only while unattended work is running.
+
 ## Checking
 
 - Sketches: rendered in headless Chromium at iPhone size; the lead looks at
