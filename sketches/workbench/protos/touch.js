@@ -370,6 +370,7 @@
         t.querySelector('.tr').textContent = sp.ask; bot.nod();
         const tq = t.querySelector('.tq');
         tq.innerHTML = sp.options.map(([k, l]) => `<button class="ch" data-ch="${k}">${l}</button>`).join('');
+        reveal(t);
         const ch = await new Promise(r => { S.choose = r; });
         if (!ok() || !ch) return;
         S.choose = null; tq.innerHTML = ''; t.querySelector('.tr').textContent = '';
@@ -379,16 +380,17 @@
       for (const [f, fn, n] of plan.changes){
         const e = list.querySelector(`[data-k="${id}"] ` + (f === 'step' ? (n != null ? `.st:nth-child(${n + 1})` : '.st:last-child') : `[data-f="${f}"]`)) || elOf(id);
         await reveal(e); if (!ok()) return;
-        S.botAt = 'visit'; await bot.toEl(e, {side: 'right', scale: .5}); if (!ok()) return;
+        S.botAt = 'visit'; await visit(e); if (!ok()) return;
         fn(); render(); bot.nod();
         const ne = list.querySelector(`[data-k="${id}"] ` + (f === 'step' ? (n != null ? `.st:nth-child(${n + 1})` : '.st:last-child') : `[data-f="${f}"]`));
-        if (ne) ne.classList.add('flash');
+        if (ne) { ne.classList.add('flash'); await wait(340); if (!ok()) return; visit(ne); }
         await wait(560); if (!ok()) return;
       }
       await reveal(t); if (!ok()) return;
       await botSpot(); if (!ok()) return;
       t.querySelector('.tr').textContent = plan.line; bot.nod();
-      await wait(2300); if (!ok()) return;
+      await reveal(t); if (!ok()) return;
+      await wait(2200); if (!ok()) return;
       endTalk(false, plan.after);
     }
     function endTalk(cancel, after){
@@ -408,10 +410,17 @@
       const tg = S.tg, g = S.gen;
       await wait(340); if (tg !== S.tg || g !== S.gen) return;
       if (dayOf(i) !== i.d0) {
-        if (inView(i.id)) { const e = elOf(i.id); if (e) { await bot.toEl(e, {side: 'right', scale: .5}); if (tg !== S.tg || g !== S.gen) return; bot.nod(); await wait(300); } }
+        if (inView(i.id)) { const e = elOf(i.id); if (e) { await visit(e); if (tg !== S.tg || g !== S.gen) return; bot.nod(); await wait(300); } }
         else told(i);
       }
       if (tg === S.tg && g === S.gen && !S.talk) goHome();
+    }
+    // the bot stands just after the thing it changes, never on top of its text
+    function visit(e){
+      const r = OL.rel(root, e), w = root.clientWidth;
+      // a wide thing: sit on its top right corner; a short span: just after its last word
+      if (r.w > w * .6) return bot.to(r.x + r.w - 20, r.y + 2, .5);
+      return bot.to(Math.min(r.x + r.w + 22, w - 24), r.y + r.h / 2, .5);
     }
     function goHome(){ S.botAt = 'home'; bot.state('idle'); bot.home(anchor); }
 
@@ -546,8 +555,9 @@
 @media (hover:hover){.p-touch .acts button:hover{background:var(--fill-3)}}
 
 /* A: times as chips, label column on the left */
-.p-touch .tm{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;margin-top:-4px}
-.p-touch .fl{font-size:13px;font-weight:600;color:var(--fg-3)}
+.p-touch .tm{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start;margin-top:-4px}
+.p-touch .fl{font-size:13px;font-weight:600;color:var(--fg-3);line-height:36px}
+@container (max-width:375px){.p-touch .tm{grid-template-columns:44px minmax(0,1fr)}.p-touch .tm .chip{padding:0 10px;font-size:13px}}
 .p-touch .chips{display:flex;flex-wrap:wrap;gap:6px}
 .p-touch .chip{position:relative;min-height:36px;padding:0 12px;border-radius:18px;background:var(--fill);color:var(--fg-2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;transition:background .2s,color .2s}
 .p-touch .chip::after{content:"";position:absolute;inset:-4px -2px}

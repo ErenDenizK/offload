@@ -61,7 +61,8 @@
   function Lyric(host){
     host.classList.add('ly'); host.innerHTML = '<div class="fl"></div>';
     const fl = host.firstChild; let said = [];
-    const fit = () => { const over = fl.scrollHeight - host.clientHeight; fl.style.transform = over > 0 ? `translateY(${-over}px)` : ''; host.classList.toggle('shift', over > 0); };
+    // offsetHeight, not scrollHeight: the words' entry motion must not count as overflow
+    const fit = () => { const over = fl.offsetHeight - host.clientHeight; fl.style.transform = over > 0 ? `translateY(${-over}px)` : ''; host.classList.toggle('shift', over > 0); };
     const age = () => { const ls = [...fl.children]; ls.forEach((l, n) => { const k = ls.length - 1 - n; l.classList.toggle('cur', !k); l.style.opacity = k ? ([1, .72, .5, .36][k] ?? .26) : ''; }); };
     const word = (w, c) => { const s = el('span', 'w'); s.textContent = w; if (c) s.style.setProperty('--c', `var(--${c})`); return s; };
     return {
@@ -180,7 +181,7 @@
     // the log, grouped by day, newest at the bottom; undo only on the bot's latest action
     const latestUndo = () => [...S.log].reverse().find(e => e.undo && !e.undone);
     function entHTML(e, latest){
-      const ask = e.ask ? `<p class="bl ask">${esc(e.ask)}</p><p class="ans"><span>Sen</span>${esc(e.answer)}</p>` : '';
+      const ask = e.ask ? `<p class="bl ask">${esc(e.ask)}</p><p class="reply"><span>Sen</span>${esc(e.answer)}</p>` : '';
       const did = e.did ? `<div class="did"><p class="lab">${e.did.label}</p><div class="rr">${e.did.rows.map(rowHTML).join('')}</div></div>` : '';
       const tail = e.undone ? '<p class="undone">Geri aldın.</p>' : latest ? '<button class="undo" type="button" data-undo data-pin="undo">Geri al</button>' : '';
       return `<article class="ent${e.undone ? ' was' : ''}" data-pin="entry"><span class="tm">${e.time}</span><p class="q">${quote(e.said)}</p>${ask}<p class="bl">${esc(e.line)}</p>${did}${tail}</article>`;
@@ -228,7 +229,7 @@
         L.rest.append(ask); H.beside(ask, 14); bot.nod(); H.toBottom();
         await wait(380); check(g);
         const box = L.box = el('div', 'askbox', `<div class="opts" data-pin="opts">${OPTS.map(([k, t]) => `<button class="opt" type="button" data-opt="${k}">${t}</button>`).join('')}</div><p class="oh">${H.orSay}</p>`);
-        L.rest.append(box); H.asking(true); H.toBottom();
+        L.rest.append(box); L.toBottom = H.toBottom; H.asking(true); H.toBottom();
         const pick = await new Promise(res => {
           L.choose = k => { L.choose = null; res(k); };
           box.addEventListener('click', ev => { const b = ev.target.closest('[data-opt]'); if (b && L.choose) L.choose(b.dataset.opt); });
@@ -239,7 +240,7 @@
         await wait(320); check(g);
         H.asking(false); ask.classList.remove('big');
         const label = OPTS.find(o => o[0] === pick)[1];
-        await swap(box, el('p', 'ans', `<span>Sen</span>${esc(label)}`)); check(g);
+        await swap(box, el('p', 'reply', `<span>Sen</span>${esc(label)}`)); check(g);
         const p = find('p17'), before = {plan: p.plan, m: p.m}, clash = !!clashAt();
         const plan = pick === 'koy' ? 0 : pick === 'yarin' ? 1 : clash ? 1 : 0;
         e.line = pick === 'koy' ? 'Bugüne 3 saat koydum. Cumaya 11 saat kalıyor.'
@@ -261,8 +262,9 @@
     async function voiceAnswer(L){
       if (!L || !L.choose || L.voicing) return; const g = G.gen; L.voicing = true;
       const host = el('div', 'va'); L.box.append(host);
-      bot.state('listen');
-      await Lyric(host).speak(SCRIPT_YES, {}, () => bot.nod()); if (g !== G.gen) return;
+      bot.state('listen'); L.toBottom();
+      const keep = setInterval(L.toBottom, 250);
+      await Lyric(host).speak(SCRIPT_YES, {}, () => bot.nod()); clearInterval(keep); if (g !== G.gen) return;
       await wait(300); if (L.choose) L.choose('koy');
     }
     function typedAnswer(L, v){
@@ -574,13 +576,14 @@
   // ---------- C: Bas konuş — hold the bot to talk; a compact panel grows from it; tap it to type ----------
   function setupC(C, G){
     const {W, bot, S} = C, q = s => W.querySelector(s);
+    W.classList.add('vc');
     W.insertAdjacentHTML('beforeend', `<section class="cp" data-pin="panel"><header class="cp-head"><p class="cp-hint"></p><button class="demo" type="button">örnek yaz</button></header>
       <div class="cp-log"><div class="log"></div></div>${TX}</section>`);
     const cp = q('.cp'), lg = q('.cp-log'), list = q('.cp-log .log'), hintEl = q('.cp-hint');
     const U = {ph: 'idle', L: null, ctl: null, released: false, spoke: false};
     const P = {down: false};
     const HOLD = 'Bırakınca işlerim. Kaydırırsan iptal.';
-    const hint = t => { hintEl.textContent = t; };
+    const hint = t => { hintEl.textContent = t; cp.classList.toggle('nohint', !t); };
     const bottom = smooth => lg.scrollTo({top: lg.scrollHeight, behavior: smooth && !OL.reduced ? 'smooth' : 'auto'});
     const setMode = m => cp.classList.toggle('talkm', m === 'talk');
     const H = g => ({g, beside: () => {}, toBottom: () => bottom(true), orSay: 'ya da botu basılı tut, söyle',
@@ -631,12 +634,12 @@
       const g = G.gen; U.ph = 'think'; hint('');
       try {
         const apply = await C.answer(U.L, H(g)); C.check(g);
-        U.L = null; U.ph = 'done';
+        U.L = null; U.ph = 'done'; hint('Yerlerine koyuyorum.');
         await wait(1100); C.check(g);
         const top = OL.rel(W, cp).y;
         await C.land(apply, {top: 0, bottom: top - 8}, W.clientHeight - top + 40); C.check(g);
         await wait(1200); C.check(g);
-        await closePanel();
+        await closePanel(); hint('');
       } catch (x) { if (x !== STALE) throw x; }
     }
     function tap(){
@@ -721,7 +724,7 @@
 .p-talk .sec{display:flex;flex-direction:column;gap:8px}
 .p-talk .later{margin-top:12px;gap:6px}
 .p-talk .later .lab{padding:4px 0 2px}
-.p-talk .row.mini{min-height:40px;font-size:14px;background:none}
+.p-talk .row.mini{min-height:40px;font-size:14px;background:none;border-color:transparent}
 .p-talk .row.mini .h{margin-right:2px}
 .p-talk .it .mark,.p-talk .row.shape .mark{cursor:default}
 .p-talk .end{text-align:center;padding-top:20px;color:var(--fg-3);font-size:13px}
@@ -746,8 +749,8 @@
 .p-talk .bl.ask.big{font-size:21px;line-height:1.25;font-weight:700}
 .p-talk .bl.ask small{display:block;margin-top:4px;font-size:14px;font-weight:550;color:var(--fg-2)}
 .p-talk .bl.ask:not(.big) small{display:none}
-.p-talk .ans{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
-.p-talk .ans span{font-size:12px;font-weight:600;color:var(--fg-3)}
+.p-talk .reply{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:650}
+.p-talk .reply span{font-size:12px;font-weight:600;color:var(--fg-3)}
 .p-talk .did{display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .p-talk .rr{display:flex;flex-direction:column;gap:4px}
 .p-talk .r{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;border-radius:10px;background:var(--fill-2);border:1px solid var(--line);font-size:14px;font-weight:600;animation:ol-word .4s var(--ease) both}
@@ -787,7 +790,7 @@
 .p-talk .va{margin-top:4px;--lyh:80px}
 
 /* text field (all variants) and the demo chip that types or speaks for you */
-.p-talk .tx{display:flex;align-items:center;gap:6px}
+.p-talk .tx{display:flex;align-items:center;gap:6px;min-width:0}
 .p-talk .tx input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--fg);font:500 16px var(--ui);padding:0 0 0 20px}
 .p-talk .tx input::placeholder{color:var(--fg-3)}
 .p-talk .tx .send{flex:none;min-height:44px;padding:0 16px;margin-right:9px;border-radius:22px;background:var(--fill-3);font-size:14px;font-weight:650;transition:opacity .2s}
@@ -804,7 +807,6 @@
 .p-talk .sf-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
 .p-talk .sf-log::-webkit-scrollbar{display:none}
 .p-talk .sf-log .log{margin-top:auto}
-.p-talk .sf.typing .sf-log .log{padding-bottom:40px}
 .p-talk .sf-bar{position:relative;flex:none;display:flex;gap:8px;padding:12px 16px 16px}
 .p-talk .sf-bar .demo{position:absolute;left:16px;top:-28px}
 .p-talk .sf:not(.typing) .sf-bar .demo,.p-talk .sf[data-ph="ask"] .sf-bar .demo{opacity:0;pointer-events:none}
@@ -858,7 +860,9 @@
 .p-talk .cp.talkm{height:auto;max-height:46%}
 .p-talk .cp-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 10px 0 16px}
 .p-talk .cp-hint{font-size:12px;font-weight:600;color:var(--fg-3)}
-.p-talk .cp-log{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
+.p-talk .cp.talkm.nohint .cp-head{display:none}
+.p-talk .cp.talkm.nohint .cp-log .log{padding-top:12px}
+.p-talk .cp-log{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px);overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
 .p-talk .cp-log::-webkit-scrollbar{display:none}
 .p-talk .cp-log .log{margin-top:auto;padding-right:16px}
 .p-talk .cp .dh{padding-left:16px}
@@ -868,6 +872,7 @@
 .p-talk .cp .tx{flex:none;height:52px;margin:4px 10px 10px;border-radius:26px;background:var(--fill);border:1px solid var(--line)}
 .p-talk .cp.talkm .log > :not(.live),.p-talk .cp.talkm .tx,.p-talk .cp.talkm .demo{display:none}
 .p-talk .cp.talkm .ent.live{padding-bottom:12px}
+.p-talk .tk.vc .toast{top:16px;bottom:auto}
 `,
     variants: [{
       id: 'a',

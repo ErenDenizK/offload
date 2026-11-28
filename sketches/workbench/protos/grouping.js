@@ -98,7 +98,7 @@
     if (k === 'part') return `<div class="it row part${c}" data-id="${e.key}">${markBtn(e.key, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span><span class="m">${dayWord(e.d)} ${e.part} saat</span></button></div>`;
     if (k === 'row') return `<div class="it row${c}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="h">${i.h}</span><span class="t">${esc(i.t)}</span>${i.m ? `<span class="m">${esc(i.m)}</span>` : ''}</button></div>`;
     if (k === 'card'){
-      const meta = [i.due === e.d ? (i.m || 'bugün teslim') : i.due != null ? `teslim ${WD[i.due]}` : i.m, i.subs.length && `${i.subs.length} adım`].filter(Boolean).join(' · ');
+      const meta = [i.due === e.d ? (e.d === 0 ? i.m || 'bugün teslim' : 'teslim günü') : i.due != null ? `teslim ${WD[i.due]}` : i.m, i.subs.length && `${i.subs.length} adım`].filter(Boolean).join(' · ');
       return `<div class="it card${c}" data-id="${i.id}">${markBtn(i.id, i)}<button class="body" data-open="${i.id}"><span class="t">${esc(i.t)}</span>${meta ? `<span class="m">${esc(meta)}</span>` : ''}</button></div>`;
     }
     return pillOf(S, e);
@@ -172,10 +172,15 @@
       fresh: new Set(), hold: new Set(), tops: {}};
     const cur = () => { const v = wrap.querySelectorAll('.vw:not(.leaving)'); return v[v.length - 1]; };
     S.$ = sel => cur().querySelector(sel) || chrome.querySelector(sel);
-    S.$$ = sel => [...cur().querySelectorAll(sel), ...chrome.querySelectorAll(sel), ...root.querySelectorAll(`:scope > .sheet ${sel}`)];
+    S.$$ = sel => [...cur().querySelectorAll(sel), ...chrome.querySelectorAll(sel), ...root.querySelectorAll(sel.split(',').map(x => `:scope > .sheet ${x}`).join(','))];
     S.cls = (id, key) => (S.hold.has(id) ? ' arriving' : '') + (S.fresh.has(id) || (key && S.fresh.has(key)) ? ' landed' : '');
     S.chk = g => { if (g !== S.gen) throw STALE; };
     const home = () => bot.home(chrome.querySelector('.bot-home'));
+    // the bot's short line at the bottom; with a bar (nav, tray) it sits just above it, over the bot
+    S.say = text => {
+      const b = bot.say(text, {at: 'bottom', ms: 2600}), bar = chrome.firstElementChild;
+      if (bar && V.lift) { b.style.bottom = (bar.offsetHeight + 10) + 'px'; b.style.right = '18px'; }
+    };
 
     // re-render; group heights animate from where they were (no abrupt jumps), views slide or fade
     S.paint = (o = {}) => {
@@ -292,7 +297,7 @@
         S.M.arriving.add(i.id); S.paint();
         await V.place(S, i, a, g); S.chk(g);
         S.busy = false; S.paint();
-        bot.say(line, {at: 'bottom', ms: 2600});
+        S.say(line);
       } catch (x) { if (x !== STALE) throw x; }
     };
 
@@ -349,13 +354,13 @@
         await stage.heard(fresh, D.WHEN, "Tamam, beşi de bende. Sticker'a acele koymadım."); S.chk(g);
         await wait(2200); S.chk(g);
         S.M.items.push(...fresh); fresh.forEach(i => S.M.arriving.add(i.id));
-        V.home(S); S.tops = {}; S.paint();
+        V.home(S); S.tops = {}; wrap.querySelectorAll('[data-sc]').forEach(e => { e.scrollTop = 0; }); S.paint();
         await stage.close(); S.chk(g);
         await V.tour(S, g); S.chk(g);
         const sc = cur().querySelector('[data-sc]');
-        if (sc && sc.scrollTop > 0) { sc.scrollTo({top: 0, behavior: OL.reduced ? 'auto' : 'smooth'}); await wait(520); S.chk(g); }
+        if (sc && sc.scrollTop > 0) { sc.scrollTo({top: 0, behavior: OL.reduced ? 'auto' : 'smooth'}); await wait(620); S.chk(g); sc.scrollTop = 0; }
         S.busy = false; S.paint(); await wait(650); S.chk(g);
-        bot.say('Hepsi yerinde.', {at: 'bottom', ms: 2600});
+        S.say('Hepsi yerinde.');
       } catch (x) { if (x !== STALE) throw x; }
     }
     bot.el.addEventListener('click', () => {
@@ -378,6 +383,7 @@
       S.gen++;
       root.querySelectorAll('.sheet,.sheet-scrim').forEach(e => e.remove());
       Object.assign(S, {M: Model(S.load), ui: V.ui(), busy: false, sheet: null, dumped: false, tops: {}});
+      wrap.querySelectorAll('[data-sc]').forEach(e => { e.scrollTop = 0; });
       S.fresh.clear(); S.hold.clear();
       stage.el.classList.remove('on'); stage.el.hidden = true;
       bot.state('idle'); bot.hush(); S.paint();
@@ -397,6 +403,7 @@
     ['Çarşamba', '25 Kasım', [['Calculus alıştırmaları', 'sage', 'due']]]
   ];
   const A = {
+    lift: true,
     ui: () => ({tab: 'today', day: null, from: 'today', more: {}, rail: {}}),
     home: S => { S.ui.tab = 'today'; S.ui.day = null; },
     view(S){
@@ -517,6 +524,7 @@
     return {start, evs: busy.concat(sug).sort((a, b) => a.s - b.s), tray};
   }
   const B = {
+    lift: true,
     ui: () => ({d: 0, tray: false, more: {}}),
     home: S => { S.ui.d = 0; S.ui.tray = false; },
     view(S){
@@ -537,17 +545,17 @@
       const M = S.M, out = [], END = 24 * 60, groups = [];
       for (const e of T.evs){ const g = groups[groups.length - 1]; if (g && e.s < g.e) { g.list.push(e); g.e = Math.max(g.e, e.e); } else groups.push({s: e.s, e: e.e, list: [e]}); }
       let c = T.start, gapPin = true;
-      const seg = (k, tm, body, x = '') => `<div class="gb-seg k-${k}"${x}><span class="tm">${tm}</span><i class="dot"></i><div class="cnt">${body}</div></div>`;
+      const seg = (k, tm, body, x = '') => `<div class="gb-seg s-${k}"${x}><span class="tm">${tm}</span><i class="dot"></i><div class="cnt">${body}</div></div>`;
       const gap = (a, b) => { const p = gapPin ? ' data-pin="gap"' : ''; gapPin = false; return seg('gap', '', `<span${p}>boş · ${dur(b - a)}</span>`); };
       if (d === 0) out.push(seg('now', fmt(NOW), '<span class="gb-nowl"></span><span>şimdi</span>', ' data-pin="now"'));
       for (const g of groups){
-        if (g.s - c >= 20) out.push(gap(c, g.s));
+        if (g.s - c >= 30) out.push(gap(c, g.s));
         const clash = g.list.length > 1;
         const h = Math.round(Math.max(52, Math.min(110, (g.e - g.s) * .5)));
         out.push(seg(clash ? 'grp' : g.list[0].k, fmt(g.s), `<div class="gb-grp"${clash ? ' data-pin="clash"' : ''} style="--h:${h}px">${g.list.map(e => B.ev(S, e, clash)).join('')}</div>`));
         c = Math.max(c, g.e);
       }
-      if (END - c >= 20) out.push(gap(c, END));
+      if (END - c >= 30) out.push(gap(c, END));
       const ahead = M.deadlines().filter(i => i.due > d && !i.done), days = [...new Set(ahead.map(i => i.due))];
       const marks = days.length ? `<button class="gb-marks" data-marks aria-label="Teslimler">${days.slice(0, 4).map(x => `<span class="gb-mk"><i class="tag k-due" style="--c:var(--fg-2)"></i>${OL.SHORT[x]} →</span>`).join('')}${days.length > 4 ? `<span class="gb-mk">+${days.length - 4}</span>` : ''}</button>` : '';
       out.push(seg('end', '24:00', `<span class="gb-endt">gün biter</span>${marks}`, ` data-g="marks"${marks ? ' data-pin="marks"' : ''}`));
@@ -561,7 +569,7 @@
       }
       const en = e.x, i = en.i;
       if (en.done) return doneOf(S, en);
-      const m = e.k === 'sug' ? `öneri · ${span}${i.due === en.d && en.d === 0 && i.m ? ' · teslim ' + i.m.replace('bu gece ', '') : ''}` : [i.h, i.m].filter(Boolean).join(' · ');
+      const m = e.k === 'sug' ? `öneri · ${span}${i.due === en.d ? (en.d === 0 && i.m ? ' · teslim ' + i.m.replace('bu gece ', '') : ' · teslim günü') : ''}` : [i.h, i.m].filter(Boolean).join(' · ');
       return `<div class="it gb-ev ${e.k}${S.cls(i.id, en.key)}" data-id="${en.key}"${e.k === 'sug' ? ' data-pin="sugg"' : ''}>${markBtn(en.key, i)}<button class="body gb-b" data-open="${i.id}"><span class="t">${esc(i.t)}${e.k === 'sug' && en.part ? ` · ${en.part} saat` : ''}</span><span class="m">${esc(m)}</span></button></div>`;
     },
     chrome(S){
@@ -629,8 +637,8 @@
         const dl = M.deadlines().find(i => i.area === a && !i.done);
         const any = M.live().some(i => !isFixed(i) && i.area === a);
         const li = today.slice(0, 2).map(e => `<span class="gc-li">${OL.tag(e.i)}<span>${esc(e.i.t)}${e.part ? ` · ${e.part} saat` : ''}</span></span>`).join('');
-        return `<button class="gc-card${any ? '' : ' arriving'}" data-area="${a}" data-pin="card"><span class="gc-top"><span class="gc-name">${a}</span><span class="gc-n">${open.length ? `${num(open.length)} şey` : 'bitti'}</span></span>
-          <span class="gc-list">${li || '<span class="gc-li none">Bugün bir şey yok</span>'}${today.length > 2 ? `<span class="gc-li more">+${today.length - 2} bugün</span>` : ''}</span>${dl ? `<span class="gc-chip" data-pin="chip">${OL.tag(dl)}<span>${cd(dl.due)}</span></span>` : ''}</button>`;
+        return `<button class="gc-card${any ? '' : ' arriving'}" data-area="${a}" data-pin="card"><span class="gc-top"><span class="gc-name">${a}</span><span class="gc-n">${open.length ? num(open.length) : 'bitti'}</span></span>
+          <span class="gc-list">${li || '<span class="gc-li none">Bugün bir şey yok</span>'}${today.length > 2 ? `<span class="gc-li more">+${today.length - 2} bugün</span>` : ''}</span>${dl ? `<span class="gc-chip" data-pin="chip">${OL.tag(dl)}<span>${dl.due ? `${OL.SHORT[dl.due]} · ${dl.due} gün` : 'Bugün'}</span></span>` : ''}</button>`;
       }).join('');
     },
     area(S, a){
@@ -704,6 +712,7 @@
 .p-grouping .gq-none{color:var(--fg-3);font-size:14px;padding-block:4px}
 .p-grouping .gq-end{text-align:center;color:var(--fg-3);font-size:13px;padding:24px 18px 0}
 .p-grouping .gq-tog{min-height:44px;margin:-12px -10px;padding:0 10px;font-size:12px;font-weight:650;color:var(--fg-2)}
+.p-grouping .pill .body{align-items:stretch}
 .p-grouping .gq-more{width:100%;min-height:44px;border-radius:14px;border:1px dashed var(--line-2);color:var(--fg-2);font-size:14px;font-weight:600;text-align:center;padding:0 12px}
 .p-grouping .pills .gq-more{min-height:46px}
 @media (hover:hover){.p-grouping .gq-more:hover,.p-grouping .gq-sum:hover,.p-grouping .gq-dl:hover,.p-grouping .gq-wk:hover{background:var(--fill-2)}}
@@ -745,7 +754,8 @@
 .p-grouping .gq-dn{font-size:15px;font-weight:650}
 .p-grouping .gq-ld{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;font-weight:600;color:var(--fg-2);white-space:nowrap;overflow:hidden}
 .p-grouping .gq-ld .tag,.p-grouping .gq-wm .tag{width:8px;height:8px;display:inline-block}
-.p-grouping .gq-strip{position:relative;display:block;height:8px;border-radius:4px;background:var(--fill)}
+.p-grouping .gq-strip{position:relative;display:block;height:8px}
+.p-grouping .gq-strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-2)}
 .p-grouping .gq-strip i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--fg-3)}
 .p-grouping .gq-strip b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--fg)}
 .p-grouping .gq-wk{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 2px 14px;border-top:1px solid var(--line);border-radius:0}
@@ -770,15 +780,15 @@
 @container (max-width:370px){.p-grouping .gq-tabs button{padding:0 13px}.p-grouping .gq-dl{grid-template-columns:88px 64px minmax(0,1fr) 12px}}
 
 /* B: header, switcher, timeline, tray */
-.p-grouping .gb-head{flex:none;display:flex;flex-direction:column;padding-top:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.p-grouping .gb-head{flex:none;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .p-grouping .gb-top{display:flex;align-items:center;gap:12px;min-height:44px}
 .p-grouping .gb-date{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-grouping .gb-sw{display:flex;gap:8px}
 .p-grouping .gb-arr{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;text-align:center;font-size:22px;line-height:1;color:var(--fg)}
 .p-grouping .gb-arr.off{background:none}
-.p-grouping .gb-head h1{margin-top:8px;font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.p-grouping .gb-head h1{margin-top:4px;font-size:26px;line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .p-grouping .gb-sub{margin-top:6px;color:var(--fg-2);font-size:15px}
-.p-grouping .gb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.p-grouping .gb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .p-grouping .gb-chip{min-height:36px;padding:0 14px;border-radius:18px;background:var(--fill);border:1px solid var(--line);font-size:13px;font-weight:650;color:var(--fg-2)}
 .p-grouping .gb-sc{padding-top:12px}
 .p-grouping .gb-tl{position:relative;padding:0 18px;display:flex;flex-direction:column;gap:8px}
@@ -787,15 +797,15 @@
 .p-grouping .gb-seg .tm{padding-top:4px;text-align:right;font-size:12px;font-weight:700;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .p-grouping .gb-seg .dot{justify-self:center;margin-top:9px;width:7px;height:7px;border-radius:2px;background:var(--fg-3)}
 .p-grouping .gb-seg .cnt{min-width:0;padding-left:8px}
-.p-grouping .k-now .tm{color:var(--fg)}
-.p-grouping .k-now .dot{background:var(--fg);border-radius:50%;width:9px;height:9px;margin-top:8px}
-.p-grouping .k-now .cnt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:700;color:var(--fg)}
+.p-grouping .s-now .tm{color:var(--fg)}
+.p-grouping .s-now .dot{background:var(--fg);border-radius:50%;width:9px;height:9px;margin-top:8px}
+.p-grouping .s-now .cnt{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;font-weight:700;color:var(--fg)}
 .p-grouping .gb-nowl{flex:1;height:1px;background:var(--fg-3);order:2}
-.p-grouping .k-gap{min-height:28px}
-.p-grouping .k-gap .dot{width:1px;height:28px;margin-top:0;border-radius:0;background:var(--ink);border-left:1px dashed var(--fg-3)}
-.p-grouping .k-gap .cnt{padding-top:5px;font-size:13px;color:var(--fg-3);font-weight:500}
-.p-grouping .k-end .dot{border-radius:50%;background:var(--ink);border:1px solid var(--fg-3)}
-.p-grouping .k-end .cnt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p-grouping .s-gap{min-height:28px}
+.p-grouping .s-gap .dot{width:1px;height:28px;margin-top:0;border-radius:0;background:var(--ink);border-left:1px dashed var(--fg-3)}
+.p-grouping .s-gap .cnt{padding-top:5px;font-size:13px;color:var(--fg-3);font-weight:500}
+.p-grouping .s-end .dot{border-radius:50%;background:var(--ink);border:1px solid var(--fg-3)}
+.p-grouping .s-end .cnt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .p-grouping .gb-endt{padding-top:4px;font-size:13px;color:var(--fg-3)}
 .p-grouping .gb-marks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-height:44px;margin-top:-10px;padding-top:8px;border-radius:12px}
 .p-grouping .gb-mk{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--fg-2)}
@@ -819,7 +829,7 @@
 .p-grouping .gb-n{font-size:12px;font-weight:700;color:var(--fg-2)}
 .p-grouping .gb-names{font-size:14px;font-weight:600;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-grouping .gb-tp{max-height:min(46vh,300px);overflow-y:auto;padding:0 8px 8px;scrollbar-width:none}
-.p-grouping .gb-tp .pills{gap:6px}
+.p-grouping .gb-tp .pills{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* C: shape line, area cards, area view */
 .p-grouping .gc-shape{gap:0}
