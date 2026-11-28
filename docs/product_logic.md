@@ -1,5 +1,10 @@
 # Offload — Product logic (draft 1)
 
+> **Superseded in part (2026-11-28 night).** P3's separate "Whenever" home and
+> P5's row of direct action buttons were overturned by Eren (decision log
+> §20, §22). The current structure is `sketches/iskelet/SPEC.md`; spread work
+> follows `docs/spread_work_model.md`. P1, P2, P4 (tap opens), P6–P9 stand.
+
 Status: the lead's proposal after sketch rounds 1–3. Nothing here is decided
 until Eren says so. It exists to find every logical gap early and to squeeze
 the answers into a few principles. Minimalism here means arranging everything

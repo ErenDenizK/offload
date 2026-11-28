@@ -200,6 +200,7 @@
 .o-sharebar-cell.is-done>i>em{color:var(--o-ink)}
 .o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px var(--o-fg-2)}
 .o-sharebar-cell>u{text-decoration:none;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-3);white-space:nowrap;overflow:hidden}
+.o-sharebar-cell.is-today{min-width:36px}
 .o-sharebar-cell.is-today>u{color:var(--o-fg)}
 .o-sharebar-end{flex:none;width:26px;display:flex;flex-direction:column;gap:5px;align-items:center}
 .o-sharebar-end>i{width:1.5px;height:24px;background:var(--o-fg-3)}
@@ -217,7 +218,6 @@
 .o-pop-botslot{display:block;width:calc(var(--o-bot-size) * .72);height:calc(var(--o-bot-size) * .72)}
 .o-pop-talk-body{display:flex;flex-direction:column;gap:calc(var(--o-u) * 3);min-width:0;padding-top:4px}
 .o-say{font-size:var(--o-fs-title);line-height:1.32;font-weight:var(--o-fw-strong);color:var(--o-fg);min-height:1.32em;text-wrap:pretty}
-.o-say .o-word{display:inline-block;margin-right:.26em}
 .o-menu{display:flex;flex-direction:column;gap:2px;max-width:300px;width:100%}
 .o-menu:empty{display:none}
 .o-menu-part,.o-menu-head{display:flex;align-items:center;width:100%;min-height:48px;padding:0 18px;background:var(--o-surface-3);border-radius:var(--o-r-join);
@@ -249,7 +249,6 @@
   transition:font-size var(--o-d-pop) var(--o-e-move),color var(--o-d-pop),opacity var(--o-d-pop);overflow-wrap:anywhere}
 .o-lyric-line.is-current{font-size:var(--o-fs-lyric);color:var(--o-fg-2)}
 .o-word{display:inline-block}
-.o-lyric-line .o-word,.o-ex-said .o-word{margin-right:.26em}
 .o-block{padding-bottom:.07em;background:linear-gradient(var(--o-c,var(--o-fg)),var(--o-c,var(--o-fg))) 0 100%/0% var(--o-hl-h) no-repeat;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--o-d-stack) var(--o-e-move)}
 .o-block .o-word{transition:color var(--o-d-stack)}
@@ -400,8 +399,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     L.push(T('donem', 'Dönem projesi', {kind: 'spread', c: 'sky', due: {d: 6, at: '17:00'}, pin: true,
       steps: [step('Literatür özeti'), step('Veri temizliği'), step('Sunum taslağı')],
       spread: {total: 20, done: 6, logged: 0, today: 3, plan: {0: 3, 1: 4, 2: 2, 3: 2, 4: 3}},
-      info: {what: 'Programlamaya giriş dersinin dönem projesi. Üç adımı var, teslimi Cuma 17:00.',
-        why: 'Bugün akşama kadar boşsun, bu yüzden en büyük paylardan biri bugünde.'}}));
+      info: {what: 'Programlamaya giriş dersinin dönem projesi.',
+        why: 'Bugün akşama kadar boşsun.'}}));
     L.push(T('dus', 'Duş', {c: 'sky', group: 'Ev', plan: 0, info: {what: 'Kısa bir duş.', why: 'Dün akşam “yarın duş alayım” dedin.'}}));
     L.push(T('masa', 'Masayı topla', {c: 'sand', group: 'Ev', plan: 0, info: {what: 'Çalışma masası, kâğıtlar ve bardaklar.', why: 'Dün akşam “masayı toplarım” dedin.'}}));
     if (P) L.push(T('camasir', 'Çamaşır', {c: 'sand', group: 'Ev', plan: 0, info: {what: 'Bir makine çamaşır, sonra asmak.', why: 'Sepet doldu, perşembe söylemiştin.'}}));
@@ -751,7 +750,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const n = kids.length;
       kids.forEach((k, i) => {
         const r = c.rel(k);
-        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.94)`, opacity: .9, offset: .75}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.92)`, opacity: 0}],
+        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.95)`, opacity: .25, offset: .7}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.92)`, opacity: 0}],
           {duration: d, delay: Math.min(n - 1 - i, 5) * 22, easing: c.ease('move'), fill: 'forwards'});
       });
       return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: d + Math.min(n - 1, 5) * 22, easing: c.ease('move'), fill: 'forwards'}));
@@ -1330,12 +1329,18 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const card = pop.querySelector('.o-pop-card'), from = rel(src);
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
-      hook('pop', card, from, true);
-      await W(ctx.dur('pop') * .35);
+      S.botInPop = false;
+      const grow = hook('pop', card, from, true);
+      // make room for the bot's line and menu: the opened thing scrolls up a little when it is tall
+      const items = menuFor(e).length, talk = pop.querySelector('.o-pop-talk');
+      const need = talk.offsetTop + 64 + items * 50 + 44 - pop.clientHeight;
+      if (need > 0) { await grow; if (g !== S.gen) return; pop.scrollTo({top: need, behavior: ctx.reduced ? 'auto' : 'smooth'}); await waitScroll(pop); }
+      else await W(ctx.dur('pop') * .35);
       if (g !== S.gen) return;
       botSet('speak');
       await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
       if (g !== S.gen) return;
+      S.botInPop = true;
       await say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e));
       if (g !== S.gen) return;
       botSet('idle');
@@ -1343,7 +1348,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     }
     async function closePop() {
       if ((S.scene !== 'pop' && S.scene !== 'past') || S.closing) return;
-      S.closing = true;
+      S.closing = true; S.botInPop = false;
       ++S.gen;
       MENU = null;
       const card = pop.querySelector('.o-pop-card'), key = S.popKey, talk = pop.querySelector('.o-pop-talk');
@@ -1359,7 +1364,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
       S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false;
     }
-    pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
+    pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
 
     // a choice was made in the opened thing
     async function perform(id) {
@@ -1513,7 +1518,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const from = S.scene === 'pop' ? 'pop' : 'home';
       if (S.scene === 'past') return;
       ++S.gen;
-      ST.under = from; ST.ctx = ctxEntry || null;
+      ST.under = from; ST.ctx = ctxEntry || null; S.botInPop = false;
       resetStage(); hushFloat();
       if (from === 'pop' && MENU) MENU.busy = true;
       S.scene = 'stage'; R.dataset.scene = 'stage';
@@ -1664,7 +1669,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (ST.phase !== 'type') return;
       clearInterval(ST.demoT);
       const text = scriptFor().join(' ');
-      let n = 0; typeIn.value = ''; ST.typed = '';
+      let n = 0; typeIn.value = ''; ST.typed = ''; ST.caught = new Set();
       ST.demoT = setInterval(() => {
         if (ST.phase !== 'type') return clearInterval(ST.demoT);
         typeIn.value = text.slice(0, ++n);
@@ -1831,7 +1836,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const p = hook('sceneChange', 'stage', to, layers());
       if (to === 'pop') {
         const sl = pop.querySelector('.o-pop-botslot');
-        if (sl) botTo(slotPt(sl));
+        if (sl) botTo(slotPt(sl)).then(() => { if (S.scene === 'pop') S.botInPop = true; });
         await p;
         if (MENU) MENU.busy = false;
         if (res && res.ctxAction) { await W(120); await perform(res.ctxAction); }
@@ -1859,10 +1864,10 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const key = op.type === 'add' ? op.t.id : op.id;
       return model(list, S.shape).where.get(key) || null;
     }
-    function waitScroll() {
+    function waitScroll(el = home) {
       return new Promise(res => {
         let last = -1, still = 0, n = 0;
-        const tick = () => { const y = home.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50 || S.rush) res(); else requestAnimationFrame(tick); };
+        const tick = () => { const y = el.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50 || S.rush) res(); else requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
       });
     }
@@ -1981,7 +1986,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         case 'aid': {
           const k = aidEl.dataset.kind;
           if (k === 'talk') speakScript(scriptFor());
-          else if (k === 'type') demoType();
+          else if (k === 'type') { demoType(); try { typeIn.focus({preventScroll: true}); } catch (e) { /* ignore */ } }
           else if (k === 'answer') answerBySpeech();
           break;
         }
@@ -2092,7 +2097,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
 .o-stack-inner{padding-left:8px}
-.o-mark-dot{width:15px;height:15px}
+.o-mark .o-mark-dot{width:15px;height:15px}
 @media (hover:hover){.o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px rgba(255,255,255,.05)}
   .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
   .o-menu-part:hover:not(:disabled){background:#323337}}

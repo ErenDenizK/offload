@@ -482,3 +482,30 @@ Raw text: `docs/eren/2026-11-28_dictation_6_orchestration_and_checks.md`.
   stay a to-do. An old idea: fixed things shown faint behind, own things in
   front; Eren had not accepted it for fear of confusion. To be thought
   through as its own question.
+
+### 27. After the first ledger audit (2026-11-28)
+
+`docs/eren/LEDGER.md` itemized 273 statements; 6 had no trace and several had
+weak ones. Recovered here:
+
+- **Rule — Eren's messages are speech-to-text.** They contain mis-heard
+  words ("sunum" for "Su'nun", "kill" for "Kil"); read for meaning, note
+  the reading, and ask once when a clause cannot be recovered.
+- **Kept — Eren liked the bot's screen (the dictation stage) from the start**
+  (M3). It has survived every round.
+- **Principle — big and small together:** the app must work both as what the
+  eye takes in at once from top to bottom, and as many small interactions
+  that each add feeling (M3).
+- **Clarified — the stepwise "seçim dialı" (M7) was not dropped:** it became
+  the choice menu that opens step by step inside one bubble (SPEC).
+- **Clarified — the bot's home at the bottom right of the home screen
+  stays** (it is from Eren's own sketch). His objection (D2) was to the bot
+  being fixed on a talk control while he speaks; on the stage it travels.
+- **Recorded — commits:** Eren thinks of commits as shared work between him
+  and Claude, with a standard convention, and pull requests for big steps.
+- **Open — one clause of dictation 5 could not be read** ("ikisi videolar
+  artık gelecek sürümde"); to ask once.
+- **Parked ideas now have a home:** `docs/idea_pool.md`.
+- **Corrected — product_logic.md** now says which of its principles were
+  overturned.
+- **Still owed — the morning report** for the overnight work.

@@ -48,8 +48,8 @@
     L.push(T('donem', 'Dönem projesi', {kind: 'spread', c: 'sky', due: {d: 6, at: '17:00'}, pin: true,
       steps: [step('Literatür özeti'), step('Veri temizliği'), step('Sunum taslağı')],
       spread: {total: 20, done: 6, logged: 0, today: 3, plan: {0: 3, 1: 4, 2: 2, 3: 2, 4: 3}},
-      info: {what: 'Programlamaya giriş dersinin dönem projesi. Üç adımı var, teslimi Cuma 17:00.',
-        why: 'Bugün akşama kadar boşsun, bu yüzden en büyük paylardan biri bugünde.'}}));
+      info: {what: 'Programlamaya giriş dersinin dönem projesi.',
+        why: 'Bugün akşama kadar boşsun.'}}));
     L.push(T('dus', 'Duş', {c: 'sky', group: 'Ev', plan: 0, info: {what: 'Kısa bir duş.', why: 'Dün akşam “yarın duş alayım” dedin.'}}));
     L.push(T('masa', 'Masayı topla', {c: 'sand', group: 'Ev', plan: 0, info: {what: 'Çalışma masası, kâğıtlar ve bardaklar.', why: 'Dün akşam “masayı toplarım” dedin.'}}));
     if (P) L.push(T('camasir', 'Çamaşır', {c: 'sand', group: 'Ev', plan: 0, info: {what: 'Bir makine çamaşır, sonra asmak.', why: 'Sepet doldu, perşembe söylemiştin.'}}));
@@ -399,7 +399,7 @@
       const n = kids.length;
       kids.forEach((k, i) => {
         const r = c.rel(k);
-        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.94)`, opacity: .9, offset: .75}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.92)`, opacity: 0}],
+        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.95)`, opacity: .25, offset: .7}, {transform: `translate(0px,${tr.y + 6 - r.y}px) scale(.92)`, opacity: 0}],
           {duration: d, delay: Math.min(n - 1 - i, 5) * 22, easing: c.ease('move'), fill: 'forwards'});
       });
       return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: d + Math.min(n - 1, 5) * 22, easing: c.ease('move'), fill: 'forwards'}));
@@ -978,12 +978,18 @@
       const card = pop.querySelector('.o-pop-card'), from = rel(src);
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
-      hook('pop', card, from, true);
-      await W(ctx.dur('pop') * .35);
+      S.botInPop = false;
+      const grow = hook('pop', card, from, true);
+      // make room for the bot's line and menu: the opened thing scrolls up a little when it is tall
+      const items = menuFor(e).length, talk = pop.querySelector('.o-pop-talk');
+      const need = talk.offsetTop + 64 + items * 50 + 44 - pop.clientHeight;
+      if (need > 0) { await grow; if (g !== S.gen) return; pop.scrollTo({top: need, behavior: ctx.reduced ? 'auto' : 'smooth'}); await waitScroll(pop); }
+      else await W(ctx.dur('pop') * .35);
       if (g !== S.gen) return;
       botSet('speak');
       await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
       if (g !== S.gen) return;
+      S.botInPop = true;
       await say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e));
       if (g !== S.gen) return;
       botSet('idle');
@@ -991,7 +997,7 @@
     }
     async function closePop() {
       if ((S.scene !== 'pop' && S.scene !== 'past') || S.closing) return;
-      S.closing = true;
+      S.closing = true; S.botInPop = false;
       ++S.gen;
       MENU = null;
       const card = pop.querySelector('.o-pop-card'), key = S.popKey, talk = pop.querySelector('.o-pop-talk');
@@ -1007,7 +1013,7 @@
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
       S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false;
     }
-    pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
+    pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
 
     // a choice was made in the opened thing
     async function perform(id) {
@@ -1161,7 +1167,7 @@
       const from = S.scene === 'pop' ? 'pop' : 'home';
       if (S.scene === 'past') return;
       ++S.gen;
-      ST.under = from; ST.ctx = ctxEntry || null;
+      ST.under = from; ST.ctx = ctxEntry || null; S.botInPop = false;
       resetStage(); hushFloat();
       if (from === 'pop' && MENU) MENU.busy = true;
       S.scene = 'stage'; R.dataset.scene = 'stage';
@@ -1312,7 +1318,7 @@
       if (ST.phase !== 'type') return;
       clearInterval(ST.demoT);
       const text = scriptFor().join(' ');
-      let n = 0; typeIn.value = ''; ST.typed = '';
+      let n = 0; typeIn.value = ''; ST.typed = ''; ST.caught = new Set();
       ST.demoT = setInterval(() => {
         if (ST.phase !== 'type') return clearInterval(ST.demoT);
         typeIn.value = text.slice(0, ++n);
@@ -1479,7 +1485,7 @@
       const p = hook('sceneChange', 'stage', to, layers());
       if (to === 'pop') {
         const sl = pop.querySelector('.o-pop-botslot');
-        if (sl) botTo(slotPt(sl));
+        if (sl) botTo(slotPt(sl)).then(() => { if (S.scene === 'pop') S.botInPop = true; });
         await p;
         if (MENU) MENU.busy = false;
         if (res && res.ctxAction) { await W(120); await perform(res.ctxAction); }
@@ -1507,10 +1513,10 @@
       const key = op.type === 'add' ? op.t.id : op.id;
       return model(list, S.shape).where.get(key) || null;
     }
-    function waitScroll() {
+    function waitScroll(el = home) {
       return new Promise(res => {
         let last = -1, still = 0, n = 0;
-        const tick = () => { const y = home.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50 || S.rush) res(); else requestAnimationFrame(tick); };
+        const tick = () => { const y = el.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50 || S.rush) res(); else requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
       });
     }
@@ -1629,7 +1635,7 @@
         case 'aid': {
           const k = aidEl.dataset.kind;
           if (k === 'talk') speakScript(scriptFor());
-          else if (k === 'type') demoType();
+          else if (k === 'type') { demoType(); try { typeIn.focus({preventScroll: true}); } catch (e) { /* ignore */ } }
           else if (k === 'answer') answerBySpeech();
           break;
         }

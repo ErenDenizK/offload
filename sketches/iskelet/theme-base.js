@@ -44,7 +44,7 @@
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
 .o-stack-inner{padding-left:8px}
-.o-mark-dot{width:15px;height:15px}
+.o-mark .o-mark-dot{width:15px;height:15px}
 @media (hover:hover){.o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px rgba(255,255,255,.05)}
   .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
   .o-menu-part:hover:not(:disabled){background:#323337}}

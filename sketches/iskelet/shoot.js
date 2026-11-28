@@ -99,7 +99,7 @@ async function phoneFlows(browser) {
   await click(page, '.o-pop .o-menu-part[data-i="2"]'); await sleep(900);
   // a work with steps, due tonight
   await click(page, '[data-k="share:fizik"] .o-thing-body'); await sleep(1500); await shot('23-pop-steps');
-  await click(page, '.o-scrim'); await sleep(100); await click(page, '.o-scrim').catch(() => {}); await sleep(700);
+  await page.mouse.click(30, 40); await sleep(80); await page.mouse.click(30, 40); await sleep(700);
   // the passed deadline
   await click(page, '[data-k="burs"] .o-thing-body'); await sleep(1500); await shot('24-pop-passed');
   await page.keyboard.press('Escape'); await sleep(700);
