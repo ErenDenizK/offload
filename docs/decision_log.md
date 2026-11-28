@@ -273,3 +273,42 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
 - **Decided — components can be judged piece by piece on a board,** not only
   inside a full app screen. Spread-out work (today's share vs the whole) is
   the first such board, with 3–5 directions.
+
+### 20. Whiteboard dictation 1 (2026-11-28)
+
+Kept:
+- **Decided — the top of every screen keeps empty space;** no screen starts
+  with text at the very top. The space gains meaning once the background is
+  designed.
+- **Liked — "the shape of the day" as a piece.** Its place is open (above the
+  things, inside the overview, or elsewhere).
+- **Liked — a full, dense home in one flow** (like GA1), no tabs.
+- **Decided — related small things form a smart stack on the home,** like
+  several notifications collapsed into one: one line with a title ("Ev"),
+  tap to expand in place. Multi-step work expands the same way.
+- **Decided — a thing opens in place as a pop with a blurred background.**
+- **Decided — no action buttons in the opened thing.** Choices come as the
+  bot's conversational question menu, opening step by step (e.g. Ertele →
+  Yarın / Bir gün seç / Sonra). One can always answer by talking or typing
+  instead of choosing.
+- **Direction — "open and say":** open a thing, the bot comes beside it, then
+  talk, type or choose. Hold-to-talk is charming but not an easy gesture;
+  hold vs tap stays open.
+- **Decided — the choice menu is one bubble split into parts:** outer corners
+  round, inner joins flat or barely rounded (as in Eren's sketch).
+- **Decided — typing writes directly in the large lyric area,** never in a
+  field and the lyric area at once. Talk and keyboard controls are small.
+- **Liked but with a cost — hold-to-talk with the home visible:** smartest and
+  most compact, but it gives up the airy full-screen stage Eren loves.
+- **Open — the past:** browse by going to earlier days, split by dates.
+- **Open — subtasks must feel better** than a plain checklist.
+
+Rejected:
+- Bugün / Günler / Geçmiş tabs; the week as rows of colorless lines.
+- A timeline as the home: "this is not a calendar app".
+- Life-area folders as the home (maybe a separate page later).
+- The "no time" tray.
+- Large keyboard and talk buttons.
+
+- **Decided — start the visual language now.** The single grey look hides
+  hierarchy and makes everything tiring to read.

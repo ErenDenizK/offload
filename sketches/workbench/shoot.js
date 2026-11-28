@@ -88,6 +88,9 @@ async function frames(browser){
       check(await page.$eval('[data-wb]', w => w.classList.contains('panel-open')), 'phone: notes panel opens as a pop-up');
       await page.click('[data-act="panel-close"]'); await sleep(450);
       check(await page.$eval('.wb-panel', p => getComputedStyle(p).visibility === 'hidden'), 'phone: notes panel closes back into its button');
+      await page.click('.wb-topbar [data-act="panel"]'); await sleep(450);
+      check(await page.$eval('.wb-panel', p => getComputedStyle(p).visibility === 'visible' && p.getAnimations().every(x => x.playState !== 'finished' || getComputedStyle(p).opacity === '1')), 'phone: notes panel opens again');
+      await page.click('[data-scrim]', {position: {x: 4, y: 400}}); await sleep(450);
     } else {
       check(await page.$$eval('.wb-dn', e => e.length) > 0, 'wide: strengths and weaknesses under the device');
       await page.click('[data-more-vi="0"]'); await sleep(600);

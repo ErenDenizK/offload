@@ -175,7 +175,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 .wb-dk-s span{font-size:12px;font-weight:800;color:var(--fg-3);font-variant-numeric:tabular-nums;padding-top:2px}
 .wb-dk-p{padding-left:30px;color:var(--fg-2);font-size:13.5px;line-height:1.55}
 .wb-dk-p em{font-style:normal;color:var(--fg-3);font-weight:650;margin-right:4px}
-.wb-dk-c{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;padding-left:30px;margin-top:2px}
+.wb-dk-c{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;padding-left:30px;margin-top:auto;padding-top:2px}
 .wb-dk-c button{min-height:36px;padding:0 14px;border-radius:10px;background:var(--fill);font-size:13px;font-weight:650;color:var(--fg-2);text-align:center;transition:background .2s var(--ease),color .2s,box-shadow .2s}
 @media (hover:hover){.wb-dk-c button:hover{color:var(--fg)}}
 .wb-dk-c button.on{background:var(--fill-3);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -366,8 +366,8 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
       ? `translate(${f.left + f.width / 2 - (r.left + r.width / 2)}px, ${f.top + f.height / 2 - (r.top + r.height / 2)}px) scale(${Math.max(.05, f.width / r.width)}, ${Math.max(.03, f.height / r.height)})`
       : 'translate(0px, 8px) scale(.94, .94)';
     const a = {transform: t, opacity: .3}, b = {transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1};
-    if (!open) a.opacity = 0;
-    return el.animate(open ? [a, b] : [b, a], {duration: OL.reduced ? 1 : open ? 320 : 260, easing: EASE, fill: open ? 'none' : 'forwards'});
+    if (!open) { delete a.opacity; delete b.opacity; if (!OL.reduced) el.animate([{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0}], {duration: 280, fill: 'forwards'}); }
+    return el.animate(open ? [a, b] : [b, a], {duration: OL.reduced ? 1 : open ? 320 : 280, easing: EASE, fill: open ? 'none' : 'forwards'});
   }
 
   // ---------- rail and menu ----------
@@ -560,11 +560,11 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
   let panelFrom = null, panelAnim = null, panelOpen = false;
   function setPanel(on, fromEl){
     hidePop();
-    if (!G.narrow) { if (panelAnim) panelAnim.cancel(); wb.classList.remove('panel-open'); $('[data-scrim]').classList.remove('on'); $('.wb-panel').classList.remove('veil'); panelOpen = false; return; }
+    if (!G.narrow) { $('.wb-panel').getAnimations().forEach(x => x.cancel()); wb.classList.remove('panel-open'); $('[data-scrim]').classList.remove('on'); $('.wb-panel').classList.remove('veil'); panelOpen = false; return; }
     if (on === panelOpen) return;
     panelOpen = on;
     const pan = $('.wb-panel'), scrim = $('[data-scrim]');
-    if (panelAnim) panelAnim.cancel();
+    pan.getAnimations().forEach(x => x.cancel());
     if (on) {
       panelFrom = fromEl || $('.wb-topbar [data-act="panel"]');
       wb.classList.add('panel-open'); scrim.classList.add('on'); pan.classList.add('veil');
@@ -657,7 +657,9 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
     const f = $(r.desk ? 'input' : 'textarea', r.el);
     if (f && document.activeElement !== f) f.value = r.text;
   }
-  function status(id, t){ const r = A[id]; if (r && r.el) $('.wb-ans-st', r.el).textContent = t; }
+  // a desk card is small: the long hints live once at the top of the desk
+  const SHORT_ST = {'yalnızca bu cihazda duruyor, sohbete de yazabilirsin': 'bu tarayıcıda duruyor', 'kaydedilemedi, sohbete yazabilirsin': 'kaydedilemedi'};
+  function status(id, t){ const r = A[id]; if (r && r.el) $('.wb-ans-st', r.el).textContent = r.desk ? (SHORT_ST[t] ?? t) : t; }
   async function load(id){
     const r = rec(id); if (r.loaded || !db) return; r.loaded = true;
     try {

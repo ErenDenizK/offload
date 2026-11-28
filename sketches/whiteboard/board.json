@@ -12,16 +12,28 @@
       {
        "code": "GA1",
        "caption": "dolu hafta, ana ekran",
-       "pick": "Ray ve sınırlı gruplar: omurga bu olabilir"
+       "pick": "Ray ve sınırlı gruplar: omurga bu olabilir",
+       "eren": [
+        "+",
+        "Günün şekli parçası ve dolu hali güzel; yeri belirsiz"
+       ]
       },
       {
        "code": "GA2",
-       "caption": "hafif gün, ana ekran"
+       "caption": "hafif gün, ana ekran",
+       "eren": [
+        "+",
+        "Üstte hep bu kadar boşluk olsun"
+       ]
       },
       {
        "code": "GA3",
        "caption": "Günler sekmesi, haftanın özeti",
-       "pick": "Haftayı satır satır görmek sakin"
+       "pick": "Haftayı satır satır görmek sakin",
+       "eren": [
+        "-",
+        "Yatay çizgiler bir şey anlatmıyor; sekmeli bölme de gitsin"
+       ]
       },
       {
        "code": "GA4",
@@ -39,7 +51,11 @@
      "frames": [
       {
        "code": "GB1",
-       "caption": "dolu hafta, bugünün saatleri"
+       "caption": "dolu hafta, bugünün saatleri",
+       "eren": [
+        "~",
+        "Görüntü tatlı ama takvim sayfası istemiyoruz"
+       ]
       },
       {
        "code": "GB2",
@@ -47,12 +63,20 @@
       },
       {
        "code": "GB3",
-       "caption": "Pazartesi, ders programıyla"
+       "caption": "Pazartesi, ders programıyla",
+       "eren": [
+        "~",
+        "Tatlı, bir yere yedirilebilir; sayfa olarak hayır"
+       ]
       },
       {
        "code": "GB4",
        "caption": "saati olmayanlar tepsisi açık",
-       "pick": "Saati olmayanlar tepsisi, parmak hizasında"
+       "pick": "Saati olmayanlar tepsisi, parmak hizasında",
+       "eren": [
+        "-",
+        "Tepsi kötü bir sunum"
+       ]
       },
       {
        "code": "GB5",
@@ -67,7 +91,11 @@
      "frames": [
       {
        "code": "GC1",
-       "caption": "dolu hafta, dört alan"
+       "caption": "dolu hafta, dört alan",
+       "eren": [
+        "-",
+        "Klasör mantığı ana ekranda olmaz"
+       ]
       },
       {
        "code": "GC2",
@@ -75,7 +103,11 @@
       },
       {
        "code": "GC3",
-       "caption": "Okul alanının içi"
+       "caption": "Okul alanının içi",
+       "eren": [
+        "~",
+        "Ayrı bir sayfa olabilir; ana ekranda akıllı yığın olsun"
+       ]
       },
       {
        "code": "GC4",
@@ -104,7 +136,11 @@
       },
       {
        "code": "DA2",
-       "caption": "Dönem projesi yerinde açık"
+       "caption": "Dönem projesi yerinde açık",
+       "eren": [
+        "~",
+        "Yerinde açılma güzel; düğmeler değil, botun soru menüsü olsun"
+       ]
       },
       {
        "code": "DA3",
@@ -132,12 +168,20 @@
       {
        "code": "DB2",
        "caption": "bot işin yanında dinliyor",
-       "pick": "Bot işin yanına geliyor, bağlam belli"
+       "pick": "Bot işin yanına geliyor, bağlam belli",
+       "eren": [
+        "+",
+        "Bot yanına geliyor: bunun üzerinde duralım"
+       ]
       },
       {
        "code": "DB3",
        "caption": "söylenen yerinde uygulandı",
-       "pick": "Değişiklik işin üstünde, gözünün önünde"
+       "pick": "Değişiklik işin üstünde, gözünün önünde",
+       "eren": [
+        "+",
+        "Aç ve söyle: konuş, yaz ya da seç"
+       ]
       },
       {
        "code": "DB4",
@@ -155,7 +199,11 @@
      "frames": [
       {
        "code": "DC1",
-       "caption": "basılı tut, halka doluyor"
+       "caption": "basılı tut, halka doluyor",
+       "eren": [
+        "~",
+        "Basılı tutmak tatlı ama kolay değil"
+       ]
       },
       {
        "code": "DC2",
@@ -164,7 +212,11 @@
       {
        "code": "DC3",
        "caption": "seçmeli soru, büyük seçenekler",
-       "pick": "Büyük seçenekli soru: erteleme menüsü de bu olsun"
+       "pick": "Büyük seçenekli soru: erteleme menüsü de bu olsun",
+       "eren": [
+        "+",
+        "Soru menüsü; parçalar birbirine bağlı olsun"
+       ]
       },
       {
        "code": "DC4",
@@ -192,7 +244,11 @@
      "frames": [
       {
        "code": "KA1",
-       "caption": "dinliyor, yakalanan kelimeler"
+       "caption": "dinliyor, yakalanan kelimeler",
+       "eren": [
+        "-",
+        "Tuşlar çok büyük, daha minimal olmalı"
+       ]
       },
       {
        "code": "KA2",
@@ -201,7 +257,11 @@
       },
       {
        "code": "KA3",
-       "caption": "yazma yolu, klavye açık"
+       "caption": "yazma yolu, klavye açık",
+       "eren": [
+        "-",
+        "Yazı iki yerde çıkmasın, doğrudan büyük alanda yazılsın"
+       ]
       },
       {
        "code": "KA4",
@@ -249,7 +309,11 @@
       {
        "code": "KC1",
        "caption": "basılı tut, panel büyüdü",
-       "pick": "Konuşurken ev görünür kalıyor"
+       "pick": "Konuşurken ev görünür kalıyor",
+       "eren": [
+        "~",
+        "En akıllıcası, ama tam ekranın ferahlığını kaybediyor"
+       ]
       },
       {
        "code": "KC2",

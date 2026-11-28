@@ -375,7 +375,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 .wb-dk-s span{font-size:12px;font-weight:800;color:var(--fg-3);font-variant-numeric:tabular-nums;padding-top:2px}
 .wb-dk-p{padding-left:30px;color:var(--fg-2);font-size:13.5px;line-height:1.55}
 .wb-dk-p em{font-style:normal;color:var(--fg-3);font-weight:650;margin-right:4px}
-.wb-dk-c{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;padding-left:30px;margin-top:2px}
+.wb-dk-c{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;padding-left:30px;margin-top:auto;padding-top:2px}
 .wb-dk-c button{min-height:36px;padding:0 14px;border-radius:10px;background:var(--fill);font-size:13px;font-weight:650;color:var(--fg-2);text-align:center;transition:background .2s var(--ease),color .2s,box-shadow .2s}
 @media (hover:hover){.wb-dk-c button:hover{color:var(--fg)}}
 .wb-dk-c button.on{background:var(--fill-3);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -696,7 +696,9 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
       if (closed) return; closed = true;
       mo.disconnect();
       el.classList.add('veil'); scrim.classList.remove('on');
-      await play([{transform: REST, opacity: 1}, {transform: over(rectOf()), opacity: 0}], 260, 'forwards');
+      // it stays visible while it shrinks, and fades only as it reaches the object
+      if (!OL.reduced) el.animate([{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0}], {duration: 280, fill: 'forwards'});
+      await play([{transform: REST}, {transform: over(rectOf())}], 280, 'forwards');
       scrim.remove(); el.remove();
       if (opts.onClose) opts.onClose();
     };
@@ -1679,7 +1681,6 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 .p-grouping .sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:120px;scrollbar-width:none}
 .p-grouping .sc::-webkit-scrollbar{display:none}
 .p-grouping .sc>*{flex:none}
-.p-grouping .over{padding-top:24px}
 .p-grouping .arriving{opacity:0}
 .p-grouping .gq-sec,.p-grouping .gq-rl,.p-grouping .gc-card,.p-grouping .gb-chip,.p-grouping .gc-x{transition:opacity .35s var(--ease)}
 .p-grouping .landed:not(.it){animation:land .5s var(--spring)}
@@ -1975,7 +1976,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
   const tagW = extra => OL.tag(WORK, extra);
   function pill(i, m, o = {}){
     const body = `<span class="t">${esc(i.t)}</span>${m ? `<span class="m"${o.mk ? ` data-k="${o.mk}" data-tx` : ''}>${esc(m)}</span>` : ''}`;
-    return `<div class="pl" data-k="${o.k || i.id}"${o.pin ? ` data-pin="${o.pin}"` : ''}>${OL.mark(i)}${o.pop ? `<button class="bx" data-pop="${o.pop}">${body}</button>` : `<span class="bx">${body}</span>`}</div>`;
+    return `<div class="pl${o.cls ? ' ' + o.cls : ''}" data-k="${o.k || i.id}"${o.pin ? ` data-pin="${o.pin}"` : ''}>${OL.mark(i)}${o.pop ? `<button class="bx" data-pop="${o.pop}">${body}</button>` : `<span class="bx">${body}</span>`}</div>`;
   }
   function donePill(i, m, k, cls = 'dn', undo = i.id){
     const mk = cls === 'sk' ? OL.tag(i, 'ho') : OL.tag(i, 'fill');
@@ -2000,7 +2001,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
     const tt = o.tapToday ? 'button' : 'span';
     let h = `<div class="bar${o.cls ? ' ' + o.cls : ''}${w.off ? ' off' : ''}" data-k="${p}-bar"${o.pin ? ` data-pin="${o.pin}"` : ''}>`;
     h += `<span class="c did${did ? '' : ' z'}" data-k="${p}-did" data-g="${did}" style="flex-grow:${did}"><i>${num('did', w.full ? TOTAL : w.prior)}</i>${lab('bitti')}</span>`;
-    h += `<${tt} class="c t0${pend ? ' pend' : ''}${t0 ? '' : ' z'}${t0 && t0 < 1.75 ? ' nl' : ''}${w.today !== 'open' || w.full ? ' cl' : ''}" data-k="${p}-d0" data-day="0" data-g="${g0}" style="flex-grow:${g0}"`
+    h += `<${tt} class="c t0${pend ? ' pend' : ''}${t0 ? '' : ' z'}${t0 && t0 < (o.nums ? 2.6 : 1.75) ? ' nl' : ''}${w.today !== 'open' || w.full ? ' cl' : ''}" data-k="${p}-d0" data-day="0" data-g="${g0}" style="flex-grow:${g0}"`
       + `${o.tapToday ? ' data-pop="cell" aria-label="Bugünkü pay"' : ''}${o.todayPin ? ` data-pin="${o.todayPin}"` : ''}>`
       + `<i><b class="f" data-k="${p}-f" data-w="${fw}" style="width:${fw}%"></b>${num(0, t0)}</i>${lab(o.nums ? 'bugün' : OL.SHORT[0])}</${tt}>`;
     for (let d = 1; d < 5; d++) h += `<span class="c${w.plan[d] ? '' : ' z'}${w.plan[d] && w.plan[d] < 1.75 ? ' nl' : ''}" data-k="${p}-d${d}" data-day="${d}" data-g="${w.plan[d]}" style="flex-grow:${w.plan[d]}"><i>${num(d, w.plan[d])}</i>${lab(OL.SHORT[d])}</span>`;
@@ -2098,7 +2099,7 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
       if (w.status === 'live' && !w.off){
         if (w.full) first = donePill(STEP(w.steps[Math.max(0, w.doneStep, i)].t), 'Dönem projesi', 'd-step');
         else if (w.dskip >= 0) first = donePill(STEP(w.steps[w.dskip].t), "Pazar'a kaydı", 'd-step', 'sk');
-        else if (i >= 0) first = pill(STEP(w.steps[i].t), w.steps[i].started ? 'Dönem projesi · başladın' : 'Dönem projesi', {k: 'd-step', pop: 'step', pin: 'd-step', mk: 'd-sm'});
+        else if (i >= 0) first = pill(STEP(w.steps[i].t), w.steps[i].started ? 'Dönem projesi · başladın' : 'Dönem projesi', {k: 'd-step', pop: 'step', pin: 'd-step', mk: 'd-sm', cls: w.steps[i].started ? 'w2' : ''});
         else if (w.doneStep >= 0) first = donePill(STEP(w.steps[w.doneStep].t), 'Dönem projesi', 'd-step', 'dn', 'step');
       }
       if (w.status !== 'live') return pillsHTML(S, first) + entry(w, 'd-par', 'bitti · 3 adım');
@@ -2475,6 +2476,9 @@ body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antiali
 .p-share .pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .p-share .pl{display:flex;align-items:center;min-height:48px;min-width:0;width:100%;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);padding-right:10px}
 .p-share .pl .mark{width:40px;min-height:46px}
+.p-share .pl.w2{grid-column:1/-1}
+.p-share{container-type:inline-size}
+@container (max-width:372px){.p-share .pl[data-k="a-share"],.p-share .pl[data-k="d-step"]{grid-column:1/-1}}
 .p-share .pl .mk{flex:none;width:40px;display:grid;place-items:center;align-self:stretch}
 .p-share .pl .bx{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 0}
 .p-share .pl .t,.p-share .pl .m{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4684,8 +4688,8 @@ OL.proto({
       ? `translate(${f.left + f.width / 2 - (r.left + r.width / 2)}px, ${f.top + f.height / 2 - (r.top + r.height / 2)}px) scale(${Math.max(.05, f.width / r.width)}, ${Math.max(.03, f.height / r.height)})`
       : 'translate(0px, 8px) scale(.94, .94)';
     const a = {transform: t, opacity: .3}, b = {transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1};
-    if (!open) a.opacity = 0;
-    return el.animate(open ? [a, b] : [b, a], {duration: OL.reduced ? 1 : open ? 320 : 260, easing: EASE, fill: open ? 'none' : 'forwards'});
+    if (!open) { delete a.opacity; delete b.opacity; if (!OL.reduced) el.animate([{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0}], {duration: 280, fill: 'forwards'}); }
+    return el.animate(open ? [a, b] : [b, a], {duration: OL.reduced ? 1 : open ? 320 : 280, easing: EASE, fill: open ? 'none' : 'forwards'});
   }
 
   // ---------- rail and menu ----------
@@ -4878,11 +4882,11 @@ OL.proto({
   let panelFrom = null, panelAnim = null, panelOpen = false;
   function setPanel(on, fromEl){
     hidePop();
-    if (!G.narrow) { if (panelAnim) panelAnim.cancel(); wb.classList.remove('panel-open'); $('[data-scrim]').classList.remove('on'); $('.wb-panel').classList.remove('veil'); panelOpen = false; return; }
+    if (!G.narrow) { $('.wb-panel').getAnimations().forEach(x => x.cancel()); wb.classList.remove('panel-open'); $('[data-scrim]').classList.remove('on'); $('.wb-panel').classList.remove('veil'); panelOpen = false; return; }
     if (on === panelOpen) return;
     panelOpen = on;
     const pan = $('.wb-panel'), scrim = $('[data-scrim]');
-    if (panelAnim) panelAnim.cancel();
+    pan.getAnimations().forEach(x => x.cancel());
     if (on) {
       panelFrom = fromEl || $('.wb-topbar [data-act="panel"]');
       wb.classList.add('panel-open'); scrim.classList.add('on'); pan.classList.add('veil');
@@ -4975,7 +4979,9 @@ OL.proto({
     const f = $(r.desk ? 'input' : 'textarea', r.el);
     if (f && document.activeElement !== f) f.value = r.text;
   }
-  function status(id, t){ const r = A[id]; if (r && r.el) $('.wb-ans-st', r.el).textContent = t; }
+  // a desk card is small: the long hints live once at the top of the desk
+  const SHORT_ST = {'yalnızca bu cihazda duruyor, sohbete de yazabilirsin': 'bu tarayıcıda duruyor', 'kaydedilemedi, sohbete yazabilirsin': 'kaydedilemedi'};
+  function status(id, t){ const r = A[id]; if (r && r.el) $('.wb-ans-st', r.el).textContent = r.desk ? (SHORT_ST[t] ?? t) : t; }
   async function load(id){
     const r = rec(id); if (r.loaded || !db) return; r.loaded = true;
     try {

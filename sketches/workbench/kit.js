@@ -72,7 +72,9 @@
       if (closed) return; closed = true;
       mo.disconnect();
       el.classList.add('veil'); scrim.classList.remove('on');
-      await play([{transform: REST, opacity: 1}, {transform: over(rectOf()), opacity: 0}], 260, 'forwards');
+      // it stays visible while it shrinks, and fades only as it reaches the object
+      if (!OL.reduced) el.animate([{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0}], {duration: 280, fill: 'forwards'});
+      await play([{transform: REST}, {transform: over(rectOf())}], 280, 'forwards');
       scrim.remove(); el.remove();
       if (opts.onClose) opts.onClose();
     };

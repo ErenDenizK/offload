@@ -697,7 +697,6 @@
 .p-grouping .sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:120px;scrollbar-width:none}
 .p-grouping .sc::-webkit-scrollbar{display:none}
 .p-grouping .sc>*{flex:none}
-.p-grouping .over{padding-top:24px}
 .p-grouping .arriving{opacity:0}
 .p-grouping .gq-sec,.p-grouping .gq-rl,.p-grouping .gc-card,.p-grouping .gb-chip,.p-grouping .gc-x{transition:opacity .35s var(--ease)}
 .p-grouping .landed:not(.it){animation:land .5s var(--spring)}
