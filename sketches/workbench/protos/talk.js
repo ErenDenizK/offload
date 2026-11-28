@@ -161,7 +161,7 @@
     }
     function render(keep){
       const top = keep && sc() ? sc().scrollTop : 0;
-      home.innerHTML = `<div class="scroll"${S.pad ? ` style="padding-bottom:${S.pad}px"` : ''}>${overview()}${today()}${later()}<p class="end">Hepsi bu.</p></div><nav class="nav pad"><div class="bot-home"><i class="ring"></i></div></nav>`;
+      home.innerHTML = `<div class="scroll floatfade"${S.pad ? ` style="padding-bottom:${S.pad}px"` : ''}>${overview()}${today()}${later()}<p class="end">Hepsi bu.</p></div><nav class="nav pad"><div class="bot-home"><i class="ring"></i></div></nav>`;
       if (keep) sc().scrollTop = top;
     }
 

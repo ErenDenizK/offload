@@ -206,7 +206,10 @@
             if (c) { host = document.createElement('span'); host.className = 'mks'; host.style.setProperty('--c', `var(--${c})`); l.append(host); marks.push(host); }
             for (const w of text.split(' ')){
               if (!w) continue;
-              const s = document.createElement('span'); s.className = 'w'; s.textContent = w; host.append(s);
+              const s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+              // inside a caught span the words are spaced by real spaces, so the underline never runs past a line end
+              if (c && host.firstChild) host.append(' ');
+              host.append(s);
               fit(); await W(190 + Math.random() * 130);
             }
           }

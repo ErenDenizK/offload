@@ -85,23 +85,27 @@ const ROWS = {
       DA5: touchLog,
     }},
     B: {vi: 1, steps: {
-      DB1: async h => {},
-      DB2: async h => { await h.click(open('p17'), 600); },
-      DB3: async h => { await h.click('[data-say]', 2600); },
-      DB4: async h => {
+      DB1: async h => { await h.click(open('p17'), 600); },
+      DB2: async h => { await h.click('[data-say]', 2600); },
+      DB3: async h => {
         await h.page.waitForFunction(() => { const t = document.querySelector('.device .tr'); return t && t.textContent.includes('Yarına'); }, null, {timeout: 25000});
         await sleep(300);
       },
-      DB5: touchDoneDrop,
-      DB6: touchLog,
+      DB4: async h => { await sleep(2800); await h.click('.open .x', 1000); },
+      DB5: async h => { await h.click(open('l1'), 700); },
     }},
     C: {vi: 2, steps: {
-      DC1: async h => {},
-      DC2: async h => { await h.click(open('p17'), 600); },
-      DC3: async h => { await h.click('.open .x', 500); await h.hold(open('x1'), 260); },
-      DC4: async h => { await h.page.mouse.up(); await h.waitFor('.ch'); await sleep(600); },
-      DC5: async h => { await h.click('[data-ch="keep"]', 200); await sleep(4500); await touchDoneDrop(h); },
-      DC6: touchLog,
+      DC1: async h => { await h.hold(open('x1'), 170); },
+      DC2: async h => { await sleep(300); await h.page.mouse.up(); await sleep(1500); },
+      DC3: async h => { await h.waitFor('.ch'); await sleep(600); },
+      DC4: async h => { await h.click('[data-ch="keep"]', 1200); },
+      DC5: async h => {
+        await sleep(3200);
+        await h.hold(open('p17'), 500, 0.3); await h.page.mouse.up();
+        await h.page.waitForFunction(() => { const t = document.querySelector('.device .tr'); return t && t.textContent.includes('Yarına'); }, null, {timeout: 25000});
+        await sleep(300);
+      },
+      DC6: async h => { await sleep(3500); await h.reset(); await h.click(open('l1'), 700); },
     }},
   }},
   K: {proto: 'talk', variants: {
@@ -142,7 +146,7 @@ const ROWS = {
     K: {vi: null, steps: {
       AK1: async h => {},
       AK2: async h => { await h.load('light'); },
-      AK3: async h => { await h.load('packed'); await h.click('.pill .body', 600); },
+      AK3: async h => { await h.load('packed'); await h.click('[data-id="p17"] .body', 600); },
       AK4: async h => { await h.click('.sheet-scrim', 500); await h.click('.bot', 5200); },
     }},
   }},

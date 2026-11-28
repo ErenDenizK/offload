@@ -302,7 +302,7 @@
     };
 
     // the opened thing: only what it has, plus one row of actions (P5)
-    S.open = i => {
+    S.open = (i, from) => {
       if (!i || S.busy) return;
       const M = S.M, inT = M.inToday(i), acts = [];
       if (!inT) acts.push(['today', 'Bugün']);
@@ -315,7 +315,7 @@
       const html = `<div class="sh-head">${OL.tag(i)}<span>${esc(i.t)}</span></div>${meta ? `<p class="sh-meta">${esc(meta)}</p>` : ''}${i.desc ? `<p class="sh-desc">${esc(i.desc)}</p>` : ''}${plan}${subs}<div class="acts">${acts.map(([a, t]) => `<button data-act="${a}"${a === 'drop' ? ' class="quiet"' : ''}>${t}</button>`).join('')}</div>`;
       const lit = () => S.$$(`[data-id="${i.id}"],[data-id^="${i.id}@"]`);
       lit().forEach(e => e.classList.add('lit'));
-      const sh = S.sheet = OL.sheet(root, html, {onClose: () => { if (S.sheet === sh) S.sheet = null; lit().forEach(e => e.classList.remove('lit')); }});
+      const sh = S.sheet = OL.sheet(root, html, {from, onClose: () => { if (S.sheet === sh) S.sheet = null; lit().forEach(e => e.classList.remove('lit')); }});
       sh.el.addEventListener('click', async ev => {
         const b = ev.target.closest('[data-act],[data-sub]'); if (!b) return;
         if (b.dataset.sub != null){
@@ -330,9 +330,9 @@
       });
     };
     // a compact list in a sheet (B: Teslimler, Ne zaman olursa); its rows follow the same touch grammar
-    S.list = (title, get, meta) => {
+    S.list = (title, get, meta, from) => {
       const html = () => `<div class="sh-head"><span>${title}</span></div><div class="gq-list">${get().map(i => rowOf(S, i, meta(i))).join('') || '<p class="sh-desc">Şu an burada bir şey yok.</p>'}</div>`;
-      const sh = S.sheet = OL.sheet(root, html(), {onClose: () => { if (S.sheet === sh) S.sheet = null; }});
+      const sh = S.sheet = OL.sheet(root, html(), {from, onClose: () => { if (S.sheet === sh) S.sheet = null; }});
       sh.el.addEventListener('click', async ev => {
         const b = ev.target.closest('[data-open],[data-done],[data-undo]'); if (!b) return;
         if (b.dataset.open) { await sh.close(); return S.open(S.M.find(b.dataset.open)); }
@@ -374,7 +374,7 @@
       const t = s => e.target.closest(s); let b;
       if ((b = t('[data-done]'))) return S.complete(b.dataset.done);
       if ((b = t('[data-undo]'))) return S.undo(b.dataset.undo);
-      if ((b = t('[data-open]'))) return S.open(S.M.find(b.dataset.open));
+      if ((b = t('[data-open]'))) return S.open(S.M.find(b.dataset.open), b.closest('.it') || b);
       if ((b = t('[data-more]'))) { S.ui.more[b.dataset.more] = !S.ui.more[b.dataset.more]; return S.paint(); }
       V.click(S, t);
     });
@@ -417,7 +417,7 @@
     today(S){
       const M = S.M, s = todaySentence(M), today = M.entries(0), dues = M.deadlines(), dueAll = M.all().some(i => i.due != null);
       const when = M.whenever(), wopen = when.filter(i => !i.done), wAll = M.wheneverAll().length;
-      let h = `<div class="sc" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, today.length > 5 ? '24%' : '38%', 'over')}${A.railSec(S, 0)}`;
+      let h = `<div class="sc floatfade" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, today.length > 5 ? '24%' : '38%', 'over')}${A.railSec(S, 0)}`;
       h += `<section class="gq-sec pad" data-g="today" data-pin="today">${head('Bugün', today.length ? num(today.filter(e => !e.done).length) : '')}${today.length ? bounded(S, today, 'today', 5, 'şey', 'more') : '<p class="gq-none">Bugün için bir şey yok.</p>'}</section>`;
       if (dueAll) h += `<section class="gq-sec pad${dues.length ? '' : ' arriving'}" data-g="due" data-pin="deadline">${head('Teslimler', num(dues.filter(i => !i.done).length))}${boundedRows(S, dues, 'due', 3, 'teslim', i => dueOf(S, i))}</section>`;
       if (wAll){
@@ -435,7 +435,7 @@
     },
     day(S, d){
       const M = S.M, ents = M.entries(d), n = ents.filter(e => !e.done).length;
-      return `<div class="sc" data-sc="day${d}"><div class="pad gq-bk"><button class="gq-back" data-back>‹ ${S.ui.from === 'days' ? 'Günler' : 'Bugün'}</button></div>${over(`${WD[d]}, ${DATE(d)}`, n ? `${cap(num(n))} şey planlı.` : 'Planlı bir şey yok.', shapeWords(M, d), '0', '')}${A.railSec(S, d)}
+      return `<div class="sc floatfade" data-sc="day${d}"><div class="pad gq-bk"><button class="gq-back" data-back>‹ ${S.ui.from === 'days' ? 'Günler' : 'Bugün'}</button></div>${over(`${WD[d]}, ${DATE(d)}`, n ? `${cap(num(n))} şey planlı.` : 'Planlı bir şey yok.', shapeWords(M, d), '0', '')}${A.railSec(S, d)}
         <section class="gq-sec pad" data-g="day${d}">${head(d === 1 ? 'Yarın' : WD[d], ents.length ? num(n) : '')}${ents.length ? bounded(S, ents, 'd' + d, 5, 'şey') : '<p class="gq-none">Bu güne bir şey koymadık.</p>'}</section><p class="gq-end">Hepsi bu.</p></div>`;
     },
     week(S){
@@ -447,7 +447,7 @@
         const words = [sh && `${num(sh)} sabit saat`, n && `${num(n)} şey`].filter(Boolean).join(' · ') || 'boş gün';
         return `<button class="gq-wk" data-day="${d}"><span class="gq-wt"><b>${d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : WD[d]}</b><span>${DATE(d)}</span><span class="cv">›</span></span>${strip(S, d)}<span class="gq-wm">${words}${dd.map(i => ` · <i class="tag k-due" style="--c:var(--fg-2)"></i>${esc(i.t)}`).join('')}</span></button>`;
       }).join('');
-      return `<div class="sc" data-sc="week">${over('Bu hafta', mins(top) ? `En dolu gün ${WD[top]}.` : 'Hafta sakin.', dues.length ? `${cap(num(dues.length))} teslim var, en yakını ${dayWord(dues[0].due)}.` : 'Bu hafta teslim yok.', '24%', '')}<section class="gq-sec pad" data-g="week">${rows}</section><p class="gq-end">Sonrası "ne zaman olursa" grubunda.</p></div>`;
+      return `<div class="sc floatfade" data-sc="week">${over('Bu hafta', mins(top) ? `En dolu gün ${WD[top]}.` : 'Hafta sakin.', dues.length ? `${cap(num(dues.length))} teslim var, en yakını ${dayWord(dues[0].due)}.` : 'Bu hafta teslim yok.', '24%', '')}<section class="gq-sec pad" data-g="week">${rows}</section><p class="gq-end">Sonrası "ne zaman olursa" grubunda.</p></div>`;
     },
     log(S){
       const M = S.M, today = [];
@@ -457,11 +457,11 @@
       });
       const line = ([t, c, k, dropped]) => `<div class="gq-log">${OL.tag({k, c}, 'fill')}<span class="t">${esc(t)}</span>${dropped ? '<span class="m">vazgeçtin</span>' : ''}</div>`;
       const day = (a, b, list) => `<section class="gq-sec pad">${head(`${a} · ${b}`)}${list.length ? list.map(line).join('') : '<p class="gq-none">Bugün kapanan bir şey yok.</p>'}</section>`;
-      return `<div class="sc" data-sc="log">${over('Geçmiş', 'Kapanan şeyler.', 'Bitenler ve vazgeçtiklerin, gün gün. Gün bitince bugünküler de buraya gelir.', '24%', '')}${day('Bugün', '28 Kasım', today)}${LOG.map(([a, b, l]) => day(a, b, l)).join('')}<p class="gq-end">Daha eskisi yok, bu bir eskiz.</p></div>`;
+      return `<div class="sc floatfade" data-sc="log">${over('Geçmiş', 'Kapanan şeyler.', 'Bitenler ve vazgeçtiklerin, gün gün. Gün bitince bugünküler de buraya gelir.', '24%', '')}${day('Bugün', '28 Kasım', today)}${LOG.map(([a, b, l]) => day(a, b, l)).join('')}<p class="gq-end">Daha eskisi yok, bu bir eskiz.</p></div>`;
     },
     chrome(S){
       const t = S.ui.tab, tab = (k, l) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`;
-      return `<nav class="gq-nav pad"><div class="gq-tabs" data-pin="nav">${tab('today', 'Bugün')}${tab('days', 'Günler')}${tab('log', 'Geçmiş')}</div><div class="bot-home"></div></nav>`;
+      return `<nav class="gq-nav floatbar pad"><div class="gq-tabs" data-pin="nav">${tab('today', 'Bugün')}${tab('days', 'Günler')}${tab('log', 'Geçmiş')}</div><div class="bot-home"></div></nav>`;
     },
     click(S, t){
       let b;
@@ -539,7 +539,7 @@
       const arr = (n, ch) => (n < 0 ? d > 0 : d < 6) ? `<button class="gb-arr" data-step="${n}" aria-label="${n < 0 ? 'Önceki gün' : 'Sonraki gün'}">${ch}</button>` : '<span class="gb-arr off"></span>';
       return `<header class="gb-head pad"><div class="gb-top"><p class="gb-date">${date}</p><div class="gb-sw" data-pin="switcher">${arr(-1, '‹')}${arr(1, '›')}</div></div>
         <h1>${h1}</h1><p class="gb-sub">${sub}</p>${chips ? `<div class="gb-chips">${chips}</div>` : ''}</header>
-        <div class="sc gb-sc" data-sc="d${d}"><div class="gb-tl">${B.segs(S, d, T)}</div></div>`;
+        <div class="sc gb-sc floatfade" data-sc="d${d}"><div class="gb-tl">${B.segs(S, d, T)}</div></div>`;
     },
     segs(S, d, T){
       const M = S.M, out = [], END = 24 * 60, groups = [];
@@ -576,7 +576,7 @@
       const d = S.ui.d, T = timeline(S, d), open = T.tray.filter(e => !e.done), o = S.ui.tray;
       const lab = `${d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : WD[d]}, saati yok`;
       const names = open.map(e => esc(e.i.t)).join(', ') || 'Saati olmayan bir şey yok.';
-      return `<div class="gb-bar pad"><div class="gb-tray${o ? ' open' : ''}" data-g="tray" data-pin="tray">
+      return `<div class="gb-bar floatbar pad"><div class="gb-tray${o ? ' open' : ''}" data-g="tray" data-pin="tray">
         <button class="gb-th" data-tray aria-expanded="${o}"><span class="gb-t1"><span class="lab">${lab}</span><span class="gb-n">${num(open.length)}</span><span class="cv">${o ? '⌄' : '⌃'}</span></span>${o ? '' : `<span class="gb-names">${names}</span>`}</button>
         ${o ? `<div class="gb-tp" data-sc="tray">${T.tray.length ? `<div class="pills">${T.tray.map(e => pillOf(S, e)).join('')}</div>` : '<p class="gq-none">Saati olmayan bir şey yok.</p>'}</div>` : ''}</div><div class="bot-home"></div></div>`;
     },
@@ -586,8 +586,8 @@
       if ((b = t('[data-step]'))) return B.step(S, +b.dataset.step);
       if (t('[data-today]')) { S.ui.d = 0; return S.paint({dir: 'out'}); }
       if (t('[data-tray]')) { S.ui.tray = !S.ui.tray; return S.paint(); }
-      if (t('[data-marks]')) return S.list('Teslimler', () => S.M.deadlines(), i => cd(i.due));
-      if (t('[data-when]')) return S.list('Ne zaman olursa', () => S.M.whenever(), i => i.m || i.win);
+      if ((b = t('[data-marks]'))) return S.list('Teslimler', () => S.M.deadlines(), i => cd(i.due), b);
+      if ((b = t('[data-when]'))) return S.list('Ne zaman olursa', () => S.M.whenever(), i => i.m || i.win, b);
     },
     async place(S, i, a, g){
       if (S.ui.d !== 0) { await S.press('[data-today]', g); S.ui.d = 0; S.paint({dir: 'out'}); await wait(400); S.chk(g); }
@@ -625,7 +625,7 @@
       const M = S.M, s = todaySentence(M), o = S.ui.rail;
       const week = [1, 2, 3, 4, 5, 6].map(d => `<div class="gc-wk"><span class="d">${OL.SHORT[d]}</span><span class="x">${M.shape(d).map(e => `<span${e.id ? ` data-id="${e.id}" class="gc-x${S.cls(e.id)}"` : ''}>${e.h} ${esc(e.t)}</span>`).join(' · ') || '<span class="none">sabit bir şey yok</span>'}</span></div>`).join('');
       const box = o ? `<div class="gc-box">${rail(S, 0).html}<p class="lab gc-wl">Bu hafta</p>${week}</div>` : '';
-      return `<div class="sc" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, M.todayLeft() > 5 ? '30%' : '42%', 'over')}
+      return `<div class="sc floatfade" data-sc="home">${over('Cumartesi, 28 Kasım', s.h1, s.sub, M.todayLeft() > 5 ? '30%' : '42%', 'over')}
         <section class="gq-sec pad gc-shape" data-g="rail"><button class="gc-line${o ? ' on' : ''}" data-rail data-pin="shapeline" aria-expanded="${o}"><i class="tag k-fixed" style="--c:var(--fg-3)"></i><span class="t">${C.shapeText(S)}</span><span class="cv">${o ? 'Topla' : '›'}</span></button>${box}</section>
         <section class="gq-sec pad" data-g="grid"><div class="gc-grid">${C.cards(S)}</div></section><p class="gq-end">Alanları bot seçiyor.</p></div>`;
     },
@@ -650,7 +650,7 @@
       const t = today.filter(e => !e.done).length, dn = due.filter(i => !i.done).length, wn = when.filter(i => !i.done).length;
       const sub = cap([t && `bugün ${num(t)} şey`, dn && `${num(dn)} teslim`, plan.length && `${num(plan.length)} planlı`, wn && `${num(wn)} şey ne zaman olursa`].filter(Boolean).join(', ')) || 'Burada bir şey kalmadı';
       const sec = (k, lab, n, body) => body ? `<section class="gq-sec pad" data-g="a-${k}">${head(lab, n)}${body}</section>` : '';
-      return `<div class="sc" data-sc="area-${a}" data-pin="area"><div class="pad gq-bk"><button class="gq-back" data-back>‹ Alanlar</button></div>${over('Alan', a, sub + '.', '0', '')}
+      return `<div class="sc floatfade" data-sc="area-${a}" data-pin="area"><div class="pad gq-bk"><button class="gq-back" data-back>‹ Alanlar</button></div>${over('Alan', a, sub + '.', '0', '')}
         ${sec('today', 'Bugün', num(t), today.length ? bounded(S, today, 'today', 4, 'şey') : '')}
         ${sec('due', 'Teslimler', num(dn), boundedRows(S, due, 'due', 4, 'teslim', i => dueOf(S, i)))}
         ${sec('plan', 'Planlı', num(plan.length), boundedRows(S, plan, 'plan', 4, 'şey', i => rowOf(S, i, OL.cap(dayWord(i.plan)))))}
@@ -773,7 +773,7 @@
 .p-grouping .gq-log .m{font-size:12px;color:var(--fg-4)}
 
 /* nav (A) */
-.p-grouping .gq-nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 16px;background:var(--ink);border-top:1px solid var(--line)}
+.p-grouping .gq-nav{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 16px}
 .p-grouping .gq-tabs{display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--raise);border:1px solid var(--line);min-width:0}
 .p-grouping .gq-tabs button{min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:650;color:var(--fg-2);white-space:nowrap;transition:background .25s var(--ease),color .25s}
 .p-grouping .gq-tabs button.on{background:var(--fill-3);color:var(--fg)}
@@ -821,7 +821,7 @@
 .p-grouping .gb-b .t{font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-grouping .gb-b .m{font-size:12px;color:var(--fg-3);font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-grouping .gb-ev.sug .m{color:var(--fg-2)}
-.p-grouping .gb-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:12px;padding-block:12px 16px;background:var(--ink);border-top:1px solid var(--line)}
+.p-grouping .gb-bar{z-index:5;display:flex;align-items:flex-end;gap:12px;padding-block:12px 16px}
 .p-grouping .gb-tray{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:20px;background:var(--raise);border:1px solid var(--line)}
 .p-grouping .gb-th{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:58px;padding:8px 16px}
 .p-grouping .gb-t1{display:flex;align-items:center;gap:8px}

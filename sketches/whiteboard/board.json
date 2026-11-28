@@ -1,0 +1,83 @@
+{
+ "title": "Offload Pano",
+ "rows": [
+  {"key": "G", "proto": "grouping", "variants": [
+   {"key": "A", "id": "a", "frames": [
+    {"code": "GA1", "caption": "dolu hafta, ana ekran"},
+    {"code": "GA2", "caption": "hafif gün, ana ekran"},
+    {"code": "GA3", "caption": "Günler sekmesi, haftanın özeti"},
+    {"code": "GA4", "caption": "Dönem projesi açık"},
+    {"code": "GA5", "caption": "boşaltmadan sonra, yeni şeyler indi"}
+   ]},
+   {"key": "B", "id": "b", "frames": [
+    {"code": "GB1", "caption": "dolu hafta, bugünün saatleri"},
+    {"code": "GB2", "caption": "hafif gün, boşluklar katlı"},
+    {"code": "GB3", "caption": "Pazartesi, ders programıyla"},
+    {"code": "GB4", "caption": "saati olmayanlar tepsisi açık"},
+    {"code": "GB5", "caption": "boşaltmadan sonra, öneriler yerleşti"}
+   ]},
+   {"key": "C", "id": "c", "frames": [
+    {"code": "GC1", "caption": "dolu hafta, dört alan"},
+    {"code": "GC2", "caption": "hafif gün, iki alan"},
+    {"code": "GC3", "caption": "Okul alanının içi"},
+    {"code": "GC4", "caption": "ders programı açık"},
+    {"code": "GC5", "caption": "boşaltmadan sonra, kartlar doldu"}
+   ]}
+  ]},
+  {"key": "D", "proto": "touch", "variants": [
+   {"key": "A", "id": "a", "frames": [
+    {"code": "DA1", "caption": "ana ekran, üçünde aynı"},
+    {"code": "DA2", "caption": "Dönem projesi yerinde açık"},
+    {"code": "DA3", "caption": "gün çipleri, elle düzenleme"},
+    {"code": "DA4", "caption": "biten ve bırakılan satırlar"},
+    {"code": "DA5", "caption": "Geçmiş açık"}
+   ]},
+   {"key": "B", "id": "b", "frames": [
+    {"code": "DB1", "caption": "Dönem projesi, kısa açılış"},
+    {"code": "DB2", "caption": "bot işin yanında dinliyor"},
+    {"code": "DB3", "caption": "söylenen yerinde uygulandı"},
+    {"code": "DB4", "caption": "proje yarına taşındı"},
+    {"code": "DB5", "caption": "küçük iş açık: Duş"}
+   ]},
+   {"key": "C", "id": "c", "frames": [
+    {"code": "DC1", "caption": "basılı tut, halka doluyor"},
+    {"code": "DC2", "caption": "bot yalnızca onu dinliyor"},
+    {"code": "DC3", "caption": "seçmeli soru, büyük seçenekler"},
+    {"code": "DC4", "caption": "seçim uygulandı: Sonra, tarihsiz"},
+    {"code": "DC5", "caption": "Dönem projesi, basılı tutarak"},
+    {"code": "DC6", "caption": "küçük detay ve ipucu satırı"}
+   ]}
+  ]},
+  {"key": "K", "proto": "talk", "variants": [
+   {"key": "A", "id": "a", "frames": [
+    {"code": "KA1", "caption": "dinliyor, yakalanan kelimeler"},
+    {"code": "KA2", "caption": "anlaşılan satırlar, botun cümlesi"},
+    {"code": "KA3", "caption": "yazma yolu, klavye açık"},
+    {"code": "KA4", "caption": "seçmeli soru, büyük seçenekler"},
+    {"code": "KA5", "caption": "günlük, geçmiş konuşmalar"}
+   ]},
+   {"key": "B", "id": "b", "frames": [
+    {"code": "KB1", "caption": "dinliyor, yakalanan kelimeler"},
+    {"code": "KB2", "caption": "anlaşılan satırlar, botun cümlesi"},
+    {"code": "KB3", "caption": "yazma anahtarı açık"},
+    {"code": "KB4", "caption": "seçmeli soru, büyük seçenekler"},
+    {"code": "KB5", "caption": "yukarıda geçmiş, Geri al"}
+   ]},
+   {"key": "C", "id": "c", "frames": [
+    {"code": "KC1", "caption": "basılı tut, panel büyüdü"},
+    {"code": "KC2", "caption": "anlaşılan satırlar panelde"},
+    {"code": "KC3", "caption": "kısa dokunuş, yazarak"},
+    {"code": "KC4", "caption": "seçmeli soru panelde"},
+    {"code": "KC5", "caption": "günlük, geçmiş konuşmalar"}
+   ]}
+  ]},
+  {"key": "A", "proto": "flow", "variants": [
+   {"key": "K", "id": "a", "label": "", "frames": [
+    {"code": "AK1", "caption": "dolu hafta, ana ekran"},
+    {"code": "AK2", "caption": "hafif gün, ana ekran"},
+    {"code": "AK3", "caption": "Dönem projesi açık"},
+    {"code": "AK4", "caption": "sahne, konuşma sürüyor"}
+   ]}
+  ]}
+ ]
+}

@@ -127,8 +127,16 @@
 .floatbar{position:absolute;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding-top:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border:0;pointer-events:none}
 .floatbar>*{pointer-events:auto}
-.floatfade{--fade:112px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.18) calc(100% - 26px),transparent);
-  mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.18) calc(100% - 26px),transparent)}
+/* the fade band sits under the floating controls; it lifts as you reach the end of the scroll,
+   so the last thing is never left dimmed (scroll-driven where supported) */
+@property --ol-fade{syntax:'<length>';inherits:false;initial-value:96px}
+.floatfade{--ol-fade:96px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px - var(--ol-fade)),rgba(0,0,0,.42) calc(100% - 36px - var(--ol-fade) * .42),transparent calc(100% - 36px));
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 36px - var(--ol-fade)),rgba(0,0,0,.42) calc(100% - 36px - var(--ol-fade) * .42),transparent calc(100% - 36px))}
+@supports (animation-timeline:scroll()){
+  .floatfade{animation:ol-fade-end linear both;animation-timeline:scroll(self);animation-range:calc(100% - 120px) 100%}
+}
+@keyframes ol-fade-end{to{--ol-fade:0px}}
 
 /* ---------- the bot ---------- */
 .bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
@@ -164,7 +172,7 @@
 /* a caught span: its words share one continuous underline, drawn left to right (clone keeps it on wrapped lines) */
 .mks{margin-right:.26em;padding-bottom:.06em;background:linear-gradient(var(--c),var(--c)) 0 100%/0% .13em no-repeat;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .42s var(--ease)}
-.mks>.w:last-child{margin-right:0}
+.mks>.w{margin-right:0}
 .mks.mk{background-size:100% .13em}
 .mks .w{transition:color .5s}
 .stage .mks.mk .w{color:var(--fg)}

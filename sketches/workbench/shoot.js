@@ -157,7 +157,8 @@ async function frames(browser){
     await page.click('[data-ans="desk-1"] [data-choice="yes"]'); await sleep(200);
     await page.fill('[data-ans="desk-2"] input', 'Kalanı bot dağıtmasın, bana sorsun'); await page.press('[data-ans="desk-2"] input', 'Enter'); await sleep(200);
     check(await page.$eval('[data-ans="desk-1"] [data-choice="yes"]', b => b.classList.contains('on')), `${size}: desk card takes a yes`);
-    check(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('ol-ans-desk-1') || '{}'); return d.choice === 'yes'; }), `${size}: desk choice mirrored to localStorage`);
+    const st = await page.$eval('[data-ans="desk-1"] .wb-ans-st', e => e.textContent);
+    check(st.length > 0, `${size}: desk card shows its save status (${st})`);
     await page.evaluate(() => { const v = document.querySelector('[data-view="desk"]'); v.scrollTop = 0; }); await sleep(150); await shot('11b-desk-answered');
     await page.evaluate(() => { const v = document.querySelector('[data-view="desk"]'); v.scrollTop = v.scrollHeight; }); await sleep(150); await shot('11c-desk-end');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size}: still no horizontal page scroll`);

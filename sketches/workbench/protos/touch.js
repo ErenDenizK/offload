@@ -88,7 +88,7 @@
   // ---------- one home, three behaviours ----------
   function mount(root, ctx, V){
     const q = s => root.querySelector(s);
-    root.innerHTML = '<div class="home"><div class="sc"><div class="list"></div></div><nav class="nav pad"><div class="bot-home"></div></nav></div>';
+    root.innerHTML = '<div class="home"><div class="sc floatfade"><div class="list"></div></div><nav class="nav floatbar pad"><div class="bot-home"></div></nav></div>';
     const sc = q('.sc'), list = q('.list'), anchor = q('.bot-home');
     const bot = OL.bot(root); bot.el.dataset.pin = 'bot';
     const S = {load: ctx.load, items: [], open: null, pick: null, log: false, talk: null, talkEl: null, choose: null,
@@ -631,7 +631,7 @@
 .p-touch .logp li .lt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-touch .logp li .w{margin-left:auto;flex:none;color:var(--fg-4);font-size:12px}
 
-.p-touch .nav{position:absolute;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:flex-end;padding-block:12px 16px;background:var(--ink)}
+.p-touch .nav{justify-content:flex-end;padding-block:12px 16px}
 @keyframes pt-in{from{opacity:0;transform:translateY(-4px)}}
 @keyframes pt-flash{0%{background:var(--fill-3);box-shadow:0 0 0 4px var(--fill-3)}100%{background:transparent;box-shadow:0 0 0 4px transparent}}
 `,
