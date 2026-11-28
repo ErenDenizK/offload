@@ -870,7 +870,7 @@
         : e.as === 'later' ? `${cap(toDay(t.plan))} koyduk.` : e.as === 'quiet' ? 'Bugün hafif, araya sığar diye öne aldım.' : 'Bugüne koymuştuk.';
       rows.push([isTodayEntry(e) ? 'Neden bugün' : 'Neden burada', why]);
       if (sp) {
-        const days = Object.values(sp.plan).filter(h => h > 0).length + (sp.logged > 0 && !(sp.plan[0] > 0) ? 1 : 0);
+        const days = Object.values(sp.plan).filter(h => h > 0).length;
         rows.push(['Ne kadarı bitti', `${sp.total} saatlik iş. ${sp.done} saati bitti.` + (sp.total > sp.done ? ` Kalanı ${num(days)} güne böldüm, ${low(DAYS[t.due.d])} gününe sığıyor.` : '')]);
       } else if (t.steps.length) { const n = t.steps.filter(s => s.done).length, nx = nextStep(t); rows.push(['Ne kadarı bitti', `${cap(num(t.steps.length))} adımın ${num(n)} tanesi bitti.` + (nx ? ` Sırada ${low(nx)} var.` : '')]); }
       return rows;
