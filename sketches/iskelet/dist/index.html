@@ -1330,17 +1330,20 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
       S.botInPop = false;
-      const grow = hook('pop', card, from, true);
+      hook('pop', card, from, true);
       // make room for the bot's line and menu: the opened thing scrolls up a little when it is tall
       const items = menuFor(e).length, talk = pop.querySelector('.o-pop-talk');
       talk.style.minHeight = (64 + items * 50 + 44) + 'px';
       const need = talk.offsetTop + 64 + items * 50 + 44 - pop.clientHeight;
-      if (need > 0) { await grow; if (g !== S.gen) return; pop.scrollTo({top: need, behavior: ctx.reduced ? 'auto' : 'smooth'}); await waitScroll(pop); }
-      else await W(ctx.dur('pop') * .35);
+      await W(ctx.dur('pop') * .35);
       if (g !== S.gen) return;
       botSet('speak');
-      await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
+      const sp = slotPt(pop.querySelector('.o-pop-botslot'));
+      // the bot goes to where its slot will be once the opened thing has made room
+      if (need > 0) { const top = Math.min(need, pop.scrollHeight - pop.clientHeight); pop.scrollTo({top, behavior: ctx.reduced ? 'auto' : 'smooth'}); sp.y -= top; }
+      await Promise.all([botTo(sp), need > 0 ? waitScroll(pop) : null]);
       if (g !== S.gen) return;
+      botTo(slotPt(pop.querySelector('.o-pop-botslot')), {instant: true});
       S.botInPop = true;
       await say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e));
       if (g !== S.gen) return;
