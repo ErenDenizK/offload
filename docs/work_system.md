@@ -176,11 +176,40 @@ inside the component being judged.
   the frames before Eren does.
 - SwiftUI: to be defined when the iOS pipeline exists (macOS CI screenshots).
 
-## Signals
+## Signals (measured, day 1)
 
-| Stage | Rework loops | Rough cost by role | Issues Eren found that review missed |
-|---|---|---|---|
-| Setup + research | – | – | – |
+Tokens and wall time per run, from the run notifications.
+
+| Kind of run | Model | Tokens | Time | Outcome |
+|---|---|---|---|---|
+| Research note | Opus | 140–205k | 2–5 min | 3 notes; vendor facts largely unverified (network) |
+| Workbench shell + kit | Opus | 292k | 32 min | Worked; surface later abandoned by Eren |
+| Prototype (grouping / touch / talk) | Opus | 250–295k each | 27–32 min | 9 variants; none won whole; parts kept |
+| Component board (spread work) | Opus | 246k | 28 min | 5 directions; fed the merged model |
+| Whiteboard | Opus | 209k | 19 min | The surface Eren actually used |
+| Whiteboard row | Sonnet | 114k | 6 min | Clean |
+| Directions page | Sonnet | 96k | 3 min | Clean |
+| Visual direction, round 1 | Opus | interrupted at ~15 min | — | All four usable anyway |
+| Skeleton | Opus | 435k | 53 min | The merged structure; reusable by themes |
+| Thinker (past, day shape) | Opus | 110–137k | 2 min | One merged answer each |
+| Proposal (spread work ×3) | Opus | 104–115k | 1.5 min | Converged; one merged model |
+| Critic | Opus | 109k | 2 min | 7 real holes found before any code |
+| Auditor (ledger) | Sonnet | 200k | 6 min | 273 items; 6 lost statements recovered |
+| Capture test (set / run / score) | Sonnet / Haiku / Sonnet | 99k / 90k / 89k | 2 / 1 / 1 min | Haiku 21/24, nothing lost |
+
+What the numbers say:
+- A build costs 250–435k tokens and half an hour; a text run costs about
+  110k and two minutes. Three text runs before a build are cheaper than one
+  wrong build.
+- The most valuable runs were the ones that produced something reused
+  (skeleton, whiteboard, ledger, model). The least valuable polished a
+  surface before Eren had confirmed it.
+- Rework so far: the presentation surface (twice), the visual costume
+  (once), the workbench fix round (abandoned). All three came from building
+  before asking what he needed to see.
+- Issues Eren found that the lead's review missed: tap meaning two things;
+  deadline placed on its due day; borrowed look; tool too heavy; test
+  controls read as design; dictation highlight broken per word.
 
 ## Lessons
 

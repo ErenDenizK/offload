@@ -35,6 +35,11 @@ Themes for İskelet, each writing `sketches/iskelet/themes/<id>.js`:
 They were told (by message) Eren's texture-scale note. When each reports:
 look at its frames, do not start anything else expensive.
 
+Also running: a Sonnet QA sweep of the skeleton (agent a28bc505d568ad1a9) writing
+`sketches/iskelet/QA.md`. When it reports and the four themes are in, give
+QA.md to ONE maker for a single fix pass on `core.js`/`core.css` (themes
+must keep working), then rebuild and republish.
+
 A self-scheduled check fires at 2026-11-28T23:43Z (trigger
 trig_01NNnG7FBVT46Dpa6ZLGPrVr). Delete it once the night's work is done.
 
@@ -51,6 +56,19 @@ trig_01NNnG7FBVT46Dpa6ZLGPrVr). Delete it once the night's work is done.
    `claude/affectionate-pasteur-sbr1kx`; commit trailer credits both, see
    `CLAUDE.md`). No pull request yet: there is no `main` to target; asking
    Eren to allow creating it is open question 1.
+
+## Owed to Eren: the work system, designed by the lead itself
+He asked several times and was not answered properly: design the
+orchestration from your own knowledge and judgment (not by restating his
+remarks), make agents stronger rather than more restricted, and report back.
+`docs/work_system.md` now has measured signals for day 1. Still to do, by
+the lead, as real design work (not a list of his rules): how context is
+packed for each kind of run; what a brief template looks like per model;
+when an unattended critic→revise loop runs and when it stops; how the lead
+keeps its own context small (contact sheets and written visual reports from
+runners instead of reading every frame); what is automated by scripts
+(capture, board, ledger delta, state file); how cost is tracked per stretch.
+Write it as "Work system v2" and tell him what changed and why, in Turkish.
 
 ## Done tonight (already in the repo)
 Spread-work model draft 2 (`docs/spread_work_model.md`, critiqued) ·

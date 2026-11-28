@@ -568,3 +568,19 @@ Raw text: `docs/eren/2026-11-28_dictation_8_compaction_models_texture.md`.
   small-scale texture: the closer the texture, the more artificial it
   looks; the further out, the more real. (See the first reference for the
   kind of fineness meant.) He liked the example outputs otherwise.
+
+### 30. Dictation 9 (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_9_qa_and_system.md`.
+
+- **Started — a QA sweep of the skeleton on a cheap model:** tap and scroll
+  consistency, menu paths, state logic, animation defects, visual
+  consistency. Output: `sketches/iskelet/QA.md`. A maker fixes from it.
+- **Method to use more — unattended iteration in big steps:** a harsh
+  independent critic names strongest and weakest points, a maker revises,
+  for a few rounds, before Eren looks. Not required tonight.
+- **Asked, firmly — the lead designs its own work system** from its own
+  knowledge and judgment (research if needed), not by echoing Eren's
+  remarks, and reports back on it. The aim is to make agents stronger, not
+  to restrict them. First measured signals are now in work_system; a full
+  redesign by the lead is owed (see `docs/STATE.md`).
