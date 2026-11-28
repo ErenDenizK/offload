@@ -415,3 +415,25 @@ Raw text: `docs/eren/2026-11-28_dictation_3_visual.md`.
 - **Open — choice buttons full width (Kil) or small (Su).**
 - **Idea — Kil could grow into something Eren had not imagined;** worth
   thinking about on its own, at least for questions, motion and character.
+
+### 24. Dictation 4 (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_4_spread_work.md`.
+
+- **Named — two visual directions:** "Sakin" (from Su) and "Neşeli" (from
+  Kil, may mix in the soft pastel warmth Eren likes in Tolan). Tolan is not
+  a direction of its own; it is a second or third prototype to compare.
+  Eren will narrow them himself, then may show friends.
+- **Spread work — merge, do not choose.** "We will not be minimal by having
+  few features; we will be minimal by merging all of them." Share-per-day
+  and the persistent card end at the same place and may depend on the kind
+  and size of the work (big work could be pinned on top). Logging hours,
+  steps and the band are each good as something the bot offers when the
+  work calls for it, but all three at once would be confusing.
+- **Method — the lead runs an internal diverge / question / merge loop**
+  (independent proposals and critiques) and returns one adaptive, minimal
+  solution. The same loop is to be used in a few more places.
+- **Clarified — the scenario chips at the top of the spread-work tiles are
+  test controls,** not design. They looked ugly because they were read as
+  part of the component; future boards keep test controls visually outside
+  the component.
