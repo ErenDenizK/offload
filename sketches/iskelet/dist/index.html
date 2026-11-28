@@ -2709,7 +2709,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
           if (!hf) size();
           // the relief changes slowly: solve it about 30 times a second, draw it every frame
           acc += dt;
-          if (acc >= 1 / 32 || ctx.reduced || !drawn) { const t0 = performance.now(); paint(t, acc, p); acc = 0; drawn = true; if (window.__kilProbe) window.__kilProbe.push(performance.now() - t0); }
+          if (acc >= 1 / 32 || ctx.reduced || !drawn) { paint(t, acc, p); acc = 0; drawn = true; }
         },
         destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); hf = null; }
       };
