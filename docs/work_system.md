@@ -143,6 +143,22 @@ inside the component being judged.
 8. **Recap:** what was done, what broke, what waits for him (one question
    in chat, the rest in `docs/OPEN_FOR_EREN.md`).
 
+## Who does what
+
+- **The lead itself:** understanding Eren, shared systems, merging, review,
+  and any piece where taste is the whole point and a brief would lose it
+  (a key visual, the bot's character, a single beautiful element).
+- **A Fable subagent:** rare; one hard, open-ended problem that needs the
+  same level of judgment but would flood the lead's context.
+- **Opus (maker, thinker, critic):** goal-driven briefs. Give the goal, the
+  feeling, what is decided, the boundaries and how it is checked; do not
+  dictate the path.
+- **Sonnet / Haiku (auditor, runner, tests):** precise task definitions:
+  exact inputs, exact outputs, steps, and what not to touch.
+- Do not split one job into "one model plans, another executes" unless the
+  plan is itself a deliverable; hand-offs lose detail.
+- Quality first: a redo costs more than doing it right once.
+
 ## Budget rules
 
 - At most **4 Opus runs at the same time** (5 is the hard limit, not used

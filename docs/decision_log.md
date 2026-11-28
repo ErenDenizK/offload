@@ -544,3 +544,27 @@ Raw text: `docs/eren/2026-11-28_dictation_7_before_sleep.md`.
 - **Asked — the lead reviews the whole process** and makes the system
   stronger and more automatic: see work_system › Retrospective, Round
   protocol, Budget rules.
+
+### 29. Dictation 8 (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_8_compaction_models_texture.md`.
+
+- **Decided — Eren compacts the lead's context** at a convenient moment;
+  the lead keeps `docs/STATE.md` current so nothing depends on memory.
+- **Decided — the lead may still make things itself.** Fable plans and Opus
+  makes in most cases, but for some design, artistic or "find the beautiful
+  element" work Fable doing it directly (or a Fable subagent) is right.
+  Choosing who does what is the lead's job; there are no agents below
+  agents.
+- **Principle — quality first.** A result that has to be redone is the real
+  cost. Handing work from one model to another can raise cost and lower
+  quality, or keep quality and be cheaper and faster; choose per task.
+- **Principle — brief each model in its own way.** Opus and Fable are
+  goal-driven: give the goal and the important details, they find the path.
+  Sonnet and Haiku need precise task definitions.
+- **Note — Eren looked at pofu's plan-then-execute system and did not like
+  it much.**
+- **Decided — texture scale: zoom out.** "High resolution" means a fine,
+  small-scale texture: the closer the texture, the more artificial it
+  looks; the further out, the more real. (See the first reference for the
+  kind of fineness meant.) He liked the example outputs otherwise.
