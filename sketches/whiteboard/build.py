@@ -42,11 +42,12 @@ def main():
                     continue
                 data = base64.b64encode(open(path, "rb").read()).decode()
                 i = len(order)
-                order.append({"code": f["code"], "cap": f["caption"], "v": f'{row["key"]} · {vname}'})
+                pk = f.get("pick", "")
+                order.append({"code": f["code"], "cap": f["caption"] + (" · Fable: " + pk if pk else ""), "v": f'{row["key"]} · {vname}'})
                 frames.append(
-                    f'<figure class="fr" data-i="{i}"><b class="code">{esc(f["code"])}</b>'
+                    f'<figure class="fr{" pick" if pk else ""}" data-i="{i}"><b class="code">{esc(f["code"])}</b>'
                     f'<img src="data:image/jpeg;base64,{data}" width="{FW}" height="{FH}" alt="{esc(f["code"])}" decoding="async" draggable="false">'
-                    f'<figcaption>{esc(f["caption"])}</figcaption></figure>'
+                    f'<figcaption>{esc(f["caption"])}</figcaption>{"<p class=pk>" + esc(pk) + "</p>" if pk else ""}</figure>'
                 )
             if not frames:
                 continue
@@ -84,7 +85,7 @@ def main():
 TEMPLATE = r"""<title>{{TITLE}}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{color-scheme:dark;--bg:#151515;--ink:#ecebe8;--mute:#8d8c88;--faint:#5f5e5b;--chip:#2a2a28;--line:#2c2c2a;--ui:rgba(36,36,34,.88)}
+:root{color-scheme:dark;--bg:#151515;--ink:#ecebe8;--mute:#8d8c88;--faint:#5f5e5b;--chip:#2a2a28;--line:#2c2c2a;--ui:rgba(36,36,34,.88);--pick:#7fe0b0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
@@ -103,6 +104,11 @@ button{font:inherit;color:inherit}
 .fr{margin:0;width:260px;flex:none;cursor:zoom-in}
 .code{display:inline-block;margin:0 0 16px;padding:8px 16px;border-radius:16px;background:var(--chip);font-size:48px;line-height:1;font-weight:800;letter-spacing:.02em;color:#f6f5f2}
 .fr img{display:block;width:260px;height:522px;border-radius:20px;outline:1px solid var(--line);background:#1d1d1c;pointer-events:none}
+.fr.pick .code{background:var(--pick);color:#10231c}
+.fr.pick img{outline:6px solid var(--pick);outline-offset:4px}
+.pk{margin:10px 0 0;font-size:22px;line-height:1.3;font-weight:700;color:var(--pick)}
+.legend{position:fixed;right:16px;top:16px;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--ui);font-size:13px;pointer-events:none}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--pick)}
 .fr figcaption{margin-top:16px;font-size:22px;line-height:1.3;color:var(--mute)}
 .pm{display:grid;grid-template-columns:1fr 1fr;gap:40px}
 .pm ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -139,6 +145,7 @@ button{font:inherit;color:inherit}
 {{BANDS}}
 </div></div>
 <div class="hint" data-hint>Kaydır, yakınlaştır. Bir kareye dokun, büyür. Kodunu söyle: GA1.</div>
+<div class="legend"><i></i>Fable'ın beğendiği</div>
 <nav class="ctl" data-ctl><button data-act="fit">Sığdır</button><button data-act="out" aria-label="Uzaklaştır">−</button><button data-act="in" aria-label="Yakınlaştır">+</button><span class="sep"></span>{{CHIPS}}</nav>
 <div class="lb" data-lb hidden><div class="lb-bg"></div><img class="lb-img" alt="" draggable="false"><div class="lb-info"><b></b><span></span><em></em></div><button class="lb-prev" aria-label="Önceki">‹</button><button class="lb-next" aria-label="Sonraki">›</button><button class="lb-x">Kapat</button></div>
 <script>
