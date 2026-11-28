@@ -1,0 +1,381 @@
+<title>Offload Sketch 01</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: one phone-sized stage, three ways to lay out the same day. Sketch controls sit outside the stage. */
+:root{
+  color-scheme:dark;
+  --ink:#0a0f1e; --ink-2:#111a31; --page:#05070d;
+  --fg:#eef0f6; --fg-2:rgba(238,240,246,.64); --fg-3:rgba(238,240,246,.4);
+  --glass:rgba(255,255,255,.07); --glass-2:rgba(255,255,255,.045); --line:rgba(255,255,255,.12);
+  --sand:#e6d3b1; --peach:#f2b79a; --sage:#b5cfae; --butter:#f1e2a0; --sky:#a9c8ec; --lilac:#cbb9ea;
+  --display:"Fraunces","New York",Georgia,serif;
+  --ui:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
+  --ease:cubic-bezier(.3,.7,.2,1); --spring:cubic-bezier(.3,1.35,.45,1);
+}
+html,body{height:100%}
+body{background:var(--page);color:var(--fg);font:500 15px/1.35 var(--ui);display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+/* sketch controls (not part of the app) */
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;max-width:430px;padding-block:8px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:10px;padding:2px}
+.seg button,.ctl>button{font-size:12px;font-weight:700;color:var(--fg-2);padding:6px 9px;border-radius:8px}
+.seg button.on{background:rgba(255,255,255,.14);color:var(--fg)}
+.ctl>button{background:rgba(255,255,255,.06)}
+
+/* the phone stage */
+.device{position:relative;flex:1;min-height:0;width:100%;max-width:430px;max-height:900px;overflow:hidden;background:var(--ink);isolation:isolate}
+@media (min-width:460px){.device{border-radius:44px;margin-bottom:12px;box-shadow:0 0 0 1px var(--line)}}
+.light{position:absolute;inset:-30%;z-index:-2;background:
+  radial-gradient(38% 26% at var(--lx,50%) var(--ly,22%),rgba(120,150,230,.42),transparent 70%),
+  radial-gradient(50% 30% at calc(var(--lx,50%) + 22%) calc(var(--ly,22%) + 16%),rgba(190,150,210,.16),transparent 70%),
+  linear-gradient(180deg,var(--ink-2),var(--ink) 55%);
+  animation:drift 26s ease-in-out infinite alternate;transition:--lx 1s}
+@keyframes drift{from{transform:translate(-3%,-1%) rotate(-2deg)}to{transform:translate(4%,3%) rotate(3deg)}}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.5;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+.device[data-world="B"]{--ly:36%}
+.device[data-world="C"]{--ly:24%;--lx:40%}
+.device[data-world="C"] .head h1{font-size:28px}
+
+#home{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding-block:22px 18px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.date{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--fg-3)}
+.head h1{margin:6px 0 4px;font:italic 300 34px/1.08 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.head .sub{margin:0;color:var(--fg-2);font-size:15px}
+.grow{flex:1;min-height:0}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+
+/* one item, four sizes */
+.it{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;text-align:left;min-width:0;transition:transform .45s var(--ease),opacity .45s var(--ease),filter .45s}
+.it .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .m{grid-column:2;color:var(--fg-2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{width:12px;height:12px;background:var(--c);flex:none;border-radius:50%}
+.k-fixed{border-radius:3px}
+.k-due{border-radius:2px;transform:rotate(45deg) scale(.86)}
+.k-block{width:18px;border-radius:6px}
+.k-now{background:none;box-shadow:inset 0 0 0 2.5px var(--c)}
+.card,.tile{background:var(--glass);border:1px solid var(--line);border-radius:20px}
+.card{padding:13px 16px;min-height:62px;font-size:17px;font-weight:700}
+.tile{padding:8px 12px;min-height:48px;font-size:15px;font-weight:700;border-radius:16px}
+.tile .m{font-size:12px}
+.chip{padding:8px 12px;border-radius:13px;background:var(--glass);font-size:14px;font-weight:600}
+.spine{padding:5px 9px;border-radius:10px;background:var(--glass-2);font-size:12px;font-weight:600;color:var(--fg-2);max-width:31%;column-gap:6px}
+.spine .tag,.dot .tag{width:9px;height:9px}.spine .k-block,.dot .k-block{width:14px}
+.chip .m,.spine .m,.dot .m,.dot .t{display:none}
+.dot{padding:5px;display:inline-grid;grid-template-columns:auto}
+.it.going{transform:scale(.94) translateY(6px);opacity:0;filter:saturate(0)}
+.it.arriving{opacity:0}
+.it.landed{animation:land .5s var(--spring)}
+@keyframes land{from{transform:scale(1.08)}to{transform:none}}
+
+/* world A: header + cards + what I hold */
+.today{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.today .card{grid-column:1/-1}
+.held{cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;text-align:left}
+.held b{font-size:13px;font-weight:700;color:var(--fg-2);flex:none}
+.dots{display:flex;flex-wrap:wrap;gap:0 1px;align-items:center;min-width:0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.tabs{display:flex;border-radius:30px;padding:4px}
+.tabs button{padding:12px 20px;border-radius:26px;font-weight:700;font-size:14px;color:var(--fg-2)}
+.tabs button.on{background:rgba(255,255,255,.13);color:var(--fg)}
+.bot-home{width:60px;height:60px;border-radius:50%;flex:none}
+.rows{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:start}
+.row .lab{font-size:13px;font-weight:700;color:var(--fg-3);padding-top:8px}
+.row .chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.note{margin:0;color:var(--fg-3);font-size:13px}
+
+/* world B: one next step */
+.one{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-height:0}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+.one h1{margin:0;font:400 46px/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.one .sub{margin:0;color:var(--fg-2);font-size:16px}
+.acts{display:flex;align-items:center;gap:18px;margin-top:14px}
+.pri{padding:14px 26px;border-radius:26px;font-weight:800;font-size:16px}
+.txt{color:var(--fg-2);font-weight:700;padding:14px 4px}
+.next{margin:14px 0 0;color:var(--fg-3);font-size:14px}
+.map{cursor:pointer;display:grid;gap:4px;text-align:left;padding:12px 16px;border-radius:20px}
+.map .mr{display:grid;grid-template-columns:54px 1fr;align-items:center}
+.map .mr span{font-size:12px;font-weight:700;color:var(--fg-3)}
+.nav.center{justify-content:center;min-height:92px}
+.sheet{position:absolute;inset:0;z-index:15;background:rgba(6,9,18,.6);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;gap:14px;padding:26px 18px 120px;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.sheet h2{margin:0;font:italic 300 28px/1.1 var(--display)}
+
+/* world C: horizon. far things are small and high, near things are large and low */
+.horizon{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;flex:1;min-height:0;overflow:hidden}
+.band{display:flex;flex-direction:column;gap:6px;padding-top:7px;flex:none;border-top:1px solid rgba(255,255,255,.07)}
+.blab{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3);padding:2px 0}
+.band.f .blab{color:var(--fg-2)}
+.band.inline{flex-direction:row;align-items:center;gap:12px}
+.band.inline .blab{align-self:center;flex:none}
+.bitems{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.band.f .bitems{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.band.f .bitems .card{grid-column:1/-1}
+.nav.end{justify-content:flex-end}
+
+/* the bot (provisional form) */
+#bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
+#bot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 5s ease-in-out infinite}
+#bot .body{fill:var(--butter);transition:fill .5s}
+#bot .eye{fill:#131a2c;transform-box:fill-box;transform-origin:center;transition:transform .3s var(--spring);animation:blink 6s infinite}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-3deg)}}
+@keyframes blink{0%,96%,100%{scale:1 1}98%{scale:1 .1}}
+#bot.listen .eye{transform:scaleY(1.25)}
+#bot.think .eye{transform:translate(-3px,-3px) scaleY(.7)}
+#bot.think svg{animation:bob 1.6s ease-in-out infinite}
+#bot.nod svg{animation:nod .28s var(--ease)}
+@keyframes nod{50%{transform:translateY(3px) rotate(4deg)}}
+
+/* dictation stage */
+#stage{position:absolute;inset:0;z-index:20;background:rgba(6,9,18,.55);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);opacity:0;transition:opacity .45s var(--ease);padding:0 24px}
+#stage.on{opacity:1}
+.lines{position:absolute;left:24px;right:24px;top:170px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%);transition:opacity .5s,transform .5s var(--ease)}
+.lines.dim{opacity:.35}
+.lines.gone{opacity:0;transform:translateY(-16px)}
+.line{font:800 30px/1.12 var(--ui);letter-spacing:-.01em;color:var(--fg-3);transition:color .5s,font-size .5s var(--ease)}
+.line.cur{color:var(--fg)}
+.line:not(.cur){font-size:22px}
+.w{display:inline-block;animation:word .32s var(--ease) both;margin-right:.26em}
+@keyframes word{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
+.say{position:absolute;left:24px;right:24px;top:180px;margin:0;text-align:center;font:italic 300 26px/1.1 var(--display);opacity:0;transition:opacity .4s}
+.say.on{opacity:1}
+.got{position:absolute;left:24px;right:24px;top:236px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.got .chip{animation:word .4s var(--ease) both;font-size:15px;padding:10px 14px}
+.got .chip .m{display:inline;grid-column:auto;margin-left:6px}
+.got .chip{grid-template-columns:auto auto auto}
+.ghost{position:absolute;z-index:40;left:0;top:0;pointer-events:none;transform-origin:0 0}
+#toast{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;color:var(--fg-2);font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:12}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+
+<div class="ctl" aria-label="Sketch controls">
+  <div class="seg" id="segWorld">
+    <button id="wA" data-world="A">Kartlar</button><button id="wB" data-world="B">Tek adım</button><button id="wC" data-world="C">Ufuk</button>
+  </div>
+  <div class="seg" id="segData">
+    <button id="dL" data-data="light">Hafif gün</button><button id="dP" data-data="packed">Dolu hafta</button>
+  </div>
+  <button id="reset" aria-label="Baştan başlat">↺</button>
+</div>
+
+<div class="device" id="device" data-world="A">
+  <div class="light"></div><div class="grain"></div>
+  <div id="home"></div>
+  <div id="toast"></div>
+  <div id="stage" hidden><div class="lines" id="lines"></div><p class="say" id="say"></p><div class="got" id="got"></div></div>
+  <button id="bot" aria-label="Asistan: dokun, dinlesin">
+    <svg viewBox="0 0 56 56" aria-hidden="true"><path class="body" d="M28 5C42 5 52 15 52 29c0 13-9 20-24 20S4 42 4 29C4 15 14 5 28 5z"/><rect class="eye" x="20" y="19" width="5" height="12" rx="2.5"/><rect class="eye" x="31" y="19" width="5" height="12" rx="2.5"/></svg>
+  </button>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const device = $('#device'), home = $('#home'), bot = $('#bot'), stage = $('#stage');
+const NUM = ['hiç','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on'];
+const num = n => NUM[n] || String(n);
+const cap = s => s[0].toLocaleUpperCase('tr') + s.slice(1);
+const DAY = {1:'Yarın',2:'Pzt',3:'Sal',4:'Çar',5:'Per',6:'Cum',9:'Sonra'};
+
+// id, title, kind (now|loose|due|fixed|block), day offset (0 today, 9 later), color, meta
+const I = (id,t,k,d,c,m='') => ({id,t,k,d,c,m,done:false});
+const LIGHT = () => [I('l1','Duş','now',0,'sky','5 dk'), I('l2','Masayı topla','now',0,'sand')];
+const PACKED = () => [
+  I('l1','Duş','now',0,'sky','5 dk'), I('p1','Fizik lab raporu','due',0,'sage','bugün 23:59'),
+  I('p2','Grup toplantısı','fixed',0,'lilac','17:00'), I('p3','Spor','fixed',0,'butter','17:00'),
+  I('l2','Masayı topla','now',0,'sand'), I('p4','Staj başvuru maili','loose',0,'peach',"Perşembe'den beri bende"),
+  I('p5','Market','loose',0,'peach'), I('p6','Çamaşır','now',0,'sand'), I('p7','Annemi ara','loose',0,'butter'),
+  I('p8','Kitap iade','loose',1,'sand'), I('p9','Haftalık plan','loose',1,'sky'),
+  I('p10','Calculus','fixed',2,'sky','09:00'), I('p11','Fizik','fixed',3,'sky','10:00'), I('p12','Lab','fixed',3,'sky','14:00'),
+  I('p13','Lineer cebir quiz','due',4,'sage'), I('p14','Diş hekimi','fixed',4,'lilac','15:00'),
+  I('p15','Proje sunumu','fixed',5,'sage','11:00'), I('p16','Kira','due',5,'butter'),
+  I('p17','Dönem projesi','due',6,'sage','20 saat · Cuma teslim'), I('p18','Doğum günü hediyesi','loose',6,'peach'),
+  I('p19','Pasaport yenile','loose',9,'sand'), I('p20','Bisiklet tamiri','loose',9,'sand')];
+const DUMP = () => [
+  I('n1','Algoritma ödevi','due',1,'sage','Pazar teslim'), I('n2',"Coffs'ta çalış",'block',0,'sage','19:00 · ödev için'),
+  I('n3','Sticker al','loose',9,'peach','acelesi yok'), I('n4','Ekran koruyucu al','loose',2,'peach','2 gün içinde'),
+  I('n5','Online randevu','fixed',2,'lilac','Pzt 16:00')];
+const SCRIPT1 = ['Ödev pazara kadar,','akşam Coffs\'ta çalışacağım.','Sticker alacağım,','bir de screen protector.','Pazartesi dörtte randevum var.'];
+const SCRIPT2 = ['Duş tamam,','masa da tamam.'];
+
+const S = {world:'A', data:'light', items:[], tab:'now', focus:3, dumps:0, busy:false, sheet:false};
+const bucket = d => d === 0 ? 3 : d === 1 ? 2 : d === 9 ? 0 : 1;          // 0 later, 1 week, 2 tomorrow, 3 today
+const open = () => S.items.filter(i => !i.done);
+const inB = b => open().filter(i => bucket(i.d) === b);
+
+function el(i, size){
+  return `<button class="it ${size}" data-id="${i.id}" style="--c:var(--${i.c})"><i class="tag k-${i.k}"></i><span class="t">${i.t}</span>${i.m ? `<span class="m">${i.m}</span>` : ''}</button>`;
+}
+function headline(){
+  const t = inB(3).length, h = open().length - t;
+  const title = t ? `Bugün ${num(t)} şey sende.` : 'Bugün sende bir şey yok.';
+  let sub = h ? `${cap(num(h))} şey daha bende.` : 'Başka bir şey tutmuyorum.';
+  const clash = open().filter(i => i.d === 0 && i.m === '17:00').length > 1;
+  if (clash) sub += ' 17:00\'de iki şey çakışıyor.';
+  return {title, sub};
+}
+const dateLine = '<p class="date">Cumartesi, 28 Kasım</p>';
+function heldRows(withToday){
+  const days = (withToday ? [0] : []).concat([1,2,3,4,5,6,9]);
+  const rows = days.map(d => {
+    const its = open().filter(i => i.d === d);
+    return its.length ? `<div class="row"><span class="lab">${d === 0 ? 'Bugün' : DAY[d]}</span><div class="chips">${its.map(i => el(i,'chip')).join('')}</div></div>` : '';
+  }).join('');
+  const done = S.items.filter(i => i.done).length;
+  return `<div class="rows grow">${rows || '<p class="note">Şu an başka bir şey tutmuyorum.</p>'}${done ? `<p class="note">Bugün ${num(done)} şey kapandı.</p>` : ''}</div>`;
+}
+function grid(items, lead){
+  if (items.length <= 4) return items.map(i => el(i,'card')).join('');
+  return items.map((i,n) => el(i, n < lead ? 'card' : 'tile')).join('');
+}
+
+function worldA(){
+  const h = headline(), held = open().filter(i => i.d !== 0);
+  const body = S.tab === 'now'
+    ? `<section class="today grow">${grid(inB(3), 2)}</section>
+       <div class="held glass" role="button" tabindex="0" data-tab="held"><b>Bende</b><span class="dots">${held.map(i => el(i,'dot')).join('') || '<span class="note">boş</span>'}</span></div>`
+    : heldRows(false);
+  return `<header class="head">${dateLine}<h1>${S.tab === 'now' ? h.title : 'Bunları ben tutuyorum.'}</h1><p class="sub">${S.tab === 'now' ? h.sub : 'Günü gelince öne alırım.'}</p></header>${body}
+    <nav class="nav"><div class="tabs glass"><button data-tab="now" class="${S.tab === 'now' ? 'on' : ''}">Bugün</button><button data-tab="held" class="${S.tab === 'held' ? 'on' : ''}">Bende</button></div><div class="bot-home glass"></div></nav>`;
+}
+function worldB(){
+  const t = inB(3), now = t[0], labs = ['Sonra','Hafta','Yarın','Bugün'];
+  const one = now
+    ? `<p class="eyebrow">Şimdi</p><h1 data-id="${now.id}">${now.t}</h1><p class="sub">${now.m || 'bugün'}</p>
+       <div class="acts"><button class="pri glass" data-done="${now.id}">Bitti</button>${t.length > 1 ? `<button class="txt" data-later="${now.id}">Sonraya</button>` : ''}</div>
+       ${t.length > 1 ? `<p class="next">Sırada: ${t.slice(1,3).map(i => i.t).join(' · ')}</p>` : ''}`
+    : `<p class="eyebrow">Şimdi</p><h1>Bugün için bir şey kalmadı.</h1>`;
+  const map = [3,2,1,0].map(b => { const its = inB(b); return its.length ? `<div class="mr"><span>${labs[b]}</span><div class="dots">${its.map(i => el(i,'dot')).join('')}</div></div>` : ''; }).join('');
+  const sheet = S.sheet ? `<div class="sheet" data-close><h2>Hepsi bende.</h2>${heldRows(true)}</div>` : '';
+  return `<header class="head">${dateLine}</header><section class="one">${one}</section>
+    <div class="map glass" role="button" tabindex="0" data-sheet>${map || '<span class="note">Hiçbir şey tutmuyorum.</span>'}</div>
+    <nav class="nav center"><div class="bot-home big"></div></nav>${sheet}`;
+}
+function worldC(){
+  const h = headline(), labs = ['Sonra','Bu hafta','Yarın','Bugün'];
+  const bands = [0,1,2,3].map(b => {
+    const its = inB(b), dist = Math.abs(b - S.focus), f = dist === 0;
+    if (!its.length && !f) return '';
+    const far = dist === 1 ? (its.length <= 2 ? 'chip' : 'spine') : dist === 2 ? (its.length <= 6 ? 'spine' : 'dot') : 'dot';
+    const inner = f ? (its.length <= 3 ? its.map(i => el(i,'card')).join('') : its.map(i => el(i,'tile')).join('')) : its.map(i => el(i, far)).join('');
+    return `<div class="band ${f ? 'f' : ''} ${!f && far === 'dot' ? 'inline' : ''}"><button class="blab" data-focus="${b}">${labs[b]}${its.length ? ' · ' + its.length : ''}</button><div class="bitems">${inner || '<p class="note">Boş.</p>'}</div></div>`;
+  }).join('');
+  return `<header class="head">${dateLine}<h1>${h.title}</h1><p class="sub">${h.sub}</p></header>
+    <section class="horizon">${bands}</section><nav class="nav end"><div class="bot-home glass"></div></nav>`;
+}
+
+function render(){
+  device.dataset.world = S.world;
+  home.innerHTML = {A:worldA, B:worldB, C:worldC}[S.world]();
+  document.querySelectorAll('#segWorld button').forEach(b => b.classList.toggle('on', b.dataset.world === S.world));
+  document.querySelectorAll('#segData button').forEach(b => b.classList.toggle('on', b.dataset.data === S.data));
+  if (!S.busy) botHome();
+}
+const rel = e => { const r = e.getBoundingClientRect(), d = device.getBoundingClientRect(); return {x:r.left - d.left, y:r.top - d.top, w:r.width, h:r.height}; };
+function botTo(x, y, s){ bot.style.transform = `translate(${x - 28}px,${y - 28}px) scale(${s})`; }
+function botHome(){
+  const a = home.querySelector('.bot-home'); if (!a) return;
+  const r = rel(a); botTo(r.x + r.w / 2, r.y + r.h / 2, a.classList.contains('big') ? 1.5 : .8);
+}
+function nod(){ bot.classList.remove('nod'); void bot.offsetWidth; bot.classList.add('nod'); }
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2400); }
+
+async function complete(id){
+  const e = home.querySelector(`.it[data-id="${id}"], h1[data-id="${id}"]`);
+  if (e) { e.classList.add('going'); e.style.transition = 'all .45s'; if (e.tagName === 'H1') e.style.opacity = .2; }
+  nod(); await wait(460);
+  const it = S.items.find(i => i.id === id); if (it) it.done = true;
+  render();
+}
+
+async function speak(script){
+  const lines = $('#lines'); lines.innerHTML = ''; lines.className = 'lines';
+  for (const text of script){
+    lines.querySelectorAll('.line').forEach(l => l.classList.remove('cur'));
+    const l = document.createElement('div'); l.className = 'line cur'; lines.append(l);
+    for (const w of text.split(' ')){
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = w; l.append(s);
+      await wait(210 + Math.random() * 140);
+    }
+    nod(); await wait(420);
+  }
+}
+async function openStage(){
+  S.busy = true; S.sheet = false; stage.hidden = false; $('#got').innerHTML = ''; $('#say').className = 'say';
+  await wait(20); stage.classList.add('on');
+  botTo(device.clientWidth / 2, 104, 1.9); bot.className = 'listen';
+  await wait(650);
+}
+async function think(ms){ bot.className = 'think'; $('#lines').classList.add('dim'); await wait(ms); bot.className = ''; }
+async function closeStage(){ stage.classList.remove('on'); await wait(60); setTimeout(() => stage.hidden = true, 450); }
+
+async function dump(){
+  await openStage(); await speak(SCRIPT1); await think(1700);
+  const fresh = DUMP(), got = $('#got'), say = $('#say');
+  $('#lines').classList.add('gone'); say.textContent = 'Beş şey aldım.'; say.classList.add('on'); nod();
+  for (const i of fresh){ got.insertAdjacentHTML('beforeend', el(i,'chip')); await wait(130); }
+  await wait(1300);
+  const from = [...got.children].map(c => ({r: rel(c), html: c.outerHTML}));
+  S.items.push(...fresh); S.tab = 'now'; S.focus = 3; render();
+  got.innerHTML = ''; say.classList.remove('on'); closeStage();
+  fresh.forEach((i, n) => {
+    const to = home.querySelector(`[data-id="${i.id}"]`); if (!to) return;
+    const t = rel(to), f = from[n]; to.classList.add('arriving');
+    const g = document.createElement('div'); g.className = 'ghost'; g.innerHTML = f.html; device.append(g);
+    g.animate([{transform:`translate(${f.r.x}px,${f.r.y}px)`, opacity:1},
+               {transform:`translate(${t.x}px,${t.y}px) scale(${Math.max(.3, Math.min(1.1, t.w / f.r.w))})`, opacity:.5}],
+              {duration:680, delay:n * 110, easing:'cubic-bezier(.3,.7,.2,1)', fill:'both'}).finished.then(() => {
+      g.remove(); to.classList.remove('arriving'); to.classList.add('landed');
+    });
+  });
+  await wait(700 + fresh.length * 110); S.busy = false; botHome();
+}
+async function batchDone(){
+  const ids = ['l1','l2'].filter(id => S.items.some(i => i.id === id && !i.done));
+  await openStage(); await speak(SCRIPT2); await think(1300);
+  const say = $('#say'); $('#lines').classList.add('gone');
+  say.textContent = ids.length ? `${cap(num(ids.length))}${ids.length === 2 ? 'si' : 'i'} kapandı.` : 'Onlar zaten kapalı.'; say.classList.add('on'); nod();
+  await wait(1000); say.classList.remove('on'); S.tab = 'now'; S.focus = 3; render(); await closeStage(); await wait(250);
+  for (const id of ids){
+    const e = home.querySelector(`[data-id="${id}"]`);
+    if (e){ const r = rel(e); botTo(Math.min(r.x + r.w - 6, device.clientWidth - 30), r.y + r.h / 2, .7); await wait(520); e.classList.add('going'); nod(); await wait(420); }
+    S.items.find(i => i.id === id).done = true;
+  }
+  S.busy = false; render();
+}
+function onBot(){
+  if (S.busy) return;
+  if (S.dumps === 0) dump(); else if (S.dumps === 1) batchDone(); else { nod(); toast('Bu eskizde iki cümlem var. Baştan başlatmak için ↺'); return; }
+  S.dumps++;
+}
+function reset(keep){
+  Object.assign(S, {items: S.data === 'light' ? LIGHT() : PACKED(), tab:'now', focus:3, dumps:0, busy:false, sheet:false}, keep);
+  stage.hidden = true; stage.classList.remove('on'); bot.className = ''; render();
+}
+
+bot.addEventListener('click', onBot);
+home.addEventListener('click', e => {
+  if (S.busy) return;
+  const q = s => e.target.closest(s);
+  let b;
+  if ((b = q('[data-tab]'))) { S.tab = b.dataset.tab; return render(); }
+  if ((b = q('[data-done]'))) return complete(b.dataset.done);
+  if ((b = q('[data-later]'))) { const i = S.items.findIndex(x => x.id === b.dataset.later); S.items.push(S.items.splice(i,1)[0]); return render(); }
+  if ((b = q('[data-focus]'))) { S.focus = +b.dataset.focus; return render(); }
+  if ((b = q('.it'))) {
+    if (b.classList.contains('card') || b.classList.contains('tile')) return complete(b.dataset.id);
+    if (S.world === 'C') { S.focus = bucket(S.items.find(i => i.id === b.dataset.id).d); return render(); }
+  }
+  if (q('[data-sheet]')) { S.sheet = true; return render(); }
+  if (q('[data-close]')) { S.sheet = false; return render(); }
+});
+$('#segWorld').addEventListener('click', e => { const b = e.target.closest('button'); if (b) reset({world: b.dataset.world}); });
+$('#segData').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.data = b.dataset.data; reset({}); } });
+$('#reset').addEventListener('click', () => reset({}));
+addEventListener('resize', () => { if (!S.busy) botHome(); });
+const start = () => { reset({}); bot.style.transition = 'none'; botHome(); requestAnimationFrame(() => bot.style.transition = ''); };
+start();
+</script>
