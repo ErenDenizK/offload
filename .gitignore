@@ -9,3 +9,5 @@ node_modules/
 secrets/
 *.local.*
 recordings/
+
+sketches/workbench/.shots/
