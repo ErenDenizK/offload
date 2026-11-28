@@ -379,3 +379,39 @@ Touching:
 Process:
 - **Decided — design is not independent of structure.** Makers are not fully
   free: they work inside shared systems and decide the details within them.
+
+### 23. Visual directions, first look (2026-11-28)
+
+Raw text: `docs/eren/2026-11-28_dictation_3_visual.md`.
+
+- **Decided — Su and Kil continue; Mürekkep and Keçe are dropped.**
+  Order of preference: Su, Kil, Mürekkep, Keçe. None is complete.
+- **Su — keep:** closest to the concept Eren first felt; cleanest, most
+  minimal, most calming; it understands that the background is the material;
+  a moving background matters; its question menu and its grouping fit our
+  structure best. **Fix:** too colorless and monotone, too thin and too
+  simple; the half-fake glass buttons.
+- **Kil — keep:** the palette, the liveliness, the bot's character and
+  reactions (the best of the four), the question scene, the project detail,
+  the menus and buttons, the roomier feel, the share bar that says
+  "3 sa · 3 sa · 2 sa", textures that are barely visible and feel real.
+  **Fix:** the background is blurry and means nothing; too maximalist,
+  everything is clay; things open piece by piece and steps do not match our
+  structure; a single small thing ("Market") does not read as its own thing.
+- **Mürekkep — dropped:** things and menus do not separate; too plain; no
+  grouping, everything under each other tires; horizontal menu; textures
+  shout. (Its stage fit his idea slightly better than Su's.)
+- **Keçe — dropped:** everything is texture and mud-colored, the same
+  texture everywhere; a flag on every thing makes the flag meaningless;
+  broken highlight lines; the question block and project info are not good.
+- **Rule — texture belongs mainly to the background,** as a live, optimized
+  shader. Not every surface is textured, never the same texture everywhere.
+  Textures are high resolution and quiet; they must not shout.
+- **Rule — the home has a moving background.**
+- **Direction — more pastel, a warm soft language** (the warmth Eren likes
+  in Tolan), on our dark base.
+- **Decided — a highlight that wraps closes on each line** (rounded ends per
+  line); it never ends as a flat cut at the line break.
+- **Open — choice buttons full width (Kil) or small (Su).**
+- **Idea — Kil could grow into something Eren had not imagined;** worth
+  thinking about on its own, at least for questions, motion and character.
