@@ -1,0 +1,131 @@
+<!-- Turkish rendering of docs/product_logic.md (draft 1). Inlined by build.py into the "Mantık haritası" view. -->
+<header class="lg-head">
+  <p class="eyebrow">Ürün mantığı · taslak 1</p>
+  <h1>Mantık haritası</h1>
+  <p class="lead">Üç eskiz turundan sonra benim önerim. Sen onaylamadan hiçbiri karar değil. Amacı, mantıktaki her boşluğu erken bulmak ve cevapları birkaç prensibe sıkıştırmak. Buradaki sadelik özellik atmak değil: gereken her şeyi en az çabayla kullanılacak biçimde yerleştirmek.</p>
+</header>
+
+<section class="lg-sec">
+  <h2>Prensipler</h2>
+  <div class="lg-grid">
+    <article class="lg-card"><span class="lg-id">P1</span><h3>İki tür şey var: şekil ve yük.</h3>
+      <p>Günün <b>şekli</b>, sen bir şey yapsan da yapmasan da sabit saatte olan şeylerdir: dersler, randevular, bir uçuş. Şekil asla yapılacak iş değildir; tiklenmez, geçer. <b>Yük</b> ise yapman gerekenlerdir. Takvimin gücü şekildir, listenin gücü yük. Offload şekli sessiz bir ray olarak, yükü şeyler olarak gösterir. İkisi asla tek listeye karışmaz.</p></article>
+    <article class="lg-card"><span class="lg-id">P2</span><h3>Her şeyin en fazla üç zamanı var ve hepsi ayrı.</h3>
+      <p><b>Teslim</b> (ne zamana kadar bitmeli, isteğe bağlı), <b>aralık</b> (en erken ya da en geç ne zaman anlamlı, isteğe bağlı) ve <b>plan</b> (ona dokunmayı düşündüğün gün, isteğe bağlı). Bir şey bir günde yalnızca o güne planlandıysa ya da o gün teslimse görünür. Cuma teslimi Cuma'da yaşamaz; sen ya da bot ona bir gün planlayana kadar geri sayımıyla "teslimler"de durur.</p></article>
+    <article class="lg-card"><span class="lg-id">P3</span><h3>Zamana göre dört ev.</h3>
+      <p><b>Bugün:</b> bugüne planlanan ya da bugün teslim olan. <b>Teslimler:</b> teslim tarihi olan, yakınlığa göre sıralı, planıyla birlikte. <b>Ne zaman olursa:</b> tarihi olmayan ya da gevşek aralıklı; tutulur, bot hafif günlerde öne çıkarır. <b>Şekil:</b> gün gün sabit program, yani ray. İlerideki günler aynı şeylerin başka görünümleridir, yeni listeler değil.</p></article>
+    <article class="lg-card"><span class="lg-id">P4</span><h3>Her yerde tek dokunma dili.</h3>
+      <p><b>Bir şeye dokun:</b> açılır. Her zaman. Dokunmak asla bitirmez, asla silmez. <b>Soldaki işaret:</b> bitirir; her boyutta aynı yerde. <b>Basılı tut:</b> o şey hakkında konuş, bot yanına gelip dinler. <b>Bota dokun:</b> herhangi bir şey hakkında konuş. Hareketlerin arkasına başka hiçbir şey gizlenmez.</p></article>
+    <article class="lg-card"><span class="lg-id">P5</span><h3>Bir şeyi değiştirmenin iki yolu: söyle ya da dokun.</h3>
+      <p>Botun sesle yapabildiği her şey, açılan şeyin içinde elle de yapılabilir; tersi de geçerli. Açılan şey yalnızca sahip olduğu şeyleri gösterir, artı tek sıra doğrudan eylem: bugün, sonra, bitti, vazgeç.</p></article>
+    <article class="lg-card"><span class="lg-id">P6</span><h3>Biten şey biçim değiştirir, kaybolmaz.</h3>
+      <p>Biten şey durduğu yerde ince, sessiz bir satıra dönüşür, gün kapanana kadar kalır, sonra geçmişe taşınır. Ekrandayken bir dokunuşla geri getirilebilir. "Vazgeçtim" dürüst ikinci bir sondur (bitmedi, artık istenmiyor) ve o da kaydedilir. Hiçbir şey sessizce kaybolmaz, hiçbir şey bağırmaz.</p></article>
+    <article class="lg-card"><span class="lg-id">P7</span><h3>Her yapısal değişikliğin görünür bir sebebi var.</h3>
+      <p>Hiçbir şey kendi kendine belirmez, kaybolmaz, açılmaz ya da yer değiştirmez. Ya parmağın yapar ya da bot görünür biçimde yapar: oraya uçar, günü açar, şeyi yerine koyar. Her şeyi akıcı tutan hareket kuralı bu; uygulamak için tam tasarım sistemini beklemek gerekmez.</p></article>
+    <article class="lg-card"><span class="lg-id">P8</span><h3>Bir grup sınırlıdır ve boyutunu söyler.</h3>
+      <p>Her grup birkaç şey ve geri kalanların dürüst bir sayısını gösterir. Büyüme sayfanın uzunluğuna değil, sayıya gider.</p></article>
+    <article class="lg-card"><span class="lg-id">P9</span><h3>Bot, bu işte iyi olan biri gibi konuşur.</h3>
+      <p>Kısa, somut; ne yaptığını ya da neye ihtiyacı olduğunu söyler. Bir şey fark edebilir ("bu üç haftadır bekliyor"). Asla övmez, asla dırdır etmez.</p></article>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <h2>Senaryo denetimi</h2>
+  <p class="lg-note">Biçim: durum → önerilen cevap (prensip). <span class="lg-q">?</span> açık soru demek.</p>
+  <div class="lg-audit">
+    <div class="lg-group"><h3>Yakalamak</h3><ol start="1">
+      <li>Uzun, dolgu sözlü konuşma → yalnızca yakalanan parçalar şey olur; dolgu görmezden gelinir ve sönük gösterilir (P9).</li>
+      <li>Tek cümlede üç şey → üç şey; her biri yerine konmadan önce "anlaşılanlar" listesinde görünür.</li>
+      <li>Başlıkta yanlış duyulan kelime → şeyi aç, başlığı elle düzelt ya da "o sticker değil, stiker" de (P5).</li>
+      <li>Kastetmediğim bir şeyi anladı → yerine konmadan önce ya da sonra "anlaşılanlar"dan çıkar.</li>
+      <li>Belirsiz zaman ("akşam") → bot makul bir varsayılan seçer ve söyler; yalnızca plan buna bağlıysa sorar.</li>
+      <li>Belirsiz şey ("şunu halledeyim") → bot seçenekli tek, kısa bir soru sorar.</li>
+      <li>Aynı şey farklı günlerde iki kez söylendi → bot birleştirir ve söyler. <span class="lg-q">?</span></li>
+      <li>İş olmayan bir düşünce ("bu dönem çok yoruldum") → duyulur ama şeye dönüşmez. Günlük beklemede.</li>
+      <li>Çevrimdışı yakalama → sözler saklanır; anlaşılınca şeyler belirir; bot kaydı tuttuğunu söyler.</li>
+      <li>Konuşamadığım bir yerdeyim → yazmak aynı konuşmaya varır.</li>
+      <li>Uygulama dışından yakalama (kilit ekranı, Action Button) → doğrudan dinlemeye açılır.</li>
+      <li>Cümlenin ortasında durup çıkıyorum → söylenen saklanır ve işlenir.</li>
+    </ol></div>
+    <div class="lg-group"><h3>Şeyler</h3><ol start="13">
+      <li>Minik şey (duş) → küçük biçim, işaretine tek dokunuşla biter.</li>
+      <li>Yalnızca teslim tarihi olan şey → geri sayımıyla Teslimler'de yaşar (P2, P3).</li>
+      <li>Teslimli şeyi bugün yapmak istiyorum → açılan görünümde "Bugün" ya da söyle; artık Bugün'de de görünür.</li>
+      <li>Teslimli şeyi bugün istemiyorum → hiçbir şey yapma; Teslimler'de kalır. Bot ancak geri sayım kısalınca gün önerir.</li>
+      <li>Günlere bölünen büyük iş → tek şey, parçaları günlerde; bugünün payı Bugün'de görünür (P2).</li>
+      <li>Bugünün payını yapmadım → bot saatleri kaydırır ve yeni bölünmeyi gösterir; başka bir gün ağırlaşıyorsa "Olur mu?" diye sorar.</li>
+      <li>Adımları olan şey → adımlar açılan şeyin içinde tiklenir; son adım şeyi bitirir; şeyi bitirmek bütün adımları bitirir.</li>
+      <li>Aralığı olan şey ("iki gün içinde") → Ne zaman olursa'da, aralığın sonu görünür; son gününde teslimli şeye dönüşür.</li>
+      <li>Hiç zamanı olmayan şey → Ne zaman olursa.</li>
+      <li>Haftalardır bekleyen şey → bot hafif bir günde bir kez söyler ve sunar: bugün, tutmaya devam, vazgeç.</li>
+      <li>Tekrarlayan şey (her hafta çamaşır) → <span class="lg-q">?</span> Program işinden kendiliğinden çıkmazsa V1'de yok.</li>
+      <li>Başka bir şeye bağlı şey ("rapordan sonra") → <span class="lg-q">?</span> Muhtemelen açıklamada bir not, özellik değil.</li>
+      <li>Bir yere bağlı şey ("kırtasiyede") → beklemede (konum).</li>
+      <li>Birlikte olan iki şey (sticker, ekran koruyucu) → bot tek satırda toplayabilir ("Alışveriş · 2"). <span class="lg-q">?</span></li>
+      <li>Şeyin boyutunu değiştirmek (küçük ↔ kart) → hiç sorulmaz; biçim şeyin sahip olduklarını izler (adım, teslim, açıklama).</li>
+    </ol></div>
+    <div class="lg-group"><h3>Bitirmek</h3><ol start="28">
+      <li>Dokunarak bitirmek → işaret; şey ince bir bitti satırına oturur (P6).</li>
+      <li>Sesle birkaç şeyi bitirmek → bot her birine gider ve yerine oturtur.</li>
+      <li>Yanlışlıkla bitirdim → ekrandayken bitti satırına dokun.</li>
+      <li>Yapmamaya karar verdim → açılan şeyde "Vazgeç"; vazgeçildi diye kaydedilir (P6).</li>
+      <li>Biten şeyler nereye gider → güne göre geçmiş. Gezinme çubuğundan ulaşılır. <span class="lg-q">?</span></li>
+      <li>Bir haftaya geri bakmak → geçmiş her gün neyin kapandığını sessizce gösterir; toplam yok, seri yok.</li>
+      <li>Teslim geçti, şey bitmedi → düz söylenir ("Pazar geçti"), kırmızı yok; bot bir kez sorar: hâlâ gerekli mi, yeni tarih mi, vazgeç mi.</li>
+    </ol></div>
+    <div class="lg-group"><h3>Gün</h3><ol start="35">
+      <li>Sabah ilk açılış → genel bakış cümlesi, günün şekli, sonra bugünün yükü.</li>
+      <li>Boş gün → genel bakış bunu söyler; Ne zaman olursa'dan bir iki şey sunulur, hepsi değil.</li>
+      <li>Dolu gün → şekil rayı sıkışır; yük sayıyla sınırlanır; bot günün kapasiteyi aştığını söyleyip bir şeyi taşımayı önerebilir.</li>
+      <li>Aynı saatte iki sabit şey → iki ray girişi de sessiz bir kenar işareti alır ve genel bakış bunu söyler.</li>
+      <li>Sabit bir şey geçti → rayda söner; tiklenecek bir şey yok.</li>
+      <li>Bir şey çıktı ("salı işim çıktı") → bot planlanmış parçaları yeniden dağıtır, değişikliği yerinde gösterir, "Olur mu?" diye sorar.</li>
+      <li>Gün sonunda kalanlar → varsayılan olarak yarına tutulur; bot kaç tane olduğunu suçlamadan söyler.</li>
+      <li>Uygulamayı 23:00'te açıyorum → genel bakış bugünden kalanı ve yarını anlatır.</li>
+      <li>Başka bir güne bakmak → o gün için aynı düzen (şekil + planlanan + teslim).</li>
+      <li>Haftaya bakmak → gün gün şeklin yoğunluğu ve hangi teslimin nereye düştüğü. Her şeyin listesi değil. <span class="lg-q">?</span></li>
+    </ol></div>
+    <div class="lg-group"><h3>Program ve takvim</h3><ol start="45">
+      <li>Sabit haftalık dersler → bir kez konuşarak girilir ("pazartesi 9'da calculus var, her hafta"); bunlar şekil (P1). "Rutinler" özelliğinin en küçük parçası ve planlayıcının buna ihtiyacı var. Brifte rutinler V1 dışında; yalnızca bu parçayı içeri almayı öneriyorum.</li>
+      <li>Tek seferlik randevu → hatırlatmalı şekil.</li>
+      <li>Kendi seçtiğim zaman bloğu ("19:00 Coffs'ta çalışırım") → benim yaptığım şekil, hizmet ettiği şeye bağlı.</li>
+      <li>Plan boş zamana ihtiyaç duyar → boş zaman = gün eksi şekil eksi uyku saatleri. 45 olmadan planlayıcı kör.</li>
+      <li>Apple / Google takvim → beklemede. O zamana kadar şekil konuşarak girilir.</li>
+      <li>Bu hafta bir ders iptal → "yarınki fizik iptal" tek bir tekrarı kaldırır.</li>
+    </ol></div>
+    <div class="lg-group"><h3>Bot ve konuşma</h3><ol start="51">
+      <li>Botun bir cevaba ihtiyacı var → konuşmada büyük seçenekli bir soru; dokunarak ya da sesle cevaplanır.</li>
+      <li>Botun ne yaptığını görmek istiyorum → konuşma kısa, tarihli bir kayıttır: ne dedim, ne yaptı.</li>
+      <li>Bot yanıldı → "geri al" de ya da kayıttaki girişte geri al.</li>
+      <li>Bot sayfanın çok altında bir şeyi değiştiriyor → oraya kaydırır ve gösterir (P7).</li>
+      <li>Belirli bir şey hakkında konuşmak → şeyi basılı tut; bot yanında dinler (P4).</li>
+      <li>Ben okurken bot → sabit. Yalnızca bir sebeple hareket eder (P7).</li>
+      <li>Botun görünüşü ve kişiselleştirme → ayrı bir tur.</li>
+    </ol></div>
+    <div class="lg-group"><h3>Sistem</h3><ol start="58">
+      <li>API anahtarı yok ya da bütçe bitti → yakalama çalışmaya ve sözleri tutmaya devam eder; bot anlamanın durduğunu söyler.</li>
+      <li>Sabit bir şeyin hatırlatması → bildirim; dokununca o gün açılır.</li>
+      <li>Widget / kilit ekranı → bugünün cümlesi ve sıradaki şekil girişi.</li>
+      <li>İlk açılış → bot konuşarak anahtarı ve haftalık programı ister.</li>
+      <li>Gizlilik → uygulama cihazdan neyin çıktığını açıkça söyler.</li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <h2>Prototiple karar vereceğimiz üç soru</h2>
+  <div class="lg-open">
+    <article class="lg-card"><span class="lg-id">grouping</span><h3>Ana sayfa yalnızca aşağı doğru büyümesin diye nasıl gruplanır, program nerede yaşar?</h3>
+      <p>A: gün rayı ve üç sınırlı grup · B: tepside bekleyenlerle zaman çizelgesi olarak gün · C: hayat alanlarına göre gruplar</p></article>
+    <article class="lg-card"><span class="lg-id">touch</span><h3>Bir şeye dokununca ne olur; nasıl düzenler, bitirir, vazgeçer, geri alırım?</h3>
+      <p>A: doğrudan kontrollerle açılır · B: az eylem ve konuşmayla açılır · C: basılı tut ve konuş, bot şeyin yanına gelir</p></article>
+    <article class="lg-card"><span class="lg-id">talk</span><h3>Nasıl konuşur ve yazarım, sorular ve kayıt nerede durur, bot nerede oturur?</h3>
+      <p>A: senin önerin, bota dokun → tarihli kayıt ve iki düğme · B: bota dokun → hemen dinleme, kayıt üstte · C: konuşmak için botu basılı tut, kayıt için dokun</p></article>
+  </div>
+  <p class="lg-note">Gezinme çubuğu yalnızca gruplama prototipi gidilecek yerlere ihtiyaç duyarsa gelir: <b>Bugün</b> (ana sayfa), <b>Günler</b> (başka bir gün ya da hafta) ve <b>Geçmiş</b> (kayıt), botun evi senin çizimindeki gibi sağda. Kazanan gruplamanın ikinci bir yeri yoksa çubuk sırf olsun diye eklenmez.</p>
+</section>
+
+<section class="lg-sec">
+  <h2>Senin sıran</h2>
+  <div class="answer-slot" data-ask="logic-1" data-q="Bu prensiplerden hangisi sana yanlış ya da eksik geliyor?"></div>
+</section>

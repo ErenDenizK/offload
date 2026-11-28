@@ -1,0 +1,614 @@
+<style>
+/* Workbench shell: a calm development tool around the prototypes. Uses the kit tokens. */
+html,body{height:100%;margin:0;background:var(--page);color:var(--fg)}
+body{font:500 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wb *,.wb *::before,.wb *::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:where(.wb) :where(button){font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left;margin:0}
+.wb button:focus-visible,.wb textarea:focus-visible,.wb a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+:where(.wb) :where(p,h1,h2,h3,h4){margin:0}
+.wb a{color:var(--fg);text-underline-offset:3px;text-decoration-color:var(--fg-3)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+
+.wb{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);background:var(--page)}
+.wb.wide-view{grid-template-columns:220px minmax(0,1fr) 0}
+
+/* ---------- left rail ---------- */
+.rail{grid-column:1;grid-row:1;min-height:0;overflow-y:auto;border-right:1px solid var(--line);padding:20px 12px 24px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px;scrollbar-width:thin}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.brand b{font-size:16px;font-weight:750;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--fg-3)}
+.rail-nav{display:flex;flex-direction:column;gap:4px}
+.rail-lab{padding:0 8px 4px}
+.rail-sep{height:1px;background:var(--line);margin:12px 8px}
+.ri{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px;border-radius:10px;transition:background .2s var(--ease)}
+.ri-t{font-size:13.5px;font-weight:650;color:var(--fg-2);transition:color .2s}
+.ri-q{font-size:12px;line-height:1.35;color:var(--fg-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (hover:hover){.ri:hover{background:var(--fill-2)}.ri:hover .ri-t{color:var(--fg)}}
+.ri.on{background:var(--fill)}.ri.on .ri-t{color:var(--fg)}
+.rail-foot{margin-top:auto;padding:0 8px;font-size:12px;color:var(--fg-4)}
+
+/* ---------- center ---------- */
+.center{grid-column:2;grid-row:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.toolbar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.tb-title{font-size:15px;font-weight:700;margin-right:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-title span{color:var(--fg-3);font-weight:500;margin-left:8px}
+.seg{display:flex;flex:none;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{font-size:12.5px;font-weight:650;color:var(--fg-2);padding:6px 10px;border-radius:8px;white-space:nowrap;transition:background .2s var(--ease),color .2s}
+.seg button.on{background:var(--fill-3);color:var(--fg)}
+.tool{flex:none;font-size:12.5px;font-weight:650;color:var(--fg-2);background:var(--fill);min-height:32px;padding:0 12px;border-radius:10px;transition:background .2s var(--ease),color .2s;white-space:nowrap}
+@media (hover:hover){.tool:hover,.seg button:not(.on):hover{color:var(--fg)}}
+.tool.on{background:var(--butter);color:var(--ink)}
+.tool.sq{width:32px;padding:0;text-align:center;font-size:15px}
+
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow:auto}
+.v-proto{overflow:hidden;display:flex}
+.devices{flex:1;min-width:0;overflow:auto;padding:20px 24px 24px;scrollbar-width:thin}
+.dev-row{display:flex;gap:32px;width:max-content;margin:0 auto}
+.dev{margin:0;flex:none;display:flex;flex-direction:column;gap:10px}
+.dev figcaption{display:flex;gap:8px;align-items:baseline;justify-content:center;font-size:12.5px;font-weight:650;color:var(--fg-2);min-height:20px}
+.dev figcaption .vl{color:var(--fg-3)}
+.frame{position:relative;width:var(--dw,390px);height:var(--dh,780px)}
+.frame>.device{position:absolute;inset:0;border-radius:40px;box-shadow:0 0 0 1px var(--line)}
+.dev-err{padding:24px;color:var(--fg-3)}
+.in{animation:wb-in .26s var(--ease) both}
+@keyframes wb-in{from{opacity:0;transform:translateY(6px)}}
+
+/* pins overlay: outlines and numbered badges drawn above the device, never inside it */
+.pins{position:absolute;inset:0;pointer-events:none;z-index:50}
+.pin-o{position:absolute;border:1.5px dashed rgba(226,213,150,.55);border-radius:12px;transition:border-color .2s,opacity .2s}
+.pin-o.sel{border-style:solid;border-color:var(--butter)}
+.pin-b{position:absolute;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--butter);color:var(--ink);font:800 12px/22px var(--ui);text-align:center;cursor:pointer;transition:transform .2s var(--spring),box-shadow .2s;animation:wb-pop .22s var(--spring) both}
+.pin-b.sel{transform:scale(1.18);box-shadow:0 0 0 4px rgba(226,213,150,.28)}
+@keyframes wb-pop{from{opacity:0;transform:scale(.6)}}
+.wb.notes .frame>.device{cursor:help}
+
+/* ---------- right panel ---------- */
+.panel{grid-column:3;grid-row:1;min-height:0;overflow-y:auto;border-left:1px solid var(--line);background:var(--page);scrollbar-width:thin}
+.wb.wide-view .panel{display:none}
+.panel-head{display:none}
+.panel-body{padding:24px max(16px,env(safe-area-inset-right,0px)) 40px 24px;display:flex;flex-direction:column;gap:28px}
+.ps{display:flex;flex-direction:column;gap:10px}
+.p-q{font-size:19px;line-height:1.3;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+.p-note{display:flex;flex-direction:column;gap:8px;color:var(--fg-2);line-height:1.55}
+.p-note b{color:var(--fg);font-weight:650}
+.p-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.p-h small{font-size:11.5px;color:var(--fg-4);font-weight:500;letter-spacing:0;text-transform:none}
+.pv{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px}
+.pv-name{font-size:14px;font-weight:700}.pv-name .vl{color:var(--fg-3);margin-right:6px}
+.pv-bet{color:var(--fg-2);line-height:1.5}
+.pm{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:var(--fg-2)}
+.pm li{display:grid;grid-template-columns:16px 1fr;gap:6px}
+.pm li::before{color:var(--fg-3);font-weight:700}
+.pm .plus::before{content:"+"}.pm .minus::before{content:"−"}
+.pl-group{font-size:12.5px;font-weight:650;color:var(--fg-3);margin-top:4px}
+.pl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.pl li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:10px 12px 10px 10px;border-radius:12px;cursor:pointer;transition:background .25s var(--ease),box-shadow .25s}
+@media (hover:hover){.pl li:hover{background:var(--fill-2)}}
+.pl li.hl{background:var(--fill);box-shadow:inset 2px 0 0 var(--butter)}
+.pn{width:22px;height:22px;border-radius:50%;background:rgba(226,213,150,.14);color:var(--butter);font:800 12px/22px var(--ui);text-align:center}
+.pl li.hl .pn{background:var(--butter);color:var(--ink)}
+.pl b{display:block;font-size:14px;font-weight:650;margin-bottom:2px}
+.pl p{color:var(--fg-2);font-size:13px;line-height:1.5}
+.doubt{margin-top:6px!important;border-left:2px solid var(--butter);padding-left:10px;color:var(--fg)!important}
+
+/* answers */
+.db-note{font-size:12px;color:var(--fg-4);line-height:1.4}
+.ans{display:flex;flex-direction:column;gap:8px}
+.ans+.ans{margin-top:8px}
+.ans-q{font-size:14px;font-weight:600;line-height:1.45;color:var(--fg)}
+.ans textarea{width:100%;min-height:84px;resize:vertical;background:var(--fill-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--fg);font:500 14px/1.5 var(--ui);transition:border-color .2s,background .2s}
+.ans textarea::placeholder{color:var(--fg-4)}
+.ans textarea:focus{outline:none;border-color:var(--line-2);background:var(--fill)}
+.ans-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:30px}
+.ans-st{font-size:12px;color:var(--fg-3);margin-right:auto;transition:opacity .3s}
+.ans-save{font-size:12.5px;font-weight:650;min-height:30px;padding:0 12px;border-radius:9px;background:var(--fill);color:var(--fg-3);transition:background .2s,color .2s}
+.ans-save.dirty{background:var(--fill-3);color:var(--fg)}
+
+/* ---------- version log and logic map (center, readable column) ---------- */
+.doc{max-width:860px;margin:0 auto;padding:32px max(24px,env(safe-area-inset-right,0px)) 64px max(24px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:28px}
+.doc-head{display:flex;flex-direction:column;gap:8px}
+.doc-head h1,.lg-head h1{font-size:26px;line-height:1.15;font-weight:750;letter-spacing:-.02em}
+.lead{color:var(--fg-2);font-size:15px;line-height:1.55;max-width:62ch}
+.vers{display:flex;flex-direction:column;gap:16px;position:relative}
+.ver{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--fill-2)}
+.ver.now{border-color:var(--line-2)}
+.ver-th{display:flex;gap:8px;align-self:start}
+.ver-th img{display:block;width:120px;height:240px;object-fit:cover;object-position:top;border-radius:14px;box-shadow:0 0 0 1px var(--line);background:var(--ink)}
+.ver-b{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ver-meta{font-size:12.5px;color:var(--fg-3);font-weight:600}
+.ver-meta b{color:var(--fg);font-weight:750;margin-right:4px}
+.ver h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:-6px}
+.ver dl{margin:0;display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 16px;font-size:13.5px;line-height:1.5}
+.ver dt{color:var(--fg-3);font-weight:650}
+.ver dd{margin:0;color:var(--fg-2)}
+.ver-link{font-size:13px;font-weight:600}
+
+.lg-head{display:flex;flex-direction:column;gap:8px}
+.lg-sec{display:flex;flex-direction:column;gap:14px}
+.lg-sec>h2{font-size:17px;font-weight:700}
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lg-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--fill-2)}
+.lg-id{font-size:12px;font-weight:800;color:var(--fg-3);letter-spacing:.04em}
+.lg-card h3{font-size:15px;line-height:1.35;font-weight:700}
+.lg-card p{color:var(--fg-2);font-size:13.5px;line-height:1.55}
+.lg-card b{color:var(--fg);font-weight:650}
+.lg-note{color:var(--fg-3);font-size:13px;line-height:1.5}
+.lg-note b{color:var(--fg-2)}
+.lg-q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(226,213,150,.14);color:var(--butter);font-size:11px;font-weight:800;vertical-align:1px}
+.lg-audit{columns:2 340px;column-gap:24px}
+.lg-group{break-inside:avoid;margin-bottom:20px}
+.lg-group h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin-bottom:8px}
+.lg-group ol{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px;color:var(--fg-2);font-size:13px;line-height:1.5}
+.lg-group li::marker{color:var(--fg-4);font-variant-numeric:tabular-nums;font-size:12px}
+.lg-open{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.lg-sec .ans{max-width:620px}
+
+/* ---------- narrow: top bar, one device, slide-over notes ---------- */
+.topbar{display:none}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .26s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.menu{position:fixed;z-index:70;min-width:260px;max-width:calc(100vw - 32px);max-height:calc(100% - 120px);overflow-y:auto;background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 16px 48px rgba(0,0,0,.5);transform-origin:top left;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.menu.off{opacity:0;transform:scale(.97) translateY(-4px);pointer-events:none}
+.menu .ri{padding:10px}
+.menu .rail-sep{margin:6px 10px}
+
+.pop{position:fixed;z-index:80;width:min(300px,calc(100vw - 32px));background:var(--raise);border:1px solid var(--line-2);border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 48px rgba(0,0,0,.55);font-size:13.5px;line-height:1.5;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.pop.off{opacity:0;transform:translateY(4px) scale(.98);pointer-events:none}
+.pop-h{display:flex;align-items:center;gap:10px;margin:0 28px 6px 0}
+.pop-h b{font-size:15px;font-weight:700;line-height:1.3}
+.pop p{color:var(--fg-2)}
+.pop-x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;text-align:center!important;color:var(--fg-3);font-size:18px}
+.pop-all{margin-top:10px;font-size:12.5px;font-weight:650;color:var(--fg-2);min-height:32px}
+
+@media (max-width:1099px){
+  .wb,.wb.wide-view{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+  .rail,.toolbar{display:none}
+  .topbar{grid-row:1;display:flex;flex-direction:column;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+  .center{grid-column:1;grid-row:2}
+  .tb-row{display:flex;align-items:center;gap:8px;min-width:0}
+  .picker{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;font-size:15px;font-weight:700}
+  .picker span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .picker i{font-style:normal;color:var(--fg-3);font-size:12px;flex:none;transition:transform .2s var(--ease)}
+  .picker.open i{transform:rotate(180deg)}
+  .tabs{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;font-size:12.5px;font-weight:650;color:var(--fg-3);padding:6px 10px;border-radius:8px;white-space:nowrap;transition:background .2s,color .2s}
+  .tabs button.on{background:var(--fill);color:var(--fg)}
+  .tabs .solo{color:var(--fg-2);padding-left:4px;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .devices{padding:16px}
+  .dev figcaption{display:none}
+  .wb.phone .devices{padding:0;overflow:hidden}
+  .wb.phone .frame>.device{border-radius:0;box-shadow:none}
+  .panel,.wb.wide-view .panel{display:block;position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(100%,420px);border-left:1px solid var(--line);background:#0f0f10;transform:translateX(100%);transition:transform .28s var(--ease);visibility:hidden}
+  .wb.panel-open .panel{transform:none;visibility:visible}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;background:#0f0f10;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px 20px;border-bottom:1px solid var(--line)}
+  .panel-head b{font-size:15px}
+  .panel-x{width:36px;height:36px;border-radius:50%;background:var(--fill);text-align:center!important;font-size:18px;color:var(--fg-2)}
+  .panel-body{padding:20px max(16px,env(safe-area-inset-right,0px)) 40px 20px}
+  .wb.wide-view .tb-row2,.wb.wide-view .tb-proto{display:none}
+  .doc{padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+  .ver{grid-template-columns:1fr;padding:16px;gap:16px}
+  .ver-th img{width:calc(50% - 4px);height:auto;aspect-ratio:1/2;max-width:150px}
+  .ver dl{grid-template-columns:1fr;gap:2px}
+  .ver dd{margin-bottom:8px}
+}
+@media (max-width:1099px) and (hover:none){.panel{transition:transform .28s var(--ease),visibility 0s linear .28s}.wb.panel-open .panel{transition:transform .28s var(--ease)}}
+@media (prefers-reduced-motion:reduce){.wb *{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+
+<div class="wb" data-wb lang="tr">
+  <aside class="rail" aria-label="Gezinme">
+    <div class="brand"><b>Offload</b><span>eskiz tezgâhı</span></div>
+    <nav class="rail-nav" data-nav></nav>
+    <p class="rail-foot">v4 · 28 Kasım</p>
+  </aside>
+
+  <header class="topbar">
+    <div class="tb-row">
+      <button class="picker" data-picker aria-haspopup="menu"><span data-picker-t></span><i>▾</i></button>
+      <button class="tool tb-proto" data-act="pins">İşaretler</button>
+      <button class="tool tb-proto" data-act="panel">Notlar</button>
+    </div>
+    <div class="tb-row tb-row2">
+      <div class="tabs" data-tabs></div>
+      <div class="seg" data-seg><button data-load="light">Hafif</button><button data-load="packed">Dolu</button></div>
+      <button class="tool sq" data-act="reset" aria-label="Baştan başlat">↺</button>
+    </div>
+  </header>
+
+  <main class="center">
+    <div class="toolbar">
+      <h1 class="tb-title" data-title></h1>
+      <div class="seg tb-proto-w" data-seg><button data-load="light">Hafif gün</button><button data-load="packed">Dolu hafta</button></div>
+      <button class="tool sq tb-proto-w" data-act="reset" aria-label="Baştan başlat" title="Baştan başlat">↺</button>
+      <button class="tool tb-proto-w" data-act="notes">Notlar</button>
+    </div>
+    <div class="views">
+      <section class="view v-proto" data-view="proto"><div class="devices" data-devices></div></section>
+      <section class="view v-log" data-view="log" hidden></section>
+      <section class="view v-logic" data-view="logic" hidden><div class="doc" data-logic><!-- @logic --></div></section>
+    </div>
+  </main>
+
+  <aside class="panel" aria-label="Notlar">
+    <div class="panel-head"><b>Notlar</b><button class="panel-x" data-act="panel-close" aria-label="Kapat">×</button></div>
+    <div class="panel-body" data-panel></div>
+  </aside>
+  <div class="scrim" data-scrim></div>
+  <div class="menu off" data-menu role="menu"></div>
+  <div class="pop off" data-pop role="dialog"></div>
+</div>
+
+<!-- @scripts -->
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = OL.esc, wait = OL.wait;
+  const wb = $('[data-wb]');
+  const LETTER = 'ABCDEFGH';
+  const NARROW = 1099;
+
+  // ---------- version log content ----------
+  const VERSIONS = [
+    {v:'v4', name:'Tezgâh', date:'28 Kasım', now:true, thumbs:['log/v4-a.jpg','log/v4-b.jpg'],
+      tried:'Sunumun kendisi. Sorular solda, varyantlar geniş ekranda yan yana, notlar yanda ya da nesnenin yanında küçük bir kutuda, her soruya bir cevap kutusu ve bu sürüm kaydı. Bu turda kayıtlı prototipler: {protos}.',
+      verdict:'Bekliyor. Cevapların bu sayfada toplanıyor.', kept:'Karar sonrası yazılacak.'},
+    {v:'v3', name:'Uyumlu akış', date:'28 Kasım', thumbs:['log/v3-a.jpg','log/v3-b.jpg'],
+      tried:'Ağırlığa göre boyut (satır, kart, hap), bölünmüş iş çubuğu, katlanan günler, değişiklikleri gezdiren bot, konuşmada yakalanan parçalar, nesnelere iliştirilmiş notlar.',
+      verdict:'Sayfa hâlâ yalnızca aşağı doğru büyüyor. Dokunmak iki anlama geliyordu: açmak ve bitirmek. Cuma teslimi Cuma\'da yaşamamalı. Biten şeylerin nereye gittiği belli değil. Takvimin nasıl sığacağı belli değil. Bot köşeye gitmemeli. Sunum geniş ekranı kullanmalı.',
+      kept:'Yakalanan parçalar, bot turu, eşit genişlikte anlaşılan satırlar.'},
+    {v:'v2', name:'Akış ve Raflar', date:'28 Kasım', thumbs:['log/v2-a.jpg','log/v2-b.jpg'],
+      tried:'Görsel dil bilerek kaldırıldı. İki yapı karşılaştırıldı: tek bir akış ve her şeyi raflarda gösteren bir genel bakış.',
+      verdict:'Raflar reddedildi: yoğun, yorucu, kaygılı; haftalar kötü sunuldu. Akış netliği için seçildi ama yeterince uyumlu değildi.',
+      kept:'Tek akış. Saati olan şeyler ince satırlar.'},
+    {v:'v1', name:'Üç ev', date:'28 Kasım', thumbs:['log/v1-a.jpg','log/v1-b.jpg'], link:'https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6',
+      tried:'Üç ana sayfa yapısı: Kartlar, Tek adım, Ufuk. Nessie\'ye benzeyen koyu mavi bir görünümle.',
+      verdict:'Tek adım reddedildi: sakinlik değil kaos hissettirdi. Şeylerin aşağıda, başparmak erişiminde durması ve havadar bir üst kısım sevildi. Görünüm ödünç alınmış bir kostümdü.',
+      kept:'Üstte cömert bir genel bakış, başparmak erişiminde şeyler, dikte sahnesi fikri.'}
+  ];
+
+  // ---------- state ----------
+  const P = OL.protos;
+  const store = {get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+  const saved = store.get('ol-wb') || {};
+  const G = {
+    view: ['proto','log','logic'].includes(saved.view) ? saved.view : 'proto',
+    proto: P.find(p => p.id === saved.proto) || P[0],
+    vi: 0, load: saved.load === 'light' ? 'light' : 'packed', notes: false, sel: 0, narrow: false, phone: false
+  };
+  if (G.proto && saved.variant) G.vi = Math.max(0, G.proto.variants.findIndex(v => v.id === saved.variant));
+  const remember = () => store.set('ol-wb', {view: G.view, proto: G.proto && G.proto.id, variant: G.proto && G.proto.variants[G.vi] && G.proto.variants[G.vi].id, load: G.load});
+  let mounts = [];
+
+  // pin numbers: consistent across the devices and the panel list
+  function pinMap(p){
+    const map = {}, list = []; let n = 0;
+    p.variants.forEach((v, vi) => { map[v.id] = {}; Object.entries(v.pins || {}).forEach(([k, note]) => { map[v.id][k] = ++n; list.push({n, k, vi, note}); }); });
+    return {map, list};
+  }
+
+  // ---------- rail and menu ----------
+  function navHTML(){
+    const protos = P.map(p => `<button class="ri${G.view === 'proto' && G.proto === p ? ' on' : ''}" data-go="proto:${p.id}"><span class="ri-t">${esc(p.title)}</span><span class="ri-q">${esc(p.question)}</span></button>`).join('');
+    return `<p class="eyebrow rail-lab">Sorular</p>${protos}<div class="rail-sep"></div>
+      <button class="ri${G.view === 'logic' ? ' on' : ''}" data-go="logic"><span class="ri-t">Mantık haritası</span><span class="ri-q">Dokuz prensip, senaryolar ve açık sorular</span></button>
+      <button class="ri${G.view === 'log' ? ' on' : ''}" data-go="log"><span class="ri-t">Sürümler</span><span class="ri-q">v1'den bugüne ne denendi, ne kaldı</span></button>`;
+  }
+  function renderNav(){
+    $('[data-nav]').innerHTML = navHTML();
+    const menu = $('[data-menu]'); menu.innerHTML = navHTML();
+    const t = G.view === 'log' ? 'Sürümler' : G.view === 'logic' ? 'Mantık haritası' : (G.proto ? G.proto.title : '');
+    $('[data-picker-t]').textContent = t;
+    $('[data-title]').innerHTML = G.view === 'proto' && G.proto ? `${esc(G.proto.title)}<span>${G.proto.variants.length > 1 ? G.proto.variants.length + ' varyant' : 'tek varyant'}</span>` : esc(t);
+  }
+  function openMenu(on){
+    const menu = $('[data-menu]'), b = $('[data-picker]');
+    if (on) { const r = b.getBoundingClientRect(); menu.style.left = Math.max(16, r.left) + 'px'; menu.style.top = (r.bottom + 6) + 'px'; }
+    menu.classList.toggle('off', !on); b.classList.toggle('open', on);
+  }
+
+  // ---------- controls ----------
+  function syncControls(){
+    $$('[data-seg] button').forEach(b => b.classList.toggle('on', b.dataset.load === G.load));
+    $$('[data-act="notes"],[data-act="pins"]').forEach(b => b.classList.toggle('on', G.notes));
+    wb.classList.toggle('notes', G.notes);
+    wb.classList.toggle('wide-view', G.view !== 'proto');
+    $$('.tb-proto-w').forEach(b => b.hidden = G.view !== 'proto');
+    const tabs = $('[data-tabs]');
+    if (G.view === 'proto' && G.proto) {
+      const vs = G.proto.variants;
+      tabs.innerHTML = vs.length > 1 ? vs.map((v, i) => `<button data-vi="${i}" class="${i === G.vi ? 'on' : ''}">${LETTER[i]} · ${esc(v.name)}</button>`).join('') : `<span class="solo">${esc(vs[0].name)}</span>`;
+    }
+  }
+
+  // ---------- devices ----------
+  function layout(){
+    const narrow = innerWidth <= NARROW, phone = narrow && innerWidth < 500;
+    const changed = narrow !== G.narrow || phone !== G.phone;
+    G.narrow = narrow; G.phone = phone; wb.classList.toggle('phone', phone);
+    const box = $('[data-devices]');
+    if (phone) { box.style.setProperty('--dw', box.clientWidth + 'px'); box.style.setProperty('--dh', box.clientHeight + 'px'); }
+    else {
+      const avail = box.clientHeight - (narrow ? 32 : 44 + 30);
+      box.style.setProperty('--dw', '390px');
+      box.style.setProperty('--dh', Math.round(Math.max(640, Math.min(844, avail))) + 'px');
+    }
+    return changed;
+  }
+  function unmountAll(){ mounts = []; $('[data-devices]').innerHTML = ''; }
+  function mountDevices(){
+    unmountAll();
+    const p = G.proto; if (!p) return;
+    const box = $('[data-devices]'), row = document.createElement('div'); row.className = 'dev-row in';
+    box.appendChild(row); layout();
+    const pm = pinMap(p);
+    const show = G.narrow ? [G.vi] : p.variants.map((_, i) => i);
+    show.forEach(i => {
+      const v = p.variants[i];
+      const fig = document.createElement('figure'); fig.className = 'dev';
+      fig.innerHTML = `<figcaption>${p.variants.length > 1 ? `<span class="vl">${LETTER[i]}</span>` : ''}<span>${esc(v.name)}</span></figcaption><div class="frame"><div class="pins"></div></div>`;
+      row.appendChild(fig);
+      const frame = $('.frame', fig), root = document.createElement('div');
+      root.className = 'device p-' + p.id; frame.prepend(root);
+      const listeners = [], ctx = {load: G.load, onLoad: fn => listeners.push(fn)};
+      const m = {p, v, vi: i, root, frame, pins: $('.pins', frame), ctx, listeners, api: {}, nums: pm.map[v.id], els: {}};
+      try { m.api = v.mount(root, ctx) || {}; } catch (e) { console.error(e); root.innerHTML = '<p class="dev-err">Bu varyant açılamadı.</p>'; }
+      guard(m); mounts.push(m);
+    });
+    box.scrollLeft = 0;
+  }
+  // notes mode swallows interaction inside the device
+  function guard(m){
+    const stop = e => { if (!G.notes) return; e.stopPropagation(); if (e.type === 'click' || e.type === 'contextmenu') e.preventDefault(); };
+    ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','contextmenu','dblclick','keydown'].forEach(t => m.root.addEventListener(t, stop, {capture: true}));
+    m.root.addEventListener('click', e => {
+      if (!G.notes) return;
+      e.stopPropagation(); e.preventDefault();
+      let el = e.target.closest('[data-pin]');
+      while (el && m.root.contains(el) && !(el.dataset.pin in m.nums)) el = el.parentElement && el.parentElement.closest('[data-pin]');
+      if (el && m.root.contains(el)) select(m.nums[el.dataset.pin], el);
+      else hidePop();
+    }, {capture: true});
+  }
+
+  // ---------- pins overlay ----------
+  let raf = 0;
+  function clipRect(el, root){
+    let r = el.getBoundingClientRect(); let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+    for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement){
+      const cs = getComputedStyle(a);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || a === root){
+        const ar = a.getBoundingClientRect();
+        x0 = Math.max(x0, ar.left); y0 = Math.max(y0, ar.top); x1 = Math.min(x1, ar.right); y1 = Math.min(y1, ar.bottom);
+      }
+    }
+    return {x0, y0, x1, y1, ok: x1 - x0 > 4 && y1 - y0 > 4, r};
+  }
+  function drawPins(){
+    for (const m of mounts){
+      const fr = m.frame.getBoundingClientRect(), seen = new Set(), live = {};
+      for (const el of m.root.querySelectorAll('[data-pin]')){
+        const k = el.dataset.pin; if (!(k in m.nums) || seen.has(k)) continue;
+        if (el.checkVisibility && !el.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+        const c = clipRect(el, m.root); if (!c.ok) continue;
+        const hit = document.elementFromPoint((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2);
+        if (hit && !el.contains(hit) && !hit.closest('.pins') && m.root.contains(hit)) continue;   // covered by something inside the device
+        seen.add(k); live[k] = {el, c};
+      }
+      for (const k of Object.keys(m.els)) if (!live[k]) { m.els[k].o.remove(); m.els[k].b.remove(); delete m.els[k]; }
+      for (const [k, {el, c}] of Object.entries(live)){
+        let e = m.els[k];
+        if (!e) {
+          const o = document.createElement('div'); o.className = 'pin-o';
+          const b = document.createElement('button'); b.className = 'pin-b'; b.textContent = m.nums[k]; b.setAttribute('aria-label', 'Not ' + m.nums[k]);
+          b.addEventListener('click', ev => { ev.stopPropagation(); select(m.nums[k], m.els[k] && m.els[k].el); });
+          m.pins.append(o, b); e = m.els[k] = {o, b};
+        }
+        e.el = el;
+        const rad = getComputedStyle(el).borderTopLeftRadius;
+        const ox = Math.max(c.x0 - fr.left - 3, 1), oy = Math.max(c.y0 - fr.top - 3, 1), ox1 = Math.min(c.x1 - fr.left + 3, fr.width - 1), oy1 = Math.min(c.y1 - fr.top + 3, fr.height - 1);
+        Object.assign(e.o.style, {left: ox + 'px', top: oy + 'px', width: (ox1 - ox) + 'px', height: (oy1 - oy) + 'px', borderRadius: `calc(${rad} + 3px)`});
+        const bx = Math.min(Math.max(c.x1 - fr.left - 14, 4), fr.width - 26), by = Math.min(Math.max(c.y0 - fr.top - 10, 4), fr.height - 26);
+        e.b.style.left = bx + 'px'; e.b.style.top = by + 'px';
+        const s = m.nums[k] === G.sel; e.b.classList.toggle('sel', s); e.o.classList.toggle('sel', s);
+      }
+    }
+    raf = G.notes ? requestAnimationFrame(drawPins) : 0;
+  }
+  function clearPins(){ mounts.forEach(m => { m.pins.innerHTML = ''; m.els = {}; }); }
+  function setNotes(on){
+    G.notes = on; G.sel = 0; hidePop();
+    $$('.pl li').forEach(li => li.classList.remove('hl'));
+    syncControls();
+    if (on && !raf) raf = requestAnimationFrame(drawPins);
+    if (!on) { cancelAnimationFrame(raf); raf = 0; clearPins(); }
+  }
+
+  // select a note: wide → highlight it in the side panel; narrow → a small box beside the object
+  function select(n, el){
+    if (!n) return;
+    G.sel = n;
+    if (!G.notes) setNotes(true), G.sel = n;
+    const li = $(`.pl li[data-n="${n}"]`);
+    $$('.pl li').forEach(x => x.classList.toggle('hl', x === li));
+    if (!G.narrow) {
+      if (li) { const pan = $('.panel'), top = li.offsetTop - 96; pan.scrollTo({top: Math.max(0, top), behavior: 'smooth'}); }
+    } else if (el) showPop(n, el);
+  }
+  function noteOf(n){ return G.proto && pinMap(G.proto).list.find(x => x.n === n); }
+  function showPop(n, el){
+    const it = noteOf(n), pop = $('[data-pop]'); if (!it) return;
+    const {t, b, d} = it.note;
+    pop.innerHTML = `<button class="pop-x" data-act="pop-close" aria-label="Kapat">×</button><div class="pop-h"><span class="pn">${n}</span><b>${esc(t)}</b></div><p>${b}</p>${d ? `<p class="doubt">${d}</p>` : ''}<button class="pop-all" data-act="panel">Tüm notlar ›</button>`;
+    const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    pop.style.left = '0px'; pop.style.top = '0px';
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let top;
+    if (H - r.bottom >= ph + 24) top = r.bottom + 10;
+    else if (r.top >= ph + 24) top = r.top - ph - 10;
+    else top = Math.min(Math.max(16, r.top + 12), H - ph - 16);
+    const left = Math.min(Math.max(16, r.left + Math.min(r.width, 160) / 2 - 40), W - pw - 16);
+    pop.style.left = left + 'px'; pop.style.top = Math.max(16, top) + 'px';
+    pop.classList.remove('off');
+  }
+  function hidePop(){ $('[data-pop]').classList.add('off'); }
+  function setPanel(on){
+    wb.classList.toggle('panel-open', on); $('[data-scrim]').classList.toggle('on', on); hidePop();
+    if (on && G.sel) { const li = $(`.pl li[data-n="${G.sel}"]`); if (li) setTimeout(() => $('.panel').scrollTo({top: Math.max(0, li.offsetTop - 96)}), 30); }
+  }
+
+  // ---------- side panel ----------
+  function renderPanel(){
+    const p = G.proto, body = $('[data-panel]');
+    if (!p) { body.innerHTML = ''; return; }
+    const pm = pinMap(p), multi = p.variants.length > 1;
+    const vars = p.variants.map((v, i) => `<div class="pv"><p class="pv-name">${multi ? `<span class="vl">${LETTER[i]}</span>` : ''}${esc(v.name)}</p><p class="pv-bet">${v.bet || ''}</p><ul class="pm">${(v.plus || []).map(x => `<li class="plus">${x}</li>`).join('')}${(v.minus || []).map(x => `<li class="minus">${x}</li>`).join('')}</ul></div>`).join('');
+    const pins = p.variants.map((v, i) => {
+      const items = pm.list.filter(x => x.vi === i);
+      if (!items.length) return '';
+      return `${multi ? `<p class="pl-group">${LETTER[i]} · ${esc(v.name)}</p>` : ''}<ol class="pl">${items.map(x => `<li data-n="${x.n}"><span class="pn">${x.n}</span><div><b>${esc(x.note.t)}</b><p>${x.note.b}</p>${x.note.d ? `<p class="doubt">${x.note.d}</p>` : ''}</div></li>`).join('')}</ol>`;
+    }).join('');
+    body.innerHTML = `<section class="ps"><p class="eyebrow">Soru</p><h2 class="p-q">${esc(p.question)}</h2><div class="p-note">${p.note || ''}</div></section>
+      <section class="ps"><p class="eyebrow">${multi ? 'Varyantlar' : 'Varyant'}</p>${vars}</section>
+      ${pins ? `<section class="ps"><p class="eyebrow">Nesnelerdeki notlar</p><p class="db-note">Notlar açıkken cihazdaki numaralara ya da buradaki bir nota dokun.</p>${pins}</section>` : ''}
+      <section class="ps" data-asks><p class="eyebrow">Sorular</p><p class="db-note" data-dbnote></p></section>`;
+    body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
+    $('.panel').scrollTop = 0;
+    const asks = $('[data-asks]', body);
+    (p.ask || []).forEach(a => asks.appendChild(answerBox(a.id, a.q)));
+    asks.appendChild(answerBox(p.id + '-free', 'Aklına gelen başka bir şey'));
+    dbNote();
+  }
+
+  // ---------- answers: db when granted, always mirrored to localStorage ----------
+  let db = null, dbState = 'pending';
+  const A = {};     // id -> {text, saved, writing, pending, loaded, el}
+  const draftKey = id => 'ol-ans-' + id;
+  function rec(id){ if (!A[id]) { const d = store.get(draftKey(id)); A[id] = {text: d ? d.text || '' : '', saved: '', at: d ? d.at || 0 : 0, writing: false, pending: false, loaded: false, el: null}; } return A[id]; }
+  function answerBox(id, q){
+    const r = rec(id), el = document.createElement('div'); el.className = 'ans'; el.dataset.ans = id;
+    el.innerHTML = `<label><span class="ans-q">${esc(q)}</span></label><textarea rows="3" placeholder="Buraya yaz…"></textarea><div class="ans-foot"><span class="ans-st" aria-live="polite"></span><button class="ans-save">Kaydet</button></div>`;
+    const ta = $('textarea', el); $('label', el).appendChild(ta); $('label', el).style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    ta.value = r.text; r.el = el; paint(id);
+    ta.addEventListener('input', () => { r.text = ta.value; r.at = Date.now(); store.set(draftKey(id), {text: r.text, at: r.at}); status(id, ''); paint(id); });
+    ta.addEventListener('blur', () => save(id));
+    $('.ans-save', el).addEventListener('click', () => save(id, true));
+    if (dbState === 'ready') load(id);
+    return el;
+  }
+  function paint(id){ const r = A[id]; if (!r || !r.el) return; $('.ans-save', r.el).classList.toggle('dirty', r.text !== r.saved); }
+  function status(id, t){ const r = A[id]; if (r && r.el) $('.ans-st', r.el).textContent = t; }
+  async function load(id){
+    const r = rec(id); if (r.loaded || !db) return; r.loaded = true;
+    try {
+      const snap = await db.doc('answers/' + id).get();
+      if (snap && snap.exists === false) return;
+      const data = (snap && typeof snap.data === 'function' ? snap.data() : (snap && snap.data)) ?? snap;
+      const remote = data && typeof data.text === 'string' ? data.text : null;
+      if (remote === null) return;
+      const localNewer = r.at > (data.updatedAt || 0) && r.text !== remote;
+      r.saved = remote;
+      if (!localNewer) {
+        r.text = remote;
+        if (r.el) { const ta = $('textarea', r.el); if (document.activeElement !== ta) ta.value = remote; }
+      }
+      paint(id);
+    } catch (e) { r.loaded = false; }
+  }
+  async function save(id, explicit){
+    const r = rec(id);
+    if (r.text === r.saved) { if (explicit && r.text) status(id, dbState === 'ready' ? 'kaydedildi' : 'bu cihazda duruyor'); return; }
+    if (dbState === 'pending') { r.pending = true; status(id, 'bağlanıyor…'); return; }
+    if (!db) { status(id, 'yalnızca bu cihazda duruyor, sohbete de yazabilirsin'); return; }
+    if (r.writing) { r.pending = true; return; }
+    const text = r.text; r.writing = true; r.pending = false; status(id, 'kaydediliyor…');
+    const write = () => db.doc('answers/' + id).set({text, updatedAt: Date.now()});
+    try {
+      try { await write(); }
+      catch (e) { if (e && e.code === 'unavailable') { await wait(600 + Math.random() * 600); await write(); } else throw e; }
+      r.saved = text; status(id, r.text === text ? 'kaydedildi' : '');
+    } catch (e) { status(id, 'kaydedilemedi, sohbete yazabilirsin'); }
+    r.writing = false; paint(id);
+    if (r.pending && r.text !== r.saved) save(id);
+  }
+  function dbNote(){
+    const t = dbState === 'ready' ? 'Yazdıkların bu sayfada saklanıyor; bir sonraki turda okuyorum.' : dbState === 'none' ? 'Kayıt bağlantısı yok. Yazdıkların yalnızca bu tarayıcıda duruyor, sohbete de yazabilirsin.' : 'Kayıt bağlantısı kuruluyor…';
+    $$('[data-dbnote]').forEach(e => e.textContent = t);
+  }
+  function afterDbReady(){
+    dbState = db ? 'ready' : 'none'; dbNote();
+    Object.keys(A).forEach(id => { if (A[id].el && A[id].el.isConnected) load(id).then(() => { if (A[id].pending) save(id); }); else if (A[id].pending) save(id); });
+  }
+  const until = async (fn, ms) => { const t0 = Date.now(); while (!fn() && Date.now() - t0 < ms) await wait(200); return fn(); };
+  (async () => {
+    try {
+      const ok = await until(() => window.claude && window.claude.use, 10000);
+      db = ok ? await Promise.race([window.claude.use('db'), wait(10000).then(() => null)]) : null;
+    } catch (e) { db = null; }
+    afterDbReady();
+  })();
+
+  // ---------- views ----------
+  function renderLog(){
+    const names = P.map(p => p.title).join(', ');
+    const cards = VERSIONS.map(x => `<article class="ver${x.now ? ' now' : ''}">
+      <div class="ver-th">${x.thumbs.map((s, i) => `<img src="${s}" alt="${esc(x.name)}, kare ${i + 1}" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</div>
+      <div class="ver-b"><p class="ver-meta"><b>${x.v}</b>${x.date}${x.now ? ' · bu sürüm' : ''}</p><h2>${esc(x.name)}</h2>
+      <dl><dt>Denenen</dt><dd>${esc(x.tried.replace('{protos}', names))}</dd><dt>Eren'in kararı</dt><dd>${esc(x.verdict)}</dd><dt>Kalan</dt><dd>${esc(x.kept)}</dd></dl>
+      ${x.link ? `<a class="ver-link" href="${x.link}" target="_blank" rel="noopener">Canlı sürümü aç ›</a>` : ''}</div></article>`).join('');
+    $('[data-view="log"]').innerHTML = `<div class="doc"><header class="doc-head"><p class="eyebrow">Sürümler</p><h1>Ne denedik, ne kaldı</h1><p class="lead">En yenisi üstte. Her sürümde neyi denediğimiz, senin kararın ve bir sonrakine taşınanlar.</p></header><div class="vers">${cards}</div></div>`;
+  }
+  function initLogic(){
+    $$('[data-logic] .answer-slot').forEach(s => s.replaceWith(answerBox(s.dataset.ask, s.dataset.q)));
+  }
+  function show(view, protoId, opts = {}){
+    const prevView = G.view, prevProto = G.proto;
+    G.view = view;
+    if (protoId) { const p = P.find(x => x.id === protoId); if (p && p !== G.proto) { G.proto = p; G.vi = 0; } }
+    if (view !== 'proto' && G.notes) setNotes(false);
+    remember(); renderNav(); syncControls(); openMenu(false); setPanel(false);
+    $$('.view').forEach(v => v.hidden = v.dataset.view !== view);
+    const cur = $(`[data-view="${view}"]`);
+    if (view !== 'proto') { unmountAll(); cur.scrollTop = 0; cur.classList.remove('in'); void cur.offsetWidth; cur.classList.add('in'); }
+    else if (opts.force || prevView !== 'proto' || prevProto !== G.proto) { if (G.notes) setNotes(false); mountDevices(); renderPanel(); }
+  }
+
+  // ---------- events ----------
+  wb.addEventListener('click', e => {
+    const t = s => e.target.closest(s); let b;
+    if ((b = t('[data-go]'))) { const [v, id] = b.dataset.go.split(':'); return show(v, id); }
+    if ((b = t('[data-picker]'))) return openMenu($('[data-menu]').classList.contains('off'));
+    if ((b = t('[data-load]'))) {
+      if (b.dataset.load === G.load) return;
+      G.load = b.dataset.load; remember(); syncControls();
+      mounts.forEach(m => { m.ctx.load = G.load; m.listeners.forEach(fn => { try { fn(G.load); } catch (x) { console.error(x); } }); });
+      return;
+    }
+    if ((b = t('[data-vi]'))) { G.vi = +b.dataset.vi; remember(); syncControls(); if (G.notes) setNotes(false); return mountDevices(); }
+    if ((b = t('[data-act]'))) {
+      const a = b.dataset.act;
+      if (a === 'reset') { mounts.forEach(m => { try { m.api.reset && m.api.reset(); } catch (x) { console.error(x); } }); return; }
+      if (a === 'notes' || a === 'pins') return setNotes(!G.notes);
+      if (a === 'panel') return setPanel(!wb.classList.contains('panel-open'));
+      if (a === 'panel-close') return setPanel(false);
+      if (a === 'pop-close') return hidePop();
+    }
+    if ((b = t('.pl li'))) { const n = +b.dataset.n; if (!G.notes) setNotes(true); G.sel = n; $$('.pl li').forEach(x => x.classList.toggle('hl', x === b)); return; }
+    if (t('[data-scrim]')) return setPanel(false);
+    if (!t('[data-menu]')) openMenu(false);
+    if (!t('[data-pop]') && !t('.frame')) hidePop();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { hidePop(); openMenu(false); setPanel(false); } });
+  let rz = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { hidePop(); openMenu(false); if (G.view !== 'proto') { layout(); return; } if (layout()) { if (G.notes) setNotes(false); mountDevices(); } }); });
+
+  // ---------- start ----------
+  renderLog(); initLogic(); layout();
+  if (!G.proto) G.view = G.view === 'proto' ? 'log' : G.view;
+  show(G.view, null, {force: true});
+})();
+</script>

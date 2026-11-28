@@ -1,0 +1,161 @@
+/* Offload kit: shared tokens, item forms, bot, stage, motion.
+   Structure only. Neutral greys and the system font on purpose. */
+:root{
+  color-scheme:dark;
+  --ink:#141415; --page:#0a0a0b; --raise:#1c1c1e; --raise-2:#232325;
+  --fill:rgba(255,255,255,.06); --fill-2:rgba(255,255,255,.035); --fill-3:rgba(255,255,255,.1);
+  --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.16);
+  --fg:#f1f1ef; --fg-2:rgba(241,241,239,.64); --fg-3:rgba(241,241,239,.4); --fg-4:rgba(241,241,239,.26);
+  --sand:#d9c9aa; --peach:#e3ad93; --sage:#aac4a4; --butter:#e2d596; --sky:#a0bde0; --lilac:#bfaede;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.3,.7,.2,1); --spring:cubic-bezier(.3,1.35,.45,1);
+}
+
+/* ---------- the device: a phone-sized root a prototype fills ---------- */
+.device{position:relative;overflow:hidden;background:var(--ink);color:var(--fg);font:500 15px/1.35 var(--ui);
+  -webkit-tap-highlight-color:transparent;isolation:isolate;container-type:inline-size}
+.device *,.device *::before,.device *::after{box-sizing:border-box}
+:where(.device) :where(button){font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left;margin:0}
+.device button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+:where(.device) :where(p,h1,h2,h3,ul,ol){margin:0}
+:where(.device) :where(ul,ol){padding:0;list-style:none}
+.device .pad{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+/* ---------- overview and labels ---------- */
+.over{flex:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--oh,40%);padding-bottom:16px;transition:min-height .4s var(--ease)}
+.over .date{font-size:13px;font-weight:600;color:var(--fg-3)}
+.over h1{margin:8px 0 6px;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.over .sub{color:var(--fg-2);font-size:16px;max-width:30ch}
+.lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--fg-3)}
+
+/* ---------- tags: kind is the shape, color is the quiet tint ---------- */
+.tag{width:12px;height:12px;background:var(--c,var(--fg-3));flex:none;border-radius:50%;display:block;transition:transform .2s var(--ease),box-shadow .2s}
+.k-fixed{border-radius:3px}
+.k-due{border-radius:2px;transform:rotate(45deg) scale(.86)}
+.k-block{width:18px;border-radius:6px}
+.k-now{background:none;box-shadow:inset 0 0 0 2.5px var(--c,var(--fg-3))}
+.tag.fill{background:var(--c,var(--fg-3));box-shadow:none}
+
+/* the mark: the only place that completes a thing (44px hit area) */
+.mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;align-self:stretch;border-radius:12px}
+@media (hover:hover){.mark:hover .tag{box-shadow:0 0 0 5px var(--fill-3)}.mark:hover .k-now{box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 5px var(--fill-3)}}
+.mark:active .tag{scale:.78}
+
+/* ---------- item forms ---------- */
+.it{position:relative;transition:transform .35s var(--ease),opacity .35s var(--ease)}
+.it .t,.it .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.it .m{color:var(--fg-2);font-size:13px;font-weight:500}
+.it .body{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:8px}
+
+/* row: a thin line for things with a clock time */
+.row{display:flex;align-items:center;min-height:44px;padding-right:12px;border-radius:12px;background:var(--fill-2);border:1px solid var(--line);font-size:14px;font-weight:600}
+.row .h{font-variant-numeric:tabular-nums;color:var(--fg-2);font-weight:700;flex:none}
+.row .m{margin-left:auto;flex:none;max-width:45%}
+.row.clash{border-color:var(--butter)}
+/* shape: the fixed schedule. It passes, it is never ticked (P1) */
+.row.shape{background:none;border-style:dashed;color:var(--fg-2)}
+.row.shape .mark{cursor:default}
+.row.shape .t{color:var(--fg-2)}
+.row.part{border-style:dotted;color:var(--fg-2)}
+
+/* card: work with a deadline, parts, steps or a description */
+.card{display:flex;align-items:stretch;background:var(--fill);border:1px solid var(--line);border-radius:18px;font-weight:650;font-size:17px}
+.card .mark{min-height:52px;align-self:flex-start;height:52px;margin-top:2px}
+.card .body{flex-direction:column;align-items:stretch;gap:2px;padding:14px 16px 14px 0}
+.plan{display:flex;gap:3px;margin-top:10px}
+.plan span{flex:var(--f);min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--fg-3);white-space:nowrap;overflow:hidden}
+.plan span::before{content:"";height:6px;border-radius:3px;background:var(--fill-3)}
+.plan .did::before{background:var(--c)}
+.plan .now{color:var(--fg)}.plan .now::before{background:var(--fg)}
+
+/* pill: small things look small */
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.pill{display:flex;align-items:center;min-height:46px;border-radius:14px;background:var(--fill-2);border:1px solid var(--line);font-size:15px;font-weight:600;min-width:0;padding-right:10px}
+.pill .mark{width:40px}
+.pill .body{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.pill .m{font-size:11px}
+
+/* done: a thin quiet line where the thing stood (P6). Tap brings it back. */
+.done-line{display:flex;align-items:center;width:100%;min-height:36px;padding-right:12px;border-radius:10px;color:var(--fg-3);font-size:14px;font-weight:500}
+.done-line.fresh{animation:settle .35s var(--ease) both}
+.done-line .mark{min-height:36px;width:44px}
+.done-line .tag{opacity:.55;width:10px;height:10px}
+.done-line .k-block{width:15px}
+.done-line .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:hover){.done-line:hover{background:var(--fill-2)}}
+@keyframes settle{from{opacity:0;transform:scaleY(.6)}}
+
+/* motion states shared by every form */
+.it.settling{opacity:.25;transform:scale(.97)}
+.it.going{transform:scale(.94) translateY(6px);opacity:0}
+.it.arriving{opacity:0;transform:scale(.9)}
+.it.landed{animation:land .5s var(--spring)}
+.it.lit{box-shadow:0 0 0 1.5px var(--line-2)}
+@keyframes land{from{transform:scale(1.06)}to{transform:none}}
+
+/* ---------- sheet: the opened thing ---------- */
+.sheet-scrim{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;transition:opacity .28s var(--ease)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:80%;overflow-y:auto;background:var(--raise);border-top:1px solid var(--line);border-radius:22px 22px 0 0;
+  padding:10px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(102%);transition:transform .3s var(--ease);display:flex;flex-direction:column;gap:14px}
+.sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:var(--fill-3);flex:none}
+.sheet-scrim.on{opacity:1}.sheet.on{transform:none}
+.sheet .sh-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;line-height:1.25}
+.sheet .sh-head .tag{width:14px;height:14px}.sheet .sh-head .k-block{width:20px}
+.sheet .sh-meta{color:var(--fg-2);font-size:14px;margin-top:-8px;padding-left:26px}
+.sheet .sh-desc{color:var(--fg-2);font-size:15px;line-height:1.45}
+.sheet .sh-subs{display:flex;flex-direction:column}
+.sheet .sh-sub{display:flex;align-items:center;min-height:44px;gap:0;font-size:15px;font-weight:550;width:100%;border-radius:10px}
+.sheet .sh-sub .mark{width:36px;min-height:44px}
+.sheet .sh-sub .tag{width:11px;height:11px;box-shadow:inset 0 0 0 1.5px var(--fg-3);background:none}
+.sheet .sh-sub.on{color:var(--fg-3)}.sheet .sh-sub.on .tag{background:var(--fg-3)}
+.sheet .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.sheet .acts button{min-height:46px;border-radius:13px;background:var(--fill);text-align:center;font-size:14px;font-weight:650;color:var(--fg)}
+@media (hover:hover){.sheet .acts button:hover{background:var(--fill-3)}}
+.sheet .acts button.quiet{color:var(--fg-2)}
+
+/* ---------- the bot ---------- */
+.bot{position:absolute;left:0;top:0;width:56px;height:56px;z-index:30;transition:transform .7s var(--spring);will-change:transform;border-radius:50%}
+.bot svg{display:block;width:100%;height:100%;overflow:visible;animation:ol-bob 5s ease-in-out infinite}
+.bot .face{fill:var(--fg)}
+.bot .eye{fill:var(--ink);transform-box:fill-box;transform-origin:center;transition:transform .3s var(--spring);animation:ol-blink 6s infinite}
+@keyframes ol-bob{50%{transform:translateY(-2px) rotate(-3deg)}}
+@keyframes ol-blink{0%,96%,100%{scale:1 1}98%{scale:1 .1}}
+.bot.listen .eye{transform:scaleY(1.25)}
+.bot.think .eye{transform:translate(-3px,-3px) scaleY(.7)}
+.bot.think svg{animation:ol-bob 1.6s ease-in-out infinite}
+.bot.nod svg{animation:ol-nod .28s var(--ease)}
+@keyframes ol-nod{50%{transform:translateY(3px) rotate(4deg)}}
+.bot-home{width:60px;height:60px;border-radius:50%;flex:none;background:var(--raise-2);border:1px solid var(--line)}
+
+/* the bot speaks in short lines, next to itself or in a bubble at the bottom */
+.bub{position:absolute;z-index:31;margin:0;font-size:18px;line-height:1.3;font-weight:650;color:var(--fg);opacity:0;transform:translateY(4px);
+  transition:opacity .35s,transform .35s var(--ease);pointer-events:none;text-wrap:balance}
+.bub.on{opacity:1;transform:none}
+.bub.at-bottom{font-size:14px;font-weight:600;line-height:1.35;background:var(--raise-2);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 14px;text-align:right;max-width:230px}
+
+/* ---------- the dictation stage ---------- */
+.stage{position:absolute;inset:0;z-index:20;background:#101011;opacity:0;transition:opacity .45s var(--ease)}
+.stage.on{opacity:1}
+.stage .lines{position:absolute;left:88px;right:24px;top:96px;overflow:hidden;transition:opacity .5s,transform .5s var(--ease)}
+.stage .lines.shift{-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+.stage .flow{display:flex;flex-direction:column;gap:12px;transition:transform .5s var(--ease)}
+.stage .lines.dim{opacity:.35}
+.stage .lines.gone{opacity:0;transform:translateY(-16px)}
+.stage .line{font-weight:750;font-size:19px;line-height:1.18;letter-spacing:-.01em;color:var(--fg-3);transition:font-size .45s var(--ease),opacity .45s,color .45s}
+.stage .line.cur{font-size:26px;line-height:1.16;color:var(--fg-2)}
+.stage .w{display:inline-block;animation:ol-word .32s var(--ease) both;margin-right:.26em;transition:color .5s,box-shadow .5s}
+/* what the app caught lights up inside your own sentence */
+.stage .w.mk{color:var(--fg);box-shadow:inset 0 -.14em 0 var(--c)}
+.stage .line:not(.cur) .w.mk{color:var(--fg-2)}
+@keyframes ol-word{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
+.stage .heard{position:absolute;left:24px;right:24px;top:176px;display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 14px;min-height:48px;border-radius:14px;background:var(--fill);font-size:16px;font-weight:650;animation:ol-word .4s var(--ease) both}
+.hrow .tag{justify-self:center}
+.hrow .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .m{color:var(--fg-2);font-size:13px;font-weight:500;text-align:right;white-space:nowrap}
+
+/* ---------- toast ---------- */
+.toast{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;font-size:14px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none;z-index:45;background:var(--raise-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.toast.on{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){.device *,.device *::before,.device *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
