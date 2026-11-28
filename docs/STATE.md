@@ -26,29 +26,25 @@ every one verbatim in `docs/eren/` and trace its items before planning.
   (publish with `url` set to this link; capabilities db+user).
 - Sketch 01 (old): https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6.
 
-## Running right now (updated after dictations 10–11)
-- Themes minimal (acb62f81d956a3d2e) and sakin (a12fc17ff48240657): still building.
-- Kil (ab5fed023e62ebd50): finished, resumed once for a revision (no window
-  background; stack rows readable). Sıcak: finished. Condensed reports and
-  the merged API-gap list: `sketches/iskelet/reports/themes_round2.md`.
-- Sonnet QA sweep (a28bc505d568ad1a9) → `sketches/iskelet/QA.md`.
-- Self-check trigger trig_01NNnG7FBVT46Dpa6ZLGPrVr; delete when done.
-
-## Tonight's plan (Eren, dictation 11: the effort now goes into the skeleton)
-1. Themes: no more polishing after the running ones end. Build, make one
-   contact sheet per theme (`node sheet.js`), publish İskelet, add theme
-   rows to the whiteboard. They are material for tomorrow's talk.
-2. Skeleton: ONE Opus maker, one pass on `core.js`/`core.css`/`shell.html`:
-   QA.md + the API gaps + Eren's stage-scroll note + test chips outside the
-   phone (all listed in `reports/themes_round2.md`). Themes must keep
-   working. Then, style-independent, on the base theme only: build what is
-   planned but missing (check `docs/spread_work_model.md`,
-   `docs/research/day_shape/`, `docs/research/past/` against SPEC.md).
-   One maker at a time; no parallel variants.
-3. Morning report in Turkish: what was done, what broke, work system v2 in
-   five lines (what changed, why), what waits for him. First question: may
-   I create `main` so pull requests have a base.
-4. Commit and push after every step.
+## Now: round 3, the shared system (Eren, message 12)
+Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
+switch live, zero errors; sheets were made with `node sheet.js`; reports
+in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
+Running:
+- critic (aaf602e7961c3932a) → `reports/critique_core.md` (track A)
+- thinker (a2d72e679da993f54) → `SYSTEMS.md` (track B)
+- Sonnet QA (a28bc505d568ad1a9) → `QA.md`
+- Kil maker (ab5fed023e62ebd50) told to wrap up its revision.
+Next, in order, ONE maker at a time on shared files:
+1. Core pass 1: QA.md + API gaps + Eren's stage-scroll note + test chips
+   outside the phone + BLOCKING items of the critique.
+2. Lead reads SYSTEMS.md, decides, then core pass 2 builds the systems
+   (motion, sound, bot, background engine) into core and the base theme.
+3. Build, publish İskelet (same file path → same link), add theme and
+   base rows to the whiteboard, republish.
+4. Morning report in Turkish: done / broke / work system v2 in five lines /
+   what waits for him. First question: may I create `main` for pull requests.
+Trigger trig_01NNnG7FBVT46Dpa6ZLGPrVr has fired; nothing scheduled now.
 
 ## Done tonight (already in the repo)
 Spread-work model draft 2 (`docs/spread_work_model.md`, critiqued) ·
