@@ -372,13 +372,14 @@
   const background = {
     create(layer, ctx) {
       const cv = layer.canvas, g = cv.getContext('2d');
-      const S = 4; // the relief is smooth: it is solved on a 4-point grid and drawn up; fine texture is added at device pixels
+      const S = 5; // the relief is smooth: it is solved on a 5-point grid and drawn up; fine texture is added at device pixels
       let W = 390, H = 780, D = 1, gw = 0, gh = 0, hf = null, small = null, sg = null, img = null, finePat = null;
       const fine = makeFine();
       // the hollow: where it sits, how deep, how wide; the light that rakes across it
       const P = {cx: .6, cy: .15, tcx: .6, tcy: .15, A: 1, tA: 1, rx: .46, trx: .46, I: 1, tI: 1};
       let think = 0, thinkK = 0, listen = 0, listenK = 0, phase = 0, wob = 0;
       const marks = [];
+      let acc = 0, drawn = false;
       function size() {
         gw = Math.ceil(W / S) + 2; gh = Math.ceil(H / S) + 2;
         hf = new Float32Array(gw * gh);
@@ -405,6 +406,7 @@
         // heights: the cupped hollow with its soft rim, palm strokes that smoothed the clay, dents and swells
         for (let j = 0; j < gh; j++) {
           const y = (j - 1) * S, fadeY = Math.exp(-Math.pow(y / (H * .62), 2));
+          if (y > H * .76) { hf.fill(0, j * gw, (j + 1) * gw); continue; } // flat below: nothing to solve
           for (let i = 0; i < gw; i++) {
             const x = (i - 1) * S, dx = (x - cx) / rx, dy = (y - cy) / ry, q = dx * dx + dy * dy;
             // a cup pressed by a palm: a smooth bowl, a soft raised rim, slightly uneven like a hand made it
@@ -453,6 +455,9 @@
           }
         }
         sg.putImageData(img, 0, 0);
+        blit();
+      }
+      function blit() {
         g.setTransform(D, 0, 0, D, 0, 0);
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -464,7 +469,7 @@
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
       return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; size(); },
+        resize(w, h, dpr) { W = w; H = h; D = dpr; size(); drawn = false; },
         event(type, d) {
           if (type === 'scene' || type === 'stage' || type === 'pop') target();
           if (type === 'listening') listen = d.on ? 1 : 0;
@@ -475,7 +480,12 @@
             marks.push({x: d.x, y: d.y, t: 0, r: type === 'settle' ? 26 : 34, depth: type === 'spread' ? -4 : type === 'settle' ? 7 : 4.5, a: 1});
           }
         },
-        frame(t, dt, p) { if (!hf) size(); paint(t, dt, p); },
+        frame(t, dt, p) {
+          if (!hf) size();
+          // the relief changes slowly: solve it about 30 times a second, draw it every frame
+          acc += dt;
+          if (acc >= 1 / 32 || ctx.reduced || !drawn) { const t0 = performance.now(); paint(t, acc, p); acc = 0; drawn = true; if (window.__kilProbe) window.__kilProbe.push(performance.now() - t0); }
+        },
         destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); hf = null; }
       };
     }

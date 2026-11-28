@@ -2222,6 +2222,2439 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 })();
 
 </script>
+<script>/* themes/kil.js */
+/* Offload İskelet — theme "Kil" (round 2 of the Kil direction).
+   Feeling: joy you can touch, held calmly. A dark table of hand-smoothed clay under afternoon window
+   light; on it, calm matte slabs. Clay lives only on what is alive: the bot, the mark under your thumb,
+   the menu that speaks to you, the controls you press, today's piece of a spread work.
+   Background meaning: the table is soft clay with a palm-sized hollow pressed into its top, the cup that
+   holds what you put down. A soft lamp slowly circles it, so the rim's light turns. Listening, the hollow
+   opens and deepens with a breath; thinking, the clay is kneaded and the light dims; on the stage the hollow
+   moves under the words; behind a pop it goes shallow. Where something settles a thumbprint is pressed in
+   and smooths away; where a stack spreads the clay lifts a little. The table holds things. Texture is fine and dense, drawn at device pixels, so it reads as material.
+   Motion: press in fast, puff back with one soft overshoot. Springy, calm, never childish.
+   Intended iOS faces: SF Pro Rounded (display Bold, text Medium). */
+(function () {
+  'use strict';
+  if (!window.OLI || !OLI.theme) return;
+
+  /* ---------- springs sampled into CSS linear(): one soft overshoot, normalized to any duration ---------- */
+  function spring(zeta) {
+    const n = 40, T = 1, w0 = Math.log(250) / (zeta * T), wd = w0 * Math.sqrt(1 - zeta * zeta), pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = T * i / n;
+      const x = 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
+      pts.push(i === n ? '1' : x.toFixed(4));
+    }
+    return 'linear(' + pts.join(',') + ')';
+  }
+  const SP = {
+    puff: spring(.5),    // clay comes back after a press: one soft overshoot (~16%) on a small squash
+    settle: spring(.62), // something lands and rests
+    calm: spring(.82),   // a move that must not bounce visibly
+    press: 'cubic-bezier(.3,0,.5,1)',
+    tuck: 'cubic-bezier(.55,0,.75,.2)'
+  };
+  // the highlight rolls out through a registered number, so each line's strip can close on itself
+  try { CSS.registerProperty({name: '--kil-p', syntax: '<number>', inherits: false, initialValue: '0'}); } catch (e) { /* already registered or unsupported: it then appears without rolling */ }
+
+  const tokens = {
+    // colour: a dusk-plum clay table, warm cream ink, pastel clay
+    ink: '#1c1820', fg: '#f6eee4', 'fg-2': '#d8cdd3', 'fg-3': '#ab9fae', 'fg-4': '#908596',
+    surface: '#2a2530', 'surface-2': '#2c2733', 'surface-3': '#efe4d5',
+    line: 'rgba(255,240,228,.08)', 'line-2': 'rgba(255,240,228,.16)', scrim: 'rgba(20,15,24,.42)', accent: '#f2b498',
+    'tag-sand': '#e3cba6', 'tag-peach': '#f2b498', 'tag-sage': '#b1d0a0', 'tag-butter': '#eed493', 'tag-sky': '#a9c5ec', 'tag-lilac': '#c8b2ec',
+    // type: rounded, soft, a little chunky; generous sizes
+    'font-ui': 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", -apple-system, Inter, system-ui, sans-serif',
+    'font-display': 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", -apple-system, "Inter Display", Inter, system-ui, sans-serif',
+    'font-lyric': 'ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, "Inter Display", Inter, system-ui, sans-serif',
+    'fs-micro': '11px', 'fs-small': '13.5px', 'fs-body': '16px', 'fs-title': '18px', 'fs-lead': '21px', 'fs-display': '32px', 'fs-lyric': '30px', 'fs-lyric-old': '20px',
+    'fw-body': '500', 'fw-strong': '620', 'fw-display': '700', 'lh-body': '1.4', 'lh-tight': '1.12', 'track-display': '-.02em',
+    // space: roomy
+    u: '4.25px', gutter: '20px', 'r-thing': '18px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '26px', 'r-join': '6px', 'r-ctl': '999px',
+    blur: '14px',
+    'depth-1': 'inset 0 1px 0 rgba(255,240,228,.06), 0 1px 1px rgba(8,4,14,.45), 0 10px 18px -12px rgba(8,4,14,.8)',
+    'depth-2': 'inset 0 1px 0 rgba(255,240,228,.08), 0 2px 3px rgba(8,4,14,.4), 0 34px 64px -20px rgba(8,4,14,.85)',
+    'depth-3': '0 14px 26px -10px rgba(8,4,14,.6)',
+    'hl-h': '.26em',
+    // motion
+    'd-quick': '260ms', 'd-pop': '380ms', 'd-stack': '440ms', 'd-travel': '680ms', 'd-word': '260ms', 'd-think': '1600ms',
+    'e-move': 'cubic-bezier(.3,.75,.2,1)', 'e-enter': 'cubic-bezier(.2,.8,.2,1)', 'e-exit': SP.tuck, 'e-spring': SP.puff,
+    'bot-size': '58px'
+  };
+
+  /* clay recipes, reused below */
+  const NUB = `radial-gradient(circle at 32% 26%, rgba(255,250,242,.5), rgba(255,250,242,0) 60%),
+    radial-gradient(circle at 68% 88%, rgba(58,26,54,.32), rgba(58,26,54,0) 64%), var(--o-c)`;
+  const NUB_SH = 'inset 0 -2px 3px rgba(50,24,48,.28), inset 0 1px 1px rgba(255,250,242,.3), 0 2px 2px rgba(8,4,14,.5), 0 5px 8px -3px rgba(8,4,14,.5)';
+  const WELL = 'inset 0 1.5px 2.5px rgba(8,4,14,.6), 0 1px 0 rgba(255,240,228,.06)';
+  const CREAM = `linear-gradient(180deg, rgba(255,253,248,.5) 0%, rgba(255,253,248,0) 34%, rgba(90,60,70,0) 66%, rgba(90,60,70,.13) 100%),
+    radial-gradient(120% 140% at 15% 0%, #f8efe3, #efe4d5 60%, #e0d3c3)`;
+  const SLAB = (k = 6) => `linear-gradient(180deg, rgba(255,240,228,.028), rgba(255,240,228,0) 60%), color-mix(in oklab, var(--o-surface) ${100 - k}%, var(--o-c, var(--o-surface)))`;
+
+  const css = `
+&{--k-puff:${SP.puff};--k-settle:${SP.settle};--k-press:${SP.press};--k-on:#2c2030;--k-voice:color-mix(in oklab, var(--o-tag-peach) 52%, var(--o-fg));--k-p1:#3a3440;--k-p2:#2e2934;
+  font-feature-settings:"ss01" 0;}
+
+/* ---------- overview ---------- */
+.o-date{letter-spacing:.05em;font-weight:600}
+.o-sentence{letter-spacing:-.022em}
+.o-sub{font-weight:500}
+.o-shape-line{color:var(--o-fg-2)}
+.o-shape-sep{color:var(--o-fg-4)}
+.o-label{letter-spacing:.1em;padding-left:4px}
+.o-past-line{padding-left:4px}
+
+/* the rail: a thin pressed groove, "now" is a small apricot clay bead */
+.o-rail-row::before{width:2px;border-radius:1px;background:rgba(8,4,14,.45);box-shadow:1px 0 0 rgba(255,240,228,.05)}
+.o-rail-row::after{background:var(--o-ink);box-shadow:inset 0 1px 1.5px rgba(8,4,14,.7),0 0 0 1px rgba(255,240,228,.08)}
+.o-rail-row.is-fixed::after{background:radial-gradient(circle at 35% 30%,#fff8ee,#d9cdbf);box-shadow:0 1px 1px rgba(8,4,14,.5)}
+.o-rail-row.is-now::after{width:10px;height:10px;left:0;margin-top:-5px;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.6),rgba(255,250,242,0) 60%),var(--o-accent);box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px rgba(242,180,152,.1)}
+
+/* ---------- rows: calm matte slabs, each with its own body and a breath of its colour ---------- */
+.o-thing{background:${SLAB(6)};min-height:54px}
+.o-thing-title{font-weight:600}
+.o-small .o-thing-body{padding:13px 16px 13px 0}
+.o-share .o-thing-title{font-weight:650;letter-spacing:-.005em}
+.o-share .o-thing-meta{color:var(--o-fg-2)}
+.o-thing.is-passed .o-thing-meta,.o-thing.is-soon .o-thing-meta{color:color-mix(in oklab, var(--o-c) 55%, var(--o-fg-2));font-weight:600}
+/* kept in today without a date: no slab, a hairline outline, the clay not yet coloured */
+.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+.o-thing.is-quiet .o-thing-meta{color:var(--o-fg-3)}
+
+/* the mark: a fat pastel clay button under your thumb */
+.o-mark .o-mark-dot{width:22px;height:22px;border-radius:50% 52% 48% 50% / 52% 48% 52% 48%;background:${NUB};box-shadow:${NUB_SH};
+  transform-origin:50% 62%;transition:transform 520ms var(--k-puff),box-shadow 300ms ease}
+.o-share .o-mark .o-mark-dot,.o-work .o-mark .o-mark-dot{width:25px;height:25px}
+.o-mark:active .o-mark-dot{transform:scale(1.1,.78) translateY(1px);transition:transform 110ms var(--k-press)}
+.o-thing.is-quiet .o-mark .o-mark-dot{width:18px;height:18px;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.35),rgba(255,250,242,0) 60%),#4a4250;
+  box-shadow:inset 0 -1.5px 2px rgba(8,4,14,.35),0 1.5px 2px rgba(8,4,14,.5),inset 0 0 0 1.5px color-mix(in oklab, var(--o-c) 45%, transparent)}
+@media (hover:hover){.o-mark:hover .o-mark-dot{transform:translateY(-1px) scale(1.04)}
+  .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name,.o-pinned-head:hover .o-pinned-title{color:#fff}}
+
+/* ---------- the pinned work: a larger slab, the band is a groove with today as a clay bead ---------- */
+.o-pinned{background:${SLAB(9)};box-shadow:var(--o-depth-1),inset 0 0 0 1px rgba(255,240,228,.03)}
+.o-pinned-title{font-weight:650;color:var(--o-fg-2)}
+.o-pinned .o-share,.o-pinned .o-share.is-quiet{background:none;box-shadow:none}
+.o-pinned>.o-done,.o-pinned>.o-dropped{width:calc(100% - 16px);margin:2px 8px 4px;border-radius:14px}
+.o-band{height:7px;gap:3px}
+.o-band-cell{border-radius:4px;background:rgba(8,4,14,.32);box-shadow:${WELL}}
+.o-band-cell.is-done{background:color-mix(in oklab, var(--o-c) 55%, var(--o-surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
+.o-band-cell.is-today{background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.o-band-cell b{background:color-mix(in oklab, var(--o-c) 55%, var(--o-surface))}
+
+/* ---------- the quiet endings, told apart by their body ---------- */
+/* done: the slab sank into the table and left an imprint; the button is pressed into it, a check in the clay */
+.o-done{background:rgba(8,4,14,.17);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.4),inset 0 -1px 0 rgba(255,240,228,.035);min-height:44px}
+.o-done>.o-mark-dot{position:relative;width:17px;height:17px;margin:0 15px 0 13.5px;opacity:1;background:color-mix(in oklab, var(--o-c) 48%, var(--o-ink));
+  box-shadow:inset 0 2px 3px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.08)}
+.o-done>.o-mark-dot::after{content:"";position:absolute;left:5.6px;top:3.6px;width:4px;height:7.5px;border-right:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-bottom:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-radius:0 0 1.5px 0;transform:rotate(42deg);opacity:.9}
+.o-done-title{color:var(--o-fg-3)}
+/* a closed share: today's piece is pressed, the work goes on: the well is half filled, the next piece is named */
+.o-done.is-share>.o-mark-dot{background:linear-gradient(0deg, color-mix(in oklab, var(--o-c) 70%, var(--o-ink)) 50%, rgba(8,4,14,.35) 50%)}
+.o-done.is-share>.o-mark-dot::after{display:none}
+.o-done.is-share .o-done-title{color:var(--o-fg-2)}
+.o-done.is-share .o-done-note{color:var(--o-fg-2)}
+/* dropped: it left the table: no imprint, only a short groove where it was */
+.o-dropped{background:transparent;min-height:44px}
+.o-dropped>.o-mark-dot{width:15px;height:4px;margin:0 16px 0 14.5px;border-radius:2px;background:rgba(8,4,14,.45);box-shadow:inset 0 1px 1px rgba(8,4,14,.7),0 1px 0 rgba(255,240,228,.08)}
+.o-dropped .o-done-title{color:var(--o-fg-4)}
+.o-done-note{color:var(--o-fg-3)}
+.o-dropped .o-done-note{color:var(--o-fg-4)}
+
+/* ---------- stacks: slabs laid on slabs ---------- */
+.o-stack-title{background:${SLAB(4)};min-height:58px;
+  box-shadow:0 9px 0 -4px var(--k-p1),0 17px 0 -9px var(--k-p2),var(--o-depth-1);
+  transition:box-shadow var(--o-d-stack) var(--o-e-move)}
+.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack[data-n="2"] .o-stack-title{box-shadow:0 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack:not(.is-open){margin-bottom:4px}
+.o-stack.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-name{font-weight:650}
+.o-stack-count{color:var(--o-fg-3);font-weight:600}
+.o-stack-hint{color:var(--o-fg-3)}
+.o-stack-body{margin:4px 7px 0;border-radius:12px 12px 22px 22px;background:rgba(8,4,14,.2);box-shadow:inset 0 2px 5px rgba(8,4,14,.5),inset 0 -1px 0 rgba(255,240,228,.045)}
+.o-stack-inner{padding:7px 7px 8px;gap:6px}
+/* things inside a stack sit in its tray: a little smaller, a little lower, so they belong to it */
+.o-stack-inner>.o-thing{min-height:46px;border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05),0 1px 1px rgba(8,4,14,.45),0 6px 10px -8px rgba(8,4,14,.7)}
+.o-stack-inner>.o-thing .o-thing-body{padding-top:11px;padding-bottom:11px}
+.o-stack-inner>.o-thing .o-thing-title{font-size:15px}
+.o-stack-inner>.o-thing .o-mark .o-mark-dot{width:19px;height:19px}
+.o-stack-inner>.o-done,.o-stack-inner>.o-dropped{min-height:40px;border-radius:14px}
+.o-stack-chev::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:rgba(8,4,14,.22);box-shadow:${WELL};z-index:-1}
+.o-stack-chev{right:16px}
+/* Teslimler: dated slips piled loosely, offset to the right */
+.o-stack-due .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),12px 17px 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-due[data-n="2"] .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-due[data-n="1"] .o-stack-title,.o-stack-due.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
+.o-stack-due .o-stack-name{color:color-mix(in oklab, var(--o-tag-butter) 40%, var(--o-fg))}
+/* Bekleyenler: things resting in a hollow of the table, held */
+.o-stack-wait .o-stack-title,.o-stack-wait[data-n] .o-stack-title,.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title{background:rgba(8,4,14,.2);
+  box-shadow:inset 0 2px 5px rgba(8,4,14,.5),inset 0 -1px 0 rgba(255,240,228,.04),0 1px 0 rgba(255,240,228,.04)}
+.o-stack-wait .o-stack-name{color:var(--o-fg-2);font-weight:600}
+.o-stack-wait:not(.is-open){margin-bottom:0}
+/* day stacks: plain slabs, a little quieter */
+.o-stack-day .o-stack-title{background:${SLAB(0)}}
+.o-stack-shape{color:var(--o-fg-3)}
+
+/* ---------- the opened thing ---------- */
+.o-pop-card{background:linear-gradient(180deg, rgba(255,240,228,.035), rgba(255,240,228,0) 40%),color-mix(in oklab, var(--o-surface-2) 92%, var(--o-c, var(--o-surface-2)))}
+.o-pop-kind{display:flex;align-items:center;gap:9px;color:var(--o-fg-3)}
+.o-pop-kind::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.o-past-card .o-pop-kind::before{--o-c:#d9cdbf}
+.o-pop-title{letter-spacing:-.018em}
+.o-pop-close{color:var(--o-fg-3)}
+.o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};width:36px;height:36px;top:14px;right:14px}
+.o-explain-text{color:var(--o-fg-2)}
+
+/* the share bar: later days are hollows, today is a clay piece, done days are pressed flat */
+.o-sharebar{gap:4px}
+.o-sharebar-cell{gap:6px;min-width:31px}
+.o-sharebar-cell.is-today{min-width:38px}
+.o-sharebar-cell>i{height:32px;border-radius:12px 12px 11px 13px / 12px 13px 12px 11px;background:rgba(8,4,14,.28);box-shadow:inset 0 2px 3px rgba(8,4,14,.55),0 1px 0 rgba(255,240,228,.06)}
+.o-sharebar-cell>i>em{font-size:12px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;color:var(--o-fg-2)}
+.o-sharebar-cell.is-today>i{background:radial-gradient(120% 90% at 30% 10%, rgba(255,252,246,.55), rgba(255,252,246,0) 50%),radial-gradient(circle at 70% 100%, rgba(58,26,54,.28), transparent 70%),var(--o-c);
+  box-shadow:inset 0 -2px 3px rgba(50,24,48,.26),0 2px 2px rgba(8,4,14,.55),0 6px 8px -3px rgba(8,4,14,.5)}
+.o-sharebar-cell.is-today>i>em{color:var(--k-on)}
+.o-sharebar-cell.is-done>i{background:color-mix(in oklab, var(--o-c) 50%, var(--o-surface-2));box-shadow:inset 0 2px 3px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.07)}
+.o-sharebar-cell.is-done>i>em{color:var(--o-fg)}
+.o-sharebar-cell>i>b{background:color-mix(in oklab, var(--o-c) 60%, #3a3040);box-shadow:inset 0 2px 3px rgba(8,4,14,.35)}
+.o-sharebar-cell>u{font-size:11.5px;color:var(--o-fg-3);text-align:center}
+.o-sharebar-cell.is-today>u{color:var(--o-fg)}
+.o-sharebar-end>i{width:3px;height:32px;border-radius:2px;background:linear-gradient(90deg,#d9cdbf,#a69aa6);box-shadow:0 1px 1px rgba(8,4,14,.5)}
+
+/* steps */
+.o-steps-label{color:var(--o-fg-3)}
+.o-step .o-mark .o-mark-dot{width:20px;height:20px}
+.o-step.is-done .o-mark .o-mark-dot{position:relative;background:color-mix(in oklab, var(--o-c) 48%, var(--o-surface-2));box-shadow:inset 0 2px 3px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.08);transform:scale(.92)}
+.o-step.is-done .o-mark .o-mark-dot::after{content:"";position:absolute;left:6.4px;top:3.6px;width:4px;height:8px;border-right:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-bottom:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);transform:rotate(42deg)}
+
+/* ---------- the bot speaks: its line is in its own warm voice ---------- */
+.o-say{color:var(--k-voice);font-weight:650;letter-spacing:-.005em}
+.o-say.is-float{color:var(--k-voice);text-shadow:0 1px 10px rgba(20,15,24,.9),0 0 2px rgba(20,15,24,.8)}
+.o-stage .o-stage-say{color:var(--k-voice);font-weight:650}
+
+/* ---------- the choice menu: one bar of cream clay, cut into pieces with a knife ---------- */
+.o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
+.o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--k-on);background:${CREAM};
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55);transform-origin:50% 60%;
+  transition:transform 560ms var(--k-puff),background-color var(--o-d-quick),opacity var(--o-d-quick),filter var(--o-d-quick)}
+.o-menu-part:active:not(:disabled){transform:scale(.985,.92);transition:transform 110ms var(--k-press)}
+.o-menu-part.is-chosen{color:var(--k-on);background:linear-gradient(180deg,rgba(90,60,70,.16),rgba(90,60,70,0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(80,50,60,.3);transform:scale(.99,.95)}
+.o-menu-part:disabled:not(.is-chosen){opacity:.5;filter:saturate(.6) brightness(.86)}
+/* the chosen step stays as a pressed piece at the top of the same bar; tap it to go back */
+.o-menu-head{min-height:40px;padding:0 18px;color:#5b4a58;font-size:var(--o-fs-small);font-weight:650;background:linear-gradient(180deg,rgba(90,60,70,.14),rgba(90,60,70,0) 50%),#d8cab8;box-shadow:inset 0 2px 3px rgba(80,50,60,.26)}
+@media (hover:hover){.o-menu-part:hover:not(:disabled){filter:brightness(1.04)}.o-menu-head:hover{filter:brightness(1.04)}}
+.o-menu-or{color:var(--o-fg-3);padding-left:22px}
+
+/* ---------- the past pop ---------- */
+.o-past-card .o-stack-title{background:${SLAB(0)}}
+.o-past-more{color:var(--o-fg-2);font-weight:600}
+
+/* ---------- the stage ---------- */
+.o-listen-hint{color:var(--o-fg-4)}
+.o-lyric-line{letter-spacing:-.012em}
+.o-lyric-line.is-current{letter-spacing:-.018em}
+/* caught meaning: a rolled coil of pastel clay under the words; every line's piece closes on itself with round ends */
+.o-block{padding-bottom:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;--kil-t:.3em;
+  background:
+    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left calc(100% * var(--kil-p)) bottom .03em / var(--kil-t) var(--kil-t) no-repeat,
+    linear-gradient(180deg, rgba(255,252,246,.5), rgba(255,252,246,0)) left calc(var(--kil-t) * .7) bottom calc(.03em + var(--kil-t) * .5) / calc((100% - var(--kil-t) * 1.4) * var(--kil-p)) calc(var(--kil-t) * .36) no-repeat,
+    linear-gradient(var(--o-c), var(--o-c)) left calc(var(--kil-t) / 2) bottom .03em / calc((100% - var(--kil-t)) * var(--kil-p)) var(--kil-t) no-repeat,
+    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left 0 bottom .03em / var(--kil-t) var(--kil-t) no-repeat;
+  --kil-p:0;transition:--kil-p 640ms var(--k-settle), opacity 200ms}
+.o-block:not(.is-caught){background-image:none}
+.o-block.is-caught{--kil-p:1}
+.o-lyric-line:not(.is-current) .o-block.is-caught{opacity:.8}
+.o-ex-said .o-block{--kil-p:1;--kil-t:.24em;opacity:.75}
+.o-caret{width:3px;border-radius:2px;background:var(--o-accent)}
+.o-type-hint{color:var(--o-fg-4)}
+
+/* heard rows: the understood things, as slabs */
+.o-heard-row{background:${SLAB(7)};box-shadow:var(--o-depth-1);font-weight:600}
+.o-heard-row>.o-mark-dot,.o-ex .o-heard-row>.o-mark-dot{width:14px;height:14px;background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.o-heard-where{color:var(--o-fg-2)}
+.o-ex .o-heard-row{background:none;box-shadow:none}
+.o-ex-day{letter-spacing:.1em}
+
+/* the two small controls: dark clay pebbles under the thumb */
+.o-ctl{width:44px;height:44px;color:var(--o-fg-2);background:radial-gradient(circle at 34% 26%, rgba(255,240,228,.14), rgba(255,240,228,0) 60%),#37303d;
+  box-shadow:inset 0 -2px 3px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,240,228,.08),0 2px 3px rgba(8,4,14,.5),0 8px 12px -6px rgba(8,4,14,.6);
+  transition:transform 520ms var(--k-puff),background-color var(--o-d-quick),color var(--o-d-quick)}
+.o-ctl:active{transform:scale(1.06,.88);transition:transform 110ms var(--k-press)}
+.o-ctl.is-on{color:var(--k-on);background:${CREAM}}
+
+/* ---------- the bot: a small apricot clay dumpling ---------- */
+.kil-bot{position:absolute;left:0;top:0;width:56px;height:56px;transform-origin:0 0;pointer-events:none}
+.kil-bot i{position:absolute;display:block}
+.kb-shadow{left:11px;right:11px;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side, rgba(8,4,14,.7), rgba(8,4,14,0));animation:kil-shadow 5.2s ease-in-out infinite}
+.kb-bob{left:0;right:0;top:0;bottom:4px;animation:kil-bob 5.2s ease-in-out infinite}
+.kb-tilt{inset:0;transform-origin:50% 92%;transition:transform 700ms var(--k-puff)}
+.kb-sq{inset:0;transform-origin:50% 100%}
+.kb-clay{left:3px;right:3px;bottom:2px;height:46px;transform-origin:50% 100%;border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;
+  background:radial-gradient(circle at 32% 22%, rgba(255,250,242,.46), rgba(255,250,242,0) 48%),
+    radial-gradient(ellipse 70% 50% at 50% 104%, rgba(255,214,190,.3), transparent 70%),
+    radial-gradient(circle at 70% 78%, rgba(140,66,44,.4), rgba(140,66,44,0) 60%),
+    radial-gradient(circle at 46% 40%, #f8c9a4, #f3b48e 52%, #db9270 100%);
+  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28), inset 3px 4px 8px rgba(255,236,222,.4), 0 1px 2px rgba(8,4,14,.3);
+  animation:kil-breathe 4.4s ease-in-out infinite}
+.kb-print{right:7px;top:14px;width:12px;height:16px;border-radius:50%;transform:rotate(-18deg);background:radial-gradient(closest-side at 46% 40%, rgba(130,56,58,.2), transparent 80%);box-shadow:1px 1px 1px rgba(255,236,222,.16)}
+.kb-face{left:0;right:0;top:20px;height:16px;transform:translate(var(--lx,0px),var(--ly,0px));transition:transform 600ms var(--k-puff)}
+.kb-eyes{inset:0;transform-origin:50% 50%}
+.kb-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%, rgba(255,246,236,.9) 0 1.1px, transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45), 0 1px 0 rgba(255,232,216,.5);
+  transition:height 320ms var(--k-puff), top 320ms var(--k-puff), width 320ms var(--k-puff), border-radius 320ms ease}
+.kb-eye.l{left:16px}.kb-eye.r{right:16px}
+.kb-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.2);filter:blur(1px);transition:opacity 400ms}
+.kb-blush.l{left:8px}.kb-blush.r{right:8px}
+.kil-bot.is-listen .kb-tilt{transform:rotate(7deg) translateX(1.5px)}
+.kil-bot.is-listen .kb-eye{height:12px;top:-1px}
+.kil-bot.is-listen .kb-bob{animation-duration:3.4s}
+.kil-bot.is-listen .kb-sq{animation:kil-hum 1.7s ease-in-out infinite}
+.kil-bot.is-think .kb-clay{animation:kil-knead 1.5s ease-in-out infinite}
+.kil-bot.is-think .kb-eye{height:6px;width:6px;top:0}
+.kil-bot.is-think .kb-face{animation:kil-ponder 3s ease-in-out infinite}
+.kil-bot.is-think .kb-tilt{transform:rotate(-4deg)}
+.kil-bot.is-speak .kb-eye,.kil-bot.is-nod .kb-eye{height:6px;top:3px;border-radius:50% 50% 40% 40% / 85% 85% 15% 15%}
+.kil-bot.is-speak .kb-sq{animation:kil-chat .46s ease-in-out infinite}
+.kil-bot.is-speak .kb-tilt{transform:rotate(-3deg)}
+.kil-bot.is-nod .kb-blush{opacity:1.6}
+.kil-bot.is-travel .kb-tilt{transform:rotate(var(--kil-tilt,0deg)) scale(.94,1.07);transition:transform 260ms var(--o-e-move)}
+.kil-bot.is-travel .kb-bob,.kil-bot.is-travel .kb-shadow{animation-play-state:paused}
+.kil-bot.tl .kb-tilt{transform:rotate(-9deg)}
+.kil-bot.tr .kb-tilt{transform:rotate(8deg) translateX(1px)}
+@keyframes kil-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-4px)}}
+@keyframes kil-shadow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(.86);opacity:.6}}
+@keyframes kil-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+@keyframes kil-hum{0%,100%{transform:none}50%{transform:translateY(1px) scale(1.02,.975)}}
+@keyframes kil-chat{0%,100%{transform:none}40%{transform:translateY(-1.5px) scale(.985,1.025)}75%{transform:scale(1.025,.97)}}
+@keyframes kil-knead{0%,100%{transform:scale(1,1);border-radius:50% 50% 46% 46% / 58% 58% 42% 42%}
+  30%{transform:scale(1.06,.93);border-radius:54% 46% 48% 44% / 52% 60% 40% 48%}
+  65%{transform:scale(.96,1.05);border-radius:46% 54% 44% 48% / 62% 54% 46% 40%}}
+@keyframes kil-ponder{0%,100%{transform:translate(-3px,-3px)}45%,55%{transform:translate(3px,-4px)}}
+
+@media (prefers-reduced-motion: reduce){
+  .kil-bot *{animation:none!important}
+  .o-block{transition:none}
+}
+`;
+
+  /* =====================================================================
+     the background: a table of soft clay with a hand-pressed hollow that holds what you put down
+     ===================================================================== */
+  const CACHE = {};
+  // a fine, tileable relief: the tooth of hand-smoothed clay, lit from the upper right. Device pixels, 1:1.
+  function makeTooth(size) {
+    if (CACHE['tooth' + size]) return CACHE['tooth' + size];
+    const P = 64, rnd = new Float32Array(P * P);
+    let s = 7; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < rnd.length; i++) rnd[i] = rand();
+    const sm = t => t * t * (3 - 2 * t);
+    const vn = (x, y, per) => { // periodic value noise
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, m = per;
+      const a = rnd[((yi % m + m) % m) * P + ((xi % m + m) % m)], b = rnd[((yi % m + m) % m) * P + (((xi + 1) % m + m) % m)];
+      const c = rnd[(((yi + 1) % m + m) % m) * P + ((xi % m + m) % m)], d = rnd[(((yi + 1) % m + m) % m) * P + (((xi + 1) % m + m) % m)];
+      const u = sm(xf), v = sm(yf);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    const N = size, H = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      // features of a few device pixels: 64, then 32 cells across the tile; slightly smeared sideways like a palm stroke
+      const u = x / N, v = y / N;
+      const w = vn(u * 8, v * 8, 8);
+      H[y * N + x] = vn(u * 128, v * 128, 64) * .5 + vn(u * 64 + w * 1.5, v * 48, 64) * .35 + vn(u * 32 + w * 2, v * 32, 32) * .15;
+    }
+    const cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N), L = [.48, -.58, .66];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const xl = (x + N - 1) % N, xr = (x + 1) % N, yu = (y + N - 1) % N, yd = (y + 1) % N;
+      const dx = (H[y * N + xr] - H[y * N + xl]) * 3.2, dy = (H[yd * N + x] - H[yu * N + x]) * 3.2;
+      const il = 1 / Math.hypot(dx, dy, 1), d = (-dx * L[0] - dy * L[1] + L[2]) * il;
+      const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230)), i = (y * N + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return (CACHE['tooth' + size] = cv);
+  }
+  // film grain, one value per device pixel, zero mean
+  function makeGrain() {
+    if (CACHE.grain) return CACHE.grain;
+    const N = 192, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N);
+    for (let i = 0; i < img.data.length; i += 4) { const up = Math.random() < .5, a = Math.random() * 13; img.data[i] = img.data[i + 1] = img.data[i + 2] = up ? 255 : 0; img.data[i + 3] = a; }
+    g.putImageData(img, 0, 0);
+    return (CACHE.grain = cv);
+  }
+  // the tooth and the grain in one device-pixel layer, centred on mid grey, laid over the table with 'overlay'
+  function makeFine() {
+    if (CACHE.fine) return CACHE.fine;
+    const t = makeTooth(256), N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'); g.drawImage(t, 0, 0);
+    const gr = makeGrain(); g.fillStyle = g.createPattern(gr, 'repeat'); g.globalAlpha = 1; g.fillRect(0, 0, N, N);
+    return (CACHE.fine = cv);
+  }
+
+  const background = {
+    create(layer, ctx) {
+      const cv = layer.canvas, g = cv.getContext('2d');
+      const S = 5; // the relief is smooth: it is solved on a 5-point grid and drawn up; fine texture is added at device pixels
+      let W = 390, H = 780, D = 1, gw = 0, gh = 0, hf = null, small = null, sg = null, img = null, finePat = null;
+      const fine = makeFine();
+      // the hollow: where it sits, how deep, how wide; the light that rakes across it
+      const P = {cx: .6, cy: .15, tcx: .6, tcy: .15, A: 1, tA: 1, rx: .46, trx: .46, I: 1, tI: 1};
+      let think = 0, thinkK = 0, listen = 0, listenK = 0, phase = 0, wob = 0;
+      const marks = [];
+      let acc = 0, drawn = false;
+      function size() {
+        gw = Math.ceil(W / S) + 2; gh = Math.ceil(H / S) + 2;
+        hf = new Float32Array(gw * gh);
+        small = document.createElement('canvas'); small.width = gw; small.height = gh;
+        sg = small.getContext('2d'); img = sg.createImageData(gw, gh);
+        finePat = g.createPattern(fine, 'repeat');
+      }
+      const target = () => {
+        const sc = ctx.scene;
+        if (sc === 'stage') { P.tcx = .3; P.tcy = .24; P.tA = 1.15; P.trx = .5; P.tI = 1.05; }
+        else if (sc === 'pop' || sc === 'past') { P.tcx = .6; P.tcy = .13; P.tA = .55; P.trx = .44; P.tI = .7; }
+        else { P.tcx = .6; P.tcy = .15; P.tA = 1; P.trx = .46; P.tI = 1; }
+      };
+      function paint(t, dt, p) {
+        const still = ctx.reduced, k = still ? 1 : Math.min(1, dt * 1.5);
+        P.cx += (P.tcx - P.cx) * k; P.cy += (P.tcy - P.cy) * k; P.A += (P.tA - P.A) * k; P.rx += (P.trx - P.rx) * k; P.I += (P.tI - P.I) * k;
+        listenK += (listen - listenK) * (still ? 1 : Math.min(1, dt * 2.2));
+        thinkK += (think - thinkK) * (still ? 1 : Math.min(1, dt * 1.6));
+        // the clay is slowly settling; kneaded faster while the bot thinks
+        if (!still) { phase += dt * (.05 + thinkK * .7); wob += dt * (1 + thinkK * 2.2); }
+        const breath = still ? 0 : Math.sin(t * 2.4) * .12 * listenK;
+        const A = 15 * P.A * (1 + listenK * .45 + breath), rx = W * P.rx * (1 + listenK * .1), ry = H * .19 * (1 + listenK * .08);
+        const cx = P.cx * W + (p.x / W - .5) * 6 + Math.cos(wob) * 5 * thinkK, cy = P.cy * H + Math.sin(wob * 1.3) * 4 * thinkK;
+        // heights: the cupped hollow with its soft rim, palm strokes that smoothed the clay, dents and swells
+        for (let j = 0; j < gh; j++) {
+          const y = (j - 1) * S, fadeY = Math.exp(-Math.pow(y / (H * .62), 2));
+          if (y > H * .76) { hf.fill(0, j * gw, (j + 1) * gw); continue; } // flat below: nothing to solve
+          for (let i = 0; i < gw; i++) {
+            const x = (i - 1) * S, dx = (x - cx) / rx, dy = (y - cy) / ry, q = dx * dx + dy * dy;
+            // a cup pressed by a palm: a smooth bowl, a soft raised rim, slightly uneven like a hand made it
+            const th = Math.atan2(dy, dx), rr = Math.sqrt(q) / (1 + .07 * Math.sin(2 * th + .6) + .04 * Math.sin(3 * th - 1.1));
+            let h = rr < 1 ? -A * (1 - rr * rr) * (1 - rr * rr) : 0;
+            const rim = (rr - 1.03) / .2;
+            h += A * .3 * Math.exp(-rim * rim);
+            // the palm strokes that smoothed the table: long, fine, very shallow
+            const u = x * .93 + y * .37 + 14 * Math.sin(y * .005 + x * .003);
+            h += .14 * Math.sin(u * .33 + phase) * (.6 + .4 * Math.sin(y * .008 + x * .002 + phase * .3)) * fadeY;
+            hf[j * gw + i] = h;
+          }
+        }
+        for (let m = marks.length - 1; m >= 0; m--) {
+          const d = marks[m]; d.t += dt;
+          const inn = Math.min(1, d.t / .16), a = inn * Math.exp(-Math.max(0, d.t - .25) / 1.7) * d.a;
+          if (a < .02 && d.t > .5) { marks.splice(m, 1); continue; }
+          const r2 = d.r * d.r, i0 = Math.max(0, Math.floor((d.x - d.r * 2.4) / S) + 1), i1 = Math.min(gw - 1, Math.ceil((d.x + d.r * 2.4) / S) + 1);
+          const j0 = Math.max(0, Math.floor((d.y - d.r * 2.4) / S) + 1), j1 = Math.min(gh - 1, Math.ceil((d.y + d.r * 2.4) / S) + 1);
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const ex = (i - 1) * S - d.x, ey = (j - 1) * S - d.y, q = (ex * ex + ey * ey) / r2;
+            hf[j * gw + i] += d.depth * a * (-Math.exp(-q) + .45 * Math.exp(-q * .4));
+          }
+        }
+        // light: a soft lamp that slowly circles the hollow, so the rim's lit side turns; warmer when listening, dimmer under a passing thought
+        const az = -.85 + (still ? 0 : Math.sin(t * .045) * .55), el = .62;
+        const Lx = Math.cos(az) * Math.cos(el), Ly = Math.sin(az) * Math.cos(el), Lz = Math.sin(el);
+        const I = Math.max(0, P.I * (1 + listenK * .3 + breath * .6 - thinkK * (.22 + (still ? 0 : Math.sin(t * 1.7) * .06))));
+        const warm = listenK;
+        const data = img.data;
+        for (let j = 0; j < gh; j++) {
+          const y = (j - 1) * S, v = y / H, jm = Math.max(0, j - 1), jp = Math.min(gh - 1, j + 1);
+          // the table: lighter far away under the lamp, falling into shade toward you
+          const br = 39 - 13 * Math.min(1, v / .45) - 8 * Math.max(0, (v - .45) / .55);
+          for (let i = 0; i < gw; i++) {
+            const im = Math.max(0, i - 1), ip = Math.min(gw - 1, i + 1);
+            const hx = (hf[j * gw + ip] - hf[j * gw + im]) / (2 * S), hy = (hf[jp * gw + i] - hf[jm * gw + i]) / (2 * S);
+            const il = 1 / Math.sqrt(hx * hx + hy * hy + 1), sh = ((-hx * Lx - hy * Ly + Lz) * il - Lz) * I;
+            const x = (i - 1) * S, ddx = (x - cx) / (rx * 1.5), ddy = (y - cy) / (ry * 1.9);
+            const pool = Math.exp(-(ddx * ddx + ddy * ddy)) * I; // the lamp's light pooling in the cup
+            const lit = sh * 175, o = (j * gw + i) * 4;
+            data[o] = br + 3 + pool * (24 + warm * 10) + lit * 1.05;
+            data[o + 1] = br - 4 + pool * (16 + warm * 6) + lit * .9;
+            data[o + 2] = br + 6 + pool * (13 + warm * 2) + lit * .8;
+            data[o + 3] = 255;
+          }
+        }
+        sg.putImageData(img, 0, 0);
+        blit();
+      }
+      function blit() {
+        g.setTransform(D, 0, 0, D, 0, 0);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.drawImage(small, -S * 1.5, -S * 1.5, gw * S, gh * S);
+        // the clay's tooth and the film grain, one value per device pixel
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'overlay'; g.globalAlpha = .16;
+        g.fillStyle = finePat; g.fillRect(0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
+      return {
+        resize(w, h, dpr) { W = w; H = h; D = dpr; size(); drawn = false; },
+        event(type, d) {
+          if (type === 'scene' || type === 'stage' || type === 'pop') target();
+          if (type === 'listening') listen = d.on ? 1 : 0;
+          if (type === 'thinking') think = d.on ? 1 : 0;
+          if (d && d.x != null && !ctx.reduced && (type === 'settle' || type === 'gather' || type === 'spread')) {
+            if (marks.length > 9) marks.shift();
+            // settle: a thumbprint pressed in; gather: things pressed back into the pile; spread: the clay lifts a little where they come out
+            marks.push({x: d.x, y: d.y, t: 0, r: type === 'settle' ? 26 : 34, depth: type === 'spread' ? -4 : type === 'settle' ? 7 : 4.5, a: 1});
+          }
+        },
+        frame(t, dt, p) {
+          if (!hf) size();
+          // the relief changes slowly: solve it about 30 times a second, draw it every frame
+          acc += dt;
+          if (acc >= 1 / 32 || ctx.reduced || !drawn) { const t0 = performance.now(); paint(t, acc, p); acc = 0; drawn = true; if (window.__kilProbe) window.__kilProbe.push(performance.now() - t0); }
+        },
+        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); hf = null; }
+      };
+    }
+  };
+
+  /* =====================================================================
+     the bot: a small apricot clay dumpling. Core moves the host; this draws the states.
+     ===================================================================== */
+  const bot = {
+    create(host, ctx) {
+      const el = document.createElement('span');
+      el.className = 'kil-bot';
+      el.innerHTML = '<i class="kb-shadow"></i><i class="kb-bob"><i class="kb-tilt"><i class="kb-sq"><i class="kb-clay"></i><i class="kb-print"></i>'
+        + '<i class="kb-face"><i class="kb-blush l"></i><i class="kb-blush r"></i><i class="kb-eyes"><i class="kb-eye l"></i><i class="kb-eye r"></i></i></i></i></i></i>';
+      host.appendChild(el);
+      const $ = s => el.querySelector(s), sq = $('.kb-sq'), eyes = $('.kb-eyes'), face = $('.kb-face');
+      const fit = () => { const z = parseFloat(getComputedStyle(ctx.root).getPropertyValue('--o-bot-size')) || 58; el.style.transform = `scale(${z / 56})`; };
+      fit();
+      let st = 'idle', once = 0, dead = false, life = 0, lookT = 0;
+      const R = () => ctx.reduced;
+      const cls = extra => { el.className = 'kil-bot is-' + st + (extra ? ' is-' + extra : ''); };
+      const anim = (node, kf, ms, ease) => R() ? null : node.animate(kf, {duration: ms, easing: ease || SP.puff});
+      const look = (x, y) => { face.style.setProperty('--lx', x + 'px'); face.style.setProperty('--ly', y + 'px'); };
+      cls();
+      // ambient life: blinks, and now and then a small head tilt; never wandering
+      (function ambient() {
+        if (dead) return;
+        life = setTimeout(() => {
+          if (dead) return;
+          if (!R() && !document.hidden) {
+            anim(eyes, [{transform: 'scaleY(1)'}, {transform: 'scaleY(.12)'}, {transform: 'scaleY(1)'}], 190, 'ease-in-out');
+            if (st === 'idle' && Math.random() < .35) {
+              const side = Math.random() < .5 ? 'tl' : 'tr';
+              el.classList.add(side); look(side === 'tl' ? -2 : 2, -1);
+              setTimeout(() => { el.classList.remove('tl', 'tr'); look(0, 0); }, 1500);
+            }
+          }
+          ambient();
+        }, 2600 + Math.random() * 3400);
+      })();
+      // a press on the bot squashes it: the thing under your finger
+      const btn = host.closest('.o-bot');
+      const down = () => { anim(sq, [{transform: 'none'}, {transform: 'scale(1.12,.84)'}], 110, SP.press); sq._held = true; };
+      const up = () => { if (!sq._held) return; sq._held = false; anim(sq, [{transform: 'scale(1.12,.84)'}, {transform: 'none'}], 560, SP.puff); };
+      // eyes glance toward where you touch, briefly
+      const move = e => {
+        if (st !== 'idle' || R()) return;
+        const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+        look(dx / d * 2.4, dy / d * 1.6); clearTimeout(lookT); lookT = setTimeout(() => look(0, 0), 1400);
+      };
+      if (btn) { btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up); }
+      ctx.root.addEventListener('pointerdown', move);
+      return {
+        set(state, info) {
+          fit();
+          if (state === 'nod') {
+            clearTimeout(once); cls('nod');
+            anim(sq, [{transform: 'none'}, {transform: 'translateY(2px) scale(1.06,.9)', offset: .32}, {transform: 'none'}], 460, 'ease-out');
+            once = setTimeout(() => cls(), 520); return;
+          }
+          if (state === 'settle') {
+            clearTimeout(once); look(0, 0); cls();
+            anim(sq, [{transform: 'scale(1.14,.84)'}, {transform: 'none'}], 620, SP.puff);
+            return;
+          }
+          if (state === 'travel') {
+            const dx = info.to.x - info.from.x, dy = info.to.y - info.from.y;
+            el.style.setProperty('--kil-tilt', Math.max(-12, Math.min(12, dx / 18)) + 'deg');
+            look(Math.sign(dx) * 2.5, Math.sign(dy) * 1.5);
+            clearTimeout(once); cls('travel'); return;
+          }
+          st = state; clearTimeout(once);
+          if (st === 'listen') look(2, 1); else if (st === 'think') look(0, 0); else if (st === 'speak') look(1, 0); else look(0, 0);
+          cls();
+        },
+        destroy() {
+          dead = true; clearTimeout(once); clearTimeout(life); clearTimeout(lookT);
+          if (btn) { btn.removeEventListener('pointerdown', down); btn.removeEventListener('pointerup', up); btn.removeEventListener('pointerleave', up); btn.removeEventListener('pointercancel', up); }
+          ctx.root.removeEventListener('pointerdown', move);
+          el.remove();
+        }
+      };
+    }
+  };
+
+  /* =====================================================================
+     motion: press in fast, puff back with one soft overshoot
+     ===================================================================== */
+  const done = a => a && a.finished ? a.finished.catch(() => {}) : Promise.resolve();
+  const cur = el => { const cs = getComputedStyle(el); return {t: cs.transform === 'none' ? 'none' : cs.transform, o: +cs.opacity}; };
+  const stop = els => els.forEach(e => e && e.getAnimations().forEach(a => a.cancel()));
+  const T_OF = (r, el) => `translate(${r.x}px,${r.y}px) scale(${r.w / (el.offsetWidth || 1)},${r.h / (el.offsetHeight || 1)})`;
+
+  const motion = {
+    // the row is pressed and sinks into the table; the button stays down
+    settle(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.defaults.settle.call(c, el, from);
+      el.style.overflow = 'hidden';
+      const d = c.dur('quick') * 1.3;
+      const a = el.animate([
+        {height: (from ? from.h : to.h) + 'px', transform: `translateY(${from ? from.y - to.y : 0}px) scale(1,.97)`, opacity: .5},
+        {height: to.h + 'px', transform: 'none', opacity: 1}], {duration: d, easing: SP.settle});
+      const dot = el.querySelector('.o-mark-dot');
+      if (dot) dot.animate([{transform: 'scale(1.3,.7)'}, {transform: 'none'}], {duration: d * 1.6, easing: SP.puff});
+      return done(a).then(() => { el.style.overflow = ''; });
+    },
+    // it puffs back up out of the table
+    unsettle(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.defaults.unsettle.call(c, el, from);
+      el.style.overflow = 'hidden';
+      const d = c.dur('quick') * 1.3;
+      const a = el.animate([{height: (from ? from.h : to.h) + 'px', transform: 'scale(1,.96)', opacity: .5}, {height: to.h + 'px', transform: 'none', opacity: 1}], {duration: d, easing: SP.settle});
+      const dot = el.querySelector('.o-mark-dot');
+      if (dot) dot.animate([{transform: 'scale(.6)'}, {transform: 'none'}], {duration: d * 1.6, easing: SP.puff});
+      return done(a).then(() => { el.style.overflow = ''; });
+    },
+    // the thing lifts out of its place and grows; a slight stretch as it rises, a soft squash as it arrives
+    pop(el, from, open) {
+      const c = this;
+      if (!open || c.reduced) return c.defaults.pop.call(c, el, from, open);
+      const now = cur(el); stop([el]);
+      const to = c.rel(el), d = c.dur('pop');
+      const at = from ? T_OF({x: from.x - to.x, y: from.y - to.y, w: from.w, h: from.h}, el) : 'translateY(10px) scale(.96)';
+      el.classList.add('is-veiled');
+      setTimeout(() => el.classList.remove('is-veiled'), d * .45);
+      const start = now.t !== 'none' ? now.t : at;
+      return done(el.animate([
+        {transform: start, opacity: now.t !== 'none' ? now.o : .45, borderRadius: '20px'},
+        {transform: 'translateY(-3px) scale(.992,1.008)', opacity: 1, offset: .62},
+        {transform: 'translateY(0) scale(1.004,.993)', offset: .84},
+        {transform: 'none', opacity: 1}], {duration: d * 1.15, easing: c.ease('move')}));
+    },
+    // the things come out of the title and puff into their places
+    spread(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      if (c.reduced) return c.defaults.spread.call(c, stack, kids);
+      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
+      stop([body, ...kids]);
+      body.style.height = 'auto';
+      const h1 = body.offsetHeight, tr = c.rel(title), d = c.dur('stack');
+      body.style.overflow = 'visible';
+      if (title) title.animate([{transform: 'scale(1.012,.95)'}, {transform: 'none'}], {duration: d * 1.2, easing: SP.puff});
+      const a = body.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: d, easing: SP.calm});
+      kids.forEach((k, i) => {
+        const r = c.rel(k), mid = now[i].t !== 'none' && now[i].o < .99;
+        const from = mid ? now[i] : {t: `translate(0px,${tr.y + 8 - r.y}px) scale(.92,.6)`, o: 0};
+        k.style.transformOrigin = '50% 0';
+        k.animate([{transform: from.t, opacity: from.o}, {opacity: 1, offset: .22}, {transform: 'none', opacity: 1}],
+          {duration: d * 1.15, delay: Math.min(i, 5) * 34, easing: SP.settle, fill: 'backwards'});
+      });
+      return done(a).then(() => { body.style.height = ''; body.style.overflow = ''; kids.forEach(k => { k.style.transformOrigin = ''; }); });
+    },
+    // they tuck back into the title without bounce; the pile receives them with a small squash
+    gather(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      if (c.reduced) return c.defaults.gather.call(c, stack, kids);
+      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
+      stop([body, ...kids]);
+      const tr = c.rel(title), d = c.dur('stack'), n = kids.length;
+      body.style.overflow = 'visible';
+      kids.forEach((k, i) => {
+        const r = c.rel(k);
+        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.94,.7)`, opacity: .2, offset: .78}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.9,.6)`, opacity: 0}],
+          {duration: d * .9, delay: Math.min(n - 1 - i, 5) * 18, easing: c.ease('move'), fill: 'forwards'});
+      });
+      const total = d * .9 + Math.min(n - 1, 5) * 18;
+      setTimeout(() => { if (title && stack.classList.contains('is-gathering')) title.animate([{transform: 'scale(1.018,.94)'}, {transform: 'none'}], {duration: 560, easing: SP.puff}); }, total * .8);
+      return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: total, easing: c.ease('move'), fill: 'forwards'}));
+    },
+    // a thing comes from the bot, lands, squashes a little and rests
+    land(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.defaults.land.call(c, el, from);
+      const fx = from ? from.x + from.w / 2 - (to.x + to.w / 2) : 0, fy = from ? from.y + from.h / 2 - (to.y + to.h / 2) : -10;
+      el.style.transformOrigin = '50% 100%';
+      return done(el.animate([
+        {transform: `translate(${fx}px,${fy}px) scale(.3)`, opacity: 0},
+        {transform: `translate(${fx * .3}px,${fy * .3 - 10}px) scale(.9,1.04)`, opacity: 1, offset: .5},
+        {transform: 'translate(0,0) scale(1.02,.95)', offset: .78},
+        {transform: 'none', opacity: 1}], {duration: c.dur('travel') * .85, easing: 'cubic-bezier(.35,.2,.3,1)'})).then(() => { el.style.transformOrigin = ''; });
+    },
+    // a word sets down like a small soft piece
+    word(el) {
+      const c = this;
+      if (c.reduced) return c.defaults.word.call(c, el);
+      el.style.transformOrigin = '50% 90%';
+      return done(el.animate([{opacity: 0, transform: 'translateY(.3em) scale(.94,.72)'}, {opacity: 1, offset: .35}, {opacity: 1, transform: 'none'}],
+        {duration: c.dur('word') * 1.6, easing: SP.settle}));
+    },
+    highlight(block) {
+      block.classList.add('is-caught');
+      return new Promise(r => setTimeout(r, this.dur('stack')));
+    },
+    // the bar grows to its new size; the pieces puff in from flat
+    menuStep(menu, dir, prevH) {
+      const c = this, h = menu.offsetHeight, d = c.dur('quick');
+      if (c.reduced) return c.defaults.menuStep.call(c, menu, dir, prevH);
+      stop([menu, ...menu.children]);
+      menu.style.overflow = 'hidden';
+      const a = menu.animate([{height: prevH + 'px'}, {height: h + 'px'}], {duration: d * 1.35, easing: SP.calm});
+      [...menu.children].forEach((p, i) => p.animate([
+        {opacity: 0, transform: `translateY(${dir === 'back' ? -6 : 6}px) scale(.96,.4)`}, {opacity: 1, offset: .25}, {opacity: 1, transform: 'none'}],
+        {duration: d * 2, delay: 30 + i * 46, easing: SP.puff, fill: 'backwards'}));
+      return done(a).then(() => { menu.style.overflow = ''; });
+    },
+    // home sinks a little into the table, the stage rises; no blur
+    sceneChange(from, to, L) {
+      const c = this, d = c.dur('pop') * 1.2, e = c.ease('move');
+      if (c.reduced) return c.defaults.sceneChange.call(c, from, to, L);
+      const under = [L.home].concat(from === 'pop' || to === 'pop' ? [L.pop, L.scrim] : []);
+      if (to === 'stage') {
+        under.forEach(x => x.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(8px) scale(.985)'}], {duration: d, easing: e}));
+        return done(L.stage.animate([{opacity: 0, visibility: 'visible', transform: 'translateY(12px)'}, {opacity: 1, visibility: 'visible', transform: 'none'}], {duration: d, easing: e}));
+      }
+      under.forEach(x => x.animate([{opacity: 0, transform: 'translateY(8px) scale(.985)'}, {opacity: 1, transform: 'none'}], {duration: d, easing: e}));
+      return done(L.stage.animate([{opacity: 1, visibility: 'visible'}, {opacity: 0, visibility: 'visible', transform: 'translateY(-8px)'}], {duration: d * .8, easing: e}));
+    }
+  };
+
+  OLI.theme({id: 'kil', name: 'Kil', tokens, css, background, bot, motion,
+    words: {listening: 'anlat, dinliyorum', typeHint: 'yaz…', botLabel: 'Asistan'}});
+})();
+
+</script>
+<script>/* themes/minimal.js */
+/* Offload İskelet — theme "Minimal".
+   Feeling: a quiet dark room at dusk with one light that listens. Near-monochrome (one blue-violet hue,
+   a whisper of warm pearl in the brightest light), exquisitely clean surfaces separated by light and
+   space, never by texture. The light is the one expressive element: it rests in the empty top of the
+   home, gathers toward the bot and breathes with your words, stills and narrows while it thinks,
+   releases outward when things settle, dims and concentrates behind an opened thing, and opens up on
+   the stage. The bot is made of the same light.
+   Background: WebGL on its own canvas in layer.dom (core keeps a 2D context on layer.canvas), with a
+   2D fallback. Grain is fine and static and doubles as dither, so the gradient never bands. */
+(function () {
+  'use strict';
+  if (!window.OLI || !OLI.theme) return;
+
+  // instances by root, so the motion hooks (word, highlight) can reach this instance's light and bot
+  const BG = new WeakMap(), BOTS = new WeakMap();
+
+  const tokens = {
+    // colour: one hue (blue-violet dusk), pearl text; the tags are the only other colour, kept quiet
+    ink: '#0b0c12', fg: '#eeecf3', 'fg-2': 'rgba(234,233,246,.72)', 'fg-3': 'rgba(228,228,244,.52)', 'fg-4': 'rgba(224,224,242,.32)',
+    surface: 'rgba(196,202,255,.052)', 'surface-2': '#15161f', 'surface-3': '#21232f',
+    line: 'rgba(196,202,255,.08)', 'line-2': 'rgba(196,202,255,.16)', scrim: 'rgba(7,8,13,.36)', accent: '#c3c9f6',
+    'tag-sand': '#cfc2a8', 'tag-peach': '#d8ae9f', 'tag-sage': '#a7c0ad', 'tag-butter': '#d6cda1', 'tag-sky': '#a2b6e0', 'tag-lilac': '#bcb0e0',
+    // type: one family, a precise scale, display a touch lighter and tighter than the base
+    'font-ui': '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif',
+    'font-display': '-apple-system, "SF Pro Display", "Inter Display", Inter, system-ui, sans-serif',
+    'font-lyric': '-apple-system, "SF Pro Display", "Inter Display", Inter, system-ui, sans-serif',
+    'fs-micro': '11px', 'fs-small': '13px', 'fs-body': '15px', 'fs-title': '17px', 'fs-lead': '20px', 'fs-display': '32px', 'fs-lyric': '29px', 'fs-lyric-old': '20px',
+    'fw-body': '450', 'fw-strong': '590', 'fw-display': '640', 'lh-body': '1.42', 'lh-tight': '1.12', 'track-display': '-.028em',
+    // space, edges, depth: depth is light on an edge, not a box
+    u: '4px', gutter: '20px', 'r-thing': '16px', 'r-work': '20px', 'r-pop': '28px', 'r-menu': '22px', 'r-join': '5px', 'r-ctl': '999px',
+    blur: '20px', 'hl-h': '.12em',
+    'depth-1': 'inset 0 1px 0 rgba(214,218,255,.075)',
+    'depth-2': 'inset 0 1px 0 rgba(220,224,255,.09), 0 0 0 1px rgba(196,202,255,.05), 0 36px 80px -24px rgba(0,0,0,.75)',
+    'depth-3': 'inset 0 1px 0 rgba(220,224,255,.08), 0 14px 34px -12px rgba(0,0,0,.6)',
+    // motion: unhurried and soft; only the bot springs, a little
+    'd-quick': '260ms', 'd-pop': '360ms', 'd-stack': '400ms', 'd-travel': '660ms', 'd-word': '260ms', 'd-think': '1600ms',
+    'e-move': 'cubic-bezier(.3,.72,.16,1)', 'e-enter': 'cubic-bezier(.18,.8,.24,1)', 'e-exit': 'cubic-bezier(.5,0,.75,.3)', 'e-spring': 'cubic-bezier(.32,1.28,.52,1)',
+    'bot-size': '56px'
+  };
+
+  const css = `
+&{background:var(--o-ink)}
+.o-bg-dom canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* overview: lit text, nothing else */
+.o-date{font-weight:520;letter-spacing:.015em;color:var(--o-fg-3)}
+.o-sentence{color:#f3f1f7}
+.o-sub{color:var(--o-fg-2)}
+.o-label{letter-spacing:.12em;font-weight:600;color:var(--o-fg-3)}
+.o-section{gap:10px}
+.o-coming{margin-top:32px}
+.o-past-line{color:var(--o-fg-3)}
+
+/* the shape of the day and its rail */
+.o-shape-line{color:var(--o-fg-2)}
+.o-shape-time{font-weight:600}
+.o-shape-sep{color:var(--o-fg-4)}
+.o-rail-row::before{width:1px;left:4.5px;background:var(--o-line-2)}
+.o-rail-row::after{background:var(--o-ink);box-shadow:inset 0 0 0 1px var(--o-fg-4)}
+.o-rail-row.is-fixed::after{background:var(--o-fg-2);box-shadow:none}
+.o-rail-row.is-now::after{background:var(--o-accent);box-shadow:0 0 0 4px rgba(195,201,246,.1),0 0 12px 1px rgba(195,201,246,.5)}
+.o-rail-row.is-now .o-rail-text{color:var(--o-accent)}
+
+/* a thing: a faint lit plane; the top edge catches the light */
+:not(.o-pinned)>.o-thing:not(.is-quiet),.o-stack-title{background:linear-gradient(180deg,rgba(200,206,255,.066),rgba(200,206,255,.036))}
+.o-thing-title{font-weight:570}
+.o-share .o-thing-title{font-weight:600;letter-spacing:-.006em}
+.o-thing-meta{color:var(--o-fg-3)}
+.o-thing.is-soon .o-thing-meta,.o-thing.is-due .o-thing-meta{color:var(--o-fg-2)}
+.o-mark .o-mark-dot{width:15px;height:15px;box-shadow:inset 0 0 0 1.6px var(--o-c,var(--o-fg-3))}
+/* no date, kept in today: an outline instead of a plane, a dashed ring = "no time yet" */
+.o-thing.is-quiet{box-shadow:inset 0 0 0 1px rgba(196,202,255,.085)}
+.o-thing.is-quiet .o-mark-dot{box-shadow:none;border:1.5px dashed var(--o-fg-3)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+@media (hover:hover){
+  .o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.6px var(--o-c),0 0 0 6px rgba(196,202,255,.06),0 0 14px rgba(196,202,255,.18)}
+  .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name,.o-pinned-head:hover .o-pinned-title{color:#fff}
+  .o-menu-part:hover:not(:disabled):not(.is-chosen){background:#2a2c3a}
+  .o-ctl:hover{color:var(--o-fg)}
+}
+
+/* the endings: done = a filled dot with a check; dropped = a dash and a hairline through the words;
+   a closed share = a half-filled dot (today's part of a larger whole) */
+.o-done,.o-dropped{min-height:42px;color:var(--o-fg-3)}
+.o-done>.o-mark-dot{position:relative;width:15px;height:15px;margin:0 15px 0 14.5px;opacity:.85;background:var(--o-c)}
+.o-done>.o-mark-dot::after{content:"";position:absolute;left:5px;top:3.2px;width:3.6px;height:6.4px;border-right:1.6px solid var(--o-ink);border-bottom:1.6px solid var(--o-ink);transform:rotate(42deg)}
+.o-done.is-share>.o-mark-dot{opacity:1;background:linear-gradient(90deg,var(--o-c) 50%,transparent 50%);box-shadow:inset 0 0 0 1.6px var(--o-c)}
+.o-done.is-share>.o-mark-dot::after{display:none}
+.o-done.is-share .o-done-title{color:var(--o-fg-2)}
+.o-done.is-share .o-done-note{color:var(--o-fg-2)}
+.o-dropped>.o-mark-dot{width:12px;height:1.6px;margin:0 16.5px 0 16px;background:var(--o-fg-3)}
+.o-dropped .o-done-title{color:var(--o-fg-3);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:rgba(228,228,244,.4)}
+.o-done-note{color:var(--o-fg-3)}
+
+/* the pinned work: the brightest plane, a thin band of days */
+.o-pinned{background:linear-gradient(180deg,rgba(200,206,255,.082),rgba(200,206,255,.04))}
+.o-pinned-title{font-weight:600;color:var(--o-fg-2)}
+.o-pinned-meta{color:var(--o-fg-3)}
+.o-band{height:3px;gap:3px}
+.o-band-cell{border-radius:2px;background:rgba(196,202,255,.13)}
+.o-band-cell.is-done{background:var(--o-c)}
+.o-band-cell.is-today{background:rgba(195,201,246,.3);box-shadow:0 0 0 1px rgba(195,201,246,.55),0 0 8px rgba(195,201,246,.35)}
+.o-pinned.is-quiet .o-pinned-title{color:var(--o-fg-2)}
+
+/* the stack: two slivers of light under the title say "more inside" */
+.o-stack-title::before,.o-stack-title::after{content:"";position:absolute;left:12px;right:12px;bottom:-4px;height:8px;border-radius:0 0 13px 13px;z-index:-1;
+  background:rgba(200,206,255,.04);box-shadow:inset 0 -1px 0 rgba(214,218,255,.045);transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
+.o-stack-title::after{left:24px;right:24px;bottom:-8px;background:rgba(200,206,255,.024)}
+.o-stack[data-n="0"] .o-stack-title::before,.o-stack[data-n="0"] .o-stack-title::after,.o-stack[data-n="1"] .o-stack-title::before,.o-stack[data-n="1"] .o-stack-title::after,.o-stack[data-n="2"] .o-stack-title::after{display:none}
+.o-stack:not(.is-open){margin-bottom:6px}
+.o-stack.is-open:not(.is-gathering) .o-stack-title::before,.o-stack.is-open:not(.is-gathering) .o-stack-title::after{opacity:0;transform:translateY(-6px)}
+.o-stack-name{font-weight:600}
+.o-stack-count{color:var(--o-fg-3)}
+.o-stack-hint{color:var(--o-fg-3)}
+.o-stack-inner{position:relative;padding-left:12px}
+.o-stack-inner::before{content:"";position:absolute;left:3px;top:12px;bottom:6px;width:1px;border-radius:1px;background:linear-gradient(rgba(196,202,255,.16),rgba(196,202,255,0))}
+/* Teslimler: a lit top edge, the count in the accent */
+.o-stack-due>.o-stack-title{box-shadow:inset 0 1px 0 rgba(195,201,246,.34),inset 0 0 0 1px rgba(195,201,246,.05)}
+.o-stack-due .o-stack-count{color:var(--o-accent)}
+/* Bekleyenler: no plane, only an outline, like the dated-less things inside it */
+.o-stack-wait>.o-stack-title{background:transparent;box-shadow:inset 0 0 0 1px rgba(196,202,255,.1)}
+.o-stack-wait>.o-stack-title::before,.o-stack-wait>.o-stack-title::after{background:transparent;box-shadow:inset 0 -1px 0 rgba(196,202,255,.1),inset 1px 0 0 rgba(196,202,255,.05),inset -1px 0 0 rgba(196,202,255,.05)}
+.o-stack-wait .o-stack-name{font-weight:560;color:var(--o-fg-2)}
+.o-stack-shape b{color:var(--o-fg-2)}
+
+/* the opened thing: a solid plane, lit from behind by the background light */
+.o-pop-card{background:linear-gradient(180deg,#191a25,#14151e)}
+.o-pop-kind{font-weight:600;letter-spacing:.02em;color:var(--o-fg-3)}
+.o-pop-title{color:#f3f1f7}
+.o-pop-close{color:var(--o-fg-3)}
+.o-explain-label{color:var(--o-fg-3)}
+.o-explain-text{color:var(--o-fg-2)}
+.o-sharebar-cell>i{background:rgba(196,202,255,.08);border-radius:8px}
+.o-sharebar-cell.is-done>i{background:var(--o-c)}
+.o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px rgba(195,201,246,.6),0 0 12px -2px rgba(195,201,246,.3)}
+.o-sharebar-cell.is-today>u{color:var(--o-accent)}
+.o-steps-label{color:var(--o-fg-3)}
+.o-step .o-mark-dot{width:15px;height:15px}
+.o-step.is-done .o-mark-dot{position:relative;background:var(--o-c)}
+.o-step.is-done .o-mark-dot::after{content:"";position:absolute;left:5px;top:3.2px;width:3.6px;height:6.4px;border-right:1.6px solid var(--o-ink);border-bottom:1.6px solid var(--o-ink);transform:rotate(42deg)}
+.o-step.is-done .o-step-title{color:var(--o-fg-3)}
+
+/* the choice menu: one bubble, parts full width of the bubble, flat inner joins lit on their top edge */
+.o-menu{gap:2px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.4))}
+.o-menu-part{font-size:15px;font-weight:580;background:var(--o-surface-3);box-shadow:inset 0 1px 0 rgba(220,224,255,.06)}
+.o-menu-part.is-chosen{background:var(--o-accent);color:#13141c;box-shadow:0 0 20px -4px rgba(195,201,246,.45)}
+.o-menu-head{background:rgba(21,22,31,.9);box-shadow:inset 0 0 0 1px rgba(196,202,255,.1);color:var(--o-fg-2)}
+.o-menu-or{color:var(--o-fg-3)}
+.o-say{color:var(--o-fg)}
+.o-say.is-float{text-shadow:0 0 6px rgba(8,9,14,.95),0 1px 16px rgba(8,9,14,.9)}
+
+/* the past pop */
+.o-past-range{color:var(--o-fg-3)}
+.o-past-more{color:var(--o-fg-2)}
+.o-past-card .o-stack-title{background:rgba(200,206,255,.05)}
+
+/* the stage */
+.o-listen-hint{color:var(--o-fg-4)}
+.o-lyric-line{color:var(--o-fg-3);letter-spacing:-.012em}
+.o-lyric-line.is-current{color:var(--o-fg-2);letter-spacing:-.02em}
+/* the meaning line: three layers so every wrapped line closes with round ends */
+.o-block{padding-bottom:.08em;
+  background-image:linear-gradient(var(--o-c),var(--o-c)),radial-gradient(circle closest-side,var(--o-c) 92%,transparent 100%),radial-gradient(circle closest-side,var(--o-c) 92%,transparent 100%);
+  background-repeat:no-repeat;background-position:calc(var(--o-hl-h) / 2) 100%,0 100%,100% 100%;
+  background-size:0% var(--o-hl-h),0 var(--o-hl-h),0 var(--o-hl-h);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--o-d-stack) var(--o-e-move)}
+.o-block.is-caught,.o-ex-said .o-block{background-size:calc(100% - var(--o-hl-h)) var(--o-hl-h),var(--o-hl-h) var(--o-hl-h),var(--o-hl-h) var(--o-hl-h)}
+.o-caret{background:var(--o-accent);box-shadow:0 0 8px rgba(195,201,246,.6)}
+.o-stage-say{color:var(--o-fg)}
+.o-stage-hint{color:var(--o-fg-3)}
+.o-heard-row{background:linear-gradient(180deg,rgba(200,206,255,.07),rgba(200,206,255,.04));box-shadow:var(--o-depth-1)}
+.o-heard-row>.o-mark-dot{box-shadow:inset 0 0 0 1.6px var(--o-c)}
+.o-heard-where{color:var(--o-fg-2)}
+.o-ex-day{letter-spacing:.12em;color:var(--o-fg-3)}
+.o-ex-said{color:var(--o-fg-2)}
+.o-ex-line{color:var(--o-fg-2)}
+.o-ex-line b{color:var(--o-fg-3)}
+.o-ex .o-heard-row{background:none;box-shadow:none}
+.o-ctl{background:rgba(200,206,255,.06);box-shadow:inset 0 1px 0 rgba(220,224,255,.07),inset 0 0 0 1px rgba(196,202,255,.06);color:var(--o-fg-2)}
+.o-ctl.is-on{background:rgba(195,201,246,.14);color:var(--o-fg);box-shadow:inset 0 0 0 1px rgba(195,201,246,.5),0 0 16px -2px rgba(195,201,246,.35)}
+
+/* the bot: a small sphere of the same light, two dark eyes; the halo is what changes */
+.mn-bot{position:absolute;inset:0;display:block;pointer-events:none}
+.mn-bot i{position:absolute;display:block;font-style:normal}
+.mn-hw{inset:0}
+.mn-halo{inset:-34%;border-radius:50%;opacity:.8;
+  background:radial-gradient(closest-side,rgba(200,206,255,.42),rgba(178,186,255,.17) 46%,rgba(160,170,255,.05) 74%,rgba(160,170,255,0));
+  animation:minimal-breathe 5.2s ease-in-out infinite;transition:inset .7s var(--o-e-move),opacity .7s var(--o-e-move)}
+.mn-fl{inset:0;animation:minimal-bob 6.4s ease-in-out infinite}
+.mn-body{left:15%;top:15%;width:70%;height:70%;border-radius:50%;
+  background:radial-gradient(circle at 37% 30%,#fdfbfc 0%,#ecebf7 30%,#c4caf2 66%,#9aa3df 100%);
+  box-shadow:inset 0 -2px 5px rgba(90,100,170,.28),inset 0 1px 1px rgba(255,255,255,.6),0 0 16px rgba(180,190,255,.42);transition:transform .5s var(--o-e-spring)}
+.mn-eye{top:36%;width:10.5%;height:25%;border-radius:99px;background:#1a1b29;transform-origin:50% 60%;transition:transform .34s var(--o-e-spring);animation:minimal-blink 6.8s infinite}
+.mn-eye.l{left:31%}.mn-eye.r{right:31%}
+.mn-orbit{inset:2%;opacity:0;transition:opacity .5s}
+.mn-orbit>i{left:50%;top:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#f6f3f7;box-shadow:0 0 6px 1px rgba(210,216,255,.9)}
+.mn-bot.is-listen .mn-halo{inset:-52%;opacity:1}
+.mn-bot.is-listen .mn-eye{transform:scaleY(1.14)}
+.mn-bot.is-listen .mn-body{transform:translateY(-1px)}
+.mn-bot.is-think .mn-halo{inset:-20%;opacity:1;animation:minimal-hold 3.2s ease-in-out infinite}
+.mn-bot.is-think .mn-fl{animation:none}
+.mn-bot.is-think .mn-eye{transform:translate(-1.5px,-2.5px) scaleY(.62);animation:none}
+.mn-bot.is-think .mn-orbit{opacity:1;animation:minimal-spin 2.6s linear infinite}
+.mn-bot.is-speak .mn-eye{animation:minimal-talk .9s ease-in-out infinite}
+.mn-bot.is-travel .mn-fl{animation:none;transform:rotate(var(--mn-tilt,0deg)) scale(1.05,.95);transition:transform .25s var(--o-e-move)}
+.mn-bot.is-travel .mn-halo{inset:-26%}
+.mn-bot.is-nod .mn-fl{animation:minimal-nod .4s var(--o-e-move)}
+.mn-bot.is-settle .mn-fl{animation:minimal-settle .46s var(--o-e-spring)}
+@media (prefers-reduced-motion:reduce){.mn-bot i{animation:none!important;transition:none!important}}
+@keyframes minimal-breathe{50%{transform:scale(1.07);opacity:.62}}
+@keyframes minimal-hold{50%{transform:scale(.94)}}
+@keyframes minimal-bob{50%{transform:translateY(-1.5px)}}
+@keyframes minimal-blink{0%,94%,100%{scale:1 1}96.5%{scale:1 .12}}
+@keyframes minimal-spin{to{transform:rotate(360deg)}}
+@keyframes minimal-talk{50%{scale:1 .82}}
+@keyframes minimal-nod{45%{transform:translateY(2.5px)}}
+@keyframes minimal-settle{0%{transform:scale(1.06,.94)}60%{transform:scale(.98,1.02)}}
+`;
+
+  /* ---------------- the light ---------------- */
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `precision highp float;
+uniform vec2 R;uniform float D;uniform vec4 A;uniform vec4 B;uniform vec4 C;uniform vec3 S;uniform vec4 P[6];uniform vec4 W;uniform vec3 G;uniform vec4 GP;uniform vec2 GQ;uniform float N;
+float h21(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+float lf(vec2 p,vec4 L,float w){vec2 d=p-L.xy;float dd=dot(d,d);vec2 u=d*inversesqrt(dd+1.);
+  float c2=u.x*u.x-u.y*u.y,s2=2.*u.x*u.y,c3=u.x*(4.*u.x*u.x-3.),s3=u.y*(3.-4.*u.y*u.y);
+  float r=L.z*(1.+w*(.07*(s2*W.x+c2*W.y)+.045*(s3*W.z+c3*W.w)));float q=dd/(r*r);
+  return L.w*(.68*exp(-q*2.2)+.32/(1.+q*2.6));}
+float gl1(vec2 p,vec2 c,float tw){vec2 d=p-c;return (exp(-dot(d,d)/3.)+.35*exp(-(d.x*d.x*.012+d.y*d.y*1.4)))*tw;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;
+  float h=p.y/R.y;
+  vec3 col=mix(vec3(.058,.06,.098),vec3(.03,.031,.046),smoothstep(0.,.95,h));
+  float I=lf(p,A,1.)+lf(p,B,.35)+lf(p,C,.5);
+  for(int i=0;i<6;i++){vec4 r=P[i];if(r.w>0.){float d=length(p-r.xy);float w=16.+r.z*.32;float x=(d-r.z)/w;I+=r.w*exp(-x*x);}}
+  float g=0.;
+  if(G.x>.001)g+=gl1(p,GP.xy,G.x);if(G.y>.001)g+=gl1(p,GP.zw,G.y);if(G.z>.001)g+=gl1(p,GQ,G.z);
+  g*=S.z*A.w*2.6;
+  vec3 hue=vec3(.34,.38,.92),pearl=vec3(1.,.93,.9);
+  col+=hue*I*.72+pearl*I*I*.62+pearl*g*.5;
+  col*=S.x;
+  vec2 v=(p/R-vec2(.5,.42))*vec2(1.,.85);col*=1.-S.y*.3*smoothstep(.35,.9,length(v));
+  float n=h21(floor(gl_FragCoord.xy/N));float n2=h21(gl_FragCoord.xy+N*91.7);
+  col+=(n-.5)*.017+(n2-.5)/255.;
+  gl_FragColor=vec4(col,1.);}`;
+
+  const background = {
+    create(layer, ctx) {
+      const root = layer.root;
+      let W = 390, H = 780, DPR = 1;
+      const botEl = root.querySelector('.o-bot');
+      // live values and their targets
+      const A = {x: 260, y: 100, r: 330, k: .3}, B = {x: 340, y: 720, r: 80, k: .1};
+      const v = {dim: 1, vig: 1, glint: 1, still: 0};
+      let tau = 0, voice = 0, voiceS = 0, scene = 'home', listen = false, think = false, popOpen = false, popAt = null, snap = true;
+      const rip = [];
+      const ripple = (x, y, o) => { if (ctx.reduced || x == null) return; if (rip.length >= 6) rip.shift(); rip.push(Object.assign({x, y, t: 0, life: 1.6, k: .08, spd: 90, r0: 10, dir: 1}, o)); };
+      const botC = () => { const r = ctx.rel(botEl); return {x: r.x + r.w / 2, y: r.y + r.h / 2, s: r.w}; };
+
+      // WebGL on our own canvas; 2D on core's canvas as a fallback
+      let gl = null, prog = null, U = {}, cv = null, g2 = null, grain = null;
+      try {
+        cv = document.createElement('canvas');
+        cv.setAttribute('aria-hidden', 'true');
+        gl = cv.getContext('webgl', {antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power'});
+        if (gl) {
+          const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+          prog = gl.createProgram();
+          gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+          gl.useProgram(prog);
+          const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          ['R', 'D', 'A', 'B', 'C', 'S', 'P', 'W', 'G', 'GP', 'GQ', 'N'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+          layer.dom.appendChild(cv);
+        }
+      } catch (e) { gl = null; if (cv) cv.remove(); }
+      if (!gl) {
+        cv = null; g2 = layer.canvas.getContext('2d');
+        const n = document.createElement('canvas'); n.width = n.height = 128;
+        const c = n.getContext('2d'), img = c.createImageData(128, 128);
+        for (let i = 0; i < img.data.length; i += 4) { const w = Math.random() < .5; img.data[i] = img.data[i + 1] = img.data[i + 2] = w ? 255 : 0; img.data[i + 3] = w ? 5 : 9; }
+        c.putImageData(img, 0, 0); grain = g2.createPattern(n, 'repeat');
+      }
+      const P = new Float32Array(24);
+      let q = 1, slow = 0, skip = 1, fn = 0, snap0 = false;
+      function size() { if (!cv) return; const d = Math.min(3, DPR) * q; cv.width = Math.max(1, Math.round(W * d)); cv.height = Math.max(1, Math.round(H * d)); }
+
+      function targets(t, pointer) {
+        const hyp = Math.hypot(W, H), b = botC();
+        const drift = ctx.reduced ? 0 : 1;
+        let a, bb = {x: b.x, y: b.y, r: b.s * 1.5, k: .1}, dim = 1, vig = 1, gl0 = 1, still = 0;
+        if (scene === 'stage') {
+          if (think) { a = {x: b.x + W * .14, y: b.y + H * .03, r: hyp * .2, k: .3}; bb.k = .16; bb.r = b.s * 1.2; still = 1; gl0 = .15; }
+          else if (listen) { a = {x: b.x + W * .24, y: b.y + H * .07, r: hyp * .3 * (1 + voiceS * .09), k: .34 + voiceS * .13}; bb.k = .15 + voiceS * .16; bb.r = b.s * (1.5 + voiceS * .4); gl0 = .55; }
+          else { a = {x: W * .42, y: H * .26, r: hyp * .5, k: .27}; vig = .55; bb.k = .12; }
+        } else if (popOpen) {
+          let c = popAt;
+          const card = root.querySelector('.o-pop .o-pop-card');
+          if (card) { const r = ctx.rel(card); if (r.h > 0) c = {x: r.x + r.w / 2, y: r.y + Math.min(r.h, H * .6) * .45, s: Math.max(r.w, Math.min(r.h, H * .6))}; }
+          c = c || {x: W / 2, y: H * .3, s: W * .8};
+          a = {x: c.x, y: c.y, r: (c.s || W * .8) * .56, k: .74}; dim = .86; gl0 = .4; bb.k = .07;
+        } else {
+          a = {x: W * .67 + Math.sin(tau * .071) * W * .05 * drift, y: H * .11 + Math.cos(tau * .053) * H * .022 * drift, r: hyp * .32, k: .38 * (1 + Math.sin(tau * .42) * .05 * drift)};
+          a.x += ((pointer && pointer.x ? pointer.x / W : .5) - .5) * W * .03;
+        }
+        return {a, bb, dim, vig, gl0, still};
+      }
+
+      function step(t, dt, pointer) {
+        const tg = targets(t, pointer);
+        const k = snap || ctx.reduced ? 1 : Math.min(1, dt * (think ? 1.25 : 1.7));
+        const kb = snap || ctx.reduced ? 1 : Math.min(1, dt * 3.2);
+        for (const n of ['x', 'y', 'r', 'k']) { A[n] += (tg.a[n] - A[n]) * k; B[n] += (tg.bb[n] - B[n]) * kb; }
+        v.dim += (tg.dim - v.dim) * k; v.vig += (tg.vig - v.vig) * k; v.glint += (tg.gl0 - v.glint) * k; v.still += (tg.still - v.still) * k;
+        snap = false;
+        tau += ctx.reduced ? 0 : dt * (1 - v.still * .92);
+        voice *= Math.exp(-dt * 2.6); voiceS += (voice - voiceS) * Math.min(1, dt * 9);
+        for (let i = rip.length - 1; i >= 0; i--) { const r = rip[i]; r.t += dt; if (r.t >= r.life) rip.splice(i, 1); }
+      }
+
+      function draw() {
+        P.fill(0);
+        rip.forEach((r, i) => { const q = r.t / r.life, rad = r.dir > 0 ? r.r0 + r.t * r.spd : r.r0 * (1 - q) + 6; P.set([r.x, r.y, rad, r.k * Math.sin(Math.PI * Math.min(1, q * 4)) * (1 - q) * (1 - q)], i * 4); });
+        if (gl) {
+          gl.viewport(0, 0, cv.width, cv.height);
+          gl.uniform2f(U.R, W, H); gl.uniform1f(U.D, cv.width / W); gl.uniform1f(U.N, 1);
+          gl.uniform4f(U.W, Math.cos(tau * .13), Math.sin(tau * .13), Math.cos(1.3 - tau * .09), Math.sin(1.3 - tau * .09));
+          gl.uniform4f(U.C, W * (.08 + .04 * Math.sin(tau * .031)), H * (.62 + .03 * Math.cos(tau * .027)), Math.hypot(W, H) * .42, .06 * v.dim);
+          const gp = [], gt = [];
+          for (let j = 0; j < 3; j++) { const an = tau * (.045 + .017 * j) + j * 2.3, rr = A.r * (.3 + .14 * j);
+            gp.push(A.x + Math.cos(an) * rr, A.y + Math.sin(an) * .62 * rr); gt.push(Math.pow(Math.max(0, Math.sin(tau * (.19 + .05 * j) + j * 1.9)), 10)); }
+          gl.uniform3f(U.G, gt[0], gt[1], gt[2]); gl.uniform4f(U.GP, gp[0], gp[1], gp[2], gp[3]); gl.uniform2f(U.GQ, gp[4], gp[5]);
+          gl.uniform4f(U.A, A.x, A.y, A.r, A.k); gl.uniform4f(U.B, B.x, B.y, B.r, B.k);
+          gl.uniform3f(U.S, v.dim, v.vig, v.glint); gl.uniform4fv(U.P, P);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          return;
+        }
+        const g = g2; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+        const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#141522'); bg.addColorStop(.9, '#090a0f'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        const lamp = (L, s) => { const rg = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r * 1.6); const a = L.k * v.dim * s;
+          rg.addColorStop(0, `rgba(170,178,240,${a * .9})`); rg.addColorStop(.35, `rgba(150,160,235,${a * .4})`); rg.addColorStop(1, 'rgba(150,160,235,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); };
+        lamp(A, 1); lamp(B, .8);
+        rip.forEach((r, i) => { const a = P[i * 4 + 3]; if (a <= 0) return; g.beginPath(); g.arc(r.x, r.y, P[i * 4 + 2], 0, 6.283); g.strokeStyle = `rgba(190,198,255,${a * 1.2})`; g.lineWidth = 14; g.stroke(); });
+        g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = grain; g.fillRect(0, 0, layer.canvas.width, layer.canvas.height);
+      }
+
+      const api = {
+        resize(w, h, dpr) {
+          W = w; H = h; DPR = dpr || 1; snap = true;
+          // full device resolution: the grain is one sample per device pixel, so it reads as material
+          size();
+        },
+        frame(t, dt, pointer) {
+          snap0 = snap || !dt;
+          step(t, dt || 0, pointer);
+          // only when the GPU clearly cannot keep up (software GL): fewer pixels, so the page stays responsive
+          if (cv && dt) {
+            slow = slow * .95 + (dt > .024 ? .05 : 0);
+            if (slow > .55) { slow = 0; if (q > .25) { q = Math.max(.25, q * .6); size(); } else if (skip < 4) skip++; }
+          }
+          if (++fn % skip === 0 || snap0) draw();
+        },
+        event(type, d) {
+          if (type === 'scene') { scene = d.to; if (d.to === 'home') { listen = false; think = false; } if (d.from === d.to) snap = true; }
+          else if (type === 'stage') { if (d.open) { const b = botC(); ripple(b.x, b.y, {k: .05, spd: 240, life: 2.4}); } }
+          else if (type === 'listening') listen = !!d.on;
+          else if (type === 'thinking') { const was = think; think = !!d.on; if (was && !think) { const b = botC(); ripple(b.x, b.y, {k: .09, spd: 150, life: 2.3, r0: 20}); } }
+          else if (type === 'pop') { popOpen = !!d.open; popAt = d.open && d.x != null ? {x: d.x, y: d.y} : null; }
+          else if (type === 'settle') ripple(d.x, d.y, {k: .09, spd: 85, life: 1.7});
+          else if (type === 'spread') ripple(d.x, d.y, {k: .05, spd: 120, life: 1.3});
+          else if (type === 'gather') ripple(d.x, d.y, {k: .05, dir: -1, r0: 150, life: 1.1});
+          else if (type === 'resize') { W = d.w; H = d.h; snap = true; }
+        },
+        // from the motion hooks: a word arrived (you = the person's words, else the bot's own line)
+        word(you) { voice = Math.min(1, voice + (you ? .34 : .12)); },
+        caught() { const b = botC(); ripple(b.x, b.y, {k: .06, spd: 130, life: 1.8, r0: 14}); },
+        destroy() {
+          BG.delete(root);
+          if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+          if (cv) cv.remove();
+          if (g2) { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, layer.canvas.width, layer.canvas.height); }
+        }
+      };
+      BG.set(root, api);
+      return api;
+    }
+  };
+
+  /* ---------------- the bot: a sphere of the same light ---------------- */
+  const bot = {
+    create(host, ctx) {
+      const el = document.createElement('span');
+      el.className = 'mn-bot is-idle';
+      el.innerHTML = '<i class="mn-hw"><i class="mn-halo"></i></i><i class="mn-fl"><i class="mn-body"><i class="mn-eye l"></i><i class="mn-eye r"></i></i><i class="mn-orbit"><i></i></i></i>';
+      host.appendChild(el);
+      const hw = el.querySelector('.mn-hw');
+      let st = 'idle', once = 0;
+      const cls = extra => { el.className = 'mn-bot is-' + st + (extra ? ' is-' + extra : ''); };
+      const api = {
+        set(state, info) {
+          if (state === 'nod' || state === 'settle') { clearTimeout(once); cls(state); once = setTimeout(() => cls(), 470); return; }
+          if (state === 'travel') { const dx = info && info.to ? info.to.x - info.from.x : 0; el.style.setProperty('--mn-tilt', Math.max(-9, Math.min(9, dx / 22)) + 'deg'); cls('travel'); return; }
+          st = state; cls();
+        },
+        // a word arrived: the halo swells a little and lets go
+        word(you) {
+          if (ctx.reduced) return;
+          const s = you ? 1.12 : 1.06;
+          hw.animate([{transform: 'scale(1)'}, {transform: `scale(${s})`, offset: .3}, {transform: 'scale(1)'}], {duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)'});
+        },
+        destroy() { clearTimeout(once); BOTS.delete(ctx.root); el.remove(); }
+      };
+      BOTS.set(ctx.root, api);
+      return api;
+    }
+  };
+
+  /* ---------------- motion: where Minimal differs, it is light ---------------- */
+  const glow = (el, c) => {
+    if (c.reduced || !el || !el.isConnected) return;
+    el.animate([{boxShadow: '0 0 0 1px rgba(195,201,246,.26), 0 0 26px -4px rgba(180,190,255,.34)'}, {boxShadow: '0 0 0 1px rgba(195,201,246,0), 0 0 26px -4px rgba(180,190,255,0)'}],
+      {duration: c.dur('quick') * 2.6, easing: c.ease('move')});
+  };
+  const motion = {
+    // each word arrives lit, then cools into the text; it also feeds the light and the bot
+    word(el, c) {
+      const you = !!el.closest('.o-lyric-line'), bg = BG.get(c.root), b = BOTS.get(c.root);
+      if (bg) bg.word(you);
+      if (b) b.word(you);
+      if (c.reduced) return c.defaults.word.call(c, el);
+      return el.animate([
+        {opacity: 0, transform: 'translateY(.26em)', filter: 'blur(3px)', textShadow: '0 0 16px rgba(205,211,255,.7)'},
+        {opacity: 1, transform: 'none', filter: 'blur(0px)', textShadow: '0 0 16px rgba(205,211,255,0)'}],
+        {duration: c.dur('word') * 1.25, easing: c.ease('enter')}).finished.catch(() => {});
+    },
+    // a whole block of meaning caught: one line under it, and a soft ring leaves the bot
+    highlight(block, c) {
+      block.classList.add('is-caught');
+      const bg = BG.get(c.root);
+      if (bg) bg.caught();
+      return new Promise(r => setTimeout(r, c.dur('stack')));
+    },
+    // a thing settles into its quiet form: the light touches it once
+    settle(el, from, c) {
+      const p = c.defaults.settle.call(c, el, from);
+      glow(el, c);
+      return p;
+    },
+    // a new thing lands from the bot: it arrives lit
+    land(el, from, c) {
+      const p = c.defaults.land.call(c, el, from);
+      p.then(() => glow(el, c));
+      return p;
+    }
+  };
+
+  OLI.theme({id: 'minimal', name: 'Minimal', tokens, css, background, bot, motion, words: {}});
+})();
+
+</script>
+<script>/* themes/sakin.js */
+/* Offload İskelet — theme "Sakin" (from round 1 "Su").
+   Feeling: you arrive tense and are let down into still, deep water. You look up at slow light.
+   Things float on it like leaves and lily pads: real, separate objects with weight, each with
+   its own pond colour (reed, pollen, lily, mist, dusk, shore). The water is the material and it
+   answers: a ripple where a thing settles, light gathering while you speak, stillness while the
+   bot thinks, release when it understands. Motion drifts and settles like a leaf on water,
+   but starts fast, so frequent actions still feel quick.
+   Intended iOS face: Avenir Next (Medium for display, Regular / Demi Bold for text). Here: Inter.
+   Background: a WebGL caustic shader at device resolution with fine film grain; a 2D fallback. */
+(function () {
+  'use strict';
+  if (!window.OLI || !OLI.theme) return;
+
+  // the pond colours; the six tag slots keep their structural names
+  const C = {
+    shore: '#d9c49e',   // sand
+    lily: '#ebb3a3',    // peach
+    reed: '#a2d2aa',    // sage
+    pollen: '#e8d590',  // butter
+    mist: '#9fc8d8',    // sky
+    dusk: '#bcabe2',    // lilac
+    sun: '#efe2ae', jade: '#cfe9dc'
+  };
+
+  const tokens = {
+    ink: '#04100d', fg: '#eaf3ee', 'fg-2': 'rgba(234,243,238,.76)', 'fg-3': 'rgba(234,243,238,.57)', 'fg-4': 'rgba(234,243,238,.33)',
+    surface: 'rgba(24,56,48,.8)', 'surface-2': '#10281f', 'surface-3': '#1d3e35',
+    line: 'rgba(214,240,226,.08)', 'line-2': 'rgba(214,240,226,.17)', scrim: 'rgba(2,10,8,.5)', accent: C.sun,
+    'tag-sand': C.shore, 'tag-peach': C.lily, 'tag-sage': C.reed, 'tag-butter': C.pollen, 'tag-sky': C.mist, 'tag-lilac': C.dusk,
+    'font-ui': '"Avenir Next", Avenir, Inter, system-ui, sans-serif',
+    'font-display': '"Avenir Next", Avenir, "Inter Display", Inter, system-ui, sans-serif',
+    'font-lyric': '"Avenir Next", Avenir, "Inter Display", Inter, system-ui, sans-serif',
+    'fs-micro': '11px', 'fs-small': '13px', 'fs-body': '15px', 'fs-title': '17px', 'fs-lead': '20px', 'fs-display': '33px', 'fs-lyric': '29px', 'fs-lyric-old': '20px',
+    'fw-body': '420', 'fw-strong': '600', 'fw-display': '500', 'lh-body': '1.42', 'lh-tight': '1.12', 'track-display': '-.022em',
+    u: '4px', gutter: '20px', 'r-thing': '18px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '22px', 'r-join': '5px', 'r-ctl': '999px',
+    blur: '18px',
+    'depth-1': 'inset 0 1px 0 rgba(226,250,238,.10), inset 0 -1px 0 rgba(0,8,5,.35), 0 0 0 1px rgba(196,236,216,.045), 0 12px 24px -14px rgba(0,6,4,.9)',
+    'depth-2': 'inset 0 1px 0 rgba(226,250,238,.11), 0 0 0 1px rgba(196,236,216,.06), 0 44px 80px -26px rgba(0,5,3,.9)',
+    'depth-3': '0 18px 40px -14px rgba(0,5,3,.8)',
+    'hl-h': '.15em',
+    'd-quick': '260ms', 'd-pop': '400ms', 'd-stack': '460ms', 'd-travel': '760ms', 'd-word': '300ms', 'd-think': '1700ms',
+    // fast start, long tail: water takes its time to be still, but answers at once
+    'e-move': 'cubic-bezier(.22,.61,.24,1)', 'e-enter': 'cubic-bezier(.16,.84,.3,1)', 'e-exit': 'cubic-bezier(.45,0,.7,.4)', 'e-spring': 'cubic-bezier(.34,1.3,.5,1)',
+    'bot-size': '56px'
+  };
+
+  // a meaning stack shows the colours of what is inside as a few drops (generated, three slots × six colours)
+  const TAGS = ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'];
+  let dropRules = '';
+  for (let i = 1; i <= 3; i++) for (const t of TAGS)
+    dropRules += `.o-stack:has(>.o-stack-body>.o-stack-inner>:nth-child(${i} of .o-thing,.o-done,.o-dropped)[style*="tag-${t}"]){--sk${i}:var(--o-tag-${t})}\n`;
+
+  const css = `
+&{--sk1:transparent;--sk2:transparent;--sk3:transparent;--sk-bot:${C.jade};--sk-row:linear-gradient(180deg,rgba(32,66,62,.86),rgba(21,47,45,.86))}
+button:focus-visible{outline:2px solid rgba(239,226,174,.7);outline-offset:2px}
+.sk-water,.sk-grain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sk-grain{opacity:.55;mix-blend-mode:soft-light}
+
+/* overview: substance, not hairline */
+.o-date{color:rgba(207,233,220,.62);letter-spacing:.03em;font-weight:560}
+.o-sentence{font-weight:500;color:#f1f7f3;text-shadow:0 1px 18px rgba(2,12,9,.55)}
+.o-sub{color:var(--o-fg-2)}
+.o-label{color:rgba(159,200,216,.78);letter-spacing:.11em;padding-left:4px}
+.o-past-line{display:flex;align-items:center;gap:10px;color:var(--o-fg-3);padding-left:4px}
+.o-past-line::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:${C.dusk};opacity:.6;box-shadow:0 0 8px rgba(188,171,226,.45)}
+
+/* the shape of the day: a small sun says "now", then the fixed hours */
+.o-shape-line{padding-left:18px;color:var(--o-fg-2)}
+.o-shape-line::before{content:"";position:absolute;left:3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#fffbe8 0 20%,${C.sun} 60%);box-shadow:0 0 10px 2px rgba(239,226,174,.32)}
+.o-shape-time{color:#f1f7f3}
+.o-shape-sep{color:rgba(159,200,216,.5)}
+.o-rail-row::before{background:linear-gradient(rgba(159,200,216,.32),rgba(159,200,216,.18))}
+.o-rail-row::after{background:var(--o-ink);box-shadow:inset 0 0 0 1.5px rgba(159,200,216,.45)}
+.o-rail-row.is-fixed::after{background:${C.mist};box-shadow:0 0 8px rgba(159,200,216,.35)}
+.o-rail-row.is-now::after{background:${C.sun};box-shadow:0 0 0 4px rgba(239,226,174,.12),0 0 12px rgba(239,226,174,.5)}
+.o-rail-row.is-now .o-rail-text{color:${C.sun}}
+.o-rail-row.is-free .o-rail-text{color:rgba(159,200,216,.75)}
+
+/* a thing: a leaf on the water — a calm solid with an edge, a shadow, and its colour at the stem */
+.o-thing{background:linear-gradient(100deg,color-mix(in srgb,var(--o-c) 20%,transparent) 0,transparent 48%),var(--sk-row);min-height:52px;
+  transition:background-color var(--o-d-quick),box-shadow var(--o-d-quick)}
+.o-small .o-thing-title{font-weight:560}
+.o-thing-meta{color:var(--o-fg-3)}
+.o-work,.o-share{background:linear-gradient(100deg,color-mix(in srgb,var(--o-c) 18%,transparent) 0,transparent 50%),linear-gradient(180deg,rgba(34,73,62,.86),rgba(21,51,43,.86))}
+.o-share .o-thing-title,.o-work .o-thing-title{font-weight:600;letter-spacing:-.008em}
+.o-share .o-thing-meta{color:var(--o-fg-2)}
+.o-thing.is-soon .o-thing-meta{color:rgba(232,213,144,.86)}
+.o-thing.is-passed .o-thing-meta{color:rgba(188,171,226,.9)}
+/* no date, kept in today: not a leaf but a reflection — a thin water film, quieter, resting */
+.o-thing.is-quiet{background:linear-gradient(90deg,rgba(159,200,216,.075),rgba(159,200,216,.02) 70%);box-shadow:inset 0 0 0 1px rgba(159,200,216,.11)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+.o-thing.is-quiet .o-thing-meta{color:rgba(159,200,216,.78)}
+.o-thing.is-quiet .o-mark-dot{background:radial-gradient(circle,rgba(159,200,216,.6) 0 1.6px,transparent 2.2px);box-shadow:inset 0 0 0 1.5px rgba(159,200,216,.42)}
+.o-thing.is-quiet.is-soon .o-thing-meta{color:rgba(232,213,144,.86)}
+.o-pinned .o-thing,.o-pinned .o-done,.o-pinned .o-dropped{background:transparent;box-shadow:none}
+
+/* the mark: a small bowl of the thing's colour that fills like a drop */
+.o-mark .o-mark-dot{width:17px;height:17px;background:radial-gradient(circle at 50% 72%,color-mix(in srgb,var(--o-c) 22%,transparent),transparent 70%);
+  box-shadow:inset 0 0 0 1.75px var(--o-c),inset 0 2px 3px rgba(0,8,5,.45),0 0 12px -3px color-mix(in srgb,var(--o-c) 55%,transparent)}
+.o-step.is-done .o-mark-dot,.o-done>.o-mark-dot{background:radial-gradient(circle at 34% 30%,rgba(255,255,248,.92) 0 11%,var(--o-c) 46%,color-mix(in srgb,var(--o-c) 55%,#04100d) 100%);
+  box-shadow:0 0 10px -1px color-mix(in srgb,var(--o-c) 50%,transparent);opacity:1}
+@media (hover:hover){
+  .o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px color-mix(in srgb,var(--o-c) 12%,transparent),0 0 14px -2px var(--o-c)}
+  .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
+  .o-menu-part:hover:not(:disabled):not(.is-chosen){background:linear-gradient(180deg,#2b5660,#21474f)}
+  .o-ctl:hover{color:var(--o-fg)}
+  .o-done:hover .o-done-title,.o-dropped:hover .o-done-title{color:var(--o-fg-2)}
+}
+
+/* the three quiet forms, told apart at a glance */
+.o-done,.o-dropped{min-height:44px;color:var(--o-fg-3)}
+.o-done>.o-mark-dot,.o-dropped>.o-mark-dot{width:14px;height:14px;margin:0 17px 0 15px}
+.o-done .o-done-note{color:rgba(162,210,170,.7)}
+/* a closed share: today's half of the drop is full, the work goes on */
+.o-done.is-share{color:var(--o-fg-2)}
+.o-done.is-share>.o-mark-dot{background:linear-gradient(90deg,var(--o-c) 0 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--o-c),0 0 10px -2px var(--o-c)}
+.o-done.is-share .o-done-note{color:rgba(159,200,216,.85)}
+/* dropped: an open ring — let go, drifting off */
+.o-dropped>.o-mark-dot{height:14px;border-radius:50%;background:conic-gradient(from 35deg,transparent 0 16%,rgba(188,171,226,.6) 16% 100%);
+  -webkit-mask:radial-gradient(circle,transparent 5.3px,#000 5.6px);mask:radial-gradient(circle,transparent 5.3px,#000 5.6px);box-shadow:none;opacity:1}
+.o-dropped .o-done-title{color:var(--o-fg-4);text-decoration:line-through;text-decoration-color:rgba(188,171,226,.45);text-decoration-thickness:1px}
+.o-dropped .o-done-note{color:rgba(188,171,226,.7)}
+
+/* the pinned work: a lily pad, larger and deeper, its colour across the top */
+.o-pinned{background:linear-gradient(180deg,color-mix(in srgb,var(--o-c) 14%,rgba(31,68,58,.9)) 0,rgba(22,52,44,.9) 74px,rgba(17,43,37,.9));
+  box-shadow:inset 0 1px 0 rgba(226,250,238,.12),inset 0 0 0 1px color-mix(in srgb,var(--o-c) 12%,transparent),0 18px 34px -16px rgba(0,6,4,.95);padding-bottom:6px}
+.o-pinned-head{padding:16px 18px 0}
+.o-pinned-title{color:color-mix(in srgb,var(--o-c) 50%,var(--o-fg));font-weight:600}
+.o-pinned-meta{color:var(--o-fg-3)}
+.o-pinned.is-quiet .o-pinned-title{color:color-mix(in srgb,var(--o-c) 40%,var(--o-fg-2))}
+/* the band: pebbles of days; done ones are full of colour, today glows like the sun on it */
+.o-band{height:7px;gap:3px;margin:12px 18px 2px}
+.o-band-cell{border-radius:4px;background:rgba(200,236,218,.09);box-shadow:inset 0 1px 1px rgba(0,8,5,.4)}
+.o-band-cell.is-done{background:linear-gradient(180deg,color-mix(in srgb,var(--o-c) 80%,#fff),var(--o-c));box-shadow:0 0 8px -1px color-mix(in srgb,var(--o-c) 55%,transparent)}
+.o-band-cell.is-today{background:rgba(239,226,174,.13);box-shadow:inset 0 0 0 1px rgba(239,226,174,.6),0 0 10px -1px rgba(239,226,174,.4)}
+.o-band-cell b,.o-minibar-cell b{background:linear-gradient(90deg,var(--o-c),${C.sun})}
+.o-band-cell.is-full{background:linear-gradient(90deg,var(--o-c),${C.sun})}
+
+/* stacks: leaves lying on each other, the drops of what is inside at the stem */
+.o-stack-title{padding-left:44px;min-height:58px;background:linear-gradient(100deg,color-mix(in srgb,var(--sk1) 14%,transparent) 0,transparent 46%),var(--sk-row)}
+.o-stack-title::before{content:"";position:absolute;left:11px;top:50%;width:22px;height:22px;margin-top:-11px;pointer-events:none;
+  background:radial-gradient(circle,var(--sk1) 0 4.2px,transparent 4.9px),radial-gradient(circle,var(--sk2) 0 3.6px,transparent 4.3px),radial-gradient(circle,var(--sk3) 0 3px,transparent 3.7px);
+  background-size:10px 10px,9px 9px,8px 8px;background-repeat:no-repeat;background-position:2px 3px,11px 7px,5px 12px;
+  filter:drop-shadow(0 0 3px rgba(207,233,220,.18));transition:background-position var(--o-d-stack) var(--o-e-move),opacity var(--o-d-stack)}
+.o-stack.is-open:not(.is-gathering)>.o-stack-title::before{background-position:0 0,13px 5px,4px 14px;opacity:.75}
+.o-stack[data-n="0"]>.o-stack-title::before{opacity:.35}
+.o-stack-title::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  box-shadow:0 5px 0 -3px rgba(28,62,53,.9),0 10px 0 -7px rgba(22,50,43,.75);transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
+.o-stack[data-n="2"]>.o-stack-title::after{box-shadow:0 5px 0 -3px rgba(28,62,53,.9)}
+.o-stack[data-n="1"]>.o-stack-title::after,.o-stack[data-n="0"]>.o-stack-title::after{opacity:0}
+.o-stack:not(.is-open){margin-bottom:8px}
+.o-stack.is-open:not(.is-gathering)>.o-stack-title::after{opacity:0;transform:translateY(-6px)}
+.o-stack-name{font-weight:600}
+.o-stack-count{color:var(--o-fg-3)}
+.o-stack-inner{padding-left:10px}
+.o-stack-chev{color:rgba(207,233,220,.5)}
+/* Teslimler: raised and warm, a little dial of pollen light — deadlines, counted down */
+.o-stack-due>.o-stack-title{background:linear-gradient(100deg,rgba(232,213,144,.16) 0,transparent 52%),linear-gradient(180deg,rgba(36,70,58,.88),rgba(23,51,42,.88))}
+.o-stack-due>.o-stack-title::before{left:13px;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,213,144,.85) 0 30%,rgba(232,213,144,.18) 30% 100%);
+  -webkit-mask:radial-gradient(circle,transparent 5.6px,#000 6.2px);mask:radial-gradient(circle,transparent 5.6px,#000 6.2px);filter:drop-shadow(0 0 4px rgba(232,213,144,.45))}
+.o-stack-due.is-open:not(.is-gathering)>.o-stack-title::before{opacity:.8}
+.o-stack-due .o-stack-count{color:rgba(232,213,144,.9)}
+/* Bekleyenler: sunk, cool and still — pebbles resting on the floor of the pond */
+.o-stack-wait>.o-stack-title{background:linear-gradient(180deg,rgba(6,22,19,.55),rgba(10,30,26,.5));box-shadow:inset 0 2px 8px rgba(0,6,4,.55),inset 0 0 0 1px rgba(159,200,216,.12)}
+.o-stack-wait>.o-stack-title::before{left:11px;width:24px;height:12px;margin-top:-3px;
+  background:radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.72) 0 58%,transparent 66%),radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.5) 0 58%,transparent 66%),radial-gradient(ellipse at 50% 60%,rgba(159,200,216,.34) 0 58%,transparent 66%),
+    linear-gradient(90deg,transparent,rgba(159,200,216,.22) 20% 80%,transparent);
+  background-size:9px 7px,8px 6px,7px 5px,24px 1px;background-repeat:no-repeat;background-position:1px 4px,9px 5px,16px 6px,0 11px;filter:none}
+.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title::before{background-position:0 3px,9px 3px,18px 4px,0 11px}
+.o-stack-wait>.o-stack-title::after{box-shadow:none}
+.o-stack-wait .o-stack-name{font-weight:560;color:var(--o-fg-2)}
+.o-stack-wait .o-stack-count,.o-stack-wait .o-stack-hint{color:rgba(159,200,216,.72)}
+/* a later day: a lighter film of mist */
+.o-stack-day>.o-stack-title{background:linear-gradient(100deg,rgba(159,200,216,.1) 0,transparent 50%),linear-gradient(180deg,rgba(26,58,52,.72),rgba(18,44,40,.72))}
+.o-stack-day .o-stack-name{color:color-mix(in srgb,${C.mist} 35%,var(--o-fg))}
+.o-stack-shape{color:rgba(159,200,216,.75);padding-left:34px}
+.o-stack-shape b{color:var(--o-fg-2)}
+/* the past: dusk */
+.o-past-card{--o-c:var(--o-tag-lilac)}
+.o-past-card .o-stack-title{background:linear-gradient(100deg,rgba(188,171,226,.12) 0,transparent 50%),linear-gradient(180deg,rgba(30,48,52,.8),rgba(22,38,42,.8))}
+.o-past-range{color:rgba(188,171,226,.78)}
+.o-past-more{color:var(--o-fg-2)}
+
+/* the opened thing: a deep, still pad of water-green, its colour where the light enters */
+.o-pop-card{background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--o-c) 15%,transparent),transparent 62%),linear-gradient(180deg,#143229,#0d231d);
+  box-shadow:var(--o-depth-2)}
+.o-pop-close{color:var(--o-fg-3);background:rgba(200,236,218,.05)}
+.o-pop-kind{color:color-mix(in srgb,var(--o-c) 70%,var(--o-fg));font-size:var(--o-fs-micro);letter-spacing:.09em;text-transform:uppercase}
+.o-pop-title{font-weight:560;color:#f1f7f3}
+.o-explain-label{color:rgba(159,200,216,.72)}
+.o-explain-text{color:var(--o-fg-2)}
+/* the share bar: pebbles of hours */
+.o-sharebar{gap:4px}
+.o-sharebar-cell>i{height:26px;border-radius:9px;background:rgba(200,236,218,.08);box-shadow:inset 0 1px 2px rgba(0,8,5,.45),inset 0 0 0 1px rgba(200,236,218,.05)}
+.o-sharebar-cell>i>b{background:linear-gradient(90deg,color-mix(in srgb,var(--o-c) 42%,transparent),color-mix(in srgb,var(--o-c) 30%,rgba(239,226,174,.3)))}
+.o-sharebar-cell.is-today>i>em{color:var(--o-fg)}
+.o-sharebar-cell.is-done>i{background:linear-gradient(180deg,color-mix(in srgb,var(--o-c) 82%,#fff),var(--o-c));box-shadow:0 0 10px -2px var(--o-c)}
+.o-sharebar-cell.is-done>i>em{color:#08201a}
+.o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px rgba(239,226,174,.75),0 0 12px -2px rgba(239,226,174,.45)}
+.o-sharebar-cell.is-today>u{color:${C.sun}}
+.o-sharebar-end>i{background:rgba(188,171,226,.6);width:2px;border-radius:1px}
+.o-sharebar-end>u{color:rgba(188,171,226,.8)}
+.o-steps-label{color:rgba(159,200,216,.75)}
+.o-steps-count{color:var(--o-fg-2)}
+.o-step-title{font-weight:560}
+
+/* the bot's voice is jade: every line it says */
+.o-say{color:${C.jade};font-weight:560;letter-spacing:-.005em}
+.o-say.is-float{text-shadow:0 1px 12px rgba(2,12,9,.9),0 0 2px rgba(2,12,9,.8)}
+/* the menu: one bubble of calm solid parts, small, hanging from the bot's line */
+.o-menu{gap:2px;max-width:236px;filter:drop-shadow(0 14px 22px rgba(0,6,4,.5))}
+.o-menu-part{min-height:50px;font-size:16px;font-weight:600;color:var(--o-fg);
+  background:linear-gradient(180deg,#244a52,#1b3c43);box-shadow:inset 0 1px 0 rgba(226,246,250,.12),inset 0 -1px 0 rgba(0,8,8,.3)}
+.o-menu-part.is-chosen{background:linear-gradient(180deg,#f4e9bd,${C.sun});color:#0a231c;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 18px -4px rgba(239,226,174,.6)}
+.o-menu-part:disabled:not(.is-chosen){opacity:.4}
+.o-menu-head{min-height:40px;color:${C.jade};background:rgba(18,40,44,.92);box-shadow:inset 0 0 0 1px rgba(159,200,216,.16)}
+.o-menu-or{color:rgba(207,233,220,.6)}
+
+/* the stage: the lyric rises out of the water; meaning is caught by a line of its colour, rounded on every line */
+.o-listen-hint{color:rgba(207,233,220,.42);font-weight:500}
+.o-lyric-line{font-weight:500;color:rgba(234,243,238,.46)}
+.o-lyric-line.is-current{color:var(--o-fg-2);letter-spacing:-.014em}
+.o-block{padding-bottom:.1em;transition:background-size var(--o-d-stack) var(--o-e-move),background-position var(--o-d-stack) var(--o-e-move);
+  background:radial-gradient(circle closest-side,var(--o-c) 92%,transparent) 0 100%/0 0 no-repeat,
+    linear-gradient(var(--o-c),var(--o-c)) calc(var(--o-hl-h) / 2) 100%/0 var(--o-hl-h) no-repeat,
+    radial-gradient(circle closest-side,var(--o-c) 92%,transparent) 0 100%/0 0 no-repeat}
+.o-block.is-caught,.o-ex-said .o-block{background-size:var(--o-hl-h) var(--o-hl-h),calc(100% - var(--o-hl-h)) var(--o-hl-h),var(--o-hl-h) var(--o-hl-h);
+  background-position:0 100%,calc(var(--o-hl-h) / 2) 100%,100% 100%}
+.o-lyric-line .o-block.is-caught .o-word{color:#f4faf6;text-shadow:0 0 22px color-mix(in srgb,var(--o-c) 45%,transparent)}
+.o-caret{background:${C.sun};box-shadow:0 0 8px rgba(239,226,174,.6)}
+.o-type-hint{color:rgba(207,233,220,.3)}
+.o-stage .o-stage-say{color:${C.jade};font-weight:500}
+.o-stage-hint{color:rgba(207,233,220,.6)}
+.o-heard-row{background:linear-gradient(100deg,color-mix(in srgb,var(--o-c) 15%,transparent) 0,transparent 46%),var(--sk-row);box-shadow:var(--o-depth-1);font-weight:600}
+.o-heard-row>.o-mark-dot{width:15px;height:15px;box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 10px -2px var(--o-c)}
+.o-heard-where{color:rgba(159,200,216,.85)}
+.o-ex .o-heard-row{background:none;box-shadow:none}
+.o-ex-day{color:rgba(159,200,216,.72)}
+.o-ex-said{font-weight:500}
+.o-ex-line b{color:var(--o-fg-3)}
+.o-ctl{width:44px;height:44px;color:var(--o-fg-2);background:linear-gradient(180deg,#22493f,#183a31);box-shadow:inset 0 1px 0 rgba(226,250,238,.12),0 8px 18px -8px rgba(0,6,4,.9)}
+.o-ctl.is-on{color:${C.sun};background:linear-gradient(180deg,#2a5348,#1e443a);box-shadow:inset 0 0 0 1.5px rgba(239,226,174,.6),0 0 16px -4px rgba(239,226,174,.5)}
+
+/* the bot: a drop of water with light inside */
+.sk-bot{position:absolute;inset:0;display:block;overflow:visible;pointer-events:none}
+.sk-bot canvas{position:absolute;left:-50%;top:-50%;width:200%;height:200%;display:block}
+${dropRules}`;
+
+  /* ---------------- the water ---------------- */
+  // a channel from the motion hooks to the background of the same instance (words and caught meaning)
+  const CH = new WeakMap();
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  // the caustic net is drawn into a small tileable texture (four animated nets, one per channel);
+  // the water samples it at two scales, so the expensive part runs on a tile, not on every screen pixel
+  const TS = `precision highp float;
+uniform float uT;uniform float uN;uniform float uSize;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float net(vec2 x,float t,float seed){
+  float k=6.2831/uN;
+  x+=.3*vec2(sin(x.y*k*2.+t*.5+seed),cos(x.x*k*2.-t*.45+seed*1.3));
+  vec2 n=floor(x),f=fract(x);float F1=8.,F2=8.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=h2(mod(n+g,uN)+seed*7.13);o=.5+.42*sin(t*.9+6.2831*o);
+    vec2 r=g+o-f;float d=dot(r,r);if(d<F1){F2=F1;F1=d;}else if(d<F2)F2=d;}
+  float e=sqrt(F2)-sqrt(F1);
+  return (pow(1.-smoothstep(0.,.2,e),3.)+.22*pow(1.-smoothstep(0.,.5,e),2.))/1.25;}
+void main(){vec2 x=gl_FragCoord.xy/uSize*uN;
+  gl_FragColor=vec4(net(x,uT*3.,0.),net(x,uT*2.6+1.,1.),net(x,uT*3.6+3.,2.),net(x,uT*3.+2.,3.));}`;
+  const FS = `precision highp float;
+uniform vec2 uRes;uniform float uScale;uniform float uT;uniform float uRT;
+uniform vec4 uRip[8];uniform vec3 uRipC[8];uniform int uRipN;uniform int uRectN;
+uniform vec4 uRect[12];uniform vec2 uRectP[12];
+uniform float uDim;uniform float uCa;uniform float uGlow;uniform float uStill;uniform float uWord;
+uniform vec3 uBot;uniform vec2 uSun;
+float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+uniform sampler2D uTile;uniform float uN;
+void main(){
+  vec2 fc=gl_FragCoord.xy/uScale;vec2 p=vec2(fc.x,uRes.y-fc.y);
+  float depth=clamp(p.y/uRes.y,0.,1.);
+  vec2 q=p;vec3 ringC=vec3(0.);
+  for(int k=0;k<8;k++){if(k>=uRipN)break;vec4 r=uRip[k];float age=uRT-r.z;if(age<0.||age>3.4)continue;
+    vec2 d=p-r.xy;float dist=length(d)+.001;float x=dist-age*130.;
+    float env=exp(-x*x/900.)*exp(-age*1.15)*r.w*smoothstep(0.,.18,age);float w=sin(x*.16);
+    q+=d/dist*w*env*6.;ringC+=uRipC[k]*max(w,0.)*env;}
+  float shadow=0.,under=0.;
+  for(int k=0;k<12;k++){if(k>=uRectN)break;vec2 P=uRectP[k];vec4 R=uRect[k];vec2 hb=R.zw*.5;vec2 c=R.xy+hb;
+    float sdS=sdRB(p-c-vec2(5.,16.),hb,P.x);shadow=max(shadow,(1.-smoothstep(-10.,30.,sdS))*P.y);
+    if(P.y>.9&&sdRB(p-c,hb-4.,P.x)<0.)under=1.;}
+  float t=uT*.16;
+  float sc=mix(24.,34.,depth);
+  float ca=0.,ca2=0.;
+  // the light is computed only where it can be seen: not under the solid things, not in the dark deep
+  if(depth<.82&&under<.5){float fade=1.-smoothstep(.5,.82,depth);
+    vec2 u=q/(sc*uN);
+    ca=1.25*texture2D(uTile,u).r*(.18+1.56*texture2D(uTile,u/1.17+.31).g)*fade;
+    if(depth<.5)ca2=1.56*texture2D(uTile,u/.55+.57).b*texture2D(uTile,u/.62+.13).a*(1.-smoothstep(.12,.5,depth));}
+  float patch=.5+.5*sin(q.x*.0105+t*.55+sin(q.y*.006-t*.3)*1.6)*sin(q.y*.0078-t*.42+sin(q.x*.004)*1.2);
+  patch=smoothstep(.15,.95,patch);
+  vec3 top=vec3(.05,.13,.112);vec3 mid=vec3(.018,.058,.05);vec3 bot=vec3(.006,.018,.022);
+  vec3 col=mix(top,mid,smoothstep(0.,.5,depth));col=mix(col,bot,smoothstep(.42,1.,depth));
+  vec2 mp=(p-uRes*vec2(.92,.78))/vec2(260.,300.);col+=vec3(.006,.03,.055)*exp(-dot(mp,mp));
+  vec2 dp=(p-uRes*vec2(.05,.98))/vec2(240.,200.);col+=vec3(.035,.02,.055)*exp(-dot(dp,dp));
+  vec2 lp=(p-uRes*vec2(.86,.2)-vec2(sin(uT*.05)*30.,0.))/vec2(160.,120.);col+=vec3(.06,.032,.028)*exp(-dot(lp,lp))*(1.-uStill*.5);
+  vec2 sp=(p-uSun)/vec2(300.,360.);float sun=exp(-dot(sp,sp));
+  float breath=.5+.5*sin(uRT*1.6);
+  col+=vec3(.16,.2,.12)*sun*(.5+uGlow*(.3+.25*breath)-uStill*.18);
+  float ang=p.x*.93+p.y*.36;
+  float rays=pow(.5+.5*sin(ang*.017+sin(p.y*.004+t*.8)*1.4+t*.7),6.)*.65+pow(.5+.5*sin(ang*.043-t*1.1+1.3),10.)*.45;
+  rays*=(1.-smoothstep(0.,.72,depth))*(.6+.4*sun);
+  vec2 gp=(p-uBot.xy)/vec2(240.,200.);float gather=exp(-dot(gp,gp));
+  // listening: the light gathers toward the bot and breathes there; the rest of the water quiets a little
+  float camt=mix(.34,.07,smoothstep(0.,.9,depth))*(1.+uGlow*(gather*(1.1+.5*breath)-.35)+uWord*.45*(.4+gather))*(1.-uStill*.45)*(.6+.55*patch)*uCa;
+  vec3 cc=mix(vec3(.62,.88,.72),vec3(.98,.88,.6),.5+.5*sin(p.x*.007-p.y*.003+t*1.3));
+  cc=mix(cc,vec3(.62,.8,.9),smoothstep(.35,1.,depth)*.6);
+  col+=cc*(ca*.62+ca2*.2)*camt;
+  col+=vec3(.3,.42,.33)*exp(-p.y/70.)*(.14+.12*ca2);
+  col+=vec3(.42,.62,.5)*rays*.05;
+  col*=1.-shadow*.42;
+  col+=ringC*.09;
+  vec2 bp=(p-uBot.xy)/vec2(70.,60.);
+  col+=vec3(.95,.86,.55)*exp(-dot(bp,bp))*uBot.z*(.09+.06*ca2+uWord*.05);
+  col*=uDim;
+  vec2 vg=(p/uRes-.5)*vec2(1.1,.9);col*=1.-dot(vg,vg)*.55;
+  gl_FragColor=vec4(max(col,0.),1.);}`;
+
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  const parseColor = s => {
+    s = (s || '').trim();
+    if (s[0] === '#' && s.length === 7) return hex(s);
+    const m = s.match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).map(parseFloat); return [v[0] / 255, v[1] / 255, v[2] / 255]; }
+    return hex(C.jade);
+  };
+
+  const background = {
+    create(layer, ctx) {
+      const root = layer.root;
+      const cv = document.createElement('canvas'); cv.className = 'sk-water';
+      const gc = document.createElement('canvas'); gc.className = 'sk-grain';
+      layer.dom.appendChild(cv); layer.dom.appendChild(gc);
+      let W = 390, H = 780, D = 1, scale = 1, target = 1, win = 0, wn = 0, every = 1, fi = 0;
+      let gl = null, U = {}, TU = {}, prog = null, tprog = null, tex = null, fbo = null, TILE = 256, tileN = 0;
+      const NCELL = 8;
+      // core already took a 2D context on layer.canvas, so WebGL lives on our own canvas; layer.canvas is the fallback
+      try { gl = cv.getContext('webgl', {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power'}); } catch (e) { gl = null; }
+      if (gl) {
+        try {
+          const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+          const link = fs => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+            gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); return pr; };
+          prog = link(FS); tprog = link(TS);
+          const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+          ['uRes', 'uScale', 'uT', 'uRT', 'uRip', 'uRipC', 'uRect', 'uRectP', 'uDim', 'uCa', 'uGlow', 'uStill', 'uWord', 'uBot', 'uSun', 'uTile', 'uN', 'uRipN', 'uRectN'].forEach(n => { U[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
+          ['uT', 'uN', 'uSize'].forEach(n => { TU[n] = gl.getUniformLocation(tprog, n); });
+          tex = gl.createTexture(); fbo = gl.createFramebuffer();
+        } catch (e) { console.info('Sakin: WebGL water unavailable, using the still pool', e.message); gl = null; }
+      }
+      if (!gl) cv.remove();
+      const g2 = gl ? null : layer.canvas.getContext('2d');
+
+      // state: current values ease toward targets
+      const s = {dim: 1, tDim: 1, ca: 1, tCa: 1, glow: 0, tGlow: 0, still: 0, tStill: 0, word: 0, sx: .3, sy: -70, tsx: .3, tsy: -70, bz: .5};
+      let clock = 40, real = 0;
+      const rips = new Float32Array(32), ripC = new Float32Array(24); let ripI = 0;
+      const rects = new Float32Array(48), rectP = new Float32Array(24);
+      const tracked = new Map(), live = new Float32Array(32), liveC = new Float32Array(24);
+      let rectN = 0;
+      function ripple(x, y, amp, col) {
+        if (ctx.reduced) return;
+        const c = col || hex(C.jade);
+        rips.set([x, y, real, amp], ripI * 4); ripC.set(c, ripI * 3); ripI = (ripI + 1) % 8;
+      }
+      function colorAt(x, y) {
+        let best = null;
+        root.querySelectorAll('[data-k]').forEach(el => { const r = ctx.rel(el); if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && (!best || r.w * r.h < best.a)) best = {el, a: r.w * r.h}; });
+        return best ? parseColor(getComputedStyle(best.el).getPropertyValue('--o-c')) : null;
+      }
+      function makeGrain() {
+        // fine film grain at device resolution: one device pixel per grain, quiet
+        const w = Math.round(W * D), h = Math.round(H * D);
+        gc.width = w; gc.height = h;
+        const c = gc.getContext('2d'), tile = document.createElement('canvas'); tile.width = tile.height = 256;
+        const tc = tile.getContext('2d'), img = tc.createImageData(256, 256);
+        for (let i = 0; i < img.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() - 1) * 70; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+        tc.putImageData(img, 0, 0);
+        c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, w, h);
+      }
+      const SEL = {home: '.o-home .o-thing:not(.is-quiet):not(.is-lifted):not(.is-holding), .o-home .o-pinned:not(.is-lifted), .o-home .o-stack-title',
+        pop: '.o-pop-card, .o-pop .o-menu', stage: '.o-heard-row, .o-stage-ask .o-menu'};
+      function track(dt) {
+        const scene = root.dataset.scene || 'home';
+        const k = ctx.reduced ? 1 : 1 - Math.exp(-dt * 7);
+        const seen = new Set();
+        let sel = SEL[scene] || SEL.home;
+        if (scene === 'stage') { const st = root.querySelector('.o-stage'), ph = st && st.dataset.phase; sel = ph === 'heard' ? '.o-heard-row' : ph === 'ask' ? '.o-stage-ask .o-menu' : null; }
+        if (sel) root.querySelectorAll(sel).forEach(el => {
+          if (seen.size >= 12) return;
+          const r = ctx.rel(el);
+          if (r.w < 4 || r.h < 4 || r.y > H + 40 || r.y + r.h < -40) return;
+          if (el.closest('.o-stack-body') && !el.closest('.o-stack.is-open')) return;
+          seen.add(el);
+          const e = tracked.get(el) || {a: 0, br: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16}; e.r = r; e.rad = Math.min(e.br, r.h / 2, r.w / 2); tracked.set(el, e);
+        });
+        let n = 0;
+        tracked.forEach((e, el) => {
+          e.a += ((seen.has(el) ? 1 : 0) - e.a) * k;
+          if (!seen.has(el) && e.a < .02) { tracked.delete(el); return; }
+          if (n >= 12) return;
+          rects.set([e.r.x, e.r.y, e.r.w, e.r.h], n * 4); rectP[n * 2] = e.rad; rectP[n * 2 + 1] = e.a; n++;
+        });
+        for (let i = n; i < 12; i++) rectP[i * 2 + 1] = 0;
+        rectN = n;
+      }
+      function botPos() {
+        const b = root.querySelector('.o-bot'); if (!b) return [W - 48, H - 52];
+        const r = ctx.rel(b); return [r.x + r.w / 2, r.y + r.h / 2 + 8];
+      }
+      function draw2d() {
+        const g = g2; g.setTransform(D, 0, 0, D, 0, 0);
+        const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#12291f'); bg.addColorStop(.5, '#06130f'); bg.addColorStop(1, '#020806');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        const x = s.sx * W, y = s.sy, R = Math.max(W, H) * .7, lg = g.createRadialGradient(x, y, 0, x, y, R);
+        lg.addColorStop(0, `rgba(214,236,200,${.16 * s.dim + s.glow * .06})`); lg.addColorStop(1, 'rgba(214,236,200,0)');
+        g.fillStyle = lg; g.fillRect(0, 0, W, H);
+        if (s.dim < 1) { g.fillStyle = `rgba(2,8,6,${1 - s.dim})`; g.fillRect(0, 0, W, H); }
+      }
+      function size() {
+        if (!gl) return;
+        cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+        // the tile keeps about one texel per device pixel of a cell
+        const want = scale > 1.2 ? 512 : 256;
+        if (want !== tileN) {
+          tileN = TILE = want;
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TILE, TILE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+      }
+      // if a device cannot keep up, draw the water less often first (it moves slowly, so it still reads as water),
+      // and only then lower its resolution a little; fine lines must stay crisp, so never below .6
+      function adapt(dt) {
+        if (!dt) return; win += dt; wn++;
+        if (wn < (win / wn > .05 ? 6 : 24)) return;
+        const avg = win / wn; win = 0; wn = 0;
+        if (avg > .03) { if (every < 4) every++; else if (scale > target * .6) { scale = Math.max(target * .6, scale * .8); size(); } }
+        else if (avg < .019) { if (scale < target) { scale = Math.min(target, scale / .8); size(); } else if (every > 1) every--; }
+      }
+      const api = {
+        resize(w, h, dpr) {
+          W = w; H = h; D = dpr;
+          target = scale = Math.min(2, dpr || 1); // device resolution: the light must be crisp
+          size();
+          makeGrain();
+        },
+        event(type, d) {
+          if (type === 'scene') { const st = d.to === 'stage'; s.tsx = st ? .14 : .3; s.tsy = st ? -20 : -70; }
+          if (type === 'pop') { s.tDim = d.open ? .6 : 1; if (d.open && d.x != null) ripple(d.x, d.y, .45); }
+          if (type === 'stage') { s.tDim = d.open ? .86 : 1; s.tCa = d.open ? .55 : 1; }
+          if (type === 'listening') s.tGlow = d.on ? 1 : 0;
+          if (type === 'thinking') { s.tStill = d.on ? 1 : 0; if (!d.on) { const b = botPos(); ripple(b[0], b[1], .8, hex(C.sun)); } }
+          if (type === 'settle' && d.x != null) ripple(d.x, d.y, 1, colorAt(d.x, d.y));
+          if (type === 'spread' && d.x != null) ripple(d.x, d.y, .5, hex(C.mist));
+          if (type === 'gather' && d.x != null) ripple(d.x, d.y, .32, hex(C.mist));
+        },
+        pulse(amt, at, col) { s.word = Math.min(1.4, s.word + amt); if (at) ripple(at.x, at.y, .55, col ? parseColor(col) : null); },
+        frame(t, dt, p) {
+          const red = ctx.reduced, k = red ? 1 : 1 - Math.exp(-dt * 1.8);
+          for (const key of ['dim', 'ca', 'glow', 'still']) s[key] += (s['t' + key[0].toUpperCase() + key.slice(1)] - s[key]) * k;
+          s.sx += (s.tsx + (p && p.x != null ? (p.x / W - .5) * .03 : 0) - s.sx) * k; s.sy += (s.tsy - s.sy) * k;
+          s.word *= red ? 0 : Math.exp(-dt * 2.6);
+          const speed = (1 - s.still * .88) * (1 + s.glow * .3) * (s.tDim < .8 ? .6 : 1);
+          if (!red) { clock += dt * speed; real += dt; }
+          const bz = root.dataset.scene === 'stage' ? (.7 + s.glow * .5) : root.dataset.scene === 'pop' ? .35 : .55;
+          s.bz += (bz - s.bz) * k;
+          if (!gl) { draw2d(); return; }
+          // under the opened thing the water is blurred and dimmed: a fifth of the frames is enough
+          const step = root.dataset.scene === 'pop' ? Math.max(5, every) : every;
+          if (!red) adapt(dt);
+          if (!red && (++fi % step)) return;
+          track(dt * step);
+          const b = botPos();
+          // 1. the tile of moving light
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, TILE, TILE); gl.useProgram(tprog);
+          gl.uniform1f(TU.uT, clock * .16); gl.uniform1f(TU.uN, NCELL); gl.uniform1f(TU.uSize, TILE);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          // 2. the water, sampling it
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(prog);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.uTile, 0); gl.uniform1f(U.uN, NCELL);
+          gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uT, clock); gl.uniform1f(U.uRT, real);
+          // only the ripples still moving go to the shader
+          let rn = 0;
+          for (let i = 0; i < 8; i++) if (rips[i * 4 + 3] > 0 && real - rips[i * 4 + 2] < 3.4) { live.set(rips.subarray(i * 4, i * 4 + 4), rn * 4); liveC.set(ripC.subarray(i * 3, i * 3 + 3), rn * 3); rn++; }
+          gl.uniform4fv(U.uRip, live); gl.uniform3fv(U.uRipC, liveC); gl.uniform1i(U.uRipN, rn); gl.uniform1i(U.uRectN, rectN); gl.uniform4fv(U.uRect, rects); gl.uniform2fv(U.uRectP, rectP);
+          gl.uniform1f(U.uDim, s.dim); gl.uniform1f(U.uCa, s.ca); gl.uniform1f(U.uGlow, s.glow); gl.uniform1f(U.uStill, s.still); gl.uniform1f(U.uWord, s.word);
+          gl.uniform3f(U.uBot, b[0], b[1], s.bz); gl.uniform2f(U.uSun, s.sx * W, s.sy);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        },
+        destroy() {
+          CH.delete(root);
+          if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+          cv.remove(); gc.remove();
+        }
+      };
+      CH.set(root, api);
+      return api;
+    }
+  };
+
+  /* ---------------- the bot: a drop of water with light inside ---------------- */
+  const EYES = {
+    idle:   {lx: -1.4, ly: .4, open: 1, eyeS: 1, happy: 0, wob: .012, hang: 0, glow: .55, cool: 0},
+    listen: {lx: 2.2, ly: -.6, open: 1.1, eyeS: 1.12, happy: 0, wob: .022, hang: 0, glow: 1, cool: 0},
+    think:  {lx: -2.2, ly: -3, open: .5, eyeS: 1, happy: 0, wob: .006, hang: 1, glow: .5, cool: 1},
+    speak:  {lx: 1, ly: 0, open: 1, eyeS: 1.05, happy: .9, wob: .02, hang: 0, glow: .75, cool: 0}
+  };
+  const bot = {
+    create(host, ctx) {
+      const wrap = document.createElement('span'); wrap.className = 'sk-bot';
+      const cv = document.createElement('canvas'); wrap.appendChild(cv); host.appendChild(wrap);
+      const c = cv.getContext('2d');
+      const BS = 112, R = 21.5;
+      let dpr = Math.min(3, window.devicePixelRatio || 1);
+      cv.width = cv.height = BS * dpr;
+      const B = {st: 'idle', s: 0, sv: 0, dx: 0, dy: -1, bob: 0, bv: 0, sq: 0, sqv: 0, rest: 1, blinkAt: 2.5, blink: 0, flash: 0, rings: [], ringAt: 0, px: null, py: null};
+      Object.assign(B, EYES.idle);
+      let t = 0, last = 0, raf = 0, dead = false;
+      function step(dt) {
+        const r = host.getBoundingClientRect(), z = Math.max(.3, r.width / 56);
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        let sp = 0;
+        if (B.px != null && dt > 0) {
+          const vx = (x - B.px) / dt / z, vy = (y - B.py) / dt / z; sp = Math.hypot(vx, vy);
+          if (sp > 40) { const a = 1 - Math.exp(-dt * 10); B.dx += (vx / sp - B.dx) * a; B.dy += (vy / sp - B.dy) * a; const l = Math.hypot(B.dx, B.dy) || 1; B.dx /= l; B.dy /= l; }
+        }
+        B.px = x; B.py = y;
+        const tg = Math.min(.42, sp / 1400);
+        B.sv += (-(B.s - tg) * 150 - B.sv * 11) * dt; B.s += B.sv * dt;
+        B.bv += (-B.bob * 140 - B.bv * 11) * dt; B.bob += B.bv * dt;
+        B.sqv += (-B.sq * 170 - B.sqv * 9) * dt; B.sq += B.sqv * dt;
+        const T = EYES[B.st] || EYES.idle, f = 1 - Math.exp(-dt * 6);
+        for (const k in T) B[k] += (T[k] - B[k]) * f;
+        B.rest += ((sp > 50 ? 0 : 1) - B.rest) * (1 - Math.exp(-dt * 3));
+        B.flash = Math.max(0, B.flash - dt * 1.6);
+        if (t > B.blinkAt) { B.blink = 1; B.blinkAt = t + 3 + Math.random() * 4; }
+        if (B.blink > 0) B.blink = Math.max(0, B.blink - dt / .18);
+        if (B.st === 'listen' && t > B.ringAt) { B.rings.push(0); B.ringAt = t + 1.3; }
+        B.rings = B.rings.map(q => q + dt / 2.2).filter(q => q < 1);
+      }
+      function draw() {
+        const still = ctx.reduced;
+        c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, BS, BS);
+        const fy = still ? 0 : Math.sin(t * .9) * 1.8 * B.rest + B.bob, fx = still ? 0 : Math.sin(t * .47) * .8 * B.rest;
+        c.translate(BS / 2 + fx, BS / 2 + fy);
+        // listening: slow rings spread from the drop, as on water
+        for (const q of B.rings) { c.beginPath(); c.arc(0, 0, R + 4 + q * 26, 0, 6.283); c.strokeStyle = `rgba(239,226,174,${.32 * (1 - q) * (1 - q)})`; c.lineWidth = 1.2; c.stroke(); }
+        // the light it casts below itself
+        const gy = R + 10 - fy * .4, fg = c.createRadialGradient(0, gy, 0, 0, gy, R);
+        fg.addColorStop(0, `rgba(242,228,170,${.16 * B.rest + .05 + B.flash * .2})`); fg.addColorStop(1, 'rgba(242,228,170,0)');
+        c.save(); c.translate(0, gy); c.scale(1, .24); c.beginPath(); c.arc(0, 0, R * .95, 0, 6.283); c.fillStyle = fg; c.fill(); c.restore();
+        // shape: a drop that stretches along its travel and squashes when it lands
+        const s = B.s, dx = B.dx, dy = B.dy, hang = B.hang * (.6 + .4 * Math.sin(t * 1.4)), N = 44, P = [];
+        const sq = B.sq;
+        for (let i = 0; i < N; i++) {
+          const th = i / N * 6.28318;
+          const rr = R * (1 + B.wob * (.6 * Math.sin(3 * th + t * 2.1) + .4 * Math.sin(5 * th - t * 1.7)) + .012 * Math.sin(2 * th + t * .8));
+          let x = Math.cos(th) * rr * (1 + sq * .5), y = Math.sin(th) * rr * (1 - sq * .5);
+          if (y > 0) { y *= 1 - .07 * B.rest; x *= 1 + .05 * B.rest * (y / R); }
+          if (y < 0) { x *= 1 - .08 * hang * (-y / R); y *= 1 + .06 * hang; }
+          let A = x * dx + y * dy, Bb = -x * dy + y * dx; const k2 = 1 + s;
+          A *= k2; Bb /= Math.sqrt(Math.max(.55, k2));
+          if (A < 0 && s > 0) { const u = -A / (R * k2); A -= s * R * 1.2 * Math.pow(u, 3); Bb *= 1 - s * .7 * u * u; }
+          P.push([A * dx - Bb * dy, A * dy + Bb * dx]);
+        }
+        c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+        for (let i = 0; i < N; i++) {
+          const p0 = P[(i + N - 1) % N], p1 = P[i], p2 = P[(i + 1) % N], p3 = P[(i + 2) % N];
+          c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+        }
+        c.closePath();
+        const cool = B.cool;
+        const g = c.createRadialGradient(-R * .35, -R * .45, 1, 0, 0, R * 1.3);
+        g.addColorStop(0, 'rgba(236,250,240,.98)');
+        g.addColorStop(.4, cool > .5 ? 'rgba(170,212,222,.96)' : 'rgba(178,222,200,.96)');
+        g.addColorStop(.8, cool > .5 ? 'rgba(84,138,150,.94)' : 'rgba(88,150,128,.94)');
+        g.addColorStop(1, 'rgba(38,86,74,.94)');
+        c.fillStyle = g; c.fill();
+        c.save(); c.clip();
+        // light gathers inside: warm pollen when it listens, mist when it thinks (and slowly circles)
+        const orbit = still ? 0 : t * 1.1;
+        const lx = R * (.08 + .3 * hang * Math.cos(orbit)), ly = R * (.6 - .5 * hang * (.5 + .5 * Math.sin(orbit)));
+        const g2 = c.createRadialGradient(lx, ly, 0, lx, ly, R * .85);
+        const gl = Math.min(1, B.glow + B.flash * .5);
+        g2.addColorStop(0, cool > .5 ? `rgba(200,232,244,${.6 * gl + .2})` : `rgba(252,236,176,${.75 * gl + .15})`);
+        g2.addColorStop(.55, cool > .5 ? 'rgba(170,210,226,.2)' : 'rgba(240,224,160,.26)'); g2.addColorStop(1, 'rgba(240,226,166,0)');
+        c.fillStyle = g2; c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+        // fine caustic threads refracted inside
+        c.strokeStyle = 'rgba(250,255,240,.2)'; c.lineWidth = .9;
+        for (let q = 0; q < 3; q++) {
+          const o = (still ? 2 : t) * (.3 + q * .17) + q * 2.1;
+          c.beginPath(); c.moveTo(-R, R * (.1 + .25 * Math.sin(o)));
+          c.quadraticCurveTo(0, R * (.45 * Math.cos(o * 1.3) + .05 * q), R, R * (.2 + .2 * Math.sin(o * .8 + 1))); c.stroke();
+        }
+        c.restore();
+        const lg = c.createLinearGradient(0, -R, 0, R);
+        lg.addColorStop(0, 'rgba(246,255,249,.8)'); lg.addColorStop(.5, 'rgba(246,255,249,.1)'); lg.addColorStop(1, 'rgba(250,238,190,.4)');
+        c.strokeStyle = lg; c.lineWidth = 1.1; c.stroke();
+        c.save(); c.translate(-R * .42 + dx * s * R * .3, -R * .44 + dy * s * R * .3); c.rotate(-.75);
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(0, 0, R * .2, R * .1, 0, 0, 6.283); c.fill(); c.restore();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-R * .1, -R * .68, 1.3, 0, 6.283); c.fill();
+        // eyes: two short slanted strokes; they look where it goes
+        const ex = B.lx + dx * s * R * .35, ey = -R * .02 + B.ly + dy * s * R * .35 + hang * 1.4;
+        const bl = B.blink > 0 ? Math.max(.08, Math.abs(1 - 2 * B.blink)) : 1, open = Math.max(.08, B.open * bl), sep = R * .36;
+        c.fillStyle = '#0b2620'; c.strokeStyle = '#0b2620'; c.lineCap = 'round';
+        for (let sd = -1; sd <= 1; sd += 2) {
+          const cx = ex + sd * sep;
+          if (B.happy < .98) {
+            c.save(); c.globalAlpha = 1 - B.happy; c.translate(cx, ey); c.rotate(sd * .13);
+            const w = 5 * B.eyeS; let h = Math.max(w * .5, 11.5 * B.eyeS * open); if (open < .3) h = 2.2;
+            c.beginPath(); if (c.roundRect) c.roundRect(-w / 2, -h / 2, w, h, w / 2); else c.rect(-w / 2, -h / 2, w, h); c.fill(); c.restore();
+          }
+          if (B.happy > .02) { c.save(); c.globalAlpha = B.happy; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, ey + 2.6, 3.5, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); c.restore(); }
+        }
+      }
+      function loop(now) {
+        raf = 0; if (dead) return;
+        const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt;
+        if (!document.hidden) { step(dt); draw(); }
+        if (!ctx.reduced) raf = requestAnimationFrame(loop);
+      }
+      const kick = () => { if (!raf && !dead) { last = 0; raf = requestAnimationFrame(loop); } };
+      let once = 0;
+      kick();
+      return {
+        set(state) {
+          if (state === 'settle') { B.sqv += 4; B.flash = .6; }
+          else if (state === 'nod') { B.bv += 34; B.flash = 1; clearTimeout(once); const keep = B.st; B.happy = 1; once = setTimeout(() => { if (B.st === keep) B.happy = (EYES[keep] || EYES.idle).happy; }, 420); }
+          else if (state !== 'travel' && EYES[state]) { B.st = state; if (state !== 'listen') B.rings = B.rings.filter(q => q < .6); }
+          if (ctx.reduced) { Object.assign(B, EYES[B.st] || EYES.idle); B.s = 0; B.sq = 0; draw(); } else kick();
+        },
+        destroy() { dead = true; clearTimeout(once); if (raf) cancelAnimationFrame(raf); wrap.remove(); }
+      };
+    }
+  };
+
+  /* ---------------- motion: drift and settle like a leaf on water ---------------- */
+  const cur = el => { const cs = getComputedStyle(el); return {t: cs.transform === 'none' ? 'none' : cs.transform, o: +cs.opacity}; };
+  const stop = els => els.forEach(e => e && e.getAnimations().forEach(a => a.cancel()));
+  const done = a => a && a.finished ? a.finished.catch(() => {}) : Promise.resolve();
+  const motion = {
+    // closing: the row folds quickly into its quiet form, then bobs once and comes to rest; the drop fills
+    settle(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.defaults.settle.call(c, el, from);
+      el.style.overflow = 'hidden';
+      const dy = from ? from.y - to.y : 0, h0 = (from ? from.h : to.h) + 'px', h1 = to.h + 'px';
+      const a = el.animate([
+        {height: h0, transform: `translateY(${dy}px)`, opacity: .5},
+        {height: h1, transform: 'translateY(2.5px)', opacity: 1, offset: .5},
+        {height: h1, transform: 'translateY(-.6px)', offset: .78},
+        {height: h1, transform: 'none', opacity: 1}], {duration: c.dur('quick') * 2.3, easing: 'cubic-bezier(.25,.7,.3,1)'});
+      const dot = el.querySelector('.o-mark-dot');
+      if (dot) dot.animate([{transform: 'scale(.3)', opacity: .3}, {transform: 'scale(1.18)', opacity: 1, offset: .45}, {transform: 'scale(1)', opacity: 1}],
+        {duration: c.dur('quick') * 2, easing: c.ease('move')});
+      return done(a).then(() => { el.style.overflow = ''; });
+    },
+    // a stack opens: the things drift out from under the title like leaves, slightly turned, then lie flat
+    spread(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
+      stop([body, ...kids]);
+      body.style.height = 'auto';
+      const h1 = body.offsetHeight, tr = c.rel(title), d = c.dur('stack');
+      if (c.reduced) { kids.forEach(k => k.animate([{opacity: 0}, {opacity: 1}], {duration: d})); return Promise.resolve(); }
+      body.style.overflow = 'visible';
+      const a = body.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: d, easing: c.ease('move')});
+      kids.forEach((k, i) => {
+        const r = c.rel(k);
+        const from = now[i].t !== 'none' && now[i].o < .99 ? now[i] : {t: `translate(6px,${tr.y + 8 - r.y}px) rotate(${i % 2 ? .9 : -.9}deg) scale(.95)`, o: 0};
+        k.animate([{transform: from.t, opacity: from.o}, {opacity: 1, offset: .5}, {transform: 'none', opacity: 1}],
+          {duration: d * 1.15, delay: Math.min(i, 5) * 38, easing: c.ease('move'), fill: 'backwards'});
+      });
+      return done(a).then(() => { body.style.height = ''; body.style.overflow = ''; });
+    },
+    // a stack closes: the things drift back under the title and the body folds away
+    gather(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
+      stop([body, ...kids]);
+      const tr = c.rel(title), d = c.dur('stack');
+      if (c.reduced) return done(body.animate([{opacity: 1}, {opacity: 0}], {duration: d, fill: 'forwards'}));
+      body.style.overflow = 'visible';
+      const n = kids.length;
+      kids.forEach((k, i) => {
+        const r = c.rel(k), at = `translate(4px,${tr.y + 8 - r.y}px) rotate(${i % 2 ? .7 : -.7}deg)`;
+        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: at + ' scale(.95)', opacity: .2, offset: .72}, {transform: at + ' scale(.92)', opacity: 0}],
+          {duration: d, delay: Math.min(n - 1 - i, 5) * 26, easing: c.ease('move'), fill: 'forwards'});
+      });
+      return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: d + Math.min(n - 1, 5) * 26, easing: c.ease('move'), fill: 'forwards'}));
+    },
+    // a new thing falls from the bot like a drop, touches the water, dips and rests
+    land(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.defaults.land.call(c, el, from);
+      const fx = from ? from.x + from.w / 2 - (to.x + to.w / 2) : 0, fy = from ? from.y + from.h / 2 - (to.y + to.h / 2) : -12;
+      return done(el.animate([
+        {transform: `translate(${fx}px,${fy}px) scale(.3)`, opacity: 0},
+        {transform: 'translate(0,0) scale(1)', opacity: 1, offset: .58},
+        {transform: 'translateY(3px) scale(1.01,.985)', offset: .76},
+        {transform: 'none', opacity: 1}], {duration: c.dur('travel') * .95, easing: c.ease('move')}));
+    },
+    // each word: a small swell of light in the water (the light follows the words)
+    word(el) {
+      const bg = CH.get(this.root); if (bg) bg.pulse(.32);
+      return this.defaults.word.call(this, el);
+    },
+    // a whole block of meaning: the line draws under it and the water lights up in its colour beneath
+    highlight(block) {
+      const bg = CH.get(this.root);
+      if (bg) { const r = this.rel(block); bg.pulse(.7, {x: r.x + r.w / 2, y: r.y + r.h}, getComputedStyle(block).getPropertyValue('--o-c')); }
+      return this.defaults.highlight.call(this, block);
+    }
+  };
+
+  OLI.theme({id: 'sakin', name: 'Sakin', tokens, css, background, bot, motion, words: {}});
+})();
+
+</script>
+<script>/* themes/sicak.js */
+/* Offload İskelet — theme "Sıcak".
+   Feeling: warm evening light in a room. The lamp is on, the low sun comes through a window and lies on the
+   wall above you; a little dust turns slowly in the beam. Someone is holding your things, and they are glad to.
+   The current clear system, made a little happy: a warm dusk base (warm where the light falls, a soft violet in
+   the shadows, never brown mud), sand, peach, sage, butter and soft blue as the living colours of things and their
+   groups, soft rounded type with real weight contrast, generous friendly proportions.
+   Texture lives only in the background (the beam, the dust, a fine quiet grain). Surfaces stay clean.
+   Colour always rides with a second carrier: a name, a count, a shape. */
+(function () {
+  'use strict';
+  if (!window.OLI || !OLI.theme) return;
+
+  const ID = 'sicak';
+  const ROUND = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+
+  const tokens = {
+    // colour: a warm dusk, cream text, pastel tags with a little more life than the default
+    ink: '#191416', fg: '#f7eee4', 'fg-2': 'rgba(247,238,228,.76)', 'fg-3': 'rgba(247,238,228,.56)', 'fg-4': 'rgba(247,238,228,.4)',
+    surface: 'rgba(255,236,222,.07)', 'surface-2': '#2a2025', 'surface-3': '#3a2d32',
+    line: 'rgba(255,236,222,.08)', 'line-2': 'rgba(255,236,222,.17)', scrim: 'rgba(22,14,16,.42)', accent: '#fbe7c6',
+    'tag-sand': '#e2c9a0', 'tag-peach': '#f0ab8e', 'tag-sage': '#a9cf9f', 'tag-butter': '#f1d98a', 'tag-sky': '#9fc0ea', 'tag-lilac': '#c4b0e6',
+    // type: soft rounded, heavy display against a calm body
+    'font-ui': ROUND, 'font-display': ROUND, 'font-lyric': ROUND,
+    'fs-micro': '11.5px', 'fs-small': '13.5px', 'fs-body': '15.5px', 'fs-title': '17.5px', 'fs-lead': '20.5px', 'fs-display': '33px', 'fs-lyric': '30px', 'fs-lyric-old': '20.5px',
+    'fw-body': '480', 'fw-strong': '640', 'fw-display': '780', 'lh-body': '1.42', 'lh-tight': '1.12', 'track-display': '-.022em',
+    // space, edges, depth: generous and round
+    u: '4px', gutter: '20px', 'r-thing': '17px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '24px', 'r-join': '5px', 'r-ctl': '999px',
+    blur: '18px',
+    'depth-1': 'inset 0 1px 0 rgba(255,240,225,.06), 0 0 0 1px rgba(255,236,222,.045), 0 10px 22px -14px rgba(8,3,6,.75)',
+    'depth-2': 'inset 0 1px 0 rgba(255,240,225,.07), 0 0 0 1px rgba(255,236,222,.06), 0 34px 70px -24px rgba(6,2,4,.8)',
+    'depth-3': '0 14px 30px -12px rgba(6,2,4,.6)',
+    'hl-h': '.11em',
+    // motion: unhurried and soft, with one small warm bounce where something lands
+    'd-quick': '260ms', 'd-pop': '360ms', 'd-stack': '400ms', 'd-travel': '660ms', 'd-word': '230ms', 'd-think': '1600ms',
+    'e-move': 'cubic-bezier(.3,.75,.2,1)', 'e-enter': 'cubic-bezier(.22,.85,.25,1)', 'e-exit': 'cubic-bezier(.5,0,.75,.3)', 'e-spring': 'cubic-bezier(.34,1.5,.55,1)',
+    'bot-size': '56px'
+  };
+
+  // a stack shows the colours of what it holds as a small pile of marks; CSS reads them from the children
+  const TAGS = ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'];
+  const pile = [1, 2, 3].map(n => TAGS.map(c =>
+    `.o-stack:has(>.o-stack-body>.o-stack-inner>:nth-child(${n} of [style*="--o-c"])[style*="tag-${c}"]){--sk-c${n}:var(--o-tag-${c});--sk-r${n}:var(--sk-ring)}`).join('\n')).join('\n');
+
+  const css = `
+&{--sk-r1:transparent;--sk-r2:transparent;--sk-r3:transparent;--sk-plate:rgba(255,236,222,.075);--sk-plate-2:rgba(255,236,222,.045);--sk-ring:#231b1d;--sk-c1:transparent;--sk-c2:transparent;--sk-c3:transparent}
+/* ---------- overview ---------- */
+.o-date{font-weight:650;letter-spacing:.01em;color:var(--o-fg-3)}
+.o-sentence{text-shadow:0 2px 24px rgba(20,10,12,.35)}
+.o-sub{color:var(--o-fg-2)}
+.o-label{text-transform:none;letter-spacing:.01em;font-size:var(--o-fs-small);font-weight:700;color:var(--o-fg-3);padding-left:4px}
+.o-past-line{color:var(--o-fg-3);font-weight:560}
+
+/* ---------- the shape of the day ---------- */
+.o-shape-line{color:var(--o-fg-2)}
+.o-shape-time{font-weight:720;color:var(--o-fg)}
+.o-rail-row::before{background:rgba(255,236,222,.14);width:2px;border-radius:1px}
+.o-rail-row::after{background:var(--o-ink);box-shadow:inset 0 0 0 2px rgba(255,236,222,.22)}
+.o-rail-row.is-fixed::after{background:var(--o-tag-sand);box-shadow:none}
+.o-rail-row.is-now::after{background:var(--o-accent);box-shadow:0 0 0 4px rgba(251,231,198,.13),0 0 14px 2px rgba(251,215,160,.35)}
+.o-rail-row.is-free .o-rail-text{color:var(--o-tag-sage)}
+
+/* ---------- a thing: a soft raised plate; its own colour glows in from the mark like light ---------- */
+.o-thing{min-height:50px;background:
+  radial-gradient(170px 80px at 0 50%,color-mix(in oklab,var(--o-c) 25%,transparent),transparent 74%),
+  linear-gradient(180deg,rgba(255,238,224,.082),rgba(255,236,222,.056))}
+.o-thing-body{padding-top:13px;padding-bottom:13px}
+.o-thing-title{font-weight:640}
+.o-thing-meta{color:var(--o-fg-3)}
+.o-mark .o-mark-dot{width:17px;height:17px;background:color-mix(in oklab,var(--o-c) 16%,transparent);box-shadow:inset 0 0 0 2px var(--o-c)}
+.o-share .o-thing-title{font-weight:680;letter-spacing:-.005em}
+.o-share .o-thing-meta{color:var(--o-fg-2)}
+/* a deadline that has passed: no alarm, only an honest warm line */
+.o-thing.is-passed .o-thing-meta{color:color-mix(in oklab,var(--o-tag-butter) 55%,var(--o-fg-2))}
+/* quiet (no date, kept in today): held loosely, an outline instead of a plate */
+.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,236,222,.13)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2);font-weight:560}
+.o-thing.is-quiet .o-mark-dot{background:transparent;box-shadow:inset 0 0 0 1.75px color-mix(in oklab,var(--o-c) 60%,transparent)}
+@media (hover:hover){
+  .o-mark:hover .o-mark-dot{background:color-mix(in oklab,var(--o-c) 32%,transparent)}
+  .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name,.o-pinned-head:hover .o-pinned-title{color:#fffaf3}
+  .o-menu-part:hover:not(:disabled):not(.is-chosen){background:#43373a}
+  .o-ctl:hover{background:rgba(255,236,222,.12)}}
+
+/* ---------- the pinned work: the biggest plate, lit by its own colour ---------- */
+.o-pinned{background:
+  radial-gradient(260px 120px at 8% 0,color-mix(in oklab,var(--o-c) 17%,transparent),transparent 75%),
+  linear-gradient(180deg,rgba(255,238,224,.09),rgba(255,236,222,.055));box-shadow:var(--o-depth-1),0 18px 34px -22px rgba(8,3,6,.8)}
+.o-pinned-head{padding-top:16px}
+.o-pinned-title{color:var(--o-fg);font-weight:700}
+.o-pinned-meta{color:var(--o-fg-3);font-weight:560}
+.o-band{height:6px;gap:3px}
+.o-band-cell{border-radius:3px;background:rgba(255,236,222,.12)}
+.o-band-cell.is-today{background:rgba(255,236,222,.16);box-shadow:0 0 0 1.5px var(--o-fg-2)}
+.o-pinned .o-share{background:transparent;box-shadow:none}
+.o-pinned .o-share::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:rgba(255,236,222,.07)}
+
+/* ---------- the four quiet forms, each its own silhouette ---------- */
+/* done: a flat settled plate, its mark filled, a small check */
+.o-done{min-height:44px;background:color-mix(in oklab,var(--o-c) 7%,rgba(255,236,222,.025));color:var(--o-fg-3)}
+.o-done>.o-mark-dot{position:relative;width:17px;height:17px;margin:0 15px 0 14px;background:var(--o-c);opacity:.82}
+.o-done>.o-mark-dot::after{content:"";position:absolute;left:5.5px;top:3.6px;width:4px;height:7.5px;border:solid var(--sk-ring);border-width:0 2px 2px 0;transform:rotate(42deg);border-radius:0 0 1px 0}
+.o-done .o-done-title{font-weight:540}
+.o-done .o-done-note{color:var(--o-fg-3)}
+/* a closed share: today's part is done, the work goes on, so the mark is half full */
+.o-done.is-share>.o-mark-dot{background:linear-gradient(90deg,var(--o-c) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--o-c);opacity:.9}
+.o-done.is-share>.o-mark-dot::after{display:none}
+.o-done.is-share .o-done-note{color:var(--o-fg-2)}
+/* dropped: no plate at all, a soft dash, the name let go */
+.o-dropped{min-height:40px;background:transparent}
+.o-dropped>.o-mark-dot{width:13px;height:2.5px;margin:0 17px 0 16px;border-radius:2px;background:rgba(255,236,222,.3)}
+.o-dropped .o-done-title{color:var(--o-fg-3);font-weight:460}
+.o-dropped .o-done-note{color:var(--o-fg-3);font-style:italic;font-weight:460}
+.o-pinned .o-done{background:transparent}
+
+/* ---------- the stack: a plate with paper-thin plates under it and a little pile of the colours inside ---------- */
+.o-stack-title{--sk-dots:radial-gradient(circle at 23px 50%,var(--sk-c1) 0 5px,var(--sk-r1) 5px 7px,transparent 7.5px),
+    radial-gradient(circle at 31px 50%,var(--sk-c2) 0 5px,var(--sk-r2) 5px 7px,transparent 7.5px),
+    radial-gradient(circle at 39px 50%,var(--sk-c3) 0 5px,var(--sk-r3) 5px 7px,transparent 7.5px);min-height:56px;padding-left:56px;
+  background:
+    var(--sk-dots),
+    linear-gradient(180deg,rgba(255,238,224,.082),rgba(255,236,222,.056));
+  box-shadow:0 8px 0 -4px var(--sk-plate),0 15px 0 -9px var(--sk-plate-2),var(--o-depth-1);
+  transition:box-shadow var(--o-d-stack) var(--o-e-move),background-color var(--o-d-quick)}
+.o-stack[data-n="2"] .o-stack-title{box-shadow:0 8px 0 -4px var(--sk-plate),0 0 0 0 transparent,var(--o-depth-1)}
+.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--o-depth-1)}
+.o-stack.is-open:not(.is-gathering) .o-stack-title{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--o-depth-1)}
+.o-stack:not(.is-open){margin-bottom:8px}
+.o-stack-name{font-weight:700}
+.o-stack-count{color:var(--o-fg-2);font-weight:600}
+.o-stack-hint{color:var(--o-fg-3)}
+.o-stack-inner{padding-left:10px;gap:calc(var(--o-u) * 2)}
+.o-stack-shape{padding-left:6px}
+.o-stack-shape b{color:var(--o-fg)}
+/* Teslimler: dates that matter, a warmer plate washed with butter light from the right */
+.o-stack-due>.o-stack-title{background:
+    var(--sk-dots),
+    radial-gradient(180px 80px at 100% 0,rgba(241,217,138,.13),transparent 75%),
+    linear-gradient(180deg,rgba(255,238,224,.09),rgba(255,236,222,.06))}
+.o-stack-due .o-stack-count{color:var(--o-tag-butter)}
+/* Bekleyenler: things without a date are held loosely: an outline, the plate under it an outline too */
+.o-stack-wait>.o-stack-title{--sk-ring:#1d1619;background:var(--sk-dots);box-shadow:inset 0 0 0 1.25px rgba(255,236,222,.14)}
+.o-stack-wait:not(.is-open)>.o-stack-title::after{content:"";position:absolute;left:5px;right:5px;bottom:-5px;height:12px;border:1.25px solid rgba(255,236,222,.09);border-top:0;border-radius:0 0 15px 15px;pointer-events:none}
+.o-stack-wait[data-n="1"]>.o-stack-title::after,.o-stack-wait[data-n="0"]>.o-stack-title::after{display:none}
+.o-stack-wait .o-stack-name{font-weight:620;color:var(--o-fg-2)}
+.o-stack-wait .o-stack-count{color:var(--o-fg-3)}
+${pile}
+
+/* ---------- the opened thing ---------- */
+.o-pop-card{background:
+  radial-gradient(360px 190px at 0 0,color-mix(in oklab,var(--o-c) 19%,transparent),transparent 72%),
+  linear-gradient(180deg,#2e2328,#261e23)}
+.o-pop-close{color:var(--o-fg-3);background:rgba(255,236,222,.06)}
+.o-pop-kind{color:var(--o-fg-3);font-weight:650}
+.o-pop-kind::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--o-c);vertical-align:.02em}
+.o-pop-title{font-weight:780}
+.o-explain-label{color:var(--o-fg-3);font-weight:560}
+.o-explain-text{color:var(--o-fg-2)}
+.o-sharebar{gap:4px}
+.o-sharebar-cell>i{height:28px;border-radius:10px;background:rgba(255,236,222,.07)}
+.o-sharebar-cell.is-done>i{background:var(--o-c)}
+.o-sharebar-cell.is-done>i>em{color:#2a1f20}
+.o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--o-c) 80%,#fff)}
+.o-sharebar-cell.is-today>i>em{color:var(--o-fg)}
+.o-sharebar-cell>u{font-weight:620}
+.o-sharebar-end>i{width:2px;border-radius:1px;background:var(--o-fg-3)}
+.o-steps-label{font-weight:620}
+.o-step .o-mark-dot{width:17px;height:17px;box-shadow:inset 0 0 0 2px var(--o-c);background:color-mix(in oklab,var(--o-c) 12%,transparent)}
+.o-step.is-done .o-mark-dot{background:var(--o-c);box-shadow:none}
+.o-step-title{font-weight:620}
+
+/* the bot beside the thing, its line and the menu bubble */
+.o-say{font-weight:680;letter-spacing:-.005em}
+.o-say.is-float{font-weight:640;text-shadow:0 1px 14px rgba(20,10,12,.9),0 0 3px rgba(20,10,12,.6)}
+/* the menu: one warm bubble, parts as wide as the bot's column, flat joins inside */
+.o-menu{max-width:320px;gap:2px;filter:drop-shadow(0 14px 26px rgba(8,3,6,.42))}
+.o-menu-part{min-height:52px;padding:0 20px;font-size:var(--o-fs-body);font-weight:660;background:linear-gradient(180deg,#403237,#3a2d32);box-shadow:inset 0 1px 0 rgba(255,240,225,.05)}
+.o-menu>:first-child{border-top-left-radius:8px}
+.o-menu-head{min-height:40px;background:#2b2126;box-shadow:inset 0 0 0 1.25px #413338;color:var(--o-fg-2);font-weight:600}
+.o-menu-part.is-chosen{background:var(--o-accent);color:#2a1f20;box-shadow:0 6px 18px -6px rgba(251,215,160,.35)}
+.o-menu-or{color:var(--o-fg-3);font-weight:560}
+/* the past pop */
+.o-past-range{font-weight:560}
+.o-past-card .o-stack-title{--sk-ring:#2e2426;background:var(--sk-dots),rgba(255,236,222,.06)}
+.o-past-more{font-weight:620}
+
+/* ---------- the stage ---------- */
+.o-listen-hint{color:var(--o-fg-3)}
+.o-lyric-line{font-weight:740;letter-spacing:-.012em}
+.o-lyric-line.is-current{letter-spacing:-.018em}
+/* caught meaning: a soft pastel light behind the block that closes, round, on every line */
+.o-block{padding:0 .12em;margin:0 -.12em;border-radius:.34em;
+  background:linear-gradient(180deg,transparent 34%,color-mix(in oklab,var(--o-c,var(--o-fg)) 16%,transparent) 58%,color-mix(in oklab,var(--o-c,var(--o-fg)) 38%,transparent)) 0 0/0% 100% no-repeat}
+.o-block.is-caught{background-size:100% 100%}
+.o-ex-said .o-block{background-size:100% 100%}
+.o-stage .o-stage-say{font-weight:640}
+.o-heard-row{min-height:54px;background:
+  radial-gradient(110px 60px at 0 50%,color-mix(in oklab,var(--o-c) 15%,transparent),transparent 72%),
+  linear-gradient(180deg,rgba(255,238,224,.082),rgba(255,236,222,.056));box-shadow:var(--o-depth-1);font-weight:640}
+.o-heard-row>.o-mark-dot{width:15px;height:15px;background:var(--o-c);box-shadow:none}
+.o-heard-where{color:var(--o-fg-2)}
+.o-ex .o-heard-row{background:none;box-shadow:none}
+.o-ex .o-heard-row>.o-mark-dot{width:10px;height:10px}
+.o-ex-day{text-transform:none;letter-spacing:.01em;font-size:var(--o-fs-small);font-weight:700}
+.o-ctl{width:46px;height:46px;background:rgba(255,236,222,.08);box-shadow:inset 0 0 0 1px rgba(255,236,222,.08);color:var(--o-fg-2)}
+.o-ctl svg{width:19px;height:19px;stroke-width:1.8}
+.o-ctl.is-on{background:color-mix(in oklab,var(--o-tag-butter) 26%,#2d2426);color:var(--o-fg)}
+
+/* ---------- the bot: a small warm bun of evening light ---------- */
+.sk-bot{position:absolute;inset:0;display:block;overflow:visible;--lx:0px;--ly:0px}
+.sk-bot svg{display:block;width:100%;height:100%;overflow:visible}
+.sk-bot .bob{animation:sicak-bob 5.6s ease-in-out infinite;transform-box:view-box;transform-origin:28px 48px}
+.sk-bot .lean{transform-box:view-box;transform-origin:28px 50px;transition:transform .6s var(--o-e-move)}
+.sk-bot .sq{transform-box:view-box;transform-origin:28px 50px}
+.sk-bot .halo{fill:url(#sicak-halo);transform-box:view-box;transform-origin:28px 30px;transform:scale(.7);opacity:.45;transition:opacity .6s,transform .7s var(--o-e-move)}
+.sk-bot .body{fill:url(#sicak-body)}
+.sk-bot .rim{fill:none;stroke:rgba(255,250,236,.55);stroke-width:1.2;stroke-linecap:round}
+.sk-bot .cheek{fill:#f19a86;opacity:.3;transition:opacity .4s}
+.sk-bot .face{transform:translate(var(--lx),var(--ly));transition:transform .5s var(--o-e-move)}
+.sk-bot .eyes{transform-box:view-box;transform-origin:28px 26px;animation:sicak-blink 6.4s infinite}
+.sk-bot .eye{fill:#2e1f1f;transform-box:fill-box;transform-origin:center;transition:transform .35s var(--o-e-spring),opacity .2s}
+.sk-bot .glint{fill:#fffaf0;opacity:.9}
+.sk-bot .happy{fill:none;stroke:#2e1f1f;stroke-width:2.3;stroke-linecap:round;opacity:0;transition:opacity .16s}
+.sk-bot .mouth{fill:none;stroke:#3a2524;stroke-width:1.7;stroke-linecap:round;transition:opacity .25s}
+.sk-bot .talk{fill:#3a2524;opacity:0;transform-box:fill-box;transform-origin:center}
+.sk-bot .mote{fill:#fff3d6;opacity:0;transition:opacity .4s}
+/* listen: leans in, eyes open a little, the halo warms and breathes */
+.sk-bot.is-listen .lean{transform:rotate(6deg)}
+.sk-bot.is-listen .eye{transform:scale(1.12,1.2)}
+.sk-bot.is-listen .halo{opacity:1;transform:scale(1);animation:sicak-breathe 2.6s ease-in-out infinite}
+.sk-bot.is-listen .bob{animation-duration:3.8s}
+/* think: eyes up to one side, the mouth rests, one mote of light circles it */
+.sk-bot.is-think{--lx:2.5px;--ly:-2.5px}
+.sk-bot.is-think .eye{transform:scale(.92,.7)}
+.sk-bot.is-think .mouth{opacity:.35}
+.sk-bot.is-think .lean{transform:rotate(-4deg)}
+.sk-bot.is-think .orbit{animation:sicak-orbit 1.6s linear infinite;transform-box:view-box;transform-origin:28px 28px}
+.sk-bot.is-think .mote{opacity:1}
+.sk-bot.is-think .halo{opacity:.7;transform:scale(.86)}
+/* speak: a small round mouth that moves, eyes soften */
+.sk-bot.is-speak .mouth{opacity:0}
+.sk-bot.is-speak .talk{opacity:1;animation:sicak-talk .46s ease-in-out infinite}
+.sk-bot.is-speak .eye{transform:scale(1,.9)}
+.sk-bot.is-speak .halo{opacity:.75;transform:scale(.9)}
+/* travel: it stretches into the move and looks where it goes */
+.sk-bot.is-travel .bob{animation:none}
+.sk-bot.is-travel .lean{transform:rotate(var(--sk-tilt,0deg));transition-duration:.25s}
+.sk-bot.is-travel .sq{transform:scale(.95,1.06)}
+.sk-bot.is-travel .sq,.sk-bot.is-settle .sq,.sk-bot.is-nod .sq{transition:transform .25s var(--o-e-move)}
+.sk-bot.is-settle .sq{animation:sicak-settle .5s var(--o-e-move)}
+/* nod: a small glad dip, eyes turn into soft arcs */
+.sk-bot.is-nod .bob{animation:sicak-nod .5s var(--o-e-move)}
+.sk-bot.is-nod .eye,.sk-bot.is-nod .glint{opacity:0}
+.sk-bot.is-nod .happy{opacity:1}
+.sk-bot.is-nod .cheek{opacity:.55}
+@keyframes sicak-bob{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes sicak-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
+@keyframes sicak-breathe{50%{transform:scale(1.13);opacity:.62}}
+@keyframes sicak-orbit{to{transform:rotate(360deg)}}
+@keyframes sicak-talk{0%,100%{transform:scale(1,.45)}50%{transform:scale(1,1)}}
+@keyframes sicak-settle{0%{transform:scale(1.08,.9)}55%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes sicak-nod{40%{transform:translateY(3px) rotate(2deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.sk-bot .bob,.sk-bot .eyes,.sk-bot.is-listen .halo,.sk-bot.is-think .orbit,.sk-bot.is-speak .talk{animation:none}}
+`;
+
+  /* ---------- the background: a room at dusk, low sun through a window ----------
+     A warm wall where the light falls and a violet shade below; four soft panes of window light lie on the wall
+     in the empty top; a shaft runs to them from the window off-screen, with dust turning slowly in it; a fine
+     quiet grain over all. The light is the app's mood: it brightens and leans in while you speak, stills and
+     breathes while it thinks, draws back while a thing is open, and where a thing settles a little dust lifts. */
+  const background = {
+    create(layer, ctx) {
+      const cv = layer.canvas, g = cv.getContext('2d');
+      let W = 390, H = 780, D = 1, grain = null, panes = null, PW = 0, PH = 0;
+      const hour = new Date().getHours();
+      const night = hour >= 21 || hour < 6 ? 1 : 0;           // late: the same room, a little dimmer and rosier
+      const L = {pk: 1, tpk: 1, k: 1, tk: 1, x: 0, tx: 0, y: 0, ty: 0, still: 0, tstill: 0, wind: 0, lean: 0, tlean: 0};
+      const motes = [], puffs = [], glows = [];
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // the beam geometry (in css px), recomputed on resize
+      let B = null;
+      function geometry() {
+        // panes centre on the upper right of the wall, in the empty top third
+        const cx = W * .66, cy = Math.min(H * .15, 140), pw = Math.min(W * .25, 120), ph = pw * 1.18;
+        // the window is off-screen at the upper left; the shaft runs from it to the panes
+        B = {cx, cy, pw, ph, sx: -W * .25, sy: -H * .16};
+      }
+      function makeGrain() {
+        const n = document.createElement('canvas'); n.width = n.height = 192;
+        const c = n.getContext('2d'), img = c.createImageData(192, 192);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = 120 + Math.random() * 135;
+          img.data[i] = v; img.data[i + 1] = v * .94; img.data[i + 2] = v * .88; img.data[i + 3] = Math.random() < .5 ? 0 : 11;
+        }
+        c.putImageData(img, 0, 0);
+        grain = n;
+      }
+      // the light itself (the shaft and the four panes) is softened once into an offscreen canvas at half
+      // resolution; shadow-blur gives soft edges everywhere, and each frame only draws the image with an alpha
+      const M = 80, S = .5;
+      function makePanes() {
+        PW = Math.ceil((W + M * 2) * S); PH = Math.ceil((H * .62 + M) * S);
+        panes = document.createElement('canvas'); panes.width = PW; panes.height = PH;
+        const c = panes.getContext('2d');
+        const soft = (blur, col, draw) => { c.save(); c.translate(-20000, 0); c.shadowOffsetX = 20000 * 1; c.shadowBlur = blur * S; c.shadowColor = col; c.fillStyle = '#000'; draw(); c.restore(); };
+        const X = x => (x + M) * S, Y = y => (y + M) * S;
+        // the shaft: from the window off-screen to the panes, widening, fading near the window
+        const a0 = shaftPt(0, 0), a1 = shaftPt(0, 1), b0 = shaftPt(1, -.08), b1 = shaftPt(1, 1.08);
+        soft(70, 'rgba(255,196,140,.34)', () => { c.beginPath(); c.moveTo(X(a0.x), Y(a0.y)); c.lineTo(X(b0.x), Y(b0.y)); c.lineTo(X(b1.x), Y(b1.y)); c.lineTo(X(a1.x), Y(a1.y)); c.closePath(); c.fill(); });
+        // the panes on the wall, slanted the way the low sun comes in
+        const gap = B.pw * .11, w = (B.pw - gap) / 2, h = (B.ph - gap) / 2;
+        soft(15, 'rgba(255,200,138,1)', () => {
+          c.translate(X(B.cx), Y(B.cy)); c.transform(1, .1, -.3, 1, 0, 0);
+          for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+            const x = (-B.pw / 2 + i * (w + gap)) * S, y = (-B.ph / 2 + j * (h + gap)) * S;
+            c.beginPath(); c.roundRect ? c.roundRect(x, y, w * S, h * S, 6 * S) : c.rect(x, y, w * S, h * S); c.fill();
+          }
+        });
+      }
+      // the wall and its grain at device resolution: one blit per frame
+      let room = null;
+      function makeRoom() {
+        room = document.createElement('canvas'); room.width = cv.width || Math.round(W * D); room.height = cv.height || Math.round(H * D);
+        const c = room.getContext('2d');
+        const bg = c.createLinearGradient(0, 0, 0, room.height);
+        bg.addColorStop(0, night ? '#271a22' : '#2c1b20'); bg.addColorStop(.3, '#22161c'); bg.addColorStop(.62, '#1a131b'); bg.addColorStop(1, '#14111b');
+        c.fillStyle = bg; c.fillRect(0, 0, room.width, room.height);
+        c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, room.width, room.height);
+      }
+      function seedMotes() {
+        motes.length = 0;
+        for (let i = 0; i < 46; i++) motes.push({u: rnd(), v: rnd(), z: .35 + rnd() * .65, ph: rnd() * 6.28, sp: .4 + rnd() * .6});
+      }
+      geometry(); makeGrain(); seedMotes();
+      // where along / across the shaft a point is: u along (0 window → 1 panes), v across (0..1)
+      function shaftPt(u, v, t) {
+        const ax = B.sx, ay = B.sy, bx = B.cx, by = B.cy;
+        const px = ax + (bx - ax) * u, py = ay + (by - ay) * u;
+        const nx = -(by - ay), ny = bx - ax, nl = Math.hypot(nx, ny);
+        const half = (14 + u * B.pw * .95) * (v - .5) * 2;
+        return {x: px + nx / nl * half, y: py + ny / nl * half};
+      }
+      let ready = false;
+      return {
+        resize(w, h, dpr) { W = w; H = h; D = dpr; geometry(); makePanes(); room = null; ready = true; },
+        event(type, d) {
+          if (type === 'listening') { L.tk = d.on ? 1.45 : 1; L.tlean = d.on ? 1 : 0; }
+          if (type === 'thinking') L.tstill = d.on ? 1 : 0;
+          if (type === 'pop') L.tk = d.open ? .62 : 1;
+          if (type === 'stage') { L.tpk = d.open ? .5 : 1; L.tx = d.open ? W * .06 : 0; L.ty = d.open ? -H * .05 : 0; L.tk = d.open ? 1.12 : 1; if (!d.open) { L.tlean = 0; L.tstill = 0; } }
+          if (type === 'scene' && d.to === 'home') { L.tk = 1; L.tpk = 1; L.tx = 0; L.ty = 0; }
+          if ((type === 'spread' || type === 'gather')) L.wind += type === 'spread' ? .9 : -.9;
+          if (type === 'settle' && d.x != null) {
+            if (glows.length < 5) glows.push({x: d.x, y: d.y, t: 0});
+            for (let i = 0; i < 7 && puffs.length < 40; i++) puffs.push({x: d.x - 30 + rnd() * 60, y: d.y + 6 - rnd() * 12, vx: (rnd() - .5) * 14, vy: -10 - rnd() * 16, t: 0, life: 1.6 + rnd() * 1.2, r: .7 + rnd() * .9});
+          }
+        },
+        frame(t, dt, p) {
+          if (!ready) { geometry(); makePanes(); ready = true; }
+          const still = ctx.reduced;
+          const k = still ? 1 : Math.min(1, dt * 1.8);
+          L.k += (L.tk - L.k) * k; L.pk += (L.tpk - L.pk) * k; L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k;
+          L.still += (L.tstill - L.still) * k; L.lean += (L.tlean - L.lean) * k;
+          L.wind *= still ? 0 : Math.max(0, 1 - dt * 1.4);
+          const dim = night ? .82 : 1;
+          g.setTransform(D, 0, 0, D, 0, 0);
+          // the room (warm wall above, a violet dusk shade below) with its fine grain, cached once per size
+          if (!room) makeRoom();
+          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(room, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
+          // a slow cloud passing the sun: the light breathes over ~23 s, gently
+          const cloud = still ? 1 : .9 + .1 * Math.sin(t * .27) * Math.sin(t * .11 + 1);
+          const think = 1 + L.still * .12 * Math.sin(t * 2.4);
+          const K = L.k * cloud * think * dim;
+          const home = layer.root.querySelector('.o-home'), sc = home ? Math.min(1, home.scrollTop / 520) : 0;
+          const px = (p.x / W - .5) * 6, cx = B.cx + L.x + px, cy = B.cy + L.y;
+          // the warm wash of the low sun around the panes
+          const wr = Math.max(W, H) * .62;
+          const wg = g.createRadialGradient(cx, cy, 0, cx, cy, wr);
+          wg.addColorStop(0, `rgba(255,178,126,${.15 * K})`); wg.addColorStop(.32, `rgba(240,150,128,${.065 * K})`); wg.addColorStop(1, 'rgba(190,130,160,0)');
+          g.fillStyle = wg; g.fillRect(0, 0, W, H);
+          const br = B.pw * 1.5, bl = g.createRadialGradient(cx, cy, 0, cx, cy, br);
+          bl.addColorStop(0, `rgba(255,190,128,${.1 * K})`); bl.addColorStop(1, 'rgba(255,190,128,0)');
+          g.fillStyle = bl; g.fillRect(cx - br, cy - br, br * 2, br * 2);
+          // the shaft from the window off-screen to the panes
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          if (panes) { g.globalAlpha = Math.min(1, .34 * K * L.pk * (1 - sc * .5)); g.drawImage(panes, -M + L.x + px, -M + L.y, PW / S, PH / S); g.globalAlpha = 1; }
+          // dust in the beam: slow, lit only where the light is
+          const sp = still ? 0 : (1 - L.still * .75) * (1 + L.lean * .6);
+          for (const m of motes) {
+            m.u += dt * sp * .006 * m.sp; m.v += dt * sp * (.004 * Math.sin(t * .3 + m.ph) + L.wind * .01);
+            if (m.u > 1.02) m.u -= 1; if (m.v > 1) m.v -= 1; if (m.v < 0) m.v += 1;
+            const q = shaftPt(m.u, m.v); q.x += L.x; q.y += L.y;
+            const wob = still ? 0 : Math.sin(t * .6 * m.sp + m.ph) * 3;
+            const edge = Math.sin(m.v * Math.PI), along = Math.min(1, m.u * 2.2) * (m.u > .92 ? (1.02 - m.u) * 10 : 1);
+            const tw = .6 + .4 * Math.sin(t * 1.3 * m.sp + m.ph * 2);
+            const al = .34 * edge * along * tw * m.z * Math.min(1.5, K);
+            if (al < .01) continue;
+            g.fillStyle = `rgba(255,236,206,${al})`;
+            g.beginPath(); g.arc(q.x + wob + px * m.z, q.y + wob * .4, .55 + m.z * 1.05, 0, 6.283); g.fill();
+          }
+          g.restore();
+          // where a thing settled: a soft warm glow, a little dust lifting
+          for (let i = glows.length - 1; i >= 0; i--) {
+            const o = glows[i]; o.t += still ? 1 : dt; const q = o.t / 1.3;
+            if (q >= 1) { glows.splice(i, 1); continue; }
+            const r = 40 + q * 60, gg = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, r);
+            gg.addColorStop(0, `rgba(255,214,170,${.09 * Math.sin(q * Math.PI)})`); gg.addColorStop(1, 'rgba(255,214,170,0)');
+            g.fillStyle = gg; g.fillRect(o.x - r, o.y - r, r * 2, r * 2);
+          }
+          for (let i = puffs.length - 1; i >= 0; i--) {
+            const m = puffs[i]; m.t += still ? m.life : dt;
+            if (m.t >= m.life) { puffs.splice(i, 1); continue; }
+            m.x += m.vx * dt; m.y += m.vy * dt; m.vy *= 1 - dt * .6; m.vx *= 1 - dt * .8;
+            const q = m.t / m.life;
+            g.fillStyle = `rgba(255,232,200,${.5 * Math.sin(Math.min(1, q * 4) * Math.PI / 2) * (1 - q)})`;
+            g.beginPath(); g.arc(m.x, m.y, m.r, 0, 6.283); g.fill();
+          }
+        },
+        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); motes.length = puffs.length = glows.length = 0; }
+      };
+    }
+  };
+
+  /* ---------- the bot ---------- */
+  const SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><defs>'
+    + '<radialGradient id="sicak-body" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#fff1cf"/><stop offset=".5" stop-color="#fbd3a4"/><stop offset="1" stop-color="#ec9f86"/></radialGradient>'
+    + '<radialGradient id="sicak-halo" cx="50%" cy="50%" r="50%"><stop offset=".45" stop-color="rgba(255,206,150,.34)"/><stop offset="1" stop-color="rgba(255,190,140,0)"/></radialGradient></defs>'
+    + '<circle class="halo" cx="28" cy="30" r="29"/>'
+    + '<g class="bob"><g class="lean"><g class="sq">'
+    + '<path class="body" d="M28 7.5c12.4 0 21.5 8.6 21.5 21 0 12-8.6 20.5-21.5 20.5S6.5 40.5 6.5 28.5C6.5 16.1 15.6 7.5 28 7.5z"/>'
+    + '<path class="rim" d="M14.5 17.5c2.6-3.7 6.6-6 11-6.6"/>'
+    + '<g class="face">'
+    + '<ellipse class="cheek" cx="15.6" cy="33.2" rx="3.6" ry="2.3"/><ellipse class="cheek" cx="40.4" cy="33.2" rx="3.6" ry="2.3"/>'
+    + '<g class="eyes"><ellipse class="eye" cx="21.4" cy="26.6" rx="2.7" ry="3.9"/><ellipse class="eye" cx="34.6" cy="26.6" rx="2.7" ry="3.9"/>'
+    + '<circle class="glint" cx="22.4" cy="25" r=".95"/><circle class="glint" cx="35.6" cy="25" r=".95"/></g>'
+    + '<path class="happy" d="M18.4 27.6q3-3.8 6 0M31.6 27.6q3-3.8 6 0"/>'
+    + '<path class="mouth" d="M25.3 33.4q2.7 2.3 5.4 0"/><ellipse class="talk" cx="28" cy="34.2" rx="2.3" ry="1.9"/>'
+    + '</g></g></g></g>'
+    + '<g class="orbit"><circle class="mote" cx="28" cy="3" r="1.7"/></g></svg>';
+
+  const bot = {
+    create(host, ctx) {
+      const el = document.createElement('span');
+      el.className = 'sk-bot';
+      el.innerHTML = SVG;
+      host.appendChild(el);
+      let st = 'idle', once = 0, look = 0;
+      const cls = extra => { el.className = 'sk-bot is-' + st + (extra ? ' is-' + extra : ''); };
+      cls();
+      // idle curiosity: now and then it glances somewhere and back (never while busy)
+      const glance = () => {
+        look = setTimeout(() => {
+          if (st === 'idle' && !ctx.reduced) {
+            el.style.setProperty('--lx', ((Math.random() < .5 ? -1 : 1) * (1.2 + Math.random() * 1.2)).toFixed(1) + 'px');
+            el.style.setProperty('--ly', (Math.random() * 1.6 - .6).toFixed(1) + 'px');
+            setTimeout(() => { el.style.removeProperty('--lx'); el.style.removeProperty('--ly'); }, 1400);
+          }
+          glance();
+        }, 5200 + Math.random() * 5000);
+      };
+      glance();
+      return {
+        set(state, info) {
+          if (state === 'nod' || state === 'settle') {
+            clearTimeout(once); cls(state);
+            once = setTimeout(() => { el.style.removeProperty('--lx'); el.style.removeProperty('--ly'); cls(); }, state === 'nod' ? 620 : 520);
+            return;
+          }
+          if (state === 'travel') {
+            const dx = info && info.to ? info.to.x - info.from.x : 0, dy = info && info.to ? info.to.y - info.from.y : 0;
+            el.style.setProperty('--sk-tilt', Math.max(-12, Math.min(12, dx / 18)).toFixed(1) + 'deg');
+            el.style.setProperty('--lx', Math.max(-2.5, Math.min(2.5, dx / 40)).toFixed(1) + 'px');
+            el.style.setProperty('--ly', Math.max(-2, Math.min(2, dy / 60)).toFixed(1) + 'px');
+            cls('travel'); return;
+          }
+          st = state;
+          if (st !== 'think') { el.style.removeProperty('--lx'); el.style.removeProperty('--ly'); }
+          cls();
+        },
+        destroy() { clearTimeout(once); clearTimeout(look); el.remove(); }
+      };
+    }
+  };
+
+  /* ---------- motion: the defaults, with a softer, warmer landing ---------- */
+  const motion = {
+    // a closed thing settles with a small glad pulse in its mark
+    settle(el, from) {
+      const c = this;
+      const p = c.defaults.settle.call(c, el, from);
+      if (!c.reduced) {
+        const dot = el.querySelector('.o-mark-dot');
+        if (dot) dot.animate([{boxShadow: '0 0 0 0 rgba(255,220,170,.45)'}, {boxShadow: '0 0 0 9px rgba(255,220,170,0)'}], {duration: c.dur('quick') * 2.2, easing: c.ease('enter')});
+      }
+      return p;
+    },
+    // a new thing arrives from the bot and sits down softly: a little over, a little under, still
+    land(el, from) {
+      const c = this;
+      const to = c.rel(el);
+      if (c.reduced) return el.animate([{opacity: 0}, {opacity: 1}], {duration: c.dur('quick')}).finished.catch(() => {});
+      const fx = from ? from.x + from.w / 2 - (to.x + to.w / 2) : 0, fy = from ? from.y + from.h / 2 - (to.y + to.h / 2) : -10;
+      return el.animate([
+        {transform: `translate(${fx}px,${fy}px) scale(.3)`, opacity: 0},
+        {transform: 'translate(0,-3px) scale(1.03)', opacity: 1, offset: .62},
+        {transform: 'translate(0,1px) scale(.992,1.004)', offset: .84},
+        {transform: 'none', opacity: 1}], {duration: c.dur('travel') * .9, easing: c.ease('move')}).finished.catch(() => {});
+    },
+    // a word rises into the light
+    word(el) {
+      const c = this;
+      if (c.reduced) return el.animate([{opacity: 0}, {opacity: 1}], {duration: c.dur('word')}).finished.catch(() => {});
+      return el.animate([{opacity: 0, transform: 'translateY(.28em) scale(.985)', filter: 'blur(3px)'}, {opacity: 1, transform: 'none', filter: 'blur(0px)'}],
+        {duration: c.dur('word'), easing: c.ease('enter')}).finished.catch(() => {});
+    }
+  };
+
+  OLI.theme({id: ID, name: 'Sıcak', tokens, css, background, bot, motion, words: {listening: 'anlat, dinliyorum', typeHint: 'yaz…', botLabel: 'Asistan'}});
+})();
+
+</script>
 <script>
 (function () {
   const sh = document.getElementById('sh'), phone = document.getElementById('sh-phone'), ctl = document.getElementById('sh-ctl');

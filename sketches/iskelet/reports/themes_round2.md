@@ -69,3 +69,20 @@ rings for colour.
 More API gaps: 8. core takes a 2D context on `layer.canvas` at every
 switch, so a theme cannot use WebGL on it. 9. The background gets no
 word/highlight events and no bot position.
+
+## Sakin (see runs.csv)
+Deep green-black water as live material (WebGL on its own canvas): fine
+caustic net at device resolution, 1-px grain; things cast shadows on the
+pond floor. Settle = ripple in the thing's colour; stack = mist ripple;
+pop = water dims and slows; listening = light breathes around the bot;
+words = small swells; thinking = near stillness then a release ripple.
+Pond colours: reed, pollen, lily, mist, dusk, shore. Bot: water drop.
+Quiet forms: no-date = mist film + resting ring; done = full glossy
+drop; closed share = half-full drop; dropped = broken ring, faint strike.
+Teslimler raised and warm with a pollen dial; Bekleyenler sunk and cool.
+Choice parts: SMALL (max 236 px, under the bot's line) — the only theme
+that chose small: "the menu is the bot answering, not a toolbar".
+Checks: 12/12 in reduced motion; the full-motion stage run TIMED OUT in
+software rendering. Smoothness unproven; most expensive theme.
+Weakest: performance; caustics at 1x can read as cracks; bot not pushed.
+More API gaps: 10. `settle` carries no element or colour.

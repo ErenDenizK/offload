@@ -251,40 +251,49 @@ ${dropRules}`;
   // a channel from the motion hooks to the background of the same instance (words and caught meaning)
   const CH = new WeakMap();
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  // the caustic net is drawn into a small tileable texture (four animated nets, one per channel);
+  // the water samples it at two scales, so the expensive part runs on a tile, not on every screen pixel
+  const TS = `precision highp float;
+uniform float uT;uniform float uN;uniform float uSize;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float net(vec2 x,float t,float seed){
+  float k=6.2831/uN;
+  x+=.3*vec2(sin(x.y*k*2.+t*.5+seed),cos(x.x*k*2.-t*.45+seed*1.3));
+  vec2 n=floor(x),f=fract(x);float F1=8.,F2=8.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=h2(mod(n+g,uN)+seed*7.13);o=.5+.42*sin(t*.9+6.2831*o);
+    vec2 r=g+o-f;float d=dot(r,r);if(d<F1){F2=F1;F1=d;}else if(d<F2)F2=d;}
+  float e=sqrt(F2)-sqrt(F1);
+  return (pow(1.-smoothstep(0.,.2,e),3.)+.22*pow(1.-smoothstep(0.,.5,e),2.))/1.25;}
+void main(){vec2 x=gl_FragCoord.xy/uSize*uN;
+  gl_FragColor=vec4(net(x,uT*3.,0.),net(x,uT*2.6+1.,1.),net(x,uT*3.6+3.,2.),net(x,uT*3.+2.,3.));}`;
   const FS = `precision highp float;
 uniform vec2 uRes;uniform float uScale;uniform float uT;uniform float uRT;
-uniform vec4 uRip[8];uniform vec3 uRipC[8];
+uniform vec4 uRip[8];uniform vec3 uRipC[8];uniform int uRipN;uniform int uRectN;
 uniform vec4 uRect[12];uniform vec2 uRectP[12];
 uniform float uDim;uniform float uCa;uniform float uGlow;uniform float uStill;uniform float uWord;
 uniform vec3 uBot;uniform vec2 uSun;
 float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
-float net(vec2 x,float t){
-  x+=.34*vec2(sin(x.y*.7+t*.5),cos(x.x*.6-t*.45));
-  vec2 n=floor(x),f=fract(x);float F1=8.,F2=8.;
-  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=h2(n+g);o=.5+.42*sin(t*.9+6.2831*o);
-    vec2 r=g+o-f;float d=dot(r,r);if(d<F1){F2=F1;F1=d;}else if(d<F2)F2=d;}
-  float e=sqrt(F2)-sqrt(F1);
-  return pow(1.-smoothstep(0.,.2,e),3.)+.22*pow(1.-smoothstep(0.,.5,e),2.);}
+uniform sampler2D uTile;uniform float uN;
 void main(){
   vec2 fc=gl_FragCoord.xy/uScale;vec2 p=vec2(fc.x,uRes.y-fc.y);
   float depth=clamp(p.y/uRes.y,0.,1.);
   vec2 q=p;vec3 ringC=vec3(0.);
-  for(int k=0;k<8;k++){vec4 r=uRip[k];if(r.w<=0.)continue;float age=uRT-r.z;if(age<0.||age>3.4)continue;
+  for(int k=0;k<8;k++){if(k>=uRipN)break;vec4 r=uRip[k];float age=uRT-r.z;if(age<0.||age>3.4)continue;
     vec2 d=p-r.xy;float dist=length(d)+.001;float x=dist-age*130.;
     float env=exp(-x*x/900.)*exp(-age*1.15)*r.w*smoothstep(0.,.18,age);float w=sin(x*.16);
     q+=d/dist*w*env*6.;ringC+=uRipC[k]*max(w,0.)*env;}
   float shadow=0.,under=0.;
-  for(int k=0;k<12;k++){vec2 P=uRectP[k];if(P.y<=.001)continue;vec4 R=uRect[k];vec2 hb=R.zw*.5;vec2 c=R.xy+hb;
+  for(int k=0;k<12;k++){if(k>=uRectN)break;vec2 P=uRectP[k];vec4 R=uRect[k];vec2 hb=R.zw*.5;vec2 c=R.xy+hb;
     float sdS=sdRB(p-c-vec2(5.,16.),hb,P.x);shadow=max(shadow,(1.-smoothstep(-10.,30.,sdS))*P.y);
     if(P.y>.9&&sdRB(p-c,hb-4.,P.x)<0.)under=1.;}
   float t=uT*.16;
   float sc=mix(24.,34.,depth);
   float ca=0.,ca2=0.;
   // the light is computed only where it can be seen: not under the solid things, not in the dark deep
-  if(depth<.82&&under<.5){float fade=1.-smoothstep(.7,.82,depth);
-    ca=net(q/sc,t*3.)*(.18+1.25*net(q/(sc*1.17)+5.3,t*2.6+1.))*fade;
-    if(depth<.5)ca2=net(q/(sc*.55)+17.,t*3.6+3.)*net(q/(sc*.62)+9.,t*3.+2.)*(1.-smoothstep(.36,.5,depth));}
+  if(depth<.82&&under<.5){float fade=1.-smoothstep(.5,.82,depth);
+    vec2 u=q/(sc*uN);
+    ca=1.25*texture2D(uTile,u).r*(.18+1.56*texture2D(uTile,u/1.17+.31).g)*fade;
+    if(depth<.5)ca2=1.56*texture2D(uTile,u/.55+.57).b*texture2D(uTile,u/.62+.13).a*(1.-smoothstep(.12,.5,depth));}
   float patch=.5+.5*sin(q.x*.0105+t*.55+sin(q.y*.006-t*.3)*1.6)*sin(q.y*.0078-t*.42+sin(q.x*.004)*1.2);
   patch=smoothstep(.15,.95,patch);
   vec3 top=vec3(.05,.13,.112);vec3 mid=vec3(.018,.058,.05);vec3 bot=vec3(.006,.018,.022);
@@ -298,7 +307,9 @@ void main(){
   float ang=p.x*.93+p.y*.36;
   float rays=pow(.5+.5*sin(ang*.017+sin(p.y*.004+t*.8)*1.4+t*.7),6.)*.65+pow(.5+.5*sin(ang*.043-t*1.1+1.3),10.)*.45;
   rays*=(1.-smoothstep(0.,.72,depth))*(.6+.4*sun);
-  float camt=mix(.42,.07,smoothstep(0.,.9,depth))*(1.+uGlow*(.35+.3*breath)+uWord*.45)*(1.-uStill*.45)*(.6+.55*patch)*uCa;
+  vec2 gp=(p-uBot.xy)/vec2(240.,200.);float gather=exp(-dot(gp,gp));
+  // listening: the light gathers toward the bot and breathes there; the rest of the water quiets a little
+  float camt=mix(.34,.07,smoothstep(0.,.9,depth))*(1.+uGlow*(gather*(1.1+.5*breath)-.35)+uWord*.45*(.4+gather))*(1.-uStill*.45)*(.6+.55*patch)*uCa;
   vec3 cc=mix(vec3(.62,.88,.72),vec3(.98,.88,.6),.5+.5*sin(p.x*.007-p.y*.003+t*1.3));
   cc=mix(cc,vec3(.62,.8,.9),smoothstep(.35,1.,depth)*.6);
   col+=cc*(ca*.62+ca2*.2)*camt;
@@ -327,20 +338,22 @@ void main(){
       const gc = document.createElement('canvas'); gc.className = 'sk-grain';
       layer.dom.appendChild(cv); layer.dom.appendChild(gc);
       let W = 390, H = 780, D = 1, scale = 1, target = 1, win = 0, wn = 0, every = 1, fi = 0;
-      let gl = null, U = {};
+      let gl = null, U = {}, TU = {}, prog = null, tprog = null, tex = null, fbo = null, TILE = 256, tileN = 0;
+      const NCELL = 8;
       // core already took a 2D context on layer.canvas, so WebGL lives on our own canvas; layer.canvas is the fallback
       try { gl = cv.getContext('webgl', {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power'}); } catch (e) { gl = null; }
       if (gl) {
         try {
           const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-          const prog = gl.createProgram();
-          gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-          gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-          gl.useProgram(prog);
+          const link = fs => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+            gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); return pr; };
+          prog = link(FS); tprog = link(TS);
           const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-          const al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-          ['uRes', 'uScale', 'uT', 'uRT', 'uRip', 'uRipC', 'uRect', 'uRectP', 'uDim', 'uCa', 'uGlow', 'uStill', 'uWord', 'uBot', 'uSun'].forEach(n => { U[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
+          gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+          ['uRes', 'uScale', 'uT', 'uRT', 'uRip', 'uRipC', 'uRect', 'uRectP', 'uDim', 'uCa', 'uGlow', 'uStill', 'uWord', 'uBot', 'uSun', 'uTile', 'uN', 'uRipN', 'uRectN'].forEach(n => { U[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
+          ['uT', 'uN', 'uSize'].forEach(n => { TU[n] = gl.getUniformLocation(tprog, n); });
+          tex = gl.createTexture(); fbo = gl.createFramebuffer();
         } catch (e) { console.info('Sakin: WebGL water unavailable, using the still pool', e.message); gl = null; }
       }
       if (!gl) cv.remove();
@@ -351,7 +364,8 @@ void main(){
       let clock = 40, real = 0;
       const rips = new Float32Array(32), ripC = new Float32Array(24); let ripI = 0;
       const rects = new Float32Array(48), rectP = new Float32Array(24);
-      const tracked = new Map();
+      const tracked = new Map(), live = new Float32Array(32), liveC = new Float32Array(24);
+      let rectN = 0;
       function ripple(x, y, amp, col) {
         if (ctx.reduced) return;
         const c = col || hex(C.jade);
@@ -378,7 +392,9 @@ void main(){
         const scene = root.dataset.scene || 'home';
         const k = ctx.reduced ? 1 : 1 - Math.exp(-dt * 7);
         const seen = new Set();
-        root.querySelectorAll(SEL[scene] || SEL.home).forEach(el => {
+        let sel = SEL[scene] || SEL.home;
+        if (scene === 'stage') { const st = root.querySelector('.o-stage'), ph = st && st.dataset.phase; sel = ph === 'heard' ? '.o-heard-row' : ph === 'ask' ? '.o-stage-ask .o-menu' : null; }
+        if (sel) root.querySelectorAll(sel).forEach(el => {
           if (seen.size >= 12) return;
           const r = ctx.rel(el);
           if (r.w < 4 || r.h < 4 || r.y > H + 40 || r.y + r.h < -40) return;
@@ -394,6 +410,7 @@ void main(){
           rects.set([e.r.x, e.r.y, e.r.w, e.r.h], n * 4); rectP[n * 2] = e.rad; rectP[n * 2 + 1] = e.a; n++;
         });
         for (let i = n; i < 12; i++) rectP[i * 2 + 1] = 0;
+        rectN = n;
       }
       function botPos() {
         const b = root.querySelector('.o-bot'); if (!b) return [W - 48, H - 52];
@@ -408,7 +425,21 @@ void main(){
         g.fillStyle = lg; g.fillRect(0, 0, W, H);
         if (s.dim < 1) { g.fillStyle = `rgba(2,8,6,${1 - s.dim})`; g.fillRect(0, 0, W, H); }
       }
-      function size() { if (gl) { cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); gl.viewport(0, 0, cv.width, cv.height); } }
+      function size() {
+        if (!gl) return;
+        cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+        // the tile keeps about one texel per device pixel of a cell
+        const want = scale > 1.2 ? 512 : 256;
+        if (want !== tileN) {
+          tileN = TILE = want;
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TILE, TILE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+      }
       // if a device cannot keep up, draw the water less often first (it moves slowly, so it still reads as water),
       // and only then lower its resolution a little; fine lines must stay crisp, so never below .6
       function adapt(dt) {
@@ -452,8 +483,18 @@ void main(){
           if (!red && (++fi % step)) return;
           track(dt * step);
           const b = botPos();
+          // 1. the tile of moving light
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, TILE, TILE); gl.useProgram(tprog);
+          gl.uniform1f(TU.uT, clock * .16); gl.uniform1f(TU.uN, NCELL); gl.uniform1f(TU.uSize, TILE);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          // 2. the water, sampling it
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(prog);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.uTile, 0); gl.uniform1f(U.uN, NCELL);
           gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uT, clock); gl.uniform1f(U.uRT, real);
-          gl.uniform4fv(U.uRip, rips); gl.uniform3fv(U.uRipC, ripC); gl.uniform4fv(U.uRect, rects); gl.uniform2fv(U.uRectP, rectP);
+          // only the ripples still moving go to the shader
+          let rn = 0;
+          for (let i = 0; i < 8; i++) if (rips[i * 4 + 3] > 0 && real - rips[i * 4 + 2] < 3.4) { live.set(rips.subarray(i * 4, i * 4 + 4), rn * 4); liveC.set(ripC.subarray(i * 3, i * 3 + 3), rn * 3); rn++; }
+          gl.uniform4fv(U.uRip, live); gl.uniform3fv(U.uRipC, liveC); gl.uniform1i(U.uRipN, rn); gl.uniform1i(U.uRectN, rectN); gl.uniform4fv(U.uRect, rects); gl.uniform2fv(U.uRectP, rectP);
           gl.uniform1f(U.uDim, s.dim); gl.uniform1f(U.uCa, s.ca); gl.uniform1f(U.uGlow, s.glow); gl.uniform1f(U.uStill, s.still); gl.uniform1f(U.uWord, s.word);
           gl.uniform3f(U.uBot, b[0], b[1], s.bz); gl.uniform2f(U.uSun, s.sx * W, s.sy);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
