@@ -260,3 +260,16 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
 - **Decided (small) — the transcript highlight is continuous,** not broken
   per word. The top overview gets more room (space and structure, not font
   size). Bottom controls float over the content instead of sitting in a box.
+
+### 19. Presentation correction (2026-11-28)
+
+- **Decided — the main review surface is a whiteboard of screenshots.** The
+  workbench felt too big; nothing fit; side-by-side comparison was missing.
+  The whiteboard shows every variant's key moments small and side by side,
+  each frame with a short code. Eren dictates what he likes and dislikes by
+  code. Live prototypes remain available for trying things by hand.
+- **Decided — no prototype is expected to win whole.** Each has good and bad
+  parts; the next step blends the liked parts.
+- **Decided — components can be judged piece by piece on a board,** not only
+  inside a full app screen. Spread-out work (today's share vs the whole) is
+  the first such board, with 3–5 directions.

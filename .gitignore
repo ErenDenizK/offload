@@ -11,3 +11,6 @@ secrets/
 recordings/
 
 sketches/workbench/.shots/
+
+sketches/whiteboard/.src/
+sketches/whiteboard/.shots/
