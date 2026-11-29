@@ -273,3 +273,16 @@ Open items:
   `ios/scripts/compare_motion.py` (Gallery `-gallery motion.<id>` writes Documents/motion_<id>.json).
 - Token discipline (docs/work_system.md): Sonnet subagents for capture/compare runs and the reviewer, Haiku for
   catalog keys; one report per surface group; ask the lead once per step.
+
+# Step 7 — work and groups open/close
+
+- `WorkView(open:)`: closed backing (inset, band, leaf) or open backing (full width, workOpenBack, equal-width day
+  columns 6–22 tall by share of the largest, labels "önce 6 · bugün 3 · Paz 4…" with the number in the title
+  weight); the share under it takes `Surfaces.shareAttached` (top corners 8). The whole animates to its natural
+  height on `stack` (AnimatedHeight, probed as `[data-k="pin:donem"]`).
+- `GroupView(open:)`: title (tap toggles), pieces by the density rule in `GroupPieces` (≤ 3 full rows, 4–8 half,
+  ≥ 9 squares for names that fit `pieceSquareTitle` width, then rows), body height on `stack` (probed).
+- HomeScreen holds open work / groups (initial from the Gallery's view state; taps toggle with `stack`).
+- `TextRole.uiFont`: weight changes inside a text use another role's font.
+- To ask the lead: `Surfaces.work` / `workOpen` heights vs goldens; the closed group's plate gap below
+  (~18 pt in the golden vs 8 natively); `GroupPieces.spreadScale` 0.94 and `menuPartDelay` 20 + 26 i as tokens.

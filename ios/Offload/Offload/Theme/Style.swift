@@ -49,6 +49,13 @@ enum Grounds {
 }
 
 extension Tokens.TextRole {
+    /// The role's font (SF Pro Rounded at the role's variable weight). Weight changes inside a text need another
+    /// role's font: SwiftUI's fontWeight does not apply to a font made from a UIFont.
+    var uiFont: UIFont {
+        let ui = UIFont.systemFont(ofSize: size, weight: UIFont.Weight(uiWeight))
+        return ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui
+    }
+
     /// Applies size, weight, tracking and the CSS line box: lines are `lineHeight` apart (lineSpacing) and the
     /// half-leading sits above the first and below the last line, so one line is exactly `lineHeight` tall.
     func apply<V: View>(_ v: V) -> some View {

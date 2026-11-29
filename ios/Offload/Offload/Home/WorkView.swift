@@ -71,10 +71,10 @@ struct WorkView: View {
                         VStack(spacing: S.workOpenLabels.gap) {
                             Spacer(minLength: 0)
                             Plate(surface: surface, area: a).frame(width: w, height: lo + (hi - lo) * CGFloat(c.amount / largest))
-                            HStack(spacing: 0) {
-                                Text(verbatim: c.label + " ")
-                                Text(verbatim: Words.number(c.amount)).fontWeight(.semibold)
-                            }
+                            // The word regular, the number in the title weight (the golden's "önce 6").
+                            let num = Tokens.TextRole(size: Tokens.Text.workLabels.size, cssWeight: Tokens.Text.rowTitle.cssWeight,
+                                                      lineHeight: Tokens.Text.workLabels.lineHeight, tracking: Tokens.Text.workLabels.tracking)
+                            (Text(verbatim: c.label + " ") + Text(verbatim: Words.number(c.amount)).font(Font(num.uiFont)))
                             .modifier(TextRoleModifier(role: Tokens.Text.workLabels))
                             .foregroundStyle((c.kind == .today ? S.workOpenLabelToday : S.workOpenLabel).text!.resolve(a).color)
                             .lineLimit(1).minimumScaleFactor(0.8)
