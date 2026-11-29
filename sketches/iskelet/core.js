@@ -888,8 +888,9 @@
       ch.turn = ease(ch.turn || 0, M.turn ? Math.sin(t * Math.PI * 2 / 2.8) * M.turn : 0, Math.min(1, dt * 3));
       const pulse = M.pulse ? (Math.sin(t * Math.PI * 2 / 1.6) * .1) : 0;
       ch.glow = ease(ch.glow, M.glow + .45 * ch.level + pulse + (D.glow - .35) * .5, k);
-      // listening opens the eyes with the voice; speaking narrows them a little on each of its own words
-      ch.open = ease(ch.open, M.open * (D.eyes.open || 1) + (M.talk ? -.22 : .25) * ch.level, Math.min(1, dt * (M.talk ? 14 : 7)));
+      // (pass 8, message 27) the eye never squints or reshapes: its tall narrow form is the character. Moods are
+      // posture and blink only; sleep closes the eyes fully
+      ch.open = ease(ch.open, mood === 'sleep' ? .05 : (D.eyes.open || 1), Math.min(1, dt * 7));
       ch.tilt = ease(ch.tilt, (M.tilt || 0) + (M.sway ? vnoise(t * .7 + 40) * 3 : 0), k);
       // locomotion: lean into the velocity, stretch along the speed (heavier designs lean slower)
       const cha = opts.character(), vx = loc.vx, vy = loc.vy, sp = Math.hypot(vx, vy);
@@ -911,9 +912,9 @@
         if (tt * 1000 >= gest.dur) gest = null;
         else if (gest.name === 'nod') { sq = .06 * hump(tt, 0, .4) + .04 * hump(tt, .38, .78); gyo = 3 * hump(tt, 0, .4) + 2 * hump(tt, .38, .78); gyA = .9 * hump(tt, 0, .4) + .6 * hump(tt, .38, .78); }
         else if (gest.name === 'settle') { sq = .07 * hump(tt, 0, .42); gyo = 2 * hump(tt, 0, .42); }
-        else if (gest.name === 'settled') { gyo = -4 * hump(tt, 0, .6) + 3 * plat(tt, .5, 1.9, .3, .5); sq = -.05 * hump(tt, 0, .6) + .1 * plat(tt, .45, 1.9, .35, .6); oAdd = -.7 * plat(tt, .5, 1.75, .3, .45); gyA = .3 * plat(tt, .5, 1.8, .25, .35); }
-        else if (gest.name === 'wake') { sq = -.12 * hump(tt, 0, .5); gyo = -6 * hump(tt, 0, .7); shake = 4 * Math.sin(tt * 2 * Math.PI * 3) * hump(tt, .7, 1.3); oAdd = .25 * hump(tt, .1, .6); }
-        else if (gest.name === 'notice') { const w = Math.sin(tt * 1000 / gest.dur * Math.PI); oAdd = .1 * w; gyo = -2 * w; } }
+        else if (gest.name === 'settled') { gyo = -4 * hump(tt, 0, .6) + 3 * plat(tt, .5, 1.9, .3, .5); sq = -.05 * hump(tt, 0, .6) + .1 * plat(tt, .45, 1.9, .35, .6); gyA = .3 * plat(tt, .5, 1.8, .25, .35); }
+        else if (gest.name === 'wake') { sq = -.12 * hump(tt, 0, .5); gyo = -6 * hump(tt, 0, .7); shake = 4 * Math.sin(tt * 2 * Math.PI * 3) * hump(tt, .7, 1.3); }
+        else if (gest.name === 'notice') { const w = Math.sin(tt * 1000 / gest.dur * Math.PI); gyo = -2 * w; } }
       ch.sx = 1 + sq * .7; ch.sy = 1 - sq; ch.gy = gyo; ch.shake = shake; ch.oAdd = oAdd; ch.gyA = gyA * .5;
     }
     function draw(t) {
@@ -971,7 +972,7 @@
       on = on && !opts.reduced() && qual > 0;
       if (on && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
       else if (!on && running) { running = false; cancelAnimationFrame(raf); raf = 0; }
-      if (!on) { const M = MOODS[mood]; ch.open = M.open * (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = M.leanTo || 0; ch.bob = M.sink || 0; ch.grow = M.grow || 1; ch.turn = M.turn ? M.turn * .6 : 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
+      if (!on) { const M = MOODS[mood]; ch.open = mood === 'sleep' ? .05 : (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = M.leanTo || 0; ch.bob = M.sink || 0; ch.grow = M.grow || 1; ch.turn = M.turn ? M.turn * .6 : 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
     }
     function setDesign(d, c) { D = BOT_DESIGNS[d] || D; if (c) col = c; for (const k in R0) delete R0[k]; build(); draw(last || 0); }
     draw(0);
