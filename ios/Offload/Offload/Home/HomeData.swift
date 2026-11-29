@@ -208,6 +208,13 @@ extension Words {
         guard let d = calendar.date(day) else { return day.iso }
         return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide))
     }
+    /// "23–27 Kasım" (one month) or "30 Kasım – 4 Aralık".
+    static func range(_ a: Day, _ b: Day) -> String {
+        guard let da = calendar.date(a), let db = calendar.date(b) else { return a.iso }
+        let tz = calendar.timeZone
+        if a.month == b.month { return dayNumber(a) + "–" + db.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide)) }
+        return da.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide)) + " – " + db.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide))
+    }
     /// The first letter upper-cased in the app's locale ("beş teslim" → "Beş teslim").
     static func capitalized(_ s: String) -> String {
         guard let f = s.first else { return s }

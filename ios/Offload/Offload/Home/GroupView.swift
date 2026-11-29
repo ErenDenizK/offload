@@ -13,6 +13,8 @@ struct GroupModel: Identifiable, Sendable {
 struct GroupView: View {
     let group: GroupModel
     var open = false
+    /// The pile of marks before the name (the past's day stacks have none).
+    var showsSign = true
     var onTitle: () -> Void = {}
     var onPiece: (String) -> Void = { _ in }
 
@@ -41,7 +43,20 @@ struct GroupView: View {
         let piles = [S.groupPile2, S.groupPile1, S.groupPile0]
         let order = [2, 1, 0]
         HStack(spacing: G.signToHead) {
-            ZStack(alignment: .topLeading) {
+            if showsSign { sign(piles: piles, order: order) }
+            Text(verbatim: group.name).modifier(TextRoleModifier(role: T.groupName))
+                .foregroundStyle(S.groupName.text!.resolve(Tokens.Palette.fg).color)
+            Spacer(minLength: 0)
+            Text(verbatim: "\(group.count)").modifier(TextRoleModifier(role: T.groupCount))
+                .foregroundStyle(S.groupCount.text!.resolve(Tokens.Palette.fg).color)
+        }
+        .padding(EdgeInsets(top: S.groupTitle.padding[0], leading: G.titleToSign, bottom: S.groupTitle.padding[2], trailing: G.countToEnd))
+        .frame(height: S.groupTitle.size[1].pt)
+    }
+
+    private func sign(piles: [Surface], order: [Int]) -> some View {
+        let S = Tokens.Surfaces.self
+        return ZStack(alignment: .topLeading) {
                 ForEach(Array(zip(order, piles)), id: \.0) { i, p in
                     if i < group.areas.count {
                         MarkView(area: group.areas[i], state: .open)
@@ -54,14 +69,6 @@ struct GroupView: View {
                 }
             }
             .frame(width: S.groupSign.size[0].pt, height: S.groupSign.size[1].pt, alignment: .topLeading)
-            Text(verbatim: group.name).modifier(TextRoleModifier(role: T.groupName))
-                .foregroundStyle(S.groupName.text!.resolve(Tokens.Palette.fg).color)
-            Spacer(minLength: 0)
-            Text(verbatim: "\(group.count)").modifier(TextRoleModifier(role: T.groupCount))
-                .foregroundStyle(S.groupCount.text!.resolve(Tokens.Palette.fg).color)
-        }
-        .padding(EdgeInsets(top: S.groupTitle.padding[0], leading: G.titleToSign, bottom: S.groupTitle.padding[2], trailing: G.countToEnd))
-        .frame(height: S.groupTitle.size[1].pt)
     }
 }
 

@@ -23,6 +23,7 @@ struct HomeScreen: View {
     var onBot: (() -> Void)? = nil
     var onBotLong: (() -> Void)? = nil
     var onOverview: () -> Void = {}
+    var onPast: () -> Void = {}
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -119,6 +120,8 @@ struct HomeScreen: View {
                     .foregroundStyle(S.text!.resolve(Tokens.Palette.fg).color)
                     .padding(.horizontal, S.padding[1])
                     .frame(height: S.size[1].pt)
+                    .contentShape(Rectangle())
+                    .pressTap(onPast)
             }
         }
         .padding(.horizontal, Tokens.Space.gutter)

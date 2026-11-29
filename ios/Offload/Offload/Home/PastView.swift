@@ -1,0 +1,78 @@
+import SwiftUI
+import OffloadCore
+
+/// The past (design_spec §5.9): from "Dün n şey kapandı", over the blurred home, a tap outside closes it. This week
+/// (Monday … yesterday) as stacks, newest first, each day's closed things inside; "Geçen hafta" turns to the week before.
+struct PastView: View {
+    let state: OffloadState
+    let today: Day
+    @State private var weeksBack = 0
+    @State private var open: Set<String> = []
+
+    private var range: (from: Day, to: Day) {
+        let monday = today.adding(days: -Weekday.allCases.firstIndex(of: today.weekday)!)
+        if weeksBack == 0 { return (monday, today.adding(days: -1)) }
+        let m = monday.adding(days: -7 * weeksBack)
+        return (m, m.adding(days: 6))
+    }
+
+    private var days: [GroupModel] {
+        let r = range
+        return Views.history(state).filter { $0.day >= r.from && $0.day <= r.to }.map { d in
+            GroupModel(id: "past:" + d.day.iso,
+                       name: d.day == today.adding(days: -1) ? String(localized: "day.yesterday") : Words.capitalized(Words.weekdayLong(d.day)),
+                       areas: d.things.prefix(3).map { Tokens.AreaKey($0.area) }, count: d.things.count,
+                       items: d.things.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
+        }
+    }
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, c = S.pastCard
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: c.gap) {
+                    VStack(alignment: .leading, spacing: Tokens.Gap.Header.dateToSentence) {
+                        Text(String(localized: "past.kicker")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                            .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(String(localized: weeksBack == 0 ? "past.thisWeek" : "past.lastWeek"))
+                                .modifier(TextRoleModifier(role: OverviewView.title))
+                                .foregroundStyle(S.pastTitle.text!.resolve(Tokens.Palette.fg).color)
+                            Spacer(minLength: 0)
+                            Text(verbatim: Words.range(range.from, range.to)).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                                .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                        }
+                    }
+                    // The stacks keep their own bottom room (groupToRow); between them only rowToRow.
+                    VStack(spacing: Tokens.Gap.Today.rowToRow) {
+                    ForEach(days) { g in
+                        GroupView(group: g, open: open.contains(g.id), showsSign: false, onTitle: {
+                            withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) {
+                                if open.contains(g.id) { open.remove(g.id) } else { open.insert(g.id) }
+                            }
+                        })
+                    }
+                    }
+                    .padding(.bottom, -(Tokens.Gap.Today.groupToRow - Tokens.Gap.Today.rowToRow))
+                    if days.isEmpty {
+                        Text(String(localized: "past.none")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                            .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                    }
+                    Text(String(localized: weeksBack == 0 ? "past.lastWeek" : "past.thisWeek"))
+                        .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                        .foregroundStyle(S.pastMore.text!.resolve(Tokens.Palette.fg).color)
+                        .frame(minHeight: S.pastMore.size[2].pt)
+                        .contentShape(Rectangle())
+                        .pressTap { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { weeksBack = weeksBack == 0 ? 1 : 0; open = [] } }
+                }
+                .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
+                .background(Plate(surface: c))
+                .padding(.horizontal, Tokens.Space.gutter)
+                .padding(.top, OverviewView.sheetTop)
+                .padding(.bottom, Tokens.Motion.PopPlace.topMin)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}

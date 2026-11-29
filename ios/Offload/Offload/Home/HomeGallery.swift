@@ -7,7 +7,7 @@ import OffloadCore
 enum HomeGallery {
     static let ids = ["work.closed", "work.open", "group.closed.2", "group.closed.4", "group.closed.9", "group.open.4", "group.open.9", "home.light", "home.full", "home.full.mid", "home.full.end", "home.light.end", "home.light.scrolled",
                       "home.closedDay", "dayline.open", "row.open", "row.done", "row.waiting", "row.dropped", "share.closed",
-                      "strip.end", "strip.many", "strip.none", "strip.one", "strip.pos1", "strip.pos2", "overview"]
+                      "strip.end", "strip.many", "strip.none", "strip.one", "strip.pos1", "strip.pos2", "overview", "past"]
     static let popIDs = ["pop.thing", "pop.share", "pop.strip", "pop.done", "pop.waiting", "pop.steps", "pop.closedShare",
                          "menu.notToday", "menu.pickDay", "menu.whole", "menu.less"]
     static let stageIDs = ["stage.listening", "stage.speaking", "stage.thinking", "stage.ask", "stage.heard", "stage.typing"]
@@ -24,8 +24,8 @@ struct HomeState: View {
                         openWork: !(f.view.openWork ?? []).isEmpty,
                         openGroups: Set((f.view.openGroups ?? []).map { $0.replacingOccurrences(of: "stack:", with: "") }),
                         dayOpen: f.view.dayOpen ?? false,
-                        showOverview: f.view.pop == "due",
-                        pinned: f.view.pop == nil || f.view.pop == "due" ? nil : f.view.popTarget.map { (source: $0, thing: HomeScreen.thingID($0)) },
+                        showOverview: f.view.pop == "due", showPast: f.view.pop == "past",
+                        pinned: f.view.pop == nil || f.view.pop == "due" || f.view.pop == "past" ? nil : f.view.popTarget.map { (source: $0, thing: HomeScreen.thingID($0)) },
                         menuOverride: { c in TempMenus.apply(c, state: id, path: f.view.menuPath ?? []) })
                 .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .top)
         } else {

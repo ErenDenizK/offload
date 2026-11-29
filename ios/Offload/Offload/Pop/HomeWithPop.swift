@@ -38,6 +38,7 @@ struct HomeWithPop: View {
     var dayOpen = false
     /// The Gallery's overview state (states.json pop "due").
     var showOverview = false
+    var showPast = false
     /// A still pop for the Gallery: (source key, thing id), opened at rest.
     var pinned: (source: String, thing: String)? = nil
     /// An outcome chosen in the menu: applied through the core by the owner, then the pop closes.
@@ -51,6 +52,7 @@ struct HomeWithPop: View {
     var restingBot = true
     @State private var own = PopController()
     @State private var overview = false
+    @State private var past = false
     private var pop: PopController { controller ?? own }
 
     var body: some View {
@@ -60,19 +62,23 @@ struct HomeWithPop: View {
             // The home copies never change for a pop: the plate covers the source, and the resting bot is drawn here.
             ZStack(alignment: .topLeading) {
                 PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot ? 1 : 0) }
+                    .opacity(overview || past ? 0 : 1)
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
-                if overview {
+                if overview || past {
                     // Over the blurred home (the blur copy shown while the overview is up); a tap outside closes it.
                     ZStack {
                         home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false)
                         Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(Tokens.Motion.animation(Tokens.Motion.popClose)) { overview = false } }
+                    .onTapGesture { withAnimation(Tokens.Motion.animation(Tokens.Motion.popClose)) { overview = false; past = false } }
                     .transition(.opacity)
-                    OverviewView(items: data.deadlines, today: data.now.day)
-                        .transition(.opacity.combined(with: .scale(scale: Tokens.Motion.StackPieces.spreadScale, anchor: .top)))
+                    Group {
+                        if past { PastView(state: state, today: data.now.day) }
+                        else { OverviewView(items: data.deadlines, today: data.now.day) }
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: Tokens.Motion.StackPieces.spreadScale, anchor: .top)))
                 }
                 PopLayer(pop: pop, content: content, size: geo.size) { action in
                     if let action, let id = pop.thingID {
@@ -83,7 +89,7 @@ struct HomeWithPop: View {
                 }
             }
         }
-        .onAppear { if showOverview { overview = true } }
+        .onAppear { if showOverview { overview = true }; if showPast { past = true } }
     }
 
     /// Gallery only: opens a sub-menu path on the kit's menu.
@@ -115,6 +121,7 @@ struct HomeWithPop: View {
                    },
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    onOverview: { withAnimation(Tokens.Motion.animation(Tokens.Motion.pop)) { overview = true } },
+                   onPast: { withAnimation(Tokens.Motion.animation(Tokens.Motion.pop)) { past = true } },
                    initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
     }
 }

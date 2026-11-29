@@ -41,13 +41,16 @@ struct OverviewView: View {
             .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
             .background(Plate(surface: c))
             .padding(.horizontal, Tokens.Space.gutter)
-            .padding(.vertical, Tokens.Motion.PopPlace.topMin)
-            .frame(minHeight: geo.size.height)   // centred when it fits, scrolls when it does not
+            .padding(.top, OverviewView.sheetTop)
+            .padding(.bottom, Tokens.Motion.PopPlace.topMin)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         }
     }
+
+    /// TEMP (measured on goldens overview and past: the card's top at 78 pt; not a token yet, asked).
+    static let sheetTop: CGFloat = 78
 
     /// TEMP (prototype .o-pop-title: display × .8, line-height 1.15; not a TextRole token yet; asked).
     static let title = Tokens.TextRole(size: Tokens.Text.headerSentence.size * 0.8, cssWeight: Tokens.Text.headerSentence.cssWeight,
