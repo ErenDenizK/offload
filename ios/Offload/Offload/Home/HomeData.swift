@@ -41,6 +41,9 @@ struct PinnedWork: Sendable {
     /// Done so far, and the due line ("Cuma 17:00 teslim").
     var doneAmount: Double = 0
     var dueLine: String = ""
+    /// The open form's columns (earlier days folded into one).
+    var columns: [Column] = []
+    struct Column: Sendable { let kind: Kind; let amount: Double; let label: String }
     enum Kind: Sendable { case done, today, later }
 }
 
@@ -115,7 +118,8 @@ struct HomeData: Sendable {
         groups = Views.groups(state).compactMap { g in
             let ts = g.ids.compactMap { byID[$0.rawValue] }.filter { t in todays.contains { $0.id == t.id } }
             guard ts.count > 1 else { return nil }   // ruling 7: a stack of one is a row
-            return GroupModel(id: "g:" + g.name, name: g.name, areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count)
+            return GroupModel(id: "g:" + g.name, name: g.name, areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count,
+                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
         }
         let waitingThings = Views.waiting(state)
         // Undated things picked for today (the core's pickedFor), quiet, after the stacks.
@@ -160,8 +164,16 @@ struct HomeData: Sendable {
 
     static func pinned(_ t: Thing, now: Now) -> PinnedWork {
         let w = t.work!, area = Tokens.AreaKey(t.area)
-        let segs: [(PinnedWork.Kind, Double)] = w.shares.sorted { $0.day < $1.day }.map { s in
+        let sorted = w.shares.sorted { $0.day < $1.day }
+        let segs: [(PinnedWork.Kind, Double)] = sorted.map { s in
             (s.day < now.day ? .done : s.day == now.day ? .today : .later, s.amount)
+        }
+        // Open form labels: earlier days fold into one "önce n" column, then today, then each later day.
+        let before = sorted.filter { $0.day < now.day }.reduce(0) { $0 + $1.amount }
+        var columns: [PinnedWork.Column] = before > 0 ? [.init(kind: .done, amount: before, label: String(localized: "work.before"))] : []
+        for s in sorted where s.day >= now.day {
+            columns.append(.init(kind: s.day == now.day ? .today : .later, amount: s.amount,
+                                 label: s.day == now.day ? String(localized: "band.today") : Words.weekdayShort(s.day)))
         }
         let todayShare = w.shares.first { $0.day == now.day }
         let step = w.stepNames.first ?? t.title
@@ -174,7 +186,8 @@ struct HomeData: Sendable {
         } ?? ""
         return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.map { dueWord($0, now: now) } ?? "",
                           leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) },
-                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, dueLine: dueLine)
+                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, dueLine: dueLine,
+                          columns: columns)
     }
 }
 

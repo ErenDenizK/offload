@@ -2687,6 +2687,23 @@
           }
         }
       }
+    },
+    "work.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "before"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "önce"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -131,7 +131,13 @@ struct MotionRun: View {
     @State private var stripPos: Double = 0
     @State private var stateID: String
     @State private var pop = PopController()
-    init(id: String) { self.id = id; _stateID = State(initialValue: id == "row.settle" || id.hasPrefix("pop.") ? "row.open" : "home.full") }
+    @State private var open = false
+    init(id: String) {
+        self.id = id
+        let start = ["work.open": "work.closed", "work.close": "work.open", "group.open": "group.closed.2", "group.close": "group.open.4"]
+        _stateID = State(initialValue: start[id] ?? (id == "row.settle" || id.hasPrefix("pop.") ? "row.open" : "home.full"))
+        _open = State(initialValue: id.hasSuffix(".close"))
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -141,6 +147,10 @@ struct MotionRun: View {
                     if id.hasPrefix("pop.") {
                         HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
                                     height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), controller: pop)
+                    } else if id.hasPrefix("work.") || id.hasPrefix("group.") {
+                        HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
+                                   fixedScroll: CGFloat(f.view.scroll ?? 0),
+                                   initialOpenWork: id.hasPrefix("work.") && open, initialOpenGroups: id.hasPrefix("group.") && open ? ["g:Ev"] : [])
                     } else {
                         HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
                                    stripPosition: stripPos, fixedScroll: CGFloat(Fixtures.state(id == "row.settle" ? "row.open" : "home.full")?.view.scroll ?? 0))
@@ -161,7 +171,9 @@ struct MotionRun: View {
             }
             try? await Task.sleep(for: .seconds(1))
             MotionProbe.shared.start(id)
-            if id == "pop.open" {
+            if id.hasPrefix("work.") || id.hasPrefix("group.") {
+                withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) { open.toggle() }
+            } else if id == "pop.open" {
                 pop.open(source: "burs", thing: "burs")
             } else if id == "pop.close" {
                 pop.close()

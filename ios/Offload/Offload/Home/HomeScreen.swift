@@ -20,7 +20,21 @@ struct HomeScreen: View {
     /// The sources' frames in `popSpace`, for the pop to start from.
     var onSources: ([String: CGRect]) -> Void = { _ in }
 
+    /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
+    var initialOpenWork = false
+    var initialOpenGroups: Set<String> = []
+    @State private var openWork: Bool?
+    @State private var openGroups: Set<String>?
+
     private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
+    private var workOpen: Bool { openWork ?? initialOpenWork }
+    private var groupsOpen: Set<String> { openGroups ?? initialOpenGroups }
+    private func toggleWork() { withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) { openWork = !workOpen } }
+    private func toggle(_ g: String) {
+        withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) {
+            var s = groupsOpen; if s.contains(g) { s.remove(g) } else { s.insert(g) }; openGroups = s
+        }
+    }
 
     var body: some View {
         Group {
@@ -65,16 +79,20 @@ struct HomeScreen: View {
                 .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
                 .padding(.bottom, G.labelToFirst - G.rowToRow)
             if let w = data.pinned {
-                WorkView(work: w, shareSkin: skin(w.share.id)).onTapGesture { onOpen(w.share.id, w.id) }
+                WorkView(work: w, shareSkin: skin(w.share.id), open: workOpen, onBack: toggleWork, onShare: { onOpen(w.share.id, w.id) })
             }
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
             }
-            ForEach(data.groups) { GroupView(group: $0) }
+            ForEach(data.groups) { g in
+                GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
+            }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
             }
-            if let w = data.waiting { GroupView(group: w) }
+            if let w = data.waiting {
+                GroupView(group: w, open: groupsOpen.contains(w.id), onTitle: { toggle(w.id) }, onPiece: { onOpen($0, $0) })
+            }
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))
                 ForEach(data.ahead) { GroupView(group: $0) }

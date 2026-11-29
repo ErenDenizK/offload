@@ -13,6 +13,8 @@ enum Fixtures {
         var scene: String?
         var pop: String?
         var popTarget: String?
+        var openWork: [String]?
+        var openGroups: [String]?
         var menuPath: [String]?
     }
     struct Spec: Decodable { var fixture: String; var ops: [Op]; var view: View }

@@ -25,6 +25,8 @@ struct RowView: View {
     let row: RowModel
     /// False inside a pop card that draws the plate itself (a share with its band).
     var plated = true
+    /// Another plate for this row's ground (the share attached under an open work).
+    var platedWith: Surface? = nil
     @State private var pressed = false
 
     private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
@@ -65,7 +67,7 @@ struct RowView: View {
         .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
         // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.
         .modifier(AnimatedHeight(height: (well ? S.done : S.row).size[1].pt, key: "[data-k=\"\(row.id)\"]"))
-        .background(Plate(surface: p.plate, area: a).opacity(plated ? 1 : 0))
+        .background(Plate(surface: platedWith ?? p.plate, area: a).opacity(plated ? 1 : 0))
         .scaleEffect(pressed ? Tokens.Press.scale : 1)
         .animation(Tokens.Motion.animation(Tokens.Motion.press), value: pressed)
         .accessibilityElement(children: .combine)
