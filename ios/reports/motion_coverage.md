@@ -35,3 +35,17 @@ the recorded shape. **missing** = not there.
 - 120 Hz frame times, Metal GPU time, energy, launch time.
 - The haptic feel of the press at touch-down (TEMP selection) against the contact moments.
 - Turkish speech end to end (DictationTranscriber tr_TR): started on the phone with no error; no words were spoken in the test.
+
+## TEMP values awaiting tokens (file:line)
+
+| Value | Where |
+|---|---|
+| Stage bot scale .8 and line-mid (lyric size × .6), from the prototype's stageX / lineMid | ios/Offload/Offload/Stage/StageLook.swift:257 |
+| Stage menu text inset 22 (measured on golden stage.ask) | ios/Offload/Offload/Stage/StageLook.swift:259 |
+| Sheet top 78 (overview and past, measured on the goldens) | ios/Offload/Offload/Home/OverviewView.swift:52 |
+| Overview day-head to row gap 10 (.o-due-dayhead margin-bottom 6 + .o-due-row margin-top 4) | ios/Offload/Offload/Home/OverviewView.swift:25 |
+| Overview and past title role (display × .8, line-height 1.15, .o-pop-title) | ios/Offload/Offload/Home/OverviewView.swift:55 |
+| Touch-down haptic (selection) | ios/Offload/Offload/Theme/Press.swift:24 |
+| Bot long press → Settings, hold 0.5 s | ios/Offload/Offload/Theme/Press.swift:9 |
+| Settings gear at the top-right | ios/Offload/Offload/Views/HomeView.swift:63 |
+| Pop bot still (rig cost over the blur) | ios/Offload/Offload/Pop/PopHost.swift:143 |
