@@ -47,9 +47,28 @@ public enum InterpretFailure: Error, Hashable, Codable, Sendable {
 /// What a successful call understood: operations (with `say` and `unclear` among them) and the
 /// ops that failed to decode, which are skipped.
 public struct Understanding: Hashable, Sendable {
+    public enum Route: String, Hashable, Sendable {
+        /// Apply the ops (still through the effect gate).
+        case place
+        /// A question, a plan or a re-plan: the ops are dropped and the assistant takes the utterance.
+        case assistant
+    }
+
     public var ops: [Op]
     public var rejected: [Int: DecodeError]
     public var requestID: String?
+    /// An answer without a route (older saved answers) is `place`.
+    public var route: Route = .place
+    /// The model's reason, for tests and logs; never branched on.
+    public var why: String?
+
+    public init(ops: [Op], rejected: [Int: DecodeError], requestID: String? = nil, route: Route = .place, why: String? = nil) {
+        self.ops = ops
+        self.rejected = rejected
+        self.requestID = requestID
+        self.route = route
+        self.why = why
+    }
 
     public var say: String? {
         for op in ops { if case .say(let s) = op.action { return s } }
@@ -73,15 +92,48 @@ public enum KeyCheck: Hashable, Sendable {
     case failed(InterpretFailure)
 }
 
+/// The model of each path, in one place. Both default to Claude Haiku 5.5 (the owner's choice: speed
+/// and cost); a stronger model can be switched in per path for comparison.
+public struct ModelConfig: Hashable, Sendable {
+    public struct Model: Hashable, Sendable {
+        public var id: String
+        public var effort: String
+        /// Thinking is on by default on Haiku 5.5 and counts toward this cap; low effort keeps it short.
+        public var maxTokens: Int
+        public var pricing: Pricing
+
+        public init(id: String, effort: String = "low", maxTokens: Int = 4096, pricing: Pricing) {
+            self.id = id
+            self.effort = effort
+            self.maxTokens = maxTokens
+            self.pricing = pricing
+        }
+
+        public static let haiku = Model(id: "claude-haiku-5-5", pricing: .haiku)
+        /// For comparison only, not the default.
+        public static let sonnet = Model(id: "claude-sonnet-5-5", pricing: .sonnet)
+    }
+
+    /// One structured-output call per utterance (capture, commands, the route).
+    public var fast: Model = .haiku
+    /// The tool loop for questions and plans.
+    public var assistant: Model = .haiku
+
+    public init(fast: Model = .haiku, assistant: Model = .haiku) {
+        self.fast = fast
+        self.assistant = assistant
+    }
+}
+
 public struct InterpreterConfig: Hashable, Sendable {
     public var baseURL = URL(string: "https://api.anthropic.com")!
-    public var model = "claude-haiku-5-5"
+    public var models = ModelConfig()
     /// The API version header (platform.claude.com/docs, read 2026-11-29).
     public var apiVersion = "2026-10-21"
-    /// Thinking is on by default on Haiku 5.5 and counts toward this cap; low effort keeps it short.
-    public var maxTokens = 4096
-    public var effort = "low"
     public var timeout: TimeInterval = 25
+    public var model: String { models.fast.id }
+    public var maxTokens: Int { models.fast.maxTokens }
+    public var effort: String { models.fast.effort }
     /// The language `say`, questions and choices come back in.
     public var language: AppLanguage = .turkish
 
@@ -147,7 +199,7 @@ public struct Interpreter: Sendable {
             ])]),
             "output_config": .object([
                 "effort": .string(config.effort),
-                "format": .object(["type": .string("json_schema"), "schema": OperationsSchema.wire]),
+                "format": .object(["type": .string("json_schema"), "schema": FastSchema.wire]),
             ]),
         ])
     }
@@ -190,17 +242,28 @@ public struct Interpreter: Sendable {
               }).first else {
             return InterpretResult(.failure(.malformed("no text block")), usage: usage)
         }
+        // `route` and `why` belong to the fast path, not to the operations: read them, then decode the rest strictly.
+        var route = Understanding.Route.place, why: String?
+        var opsData = Data(text.utf8)
+        if case .object(var o)? = JSONValue.parse(opsData) {
+            if o["route"] == .string("assistant") { route = .assistant }
+            if case .string(let w)? = o["why"] { why = w }
+            o["route"] = nil
+            o["why"] = nil
+            opsData = encode(.object(o))
+        }
         let batch: DecodedBatch
         do {
-            batch = try OpDecoder.decode(normalized(Data(text.utf8)))
+            batch = try OpDecoder.decode(normalized(opsData))
         } catch {
             return InterpretResult(.failure(.malformed("envelope: \(error)")), usage: usage)
         }
-        if batch.ops.isEmpty, !batch.rejected.isEmpty {
+        if batch.ops.isEmpty, !batch.rejected.isEmpty, route == .place {
             return InterpretResult(.failure(.malformed("every op rejected")), usage: usage)
         }
         let id: String? = r.headers["request-id"]
-        return InterpretResult(.success(Understanding(ops: batch.ops, rejected: batch.rejected, requestID: id)), usage: usage)
+        return InterpretResult(.success(Understanding(ops: batch.ops, rejected: batch.rejected, requestID: id, route: route, why: why)),
+                               usage: usage)
     }
 
     /// The schema allows null on a few fields (it is flat, shared by all ops). Outside `edit` a null

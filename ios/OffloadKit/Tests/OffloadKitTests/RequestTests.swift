@@ -53,7 +53,7 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(field(b, "model") == .string("claude-haiku-5-5"))
     #expect(field(b, "output_config", "format", "type") == .string("json_schema"))
     #expect(field(b, "output_config", "effort") == .string("low"))
-    #expect(field(b, "output_config", "format", "schema") == OperationsSchema.wire)
+    #expect(field(b, "output_config", "format", "schema") == FastSchema.wire)
     // 2026-10-21 rejects sampling parameters; Haiku 5.5 rejects prefill and budget_tokens.
     for k in ["temperature", "top_p", "top_k", "thinking", "tools", "tool_choice"] { #expect(field(b, k) == nil) }
     guard case .array(let messages)? = field(b, "messages") else { Issue.record("no messages"); return }
@@ -101,7 +101,7 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
         }
         o.values.forEach(walk)
     }
-    walk(OperationsSchema.wire)
+    walk(FastSchema.wire)
     #expect(optional <= 24)
     #expect(unions <= 16)
     #expect(open == 0 && oneOf == 0)

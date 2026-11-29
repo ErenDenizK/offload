@@ -108,7 +108,7 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
     #expect(Prompt.userMessage(transcript: "x", state: .init(), now: saturday, language: .english)
             == Prompt.userMessage(transcript: "x", state: .init(), now: saturday, language: .turkish))
     var cfg = InterpreterConfig(language: .english)
-    cfg.maxTokens = 4096
+    cfg.models.fast.maxTokens = 4096
     let body = Interpreter.body(transcript: "x", state: .init(), now: saturday, config: cfg)
     guard case .object(let o) = body, case .array(let sys)? = o["system"], case .object(let b) = sys[0] else { Issue.record("shape"); return }
     #expect(b["text"] == .string(en))

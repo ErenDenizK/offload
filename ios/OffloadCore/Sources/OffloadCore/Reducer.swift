@@ -438,15 +438,18 @@ public enum Reducer {
     private static let praise = ["harika", "aferin", "süper", "tebrik", "bravo", "mükemmel", "helal"]
 
     /// The bot's line: one short sentence, no exclamation mark, no praise (CLAUDE.md, tech note).
-    static func checkSay(_ text: String) throws {
+    /// `maxSentences` is 1 for the capture line and 2 for the assistant's turns.
+    public static func checkSay(_ text: String, maxSentences: Int = 1) throws {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, t.count <= 140, !t.contains("!") else { throw OpError.badSay(text) }
         let lower = t.lowercased()
         if praise.contains(where: lower.contains) { throw OpError.badSay(text) }
-        // A sentence end followed by more words means two sentences.
+        // A sentence end followed by more words starts another sentence.
         let chars = Array(t)
+        var sentences = 1
         for (i, c) in chars.enumerated() where ".?…".contains(c) && i + 2 < chars.count {
-            if chars[i + 1] == " ", chars[i + 2].isLetter { throw OpError.badSay(text) }
+            if chars[i + 1] == " ", chars[i + 2].isLetter { sentences += 1 }
         }
+        if sentences > maxSentences { throw OpError.badSay(text) }
     }
 }

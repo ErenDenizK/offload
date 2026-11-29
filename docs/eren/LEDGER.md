@@ -980,3 +980,14 @@ Verbatim: "haiku 5.5'i hafife alma yani en ucuz zeki ve hızlısı 5.5'tir bence
 | T41-02 | Maybe work fully on Haiku and even fine-tune it | Open | not verified whether fine-tuning is offered; first measure with prompts and real cases |
 | T41-03 | No voice replies at all | Decided | DL §49 (direction D dropped) |
 | T41-04 | He has about $200 a month of API credit, unused; cost is not a worry; speed and quality tested as we go; maybe cheaper models | Noted | OPEN item 23 closed |
+
+## T42 — typed message 42 (2026-11-29)
+Verbatim: "dikte ilk açıldığında blur gelmiyor ya da geç geliyor, sonuç bölümünü yaz gibi (sanki seçim isteyen ekranların çoğunda var bu hata)anlarda alttan geçerek gidiyor ve seçim tuşlarının arkasında kalıyor / bir de bu hataları burada çözmek mantıklı mı, apple'da çalışacağımız için bir de ne kadar native olmalıyız bunu da değerlendir çünkü benim fark etmediğim bir port süreci varmış ben direkt çalışır gibi düşünmüştüm o yüzden her detayı çıkarmayı unutma"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T42-01 | On first open of dictation the blur does not come or comes late | Noted as native requirement | design_spec / native_parity (not fixed in JS: skeleton frozen) |
+| T42-02 | On "Sonuç bölümünü yaz" and most choice screens the bot passes underneath and stays behind the choice buttons | Noted as native requirement | same |
+| T42-03 | Is it sensible to fix these here, since we will work on Apple | Answered | chat: no; record as requirements; skeleton frozen (work_system) |
+| T42-04 | How native should we be: evaluate | Answered | chat; native_parity.md "How native" |
+| T42-05 | He had not realised there is a port; thought it would run directly; do not forget to extract every detail | In progress | native_parity.md "What a port means here"; extraction completeness checklist; lead's fault for not saying it plainly earlier |

@@ -43,6 +43,8 @@ public struct Pricing: Hashable, Sendable {
     }
 
     public static let haiku = Pricing(input: 0.10, output: 0.50, cacheWrite: 0.125, cacheRead: 0.01)
+    /// Claude Sonnet 5.5, same page: input 2.00, output 10.00, 5-minute cache write 2.50, cache read 0.10.
+    public static let sonnet = Pricing(input: 2.00, output: 10.00, cacheWrite: 2.50, cacheRead: 0.10)
 
     /// An estimate: the prompt length tier and any later price change are not modelled.
     public func cost(_ u: Usage) -> Double {

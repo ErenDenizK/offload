@@ -1,11 +1,11 @@
 /* Shared helpers for design/extract.js and design/capture.js.
-   Loads the frozen prototype build (design/reference/prototype_v12.html) the way sketches/iskelet/shoot.js does:
+   Loads the frozen prototype build (design/reference/prototype_v13.html) the way sketches/iskelet/shoot.js does:
    a phone-width viewport puts the shell's 40 px test strip above the app, so the app itself is 390 × 780 CSS px.
    Math.random is replaced by a seeded generator before any page script runs, so the bot's blinks, the sound noise
    and every other random choice are the same on every run. */
 const fs = require('fs'), path = require('path');
 const HERE = __dirname;
-const BUILD = process.env.OLI_REF || path.join(HERE, 'reference', 'prototype_v12.html');
+const BUILD = process.env.OLI_REF || path.join(HERE, 'reference', 'prototype_v13.html');
 const VIEWPORT = {width: 390, height: 820};      // 40 px shell strip + 390 × 780 app
 const APP = {x: 0, y: 40, width: 390, height: 780}; // the phone area inside that viewport
 const SEED = `(() => { let s = 0x2545F491; Math.random = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; })();`;
