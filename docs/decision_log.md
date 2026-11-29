@@ -632,3 +632,23 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Open:** he did not follow the tour line or OPEN items 12–17; explain
   each plainly, one at a time. `main` branch question still unanswered.
 - Round pack: `sketches/iskelet/ROUND4.md`.
+
+### 33. Forms reviewed; the product is the UI plus the bot (2026-11-29, dictation 14)
+
+- **Decided (Eren):** deadlines must be seen early, never only after
+  scrolling. A day axis (B), a long shelf page (A), two snapping floors
+  (D) and a counters map (G) are out as page forms.
+- **Kept as concepts (Eren):** C's foldering of a group and showing a
+  thing small in square pieces; F's boxes for a group and for deadlines;
+  E's horizon logic for deadlines (its drawing is not good enough yet);
+  E's graphic and F's line for a work with shares (undecided).
+- **Decided (Eren):** from here, many quick versions per object
+  (deadlines first), chosen piece by piece.
+- **Stated (Eren), the product's core:** the app's offer is a UI that
+  gives the most fitting, minimal, least tiring form for any load, joined
+  with a bot that helps. Those two lead the project. Readability
+  (fullness, emptiness, lines) is judged by his eye tests.
+- **Later:** home-screen widgets (deadline horizon, a project's progress,
+  small or priority things).
+- **Decided (lead, on his request):** budget review and rules in
+  `docs/work_system.md` ("Budget review 11-29").

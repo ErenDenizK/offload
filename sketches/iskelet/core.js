@@ -387,7 +387,7 @@
         if (!ch) ch = C[p] = {x: from[p] != null ? from[p] : FX.read(el, p), v: 0};
         else if (from[p] != null && ch.rest) ch.x = from[p];
         if (vel[p] != null) ch.v = vel[p];
-        ch.t = t; ch.k = spring.k; ch.c = spring.c; ch.x0 = ch.x; ch.rest = false; ch.crossed = false;
+        ch.t = t; ch.k = spring.k; ch.c = spring.c; ch.x0 = ch.x; if (ch.rest) ch.fresh = true; ch.rest = false; ch.crossed = false;
         const d = Math.abs(t - ch.x) / (p === 'o' || p === 'sx' || p === 'sy' || p === 'ps' ? .01 : 1);
         if (d >= span) { span = d; lead = p; }
       }
@@ -403,7 +403,9 @@
     },
     tick(now) {
       FX.raf = 0;
-      let dt = Math.min(.05, (now - FX.last) / 1000); FX.last = now;
+      // a dropped frame is not integrated whole: at most two frames per tick, and a motion that starts from
+      // rest takes one frame on its first tick, so a busy first frame never makes the bot leap (pass 4)
+      let dt = Math.min(.034, Math.max(0, (now - FX.last) / 1000)); FX.last = now;
       const h = 1 / 240;
       for (const el of FX.els) {
         if (!el.isConnected) { FX.els.delete(el); const m = el._om; if (m && m.resolve) { el._om = null; m.resolve({done: false}); } continue; }
@@ -412,7 +414,8 @@
         let moving = false;
         for (const [p, ch] of Object.entries(C)) {
           if (ch.rest) continue;
-          for (let s = dt; s > 1e-6; s -= h) {
+          const cdt = ch.fresh ? Math.min(dt, 1 / 60) : dt; ch.fresh = false;
+          for (let s = cdt; s > 1e-6; s -= h) {
             const st = Math.min(h, s), a = -ch.k * (ch.x - ch.t) - ch.c * ch.v;
             ch.v += a * st; ch.x += ch.v * st;
           }
@@ -1946,6 +1949,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
       if (g !== S.gen) return;
       S.botInPop = true;
+      followSlot(); // the pop may have scrolled while the bot was on its way
     }
     // lay the card out short when card + bot + menu would not fit on the screen
     function fitPop(card, items) {

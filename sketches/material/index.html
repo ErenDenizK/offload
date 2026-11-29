@@ -1,0 +1,877 @@
+<title>Offload · Malzeme çalışması</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ===== the study page (tool chrome: flat, grey, monospace; never the app's language) ===== */
+:root{
+  --page:#17161a; --page-2:#1f1e23; --tool:#d9d6d0; --tool-2:#bdb9b2; --tool-ink:#1d1c20; --tool-line:#3a3940;
+  --tool-text:#c9c6c0; --tool-dim:#8d8a86; --tool-pick:#e9e1c8;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:rgba(23,22,26,.94);border-bottom:1px solid var(--tool-line);backdrop-filter:blur(6px)}
+.bar h2{margin:0;font:600 13px var(--mono);color:#e8e5df;letter-spacing:.02em;margin-right:auto}
+.tb{font:12px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:hover{border-color:var(--tool-2)}
+.tb:focus-visible,.opt:focus-visible,.chip:focus-visible{outline:2px solid #e9e1c8;outline-offset:2px}
+main{padding:18px 16px 60px;max-width:1720px;margin:0 auto}
+.lead{max-width:880px;color:var(--tool-dim);margin:0 0 18px}
+.lead b{color:var(--tool-text);font-weight:600}
+
+/* combined area */
+.combo{display:grid;grid-template-columns:auto auto minmax(260px,360px);gap:20px;align-items:start;margin-bottom:34px}
+.combo .cap{font-size:11px;color:var(--tool-dim);margin:0 0 6px}
+.panel{background:var(--tool);color:var(--tool-ink);border-radius:6px;padding:14px 14px 12px;position:sticky;top:64px}
+.panel h3{margin:0 0 10px;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.panel .ax{margin:0 0 10px}
+.panel .ax>span{display:block;font-size:11px;color:#55524d;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:11.5px var(--mono);color:var(--tool-ink);background:transparent;border:1px solid #9d9993;border-radius:3px;padding:3px 7px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--tool-ink);color:var(--tool);border-color:var(--tool-ink)}
+.chip.pk::after{content:" ★";font-size:10px}
+.panel .row2{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.panel .tb{color:var(--tool-ink);border-color:#9d9993}
+.panel .tb[aria-pressed=true]{background:var(--tool-ink);color:var(--tool)}
+.panel .feel{font-size:11px;color:#47443f;margin:12px 0 0;border-top:1px solid #b5b1aa;padding-top:10px}
+
+/* axis rows */
+.axis{border-top:1px solid var(--tool-line);padding:18px 0 26px}
+.axis>h3{margin:0 0 2px;font:600 13px var(--mono);color:#e8e5df}
+.axis>p{margin:0 0 14px;color:var(--tool-dim);max-width:980px}
+.opts{display:grid;grid-template-columns:repeat(4,max-content);gap:16px;overflow-x:auto;padding-bottom:6px}
+.opt{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer;background:transparent;color:inherit;text-align:left;font:inherit}
+.opt:hover{border-color:var(--tool-line)}
+.opt.on{border-color:var(--tool-2);background:var(--page-2)}
+.opt .lab{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#e8e5df}
+.opt .lab b{font-weight:600}
+.opt .pick{font-size:10.5px;color:var(--tool-ink);background:var(--tool-pick);border-radius:3px;padding:1px 6px}
+.opt .pm{font-size:11.5px;line-height:1.4;max-width:var(--cw,320px)}
+.opt .pm .p{color:#b9c3a8}.opt .pm .m{color:#c9b3a6}
+.opt .use{font-size:10.5px;color:var(--tool-dim)}
+.zoomcap{font-size:10.5px;color:var(--tool-dim);margin-top:-2px}
+
+/* legend for marks */
+.legend{background:#2a2230;border-radius:10px;padding:10px 10px 8px;display:grid;gap:6px 0;grid-template-columns:repeat(6,1fr);align-items:center;justify-items:center}
+.legend .lh{font:10px var(--mono);color:#a99fab;justify-self:start;grid-column:1/-1;margin-top:2px}
+.legend .lr{display:contents}
+
+/* notes */
+.notes{display:none;max-width:860px;margin:0 auto;padding:24px 16px 80px;font:15px/1.6 -apple-system,Inter,system-ui,sans-serif;color:#dcd8d2}
+.notes h3{font:600 13px var(--mono);color:#e8e5df;margin:26px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.notes .q{background:var(--tool);color:var(--tool-ink);padding:14px 16px;border-radius:6px;margin-top:22px}
+body.show-notes .notes{display:block}
+body.show-notes main{display:none}
+
+/* ===== the phone frame (the app's language lives only inside) ===== */
+.fw{position:relative;overflow:hidden;flex:none;background:#000}
+.fw.full{border-radius:calc(46px * var(--s));box-shadow:0 0 0 1px #34323a,0 0 0 calc(5px * var(--s)) #0b0a0d,0 0 0 calc(5px * var(--s) + 1px) #34323a}
+.fw.crop{border-radius:calc(18px * var(--s));box-shadow:0 0 0 1px #34323a}
+.ph{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;
+  font:500 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;
+  letter-spacing:-.003em}
+.ph canvas.bg{position:absolute;display:block}
+.ph .ui{position:absolute;inset:0}
+.ph .ui>*{transition:opacity .32s ease}
+.ph .layer{position:absolute;inset:0;transition:opacity .34s ease}
+.ph .layer.out{opacity:0}
+
+/* status */
+.st{position:absolute;top:16px;left:34px;right:28px;display:flex;justify-content:space-between;font:600 15.5px/1 -apple-system,Inter,system-ui;color:var(--fg)}
+.st-r{display:flex;gap:5px;align-items:center}
+.st-r i{display:block;width:17px;height:10px;border-radius:3px;background:var(--fg);opacity:.85}
+.st-r i:first-child{width:16px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.st-r i:last-child{width:24px;height:11px;background:none;box-shadow:inset 0 0 0 1.2px var(--fg);position:relative}
+.st-r i:last-child::after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:15px;border-radius:1.5px;background:var(--fg)}
+.isl{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+
+/* header */
+.hd{position:absolute;left:20px;right:20px;top:262px}
+.hd-date{font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--fg3)}
+.hd h1{margin:9px 0 0;font:700 31px/1.12 ui-rounded,"SF Pro Rounded",-apple-system,"Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.022em;color:var(--fg);text-shadow:0 2px 22px rgba(10,6,12,.35)}
+.hd p{margin:7px 0 0;font-size:16px;color:var(--fg2)}
+
+/* day line host */
+.day{position:absolute;left:20px;right:20px;top:392px;height:62px;display:flex;align-items:center;font-size:13.5px;color:var(--fg2)}
+.day em{font-style:normal;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* list */
+.list{position:absolute;left:16px;right:16px;top:466px;display:flex;flex-direction:column;gap:10px}
+.slab{position:relative;border-radius:18px;
+  background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--c,var(--surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 88%,var(--c,var(--surface)));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);
+  transition:background-color .5s,box-shadow .5s}
+.row{display:flex;align-items:center;min-height:56px;padding:0 16px 0 0}
+.mkh{flex:none;width:52px;display:flex;justify-content:center;align-items:center;align-self:stretch}
+.tx{flex:1;min-width:0;padding:10px 0}
+.tt{font-weight:620;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:13.5px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt{flex:none;font-size:13.5px;color:var(--fg3);margin-left:10px;text-align:right}
+
+.work{padding:14px 0 2px;background:radial-gradient(90px 70px at 26px 78%,color-mix(in oklab,var(--c) 14%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 86%,var(--c))}
+.work-hd{display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;min-height:26px}
+.work-t{font-weight:650;color:var(--fg2)}
+.band{display:flex;gap:3px;height:7px;margin:11px 20px 4px}
+.band i{flex:1;border-radius:4px;background:rgba(8,4,14,.34);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06)}
+.band i.d{background:color-mix(in oklab,var(--c) 52%,var(--surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
+.band i.t{flex:1.25;background:radial-gradient(circle at 32% 20%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.work .row{min-height:58px}
+
+.stack{margin-bottom:12px;box-shadow:0 8px 0 -4px color-mix(in oklab,var(--surface) 72%,var(--ink)),0 15px 0 -8px color-mix(in oklab,var(--surface) 52%,var(--ink)),inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.pile{display:flex;justify-content:center;align-items:center;width:52px}
+.pile svg{margin-left:-6px}.pile svg:first-child{margin-left:0}
+.chev{flex:none;width:28px;height:28px;border-radius:50%;margin-left:8px;background:rgba(8,4,14,.22);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06);display:grid;place-items:center}
+.chev::before{content:"";width:7px;height:7px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:translateY(-2px) rotate(45deg);border-radius:0 0 1px 0}
+
+.quiet{background:radial-gradient(80px 60px at 26px 50%,color-mix(in oklab,var(--c) 7%,transparent),transparent);box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
+.quiet .tt{color:var(--fg2)}
+.done{min-height:46px;background:rgba(8,4,14,.17);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.4),inset 0 -1px 0 rgba(255,240,228,.035);border-radius:16px}
+.done .tt{color:var(--fg3);font-weight:560}
+
+/* marks */
+.mk{display:block;overflow:visible;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.mk-open,.mk-share{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.32))}
+.mkh:active .mk{transform:scale(1.1,.84);transition:transform .11s}
+
+/* the bot: Kil's apricot clay, untouched in spirit */
+.bot{position:absolute;left:304px;top:322px;width:56px;height:56px}
+.bot i{position:absolute;display:block}
+.b-shadow{left:11px;right:11px;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(8,4,14,.7),rgba(8,4,14,0));animation:b-shadow 5.2s ease-in-out infinite}
+.b-bob{left:0;right:0;top:0;bottom:4px;animation:b-bob 5.2s ease-in-out infinite}
+.b-clay{left:3px;right:3px;bottom:2px;height:46px;transform-origin:50% 100%;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;
+  background:radial-gradient(circle at 32% 22%,rgba(255,250,242,.46),rgba(255,250,242,0) 48%),radial-gradient(ellipse 70% 50% at 50% 104%,rgba(255,214,190,.3),transparent 70%),
+  radial-gradient(circle at 70% 78%,rgba(140,66,44,.4),rgba(140,66,44,0) 60%),radial-gradient(circle at 46% 40%,var(--bot-hi),var(--bot) 52%,var(--bot-lo) 100%);
+  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28),inset 3px 4px 8px rgba(255,236,222,.4),0 1px 2px rgba(8,4,14,.3);animation:b-breathe 4.4s ease-in-out infinite}
+.b-face{left:0;right:0;top:20px;height:16px}
+.b-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%,rgba(255,246,236,.9) 0 1.1px,transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45),0 1px 0 rgba(255,232,216,.5);animation:b-blink 6.5s infinite}
+.b-eye.l{left:16px}.b-eye.r{right:16px}
+.b-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.22);filter:blur(1px)}
+.b-blush.l{left:8px}.b-blush.r{right:8px}
+@keyframes b-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-4px)}}
+@keyframes b-shadow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(.86);opacity:.6}}
+@keyframes b-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+@keyframes b-blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+.paused *{animation-play-state:paused!important}
+body.still .ph *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important}}
+
+/* ---------- day line variants ---------- */
+/* A · Cümle çizgisi: the sentence itself sits on the line; segments are hours */
+.d-a{display:flex;align-items:center;width:100%;gap:0;white-space:nowrap}
+.d-a span{flex:none;padding:0 8px}
+.d-a .sg{flex:1;height:5px;border-radius:3px;box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.05)}
+.d-a .sg1{background:linear-gradient(90deg,color-mix(in oklab,var(--c-apricot) 78%,var(--surface)),color-mix(in oklab,var(--c-sand) 55%,var(--surface)))}
+.d-a .sg2{background:linear-gradient(90deg,color-mix(in oklab,var(--c-sand) 55%,var(--surface)),color-mix(in oklab,var(--c-rose) 50%,var(--surface)))}
+.d-a .sg3{background:linear-gradient(90deg,color-mix(in oklab,var(--c-rose) 50%,var(--surface)),color-mix(in oklab,var(--c-lilac) 26%,var(--ink)))}
+.now{flex:none;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--c-apricot);
+  box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--c-apricot) 14%,transparent),0 0 14px 1px color-mix(in oklab,var(--c-apricot) 35%,transparent);animation:now 4.2s ease-in-out infinite}
+@keyframes now{0%,100%{box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--c-apricot) 14%,transparent),0 0 14px 1px color-mix(in oklab,var(--c-apricot) 32%,transparent)}
+  50%{box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 6px color-mix(in oklab,var(--c-apricot) 9%,transparent),0 0 18px 2px color-mix(in oklab,var(--c-apricot) 40%,transparent)}}
+.moon{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 2.5px -1.5px 0 0 color-mix(in oklab,var(--c-lilac) 70%,var(--fg));opacity:.8}
+/* B · Cetvel: a groove at the scale of the afternoon; times above, names below */
+.d-b{position:relative;width:100%;height:62px}
+.d-b{overflow:hidden;margin-right:-20px;width:calc(100% + 20px)}
+.d-b .gr{position:absolute;left:0;right:0;top:29px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(8,4,14,.42),rgba(8,4,14,.42) 70%,rgba(8,4,14,0));box-shadow:0 1px 0 rgba(255,240,228,.05)}
+.d-b .ev{position:absolute;top:27px;height:8px;border-radius:4px;background:radial-gradient(circle at 30% 20%,rgba(255,250,242,.45),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 1.5px rgba(8,4,14,.55)}
+.d-b .now{position:absolute;left:-1px;top:25.5px}
+.d-b .tm,.d-b .nm{position:absolute;white-space:nowrap}
+.d-b .tm{top:2px;font-size:12.5px;color:var(--fg3);font-weight:600;font-variant-numeric:tabular-nums}
+.d-b .tm.n{color:var(--fg2)}
+.d-b .nm{top:40px;color:var(--fg2)}
+/* C · İnen yay: the afternoon slopes down into the night; each thing a bead, its words above */
+.d-c{position:relative;width:100%;height:62px}
+.d-c svg{position:absolute;inset:0;overflow:visible}
+.d-c .lb{position:absolute;white-space:nowrap;color:var(--fg2)}
+/* D · Işık şeridi: the day as its light, afternoon to night; things are brighter inlays */
+.d-d{position:relative;width:100%;height:62px}
+.d-d .bandl{position:absolute;left:0;right:0;top:26px;height:10px;border-radius:5px;
+  background:linear-gradient(90deg,color-mix(in oklab,var(--c-butter) 62%,var(--surface)),color-mix(in oklab,var(--c-apricot) 55%,var(--surface)) 30%,color-mix(in oklab,var(--c-rose) 45%,var(--surface)) 55%,color-mix(in oklab,var(--c-lilac) 38%,var(--surface)) 78%,color-mix(in oklab,var(--c-lilac) 16%,var(--ink)));
+  box-shadow:inset 0 1px 1.5px rgba(255,250,240,.12),inset 0 -1.5px 2px rgba(8,4,14,.3),0 1px 2px rgba(8,4,14,.45)}
+.d-d .in{position:absolute;top:24px;height:14px;border-radius:7px;box-shadow:0 0 0 2px color-mix(in oklab,var(--ink) 70%,transparent),0 1px 2px rgba(8,4,14,.5);
+  background:radial-gradient(circle at 30% 20%,rgba(255,252,246,.6),rgba(255,252,246,0) 60%),color-mix(in oklab,var(--c) 85%,#fff)}
+.d-d .now{position:absolute;left:-2px;top:25.5px}
+.d-d .lb{position:absolute;white-space:nowrap;color:var(--fg2)}
+
+/* ---------- deadline variants ---------- */
+/* A · Bitiş direği */
+.dl-a{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:620;color:color-mix(in oklab,var(--c) 60%,var(--fg))}
+.dl-a i{display:block;width:3.5px;height:26px;border-radius:2px;background:linear-gradient(90deg,var(--fg),color-mix(in oklab,var(--fg) 60%,var(--c)));box-shadow:0 1px 1.5px rgba(8,4,14,.6)}
+.dl-a i::after{content:"";display:block;width:9px;height:6px;margin-left:3.5px;border-radius:0 3px 3px 0;background:var(--c);box-shadow:0 1px 1px rgba(8,4,14,.4)}
+/* B · Takvim yaprağı */
+.dl-b{display:flex;align-items:center;gap:8px}
+.dl-b .hr{font-size:13.5px;font-weight:620;color:var(--fg2)}
+.leaf{width:36px;height:40px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5)}
+.leaf b{display:block;height:12px;font:800 8.5px/12px Inter,system-ui;letter-spacing:.08em;text-align:center;color:var(--on);
+  background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--c);box-shadow:inset 0 -1px 0 rgba(80,50,60,.18)}
+.leaf span{flex:1;display:grid;place-items:center;font:750 17px/1 ui-rounded,-apple-system,Inter,system-ui;color:var(--on);letter-spacing:-.02em;padding-bottom:1px}
+/* C · Gün boncukları */
+.dl-c{display:flex;align-items:center;gap:4px;margin-top:5px}
+.dl-c i{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 1px rgba(8,4,14,.55)}
+.dl-c u{display:block;width:3px;height:14px;border-radius:2px;margin:0 6px 0 3px;background:var(--fg2);box-shadow:0 1px 1px rgba(8,4,14,.5)}
+.dl-c span{font-size:13.5px;font-weight:620;color:color-mix(in oklab,var(--c) 55%,var(--fg))}
+/* D · Kenar ışığı */
+.lit{background:radial-gradient(70% 140% at 104% 50%,color-mix(in oklab,var(--c) 30%,transparent),transparent 70%),linear-gradient(180deg,rgba(255,240,228,.032),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 92%,var(--c));
+  box-shadow:inset -2px 0 0 color-mix(in oklab,var(--c) 70%,transparent),inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.dl-d{text-align:right;line-height:1.25}
+.dl-d b{display:block;font-size:13.5px;font-weight:650;color:color-mix(in oklab,var(--c) 70%,var(--fg))}
+.dl-d small{font-size:12.5px;color:var(--fg3)}
+
+/* ---------- stage (for the highlight) ---------- */
+.stage-bot{position:absolute;left:22px;top:150px;transform:scale(.82);transform-origin:0 0}
+.stage-bot.bot{left:22px;top:150px}
+.lyr{position:absolute;left:24px;right:22px;top:222px;font:700 30px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,"Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.018em;color:var(--fg)}
+.lyr p{margin:0}
+.lyr .o1{font-size:20px;line-height:1.35;color:var(--fg4);opacity:.6;margin-bottom:4px}
+.lyr .o2{font-size:20px;line-height:1.35;color:var(--fg3);margin-bottom:12px}
+.blk{-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.46em;padding:.0em .2em .02em;margin:0 -.08em;transition:background-color .4s,box-shadow .4s,color .4s}
+.hl-a .blk{background:color-mix(in oklab,var(--c) 30%,transparent);box-shadow:inset 0 1px 0 color-mix(in oklab,var(--c) 26%,transparent)}
+.hl-b .blk{color:var(--on);background:radial-gradient(120% 120% at 25% 0%,rgba(255,252,246,.32),rgba(255,252,246,0) 55%),color-mix(in oklab,var(--c) 90%,var(--surface));
+  box-shadow:inset 0 -2px 3px rgba(50,24,48,.22),inset 0 1px 0 rgba(255,255,255,.3),0 2px 3px rgba(8,4,14,.4)}
+.hl-c .blk{color:color-mix(in oklab,var(--c) 62%,#fff8f0);background:color-mix(in oklab,var(--c) 11%,transparent);box-shadow:0 0 20px 1px color-mix(in oklab,var(--c) 18%,transparent);text-shadow:0 0 16px color-mix(in oklab,var(--c) 45%,transparent)}
+.hl-d .blk{background:color-mix(in oklab,var(--c) 8%,transparent);box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--c) 72%,transparent)}
+
+@media (max-width:1180px){.combo{grid-template-columns:auto;}.panel{position:static}}
+@media (max-width:600px){main{padding:14px 16px 60px}.opts{grid-template-columns:repeat(4,max-content);scroll-snap-type:x mandatory}.opt{scroll-snap-align:start}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mk-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".48" stop-color="#08040e" stop-opacity="0"/><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"/><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"/></linearGradient>
+</defs></svg>
+
+<div class="bar">
+  <h2>Offload · Malzeme çalışması · tek sürüm, parça parça</h2>
+  <button class="tb" id="v-work" aria-pressed="true">Çalışma</button>
+  <button class="tb" id="v-notes" aria-pressed="false">Notlar</button>
+  <button class="tb" id="mo" aria-pressed="false" title="Hareketi durdurur; azaltılmış hareketteki durgun kare">Durgun kare</button>
+</div>
+
+<main>
+  <p class="lead">Sabit bir ana ekran, Kil'den türetilmiş tek sürüm. Aşağıda her satır <b>tek bir ekseni</b> değiştirir, gerisi aynı kalır. Bir seçeneğe tıkla: üstteki birleşik ekrana uygulanır, kendi sürümünü parça parça kurarsın. ★ benim seçimim.</p>
+  <section class="combo">
+    <div><p class="cap">birleşik · ana ekran · gerçek boy 390×844</p><div id="c-home"></div></div>
+    <div><p class="cap">birleşik · sahne kesiti (yakalanan sözler)</p><div id="c-stage"></div></div>
+    <aside class="panel" id="panel"></aside>
+  </section>
+  <div id="axes"></div>
+</main>
+
+<article class="notes" id="notes">
+  <h3>Bu sürüm hangi duyguya hizmet ediyor</h3>
+  <p>Ferahlık, ama soğuk bir ferahlık değil: akşamüstü sıcak bir yüzeye elindekileri bırakmanın hafifliği. Biri tutuyor ve oda senin yerine nefes alıyor. Kil dokunulabilirliği ("tutuluyor") verir, Sıcak'ın tonları kalbi kaldırır, arka plan canlı ama az çizgili, aşağı doğru sakinleşir, dikkat işlere iner.</p>
+  <h3>Ne denendi</h3>
+  <p>Sabit bir ana ekran üzerinde altı eksen, her biri dört yön: palet, arka plan malzemesi ve ışığı (canlı), renk işaretlerinin biçimi, yakalanan sözlerin vurgusu, günün çizgisi, son tarih. Hepsi aynı sürümün yönleri, ayrı prototipler değil. Üstteki birleşik ekranda istediğin parçaları birleştirebilirsin.</p>
+  <h3>İşe yarayan</h3>
+  <p>Erik zemin üzerinde kayısı, bal ve gül tonları Kil'in morunu koruyup ekranı ısıtıyor; yeşil tamamen çıktı ve eksikliği hissedilmiyor. Arka planda "az çizgi" kuralı işe yarıyor: yedi ışık lifi, Sakin'deki yüzlerce çizginin verdiği canlılığı veriyor ama yüzey çizik görünmüyor. Yıldız ailesinde her şey artık kendi küçük nesnesi; açık, kapalı, payı kapanmış, bırakılmış ve tarihsiz durumları ayrı okunuyor. Takvim yaprağı son tarihi kırmızısız ama kaçırılmaz biçimde söylüyor, çünkü yalnızca tarihi olan satırda duruyor.</p>
+  <h3>İşe yaramayan ya da emin olmadığım</h3>
+  <p>Mühür ailesi küçük boyda içindeki işareti kaybediyor; 24 pikselde sadece bir top gibi duruyor. Simge karoları en çok bilgi veren aile ama bir uygulama ikon setine benzeme riski taşıyor. Gün boncukları geri sayım gibi okunabiliyor, bu da hafif bir baskı yaratıyor. Akşam göğü arka planı güzel ama "masa" fikrinden kopuyor; Kil'in malzemesiyle en az bağı olan seçenek o. Hareketin gerçek hissi (ne kadar yavaş, ne kadar canlı) bu tarayıcıda yalnızca yaklaşık; telefonda bakmak gerek.</p>
+  <h3>Kendi fikirlerim</h3>
+  <p>Su ışığı arka planı bot ile bağlanabilir: dinlerken lifler biraz parlar, düşünürken yavaşlar, bir şey yerine oturunca tek bir halka yayılır (Halka seçeneğindeki halkayı olay anına saklamak). Günün çizgisindeki "şimdi" boncuğu arka plandaki ışığın rengini alabilir; gün ilerledikçe ikisi birlikte akşama döner. İşaret biçimi renkle birlikte ikinci bir taşıyıcı olur: renk görmeyen biri de yıldızı aydan ayırır.</p>
+  <div class="q"><b>Tek soru:</b> Üstteki birleşik ekranda arka planı "Su ışığı" iken işaretleri bir "Yıldız ailesi" bir "Çakıl" yapıp bak: yıldızlar sana "her şeyin kendi yeri var" rahatlığı mı veriyor, yoksa küçük bir çocuk uygulaması neşesi mi? Sorma sebebim: işaret biçimi tüm ekranın karakterini belirliyor ve bu ikisi arasındaki çizgiyi senin gözün çizecek.</div>
+</article>
+
+<script>
+(function(){
+'use strict';
+/* ====================================================================
+   data: palettes, options, words
+   ==================================================================== */
+const PAL = {
+  a:{name:'Erik ve kayısı', top:'#5c3651', mid:'#2b1e2c', deep:'#0f0a11', light:'#ffbf9e', glow:'#b58ad6', ink:'#1b151d', surface:'#2e2531', fg:'#f7eee4', fg2:'#ddd0d4', fg3:'#ad9fae', fg4:'#857889', on:'#2d2030',
+     c:{lilac:'#c8acef', apricot:'#f4b08e', butter:'#efd28d', sky:'#a9c4ec', rose:'#eba2ad', sand:'#e3c8a3'}},
+  b:{name:'Kiremit ve bal', top:'#64392b', mid:'#311f1c', deep:'#120a09', light:'#ffb47c', glow:'#d9808c', ink:'#1d1514', surface:'#35272a', fg:'#f8ede2', fg2:'#e3d0c8', fg3:'#b39d97', fg4:'#8b7672', on:'#33201c',
+     c:{lilac:'#bca6e6', apricot:'#ee9a78', butter:'#f1c46c', sky:'#9fb9dd', rose:'#e6939b', sand:'#e2caa0'}},
+  c:{name:'Doğal pigment', top:'#4c3c39', mid:'#282022', deep:'#0e0b0c', light:'#efc69c', glow:'#a68cb2', ink:'#1a1617', surface:'#302a2b', fg:'#f3ebe0', fg2:'#d8cdc4', fg3:'#a89c95', fg4:'#837771', on:'#2a201e',
+     c:{lilac:'#b897c4', apricot:'#d98f78', butter:'#d9b26a', sky:'#8ea6c9', rose:'#cf9c95', sand:'#e3d3b6'}},
+  d:{name:'Akşam kızıllığı', top:'#653766', mid:'#2d1c33', deep:'#0f0913', light:'#ffaeb4', glow:'#a99bf2', ink:'#1c1420', surface:'#312537', fg:'#faf0e8', fg2:'#e4d4dc', fg3:'#b5a2b6', fg4:'#8d7c91', on:'#321f33',
+     c:{lilac:'#d7a7f0', apricot:'#f8a688', butter:'#f7cc74', sky:'#aab6f6', rose:'#f3a6c0', sand:'#f2dfc4'}}
+};
+const SLOTS = ['lilac','apricot','butter','sky','rose','sand'];
+const SLOT_TR = {lilac:'mor', apricot:'kayısı', butter:'bal', sky:'gök', rose:'gül', sand:'kum'};
+
+const AXES = [
+  {key:'pal', title:'1 · Palet', crop:'full', feel:'Isıtır ama bağırmaz. Kil\'in morunu tutar, Sıcak\'ın içini açan tonlarını katar; yeşil yok.',
+   opts:[
+    {id:'a', name:'Erik ve kayısı', pick:true, p:'Kil\'in erik zemini ve moru duruyor; kayısı ve gül ile ilk bakışta ısınıyor.', m:'En tanıdık olan; Kil\'den uzaklaşmak istiyorsan az şey değiştiriyor.'},
+    {id:'b', name:'Kiremit ve bal', p:'En sıcak; Sıcak\'taki "iç açan" his en çok burada.', m:'Zemin kahveye kayıyor; mor ikinci plana düşüyor, akşam biraz ağırlaşıyor.'},
+    {id:'c', name:'Doğal pigment', p:'Toprak, incir, aşı boyası: en doğal, en yetişkin.', m:'Renkler soluk; "renksiz ve monoton" eleştirisine en yakın duran bu.'},
+    {id:'d', name:'Akşam kızıllığı', p:'En neşeli ve en canlı; renkler uzaktan bile ayrışıyor.', m:'Pastel şekerlemeye yaklaşıyor; uzun kullanımda yorabilir.'}]},
+  {key:'bg', title:'2 · Arka plan malzemesi ve ışık (canlı)', crop:'full', feel:'Arkada canlı bir şey nefes alıyor; üstte ışık, aşağı doğru doğal karanlık. Az çizgi, yüksek çözünürlük. Her biri yavaşça hareket ediyor ve bir şey anlatıyor.',
+   opts:[
+    {id:'a', name:'Halka', p:'Anlamı açık: bir şey bırakınca kilin yüzeyinde tek bir halka yayılıyor. Boşta yedi saniyede bir, nefes gibi.', m:'Halkalar tekrar ettikçe "su damlası" klişesine kayabilir; olay anına saklanmalı.'},
+    {id:'b', name:'Su ışığı', pick:true, p:'Sakin\'in fikri, yedi lifle: masadaki bir bardak suyun kırdığı ışık. Canlı ama çizik değil.', m:'Lifler yavaş da olsa sürekli hareket ediyor; hassas bir günde fazla gelebilir.'},
+    {id:'c', name:'Katmanlar', p:'Taranmış kil sırtları: kafadaki şeyler katman katman yerine oturuyor. En sakin olan.', m:'Kum tepesi gibi okunabilir; hareketi çok az, "canlı" his zayıf.'},
+    {id:'d', name:'Akşam göğü', p:'Günün saati: ufukta sıcak bir parıltı, iki ipek şerit. En güzel ilk bakış.', m:'Kil masasından kopuyor; malzemeden çok manzara.'}]},
+  {key:'mark', title:'3 · Renk işaretleri', crop:'marks', feel:'Her şey kendi küçük nesnesi olsun; aynı kil topu değil. Biçim rengin ikinci taşıyıcısı. Durumlar: açık, kapandı, bugünkü payı kapandı, bırakıldı, tarihsiz.',
+   opts:[
+    {id:'a', name:'Çakıl', p:'Hâlâ kil, ama her renk elde sıkılmış farklı bir çakıl. En yumuşak geçiş.', m:'Biçim farkları küçük boyda ince; uzaktan yine "toplar" gibi.'},
+    {id:'b', name:'Yıldız ailesi', pick:true, p:'Yıldız, yaprak, ay, damla, çiçek, bulut: bir aile, her biri net ayrışıyor. Neşe katıyor.', m:'Çocuksu tarafa düşme riski; bu yüzden renkler pastel, gölge kil.'},
+    {id:'c', name:'Simge karoları', p:'Botun seçtiği küçük oyma simge: kitap, kalem, zarf. En çok bilgi veren.', m:'Bir ikon setine benzeyebilir; karo biçimi her satırda aynı.'},
+    {id:'d', name:'Mühür', p:'Kil sikke üstünde kabartma işaret; el yapımı, sıcak.', m:'24 pikselde işaret kayboluyor, uzaktan yine yuvarlak top.'}]},
+  {key:'hl', title:'4 · Yakalanan sözler (alt çizgi değil)', crop:'stage', feel:'Bot "bunu tuttum" diyor: anlam bloğu boyunca kesintisiz, her satırda yuvarlak uçlarla kapanıyor.',
+   opts:[
+    {id:'a', name:'Yumuşak zemin', pick:true, p:'Sözün altına renkli bir yumuşak zemin; okunuş bozulmuyor, blok net.', m:'Sakin; "yakalandı" anı vurgusu az, hareketle desteklenmeli.'},
+    {id:'b', name:'Kil şerit', p:'Kil gibi kabarık bir şerit, yazı koyu: en somut, en "tutuldu".', m:'30 pikselde ağır; büyük pastel alanlar bağırıyor.'},
+    {id:'c', name:'Işık', p:'Sözün kendisi ışık alıyor; en zarif, en "sihirli".', m:'Blok sınırı belirsiz; hangi kelimeler dahil zor seçiliyor.'},
+    {id:'d', name:'Halka', p:'İnce kil halka sözlerin çevresinde; blok çok net.', m:'Çerçeve gibi; form doldurma hissi verebilir.'}]},
+  {key:'day', title:'5 · Günün çizgisi', crop:'day', feel:'Kontrol, günün biçimini bilmektir: şimdi buradasın, akşam şöyle akıyor.',
+   opts:[
+    {id:'a', name:'Cümle çizgisi', pick:true, p:'Yazı çizginin üstünde; aralar saat kadar uzun. Tek satır, hem okunuyor hem akıyor.', m:'Saat ölçeği yaklaşık; uzun bir günde metin sığmayabilir.'},
+    {id:'b', name:'Cetvel', p:'Gerçek saat ölçeği: toplantı bir saat, kahve iki saat uzunluğunda.', m:'Üç katman metin; biraz takvim, biraz kalabalık.'},
+    {id:'c', name:'İnen yay', p:'Öğleden sonra akşama doğru iner; şeyler bu yokuşta boncuk. En şiirsel.', m:'Saat ölçeği yok (şimdi ile 17:00 yan yana); yokuş "düşüş" gibi de okunabilir.'},
+    {id:'d', name:'Işık şeridi', p:'Gün kendi ışığıyla: baldan kayısıya, gülden gece morluğuna.', m:'Renkler işlerin renkleriyle karışabilir; etiketler üst-alt bölünüyor.'}]},
+  {key:'dl', title:'6 · Son tarih', crop:'dl', feel:'"Şu tarihe kadar" sessiz ama kaçırılmaz; kırmızı yok, suçluluk yok, her satırda rozet yok. Yalnızca tarihi olan şeyde.',
+   opts:[
+    {id:'a', name:'Bitiş direği', p:'Tarih, ucunda küçük bir bayrakla bir direğe bağlı: "burada biter".', m:'Bayrak bir yarış çizgisini, yani acele hissini çağrıştırabilir.'},
+    {id:'b', name:'Takvim yaprağı', pick:true, p:'Tarih masada duran küçük bir nesne; gün adı ve sayı bir bakışta. Kırmızısız ama göze çarpıyor.', m:'Rozet gibi okunma riski; yalnızca tarihli şeylerde kalmalı.'},
+    {id:'c', name:'Gün boncukları', p:'Kalan günler elde tutulur boncuklar; direkte biter. Sayılabilir.', m:'Geri sayım gibi; her gün bir boncuk eksilmesi baskı yaratabilir.'},
+    {id:'d', name:'Kenar ışığı', p:'Satırın sağ kenarı kendi renginde ışıyor; en sessiz olan.', m:'Fazla sessiz; "kaçırılmaz" şartını tam karşılamıyor.'}]}
+];
+const PICK = {pal:'a', bg:'b', mark:'b', hl:'a', day:'a', dl:'b'};
+
+/* ====================================================================
+   shapes for the marks (24×24 box)
+   ==================================================================== */
+const f2 = n => Math.round(n * 100) / 100;
+const circ = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}a${r} ${r} 0 1 0 ${f2(2 * r)} 0a${r} ${r} 0 1 0 ${f2(-2 * r)} 0Z`;
+function roundPoly(pts, rs) {
+  let d = '';
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+    const r = Array.isArray(rs) ? rs[i % rs.length] : rs;
+    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+    const p1 = [p[0] + (a[0] - p[0]) * ra / la, p[1] + (a[1] - p[1]) * ra / la];
+    const p2 = [p[0] + (b[0] - p[0]) * rb / lb, p[1] + (b[1] - p[1]) * rb / lb];
+    d += (i ? 'L' : 'M') + f2(p1[0]) + ' ' + f2(p1[1]) + 'Q' + f2(p[0]) + ' ' + f2(p[1]) + ' ' + f2(p2[0]) + ' ' + f2(p2[1]);
+  }
+  return d + 'Z';
+}
+function star(cx, cy, R, r, n) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  return roundPoly(pts, [2.3, 1.2]);
+}
+function blob(cx, cy, R, harm) {
+  const N = 40, pts = [];
+  for (let i = 0; i < N; i++) {
+    const t = i / N * Math.PI * 2; let r = 1;
+    for (const [k, a, p] of harm) r += a * Math.cos(k * (t - p));
+    pts.push([cx + Math.cos(t) * R * r, cy + Math.sin(t) * R * r]);
+  }
+  let d = 'M' + f2(pts[0][0]) + ' ' + f2(pts[0][1]);
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i + N - 1) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+    d += 'C' + f2(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f2(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f2(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f2(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f2(p2[0]) + ' ' + f2(p2[1]);
+  }
+  return d + 'Z';
+}
+function crescent() {
+  const A = [11.2, 12.6, 9.6], B = [16.2, 8.4, 7.9];
+  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
+  const a = (A[2] * A[2] - B[2] * B[2] + d * d) / (2 * d), h = Math.sqrt(A[2] * A[2] - a * a);
+  const mx = A[0] + a * dx / d, my = A[1] + a * dy / d;
+  const P1 = [mx + h * dy / d, my - h * dx / d], P2 = [mx - h * dy / d, my + h * dx / d];
+  return `M${f2(P1[0])} ${f2(P1[1])}A${A[2]} ${A[2]} 0 1 0 ${f2(P2[0])} ${f2(P2[1])}A${B[2]} ${B[2]} 0 0 1 ${f2(P1[0])} ${f2(P1[1])}Z`;
+}
+const SHAPE_B = {
+  lilac: star(12, 12.8, 11.2, 5.4, 5),
+  sky: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z',
+  butter: crescent(),
+  rose: [0, 1, 2, 3, 4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return circ(12 + Math.cos(a) * 5.4, 12.4 + Math.sin(a) * 5.4, 4.8); }).join('') + circ(12, 12.4, 4.4),
+  apricot: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z',
+  sand: circ(7.6, 14.6, 4.6) + circ(12.4, 10.8, 5.9) + circ(17.1, 14.1, 4.5) + circ(10.6, 16.4, 4.2) + circ(14.8, 16.5, 4.1)
+};
+const SHAPE_A = {
+  lilac: blob(12, 12.2, 9.6, [[2, .1, .5], [3, .04, 1]]),
+  apricot: blob(12, 12.8, 9.8, [[3, .1, -Math.PI / 2], [2, .02, 0]]),
+  butter: blob(12, 12, 9.4, [[2, .17, .25], [3, .05, 2]]),
+  sky: blob(12, 12, 9.7, [[4, .075, Math.PI / 4]]),
+  rose: blob(12, 12.2, 9.5, [[1, .06, 1.6], [2, .09, 1.2], [5, .03, 0]]),
+  sand: blob(12, 12, 9.6, [[2, .12, 2.2], [3, .05, .4], [1, .04, 0]])
+};
+const TILE = roundPoly([[3, 3], [21, 3], [21, 21], [3, 21]], 6.4);
+const COIN = circ(12, 12, 10.4);
+const GLYPH = {
+  book: 'M6.8 8.1c1.9-.6 3.7-.4 5.2.8v8.4c-1.5-1.1-3.3-1.3-5.2-.7zM17.2 8.1c-1.9-.6-3.7-.4-5.2.8v8.4c1.5-1.1 3.3-1.3 5.2-.7z',
+  pen: 'M7.6 16.6l1.1-3.6 6.4-6.4a1.75 1.75 0 0 1 2.5 2.5l-6.4 6.4z',
+  form: 'M8.6 6.6h4.9l2.9 2.9v7.6a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1V7.6a1 1 0 0 1 1-1zM10 12.2h4.2M10 14.8h3',
+  mail: 'M6.6 8.4h10.8v7.8H6.6zM6.9 8.8l5.1 3.9 5.1-3.9',
+  home: 'M6.8 11.6l5.2-4.4 5.2 4.4v5.8H6.8zM10.6 17.4v-3.1h2.8v3.1',
+  bag: 'M7.4 10.1h9.2l-.9 7.2H8.3zM9.7 10.1a2.3 2.3 0 0 1 4.6 0'
+};
+const SLOT_GLYPH = {lilac:'book', apricot:'pen', butter:'form', sky:'mail', rose:'home', sand:'bag'};
+const SIGN = {
+  lilac: {d: star(12, 12.4, 5.2, 2.5, 5), fill: true},
+  apricot: {d: 'M6.6 12.6c1.8-2.2 3.6-2.2 5.4 0s3.6 2.2 5.4 0', fill: false},
+  butter: {d: circ(12, 12, 3.7), fill: false},
+  sky: {d: circ(9.2, 12, 1.9) + circ(14.8, 12, 1.9), fill: true},
+  rose: {d: roundPoly([[12, 7.6], [16.4, 15.4], [7.6, 15.4]], 1.4), fill: true},
+  sand: {d: 'M7.8 10.4h8.4M7.8 13.8h8.4', fill: false}
+};
+let UID = 0;
+function shapeOf(fam, slot) {
+  if (fam === 'a') return {d: SHAPE_A[slot]};
+  if (fam === 'b') return {d: SHAPE_B[slot]};
+  if (fam === 'c') return {d: TILE, glyph: GLYPH[SLOT_GLYPH[slot]]};
+  return {d: COIN, sign: SIGN[slot]};
+}
+function innerOf(S) {
+  if (S.glyph) return `<path d="${S.glyph}" fill="none" stroke="rgba(255,250,240,.42)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .7)"/><path d="${S.glyph}" fill="none" stroke="rgba(52,26,44,.62)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (S.sign) {
+    const s = S.sign;
+    const st = (col, dy) => s.fill ? `<path d="${s.d}" style="fill:${col}" transform="translate(0 ${dy})"/>` : `<path d="${s.d}" fill="none" style="stroke:${col}" stroke-width="1.9" stroke-linecap="round" transform="translate(0 ${dy})"/>`;
+    return st('rgba(70,34,50,.38)', .8) + st('rgba(255,250,240,.5)', -.5) + (s.fill ? `<path d="${s.d}" fill="url(#mk-hi)"/>` : '');
+  }
+  return '';
+}
+const CHECK = '<path d="M8.1 12.5l2.7 2.7 5.1-5.6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,var(--cc) 62%,#fff)"/>';
+function mark(fam, slot, state, px) {
+  px = px || 24;
+  const S = shapeOf(fam, slot), c = `var(--c-${slot})`, id = 'mkc' + (++UID);
+  const raised = `<path d="${S.d}" style="fill:${c}"/><path d="${S.d}" fill="url(#mk-lo)"/><path d="${S.d}" fill="url(#mk-hi)"/>${innerOf(S)}`;
+  const pressed = `<path d="${S.d}" style="fill:color-mix(in oklab,${c} 40%,var(--ink))"/><path d="${S.d}" fill="url(#mk-press)"/>`;
+  let body;
+  if (state === 'open') body = raised;
+  else if (state === 'done') body = pressed + CHECK;
+  else if (state === 'share') body = pressed + `<clipPath id="${id}"><rect x="-2" y="12.6" width="28" height="14"/></clipPath><g clip-path="url(#${id})">${raised}</g>`;
+  else if (state === 'dropped') body = '<rect x="6" y="11.2" width="12" height="3.4" rx="1.7" style="fill:rgba(8,4,14,.55)"/><rect x="6.5" y="14.4" width="11" height="1" rx=".5" style="fill:rgba(255,240,228,.09)"/>';
+  else body = `<path d="${S.d}" fill="none" stroke-width="3.4" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 52%,var(--fg3))"/><path d="${S.d}" style="fill:color-mix(in oklab,var(--surface) 55%,var(--ink))"/><path d="${S.d}" fill="url(#mk-press)" opacity=".7"/>`;
+  return `<svg class="mk mk-${state}" style="--cc:${c}" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+/* ====================================================================
+   the frames
+   ==================================================================== */
+function dayHTML(v) {
+  if (v === 'a') return `<div class="d-a"><b class="now"></b><i class="sg sg1" style="flex:2.7"></i><span><em>17:00</em> Grup toplantısı</span><i class="sg sg2" style="flex:2"></i><span><em>19:00</em> Coffs</span><i class="sg sg3" style="flex:3"></i><b class="moon"></b></div>`;
+  if (v === 'b') {
+    const X = h => f2((h - 14.33) / (20.5 - 14.33) * 350);
+    return `<div class="d-b"><i class="gr"></i>
+      <span class="tm n" style="left:0">şimdi</span><span class="tm" style="left:${X(17)}px">17:00</span><span class="tm" style="left:${X(19)}px">19:00</span>
+      <i class="ev" style="left:${X(17)}px;width:${X(18) - X(17)}px;--c:var(--c-sand)"></i><i class="ev" style="left:${X(19)}px;width:${X(21) - X(19)}px;--c:var(--c-rose)"></i><b class="now"></b>
+      <span class="nm" style="left:${X(17)}px">Grup toplantısı</span><span class="nm" style="left:${X(19)}px">Coffs</span></div>`;
+  }
+  if (v === 'c') {
+    const Y = x => 30 + 24 * Math.pow(x / 350, 1.35);
+    const pts = []; for (let x = 0; x <= 350; x += 10) pts.push(f2(x) + ',' + f2(Y(x)));
+    const b1 = 48, b2 = 218;
+    return `<div class="d-c"><svg width="350" height="62" viewBox="0 0 350 62">
+      <defs><linearGradient id="dcg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--c-apricot)"/><stop offset=".55" style="stop-color:var(--c-rose)"/><stop offset="1" style="stop-color:var(--c-lilac);stop-opacity:.25"/></linearGradient></defs>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="rgba(8,4,14,.5)" stroke-width="5" stroke-linecap="round" transform="translate(0 1)"/>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="url(#dcg)" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <circle cx="${b1}" cy="${f2(Y(b1))}" r="5" style="fill:var(--c-sand)" stroke="rgba(8,4,14,.5)" stroke-width="1"/>
+      <circle cx="${b2}" cy="${f2(Y(b2))}" r="5" style="fill:var(--c-rose)" stroke="rgba(8,4,14,.5)" stroke-width="1"/>
+      </svg><b class="now" style="position:absolute;left:-4px;top:${f2(Y(0) - 5.5)}px"></b>
+      <span class="lb" style="left:${b1 - 6}px;top:${f2(Y(b1) - 29)}px"><em>17:00</em> Grup toplantısı</span>
+      <span class="lb" style="left:${b2 - 6}px;top:${f2(Y(b2) - 29)}px"><em>19:00</em> Coffs</span></div>`;
+  }
+  const X = h => f2((h - 14.33) / (23.5 - 14.33) * 350);
+  return `<div class="d-d"><i class="bandl"></i>
+    <i class="in" style="left:${X(17)}px;width:${X(18) - X(17)}px;--c:var(--c-sand)"></i><i class="in" style="left:${X(19)}px;width:${X(21) - X(19)}px;--c:var(--c-rose)"></i><b class="now"></b>
+    <span class="lb" style="left:${X(17) - 2}px;top:0"><em>17:00</em> Grup toplantısı</span><span class="lb" style="left:${X(19) - 2}px;top:43px"><em>19:00</em> Coffs</span></div>`;
+}
+// a deadline: where = 'work' (header of the spread work) or 'row' (right of a thing); returns {right, meta, cls}
+function due(v, where) {
+  const W = where === 'work';
+  const day = W ? 'Cuma' : 'Pazar', dat = W ? 'Cuma\'ya' : 'Pazar\'a', num = W ? '27' : '29', sh = W ? 'CUM' : 'PAZ', left = W ? 2 : 4;
+  if (v === 'a') return {right: `<span class="dl-a">${W ? 'Cuma 17:00' : 'Pazar'}<i></i></span>`, meta: W ? '' : 'form · 4 gün var'};
+  if (v === 'b') return {right: `<span class="dl-b">${W ? '<span class="hr">17:00</span>' : ''}<span class="leaf"><b>${sh}</b><span>${num}</span></span></span>`, meta: W ? '' : `${dat} kadar · ${left} gün var`};
+  if (v === 'c') return {right: '', below: `<div class="dl-c">${'<i></i>'.repeat(left)}<u></u><span>${W ? 'Cuma 17:00' : 'Pazar'}</span></div>`, meta: ''};
+  return {right: `<span class="dl-d"><b>${dat} kadar</b><small>${left} gün var</small></span>`, meta: W ? '' : 'form', cls: 'lit'};
+}
+function homeHTML(cfg) {
+  const M = (slot, state, px) => mark(cfg.mark, slot, state, px);
+  const dw = due(cfg.dl, 'work'), dr = due(cfg.dl, 'row');
+  return `
+  <header class="hd"><div class="hd-date">Çarşamba, 25 Kasım</div><h1>Bugün beş şey sende.</h1><p>Yedi şey daha bende.</p></header>
+  <div class="day">${dayHTML(cfg.day)}</div>
+  <div class="list">
+    <section class="slab work ${dw.cls || ''}" style="--c:var(--c-lilac)">
+      <div class="work-hd"><span class="work-t">Dönem projesi</span>${dw.right}</div>
+      ${dw.below ? `<div style="padding:0 20px">${dw.below}</div>` : ''}
+      <div class="band"><i class="d"></i><i class="t"></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><span class="mkh">${M('lilac', 'open', 25)}</span><div class="tx"><div class="tt">Literatür özeti</div><div class="mt">Dönem projesi · bugün 3 saat</div></div></div>
+    </section>
+    <div class="slab row" style="--c:var(--c-apricot)"><span class="mkh">${M('apricot', 'open')}</span><div class="tx"><div class="tt">Sonuç bölümünü yaz</div><div class="mt">Fizik lab raporu · bugün</div></div></div>
+    <div class="slab row ${dr.cls || ''}" style="--c:var(--c-butter)"><span class="mkh">${M('butter', 'open')}</span><div class="tx"><div class="tt">Burs formu</div>${dr.meta ? `<div class="mt">${dr.meta}</div>` : ''}${dr.below || ''}</div>${dr.right ? `<span class="rt">${dr.right}</span>` : ''}</div>
+    <div class="slab row stack" style="--c:var(--c-rose)"><span class="pile">${M('rose', 'open', 18)}${M('sand', 'open', 18)}${M('sky', 'open', 18)}</span><div class="tx"><div class="tt">Ev · 3</div><div class="mt">Duş, Masayı topla, Çamaşır</div></div><span class="chev"></span></div>
+    <div class="slab row quiet" style="--c:var(--c-sky)"><span class="mkh">${M('sky', 'undated', 22)}</span><div class="tx"><div class="tt">Staj maili</div><div class="mt">tarihi yok, bende duruyor</div></div></div>
+    <div class="row done" style="--c:var(--c-sand)"><span class="mkh">${M('sand', 'done', 20)}</span><div class="tx"><div class="tt">Eczaneden ilaç al</div></div></div>
+  </div>`;
+}
+function stageHTML(cfg) {
+  return `<div class="lyr hl-${cfg.hl}">
+    <p class="o1">bugün kafam çok dolu aslında,</p>
+    <p class="o2">bir şey daha var aklımda:</p>
+    <p>yarın sabah <span class="blk" style="--c:var(--c-rose)">annemi aramam</span> lazım, bir de <span class="blk" style="--c:var(--c-lilac)">cuma günü dönem projesinin sunumu</span> var, <span class="blk" style="--c:var(--c-butter)">slaytları perşembeye</span> bitireyim</p>
+  </div>`;
+}
+const BOT = '<div class="bot"><i class="b-shadow"></i><i class="b-bob"><i class="b-clay"></i><i class="b-face"><i class="b-blush l"></i><i class="b-blush r"></i><i class="b-eye l"></i><i class="b-eye r"></i></i></i></div>';
+
+function palVars(id) {
+  const p = PAL[id], c = p.c;
+  const v = {'--ink': p.ink, '--surface': p.surface, '--fg': p.fg, '--fg2': p.fg2, '--fg3': p.fg3, '--fg4': p.fg4, '--on': p.on,
+    '--bot': c.apricot, '--bot-hi': mixHex(c.apricot, '#fff4e8', .35), '--bot-lo': mixHex(c.apricot, '#8a4a3a', .3)};
+  for (const k of SLOTS) v['--c-' + k] = c[k];
+  return v;
+}
+
+/* ====================================================================
+   colour helpers
+   ==================================================================== */
+function hex(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function toHex(a) { return '#' + a.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); }
+function mixHex(a, b, t) { const A = hex(a), B = hex(b); return toHex(A.map((x, i) => x + (B[i] - x) * t)); }
+const rgba = (a, al) => `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},${al})`;
+
+/* ====================================================================
+   the background: one material, four lights. Drawn at device pixels.
+   ==================================================================== */
+const TILES = {};
+function tooth() {
+  if (TILES.tooth) return TILES.tooth;
+  const P = 64, rnd = new Float32Array(P * P); let s = 11;
+  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < rnd.length; i++) rnd[i] = rand();
+  const sm = t => t * t * (3 - 2 * t);
+  const vn = (x, y, m) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, w = q => ((q % m) + m) % m;
+    const a = rnd[w(yi) * P + w(xi)], b = rnd[w(yi) * P + w(xi + 1)], c = rnd[w(yi + 1) * P + w(xi)], d = rnd[w(yi + 1) * P + w(xi + 1)];
+    const u = sm(xf), v = sm(yf);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const N = 256, H = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N, v = y / N, w = vn(u * 8, v * 8, 8);
+    H[y * N + x] = vn(u * 128, v * 128, 64) * .5 + vn(u * 64 + w * 1.5, v * 48, 64) * .35 + vn(u * 32 + w * 2, v * 32, 32) * .15;
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), img = g.createImageData(N, N), L = [.48, -.58, .66];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N]) * 3.2, dy = (H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x]) * 3.2;
+    const il = 1 / Math.hypot(dx, dy, 1), d = (-dx * L[0] - dy * L[1] + L[2]) * il;
+    const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230)), i = (y * N + x) * 4, gr = (Math.random() - .5) * 26;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v + gr; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return (TILES.tooth = cv);
+}
+// smooth 1D noise for along-a-line brightness
+function n1(x, s) { return .5 + .5 * (Math.sin(x * 1.0 + s) * .6 + Math.sin(x * 2.3 + s * 1.7) * .3 + Math.sin(x * 4.1 + s * 2.9) * .1); }
+
+function strokeAlong(g, pts, horiz, col, maxA, seed, t, widths) {
+  // one curve, its brightness rising and falling along its length (gradient stops), drawn as glow + body + core
+  const a0 = horiz ? pts[0][0] : pts[0][1], a1 = horiz ? pts[pts.length - 1][0] : pts[pts.length - 1][1];
+  const gr = horiz ? g.createLinearGradient(a0, 0, a1, 0) : g.createLinearGradient(0, a0, 0, a1);
+  for (let i = 0; i <= 12; i++) {
+    const u = i / 12, k = Math.pow(Math.max(0, n1(u * 5.5 + seed, seed + t * .11) - .32) / .68, 1.6) * Math.sin(Math.PI * u) ** .5;
+    gr.addColorStop(u, rgba(col, maxA * k));
+  }
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+  g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  g.strokeStyle = gr; g.lineCap = 'round';
+  for (const [w, a] of widths) { g.globalAlpha = a; g.lineWidth = w; g.stroke(); }
+  g.globalAlpha = 1;
+}
+function pool(g, x, y, r, col, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, rgba(col, a)); gr.addColorStop(.45, rgba(col, a * .42)); gr.addColorStop(1, rgba(col, 0));
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+// two lights everywhere: a warm one where the lamp falls, a cool plum one in the shade, so the top is never one colour
+function sky(g, W, H, t, C, wx, wy, wr, wa) {
+  g.globalCompositeOperation = 'screen';
+  pool(g, W * wx + Math.sin(t * .05) * 10, H * wy, W * wr, C.light, wa);
+  pool(g, W * .08 + Math.sin(t * .037 + 1) * 8, H * .3, W * .62, C.glow, .17);
+  pool(g, W * wx, H * (wy - .02), W * wr * .4, C.light, wa * .5);
+  g.globalCompositeOperation = 'source-over';
+}
+const LIGHTS = {
+  // A · Halka: what you put down sends one soft ring through the clay; idle, one every seven seconds, like a breath
+  a(g, W, H, t, C) {
+    sky(g, W, H, t, C, .6, .15, .72, .34);
+    const cx = W * .56, cy = H * .17, P = 21;
+    for (let i = 0; i < 3; i++) {
+      const ph = ((t + i * 7) % P) / P, r = 14 + ph * W * 1.05, f = Math.pow(Math.sin(Math.PI * Math.min(1, ph * 1.08)), 1.3) * (1 - ph * .5);
+      if (f < .01) continue;
+      // a raised ring of soft clay: shade on its far side, light on its crest
+      g.beginPath(); g.ellipse(cx, cy + 3.5, r + 3, (r + 3) * .82, 0, 0, Math.PI * 2);
+      g.strokeStyle = rgba(C.deep, .5 * f); g.lineWidth = 9; g.stroke();
+      g.globalCompositeOperation = 'screen';
+      g.beginPath(); g.ellipse(cx, cy, r, r * .82, 0, 0, Math.PI * 2);
+      g.strokeStyle = rgba(C.light, .14 * f); g.lineWidth = 6; g.stroke();
+      g.strokeStyle = rgba(C.light, .34 * f); g.lineWidth = 2; g.stroke();
+      g.globalCompositeOperation = 'source-over';
+    }
+  },
+  // B · Su ışığı: light through a glass of water on the table; six filaments, slowly turning, brighter where they cross
+  b(g, W, H, t, C) {
+    sky(g, W, H, t, C, .62, .14, .7, .3);
+    g.globalCompositeOperation = 'screen';
+    for (const [y0, s] of [[.08, 1], [.19, 2], [.31, 3]]) {
+      const pts = [];
+      for (let x = -40; x <= W + 40; x += 14) pts.push([x, H * y0 + 22 * Math.sin(x * .0105 + t * .07 + s * 1.9) + 11 * Math.sin(x * .026 - t * .05 + s * 3.1)]);
+      strokeAlong(g, pts, true, C.light, 1 - y0 * 1.2, s * 1.7, t, [[22, .05], [7, .16], [2.6, .42], [1.3, .7]]);
+    }
+    for (const [x0, s] of [[.2, 5], [.52, 6], [.83, 7]]) {
+      const pts = [];
+      for (let y = -30; y <= H * .37; y += 14) pts.push([W * x0 + 26 * Math.sin(y * .011 + t * .06 + s) + 10 * Math.sin(y * .028 - t * .045 + s * 2), y]);
+      strokeAlong(g, pts, false, C.light, .8, s * 1.3, t, [[22, .05], [7, .15], [2.6, .4], [1.3, .66]]);
+    }
+    g.globalCompositeOperation = 'source-over';
+  },
+  // C · Katmanlar: combed clay ridges; the head's things settling into layers. The slowest of the four.
+  c(g, W, H, t, C) {
+    sky(g, W, H, t, C, .7, .1, .78, .32);
+    [.07, .15, .245, .355].forEach((y0, i) => {
+      const pts = [];
+      for (let x = -40; x <= W + 40; x += 12) pts.push([x, H * y0 + (14 + i * 4) * Math.sin(x * (.0085 - i * .0006) + t * .03 + i * 1.4) + 6 * Math.sin(x * .02 - t * .02 + i)]);
+      const f = 1 - i * .16;
+      // under each crest the clay falls into shade; the crest itself catches the lamp
+      for (let j = 1; j <= 4; j++) {
+        const sh = pts.map(p => [p[0], p[1] + j * 4]);
+        strokeAlong(g, sh, true, C.deep, .55 * f * (1 - j * .18), i + 9, t * .3, [[9, .5]]);
+      }
+      g.globalCompositeOperation = 'screen';
+      strokeAlong(g, pts, true, C.light, .75 * f, i + 3, t * .3, [[8, .1], [3, .3], [1.4, .6]]);
+      g.globalCompositeOperation = 'source-over';
+    });
+  },
+  // D · Akşam göğü: the day's sky over you; a warm horizon and two slow silk ribbons
+  d(g, W, H, t, C) {
+    sky(g, W, H, t, C, .5, .0, 1.0, .42);
+    g.globalCompositeOperation = 'screen';
+    for (const [y0, th, col, s] of [[.11, 34, C.light, 0], [.2, 24, C.glow, 2.4]]) {
+      const top = [], bot = [];
+      for (let x = -40; x <= W + 40; x += 12) {
+        const y = H * y0 + 24 * Math.sin(x * .009 + t * .05 + s) + 10 * Math.sin(x * .02 - t * .035 + s * 2);
+        const h = th * (.55 + .45 * Math.sin(x * .013 + t * .04 + s * 3));
+        top.push([x, y]); bot.push([x, y + h]);
+      }
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, rgba(col, .62 * Math.pow(n1(i / 10 * 4 + s, s + t * .08), 1.3)));
+      g.save(); g.filter = 'blur(7px)';
+      g.beginPath(); g.moveTo(top[0][0], top[0][1]); top.forEach(p => g.lineTo(p[0], p[1])); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath();
+      g.fillStyle = gr; g.fill(); g.restore();
+      strokeAlong(g, top, true, col, .7, s + 4, t, [[6, .14], [1.4, .6]]);
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = (i * 97.3 + 40) % W, y = H * .04 + ((i * 53.1 + 20 - t * (2 + i % 3)) % (H * .34) + H * .34) % (H * .34);
+      const a = .3 + .3 * Math.sin(t * .6 + i * 2);
+      g.fillStyle = rgba(C.light, a); g.beginPath(); g.arc(x, y, 1 + (i % 3) * .4, 0, Math.PI * 2); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+};
+const BGS = new Set();
+function makeBg(canvas, crop, s, getOpts, live) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), k = s * dpr;
+  canvas.width = Math.round(crop.w * k); canvas.height = Math.round(crop.h * k);
+  canvas.style.left = crop.x + 'px'; canvas.style.top = crop.y + 'px'; canvas.style.width = crop.w + 'px'; canvas.style.height = crop.h + 'px';
+  const g = canvas.getContext('2d');
+  const toothPat = g.createPattern(tooth(), 'repeat');
+  const st = {canvas, g, crop, k, getOpts, live, visible: false, last: 0, col: null, dirty: true, phase: Math.random() * 40};
+  st.draw = function (t) {
+    const o = getOpts(), P = PAL[o.pal];
+    const tgt = {top: hex(P.top), mid: hex(P.mid), deep: hex(P.deep), light: hex(P.light), glow: hex(P.glow), lilac: hex(P.c.lilac)};
+    if (!st.col || REDUCED()) st.col = JSON.parse(JSON.stringify(tgt));
+    else for (const key in tgt) st.col[key] = st.col[key].map((v, i) => v + (tgt[key][i] - v) * .12);
+    const C = st.col, W = 390, H = 844;
+    g.setTransform(k, 0, 0, k, -crop.x * k, -crop.y * k);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+    const HB = Math.max(H, crop.y + crop.h);
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, rgba(C.top, 1)); gr.addColorStop(.3, rgba(C.mid.map((v, i) => v + (C.top[i] - v) * .35), 1)); gr.addColorStop(.6, rgba(C.mid, 1)); gr.addColorStop(1, rgba(C.deep, 1));
+    g.fillStyle = gr; g.fillRect(0, 0, W, HB);
+    LIGHTS[o.bg](g, W, H, t + st.phase, C);
+    // the clay's tooth and grain at device pixels, raked by whatever light is there
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'overlay'; g.globalAlpha = .2; g.fillStyle = toothPat; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    // darkening downward: a smooth curve, no box
+    g.setTransform(k, 0, 0, k, -crop.x * k, -crop.y * k);
+    const dk = g.createLinearGradient(0, H * .26, 0, H);
+    for (let i = 0; i <= 10; i++) { const u = i / 10, e = u * u * (3 - 2 * u); dk.addColorStop(u, rgba(C.deep, .78 * Math.pow(e, 1.15))); }
+    g.fillStyle = dk; g.fillRect(0, H * .26, W, HB - H * .26);
+  };
+  BGS.add(st);
+  return st;
+}
+let STILL = false;
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+const REDUCED = () => STILL || mq.matches;
+let T0 = performance.now();
+function loop(now) {
+  const t = (now - T0) / 1000;
+  for (const st of BGS) {
+    if (!st.visible) continue;
+    const moving = st.live && !REDUCED();
+    if (moving) { if (now - st.last > 40) { st.draw(t); st.last = now; } }
+    else if (st.dirty) { st.draw(REDUCED() ? 12 : t); st.dirty = false; }
+  }
+  requestAnimationFrame(loop);
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const st = e.target.__bg; if (!st) return;
+  st.visible = e.isIntersecting;
+  e.target.closest('.fw').classList.toggle('paused', !e.isIntersecting);
+}), {rootMargin: '200px'});
+
+/* a frame: a phone (or a crop of it) at scale s */
+function frame(kind, cfgGet, s, crop, live) {
+  const full = !crop;
+  crop = crop || {x: 0, y: 0, w: 390, h: 844};
+  const fw = document.createElement('div');
+  fw.className = 'fw ' + (full ? 'full' : 'crop');
+  fw.style.setProperty('--s', s);
+  fw.style.width = crop.w * s + 'px'; fw.style.height = crop.h * s + 'px';
+  const ph = document.createElement('div');
+  ph.className = 'ph';
+  ph.style.height = Math.max(844, crop.y + crop.h) + 'px';
+  ph.style.transform = `translate(${-crop.x * s}px,${-crop.y * s}px) scale(${s})`;
+  const cv = document.createElement('canvas'); cv.className = 'bg';
+  const ui = document.createElement('div'); ui.className = 'ui';
+  ph.append(cv, ui); fw.append(ph);
+  const st = makeBg(cv, crop, s, () => cfgGet(), live);
+  cv.__bg = st; io.observe(cv);
+  const chrome = '<div class="st"><span>14:20</span><span class="st-r"><i></i><i></i><i></i></span></div><div class="isl"></div>';
+  let last = null;
+  fw.render = function (animate) {
+    const cfg = cfgGet();
+    for (const [k, v] of Object.entries(palVars(cfg.pal))) ph.style.setProperty(k, v);
+    const html = (kind === 'stage' ? stageHTML(cfg) + BOT.replace('class="bot"', 'class="bot stage-bot"') : homeHTML(cfg) + BOT) + chrome;
+    if (html === last) { st.dirty = true; return; }
+    last = html;
+    const layer = document.createElement('div'); layer.className = 'layer'; layer.innerHTML = html;
+    const old = [...ui.children];
+    if (animate && !REDUCED() && old.length) {
+      layer.classList.add('out'); ui.append(layer);
+      requestAnimationFrame(() => { layer.classList.remove('out'); old.forEach(o => o.classList.add('out')); });
+      setTimeout(() => old.forEach(o => o.remove()), 380);
+      // the bot and the header stay; only what changed crossfades (the overlap is brief and calm)
+    } else { ui.replaceChildren(layer); }
+    st.dirty = true;
+  };
+  fw.render(false);
+  return fw;
+}
+
+/* ====================================================================
+   page
+   ==================================================================== */
+const state = Object.assign({}, PICK);
+const CS = Math.min(1, (window.innerWidth - 44) / 390);
+const cHome = frame('home', () => state, CS, null, true);
+const cStage = frame('stage', () => state, CS, {x: 0, y: 120, w: 390, h: 420}, true);
+document.getElementById('c-home').append(cHome);
+document.getElementById('c-stage').append(cStage);
+
+const panel = document.getElementById('panel');
+function drawPanel() {
+  panel.innerHTML = '<h3>Birleşik sürüm · kur</h3>' + AXES.map(ax => `<div class="ax"><span>${ax.title}</span><div class="chips">${ax.opts.map(o =>
+    `<button class="chip${o.pick ? ' pk' : ''}" data-ax="${ax.key}" data-id="${o.id}" aria-pressed="${state[ax.key] === o.id}">${o.id.toUpperCase()} ${o.name}</button>`).join('')}</div></div>`).join('') +
+    `<div class="row2"><button class="tb" id="reset">Seçimime dön ★</button></div>
+     <p class="feel">Seçim: ${AXES.map(ax => ax.opts.find(o => o.id === state[ax.key]).name).join(' · ')}</p>`;
+}
+function apply(ax, id) {
+  if (state[ax] === id) return;
+  state[ax] = id;
+  cHome.render(true); cStage.render(true);
+  drawPanel();
+  document.querySelectorAll(`.opt[data-ax="${ax}"]`).forEach(b => b.classList.toggle('on', b.dataset.id === id));
+}
+panel.addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (c) apply(c.dataset.ax, c.dataset.id);
+  if (e.target.id === 'reset') for (const k in PICK) apply(k, PICK[k]);
+});
+drawPanel();
+
+function legend(fam) {
+  const el = document.createElement('div'); el.className = 'legend';
+  for (const [k, v] of Object.entries(palVars(PICK.pal))) el.style.setProperty(k, v);
+  const st = [['open', 'açık'], ['done', 'kapandı'], ['share', 'bugünkü payı kapandı'], ['undated', 'tarihsiz'], ['dropped', 'bırakıldı']];
+  let h = '';
+  for (const [s, tr] of st) {
+    h += `<span class="lh">${tr}</span>`;
+    if (s === 'dropped') h += SLOTS.map(sl => mark(fam, sl, s, 30)).join('');
+    else h += SLOTS.map(sl => mark(fam, sl, s, 30)).join('');
+  }
+  el.innerHTML = h;
+  return el;
+}
+
+function cellScale() {
+  const w = Math.min(window.innerWidth, 1720) - 32 - 3 * 16 - 4 * 18;
+  return Math.max(.62, Math.min(.86, w / 4 / 390));
+}
+const axesEl = document.getElementById('axes');
+function buildAxes() {
+  axesEl.innerHTML = '';
+  const s = cellScale();
+  for (const ax of AXES) {
+    const sec = document.createElement('section'); sec.className = 'axis';
+    sec.innerHTML = `<h3>${ax.title}</h3><p>${ax.feel}</p>`;
+    const grid = document.createElement('div'); grid.className = 'opts';
+    for (const o of ax.opts) {
+      const cfg = Object.assign({}, PICK, {[ax.key]: o.id});
+      const cell = document.createElement('div');
+      cell.className = 'opt' + (state[ax.key] === o.id ? ' on' : '');
+      cell.tabIndex = 0; cell.setAttribute('role', 'button');
+      cell.dataset.ax = ax.key; cell.dataset.id = o.id;
+      cell.style.setProperty('--cw', Math.round(390 * s) + 'px');
+      cell.innerHTML = `<div class="lab"><b>${o.id.toUpperCase()} · ${o.name}</b>${o.pick ? '<span class="pick">★ seçimim</span>' : ''}</div>`;
+      const get = () => cfg;
+      if (ax.crop === 'full') cell.append(frame('home', get, s, null, ax.key === 'bg'));
+      else if (ax.crop === 'marks') {
+        const lg = legend(o.id); lg.style.width = Math.round(390 * s) + 'px'; cell.append(lg);
+        cell.append(frame('home', get, s, {x: 0, y: 606, w: 390, h: 370}, false));
+      } else if (ax.crop === 'stage') {
+        cell.append(frame('stage', get, s, {x: 0, y: 200, w: 390, h: 330}, false));
+        const z = document.createElement('div'); z.className = 'zoomcap'; z.textContent = 'yakın · 2×'; cell.append(z);
+        cell.append(frame('stage', get, s * 2, {x: 12, y: 372, w: 195, h: 92}, false));
+      } else if (ax.crop === 'day') {
+        cell.append(frame('home', get, s, {x: 0, y: 240, w: 390, h: 290}, false));
+        const z = document.createElement('div'); z.className = 'zoomcap'; z.textContent = 'yakın · 2×'; cell.append(z);
+        cell.append(frame('home', get, s * 2, {x: 12, y: 388, w: 195, h: 70}, false));
+        cell.append(frame('home', get, s * 2, {x: 195, y: 388, w: 195, h: 70}, false));
+      } else if (ax.crop === 'dl') {
+        cell.append(frame('home', get, s, {x: 0, y: 452, w: 390, h: 312}, false));
+        const z = document.createElement('div'); z.className = 'zoomcap'; z.textContent = 'yakın · 2×'; cell.append(z);
+        const zx = o.id === 'c' ? 16 : 195, zy = o.id === 'c' ? 486 : 466, zy2 = o.id === 'c' ? 700 : 686;
+        cell.append(frame('home', get, s * 2, {x: zx, y: zy, w: 195, h: 64}, false));
+        cell.append(frame('home', get, s * 2, {x: zx, y: zy2, w: 195, h: 68}, false));
+      }
+      const pm = document.createElement('div'); pm.className = 'pm';
+      pm.innerHTML = `<div class="p">+ ${o.p}</div><div class="m">− ${o.m}</div><div class="use">tıkla: birleşik ekrana uygula</div>`;
+      cell.append(pm);
+      cell.addEventListener('click', () => apply(ax.key, o.id));
+      cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(ax.key, o.id); } });
+      grid.append(cell);
+    }
+    sec.append(grid); axesEl.append(sec);
+  }
+}
+buildAxes();
+
+/* views and motion toggle */
+const vw = document.getElementById('v-work'), vn = document.getElementById('v-notes'), mo = document.getElementById('mo');
+vw.onclick = () => { document.body.classList.remove('show-notes'); vw.setAttribute('aria-pressed', 'true'); vn.setAttribute('aria-pressed', 'false'); };
+vn.onclick = () => { document.body.classList.add('show-notes'); vn.setAttribute('aria-pressed', 'true'); vw.setAttribute('aria-pressed', 'false'); scrollTo(0, 0); };
+function setStill(v) { STILL = v; mo.setAttribute('aria-pressed', String(v)); document.body.classList.toggle('still', v); for (const st of BGS) st.dirty = true; }
+mo.onclick = () => setStill(!STILL);
+mq.addEventListener('change', () => { for (const st of BGS) st.dirty = true; });
+if (location.hash === '#still') setStill(true);
+if (location.hash === '#notes') vn.onclick();
+window.__study = {apply, setStill, state};
+requestAnimationFrame(loop);
+})();
+</script>

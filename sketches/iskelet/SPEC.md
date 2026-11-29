@@ -9,6 +9,13 @@ motion character and the bot's form.
 
 Everything below is a proposal until Eren has tried it.
 
+## Type on the home's rows
+
+Two sizes only: every row title (thing, share, stack, pinned work, closed
+form) at the body size, every detail line at the small size. A larger size
+needs a reason the eye can read; on the rows there is none. The header
+(date, sentence, sub line) is not a row.
+
 ## One primitive for grouping: the stack
 
 A **stack** is several things gathered into one line, like notifications
@@ -16,6 +23,10 @@ that arrived together: a title, a count, and a hint of what is inside. Tap:
 it opens in place and the things spread out below its title; tap the title
 again: they gather back. Gathering and spreading are real motions of the
 things themselves (they travel into / out of the stack), never a fade.
+The stack is one container with one plate: closed it is the title's plate,
+open it grows to hold its things; container, things and chevron move on one
+spring. No left rail (Eren rejected it). The final form is being studied
+separately (round 4, track B).
 
 Everything that groups is a stack:
 - by meaning, made by the bot: "Ev · 3", "Okul · 2", "Alışveriş · 2";
@@ -54,8 +65,9 @@ Density adapts by stacking, not by scrolling: with a packed week more things
 are stacked and the home stays near one and a half screens. A **full day**
 (more than six things on you today) is not made fuller: the bot then pulls
 nothing quiet into today (undated picks stay in "Bekleyenler", deadlines
-three days out stay in "Teslimler"), the empty top lowers to about a fifth,
-and later days fold to one line each. "Bugün" and "Önümüzde" both carry a
+three days out stay in "Teslimler"), and later days fold to one line each.
+The header never moves with the load: it sits where it sits on a light day
+(Eren, dictation 13; the full day is then about 1.7 screens). "Bugün" and "Önümüzde" both carry a
 quiet label. (core pass 1)
 
 ## Touch grammar
@@ -125,7 +137,9 @@ Steps are simple and never mean two things:
 
 ## Talking
 
-- **Tap the bot.** The stage opens over the home (full screen, airy), and
+- **Tap the bot.** The stage comes forward over the home, which stays visibly
+  there, blurred and dimmed, in every phase; the app never changes form or
+  goes to another page (Eren, dictation 13). The stage is airy, and
   the bot travels with it to the top left, level with the first line.
 - **It listens for a short moment** (about 2 s, shown calmly).
   - If you speak, words appear in lyric style and it keeps listening. Tap

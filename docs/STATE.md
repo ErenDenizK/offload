@@ -26,15 +26,19 @@ every one verbatim in `docs/eren/` and trace its items before planning.
   (publish with `url` set to this link; capabilities db+user).
 - Sketch 01 (old): https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6.
 
-## Now: round 4 (dictation 13, 2026-11-29 morning)
-Pack: `sketches/iskelet/ROUND4.md`. Eren is at breakfast and expects, on
-return: examples, the fixed skeleton, specific questions, next steps.
-Running: A core pass 4 (maker a3be4f89ea2608ab7, reports/core_pass4.md);
-B form study (sketches/forms/); C material study (sketches/material/).
-When each returns: review its sheet, publish as an artifact with a
-Turkish notes view and ONE question, commit. Then tell Eren in Turkish.
-Still owed to him: plain explanations of the tour line and OPEN 12-17,
-one at a time; the `main` branch question. Track D (bot) not started.
+## Now: round 5 (dictation 14, 2026-11-29)
+Done and published: core pass 4 (İskelet v6), form study
+(https://claude.ai/artifact/2YzMQBKFfVQ3eYCtNqanWs), material study
+(https://claude.ai/artifact/BkWRCpj6swvb24h6v3F3wm). Budget rules:
+work_system.md "Budget review 11-29".
+Running: two object studies in `sketches/objects/` (deadlines; work with
+shares + group container). When they return: read the file, review the
+sheet, publish with ONE question, commit, tell Eren in Turkish.
+Waiting for Eren: his picks on the material study (question: star marks
+vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
+has not understood them yet; explain with a picture).
+Next after his picks: the core maker (a3be4f89ea2608ab7) builds the one
+skin from the picks; track D bot customization and body animations.
 
 ## Earlier: round 3
 , the shared system (Eren, message 12)

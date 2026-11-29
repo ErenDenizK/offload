@@ -46,6 +46,27 @@ async function tapToMenu(page, sel) {
     requestAnimationFrame(tick);
   }), `${R} ${sel}`);
 }
+// row typography (≤ 2 sizes for titles and details), one chevron x and centre, no left rail
+async function rowRules(page, label) {
+  await page.evaluate(() => document.querySelectorAll('.oli .o-stack:not(.is-open) .o-stack-title').forEach(b => b.click()));
+  await sleep(800);
+  const r = await page.evaluate(() => {
+    const vis = e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.width > 0 && !e.closest('.o-stack:not(.is-open) > .o-stack-body'); };
+    const sizes = new Set([...document.querySelectorAll('.oli .o-flow :is(.o-thing-title,.o-stack-name,.o-pinned-title,.o-done-title,.o-thing-meta,.o-stack-hint,.o-stack-count,.o-done-note,.o-pinned-meta)')].filter(vis).map(e => getComputedStyle(e).fontSize));
+    const ch = [...document.querySelectorAll('.oli .o-flow :is(.o-stack-chev,.o-shape-chev)')].filter(vis).map(e => { const b = e.getBoundingClientRect(), t = e.parentElement.getBoundingClientRect(); return {r: +b.right.toFixed(1), dy: +((b.top + b.height / 2) - (t.top + t.height / 2)).toFixed(1)}; });
+    return {sizes: [...sizes], rights: [...new Set(ch.map(c => c.r))], dys: [...new Set(ch.map(c => c.dy))], rail: document.querySelectorAll('.oli .o-stack-rail').length};
+  });
+  check(r.sizes.length <= 2, `${label}: row titles and details use ${r.sizes.length} sizes (${r.sizes.join(', ')})`);
+  check(r.rights.length === 1 && r.dys.every(d => Math.abs(d) <= 1), `${label}: chevrons share one x (${r.rights.join(', ')}) and their row's centre (${r.dys.join(', ')})`);
+  check(r.rail === 0, `${label}: no left rail`);
+  await page.evaluate(() => document.querySelectorAll('.oli .o-stack.is-open .o-stack-title').forEach(b => b.click()));
+  await sleep(800);
+}
+// the stage comes forward over the home: the home is still there (not faded out), the veil blurs it
+async function overHome(page, label) {
+  const o = await page.evaluate(() => { const h = document.querySelector('.oli .o-home'), v = getComputedStyle(document.querySelector('.oli .o-stage'), '::before'); return {home: +getComputedStyle(h).opacity, vis: getComputedStyle(h).visibility, veil: v.backdropFilter || v.webkitBackdropFilter || ''}; });
+  check(o.home > .95 && o.vis === 'visible' && /blur/.test(o.veil), `${label}: stage over the home (home opacity ${o.home}, veil ${o.veil})`);
+}
 // test controls never overlap the phone
 async function controlsOutside(page, label) {
   const ok = await page.evaluate(() => { const a = document.querySelector('.sh-ctl').getBoundingClientRect(), b = document.querySelector('.sh-phone').getBoundingClientRect();
@@ -89,14 +110,20 @@ async function phoneFlows(browser) {
   await click(page, '.o-shape-line'); await sleep(140); await shot('03-rail-mid');
   await sleep(500); await shot('04-rail-open');
   await click(page, '.o-shape-line'); await sleep(600);
+  const headLight = await page.evaluate(() => document.querySelector('.oli .o-date').getBoundingClientRect().top);
+  await rowRules(page, 'light');
   // packed week
   await page.click('.sh-ctl [data-load=packed]'); await sleep(500);
+  const headPacked = await page.evaluate(() => document.querySelector('.oli .o-date').getBoundingClientRect().top);
+  check(Math.abs(headLight - headPacked) < .5, `header sits in the same place light and full (${headLight.toFixed(1)} / ${headPacked.toFixed(1)})`);
+  await rowRules(page, 'packed');
   await shot('05-home-packed');
   await scrollHome(page, 460); await sleep(200); await shot('06-home-packed-scrolled');
   await scrollHome(page, 900); await sleep(200); await shot('07-home-packed-end');
   await layoutCheck(page, 'packed 390');
   const height = await page.evaluate(() => document.querySelector('.o-flow').scrollHeight / document.querySelector('.o-home').clientHeight);
-  check(height <= 1.6, `packed home is about ${height.toFixed(2)} screens (≤ 1.6)`);
+  // the header no longer moves to make the full day shorter (dictation 13); the length is reported, kept under 2
+  check(height <= 2, `packed home is about ${height.toFixed(2)} screens (header fixed; ≤ 2)`);
   // stack spread and gather, mid-motion
   await scrollTo(page, '[data-k="stack:g:Ev"]'); await sleep(200);
   await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(150); await shot('08-stack-spread-mid');
@@ -164,7 +191,9 @@ async function stageFlows(browser) {
   await page.click('.sh-ctl [data-load=packed]'); await sleep(400);
   // silent → waiting
   await click(page, '.o-bot'); await sleep(500); await shot('01-listening');
+  await overHome(page, 'listen');
   await phase(page, 'wait'); await sleep(900); await shot('02-waiting');
+  await overHome(page, 'waiting');
   // the history scrolls by touch over its whole area and pushes the bot down
   const hs = await page.evaluate(() => {
     const past = document.querySelector('.oli .o-stage-past'), b = past.getBoundingClientRect(), out = {cover: 0, n: 0};
@@ -188,8 +217,10 @@ async function stageFlows(browser) {
   await page.waitForFunction(() => /bir ara\.\s*$/.test(document.querySelector('.oli .o-lyric').textContent), null, {timeout: 20000}); await sleep(300); await shot('05-typed');
   await page.keyboard.press('Enter'); await sleep(500); await shot('06-thinking');
   await phase(page, 'ask'); await sleep(1100); await shot('07-question');
+  await overHome(page, 'question');
   await click(page, '.o-stage-ask .o-menu-part[data-i="2"]');
   await phase(page, 'heard'); await sleep(900); await shot('08-heard');
+  await overHome(page, 'heard');
   await phase(page, 'off', 8000);
   const tourT0 = Date.now();
   await page.waitForFunction(() => window.oli.state.busy, null, {timeout: 8000});

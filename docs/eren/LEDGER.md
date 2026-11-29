@@ -531,3 +531,29 @@ RP = `sketches/iskelet/ROUND4.md` (numbers are its list items; A/B/C/D its track
 | D13-42 | Ask him guiding, specific questions in reviews | Decided | EYE Presentation; WS |
 | D13-43 | Fix the theme; choose its parts (colours, palettes, textures, sub-components) piece by piece | Decided | DL §32; track C |
 | D13-44 | Work on the feedback and make every system structurally flawless; meet him with examples, questions and next steps | In progress | RP |
+
+### D14 review of the form study; the product's purpose; budget (2026-11-29)
+
+FS = `sketches/forms/` (letters are its forms). OBJ = `sketches/objects/` (round 5 studies).
+
+| id | item | status | trace |
+|---|---|---|---|
+| D14-01 | Take the strongest concept of each form, as always | Decided | DL §33 |
+| D14-02 | A Raf: does not fit; everything feels endless downward | Decided | DL §33 |
+| D14-03 | B Gün ekseni: pointless; scrolling down to see a deadline is absurd. Deadlines must be visible early | Decided | DL §33; EYE |
+| D14-04 | C: loves how Ev is foldered and how a thing (Literatür özeti) can be shown small in square pieces; "indexing". Not everywhere: things can be wide or small | In progress | DL §33; OBJ groups |
+| D14-05 | D İki kat: not liked; it reused the chat's three-part bubble language in the wrong place | Decided | DL §33; EYE |
+| D14-06 | E Ufuk: logic is good and would work, but the drawing means nothing yet (vertical ticks on a line; cheap, choppy, no weight). Needs "spice" | In progress | OBJ deadlines |
+| D14-07 | Prototype many different versions per object, quickly; start with the deadlines object | In progress | OBJ deadlines; DL §33 |
+| D14-08 | Likes E's graphic version of the term project and also F's line version; unsure; think conceptually: what does the user need, what does the app give, which problem needs solving | In progress | OBJ work; brief's frame |
+| D14-09 | Under Ev, E's joined rows are not bad but plain; prefers a box with a header as in C, without breaking vertical and horizontal lines; F boxes Ev and Teslimler well; F has strengths to take | In progress | OBJ groups |
+| D14-10 | G: folders Ev sensibly but goes too far down; the counters row is not expressive | Decided | DL §33 |
+| D14-11 | Widgets (later): the horizon with deadlines, a project's progress, counters, small or priority things. A widget evaluation at some point | Deferred | DL §33 Later; idea pool |
+| D14-12 | He found the stacked-notification cause himself: what should be behind is drawn in front | Built | reports/core_pass4.md (z-index of the stack title); İskelet v6 |
+| D14-13 | The product IS a UI: for any complexity, light or heavy days, odd sub-structures, it gives the most fitting, most minimal, least tiring answer that lightens the load | Decided | DL §33; design_brief addendum |
+| D14-14 | Readability matters as much as motion: fullness and emptiness, horizontal and vertical lines; design systems and his eye tests are central | Decided | EYE; DL §33 |
+| D14-15 | The special sauce: a perfect UI joined with AI; the two leads are the UI and the bot; both must be excellent | Decided | DL §33 |
+| D14-16 | Wants a status report and the open decisions he can answer | Answered | chat 11-29 |
+| D14-17 | Verbatim dictations may stay if cheap; what matters is the items and where they went | Decided | WS; this ledger |
+| D14-18 | Many prototypes per part now; who builds: Fable or Opus, or Opus drafts then a Fable pass? He follows the lead's view | Decided | WS "Budget review 11-29" |
+| D14-19 | We have spent a bit too many tokens; evaluate losses, needed vs needless, worth; optimize budget and the lead's system | Built | WS "Budget review 11-29" |

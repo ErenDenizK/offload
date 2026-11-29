@@ -343,3 +343,37 @@ What the numbers say:
 ## Lessons
 
 (none yet)
+
+## Budget review 11-29 (asked by Eren, dictation 14)
+
+Spent so far, agents only: about 6 million tokens (see `docs/runs.csv`),
+plus the lead's own context across several compactions.
+
+Where it went and what it bought:
+- Lost (about 1.1 M): the workbench surface (abandoned) and three early
+  prototypes of which only parts were kept. Cause: building before the
+  structure was agreed.
+- Expensive for what it decided (about 1.2 M): four full skins. They did
+  produce the decision "one version, from Kil", but a material study
+  (0.25 M) would have produced most of it.
+- Worth it: the skeleton and its four core passes (about 1.1 M; passes
+  2 to 4 cost 65 to 85 k each because one maker kept its context), the
+  form study (0.16 M for seven forms and a clear review), the ledger.
+
+Rules from this:
+1. Study before build. A question about form or material is answered by
+   ONE agent making many variants on one sheet, greybox or on a fixed
+   frame. Full builds only for what Eren has picked.
+2. One long-lived maker per code base, resumed, never re-briefed from
+   zero. Fresh agents only for independent studies.
+3. Who does what: Opus drafts and builds. The lead (Fable) writes the
+   brief, reviews by contact sheet, merges and decides; no separate
+   "Fable pass" over finished work. Sonnet for QA sweeps and audits.
+   Haiku for mechanical checks.
+4. At most two agents at once by default; four only when the pieces are
+   truly independent and Eren is waiting on all of them.
+5. No critic or QA run on a study; only on things that will be kept.
+6. Eren's dictations: archived verbatim (cheap enough), but the ledger
+   items and where they went are the thing that matters.
+7. Every run is logged with tokens; the lead reports the total at each
+   big step.
