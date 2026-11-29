@@ -146,6 +146,7 @@ struct PopLayer: View {
                     .padding(.top, Tokens.Gap.Pop.sayToMenu)
                 Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: T.menuOr))
                     .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                    .frame(minHeight: S.menuOr.size[2].pt)   // its 40 pt box, text centred in it
                     .padding(.leading, S.popTalk.padding[3])
                     .padding(.top, Tokens.Gap.Menu.menuToOr)
             }

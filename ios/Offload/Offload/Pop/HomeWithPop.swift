@@ -8,7 +8,13 @@ extension PopContent {
     @MainActor init?(source: String, thingID: String, data: HomeData, state: OffloadState, now: Now) {
         guard let t = state.things.first(where: { $0.id.rawValue == thingID }) else { return nil }
         let rows = data.today + data.picks + (data.pinned.map { [$0.share] } ?? [])
-        head = rows.first { $0.id == source } ?? HomeData.row(t, now: now)
+        let row = rows.first { $0.id == source } ?? HomeData.row(t, now: now)
+        // In the pop the head is always a solid plate (Surfaces.popHead): a quiet row comes forward as an open
+        // plate that keeps its quiet mark.
+        head = row.form == .quiet
+            ? RowModel(id: row.id, area: row.area, title: row.title, facts: row.facts, form: .open, hour: row.hour,
+                       leaf: row.leaf, note: row.note, mark: .undated)
+            : row
         sentence = Words.facts(Home.facts(t, now: now), now: now)   // the core's facts include the note
         ask = nil
         choices = Home.choices(t, now: now).map { (Words.choice($0.kind), $0.action) }
