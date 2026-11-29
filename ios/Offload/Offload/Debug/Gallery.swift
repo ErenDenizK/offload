@@ -1,0 +1,129 @@
+#if DEBUG
+import SwiftUI
+
+/// The debug Gallery (docs/native_parity.md §4.2): renders the fixed states of design/reference/manifest.json by id in
+/// a 390 × 780 pt canvas pinned to the top-left of the screen, with no safe area, so a simulator screenshot can be
+/// cropped and compared to the goldens by design/compare.py.
+///
+/// Open it with a launch argument (no URL scheme needed):
+///     xcrun simctl launch booted <bundle id> -gallery <state id>     one state, nothing else on screen
+///     xcrun simctl launch booted <bundle id> -gallery index          the list, with the Referans screen
+enum Gallery {
+    /// The frame the goldens were taken in (tokens.json → frame).
+    static let canvas = CGSize(width: 390, height: 780)
+
+    /// The state id passed with `-gallery`, if any.
+    static var requested: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-gallery"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    /// State id → native surface. Ids follow the manifest; a surface joins this table when its port step lands.
+    @MainActor static let states: [(id: String, view: () -> AnyView)] = [
+        ("parts.marks", { AnyView(PartsMarks()) }),
+        ("parts.leaves", { AnyView(PartsLeaves()) }),
+    ] + HomeGallery.states
+
+    @MainActor static func view(for id: String) -> AnyView? { states.first { $0.id == id }?.view() }
+}
+
+/// Root of a Gallery launch: one state alone (for capture), or the index.
+struct GalleryRoot: View {
+    let id: String
+    var body: some View {
+        if id == "index" {
+            GalleryIndex()
+        } else {
+            GalleryCanvas(id: id)
+        }
+    }
+}
+
+/// One state in the fixed canvas at the top-left, nothing else drawn. The "settled" marker tells the capture
+/// script the first frames are done.
+struct GalleryCanvas: View {
+    let id: String
+    @State private var settled = false
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Tokens.Palette.kilDeep.color.ignoresSafeArea()
+            Group {
+                if let v = Gallery.view(for: id) { v } else { MissingState(id: id) }
+            }
+            .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .topLeading)
+            .clipped()
+            .accessibilityIdentifier(settled ? "gallery.settled" : "gallery.loading")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .ignoresSafeArea()
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+        .task { try? await Task.sleep(for: .seconds(1)); settled = true }
+    }
+}
+
+struct MissingState: View {
+    let id: String
+    var body: some View {
+        Text(verbatim: "\(id): not ported yet")
+            .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+            .foregroundStyle(Tokens.Palette.fg3.color)
+            .padding(Tokens.Space.gutter)
+    }
+}
+
+struct GalleryIndex: View {
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Gallery.states, id: \.id) { s in
+                        NavigationLink(s.id) { GalleryCanvas(id: s.id) }
+                    }
+                } header: { Text(verbatim: "Native") }
+                Section {
+                    ForEach(Gallery.states, id: \.id) { s in
+                        NavigationLink(s.id) { ReferenceView(id: s.id) }
+                    }
+                } header: { Text(verbatim: "Referans") }
+            }
+            .navigationTitle(Text(verbatim: "Gallery"))
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: Part sheets (step 1): every area × mark state, and the leaves.
+
+struct PartsMarks: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.gutter) {
+            ForEach(Tokens.AreaKey.allCases, id: \.self) { area in
+                HStack(spacing: Tokens.Space.gutter) {
+                    ForEach(MarkState.allCases, id: \.self) { st in
+                        MarkView(area: area, state: st).frame(width: Tokens.Hit.mark.width, height: Tokens.Hit.mark.height)
+                    }
+                }
+            }
+        }
+        .padding(Tokens.Space.gutter)
+    }
+}
+
+struct PartsLeaves: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.gutter) {
+            ForEach(Tokens.AreaKey.allCases, id: \.self) { area in
+                HStack(spacing: Tokens.Space.gutter) {
+                    LeafView(area: area, weekday: "Cum", day: "4")
+                    LeafView(area: area, weekday: "Cum", day: "4", small: true)
+                    Plate(surface: Tokens.Surfaces.stripCard, area: Tokens.areaColor(area))
+                        .frame(width: Tokens.Hit.stripCard.width / 2, height: Tokens.Leaf.size.height)
+                }
+            }
+        }
+        .padding(Tokens.Space.gutter)
+    }
+}
+#endif

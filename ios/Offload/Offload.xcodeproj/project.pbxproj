@@ -62,6 +62,7 @@
 				0FF10AD000000000000000C2 /* Sources */,
 				0FF10AD000000000000000C1 /* Frameworks */,
 				0FF10AD000000000000000C3 /* Resources */,
+				0FF10AD000000000000000C4 /* Bundle reference (debug) */,
 			);
 			buildRules = (
 			);
@@ -127,6 +128,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		0FF10AD000000000000000C4 /* Bundle reference (debug) */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../design/reference/prototype_v13.html",
+			);
+			name = "Bundle reference (debug)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/prototype_v13.html",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Debug builds only: the frozen prototype for the Referans screen (docs/native_parity.md §4.3).\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then\n  cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\nelse\n  rm -f \"$SCRIPT_OUTPUT_FILE_0\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0FF10AD000000000000000C2 /* Sources */ = {
