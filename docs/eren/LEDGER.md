@@ -842,3 +842,16 @@ Verbatim: "pop-up çalışmasını beğendim A olabilir bence, iskelet turları 
 | T27-08 | Bot's squinted eye in the menu looks wrong; the long thin eye is its character; squint reads as an error | Decided | EYE; core pass 8 addendum |
 | T27-09 | Move gently to the technical side: evaluate AI and dictation; then maybe a real iOS build on a planned date | In progress | docs/research/tech_ai_dictation.md |
 | T27-10 | Give the general status assessment | Answered | chat 11-29 |
+
+## T28 — typed message 28 (2026-11-29)
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T28-01 | No dictation through the iPhone keyboard: a design "no"; something like OpenAI Whisper at worst; find something; should not cost much | Decided | DL §42; tech_ai_dictation.md to be amended |
+| T28-02 | With the work open, the pop has no visible origin; the pop and the real thing are not connected | In progress | core pass 9 |
+| T28-03 | Pop radius differs from the app's: clipping; same radius or a morph, everywhere | In progress | core pass 9 |
+| T28-04 | Week: B not at all; A not useful; wanted it as in the first prototype: the slider encloses the days it shows in one window; this logic or none | In progress | core pass 9 (the "Sıra" day bar from deadlines2) |
+| T28-05 | The header should come down a little; starts too high | In progress | core pass 9 |
+| T28-06 | What happened to the bot animations | In progress | chat; one activity sample `sketches/bot_activity/` |
+| T28-07 | Was the eye feedback taken | Answered | done in pass 8 (no squint anywhere) |
+| T28-08 | Visual side near its end; wants to start tests; solve the technical side and move to the port soon | In progress | DL §42; Swift core |

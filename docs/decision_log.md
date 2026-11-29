@@ -777,3 +777,8 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 
 ## §41 — Pops: design A (2026-11-29)
 Eren liked the pop study and chose A ("Bot söyler: bir cümle, sonra seçenekler"): the touched row comes forward, the bot says the facts once, then the choices. To fix while bringing it in: a simple thing barely grows (opening must still feel like opening); the bot must not cross the choices while travelling; the leaf's day label is a third type size.
+
+## §42 — Dictation is never the keyboard's; toward the port (2026-11-29)
+- Dictation happens only on the app's own stage. The iPhone keyboard's dictation (its mic key and its UI) is a design "no". Engines to test, in this order: Apple's on-device speech API used inside our own stage (it is an API, not the keyboard), and a Whisper-class cloud model; he accepts a modest cost.
+- The week look is the "Sıra" day bar he saw in the deadlines 2 study (one window around the days the visible cards cover), or nothing. Samples A and B are rejected.
+- The visual side is near its end; the technical side and the port begin: pure-Swift core first, then the device steps of docs/research/tech_ai_dictation.md.
