@@ -61,12 +61,24 @@ final class PopController {
     }
 }
 
+/// One menu part: an outcome to send through the Session, or a sub-menu.
+struct MenuItem: Identifiable {
+    let id = UUID()
+    let label: String
+    var action: Action? = nil
+    var sub: [MenuItem] = []
+}
+
 /// What the pop says about its thing.
 struct PopContent {
     let head: RowModel
     let sentence: String
     let ask: String?
-    let choices: [(label: String, action: Action?)]
+    var menu: [MenuItem]
+    /// The work's band inside the head when the source is a share (segments and the line under them).
+    var band: PinnedWork? = nil
+    /// A sub-menu path to open at rest (Gallery stills), by label.
+    var openPath: [String] = []
 }
 
 /// The pop layer: scrim over the (blurred) home, the plate carrying the thing from its source to the card, the bot
@@ -90,7 +102,7 @@ struct PopLayer: View {
             if let c = content, pop.isOpen {
                 let card = target(c)
                 let plate = lerp(pop.from, card, p)
-                RowView(row: c.head)
+                PopHead(content: c)
                     .frame(width: plate.width, height: plate.height)
                     .motionProbe(".o-pop-plate")
                     .offset(x: plate.minX, y: plate.minY)
@@ -111,6 +123,7 @@ struct PopLayer: View {
         let w = size.width - 2 * Tokens.Space.gutter
         // The head keeps its row form's height (a strip card grows into its thing's row).
         let h = (c.head.form == .done || c.head.form == .dropped ? Tokens.Surfaces.done : Tokens.Surfaces.row).size[1].pt
+            + (c.band == nil ? 0 : PopHead.bandHeight)
         let bottom = size.height - PopMetrics.bottomRoom
         let y = min(pop.from.minY - PopMetrics.lift, bottom - h - Tokens.Gap.Pop.cardToTalk - columnHeight)
         return CGRect(x: Tokens.Space.gutter, y: max(0, y), width: w, height: h)
@@ -141,8 +154,8 @@ struct PopLayer: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.trailing, S.popTalk.padding[1])
-            if !c.choices.isEmpty {
-                MenuView(parts: c.choices.map(\.label)) { i in choose(c.choices[i].action) }
+            if !c.menu.isEmpty {
+                MenuView(items: c.menu, initialPath: c.openPath) { choose($0) }
                     .padding(.top, Tokens.Gap.Pop.sayToMenu)
                 Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: T.menuOr))
                     .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
@@ -155,20 +168,45 @@ struct PopLayer: View {
 }
 
 /// The menu: one cream bubble, parts 48 tall joined by 3 pt, outer corners 22, inner joins 5, text at x 44.
+/// A part with a sub-menu becomes a quiet head (40 tall, Surfaces.menuHead; tap = back) and its options grow
+/// beneath on the `menu` spring, each fading in at 20 + 26 i ms.
 struct MenuView: View {
-    let parts: [String]
-    let tap: (Int) -> Void
+    let items: [MenuItem]
+    var initialPath: [String] = []
+    let choose: (Action?) -> Void
+    @State private var path: [Int] = []
+    @State private var appeared = false
+
+    private var level: (head: String?, parts: [MenuItem]) {
+        var parts = items, head: String? = nil
+        for i in path where i < parts.count { head = parts[i].label; parts = parts[i].sub }
+        return (head, parts)
+    }
 
     var body: some View {
-        let S = Tokens.Surfaces.self, R = Tokens.Radius.self
+        let S = Tokens.Surfaces.self, R = Tokens.Radius.self, l = level
         VStack(spacing: Tokens.Gap.Menu.partToPart) {
-            ForEach(Array(parts.enumerated()), id: \.offset) { i, label in
-                let first = i == 0, last = i == parts.count - 1
-                let surface = Surface(ground: S.menuPart.ground, fills: S.menuPart.fills,
-                                      shadows: S.menuPart.shadows,
+            if let head = l.head {
+                Button { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { _ = path.popLast() } } label: {
+                    Text(verbatim: head).modifier(TextRoleModifier(role: Tokens.Text.menuHead))
+                        .foregroundStyle(S.menuHead.text!.resolve(Tokens.Palette.fg).color)
+                        .padding(.leading, S.menuHead.padding[3])
+                        .frame(maxWidth: .infinity, minHeight: S.menuHead.size[2].pt, alignment: .leading)
+                        .background(Plate(surface: S.menuHead))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .transition(.opacity)
+            }
+            ForEach(Array(l.parts.enumerated()), id: \.element.id) { i, item in
+                let first = i == 0 && l.head == nil, last = i == l.parts.count - 1
+                let surface = Surface(ground: S.menuPart.ground, fills: S.menuPart.fills, shadows: S.menuPart.shadows,
                                       corners: Corners(first ? R.menu : R.join, first ? R.menu : R.join, last ? R.menu : R.join, last ? R.menu : R.join))
-                Button { tap(i) } label: {
-                    Text(verbatim: label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
+                Button {
+                    if !item.sub.isEmpty { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { path.append(i) } }
+                    else { choose(item.action) }
+                } label: {
+                    Text(verbatim: item.label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
                         .foregroundStyle((S.menuPart.text ?? .fixed(Tokens.Palette.ink)).resolve(Tokens.Palette.fg).color)
                         .padding(.leading, S.popTalk.padding[3])
                         .frame(maxWidth: .infinity, minHeight: Tokens.Hit.menuPart, alignment: .leading)
@@ -176,9 +214,54 @@ struct MenuView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
+                .transition(.asymmetric(
+                    insertion: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick).delay(Tokens.Motion.menuPartDelay(i))),
+                    removal: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick))))
             }
         }
         .cssFilters(S.menu.filters)
+        .onAppear {
+            guard !appeared else { return }
+            appeared = true
+            var parts = items
+            for label in initialPath {
+                guard let i = parts.firstIndex(where: { $0.label == label }) else { break }
+                path.append(i); parts = parts[i].sub
+            }
+        }
+    }
+}
+
+/// The pop's head: the row itself; a share also carries its work's band and line (design_spec §5.8).
+struct PopHead: View {
+    let content: PopContent
+    /// The band block's height: segments, the line under them, the band's bottom padding.
+    static var bandHeight: CGFloat {
+        Tokens.Surfaces.workDays.size[1].pt + Tokens.Gap.Work.titleToDays + Tokens.Text.rowMeta.lineHeight! + Tokens.Surfaces.popBand.padding[2]
+    }
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(content.head.area)
+        if let w = content.band {
+            VStack(alignment: .leading, spacing: 0) {
+                RowView(row: content.head, plated: false).frame(height: S.row.size[1].pt)
+                VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
+                    WorkBand(work: w).frame(height: S.workDays.size[1].pt)
+                    HStack(spacing: 0) {
+                        Text(String(localized: "band.done \(Words.number(w.doneAmount))")).foregroundStyle(S.popBandLine.text!.resolve(a).color)
+                        Spacer(minLength: 0)
+                        Text(String(localized: "band.today")).foregroundStyle(S.popBandToday.text!.resolve(a).color)
+                        Spacer(minLength: 0)
+                        Text(verbatim: w.dueLine).foregroundStyle(S.popBandLine.text!.resolve(a).color)
+                    }
+                    .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                }
+                .padding(EdgeInsets(top: 0, leading: S.popBand.padding[3], bottom: S.popBand.padding[2], trailing: S.popBand.padding[1]))
+            }
+            .background(Plate(surface: S.popCard, area: a))
+        } else {
+            RowView(row: content.head)
+        }
     }
 }
 

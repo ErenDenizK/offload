@@ -14,7 +14,7 @@ struct WorkView: View {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
                         .foregroundStyle(S.workTitle.text!.resolve(a).color)
-                    band(a).frame(height: S.workDays.size[1].pt)
+                    WorkBand(work: work).frame(height: S.workDays.size[1].pt)
                 }
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
@@ -29,10 +29,14 @@ struct WorkView: View {
                 .padding(.top, Tokens.Gap.Work.backToShare)
         }
     }
+}
 
-    private func band(_ a: RGBA) -> some View {
-        let S = Tokens.Surfaces.self
-        return GeometryReader { geo in
+/// The work's days as one band: a segment per day, widths by amount, done / today / later (design_spec §5.7).
+struct WorkBand: View {
+    let work: PinnedWork
+    var body: some View {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        GeometryReader { geo in
             let total = work.segments.reduce(0) { $0 + $1.amount }
             let gaps = Tokens.Gap.Work.dayToDay * CGFloat(max(0, work.segments.count - 1))
             HStack(spacing: Tokens.Gap.Work.dayToDay) {

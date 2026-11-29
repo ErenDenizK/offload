@@ -17,7 +17,8 @@ extension PopContent {
             : row
         sentence = Words.facts(Home.facts(t, now: now), now: now)   // the core's facts include the note
         ask = nil
-        choices = Home.choices(t, now: now).map { (Words.choice($0.kind), $0.action) }
+        menu = Home.choices(t, now: now).map { MenuItem(label: Words.choice($0.kind), action: $0.action) }
+        band = source.hasPrefix("share:") && data.pinned?.id == thingID ? data.pinned : nil
     }
 }
 
@@ -57,9 +58,13 @@ struct HomeWithPop: View {
         }
     }
 
+    /// Gallery only: replaces the core's menu with a TEMP one and opens a sub-menu path (until the kit's menus land).
+    var menuOverride: ((PopContent) -> PopContent)? = nil
+
     private var content: PopContent? {
-        guard let s = pop.sourceKey, let t = pop.thingID else { return nil }
-        return PopContent(source: s, thingID: t, data: data, state: state, now: data.now)
+        guard let s = pop.sourceKey, let t = pop.thingID,
+              let c = PopContent(source: s, thingID: t, data: data, state: state, now: data.now) else { return nil }
+        return menuOverride?(c) ?? c
     }
 
     private func home(skin: Double, bot: Double) -> some View {

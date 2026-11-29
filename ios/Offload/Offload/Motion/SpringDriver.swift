@@ -56,3 +56,8 @@ final class SpringDriver {
         @objc func tick(_ l: CADisplayLink) { driver?.tick(l) }
     }
 }
+
+extension Tokens.Motion {
+    /// Menu parts fade in at 20 + 26 i ms (design_spec §7). Not emitted to Tokens.swift yet (asked of the lead).
+    static func menuPartDelay(_ i: Int) -> Double { (20 + 26 * Double(i)) / 1000 }
+}

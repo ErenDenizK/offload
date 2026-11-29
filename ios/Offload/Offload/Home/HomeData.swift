@@ -38,6 +38,9 @@ struct PinnedWork: Sendable {
     /// Day segments by hours: done before today, today, later.
     let segments: [(kind: Kind, amount: Double)]
     let share: RowModel
+    /// Done so far, and the due line ("Cuma 17:00 teslim").
+    var doneAmount: Double = 0
+    var dueLine: String = ""
     enum Kind: Sendable { case done, today, later }
 }
 
@@ -166,9 +169,12 @@ struct HomeData: Sendable {
                              facts: [t.title, todayShare.map { String(localized: "detail.shareToday \(Words.amount($0.amount - $0.done, w.unit))") } ?? ""]
                                 .filter { !$0.isEmpty }.joined(separator: " · "),
                              form: .open)
+        let dueLine = t.deadline.map { d in
+            String(localized: "band.due \(Words.weekday(d.day)) \(d.time.map { Words.time($0, on: d.day) } ?? "")")
+        } ?? ""
         return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.map { dueWord($0, now: now) } ?? "",
                           leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) },
-                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share)
+                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, dueLine: dueLine)
     }
 }
 

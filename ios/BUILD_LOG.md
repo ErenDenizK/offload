@@ -249,3 +249,27 @@ Open items:
   `bottomRoom` (28 pt kept under "ya da söyle" when the column moves up).
 - Not built: sub-menus (the core has no sub-choices for Bugün değil), the share's band inside the pop head, the
   bot's travel (parked), the ask line (assistant's words; the Gallery has no sample for it).
+
+# Step 6 follow-ups (lead review 3)
+
+- Sub-menus: `MenuView` keeps a path; a part with a sub-menu becomes the quiet head (Surfaces.menuHead, 40 tall,
+  tap = back) and its options fade in at `Tokens.Motion.menuPartDelay(i)` (20 + 26 i ms; defined in
+  Motion/SpringDriver.swift until emitted) on `quick`, height on `menu`. Gallery menus are TEMP (`TempMenus` in
+  HomeGallery.swift, the goldens' labels, no outcomes) until the kit's typed menus land.
+- Share band in the pop head (`PopHead`): the row unplated on the `popCard` plate, the `WorkBand` (shared with the
+  closed work), and "6 saati bitti · bugün · Cuma 17:00 teslim" (catalog band.done / band.today / band.due).
+- Light shift: not the light. Offsets (light-only region 0,0,390,260 / header text / whole frame), home.light:
+  (−0.5, 0.5) / (10.0, −1.0) / (3.5, −2.0); same on home.full and strip.none. The 31 pt header sentence is
+  narrower in SF Pro Rounded than in Inter, and that text pulls the global correlation.
+- Numbers (pop card mean/p95, offset): thing 3.4/19.7 (0, −0.5); waiting, notToday, pickDay 2.8/15.6 (0, −0.5);
+  share 5.0/40.8 (0, −0.5); less 5.0/40.8; whole 7.8/42.0. pop.share frame 5.2 / 27.6.
+
+## State for the next context (2026-11-29, end of step 6)
+- Port steps 0–6 are done; next: step 7 (work open/close with the segment → column morph and the share's corner
+  morph; groups open/close with the plates sliding under), then report to the lead (one report, one sheet).
+- Waiting on the lead: the kit's typed menus + sentence parts (replace TempMenus; draw the facts dim, the request
+  strong), tokens for PopMetrics.lift / bottomRoom, menuPartDelay.
+- Tools: `ios/scripts/capture_sim.sh` (pass ids as a zsh array; crop in crop.txt), `design/compare.py`,
+  `ios/scripts/compare_motion.py` (Gallery `-gallery motion.<id>` writes Documents/motion_<id>.json).
+- Token discipline (docs/work_system.md): Sonnet subagents for capture/compare runs and the reviewer, Haiku for
+  catalog keys; one report per surface group; ask the lead once per step.
