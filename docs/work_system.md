@@ -496,3 +496,26 @@ Apple ID, his API key in the app, spending money, a taste judgment the
 spec does not settle (and taste never blocks: build the spec's reading,
 note it, move on). No external installs are proposed to him for
 convenience: find the dependency-free way first.
+
+### Token discipline (dictation 47, 2026-11-29)
+Total spent matters, not whether work is parallel. Rules for both sessions:
+1. Only the port. No side work (hub, journey polish, assistant stages,
+   studies) until the app's surfaces pass parity, unless Eren asks.
+2. Model by task: Opus for code that needs design judgment (native
+   surfaces, core logic). Sonnet for extraction scripts, tokens,
+   fixtures, QA sweeps, bookkeeping. Haiku for string catalogs and
+   report tables.
+3. Fresh agent with a pointed brief (exact files and sections, what is
+   already known, the acceptance check) instead of resuming an agent
+   whose context has grown large; never "read all the docs".
+4. Batch: the Mac side collects everything it needs from the cloud for
+   a whole step and asks once; the cloud answers once.
+5. Reports: one per finished surface group, numbers and failures only;
+   one contact sheet. The lead looks at an image only when a review is due.
+6. The lead takes few, short turns: no narration of WIP commits, no
+   restating what a report already says.
+7. Before any run above ~200k tokens: one line on why it is needed and
+   what would make it unnecessary. If a 20-line script or a direct edit
+   by the lead does it, do that.
+8. Verification stays: tests and compare runs are cheap; skipping them
+   costs more later.

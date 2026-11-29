@@ -1024,3 +1024,13 @@ Verbatim: "İki oturum içinde basit soruları bana sormayın. Bakın döndüm. 
 | id | what he said | status | trace |
 |---|---|---|---|
 | D46-01 | Neither session asks him simple questions; both were waiting on him (the Mac one about installing Python packages, the cloud one with a prompt to send a message); work it out between yourselves | Decided | work_system rule below; Mac session told |
+
+## D47 — dictated message 47 (2026-11-29)
+Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin harcaması gerekenin 2 katı falan token harcıyoruz toplamda. Okey, hani bir hafta içerisinde bu projeyi bitirebilirsek harika olur ve hani bir noktada Word diyecek ve bilmiyorum, belki Cloud limit resetlememi kullanırım. Hani bu hafta. Ama enteresan yani. Fazla çok tüketiyoruz. Biraz bir optimize yap. Burada gereksiz paralelleştirmeleri azaltıyorsun. Mesela atıyorum günün sonunda 1 milyon tokenlık iş işte 500-500 sırayla yapılacak ya da 1 milyon tek seferde yapılacak. O tarz şeylerden bütçe sıkıntısı yok. Yani toplam maliyet değişmiyor. Hatta bize bütçe, zaman ve kalite kazandırıyorsa sıkıntı yok. Ama hani gereksiz token kayıplarından, israflarından kaçınalım, gereksiz işlerden. Gereksiz pahalı turlardan kaçınalım. Tamam, gerekli olacak şekilde ilerleyelim. Çünkü fazla token yiyoruz yani. Optimizasyonu hem bu oturumda hem diğer oturumda sana bırakıyorum."
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| D47-01 | Afraid of spending too many tokens; we spend about twice what the work should; the usage limit may hit this week | Decided | work_system "Token discipline" |
+| D47-02 | Parallel vs serial does not matter when the total is the same; avoid waste: unnecessary work, unnecessary expensive rounds | Decided | same |
+| D47-03 | Finishing within a week would be great | Noted | no calendar promises (message 34); port is the only priority |
+| D47-04 | Optimisation in both sessions is left to the lead | Decided | Mac session told |
