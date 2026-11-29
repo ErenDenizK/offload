@@ -580,7 +580,154 @@ enum Tokens {
         static let tick: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0)]
         static let whole: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0), Tap(intensity: 0.3, sharpness: 0.25, at: 0.09)]
     }
-    enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.9; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -30.4; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
+    /// One automation step of an audio parameter (Web Audio: setValueAtTime, linear / exponential ramp to `value` at `at` s).
+    struct SoundEvent: Sendable { enum Ramp: Sendable { case set, linear, exponential }; let ramp: Ramp; let value: Double; let at: Double }
+    /// An audio parameter: its value at 0 and the steps after it.
+    struct SoundParam: Sendable { let value: Double; let events: [SoundEvent] }
+    /// A node of a sound's graph (the prototype's own synth, recorded). `to` are the node indices it feeds; start / stop in seconds.
+    struct SoundNode: Sendable { enum Kind: Sendable { case noise, pinkNoise, oscillator, bandpass, lowpass, gain }
+        let kind: Kind; let wave: String?; let seconds: Double?; let start: Double?; let stop: Double?; let to: [Int]
+        let frequency: SoundParam?; let q: SoundParam?; let gain: SoundParam? }
+    /// A sound: its nodes, the node that is its level (`output`, feeds the master), its length in s, and the level it is normalised to.
+    struct SoundVoice: Sendable { let length: Double; let peakDbfsSpec: Double; let norm: Double; let output: Int; let nodes: [SoundNode] }
+    /// A contact moment: the event, the sound it plays (nil: haptic only), the sound at night, and the haptic paired with it (Tokens.Haptic).
+    struct SoundMoment: Sendable { let event: String; let sound: String?; let nightSound: String?; let haptic: String }
+    /// Sounds: the prototype's own WAVs (peak levels), their synthesis graphs, when each plays and when it must not (design/extract_stage.js).
+    enum Sound {
+        static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.9; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -30.4; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34;
+        /// The prototype's gain staging: every sound's level is dB(peakDbfsSpec) / master × norm; master is the context's output gain.
+        static let master: Double = 0.7
+        /// The synthesis graphs (OLI.sound.build against a recording AudioContext), one per sound; the WAVs are their offline render.
+        static let voices: [String: SoundVoice] = [
+            "drop": SoundVoice(length: 0.15, peakDbfsSpec: -36, norm: 2.63, output: 0, nodes: [
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [], frequency: nil, q: nil, gain: SoundParam(value: 0.059547, events: [])),
+                SoundNode(kind: .pinkNoise, wave: nil, seconds: 0.2, start: 0, stop: 0.16, to: [2], frequency: nil, q: nil, gain: nil),
+                SoundNode(kind: .bandpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [3], frequency: SoundParam(value: 350, events: [SoundEvent(ramp: .set, value: 900, at: 0), SoundEvent(ramp: .exponential, value: 320, at: 0.14)]), q: SoundParam(value: 0.9, events: []), gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 1, at: 0.02), SoundEvent(ramp: .linear, value: 0.0001, at: 0.13)])),
+            ]),
+            "held": SoundVoice(length: 1.15, peakDbfsSpec: -32, norm: 1.58, output: 0, nodes: [
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [], frequency: nil, q: nil, gain: SoundParam(value: 0.056697, events: [])),
+                SoundNode(kind: .lowpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: SoundParam(value: 1200, events: []), q: SoundParam(value: 1, events: []), gain: nil),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0, stop: 1, to: [3], frequency: SoundParam(value: 392, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [1], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.5, at: 0.04), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.94)])),
+                SoundNode(kind: .oscillator, wave: "triangle", seconds: nil, start: 0, stop: 1, to: [5], frequency: SoundParam(value: 392, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [1], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.062946, at: 0.04), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.94)])),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0.2, stop: 1.2, to: [7], frequency: SoundParam(value: 294, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [1], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0.2), SoundEvent(ramp: .linear, value: 0.5, at: 0.24), SoundEvent(ramp: .exponential, value: 0.0001, at: 1.14)])),
+                SoundNode(kind: .oscillator, wave: "triangle", seconds: nil, start: 0.2, stop: 1.2, to: [9], frequency: SoundParam(value: 294, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [1], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0.2), SoundEvent(ramp: .linear, value: 0.062946, at: 0.24), SoundEvent(ramp: .exponential, value: 0.0001, at: 1.14)])),
+            ]),
+            "listen": SoundVoice(length: 0.26, peakDbfsSpec: -36, norm: 1.91, output: 0, nodes: [
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [], frequency: nil, q: nil, gain: SoundParam(value: 0.043245, events: [])),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0, stop: 0.3, to: [2], frequency: SoundParam(value: 440, events: [SoundEvent(ramp: .set, value: 520, at: 0), SoundEvent(ramp: .exponential, value: 660, at: 0.14)]), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.5, at: 0.02), SoundEvent(ramp: .set, value: 0.5, at: 0.14), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.26)])),
+                SoundNode(kind: .noise, wave: nil, seconds: 0.3, start: 0, stop: 0.28, to: [4], frequency: nil, q: nil, gain: nil),
+                SoundNode(kind: .lowpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [5], frequency: SoundParam(value: 900, events: []), q: SoundParam(value: 1, events: []), gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.125594, at: 0.02), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.26)])),
+            ]),
+            "tick": SoundVoice(length: 0.1, peakDbfsSpec: -32, norm: 2.11, output: 0, nodes: [
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [], frequency: nil, q: nil, gain: SoundParam(value: 0.075715, events: [])),
+                SoundNode(kind: .noise, wave: nil, seconds: 0.05, start: 0, stop: 0.06, to: [2], frequency: nil, q: nil, gain: nil),
+                SoundNode(kind: .bandpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [3], frequency: SoundParam(value: 1900, events: []), q: SoundParam(value: 1.1, events: []), gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 1, at: 0.001), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.036)])),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0, stop: 0.09, to: [5], frequency: SoundParam(value: 170, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.218959, at: 0.002), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.062)])),
+            ]),
+            "whole": SoundVoice(length: 0.79, peakDbfsSpec: -34, norm: 1.7, output: 0, nodes: [
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [], frequency: nil, q: nil, gain: SoundParam(value: 0.048456, events: [])),
+                SoundNode(kind: .noise, wave: nil, seconds: 0.05, start: 0, stop: 0.06, to: [2], frequency: nil, q: nil, gain: nil),
+                SoundNode(kind: .bandpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [3], frequency: SoundParam(value: 1900, events: []), q: SoundParam(value: 1.1, events: []), gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 1, at: 0.001), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.036)])),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0, stop: 0.09, to: [5], frequency: SoundParam(value: 170, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0), SoundEvent(ramp: .linear, value: 0.218959, at: 0.002), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.062)])),
+                SoundNode(kind: .lowpass, wave: nil, seconds: nil, start: nil, stop: nil, to: [0], frequency: SoundParam(value: 1400, events: []), q: SoundParam(value: 1, events: []), gain: nil),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0.09, stop: 0.84, to: [8], frequency: SoundParam(value: 220, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [6], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0.09), SoundEvent(ramp: .linear, value: 0.32, at: 0.12), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.77)])),
+                SoundNode(kind: .oscillator, wave: "sine", seconds: nil, start: 0.09, stop: 0.84, to: [10], frequency: SoundParam(value: 330, events: []), q: nil, gain: nil),
+                SoundNode(kind: .gain, wave: nil, seconds: nil, start: nil, stop: nil, to: [6], frequency: nil, q: nil, gain: SoundParam(value: 1, events: [SoundEvent(ramp: .set, value: 0.0001, at: 0.09), SoundEvent(ramp: .linear, value: 0.32, at: 0.12), SoundEvent(ramp: .exponential, value: 0.0001, at: 0.77)])),
+            ]),
+        ]
+        /// When each sound plays, and the haptic paired with it. Haptics also fire when the sound is skipped (see Rules.hapticRule).
+        static let moments: [SoundMoment] = [
+            SoundMoment(event: "settle.held", sound: "held", nightSound: "tick", haptic: "held"),
+            SoundMoment(event: "settle.dropped", sound: "drop", nightSound: nil, haptic: "drop"),
+            SoundMoment(event: "settle.work", sound: "whole", nightSound: nil, haptic: "whole"),
+            SoundMoment(event: "settle.done", sound: "tick", nightSound: nil, haptic: "tick"),
+            SoundMoment(event: "settle.share", sound: "tick", nightSound: nil, haptic: "tick"),
+            SoundMoment(event: "stage.listen", sound: "listen", nightSound: nil, haptic: "listen"),
+            SoundMoment(event: "land", sound: nil, nightSound: nil, haptic: "land"),
+            SoundMoment(event: "spread", sound: nil, nightSound: nil, haptic: "selection"),
+            SoundMoment(event: "gather", sound: nil, nightSound: nil, haptic: "selection"),
+            SoundMoment(event: "menu.reschedule", sound: nil, nightSound: nil, haptic: "selection"),
+        ]
+        /// Why a sound is skipped, in the order the prototype checks (SOUND.play): the sound switch, speech (the microphone is on),
+        /// audio not yet unlocked by a touch, the same sound again within `minRepeat`.
+        enum Skip: String, Sendable { case muted, speech, locked, repeatedSoon = "repeat" }
+        enum Rules {
+            static let gate: [Skip] = [.muted, .speech, .locked, .repeatedSoon]
+            /// Never while the microphone is on (the stage's listen and speak phases); the listen sound itself plays before the phase turns on.
+            static let neverWhileMic = true
+            static let micPhases = ["listen", "speak"]
+            /// One at a time: a new sound ducks the one still sounding by `duckDb` dB over `duckSeconds`.
+            static let oneAtATime = true
+            static let duckDb: Double = -9; static let duckSeconds: Double = 0.03
+            /// The same sound at most once per `minRepeat` seconds.
+            static let minRepeat: Double = 0.25
+            /// Each play is varied a little: pitch × (1 ± jitterPitch), level ± jitterDb dB.
+            static let jitterPitch: Double = 0.03; static let jitterDb: Double = 1.5
+            /// Late night (from nightFromHour to nightToHour): `nightGainDb` dB, and the held sound becomes `nightHeld`.
+            static let nightFromHour = 23; static let nightToHour = 5; static let nightGainDb: Double = -6; static let nightHeld = "tick"
+            static func isNight(hour: Double) -> Bool { hour >= 23 || hour < 5 }
+            /// Audio unlocks on the first of these touches; before that every sound is skipped (.locked).
+            static let unlockedBy = ["pointerdown", "keydown"]
+            static let hapticRule = "the haptic is called next to the sound at every moment and does not check the microphone: only the haptics switch (SOUND.haptics) and the browser stop it"
+            /// The gate in the prototype's order: nil means play.
+            static func skip(soundOn: Bool, micOn: Bool, unlocked: Bool, sinceLastSame: Double) -> Skip? {
+                if !soundOn { return .muted }
+                if micOn { return .speech }
+                if !unlocked { return .locked }
+                if sinceLastSame < minRepeat { return .repeatedSoon }
+                return nil
+            }
+        }
+    }
+    /// The stage's text beyond Tokens.Text (computed styles of the prototype, design/extract_stage.js): the lyric's three steps
+    /// (newest line, the one before it, older lines) with their opacity steps, the caught word, the hint and its breath, the bot's line.
+    /// A line's opacity is set by its distance from the newest line: 1, then `lyricOpacity`, then `lyricOpacityFloor`.
+    enum Stage {
+        struct Line: Sendable { let role: TextRole; let color: RGBA; let opacity: Double }
+        struct Shadow: Sendable { let x: CGFloat; let y: CGFloat; let blur: CGFloat; let color: RGBA }
+        struct Caught: Sendable { let color: RGBA; let shadow: Shadow? }
+        static let lyricCurrent = Line(role: Text.stageLyricCurrent, color: RGBA(173, 159, 174, 1), opacity: 1)
+        static let lyricPrevious = Line(role: Text.stageLyricLine, color: RGBA(173, 159, 174, 1), opacity: 0.72)
+        static let lyricOlder = Line(role: Text.stageLyricLine, color: RGBA(173, 159, 174, 1), opacity: 0.5)
+        /// Opacity by distance from the newest line (0 = newest); farther lines stay at `lyricOpacityFloor`.
+        static let lyricOpacity: [Double] = [1, 0.72, 0.5, 0.34]
+        static let lyricOpacityFloor: Double = 0.24
+        static func lyricOpacity(distance: Int) -> Double { distance < lyricOpacity.count ? lyricOpacity[max(0, distance)] : lyricOpacityFloor }
+        /// Space between two lines of the lyric.
+        static let lyricGap: CGFloat = 12
+        /// A caught word in the newest line: its colour and text shadow.
+        static let caughtNewest = Caught(color: RGBA(255, 250, 244, 1), shadow: Shadow(x: 0, y: 1, blur: 2, color: RGBA(20, 10, 24, 0.35)))
+        /// A caught word in an earlier line: its colour and text shadow.
+        static let caughtEarlier = Caught(color: RGBA(255, 250, 244, 1), shadow: Shadow(x: 0, y: 1, blur: 2, color: RGBA(20, 10, 24, 0.35)))
+        /// The hint ("dinliyorum") while the microphone opens: it fades in on `fadeIn` s, then breathes.
+        enum Hint {
+            static let text = "dinliyorum"
+            static let role = Text.stageListenHint
+            static let color = RGBA(133, 120, 137, 1)
+            static let fadeIn: Double = 0.34
+            /// Breath (CSS o-breathe 2.4s ease-in-out infinite): opacity `maxOpacity` at the start and end of a period, `minOpacity` at its middle;
+            /// each half is eased with `easing` (a cubic-bezier: x1, y1, x2, y2).
+            static let maxOpacity: Double = 1
+            static let minOpacity: Double = 0.45
+            static let period: Double = 2.4
+            static let easing: (Double, Double, Double, Double) = (0.42, 0, 0.58, 1)
+        }
+        /// The bot's line on the stage (the question, the placed line): its role, colour and the delay between two words arriving.
+        static let botLine = Line(role: Text.stageSay, color: RGBA(247, 238, 228, 1), opacity: 1)
+        static let botWordDelay: Double = 0.03
+    }
 
     /// The background light (design_spec §6): the fixed numbers of the two passes (light_pass / composite_pass .frag.glsl,
     /// kil.js passes.uniforms) and the engine that drives them (core.js makeEngine). Design units: the screen is 390 wide.
@@ -1042,6 +1189,20 @@ extension Tokens {
         /// Which drop-shadow recipe a state wears (Surfaces.markRaised / markQuiet).
         static let shadowClass: [String: String] = ["done": "", "dropped": "", "open": "kil-mk-r", "share": "kil-mk-r", "undated": "kil-mk-q"]
         static let pressScale = CGSize(width: 1.08, height: 0.84); static let pressShift: Double = 1; static let pressDuration: Double = 0.11
+        /// The ring: the outline circle a heard row draws before its thing is placed (core.css .o-mark-dot, in the stage's
+        /// .o-heard-row and the waiting history's rows): an inset stroke in the area's colour, no fill. The row's first column
+        /// is `column` wide and centres the ring; the history rows are smaller (`historyRowHeight`).
+        enum Ring {
+            static let diameter: CGFloat = 14
+            static let stroke: CGFloat = 1.75
+            static let column: CGFloat = 20
+            static let rowHeight: CGFloat = 52; static let rowPaddingLeft: CGFloat = 16
+            static let historyRowHeight: CGFloat = 40; static let historyRowPaddingLeft: CGFloat = 14
+            /// The ring's colour by the prototype's tag slot (the legacy slots sage and peach included: the lyric blocks and old rows use them).
+            static let slotColor: [String: RGBA] = ["apricot": RGBA(244, 176, 142, 1), "butter": RGBA(239, 210, 141, 1), "lilac": RGBA(200, 172, 239, 1), "peach": RGBA(244, 176, 142, 1), "rose": RGBA(235, 162, 173, 1), "sage": RGBA(188, 199, 159, 1), "sand": RGBA(227, 200, 163, 1), "sky": RGBA(169, 196, 236, 1)]
+            /// ... and by area (the area's slot).
+            static let color: [AreaKey: RGBA] = [.ev: slotColor["rose"]!, .`is`: slotColor["sky"]!, .kendim: slotColor["sand"]!, .okul: slotColor["lilac"]!, .resmi: slotColor["butter"]!, .sosyal: slotColor["apricot"]!]
+        }
     }
     /// The calendar leaf (geometry; layers in Surfaces.leaf / leafBand / leafSmall*).
     enum Leaf {

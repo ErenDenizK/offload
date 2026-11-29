@@ -1,0 +1,2071 @@
+{
+ "dictation": {
+  "rules": {
+   "answer": [
+    {
+     "c": "lilac",
+     "id": "ans",
+     "keys": [
+      "acele",
+      "sonra",
+      "yarın",
+      "pazartesi",
+      "salı",
+      "çarşamba",
+      "perşembe",
+      "cuma",
+      "pazar"
+     ]
+    }
+   ],
+   "ctx": [
+    {
+     "c": "sky",
+     "id": "ctx",
+     "keys": [
+      "yarın",
+      "pazartesi",
+      "salı",
+      "çarşamba",
+      "perşembe",
+      "cuma",
+      "pazar",
+      "bitti",
+      "bitir",
+      "yaptım",
+      "tamam",
+      "bırak",
+      "vazgeç",
+      "sonra"
+     ]
+    }
+   ],
+   "general": [
+    {
+     "c": "sage",
+     "id": "alg",
+     "keys": [
+      "algoritma"
+     ]
+    },
+    {
+     "c": "butter",
+     "id": "anne",
+     "keys": [
+      "anne"
+     ]
+    },
+    {
+     "c": "peach",
+     "id": "pil",
+     "keys": [
+      "pil"
+     ]
+    },
+    {
+     "c": "sand",
+     "id": "cop",
+     "keys": [
+      "çöp"
+     ]
+    },
+    {
+     "c": "lilac",
+     "id": "sac",
+     "keys": [
+      "saç"
+     ]
+    },
+    {
+     "c": "sky",
+     "id": "close",
+     "keys": [
+      "duş",
+      "masa"
+     ]
+    },
+    {
+     "c": "sand",
+     "id": "bis",
+     "keys": [
+      "bisiklet"
+     ]
+    },
+    {
+     "c": "sand",
+     "id": "kargo",
+     "keys": [
+      "kargo",
+      "fatura"
+     ]
+    },
+    {
+     "c": "peach",
+     "id": "staj",
+     "keys": [
+      "staj"
+     ]
+    }
+   ]
+  },
+  "scripts": {
+   "answer": [
+    "Acelesi yok."
+   ],
+   "close": [
+    "Tamam, duşumu aldım, masayı da topladım."
+   ],
+   "ctx": [
+    "Bunu pazartesiye bırakalım."
+   ],
+   "dump": [
+    "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+    "Annemi bugün aramam lazım, akşam olmadan.",
+    "Ha bir de kumandanın pili bitmiş, pil alayım.",
+    "Çöpü de çıkarmam lazım, kokmaya başladı.",
+    "Bir de saç kestirmem lazım bir ara."
+   ],
+   "move": [
+    "Bisiklet tamiri pazartesiye kalsın, o gün boşum."
+   ]
+  },
+  "turns": [
+   "dump",
+   "close",
+   "move"
+  ]
+ },
+ "lyricOpacitySteps": [
+  1,
+  0.72,
+  0.5,
+  0.34,
+  0.24
+ ],
+ "note": "The stage per manifest id (capture.js's states): lyric lines with word boundaries and caught blocks (colour = the highlight's tag slot, area = the area of the thing the block makes), the hint, the bot's line, the ask, the heard rows with their place label, the exchanges shown in stage.waiting and stage.placed. lyric.lines[].shownWords / caught and typedChars are what the page had arrived at at the golden's instant (timings); text, blocks, rows, labels come from the prototype's own data and code. opacity = the lyric step: 1 newest, then [.72, .5, .34], then .24. colour is the prototype's tag slot (sage and peach are no area's slot: area is then the nearest the project maps, as in fixtures.js).",
+ "source": "design/stage.js (core.js SCRIPTS, RULES, blocksOf, EXCHANGES, understand, whereLabel, summaryOf, pastTense, evaluated in a sandbox; page instant read with capture.js)",
+ "states": {
+  "stage.ask": {
+   "ask": {
+    "answer": "plan:1",
+    "choices": [
+     {
+      "id": "plan:1",
+      "label": "Yarına"
+     },
+     {
+      "id": "pick",
+      "label": "Bir gün seç",
+      "next": [
+       {
+        "id": "plan:2",
+        "label": "Pazartesi"
+       },
+       {
+        "id": "plan:3",
+        "label": "Salı"
+       },
+       {
+        "id": "plan:4",
+        "label": "Çarşamba"
+       },
+       {
+        "id": "plan:5",
+        "label": "Perşembe"
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "label": "Acelesi yok"
+     }
+    ],
+    "or": "ya da söyle",
+    "question": "Saç kestirmek için bir gün koyayım mı?",
+    "thing": "sac"
+   },
+   "lyric": {
+    "caret": false,
+    "dim": true,
+    "gone": true,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.24,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.34,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 4,
+        "area": "ev",
+        "b": 7,
+        "colour": "peach",
+        "rule": "pil"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 8,
+      "text": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+      "words": [
+       "Ha",
+       "bir",
+       "de",
+       "kumandanın",
+       "pili",
+       "bitmiş,",
+       "pil",
+       "alayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "ev",
+        "b": 3,
+        "colour": "sand",
+        "rule": "cop"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+      "words": [
+       "Çöpü",
+       "de",
+       "çıkarmam",
+       "lazım,",
+       "kokmaya",
+       "başladı."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "kendim",
+        "b": 6,
+        "colour": "lilac",
+        "rule": "sac"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 7,
+      "text": "Bir de saç kestirmem lazım bir ara.",
+      "words": [
+       "Bir",
+       "de",
+       "saç",
+       "kestirmem",
+       "lazım",
+       "bir",
+       "ara."
+      ]
+     }
+    ]
+   },
+   "phase": "ask",
+   "scene": "stage"
+  },
+  "stage.heard": {
+   "heard": {
+    "line": "Beşini yerleştiriyorum.",
+    "rows": [
+     {
+      "area": "okul",
+      "colour": "lilac",
+      "id": "alg",
+      "title": "Algoritma ödevi",
+      "where": "bugün"
+     },
+     {
+      "area": "sosyal",
+      "colour": "apricot",
+      "id": "anne",
+      "title": "Annemi ara",
+      "where": "bugün"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "pil",
+      "title": "Pil al",
+      "where": "Ev"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "cop",
+      "title": "Çöpü çıkar",
+      "where": "Ev"
+     },
+     {
+      "area": "kendim",
+      "colour": "sand",
+      "id": "sac",
+      "title": "Saç kestir",
+      "where": "Yarın"
+     }
+    ]
+   },
+   "lyric": {
+    "caret": false,
+    "dim": true,
+    "gone": true,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.24,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.34,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 4,
+        "area": "ev",
+        "b": 7,
+        "colour": "peach",
+        "rule": "pil"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 8,
+      "text": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+      "words": [
+       "Ha",
+       "bir",
+       "de",
+       "kumandanın",
+       "pili",
+       "bitmiş,",
+       "pil",
+       "alayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "ev",
+        "b": 3,
+        "colour": "sand",
+        "rule": "cop"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+      "words": [
+       "Çöpü",
+       "de",
+       "çıkarmam",
+       "lazım,",
+       "kokmaya",
+       "başladı."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "kendim",
+        "b": 6,
+        "colour": "lilac",
+        "rule": "sac"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 7,
+      "text": "Bir de saç kestirmem lazım bir ara.",
+      "words": [
+       "Bir",
+       "de",
+       "saç",
+       "kestirmem",
+       "lazım",
+       "bir",
+       "ara."
+      ]
+     }
+    ]
+   },
+   "phase": "heard",
+   "scene": "stage"
+  },
+  "stage.listening": {
+   "hint": {
+    "on": true,
+    "text": "dinliyorum"
+   },
+   "phase": "listen",
+   "scene": "stage"
+  },
+  "stage.placed": {
+   "closed": true,
+   "heard": {
+    "line": "Beşini yerleştiriyorum.",
+    "rows": [
+     {
+      "area": "okul",
+      "colour": "lilac",
+      "id": "alg",
+      "title": "Algoritma ödevi",
+      "where": "bugün"
+     },
+     {
+      "area": "sosyal",
+      "colour": "apricot",
+      "id": "anne",
+      "title": "Annemi ara",
+      "where": "bugün"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "pil",
+      "title": "Pil al",
+      "where": "Ev"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "cop",
+      "title": "Çöpü çıkar",
+      "where": "Ev"
+     },
+     {
+      "area": "kendim",
+      "colour": "sand",
+      "id": "sac",
+      "title": "Saç kestir",
+      "where": "Yarın"
+     }
+    ]
+   },
+   "history": [
+    {
+     "at": "18:05",
+     "blocks": [
+      {
+       "a": 0,
+       "area": null,
+       "b": 4,
+       "colour": "sand",
+       "rule": "kargo"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini kapattım.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kargoyu al",
+       "where": "bitti"
+      },
+      {
+       "area": "resmi",
+       "colour": "butter",
+       "title": "Faturayı öde",
+       "where": "bitti"
+      }
+     ],
+     "said": "Kargoyu aldım, faturayı da ödedim.",
+     "words": [
+      "Kargoyu",
+      "aldım,",
+      "faturayı",
+      "da",
+      "ödedim."
+     ]
+    },
+    {
+     "at": "21:40",
+     "blocks": [
+      {
+       "a": 1,
+       "area": "ev",
+       "b": 6,
+       "colour": "sky",
+       "rule": "close"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini bugüne koydum.",
+     "rows": [
+      {
+       "area": "is",
+       "colour": "sky",
+       "title": "Duş",
+       "where": "bugün"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Masayı topla",
+       "where": "bugün"
+      }
+     ],
+     "said": "Yarın duş alayım, bir de masayı toplarım.",
+     "words": [
+      "Yarın",
+      "duş",
+      "alayım,",
+      "bir",
+      "de",
+      "masayı",
+      "toplarım."
+     ]
+    },
+    {
+     "at": "22:15",
+     "blocks": [],
+     "day": "Dün",
+     "line": "Tarihsiz tutuyorum, bekleyenlerde.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Pasaport yenile",
+       "where": "Bekleyenler"
+      }
+     ],
+     "said": "Pasaport işini bir ara halletmem lazım, acelesi yok.",
+     "words": [
+      "Pasaport",
+      "işini",
+      "bir",
+      "ara",
+      "halletmem",
+      "lazım,",
+      "acelesi",
+      "yok."
+     ]
+    },
+    {
+     "at": "09:30",
+     "blocks": [],
+     "day": "Bugün",
+     "line": "Biri teslimlerde, biri yarında.",
+     "rows": [
+      {
+       "area": "okul",
+       "colour": "sage",
+       "title": "Calculus ödev seti",
+       "where": "Teslimler · Pazartesi"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kitap iade",
+       "where": "Yarın"
+      }
+     ],
+     "said": "Calculus ödevi pazartesi sabah teslim, bir de kitapları iade edeyim.",
+     "words": [
+      "Calculus",
+      "ödevi",
+      "pazartesi",
+      "sabah",
+      "teslim,",
+      "bir",
+      "de",
+      "kitapları",
+      "iade",
+      "edeyim."
+     ]
+    },
+    {
+     "at": "11:10",
+     "blocks": [
+      {
+       "a": 0,
+       "area": "is",
+       "b": 3,
+       "colour": "peach",
+       "rule": "staj"
+      }
+     ],
+     "day": "Bugün",
+     "line": "Bugünün akışında tutuyorum.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "peach",
+       "title": "Staj maili",
+       "where": "bugün"
+      }
+     ],
+     "said": "Staj maili hâlâ duruyor, bir ara atarım.",
+     "words": [
+      "Staj",
+      "maili",
+      "hâlâ",
+      "duruyor,",
+      "bir",
+      "ara",
+      "atarım."
+     ]
+    },
+    {
+     "at": "14:20",
+     "blocks": [
+      {
+       "a": 2,
+       "area": "okul",
+       "b": 7,
+       "colour": "sage",
+       "rule": "alg"
+      },
+      {
+       "a": 9,
+       "area": "sosyal",
+       "b": 12,
+       "colour": "butter",
+       "rule": "anne"
+      },
+      {
+       "a": 19,
+       "area": "ev",
+       "b": 22,
+       "colour": "peach",
+       "rule": "pil"
+      },
+      {
+       "a": 23,
+       "area": "ev",
+       "b": 26,
+       "colour": "sand",
+       "rule": "cop"
+      },
+      {
+       "a": 31,
+       "area": "kendim",
+       "b": 35,
+       "colour": "lilac",
+       "rule": "sac"
+      }
+     ],
+     "day": "Bugün",
+     "line": "Beşini yerleştirdim.",
+     "rows": [
+      {
+       "area": "okul",
+       "colour": "lilac",
+       "title": "Algoritma ödevi",
+       "where": "bugün"
+      },
+      {
+       "area": "sosyal",
+       "colour": "apricot",
+       "title": "Annemi ara",
+       "where": "bugün"
+      },
+      {
+       "area": "ev",
+       "colour": "rose",
+       "title": "Pil al",
+       "where": "Ev"
+      },
+      {
+       "area": "ev",
+       "colour": "rose",
+       "title": "Çöpü çıkar",
+       "where": "Ev"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Saç kestir",
+       "where": "Yarın"
+      }
+     ],
+     "said": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım. Annemi bugün aramam lazım, akşam olmadan. Ha bir de kumandanın pili bitmiş, pil alayım. Çöpü de çıkarmam lazım, kokmaya başladı. Bir de saç kestirmem lazım bir ara.",
+     "words": [
+      "Ya",
+      "şimdi,",
+      "algoritma",
+      "ödevini",
+      "bu",
+      "gece",
+      "bitirmem",
+      "lazım,",
+      "unutmayayım.",
+      "Annemi",
+      "bugün",
+      "aramam",
+      "lazım,",
+      "akşam",
+      "olmadan.",
+      "Ha",
+      "bir",
+      "de",
+      "kumandanın",
+      "pili",
+      "bitmiş,",
+      "pil",
+      "alayım.",
+      "Çöpü",
+      "de",
+      "çıkarmam",
+      "lazım,",
+      "kokmaya",
+      "başladı.",
+      "Bir",
+      "de",
+      "saç",
+      "kestirmem",
+      "lazım",
+      "bir",
+      "ara."
+     ]
+    }
+   ],
+   "lyric": {
+    "caret": false,
+    "dim": true,
+    "gone": true,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.24,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.34,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 4,
+        "area": "ev",
+        "b": 7,
+        "colour": "peach",
+        "rule": "pil"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 8,
+      "text": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+      "words": [
+       "Ha",
+       "bir",
+       "de",
+       "kumandanın",
+       "pili",
+       "bitmiş,",
+       "pil",
+       "alayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "ev",
+        "b": 3,
+        "colour": "sand",
+        "rule": "cop"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+      "words": [
+       "Çöpü",
+       "de",
+       "çıkarmam",
+       "lazım,",
+       "kokmaya",
+       "başladı."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "kendim",
+        "b": 6,
+        "colour": "lilac",
+        "rule": "sac"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 7,
+      "text": "Bir de saç kestirmem lazım bir ara.",
+      "words": [
+       "Bir",
+       "de",
+       "saç",
+       "kestirmem",
+       "lazım",
+       "bir",
+       "ara."
+      ]
+     }
+    ]
+   },
+   "phase": "off",
+   "scene": "home"
+  },
+  "stage.placing": {
+   "closed": true,
+   "heard": {
+    "line": "Beşini yerleştiriyorum.",
+    "rows": [
+     {
+      "area": "okul",
+      "colour": "lilac",
+      "id": "alg",
+      "title": "Algoritma ödevi",
+      "where": "bugün"
+     },
+     {
+      "area": "sosyal",
+      "colour": "apricot",
+      "id": "anne",
+      "title": "Annemi ara",
+      "where": "bugün"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "pil",
+      "title": "Pil al",
+      "where": "Ev"
+     },
+     {
+      "area": "ev",
+      "colour": "rose",
+      "id": "cop",
+      "title": "Çöpü çıkar",
+      "where": "Ev"
+     },
+     {
+      "area": "kendim",
+      "colour": "sand",
+      "id": "sac",
+      "title": "Saç kestir",
+      "where": "Yarın"
+     }
+    ]
+   },
+   "history": [
+    {
+     "at": "18:05",
+     "blocks": [
+      {
+       "a": 0,
+       "area": null,
+       "b": 4,
+       "colour": "sand",
+       "rule": "kargo"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini kapattım.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kargoyu al",
+       "where": "bitti"
+      },
+      {
+       "area": "resmi",
+       "colour": "butter",
+       "title": "Faturayı öde",
+       "where": "bitti"
+      }
+     ],
+     "said": "Kargoyu aldım, faturayı da ödedim.",
+     "words": [
+      "Kargoyu",
+      "aldım,",
+      "faturayı",
+      "da",
+      "ödedim."
+     ]
+    },
+    {
+     "at": "21:40",
+     "blocks": [
+      {
+       "a": 1,
+       "area": "ev",
+       "b": 6,
+       "colour": "sky",
+       "rule": "close"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini bugüne koydum.",
+     "rows": [
+      {
+       "area": "is",
+       "colour": "sky",
+       "title": "Duş",
+       "where": "bugün"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Masayı topla",
+       "where": "bugün"
+      }
+     ],
+     "said": "Yarın duş alayım, bir de masayı toplarım.",
+     "words": [
+      "Yarın",
+      "duş",
+      "alayım,",
+      "bir",
+      "de",
+      "masayı",
+      "toplarım."
+     ]
+    },
+    {
+     "at": "22:15",
+     "blocks": [],
+     "day": "Dün",
+     "line": "Tarihsiz tutuyorum, bekleyenlerde.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Pasaport yenile",
+       "where": "Bekleyenler"
+      }
+     ],
+     "said": "Pasaport işini bir ara halletmem lazım, acelesi yok.",
+     "words": [
+      "Pasaport",
+      "işini",
+      "bir",
+      "ara",
+      "halletmem",
+      "lazım,",
+      "acelesi",
+      "yok."
+     ]
+    },
+    {
+     "at": "09:30",
+     "blocks": [],
+     "day": "Bugün",
+     "line": "Biri teslimlerde, biri yarında.",
+     "rows": [
+      {
+       "area": "okul",
+       "colour": "sage",
+       "title": "Calculus ödev seti",
+       "where": "Teslimler · Pazartesi"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kitap iade",
+       "where": "Yarın"
+      }
+     ],
+     "said": "Calculus ödevi pazartesi sabah teslim, bir de kitapları iade edeyim.",
+     "words": [
+      "Calculus",
+      "ödevi",
+      "pazartesi",
+      "sabah",
+      "teslim,",
+      "bir",
+      "de",
+      "kitapları",
+      "iade",
+      "edeyim."
+     ]
+    },
+    {
+     "at": "11:10",
+     "blocks": [
+      {
+       "a": 0,
+       "area": "is",
+       "b": 3,
+       "colour": "peach",
+       "rule": "staj"
+      }
+     ],
+     "day": "Bugün",
+     "line": "Bugünün akışında tutuyorum.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "peach",
+       "title": "Staj maili",
+       "where": "bugün"
+      }
+     ],
+     "said": "Staj maili hâlâ duruyor, bir ara atarım.",
+     "words": [
+      "Staj",
+      "maili",
+      "hâlâ",
+      "duruyor,",
+      "bir",
+      "ara",
+      "atarım."
+     ]
+    },
+    {
+     "at": "14:20",
+     "blocks": [
+      {
+       "a": 2,
+       "area": "okul",
+       "b": 7,
+       "colour": "sage",
+       "rule": "alg"
+      },
+      {
+       "a": 9,
+       "area": "sosyal",
+       "b": 12,
+       "colour": "butter",
+       "rule": "anne"
+      },
+      {
+       "a": 19,
+       "area": "ev",
+       "b": 22,
+       "colour": "peach",
+       "rule": "pil"
+      },
+      {
+       "a": 23,
+       "area": "ev",
+       "b": 26,
+       "colour": "sand",
+       "rule": "cop"
+      },
+      {
+       "a": 31,
+       "area": "kendim",
+       "b": 35,
+       "colour": "lilac",
+       "rule": "sac"
+      }
+     ],
+     "day": "Bugün",
+     "line": "Beşini yerleştirdim.",
+     "rows": [
+      {
+       "area": "okul",
+       "colour": "lilac",
+       "title": "Algoritma ödevi",
+       "where": "bugün"
+      },
+      {
+       "area": "sosyal",
+       "colour": "apricot",
+       "title": "Annemi ara",
+       "where": "bugün"
+      },
+      {
+       "area": "ev",
+       "colour": "rose",
+       "title": "Pil al",
+       "where": "Ev"
+      },
+      {
+       "area": "ev",
+       "colour": "rose",
+       "title": "Çöpü çıkar",
+       "where": "Ev"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Saç kestir",
+       "where": "Yarın"
+      }
+     ],
+     "said": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım. Annemi bugün aramam lazım, akşam olmadan. Ha bir de kumandanın pili bitmiş, pil alayım. Çöpü de çıkarmam lazım, kokmaya başladı. Bir de saç kestirmem lazım bir ara.",
+     "words": [
+      "Ya",
+      "şimdi,",
+      "algoritma",
+      "ödevini",
+      "bu",
+      "gece",
+      "bitirmem",
+      "lazım,",
+      "unutmayayım.",
+      "Annemi",
+      "bugün",
+      "aramam",
+      "lazım,",
+      "akşam",
+      "olmadan.",
+      "Ha",
+      "bir",
+      "de",
+      "kumandanın",
+      "pili",
+      "bitmiş,",
+      "pil",
+      "alayım.",
+      "Çöpü",
+      "de",
+      "çıkarmam",
+      "lazım,",
+      "kokmaya",
+      "başladı.",
+      "Bir",
+      "de",
+      "saç",
+      "kestirmem",
+      "lazım",
+      "bir",
+      "ara."
+     ]
+    }
+   ],
+   "lyric": {
+    "caret": false,
+    "dim": true,
+    "gone": true,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.24,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.34,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 4,
+        "area": "ev",
+        "b": 7,
+        "colour": "peach",
+        "rule": "pil"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 8,
+      "text": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+      "words": [
+       "Ha",
+       "bir",
+       "de",
+       "kumandanın",
+       "pili",
+       "bitmiş,",
+       "pil",
+       "alayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "ev",
+        "b": 3,
+        "colour": "sand",
+        "rule": "cop"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+      "words": [
+       "Çöpü",
+       "de",
+       "çıkarmam",
+       "lazım,",
+       "kokmaya",
+       "başladı."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "kendim",
+        "b": 6,
+        "colour": "lilac",
+        "rule": "sac"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 7,
+      "text": "Bir de saç kestirmem lazım bir ara.",
+      "words": [
+       "Bir",
+       "de",
+       "saç",
+       "kestirmem",
+       "lazım",
+       "bir",
+       "ara."
+      ]
+     }
+    ]
+   },
+   "phase": "off",
+   "scene": "home"
+  },
+  "stage.speaking": {
+   "lyric": {
+    "caret": false,
+    "dim": false,
+    "gone": false,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     }
+    ]
+   },
+   "phase": "speak",
+   "scene": "stage"
+  },
+  "stage.thinking": {
+   "lyric": {
+    "caret": false,
+    "dim": true,
+    "gone": false,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.24,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.34,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 4,
+        "area": "ev",
+        "b": 7,
+        "colour": "peach",
+        "rule": "pil"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 8,
+      "text": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+      "words": [
+       "Ha",
+       "bir",
+       "de",
+       "kumandanın",
+       "pili",
+       "bitmiş,",
+       "pil",
+       "alayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "ev",
+        "b": 3,
+        "colour": "sand",
+        "rule": "cop"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+      "words": [
+       "Çöpü",
+       "de",
+       "çıkarmam",
+       "lazım,",
+       "kokmaya",
+       "başladı."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "kendim",
+        "b": 6,
+        "colour": "lilac",
+        "rule": "sac"
+       }
+      ],
+      "caught": [
+       true
+      ],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 7,
+      "text": "Bir de saç kestirmem lazım bir ara.",
+      "words": [
+       "Bir",
+       "de",
+       "saç",
+       "kestirmem",
+       "lazım",
+       "bir",
+       "ara."
+      ]
+     }
+    ]
+   },
+   "phase": "think",
+   "scene": "stage"
+  },
+  "stage.typing": {
+   "lyric": {
+    "caret": true,
+    "dim": false,
+    "gone": false,
+    "lines": [
+     {
+      "blocks": [
+       {
+        "a": 2,
+        "area": "okul",
+        "b": 7,
+        "colour": "sage",
+        "rule": "alg"
+       }
+      ],
+      "caught": [
+       false
+      ],
+      "current": false,
+      "opacity": 0.5,
+      "shownWords": 9,
+      "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+      "words": [
+       "Ya",
+       "şimdi,",
+       "algoritma",
+       "ödevini",
+       "bu",
+       "gece",
+       "bitirmem",
+       "lazım,",
+       "unutmayayım."
+      ]
+     },
+     {
+      "blocks": [
+       {
+        "a": 0,
+        "area": "sosyal",
+        "b": 3,
+        "colour": "butter",
+        "rule": "anne"
+       }
+      ],
+      "caught": [
+       false
+      ],
+      "current": false,
+      "opacity": 0.72,
+      "shownWords": 6,
+      "text": "Annemi bugün aramam lazım, akşam olmadan.",
+      "words": [
+       "Annemi",
+       "bugün",
+       "aramam",
+       "lazım,",
+       "akşam",
+       "olmadan."
+      ]
+     },
+     {
+      "blocks": [],
+      "caught": [],
+      "current": true,
+      "opacity": 1,
+      "shownWords": 3,
+      "text": "Ha bir de",
+      "words": [
+       "Ha",
+       "bir",
+       "de"
+      ]
+     }
+    ]
+   },
+   "phase": "type",
+   "scene": "stage",
+   "typedChars": 116
+  },
+  "stage.waiting": {
+   "hint": {
+    "text": "Kapatmak için bana dokun."
+   },
+   "history": [
+    {
+     "at": "18:05",
+     "blocks": [
+      {
+       "a": 0,
+       "area": null,
+       "b": 4,
+       "colour": "sand",
+       "rule": "kargo"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini kapattım.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kargoyu al",
+       "where": "bitti"
+      },
+      {
+       "area": "resmi",
+       "colour": "butter",
+       "title": "Faturayı öde",
+       "where": "bitti"
+      }
+     ],
+     "said": "Kargoyu aldım, faturayı da ödedim.",
+     "words": [
+      "Kargoyu",
+      "aldım,",
+      "faturayı",
+      "da",
+      "ödedim."
+     ]
+    },
+    {
+     "at": "21:40",
+     "blocks": [
+      {
+       "a": 1,
+       "area": "ev",
+       "b": 6,
+       "colour": "sky",
+       "rule": "close"
+      }
+     ],
+     "day": "Dün",
+     "line": "İkisini bugüne koydum.",
+     "rows": [
+      {
+       "area": "is",
+       "colour": "sky",
+       "title": "Duş",
+       "where": "bugün"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Masayı topla",
+       "where": "bugün"
+      }
+     ],
+     "said": "Yarın duş alayım, bir de masayı toplarım.",
+     "words": [
+      "Yarın",
+      "duş",
+      "alayım,",
+      "bir",
+      "de",
+      "masayı",
+      "toplarım."
+     ]
+    },
+    {
+     "at": "22:15",
+     "blocks": [],
+     "day": "Dün",
+     "line": "Tarihsiz tutuyorum, bekleyenlerde.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Pasaport yenile",
+       "where": "Bekleyenler"
+      }
+     ],
+     "said": "Pasaport işini bir ara halletmem lazım, acelesi yok.",
+     "words": [
+      "Pasaport",
+      "işini",
+      "bir",
+      "ara",
+      "halletmem",
+      "lazım,",
+      "acelesi",
+      "yok."
+     ]
+    },
+    {
+     "at": "09:30",
+     "blocks": [],
+     "day": "Bugün",
+     "line": "Biri teslimlerde, biri yarında.",
+     "rows": [
+      {
+       "area": "okul",
+       "colour": "sage",
+       "title": "Calculus ödev seti",
+       "where": "Teslimler · Pazartesi"
+      },
+      {
+       "area": "kendim",
+       "colour": "sand",
+       "title": "Kitap iade",
+       "where": "Yarın"
+      }
+     ],
+     "said": "Calculus ödevi pazartesi sabah teslim, bir de kitapları iade edeyim.",
+     "words": [
+      "Calculus",
+      "ödevi",
+      "pazartesi",
+      "sabah",
+      "teslim,",
+      "bir",
+      "de",
+      "kitapları",
+      "iade",
+      "edeyim."
+     ]
+    },
+    {
+     "at": "11:10",
+     "blocks": [
+      {
+       "a": 0,
+       "area": "is",
+       "b": 3,
+       "colour": "peach",
+       "rule": "staj"
+      }
+     ],
+     "day": "Bugün",
+     "line": "Bugünün akışında tutuyorum.",
+     "rows": [
+      {
+       "area": "kendim",
+       "colour": "peach",
+       "title": "Staj maili",
+       "where": "bugün"
+      }
+     ],
+     "said": "Staj maili hâlâ duruyor, bir ara atarım.",
+     "words": [
+      "Staj",
+      "maili",
+      "hâlâ",
+      "duruyor,",
+      "bir",
+      "ara",
+      "atarım."
+     ]
+    }
+   ],
+   "phase": "wait",
+   "say": {
+    "text": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz."
+   },
+   "scene": "stage"
+  }
+ },
+ "turn": {
+  "ask": {
+   "answer": "plan:1",
+   "choices": [
+    {
+     "id": "plan:1",
+     "label": "Yarına"
+    },
+    {
+     "id": "pick",
+     "label": "Bir gün seç",
+     "next": [
+      {
+       "id": "plan:2",
+       "label": "Pazartesi"
+      },
+      {
+       "id": "plan:3",
+       "label": "Salı"
+      },
+      {
+       "id": "plan:4",
+       "label": "Çarşamba"
+      },
+      {
+       "id": "plan:5",
+       "label": "Perşembe"
+      }
+     ]
+    },
+    {
+     "id": "later",
+     "label": "Acelesi yok"
+    }
+   ],
+   "or": "ya da söyle",
+   "question": "Saç kestirmek için bir gün koyayım mı?",
+   "thing": "sac"
+  },
+  "exchange": {
+   "at": "14:20",
+   "day": "Bugün",
+   "line": "Beşini yerleştirdim.",
+   "rows": [
+    [
+     "Algoritma ödevi",
+     "bugün",
+     "lilac"
+    ],
+    [
+     "Annemi ara",
+     "bugün",
+     "apricot"
+    ],
+    [
+     "Pil al",
+     "Ev",
+     "rose"
+    ],
+    [
+     "Çöpü çıkar",
+     "Ev",
+     "rose"
+    ],
+    [
+     "Saç kestir",
+     "Yarın",
+     "sand"
+    ]
+   ],
+   "said": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım. Annemi bugün aramam lazım, akşam olmadan. Ha bir de kumandanın pili bitmiş, pil alayım. Çöpü de çıkarmam lazım, kokmaya başladı. Bir de saç kestirmem lazım bir ara."
+  },
+  "line": "Beşini yerleştiriyorum.",
+  "ops": [
+   {
+    "id": "alg",
+    "type": "add"
+   },
+   {
+    "id": "anne",
+    "type": "add"
+   },
+   {
+    "id": "pil",
+    "type": "add"
+   },
+   {
+    "id": "cop",
+    "type": "add"
+   },
+   {
+    "id": "sac",
+    "type": "add"
+   }
+  ],
+  "rows": [
+   {
+    "area": "okul",
+    "colour": "lilac",
+    "id": "alg",
+    "title": "Algoritma ödevi",
+    "where": "bugün"
+   },
+   {
+    "area": "sosyal",
+    "colour": "apricot",
+    "id": "anne",
+    "title": "Annemi ara",
+    "where": "bugün"
+   },
+   {
+    "area": "ev",
+    "colour": "rose",
+    "id": "pil",
+    "title": "Pil al",
+    "where": "Ev"
+   },
+   {
+    "area": "ev",
+    "colour": "rose",
+    "id": "cop",
+    "title": "Çöpü çıkar",
+    "where": "Ev"
+   },
+   {
+    "area": "kendim",
+    "colour": "sand",
+    "id": "sac",
+    "title": "Saç kestir",
+    "where": "Yarın"
+   }
+  ],
+  "text": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım. Annemi bugün aramam lazım, akşam olmadan. Ha bir de kumandanın pili bitmiş, pil alayım. Çöpü de çıkarmam lazım, kokmaya başladı. Bir de saç kestirmem lazım bir ara."
+ },
+ "words": {
+  "listening": "dinliyorum",
+  "waitHint": "Kapatmak için bana dokun.",
+  "waitSay": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz."
+ }
+}

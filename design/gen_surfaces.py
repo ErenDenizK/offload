@@ -307,6 +307,9 @@ def emit(t, generate):
     w('        static let shadowClass: [String: String] = [%s]' % ', '.join('"%s": "%s"' % (st, cls) for (st, cls) in sorted(tmpl)))
     pr = t['press']['mark']
     w('        static let pressScale = CGSize(width: %s, height: %s); static let pressShift: Double = %s; static let pressDuration: Double = %s' % (f(pr['sx']), f(pr['sy']), f(pr['dy']), f(pr['ms'] / 1000)))
+    import gen_stage
+    for line in gen_stage.ring_lines(t, generate):
+        w(line)
     w('    }')
     E.emitted['marks'] = {'cls': 'kil-mk', 'tag': 'svg', 'anc': [], 'kinds': ['fill', 'stroke', 'gradients', 'press']}
     # leaf
