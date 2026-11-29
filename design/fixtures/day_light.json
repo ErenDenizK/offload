@@ -161,6 +161,7 @@
    "id": "staj",
    "kind": "thing",
    "note": "Yaz stajı için başvuru maili. Taslağı notlarında.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Staj maili",
    "when": {
@@ -172,6 +173,7 @@
    "id": "pasaport",
    "kind": "thing",
    "note": "Randevu almak ve fotoğraf çektirmek.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Pasaport yenile",
    "when": {

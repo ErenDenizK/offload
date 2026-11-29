@@ -378,7 +378,7 @@ the bot rig's per-frame motion (port the rig), the light (Metal, §6), the share
 | Spring / animation call sites | 101 | 101 | each site's spring or duration resolves to a token (motion.springs, d-*); legacy WAAPI hooks Kil never calls count as covered (not ported) |
 | Sounds | 5 | 5 | WAV rendered from the prototype's own synth in design/reference/assets |
 | Haptic moments | 7 | 7 | Tokens.Haptic in Tokens.swift |
-| UI copy strings (tr) in core.js | 210 | 18 | same Turkish text in ios/Offload/Offload/Localizable.xcstrings (the native slice's catalog) |
+| UI copy strings (tr) in core.js | 210 | 22 | same Turkish text in ios/Offload/Offload/Localizable.xcstrings (the native slice's catalog) |
 |   of which test data (not copy) | 105 | 0 | fake things, past and exchanges: fixed Gallery data, not localised |
 
 Classes per section: §2 / §5.1 layers and header 14 · §5.10 stage 33 · §5.11 bot 4 · §5.2 day line 8 · §5.3 strip and bar 15 · §5.4 rows and marks 15 · §5.5 leaf 3 · §5.6 groups 15 · §5.7 work 10 · §5.8 pop and menu 26 · §5.9 overview, past 13 · §6 background 5

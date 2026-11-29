@@ -323,6 +323,7 @@ def swift(t):
             w('        static let %s: [Tap] = [%s]' % (ident(k), ', '.join('Tap(intensity: %s, sharpness: %s, at: %s)' % (f(x['i']), f(x['s']), f(x.get('at', 0) / 1000)) for x in taps)))
     w('    }')
     w('    enum Sound { %s }' % ' '.join('static let %s = "sound_%s"; static let %sPeakDbfs: Double = %s;' % (k, k, k, f(v)) for k, v in sorted(t['sound']['peakDbfs'].items())))
+    background(t, w)
     w('}')
     w('')
     # ---- RGBA
@@ -386,6 +387,122 @@ def swift(t):
 
 
 EMITTED = {}
+
+# What feeds each uniform of the two light passes (GLSL name → the Tokens.Background member that sets it, or the rule
+# for a per-frame input). design/completeness.py checks every uniform the GLSL declares is here and that the member exists.
+UNIFORM_SOURCE = {
+    'uRes': 'Passes.lightRes', 'uOrig': 'Span.origin', 'uSpan': 'Span.span', 'uT': 'lightT', 'uSw': 'swell', 'uSc': 'scale',
+    'uListen': 'Listen', 'uThink': 'Think', 'uSet': 'Settle', 'uL': 'Encoding', 'uTile': 'Tile',
+    'uMat': 'Composite.material', 'uWarm': 'Composite.warmDefault', 'cTop': 'Colors.top', 'cMid': 'Colors.mid', 'cDeep': 'Colors.deep',
+    'cLight0': 'Colors.light', 'cGlow': 'Colors.glow',
+}
+UNIFORM_NOTE = {
+    'uRes': 'light pass: points × Passes.lightRes; composite: drawable px (Passes.compositeScale)', 'uOrig': 'design units, (0, 0)',
+    'uSpan': '(390, 390 × h / w) design units', 'uT': 'light pass lightT(time); composite compositeT(time)', 'uListen': 'listening 0/1, eased over Time.listenSmooth',
+    'uThink': 'thinking 0/1, eased over Time.thinkSmooth', 'uSw': 'Listen.swell, Think.swell scale it in the shader', 'uSet': 'the last settle impulse (x, y design units, age s; age < 0: none), Settle.kinds',
+    'uL': 'pass 1 output (rg = L × Encoding.scale + Encoding.bias)', 'uTile': 'Tile.name, nearest, repeat, at device px / Tile.texelPx',
+}
+
+
+def background(t, w):
+    bg = t['background']
+    sh = bg['shader']
+    tm, co = sh['time'], sh['composite']
+    hexrgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    v2 = lambda a: 'SIMD2<Float>(%s, %s)' % (f(a[0]), f(a[1]))
+    w('')
+    w('    /// The background light (design_spec §6): the fixed numbers of the two passes (light_pass / composite_pass .frag.glsl,')
+    w('    /// kil.js passes.uniforms) and the engine that drives them (core.js makeEngine). Design units: the screen is 390 wide.')
+    w('    enum Background {')
+    w('        /// uSw: the swell (wave strength).')
+    w('        static let swell: Float = %s' % f(sh['swell']))
+    w('        /// uSc: the waves\' length scale.')
+    w('        static let scale: Float = %s' % f(sh['scale']))
+    w('        /// The light pass runs on uT = time × speed + timeOffset; the composite on time × compositeSpeed.')
+    w('        static let speed: Double = %s' % f(tm['speed']))
+    w('        static let timeOffset: Double = %s' % f(tm['offset']))
+    w('        static let compositeSpeed: Double = %s' % f(tm['compositeSpeed']))
+    w('        static func lightT(_ time: Double) -> Float { Float(time * speed + timeOffset) }')
+    w('        static func compositeT(_ time: Double) -> Float { Float(time * compositeSpeed) }')
+    w('        /// How the light\'s clock advances (%s): %s.' % (tm['at'], tm['rule']))
+    w('        /// Listening and thinking are eased 0/1 inputs; thinking slows the clock to %s ×, calm to %s ×, night to %s ×.' % (f(1 - tm['thinkSlow']), f(tm['calm']), f(tm['night'])))
+    w('        enum Time {')
+    w('            static let thinkSlow: Double = %s, night: Double = %s, calm: Double = %s' % (f(tm['thinkSlow']), f(tm['night']), f(tm['calm'])))
+    w('            /// Seconds: calm after no touch or event; the rate\'s easing; the listen, think and scene smoothing; the longest frame step.')
+    w('            static let calmAfter: Double = %s, rateEase: Double = %s, listenSmooth: Double = %s, thinkSmooth: Double = %s, sceneSmooth: Double = %s, maxFrame: Double = %s' % (
+        f(tm['calmAfterS']), f(tm['easeS']), f(tm['listenSmoothS']), f(tm['thinkSmoothS']), f(tm['sceneSmoothS']), f(tm['maxFrameS'])))
+    w('            /// The rate the clock eases toward.')
+    w('            static func rate(think: Double, night isNight: Bool = false, calm isCalm: Bool = false) -> Double { (1 - thinkSlow * think) * (isNight ? night : 1) * (isCalm ? calm : 1) }')
+    w('            /// value eased toward target over `seconds` (the engine\'s first-order smoothing).')
+    w('            static func smooth(_ value: Double, toward target: Double, dt: Double, over seconds: Double) -> Double { value + (target - value) * min(1, dt / seconds) }')
+    w('            /// One frame of the clock: the rate eases, then time advances by dt × rate (dt capped at maxFrame).')
+    w('            static func step(time: inout Double, rate k: inout Double, dt: Double, think: Double, night isNight: Bool = false, calm isCalm: Bool = false) {')
+    w('                let dt = min(maxFrame, max(0, dt)); k = smooth(k, toward: rate(think: think, night: isNight, calm: isCalm), dt: dt, over: rateEase); time += dt * k }')
+    w('        }')
+    li, th, se = sh['listen'], sh['think'], sh['settle']
+    w('        /// Listening lifts the swell and the light a little.')
+    w('        enum Listen { static let swell: Float = %s; static let light: Float = %s }' % (f(li['swell']), f(li['light'])))
+    w('        /// Thinking calms the waves and gathers the light into one broad pool.')
+    w('        enum Think { static let swell: Float = %s; static let light: Float = %s; static let pool = %s; static let poolCenter = %s; static let poolRadius = %s }' % (f(th['swell']), f(th['light']), v2(th['pool']), v2(th['poolCenter']), v2(th['poolRadius'])))
+    w('        /// A thing settling: the light gathers where it happened (uSet), then calms; no ring.')
+    w('        enum Settle { static let rise: Float = %s; static let decay: Float = %s; static let radius: Float = %s; static let growth: Float = %s; static let gain: Float = %s; static let life: Double = %s; static let kinds = [%s] }' % (
+        f(se['rise']), f(se['decay']), f(se['radius']), f(se['growth']), f(se['gain']), f(se['lifeS']), ', '.join('"%s"' % k for k in se['kinds'])))
+    di, en = sh['dispersion'], sh['encoding']
+    w('        /// The caustic\'s second (cool) channel: the same waves, refracted a little less far and a little longer.')
+    w('        enum Dispersion { static let shift: Float = %s; static let scale: Float = %s; static let amplitude: Float = %s; static let gains = %s }' % (f(di['shift']), f(di['scale']), f(di['amplitude']), v2(di['gains'])))
+    w('        /// The light texture: rg = L × scale + bias (pass 1), L = (rg − bias) / scale (composite).')
+    w('        enum Encoding { static let scale: Float = %s; static let bias: Float = %s }' % (f(en['scale']), f(en['bias'])))
+    w('        enum Span { static let width: CGFloat = 390; static let origin = SIMD2<Float>(0, 0); static func span(_ size: CGSize) -> SIMD2<Float> { [390, Float(390 * size.height / size.width)] } }')
+    pa, sc = bg['passes'], co['scale']
+    w('        enum Passes {')
+    w('            /// Pass 1 renders at points × lightRes (capped by the quality\'s scale).')
+    w('            static let lightRes: CGFloat = %s' % f(pa['lightRes']))
+    w('            static let fpsCap = %d' % pa['fpsCap'])
+    w('            /// Pass 2: min(%s, dpr) × (Q3 ? %s : %s) pixels per point.' % (f(sc['dprCap']), f(sc['q3']), f(sc['other'])))
+    w('            static func compositeScale(dpr: CGFloat, quality: Int) -> CGFloat { min(%s, dpr) * (quality >= 3 ? %s : %s) }' % (f(sc['dprCap']), f(sc['q3']), f(sc['other'])))
+    w('        }')
+    w('        /// The quality ladder (core.js QUALITY): light-pass scale, fps (0: still), impulse slots.')
+    w('        struct Quality: Sendable { let scale: CGFloat; let fps: Int; let impulses: Int }')
+    w('        static let quality: [Quality] = [%s]' % ', '.join('Quality(scale: %s, fps: %d, impulses: %d)' % (f(q['scale']), q['fps'], q['imp']) for q in bg['quality']))
+    qr = bg['qualityRules']
+    w('        /// Down a level when the frame median exceeds downAbove ms, up after upAfter s below upBelow ms, steps ≥ minStep s apart.')
+    w('        enum QualityRules { static let start = %d; static let downAbove: Double = %s; static let upBelow: Double = %s; static let upAfter: Double = %s; static let minStep: Double = %s; static let sampleFrames = %d }' % (
+        qr['startLevel'], f(qr['downAboveMedianMs']), f(qr['upBelowMedianMs']), f(qr['upAfterS']), f(qr['minStepS']), qr['sampleFrames']))
+    w('        /// The room\'s colours (cTop, cMid, cDeep; cLight0 the light, cGlow the cool glow).')
+    w('        enum Colors {')
+    for k in ('top', 'mid', 'deep', 'light', 'glow'):
+        c = hexrgb(bg['colors'][k])
+        w('            static let %s = RGBA(%d, %d, %d, 1)  // %s' % (k, c[0], c[1], c[2], bg['colors'][k]))
+    w('        }')
+    gr, gl, gc = co['gradient'], co['glowLight'], co['glowCool']
+    w('        /// Pass 2: the room gradient, two soft glows, the light on the floor, the clay tooth, the downward darkening, dither.')
+    w('        enum Composite {')
+    w('            static let material: [String: Float] = [%s]' % ', '.join('"%s": %s' % (k, f(v)) for k, v in sorted(bg['uniforms']['uMat'].items())))
+    w('            static let defaultMaterial: Float = %s' % f(co['defaultMaterial']))
+    w('            static let warmDefault: Float = 0')
+    w('            static let warmTarget = SIMD3<Float>(%s)' % ', '.join(f(x) for x in co['warmTarget']))
+    w('            static let warmMix: Float = %s' % f(co['warmMix']))
+    w('            static let gradientMidTop: Float = %s' % f(gr['midTop']))
+    w('            /// The room gradient: top → mix(mid, top, gradientMidTop) over smoothstep(0, s0), → mid over (s1, s2), → deep over (s3, 1) of the height.')
+    w('            static let gradientStops: [Float] = [%s]' % ', '.join(f(x) for x in gr['stops']))
+    for n, g in (('glowLight', gl), ('glowCool', gc)):
+        w('            static let %sCenter = %s; static let %sRadius = %s; static let %sGain: Float = %s' % (n, v2(g['center']), n, v2(g['radius']), n, f(g['gain'])))
+    w('            static let lightAlpha: Float = %s' % f(co['lightAlpha']))
+    w('            static let lightOnRoom: Float = %s' % f(co['lightOnRoom']))
+    w('            static let toothBase: Float = %s; static let toothLit: Float = %s' % (f(co['tooth']['base']), f(co['tooth']['lit'])))
+    w('            static let darkenFrom: Float = %s; static let darkenAmount: Float = %s' % (f(co['darken']['from']), f(co['darken']['amount'])))
+    assert abs(co['dither'] * 255 - 1) < 1e-9
+    w('            static let dither: Float = 1 / 255')
+    w('        }')
+    ti = bg['tile']
+    w('        /// The surface tile (%s): %s.' % (ti['file'], '; '.join('%s: %s' % kv for kv in sorted(ti['channels'].items()))))
+    w('        enum Tile { static let name = "%s"; static let size = %d; static let texelPx: CGFloat = %s; static let sampling = "%s" }' % (pathlib.Path(ti['file']).stem, ti['size'], f(co['tileTexelPx']), ti['sampling']))
+    w('        /// What feeds each uniform of the GLSL (design/completeness.py checks it against the shaders).')
+    w('        static let uniformSource: [String: String] = [')
+    for k in sorted(UNIFORM_SOURCE):
+        w('            "%s": "%s",%s' % (k, UNIFORM_SOURCE[k], ('  // ' + UNIFORM_NOTE[k]) if k in UNIFORM_NOTE else ''))
+    w('        ]')
+    w('    }')
 
 
 def css_js(t):

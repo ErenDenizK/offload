@@ -47,10 +47,17 @@ const HHMM = /^\d\d:\d\d$/;
 const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined: the core decodes absent optionals as nil
 const isStepsWork = t => t.kind === 'work' && t.steps.length > 0;
 
-function coreThing(t) {
+// the model's entries, flat (stacks opened, a pinned work's share beside it)
+const entries = m => { const all = []; const walk = e => { all.push(e); if (e.items) e.items.forEach(walk); if (e.share) all.push(e.share); }; m.today.forEach(walk); return all; };
+// the prototype's pick (t.pick): an undated thing the bot keeps quietly in today, as its own row, only on a light day;
+// on a full day (model(): dense) it stays in Bekleyenler. Exactly the things model() shows as such get pickedFor today.
+const quietPicks = (list, shape) => entries(P.model(list, shape)).filter(e => e.as === 'quiet' && P.isUndated(e.t)).map(e => e.t.id);
+
+function coreThing(t, picks = []) {
   const o = {id: t.id, title: t.t, area: t.area ? AREA[t.area] : 'myself', group: t.group || undefined, kind: 'thing',
     state: t.state === 'open' ? 'open' : t.state, when: {none: {}}};
   if (t.plan != null && !t.spread) o.pickedFor = day(t.plan);
+  else if (picks.includes(t.id)) o.pickedFor = day(0);
   if (t.due) o.deadline = {day: day(t.due.d), time: HHMM.test(t.due.at) ? t.due.at : undefined};
   if (t.info && t.info.what) o.note = t.info.what;
   if (isStepsWork(t)) {
@@ -95,7 +102,7 @@ function past() {
   });
   return out;
 }
-const stateOf = (list, shape, withPast = true) => ({version: 2, things: list.map(coreThing).concat(fixed(shape), withPast ? past() : []), nextNumber: 1, appliedUtterances: []});
+const stateOf = (list, shape, withPast = true) => { const picks = quietPicks(list, shape); return {version: 2, things: list.map(t => coreThing(t, picks)).concat(fixed(shape), withPast ? past() : []), nextNumber: 1, appliedUtterances: []}; };
 
 /* ---------- 4. what the prototype's model says ---------- */
 const NUM = Object.fromEntries(Array.from({length: 50}, (_, n) => [P.num(n), n]));
@@ -103,13 +110,14 @@ function says(list, shape) {
   const m = P.model(list, shape);
   const mine = /^Bugün (.+) şey sende\.$/.test(m.sentence) ? NUM[m.sentence.match(/^Bugün (.+) şey sende\.$/)[1]] : 0;
   const held = /şey daha bende/.test(m.sub) ? NUM[m.sub.match(/^(.+) şey daha bende\.$/)[1].toLocaleLowerCase('tr')] : 0;
-  const all = []; const walk = e => { all.push(e); if (e.items) e.items.forEach(walk); if (e.share) all.push(e.share); }; m.today.forEach(walk);
+  const all = entries(m), wait = (m.today.find(e => e.kind === 'wait') || {items: []}).items.map(x => x.t);
   const sp = list.find(t => t.spread && t.pin);
   return {sentence: m.sentence, sub: m.sub, thingsToday: mine, heldElsewhere: held, dense: m.dense,
     groups: m.today.filter(e => e.kind === 'group').map(e => ({name: e.name, ids: e.items.map(x => x.t.id)})),
     deadlines: m.dls.map(t => t.id), deadlineItems: m.dls.map(t => day(t.due.d) + ' ' + t.t).sort(), passed: all.filter(e => e.as === 'passed' && e.t.state === 'open').map(e => e.t.id),
     undated: list.filter(t => t.state === 'open' && P.isUndated(t)).map(t => t.id), undatedTitles: list.filter(t => t.state === 'open' && P.isUndated(t)).map(t => t.t), picked: list.filter(t => t.state === 'open' && P.isUndated(t) && t.pick).map(t => t.id),
-    waitingStack: (m.today.find(e => e.kind === 'wait') || {items: []}).items.map(x => x.t.id),
+    quietPicks: all.filter(e => e.as === 'quiet' && P.isUndated(e.t) && e.t.state === 'open').map(e => e.t.id),
+    waitingStack: wait.map(t => t.id), waitingTitles: wait.map(t => t.t),
     work: sp ? {id: sp.id, total: sp.spread.total, done: sp.spread.done, today: sp.spread.plan[0] || 0, plan: Object.fromEntries(Object.entries(sp.spread.plan).filter(([, v]) => v > 0).map(([d, v]) => [day(+d), v]))} : null,
     fixedPerDay: Object.fromEntries(Object.entries(shape).map(([d, es]) => [day(+d), es.length]))};
 }

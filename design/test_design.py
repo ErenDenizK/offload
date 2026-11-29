@@ -113,9 +113,12 @@ let pop = Spring(duration: 0.38, bounce: 0.06)
 let same = abs(pop.stiffness - Tokens.Motion.pop.stiffness) < 0.001 && abs(pop.damping - Tokens.Motion.pop.damping) < 0.001
 var ch = SpringChannel(Tokens.Motion.pop, value: 0); ch.target = 1
 var t = 0.0; while !ch.isResting() && t < 3 { ch.step(1.0 / 60); t += 1.0 / 60 }
+// the light's clock: uT at time 0 is the offset; a second of thinking (eased) runs the clock slower than a second at rest
+var tt = 0.0, tk = 1.0; for _ in 0..<60 { Tokens.Background.Time.step(time: &tt, rate: &tk, dt: 1.0 / 60, think: 1) }
+let bgOK = Tokens.Background.lightT(0) == 14 && tt < 1 && tt > 0.08 && Tokens.Background.quality.count == 4 && Tokens.Background.uniformSource.count >= 18
 let rowOK = Tokens.Surfaces.row.ground == .role(.plateGround) && Tokens.Surfaces.rowQuiet.shadows.first?.spread == 1.25 && Tokens.Marks.states["done"]?.isEmpty == false && Tokens.Surfaces.leaf.shadows.count == 3
-print("surfaces \\(rowOK); derived \\(n) checked, \\(bad) off; apple example \\(doc); pop spring = Spring(duration:bounce:) \\(same); pop settles in \\(Int(t * 1000)) ms")
-exit(bad == 0 && n > 40 && doc && same && rowOK ? 0 : 1)
+print("background \\(bgOK); surfaces \\(rowOK); derived \\(n) checked, \\(bad) off; apple example \\(doc); pop spring = Spring(duration:bounce:) \\(same); pop settles in \\(Int(t * 1000)) ms")
+exit(bad == 0 && n > 40 && doc && same && rowOK && bgOK ? 0 : 1)
 ''')
         r = subprocess.run([swiftc, '-swift-version', '6', str(d / 'Stub.swift'), str(d / 'Tokens.swift'), str(d / 'main.swift'), '-o', str(d / 'chk')], capture_output=True, text=True)
         check(r.returncode == 0, 'Tokens.swift compiles with Swift 6 (strict concurrency) against the stand-in' + ('' if r.returncode == 0 else ':\n' + r.stderr[-2000:]))

@@ -2,7 +2,7 @@
 /* Checks design/reference/state_driver.js the way the native Referans web view uses it: the prototype loaded as a
    page in a 390 × 780 view, in standards mode as lib.js wraps it (no fake clock, no seeded page), the driver evaluated after load, then
    __offloadSetState(id) for every manifest id in turn, in the same page. After each, the page must show what the
-   manifest recorded for that golden (scene, pop, stage phase, open group / work, day line, strip position, the forms
+   manifest recorded for that golden (light time and uT, scene, pop, stage phase, open group / work, day line, strip position, the forms
    of the things on the home, scroll within 2 pt) and the phone area must fill the view with the tool strip hidden.
      NODE_PATH=$(npm root -g) node design/test_state_driver.js [id…] */
 const {chromium} = require('playwright');
@@ -44,6 +44,8 @@ const SEEN = () => { const root = document.querySelector('.sh-phone .oli'), RB =
     for (const k of ['scene', 'pop', 'dayOpen', 'dlPos']) if (JSON.stringify(s[k]) !== JSON.stringify(d[k])) bad.push(`${k} ${JSON.stringify(s[k])} ≠ ${JSON.stringify(d[k])}`);
     if (s.phase !== d.state.phase) bad.push(`phase ${s.phase} ≠ ${d.state.phase}`);
     for (const k of ['openGroups', 'openWork']) if (JSON.stringify(s[k]) !== JSON.stringify(d[k])) bad.push(`${k} ${JSON.stringify(s[k])} ≠ ${JSON.stringify(d[k])}`);
+    const lt = manifest.states[id].lightTime;
+    if (!err && (lt == null || !r.light || r.lightTime !== lt || r.light.time !== lt || r.light.uT !== manifest.states[id].light.uT)) bad.push(`light time ${r.light && r.light.time} (uT ${r.light && r.light.uT}) ≠ golden ${lt}`);
     if (Math.abs(s.scroll - d.scroll) > 2) bad.push(`scroll ${s.scroll} ≠ ${d.scroll}`);
     const sorted = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
     if (sorted(s.things) !== sorted(d.things)) bad.push(`things ${JSON.stringify(s.things)} ≠ ${JSON.stringify(d.things)}`);
