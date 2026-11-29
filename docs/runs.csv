@@ -20,3 +20,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,core pass 1 (fixes + motion runtime),420,70,all checks pass; QA blocker+majors fixed; tour end weak,
 2026-11-29,maker,opus,core pass 2 (bot rig + sound + haptics),80,22,all checks pass; moods weak at real size,
 2026-11-29,maker,opus,core pass 3 (background engine + mood posture),65,21,all checks pass; Q3 unmeasurable in container,
+2026-11-29,maker,opus,form study (7 forms),164,8,sheet + page; pick E Ufuk,

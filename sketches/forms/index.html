@@ -1,0 +1,452 @@
+<title>Form çalışması</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --shell:#0f0f10; --shell-ink:#a9a9a6; --shell-dim:#6e6e6b; --ctl:#8fa0a8;
+  --bg:#1c1c1d; --plate:#28282a; --plate2:#313134; --plate3:#3a3a3d;
+  --back1:#232325; --back2:#202021; --board:#2f2f31; --well:#141415;
+  --line:#3b3b3e; --ink:#e9e9e6; --ink2:#a2a29f; --ink3:#6f6f6c;
+  --accent:#d6d0c2;
+  --s:15px; --S:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--shell);color:var(--shell-ink)}
+body{font:var(--s)/20px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
+
+/* ---------- shell (outside the frames: test controls look different) ---------- */
+.shellbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;
+  background:rgba(15,15,16,.92);border-bottom:1px dashed #333;font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim)}
+.shellbar b{color:var(--shell-ink);font-weight:500;margin-right:8px}
+.ctl{font:12px/16px ui-monospace,Menlo,monospace;color:var(--ctl);background:transparent;border:1px dashed #4a5357;border-radius:6px;padding:6px 10px;cursor:pointer}
+.ctl[aria-pressed=true]{background:#1d2427;color:#cfe0e6;border-style:solid}
+.intro{max-width:780px;padding:20px 16px 4px;color:var(--shell-ink)}
+.intro p{margin:0 0 8px}
+.grid{display:flex;flex-wrap:wrap;gap:40px 28px;padding:24px 16px 80px;align-items:flex-start}
+.card{width:390px}
+.cap{font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim);margin:0 0 8px;display:flex;justify-content:space-between}
+.cap .nm{color:var(--shell-ink)}
+.pick{color:#cfe0e6;border:1px solid #4a5357;border-radius:4px;padding:0 6px}
+.pm{font-size:13px;line-height:18px;margin:12px 2px 0;padding:0;list-style:none;color:var(--shell-ink)}
+.pm li{padding-left:16px;position:relative;margin-bottom:3px}
+.pm li::before{position:absolute;left:0;color:var(--shell-dim);font-family:ui-monospace,Menlo,monospace}
+.pm li.p::before{content:"+"} .pm li.n::before{content:"−"}
+.idea{font-size:13px;line-height:18px;color:var(--shell-dim);margin:10px 2px 0}
+.notes{display:none;max-width:720px;padding:24px 16px 96px;color:var(--shell-ink);font-size:15px;line-height:23px}
+.notes h2{font-size:15px;line-height:20px;font-weight:600;color:#fff;margin:28px 0 8px}
+.notes ul{margin:0;padding-left:18px} .notes li{margin-bottom:6px}
+.notes .q{border:1px solid #4a5357;border-radius:10px;padding:14px 16px;color:#e6eef1}
+body.show-notes .grid,body.show-notes .intro{display:none} body.show-notes .notes{display:block}
+
+/* ---------- the phone ---------- */
+.phone{position:relative;width:390px;height:844px;border-radius:44px;background:var(--bg);overflow:hidden;
+  box-shadow:0 0 0 1px #2a2a2c,0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.fade{position:absolute;left:0;right:0;bottom:0;height:96px;pointer-events:none;background:linear-gradient(to bottom,rgba(28,28,29,0),var(--bg) 80%)}
+.bot{position:absolute;right:20px;bottom:28px;width:46px;height:46px;border-radius:16px;background:#4b4b4f;pointer-events:none}
+.bot::before,.bot::after{content:"";position:absolute;top:15px;width:3px;height:12px;border-radius:2px;background:#1c1c1d}
+.bot::before{left:16px} .bot::after{right:16px}
+.pg{padding:0 16px 140px}
+.top{height:290px}
+.screenline{display:none}
+body.full .phone{height:auto}
+body.full .scr{position:relative;overflow:visible}
+body.full .fade,body.full .bot{display:none}
+body.full .screenline{display:block;position:absolute;left:-6px;right:-6px;top:844px;border-top:1px dashed var(--ctl);z-index:5;pointer-events:none}
+body.full .screenline::after{content:"ilk ekranın sonu";position:absolute;right:6px;top:2px;font:11px ui-monospace,Menlo,monospace;color:var(--ctl);background:var(--shell);padding:0 4px}
+body.full .snap{scroll-snap-type:none}
+
+/* overview + day line (same in every form) */
+.ov .d{color:var(--ink2)}
+.ov .h{font-size:var(--S);line-height:28px;font-weight:600;margin:6px 0 2px}
+.ov .u{color:var(--ink2)}
+.dl{display:flex;align-items:center;gap:10px;margin:22px 0 0;color:var(--ink2)}
+.dl i{flex:1;height:1px;background:var(--line)}
+.dl b{color:var(--ink);font-weight:600}
+
+/* primitives */
+.lbl{display:flex;justify-content:space-between;color:var(--ink3);margin:0 2px 10px}
+.col{display:flex;flex-direction:column;gap:8px}
+.r{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--plate);border-radius:14px;position:relative}
+.mk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;margin-top:1px}
+.tx{flex:1;min-width:0}
+.t{color:var(--ink)} .m{color:var(--ink2)} .q3{color:var(--ink3)}
+.rt{color:var(--ink2);white-space:nowrap;flex:none}
+.acc{color:var(--accent)}
+.sh{padding:12px 14px;border-radius:14px;background:var(--plate);display:flex;justify-content:space-between;gap:12px}
+.sh .n{color:var(--ink2)}
+/* closed stack: back layers are darker and narrower, so they read as behind */
+.clo{position:relative;isolation:isolate;margin-bottom:12px}
+.clo::before,.clo::after{content:"";position:absolute;z-index:-1;border-radius:0 0 12px 12px}
+.clo::before{left:9px;right:9px;bottom:-6px;height:20px;background:var(--back1)}
+.clo::after{left:18px;right:18px;bottom:-12px;height:20px;background:var(--back2)}
+.past{color:var(--ink3);text-align:center;margin-top:36px}
+.band{display:flex;gap:3px;margin:10px 0 0}
+.band i{flex:1;height:6px;border-radius:3px;background:var(--plate3)}
+.band i.f{background:var(--ink2)} .band i.td{background:var(--accent);opacity:.55}
+
+/* A · Raf: a backing board holds a group */
+.A .board{background:var(--board);border-radius:18px;padding:6px 6px 6px}
+.A .board .bh{display:flex;justify-content:space-between;padding:8px 10px 10px;color:var(--ink2)}
+.A .board .col{gap:4px}
+.A .board .r{background:var(--plate)}
+.A .work{background:var(--plate);border-radius:14px;padding:12px 14px}
+.A .work .wh{display:flex;justify-content:space-between;color:var(--ink2)}
+.A .work .r{padding:12px 0 0;background:none}
+.A .sec{margin-top:52px}
+
+/* B · Gün ekseni */
+.B .day{margin-top:34px}
+.B .dh{display:flex;align-items:center;gap:10px;color:var(--ink2);margin:0 2px 12px}
+.B .dh i{flex:1;height:1px;background:var(--line)}
+.B .dh .q3{white-space:nowrap}
+.B .fin{border-top:2px solid var(--accent);border-radius:0;background:none;padding:8px 2px 4px;display:flex;justify-content:space-between}
+.B .fin .tx{color:var(--accent)}
+.B .ghost{padding:10px 14px;border-radius:14px;border:1px dashed var(--line);color:var(--ink3);display:flex;justify-content:space-between}
+.B .near{gap:3px}
+.B .near .r{border-radius:6px} .B .near .r:first-child{border-radius:14px 14px 6px 6px} .B .near .r:last-child{border-radius:6px 6px 14px 14px}
+.B .gt{color:var(--ink2);margin:6px 2px 6px}
+.B .empty{color:var(--ink3);margin:0 2px}
+
+/* C · Mozaik */
+.C .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.C .tile{background:var(--plate);border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.C .tile .top2{display:flex;justify-content:space-between;align-items:flex-start}
+.C .block{grid-column:1/-1;background:var(--board);border-radius:20px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.C .block .bh{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--ink2);padding:6px 6px 2px}
+.C .block .tile{min-height:84px}
+.C .meter{display:flex;gap:2px;margin-top:8px} .C .meter i{flex:1;height:5px;border-radius:2px;background:var(--plate3)}
+.C .meter i.f{background:var(--ink2)} .C .meter i.td{background:var(--accent);opacity:.55}
+.C .sec{margin-top:40px}
+
+/* D · İki kat */
+.D .snap{scroll-snap-type:y mandatory}
+.D .fade{display:none}
+.D .floor{min-height:844px;scroll-snap-align:start;position:relative}
+.D .floor.f1{min-height:0;height:788px;overflow:hidden}
+.D .f1 .top{height:281px}
+.D .f1 .dl{margin-top:12px}
+.D .f1 .col{gap:5px}
+.D .f1 .r,.D .f1 .sh{padding-top:10px;padding-bottom:10px}
+.D .f1 .seg .gh{padding-top:8px;padding-bottom:8px}
+.D .seg{display:flex;flex-direction:column;gap:2px}
+.D .seg>*{border-radius:5px}
+.D .seg>*:first-child{border-radius:14px 14px 5px 5px}
+.D .seg>*:last-child{border-radius:5px 5px 14px 14px}
+.D .seg>*:only-child{border-radius:14px}
+.D .seg .gh{background:var(--plate);padding:10px 14px;display:flex;justify-content:space-between;color:var(--ink2)}
+.D .lip{margin:0 -16px;height:56px;background:var(--plate);border-radius:22px 22px 0 0;padding:16px 18px;display:flex;justify-content:space-between;color:var(--ink2)}
+.D .f2{scroll-margin-top:0}
+.D .f2 .in{padding-top:28px}
+.D .ruler{position:relative;padding-left:0}
+.D .rrow{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--plate);border-radius:14px}
+.D .rrow .k{width:56px;color:var(--accent);flex:none}
+.D .dayl{display:flex;justify-content:space-between;padding:12px 14px;background:var(--plate);border-radius:14px}
+
+/* E · Ufuk */
+.E .hz{padding:14px 14px 12px;border-radius:16px;background:var(--plate)}
+.E .hzh{display:flex;justify-content:space-between;color:var(--ink2);margin-bottom:12px}
+.E .cols{display:grid;grid-template-columns:repeat(7,1fr);position:relative}
+.E .cols span{color:var(--ink3);text-align:left}
+.E .cols span.now{color:var(--ink)}
+.E .axis{position:relative;height:22px;margin-top:6px}
+.E .axis::before{content:"";position:absolute;left:0;right:0;top:15px;height:1px;background:var(--line)}
+.E .post{position:absolute;top:0;width:2px;height:16px;background:var(--accent);border-radius:1px}
+.E .post::after{content:"";position:absolute;left:-3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.E .nowmk{position:absolute;top:11px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);background:var(--plate)}
+.E .labs{position:relative;height:44px;margin-top:6px}
+.E .labs span{position:absolute;color:var(--ink2);white-space:nowrap}
+.E .hours{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:12px;align-items:end;height:30px}
+.E .hours i{display:block;border-radius:3px;background:var(--plate3);margin-right:5px}
+.E .hours i.td{background:var(--accent);opacity:.55}
+.E .hours i.end{background:none;border-left:2px solid var(--accent);border-radius:0;height:30px!important}
+.E .work{padding:14px;border-radius:16px;background:var(--plate)}
+.E .work .wh{display:flex;justify-content:space-between;color:var(--ink2)}
+.E .work .r{padding:14px 0 0;background:none;border-top:1px solid var(--line);margin-top:12px;border-radius:0}
+.E .seg{display:flex;flex-direction:column;gap:2px}
+.E .seg>*{border-radius:5px} .E .seg>*:first-child{border-radius:14px 14px 5px 5px} .E .seg>*:last-child{border-radius:5px 5px 14px 14px}
+.E .seg .gh{background:var(--plate);padding:10px 14px;display:flex;justify-content:space-between;color:var(--ink2)}
+.E .sec{margin-top:44px}
+
+/* F · Çukur */
+.F .r,.F .rais{background:var(--plate2);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 4px 10px rgba(0,0,0,.35)}
+.F .well{background:var(--well);border-radius:20px;padding:8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.F .well .wh{display:flex;justify-content:space-between;color:var(--ink2);padding:6px 8px 10px}
+.F .well .col{gap:6px}
+.F .wellc{background:var(--well);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.F .wellc .n{color:var(--ink2)}
+.F .work{border-radius:16px;padding:12px 12px 12px}
+.F .work .wh{display:flex;justify-content:space-between;color:var(--ink2);padding:0 2px}
+.F .work .r{margin-top:10px;background:var(--plate3)}
+.F .ledged{border-radius:14px;overflow:hidden;background:var(--plate2);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.F .ledged .r{box-shadow:none;border-radius:0;background:var(--plate2)}
+.F .ledge{background:var(--plate3);padding:7px 14px 7px 44px;color:var(--accent);display:flex;justify-content:space-between}
+.F .sec{margin-top:44px}
+
+/* G · Dizin */
+.G .map{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:22px}
+.G .map>div{background:var(--plate);padding:10px 10px 10px;color:var(--ink2)}
+.G .map>div:first-child{border-radius:14px 4px 4px 14px} .G .map>div:last-child{border-radius:4px 14px 14px 4px}
+.G .map b{display:block;font-size:var(--S);line-height:28px;font-weight:600;color:var(--ink)}
+.G .st{font-size:var(--S);line-height:28px;font-weight:600;margin:64px 2px 14px;color:var(--ink)}
+.G .outl{border:1px solid var(--line);border-radius:18px;padding:6px}
+.G .outl .gh{display:flex;justify-content:space-between;color:var(--ink2);padding:8px 10px 10px}
+.G .outl .col{gap:4px}
+.G .wsent{color:var(--ink2);margin:0 2px 10px}
+.G .end{margin-top:72px;text-align:center;color:var(--ink3)}
+.G .end i{display:block;width:40px;height:1px;background:var(--line);margin:0 auto 18px}
+
+@media (max-width:440px){.card{width:auto}.phone{zoom:.86}.grid{gap:32px}}
+</style>
+
+<div class="shellbar">
+  <b>Form çalışması · prova, uygulamanın dışı</b>
+  <button class="ctl" id="tFull" aria-pressed="false">Tam boy göster</button>
+  <button class="ctl" id="tNotes" aria-pressed="false">Notlar</button>
+</div>
+
+<div class="intro">
+  <p>Aynı dolu gün, yedi farklı biçim. Deri yok, sadece gri. Her çerçevede: tek tek şeyler, payları olan bir iş (bugünkü payı ve bütünü), iki grup (Ev açık, Alışveriş kapalı), Teslimler, Bekleyenler ve sonraki günler.</p>
+  <p class="q3" style="color:var(--shell-dim)">Çerçevelerin içi kaydırılabilir. "Tam boy göster" sayfanın bütün boyunu ve ilk ekranın nerede bittiğini gösterir.</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="notes" id="notes">
+  <h2>Ne denendi</h2>
+  <ul>
+    <li>Rail olmadan içerme: arkadan tutan bir tahta (A), yakınlık (B), ortak zemin (C), tek baloncuğun düz iç birleşimleri (D, E), içe gömük çukur (F), ince çerçeve (G).</li>
+    <li>Paylı işi gruptan ayırmak: grup "birkaç eş şeyi tutar", iş ise "zamana yayılan tek şeydir". Bu yüzden işte asla katmanlı arka plan yok; onun yerine bütünün saatleri (bant, metre, haftaya hizalı saatler).</li>
+    <li>Teslimin kendini duyurması: sağda sabit tarih sütunu (A), günün içinde bitiş çizgisi (B), tarihin üste çıkması (C), günlerle orantılı aralık (D), haftanın ufku (E), şeyin altındaki pervaz (F), kalan gün sözü (G). Hiçbirinde kırmızı ya da her satırda bayrak yok; tek nötr vurgu rengi sadece tarihlerde.</li>
+    <li>Uzun kaydırmaya işaret ve ritim: bölüm aralıkları, gün çizgileri, iki sabit kat, en üstte bir dizin ve görünür bir son.</li>
+  </ul>
+  <h2>İşe yarayan</h2>
+  <ul>
+    <li>Kapalı grubun arka katmanları önündekinden hep daha koyu ve daha dar çizilince "arkada" okunuyor; parlak görünen arka katman hissi bu sıra bozulunca doğuyor.</li>
+    <li>Haftanın teslimlerini tek bir ufuk çizgisine koymak (E), Teslimler'i aşağıda bir yığın olmaktan çıkarıp sayfanın üst yarısında bir işaret yapıyor. Paylı işin saatleri aynı sütunlara hizalanınca iş ile teslim gözle bağlanıyor.</li>
+    <li>İki kat (D) sayfanın sonsuz olmadığını en net söyleyen biçim: iki ekran var, ikisi de belli.</li>
+  </ul>
+  <h2>İşe yaramayan</h2>
+  <ul>
+    <li>Gün ekseni (B) çok uzun; dürüst ve öngörülebilir ama sonsuz kaydırma hissini azaltmıyor, sadece düzenliyor. Paylı işin her güne yayılan hayalet satırları kalabalık yapıyor.</li>
+    <li>Mozaik (C) bir bakışta en çok şeyi gösteriyor ama iki sütun her şeyi eşit önemde, bir pano gibi gösteriyor; sakin değil, biraz talep ediyor.</li>
+    <li>Dizin (G) sayıları büyütünce "yedi şey" bir skor gibi duruyor. Görünür son ("Hepsi bu kadar.") ise iyi, başka biçimlere taşınabilir.</li>
+  </ul>
+  <h2>Kendi fikirlerim</h2>
+  <ul>
+    <li>Seçimim E'nin ufku ile D'nin iki katı birlikte: birinci kat bugün ve ufuk, ikinci kat önümüzdekiler. Ufuk, ikinci katın ne getirdiğini de önden söylüyor.</li>
+    <li>Grup için tek baloncuk (düz iç birleşimler) seçim menüsüyle aynı dil; uygulamada "birlikte olan şeyler" hep böyle görünürse öğrenmek kolaylaşır.</li>
+    <li>F'nin pervazı (tarihin şeyin altına yapışık bir şerit olması) ufukla birleşebilir: tarihli şeyler ufuktaki direğe bağlı olduğunu kendi pervazıyla gösterir.</li>
+    <li>Animasyon için not: açılan grup baloncuğun içinden aşağı uzar, kapanırken katlar arkaya dar ve koyu olarak geri girer.</li>
+  </ul>
+  <h2>Sana tek soru</h2>
+  <p class="q">E'de (Ufuk) haftanın teslimlerini sayfanın üst yarısında tek bir çizgi üzerinde görmek sana "hepsi önümde duruyor, ne zaman geleceklerini biliyorum" rahatlığı mı veriyor, yoksa uygulamayı her açtığında haftayı hatırlatan bir ağırlık gibi mi?</p>
+</div>
+
+<script>
+(() => {
+  // fake data: a first-year student's Saturday, 28 November (same as sketches/iskelet/core.js, packed day). Nothing is real.
+  const O = {date: 'Cumartesi, 28 Kasım', head: 'Bugün yedi şey sende.', sub: 'On iki şey daha bende.'};
+  const mk = '<i class="mk"></i>';
+  const row = (t, m, rt, cls = '') => `<div class="r ${cls}">${mk}<div class="tx"><div class="t">${t}</div>${m ? `<div class="m">${m}</div>` : ''}</div>${rt ? `<div class="rt">${rt}</div>` : ''}</div>`;
+  const ov = () => `<div class="ov"><div class="d">${O.date}</div><div class="h">${O.head}</div><div class="u">${O.sub}</div></div>`;
+  const dl = () => `<div class="dl"><span><b>17:00</b> Grup toplantısı</span><i></i><span><b>19:00</b> Coffs</span></div>`;
+  const band = () => '<div class="band">' + Array.from({length: 20}, (_, i) => `<i class="${i < 6 ? 'f' : i < 9 ? 'td' : ''}"></i>`).join('') + '</div>';
+  const sh = (t, n, sub, cls = 'clo') => `<div class="sh ${cls}"><div><div class="t">${t} <span class="q3">· ${n}</span></div>${sub ? `<div class="m">${sub}</div>` : ''}</div></div>`;
+  const past = '<div class="past">Dün dört şey kapandı</div>';
+  const top = '<div class="top"></div>';
+
+  const F = [];
+
+  // A · Raf
+  F.push({id: 'A', name: 'Raf', idea: 'Grup bir tahtanın üstünde durur; sayfa üç rafa ayrılır: Bugün, Önümüzde, Bende. Teslim tarihi sağda sabit bir sütunda.',
+    plus: ['Üç raf arasındaki geniş boşluk, kaydırırken nerede olduğunu söylüyor.', 'Tahta, rail olmadan "bunlar birlikte" diyor; kapalı grubun arka katmanları koyu.', 'Tarihler hep aynı sağ sütunda; göz bir yerden okuyor.'],
+    minus: ['Sağ sütun tarihi duyuruyor ama vurgusu zayıf; bir tarih bir saat gibi okunuyor.', 'Paylı iş ile açık grup yine iki büyük kutu; aralarındaki fark ince.', 'Sayfa hâlâ uzun; raflar ritim veriyor ama boyu kısaltmıyor.'],
+    html: () => `${top}${ov()}${dl()}
+      <div class="sec" style="margin-top:36px"><div class="lbl"><span>Bugün</span><span>7</span></div>
+      <div class="col">
+        <div class="work"><div class="wh"><span>Dönem projesi</span><span class="acc">Cuma 17:00</span></div>${band()}
+          <div class="m" style="margin-top:6px">20 saatin 6'sı bitti</div>
+          ${row('Literatür özeti', 'bugünkü payı · 3 saat')}</div>
+        ${row('Sonuç bölümünü yaz', 'Fizik lab raporu · son adım', '<span class="acc">23:59</span>')}
+        ${row('Burs formu', null, 'Pazar geçti')}
+        <div class="board"><div class="bh"><span>Ev</span><span>2</span></div><div class="col">${row('Duş')}${row('Masayı topla')}</div></div>
+        ${sh('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+      </div></div>
+      <div class="sec"><div class="lbl"><span>Önümüzde</span><span>8</span></div>
+      <div class="col">
+        <div class="board"><div class="bh"><span>Teslimler</span><span>3</span></div><div class="col">
+          ${row('Calculus ödev seti', null, '<span class="acc">Pzt 09:00</span>')}${row('Lineer cebir quiz', null, '<span class="acc">Çar 23:59</span>')}${row('Kira', null, '<span class="acc">Per 23:59</span>')}</div></div>
+        ${sh('Yarın', 2, 'Haftalık plan, Kitap iade')}${sh('Pazartesi', 2, 'Kulüp başvurusu, Laptop yedeği')}${sh('Salı', 1, 'Ders kaydını kontrol et', '')}
+      </div></div>
+      <div class="sec"><div class="lbl"><span>Bende, tarihsiz</span><span>4</span></div>
+      ${sh('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…')}</div>${past}`});
+
+  // B · Gün ekseni
+  const gh = (t, rt) => `<div class="ghost"><span>${t}</span><span>${rt}</span></div>`;
+  const fin = (t, at) => `<div class="fin"><span class="tx">Teslim · ${t}</span><span class="acc">${at}</span></div>`;
+  const dayB = (name, sub, body) => `<div class="day"><div class="dh"><span>${name}</span><i></i><span class="q3">${sub}</span></div><div class="col">${body}</div></div>`;
+  F.push({id: 'B', name: 'Gün ekseni', idea: 'Sayfa günlerin sırasıdır; her gün bir çizgiyle başlar. Teslim, günün içinde bir bitiş çizgisi olur; paylı işin payları her güne hayalet satır olarak düşer.',
+    plus: ['Tam öngörülebilir: Cumartesi, Pazar, Pazartesi… yer hep aynı sırada.', 'Teslim bir bitiş çizgisi; günün sonunda neyin kapanması gerektiği belli.', 'Paylı işin bütünü haftaya yayılmış görünüyor; neden bugün 3 saat olduğu anlaşılıyor.'],
+    minus: ['En uzun biçim; endişeli uzun kaydırma hissini düzenliyor ama azaltmıyor.', 'Hayalet satırlar ve boş günler kalabalık yapıyor.', 'Bekleyenler en dibe düşüyor; tutulduklarını görmek için sona kadar inmek gerek.'],
+    html: () => `${top}${ov()}
+      ${dayB('Bugün', 'Cumartesi', `${dl().replace('class="dl"', 'class="dl" style="margin:0 2px 6px"')}
+        ${row('Literatür özeti', 'Dönem projesi · bugün 3 saat')}
+        ${row('Burs formu', null, 'Pazar geçti')}
+        <div class="gt">Ev · 2</div><div class="col near">${row('Duş')}${row('Masayı topla')}</div>
+        ${sh('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+        ${row('Sonuç bölümünü yaz', 'Fizik lab raporu')}
+        ${fin('Fizik lab raporu', '23:59')}`)}
+      ${dayB('Yarın', 'Pazar', `${row('Haftalık plan')}${row('Kitap iade')}${gh('Dönem projesi', '4 saat')}`)}
+      ${dayB('Pazartesi', '30 Kasım', `${fin('Calculus ödev seti', '09:00')}${row('Kulüp başvurusu')}${row('Laptop yedeği')}${gh('Dönem projesi', '2 saat')}`)}
+      ${dayB('Salı', '1 Aralık', `${row('Ders kaydını kontrol et')}${gh('Dönem projesi', '2 saat')}`)}
+      ${dayB('Çarşamba', '2 Aralık', `${gh('Dönem projesi', '3 saat')}${fin('Lineer cebir quiz', '23:59')}`)}
+      ${dayB('Perşembe', '3 Aralık', `${fin('Kira', '23:59')}`)}
+      ${dayB('Cuma', '4 Aralık', `${fin('Dönem projesi', '17:00')}<div class="empty">20 saatin 6'sı bitti, 9'u planda</div>`)}
+      ${dayB('Tarihsiz', '', sh('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…'))}${past}`});
+
+  // C · Mozaik
+  const tile = (t, m, topR = '', extra = '', mark = true) => `<div class="tile"><div class="top2">${mark ? mk : '<span></span>'}<span class="acc">${topR}</span></div><div><div class="t">${t}</div>${m ? `<div class="m">${m}</div>` : ''}${extra}</div></div>`;
+  const stile = (t, n, m, cls = 'clo') => `<div class="tile ${cls}" style="background:var(--plate)"><div class="top2"><span class="q3">${n}</span><span></span></div><div><div class="t">${t}</div><div class="m">${m}</div></div></div>`;
+  const meter = '<div class="meter">' + Array.from({length: 20}, (_, i) => `<i class="${i < 6 ? 'f' : i < 9 ? 'td' : ''}"></i>`).join('') + '</div>';
+  F.push({id: 'C', name: 'Mozaik', idea: 'Her şey eşit genişlikte bir karo; iki sütun. Açık grup, karolarının arkasında ortak bir zemin olur; tarihli karoda tarih en üste çıkar.',
+    plus: ['Bir bakışta en çok şeyi gösteren biçim; sayfa kısa.', 'Her karo kendi şeyi; küçük bir şey bile kendi yerinde.', 'Tarihin karonun tepesine çıkması, tarihi olanı olmayandan ayırıyor.'],
+    minus: ['İki sütun bir pano gibi; her şey aynı önemde ve hep birlikte bakıyor, talep ediyor.', 'Okuma sırası belirsiz: soldan sağa mı, yukarıdan aşağı mı.', 'Paylı işin metresi karoda küçük kalıyor; bütünü hissettirmiyor.'],
+    html: () => `${top}${ov()}${dl()}
+      <div class="sec" style="margin-top:32px"><div class="lbl"><span>Bugün</span><span>7</span></div>
+      <div class="tiles">
+        ${tile('Literatür özeti', 'Dönem projesi', 'Cuma 17:00', meter)}
+        ${tile('Sonuç bölümünü yaz', 'Fizik lab raporu', 'bu gece')}
+        ${tile('Burs formu', 'Pazar geçti')}
+        ${stile('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+        <div class="block"><div class="bh"><span>Ev</span><span>2</span></div>${tile('Duş')}${tile('Masayı topla')}</div>
+      </div></div>
+      <div class="sec"><div class="lbl"><span>Önümüzde</span><span>12</span></div>
+      <div class="tiles">
+        ${stile('Teslimler', 3, 'Calculus ödev seti').replace('<span></span></div>', '<span class="acc">Pzt 09:00</span></div>')}
+        ${stile('Bekleyenler', 4, 'Staj maili, Pasaport…')}
+        ${stile('Yarın', 2, 'Haftalık plan, Kitap iade')}
+        ${stile('Pazartesi', 2, 'Kulüp başvurusu…')}
+        ${stile('Salı', 1, 'Ders kaydı', '')}
+        <div class="tile" style="background:none;border:1px dashed var(--line)"><span></span><div class="q3">Dün dört şey kapandı</div></div>
+      </div></div>`});
+
+  // D · İki kat
+  F.push({id: 'D', name: 'İki kat', idea: 'Ev iki ekrandan ibaret ve kayar ama durur: birinci kat bugün, ikinci kat önümüzdekiler. Teslimler ikinci katın başında, aralıkları kalan günle orantılı.',
+    plus: ['Sayfanın sonsuz olmadığını en net söyleyen biçim: iki ekran, ikisi de belli.', 'Birinci katın altındaki dil ("Önümüzde · 12") aşağıda ne olduğunu önden söylüyor.', 'Teslimler arasındaki boşluk zamanı gösteriyor: Pazartesi yakın, Cuma uzak.'],
+    minus: ['Birinci kat dolu günde zor sığıyor; boşluklar daralıyor.', 'Yapışan kaydırma yarım bırakılmış bir kaydırmayı geri çekiyor; kontrol bende değil gibi.', 'Bugünkü teslim (Fizik) ile haftanın teslimleri iki ayrı katta; bağ kopuyor.'],
+    html: () => `<div class="floor f1">${top}${ov()}${dl()}
+        <div class="col" style="margin-top:14px">
+          <div class="seg"><div class="gh"><span>Dönem projesi · 20 saatin 6'sı</span><span class="acc">Cuma 17:00</span></div>${row('Literatür özeti', null, 'bugün 3 saat')}</div>
+          ${row('Sonuç bölümünü yaz', 'Fizik lab raporu', '<span class="acc">23:59</span>')}
+          ${row('Burs formu', null, 'Pazar geçti')}
+          <div class="seg"><div class="gh"><span>Ev</span><span>2</span></div>${row('Duş')}${row('Masayı topla')}</div>
+          <div class="sh clo"><div class="t">Alışveriş <span class="q3">· 2</span></div><div class="m">Sticker, Ekran k…</div></div>
+        </div></div>
+      <div class="floor f2"><div class="lip"><span>Önümüzde</span><span>12</span></div><div class="in">
+        <div class="lbl"><span>Teslimler · 3</span><span></span></div>
+        <div class="ruler">
+          <div class="rrow"><span class="k">2 gün</span><span class="t" style="flex:1">Calculus ödev seti</span><span class="m">Pzt 09:00</span></div>
+          <div style="height:22px"></div>
+          <div class="rrow"><span class="k">4 gün</span><span class="t" style="flex:1">Lineer cebir quiz</span><span class="m">Çar</span></div>
+          <div style="height:8px"></div>
+          <div class="rrow"><span class="k">5 gün</span><span class="t" style="flex:1">Kira</span><span class="m">Per</span></div>
+        </div>
+        <div class="col" style="margin-top:34px">
+          <div class="lbl" style="margin-bottom:2px"><span>Günler</span><span></span></div>
+          ${sh('Yarın', 2, 'Haftalık plan, Kitap iade')}${sh('Pazartesi', 2, 'Kulüp başvurusu, Laptop yedeği')}${sh('Salı', 1, 'Ders kaydını kontrol et', '')}
+        </div>
+        <div style="margin-top:30px">${sh('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…')}</div>${past}</div></div>`});
+
+  // E · Ufuk
+  const W = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
+  const pct = d => `calc(${d} * 100% / 7)`;
+  const hours = [3, 4, 2, 2, 3, 0];
+  F.push({id: 'E', name: 'Ufuk', idea: 'Teslimler aşağıda bir yığın değil, sayfanın üst yarısında haftanın ufku: her teslim kendi gününde bir direk. Paylı işin saatleri aynı sütunlara hizalı ve Cuma direğinde biter.',
+    plus: ['Teslim, tarihiyle birlikte bir bakışta okunuyor; satırlara tek bayrak eklenmeden.', 'Paylı iş grup gibi değil, zamana yayılan tek şey gibi duruyor; direğe hizalanınca neden bugün 3 saat olduğu belli.', 'Ufuk her zaman aynı yerde, bir işaret taşı: sayfanın geri kalanı kısa kalıyor.'],
+    minus: ['Sekiz teslimli bir haftada ufuk kalabalıklaşır; etiketler sığmaz.', 'Haftayı her açışta göstermek bir hatırlatma gibi de okunabilir.', 'Ufuk ile iş kartı alt alta iki "çizelge"; dikkat edilmezse tablo havası verir.'],
+    html: () => `${top}${ov()}${dl()}
+      <div style="margin-top:24px" class="hz"><div class="hzh"><span>Teslimler · 4</span><span class="q3">bu hafta</span></div>
+        <div class="cols">${W.map((w, i) => `<span class="${i === 0 ? 'now' : ''}">${w}</span>`).join('')}</div>
+        <div class="axis"><span class="nowmk" style="left:0"></span>${[2, 4, 5, 6].map(d => `<span class="post" style="left:${pct(d)}"></span>`).join('')}</div>
+        <div class="labs">
+          <span style="left:${pct(2)};top:0">Calculus</span><span style="left:${pct(5)};top:0">Kira</span>
+          <span style="left:${pct(4)};top:22px">Quiz</span><span style="left:${pct(6)};top:22px">Proje</span></div>
+      </div>
+      <div class="sec" style="margin-top:28px"><div class="lbl"><span>Bugün</span><span>7</span></div>
+      <div class="col">
+        <div class="work"><div class="wh"><span>Dönem projesi</span><span>20 saatin 6'sı bitti</span></div>
+          <div class="hours">${hours.map((h, i) => `<i class="${i === 0 ? 'td' : ''}" style="height:${h * 7 + 2}px"></i>`).join('')}<i class="end"></i></div>
+          ${row('Literatür özeti', 'bugünkü payı · 3 saat')}</div>
+        ${row('Sonuç bölümünü yaz', 'Fizik lab raporu', '<span class="acc">bu gece</span>')}
+        ${row('Burs formu', null, 'Pazar geçti')}
+        <div class="seg"><div class="gh"><span>Ev</span><span>2</span></div>${row('Duş')}${row('Masayı topla')}</div>
+        ${sh('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+      </div></div>
+      <div class="sec"><div class="lbl"><span>Önümüzde</span><span>5</span></div>
+      <div class="col">${sh('Yarın', 2, 'Haftalık plan, Kitap iade')}${sh('Pazartesi', 2, 'Kulüp başvurusu, Laptop yedeği')}${sh('Salı', 1, 'Ders kaydını kontrol et', '')}</div></div>
+      <div class="sec" style="margin-top:28px">${sh('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…')}</div>${past}`});
+
+  // F · Çukur
+  const ledged = (t, m, l1, l2) => `<div class="ledged">${row(t, m)}<div class="ledge"><span>${l1}</span><span>${l2}</span></div></div>`;
+  const wellc = (t, n, sub) => `<div class="wellc"><div><div class="t">${t} <span class="q3">· ${n}</span></div><div class="n">${sub}</div></div></div>`;
+  F.push({id: 'F', name: 'Çukur', idea: 'Şeyler kabarık plakalar; grup içe gömük bir çukur, şeyler onun içinde durur. Tarihli şeyin altına tarihini taşıyan bir pervaz yapışır.',
+    plus: ['İçerme derinlikle anlatılıyor: çukurdaki şey "içinde", rail gerekmiyor.', 'Pervaz tarihi şeyin bir parçası yapıyor; sadece tarihli şeyde var, her satırda değil.', 'Paylı iş iki katlı (plaka üstünde pay), grup ise çukur: ikisi birbirine hiç benzemiyor.'],
+    minus: ['Derinlik gölgeye dayanıyor; deri gelince malzemeyle çatışabilir.', 'Kapalı çukurlar boş delikler gibi, "tutuluyor" yerine "eksik" okunabilir.', 'Pervaz tek başına zamanı söylüyor, mesafeyi değil: Pazartesi ile Cuma aynı ağırlıkta.'],
+    html: () => `${top}${ov()}${dl()}
+      <div class="sec" style="margin-top:32px"><div class="lbl"><span>Bugün</span><span>7</span></div>
+      <div class="col" style="gap:10px">
+        <div class="rais work"><div class="wh"><span>Dönem projesi</span><span>6 / 20 saat</span></div>${band()}${row('Literatür özeti', 'bugünkü payı · 3 saat')}</div>
+        ${ledged('Sonuç bölümünü yaz', 'Fizik lab raporu', 'teslim', 'bu gece 23:59')}
+        ${ledged('Burs formu', null, 'teslimi', 'geçen Pazar')}
+        <div class="well"><div class="wh"><span>Ev</span><span>2</span></div><div class="col">${row('Duş')}${row('Masayı topla')}</div></div>
+        ${wellc('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+      </div></div>
+      <div class="sec"><div class="lbl"><span>Önümüzde</span><span>12</span></div>
+      <div class="col" style="gap:10px">
+        <div class="well"><div class="wh"><span>Teslimler</span><span>3</span></div><div class="col">
+          ${ledged('Calculus ödev seti', null, 'teslim', 'Pazartesi 09:00')}${ledged('Lineer cebir quiz', null, 'teslim', 'Çarşamba 23:59')}${ledged('Kira', null, 'teslim', 'Perşembe 23:59')}</div></div>
+        ${wellc('Yarın', 2, 'Haftalık plan, Kitap iade')}${wellc('Pazartesi', 2, 'Kulüp başvurusu, Laptop yedeği')}${wellc('Salı', 1, 'Ders kaydını kontrol et')}
+        ${wellc('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…')}
+      </div></div>${past}`});
+
+  // G · Dizin
+  F.push({id: 'G', name: 'Dizin ve son', idea: 'Özetin altında sayfanın haritası: dört bölüm, her biri bir dokunuşla. Bölüm başlıkları büyük, aralar geniş; sayfa görünür bir sonla biter.',
+    plus: ['Haritayla aşağıda ne olduğu en baştan belli; bir dokunuşla oraya gidilir.', '"Hepsi bu kadar." sonu, kaydırmanın bittiğini söylüyor; sonsuzluk hissine en doğrudan cevap.', 'Grup ince bir çerçeve: hafif, rail yok, iç içe hiçbir katman yok.'],
+    minus: ['Haritadaki büyük sayılar bir skor gibi; "7" talep ediyor.', 'Bölüm başlıkları ikinci boyu kullanıyor; özet cümlesiyle yarışıyor.', 'Çerçeveli grup ile düz satırlar arasındaki fark karanlıkta ince.'],
+    html: () => `${top}${ov()}
+      <div class="map"><div><b>7</b>Bugün</div><div><b>3</b>Teslim</div><div><b>5</b>Günler</div><div><b>4</b>Bekleyen</div></div>
+      <div class="st" style="margin-top:48px">Bugün</div>${dl().replace('class="dl"', 'class="dl" style="margin:0 2px 14px"')}
+      <div class="col">
+        <div class="wsent">Dönem projesi: 20 saatin 6'sı bitti, Cuma 17:00 teslim. Bugünkü payı:</div>
+        ${row('Literatür özeti', '3 saat')}
+        ${row('Sonuç bölümünü yaz', 'Fizik lab raporu', '<span class="acc">bu gece</span>')}
+        ${row('Burs formu', null, 'Pazar geçti')}
+        <div class="outl"><div class="gh"><span>Ev</span><span>2</span></div><div class="col">${row('Duş')}${row('Masayı topla')}</div></div>
+        ${sh('Alışveriş', 2, 'Sticker, Ekran koruyucu')}
+      </div>
+      <div class="st">Teslimler</div>
+      <div class="col">${row('Calculus ödev seti', 'Pazartesi 09:00', '<span class="acc">2 gün</span>')}${row('Lineer cebir quiz', 'Çarşamba 23:59', '4 gün')}${row('Kira', 'Perşembe 23:59', '5 gün')}</div>
+      <div class="st">Günler</div>
+      <div class="col">${sh('Yarın', 2, 'Haftalık plan, Kitap iade')}${sh('Pazartesi', 2, 'Kulüp başvurusu, Laptop yedeği')}${sh('Salı', 1, 'Ders kaydını kontrol et', '')}</div>
+      <div class="st">Bekleyenler</div>${sh('Bekleyenler', 4, 'Staj maili, Pasaport yenile, Bisiklet…')}
+      <div class="end"><i></i>Hepsi bu kadar.<br>Dün dört şey kapandı.</div>`});
+
+  const PICK = 'E';
+  document.getElementById('grid').innerHTML = F.map(f => `
+    <section class="card" id="form-${f.id}">
+      <div class="cap"><span class="nm">${f.id} · ${f.name}</span>${f.id === PICK ? '<span class="pick">seçimim</span>' : ''}</div>
+      <div class="phone ${f.id}"><div class="scr ${f.id === 'D' ? 'snap' : ''}"><div class="pg">${f.html()}</div><div class="screenline"></div></div><div class="fade"></div><div class="bot"></div></div>
+      <ul class="pm">${f.plus.map(x => `<li class="p">${x}</li>`).join('')}${f.minus.map(x => `<li class="n">${x}</li>`).join('')}</ul>
+      <p class="idea">${f.idea}</p>
+    </section>`).join('');
+
+  const toggle = (btn, cls) => btn.addEventListener('click', () => {
+    const on = document.body.classList.toggle(cls);
+    btn.setAttribute('aria-pressed', on);
+  });
+  toggle(document.getElementById('tFull'), 'full');
+  toggle(document.getElementById('tNotes'), 'show-notes');
+  if (location.hash === '#full') { document.body.classList.add('full'); document.getElementById('tFull').setAttribute('aria-pressed', 'true'); }
+})();
+</script>
