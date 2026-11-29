@@ -344,8 +344,10 @@ public struct Session: Sendable {
         }
         state = out.state
         lastUndo = (lastUndo ?? []) + [out]
-        if case .add = current.ask.target, let id = out.undos.first?.added.first {
-            placingAfterAsks?.added.append(id)
+        switch current.ask.target {
+        case .add: if let id = out.undos.first?.added.first { placingAfterAsks?.added.append(id) }
+        case .thing(let id):
+            if let p = placingAfterAsks, !p.added.contains(id), !p.changed.contains(id) { placingAfterAsks?.changed.append(id) }
         }
         asks.removeFirst()
         return [.persist] + nextAsk()

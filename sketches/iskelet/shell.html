@@ -11,6 +11,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
 .sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
 .sh-ctl b{font-weight:600}
+.sh-ctl .sh-stamp{margin-top:auto;padding:6px 4px 2px;font-size:10px;color:rgba(160,175,190,.5);white-space:nowrap}
+body.is-full .sh-ctl .sh-stamp{margin:0 0 0 auto;padding:0 6px}
 .sh-ctl .sh-warm{display:flex;flex-direction:column;gap:2px;padding:2px 6px;font-size:11px}.sh-ctl .sh-warm input{width:100%;accent-color:#a9c3da}
 body.is-full .sh-ctl .sh-warm{flex-direction:row;align-items:center;white-space:nowrap}body.is-full .sh-ctl .sh-warm input{width:70px}
 .sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
@@ -47,7 +49,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-zemin aria-label="Zemin">Zemin <b class="sh-zv">düz kil</b></button>
   <label class="sh-warm">Işık sıcaklığı<input type="range" min="0" max="1" step=".05" value="0" data-warm></label>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
+  <button data-grain aria-pressed="false" aria-label="Bulanık yüzeylerde gren">Gren</button>
   <button data-notes aria-pressed="false">Notlar</button>
+  <span class="sh-stamp" title="Bu sürüm">sürüm <!-- @stamp --></span>
 </div></div>
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
@@ -96,10 +100,11 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
     if ('head' in b.dataset) {
-      // the header's one fixed y, three positions to choose from: yüksek 23 % · orta 29 % · alçak 35 %
-      const seq = [[.23, 'yüksek'], [.29, 'orta'], [.35, 'alçak']], i = seq.findIndex(x => Math.abs(x[0] - app.headerY) < .001), nx = seq[(i + 1) % seq.length];
+      // the header's one fixed y, three positions to choose from: yüksek 29 % · orta 35 % · alçak 41 %
+      const seq = [[.29, 'yüksek'], [.35, 'orta'], [.41, 'alçak']], i = seq.findIndex(x => Math.abs(x[0] - app.headerY) < .001), nx = seq[(i + 1) % seq.length];
       app.setHeaderY(nx[0]); b.querySelector('.sh-hv').textContent = nx[1]; return;
     }
+    if ('grain' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; app.setGrain(on); b.setAttribute('aria-pressed', String(on)); return; }
     if ('zemin' in b.dataset) {
       // the floor material (light2): düz kil (default) → deniz kumu → kadife
       const seq = [['kil', 'düz kil'], ['kum', 'deniz kumu'], ['kadife', 'kadife']], i = seq.findIndex(x => x[0] === app.skinOption.zemin), nx = seq[(i + 1) % seq.length];

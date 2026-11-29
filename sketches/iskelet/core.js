@@ -3488,9 +3488,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // prototype: a skin's own options (Kil: zemin kil | kum | kadife, warm 0..1), read by its background
       setSkinOption(k, v) { I.skinOpt = Object.assign({}, I.skinOpt, {[k]: v}); I.lastEvent = performance.now(); loop(); return api; },
       get skinOption() { return Object.assign({}, I.skinOpt); },
-      // prototype: the header's fixed y as a share of the screen (Başlık: .23 / .29 / .35)
+      // prototype: the header's fixed y as a share of the screen (Başlık: .29 / .35 / .41)
+      // prototype: a very fine grain over blurred surfaces (Gren); the tile is made once, the first time
+      setGrain(on) { if (on && !R.style.getPropertyValue('--o-grain-tile')) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), im = g.createImageData(128, 128);
+          for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 9; } g.putImageData(im, 0, 0); R.style.setProperty('--o-grain-tile', `url(${c.toDataURL()})`); }
+        if (on) R.dataset.grain = ''; else delete R.dataset.grain; return api; },
       setHeaderY(k) { R.style.setProperty('--o-top-k', String(k)); return api; },
-      get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .29; },
+      get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .35; },
       setLoad(load) { reset(load === 'packed' ? 'packed' : 'light'); return api; },
       reset() { reset(); return api; },
       destroy() {

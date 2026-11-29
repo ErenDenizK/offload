@@ -68,9 +68,8 @@
 
 /* ---------- home flow ---------- */
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
-/* the header's one fixed y (6b: 14 % slid too high → 23 %; pass 9, message 28: still too high → 29 %,
-   between 23 % and the old 35 %) */
-.o-top{flex:none;height:calc(var(--o-h) * var(--o-top-k,.29));transition:height var(--o-d-stack) var(--o-e-move)}
+/* the header's one fixed y (6b: 14 % → 23 %; pass 9: 29 %; pass 10a: still too high → 35 %) */
+.o-top{flex:none;height:calc(var(--o-h) * var(--o-top-k,.35));transition:height var(--o-d-stack) var(--o-e-move)}
 /* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
 .oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
 .oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 3.5)}
@@ -455,3 +454,7 @@
 .o-pop-plate>i{position:absolute;inset:0;border-radius:inherit}
 .o-pop-clone{z-index:0}
 .oli .o-pop-card.is-flying{background:none!important;box-shadow:none!important}
+
+/* Gren (pass 10a, a switch to judge): a very fine static grain over the blurred surfaces (pop and overview scrim,
+   stage veil), one small tile made once; off by default */
+.oli[data-grain] .o-scrim,.oli[data-grain] .o-stage::before{background-image:var(--o-grain-tile);background-size:128px 128px}

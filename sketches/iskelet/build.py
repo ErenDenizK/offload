@@ -36,6 +36,12 @@ def main():
     if only:
         themes = [p for p in themes if p.name == 'theme-base.js' or p.stem == only]
     scripts = [script(HERE / 'core.js')] + [script(p) for p in themes]
+    # the build stamp at the right end of the tool strip (pass 10a): a short hash of what was built and the time,
+    # so the owner can tell which build he is looking at
+    import hashlib, datetime
+    src = (HERE / 'core.js').read_bytes() + (HERE / 'core.css').read_bytes() + b''.join(p.read_bytes() for p in themes) + shell.encode()
+    stamp = hashlib.sha1(src).hexdigest()[:7] + ' · ' + datetime.datetime.now().strftime('%d.%m %H:%M')
+    shell = shell.replace('<!-- @stamp -->', stamp)
     body = shell.replace('<!-- @scripts -->', '\n'.join(scripts))
     bad = re.search(r'<(html|head|body|!doctype)[\s>]', body, flags=re.I)
     if bad:
