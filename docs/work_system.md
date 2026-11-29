@@ -473,3 +473,18 @@ polish in JS does not port. After pass 10: no more skeleton passes for
 motion; changes there only to show Eren a design decision he must see.
 Motion and fine craft continue natively in SwiftUI. QA sweeps get a time
 cap in the brief (45 minutes) and report what they have.
+
+### Two sessions, one branch (2026-11-29, message 44)
+Files travel by git; instructions travel by message. To keep it safe:
+- Ownership: the Mac session writes only under `ios/Offload/` and
+  `ios/BUILD_LOG.md`; the cloud lead and its agents write everything
+  else (`docs/`, `design/`, `sketches/`, `ios/OffloadCore`,
+  `ios/OffloadKit`). If one side needs a change in the other's area, it
+  asks by message; the owner of the area makes it.
+- Always `git pull --no-rebase` before `git push`; never force-push,
+  never rebase shared history, never reset.
+- Small commits; push after each working step.
+- A merge conflict means the ownership rule was broken: stop, do not
+  resolve by guessing, message the other side.
+- Generated files (`ios/Offload/Offload/Generated/`) are written only by
+  `design/generate.py`, run by the cloud side.

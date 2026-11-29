@@ -263,7 +263,8 @@ public struct Conversation: Hashable, Sendable {
         let d = Simulator.simulate(batch.ops, on: state, now: now, id: id)
         for (k, e) in d.rejected.sorted(by: { $0.key < $1.key }) {
             let op = batch.ops[k]
-            lines.append("op \(positions[k]) \(op.action.name)\(op.action.target.map { " \($0)" } ?? ""): \(e)\(hint(e))")
+            let name = String(String(describing: e).prefix { $0 != "(" })  // the case; the id is named already
+            lines.append("op \(positions[k]) \(op.action.name)\(op.action.target.map { " \($0)" } ?? ""): \(name)\(hint(e))")
         }
         for q in d.questions {
             let readings = q.candidates.map(\.description).joined(separator: ", ")

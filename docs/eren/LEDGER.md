@@ -1001,3 +1001,11 @@ Verbatim: "İnce ayar (fine-tune) derken modele vereceğimiz sistem prompt'u diy
 | T43-02 | Maybe a measuring system in the background: how the model judged inputs, problems, routing; without disturbing the system; not a firm request (cost/downsides) | Planned | kit stage 2: on-device trace log (no extra model calls) + replayable eval set |
 | T43-03 | Give the local (Mac) session a solid task; he can transfer the lead there when home, or the lead directs it by messages from here | Decided | lead stays here and directs by message; ios/PORT_BRIEF.md prepared for the Mac session |
 | T43-04 | Put all the weight on the port | Decided | PLAN: port first; assistant work continues only in the background on Linux |
+
+## T44 — typed message 44 (2026-11-29)
+Verbatim: "ayrıca port işleminde her şey kusursuz ilerlemeli bence her türlü bilgiden detaydan faydalanmalı bu port'un en iyi şekilde gönderilmesi için hisse mi vibe'a mı deneyime mi loglara mı her nelere ihtiyacı varsa benim aklıma gelmeyen adım adım tüm başlıkları saptayarak port için gerekli her bir şeyi yap, ve ben git kullanımından biraz şüpheli gibiyim direkt mesaj yapabilirsin benden izin alıp ya da dediğin gibi yaparız ama hiçbir problem olmayacağından emin ol"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T44-01 | The port must use every kind of information (feeling, vibe, experience, logs); find all the headings, including ones he would not think of; do everything the port needs | In progress | docs/port_dossier.md + design_spec + native_parity (parity agent) |
+| T44-02 | He is a little unsure about the git use; the lead may message directly with his permission, or do as said; make sure there is no problem | Answered | chat: files travel by git with ownership rules (below); instructions by message; work_system "Two sessions, one branch" |

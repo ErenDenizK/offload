@@ -163,7 +163,8 @@ function copyStrings() {
   for (const m of CORE.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.){2,120})\1/g)) {
     let t = m[2]; if (m[1] === '`') t = t.replace(/\$\{[^}]*\}/g, '%@');
     t = t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!t || /[{}();=<>\[\]|&]|^[.#-]|\b(o-|is-|data-|px|var|rgba|function)\b/.test(t)) continue;
+    if (!t || /^[,:+.'"]|:$| \+ |\+$/.test(t)) continue;
+    if (/[{}();=<>\[\]|&]|^[.#-]|\b(o-|is-|data-|px|var|rgba|function)\b/.test(t)) continue;
     if (!/[A-Za-zçğıöşüÇĞİÖŞÜ]{2}/.test(t) || !(/ /.test(t) || /[çğıöşüÇĞİÖŞÜ]/.test(t))) continue;
     if (/^[a-z]+( [a-z]+)*$/.test(t) && !/[çğıöşü]/.test(t) && t.split(' ').length < 2) continue;
     set.add(t);
