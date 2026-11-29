@@ -1,0 +1,458 @@
+<title>Hafta, teslimlerin altında</title>
+<style>
+:root{
+  /* page chrome: flat neutral tool (presentation system) */
+  --pg-bg:#ecebe8;--pg-card:#f7f6f4;--pg-ink:#1d1d1f;--pg-ink2:#5d5d60;--pg-line:#d6d5d1;
+  --chip-green:#d9eedf;--chip-green-ink:#1f6a3d;--chip-amber:#f8e6c2;--chip-amber-ink:#7a4f00;
+  --chip-blue:#dbe6f6;--chip-blue-ink:#1f4a86;--chip-grey:#e1e0dc;--chip-grey-ink:#55554f;
+  /* the app: Kil skin, palette "Erik ve kayısı" (copied from sketches/iskelet/themes/kil.js) */
+  --o-top:#5c3651;--o-mid:#2b1e2c;--o-deep:#0f0a11;--o-ink:#1b151d;--o-surface:#2e2531;--o-surface-2:#2a2130;
+  --o-fg:#f7eee4;--o-fg-2:#ddd0d4;--o-fg-3:#ad9fae;--o-fg-4:#857889;--o-on:#2d2030;--o-light:#ffbf9e;--o-glow:#b58ad6;
+  --o-tag-lilac:#c8acef;--o-tag-apricot:#f4b08e;--o-tag-butter:#efd28d;--o-tag-sky:#a9c4ec;--o-tag-rose:#eba2ad;--o-tag-sand:#e3c8a3;
+  --o-line:rgba(255,240,228,.08);--o-line-2:rgba(255,240,228,.15);
+  --o-font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+  --o-fs-micro:11.5px;--o-fs-small:13.5px;--o-fs-body:16px;--o-fs-display:31px;
+  --o-fw-body:500;--o-fw-strong:620;--o-u:4px;--o-gutter:16px;
+  --o-lift:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);
+  --o-well:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06);
+  --o-e-move:cubic-bezier(.3,.75,.2,1);
+  /* the week display: its own two tokens (lit ground of the marker, the fill of a day) */
+  --wk-ground:rgba(255,240,228,.09);--wk-fill:#a8979f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font:400 16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit}
+.pg{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+.pg h1,.pg h2{font-size:16px;font-weight:650;margin:0}
+.sm{font-size:13px;color:var(--pg-ink2);margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;background:var(--chip-grey);color:var(--chip-grey-ink)}
+.chip.g{background:var(--chip-green);color:var(--chip-green-ink)}.chip.a{background:#f1d79f;color:var(--chip-amber-ink)}.chip.b{background:var(--chip-blue);color:var(--chip-blue-ink)}
+.q{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--chip-amber);color:#3d2a00;max-width:760px}
+.q p{margin:6px 0 0}
+.tb{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--pg-line);background:var(--pg-card);font-size:13px;font-weight:600;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--pg-ink);color:var(--pg-card);border-color:var(--pg-ink)}
+.tb:focus-visible{outline:2px solid var(--chip-blue-ink);outline-offset:2px}
+.seg{display:inline-flex;gap:0}
+.seg .tb{border-radius:0;margin-left:-1px}.seg .tb:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg .tb:last-child{border-radius:0 8px 8px 0}
+.pm{list-style:none;padding:0;margin:8px 0 0;font-size:13px;color:var(--pg-ink2)}
+.pm li{display:flex;gap:8px;align-items:center}
+.pm li::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--pg-ink2)}
+.pm li.m::before{background:none;box-shadow:inset 0 0 0 1.5px var(--pg-ink2)}
+.why{overflow:hidden;height:0}
+.why>div{padding-top:8px;font-size:13px;color:var(--pg-ink2)}
+.why p{margin:0 0 6px}
+.sec{margin-top:36px;border-top:1px solid var(--pg-line);padding-top:18px}
+.lay{display:grid;grid-template-columns:390px minmax(0,1fr);grid-template-areas:"ph ctl" "ph side";grid-template-rows:auto 1fr;gap:14px 32px;margin-top:20px;align-items:start}
+.ctls{grid-area:ctl;display:flex;flex-direction:column;gap:14px;max-width:520px}
+.side{grid-area:side;display:flex;flex-direction:column;gap:14px;max-width:520px}
+.phwrap{grid-area:ph}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ctl .lb{font-size:13px;color:var(--pg-ink2);min-width:52px}
+.item{padding:14px 16px;border-radius:14px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.item h2{display:flex;gap:8px;align-items:baseline}
+.item .ln{margin:2px 0 0;font-size:15px}
+.item .row{display:flex;gap:8px;margin-top:10px}
+.item.is-on{border-color:var(--pg-ink)}
+.notes ul{margin:8px 0 0;padding-left:18px;font-size:14px}.notes li{margin:3px 0}
+.notes h3{font-size:13px;font-weight:650;margin:14px 0 0;color:var(--pg-ink2)}
+@media (max-width:860px){.lay{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "ph" "side";grid-template-rows:auto}.phwrap{justify-self:center}.ctls{position:sticky;top:0;z-index:5;background:var(--pg-bg);padding:8px 0;margin:-8px 0 0;flex-direction:row;flex-wrap:wrap;gap:8px 14px}.ctls .lb{min-width:0}.ctls .sm{flex-basis:100%;margin:0}}
+@media (max-width:422px){.phwrap{margin:0 -16px;width:100vw}}
+
+/* ---------------- the phone: the app's language lives only inside ---------------- */
+.phwrap{width:390px;max-width:100vw}
+.ph{position:relative;width:100%;height:800px;overflow:hidden;isolation:isolate;border-radius:40px;
+  font:var(--o-fw-body) var(--o-fs-body)/1.4 var(--o-font);color:var(--o-fg);letter-spacing:-.003em;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(240px 170px at 66% 12%,rgba(255,191,158,.10),transparent 70%),
+    radial-gradient(330px 250px at 70% -5%,rgba(255,191,158,.13),transparent 70%),
+    radial-gradient(280px 230px at 10% 28%,rgba(181,138,214,.07),transparent 70%),
+    linear-gradient(180deg,#5c3651 0,#3c2638 26%,#2b1e2c 48%,#1a121c 72%,#0f0a11 100%);
+  box-shadow:0 0 0 1px #c9c7c2}
+@media (max-width:422px){.ph{border-radius:0;box-shadow:none}}
+.ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(15,10,17,0),#0f0a11 92%);pointer-events:none;z-index:3}
+.o-flow{position:relative;z-index:1;padding:0 var(--o-gutter)}
+.o-top{height:194px}
+.o-date{margin:0;font-size:13.5px;line-height:1.3;font-weight:var(--o-fw-strong);letter-spacing:.04em;color:var(--o-fg-3)}
+.ph .o-sentence{margin:10px 0 0;font-size:var(--o-fs-display);line-height:1.14;font-weight:700;letter-spacing:-.022em}
+.o-sub{margin:8px 0 0;font-size:16px;color:var(--o-fg-2)}
+.o-day{margin-top:12px;height:44px;display:flex;align-items:center;gap:6px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+.o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums;margin-right:2px}
+.o-label{margin:0;font-size:var(--o-fs-micro);line-height:1.3;font-weight:var(--o-fw-strong);letter-spacing:.09em;text-transform:uppercase;color:var(--o-fg-3);padding:0 2px 4px}
+.o-dl{margin-top:8px}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:26px;padding:0 2px;background:none;border:0;cursor:default}
+.o-dl-label span{color:var(--o-fg-2)}
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:3px var(--o-gutter) 6px;cursor:grab}
+.o-dl-view:active{cursor:grabbing}
+.o-dl-track{display:flex;gap:10px;will-change:transform}
+.o-dl-card{flex:none;width:152px;height:100px;border:0;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;text-align:left;cursor:pointer;color:var(--o-fg);
+  background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,var(--o-surface) 80%,var(--o-c));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45);transform-origin:0 50%;-webkit-tap-highlight-color:transparent}
+.o-dl-top{display:flex;align-items:center;gap:10px;min-height:31px}
+.o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.o-dl-hr{display:flex;flex-direction:column;line-height:1.15;font-size:13.5px;font-weight:620;color:var(--o-fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-dl-more{background:rgba(8,4,14,.18);box-shadow:var(--o-well);justify-content:flex-end}
+.o-dl-more small{font-size:13.5px;color:var(--o-fg-3)}
+.o-area{font-weight:650;color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg))}
+.o-leaf{flex:none;width:28px;height:31px;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;color:var(--o-on);
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5)}
+.o-leaf>b{display:block;height:10px;line-height:10px;font-size:7.5px;font-weight:800;letter-spacing:.08em;text-align:center;color:var(--o-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
+.o-leaf>span{flex:1;display:grid;place-items:center;font-size:14px;font-weight:750;line-height:1}
+.o-leaf.is-row{width:36px;height:40px;border-radius:9px}.o-leaf.is-row>b{height:12px;line-height:12px;font-size:8.5px}.o-leaf.is-row>span{font-size:17px}
+
+/* the week (the piece being judged) */
+.wk{position:relative;height:0;overflow:hidden;margin:0 -6px;padding:0 6px}
+.wk-in{position:relative;padding:6px 0 3px}
+.wk-cols{position:relative;display:flex;justify-content:space-between}
+.wk-mk{position:absolute;left:-5px;top:3px;bottom:0;width:48px;border-radius:10px;background:var(--wk-ground);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.05);pointer-events:none;will-change:transform}
+.wk-d{position:relative;flex:none;width:38px;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.wk-d::after{content:"";position:absolute;inset:-8px -7px}
+.wk-d:focus-visible .wk-n{outline:2px solid var(--o-fg-3);outline-offset:1px}
+.wk-cup{position:relative;width:38px;height:0;border-radius:6px;overflow:hidden;background:rgba(8,4,14,.34);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.05)}
+.wk-fill{position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,rgba(255,250,242,.22),rgba(255,250,242,0) 6px),var(--wk-fill);box-shadow:0 -1px 0 rgba(255,250,242,.25)}
+.wk-n{display:inline-flex;align-items:center;justify-content:center;height:22px;width:38px;padding:0;border-radius:6px;
+  font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);letter-spacing:.07em;color:var(--o-fg-3);background-color:transparent;
+  transition:background-color 260ms var(--o-e-move),color 260ms var(--o-e-move),box-shadow 260ms var(--o-e-move)}
+.wk[data-v=A] .wk-d.is-due .wk-n{background-color:var(--o-c);color:var(--o-on);box-shadow:inset 0 1px 0 rgba(255,252,246,.4),0 1px 1.5px rgba(8,4,14,.5)}
+
+.o-section{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.o-today>.o-label{margin-bottom:-4px}
+.o-thing{position:relative;display:flex;align-items:stretch;min-height:48px;border-radius:20px;
+  background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--o-surface) 88%,var(--o-c));box-shadow:var(--o-lift)}
+.o-mark{flex:none;display:grid;place-items:start center;width:44px;padding-top:13px}
+.o-mark svg{display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.o-body{flex:1;min-width:0;display:flex;align-items:center;padding:14px 16px 14px 0}
+.o-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.o-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:620}
+.o-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due{flex:none;display:flex;align-items:center;gap:8px;margin-left:10px}
+.o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2);font-variant-numeric:tabular-nums}
+.o-work{display:flex;flex-direction:column}
+.o-work-back{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;margin:0 10px -14px;padding:8px 14px 20px;border-radius:18px 18px 0 0;
+  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,var(--o-surface) 70%,var(--o-deep));box-shadow:0 1px 1px rgba(8,4,14,.4)}
+.o-work-title{grid-column:1;grid-row:1;align-self:end;line-height:18px;font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
+.o-work-back>.o-due{grid-column:2;grid-row:1/span 2;align-self:center;margin:0}
+.o-work-days{grid-column:1;grid-row:2;display:flex;gap:3px;height:6px;margin-top:6px}
+.o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(8,4,14,.3);box-shadow:inset 0 1px 2px rgba(8,4,14,.5)}
+.o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface));box-shadow:0 1px 1.5px rgba(8,4,14,.5)}
+.o-wd.is-today{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--o-tag-apricot);box-shadow:0 1px 1.5px rgba(8,4,14,.55)}
+.o-work>.o-thing{z-index:1}
+</style>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+<radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>
+<linearGradient id="mk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"/><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"/><stop offset="1" stop-color="#3a1a36" stop-opacity=".35"/></linearGradient>
+<path id="mk-star" d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z"/>
+</defs></svg>
+
+<div class="pg">
+  <h1>Hafta, teslimlerin altında</h1>
+  <p class="sm">Küçük bir deneme: kalabilir de, kalmayabilir de. İki yön, bir de hiç olmaması.</p>
+
+  <div class="q">
+    <span class="chip a">? sana soru</span>
+    <p>Şeridin altındaki hafta sana “günler yerli yerinde” rahatlığını mı veriyor, yoksa okunacak bir satır daha mı?</p>
+  </div>
+
+  <div class="lay">
+    <div class="phwrap">
+      <div class="ph" id="ph">
+        <div class="o-flow">
+          <div class="o-top" aria-hidden="true"></div>
+          <header>
+            <p class="o-date">Cumartesi, 28 Kasım</p>
+            <h1 class="o-sentence" id="sen">Bugün beş şey sende.</h1>
+            <p class="o-sub" id="sub">Yedi şey daha bende.</p>
+          </header>
+          <div class="o-day" aria-label="Günün çizgisi"><em>17:00</em>Grup toplantısı<span aria-hidden="true">·</span><em>19:00</em>Coffs</div>
+
+          <section class="o-dl" aria-label="Teslimler">
+            <p class="o-label o-dl-label">Teslimler <span id="dlN">3</span></p>
+            <div class="o-dl-view" id="view" tabindex="0" aria-label="Teslimler şeridi"><div class="o-dl-track" id="track"></div></div>
+          </section>
+
+          <div class="wk" id="wk" data-v="A" aria-label="Hafta">
+            <div class="wk-in">
+              <div class="wk-mk" id="wkMk" aria-hidden="true"></div>
+              <div class="wk-cols" id="wkCols"></div>
+            </div>
+          </div>
+
+          <section class="o-section o-today" aria-label="Bugün">
+            <p class="o-label">Bugün</p>
+            <div class="o-work" style="--o-c:var(--o-tag-lilac)">
+              <div class="o-work-back">
+                <span class="o-work-title">Dönem projesi</span>
+                <span class="o-due"><span class="o-due-hr">6 gün</span><span class="o-leaf"><b>CUM</b><span>4</span></span></span>
+                <span class="o-work-days"><i class="o-wd is-done" style="--h:6"></i><i class="o-wd is-today" style="--h:3"></i><i class="o-wd" style="--h:4"></i><i class="o-wd" style="--h:2"></i><i class="o-wd" style="--h:2"></i><i class="o-wd" style="--h:3"></i></span>
+              </div>
+              <div class="o-thing">
+                <span class="o-mark"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-star" style="fill:var(--o-tag-lilac)"/><use href="#mk-star" fill="url(#mk-lo)"/><use href="#mk-star" fill="url(#mk-hi)"/><use href="#mk-star" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/></svg></span>
+                <span class="o-body"><span class="o-main"><span class="o-title">Literatür özeti</span><span class="o-meta"><span class="o-area">Okul</span> · Dönem projesi · bugün 3 saat</span></span></span>
+              </div>
+            </div>
+            <div class="o-thing" style="--o-c:var(--o-tag-lilac)">
+              <span class="o-mark"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-star" style="fill:var(--o-tag-lilac)"/><use href="#mk-star" fill="url(#mk-lo)"/><use href="#mk-star" fill="url(#mk-hi)"/><use href="#mk-star" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/></svg></span>
+              <span class="o-body"><span class="o-main"><span class="o-title">Sonuç bölümünü yaz</span><span class="o-meta"><span class="o-area">Okul</span> · Fizik lab raporu · bugün son kısım</span></span>
+                <span class="o-due"><span class="o-due-hr">23:59</span><span class="o-leaf is-row" style="--o-c:var(--o-tag-lilac)"><b>CMT</b><span>28</span></span></span></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctls">
+      <div class="ctl"><span class="lb">hafta</span>
+        <div class="seg" role="group" aria-label="Hafta gösterimi">
+          <button class="tb" data-v="0" aria-pressed="false">yok</button><button class="tb" data-v="A" aria-pressed="true">A</button><button class="tb" data-v="B" aria-pressed="false">B</button>
+        </div>
+      </div>
+      <div class="ctl"><span class="lb">gün</span>
+        <div class="seg" role="group" aria-label="Yük">
+          <button class="tb" data-load="light" aria-pressed="true">hafif gün</button><button class="tb" data-load="packed" aria-pressed="false">dolu gün</button>
+        </div>
+      </div>
+      <p class="sm">Dene: şeridi kaydır, işaret haftada yürür. Bir güne dokun, şerit o güne kayar.</p>
+    </div>
+    <div class="side">
+
+      <div class="item" data-item="A">
+        <h2>A · Teslim günleri</h2>
+        <p class="ln">Teslimi olan gün, yaprağının renginde.</p>
+        <div class="chips"><span class="chip g">önce buna bak</span><span class="chip b">● tercihim</span></div>
+        <ul class="pm"><li>yaprağın diliyle konuşur, öğrenecek bir şey yok</li><li class="m">şeridin söylediğini bir kez daha söyler</li></ul>
+        <div class="row"><button class="tb" data-why="wA" aria-expanded="false">neden</button></div>
+        <div class="why" id="wA"><div>
+          <p>Günlerin kısaltması yaprağın üstündeki yazıyla aynı (CMT, PER, CUM). Teslimi olan gün, o yaprağın üst şeridi gibi alanın rengine bürünür. Sayı yok, kırmızı yok.</p>
+          <p>İşaret, şeritte öndeki kartın günüdür. Şerit kayarken iki gün arasında yürür; aynı yay.</p>
+          <p>Yükseklik 31 px, şeridin altına tek satır.</p>
+        </div></div>
+      </div>
+
+      <div class="item" data-item="B">
+        <h2>B · Günlerin doluluğu</h2>
+        <p class="ln">Her gün, doluluğu kadar dolu bir kap.</p>
+        <div class="chips"><span class="chip g">önce buna bak</span></div>
+        <ul class="pm"><li>şeridin söylemediği bir şeyi söyler</li><li class="m">çoğu gün dolu görünür; Dönem projesinin çubuğuna benzer</li></ul>
+        <div class="row"><button class="tb" data-why="wB" aria-expanded="false">neden</button></div>
+        <div class="why" id="wB"><div>
+          <p>Doluluk: o günün saatli dersleri, o güne konan işler ve dönem projesinin o güne düşen saatleri. On saat tam dolu sayılır.</p>
+          <p>Renk yok, çünkü doluluk bir alan değil. Teslim günleri burada ayrıca işaretlenmez; şerit zaten söylüyor.</p>
+          <p>Yükseklik 56 px, A'dan biraz büyük.</p>
+        </div></div>
+      </div>
+
+      <div class="item" data-item="0">
+        <h2>Yok · Bugünkü ev</h2>
+        <p class="ln">Hafta yalnızca teslim kartlarında.</p>
+        <div class="chips"><span class="chip">kıyas için</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec notes">
+    <h2>Notlar</h2>
+    <h3>Denenen</h3>
+    <ul><li>Şeridin altına küçük bir hafta, iki ayrı fikirle.</li><li>Şerit ve hafta tek bir yayla birbirine bağlı.</li></ul>
+    <h3>İşleyen</h3>
+    <ul><li>A tek satır; yaprakla aynı kelimeler, okuması bir bakış.</li><li>İşaret kesintisiz yürür; kaydırma yarıda bırakılınca da.</li></ul>
+    <h3>İşlemeyen</h3>
+    <ul><li>B'de günler hep dolu çıkıyor; gerçek ama ferah değil.</li><li>B'nin kapları, Dönem projesinin gün çubuğuyla yan yana karışıyor.</li></ul>
+    <h3>Benim fikrim</h3>
+    <ul><li>Bence ev bunsuz da yetiyor; olacaksa A, çünkü yeni bir dil getirmiyor.</li></ul>
+    <div class="row" style="margin-top:10px"><button class="tb" data-why="wG" aria-expanded="false">kalite kapısı</button></div>
+    <div class="why" id="wG"><div>
+      <p>1 his: ferahlık; kırmızı, sayı baskısı, ünlem yok. 2 her işaretin işi var: renkli gün = teslim, kap = doluluk, zemin = öndeki kart. 3 sol kenar ve 7 eşit sütun; sütun ortaları şeritle değil kendi içinde hizalı.</p>
+      <p>5 boyut: 11.5 (etiket ölçüsü, ‘Teslimler’ ile aynı), satırlar 16 / 13.5. 6 renk yalnız alan rengi. 7 A'da teslim günü iki kez söyleniyor (kart ve hafta). 9 yay, yarıda kesilebilir, yanıp sönme yok.</p>
+      <p>Dokunulmayanlar: aşağıdaki satırlar bağlam için durağan; ışık durağan. Kart dokunuşu kartı öne getirir (gerçekte açılır), Hepsi başa döner.</p>
+    </div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the skeleton's "stack" spring (duration .42 s × d-stack 400/380, bounce .04)
+  const spring = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur});
+  const SP = spring(.442, .04), SPQ = spring(.26, 0);
+
+  /* fake data, from the skeleton (today is Cumartesi 28 Kasım; d = day offset) */
+  const DAY3 = ['CMT', 'PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM'];
+  const AREA = {okul: ['Okul', 'lilac'], resmi: ['Resmi işler', 'butter']};
+  const DL = {
+    light: [{id: 'fizik', t: 'Fizik lab raporu', a: 'okul', d: 0, at: '23:59'}, {id: 'kira', t: 'Kira', a: 'resmi', d: 5, at: '23:59'}, {id: 'donem', t: 'Dönem projesi', a: 'okul', d: 6, at: '17:00'}],
+    packed: [{id: 'fizik', t: 'Fizik lab raporu', a: 'okul', d: 0, at: '23:59'}, {id: 'calc', t: 'Calculus ödev seti', a: 'okul', d: 2, at: '09:00'}, {id: 'quiz', t: 'Lineer cebir quiz', a: 'okul', d: 4, at: '23:59'},
+      {id: 'kira', t: 'Kira', a: 'resmi', d: 5, at: '23:59'}, {id: 'donem', t: 'Dönem projesi', a: 'okul', d: 6, at: '17:00'}]
+  };
+  // how full each day is, in hours: fixed classes + things planned for that day + the project's share; 10 h = full
+  const HOURS = {light: [9, 5, 7.5, 6.7, 6.7, 3.7, 3.7], packed: [10.5, 5.5, 8.5, 7.2, 7.7, 3.7, 3.7]};
+  const HEAD = {light: ['Bugün beş şey sende.', 'Yedi şey daha bende.'], packed: ['Bugün sekiz şey sende.', 'On iki şey daha bende.']};
+  const dateOf = d => { const n = 28 + d; return n > 30 ? n - 30 : n; };
+  const NUM = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
+
+  /* a value on a spring: keeps its velocity when the target changes, so any motion can be reversed mid-way */
+  function Spr(x, apply, sp) {
+    const s = {x, v: 0, t: x, raf: 0, last: 0};
+    const tick = now => {
+      s.raf = 0; const dt = Math.min(.034, s.last ? (now - s.last) / 1000 : 1 / 60); s.last = now;
+      for (let r = dt; r > 1e-6; r -= 1 / 240) { const h = Math.min(1 / 240, r); s.v += (-sp.k * (s.x - s.t) - sp.c * s.v) * h; s.x += s.v * h; }
+      if (Math.abs(s.x - s.t) < .05 && Math.abs(s.v) < .5) { s.x = s.t; s.v = 0; s.last = 0; apply(s.x); return; }
+      apply(s.x); s.raf = requestAnimationFrame(tick);
+    };
+    s.to = t => { s.t = t; if (reduced) { s.x = t; s.v = 0; apply(t); return; } if (!s.raf) { s.last = 0; s.raf = requestAnimationFrame(tick); } };
+    s.set = t => { cancelAnimationFrame(s.raf); s.raf = 0; s.x = s.t = t; s.v = 0; apply(t); };
+    apply(x); return s;
+  }
+
+  const $ = s => document.querySelector(s);
+  const view = $('#view'), track = $('#track'), wk = $('#wk'), cols = $('#wkCols'), mk = $('#wkMk');
+  let load = 'light', ver = 'A', list = DL.light;
+
+  /* ---------------- the strip (Sıra), ported from the skeleton ---------------- */
+  const CARD = 162;
+  const cardHTML = x => { const [an, c] = AREA[x.a], hr = x.d === 0 ? x.at : x.d === 1 ? 'yarın' : x.d + ' gün';
+    return `<button class="o-dl-card" data-id="${x.id}" style="--o-c:var(--o-tag-${c})"><span class="o-dl-top"><span class="o-leaf"><b>${DAY3[x.d]}</b><span>${dateOf(x.d)}</span></span><span class="o-dl-hr">${hr}<span class="o-area">${an}</span></span></span><span class="o-dl-name">${x.t}</span></button>`; };
+  function buildTrack() {
+    track.innerHTML = list.map(cardHTML).join('') + `<button class="o-dl-card o-dl-more" data-id="more"><span class="o-dl-name">Hepsi</span><small>${NUM[list.length]} teslim</small></button>`;
+    $('#dlN').textContent = list.length;
+  }
+  const sc = {pos: 0, v: 0, target: 0, raf: 0, last: 0, dragged: false};
+  const max = () => Math.max(0, track.children.length - 2);
+  function draw() {
+    track.style.transform = `translateX(${(-sc.pos * CARD).toFixed(2)}px)`;
+    const vw = view.clientWidth;
+    [...track.children].forEach((c, i) => {
+      const x = i * CARD - sc.pos * CARD, right = x + CARD - 10, over = Math.max(0, Math.min(1, (right - vw) / (CARD * .6)));
+      c.style.scale = (1 - .035 * over).toFixed(4); c.style.filter = over > .01 ? `brightness(${(1 - .16 * over).toFixed(3)})` : '';
+    });
+    placeMarker();
+  }
+  const sp = SP;
+  const tick = now => {
+    sc.raf = 0; const dt = Math.min(.034, sc.last ? (now - sc.last) / 1000 : 1 / 60); sc.last = now;
+    for (let r = dt; r > 1e-6; r -= 1 / 240) { const h = Math.min(1 / 240, r), a = -sp.k * (sc.pos - sc.target) - sp.c * sc.v; sc.v += a * h; sc.pos += sc.v * h; }
+    if (Math.abs(sc.pos - sc.target) < .002 && Math.abs(sc.v) < .01) { sc.pos = sc.target; sc.v = 0; sc.last = 0; draw(); return; }
+    draw(); sc.raf = requestAnimationFrame(tick);
+  };
+  function go(i, v) {
+    sc.target = Math.max(0, Math.min(max(), Math.round(i)));
+    if (v != null) sc.v = v;
+    if (reduced) { sc.pos = sc.target; sc.v = 0; draw(); return; }
+    if (!sc.raf) { sc.last = 0; sc.raf = requestAnimationFrame(tick); }
+  }
+  let drag = null;
+  view.addEventListener('pointerdown', e => { if (e.button > 0) return; cancelAnimationFrame(sc.raf); sc.raf = 0; drag = {x: e.clientX, y: e.clientY, p0: sc.pos, moved: false, id: e.pointerId, h: [[e.timeStamp, sc.pos]]}; sc.dragged = false; });
+  view.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved) { if (Math.abs(dx) < 6 || Math.abs(e.clientY - drag.y) > Math.abs(dx)) return; drag.moved = true; sc.dragged = true; try { view.setPointerCapture(drag.id); } catch (_) { /* ignore */ } }
+    const m = max(), p = drag.p0 - dx / CARD;
+    sc.pos = sc.target = p < 0 ? p * .3 : p > m ? m + (p - m) * .3 : p;
+    drag.h.push([e.timeStamp, sc.pos]); while (drag.h.length > 2 && e.timeStamp - drag.h[0][0] > 90) drag.h.shift();
+    draw();
+  });
+  const end = () => {
+    if (!drag) return; const d = drag; drag = null;
+    if (!d.moved) { go(sc.pos); return; }
+    const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0;
+    go(sc.pos + v * .18, v);
+  };
+  view.addEventListener('pointerup', () => { end(); if (sc.dragged) setTimeout(() => { sc.dragged = false; }, 0); });
+  view.addEventListener('pointercancel', end);
+  view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); sc.wheel = (sc.wheel || 0) + e.deltaX; if (Math.abs(sc.wheel) > 40 && e.timeStamp - (sc.wt || 0) > 160) { go(sc.target + Math.sign(sc.wheel)); sc.wheel = 0; sc.wt = e.timeStamp; } }, {passive: false});
+  view.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(sc.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(sc.target - 1); e.preventDefault(); } });
+  // a tap on a card brings it to the front (in the app it opens); "Hepsi" goes back to the start
+  track.addEventListener('click', e => {
+    const c = e.target.closest('.o-dl-card'); if (!c || sc.dragged) return;
+    const i = [...track.children].indexOf(c); go(c.dataset.id === 'more' ? 0 : i);
+  });
+
+  /* ---------------- the week ---------------- */
+  function buildWeek() {
+    cols.innerHTML = DAY3.map((n, d) => `<button class="wk-d" data-d="${d}" aria-label="${n}"><span class="wk-cup"><span class="wk-fill"></span></span><span class="wk-n">${n}</span></button>`).join('');
+  }
+  const cupSprings = [], fillSprings = [];
+  function dressWeek(animate) {
+    [...cols.children].forEach((b, d) => {
+      const x = list.find(t => t.d === d);
+      b.classList.toggle('is-due', !!x);
+      b.style.setProperty('--o-c', x ? `var(--o-tag-${AREA[x.a][1]})` : 'transparent');
+      b.setAttribute('aria-label', DAY3[d] + (x ? ', teslim: ' + x.t : ''));
+      const f = Math.min(1, HOURS[load][d] / 10) * 100;
+      if (!fillSprings[d]) { const el = b.querySelector('.wk-fill'); fillSprings[d] = Spr(f, v => { el.style.height = v.toFixed(2) + '%'; }, SP); }
+      else if (animate) fillSprings[d].to(f); else fillSprings[d].set(f);
+    });
+  }
+  // the marker: the day of the card in front of the strip, carried continuously between two cards' days
+  const cw = () => (cols.clientWidth - 38) / 6;
+  function dayAt(pos) {
+    const n = list.length, f = Math.max(0, Math.min(n - 1, pos)), i = Math.floor(f), fr = f - i;
+    return list[i].d + (list[Math.min(n - 1, i + 1)].d - list[i].d) * fr;
+  }
+  // the inverse, for a new strip: the position whose day is the marker's day now (days rise with the index)
+  function posOfDay(d) {
+    for (let i = 0; i < list.length - 1; i++) { const a = list[i].d, b = list[i + 1].d; if (d <= b) return d <= a ? i : i + (d - a) / (b - a); }
+    return list.length - 1;
+  }
+  function placeMarker() { if (list.length) mk.style.transform = `translateX(${(dayAt(sc.pos) * cw()).toFixed(2)}px)`; }
+  cols.addEventListener('click', e => {
+    const b = e.target.closest('.wk-d'); if (!b) return;
+    const d = +b.dataset.d; let i = list.findIndex(t => t.d >= d); if (i < 0) i = list.length - 1;
+    go(i);
+  });
+
+  // the week's height and the cups' height are springs, so switching versions is a motion, never a cut
+  const H = {0: 0, A: 31, B: 56};
+  const wkH = Spr(H.A, v => { wk.style.height = Math.max(0, v).toFixed(2) + 'px'; }, SP);
+  const wkO = Spr(1, v => { wk.firstElementChild.style.opacity = Math.max(0, Math.min(1, v)).toFixed(3); }, SPQ);
+  const cupH = Spr(0, v => { cols.querySelectorAll('.wk-cup').forEach(c => { c.style.height = Math.max(0, v).toFixed(2) + 'px'; c.style.marginBottom = (Math.max(0, v) / 4).toFixed(2) + 'px'; }); }, SP);
+  function setVer(v, first) {
+    ver = v; if (v !== '0') wk.dataset.v = v;
+    wkH.to(H[v]); wkO.to(v === '0' ? 0 : 1); cupH.to(v === 'B' ? 20 : 0);
+    document.querySelectorAll('[data-v]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+    document.querySelectorAll('.item').forEach(it => it.classList.toggle('is-on', it.dataset.item === v));
+    wk.setAttribute('aria-hidden', String(v === '0'));
+    cols.querySelectorAll('.wk-d').forEach(b => { b.tabIndex = v === '0' ? -1 : 0; });
+  }
+
+  // load: the strip keeps its front card; cards that stay glide to their new place, new ones settle in
+  function setLoad(l) {
+    if (l === load) return;
+    // the motion in flight is kept: the card in front and the card it is heading to keep their places in the new strip
+    const day = dayAt(sc.pos), to = list[Math.max(0, Math.min(list.length - 1, Math.round(sc.target)))];
+    const before = new Map([...track.children].map(c => [c.dataset.id, c.getBoundingClientRect().left]));
+    load = l; list = DL[l]; buildTrack();
+    const idx = t => { const i = t ? list.findIndex(x => x.id === t.id) : -1; return i < 0 ? 0 : i; };
+    sc.pos = Math.min(posOfDay(day), max()); sc.target = Math.min(idx(to), max()); draw();
+    if (sc.pos !== sc.target && !sc.raf && !reduced) { sc.last = 0; sc.raf = requestAnimationFrame(tick); }
+    if (!reduced) [...track.children].forEach(c => {
+      const b = before.get(c.dataset.id), now = c.getBoundingClientRect().left;
+      if (b != null) c.animate([{transform: `translateX(${(b - now).toFixed(1)}px)`}, {transform: 'none'}], {duration: 440, easing: 'cubic-bezier(.3,.75,.2,1)'});
+      else c.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    });
+    dressWeek(true);
+    const [s1, s2] = HEAD[l];
+    [['#sen', s1], ['#sub', s2]].forEach(([q, t]) => { const e = $(q); e.textContent = t; if (!reduced) e.animate([{opacity: .35, transform: 'translateY(.18em)', filter: 'blur(2px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)'}); });
+    document.querySelectorAll('[data-load]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.load === l)));
+  }
+
+  document.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => setVer(b.dataset.v)));
+  document.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => setLoad(b.dataset.load)));
+
+  // "neden": opens in place with a short height spring; can be closed mid-way
+  document.querySelectorAll('[data-why]').forEach(b => {
+    const w = document.getElementById(b.dataset.why); let open = false;
+    const s = Spr(0, v => { w.style.height = open || v > .5 ? Math.max(0, v).toFixed(1) + 'px' : '0px'; }, SPQ);
+    b.addEventListener('click', () => { open = !open; b.setAttribute('aria-expanded', String(open)); s.to(open ? w.firstElementChild.offsetHeight : 0); });
+  });
+
+  buildTrack(); buildWeek(); dressWeek(false); setVer('A', true); draw();
+  addEventListener('resize', draw);
+  window.__wk = {sc, go, setVer, setLoad, placeMarker};
+})();
+</script>

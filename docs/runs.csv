@@ -45,3 +45,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,core pass 7 (QA2 fixes + technical round),540,13,verified; published v10; build 331 KB; old skins out,
 2026-11-29,maker,opus,hub update after D22-T26,260,5,published v2,
 2026-11-29,research,opus,tech evaluation: dictation + understanding + path to iOS build,,,docs/research/tech_ai_dictation.md; 3 decisions for Eren,
+2026-11-29,maker,opus,week sample under Teslimler (none/A/B),215,13,published; maker's honest view: better without,
