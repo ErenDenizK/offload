@@ -17,7 +17,7 @@ OLI.theme({
   name: 'Sis',           // shown in the theme picker
   tokens: { … },         // §2, CSS custom properties without the "--o-" prefix
   css: `…`,              // §3, skins on stable class names
-  background: { create(layer, ctx) { … } },   // §4, optional
+  background: { fragment, paint2d },          // §4, optional: the engine (or create(layer, ctx), legacy)
   bot: { params: {design, color}, skin },     // §5, optional (core's rig); or bot.create (legacy)
   motion: { springs: {…}, character: {…} },   // §6, optional: tune the spring runtime
                                               //   (or legacy hooks: settle(el, from) { … }, …)
@@ -55,7 +55,8 @@ pop is open), `data-load`, `data-bot-state` (idle · listen · think · speak),
 stage), `data-dense` (present on a full day: more than six things on you; the
 empty top is lower and later days fold to one line), `data-mic` (`on` only
 while the microphone really listens), `data-motion` (`springs` | `legacy`) and
-`data-daypart` (`sabah` · `gün` · `akşam` · `gece`). Note: `data-load` is on
+`data-daypart` (`sabah` · `gün` · `akşam` · `gece`), `data-quality`
+(`q0`–`q3` · `2d`), `data-bg` (`engine` · `legacy` · `none`). Note: `data-load` is on
 the root, so a host must scope its own `[data-load]` selectors.
 
 ## 2. Tokens
@@ -91,6 +92,7 @@ without a range are passed through as written.
 | `d-think` | 1500ms | 1300–1800 |
 | `e-move` `e-enter` `e-exit` `e-spring` | easings | any CSS easing |
 | `bot-size` | `56px` | 44–64 px; the bot's nominal box |
+| `grain` `grain-tint` | `.025` · `#fff` | 0–.06; core's static device-pixel grain over an engine background (§4a) |
 
 `OLI.TOKEN_RANGES` lists the ranges at runtime.
 
@@ -125,7 +127,57 @@ Stable class names:
 | Past pop | `.o-past-card` `.o-past-week` `.o-past-range` `.o-past-days` `.o-past-more` |
 | Stage | `.o-stage[data-phase=listen\|speak\|wait\|type\|think\|ask\|heard\|off]` · `.o-listen-hint` · `.o-lyric` (`.is-shifted` `.is-dim` `.is-gone`) `.o-lyric-flow` `.o-lyric-line` (`.is-current`) `.o-word` `.o-block` (`.is-caught`; uses `--o-c`) `.o-caret` `.o-type-hint` · `.o-stage-hint` `.o-stage-ask` · `.o-heard` `.o-heard-row` `.o-heard-title` `.o-heard-where` · `.o-stage-past` (the scroller; most of the stage while waiting) `.o-ex-day` `.o-ex` `.o-ex-said` `.o-ex-line` · `.o-wait-tail` (last item of the scroller: the bot's slot and its line, so scrolling up pushes the bot down) `.o-wait-botslot` `.o-wait-text` `.o-wait-say` `.o-wait-hint` · `.o-stage-controls` `.o-ctl` (`.o-ctl-key` `.o-ctl-talk`; `.is-on` on the talk control only while the microphone listens; `.o-ctl-off` is the slash shown while it does not) |
 
-## 4. Background hook
+## 4. Background
+
+### 4a. The engine (default for a new theme)
+
+Core owns one WebGL canvas per instance, the loop, the budget and the grain. A
+theme gives a fragment function and a 2D fallback, nothing else:
+
+```js
+background: {
+  fragment: `vec3 shade() { … }`,   // GLSL ES 1.0, returns the colour of this pixel
+  paint2d(g, u) { … }              // optional: the same picture in Canvas 2D (no WebGL, or forced)
+}
+```
+
+Core prepends a prelude: helpers `uv()` (0–1, **top-left origin**), `pos()`
+(css px), `px()` (light-pass px), `hash`, `noise`, `fbm` (4 fixed octaves), and
+the uniforms:
+
+| Uniform | Meaning |
+|---|---|
+| `u_res` `u_css` `u_dpr` | light-pass px · css px · device ratio |
+| `u_time` | seconds, already slowed: thinking eases it to ×0.08 over 600 ms, calm ×0.6, night ×0.8 |
+| `u_scene` | weights home/pop/stage, smoothed 400 ms |
+| `u_listen` `u_level` `u_think` | 0–1 (level: the voice, 30 Hz while the mic listens) |
+| `u_scroll` `u_scrollV` | home scroll in screen heights, and its speed |
+| `u_bot` `u_botV` `u_botGlow` | bot centre 0–1, velocity, the rig's glow |
+| `u_pointer` | x, y (0–1), down |
+| `u_day` `u_night` | 0–1 from midnight · 1 at night |
+| `u_ink` `u_palette[6]` | rgb 0–1: ink and the six tags (sand, peach, sage, butter, sky, lilac) |
+| `u_imp[8]` `u_impColor[8]` | impulses `(x, y css px, age s, kind)` and their colour; age > 3.9 = empty slot |
+| `u_quality` `u_seed` `u_calm` | 0–1 · a per-mount seed · 1 after 20 s without input |
+
+Impulse kinds (`OLI.IMP_KIND`): 1 done/share, 2 dropped, 3 a whole work, 4
+land, 5 spread, 6 gather, 7 pop, 8 highlight, 9 held (the end of a placing).
+They push into an 8-slot ring, oldest replaced, and expire at 4 s. The shader
+decides what an impulse looks like. `paint2d(g, u)` gets the same state as
+plain numbers (`u.imps`, `u.scene`, `u.listen`, `u.think`, `u.level`, …), with
+`g` already scaled to css px on a half-resolution canvas.
+
+**Grain** is core's, static, at 1 device px over the light: tokens `grain`
+(0–.06, default .025) and `grain-tint`. Do not draw grain in the shader.
+
+**Quality ladder** (root `data-quality`, `ctx.quality`): Q3 light pass at 0.75×
+dpr (cap 2), Q2 0.5×, Q1 0.5× at 30 fps (the UI stays at 60; the bot's breath
+also drops to 30 fps), Q0 a still frame redrawn on events only (the bot holds
+a still pose). Start at Q2; step down when the median frame exceeds 18 ms, up
+after 10 s under 12 ms, at most one step per 3 s; while a spring runs the
+background drops one level. Reduced motion is Q0. Hidden or off-screen: paused.
+The shell's "Işık" control forces a level or the 2D fallback (`app.setQuality`).
+
+### 4b. Hooks (legacy, still supported)
 
 ```js
 background: {
@@ -133,9 +185,8 @@ background: {
     return {
       resize(w, h, dpr) {},  // css px and device ratio; core already sized the canvas to w*dpr × h*dpr
       frame(t, dt, pointer, u) {}, // seconds, seconds since last frame, {x, y, down} in root px,
-                                   // u = {scroll, scrollMax (home, in screen heights), bot {x, y, vx, vy, mood},
-                                   //      level (0 until the bot rig), listen, think (0|1), day (0–1 from midnight),
-                                   //      night (0|1), scene, phase, w, h}
+                                   // u = {scroll, scrollV, scrollMax, bot {x, y, vx, vy, mood}, botGlow,
+                                   //      level, listen, think, day, night, calm, quality, scene, phase, w, h}
       event(type, data) {},     // see below
       destroy() {}
     };
@@ -143,23 +194,28 @@ background: {
 }
 ```
 
-Core calls `frame` every animation frame while the instance is visible and the
-page is shown. It pauses when hidden or off-screen. With reduced motion, core
-calls `frame` once per event and on resize only, never in a loop; draw a still
-picture then. Events (`data` in root px):
+`layer.canvas` is a fresh canvas at every switch and core never takes a
+context on it, so a hook theme may use WebGL or 2D on it (gap 8). With
+reduced motion or at Q0, core calls `frame` once per event and on resize only.
+
+### 4c. Events (both forms; `ctx.on(type, fn)` listens too)
+
+All positions in root px; colours as the tag's token value.
 
 | type | data |
 |---|---|
 | `scene` | `{from, to}` (`home` · `pop` · `stage`) |
 | `settle` | `{x, y, el, color, kind}` at the contact moment (the mark's fill), kind `done` · `dropped` · `share` · `work`; `{x, y, kind: 'held'}` once when a placing tour ends; also `{x, y}` when a thing went into a gathered stack |
-| `land` | `{x, y}` a thing the bot placed touched its slot (contact) |
-| `spread` / `gather` | `{x, y, el, colors[]}` a stack (or the rail) opened / closed; gather fires when the body has folded (contact) |
+| `land` | `{x, y, el, color, last}` a thing the bot placed touched its slot |
+| `spread` / `gather` | `{x, y, el, colors[]}`; gather fires when the body has folded |
+| `pop` | `{open: true, x, y, rect, color}` / `{open: false}` |
+| `stage` · `listening` · `thinking` | `{open}` · `{on}` · `{on}` |
+| `level` | `{v}` 0–1, 30 Hz while the microphone listens |
+| `word` | `{x, y, i, block}` a lyric word arrived |
+| `highlight` | `{x, y, rect, color}` a block of meaning was caught |
 | `scroll` | `{target: 'home' \| 'stage', y, max, h}` |
 | `bot` | `{x, y, vx, vy, mood}` every frame while the bot moves, else on a change |
-| `pop` | `{open: true, x, y, rect, color}` / `{open: false}` |
-| `stage` | `{open}` |
-| `listening` | `{on}` |
-| `thinking` | `{on}` |
+| `quality` | `{level}` |
 | `resize` | `{w, h}` (only when not looping) |
 
 The top third of the home is empty on purpose: the background lives there.
@@ -278,8 +334,8 @@ for words and fades.
 - `ctx.contact(el)`: a hook announces the moment its weight touches; core
   then fires the background event (`settle`, `land`, `gather`). If a hook
   never calls it, core fires at the hook's end.
-- `ctx.time` `{hour, part, night}`, `ctx.quality` (3 until the background
-  engine), `ctx.character`.
+- `ctx.time` `{hour, part, night}`, `ctx.quality` (0–3, §4a), `ctx.character`,
+  `ctx.on(type, fn)` (the event bus, §4c; returns an unsubscribe function).
 - Reduced motion: positions jump, opacity cross-fades (~.2 s); same order of
   events, same contact moments.
 

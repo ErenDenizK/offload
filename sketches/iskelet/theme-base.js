@@ -23,7 +23,9 @@
     // motion: unhurried, no bounce except the bot
     'd-quick': '240ms', 'd-pop': '340ms', 'd-stack': '380ms', 'd-travel': '620ms', 'd-word': '240ms', 'd-think': '1500ms',
     'e-move': 'cubic-bezier(.32,.72,.18,1)', 'e-enter': 'cubic-bezier(.2,.8,.2,1)', 'e-exit': 'cubic-bezier(.5,0,.75,.3)', 'e-spring': 'cubic-bezier(.3,1.4,.5,1)',
-    'bot-size': '56px'
+    'bot-size': '56px',
+    // the grain core draws at device pixels over the light: fine and quiet
+    grain: '.03', 'grain-tint': '#fffaf0'
   };
 
   // skins on the stable class names; nested under .oli[data-theme="duz"] by core
@@ -61,79 +63,76 @@
 /* the bot is core's rig (design Fener by default); nothing to skin here */
 `;
 
-  // the background: deep graphite and one lamp. The lamp is the meaning of the empty top: its place and warmth
-  // follow the hour (morning cool and high on the left, afternoon warm on the right, night low and dim); it
-  // swells and comes to the words while you speak, slows while the bot thinks, and stays with the top of the
-  // page as you scroll. Where something settles or lands, a ring opens in that thing's colour, at the contact.
-  // Grain is static (lead's decision) and drawn once at device pixels into a DOM layer, not every frame.
-  const background = {
-    create(layer, ctx) {
-      const cv = layer.canvas, g = cv.getContext('2d');
-      let W = 390, H = 780, D = 1, base = null;
-      const tm = ctx.time || {hour: 14.3}, hr = tm.hour;
-      const day = Math.max(0, Math.min(1, (hr - 6) / 14));               // 06:00 → 0, 20:00 → 1
-      const night = hr >= 22 || hr < 6 ? 1 : 0;
-      const home = {x: .22 + .56 * day, y: .1 + .06 * Math.abs(day - .5) * 2};
-      const warm = [[236, 238, 240], [248, 236, 214], [250, 214, 170]];  // morning, afternoon, evening
-      const tint = day < .5 ? mix(warm[0], warm[1], day * 2) : mix(warm[1], warm[2], (day - .5) * 2);
-      const lamp = {x: home.x, y: home.y, tx: home.x, ty: home.y, k: 1, tk: 1, a: night ? .06 : .12};
-      const rings = [];
-      let listen = 0, think = 0, scroll = 0, tScroll = 0;
-      function mix(a, b, q) { return a.map((v, i) => Math.round(v + (b[i] - v) * q)); }
-      function grain(dpr) {
-        const n = document.createElement('canvas'), z = 128; n.width = n.height = z;
-        const c = n.getContext('2d'), img = c.createImageData(z, z);
-        for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 10; }
-        c.putImageData(img, 0, 0);
-        layer.dom.style.cssText = `position:absolute;inset:0;background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
-      }
-      function paintBase() {
-        base = document.createElement('canvas'); base.width = Math.round(W * D); base.height = Math.round(H * D);
-        const b = base.getContext('2d'), lg = b.createLinearGradient(0, 0, 0, base.height);
-        lg.addColorStop(0, night ? '#121314' : '#171819'); lg.addColorStop(.55, '#111213'); lg.addColorStop(1, '#0d0e0f');
-        b.fillStyle = lg; b.fillRect(0, 0, base.width, base.height);
-      }
-      const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec((c || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-      return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; paintBase(); grain(dpr); },
-        event(type, d) {
-          if (type === 'listening') listen = d.on ? 1 : 0;
-          if (type === 'thinking') think = d.on ? 1 : 0;
-          if (type === 'stage') { lamp.tx = d.open ? .3 : home.x; lamp.ty = d.open ? .26 : home.y; }
-          if (type === 'pop') lamp.tk = d.open ? .65 : 1;
-          if (type === 'scroll' && d.target === 'home') tScroll = d.y / (d.h || H);
-          if ((type === 'settle' || type === 'land') && d.x != null && d.kind !== 'held' && rings.length < 6) rings.push({x: d.x, y: d.y, t: 0, c: hex(d.color) || [246, 238, 224], dropped: d.kind === 'dropped'});
-        },
-        frame(t, dt) {
-          const k = Math.min(1, dt * 2.4);
-          scroll += (tScroll - scroll) * Math.min(1, dt * 8);
-          lamp.x += (lamp.tx - lamp.x) * k; lamp.y += (lamp.ty - lamp.y) * k;
-          lamp.k += ((lamp.tk + listen * .9) - lamp.k) * Math.min(1, dt * (listen ? 3 : 1.6));
-          if (!base) paintBase();
-          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0);
-          g.setTransform(D, 0, 0, D, 0, 0);
-          // breath: slower and deeper while listening, almost still while thinking
-          const br = listen ? Math.sin(t * 2.6) * .08 : think ? Math.sin(t * .9) * .03 : Math.sin(t * .45) * .05;
-          const R = Math.max(W, H) * (.5 + .22 * (lamp.k - 1)) * (1 + br), cx = lamp.x * W, cy = lamp.y * H - scroll * H * .45;
-          const lg = g.createRadialGradient(cx, cy, 0, cx, cy, R), a = lamp.a * lamp.k * (1 + br);
-          lg.addColorStop(0, `rgba(${tint},${a})`); lg.addColorStop(.42, `rgba(${tint},${a * .38})`); lg.addColorStop(1, `rgba(${tint},0)`);
-          g.fillStyle = lg; g.fillRect(0, 0, W, H);
-          for (let i = rings.length - 1; i >= 0; i--) {
-            const r = rings[i]; r.t += dt;
-            const q = r.t / 1.3;
-            if (q >= 1) { rings.splice(i, 1); continue; }
-            const e = 1 - Math.pow(1 - q, 3);
-            g.beginPath(); g.arc(r.x, r.y, 14 + e * (r.dropped ? 40 : 84), 0, Math.PI * 2);
-            g.strokeStyle = `rgba(${r.c},${(r.dropped ? .1 : .26) * (1 - q) * (1 - q)})`; g.lineWidth = 2; g.stroke();
-          }
-        },
-        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); layer.dom.style.cssText = ''; }
-      };
-    }
-  };
+  // The background. Feeling: someone left a lamp on for you in a quiet room. It is the meaning of the empty
+  // top: the lamp's place and warmth follow the hour (morning cool and high on the left, afternoon warm on
+  // the right, night low and dim). It is lighting a real wall: a fine plaster texture shows only where the
+  // light falls, as material does. When you speak the light leans to your words and swells with your
+  // voice; while the bot thinks, time almost stops and the pool narrows; behind an opened thing the room
+  // dims around it; the light stays with the top as you scroll; where something settles or lands, a ring of
+  // light opens in that thing's colour at the moment of contact (done: a full ring; dropped: a short faint
+  // one; a whole work: two; the end of a placing: one wide, slow breath of light from the bot).
+  const fragment = `
+vec3 shade() {
+  vec2 q = uv(), p = pos();
+  float asp = u_css.x / u_css.y;
+  vec3 col = mix(vec3(0.092, 0.096, 0.100), vec3(0.050, 0.054, 0.058), smoothstep(0.0, 1.0, q.y));
+  col = mix(col, col * 0.85, u_night);
+  float day = clamp((u_day * 24.0 - 6.0) / 14.0, 0.0, 1.0);
+  vec3 tint = mix(mix(vec3(0.925, 0.933, 0.945), vec3(0.975, 0.925, 0.84), clamp(day * 2.0, 0.0, 1.0)), vec3(0.985, 0.84, 0.67), clamp(day * 2.0 - 1.0, 0.0, 1.0));
+  vec2 home = vec2(0.22 + 0.56 * day, 0.1 + 0.12 * abs(day - 0.5));
+  vec2 L = mix(home, vec2(0.34, 0.27), u_scene.z);
+  L.y -= u_scroll * 0.45 * (1.0 - u_scene.z);
+  L += vec2(noise(vec2(u_time * 0.07, 3.0)) - 0.5, noise(vec2(5.0, u_time * 0.05)) - 0.5) * 0.04;
+  float breathe = 1.0 + 0.06 * (fbm(vec2(u_time * 0.18, 1.3)) - 0.5) * 2.0;
+  float R = (0.56 + 0.1 * u_listen + 0.22 * u_level - 0.18 * u_think) * breathe;
+  vec2 d = (q - L) * vec2(asp, 1.0);
+  float pool = exp(-dot(d, d) / (R * R) * 2.4);
+  float a = mix(0.15, 0.075, u_night) * (1.0 + 0.5 * u_listen + 0.8 * u_level) * (1.0 - 0.45 * u_scene.y);
+  // the wall: plaster at 2-6 css px, only visible where it is lit
+  float tex = fbm(p * 0.34 + u_seed) * 0.7 + noise(p * 1.1 + u_seed) * 0.3;
+  col += tint * a * pool * (0.8 + 0.4 * tex);
+  // a faint light where the bot is, following its glow
+  vec2 b = (q - u_bot) * vec2(asp, 1.0);
+  col += tint * 0.035 * u_botGlow * exp(-dot(b, b) / 0.004);
+  // impulses: rings of light at contacts, in the thing's colour
+  for (int i = 0; i < 8; i++) {
+    vec4 m = u_imp[i];
+    if (m.z > 3.9) continue;
+    float age = m.z, k = m.w, r = length(p - m.xy);
+    float dropped = step(1.5, k) * step(k, 2.5), held = step(8.5, k), work = step(2.5, k) * step(k, 3.5);
+    float reach = mix(mix(96.0, 44.0, dropped), 240.0, held);
+    float rad = 12.0 + reach * (1.0 - exp(-age * mix(2.6, 1.1, held)));
+    float w = 2.5 + age * mix(9.0, 30.0, held);
+    float e1 = (r - rad) / w, e2 = (r - rad * 0.62) / w;
+    float ring = exp(-e1 * e1) * exp(-age * mix(1.7, 0.9, held));
+    ring += work * exp(-e2 * e2) * exp(-age * 2.2);
+    float amp = mix(mix(0.2, 0.07, dropped), 0.09, held) * step(0.5, k);
+    col += mix(u_impColor[i], tint, 0.25 + 0.5 * dropped) * ring * amp * (1.0 - 0.5 * u_scene.y);
+  }
+  return col;
+}`;
+  // the same picture in 2D, for a phone without WebGL (or the forced fallback); drawn at half resolution
+  function paint2d(g, u) {
+    const W = u.w, H = u.h, hr = (u.day || 0) * 24, day = Math.max(0, Math.min(1, (hr - 6) / 14));
+    const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, '#17181a'); lg.addColorStop(1, '#0d0e0f');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    const sc = u.scene || [1, 0, 0], hx = .22 + .56 * day, hy = .1 + .12 * Math.abs(day - .5);
+    const lx = (hx + (.34 - hx) * sc[2]) * W, ly = ((hy + (.27 - hy) * sc[2]) - (u.scroll || 0) * .45 * (1 - sc[2])) * H;
+    const R = H * (.56 + .1 * u.listen + .22 * (u.level || 0) - .18 * u.think) * .8;
+    const a = (u.night ? .075 : .15) * (1 + .5 * u.listen + .8 * (u.level || 0)) * (1 - .45 * sc[1]);
+    const t = day < .5 ? [236, 238, 241] : [249, 225, 200];
+    const rg = g.createRadialGradient(lx, ly, 0, lx, ly, R); rg.addColorStop(0, `rgba(${t},${a})`); rg.addColorStop(.5, `rgba(${t},${a * .3})`); rg.addColorStop(1, `rgba(${t},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    (u.imps || []).forEach(m => {
+      const dropped = m.kind === 2, held = m.kind === 9, reach = held ? 240 : dropped ? 44 : 96;
+      const r = 12 + reach * (1 - Math.exp(-m.age * (held ? 1.1 : 2.6))), al = (held ? .09 : dropped ? .07 : .2) * 1.4 * Math.exp(-m.age * (held ? .9 : 1.7));
+      g.beginPath(); g.arc(m.x, m.y, r, 0, Math.PI * 2); g.strokeStyle = `rgba(${m.color.map(v => Math.round(v * 255))},${al})`; g.lineWidth = 2 + m.age * 6; g.stroke();
+    });
+  }
+  const background = {fragment, paint2d};
 
   const notes = `Düz, temel tema: karanlık bir odada tek bir masa lambası.
-Üstteki boşluğun anlamı lamba: yeri ve sıcaklığı saate göre değişiyor (sabah serin ve solda, öğleden sonra sıcak ve sağda, gece kısık). Konuşurken büyüyüp sözlerin yanına geliyor, bot düşünürken yavaşlıyor, sayfayı kaydırınca üstte kalıyor.
+Üstteki boşluğun anlamı lamba: yeri ve sıcaklığı saate göre değişiyor (sabah serin ve solda, öğleden sonra sıcak ve sağda, gece kısık). Işık gerçek bir duvara vuruyor: ince sıva dokusu yalnızca ışığın düştüğü yerde görünüyor. Konuşurken ışık sözlerine eğilip sesinle büyüyor, bot düşünürken zaman neredeyse duruyor, açılan bir şeyin arkasında oda kararıyor, sayfayı kaydırınca ışık üstte kalıyor.
 Bir şey kapanınca ya da yerine konunca, o şeyin renginde bir halka açılıyor; dokunma anında, hareketin başında değil.
 Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine dönebilir, hız kaybolmaz.`;
 

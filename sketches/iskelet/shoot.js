@@ -10,13 +10,16 @@ const fs = require('fs'), path = require('path');
 const HERE = __dirname, SHOTS = process.env.OLI_SHOTS || path.join(HERE, '.shots'), DIST = path.join(process.env.OLI_DIST || path.join(HERE, 'dist'), 'index.html');
 const wrap = body => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`;
 const errors = [], fails = [];
+let driverNotes = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
 
 async function open(browser, vp, label) {
   const ctx = await browser.newContext({viewport: vp, deviceScaleFactor: 1});
   const page = await ctx.newPage();
-  page.on('console', m => { if (m.text().startsWith('OLI: token') && label === 'theme') { console.log('info  expected clamp: ' + m.text()); return; } if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${label}] ${m.type()}: ${m.text()}`); });
+  page.on('console', m => { if (m.text().startsWith('OLI: token') && label === 'theme') { console.log('info  expected clamp: ' + m.text()); return; }
+    // Chromium's software GL reports its own screenshot readback; a driver notice, not a message from the app
+    if (/GL Driver Message .*ReadPixels/.test(m.text())) { driverNotes++; return; } if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${label}] ${m.type()}: ${m.text()}`); });
   page.on('pageerror', e => errors.push(`[${label}] page: ${e.message}`));
   await page.setContent(wrap(fs.readFileSync(DIST, 'utf8')), {waitUntil: 'load'});
   await sleep(500);
@@ -182,7 +185,7 @@ async function stageFlows(browser) {
   // the typed path: keyboard control, the prova types the first turn
   await click(page, '.o-ctl-key'); await sleep(400); await shot('03-typing-empty');
   await page.click('[data-aid]'); await sleep(2600); await shot('04-typing-mid');
-  await sleep(3200); await shot('05-typed');
+  await page.waitForFunction(() => /bir ara\.\s*$/.test(document.querySelector('.oli .o-lyric').textContent), null, {timeout: 20000}); await sleep(300); await shot('05-typed');
   await page.keyboard.press('Enter'); await sleep(500); await shot('06-thinking');
   await phase(page, 'ask'); await sleep(1100); await shot('07-question');
   await click(page, '.o-stage-ask .o-menu-part[data-i="2"]');
@@ -302,6 +305,7 @@ async function themeTest(browser) {
     if (!only || only === '--theme') await themeTest(browser);
   } catch (e) { fails.push('crash: ' + e.message); console.log(e); }
   await browser.close();
+  if (driverNotes) console.log(`info  ${driverNotes} software-GL driver notices (screenshot readback), not app messages`);
   console.log(errors.length ? `\n${errors.length} console/page messages:\n` + errors.join('\n') : '\nno console or page errors');
   if (fails.length) { console.log(`\n${fails.length} failed`); process.exit(1); }
 })();

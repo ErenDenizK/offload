@@ -30,12 +30,15 @@ every one verbatim in `docs/eren/` and trace its items before planning.
 Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
 switch live, zero errors; sheets were made with `node sheet.js`; reports
 in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
-Core passes 1 and 2 are DONE, published (İskelet version 4), committed
-(`reports/core_pass1.md`). Running: the SAME maker (a3be4f89ea2608ab7) on
-core pass 3 = SYSTEMS step 3 (background engine) + mood legibility,
-report -> reports/core_pass3.md, sheet .shots/core_pass3.jpg. After it:
-review, publish, commit, add a whiteboard row for the bot designs,
-then the morning report. Ledger and decision log (§31) are current.
+Core passes 1, 2 and 3 are DONE, published (İskelet version 5) and
+committed: fixes + motion runtime, bot rig + sound + haptics, background
+engine + mood posture (`reports/core_pass{1,2,3}.md`). No agent is running.
+Maker a3be4f89ea2608ab7 holds the context if more core work is needed.
+Known weak spots: Q3 background and real fps unmeasured (software GL);
+speak vs rest close at 33 px; wall texture faint at Q2; QA minors 18, 19,
+27, 32 open; rows still rebuilt with innerHTML.
+Waiting for Eren: talk about the four themes; OPEN_FOR_EREN 1 and 12-17;
+the provisional tour line. Morning report was given in chat on 11-29.
 Next, in order, ONE maker at a time on shared files:
 1. Core pass 1: QA.md + API gaps + Eren's stage-scroll note + test chips
    outside the phone + BLOCKING items of the critique.

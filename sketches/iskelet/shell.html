@@ -10,6 +10,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .sh-ctl .sh-row{display:flex;gap:4px}
 .sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
 .sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
+.sh-ctl b{font-weight:600}
 .sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
 .sh-ctl .sh-aid[hidden]{display:none}
 body.is-full .sh{flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start}
@@ -40,6 +41,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-reset aria-label="Baştan">↺<span class="sh-long"> baştan</span></button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
+  <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-notes aria-pressed="false">Notlar</button>
 </div></div>
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
@@ -48,9 +50,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <h3>Ne deneniyor (çekirdek, 2. geçiş)</h3>
   <p>Bot artık tek bir canlı: iki sabit göz çizgisi, beş biçim (Çakıl, Damla, Fener, Bulut, Kor). Telefonun dışındaki “Bot” düğmesinden biçimi ve rengi sen seçiyorsun; gözler ve davranış hep aynı kalıyor. Sesler de geldi: yalnızca beş an, hepsi çok kısık, hiçbiri konuşurken çalmıyor.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Bot gittiği yöne eğiliyor, hızlanınca hafifçe uzuyor, varınca oturuyor; dinlerken gözleri sesle açılıyor, düşünürken yukarı bakıp daralıyor.</li><li>Bir şeyi kapatınca küçük bir “tık”, bütün iş bitince altına yumuşak bir ikinci nota, bırakınca nefes gibi bir ses; yerleştirme bitince inen iki nota.</li><li>Yerleştirmenin sonunda bot nereye koyduğunu söylüyor (üç yerden azsa).</li></ul>
+  <ul><li>Bot gittiği yöne eğiliyor, varınca oturuyor. Dinlerken sana doğru eğilip biraz büyüyor, düşünürken küçülüp yavaşça dönüyor, konuşurken kendi sözleriyle nabız gibi atıyor; dinlenirken duruyor.</li><li>Arka plandaki lamba gerçek bir duvara vuruyor: saate göre yer ve sıcaklık değiştiriyor, konuşunca sözlerine eğiliyor, bir şey kapanınca o şeyin renginde bir ışık halkası açılıyor.</li><li>Bir şeyi kapatınca küçük bir “tık”, bütün iş bitince altına yumuşak bir ikinci nota, bırakınca nefes gibi bir ses; yerleştirme bitince inen iki nota.</li><li>Yerleştirmenin sonunda bot nereye koyduğunu söylüyor (üç yerden azsa).</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>Gerçek mikrofon yok; botun ses seviyesi sözcüklerden uyduruluyor.</li><li>Titreşim yalnızca destekleyen tarayıcıda; iPhone’daki karşılığı belgede.</li><li>Arka plan ışığı hâlâ eski lamba; sıradaki adım.</li></ul>
+  <ul><li>Gerçek mikrofon yok; botun ses seviyesi sözcüklerden uyduruluyor.</li><li>Titreşim yalnızca destekleyen tarayıcıda; iPhone’daki karşılığı belgede.</li><li>Işık motoru bu bilgisayarda yazılımla çiziliyor; gerçek telefondaki akıcılığı henüz göremiyoruz. Üstteki “Işık” düğmesiyle kaliteyi ya da 2D yedeği zorlayabilirsin.</li></ul>
   <h3>Kendi fikrim</h3>
   <p>Düz için Fener’i seçtim: karanlık odadaki masa lambası fikrine en yakın biçim, kendi ışığı var.</p>
   <h3>Sana bir soru</h3>
@@ -86,6 +88,11 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
+    if ('q' in b.dataset) {
+      // the background's quality level, forced for testing: oto → Q3 → Q2 → Q1 → Q0 → 2D → oto
+      const seq = ['auto', 3, 2, 1, 0, '2d'], cur = b.dataset.cur || 'auto', i = seq.findIndex(x => String(x) === cur), nx = seq[(i + 1) % seq.length];
+      b.dataset.cur = String(nx); app.setQuality(nx); b.querySelector('.sh-q').textContent = nx === 'auto' ? 'oto' : nx === '2d' ? '2D' : 'Q' + nx; return;
+    }
     if ('sound' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; OLI.sound.setOn(on); b.setAttribute('aria-pressed', String(on)); return; }
     if ('haptic' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; OLI.sound.setHaptics(on); b.setAttribute('aria-pressed', String(on)); return; }
     if ('botPick' in b.dataset) {

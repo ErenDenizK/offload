@@ -117,7 +117,7 @@
 
   // scripted speech, one turn after another; the same text typed gives the same result
   const SCRIPTS = {
-    dump: ['Ya şimdi, algoritma ödevi perşembeye kadar, unutmayayım.', 'Annemi bugün aramam lazım, akşam olmadan.', 'Ha bir de pil bitmiş, pil alayım.',
+    dump: ['Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.', 'Annemi bugün aramam lazım, akşam olmadan.', 'Ha bir de kumandanın pili bitmiş, pil alayım.',
       'Çöpü de çıkarmam lazım, kokmaya başladı.', 'Bir de saç kestirmem lazım bir ara.'],
     close: ['Tamam, duşumu aldım, masayı da topladım.'],
     move: ['Bisiklet tamiri pazartesiye kalsın, o gün boşum.'],
@@ -160,10 +160,10 @@
 
   // the five things the first turn creates
   const NEW = {
-    alg: () => T('alg', 'Algoritma ödevi', {c: 'sage', due: {d: 5, at: '23:59'},
-      info: {what: 'Algoritmalar dersinin haftalık ödevi.', why: 'Az önce “perşembeye kadar” dedin. Ne kadar süreceğini söylemedin, o yüzden bölmedim.'}}),
+    alg: () => T('alg', 'Algoritma ödevi', {c: 'sage', due: {d: 0, at: '23:59'},
+      info: {what: 'Algoritmalar dersinin haftalık ödevi.', why: 'Az önce “bu gece bitirmem lazım” dedin. Ne kadar süreceğini söylemedin, o yüzden bölmedim.'}}),
     anne: () => T('anne', 'Annemi ara', {c: 'butter', plan: 0, info: {what: 'Kısa bir arama.', why: 'Az önce “akşam olmadan” dedin.'}}),
-    pil: () => T('pil', 'Pil al', {c: 'peach', group: 'Alışveriş', plan: 0, info: {what: 'Biten piller için yenisi.', why: 'Az önce “pil bitmiş” dedin.'}}),
+    pil: () => T('pil', 'Pil al', {c: 'peach', group: 'Ev', plan: 0, info: {what: 'Kumandanın pili.', why: 'Az önce “kumandanın pili bitmiş” dedin.'}}),
     cop: () => T('cop', 'Çöpü çıkar', {c: 'sand', group: 'Ev', plan: 0, info: {what: 'Mutfağın çöpü.', why: 'Az önce “kokmaya başladı” dedin.'}}),
     sac: () => T('sac', 'Saç kestir', {c: 'lilac', info: {what: 'Berbere gitmek.', why: 'Az önce “bir ara” dedin.'}})
   };
@@ -742,13 +742,15 @@
   };
   OLI.BOT_DESIGNS = BOT_DESIGNS;
   // mood → channel targets (open, glow, breath period s, gaze, tilt, lean offset)
+  // posture carries the mood at real size (lead's review): grow (scale), leanTo (deg toward the speaker),
+  // turn (a slow inner turn), sink (px), bobK (how much it breathes). Resting is still.
   const MOODS = {
-    idle: {open: 1, glow: .35, breath: 5.5, drift: 1},
-    attend: {open: 1.05, glow: .45, breath: 4.5, gx: -.55, gy: .1, drift: .3},
-    listen: {open: 1.15, glow: .45, breath: 2.4, gx: .5, gy: -.05, leanTo: 4, drift: 0, voice: 1},
-    wait: {open: .95, glow: .3, breath: 5, gx: .2, gy: -.7, drift: .4},
-    think: {open: .62, glow: .4, breath: 1.6, gx: -.7, gy: -.85, tilt: -6, sway: 1, pulse: 1, drift: 0},
-    speak: {open: 1, glow: .45, breath: 3.2, gx: .6, gy: .15, drift: 0, voice: .8, talk: 1},
+    idle: {open: 1, glow: .35, breath: 5.5, drift: 1, grow: 1, bobK: .45},
+    attend: {open: 1.05, glow: .45, breath: 4.5, gx: -.55, gy: .1, drift: .3, grow: 1.02, leanTo: -3, bobK: .5},
+    listen: {open: 1.18, glow: .5, breath: 2.4, gx: .6, gy: -.05, leanTo: 9, drift: 0, voice: 1, grow: 1.1, bobK: .7},
+    wait: {open: .95, glow: .3, breath: 5, gx: .2, gy: -.7, drift: .4, grow: .97, sink: 2, leanTo: -2, bobK: .4},
+    think: {open: .6, glow: .4, breath: 1.6, gx: -.75, gy: -.9, tilt: -6, turn: 7, pulse: 1, drift: 0, grow: .93, bobK: .6},
+    speak: {open: 1, glow: .45, breath: 3.2, gx: .6, gy: .15, drift: 0, voice: .8, talk: 1, grow: 1.02, pump: .09, bobK: .5},
     sleep: {open: .5, glow: .2, breath: 8, drift: .2},
     offline: {open: .4, glow: .15, breath: 6, tilt: 0, drop: 4, drift: 0}
   };
@@ -812,12 +814,12 @@
       host.dataset.botForm = D.form; host.dataset.botDesign = Object.keys(BOT_DESIGNS).find(k => BOT_DESIGNS[k] === D) || '';
     }
     build();
-    function setMood(m) { if (MOODS[m]) mood = m; if (opts.reduced()) draw(0); }
+    function setMood(m) { if (MOODS[m]) mood = m; if (!running) run(want); }
     // one-shots blended over the mood: nod (a vertical squash), settle (arrival), wake, notice
     function gesture(name, info) {
       if (name === 'travel') { loc.travel = performance.now(); if (info && info.from && info.to) gazeLead = {x: Math.sign(info.to.x - info.from.x), y: Math.sign(info.to.y - info.from.y) * .6, until: performance.now() + 500}; return; }
       gest = {name, t0: performance.now(), dur: name === 'nod' ? 340 : name === 'settle' ? 420 : 380};
-      if (opts.reduced()) draw(0);
+      if (!running) draw(0);
     }
     function velocity(vx, vy) { loc.vx = vx; loc.vy = vy; }
     // the voice: a level envelope, attack 40 ms, release 220 ms (the sketch synthesises it per word)
@@ -838,7 +840,10 @@
       if (blinkT >= 0) { blinkT += dt; const q = blinkT / .16; ch.blink = q < .5 ? 1 - q * 2 * .92 : .08 + (q - .5) * 2 * .92; if (q >= 1) { ch.blink = 1; blinkT = -1; nextBlink = dbl ? 3 + Math.random() * 4 : (dbl = Math.random() < .15) ? .12 : 3 + Math.random() * 4; if (nextBlink > .2) dbl = false; } }
       // breath: noise-driven, never a sine
       const br = vnoise(t / M.breath * 1.6);
-      ch.bob = br * 1.4 * (M.sway ? 1.4 : 1) + (M.drop || 0);
+      ch.bob = br * 1.4 * (M.bobK != null ? M.bobK : 1) + (M.drop || 0) + (M.sink || 0);
+      // posture: grows toward a speaker, shrinks inward to think, pulses with its own words
+      ch.grow = ease(ch.grow || 1, (M.grow || 1) + (M.pump || 0) * ch.level, Math.min(1, dt * (M.pump ? 16 : 4)));
+      ch.turn = ease(ch.turn || 0, M.turn ? Math.sin(t * Math.PI * 2 / 2.8) * M.turn : 0, Math.min(1, dt * 3));
       const pulse = M.pulse ? (Math.sin(t * Math.PI * 2 / 1.6) * .1) : 0;
       ch.glow = ease(ch.glow, M.glow + .45 * ch.level + pulse + (D.glow - .35) * .5, k);
       // listening opens the eyes with the voice; speaking narrows them a little on each of its own words
@@ -869,7 +874,8 @@
       if (parts.rim) parts.rim.setAttribute('d', D.form === 'drop' ? dropPath(D.aspect * .97, ch.tip) : (R0.p || superPath(D.aspect, D.round)));
       if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
       const a = ch.dir * 180 / Math.PI, s = ch.stretch || 0;
-      parts.body.setAttribute('transform', `translate(0 ${(ch.bob + ch.gy).toFixed(2)}) rotate(${ch.lean.toFixed(2)} 50 60) translate(50 60) rotate(${a.toFixed(1)}) scale(${(1 + s).toFixed(3)} ${(1 - s * .7).toFixed(3)}) rotate(${(-a).toFixed(1)}) scale(${ch.sx.toFixed(3)} ${ch.sy.toFixed(3)}) translate(-50 -60)`);
+      const gw = ch.grow || 1;
+      parts.body.setAttribute('transform', `translate(0 ${(ch.bob + ch.gy).toFixed(2)}) rotate(${(ch.lean + (ch.turn || 0)).toFixed(2)} 50 60) translate(50 92) scale(${gw.toFixed(3)}) translate(-50 -92) translate(50 60) rotate(${a.toFixed(1)}) scale(${(1 + s).toFixed(3)} ${(1 - s * .7).toFixed(3)}) rotate(${(-a).toFixed(1)}) scale(${ch.sx.toFixed(3)} ${ch.sy.toFixed(3)}) translate(-50 -60)`);
       parts.glow.setAttribute('opacity', Math.max(0, Math.min(1, ch.glow * (D.material === 'glow' ? 1.25 : .7))).toFixed(3));
       parts.glow.setAttribute('r', (44 + 14 * ch.glow + 8 * ch.level).toFixed(1));
       if (parts.shadow) parts.shadow.setAttribute('opacity', (.9 - ch.bob * .06).toFixed(2));
@@ -887,21 +893,27 @@
       hs.setProperty('--b-bob', ch.bob.toFixed(2) + 'px'); hs.setProperty('--b-glow', ch.glow.toFixed(3)); hs.setProperty('--b-level', ch.level.toFixed(3));
       if (opts.skin && opts.skin.draw) { try { opts.skin.draw(Object.assign({}, ch, {open: o, mood}), t); } catch (er) { console.warn('OLI bot skin failed', er); opts.skin = null; } }
     }
+    // the rig joins the quality ladder: Q1 breathes at 30 fps, Q0 holds a still pose
+    let qual = 3, want = false, lastDraw = 0;
     function frame(now) {
       raf = 0;
-      const t = now / 1000, dt = last ? Math.min(.05, t - last) : 0; last = t;
+      const t = now / 1000, dt = last ? Math.min(.05, t - last) : 0;
+      if (qual === 1 && t - lastDraw < 1 / 30 - .004) { if (running) raf = requestAnimationFrame(frame); return; }
+      last = t; lastDraw = t;
       step(t, dt); draw(t);
       if (running) raf = requestAnimationFrame(frame);
     }
+    function quality(q) { qual = q; run(want); }
     function run(on) {
-      on = on && !opts.reduced();
+      want = on;
+      on = on && !opts.reduced() && qual > 0;
       if (on && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
       else if (!on && running) { running = false; cancelAnimationFrame(raf); raf = 0; }
-      if (!on) { const M = MOODS[mood]; ch.open = M.open * (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = 0; ch.bob = 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
+      if (!on) { const M = MOODS[mood]; ch.open = M.open * (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = M.leanTo || 0; ch.bob = M.sink || 0; ch.grow = M.grow || 1; ch.turn = M.turn ? M.turn * .6 : 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
     }
     function setDesign(d, c) { D = BOT_DESIGNS[d] || D; if (c) col = c; for (const k in R0) delete R0[k]; build(); draw(last || 0); }
     draw(0);
-    return {setMood, gesture, velocity, voice, run, setDesign, get mood() { return mood; }, get design() { return D; }, get channels() { return ch; },
+    return {setMood, gesture, velocity, voice, run, quality, setDesign, get mood() { return mood; }, get design() { return D; }, get channels() { return ch; },
       destroy() { run(false); svg.remove(); }};
   }
   OLI.makeRig = makeRig;
@@ -1033,6 +1045,130 @@
   // the first gesture anywhere on the page unlocks audio (browsers require it)
   ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => SOUND.unlock(), {capture: true, passive: true}));
 
+  /* =====================================================================
+     the background engine (SYSTEMS.md §4): one WebGL canvas per instance, a theme fragment shader on a
+     shared prelude and uniforms, a 2D fallback, an 8-slot impulse ring, static device-pixel grain, and a
+     quality ladder. A theme that still brings create(layer, ctx) keeps its own canvas (legacy path).
+     ===================================================================== */
+  const GL_PRELUDE = `precision mediump float;
+uniform vec2 u_res; uniform vec2 u_css; uniform float u_dpr; uniform float u_time; uniform vec3 u_scene;
+uniform float u_listen; uniform float u_level; uniform float u_think; uniform float u_scroll; uniform float u_scrollV;
+uniform vec2 u_bot; uniform vec2 u_botV; uniform float u_botGlow; uniform vec3 u_pointer; uniform float u_day; uniform float u_night;
+uniform vec3 u_ink; uniform vec3 u_palette[6]; uniform vec4 u_imp[8]; uniform vec3 u_impColor[8]; uniform float u_quality; uniform float u_seed; uniform float u_calm;
+vec2 uv() { vec2 p = gl_FragCoord.xy / u_res; return vec2(p.x, 1.0 - p.y); }   // 0..1, top-left origin
+vec2 pos() { return uv() * u_css; }                                              // css px, top-left origin
+vec2 px() { return vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y); }             // light-pass px, top-left
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
+`;
+  // impulse kinds as the shader sees them (u_imp[i].w)
+  const IMP_KIND = {done: 1, share: 1, dropped: 2, work: 3, land: 4, spread: 5, gather: 6, pop: 7, highlight: 8, held: 9};
+  OLI.IMP_KIND = IMP_KIND;
+  const QUALITY = [{scale: 0, fps: 0, imp: 0}, {scale: .5, fps: 30, imp: 4}, {scale: .5, fps: 60, imp: 8}, {scale: .75, fps: 60, imp: 8}];
+  function makeEngine(layer, def, opts) {
+    const glCv = document.createElement('canvas'); glCv.className = 'o-bg-gl';
+    layer.root.querySelector('.o-bg').insertBefore(glCv, layer.dom);
+    let gl = null, prog = null, loc = {}, W = 390, H = 780, D = 1, fallback = !def.fragment || opts.force2d, g2 = null;
+    const imps = []; // {x, y, age, kind, color:[r,g,b]}
+    const st = {listen: 0, listenT: 0, think: 0, thinkT: 0, scene: [1, 0, 0], sceneT: [1, 0, 0], pop: 0, time: 0, timeK: 1, seed: Math.random() * 100};
+    function compile() {
+      try {
+        gl = glCv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power'}) || glCv.getContext('experimental-webgl');
+        if (!gl) return false;
+        const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+        prog = gl.createProgram();
+        gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));
+        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, GL_PRELUDE + def.fragment + '\nvoid main(){ gl_FragColor = vec4(clamp(shade(), 0.0, 1.0), 1.0); }'));
+        gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+        gl.useProgram(prog);
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        ['u_res', 'u_css', 'u_dpr', 'u_time', 'u_scene', 'u_listen', 'u_level', 'u_think', 'u_scroll', 'u_scrollV', 'u_bot', 'u_botV', 'u_botGlow', 'u_pointer', 'u_day', 'u_night', 'u_ink',
+          'u_palette', 'u_imp', 'u_impColor', 'u_quality', 'u_seed', 'u_calm'].forEach(n => { loc[n] = gl.getUniformLocation(prog, n) || gl.getUniformLocation(prog, n + '[0]'); });
+        glCv.addEventListener('webglcontextlost', e => { e.preventDefault(); toFallback(); });
+        return true;
+      } catch (e) { console.info('OLI background: WebGL unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); gl = null; return false; }
+    }
+    function toFallback() { fallback = true; gl = null; glCv.width = glCv.height = 1; size(); }
+    if (!fallback && !compile()) fallback = true;
+    function size() {
+      const q = QUALITY[opts.quality()] || QUALITY[3], k = (q.scale || .5) * Math.min(2, D);
+      if (fallback) { const k2 = .5 * Math.min(2, D); layer.canvas.width = Math.max(1, Math.round(W * k2)); layer.canvas.height = Math.max(1, Math.round(H * k2)); g2 = layer.canvas.getContext('2d'); layer.canvas.style.display = ''; glCv.style.display = 'none'; return; }
+      glCv.width = Math.max(1, Math.round(W * k)); glCv.height = Math.max(1, Math.round(H * k)); layer.canvas.style.display = 'none'; glCv.style.display = '';
+      if (gl) gl.viewport(0, 0, glCv.width, glCv.height);
+    }
+    const pal = () => ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'].map(t => rgbOf(opts.tok('tag-' + t)).map(v => v / 255));
+    let palette = null, ink = null;
+    function draw(u) {
+      if (fallback) {
+        if (!g2) size();
+        const k = layer.canvas.width / W;
+        g2.setTransform(k, 0, 0, k, 0, 0);
+        const uu = Object.assign({}, u, {imps, time: st.time, listen: st.listen, think: st.think, scene: st.scene, pop: st.pop, w: W, h: H});
+        if (def.paint2d) { try { def.paint2d(g2, uu); } catch (e) { console.warn('OLI paint2d failed', e); def.paint2d = null; } }
+        else { g2.fillStyle = opts.tok('ink') || '#111'; g2.fillRect(0, 0, W, H); const rg = g2.createRadialGradient(W * .6, H * .12, 0, W * .6, H * .12, H * .6); rg.addColorStop(0, 'rgba(240,232,220,.1)'); rg.addColorStop(1, 'rgba(240,232,220,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, W, H); }
+        return;
+      }
+      if (!gl) return;
+      palette = palette || pal(); ink = ink || rgbOf(opts.tok('ink') || '#111213').map(v => v / 255);
+      const f = (n, ...v) => loc[n] && gl['uniform' + v.length + 'f'](loc[n], ...v);
+      f('u_res', glCv.width, glCv.height); f('u_css', W, H); f('u_dpr', D); f('u_time', st.time);
+      f('u_scene', ...st.scene); f('u_listen', st.listen); f('u_level', u.level || 0); f('u_think', st.think);
+      f('u_scroll', u.scroll || 0); f('u_scrollV', u.scrollV || 0);
+      const b = u.bot || {x: W - 40, y: H - 50, vx: 0, vy: 0};
+      f('u_bot', b.x / W, b.y / H); f('u_botV', (b.vx || 0) / W, (b.vy || 0) / H); f('u_botGlow', u.botGlow || .35);
+      f('u_pointer', (u.pointer ? u.pointer.x : 0) / W, (u.pointer ? u.pointer.y : 0) / H, u.pointer && u.pointer.down ? 1 : 0);
+      f('u_day', u.day || 0); f('u_night', u.night || 0); f('u_ink', ...ink); f('u_quality', opts.quality() / 3); f('u_seed', st.seed); f('u_calm', u.calm || 0);
+      if (loc.u_palette) gl.uniform3fv(loc.u_palette, new Float32Array([].concat(...palette)));
+      const q = QUALITY[opts.quality()] || QUALITY[3], n = Math.min(8, q.imp || 8), iv = new Float32Array(32), ic = new Float32Array(24);
+      for (let i = 0; i < 8; i++) { const m = i < n ? imps[i] : null; if (m) { iv.set([m.x, m.y, m.age, m.kind], i * 4); ic.set(m.color, i * 3); } else iv.set([0, 0, 99, 0], i * 4); }
+      if (loc.u_imp) gl.uniform4fv(loc.u_imp, iv); if (loc.u_impColor) gl.uniform3fv(loc.u_impColor, ic);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    let acc = 0;
+    return {
+      get fallback() { return fallback; },
+      resize(w, h, dpr) { W = w; H = h; D = dpr; size(); },
+      requality() { size(); },
+      // events become state and impulses (8-slot ring, oldest replaced, 4 s life)
+      event(type, d) {
+        if (type === 'listening') st.listenT = d.on ? 1 : 0;
+        if (type === 'thinking') st.thinkT = d.on ? 1 : 0;
+        if (type === 'scene') st.sceneT = [d.to === 'home' ? 1 : 0, d.to === 'pop' ? 1 : 0, d.to === 'stage' ? 1 : 0];
+        if (type === 'pop') { st.sceneT = d.open ? [0, 1, 0] : (st.sceneT[2] ? st.sceneT : [1, 0, 0]); }
+        let kind = null;
+        if (type === 'settle' && d.x != null) kind = d.kind || 'done';
+        else if (['land', 'spread', 'gather', 'highlight'].includes(type) && d.x != null) kind = type;
+        else if (type === 'pop' && d.open && d.x != null) kind = 'pop';
+        if (kind && IMP_KIND[kind]) {
+          if (imps.length >= 8) imps.shift();
+          const c = d.color ? rgbOf(d.color) : (d.colors && d.colors[0] ? rgbOf(d.colors[0]) : [240, 232, 220]);
+          imps.push({x: d.x, y: d.y, age: 0, kind: IMP_KIND[kind], color: c.map(v => v / 255)});
+        }
+      },
+      frame(t, dt, pointer, u) {
+        // smoothed state: scene weights 400 ms; thinking eases time to ×0.08 over 600 ms; calm ×0.6; night ×0.8
+        // a still frame (Q0, reduced motion) shows the state as it is now: no easing to wait for
+        const still = u.force && !dt, k4 = still ? 1 : Math.min(1, dt / .4);
+        if (still) { st.listen = st.listenT; st.think = st.thinkT; }
+        st.scene = st.scene.map((v, i) => v + (st.sceneT[i] - v) * k4);
+        st.listen += (st.listenT - st.listen) * Math.min(1, dt / .35); st.think += (st.thinkT - st.think) * Math.min(1, dt / .6);
+        const tk = (1 - .92 * st.think) * (u.night ? .8 : 1) * (u.calm ? .6 : 1);
+        st.timeK += (tk - st.timeK) * Math.min(1, dt / .6); st.time += dt * st.timeK;
+        for (let i = imps.length - 1; i >= 0; i--) { imps[i].age += dt; if (imps[i].age > 4) imps.splice(i, 1); }
+        // Q1 and calm: 30 fps for the background; the UI keeps 60
+        const q = QUALITY[opts.quality()] || QUALITY[3], fps = u.calm ? Math.min(30, q.fps || 30) : q.fps;
+        acc += dt; if (fps && fps < 60 && acc < 1 / fps - .004 && !u.force) return; acc = 0;
+        // probes may set OLI.perf = [] to time each draw, GPU included (gl.finish)
+        if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); OLI.perf.push(performance.now() - t0); }
+        else draw(Object.assign({pointer}, u));
+      },
+      destroy() { if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext(); glCv.remove(); layer.canvas.style.display = ''; }
+    };
+  }
+
   // the bot core falls back to when a theme draws none
   const DEFAULT_BOT = {create(host) { host.innerHTML = '<span class="o-bot-default"></span>'; return {set: noop, destroy() { host.innerHTML = ''; }}; }};
 
@@ -1043,7 +1179,7 @@
     const R = document.createElement('div');
     R.className = 'oli';
     R.tabIndex = -1;
-    R.innerHTML = `<div class="o-bg" aria-hidden="true"><canvas class="o-bg-canvas"></canvas><div class="o-bg-dom"></div></div>
+    R.innerHTML = `<div class="o-bg" aria-hidden="true"><canvas class="o-bg-canvas"></canvas><div class="o-bg-dom"></div><div class="o-bg-grain"></div></div>
 <div class="o-home"><div class="o-flow"></div></div>
 <div class="o-ghosts" aria-hidden="true"></div>
 <div class="o-scrim"></div>
@@ -1067,14 +1203,16 @@
     (container || document.body).appendChild(R);
     const q = s => R.querySelector(s);
     const home = q('.o-home'), flow = q('.o-flow'), ghosts = q('.o-ghosts'), scrim = q('.o-scrim'), pop = q('.o-pop'), stage = q('.o-stage');
-    const canvas = q('.o-bg-canvas'), bgDom = q('.o-bg-dom'), botEl = q('.o-bot'), botBody = q('.o-bot-body'), floatSayEl = q('.o-say.is-float');
+    let canvas = q('.o-bg-canvas');
+    const grainEl = q('.o-bg-grain');
+    const bgDom = q('.o-bg-dom'), botEl = q('.o-bot'), botBody = q('.o-bot-body'), floatSayEl = q('.o-say.is-float');
     const lyric = q('.o-lyric'), lyricFlow = q('.o-lyric-flow'), stageSay = q('.o-stage-say'), stageHint = q('.o-stage-hint'), heardEl = q('.o-heard');
     const pastEl = q('.o-stage-past'), pastInner = q('.o-stage-past-inner'), askEl = q('.o-stage-ask'), typeIn = q('.o-type-input');
     const listenHint = q('.o-listen-hint');
 
     // ---------- instance state ----------
     let S;
-    const I = {u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', pointer: {x: 0, y: 0, down: false},
+    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
@@ -1133,7 +1271,9 @@
       contact(el) { const d = el && el._contact; if (!d) return; el._contact = null; emit(d.type, d.data); },
       get signal() { if (!I.abort) I.abort = new AbortController(); return I.abort.signal; },
       get time() { return timeNow(); },
-      get quality() { return 3; },
+      get quality() { return qNow(); },
+      // the event bus: any code (a theme's hooks, a skin) can listen to what the background hears
+      on(type, fn) { (I.bus[type] = I.bus[type] || []).push(fn); return () => { I.bus[type] = (I.bus[type] || []).filter(f => f !== fn); }; },
       get character() { return I.character; }
     };
     function springFor(name) {
@@ -1160,17 +1300,45 @@
     const W = ms => new Promise(r => setTimeout(r, S && S.rush ? 0 : ms));
 
     // ---------- the background ----------
+    // the quality ladder: start at Q2 (a weak device never sees a janky first second), median rAF interval
+    // over 2 s; down above 18 ms, up after 10 s under 12 ms,
+    // at most one step per 3 s. While a pop, stack or travel spring runs, the background drops one level.
+    function qNow() {
+      const Q = I.q;
+      if (ctx.reduced) return 0;
+      const base = Q.forced != null ? Q.forced : Q.level;
+      return Q.forced == null && base > 1 && FX.els.size ? base - 1 : base;
+    }
+    function ladder(now, dt) {
+      const Q = I.q;
+      if (dt > 0 && dt < .25) { Q.iv.push(dt * 1000); if (Q.iv.length > 120) Q.iv.shift(); }
+      if (Q.forced != null || Q.iv.length < 60 || now - Q.lastStep < 3000) return;
+      const m = Q.iv.slice().sort((a, b) => a - b)[Q.iv.length >> 1];
+      if (m > 18 && Q.level > 1) { Q.level--; Q.lastStep = now; Q.iv = []; Q.goodSince = 0; requality(); }
+      else if (m < 12 && Q.level < 3) { if (!Q.goodSince) Q.goodSince = now; else if (now - Q.goodSince > 10000) { Q.level++; Q.lastStep = now; Q.goodSince = 0; requality(); } }
+      else Q.goodSince = 0;
+    }
+    let qShown = -1;
+    function requality() {
+      const q = qNow();
+      if (q === qShown) return;
+      qShown = q; R.dataset.quality = I.q.twoD ? '2d' : 'q' + q;
+      if (I.eng) I.eng.requality();
+      if (I.rig) I.rig.quality(q);
+      emit('quality', {level: q});
+    }
     function frame(now) {
       I.raf = 0;
       if (!I.bg || !I.bg.frame) return;
       const t = now / 1000, dt = I.last ? Math.min(.1, t - I.last) : 0;
       I.last = t;
+      ladder(now, dt); requality();
       try { I.bg.frame(t, dt, I.pointer, uniforms()); } catch (e) { console.warn('OLI theme background failed', e); I.bg = null; return; }
       if (I.running) I.raf = requestAnimationFrame(frame);
     }
     function loop() {
       if (I.rig) I.rig.run(!document.hidden && I.visible);
-      const run = !!(I.bg && I.bg.frame) && !document.hidden && I.visible && !ctx.reduced;
+      const run = !!(I.bg && I.bg.frame) && !document.hidden && I.visible && !ctx.reduced && qNow() > 0;
       if (run && !I.running) { I.running = true; I.last = 0; I.raf = requestAnimationFrame(frame); }
       else if (!run && I.running) { I.running = false; cancelAnimationFrame(I.raf); I.raf = 0; }
       if (!run && I.bg && I.bg.frame && !I.raf) I.raf = requestAnimationFrame(frame); // one still frame
@@ -1180,6 +1348,12 @@
       const tm = timeNow(), u = I.u;
       u.scroll = home.scrollTop / (home.clientHeight || 1); u.scrollMax = (home.scrollHeight - home.clientHeight) / (home.clientHeight || 1);
       u.day = tm.hour / 24; u.night = tm.night ? 1 : 0; u.scene = S.scene; u.phase = ST.phase; u.w = I.w; u.h = I.h;
+      const sy = home.scrollTop; u.scrollV = (sy - (I.lastSY || sy)) / (home.clientHeight || 1); I.lastSY = sy;
+      u.botGlow = I.rig ? I.rig.channels.glow : .35;
+      // calm deepening: 20 s without a touch or an event, the background slows to 30 fps and its time ×0.6
+      u.calm = performance.now() - Math.max(I.lastTouch || 0, I.lastEvent || 0) > 20000 ? 1 : 0;
+      u.force = !I.running;
+      u.quality = qNow();
       return u;
     }
     // sound and haptics hang on the same contact events the background gets (SYSTEMS §2)
@@ -1195,8 +1369,11 @@
       } else if (type === 'land') SOUND.feel('land');
       else if (type === 'spread' || type === 'gather') SOUND.feel('selection');
     }
+    const emitHighlight = el => { const r = rel(el); emit('highlight', {x: r.x + r.w / 2, y: r.y + r.h, rect: r, color: tagColor((el.style.getPropertyValue('--o-c').match(/tag-(\w+)/) || [])[1] || 'sand')}); };
     function emit(type, data = {}) {
       feel(type, data);
+      if (type !== 'bot' && type !== 'level' && type !== 'scroll') I.lastEvent = performance.now();
+      (I.bus[type] || []).forEach(fn => { try { fn(data); } catch (e) { console.warn('OLI bus listener failed', e); } });
       if (type === 'listening') I.u.listen = data.on ? 1 : 0;
       if (type === 'thinking') I.u.think = data.on ? 1 : 0;
       if (I.bg && I.bg.event) { try { I.bg.event(type, data); } catch (e) { console.warn('OLI theme background event failed', e); } }
@@ -1281,11 +1458,18 @@
       I.words = Object.assign({}, WORDS, Object.fromEntries(Object.entries(th.words || {}).filter(([k]) => WORD_KEYS.includes(k))));
       botEl.setAttribute('aria-label', I.words.botLabel + ': dokun, konuşalım');
       listenHint.textContent = I.words.listening;
-      bgDom.innerHTML = '';
-      const c2 = canvas.getContext && canvas.getContext('2d');
-      if (c2) c2.clearRect(0, 0, canvas.width, canvas.height);
-      try { I.bg = th.background && th.background.create ? th.background.create({canvas, dom: bgDom, root: R}, ctx) : null; }
-      catch (e) { console.warn('OLI theme background failed to start', e); I.bg = null; }
+      bgDom.innerHTML = ''; bgDom.style.cssText = '';
+      if (I.eng) { try { I.eng.destroy(); } catch (e) { /* ignore */ } I.eng = null; }
+      // a fresh canvas each switch: core never takes a context on it, so a legacy theme may use 2D or WebGL (gap 8)
+      const fresh = document.createElement('canvas'); fresh.className = 'o-bg-canvas'; canvas.replaceWith(fresh); canvas = fresh;
+      const bgDef = th.background || {};
+      const engine = !!(bgDef.fragment || bgDef.paint2d) && typeof bgDef.create !== 'function';
+      R.dataset.bg = engine ? 'engine' : bgDef.create ? 'legacy' : 'none';
+      grainEl.style.cssText = ''; I.grainDpr = 0;
+      try {
+        if (engine) I.bg = I.eng = makeEngine({canvas, dom: bgDom, root: R}, bgDef, {quality: qNow, tok, force2d: I.q.twoD});
+        else I.bg = bgDef.create ? bgDef.create({canvas, dom: bgDom, root: R}, ctx) : null;
+      } catch (e) { console.warn('OLI theme background failed to start', e); I.bg = null; I.eng = null; }
       botBody.innerHTML = ''; I.rig = null;
       botBody.style.cssText = '';
       // a theme's own create(host) wins (the four round-2 themes); otherwise core's rig draws the bot
@@ -1315,6 +1499,19 @@
       I.bot = {set() {}, destroy() { if (I.rig) I.rig.destroy(); if (skin && skin.destroy) skin.destroy(); I.rig = null; }};
       I.rig.setMood(I.botMood || 'idle');
     }
+    // static grain at 1 device px (SYSTEMS §4: grain at css px turns into blocks on a 3× screen)
+    function paintGrain(dpr) {
+      if (I.grainDpr === dpr) return; I.grainDpr = dpr;
+      const amt = Math.min(.06, Math.max(0, parseFloat(tok('grain')) || .025)), tint = rgbOf(tok('grain-tint') || '#fff');
+      const z = 64, n = document.createElement('canvas'); n.width = n.height = z;
+      const c = n.getContext('2d'), img = c.createImageData(z, z);
+      // blue-ish noise: white noise minus its local mean, so the grain has no clumps
+      const w = new Float32Array(z * z).map(() => Math.random());
+      for (let y = 0; y < z; y++) for (let x = 0; x < z; x++) { const i = y * z + x; let m = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m += w[((y + dy + z) % z) * z + (x + dx + z) % z]; const v = Math.max(0, Math.min(1, .5 + (w[i] - m / 9) * 1.6));
+        img.data.set([tint[0], tint[1], tint[2], Math.round(v * amt * 2 * 255)], i * 4); }
+      c.putImageData(img, 0, 0);
+      grainEl.style.cssText = `background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
+    }
     function resize() {
       I.w = R.offsetWidth || 390; I.h = R.offsetHeight || 780;
       R.style.setProperty('--o-h', I.h + 'px');
@@ -1324,7 +1521,8 @@
       probe.style.cssText = 'position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';
       R.appendChild(probe); safeB = parseFloat(getComputedStyle(probe).paddingBottom) || 0; probe.remove();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(I.w * dpr); canvas.height = Math.round(I.h * dpr);
+      if (!I.eng) { canvas.width = Math.round(I.w * dpr); canvas.height = Math.round(I.h * dpr); }
+      else paintGrain(window.devicePixelRatio || 1);
       if (I.bg && I.bg.resize) { try { I.bg.resize(I.w, I.h, dpr); } catch (e) { console.warn(e); } }
       if (!S) return;
       if (S.scene === 'home' && !S.busy) botHome({instant: true});
@@ -2055,7 +2253,8 @@
           if (!ST.rushSpeak) hook('word', els[i]);
           fitLyric();
           const host = ends.get(i);
-          if (host) setTimeout(() => { hook('highlight', host); botSet('nod'); }, ST.rushSpeak ? 0 : 260);
+          if (host) setTimeout(() => { hook('highlight', host); emitHighlight(host); botSet('nod'); }, ST.rushSpeak ? 0 : 260);
+          emit('word', Object.assign(center(els[i]), {i, block: !!els[i].closest('.o-block')}));
           if (!ST.rushSpeak) await W(190 + Math.random() * 120);
         }
         ST.lines.push(text);
@@ -2134,7 +2333,7 @@
       if (!text.length) last.innerHTML = `<span class="o-type-hint">${esc(I.words.typeHint)}</span>`;
       const caret = document.createElement('span'); caret.className = 'o-caret'; last.appendChild(caret);
       fitLyric();
-      fresh.forEach(b => { ST.caught.add(b.dataset.sig); hook('highlight', b); botSet('nod'); });
+      fresh.forEach(b => { ST.caught.add(b.dataset.sig); hook('highlight', b); emitHighlight(b); botSet('nod'); });
     }
     typeIn.addEventListener('input', () => {
       if (ST.phase !== 'type') return;
@@ -2283,7 +2482,7 @@
       line.style.marginTop = '8px';
       askEl.insertBefore(line, menu);
       const words = SCRIPTS.answer[0].split(' '), {els, ends} = buildLine(line, words, blocksOf(words, RULES.answer));
-      for (let i = 0; i < els.length; i++) { hook('word', els[i]); await W(240); const h = ends.get(i); if (h) { hook('highlight', h); botSet('nod'); } }
+      for (let i = 0; i < els.length; i++) { hook('word', els[i]); await W(240); const h = ends.get(i); if (h) { hook('highlight', h); emitHighlight(h); botSet('nod'); } }
       await W(500);
       if (ST.askResolve) ST.askResolve('later');
     }
@@ -2626,6 +2825,13 @@
         R.remove();
       },
       aid() { runAid(); return api; },
+      // prototype: force a quality level ('auto' | 0–3) or the 2D fallback ('2d')
+      setQuality(v) {
+        const was2d = I.q.twoD; I.q.twoD = v === '2d'; I.q.forced = v === 'auto' || v == null ? null : v === '2d' ? 2 : Math.max(0, Math.min(3, +v));
+        if (was2d !== I.q.twoD) applyTheme(I.theme.id);
+        qShown = -1; requality(); loop(); return api;
+      },
+      get quality() { return {level: qNow(), auto: I.q.forced == null, fallback: !!(I.eng && I.eng.fallback), bg: R.dataset.bg}; },
       // test seam (probes only): fire a background/sound event as core would at a contact
       _emit(type, data) { emit(type, data || {}); return api; },
       // the owner's choice of the bot (prototype: from the shell): form and colour only
