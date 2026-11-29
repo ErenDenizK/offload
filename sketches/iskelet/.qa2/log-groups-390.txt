@@ -9,5 +9,8 @@ groups 390 g9 group open rapid T1030 spk0 fl0 ov0 ofl0 st-ok dr0 an0 egrogroups 
 groups 390 g12 group open 0.5 T1419 spk9 fl0 ov1 ofl0 st-ok dr0 an0 er1
 groups 390 g12 group open 0.75 T1419 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
 groups 390 g12 group open rapid T1419 spk22 fl0 ov0 ofl0 st-ok dr0 an0 er0
-0 er0
-groups 390 g12 group close 0.25 T1183 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g12 group close 0.25 T1026 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g12 group close 0.5 T1026 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g12 group close 0.75 T1026 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g12 group close rapid T1026 spk0 fl0 ov2 ofl0 st-ok dr0 an0 er0
+an0 er0

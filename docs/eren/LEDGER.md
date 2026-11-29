@@ -810,3 +810,12 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | T24-05 | The bot as it was before the update was mostly the best; continue limited work | Decided | DL §40; pass 6b |
 | T24-06 | Every step and build focuses on quality, detail, feeling; principles skipped in no piece | Decided | docs/quality_gate.md, in every brief |
 | T24-07 | Is a two-agent limit always sensible; decide when serial, when parallel; do not shy from parallel where useful | Decided | work_system rule below |
+
+## T25 — typed message 25 (2026-11-29)
+Verbatim: "pop-up'lar üzerine hiç taslak ve konsept çalışmadan ekledik o yüzden böyle bir problem yaşadık sanırsam, daha önce hep iskelet ve konseptle ilerlemiştik. bunun dışında bot konusunu ne yaptın? bir de yaptığın kuralları geçmiş başarılı örneklerle destekleyerek ajanları beslemeye ne dersin"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T25-01 | Pops went in with no sketch or concept work; that caused the problem; before we always went skeleton and concept first | Decided | work_system rule "sample first"; pop study |
+| T25-02 | What was done about the bot | Answered | chat 11-29; DL §40 |
+| T25-03 | Feed agents the rules together with past successful examples | Built | docs/exemplars.md; in every brief |

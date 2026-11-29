@@ -48,6 +48,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-life aria-pressed="true" aria-label="Botun kendi hayatı">Kendi<span class="sh-long"> hayatı</span></button><button data-night aria-pressed="false">Gece</button><button data-away aria-label="Uzun süre yoktun">Ara</button></div>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
+  <button data-head aria-label="Başlığın yüksekliği">Başlık <b class="sh-hv">orta</b></button>
   <button data-zemin aria-label="Zemin">Zemin <b class="sh-zv">düz kil</b></button>
   <label class="sh-warm">Işık sıcaklığı<input type="range" min="0" max="1" step=".05" value="0" data-warm></label>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
@@ -99,6 +100,11 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
+    if ('head' in b.dataset) {
+      // the header's one fixed y, three positions to choose from: yüksek 18 % · orta 23 % · alçak 28 %
+      const seq = [[.18, 'yüksek'], [.23, 'orta'], [.28, 'alçak']], i = seq.findIndex(x => Math.abs(x[0] - app.headerY) < .001), nx = seq[(i + 1) % seq.length];
+      app.setHeaderY(nx[0]); b.querySelector('.sh-hv').textContent = nx[1]; return;
+    }
     if ('zemin' in b.dataset) {
       // the floor material (light2): düz kil (default) → deniz kumu → kadife
       const seq = [['kil', 'düz kil'], ['kum', 'deniz kumu'], ['kadife', 'kadife']], i = seq.findIndex(x => x[0] === app.skinOption.zemin), nx = seq[(i + 1) % seq.length];

@@ -1689,12 +1689,17 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       catch (e) { console.info('OLI background: WebGL two-pass unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); two = null; }
       if (!two) fallback = true;
     } else if (!fallback && !compile()) fallback = true;
+    let resized = false;
     function size() {
       const q = QUALITY[opts.quality()] || QUALITY[3], k = (q.scale || .5) * Math.min(2, D);
-      if (fallback) { const k2 = .5 * Math.min(2, D); layer.canvas.width = Math.max(1, Math.round(W * k2)); layer.canvas.height = Math.max(1, Math.round(H * k2)); g2 = layer.canvas.getContext('2d'); layer.canvas.style.display = ''; glCv.style.display = 'none'; return; }
+      if (fallback) { const k2 = .5 * Math.min(2, D), fw = Math.max(1, Math.round(W * k2)), fh = Math.max(1, Math.round(H * k2)); if (layer.canvas.width !== fw || layer.canvas.height !== fh) { layer.canvas.width = fw; layer.canvas.height = fh; resized = true; } g2 = layer.canvas.getContext('2d'); layer.canvas.style.display = ''; glCv.style.display = 'none'; return; }
       // two-pass: the composite runs at device pixels (cap 2), the light pass at its own resolution
       const kk = two ? Math.min(2, D) * (opts.quality() >= 3 ? 1 : .75) : k;
-      glCv.width = Math.max(1, Math.round(W * kk)); glCv.height = Math.max(1, Math.round(H * kk)); layer.canvas.style.display = 'none'; glCv.style.display = '';
+      // assigning a canvas's width clears it, even to the same value (the flicker of pass 6b): only on a real
+      // change, and then the very next frame draws, whatever the fps cap
+      const cw = Math.max(1, Math.round(W * kk)), chh = Math.max(1, Math.round(H * kk));
+      if (glCv.width !== cw || glCv.height !== chh) { glCv.width = cw; glCv.height = chh; resized = true; }
+      if (layer.canvas.style.display !== 'none') layer.canvas.style.display = 'none'; if (glCv.style.display) glCv.style.display = '';
       if (gl) gl.viewport(0, 0, glCv.width, glCv.height);
     }
     const pal = () => ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'].map(t => rgbOf(opts.tok('tag-' + t)).map(v => v / 255));
@@ -1763,7 +1768,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         for (let i = imps.length - 1; i >= 0; i--) { imps[i].age += dt; if (imps[i].age > 4) imps.splice(i, 1); }
         // Q1 and calm: 30 fps for the background; the UI keeps 60
         const q = QUALITY[opts.quality()] || QUALITY[3], cap = (def.passes && def.passes.fps) || def.fps || 60, fps = Math.min(cap, u.calm ? Math.min(30, q.fps || 30) : q.fps);
-        acc += dt; if (fps && fps < 60 && acc < 1 / fps - .004 && !u.force) return; acc = 0;
+        acc += dt; if (fps && fps < 60 && acc < 1 / fps - .004 && !u.force && !resized) return; acc = 0; resized = false;
         // probes may set OLI.perf = [] to time each draw, GPU included (gl.finish)
         if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); if (two) two.finish(); OLI.perf.push(performance.now() - t0); }
         else draw(Object.assign({pointer}, u));
@@ -1910,7 +1915,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const Q = I.q;
       if (ctx.reduced) return 0;
       const base = Q.forced != null ? Q.forced : Q.level;
-      return Q.forced == null && base > 1 && FX.els.size ? base - 1 : base;
+      // (pass 6b) no longer one step lower while anything moves: that flipped the quality on every tap, and each
+      // flip resized and so cleared the light canvas, a flash or a darkening on almost every interaction
+      return base;
     }
     function ladder(now, dt) {
       const Q = I.q;
@@ -3844,6 +3851,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // prototype: a skin's own options (Kil: zemin kil | kum | kadife, warm 0..1), read by its background
       setSkinOption(k, v) { I.skinOpt = Object.assign({}, I.skinOpt, {[k]: v}); I.lastEvent = performance.now(); loop(); return api; },
       get skinOption() { return Object.assign({}, I.skinOpt); },
+      // prototype: the header's fixed y as a share of the screen (Başlık: .18 / .23 / .28)
+      setHeaderY(k) { R.style.setProperty('--o-top-k', String(k)); return api; },
+      get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .23; },
       setLoad(load) { reset(load === 'packed' || load === 'empty' ? load : 'light'); return api; },
       // the bot's look: one object (form, color, eyes, size, head, face, body, cheeks, pers), for a later settings screen
       setBotLook(o = {}) { I.botLook = Object.assign({}, I.botLook, o); if (clay()) clay().setLook(I.botLook); return api; },
