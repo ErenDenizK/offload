@@ -7,6 +7,7 @@ was just compacted, read this file first, then `CLAUDE.md`,
 `docs/eren/LEDGER.md` (first three sections).
 
 ## READ FIRST AFTER COMPACTION
+NOW (after dictation 22 + messages 23, 24; DL §40; docs/quality_gate.md; work_system 'Assessment 11-29'): running: pass 6b redirected (iskelet maker a3be4f89ea2608ab7: flicker root cause first, header ~23% with stepper, small work, mark box bug, sentence day line with flying pieces, flat clay, bot stays plain), pop study (maker ae8d34265930b3f5b → sketches/pops/), header voice (thinker a731d77fdd1fe2f7a → docs/research/header_voice.md), QA2 (sonnet a9b29c686e593af0e). Open question to Eren: which 'week ahead look' he wants back. Owed: technical audit report (code/files) after 6b; re-present open questions as easy items; update hub.
 NOW (12:05 UTC): İskelet v8 published (pass 6a). Running: pass 6b (bot into the rig; iskelet maker a3be4f89ea2608ab7 → reports/core_pass6b.md) and QA2 (sonnet a9b29c686e593af0e on .qa2/snapshot.html → sketches/iskelet/QA2.md). Then: publish 6b; pass 7 = QA2 fixes (same maker); swap hub SKELETON_THUMB and republish hub; final short report to Eren with token total (docs/runs.csv).
 HUB (the single link for Eren): https://claude.ai/artifact/SoBG7eKEqnQTG9Muo5VX8g — source sketches/review/index.html (SKELETON_THUMB constant to swap after pass 6/7; hub maker a727fae691b91aea4 can be resumed). PLAN 8a+8 done.
 PROGRESS (11-29 11:10 UTC): PLAN step 1 done (core pass 5 verified, İskelet
