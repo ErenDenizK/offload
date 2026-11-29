@@ -1,0 +1,87 @@
+import SwiftUI
+
+/// What a home row shows. Built from the core's state by the home (and, until the fixtures land, from the TEMP sample).
+struct RowModel: Identifiable, Sendable {
+    enum Form: Sendable { case open, passed, placed, quiet, done, dropped }
+    let id: String
+    let area: Tokens.AreaKey
+    let title: String
+    /// The facts after the area word ("Dönem projesi · bugün 3 saat"); empty for none.
+    let facts: String
+    let form: Form
+    /// The time, "n gün" or "geçti" beside the leaf.
+    var hour: String? = nil
+    /// Weekday and day on the leaf; nil = no deadline, no leaf.
+    var leaf: (weekday: String, day: String)? = nil
+    /// "bitti" / "bıraktın" for the well forms.
+    var note: String? = nil
+}
+
+/// A thing on the home (design_spec §5.4): the plate of its form, the mark column, title, detail, and the leaf.
+/// Every layer, colour and gap comes from `Tokens.Surfaces.row*` / `done*` / `dropped*`.
+struct RowView: View {
+    let row: RowModel
+    @State private var pressed = false
+
+    private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkState) {
+        let S = Tokens.Surfaces.self
+        switch row.form {
+        case .open: return (S.row, S.rowTitle, S.rowMeta, S.rowArea, .open)
+        case .passed: return (S.rowPassed, S.rowPassedTitle, S.rowPassedMeta, S.rowPassedArea, .open)
+        case .placed: return (S.rowPlaced, S.rowPlacedTitle, S.rowPlacedMeta, S.rowPlacedArea, .open)
+        case .quiet: return (S.rowQuiet, S.rowQuietTitle, S.rowQuietMeta, S.rowQuietArea, .undated)
+        case .done: return (S.done, S.doneTitle, S.doneNote, S.rowArea, .done)
+        case .dropped: return (S.dropped, S.droppedTitle, S.droppedNote, S.rowArea, .dropped)
+        }
+    }
+
+    var body: some View {
+        let p = parts, a = Tokens.areaColor(row.area), T = Tokens.Text.self, S = Tokens.Surfaces.self
+        let well = row.form == .done || row.form == .dropped
+        HStack(spacing: 0) {
+            MarkView(area: row.area, state: p.mark, pressed: pressed)
+                .frame(width: S.rowMark.size[0].pt)
+                .frame(maxHeight: .infinity)
+            VStack(alignment: .leading, spacing: S.rowBody.gap) {
+                title(p.title, a)
+                if !well { detail(p, a) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let note = row.note, well {
+                Text(verbatim: note).modifier(TextRoleModifier(role: T.rowMeta))
+                    .foregroundStyle(p.meta.text!.resolve(a).color)
+            }
+            if !well, let hour = row.hour {
+                Text(verbatim: hour).modifier(TextRoleModifier(role: T.dueHour))
+                    .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                    .padding(.trailing, row.leaf == nil ? 0 : HomeSpace.hourToLeaf)
+            }
+            if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day) }
+        }
+        .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
+        .frame(minHeight: (well ? S.done : S.row).size[2].pt)
+        .background(Plate(surface: p.plate, area: a))
+        .scaleEffect(pressed ? Tokens.Press.scale : 1)
+        .animation(Tokens.Motion.animation(Tokens.Motion.press), value: pressed)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func title(_ s: Surface, _ a: RGBA) -> some View {
+        Text(verbatim: row.title)
+            .modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
+            .foregroundStyle(s.text!.resolve(a).color)
+            .strikethrough(s.strike != nil, color: s.strike?.paint.resolve(a).color)
+            .lineLimit(1)
+    }
+
+    private func detail(_ p: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkState), _ a: RGBA) -> some View {
+        let areaWord = Text(verbatim: Tokens.areaName[row.area] ?? "")
+            .font(Tokens.Text.rowArea.font)
+            .foregroundStyle(p.area.text!.resolve(a).color)
+        let rest = row.facts.isEmpty ? Text(verbatim: "") : Text(verbatim: " · " + row.facts)
+            .foregroundStyle(p.meta.text!.resolve(a).color)
+        return Text("\(areaWord)\(rest)")
+            .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+            .lineLimit(1)
+    }
+}

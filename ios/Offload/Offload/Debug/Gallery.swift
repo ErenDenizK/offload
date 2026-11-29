@@ -10,7 +10,7 @@ import SwiftUI
 ///     xcrun simctl launch booted <bundle id> -gallery index          the list, with the Referans screen
 enum Gallery {
     /// The frame the goldens were taken in (tokens.json → frame).
-    static let canvas = CGSize(width: 390, height: 780)
+    static let canvas = PrototypeFrame.size
 
     /// The state id passed with `-gallery`, if any.
     static var requested: String? {

@@ -133,3 +133,17 @@ Open items:
   external install, which needs Eren's yes.
 - Not yet: Referans cannot drive the prototype to a given state (it shows the prototype's default home); the
   state picker needs the capture.js setup steps run in the web view.
+
+# Port, step 3a — header, rows (TEMP sample)
+
+- `Home/Header.swift` (top room = Surfaces.headerTop share of the frame, date / sentence / sub with the measured
+  gaps), `Home/Row.swift` (`RowModel` + `RowView`: forms open, passed, placed, quiet, done, dropped; plate, mark
+  column, title, area word + facts, hour + leaf, well note; press scale), `Home/HomeGallery.swift` (Gallery states
+  home.light (header only), row.open/done/waiting/dropped, each row at the manifest's measured rect;
+  `reference_manifest.json` is bundled in debug builds by the same build phase).
+- TEMP: `TempDay` in HomeGallery.swift, a hand-copied sample until the lead's fixtures land. To be replaced.
+- One literal left by design: `PrototypeFrame.size` (390 × 780, tokens.json `frame`), not yet in Tokens.swift.
+  The home gaps (10 / 8 / 12, hour → leaf 8) are named in `HomeSpace` from `Tokens.Space.scale`.
+- Compare: `ios/reports/parity_step3a.md` + `.jpg`. Layout within 0.5 pt; the opaque row passes on colour except
+  for text edges; see-through parts wait for the light (step 4).
+- Not built: day line, strip + day bar (need the fixtures).

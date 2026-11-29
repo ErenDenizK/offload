@@ -166,3 +166,9 @@ and `Text`, labels on icon buttons, springs replaced by a short fade when Reduce
 - [ ] Review notes: the app needs the user's own Claude key; give the reviewer a test key with a low spend limit.
 - [ ] Age rating questionnaire.
 - [ ] Account deletion: not applicable (no accounts; "Bütün verileri sil" erases everything on the phone).
+
+## Mac side: requirements
+
+Xcode 27.2 (iOS 27.2 simulators). For `design/compare.py` on the Mac: Pillow 11.3.0 and NumPy 2.0.2, installed with
+`python3 -m pip install --user pillow numpy` into the system Python 3.9 (approved by Eren, 2026-11-29).
+Capture: `ios/scripts/capture_sim.sh`; captures go to the git-ignored `ios/.shots/`, reports to `ios/reports/`.
