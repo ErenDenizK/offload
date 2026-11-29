@@ -53,12 +53,14 @@ extension View {
 struct AnimatedHeight: ViewModifier, @preconcurrency Animatable {
     var height: CGFloat
     let key: String?
+    /// A part of the height that changes at once (not animated), as the prototype's label row does.
+    var instant: CGFloat = 0
     var animatableData: CGFloat {
         get { height }
         set { height = newValue }
     }
     func body(content: Content) -> some View {
-        if let key { MainActor.assumeIsolated { MotionProbe.shared.log(key, CGRect(x: 0, y: 0, width: 0, height: height)) } }
-        return content.frame(height: height)
+        if let key { MainActor.assumeIsolated { MotionProbe.shared.log(key, CGRect(x: 0, y: 0, width: 0, height: height + instant)) } }
+        return content.frame(height: height + instant)
     }
 }
