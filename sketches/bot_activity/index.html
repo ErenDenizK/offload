@@ -161,7 +161,7 @@ details h3{font:600 12px var(--mono);color:var(--tool-dim);margin:12px 0 0;lette
   // the cup, in its own space: base centre at 0,0, up is negative; 22 wide, 19 tall
   const CUP = 'M-11 -18.6C-11.2 -10.6 -10.6 -3.4 -7.2 -.9C-6 0 -4.4 .3 0 .3C4.4 .3 6 0 7.2 -.9C10.6 -3.4 11.2 -10.6 11 -18.6Z';
   const HANDLE = 'M-9.6 -15.6C-15.6 -16.8 -19.2 -13.6 -19.2 -9.8C-19.2 -5.8 -15.4 -3.2 -9.2 -4.2L-9.6 -7.6C-13 -7.2 -14.8 -8.4 -14.8 -10C-14.8 -11.8 -12.8 -12.8 -9.8 -12.2Z';
-  const CREAM = ['#f9efe3', '#eadbcb', '#c99f8f'];   // lit, mid, warm shade (palette cream drawn toward the clay)
+  const CREAM = ['#f5e9dc', '#e6d4c3', '#c49a8a'];   // lit, mid, warm shade (palette cream drawn toward the clay)
   const COFFEE = ['#3b2431', '#6a4038'];               // the eyes' ink, and a warm lift toward the front
   let N = 0;
 
@@ -225,21 +225,22 @@ details h3{font:600 12px var(--mono);color:var(--tool-dim);margin:12px 0 0;lette
       A(P.ao, {cx: lcx + 3, cy: lcy + lry + 1.2, rx: Math.max(0, lrx * .85), ry: Math.max(0, 2.6 * L), opacity: .22 * Math.min(1, L)});
       A(P.sh2, {cx: lcx - 2, rx: Math.max(0, 11 * L)});
       // the cup: rises out of the lip (clipped at the lip's middle), tilts toward the body to sip
-      const C = Math.max(0, Math.min(1.2, s.cup)), down = (1 - C) * 23, sc = .5 + .5 * Math.min(1, C);
+      // it grows like a bud out of the clay (scale from the base), sinking only a little, so no half-cut rim ever shows
+      const C = Math.max(0, Math.min(1.2, s.cup)), Cc = Math.min(1, C), down = (1 - Cc) * 5, sc = Math.max(.001, .08 + .92 * Cc);
       const bx = lcx + .5, by = lcy + 1.2;
       P.cup.setAttribute('transform', `translate(${f(bx)} ${f(by + down)}) rotate(${f(s.tilt)}) scale(${f(sc)})`);
       P.clr.setAttribute('height', f(lcy + 60 + .4));
       // its shadow on the body: the light comes from the upper left, so it falls to the right and a little down
-      const vis = Math.max(0, Math.min(1, (C - .25) / .75));
-      A(P.cast, {cx: bx + 13.5 + s.tilt * .08, cy: by - 9 - lift * .3, rx: 4.2 * vis, ry: 8.5 * vis, opacity: .3 * vis});
+      const vis = Math.max(0, Math.min(1, (C - .15) / .85));
+      A(P.cast, {cx: bx + 13 + s.tilt * .1, cy: by - 8 - lift * .4, rx: 5 * vis, ry: 9.5 * vis, opacity: .4 * vis});
       // steam: two soft wisps, slow, from the rim; the exhale pushes them gently away
-      const rimY = by + down - 19 * sc;
+      const rimY = by + down - 19 * sc - lift * .2;
       [0, 1].forEach(i => {
         const p = ((st / 4.6 + i * .5) % 1 + 1) % 1, a = Math.max(0, s.steam) * Math.sin(Math.PI * p) * Math.min(1, vis * 1.4);
-        const x = bx - 2.5 + i * 5 + Math.sin(p * 4.2 + i * 2) * 1.6 - s.sway * 5 * p, y = rimY - 3.5 - p * 16, wv = 2.6 + p * 1.8, hv = 5 + p * 3;
+        const x = bx - 2.5 + i * 5 + Math.sin(p * 4.2 + i * 2) * 1.6 - s.sway * 5 * p, y = rimY - 3.5 - p * 16, wv = 2.9 + p * 2, hv = 5.5 + p * 3;
         const bend = Math.sin(p * 3 + i) * 1.4 - s.sway * 1.5;
         P.w[i].setAttribute('d', `M${f(x)} ${f(y + hv)}C${f(x - wv)} ${f(y + hv * .5)} ${f(x - wv * .6 + bend)} ${f(y - hv * .4)} ${f(x + bend)} ${f(y - hv)}C${f(x + wv * .7 + bend)} ${f(y - hv * .4)} ${f(x + wv)} ${f(y + hv * .5)} ${f(x)} ${f(y + hv)}Z`);
-        P.w[i].setAttribute('opacity', f(a * .62));
+        P.w[i].setAttribute('opacity', f(a * .7));
       });
       P.sh.setAttribute('opacity', f(.9 - s.dip * .04));
     };
