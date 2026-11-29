@@ -7,8 +7,6 @@ import OffloadKit
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var pops
-    @State private var popID: ThingID?
     @State private var showSettings = false
 
     private var stageOpen: Bool {
@@ -26,16 +24,21 @@ struct HomeView: View {
 
             // The ported home (Home/HomeScreen): fills the device; header at 35 % of the usable height.
             GeometryReader { geo in
-                // Outcomes go through the kit's Session (the core applies them; Geri al undoes).
-                HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height) { id, action in
-                    model.send(.choose(id, action))
-                }
+                // Outcomes go through the kit's Session (the core applies them; Geri al undoes). No dock on the home
+                // (the goldens): the bot at rest is the way in; the stage carries the keyboard and mic controls.
+                HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
+                            choose: { id, action in model.send(.choose(id, action)) },
+                            onBot: { model.beginListening(voice: true) },
+                            onBotLong: { showSettings = true })
             }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 0) {
-                    BotLineView().padding(.horizontal, Tokens.Space.gutter)
-                    controls
-                }
+            .overlay(alignment: .bottomTrailing) {
+                // The bot's one line floats above the resting bot (Surfaces.botSay: its right edge and its bottom at
+                // the frame's distances from the screen edges).
+                let f = Tokens.Layout.frame, s = Tokens.Surfaces.botSay, o = s.origin ?? .zero
+                BotLineView()
+                    .padding(.leading, Tokens.Space.gutter)
+                    .padding(.trailing, f.width - o.x - s.size[0].pt)
+                    .padding(.bottom, -o.y - s.size[1].pt)
             }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
@@ -49,93 +52,6 @@ struct HomeView: View {
         .sheet(isPresented: $showSettings) { SettingsView() }
     }
 
-    // MARK: Parts
-
-    private func header(_ state: OffloadState, now: Now) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(Words.dateLine(now))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.fg3)
-                Spacer()
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(Theme.body)
-                        .foregroundStyle(Theme.fg3)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(String(localized: "home.settings"))
-            }
-            Text(Words.header(Home.header(state, now: now)))
-                .font(Theme.display)
-                .foregroundStyle(Theme.fg)
-                .lineLimit(2)
-            Text(Words.dayLine(Home.dayLine(state, now: now), on: now.day))
-                .font(Theme.small)
-                .foregroundStyle(Theme.fg2)
-        }
-        .padding(.top, 8)
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.micro)
-            .foregroundStyle(Theme.fg3)
-            .padding(.top, 24)
-            .padding(.bottom, 8)
-    }
-
-    private func rows(_ things: [Thing], now: Now) -> some View {
-        VStack(spacing: 8) {
-            ForEach(things) { t in
-                if popID == t.id {
-                    Color.clear.frame(height: 60)
-                } else {
-                    Button { openPop(t.id) } label: { ThingRow(thing: t, now: now) }
-                        .buttonStyle(.plain)
-                        .matchedGeometryEffect(id: t.id, in: pops)
-                }
-            }
-        }
-    }
-
-    private var controls: some View {
-        HStack(spacing: 16) {
-            Spacer()
-            Button {
-                model.beginListening(voice: false)
-            } label: {
-                Image(systemName: "keyboard")
-                    .font(Theme.lead)
-                    .foregroundStyle(Theme.fg2)
-                    .frame(width: 56, height: 56)
-                    .background(Theme.surface, in: Circle())
-            }
-            .accessibilityLabel(String(localized: "home.type"))
-            Button {
-                model.beginListening(voice: true)
-            } label: {
-                Image(systemName: "mic.fill")
-                    .font(Theme.display)
-                    .foregroundStyle(Theme.on)
-                    .frame(width: 76, height: 76)
-                    .background(Theme.accent, in: Circle())
-            }
-            .accessibilityLabel(String(localized: "home.speak"))
-            Spacer()
-        }
-        .padding(.vertical, 12)
-    }
-
-    private func openPop(_ id: ThingID) {
-        withAnimation(Theme.motion(Theme.pop, reduce: reduceMotion)) { popID = id }
-    }
-
-    private func closePop() {
-        withAnimation(Theme.motion(Theme.popClose, reduce: reduceMotion)) { popID = nil }
-    }
 }
 
 /// One thing: its area colour, its title, a quiet detail line (area · time · deadline).
@@ -176,24 +92,26 @@ struct ThingRow: View {
     }
 }
 
-/// The bot's one line, with "Geri al" while the last placing can be undone.
+/// The bot's one line in its bubble (Surfaces.botSay), with "Geri al" while the last placing can be undone.
 struct BotLineView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if let line = model.session.line {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Circle().fill(Theme.accent).frame(width: 14, height: 14)
+            let s = Tokens.Surfaces.botSay
+            HStack(alignment: .firstTextBaseline, spacing: s.padding[1]) {
                 Text(Words.bot(line))
-                    .font(Theme.body)
-                    .foregroundStyle(Theme.fg2)
-                Spacer(minLength: 0)
+                    .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
+                    .foregroundStyle(s.text!.resolve(Tokens.Palette.fg).color)
+                    .fixedSize(horizontal: false, vertical: true)
                 if model.session.canUndo {
                     Button(String(localized: "bot.undo")) { model.send(.undo) }
-                        .font(Theme.small)
-                        .foregroundStyle(Theme.accent)
+                        .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
+                        .foregroundStyle(Tokens.Palette.accent.color)
                 }
             }
+            .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
+            .background(Plate(surface: s))
         }
     }
 }

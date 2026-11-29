@@ -7,6 +7,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var keyText = ""
     @State private var confirmErase = false
+    #if DEBUG
+    @State private var showGallery = false
+    #endif
 
     var body: some View {
         @Bindable var model = model
@@ -58,6 +61,10 @@ struct SettingsView: View {
                 Section {
                     Button(String(localized: "settings.erase"), role: .destructive) { confirmErase = true }
                 }
+
+                #if DEBUG
+                debugSection
+                #endif
             }
             .scrollContentBackground(.hidden)
             .background(Theme.deep)
@@ -67,6 +74,17 @@ struct SettingsView: View {
                     Button(String(localized: "settings.close")) { dismiss() }
                 }
             }
+            #if DEBUG
+            .fullScreenCover(isPresented: $showGallery) {
+                GalleryIndex()
+                    .overlay(alignment: .topTrailing) {
+                        Button { showGallery = false } label: {
+                            Image(systemName: "xmark").padding(Tokens.Space.gutter)
+                        }
+                        .accessibilityLabel(Text(verbatim: "Kapat"))
+                    }
+            }
+            #endif
             .confirmationDialog(String(localized: "settings.erase.confirm"), isPresented: $confirmErase, titleVisibility: .visible) {
                 Button(String(localized: "settings.erase.action"), role: .destructive) {
                     model.eraseAll()
@@ -76,3 +94,47 @@ struct SettingsView: View {
         }
     }
 }
+
+#if DEBUG
+extension SettingsView {
+    /// Debug builds only ("geliştirici modu"): the prototype's fake days, kept apart from his own data, and the
+    /// Gallery with its Referans screen. Developer words, not app copy: written here, not in the catalog.
+    @ViewBuilder var debugSection: some View {
+        Section {
+            ForEach(SampleDay.allCases) { day in
+                Button {
+                    model.loadSample(day)
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(verbatim: Self.sampleName(day))
+                        Spacer()
+                        if model.sample == day { Image(systemName: "checkmark") }
+                    }
+                }
+            }
+            if model.sample != nil {
+                Button(role: .destructive) {
+                    model.removeSample()
+                    dismiss()
+                } label: { Text(verbatim: "Örneği kaldır") }
+            }
+            Button { showGallery = true } label: { Text(verbatim: "Galeri ve Referans") }
+        } header: {
+            Text(verbatim: "Geliştirici · Örnek gün yükle")
+        } footer: {
+            Text(verbatim: model.sample == nil
+                 ? "Örnek gün ayrı tutulur; kendi verin değişmez. Saat, örneğin saatinden başlar."
+                 : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
+        }
+    }
+
+    static func sampleName(_ d: SampleDay) -> String {
+        switch d {
+        case .light: return "Hafif"
+        case .full: return "Dolu"
+        case .empty: return "Boş"
+        }
+    }
+}
+#endif

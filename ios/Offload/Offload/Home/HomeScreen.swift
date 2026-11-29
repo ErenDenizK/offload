@@ -19,6 +19,9 @@ struct HomeScreen: View {
     var popSkin: Double = 1
     /// The sources' frames in `popSpace`, for the pop to start from.
     var onSources: ([String: CGRect]) -> Void = { _ in }
+    /// The bot is the way in (prototype: a tap opens the stage); a long press opens Settings (TEMP, asked).
+    var onBot: (() -> Void)? = nil
+    var onBotLong: (() -> Void)? = nil
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -53,6 +56,14 @@ struct HomeScreen: View {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
             BotView()
+                .contentShape(Circle())
+                .onTapGesture { onBot?() }
+                .onLongPressGesture { onBotLong?() }
+                .allowsHitTesting(onBot != nil)
+                .accessibilityElement()
+                .accessibilityLabel(String(localized: "home.speak"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHidden(onBot == nil)
                 .opacity(botOpacity)
                 .padding(.trailing, f.width - o.width - b.size[0].pt)
                 .padding(.bottom, f.height - o.height - b.size[1].pt)
