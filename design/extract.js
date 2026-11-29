@@ -140,6 +140,37 @@ function shadowLayers(s) {
     return {inset, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0, color}; });
 }
 
+// every place core.js starts a motion: the spring (or fade) it uses and the line, so nothing is ported by guess
+function motionSites() {
+  const out = [], lines = CORE.split('\n');
+  lines.forEach((l, i) => {
+    for (const m of l.matchAll(/\b(?:c|ctx)\.to\([^;]*?'(\w+)'\s*[,)]/g)) out.push({line: i + 1, kind: 'spring', name: m[1]});
+    for (const m of l.matchAll(/FX\.to\([^;]*?springFor\('(\w+)'\)/g)) out.push({line: i + 1, kind: 'spring', name: m[1]});
+    if (/FX\.to\([^;]*?\bsp\b/.test(l) && !/springFor/.test(l)) out.push({line: i + 1, kind: 'spring', name: 'stack (sp)'});
+    for (const m of l.matchAll(/springFor\('(\w+)'\);/g)) if (!/FX\.to/.test(l)) out.push({line: i + 1, kind: 'driver', name: m[1]});
+    for (const m of l.matchAll(/\.animate\(\[[^\]]*\],\s*\{duration: ([^,}]+)/g)) out.push({line: i + 1, kind: 'waapi', name: m[1].trim()});
+    if (/springOf\(\.2, 0\)/.test(l)) out.push({line: i + 1, kind: 'reduced', name: 'fade 0.2'});
+  });
+  const css = (html.match(/<style>\n([\s\S]*?)\n<\/style>/) || [])[1] + THEME.css;
+  for (const m of css.matchAll(/transition:([^;}]+)/g)) out.push({line: null, kind: 'css-transition', name: m[1].trim().slice(0, 120)});
+  for (const m of css.matchAll(/animation:([^;}]+)/g)) out.push({line: null, kind: 'css-animation', name: m[1].trim().slice(0, 120)});
+  return out;
+}
+// UI copy: Turkish string literals in core.js that a person reads (a heuristic: letters and a space or a Turkish letter,
+// no code characters); the native String Catalog is checked against this list by design/completeness.py
+function copyStrings() {
+  const set = new Set();
+  for (const m of CORE.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.){2,120})\1/g)) {
+    let t = m[2]; if (m[1] === '`') t = t.replace(/\$\{[^}]*\}/g, '%@');
+    t = t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t || /[{}();=<>\[\]|&]|^[.#-]|\b(o-|is-|data-|px|var|rgba|function)\b/.test(t)) continue;
+    if (!/[A-Za-zçğıöşüÇĞİÖŞÜ]{2}/.test(t) || !(/ /.test(t) || /[çğıöşüÇĞİÖŞÜ]/.test(t))) continue;
+    if (/^[a-z]+( [a-z]+)*$/.test(t) && !/[çğıöşü]/.test(t) && t.split(' ').length < 2) continue;
+    set.add(t);
+  }
+  return {src: 'source', note: 'heuristic extraction of readable strings from core.js (fake data included: titles of the test things are data, not copy)', strings: [...set].sort()};
+}
+
 (async () => {
   fs.mkdirSync(ASSETS, {recursive: true});
   const browser = await chromium.launch();
@@ -149,6 +180,10 @@ function shadowLayers(s) {
   if (runtime.theme !== 'kil') throw new Error('the build did not open on Kil');
   const rootTokens = await page.evaluate(names => { const cs = getComputedStyle(document.querySelector('.sh-phone .oli')); const o = {}; names.forEach(n => { o[n] = cs.getPropertyValue('--o-' + n).trim(); }); return o; },
     [...new Set(Object.keys(THEME.tokens).concat(['h', 'w', 'top-k', 'lyric-x', 'r-ctl', 'hl-h', 'lh-body', 'lh-tight', 'blur', 'safe-b', 'safe-t', 'work-today']))]);
+  // every custom property the build names (core.css, core.js, kil.js), resolved on the Kil root
+  const CSSSRC = (html.match(/<style>\n([\s\S]*?)\n<\/style>/) || [])[1] || '';
+  const propNames = [...new Set([...(CSSSRC + CORE + KIL).matchAll(/--o-([a-z0-9-]+)/g)].map(m => m[1]))].sort();
+  const cssTokens = await page.evaluate(names => { const cs = getComputedStyle(document.querySelector('.sh-phone .oli')); const o = {}; names.forEach(n => { o[n] = cs.getPropertyValue('--o-' + n).trim(); }); return o; }, propNames);
   const fonts = await fontMetrics(page);
   const light = await measure(page, PARTS);
   await page.click('.sh-ctl [data-load=packed]'); await sleep(600);
@@ -277,6 +312,9 @@ function shadowLayers(s) {
       easings: Object.fromEntries(['e-move', 'e-enter', 'e-exit', 'e-spring'].map(k => [k, T[k]]))},
     bot: {src: 'runtime', design: runtime.BOT, parked: 'decision log §43: no new bot work; port as is', sleepAfterS: source.sleepAfterS},
     tour: {src: 'source', perThingS: source.tourPerThingS, maxThings: source.tourMaxThings, totalNearS: 5},
+    cssTokens: {src: 'runtime', note: 'every --o-* property named anywhere in the build, as the Kil root resolves it ("" = set per element at run time, or unused by Kil)', values: cssTokens},
+    sites: motionSites(),
+    copy: copyStrings(),
     pageErrors: errors
   };
   // P3 for every resolved colour (exact, from sRGB)
