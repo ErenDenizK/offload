@@ -46,14 +46,12 @@ struct HomeWithPop: View {
 
     var body: some View {
         GeometryReader { geo in
-            let p = pop.p.value
-            let skin = 1 - Tokens.Motion.Pop.ramp(p, Tokens.Motion.Pop.plateSkinFade)
+            // Only the small fades read p each frame; the two home copies change only when a pop opens or closes
+            // (step 9: reading p here rebuilt both copies every frame: p50 49 ms on the simulator).
+            // The home copies never change for a pop: the plate covers the source, and the resting bot is drawn here.
             ZStack(alignment: .topLeading) {
-                // Sharp and blurred copies crossfade on p: the blur is visible exactly as far as the pop is open.
-                home(skin: skin, bot: 1 - p).opacity(1 - p)
-                home(skin: skin, bot: 1 - p)
-                    .blur(radius: Tokens.Blur.scrim)
-                    .opacity(p)
+                PFade(pop: pop, rising: false) { home(skin: 1, bot: 1) }
+                PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
                 PopLayer(pop: pop, content: content, size: geo.size) { action in
                     if let action, let id = pop.thingID {
@@ -66,7 +64,7 @@ struct HomeWithPop: View {
         }
     }
 
-    /// Gallery only: replaces the core's menu with a TEMP one and opens a sub-menu path (until the kit's menus land).
+    /// Gallery only: opens a sub-menu path on the kit's menu.
     var menuOverride: ((PopContent) -> PopContent)? = nil
 
     /// The contact moment of an outcome (design_spec §8).
@@ -88,11 +86,22 @@ struct HomeWithPop: View {
     private func home(skin: Double, bot: Double) -> some View {
         HomeScreen(data: data, height: height, stripPosition: stripPosition, fixedScroll: fixedScroll, botOpacity: bot,
                    onOpen: { s, t in pop.open(source: s, thing: t) },
-                   popSource: pop.sourceKey, popSkin: skin,
+                   popSource: nil, popSkin: skin,
                    onSources: { v in
                        pop.sources = v
                        if let pin = pinned, !pop.isOpen, v[pin.source] != nil { pop.pin(source: pin.source, thing: pin.thing) }
                    },
                    initialOpenWork: openWork, initialOpenGroups: openGroups)
+    }
+}
+
+/// Opacity p (or 1 − p) on a stable subtree: the only view that reads the pop's progress for the home copies.
+struct PFade<Content: View>: View {
+    let pop: PopController
+    let rising: Bool
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        let p = pop.p.value
+        content().opacity(rising ? p : 1 - p)
     }
 }

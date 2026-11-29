@@ -319,3 +319,24 @@ Open items:
 - Asks for the lead: stage fixtures (per stage.* id: lines, caught ranges, bot line, heard rows with place, ask
   choices, history), the heard rows' ring mark (not one of the five mark states), lyric text roles, the hint's
   breath range, sound rules as tokens.
+
+# Step 9 — performance (iPhone 18 Pro simulator, 60 Hz display; device numbers still to take)
+
+`-gallery perf.<scenario>` (Debug/PerfRun.swift): a display-link frame meter over a scripted run, memory = phys_footprint.
+
+| scenario | frames | p50 ms | p95 ms | max ms | > 16.7 | > 33 | footprint MB |
+|---|---|---|---|---|---|---|---|
+| idle (light live, home at rest, 5 s) | 299 | 16.7 | 16.7 | 16.7 | 0 | 0 | 22.9 |
+| strip (slide 0→2→0→2→0) | 216 | 16.7 | 16.7 | 33.3 | 1 | 0 | 23.2 |
+| home drawn twice (the blur copy, no pop) | 305 | 16.7 | 16.7 | 16.7 | 0 | 0 | 31.6 |
+| pop open/close ×5, before | 97 | 49.5 | 229.6 | 328.3 | 93 | 66 | 31.9 |
+| pop open/close ×5, after | 236–279 | 16.7 | 92–141 | 193–224 | 53–64 | 31–42 | 28.3–29.1 |
+
+- Worst found and fixed: the pop. Reading `p` in HomeWithPop's body rebuilt both home copies (Canvas plates and the
+  16 pt blur) on every spring step. Now only `PFade` wrappers read p, the home copies take inputs that never change
+  during a pop (the plate covers the source; the source's skin no longer fades), and the bot is drawn only in the sharp
+  copy: a bot (whose Canvas has its own blur filter) inside the blurred copy put every frame back at ~45 ms.
+- Left: about 3 frames over 33 ms at each open and close (content insertion: head, talk, menu plates with drop
+  shadow). On the device, check with Instruments' Animation Hitches before deciding on a blurred snapshot at pop
+  start instead of the live second copy. The two copies cost ~8.5 MB.
+- Not measured here: 120 Hz, GPU time of the light pass (Metal System Trace needs a device), energy, launch time.

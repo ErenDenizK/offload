@@ -41,6 +41,8 @@ struct GalleryRoot: View {
     var body: some View {
         if id == "index" {
             GalleryIndex()
+        } else if id.hasPrefix("perf.") {
+            PerfRun(scenario: String(id.dropFirst(5)))
         } else if id.hasPrefix("motion.") {
             MotionRun(id: String(id.dropFirst(7)))
         } else if id.hasPrefix("app.") {
