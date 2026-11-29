@@ -130,7 +130,7 @@ public struct InterpreterConfig: Hashable, Sendable {
     public var models = ModelConfig()
     /// The API version header (platform.claude.com/docs, read 2026-11-29).
     public var apiVersion = "2026-10-21"
-    public var timeout: TimeInterval = 25
+    public var timeout: TimeInterval = 90
     public var model: String { models.fast.id }
     public var maxTokens: Int { models.fast.maxTokens }
     public var effort: String { models.fast.effort }
