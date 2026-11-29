@@ -557,3 +557,30 @@ FS = `sketches/forms/` (letters are its forms). OBJ = `sketches/objects/` (round
 | D14-17 | Verbatim dictations may stay if cheap; what matters is the items and where they went | Decided | WS; this ledger |
 | D14-18 | Many prototypes per part now; who builds: Fable or Opus, or Opus drafts then a Fable pass? He follows the lead's view | Decided | WS "Budget review 11-29" |
 | D14-19 | We have spent a bit too many tokens; evaluate losses, needed vs needless, worth; optimize budget and the lead's system | Built | WS "Budget review 11-29" |
+
+### D15 review of the material study; the light he means (2026-11-29)
+
+MS = `sketches/material/`. M2 = `sketches/material2/` (round 2). LS = `sketches/light/`.
+
+| id | item | status | trace |
+|---|---|---|---|
+| D15-01 | The lead has not understood his texture concept; study textures, shaders, light ("background light") by own research | In progress | LS; DL §34 |
+| D15-02 | Texture stays clay but should feel somewhat different; he will say how later | Open | waits for Eren |
+| D15-03 | Palette: Doğal pigment too dull; Kiremit ve bal fine but he would not use it; Akşam kızıllığı close to the pick but too pink; picks Erik ve kayısı (more neutral) | Decided | DL §34 |
+| D15-04 | Later theme system idea: a mood slider that moves Erik ve kayısı toward Akşam kızıllığı; a few palettes | In progress | M2 tool slider; DL §34 Later |
+| D15-05 | Background reference: the banking app (Nessie): something is there and seems to move | In progress | LS brief |
+| D15-06 | "Fewer lines" was misread: he does not want to see lines at all; he wants to see something | Decided | EYE; LS |
+| D15-07 | The picture: on the sea floor, a slight swell above, light through it falls on the background; soft, light, alive; natural filtering | In progress | LS; EYE; DL §34 |
+| D15-08 | How to make such a shader, optimized and beautiful: research on the internet, look at existing examples | In progress | LS (research in Notlar) |
+| D15-09 | Katmanlar feels empty; Halka very bad, meaningless thick moving lines; Su ışığı's crossing lines disturb; Akşam göğü least bad | Decided | DL §34; EYE |
+| D15-10 | Marks: Yıldız family, definitely; Çakıl cannot be told apart; Mühür unreadable and all round | Decided | DL §34 |
+| D15-11 | Worry: the owner must learn what each shape means; maybe keep C (icons) or try it larger | In progress | M2 marks (b), (c) |
+| D15-12 | Three marks side by side on a closed group: side by side or another arrangement? Left to the lead | In progress | M2 marks (e) |
+| D15-13 | "Today's share closed" half-filled mark: means little, the empty half looks dead; try something else | In progress | M2 marks (d) |
+| D15-14 | Highlight: he had liked the underline system too; iterate in several directions | In progress | M2 highlight |
+| D15-15 | Highlight: hates Halka; likes A, B, C; C's "important part lights up" is good but glows bleed and blocks are not distinct; B loved before but too much for a calm UI; A colourless; try soft ground plus light | In progress | M2 highlight |
+| D15-16 | Day line: D thick and ugly; B endless, empty lengths, too tall; A good and minimal but could explain more | In progress | M2 day line |
+| D15-17 | Day line: liked the earlier version that drops entries downward on tap (a vertical line) | In progress | M2 day line |
+| D15-18 | Day line C: pretty but meaningless (sunset? sun's path? noon on top?); usable only with a meaning | In progress | M2 day line |
+| D15-19 | Deadline: Bitiş direği looked like a CSS bug; Takvim yaprağı: loved, solves everything; Gün boncukları force learning; edge glow disliked anywhere ("AI-made, soulless") | Decided | DL §34; EYE |
+| D15-20 | Q: review the object studies in the next dictation separately, or all together? | Answered | chat 11-29: separately is fine |

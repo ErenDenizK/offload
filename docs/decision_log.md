@@ -652,3 +652,20 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
   small or priority things).
 - **Decided (lead, on his request):** budget review and rules in
   `docs/work_system.md` ("Budget review 11-29").
+
+### 34. Material picks; the background is sea-floor light (2026-11-29, dictation 15)
+
+- **Decided (Eren):** palette Erik ve kayısı. Deadline shown as the
+  calendar leaf (Takvim yaprağı). Marks: the Yıldız family of shapes.
+- **Decided (Eren):** the background is not lines of any number. It is
+  soft natural light as on a sea floor under a slight swell: alive,
+  light, filtering. Rings, filament nets and crossing strokes are out.
+  The lead researches how such light is made well and cheaply.
+- **Rejected (Eren):** edge glow anywhere in the UI; the finish-pole and
+  day-bead deadlines; thick and ruler day lines; the ring highlight.
+- **Open, being iterated:** caught-word highlight (underline is back in
+  the running, with soft ground + light and a calmer clay strip); the
+  day line (sentence line, a version that drops entries downward, an arc
+  only if it means something); what a mark's shape means and who assigns
+  it; the "today's share closed" mark; the pile of marks on a group.
+- **Later:** a mood slider between palettes as part of a theme system.

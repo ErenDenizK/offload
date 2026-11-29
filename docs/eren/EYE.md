@@ -55,8 +55,12 @@ when he contradicts a line, change the line and note the date.
 - Things should not feel too big; density and air both matter.
 - At most two type sizes; a size difference needs a reason the eye
   can read. (2026-11-29)
-- Background: alive and beautiful, darkening gently downward; high
-  resolution but few lines, never scratched all over. (2026-11-29)
+- Background: alive and beautiful, darkening gently downward. Not
+  lines at all: soft natural light, as on a sea floor under a slight
+  swell. If a line can be traced, it fails. (2026-11-29, corrected)
+- No edge glow anywhere. Nothing the owner must learn to decode
+  (beads, poles). A shape or sign needs a meaning one can read.
+  (2026-11-29)
 - Plain without soul is rejected (Minimal). Warm tones lift; monotone
   and colourless does not. Not every mark the same blob. (2026-11-29)
 - Components need substance and detail; hair-thin, detail-less parts read
