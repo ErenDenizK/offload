@@ -23,8 +23,6 @@ final class AppModel {
     private(set) var hasKey: Bool
     /// True while the stage takes typed words.
     private(set) var typing = false
-    /// Set when the stored file could not be read; it is kept aside, never overwritten.
-    private(set) var unreadableFile: URL?
 
     var engine: EngineChoice {
         didSet { UserDefaults.standard.set(engine.rawValue, forKey: Self.engineKey) }
@@ -42,17 +40,14 @@ final class AppModel {
     init() {
         let store = try? SnapshotStore.appDefault()
         self.store = store
+        // An unreadable file is moved aside by the store (never overwritten); the app starts empty.
         var snapshot = Snapshot()
-        switch store?.load() {
-        case .loaded(let s)?: snapshot = s
-        case .unreadable(let url)?: unreadableFile = url
-        case .empty?, nil: break
-        }
+        if case .loaded(let s)? = store?.load() { snapshot = s }
         session = Session(snapshot)
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         interpreter = Interpreter(transport: URLSessionTransport(), config: InterpreterConfig(language: language))
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
-        hasKey = keychain.read() != nil
+        hasKey = Keychain().read() != nil
         watcher = NetworkWatcher { [weak self] in
             Task { @MainActor in self?.send(.retryHeld) }
         }
@@ -151,7 +146,7 @@ final class AppModel {
         activeEngine = engine
         typing = engine is TypedEngine
         listenTask = Task {
-            do {
+            do throws(SpeechFailure) {
                 let stream = try await engine.start()
                 if !initial.isEmpty, let typed = engine as? TypedEngine { await typed.type(initial) }
                 for await update in stream {
@@ -161,7 +156,7 @@ final class AppModel {
                     }
                 }
             } catch {
-                // Typed throws: `error` is a SpeechFailure. The stage stays open for typing.
+                // `error` is a SpeechFailure (typed throws). The stage stays open for typing.
                 self.speechProblem = error
                 self.activeEngine = nil
                 self.switchToTyping()

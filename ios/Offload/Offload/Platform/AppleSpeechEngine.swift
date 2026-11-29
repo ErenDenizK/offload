@@ -64,6 +64,9 @@ actor AppleSpeechEngine: SpeechEngine {
             speechModule = t
         }
 
+        // UNVERIFIED: https://developer.apple.com/documentation/speech/assetinventory/assetinstallationrequest(supporting:)
+        // The calls are confirmed; not confirmed is whether the module types are Sendable, which Swift 6
+        // needs to pass them from this actor to these nonisolated async calls (here and below).
         do {
             if let request = try await AssetInventory.assetInstallationRequest(supporting: [speechModule]) {
                 try await request.downloadAndInstall()
