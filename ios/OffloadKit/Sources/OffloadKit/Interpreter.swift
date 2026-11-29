@@ -1,0 +1,242 @@
+import Foundation
+import OffloadCore
+
+/// Every way one call can fail, each with one calm state the UI shows. Nothing here is "an error"
+/// to the user: the words are either held for later or stay on the stage.
+public enum InterpretFailure: Error, Hashable, Sendable {
+    /// No key entered yet.
+    case noKey
+    /// No network, or the host could not be reached.
+    case offline
+    /// The request or the server ran out of time.
+    case timeout
+    /// 401 / 403: the key was not accepted.
+    case keyRejected
+    /// 402, or a spend limit / spend cap reached.
+    case spendLimit
+    /// 429.
+    case rateLimited(retryAfter: TimeInterval?)
+    /// 529.
+    case overloaded
+    /// 500 and above (except 529), and errors that carry no status.
+    case server(status: Int)
+    /// Any other 4xx: the request itself was wrong (a bug on our side).
+    case badRequest(status: Int, type: String?)
+    /// `stop_reason: "refusal"`.
+    case refusal
+    /// `stop_reason: "max_tokens"`: the answer was cut off.
+    case truncated
+    /// The answer could not be read as operations.
+    case malformed(String)
+
+    public enum Policy: Hashable, Sendable {
+        /// Keep the transcript in the offline queue and place it later.
+        case hold
+        /// Keep the words on the stage so he can say it again or edit it.
+        case keepOnStage
+    }
+
+    public var policy: Policy {
+        switch self {
+        case .noKey, .offline, .timeout, .keyRejected, .spendLimit, .rateLimited, .overloaded, .server: return .hold
+        case .badRequest, .refusal, .truncated, .malformed: return .keepOnStage
+        }
+    }
+}
+
+/// What a successful call understood: operations (with `say` and `unclear` among them) and the
+/// ops that failed to decode, which are skipped.
+public struct Understanding: Hashable, Sendable {
+    public var ops: [Op]
+    public var rejected: [Int: DecodeError]
+    public var requestID: String?
+
+    public var say: String? {
+        for op in ops { if case .say(let s) = op.action { return s } }
+        return nil
+    }
+}
+
+public struct InterpretResult: Hashable, Sendable {
+    public var outcome: Result<Understanding, InterpretFailure>
+    /// Billed tokens, when an answer came back (also for a refusal or a cut-off answer).
+    public var usage: Usage?
+
+    public init(_ outcome: Result<Understanding, InterpretFailure>, usage: Usage? = nil) {
+        self.outcome = outcome
+        self.usage = usage
+    }
+}
+
+public enum KeyCheck: Hashable, Sendable {
+    case valid
+    case failed(InterpretFailure)
+}
+
+public struct InterpreterConfig: Hashable, Sendable {
+    public var baseURL = URL(string: "https://api.anthropic.com")!
+    public var model = "claude-haiku-5-5"
+    /// The API version header (platform.claude.com/docs, read 2026-11-29).
+    public var apiVersion = "2026-10-21"
+    /// Thinking is on by default on Haiku 5.5 and counts toward this cap; low effort keeps it short.
+    public var maxTokens = 4096
+    public var effort = "low"
+    public var timeout: TimeInterval = 25
+
+    public init() {}
+}
+
+/// Builds the Messages API request, sends it through an injected transport and maps every answer to
+/// operations or a typed failure. The key is passed in per call and never logged or stored here.
+public struct Interpreter: Sendable {
+    public var config: InterpreterConfig
+    let transport: any Transport
+
+    public init(transport: any Transport, config: InterpreterConfig = .init()) {
+        self.transport = transport
+        self.config = config
+    }
+
+    public func interpret(_ transcript: String, state: OffloadState, now: Now, key: String?) async -> InterpretResult {
+        guard let key, !key.isEmpty else { return InterpretResult(.failure(.noKey)) }
+        let request = Self.request(transcript: transcript, state: state, now: now, key: key, config: config)
+        do {
+            return Self.parse(try await transport.send(request))
+        } catch {
+            return InterpretResult(.failure(Self.map(error)))
+        }
+    }
+
+    /// "Sına": one tiny call that costs no tokens (GET /v1/models/{model}).
+    public func check(key: String) async -> KeyCheck {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .failed(.noKey) }
+        let request = HTTPRequest(url: config.baseURL.appendingPathComponent("v1/models/\(config.model)"), method: "GET",
+                                  headers: Self.headers(key: trimmed, config: config), body: nil, timeout: 15)
+        do {
+            let r = try await transport.send(request)
+            if (200..<300).contains(r.status) { return .valid }
+            return .failed(Self.failure(status: r.status, headers: r.headers, body: r.body))
+        } catch {
+            return .failed(Self.map(error))
+        }
+    }
+
+    // MARK: - Request (pure)
+
+    static func headers(key: String, config: InterpreterConfig) -> [String: String] {
+        ["x-api-key": key, "anthropic-version": config.apiVersion, "content-type": "application/json"]
+    }
+
+    public static func body(transcript: String, state: OffloadState, now: Now, config: InterpreterConfig = .init()) -> JSONValue {
+        .object([
+            "model": .string(config.model),
+            "max_tokens": .number(Double(config.maxTokens)),
+            "system": .array([.object([
+                "type": .string("text"),
+                "text": .string(Prompt.system),
+                "cache_control": .object(["type": .string("ephemeral")]),
+            ])]),
+            "messages": .array([.object([
+                "role": .string("user"),
+                "content": .string(Prompt.userMessage(transcript: transcript, state: state, now: now)),
+            ])]),
+            "output_config": .object([
+                "effort": .string(config.effort),
+                "format": .object(["type": .string("json_schema"), "schema": OperationsSchema.wire]),
+            ]),
+        ])
+    }
+
+    public static func request(transcript: String, state: OffloadState, now: Now, key: String, config: InterpreterConfig = .init()) -> HTTPRequest {
+        HTTPRequest(url: config.baseURL.appendingPathComponent("v1/messages"), method: "POST",
+                    headers: headers(key: key, config: config),
+                    body: encode(body(transcript: transcript, state: state, now: now, config: config)),
+                    timeout: config.timeout)
+    }
+
+    /// Sorted keys, so the same input always gives the same bytes (snapshot tests, prompt caching).
+    public static func encode(_ v: JSONValue) -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return (try? e.encode(v)) ?? Data()
+    }
+
+    // MARK: - Response (pure)
+
+    public static func parse(_ r: HTTPResponse) -> InterpretResult {
+        guard (200..<300).contains(r.status) else {
+            return InterpretResult(.failure(failure(status: r.status, headers: r.headers, body: r.body)))
+        }
+        guard case .object(let root)? = JSONValue.parse(r.body) else {
+            return InterpretResult(.failure(.malformed("response is not a JSON object")))
+        }
+        let usage = Usage.from(root["usage"])
+        let stop: String? = { if case .string(let s)? = root["stop_reason"] { return s } else { return nil } }()
+        switch stop {
+        case "refusal": return InterpretResult(.failure(.refusal), usage: usage)
+        case "max_tokens": return InterpretResult(.failure(.truncated), usage: usage)
+        default: break
+        }
+        // Thinking blocks may come first: read the first text block, by type, not by position.
+        guard case .array(let blocks)? = root["content"],
+              let text = blocks.lazy.compactMap({ b -> String? in
+                  if case .object(let o) = b, o["type"] == .string("text"), case .string(let t)? = o["text"] { return t }
+                  return nil
+              }).first else {
+            return InterpretResult(.failure(.malformed("no text block")), usage: usage)
+        }
+        let batch: DecodedBatch
+        do {
+            batch = try OpDecoder.decode(normalized(Data(text.utf8)))
+        } catch {
+            return InterpretResult(.failure(.malformed("envelope: \(error)")), usage: usage)
+        }
+        if batch.ops.isEmpty, !batch.rejected.isEmpty {
+            return InterpretResult(.failure(.malformed("every op rejected")), usage: usage)
+        }
+        let id: String? = r.headers["request-id"]
+        return InterpretResult(.success(Understanding(ops: batch.ops, rejected: batch.rejected, requestID: id)), usage: usage)
+    }
+
+    /// The schema allows null on a few fields (it is flat, shared by all ops). Outside `edit` a null
+    /// means "not said", so it is dropped before the strict decoder sees it; in `edit` it still clears.
+    static func normalized(_ data: Data) -> Data {
+        guard case .object(var root)? = JSONValue.parse(data), case .array(let ops)? = root["ops"] else { return data }
+        root["ops"] = .array(ops.map { op in
+            guard case .object(var o) = op, o["op"] != .string("edit") else { return op }
+            for (k, v) in o where v == .null { o[k] = nil }
+            return .object(o)
+        })
+        return encode(.object(root))
+    }
+
+    static func failure(status: Int, headers: [String: String], body: Data) -> InterpretFailure {
+        var type: String?, code: String?
+        if case .object(let root)? = JSONValue.parse(body), case .object(let e)? = root["error"] {
+            if case .string(let t)? = e["type"] { type = t }
+            if case .object(let d)? = e["details"], case .string(let c)? = d["error_code"] { code = c }
+        }
+        if type == "timeout_error" { return .timeout }
+        switch status {
+        case 401, 403: return .keyRejected
+        case 402: return .spendLimit
+        case 429:
+            if code == "enforced_spend_limit_reached" { return .spendLimit }
+            return .rateLimited(retryAfter: headers["retry-after"].flatMap(TimeInterval.init))
+        case 529: return .overloaded
+        case 504: return .timeout
+        case 500...: return .server(status: status)
+        default: return .badRequest(status: status, type: type)
+        }
+    }
+
+    static func map(_ error: Error) -> InterpretFailure {
+        switch error as? TransportError {
+        case .offline?: return .offline
+        case .timeout?: return .timeout
+        case .cancelled?: return .offline
+        case .other?, nil: return .offline
+        }
+    }
+}

@@ -887,3 +887,14 @@ Verbatim: "Tamamdır taramalar bitsin, yazılması gerekenler yazılsın, ben ke
 |---|---|---|---|
 | T31-01 | Let the sweeps finish; write what must be written | In progress | QA3; core pass 10; PLAN part A |
 | T31-02 | He will install it on his own phone and test; everything ready, fully finished | In progress | ios/Offload slice (opus af404018d9d67d0e2); honest limit told in chat: no Xcode here, first build is on his Mac |
+
+## T32 — typed message 32 (2026-11-29)
+Verbatim: "onun için local bir oturum açarım sen yönetirsin, bir de animasyonlar ve kesintisiz olsun dönem projesi çizgiler günler büyütme küçültme pop-up hepsi / bir de teslimlerde alttaki bgn paz bunlar da slider olarak adaptif dinamik bir şekilde kaydırılsın ayrıca corner radius problemi mi var acaba / ayrıca gözler hala kapalı ve yazı üstte başlıyor bunlar hep ben eski build gördüğüm için mi iskelette / bir de farklı dil desteği ve apple'ın isteyebileceği birtakım standartları yapalım zorunlu değilse erişilebilirliğe gerek yok"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T32-01 | He will open a local session on his Mac for the build; the lead directs it | Planned | when ios slice is ready: ListAgents → SendMessage to that session |
+| T32-02 | All animations seamless: Dönem projesi, lines, days, growing/shrinking, pops | In progress | QA3 → core pass 10 |
+| T32-03 | The day bar under Teslimler (Bgn Paz…) should itself slide, adaptive and dynamic; maybe a corner radius problem there | In progress | core pass 10 |
+| T32-04 | Eyes still closed and the text starts at the top: is he seeing an old build | Answered | chat: eyes = real bug (moods think/sleep/offline hold the eye at 40–60%, core.js MOODS); header default is 29% in v12; pass 10 adds a visible build stamp |
+| T32-05 | Language support and the standards Apple requires; accessibility only if mandatory | In progress | ios slice addendum (String Catalog tr+en, privacy manifest, purpose strings) |

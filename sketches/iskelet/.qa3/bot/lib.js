@@ -5,6 +5,7 @@ const INIT=`(()=>{
  window.__raf={n:0,on:false};
  const oRaf=window.requestAnimationFrame.bind(window);
  window.requestAnimationFrame=cb=>oRaf(t=>{window.__raf.n++;cb(t)});
+ window.__lt=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt.push([Math.round(e.startTime),Math.round(e.duration)])}).observe({entryTypes:['longtask']})}catch(e){}
  window.__cv={set:0,clr:0,gl:0};
  for(const k of ['width','height']){const d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,k);
   Object.defineProperty(HTMLCanvasElement.prototype,k,{get:d.get,set(v){window.__cv.set++;window.__cv.last=performance.now();return d.set.call(this,v)},configurable:true});}

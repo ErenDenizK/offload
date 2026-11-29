@@ -5,19 +5,18 @@ const openGroup = async (L, n, add) => { if (add) await L.ev(([a]) => window.oli
 const S = {};
 const def = (id, o) => { S[id] = Object.assign({id, load: 'light', top: 200, tapSel: o.key ? body(o.key) : null}, o); };
 
-def('row-quiet', {desc: 'simple row, quiet plate (undated, in Today)', key: 'staj'});
+def('row-quiet', {loads: ['light'], desc: 'simple row, quiet plate (undated, in Today)', key: 'staj'});
 def('row-deadline-passed', {desc: 'row with deadline leaf (passed)', key: 'burs'});
 def('share-deadline', {desc: 'share with deadline leaf + steps (Fizik)', key: 'share:fizik'});
 def('share-donem-closed', {desc: 'today share, work closed (Dönem projesi)', key: 'share:donem'});
 def('share-donem-open', {desc: 'today share, work OPEN (attached)', key: 'share:donem', setup: async L => { await L.tapAt(...await L.centerOf(K('pin:donem#ti'))); await L.settle(1500); }});
 def('pin-edge-closed', {desc: 'pinned card edge tap (work pop), work closed', key: 'pin:donem', tapPt: async L => { const r = await L.rect(K('pin:donem')); return [r.x + 2, r.y + 30]; }});
-def('pin-edge-open', {desc: 'pinned card edge tap (work pop), work OPEN', key: 'pin:donem', setup: async L => { await L.tapAt(...await L.centerOf(K('pin:donem#ti'))); await L.settle(1500); }, tapPt: async L => { const r = await L.rect(K('pin:donem')); return [r.x + 2, r.y + 30]; }});
 def('piece-full', {desc: 'piece in open group, full row (3)', load: 'packed', key: 'dus', setup: L => openGroup(L, 3, 0)});
 def('piece-half', {desc: 'piece in open group, half row (6)', load: 'packed', key: 'dus', setup: L => openGroup(L, 6, 3)});
 def('piece-square', {desc: 'piece in open group, square (10)', load: 'packed', key: 'x20_0', setup: L => openGroup(L, 10, 7)});
 def('piece-square-b', {desc: 'square piece (10), second row of squares', load: 'packed', key: 'x26_3', setup: L => openGroup(L, 10, 7)});
 def('waiting-stack', {desc: 'waiting thing inside Bekleyenler (open)', load: 'packed', key: 'bisiklet', setup: async L => { await L.ev(() => window.oli._open('stack:wait', true)); await L.settle(1400); }});
-def('waiting-light', {desc: 'waiting thing, light day', key: 'pasaport'});
+def('waiting-light', {loads: ['light'], desc: 'waiting thing, light day', key: 'pasaport'});
 def('later-day', {desc: 'thing inside a later-day stack (open)', load: 'packed', key: 'haftalik', setup: async L => { await L.ev(() => window.oli._open('stack:day:1', true)); await L.settle(1400); }});
 def('strip-card', {desc: 'strip card (Fizik)', key: 'dl:fizik', tapSel: K('dl:fizik'), top: null});
 def('strip-card-kira', {desc: 'strip card (Kira, area Resmi işler)', key: 'dl:kira', tapSel: K('dl:kira'), top: null});

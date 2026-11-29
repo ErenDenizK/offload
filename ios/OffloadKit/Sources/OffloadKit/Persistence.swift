@@ -1,0 +1,69 @@
+import Foundation
+
+/// The core's state, the offline queue and the usage log in one JSON file, written atomically.
+/// Chosen over SwiftData for the slice: plain Foundation, so it is tested here on Linux, and the
+/// core's types are already `Codable` (decision log §45).
+public struct SnapshotStore: Sendable {
+    public let url: URL
+
+    public init(url: URL) {
+        self.url = url
+    }
+
+    /// `Application Support/Offload/snapshot.json` in the app's container.
+    public static func appDefault() throws -> SnapshotStore {
+        let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        return SnapshotStore(url: base.appendingPathComponent("Offload", isDirectory: true).appendingPathComponent("snapshot.json"))
+    }
+
+    public enum LoadResult: Sendable {
+        case empty
+        case loaded(Snapshot)
+        /// The file exists but cannot be read; it is kept aside, never overwritten silently.
+        case unreadable(keptAt: URL)
+    }
+
+    public func load() -> LoadResult {
+        guard let data = try? Data(contentsOf: url) else { return .empty }
+        do {
+            return .loaded(try JSONDecoder.offload.decode(Snapshot.self, from: data))
+        } catch {
+            let aside = url.deletingLastPathComponent().appendingPathComponent("snapshot-unreadable-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: url, to: aside)
+            return .unreadable(keptAt: aside)
+        }
+    }
+
+    public func save(_ snapshot: Snapshot) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let data = try JSONEncoder.offload.encode(snapshot)
+        #if os(iOS)
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        #else
+        try data.write(to: url, options: [.atomic])
+        #endif
+    }
+
+    /// "Bütün verileri sil": the whole folder goes.
+    public func erase() throws {
+        let dir = url.deletingLastPathComponent()
+        if FileManager.default.fileExists(atPath: dir.path) { try FileManager.default.removeItem(at: dir) }
+    }
+}
+
+extension JSONEncoder {
+    static var offload: JSONEncoder {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys]
+        e.dateEncodingStrategy = .iso8601
+        return e
+    }
+}
+
+extension JSONDecoder {
+    static var offload: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }
+}

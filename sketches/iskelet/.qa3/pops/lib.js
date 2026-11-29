@@ -1,7 +1,7 @@
 // QA3 pop harness: deterministic virtual frames (playwright clock, 16 ms per frame) + per-frame style sampler + pixel sampler.
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const HERE = __dirname, FILE = path.join(HERE, 'snapshot.html');
+const HERE = __dirname, FILE = path.join(HERE, '..', 'snapshot.html'), SHOTS = path.join(HERE, '..', 'shots', 'pops'), RES = path.join(HERE, '..', 'results', 'pops');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FRAME = 16;
 
@@ -38,9 +38,12 @@ const SAMPLER = `(() => {
     if (head) f.kids = [...head.querySelectorAll('*')].filter(e => !e.closest('svg') || e.tagName === 'svg').slice(0, 14).map(e => { const r = rec(e, rr); return [e.className && e.className.toString ? e.className.toString().split(' ')[0] || e.tagName : e.tagName].concat(r.slice(0, 5), [r[9], r[10]]); });
     // text colour of head title (non-interned numeric)
     // z-order hits
-    const card = q('.o-pop .o-pop-card');
-    if (card) { const b = card.getBoundingClientRect(); const pts = [[.5, .5], [.15, .5], [.85, .5]]; f.hits = pts.map(([a, c]) => { const x = b.left + b.width * a, y = b.top + b.height * c; const e = document.elementFromPoint(x, y); return layer(e); }); }
-    f.menuHits = [...R.querySelectorAll('.o-pop .o-menu-part,.o-pop .o-menu-head,.o-pop .o-menu-or')].map(p => { const b = p.getBoundingClientRect(); if (b.width < 4 || b.height < 4) return null; const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); const vis = eop(p, R); return {t: (p.textContent || '').trim().slice(0, 14), l: layer(e), ok: !!(e && p.contains(e)), op: +vis.toFixed(2), y: b.top - rr.top, h: b.height}; });
+    const card = q('.o-pop .o-pop-card'), popEl = q('.o-pop');
+    f.pe = popEl ? getComputedStyle(popEl).pointerEvents : 'none';
+    f.botBehind = R.dataset.botBehind != null; f.z = {pop: popEl ? getComputedStyle(popEl).zIndex : null, scrim: getComputedStyle(q('.o-scrim')).zIndex};
+    if (card && f.pe !== 'none') { const b = card.getBoundingClientRect(); const m = /inset\\(0px 0px ([\\d.]+)px/.exec(getComputedStyle(card).clipPath || ''); const vh = m ? Math.max(0, b.height - parseFloat(m[1])) : b.height; const pts = [[.5, .5], [.15, .5], [.85, .5]]; f.hits = pts.map(([a, c]) => { const x = b.left + b.width * a, y = b.top + vh * c; const e = document.elementFromPoint(x, y); return layer(e); }); }
+    const mrect = q('.o-pop .o-menu') ? q('.o-pop .o-menu').getBoundingClientRect() : null;
+    f.menuHits = f.pe === 'none' ? [] : [...R.querySelectorAll('.o-pop .o-menu-part,.o-pop .o-menu-head,.o-pop .o-menu-or')].map(p => { const b = p.getBoundingClientRect(); if (b.width < 4 || b.height < 4) return null; if (mrect && p.classList.contains('o-menu-or') === false && (b.bottom > mrect.bottom + 1)) return null; const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); const vis = eop(p, R); return {t: (p.textContent || '').trim().slice(0, 14), l: layer(e), ok: !!(e && p.contains(e)), op: +vis.toFixed(2), y: b.top - rr.top, h: b.height}; });
     return f;
   };
   // DOM state diff helpers
@@ -93,7 +96,7 @@ async function launch(o = {}) {
   // CSS transitions and WAAPI run on the wall clock: match their rate to the virtual frames (virtual ms per real ms)
   L.calib = async (withShot) => { const t = Date.now(); for (let i = 0; i < 4; i++) { await L.step(1, L.pace); await L.sampleOnce({}); if (withShot) await page.screenshot(); } const m = (Date.now() - t) / 4; await L.rate(Math.min(1, FRAME / m)); L.msPerFrame = m; return m; };
   L.rate = async r => { if (!L.cdp) { L.cdp = await ctx.newCDPSession(page); await L.cdp.send('Animation.enable'); } await L.cdp.send('Animation.setPlaybackRate', {playbackRate: r}); L.curRate = r; };
-  L.shot = async (name, clip) => { const buf = await page.screenshot(clip ? {clip} : {}); if (name) fs.writeFileSync(path.join(HERE, 'shots', name + '.png'), buf); return buf; };
+  L.shot = async (name, clip) => { const buf = await page.screenshot(clip ? {clip} : {}); if (name) fs.writeFileSync(path.join(SHOTS, name + '.png'), buf); return buf; };
   return L;
 }
-module.exports = {launch, decodePNG, sleep, FRAME, HERE};
+module.exports = {launch, decodePNG, sleep, FRAME, HERE, SHOTS, RES};
