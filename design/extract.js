@@ -329,6 +329,48 @@ function copyStrings() {
     sleepAfterS: 300, tourPerThingS: 0.8, tourMaxThings: 5, placedGlowS: 4.2
   };
 
+  /* ---------- the light's fixed numbers, parsed from its own shaders and uniforms (kil.js) and the engine (core.js) ---------- */
+  const LG = THEME.background.passes.light, CG = THEME.background.passes.composite, UNI = KIL.slice(KIL.indexOf('uniforms(st, u) {'));
+  const v2 = (src, re) => num(src, re);
+  const uniformsOf = src => [...src.matchAll(/uniform (?:float|vec2|vec3|vec4|sampler2D) ([^;]+);/g)].flatMap(m => m[1].split(',').map(x => x.trim()));
+  const [speed, offset] = num(UNI, /uT: st\.time \* ([.\d]+) \+ ([.\d]+)/), [uSw] = num(UNI, /uSw: ([.\d]+)/), [uSc] = num(UNI, /uSc: ([.\d]+)/);
+  const shader = {
+    uniforms: {light: uniformsOf(LG), composite: uniformsOf(CG)},
+    // the time the light runs on: uT = time × speed + offset in the light pass, time itself in the composite
+    time: {speed, offset, compositeSpeed: /uT: st\.time, uMat/.test(UNI) ? 1 : null, maxFrameS: num(CORE, /dt = I\.last \? Math\.min\(([.\d]+), t - I\.last\)/)[0],
+      thinkSlow: num(CORE, /const tk = \(1 - ([.\d]+) \* st\.think\)/)[0], night: num(CORE, /\(u\.night \? ([.\d]+) : 1\)/)[0], calm: num(CORE, /\(u\.calm \? ([.\d]+) : 1\);/)[0],
+      easeS: num(CORE, /st\.timeK \+= \(tk - st\.timeK\) \* Math\.min\(1, dt \/ ([.\d]+)\)/)[0], listenSmoothS: num(CORE, /st\.listen \+= \(st\.listenT - st\.listen\) \* Math\.min\(1, dt \/ ([.\d]+)\)/)[0],
+      thinkSmoothS: num(CORE, /st\.think \+= \(st\.thinkT - st\.think\) \* Math\.min\(1, dt \/ ([.\d]+)\)/)[0], sceneSmoothS: num(CORE, /k4 = still \? 1 : Math\.min\(1, dt \/ ([.\d]+)\)/)[0],
+      calmAfterS: num(CORE, /Math\.max\(I\.lastTouch \|\| 0, I\.lastEvent \|\| 0\) > (\d+)/)[0] / 1000,
+      rule: 'per frame: timeK += (target − timeK) × min(1, dt / easeS), target = (1 − thinkSlow × think) × (night ? night : 1) × (calm ? calm : 1); time += dt × timeK; dt ≤ maxFrameS',
+      at: `core.js:${lineOf(CORE, 'const tk = (1 - .92 * st.think)')}`},
+    swell: uSw, scale: uSc,
+    // listening lifts the swell and the light a little; thinking calms the waves and gathers one broad pool
+    listen: {swell: v2(LG, /\(1\. \+ ([.\d]+) \* uListen\) \* \(1\. - /)[0], light: v2(LG, /\(1\. \+ ([.\d]+) \* uListen\);/)[0]},
+    think: {swell: v2(LG, /\(1\. - ([.\d]+) \* uThink\) \* local/)[0], light: v2(LG, /L \* \(1\. - ([.\d]+) \* uThink\)/)[0], pool: v2(LG, /\+ vec2\(([.\d]+), ([.\d]+)\) \* uThink/),
+      poolCenter: v2(LG, /dd = \(p - vec2\(([.\d]+), ([.\d]+)\)\)/), poolRadius: v2(LG, /dd = \(p - vec2\([.\d]+, [.\d]+\)\) \/ vec2\(([.\d]+), ([.\d]+)\)/)},
+    // a thing settling: the light gathers where it happened, then calms (uSet = x, y in design units, age s; age < 0: none)
+    settle: {rise: v2(LG, /smoothstep\(0\., ([.\d]+), age\)/)[0], decay: v2(LG, /\/ ([.\d]+)\);\s*vec2 d = /)[0], radius: v2(LG, /\/ \(([.\d]+) \+ age \* [.\d]+\)/)[0], growth: v2(LG, /\+ age \* ([.\d]+)\)/)[0],
+      gain: v2(LG, /return 1\. \+ ([.\d]+) \* env/)[0], kinds: Object.entries(runtime.IMP_KIND).filter(([, k]) => k >= 1 && k <= 4).map(([n]) => n).sort(), lifeS: source.lightTime.impulseLifeS},
+    // the caustic's second channel: the same waves, refracted a little less far and a little longer (the cool glow)
+    dispersion: {shift: v2(LG, /swell\(p - g0 \* ([.\d]+), t, sc \* [.\d]+, m \* [.\d]+/)[0], scale: v2(LG, /swell\(p - g0 \* [.\d]+, t, sc \* ([.\d]+)/)[0], amplitude: v2(LG, /sc \* [.\d]+, m \* ([.\d]+), beat/)[0],
+      gains: v2(LG, /vec2 L = vec2\(([.\d]+) \* \(I\.x - 1\.\), ([.\d]+) \* \(I\.y - 1\.\)\)/)},
+    // the light texture's encoding (rg = L × scale + bias) and the composite's decoding
+    encoding: (([a, b]) => ({scale: a, bias: b}))(v2(LG, /clamp\(L \* ([.\d]+) \+ ([.\d]+), 0\., 1\.\)/)),
+    composite: {warmTarget: v2(CG, /mix\(cLight0, vec3\(([.\d]+), ([.\d]+), ([.\d]+)\), uWarm \* [.\d]+\)/), warmMix: v2(CG, /uWarm \* ([.\d]+)\)/)[0],
+      gradient: {midTop: v2(CG, /mix\(cMid, cTop, ([.\d]+)\)/)[0], stops: v2(CG, /smoothstep\(0\., ([.\d]+), ty\)\); b = mix\(b, cMid, smoothstep\(([.\d]+), ([.\d]+), ty\)\); b = mix\(b, cDeep, smoothstep\(([.\d]+), 1\., ty\)\)/)},
+      glowLight: (([x, y, rx, ry]) => ({center: [x, y], radius: [rx, ry], gain: v2(CG, /cLight \* ([.\d]+) \* exp\(-dot\(s1, s1\)\)/)[0]}))(v2(CG, /s1 = \(p - vec2\((-?[.\d]+), (-?[.\d]+)\)\) \/ vec2\(([.\d]+), ([.\d]+)\)/)),
+      glowCool: (([x, y, rx, ry]) => ({center: [x, y], radius: [rx, ry], gain: v2(CG, /cGlow \* ([.\d]+) \* exp\(-dot\(s2, s2\)\)/)[0]}))(v2(CG, /s2 = \(p - vec2\((-?[.\d]+), (-?[.\d]+)\)\) \/ vec2\(([.\d]+), ([.\d]+)\)/)),
+      lightAlpha: v2(CG, /la = clamp\(L\.x \* ([.\d]+), 0\., 1\.\)/)[0], lightOnRoom: v2(CG, /col = b \+ Lc \* \(1\. - b \* ([.\d]+)\); col \*= 1\. \+ tooth/)[0],
+      tooth: (([a, b]) => ({base: a, lit: b}))(v2(CG, /tooth \* \(([.\d]+) \+ ([.\d]+) \* la\)/)),
+      darken: (([from, amount]) => ({from, amount}))(v2(CG, /smoothstep\(([.\d]+), 1\., ty\); col = mix\(col, cDeep, ([.\d]+) \* e/)),
+      dither: 1 / v2(CG, /\(hash\(gl_FragCoord\.xy\) - \.5\) \/ ([.\d]+)\./)[0],
+      tileTexelPx: v2(CG, /texture2D\(uTile, gl_FragCoord\.xy \/ ([.\d]+)\.\)/)[0], defaultMaterial: num(UNI, /uMat: ZEMIN\[o\.zemin\] \|\| (\d)/)[0],
+      scale: {dprCap: num(CORE, /const kk = two \? Math\.min\((\d), D\)/)[0], q3: num(CORE, /\(opts\.quality\(\) >= 3 \? (\d) : [.\d]+\)/)[0], other: num(CORE, /\(opts\.quality\(\) >= 3 \? \d : ([.\d]+)\)/)[0]},
+      note: 'kil (uMat 1): col = b + Lc × (1 − b × lightOnRoom); col ×= 1 + tooth × (base + lit × la); kum and kadife are the other floors (shader)'},
+    at: 'design/reference/assets/light_pass.frag.glsl, composite_pass.frag.glsl; themes/kil.js passes.uniforms'
+  };
+
   /* ---------- assemble ---------- */
   const srgb = s => resolved[s] || null;
   const tokColor = {};
@@ -372,7 +414,7 @@ function copyStrings() {
     background: {src: 'theme+source', passes: {lightRes: THEME.background.passes.lightRes, fpsCap: THEME.background.passes.fps, light: 'design/reference/assets/light_pass.frag.glsl', composite: 'design/reference/assets/composite_pass.frag.glsl'},
       uniforms: {uT: 'time × 1.12 + 14', uSw: 1.12, uSc: 0.95, uMat: {kil: 1, kum: 2, kadife: 5}, uWarm: '0…1 (default 0)', span: '[390, 390 × H / W] (design units: the screen is 390 wide)'},
       colors: {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', light: '#ffbf9e', glow: '#b58ad6'}, tile: {size: 512, file: 'design/reference/assets/surface_tile_512.png', channels: {r: 'clay tooth relief', g: 'fine grain (sand, velvet)', b: 'sand specks', a: 'speck hue (0 warm, 255 cool)'}, sampling: 'nearest, repeat, at device pixels / 512'},
-      quality: source.quality, qualityRules: source.qualityRules, time: source.lightTime, compositeScale: 'min(2, dpr) × (Q3 ? 1 : 0.75)'},
+      quality: source.quality, qualityRules: source.qualityRules, time: source.lightTime, compositeScale: 'min(2, dpr) × (Q3 ? 1 : 0.75)', shader},
     sound: {src: 'runtime', peakDbfs: Object.fromEntries(Object.entries(sounds).map(([k, v]) => [k, v.peakDbfs])), files: Object.keys(sounds).map(n => `design/reference/assets/sound_${n}.wav`),
       rules: {neverWhileMic: true, oneAtATime: true, duckDb: 9, minRepeatMs: 250, jitterPitch: 0.03, jitterDb: 1.5, lateNight: '23–05: −6 dB, held → tick'}},
     haptics: {src: 'runtime', map: runtime.HAPTICS, format: 'i = intensity 0–1, s = sharpness 0–1, at = ms offset; sel = UISelectionFeedbackGenerator',

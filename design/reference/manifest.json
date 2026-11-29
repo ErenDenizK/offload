@@ -5254,6 +5254,20 @@
     }
    },
    "file": "golden/row.done.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     244.234375,
+     1.504
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -7141,13 +7155,13 @@
    },
    "file": "golden/stage.thinking.webp",
    "light": {
-    "listen": 5.938024218133095e-15,
+    "listen": 5.938024218133076e-15,
     "settle": [
      0,
      0,
      -1
     ],
-    "think": 0.741131124943585,
+    "think": 0.7411311249435859,
     "time": 0,
     "uT": 14,
     "uTComposite": 0,

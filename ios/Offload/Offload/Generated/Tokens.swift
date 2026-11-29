@@ -547,6 +547,107 @@ enum Tokens {
         static let whole: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0), Tap(intensity: 0.3, sharpness: 0.25, at: 0.09)]
     }
     enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.9; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -30.4; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
+
+    /// The background light (design_spec §6): the fixed numbers of the two passes (light_pass / composite_pass .frag.glsl,
+    /// kil.js passes.uniforms) and the engine that drives them (core.js makeEngine). Design units: the screen is 390 wide.
+    enum Background {
+        /// uSw: the swell (wave strength).
+        static let swell: Float = 1.12
+        /// uSc: the waves' length scale.
+        static let scale: Float = 0.95
+        /// The light pass runs on uT = time × speed + timeOffset; the composite on time × compositeSpeed.
+        static let speed: Double = 1.12
+        static let timeOffset: Double = 14
+        static let compositeSpeed: Double = 1
+        static func lightT(_ time: Double) -> Float { Float(time * speed + timeOffset) }
+        static func compositeT(_ time: Double) -> Float { Float(time * compositeSpeed) }
+        /// How the light's clock advances (core.js:1329): per frame: timeK += (target − timeK) × min(1, dt / easeS), target = (1 − thinkSlow × think) × (night ? night : 1) × (calm ? calm : 1); time += dt × timeK; dt ≤ maxFrameS.
+        /// Listening and thinking are eased 0/1 inputs; thinking slows the clock to 0.08 ×, calm to 0.6 ×, night to 0.8 ×.
+        enum Time {
+            static let thinkSlow: Double = 0.92, night: Double = 0.8, calm: Double = 0.6
+            /// Seconds: calm after no touch or event; the rate's easing; the listen, think and scene smoothing; the longest frame step.
+            static let calmAfter: Double = 20, rateEase: Double = 0.6, listenSmooth: Double = 0.35, thinkSmooth: Double = 0.6, sceneSmooth: Double = 0.4, maxFrame: Double = 0.1
+            /// The rate the clock eases toward.
+            static func rate(think: Double, night isNight: Bool = false, calm isCalm: Bool = false) -> Double { (1 - thinkSlow * think) * (isNight ? night : 1) * (isCalm ? calm : 1) }
+            /// value eased toward target over `seconds` (the engine's first-order smoothing).
+            static func smooth(_ value: Double, toward target: Double, dt: Double, over seconds: Double) -> Double { value + (target - value) * min(1, dt / seconds) }
+            /// One frame of the clock: the rate eases, then time advances by dt × rate (dt capped at maxFrame).
+            static func step(time: inout Double, rate k: inout Double, dt: Double, think: Double, night isNight: Bool = false, calm isCalm: Bool = false) {
+                let dt = min(maxFrame, max(0, dt)); k = smooth(k, toward: rate(think: think, night: isNight, calm: isCalm), dt: dt, over: rateEase); time += dt * k }
+        }
+        /// Listening lifts the swell and the light a little.
+        enum Listen { static let swell: Float = 0.3; static let light: Float = 0.12 }
+        /// Thinking calms the waves and gathers the light into one broad pool.
+        enum Think { static let swell: Float = 0.5; static let light: Float = 0.55; static let pool = SIMD2<Float>(0.2, 0.06); static let poolCenter = SIMD2<Float>(205, 175); static let poolRadius = SIMD2<Float>(200, 150) }
+        /// A thing settling: the light gathers where it happened (uSet), then calms; no ring.
+        enum Settle { static let rise: Float = 0.9; static let decay: Float = 1.3; static let radius: Float = 150; static let growth: Float = 22; static let gain: Float = 0.9; static let life: Double = 4; static let kinds = ["done", "dropped", "land", "share", "work"] }
+        /// The caustic's second (cool) channel: the same waves, refracted a little less far and a little longer.
+        enum Dispersion { static let shift: Float = 0.9; static let scale: Float = 1.03; static let amplitude: Float = 0.9; static let gains = SIMD2<Float>(0.9, 0.45) }
+        /// The light texture: rg = L × scale + bias (pass 1), L = (rg − bias) / scale (composite).
+        enum Encoding { static let scale: Float = 0.4; static let bias: Float = 0.35 }
+        enum Span { static let width: CGFloat = 390; static let origin = SIMD2<Float>(0, 0); static func span(_ size: CGSize) -> SIMD2<Float> { [390, Float(390 * size.height / size.width)] } }
+        enum Passes {
+            /// Pass 1 renders at points × lightRes (capped by the quality's scale).
+            static let lightRes: CGFloat = 0.5
+            static let fpsCap = 30
+            /// Pass 2: min(2, dpr) × (Q3 ? 1 : 0.75) pixels per point.
+            static func compositeScale(dpr: CGFloat, quality: Int) -> CGFloat { min(2, dpr) * (quality >= 3 ? 1 : 0.75) }
+        }
+        /// The quality ladder (core.js QUALITY): light-pass scale, fps (0: still), impulse slots.
+        struct Quality: Sendable { let scale: CGFloat; let fps: Int; let impulses: Int }
+        static let quality: [Quality] = [Quality(scale: 0, fps: 0, impulses: 0), Quality(scale: 0.5, fps: 30, impulses: 4), Quality(scale: 0.5, fps: 60, impulses: 8), Quality(scale: 0.75, fps: 60, impulses: 8)]
+        /// Down a level when the frame median exceeds downAbove ms, up after upAfter s below upBelow ms, steps ≥ minStep s apart.
+        enum QualityRules { static let start = 2; static let downAbove: Double = 18; static let upBelow: Double = 12; static let upAfter: Double = 10; static let minStep: Double = 3; static let sampleFrames = 60 }
+        /// The room's colours (cTop, cMid, cDeep; cLight0 the light, cGlow the cool glow).
+        enum Colors {
+            static let top = RGBA(92, 54, 81, 1)  // #5c3651
+            static let mid = RGBA(43, 30, 44, 1)  // #2b1e2c
+            static let deep = RGBA(15, 10, 17, 1)  // #0f0a11
+            static let light = RGBA(255, 191, 158, 1)  // #ffbf9e
+            static let glow = RGBA(181, 138, 214, 1)  // #b58ad6
+        }
+        /// Pass 2: the room gradient, two soft glows, the light on the floor, the clay tooth, the downward darkening, dither.
+        enum Composite {
+            static let material: [String: Float] = ["kadife": 5, "kil": 1, "kum": 2]
+            static let defaultMaterial: Float = 1
+            static let warmDefault: Float = 0
+            static let warmTarget = SIMD3<Float>(1, 0.78, 0.56)
+            static let warmMix: Float = 0.45
+            static let gradientMidTop: Float = 0.35
+            /// The room gradient: top → mix(mid, top, gradientMidTop) over smoothstep(0, s0), → mid over (s1, s2), → deep over (s3, 1) of the height.
+            static let gradientStops: [Float] = [0.3, 0.3, 0.6, 0.6]
+            static let glowLightCenter = SIMD2<Float>(270, -40); static let glowLightRadius = SIMD2<Float>(330, 250); static let glowLightGain: Float = 0.13
+            static let glowCoolCenter = SIMD2<Float>(40, 240); static let glowCoolRadius = SIMD2<Float>(280, 230); static let glowCoolGain: Float = 0.07
+            static let lightAlpha: Float = 1.6
+            static let lightOnRoom: Float = 0.6
+            static let toothBase: Float = 0.14; static let toothLit: Float = 0.07
+            static let darkenFrom: Float = 0.26; static let darkenAmount: Float = 0.62
+            static let dither: Float = 1 / 255
+        }
+        /// The surface tile (design/reference/assets/surface_tile_512.png): a: speck hue (0 warm, 255 cool); b: sand specks; g: fine grain (sand, velvet); r: clay tooth relief.
+        enum Tile { static let name = "surface_tile_512"; static let size = 512; static let texelPx: CGFloat = 512; static let sampling = "nearest, repeat, at device pixels / 512" }
+        /// What feeds each uniform of the GLSL (design/completeness.py checks it against the shaders).
+        static let uniformSource: [String: String] = [
+            "cDeep": "Colors.deep",
+            "cGlow": "Colors.glow",
+            "cLight0": "Colors.light",
+            "cMid": "Colors.mid",
+            "cTop": "Colors.top",
+            "uL": "Encoding",  // pass 1 output (rg = L × Encoding.scale + Encoding.bias)
+            "uListen": "Listen",  // listening 0/1, eased over Time.listenSmooth
+            "uMat": "Composite.material",
+            "uOrig": "Span.origin",  // design units, (0, 0)
+            "uRes": "Passes.lightRes",  // light pass: points × Passes.lightRes; composite: drawable px (Passes.compositeScale)
+            "uSc": "scale",
+            "uSet": "Settle",  // the last settle impulse (x, y design units, age s; age < 0: none), Settle.kinds
+            "uSpan": "Span.span",  // (390, 390 × h / w) design units
+            "uSw": "swell",  // Listen.swell, Think.swell scale it in the shader
+            "uT": "lightT",  // light pass lightT(time); composite compositeT(time)
+            "uThink": "Think",  // thinking 0/1, eased over Time.thinkSmooth
+            "uTile": "Tile",  // Tile.name, nearest, repeat, at device px / Tile.texelPx
+            "uWarm": "Composite.warmDefault",
+        ]
+    }
 }
 
 /// An sRGB colour with straight alpha, as the prototype resolves it, plus CSS color-mix in OKLab.

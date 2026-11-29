@@ -11,7 +11,7 @@
   },
   {
    "tr": "%@ gün",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "%@ için tutuyorum.",
@@ -275,7 +275,7 @@
   },
   {
    "tr": "Dün %@ şey kapandı",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Fizik I",
@@ -599,7 +599,7 @@
   },
   {
    "tr": "geçti",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "gün",
@@ -791,7 +791,7 @@
   },
   {
    "tr": "Önümüzde",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "çarşamba",
