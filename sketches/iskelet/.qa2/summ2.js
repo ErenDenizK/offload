@@ -1,0 +1,22 @@
+const fs = require('fs'); const rows = [];
+for (const f of fs.readdirSync('results2').filter(f => f.endsWith('.jsonl'))) for (const l of fs.readFileSync('results2/' + f, 'utf8').split('\n')) if (l.trim()) { const r = JSON.parse(l); if (r.crash) continue; if (r.error) { console.log('ERROR row', JSON.stringify(r.spec), r.error); continue; } if (r.spec.motion === 'stage' && r.name !== 'stage' && r.name !== 'scroll' && r.name !== 'reduced') continue; rows.push(r); }
+rows.forEach(r => { r.spikes = r.spikes.filter(s => Math.abs(s.d * 16.7 / Math.max(s.rawDt, 1)) > 40 && s.rawDt <= 21); if (r.name === 'reduced') r.spikesReduced = r.spikes; });
+console.log('valid trials', rows.length);
+const lab = r => `${r.name}/${r.w}${r.spec.tag ? '/' + r.spec.tag : ''} ${r.spec.motion} ${r.spec.dir} @${r.spec.pct}`;
+const by = (k, f) => { const o = {}; rows.forEach(r => { const v = f(r); if (v) (o[k(r)] = o[k(r)] || []).push([r, v]); }); return o; };
+const show = (title, o, n = 3) => { console.log('\n### ' + title); for (const [k, v] of Object.entries(o)) console.log(`- ${k}: ${v.length} trials; e.g. ` + v.slice(0, n).map(([r, x]) => lab(r) + ' ' + (typeof x === 'string' ? x : '')).join(' | ')); };
+show('spikes by motion', by(r => r.spec.motion, r => r.spikes.length ? r.spikes.length + ' spikes: ' + r.spikes.slice(0, 2).map(s => `${s.id}.${s.axis} ${s.d}px@${s.at}ms`).join(';') : null));
+show('spike ids', (() => { const o = {}; rows.forEach(r => r.spikes.forEach(s => { const k = r.spec.motion + ' ' + s.id.replace(/~\d+/, '') + '.' + s.axis; (o[k] = o[k] || []).push([r, `${s.d}px@${s.at}`]); })); return o; })(), 2);
+show('flicker', (() => { const o = {}; rows.forEach(r => r.flicker.forEach(s => { const k = r.spec.motion + ' ' + s.id.replace(/~\d+/, '') + ' ' + s.pattern; (o[k] = o[k] || []).push([r, '']); })); return o; })(), 2);
+show('overlaps', (() => { const o = {}; rows.forEach(r => r.overlaps.forEach(s => { const k = r.spec.motion + ' ' + s.pair; (o[k] = o[k] || []).push([r, `${s.from}-${s.to}ms f${s.maxFrac}`]); })); return o; })(), 2);
+show('overflow', (() => { const o = {}; rows.forEach(r => r.overflow.forEach(s => { const k = r.spec.motion + ' ' + s.id; (o[k] = o[k] || []).push([r, `max${s.max}`]); })); return o; })(), 2);
+show('pageoverflow', by(r => r.spec.motion, r => r.pageOverflow && (r.pageOverflow.doc > 0 || r.pageOverflow.home > 0 || r.pageOverflow.flow > 0) ? JSON.stringify(r.pageOverflow) : null));
+show('state mismatch', by(r => r.spec.motion + ' ' + r.spec.dir + ' @' + r.spec.pct, r => r.expect !== r.got ? `exp${r.expect} got${r.got} taps ${r.taps.map(t => t.hit + '@' + t.real).join(',')}` : null));
+show('anims left', by(r => r.spec.motion, r => r.anims.length ? r.anims.join(';') : null));
+show('leftover inline', by(r => r.spec.motion, r => { const l = r.left.filter(x => !/^(shape|o-day|o-dl-card|o-mark|o-bg|dl:|o-leaf)/.test(x)); return l.length ? l[0] : null; }));
+show('drift after canonical render', by(r => r.spec.motion + ' ' + r.spec.dir, r => r.driftN ? r.driftN + ': ' + r.drift[0] : null));
+show('scene not home at end', by(r => r.spec.motion + ' ' + r.spec.dir, r => r.scene !== 'home' ? r.scene : null));
+show('console', by(r => r.spec.motion, r => r.errs.length ? r.errs[0] : null));
+show('replaced (redrawn) nodes', by(r => r.spec.motion, r => r.replaced.length ? r.replaced.slice(0, 4).join(',') : null));
+show('maxDt>60', by(r => r.spec.motion, r => r.maxDt > 60 ? r.maxDt + 'ms' : null));
+show('fast steps >100px', by(r => r.spec.motion, r => r.fast.max > 100 ? r.fast.max.toFixed(0) + 'px' : null));

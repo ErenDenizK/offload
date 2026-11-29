@@ -473,7 +473,7 @@
 
 /* the week ahead (pass 6b): six days side by side under "Önümüzde" */
 .o-week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
-.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:9px 2px 10px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;padding:7px 2px 8px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .o-wk-day.is-quiet{cursor:default;opacity:.62}
 .o-wk-name{font-size:var(--o-fs-micro,11px);font-weight:var(--o-fw-strong);letter-spacing:.02em;color:var(--o-fg-3);white-space:nowrap}
 .o-wk-num{font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);color:var(--o-fg);line-height:1.1}
@@ -517,10 +517,6 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 .sh-menu .sh-sw{display:flex;gap:6px;padding:6px 8px 4px}
 .sh-menu .sh-sw button{width:22px;height:22px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .sh-menu .sh-sw button[aria-checked=true]{box-shadow:0 0 0 2px #a9c3da}
-.sh-menu.is-clay{width:270px;max-height:calc(100vh - 80px);overflow:auto}
-.sh-menu .sh-ax{padding:4px 6px 2px}.sh-menu .sh-ax>span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(160,175,190,.6);padding:2px 4px}
-.sh-menu .sh-ax>div{display:flex;flex-wrap:wrap;gap:3px}.sh-menu .sh-ax button{display:inline-block;width:auto;padding:6px 8px;background:rgba(255,255,255,.04)}
-.sh-menu .sh-ax button.is-no{color:rgba(200,210,220,.45)}
 .sh-menu hr{border:0;border-top:1px dashed rgba(160,175,190,.25);margin:4px 2px}
 .sh-notes{position:fixed;z-index:12;right:12px;top:52px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto;padding:16px 18px;border-radius:12px;
   background:#16181b;border:1px dashed rgba(160,175,190,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:13px;line-height:1.5}
@@ -531,10 +527,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 <div class="sh-ctl" id="sh-ctl" role="toolbar" aria-label="Prototip denetimleri">
   <span class="sh-tag">prova · uygulamanın dışı</span>
   <button class="sh-aid" data-aid hidden></button>
-  <div class="sh-row"><button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button><button data-load="empty" aria-pressed="false">Boş</button></div>
+  <div class="sh-row"><button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button></div>
   <button data-reset aria-label="Baştan">↺<span class="sh-long"> baştan</span></button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
-  <div class="sh-row"><button data-life aria-pressed="true" aria-label="Botun kendi hayatı">Kendi<span class="sh-long"> hayatı</span></button><button data-night aria-pressed="false">Gece</button><button data-away aria-label="Uzun süre yoktun">Ara</button></div>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
   <button data-head aria-label="Başlığın yüksekliği">Başlık <b class="sh-hv">orta</b></button>
   <button data-zemin aria-label="Zemin">Zemin <b class="sh-zv">düz kil</b></button>
@@ -545,16 +540,16 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor (çekirdek, 6. geçiş, A bölümü)</h3>
-  <p>Günün çizgisi artık açılıyor: dokununca aynı noktalar ve yazılar "şimdi" boncuğunun etrafında aşağı sarkıp günün saatlerine dönüyor; boş aralıklar düz söyleniyor. Başlık her günde aynı yerde, biraz daha yukarıda; dolu bir günün ilk ekranında başlık, çizgi, teslimler, büyük iş ve payı, iki satır daha var. Üstteki "Vurgu" düğmesi sahnedeki vurguyu A, B, E arasında değiştiriyor.</p>
+  <h3>Ne deneniyor (çekirdek, 6. geçiş, B bölümü)</h3>
+  <p>Söylediklerin: günün çizgisi yine düz cümle ("17:00 Grup toplantısı · 19:00 Coffs"), boncuk ve ip yok. Dokununca her parça cümledeki yerinden kendi satırına tek tek uçuyor. Büyük iş açıkken küçük kalıyor. Bekleyenlerin işaretlerindeki kare kutu gitti. "Önümüzde"nin başında haftaya kısa bir bakış var. Zemin düz kil; "Zemin" düğmesi deniz kumu ve kadifeyi, "Işık sıcaklığı" ışığı biraz daha sıcak yapıyor. "Başlık" düğmesi başlığın yüksekliğini üç yer arasında değiştiriyor.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Çizgiye art arda dokunsan da hiçbir şey sıçramıyor; nereden olursa olsun geri dönüyor.</li><li>Altındaki teslimler, çizgi açılırken üstüne binilmeden sakince aşağı iniyor.</li><li>Büyük işi açınca, bugünkü payı alttaki solukluğa düşüyorsa sayfa onu yumuşakça yukarı taşıyor; parmağını koyduğun an bırakıyor.</li><li>Dolu gün artık yaklaşık 1,5 ekran (önce 1,9).</li></ul>
+  <ul><li>Hemen her dokunuşta gördüğün kısa parlama ya da kararmanın sebebini buldum: her harekette arka plan kalitesi bir basamak inip çıkıyordu ve her seferinde ışığın tuvali silinip yeniden çiziliyordu. Artık silinmiyor.</li><li>Dönem projesini açıp, bir pencere açıp kapatırken işe dokununca kalan koyu kutu artık oluşmuyor; kapanan pencere olduğu yerde soluyor.</li><li>Bot yine eski, sade topçuk. Çalışmadan sadece görünmeyen kısımlar geldi: daha yumuşak yolculuk, bir şey kapanınca nefes alıp yerleşmesi, baş sallaması, uyanması. El, eşya, giysi yok.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>Teslimlerin genel görünümü kapanırken kartlar şeritteki yerlerine uçmuyor; sadece soluklaşıyor. Görünümdeki satırlar şeridin kartlarıyla aynı parçalar değil, bunu ucuz yapamadım.</li><li>Bot bu bölümde değişmedi; B bölümünde gelecek.</li><li>Dar ekranda bir işin açılır penceresindeki gün etiketleri sıkışık duruyor.</li></ul>
+  <ul><li>Parlamayı telefonda göremiyorum; burada (bilgisayar tarayıcısında) ölçtüm. Telefonda hâlâ görürsen bana söyle.</li><li>Haftaya bakış satırını senden önce küçük bir örnekle göstermedim; geri istediğin için koydum, biçimi senin gözüne bağlı.</li><li>Dolu gün başlık aşağı inince yaklaşık 1,8 ekran oldu.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Sarkma sırasında derinlik eşit hızda büyüyor, açı ondan çıkıyor; düz bir dönüş ilk anda en dibe iniyordu ve alttaki her şeyi itiyordu. Böylece hareket hâlâ bir sarkma ama sayfa sarsılmıyor.</p>
+  <p>Günün çizgisinde parçalar uçarken yalnızca saat ve ad hareket ediyor; "boş" notları ve süreler kendi satırlarında beliriyor. Böylece ekranda aynı anda çok az şey yer değiştiriyor ve sayfa sakin kalıyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Vurgu düğmesiyle üçüne de konuşurken baktığında, hangisinde sözlerin öne çıktığını ama hiçbir şeyin harflere değmediğini hissediyorsun? Soruyorum çünkü seçtiğin, bütün sahne için kalıcı olacak.</p>
+  <p>Başlık için üç yerden (yüksek, orta, alçak) hangisi sana doğru geliyor? Soruyorum çünkü seçtiğin yer bütün günler için sabit kalacak.</p>
 </aside>
 <script>/* core.js */
 /* Offload İskelet: the shared structure. Data, state, rendering, the touch grammar, stacks, the opened
@@ -1374,7 +1369,6 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   }
   // a rig draws into a host box; opts = {design, color (rgb), skin?, reduced()}
   function makeRig(host, opts) {
-    if (opts.design === 'kil' && !opts.skin) return CLAY.make(host, opts);
     const id = 'oli-rig-' + (++rigN), R0 = {};
     let D = BOT_DESIGNS[opts.design] || BOT_DESIGNS.cakil, col = opts.color || [205, 190, 155];
     let mood = 'idle', gest = null, loc = {vx: 0, vy: 0, travel: null}, level = 0, levelT = 0;
@@ -1419,8 +1413,11 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     function setMood(m) { if (MOODS[m]) mood = m; if (!running) run(want); }
     // one-shots blended over the mood: nod (a vertical squash), settle (arrival), wake, notice
     function gesture(name, info) {
-      if (name === 'travel') { loc.travel = performance.now(); if (info && info.from && info.to) gazeLead = {x: Math.sign(info.to.x - info.from.x), y: Math.sign(info.to.y - info.from.y) * .6, until: performance.now() + 500}; return; }
-      gest = {name, t0: performance.now(), dur: name === 'nod' ? 340 : name === 'settle' ? 420 : 380};
+      if (name === 'travel') { loc.travel = performance.now(); loc.antic = performance.now(); if (info && info.from && info.to) gazeLead = {x: Math.sign(info.to.x - info.from.x), y: Math.sign(info.to.y - info.from.y) * .6, until: performance.now() + 500}; return; }
+      // pass 6b (sketches/bot): the nod (two soft dips, eyes down), the settle breath after a thing closes (a
+      // breath in, then it sinks and its eyes soften), the wake (rises, two blinks, a small shake), the landing
+      if (name === 'caught') name = 'nod';
+      gest = {name, t0: performance.now(), dur: {nod: 800, settle: 450, settled: 1900, wake: 1500, notice: 380}[name] || 380, blinks: name === 'wake' ? [550, 850] : []};
       if (!running) draw(0);
     }
     function velocity(vx, vy) { loc.vx = vx; loc.vy = vy; }
@@ -1459,16 +1456,25 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       ch.stretch = ease(ch.stretch || 0, st, Math.min(1, dt * 10)); ch.dir = sp > 30 ? Math.atan2(vy, vx) : (ch.dir || 0);
       ch.tip = ease(ch.tip, -Math.max(-1, Math.min(1, vx / 700)) * 8, Math.min(1, dt * 6)); // the drop's tip trails
       ch.after = ease(ch.after, D.form === 'ember' ? Math.min(1, sp / 900) : 0, Math.min(1, dt * 8));
-      // gesture on top
-      let gsx = 1, gsy = 1, gyo = 0;
-      if (gest) { const q = (now - gest.t0) / gest.dur; if (q >= 1) gest = null; else { const w = Math.sin(q * Math.PI);
-        if (gest.name === 'nod') { gsy = 1 - .07 * w; gsx = 1 + .04 * w; gyo = 2.4 * w; }
-        else if (gest.name === 'settle') { const d = Math.sin(q * Math.PI * 2) * (1 - q); gsx = 1 + .06 * d; gsy = 1 - .06 * d; }
-        else if (gest.name === 'wake' || gest.name === 'notice') { ch.open = Math.max(ch.open, 1.1); gyo = -2 * w; } } }
-      ch.sx = gsx; ch.sy = gsy; ch.gy = gyo;
+      // gesture on top (offsets authored to return to zero, so nothing jumps when one ends or another starts)
+      const hump = (x, a, b) => x <= a || x >= b ? 0 : .5 - .5 * Math.cos(2 * Math.PI * (x - a) / (b - a));
+      const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+      const plat = (x, a, b, r, f) => x <= a || x >= b ? 0 : Math.min(sm((x - a) / r), sm((b - x) / f));
+      let sq = 0, gyo = 0, shake = 0, oAdd = 0, gyA = 0;
+      // travel: a short crouch as it pushes off
+      if (loc.antic) { const a = (now - loc.antic) / 1000; if (a > .4) loc.antic = null; else sq += .07 * hump(a, 0, .34); }
+      if (gest) { const tt = (now - gest.t0) / 1000;
+        while (gest.blinks.length && tt * 1000 >= gest.blinks[0]) { gest.blinks.shift(); blinkT = 0; }
+        if (tt * 1000 >= gest.dur) gest = null;
+        else if (gest.name === 'nod') { sq = .06 * hump(tt, 0, .4) + .04 * hump(tt, .38, .78); gyo = 3 * hump(tt, 0, .4) + 2 * hump(tt, .38, .78); gyA = .9 * hump(tt, 0, .4) + .6 * hump(tt, .38, .78); }
+        else if (gest.name === 'settle') { sq = .07 * hump(tt, 0, .42); gyo = 2 * hump(tt, 0, .42); }
+        else if (gest.name === 'settled') { gyo = -4 * hump(tt, 0, .6) + 3 * plat(tt, .5, 1.9, .3, .5); sq = -.05 * hump(tt, 0, .6) + .1 * plat(tt, .45, 1.9, .35, .6); oAdd = -.7 * plat(tt, .5, 1.75, .3, .45); gyA = .3 * plat(tt, .5, 1.8, .25, .35); }
+        else if (gest.name === 'wake') { sq = -.12 * hump(tt, 0, .5); gyo = -6 * hump(tt, 0, .7); shake = 4 * Math.sin(tt * 2 * Math.PI * 3) * hump(tt, .7, 1.3); oAdd = .25 * hump(tt, .1, .6); }
+        else if (gest.name === 'notice') { const w = Math.sin(tt * 1000 / gest.dur * Math.PI); oAdd = .1 * w; gyo = -2 * w; } }
+      ch.sx = 1 + sq * .7; ch.sy = 1 - sq; ch.gy = gyo; ch.shake = shake; ch.oAdd = oAdd; ch.gyA = gyA * .5;
     }
     function draw(t) {
-      const e = D.eyes, o = Math.max(.05, ch.open * ch.blink);
+      const e = D.eyes, o = Math.max(.05, (ch.open + (ch.oAdd || 0)) * ch.blink), gzY = ch.gazeY + (ch.gyA || 0);
       const shape = parts.shape;
       if (shape && D.form === 'pebble') shape.setAttribute('d', R0.p || (R0.p = superPath(D.aspect, D.round)));
       if (shape && D.form === 'lantern') shape.setAttribute('d', R0.l || (R0.l = superPath(D.aspect, D.round, .98)));
@@ -1478,7 +1484,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
       const a = ch.dir * 180 / Math.PI, s = ch.stretch || 0;
       const gw = ch.grow || 1;
-      parts.body.setAttribute('transform', `translate(0 ${(ch.bob + ch.gy).toFixed(2)}) rotate(${(ch.lean + (ch.turn || 0)).toFixed(2)} 50 60) translate(50 92) scale(${gw.toFixed(3)}) translate(-50 -92) translate(50 60) rotate(${a.toFixed(1)}) scale(${(1 + s).toFixed(3)} ${(1 - s * .7).toFixed(3)}) rotate(${(-a).toFixed(1)}) scale(${ch.sx.toFixed(3)} ${ch.sy.toFixed(3)}) translate(-50 -60)`);
+      parts.body.setAttribute('transform', `translate(0 ${(ch.bob + ch.gy).toFixed(2)}) rotate(${(ch.lean + (ch.turn || 0) + (ch.shake || 0)).toFixed(2)} 50 60) translate(50 92) scale(${(gw * ch.sx).toFixed(3)} ${(gw * ch.sy).toFixed(3)}) translate(-50 -92) translate(50 60) rotate(${a.toFixed(1)}) scale(${(1 + s).toFixed(3)} ${(1 - s * .7).toFixed(3)}) rotate(${(-a).toFixed(1)}) translate(-50 -60)`);
       parts.glow.setAttribute('opacity', Math.max(0, Math.min(1, ch.glow * (D.material === 'glow' ? 1.25 : .7))).toFixed(3));
       parts.glow.setAttribute('r', (44 + 14 * ch.glow + 8 * ch.level).toFixed(1));
       if (parts.shadow) parts.shadow.setAttribute('opacity', (.9 - ch.bob * .06).toFixed(2));
@@ -1488,7 +1494,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (e.style === 'bead') {
         // bead eyes: dark ovals with a catchlight; openness is their height, gaze moves them
         [[parts.el, parts.cl, -1], [parts.er, parts.cr, 1]].forEach(([el, cl, side]) => {
-          const cx = 50 + side * e.spacing * 50 + ch.gazeX * 5, cy = e.height * 100 + ch.gazeY * 4.5, ry = 9.6 * o, rx = 5.6;
+          const cx = 50 + side * e.spacing * 50 + ch.gazeX * 5, cy = e.height * 100 + gzY * 4.5, ry = 9.6 * o, rx = 5.6;
           el.setAttribute('cx', cx.toFixed(2)); el.setAttribute('cy', cy.toFixed(2)); el.setAttribute('rx', rx); el.setAttribute('ry', Math.max(.6, ry).toFixed(2));
           el.setAttribute('transform', `rotate(${(ch.tilt * -side * .5).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
           cl.setAttribute('cx', (cx + 1.4).toFixed(2)); cl.setAttribute('cy', (cy - ry * .45).toFixed(2)); cl.setAttribute('opacity', o > .35 ? 1 : 0);
@@ -1530,501 +1536,6 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   }
   OLI.makeRig = makeRig;
 
-  /* =====================================================================
-     the clay rig (pass 6b, from sketches/bot): the Kil design's body with five layers. 1 life (breath,
-     blink, drift, gaze) · 2 mood by posture · 3 one-shot reactions · 4 activities with at most one prop
-     that comes out of the clay · 5 travel (core moves the element; the rig leans, squashes, lands).
-     Every channel is a spring; a target that changes mid-way keeps its velocity. Rules: a small reaction
-     keeps the prop and pauses the activity; a big one returns the prop to the clay and the activity starts
-     over; a touch always wins (core stops activities); nothing jumps; no cheering, no praise.
-     Look: form, colour, eyes, size and three wardrobe slots (head, face, body), all in one object.
-     ===================================================================== */
-  const CLAY = (() => {
-    const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, q) => a + (b - a) * q;
-    const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-    const hump = (t, a, b) => t <= a || t >= b ? 0 : .5 - .5 * Math.cos(2 * Math.PI * (t - a) / (b - a));
-    const plat = (t, a, b, r = .25, f = .35) => t <= a || t >= b ? 0 : Math.min(sm((t - a) / r), sm((b - t) / f));
-    const l2 = (a, b, q) => [lerp(a[0], b[0], q), lerp(a[1], b[1], q)];
-    const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-    const mix = (a, b, q) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(q, 0, 1)).toString(16).padStart(2, '0')).join(''); };
-    const f2 = v => (Math.round(v * 100) / 100).toString();
-    const COLORS = {apricot: '#f4b08e', lilac: '#c8acef', butter: '#efd28d', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3', cream: '#efe4d5', ash: '#b9adb8'};
-    const EYE_INK = '#3b2431';
-    const FORMS = {
-      bun: {n: 'Topuz', hw: 46, ht: 47, hb: 35, e: 2, eb: 2.5},
-      drop: {n: 'Damla', hw: 42, ht: 53, hb: 33, e: 2, eb: 2.4, tip: 1},
-      pebble: {n: 'Çakıl', hw: 53, ht: 35, hb: 29, e: 2.6, eb: 2.9},
-      bean: {n: 'Fasulye', hw: 47, ht: 45, hb: 34, e: 2.1, eb: 2.4, dent: 1},
-      cloud: {n: 'Bulut', hw: 50, ht: 44, hb: 31, e: 2.3, eb: 3, lobes: 1}
-    };
-    const EYES = {kil: {n: 'Kil', rx: 4.6, ry: 8.6, shine: 1, spK: 1}, dot: {n: 'Nokta', rx: 4.2, ry: 4.6, shine: 1, spK: .95}, line: {n: 'Çizgi', rx: 1.4, ry: 7, shine: 0, spK: 1.12}};
-    const SIZES = {s: {n: 'Küçük', px: 46}, m: {n: 'Orta', px: 56}, l: {n: 'Büyük', px: 66}};
-    const WARD = {
-      head: {n: 'Baş', items: {none: 'Yok', beanie: 'Bere', cap: 'Kasket', leaf: 'Yaprak', bow: 'Fiyonk'}},
-      face: {n: 'Yüz', items: {none: 'Yok', round: 'Yuvarlak gözlük', reading: 'Okuma gözlüğü', mask: 'Uyku maskesi', shades: 'Güneş gözlüğü'}},
-      body: {n: 'Gövde', items: {none: 'Yok', scarf: 'Atkı', bag: 'Çanta', collar: 'Yaka', apron: 'Önlük'}}
-    };
-    // reachable, never offered by "karıştır": hides the eyes, so the mood does not read
-    const WEAR_HIDDEN = {shades: 'Gözleri kapatır; ruh hali okunmaz.'};
-    const LOOK0 = {form: 'bun', color: 'apricot', eyes: 'kil', size: 'm', head: 'none', face: 'none', body: 'none', cheeks: true, pers: .45};
-
-    const NP = 48;
-    function formPoints(f, time, tipX) {
-      const pts = new Float32Array(NP * 2), cy = -f.hb;
-      for (let i = 0; i < NP; i++) {
-        const t = i / NP * 2 * Math.PI - Math.PI / 2, c = Math.cos(t), s = Math.sin(t), up = s < 0;
-        const ex = up ? f.e : f.eb, ry = up ? f.ht : f.hb;
-        let x = f.hw * Math.sign(c) * Math.pow(Math.abs(c), 2 / ex), y = ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / ex);
-        if (f.tip && up) { const k = Math.pow(-s, 3); x *= 1 - .5 * k; y -= 9 * k * k; x += (tipX || 0) * k * k; }
-        if (f.dent && up) { y += 6.5 * Math.exp(-Math.pow((x / f.hw - .12) / .3, 2)) * s * s; x += 3 * (y / f.ht); }
-        if (f.lobes && up) { const r = 1 + .065 * Math.cos(6 * t + Math.PI) * Math.sqrt(-s) + .014 * Math.sin(time * 1.4 + i * .65) * (-s); x *= r; y *= r; }
-        pts[i * 2] = x; pts[i * 2 + 1] = cy + y;
-      }
-      return pts;
-    }
-    function pathOf(P) {
-      const n = P.length / 2; let d = '';
-      for (let i = 0; i < n; i++) {
-        const i0 = (i - 1 + n) % n, i2 = (i + 1) % n, i3 = (i + 2) % n, x1 = P[i * 2], y1 = P[i * 2 + 1], x2 = P[i2 * 2], y2 = P[i2 * 2 + 1];
-        if (!i) d = 'M' + f2(x1) + ' ' + f2(y1);
-        d += 'C' + f2(x1 + (x2 - P[i0 * 2]) / 6) + ' ' + f2(y1 + (y2 - P[i0 * 2 + 1]) / 6) + ' ' + f2(x2 - (P[i3 * 2] - x1) / 6) + ' ' + f2(y2 - (P[i3 * 2 + 1] - y1) / 6) + ' ' + f2(x2) + ' ' + f2(y2);
-      }
-      return d + 'Z';
-    }
-    function eyePath(x, y, rx, ryT, ryB, bend) {
-      const k = .552;
-      return `M${f2(x - rx)} ${f2(y)}C${f2(x - rx)} ${f2(y - k * ryT + bend)} ${f2(x - k * rx)} ${f2(y - ryT + bend)} ${f2(x)} ${f2(y - ryT + bend)}C${f2(x + k * rx)} ${f2(y - ryT + bend)} ${f2(x + rx)} ${f2(y - k * ryT + bend)} ${f2(x + rx)} ${f2(y)}C${f2(x + rx)} ${f2(y + k * ryB + bend)} ${f2(x + k * rx)} ${f2(y + ryB + bend)} ${f2(x)} ${f2(y + ryB + bend)}C${f2(x - k * rx)} ${f2(y + ryB + bend)} ${f2(x - rx)} ${f2(y + k * ryB + bend)} ${f2(x - rx)} ${f2(y)}Z`;
-    }
-
-    // layer 2: moods, posture first, eyes second. speak raises one hand a little and turns up toward
-    // the words, so it does not read as rest in a still (the study's weak point).
-    const MOODS = {
-      rest: {bT: 5.2, bA: .018, look: 1, drift: 1, ch: {gy: .1}},
-      attend: {bT: 4.2, bA: .02, look: .5, drift: .4, ch: {grow: 1.02, lift: 7, open: 1.06}, dir: {lean: 4, gx: .55}},
-      listen: {bT: 2.6, bA: .024, look: .25, drift: 0, ch: {grow: 1.05, squash: -.09, lift: 9, open: 1.16, gy: -.12, glow: .3}, dir: {lean: 9, gx: .6}},
-      think: {bT: 2.2, bA: .015, look: 0, drift: 0, ch: {grow: .94, squash: .04, tilt: -5, open: .72, gx: -.65, gy: -.9}, hands: {R: [.98, .44, .85]}, sway: .3},
-      speak: {bT: 3.2, bA: .02, look: .3, drift: .2, ch: {squash: -.05, open: 1, lift: 8, tilt: -3, gy: -.25, glow: .15}, dir: {gx: .35, lean: 3}, hands: {L: [-1.04, .5, .8]}, talk: 1},
-      wait: {bT: 5, bA: .02, look: .6, drift: .4, ch: {grow: .97, squash: .07, lean: -2, lift: 3, open: .95, gx: .15, gy: -.3}},
-      sleep: {bT: 7.5, bA: .035, look: 0, drift: 0, ch: {squash: .2, grow: 1.03, lift: 0, open: 0, tilt: 3, blush: .2, gy: .4}, noBlink: 1},
-      sleepy: {bT: 6.5, bA: .026, look: .3, drift: .3, ch: {squash: .07, open: .58, lift: 2, gy: .35, blush: .25}}
-    };
-    // the app's mood names → the clay's
-    const MOOD_OF = {idle: 'rest', rest: 'rest', attend: 'attend', listen: 'listen', think: 'think', speak: 'speak', wait: 'wait', sleep: 'sleep', sleepy: 'sleepy', offline: 'sleepy'};
-
-    // layer 3: reactions, one-shot offsets authored to return to zero (tier 1 and 2 only: no jump)
-    const REACT = {
-      nod: {dur: .8, key: .2, pose: (t, g, d) => ({gy: .9 * hump(t, 0, .4) + .6 * hump(t, .38, .78), squash: .06 * hump(t, 0, .4) + .04 * hump(t, .38, .78), lift: -3 * hump(t, 0, .4) - 2 * hump(t, .38, .78), tilt: 2 * d * hump(t, 0, .78)})},
-      caught: {dur: .75, key: .24, pose: (t, g, d) => ({lift: 8 * hump(t, 0, .6), open: .4 * hump(t, 0, .55), squash: -.07 * hump(t, 0, .3) + .05 * hump(t, .3, .65), lean: 5 * d * hump(t, 0, .6), gx: .5 * d * plat(t, 0, .7, .1, .3),
-        hands: {[d > 0 ? 'R' : 'L']: [d * 1.12, .62, .85]}, hw: plat(t, .03, .64, .1, .25)})},
-      settled: {dur: 1.9, key: 1.0, pose: t => ({lift: 4 * hump(t, 0, .6) - 3 * plat(t, .5, 1.9, .3, .5), squash: -.05 * hump(t, 0, .6) + .11 * plat(t, .45, 1.9, .35, .6), open: -.78 * plat(t, .5, 1.75, .3, .45), blush: .35 * plat(t, .4, 1.9, .4, .6), gy: .3 * plat(t, .5, 1.8), grow: .02 * plat(t, .5, 1.8)})},
-      confused: {dur: 1.7, key: .85, big: 1, pose: (t, g, d) => { const p = plat(t, .05, 1.6, .3, .4), s = hump(t, .45, .95); return {tilt: 13 * d * p, eyeL: .2 * p, eyeR: -.35 * p, gx: -.25 * p, gy: -.45 * p, squash: .03 * p, lift: 3 * s,
-        hands: {L: [-1.08, .42 + .08 * s, .85], R: [1.08, .42 + .08 * s, .85]}, hw: plat(t, .3, 1.4, .25, .3)}; }},
-      surprised: {dur: 1.0, key: .18, big: 1, pose: (t, g, d) => ({squash: -.17 * hump(t, 0, .4) + .06 * hump(t, .38, .75), lift: 11 * hump(t, 0, .55), open: .65 * plat(t, 0, .9, .06, .4), tilt: -4 * d * hump(t, 0, .6),
-        hands: {L: [-1.02, .78, .7], R: [1.02, .78, .7]}, hw: hump(t, 0, .6)})},
-      shy: {dur: 1.8, key: .7, pose: (t, g, d) => { const p = plat(t, .1, 1.6, .3, .45); return {turn: -.85 * d * plat(t, .05, 1.6, .3, .45), squint: .7 * p, blush: .75 * plat(t, .1, 1.7), tilt: 7 * Math.sin(t * 2 * Math.PI * 1.1) * plat(t, .1, 1.5), squash: .04 * p, gy: .35 * p, lift: -2 * p}; }},
-      yawn: {dur: 2.2, key: .75, big: 1, pose: (t, g, d) => { const p = plat(t, .25, 1.35, .2, .2); return {squash: -.14 * plat(t, 0, 1.3, .6, .35) + .07 * hump(t, 1.25, 2.1), lift: 4 * plat(t, 0, 1.3), tilt: -5 * d * plat(t, .1, 1.4), open: -.9 * p, squint: .9 * p,
-        hands: {L: [-.98, .82, .6], R: [.98, .82, .6]}, hw: plat(t, .2, 1.4)}; }},
-      wake: {dur: 1.5, key: .3, big: 1, blinks: [.55, .85], pose: t => ({squash: -.12 * hump(t, 0, .5), lift: 6 * hump(t, 0, .7), tilt: 4 * Math.sin(t * 2 * Math.PI * 3) * hump(t, .7, 1.3), open: .25 * hump(t, .1, .6)})}
-    };
-
-    // layer 4: activities. Props are simplified for 56 px (the study's weak point): fewer, thicker parts,
-    // drawn 1.3× around their anchor, no hairlines.
-    function sortState(t, g) {
-      t %= 4.4; const hw = g.hw;
-      const pile = k => [hw * .98 + (k === 1 ? 6 : 0) - (k === 2 ? 2 : 0), k === 2 ? -9 : -4], slot = k => [-hw * .42 + k * hw * .3, -3.5], rest = [hw * .7, -g.H * .3];
-      let hand = rest.slice(), beads = [0, 1, 2].map(pile), carry = -1;
-      if (t < 3.6) {
-        const k = Math.floor(t / 1.2), u = (t - k * 1.2) / 1.2;
-        for (let i = 0; i < k; i++) beads[i] = slot(i);
-        const from = k === 0 ? rest : [slot(k - 1)[0], slot(k - 1)[1] - 11], Pa = [pile(k)[0], pile(k)[1] - 8], Sa = [slot(k)[0], slot(k)[1] - 8];
-        if (u < .3) hand = l2(from, Pa, sm(u / .3));
-        else if (u < .75) { const v = sm((u - .3) / .45); hand = l2(Pa, Sa, v); hand[1] -= 10 * Math.sin(Math.PI * v); carry = k; }
-        else { hand = [Sa[0], Sa[1] - 3 * sm((u - .75) / .25)]; beads[k] = slot(k); }
-      } else { const v = sm((t - 3.6) / .6); beads = [0, 1, 2].map(i => l2(slot(i), pile(i), v)); hand = l2([slot(2)[0], slot(2)[1] - 11], rest, sm((t - 3.6) / .4)); }
-      return {hand, beads, carry};
-    }
-    const SH = '#1a0f18';
-    const ACT = {
-      sort: {loop: 4.4, key: 1.9, prop: 1, anchor: 'c', play: 1,
-        pose(t, g) { const s = sortState(t, g); return {lean: 2.5, squash: .03, gx: clamp(s.hand[0] / g.hw * .8, -1, 1), gy: .8, hands: {R: [s.hand[0], s.hand[1], .85]}}; },
-        draw(P) { const s = sortState(P.t, P.g), cs = ['lilac', 'butter', 'sky']; return s.beads.map((b, i) => { const p = i === s.carry ? [P.hand[1][0], P.hand[1][1] + 5] : b, c = P.own(COLORS[cs[i]]);
-          return `<circle cx="${f2(p[0])}" cy="${f2(p[1] + 1)}" r="5.4" fill="${SH}" opacity=".35"/><circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="5.4" fill="${c}"/>`; }).join(''); }},
-      read: {loop: 5.6, key: 1.2, prop: 1, anchor: 'c',
-        pose(t, g) { const u = t % 1.4 / 1.4; return {lean: 1.5, tilt: -2, squash: .02, gy: .7, gx: -.35 + .7 * sm(u * 1.15), open: -.06, hands: {L: [-.34 * g.hw, -.2 * g.H, .8], R: [.34 * g.hw, -.2 * g.H, .8]}}; },
-        draw(P) { const x = (P.hand[0][0] + P.hand[1][0]) / 2, y = (P.hand[0][1] + P.hand[1][1]) / 2 - 1, cov = P.own(COLORS.sky), pg = P.own('#f5ece0');
-          return `<path d="M${f2(x)} ${f2(y + 9)}L${f2(x - 15)} ${f2(y + 7)}L${f2(x - 15)} ${f2(y - 10)}L${f2(x)} ${f2(y - 7.5)}L${f2(x + 15)} ${f2(y - 10)}L${f2(x + 15)} ${f2(y + 7)}Z" fill="${cov}"/>`
-            + `<path d="M${f2(x)} ${f2(y - 6.5)}L${f2(x - 12.5)} ${f2(y - 8.4)}L${f2(x - 12.5)} ${f2(y + 5)}L${f2(x)} ${f2(y + 7)}ZM${f2(x)} ${f2(y - 6.5)}L${f2(x + 12.5)} ${f2(y - 8.4)}L${f2(x + 12.5)} ${f2(y + 5)}L${f2(x)} ${f2(y + 7)}Z" fill="${pg}"/>`; }},
-      write: {loop: 4.2, key: 1.7, prop: 1, anchor: 'c',
-        note: g => [.44 * g.hw, -10],
-        pt(t, g) { const N = this.note(g), u = t % 4.2; if (u < 3.15) { const i = Math.floor(u / 1.05), q = (u - i * 1.05) / 1.05; return {w: [N[0] - 7 + 13 * q, N[1] - 4 + i * 4], i, q}; } return {w: [N[0] + 5, N[1] + 4], i: 3, q: 1}; },
-        pose(t, g) { const p = this.pt(t, g), u = t % 4.2, tap = u > 3.15 && u < 3.7 ? 4 * (hump(u, 3.15, 3.42) + hump(u, 3.42, 3.7)) : 0;
-          return {lean: 3.5, squash: .035, tilt: 2, gx: .55, gy: .85, hands: {R: [p.w[0] + 3 + 1.3 * Math.sin(t * 38), p.w[1] - 3 - tap + .8 * Math.sin(t * 53), .72]}}; },
-        draw(P) { const N = this.note(P.g), u = P.t % 4.2, p = this.pt(P.t, P.g), fade = u > 3.7 ? 1 - sm((u - 3.7) / .45) : 1, c = P.own('#f5ece0'), ink = '#7d6a86';
-          let ls = ''; for (let i = 0; i < 3; i++) { const len = i < p.i ? 13 : i === p.i ? 13 * p.q : 0; if (len > .2) ls += `M${f2(N[0] - 7)} ${f2(N[1] - 4 + i * 4)}h${f2(len)}`; }
-          return `<g transform="rotate(-9 ${f2(N[0])} ${f2(N[1])})"><rect x="${f2(N[0] - 11)}" y="${f2(N[1] - 8 + 1.4)}" width="22" height="17" rx="3" fill="${SH}" opacity=".3"/><rect x="${f2(N[0] - 11)}" y="${f2(N[1] - 8)}" width="22" height="17" rx="3" fill="${c}"/>`
-            + `<path d="${ls}" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" opacity="${f2(fade * P.e)}"/></g>`; }},
-      sip: {loop: 5.4, key: 2.7, prop: 1, anchor: 'L',
-        a: t => { t %= 5.4; return t < 1.4 ? 0 : t < 2.1 ? sm((t - 1.4) / .7) : t < 3.4 ? 1 : t < 4.1 ? 1 - sm((t - 3.4) / .7) : 0; },
-        pose(t, g) { const u = t % 5.4, a = this.a(t), s = plat(u, 2.0, 3.5, .25, .3), h = l2([-.92 * g.hw, -.26 * g.H], [-.44 * g.hw, -.5 * g.H], a);
-          return {gx: -.45 * (1 - s), gy: .45 * (1 - a) - .1 * s, open: -.9 * s, tilt: 3 * s - 1, squash: -.025 * s + .035 * plat(u, 4.0, 5.3, .4, .5), blush: .25 * plat(u, 3.6, 5.4), lean: -1.5 * s, hands: {L: [h[0], h[1], .8]}}; },
-        draw(P) { const h = P.hand[0], x = h[0] + 1, y = h[1] - 3, u = P.t % 5.4, s = plat(u, 2.0, 3.5, .25, .3), a = this.a(P.t), c = P.own('#f1e6d6'), st = P.own(COLORS.rose);
-          const steam = (1 - a) * P.e; let sw = '';
-          if (steam > .05) { const ph = (P.t * .7) % 1; sw = `<path d="M${f2(x)} ${f2(y - 8 - ph * 6)}c-2 -2.4 2 -3.4 0 -6" stroke="#f7eee4" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="${f2(steam * .5 * Math.sin(Math.PI * ph))}"/>`; }
-          return `<g transform="rotate(${f2(30 * s)} ${f2(x)} ${f2(y)})"><path d="M${f2(x - 6)} ${f2(y - 2)}c-5 0 -5 6.6 -.4 6.2" stroke="${c}" stroke-width="2.4" fill="none"/>`
-            + `<path d="M${f2(x - 6)} ${f2(y - 6)}h12l-1.2 10.4q0 1.8 -1.8 1.8h-6q-1.8 0 -1.8 -1.8z" fill="${c}"/><rect x="${f2(x - 5.5)}" y="${f2(y - 1)}" width="11" height="3" fill="${st}"/></g>${sw}`; }},
-      tidy: {loop: 4.2, key: 1.9, prop: 1, anchor: 'c',
-        al: t => { t %= 4.2; return t < .6 ? 0 : t < 1.6 ? sm((t - .6)) : t < 3.4 ? 1 : 1 - sm((t - 3.4) / .8); },
-        pose(t, g) { const u = t % 4.2, a = this.al(t), pats = hump(u, 1.7, 2.1) + hump(u, 2.15, 2.55), onTop = plat(u, 1.6, 2.7, .12, .15);
-          const L = [-15 + 3 * a, -9], Rs = [18 - 3 * a, -9], Rt = [2, -20 + 5 * pats];
-          return {lean: 1, squash: .03, gx: .05, gy: .85, hands: {L: [L[0], L[1], .8], R: [lerp(Rs[0], Rt[0], onTop), lerp(Rs[1], Rt[1], onTop), .8]}}; },
-        draw(P) { const a = this.al(P.t), b = P.own(COLORS.rose), tp = P.own(COLORS.sky);
-          const slab = (x, y, r, c) => `<g transform="rotate(${f2(r)} ${f2(x)} ${f2(y)})"><rect x="${f2(x - 10)}" y="${f2(y - 3.2 + 1.2)}" width="20" height="6.6" rx="3" fill="${SH}" opacity=".3"/><rect x="${f2(x - 10)}" y="${f2(y - 3.2)}" width="20" height="6.6" rx="3" fill="${c}"/></g>`;
-          return slab(2 - 3 * (1 - a), -3.5, -9 * (1 - a), b) + slab(2 + 5 * (1 - a), -10, 13 * (1 - a), tp); }},
-      lookup: {loop: 3.6, key: .9, prop: 1, anchor: 'R', play: 1,
-        lens(t, g) { const u = t % 3.6, w = [6 * Math.sin(2 * Math.PI * u / 3.6), 3.5 * Math.sin(4 * Math.PI * u / 3.6)], away = plat(u, 1.6, 2.8); return [g.sp + 2 + w[0] + 10 * away, g.faceY + 1 + w[1] - 4 * away]; },
-        pose(t, g) { const L = this.lens(t, g), near = clamp(1 - Math.hypot(L[0] - g.sp, L[1] - g.faceY) / 11, 0, 1);
-          return {lean: 3, lift: 2, gx: clamp((L[0] - g.sp) / 8 + .2, -1, 1), gy: clamp((L[1] - g.faceY) / 6, -1, 1), eyeR: .5 * near, hands: {R: [L[0] + 8, L[1] + 11, .8]}}; },
-        draw(P) { const h = P.hand[1], x = h[0] - 8, y = h[1] - 11, c = P.own('#d9bf98');
-          return `<path d="M${f2(x + 5.6)} ${f2(y + 5.6)}L${f2(h[0] - 1)} ${f2(h[1] - 1)}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/><circle cx="${f2(x)}" cy="${f2(y)}" r="8.4" fill="#fffaf2" fill-opacity=".16" stroke="${c}" stroke-width="3"/>`; }},
-      laptop: {loop: 6, key: 1.4, prop: 1, anchor: 'c', play: 1,
-        pose(t, g) { const u = t % 6, typing = !(u > 3 && u < 3.7), tL = typing ? 2.2 * Math.max(0, Math.sin(u * 15)) : 0, tR = typing ? 2.2 * Math.max(0, Math.sin(u * 15 + Math.PI)) : 0, pause = plat(u, 3, 3.8, .15, .25);
-          return {gy: .6 - .4 * pause + .4 * hump(u, 4.9, 5.4), gx: .1 * Math.sin(u * 1.3), squint: .25 * (1 - pause), lean: 1.5 - 3.5 * pause, glow: .2, open: -.05, hands: {L: [-21, -7 - tL, .7], R: [21, -7 - tR, .7]}}; },
-        draw(P) { const o = sm(P.e * 1.3 - .2), lh = 26 * o, b = P.own('#d9ccb9'), lid = P.own('#cbbca7');
-          return `<ellipse cx="0" cy="${f2(P.faceY + 6)}" rx="26" ry="19" fill="url(#${P.id}l)" opacity="${f2(o)}"/>`
-            + `<rect x="-22" y="-3" width="44" height="6" rx="2.4" fill="${SH}" opacity=".3"/><rect x="-22" y="-5" width="44" height="5.4" rx="2.2" fill="${b}"/>`
-            + `<rect x="-20" y="${f2(-5 - lh)}" width="40" height="${f2(lh + .5)}" rx="3" fill="${lid}"/><circle cx="0" cy="${f2(-5 - lh / 2)}" r="${f2(2.6 * o)}" fill="${mix(lid, '#fffaf2', .4)}"/>`; }},
-      stretch: {loop: 3.4, key: 1.0, once: 1,
-        pose(t, g) { const up = plat(t, 0, 2.0, .9, .6), rel = hump(t, 1.8, 3.3);
-          return {squash: -.15 * up + .09 * rel, lift: 4 * up, open: -.85 * up, squint: .7 * up, tilt: 3 * Math.sin(t * 2.2) * up, blush: .2 * rel, gy: -.3 * up + .3 * rel,
-            hands: {L: [-.76 * g.hw, -1.08 * g.H, .85 * up], R: [.76 * g.hw, -1.08 * g.H, .85 * up]}}; }}
-    };
-    const QUIET = ['read', 'sip', 'write', 'tidy'], PLAY = ['sort', 'laptop', 'lookup'];
-
-    // spring channels: [rest value, stiffness, damping ratio]
-    const CH = {
-      lean: [0, 180, .7], squash: [0, 220, .58], grow: [1, 160, .8], tilt: [0, 140, .75], lift: [5, 160, .7],
-      open: [1, 300, .9], gx: [0, 200, .85], gy: [0, 200, .85], squint: [0, 220, .9], turn: [0, 140, .85],
-      eyeL: [1, 200, .8], eyeR: [1, 200, .8], blush: [.35, 120, 1], glow: [0, 90, 1],
-      hLx: [-28, 170, .75], hLy: [-25, 170, .75], hRx: [28, 170, .75], hRy: [-25, 170, .75], hLo: [0, 200, .8], hRo: [0, 200, .8],
-      prop: [0, 120, .9], wA: [0, 140, 1], lag: [0, 70, .35], slide: [0, 110, .45], tipX: [0, 70, .4],
-      size: [56 / 66, 120, .85], cheek: [1, 120, 1], colQ: [1, 90, 1], morph: [1, 90, 1],
-      wHead: [0, 150, .6], wFace: [0, 150, .6], wBody: [0, 150, .6]
-    };
-    function Spring(v, k, z) { this.v = v; this.t = v; this.vel = 0; this.k = k; this.c = 2 * z * Math.sqrt(k); }
-    Spring.prototype.step = function (dt) { const a = this.k * (this.t - this.v) - this.c * this.vel; this.vel += a * dt; this.v += this.vel * dt; };
-    Spring.prototype.snap = function () { this.v = this.t; this.vel = 0; };
-    const vnoise = (() => { const r = Array.from({length: 64}, () => Math.random()); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return r[i & 63] * (1 - u) + r[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; })();
-
-    let N = 0;
-    function make(host, opts) {
-      const id = 'oli-clay-' + (++N), RM = () => !!opts.reduced();
-      const p = Object.assign({}, LOOK0, opts.look ? opts.look() : {});
-      const ch = {}; for (const k in CH) ch[k] = new Spring(CH[k][0], CH[k][1], CH[k][2]);
-      ch.size.v = ch.size.t = SIZES[p.size].px / 66; ch.cheek.v = ch.cheek.t = p.cheeks ? 1 : 0;
-      let mood = 'rest', appMood = 'idle', reaction = null, activity = null, nextAct = null, dir = -1, look = 0;
-      let time = Math.random() * 10, breathPh = Math.random(), blink = 0, blinkT = -1, nextBlink = 1 + Math.random() * 3, dbl = false;
-      const sacc = {x: 0, y: 0, next: 1}, drift = {x: 0, y: 0}, wear = {head: p.head, face: p.face, body: p.body};
-      for (const s of ['head', 'face', 'body']) { const c = ch['w' + s[0].toUpperCase() + s.slice(1)]; c.v = c.t = wear[s] === 'none' ? 0 : 1; }
-      let from = formPoints(FORMS[p.form], 0, 0), fromG = geomOf(p.form), colFrom = COLORS[p.color];
-      const loc = {vx: 0, vy: 0, moving: false, landT: null, antic: null}, level = {v: 0, t: 0};
-      function geomOf(form) { const f = FORMS[form]; return {hw: f.hw, ht: f.ht, hb: f.hb}; }
-      function geom() {
-        const B = geomOf(p.form), q = sm(ch.morph.v), A = fromG;
-        const hw = lerp(A.hw, B.hw, q), ht = lerp(A.ht, B.ht, q), hb = lerp(A.hb, B.hb, q), H = ht + hb, top = -H;
-        return {hw, ht, hb, H, top, cy: -hb, faceY: top + .4 * H, sp: .34 * hw};
-      }
-      const base = () => mix(colFrom, COLORS[p.color] || COLORS.apricot, sm(ch.colQ.v));
-      function points() { const q = sm(ch.morph.v), B = formPoints(FORMS[p.form], time, ch.tipX.v); if (q >= 1) return B; const P = new Float32Array(B.length); for (let i = 0; i < B.length; i++) P[i] = lerp(from[i], B[i], q); return P; }
-
-      // the svg: the body's ground point sits at the box's bottom (96 %), 78 of 88.6 units wide at "orta"
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '-44.3 -85 88.6 88.6'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'o-rig o-clay');
-      svg.innerHTML = `<defs>
-        <radialGradient id="${id}m" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset=".52"/><stop offset="1"/></radialGradient>
-        <radialGradient id="${id}s" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}h" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffaf2" stop-opacity=".5"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}g"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}l"><stop offset="0" stop-color="#cfe0f6" stop-opacity=".28"/><stop offset="1" stop-color="#cfe0f6" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}c"><stop offset="0" stop-color="#ec8c8a" stop-opacity=".9"/><stop offset="1" stop-color="#ec8c8a" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}sh"><stop offset="0" stop-color="#08040e" stop-opacity=".75"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
-        <clipPath id="${id}k"><path class="kp"/></clipPath></defs>
-        <g class="sz"><ellipse class="shd" cx="0" cy="2" fill="url(#${id}sh)"/><g class="rot">
-          <ellipse class="glw" fill="url(#${id}g)"/>
-          <path class="arm" fill="none" stroke="url(#${id}m)" stroke-linecap="round"/><path class="arm" fill="none" stroke="url(#${id}m)" stroke-linecap="round"/>
-          <path class="body" fill="url(#${id}m)"/><path class="bs" fill="url(#${id}s)"/><path class="bh" fill="url(#${id}h)"/>
-          <g class="wclip" clip-path="url(#${id}k)"></g>
-          <ellipse class="ck" fill="url(#${id}c)"/><ellipse class="ck" fill="url(#${id}c)"/>
-          <path class="eye" fill="${EYE_INK}" stroke="${EYE_INK}" stroke-width="2.2" stroke-linejoin="round"/><path class="eye" fill="${EYE_INK}" stroke="${EYE_INK}" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle class="shn" fill="#fff6ec"/><circle class="shn" fill="#fff6ec"/>
-          <g class="wface"></g>
-          <circle class="hand" fill="url(#${id}m)"/><circle class="hand" fill="url(#${id}m)"/>
-          <g class="wfront"></g><g class="prop"></g>
-        </g></g>`;
-      host.appendChild(svg);
-      const q = s => svg.querySelector(s), qa = s => [...svg.querySelectorAll(s)];
-      const E = {sz: q('.sz'), rot: q('.rot'), shd: q('.shd'), glw: q('.glw'), body: q('.body'), bs: q('.bs'), bh: q('.bh'), kp: q('.kp'), wclip: q('.wclip'), wface: q('.wface'), wfront: q('.wfront'), prop: q('.prop'),
-        ck: qa('.ck'), eye: qa('.eye'), shn: qa('.shn'), hand: qa('.hand'), arm: qa('.arm'), gm: qa(`#${id}m stop`), gs: q(`#${id}s`), gmE: q(`#${id}m`), ghE: q(`#${id}h`), gg: qa(`#${id}g stop`)};
-      const cache = {};
-      host.dataset.botForm = 'clay'; host.dataset.botDesign = 'kil';
-
-      function update(dt, still) {
-        time += dt;
-        const g = geom(), M = MOODS[mood] || MOODS.rest, amp = .75 + .4 * p.pers, c = ch, d = dir;
-        const T = {}; for (const k in CH) T[k] = CH[k][0];
-        T.size = c.size.t; T.cheek = c.cheek.t; T.colQ = 1; T.morph = 1;
-        Object.assign(T, M.ch); if (M.dir) for (const k in M.dir) T[k] += M.dir[k] * d;
-        let H = {L: [-.62 * g.hw, -.3 * g.H, 0], R: [.62 * g.hw, -.3 * g.H, 0]};
-        // speak's raised hand is on the side it faces
-        if (M.hands) for (const s in M.hands) { const h = M.hands[s]; H[s] = [h[0] * g.hw * (M.talk ? -d : 1), -h[1] * g.H, h[2]]; }
-        // layer 1: life
-        level.v += (level.t - level.v) * Math.min(1, dt / (level.t > level.v ? .04 : .22)); level.t = Math.max(0, level.t - dt * 2.2);
-        if (!still) {
-          breathPh += dt / M.bT;
-          const b = Math.sin(breathPh * 2 * Math.PI);
-          T.squash += -M.bA * b;
-          if (T.lift > 0) T.lift += 1.8 * Math.sin(breathPh * 2 * Math.PI - .9);
-          drift.x = 2.4 * M.drift * vnoise(time * .17); drift.y = 1.8 * M.drift * vnoise(time * .13 + 7);
-          if ((sacc.next -= dt) < 0) { sacc.x = (Math.random() - .5) * .5 * M.look; sacc.y = (Math.random() - .5) * .3 * M.look; sacc.next = 1.2 + Math.random() * 2.6; }
-          T.gx += sacc.x; T.gy += sacc.y;
-          if (M.sway) T.turn += M.sway * Math.sin(time * 2 * Math.PI / 3.2);
-          if (M.talk) { T.squash -= .05 * Math.max(0, vnoise(time * 7)) + .06 * level.v; T.lift += 2 * level.v; H.L[1] -= 2.4 * Math.sin(time * 4.2) * (.4 + level.v); }
-          if (!M.noBlink && (nextBlink -= dt) < 0) { blinkT = 0; nextBlink = 3 + Math.random() * 4; dbl = Math.random() < 1 / 7; }
-        } else { drift.x = drift.y = 0; }
-        if (blinkT >= 0) { blinkT += dt; const t = blinkT; blink = t < .06 ? t / .06 : t < .15 ? 1 - (t - .06) / .09 : 0; if (t >= .15) { if (dbl) { dbl = false; blinkT = -.08; } else blinkT = -1; } }
-        else if (blinkT < -.5) blink = 0; else if (blinkT < 0) { blinkT += dt; blink = 0; if (blinkT >= 0) blinkT = 0; }
-        if (still) blink = 0;
-        // layer 4: activity
-        const R = reaction, A = activity;
-        if (A) {
-          const big = R && R.def.big;
-          T.wA = A.stopping || big ? 0 : R ? .15 : 1;
-          T.prop = A.def.prop && !(A.stopping || big) ? 1 : 0;
-          if (!R && !A.stopping && (!A.def.prop || c.prop.v > .7 || still)) A.t += dt;
-          if (A.t > A.maxT || (A.def.once && A.t > A.def.loop)) A.stopping = true;
-          const at = still ? A.def.key : A.t, o = A.def.pose(at, g), w = (still ? (T.wA) : c.wA.v) * amp, wq = clamp(still ? T.wA : c.wA.v, 0, 1);
-          for (const k in o) if (k !== 'hands') T[k] += o[k] * w;
-          if (o.hands) for (const s in o.hands) H[s] = [lerp(H[s][0], o.hands[s][0], wq), lerp(H[s][1], o.hands[s][1], wq), lerp(H[s][2], o.hands[s][2], wq)];
-          A.drawT = at;
-          if (A.stopping && (still || (c.prop.v < .03 && c.wA.v < .05))) { activity = null; if (nextAct) { const n = nextAct; nextAct = null; act(n.id, n.o); } }
-        }
-        // layer 3: reaction
-        if (R) {
-          R.t += dt;
-          while (R.blinks.length && R.t >= R.blinks[0]) { R.blinks.shift(); blinkT = 0; }
-          const rt = still ? R.def.key : R.t, o = R.def.pose(rt, g, d);
-          for (const k in o) if (k !== 'hands' && k !== 'hw') T[k] += o[k] * amp;
-          if (o.hands) for (const s in o.hands) { const h = o.hands[s], w = o.hw; H[s] = [lerp(H[s][0], h[0] * g.hw, w), lerp(H[s][1], -h[1] * g.H, w), lerp(H[s][2], h[2], w)]; }
-          if (R.t > R.def.dur) { reaction = null; if (A && A.restart) { A.t = 0; A.restart = false; } }
-        }
-        T.gx += look;
-        // layer 5: travel (core moves the element): a short crouch before, lean into the speed, sit on arrival
-        if (loc.antic) { loc.antic.t += dt; const qa = sm(loc.antic.t / .17) * (1 - sm((loc.antic.t - .17) / .2)); T.squash += .09 * qa; T.lean += -4 * loc.antic.dir * qa; if (loc.antic.t > .4) loc.antic = null; }
-        const sp = Math.hypot(loc.vx, loc.vy);
-        T.lean += clamp(loc.vx * .022 * .5, -10, 10);
-        T.squash -= clamp(sp * .00022 * .6, 0, .09);
-        if (sp > 40) { T.gx += clamp(loc.vx / 250, -.7, .7); T.gy += clamp(loc.vy / 300, -.5, .5); }
-        if (sp > 60) loc.moving = true; else if (loc.moving && sp < 12) { loc.moving = false; loc.landT = 0; }
-        if (loc.landT != null) { loc.landT += dt; T.squash += .07 * hump(loc.landT, 0, .42); T.lift -= 2 * hump(loc.landT, 0, .42); if (loc.landT > .45) loc.landT = null; }
-        // secondary motion: the wardrobe and the drop's tip lag behind
-        T.lag = -c.lean.v * .5 - clamp(c.lift.vel * .05, -6, 6) - clamp(loc.vx * .01, -4, 4);
-        T.slide = clamp(c.gy.v, -1, 1) * .5 + clamp(c.lift.vel * .02, -1.5, 1.5) + clamp(c.squash.v * 6, -1, 1.5);
-        T.tipX = -c.lean.v * .6 - clamp(loc.vx * .02, -6, 6);
-        // the wardrobe swaps through zero, so an item never pops
-        for (const s of ['head', 'face', 'body']) { const k = 'w' + s[0].toUpperCase() + s.slice(1), want = p[s];
-          if (wear[s] !== want) { T[k] = 0; if (c[k].v < .04 || still) wear[s] = want; } else T[k] = want === 'none' ? 0 : 1; }
-        T.hLx = H.L[0]; T.hLy = H.L[1]; T.hLo = H.L[2]; T.hRx = H.R[0]; T.hRy = H.R[1]; T.hRo = H.R[2];
-        for (const k in CH) c[k].t = T[k];
-        if (still) { for (const k in CH) c[k].snap(); for (const s of ['head', 'face', 'body']) { wear[s] = p[s]; const k = 'w' + s[0].toUpperCase() + s.slice(1); c[k].v = c[k].t = p[s] === 'none' ? 0 : 1; } }
-        else { const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n; for (const k in CH) for (let i = 0; i < n; i++) c[k].step(h); }
-      }
-
-      function wardrobe(g, Tp, sx, sy, gr, eyeC, o) {
-        const c = ch, lag = c.lag.v, slide = c.slide.v, out = {clip: '', front: '', face: ''};
-        const ang = Math.atan2(c.lean.v, 80) * 180 / Math.PI;
-        const sh = (inner, dy = 1.6) => `<g transform="translate(0 ${dy})" opacity=".32" fill="${SH}" stroke="none">${inner.replace(/fill="[^"]*"/g, `fill="${SH}"`).replace(/stroke="[^"]*"/g, `stroke="${SH}"`)}</g>${inner}`;
-        const pop = (k, ax, ay, s) => { const v = clamp(c[k].v, 0, 1.3), qq = .55 + .45 * v; return v < .01 ? '' : `<g opacity="${f2(clamp(v * 1.6, 0, 1))}" transform="translate(${f2(ax)} ${f2(ay - 6 * (1 - Math.min(1, v)))}) scale(${f2(qq)}) translate(${f2(-ax)} ${f2(-ay)})">${s}</g>`; };
-        const warm = ['rose', 'apricot', 'sand', 'butter'].includes(p.color);
-        const hd = wear.head;
-        if (hd !== 'none') {
-          const tx = FORMS[p.form].tip ? c.tipX.v : 0, [X, Y] = Tp(tx * .7, g.top + 2), r = ang + lag * 2.2, k = gr;
-          let s = '';
-          if (hd === 'beanie') { const cb = warm ? '#9a78b4' : '#e2a08b', band = mix(cb, '#2b1a2a', .18);
-            s = sh(`<path d="M-17 1C-17 -16 17 -16 17 1Z" fill="${cb}"/>`) + `<path d="M-18 -1h36v6q0 2 -2 2h-32q-2 0 -2 -2z" fill="${band}"/><circle cx="0" cy="-15" r="4.6" fill="#f3e9dc"/>`;
-            s = `<g transform="translate(${f2(X)} ${f2(Y + 5)}) rotate(${f2(r)}) scale(${f2(k * sx / gr)} ${f2(k * sy / gr)})">${s}</g>`; }
-          else if (hd === 'cap') { const cc = warm ? '#7e9bc6' : '#e3b48a';
-            s = sh(`<path d="M-13 0C-13 -13 13 -13 13 0Z" fill="${cc}"/><path d="M8 -1q12 -1 15 3q-6 2 -15 1z" fill="${mix(cc, '#2b1a2a', .2)}"/>`) + `<circle cx="0" cy="-10.5" r="1.8" fill="${mix(cc, '#2b1a2a', .25)}"/>`;
-            s = `<g transform="translate(${f2(X)} ${f2(Y + 3)}) rotate(${f2(r)}) scale(${f2(k * sx / gr)} ${f2(k * sy / gr)})">${s}</g>`; }
-          else if (hd === 'leaf') {
-            s = sh(`<path d="M0 1C0 -3 1 -6 3 -8" stroke="#8fae7d" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M3 -8C4 -16 13 -19 19 -18C18 -11 11 -6 3 -8Z" fill="#b5d19c"/>`, 1.2);
-            s = `<g transform="translate(${f2(X)} ${f2(Y + 1)}) rotate(${f2(r * 1.6)}) scale(${f2(k)})">${s}</g>`; }
-          else if (hd === 'bow') { const bc = warm ? '#c8acef' : '#eba2ad', dk = mix(bc, '#2b1a2a', .22);
-            s = sh(`<path d="M0 -3C-6 -10 -14 -8 -13 -2C-12 4 -5 3 0 -3Z" fill="${bc}"/><path d="M0 -3C6 -10 14 -8 13 -2C12 4 5 3 0 -3Z" fill="${bc}"/>`) + `<circle cx="0" cy="-3" r="3.4" fill="${dk}"/>`;
-            const [BX, BY] = Tp(g.hw * .42, g.top + g.H * .1); s = `<g transform="translate(${f2(BX)} ${f2(BY)}) rotate(${f2(r + 18)}) scale(${f2(k * .85)})">${s}</g>`; }
-          out.front += pop('wHead', X, Y, s);
-        }
-        const fc = wear.face;
-        if (fc !== 'none') {
-          const [L, R] = eyeC, mx = (L[0] + R[0]) / 2, my = (L[1] + R[1]) / 2, half = (R[0] - L[0]) / 2, k = gr, rim = '#5a3a4f'; let s = '';
-          if (fc === 'round') { const y = my + slide * 2.2, rr = 8.5 * k;
-            s = sh(`<circle cx="${f2(mx - half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="2.2"/><circle cx="${f2(mx + half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="2.2"/><path d="M${f2(mx - half + rr)} ${f2(y - 1)}q${f2(half - rr)} -3 ${f2(2 * (half - rr))} 0" fill="none" stroke="${rim}" stroke-width="2"/>`, 1.3); }
-          else if (fc === 'reading') { const y = my + 2.5 * k + slide * 3.2, w = 8 * k;
-            s = sh(`<path d="M${f2(mx - half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="2"/><path d="M${f2(mx + half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="2"/><path d="M${f2(mx - half + w)} ${f2(y - 2)}h${f2(2 * (half - w))}" stroke="${rim}" stroke-width="1.8"/>`, 1.2); }
-          else if (fc === 'shades') { const y = my + slide * 2.2, w = 8.5 * k;
-            s = sh(`<rect x="${f2(mx - half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="11" rx="5" fill="#2a1a28"/><rect x="${f2(mx + half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="11" rx="5" fill="#2a1a28"/><path d="M${f2(mx - half + w)} ${f2(y - 3)}h${f2(2 * (half - w))}" stroke="#2a1a28" stroke-width="1.8"/>`, 1.3); }
-          else if (fc === 'mask') { const down = clamp(1 - o * 1.6, 0, 1), y = lerp(my - 15 * k, my, sm(down)) + slide, mc = warm ? '#a4b8dc' : '#e7b7a6';
-            s = sh(`<path d="M${f2(mx - half - 12 * k)} ${f2(y)}C${f2(mx - half - 12 * k)} ${f2(y - 8)} ${f2(mx + half + 12 * k)} ${f2(y - 8)} ${f2(mx + half + 12 * k)} ${f2(y)}C${f2(mx + half + 12 * k)} ${f2(y + 7)} ${f2(mx - half - 12 * k)} ${f2(y + 7)} ${f2(mx - half - 12 * k)} ${f2(y)}Z" fill="${mc}"/>`); }
-          out.face += pop('wFace', mx, my, s);
-        }
-        const bd = wear.body;
-        if (bd !== 'none') {
-          const bc = warm ? '#b79ad6' : '#e6a3ae', dk = mix(bc, '#2b1a2a', .22), k = gr;
-          if (bd === 'scarf') { const [, y] = Tp(0, -g.hb * .52), [TX, TY] = Tp(g.hw * .38, -g.hb * .5);
-            out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 5 * k + 1.6)}" width="180" height="${f2(10 * k)}" fill="${SH}" opacity=".3"/><rect x="-90" y="${f2(y - 5 * k)}" width="180" height="${f2(10 * k)}" fill="${bc}"/>`);
-            out.front += pop('wBody', TX, TY, `<g transform="translate(${f2(TX)} ${f2(TY)}) rotate(${f2(8 + lag * 4)})">${sh(`<rect x="-4" y="-1" width="8" height="${f2(16 * k)}" rx="3.2" fill="${bc}"/>`, 1)}</g>`); }
-          else if (bd === 'bag') { const [AX, AY] = Tp(-g.hw * .78, -g.hb * .95), [BX, BY] = Tp(g.hw * .7, -g.hb * .35);
-            out.clip += pop('wBody', 0, AY, `<path d="M${f2(AX)} ${f2(AY + 1.6)}L${f2(BX)} ${f2(BY + 1.6)}" stroke="${SH}" stroke-width="3.6" opacity=".3"/><path d="M${f2(AX)} ${f2(AY)}L${f2(BX)} ${f2(BY)}" stroke="${dk}" stroke-width="3" stroke-linecap="round"/>`);
-            out.front += pop('wBody', BX, BY, `<g transform="translate(${f2(BX + 2)} ${f2(BY)}) rotate(${f2(lag * 5)})">${sh(`<path d="M-8 0h16v9q0 3 -3 3h-10q-3 0 -3 -3z" fill="${bc}"/>`)}<path d="M-8 0h16v4q-8 3 -16 0z" fill="${dk}"/></g>`); }
-          else if (bd === 'collar') { const [, y] = Tp(0, -g.hb * .62), [CX] = Tp(0, -g.hb * .5), w = g.sp * .9;
-            out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 2 + 1.4)}" width="180" height="4.4" fill="${SH}" opacity=".3"/><rect x="-90" y="${f2(y - 2)}" width="180" height="4.4" fill="${bc}"/>`);
-            out.front += pop('wBody', CX, y, sh(`<path d="M${f2(CX - 1)} ${f2(y)}Q${f2(CX - w)} ${f2(y - 1)} ${f2(CX - w - 1)} ${f2(y + 2)}Q${f2(CX - w * .5)} ${f2(y + 9)} ${f2(CX - 1)} ${f2(y + 2)}Z" fill="${bc}"/><path d="M${f2(CX + 1)} ${f2(y)}Q${f2(CX + w)} ${f2(y - 1)} ${f2(CX + w + 1)} ${f2(y + 2)}Q${f2(CX + w * .5)} ${f2(y + 9)} ${f2(CX + 1)} ${f2(y + 2)}Z" fill="${bc}"/>`, 1.2)); }
-          else if (bd === 'apron') {
-            // redrawn (the study's band read as a mouth on cream): a bib low on the belly with two straps up to
-            // the sides; no straight edge under the eyes
-            const [, y0] = Tp(0, -g.hb * .5), [, y1] = Tp(0, 0), [SLx, SLy] = Tp(-g.hw * .62, -g.hb * 1.15), [SRx, SRy] = Tp(g.hw * .62, -g.hb * 1.15), w = g.hw * .36;
-            const bib = `<path d="M${f2(-w)} ${f2(y0 + 4)}Q${f2(-w)} ${f2(y0)} ${f2(-w + 4)} ${f2(y0)}H${f2(w - 4)}Q${f2(w)} ${f2(y0)} ${f2(w)} ${f2(y0 + 4)}V${f2(y1 + 2)}H${f2(-w)}Z" fill="${bc}"/>`;
-            out.clip += pop('wBody', 0, y0, `<path d="M${f2(-w + 2)} ${f2(y0 + 1)}L${f2(SLx)} ${f2(SLy)}M${f2(w - 2)} ${f2(y0 + 1)}L${f2(SRx)} ${f2(SRy)}" stroke="${dk}" stroke-width="2.4" stroke-linecap="round"/>` + sh(bib, 1.4)
-              + `<rect x="${f2(-w * .42)}" y="${f2(y0 + 6)}" width="${f2(w * .84)}" height="${f2(Math.max(3, (y1 - y0) * .32))}" rx="2" fill="${dk}" opacity=".45"/>`); }
-        }
-        return out;
-      }
-
-      function draw() {
-        const c = ch, g = geom(), b0 = base();
-        const hi = mix(b0, '#fff4e8', .35), lo = mix(b0, '#7a3e38', .32), deep = mix(b0, '#3b1f2a', .5);
-        const sq = c.squash.v, gr = c.grow.v, sx = (1 + sq * .7) * gr, sy = (1 - sq) * gr, Ln = c.lean.v, lift = c.lift.v;
-        const Tp = (x, y) => [x * sx + Ln * (-y * sy) / 80, y * sy - lift];
-        const P = points(), Q = new Float32Array(P.length);
-        for (let i = 0; i < P.length; i += 2) { const t = Tp(P[i], P[i + 1]); Q[i] = t[0]; Q[i + 1] = t[1]; }
-        const d = pathOf(Q), cxB = Tp(0, g.cy)[0], cyB = g.cy * sy - lift;
-        const EY = EYES[p.eyes] || EYES.kil, turn = c.turn.v, sp = g.sp * EY.spK * (1 - .22 * Math.abs(turn));
-        const o = Math.max(0, c.open.v * (1 - blink)), eyeC = [];
-        const at = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
-        for (let i = 0; i < 2; i++) {
-          const side = i ? 1 : -1, [X, Y] = Tp(side * sp + turn * 11 + c.gx.v * 5, g.faceY + c.gy.v * 4);
-          const m = Math.max(.3, side < 0 ? c.eyeL.v : c.eyeR.v), ry = EY.ry * m * gr * Math.sqrt(sy), rx = EY.rx * m * gr * (1 + Math.max(0, o - 1) * .3);
-          const ryT = ry * Math.min(o, 1.7), ryB = ryT * (1 - .85 * clamp(c.squint.v, 0, 1)), closed = clamp(1 - o * 3.2, 0, 1);
-          E.eye[i].setAttribute('d', eyePath(X, Y, rx, ryT, ryB, closed * 2.6 * gr)); eyeC.push([X, Y, rx, ryT]);
-          at(E.shn[i], EY.shine ? {cx: f2(X + rx * .3), cy: f2(Y - ryT * .42), r: f2(1.5 * gr), opacity: f2(clamp((o - .45) * 3, 0, 1))} : {r: 0, opacity: 0});
-          const [CX, CY] = Tp(side * (sp + 13) + turn * 9, g.faceY + 16);
-          at(E.ck[i], {cx: f2(CX), cy: f2(CY), rx: f2(7.5 * gr), ry: f2(3.8 * gr), opacity: f2(clamp(c.blush.v, 0, 1.2) * .95 * clamp(c.cheek.v, 0, 1))});
-        }
-        // hands are clay: an arm of the same gradient joins each one to the body (behind it), so they no longer
-        // read as loose balls; the outline that separated them is gone
-        const hands = [];
-        [['hLx', 'hLy', 'hLo', -1], ['hRx', 'hRy', 'hRo', 1]].forEach(([a, b, k, side], i) => {
-          const [X, Y] = Tp(c[a].v, c[b].v), oo = clamp(c[k].v, 0, 1.2), r = 9 * gr * Math.sqrt(oo);
-          hands.push([X, Y]);
-          at(E.hand[i], {cx: f2(X), cy: f2(Y), r: f2(r)});
-          const [SX, SY] = Tp(side * g.hw * .55, -g.H * .34), mx = (SX + X) / 2, my = (SY + Y) / 2 + 2;
-          E.arm[i].setAttribute('d', r > .6 ? `M${f2(SX)} ${f2(SY)}Q${f2(mx)} ${f2(my)} ${f2(X)} ${f2(Y)}` : '');
-          E.arm[i].setAttribute('stroke-width', f2(r * 1.25));
-        });
-        const liftK = clamp(lift, 0, 60);
-        at(E.sz, {transform: `scale(${f2(c.size.v / (56 / 66))})`});
-        at(E.rot, {transform: `rotate(${f2(c.tilt.v)} 0 ${f2(-lift)})`});
-        at(E.shd, {rx: f2(g.hw * .66 * sx * (1 - liftK / 110)), ry: f2(5.5 * (1 - liftK / 130)), opacity: f2(.8 * (1 - liftK / 90))});
-        at(E.glw, {cx: f2(cxB), cy: f2(cyB), rx: f2(g.hw * 1.6), ry: f2(g.hw * 1.44), opacity: f2(clamp(c.glow.v, 0, 1) * .55)});
-        if (cache.col !== b0) { cache.col = b0; E.gm[0].setAttribute('stop-color', hi); E.gm[1].setAttribute('stop-color', b0); E.gm[2].setAttribute('stop-color', lo);
-          E.gs.querySelectorAll('stop').forEach(s => s.setAttribute('stop-color', lo)); E.gg[0].setAttribute('stop-color', b0); E.gg[1].setAttribute('stop-color', b0); }
-        at(E.gmE, {cx: f2(cxB - .2 * g.hw * sx), cy: f2(cyB - .3 * g.ht * sy), r: f2(1.25 * g.hw * gr)});
-        at(E.gs, {cx: f2(cxB + .3 * g.hw * sx), cy: f2(cyB + .45 * g.hb * sy), r: f2(.95 * g.hw * gr)});
-        at(E.ghE, {cx: f2(cxB - .28 * g.hw * sx), cy: f2(cyB - .55 * g.ht * sy), r: f2(.55 * g.hw * gr)});
-        E.body.setAttribute('d', d); E.bs.setAttribute('d', d); E.bh.setAttribute('d', d); E.kp.setAttribute('d', d);
-        const W = wardrobe(g, Tp, sx, sy, gr, eyeC, o);
-        const html = (el, key, s) => { if (cache[key] !== s) { cache[key] = s; el.innerHTML = s; } };
-        html(E.wclip, 'wc', W.clip); html(E.wface, 'wf', W.face); html(E.wfront, 'wF', W.front);
-        const A = activity;
-        let pr = '';
-        if (A && A.def.draw && c.prop.v > .01) {
-          const e = clamp(c.prop.v, 0, 1), own = col => mix(b0, col, sm(e * 1.6 - .35));
-          const s = A.def.draw({g, e, t: A.drawT || A.t, hand: hands, own, faceY: Tp(0, g.faceY)[1], id});
-          const an = A.def.anchor === 'L' ? hands[0] : A.def.anchor === 'R' ? hands[1] : [0, -6], k = (.35 + .65 * sm(e)) * 1.3;
-          pr = `<g transform="translate(${f2(an[0])} ${f2(an[1])}) scale(${f2(k)}) translate(${f2(-an[0])} ${f2(-an[1])})">${s}</g>`;
-        }
-        html(E.prop, 'p', pr);
-        // channels for a CSS skin, as before
-        const hs = host.style; hs.setProperty('--b-open', o.toFixed(3)); hs.setProperty('--b-glow', c.glow.v.toFixed(3)); hs.setProperty('--b-level', level.v.toFixed(3));
-      }
-
-      // the loop: 60 fps; Q1 30 fps; Q0 and reduced motion hold clear still postures (redrawn on change)
-      let raf = 0, last = 0, running = false, want = false, qual = 3, lastDraw = 0;
-      function frame(now) {
-        raf = 0; const t = now / 1000, dt = last ? Math.min(.05, t - last) : 1 / 60;
-        if (qual === 1 && t - lastDraw < 1 / 30 - .004) { if (running) raf = requestAnimationFrame(frame); return; }
-        last = t; lastDraw = t; update(dt, false); draw();
-        if (running) raf = requestAnimationFrame(frame);
-      }
-      const still = () => { update(0, true); draw(); };
-      // reduced motion: a reaction holds its key pose for its length, then the mood's pose returns
-      let rmT = 0;
-      function poke() { if (running) return; still(); clearTimeout(rmT); if (reaction || activity) rmT = setTimeout(() => { if (reaction) reaction = null; if (activity && (activity.stopping || activity.def.once)) activity = null; poke(); }, 1000 * Math.min(2.2, reaction ? reaction.def.dur : 3)); }
-      function run(on) {
-        want = on; on = on && !RM() && qual > 0;
-        if (on && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
-        else if (!on && running) { running = false; cancelAnimationFrame(raf); raf = 0; }
-        if (!running) poke();
-      }
-      function setMood(m) { appMood = m; mood = MOOD_OF[m] || 'rest'; if (mood === 'sleep' || mood === 'listen' || mood === 'speak') stopAct(); poke(); }
-      function react(rid) {
-        const def = REACT[rid]; if (!def) return;
-        if (reaction && reaction.id === rid && reaction.t < def.dur * .5) return; // never the same thing twice on top of itself
-        reaction = {id: rid, def, t: 0, blinks: (def.blinks || []).slice()};
-        if (activity && def.big) activity.restart = true;
-        poke();
-      }
-      function act(aid, o = {}) {
-        const def = ACT[aid]; if (!def) return;
-        if (activity && activity.id === aid && !activity.stopping) return;
-        if (activity) { activity.stopping = true; nextAct = {id: aid, o}; return; }
-        activity = {id: aid, def, t: 0, stopping: false, maxT: o.maxT || 1e9}; poke();
-      }
-      function stopAct() { if (activity) activity.stopping = true; nextAct = null; if (!running) poke(); }
-      function gesture(name, info) {
-        if (name === 'travel') { const dx = info && info.from && info.to ? info.to.x - info.from.x : 0; if (Math.abs(dx) > 20) dir = Math.sign(dx); if (!running) return; loc.antic = {t: 0, dir: Math.sign(dx) || dir}; return; }
-        if (name === 'settle') { loc.landT = 0; return; }
-        if (name === 'nod') return react('nod');
-        if (name === 'caught' || name === 'notice') return react('caught');
-        if (name === 'wake') return react('wake');
-        if (REACT[name]) react(name);
-      }
-      function velocity(vx, vy) { loc.vx = vx || 0; loc.vy = vy || 0; }
-      function voice(v) { level.t = Math.max(level.t, v); }
-      function setLook(o) {
-        if (!o) return;
-        for (const k of Object.keys(LOOK0)) if (k in o && o[k] !== p[k]) {
-          const v = o[k];
-          if (k === 'form' && FORMS[v]) { from = points(); fromG = geom(); p.form = v; ch.morph.v = 0; ch.morph.vel = 0; ch.morph.t = 1; }
-          else if (k === 'color' && COLORS[v]) { colFrom = base(); p.color = v; ch.colQ.v = 0; ch.colQ.vel = 0; }
-          else if (k === 'size' && SIZES[v]) { p.size = v; ch.size.t = SIZES[v].px / 66; }
-          else if (k === 'cheeks') { p.cheeks = !!v; ch.cheek.t = v ? 1 : 0; }
-          else if (k === 'eyes' && EYES[v]) p.eyes = v;
-          else if (WARD[k] && WARD[k].items[v]) p[k] = v;
-          else if (k === 'pers') p.pers = clamp(+v || 0, 0, 1);
-        }
-        if (RM() || !running) { for (const c of Object.values(ch)) c.snap(); }
-        poke();
-      }
-      poke();
-      return {setMood, gesture, velocity, voice, run, quality(qv) { qual = qv; run(want); }, setDesign() {}, react, act, stopAct, setLook,
-        setDir(v) { dir = v < 0 ? -1 : 1; }, setLookAt(v) { look = clamp(v || 0, -1, 1); poke(); },
-        get mood() { return appMood; }, get design() { return BOT_DESIGNS.kil; }, get channels() { const c = {}; for (const k in ch) c[k] = ch[k].v; c.level = level.v; c.glow = ch.glow.v; c.open = ch.open.v; return c; },
-        get state() { return {mood, reaction: reaction ? reaction.id : null, activity: activity ? activity.id : null, stopping: !!(activity && activity.stopping), look: Object.assign({}, p), dir, running}; },
-        get look() { return Object.assign({}, p); }, clay: true,
-        destroy() { run(false); clearTimeout(rmT); svg.remove(); }};
-    }
-    return {make, COLORS, FORMS, EYES, SIZES, WARD, WEAR_HIDDEN, LOOK0, QUIET, PLAY, ACT, REACT};
-  })();
-  OLI.CLAY = CLAY;
 
   /* =====================================================================
      sound (SYSTEMS.md §2): material contact sounds synthesised with WebAudio, no files. Five moments only;
@@ -2379,7 +1890,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 
     // ---------- instance state ----------
     let S;
-    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', botLook: Object.assign({}, CLAY.LOOK0), skinOpt: {zemin: 'kil', warm: 0}, pointer: {x: 0, y: 0, down: false},
+    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', skinOpt: {zemin: 'kil', warm: 0}, pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
@@ -2543,7 +2054,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function emit(type, data = {}) {
       feel(type, data);
       if (type !== 'bot' && type !== 'level' && type !== 'scroll') I.lastEvent = performance.now();
-      if (type === 'settle') lifeEvent(type, data);
+      if (type === 'settle') botFeel(data);
       (I.bus[type] || []).forEach(fn => { try { fn(data); } catch (e) { console.warn('OLI bus listener failed', e); } });
       if (type === 'listening') I.u.listen = data.on ? 1 : 0;
       if (type === 'thinking') I.u.think = data.on ? 1 : 0;
@@ -2556,66 +2067,19 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     // moods (SYSTEMS §3) include attend and wait; a skin written for the old contract gets only the old names
     const LEGACY_STATE = {attend: 'idle', wait: 'idle'};
     function botSet(state, info) {
-      const once = state === 'nod' || state === 'settle' || state === 'travel' || state === 'caught' || state === 'wake';
+      const once = state === 'nod' || state === 'settle' || state === 'travel' || state === 'caught' || state === 'wake' || state === 'settled';
       if (!once) { I.botMood = state; I.botState = LEGACY_STATE[state] || state; }
       R.dataset.botState = I.botState; R.dataset.botMood = I.botMood || I.botState;
       if (I.rig) { if (once) I.rig.gesture(state, info); else I.rig.setMood(I.botMood); }
       else try { I.bot && I.bot.set && I.bot.set(once ? state : (state === 'caught' ? 'nod' : I.botState), info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
-      if (!once) lifeMood(state);
       emitBot();
     }
 
-    // ---------- the clay bot's situations and its own life (pass 6b, sketches/bot) ----------
-    // A situation is a mood, at most one reaction and maybe an activity. Its own life: one quiet activity
-    // every ~12–40 s (character), half as often and only the quiet ones on a full day, never at night, never
-    // while you touch, speak or have something open; a touch always wins.
-    const BL = {on: true, next: 0, last: '', night: false, away: false, tm: [], emptyFor: -1, mood: ''};
-    const clay = () => (I.rig && I.rig.clay ? I.rig : null);
-    const blLater = (ms, fn) => { const t = setTimeout(() => { BL.tm = BL.tm.filter(x => x !== t); fn(); }, ms); BL.tm.push(t); };
-    const blClear = () => { BL.tm.forEach(clearTimeout); BL.tm = []; };
-    const lifeGap = () => { const r = clay(), pers = r ? r.look.pers : .45; return (40 - 28 * pers) * 1000 / (S.load === 'packed' ? .5 : 1) + 6000; };
-    function lifeMood(state) {
-      const r = clay(); if (!r) return;
-      // only a change of mood ends what the last one scheduled (arriving home re-sends "idle")
-      if (state === BL.mood) return; BL.mood = state;
-      blClear();
-      if (state !== 'idle') r.stopAct();
-      if (state === 'think') blLater(1400, () => { if (I.botMood === 'think') r.act(r.look.pers > .55 ? 'laptop' : 'lookup', {maxT: 4.5}); });
-      if (state === 'idle') {
-        if (BL.night) { r.setMood('sleepy'); }
-        BL.next = Math.max(BL.next, performance.now() + (S.load === 'packed' ? 6000 : 5000));
-        // an empty day: once it is settled at home, a coffee (a pause, not a lack)
-        if (S.dayEmpty && !BL.night && BL.emptyFor !== S.gen) blLater(900, () => { if (lifeFree() && S.dayEmpty) { BL.emptyFor = S.gen; r.act('sip', {maxT: 11}); BL.next = performance.now() + 14000; } });
-      }
-    }
-    const lifeFree = () => S.scene === 'home' && !S.tour && !S.busy && I.botMood === 'idle' && R.dataset.mic !== 'on' && !FX.moving(botEl) && performance.now() - I.lastTouch > 3000;
-    function lifeTick() {
-      const r = clay(); if (!r) return;
-      const now = performance.now(), st = r.state;
-      if (!BL.on || ctx.reduced || BL.night || !lifeFree() || st.reaction || st.activity || now < BL.next) return;
-      const pers = r.look.pers, quiet = S.load === 'packed';
-      let pool = quiet ? ['read', 'tidy'] : (Math.random() < .3 + .55 * pers ? CLAY.QUIET.concat(CLAY.PLAY) : CLAY.QUIET);
-      pool = pool.filter(x => x !== BL.last);
-      const id = pool[Math.floor(Math.random() * pool.length)]; BL.last = id;
-      r.act(id, {maxT: (5 + 4 * Math.random()) * (.8 + .4 * pers)});
-      BL.next = now + lifeGap();
-    }
-    // the app's events → reactions (tier 1 and 2 only)
-    function lifeEvent(type, d) {
-      const r = clay(); if (!r || type !== 'settle' || !d) return;
-      if (d.kind === 'done' || d.kind === 'share' || d.kind === 'held') r.react('settled');
-      else if (d.kind === 'work') { r.react('settled'); blLater(1900, () => { if (lifeFree() || S.scene === 'home') r.act('stretch'); }); }
-      else if (d.kind === 'dropped') {
-        // it sees the thing off with its eyes, then a small nod: no sigh, no sadness
-        const b = botCur(), dx = (d.x || 0) - (b.x + b.w / 2);
-        r.setLookAt(Math.sign(dx || -1) * .9); blLater(700, () => { r.setLookAt(0); r.react('nod'); });
-      }
-    }
-    function botWake() {
-      const r = clay();
-      botSet('wake'); botSet('idle');
-      if (r) blLater(1500, () => r.react('shy'));
-      if (BL.away) { BL.away = false; blLater(2700, () => { if (S.scene === 'home') floatSay('Hepsi yerinde.'); }); }
+    // a thing closed: the settle breath (from sketches/bot); a dropped thing: a small nod (no sigh)
+    function botFeel(d) {
+      if (!I.rig || !d) return;
+      if (d.kind === 'done' || d.kind === 'share' || d.kind === 'work' || d.kind === 'held') I.rig.gesture('settled');
+      else if (d.kind === 'dropped') I.rig.gesture('nod');
     }
     // the bot's place and velocity for the background: every frame while it moves, else on change
     function emitBot() {
@@ -2718,7 +2182,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (th.bot && th.bot.skin && typeof th.bot.skin.create === 'function') { try { skin = th.bot.skin.create(botBody, ctx); } catch (e) { console.warn('OLI bot skin failed', e); } }
       const size = Math.min(64, Math.max(44, pr.size || D.size));
       R.style.setProperty('--o-bot-size', size + 'px'); tokenKeys.push('--o-bot-size');
-      I.rig = makeRig(botBody, {design: key, color: rgbOf(tok('tag-' + tag) || tag), skin, reduced: () => ctx.reduced, character: () => I.character, look: () => I.botLook});
+      I.rig = makeRig(botBody, {design: key, color: rgbOf(tok('tag-' + tag) || tag), skin, reduced: () => ctx.reduced, character: () => I.character});
       I.rigInfo = {design: key, color: tag};
       R.dataset.botDesign = key;
       I.bot = {set() {}, destroy() { if (I.rig) I.rig.destroy(); if (skin && skin.destroy) skin.destroy(); I.rig = null; }};
@@ -3078,7 +2542,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const oldText = [q('.o-sentence'), q('.o-sub')].map(e => e && e.textContent);
       if (o.hold !== undefined) S.hold = o.hold;
       const m = model(S.things, S.shape);
-      S.dayEmpty = m.sentence.startsWith('Bugün için');
       S.where = m.where; S.byKey = m.byKey;
       if (m.dense) R.dataset.dense = ''; else delete R.dataset.dense;
       const gone = [];
@@ -3821,12 +3284,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           if (!ST.rushSpeak) hook('word', els[i]);
           fitLyric();
           const host = ends.get(i);
-          if (host) setTimeout(() => { hook('highlight', host); emitHighlight(host); botSet('caught'); }, ST.rushSpeak ? 0 : 260);
+          if (host) setTimeout(() => { hook('highlight', host); emitHighlight(host); botSet('nod'); }, ST.rushSpeak ? 0 : 260);
           emit('word', Object.assign(center(els[i]), {i, block: !!els[i].closest('.o-block')}));
           if (!ST.rushSpeak) await W(190 + Math.random() * 120);
         }
         ST.lines.push(text);
-        if (ST.lines.length > 1) botSet('nod');
         if (!ST.rushSpeak) { await W(380); if (g !== S.gen || ST.phase !== 'speak') return; followLine(line); }
       }
       if (g !== S.gen || ST.phase !== 'speak') return;
@@ -3902,7 +3364,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!text.length) last.innerHTML = `<span class="o-type-hint">${esc(I.words.typeHint)}</span>`;
       const caret = document.createElement('span'); caret.className = 'o-caret'; last.appendChild(caret);
       fitLyric();
-      fresh.forEach(b => { ST.caught.add(b.dataset.sig); hook('highlight', b); emitHighlight(b); botSet('caught'); });
+      fresh.forEach(b => { ST.caught.add(b.dataset.sig); hook('highlight', b); emitHighlight(b); botSet('nod'); });
     }
     typeIn.addEventListener('input', () => {
       if (ST.phase !== 'type') return;
@@ -4021,12 +3483,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       await heard(res);
     }
     async function notUnderstood() {
-      phase('heard'); lyric.classList.add('is-gone'); botSet('wait');
-      if (clay()) clay().react('confused');
-      await W(ctx.reduced ? 0 : 700);
-      botSet('speak');
+      phase('heard'); lyric.classList.add('is-gone'); botSet('speak');
       await sayAt(stageSay, Y().top, 'Bunu bir şeye çeviremedim. Bir daha söyler misin?');
-      botSet('wait');
+      botSet('idle');
       ST.res = null;
       stTimer(() => { if (ST.phase === 'heard') { ST.typed = ''; waiting(); } }, 2200);
     }
@@ -4344,8 +3803,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function release() { if (!pressed) return; const el = pressed; pressed = null; if (ctx.reduced) { el.style.filter = ''; return; } FX.to(el, {ps: 1}, springFor('press')).then(r => { if (r.done) FX.clear(el, ['ps']); }); }
     R.addEventListener('pointerdown', ev => {
       I.lastTouch = performance.now();
-      if (I.botMood === 'sleep') botWake();
-      else if (clay() && clay().state.activity && clay().state.activity !== 'stretch') { clay().stopAct(); BL.next = Math.max(BL.next, performance.now() + 8000); }
+      if (I.botMood === 'sleep') { botSet('wake'); botSet('idle'); }
       release();
       const p = pressTarget(ev.target); if (!p) return;
       pressed = p.el; pressAt = {x: ev.clientX, y: ev.clientY};
@@ -4371,11 +3829,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const onVis = () => loop();
     I.lastTouch = performance.now();
     const sleepI = setInterval(() => { if (I.botMood === 'idle' && S.scene === 'home' && !S.tour && performance.now() - I.lastTouch > 60000) botSet('sleep'); }, 5000);
-    const lifeI = setInterval(lifeTick, 1000);
-    // back after a long time away: it is asleep, the first touch wakes it ("Hepsi yerinde.")
-    let hiddenAt = 0;
-    const onAway = () => { if (document.hidden) hiddenAt = performance.now(); else if (hiddenAt && performance.now() - hiddenAt > 30 * 60000) { BL.away = true; if (S.scene === 'home') botSet('sleep'); } };
-    document.addEventListener('visibilitychange', onAway);
+
     document.addEventListener('visibilitychange', onVis);
     reducedMQ.addEventListener && reducedMQ.addEventListener('change', onVis);
     const ro = new ResizeObserver(() => resize());
@@ -4388,9 +3842,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (S) { S.gen++; stClear(); }
       MENU = null;
       S = fresh(load || (S && S.load) || opts.load || 'light');
-      // prototype: an empty day is the light day with today's things taken away
-      if (S.load === 'empty') { const m = model(S.things, S.shape), ids = new Set(), walk = e => { if (!e) return; (e.items || []).forEach(walk); if (e.share) walk(e.share); if (e.t) ids.add(e.t.id); }; m.today.forEach(walk); S.things = S.things.filter(t => !ids.has(t.id)); }
-      blClear(); BL.next = performance.now() + 5000; BL.emptyFor = -1; BL.mood = ''; if (clay()) clay().stopAct();
       R.dataset.load = S.load;
       R.dataset.scene = 'home'; delete R.dataset.pop;
       pop.hidden = true; pop.innerHTML = ''; ghosts.innerHTML = ''; resetStage(); phase('off'); aid(null); hushFloat();
@@ -4413,19 +3864,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // prototype: the header's fixed y as a share of the screen (Başlık: .18 / .23 / .28)
       setHeaderY(k) { R.style.setProperty('--o-top-k', String(k)); return api; },
       get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .23; },
-      setLoad(load) { reset(load === 'packed' || load === 'empty' ? load : 'light'); return api; },
-      // the bot's look: one object (form, color, eyes, size, head, face, body, cheeks, pers), for a later settings screen
-      setBotLook(o = {}) { I.botLook = Object.assign({}, I.botLook, o); if (clay()) clay().setLook(I.botLook); return api; },
-      get botLook() { return Object.assign({}, I.botLook); },
-      setBotLife(on) { BL.on = !!on; if (!on && clay()) clay().stopAct(); else BL.next = performance.now() + 2000; return api; },
-      get botLife() { return BL.on; },
-      // prototype: the fake clock never reaches night, and the app is never away long in a review
-      setNight(on) { BL.night = !!on; R.dataset.night = on ? 'on' : ''; if (clay()) { if (on) { clay().stopAct(); if (I.botMood === 'idle') { clay().setMood('sleepy'); blLater(1800, () => clay() && clay().react('yawn')); } } else if (I.botMood === 'idle') clay().setMood('idle'); } return api; },
-      awayReturn() { BL.away = true; if (S.scene === 'home') botSet('sleep'); return api; },
-      get botState() { return clay() ? clay().state : null; },
+      setLoad(load) { reset(load === 'packed' ? 'packed' : 'light'); return api; },
       reset() { reset(); return api; },
       destroy() {
-        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect(); clearInterval(sleepI); clearInterval(lifeI); blClear(); document.removeEventListener('visibilitychange', onAway); clearInterval(I.levelI);
+        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect(); clearInterval(sleepI); clearInterval(I.levelI);
         cancelAnimationFrame(I.raf); I.running = false;
         document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
         if (I.bg && I.bg.destroy) try { I.bg.destroy(); } catch (e) { /* ignore */ }
@@ -4442,6 +3884,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       get quality() { return {level: qNow(), auto: I.q.forced == null, fallback: !!(I.eng && I.eng.fallback), bg: R.dataset.bg}; },
       // test seam (probes only): fire a background/sound event as core would at a contact
       _emit(type, data) { emit(type, data || {}); return api; },
+      _bot(state) { botSet(state); return api; },
       // test seam (probes only): add things to a group by name, then render as any change would
       _add(group, titles) { titles.forEach((t, i) => S.things.push(T('x' + S.things.length + '_' + i, t, {group, plan: 0, area: 'ev', c: 'rose'}))); render(); return api; },
       _open(key, on = true) { const el = $k(key); if (el) setStack(el, on); return api; },
@@ -6717,29 +6160,8 @@ ${pile}
     }
     if ('sound' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; OLI.sound.setOn(on); b.setAttribute('aria-pressed', String(on)); return; }
     if ('haptic' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; OLI.sound.setHaptics(on); b.setAttribute('aria-pressed', String(on)); return; }
-    if ('life' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; app.setBotLife(on); b.setAttribute('aria-pressed', String(on)); return; }
-    if ('night' in b.dataset) { const on = b.getAttribute('aria-pressed') !== 'true'; app.setNight(on); b.setAttribute('aria-pressed', String(on)); return; }
-    if ('away' in b.dataset) { app.awayReturn(); return; }
     if ('botPick' in b.dataset) {
-      if (!menu.hidden) { menu.hidden = true; menu.classList.remove('is-clay'); return; }
-      if (app.bot && app.bot.design === 'kil' && OLI.CLAY) {
-        // the clay bot's look: one object in the app (app.botLook), shown here outside the phone
-        const C = OLI.CLAY, L = app.botLook, ax = (k, n, items, note = {}) => `<div class="sh-ax"><span>${n}</span><div>${Object.entries(items).map(([v, l]) =>
-          `<button role="menuitemradio" aria-checked="${String(L[k]) === v}" data-lk="${k}" data-lv="${v}"${note[v] ? ` class="is-no" title="${note[v]}"` : ''}>${l}</button>`).join('')}</div></div>`;
-        const st = getComputedStyle(app.root);
-        menu.innerHTML = ax('form', 'Biçim', Object.fromEntries(Object.entries(C.FORMS).map(([k, v]) => [k, v.n])))
-          + `<div class="sh-ax"><span>Renk</span><div class="sh-sw">${Object.entries(C.COLORS).map(([k, c]) => `<button role="menuitemradio" aria-label="${k}" aria-checked="${L.color === k}" data-lk="color" data-lv="${k}" style="background:${c}"></button>`).join('')}</div></div>`
-          + ax('eyes', 'Göz', Object.fromEntries(Object.entries(C.EYES).map(([k, v]) => [k, v.n])))
-          + ax('size', 'Boy', Object.fromEntries(Object.entries(C.SIZES).map(([k, v]) => [k, v.n + ' ' + v.px])))
-          + ax('head', C.WARD.head.n, C.WARD.head.items) + ax('face', C.WARD.face.n, C.WARD.face.items, C.WEAR_HIDDEN) + ax('body', C.WARD.body.n, C.WARD.body.items)
-          + `<div class="sh-ax"><div><button data-mix>Karıştır</button><button data-plain>Süssüz</button></div></div><hr>`
-          + Object.entries(OLI.BOT_DESIGNS).map(([k, d]) => `<button role="menuitemradio" aria-checked="${k === app.bot.design}" data-design="${k}">${d.name}</button>`).join('');
-        menu.classList.add('is-clay');
-        const r = b.getBoundingClientRect();
-        menu.style.top = (r.bottom + 6) + 'px'; menu.style.left = Math.max(8, Math.min(innerWidth - 280, r.left)) + 'px';
-        menu.hidden = false; return;
-      }
-      menu.classList.remove('is-clay');
+      if (!menu.hidden) { menu.hidden = true; return; }
       const cur = app.bot || {}, tags = ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'], st = getComputedStyle(app.root);
       menu.innerHTML = Object.entries(OLI.BOT_DESIGNS).map(([k, d]) => `<button role="menuitemradio" aria-checked="${k === cur.design}" data-design="${k}">${d.name}</button>`).join('')
         + '<hr><div class="sh-sw">' + tags.map(t => `<button role="menuitemradio" aria-label="${t}" aria-checked="${t === cur.color}" data-color="${t}" style="background:${st.getPropertyValue('--o-tag-' + t)}"></button>`).join('') + '</div>';
@@ -6759,18 +6181,6 @@ ${pile}
     }
   });
   menu.addEventListener('click', e => {
-    const lk = e.target.closest('[data-lk], [data-mix], [data-plain]');
-    if (lk) {
-      const C = OLI.CLAY, pick = o => { const ks = Object.keys(o); return ks[Math.floor(Math.random() * ks.length)]; };
-      if ('mix' in lk.dataset) {
-        // karıştır: any form, colour and eyes; each wardrobe slot filled half the time; never the shades
-        const face = Object.keys(C.WARD.face.items).filter(k => !C.WEAR_HIDDEN[k]);
-        app.setBotLook({form: pick(C.FORMS), color: pick(C.COLORS), eyes: pick(C.EYES), head: Math.random() < .5 ? pick(C.WARD.head.items) : 'none', face: Math.random() < .4 ? face[Math.floor(Math.random() * face.length)] : 'none', body: Math.random() < .5 ? pick(C.WARD.body.items) : 'none'});
-      } else if ('plain' in lk.dataset) app.setBotLook(C.LOOK0);
-      else app.setBotLook({[lk.dataset.lk]: lk.dataset.lv});
-      const L = app.botLook; menu.querySelectorAll('[data-lk]').forEach(x => x.setAttribute('aria-checked', String(String(L[x.dataset.lk]) === x.dataset.lv)));
-      return;
-    }
     const d = e.target.closest('[data-design], [data-color]');
     if (d) { app.setBot(d.dataset.design ? {design: d.dataset.design} : {color: d.dataset.color}); botLabel(); menu.hidden = true; return; }
     const b = e.target.closest('[data-id]'); if (!b) return; app.setTheme(b.dataset.id); label(); botLabel(); themeNotes(); menu.hidden = true; ctl.classList.remove('is-open'); });

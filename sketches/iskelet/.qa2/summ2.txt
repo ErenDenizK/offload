@@ -1,0 +1,310 @@
+ERROR row {"motion":"overview","dir":"close","pct":0.5,"T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"overview","dir":"close","pct":"rapid","T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"overview","dir":"close","pct":0.5,"T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"overview","dir":"close","pct":"rapid","T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":0.5,"T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":"rapid","T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":0.5,"T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":"rapid","T":700,"tag":"dl0"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":0.5,"T":700,"tag":"dl1"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":"rapid","T":700,"tag":"dl1"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":0.5,"T":700,"tag":"dl1"} could not reach open state
+ERROR row {"motion":"pop","dir":"close","pct":"rapid","T":700,"tag":"dl1"} could not reach open state
+valid trials 465
+
+### spikes by motion
+- day: 11 trials; e.g. base/360 day close @0.25 1 spikes: o-day-seg~261.x 64px@170ms | base/360 day close @rapid 8 spikes: o-day-dot~369.x 52px@139ms;o-day-tx~370.x 49px@139ms | reduced/390 day open @0.5 168 spikes: shape.h 151px@3ms;shape.h -151px@119ms
+- work: 53 trials; e.g. base/360 work open @0.25 2 spikes: pin:donem#days.h 50px@16ms;pin:donem#prior.y 54px@16ms | base/360 work open @0.5 2 spikes: pin:donem#days.h 50px@16ms;pin:donem#prior.y 54px@16ms | base/360 work open @0.75 2 spikes: pin:donem#days.h 50px@12ms;pin:donem#prior.y 54px@12ms
+- overview: 2 trials; e.g. base/360 overview open @rapid 3 spikes: o-pop-card~1884.y 76px@440ms;o-pop-close~1885.y 76px@440ms | deadlines/390/dl1 overview open @rapid 3 spikes: o-pop-card~648.y -45px@50ms;o-pop-close~649.y -45px@50ms
+- group: 7 trials; e.g. groups/360/g12 group open @rapid 9 spikes: x26_6.y 45px@264ms;x26_6#m.y 45px@264ms | groups/390/g12 group open @rapid 12 spikes: x24_4.y 69px@390ms;x24_4#m.y 69px@390ms | reduced/390 group open @0.5 20 spikes: today.h 151px@7ms;today.h -151px@473ms
+- pop: 4 trials; e.g. reduced/390 pop close @0.5 2 spikes: o-bot~47.x 300px@4ms;o-bot~47.y 334px@4ms | reduced/390 pop close @0.5 2 spikes: o-bot~47.x 300px@4ms;o-bot~47.y 334px@4ms | reduced/390 pop close @rapid 2 spikes: o-bot~47.x 300px@5ms;o-bot~47.y 334px@5ms
+- stage: 7 trials; e.g. reduced/390 stage open @0.5 2 spikes: o-bot~47.x -302px@13ms;o-bot~47.y -470px@13ms | reduced/390 stage open @0.5 2 spikes: o-bot~47.x -302px@15ms;o-bot~47.y -470px@15ms | reduced/390 stage open @rapid 2 spikes: o-bot~47.x -302px@10ms;o-bot~47.y -470px@10ms
+
+### spike ids
+- day o-day-seg.x: 52 trials; e.g. base/360 day close @0.25 64px@170 | base/360 day close @rapid 68px@139
+- day o-day-dot.x: 48 trials; e.g. base/360 day close @rapid 52px@139 | reduced/390 day open @0.5 -62px@3
+- day o-day-tx.x: 258 trials; e.g. base/360 day close @rapid 49px@139 | base/360 day close @rapid 48px@139
+- day o-day-moon.x: 25 trials; e.g. base/360 day close @rapid 82px@139 | reduced/390 day open @0.5 -335px@3
+- work pin:donem#days.h: 66 trials; e.g. base/360 work open @0.25 50px@16 | base/360 work open @0.5 50px@16
+- work pin:donem#prior.y: 44 trials; e.g. base/360 work open @0.25 54px@16 | base/360 work open @0.5 54px@16
+- work pin:donem#prior.w: 41 trials; e.g. base/360 work close @0.25 41px@15 | base/360 work close @0.5 41px@17
+- overview o-pop-card.y: 2 trials; e.g. base/360 overview open @rapid 76px@440 | deadlines/390/dl1 overview open @rapid -45px@50
+- overview o-pop-close.y: 2 trials; e.g. base/360 overview open @rapid 76px@440 | deadlines/390/dl1 overview open @rapid -45px@50
+- overview o-pop-title.y: 2 trials; e.g. base/360 overview open @rapid 76px@440 | deadlines/390/dl1 overview open @rapid -45px@50
+- group x26_6.y: 2 trials; e.g. groups/360/g12 group open @rapid 45px@264 | groups/390/g12 group open @rapid 88px@390
+- group x26_6#m.y: 2 trials; e.g. groups/360/g12 group open @rapid 45px@264 | groups/390/g12 group open @rapid 88px@390
+- group x26_6#t.y: 2 trials; e.g. groups/360/g12 group open @rapid 45px@264 | groups/390/g12 group open @rapid 88px@390
+- group x27_7.y: 2 trials; e.g. groups/360/g12 group open @rapid 49px@264 | groups/390/g12 group open @rapid 97px@390
+- group x27_7#m.y: 2 trials; e.g. groups/360/g12 group open @rapid 49px@264 | groups/390/g12 group open @rapid 97px@390
+- group x27_7#t.y: 2 trials; e.g. groups/360/g12 group open @rapid 50px@264 | groups/390/g12 group open @rapid 97px@390
+- group x28_8.y: 1 trials; e.g. groups/360/g12 group open @rapid 54px@264
+- group x28_8#m.y: 1 trials; e.g. groups/360/g12 group open @rapid 54px@264
+- group x28_8#t.y: 1 trials; e.g. groups/360/g12 group open @rapid 54px@264
+- group x24_4.y: 1 trials; e.g. groups/390/g12 group open @rapid 69px@390
+- group x24_4#m.y: 1 trials; e.g. groups/390/g12 group open @rapid 69px@390
+- group x24_4#t.y: 1 trials; e.g. groups/390/g12 group open @rapid 70px@390
+- group x25_5.y: 1 trials; e.g. groups/390/g12 group open @rapid 79px@390
+- group x25_5#m.y: 1 trials; e.g. groups/390/g12 group open @rapid 79px@390
+- group x25_5#t.y: 1 trials; e.g. groups/390/g12 group open @rapid 79px@390
+- day shape.h: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day o-day-dot.y: 46 trials; e.g. reduced/390 day open @0.5 55px@3 | reduced/390 day open @0.5 -55px@119
+- day o-day-tx.y: 232 trials; e.g. reduced/390 day open @0.5 58px@3 | reduced/390 day open @0.5 -58px@119
+- day o-day-moon.y: 24 trials; e.g. reduced/390 day open @0.5 154px@3 | reduced/390 day open @0.5 -154px@119
+- day o-day-seg.y: 46 trials; e.g. reduced/390 day open @0.5 70px@3 | reduced/390 day open @0.5 -69px@119
+- day dl.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:label.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:view.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:track.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:fizik.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day o-dl-top.y: 120 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day o-dl-name.y: 144 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:calc.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:quiz.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:kira.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:donem.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day dl:more.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day o-dl-area.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day today.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day label:today.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#b.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#ti.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#days.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#prior.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#d0.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#d1.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#d2.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#d3.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day pin:donem#d4.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:donem.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:donem#m.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:donem#t.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:fizik.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:fizik#m.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day share:fizik#t.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day burs.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day burs#m.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day burs#t.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:g:Ev.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:g:Alışveriş.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:wait.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day coming.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day label:coming.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:day:1.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:day:2.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day stack:day:3.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- day past.y: 24 trials; e.g. reduced/390 day open @0.5 151px@3 | reduced/390 day open @0.5 -151px@119
+- work today.h: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work pin:donem.h: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work pin:donem#b.h: 18 trials; e.g. reduced/390 work open @0.5 71px@8 | reduced/390 work open @rapid 71px@9
+- work pin:donem#prior.h: 17 trials; e.g. reduced/390 work open @0.5 48px@8 | reduced/390 work open @rapid 48px@9
+- work pin:donem#d0.x: 17 trials; e.g. reduced/390 work open @0.5 -44px@8 | reduced/390 work open @rapid -44px@9
+- work pin:donem#d2.x: 11 trials; e.g. reduced/390 work open @0.5 -43px@8 | reduced/390 work open @rapid -43px@9
+- work share:donem.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work share:donem#m.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work share:donem#t.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work share:fizik.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work share:fizik#m.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work share:fizik#t.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work burs.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work burs#m.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work burs#t.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:g:Ev.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:g:Alışveriş.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:wait.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work coming.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work label:coming.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:day:1.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:day:2.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work stack:day:3.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- work past.y: 18 trials; e.g. reduced/390 work open @0.5 88px@8 | reduced/390 work open @rapid 88px@9
+- group today.h: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group stack:g:Ev.h: 6 trials; e.g. reduced/390 group open @0.5 160px@7 | reduced/390 group open @0.5 -160px@473
+- group stack:g:Alışveriş.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group stack:wait.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group coming.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group label:coming.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group stack:day:1.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group stack:day:2.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group stack:day:3.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- group past.y: 6 trials; e.g. reduced/390 group open @0.5 151px@7 | reduced/390 group open @0.5 -151px@473
+- pop o-bot.x: 4 trials; e.g. reduced/390 pop close @0.5 300px@4 | reduced/390 pop close @0.5 300px@4
+- pop o-bot.y: 4 trials; e.g. reduced/390 pop close @0.5 334px@4 | reduced/390 pop close @0.5 334px@4
+- pop dl:quiz.x: 1 trials; e.g. reduced/390 pop close @rapid 162px@1198
+- pop o-dl-top.x: 3 trials; e.g. reduced/390 pop close @rapid 162px@1198 | reduced/390 pop close @rapid 162px@1198
+- pop o-dl-name.x: 4 trials; e.g. reduced/390 pop close @rapid 162px@1198 | reduced/390 pop close @rapid 162px@1198
+- pop dl:kira.x: 1 trials; e.g. reduced/390 pop close @rapid 162px@1198
+- pop dl:donem.x: 1 trials; e.g. reduced/390 pop close @rapid 162px@1198
+- pop dl:more.x: 1 trials; e.g. reduced/390 pop close @rapid 162px@1198
+- pop o-dl-area.x: 1 trials; e.g. reduced/390 pop close @rapid 162px@1198
+- pop today.h: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:g:Ev.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:g:Alışveriş.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:wait.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop coming.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop label:coming.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:day:1.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:day:2.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop stack:day:3.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- pop past.y: 1 trials; e.g. reduced/390 pop close @rapid -63px@1198
+- stage o-bot.x: 6 trials; e.g. reduced/390 stage open @0.5 -302px@13 | reduced/390 stage open @0.5 -302px@15
+- stage o-bot.y: 7 trials; e.g. reduced/390 stage open @0.5 -470px@13 | reduced/390 stage open @0.5 -470px@15
+
+### flicker
+- work pin:donem#lb 101: 21 trials; e.g. base/360 work close @0.25  | base/360 work close @0.5 
+- work pin:donem#lb 1010: 7 trials; e.g. base/360 work close @rapid  | base/390 work close @rapid 
+- group dus 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group dus#m 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group dus#t 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group masa 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group masa#m 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group masa#t 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group camasir 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group camasir#m 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- group camasir#t 101: 5 trials; e.g. base/360 group close @0.75  | groups/390/g9 group close @0.75 
+- pop burs 101: 20 trials; e.g. base/360 pop open @0.5  | base/360 pop open @0.75 
+- pop burs#m 101: 20 trials; e.g. base/360 pop open @0.5  | base/360 pop open @0.75 
+- pop burs#t 101: 20 trials; e.g. base/360 pop open @0.5  | base/360 pop open @0.75 
+- work pin:donem#lb 101010: 5 trials; e.g. base/430 work close @rapid  | deadlines/390/dl0 work close @rapid 
+- overview o-pop-close 101: 1 trials; e.g. deadlines/390/dl1 overview close @0.5 
+- overview o-pop-title 101: 1 trials; e.g. deadlines/390/dl1 overview close @0.5 
+- group dus 1010: 6 trials; e.g. deadlines/390/dl1 group close @rapid  | groups/360/g12 group close @rapid 
+- group dus#m 1010: 6 trials; e.g. deadlines/390/dl1 group close @rapid  | groups/360/g12 group close @rapid 
+- group dus#t 1010: 6 trials; e.g. deadlines/390/dl1 group close @rapid  | groups/360/g12 group close @rapid 
+- group masa 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group masa#m 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group masa#t 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group camasir 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group camasir#m 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group camasir#t 1010: 4 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group x20_0 1010: 2 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group x20_0#m 1010: 2 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group x20_0#t 1010: 2 trials; e.g. groups/360/g12 group close @rapid  | groups/390/g9 group close @rapid 
+- group x20_0 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x20_0#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x20_0#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x21_1 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x21_1#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x21_1#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x22_2 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x22_2#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x22_2#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x23_3 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x23_3#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x23_3#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x24_4 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x24_4#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x24_4#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x25_5 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x25_5#m 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x25_5#t 101: 2 trials; e.g. groups/390/g9 group close @0.75  | groups/390/g12 group close @0.75 
+- group x26_6 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x26_6#m 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x26_6#t 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x27_7 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x27_7#m 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x27_7#t 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x28_8 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x28_8#m 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group x28_8#t 101: 1 trials; e.g. groups/390/g12 group close @0.75 
+- group dus 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group dus#m 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group dus#t 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group masa 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group masa#m 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group masa#t 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group camasir 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group camasir#m 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- group camasir#t 0101: 1 trials; e.g. reduced/390 group open @rapid 
+- stage o-stage 0101: 2 trials; e.g. reduced/390 stage open @rapid  | stage/430 stage open @rapid 
+- stage o-stage-controls 0101: 1 trials; e.g. reduced/390 stage open @rapid 
+- stage o-stage 010101: 3 trials; e.g. reduced/390 stage open @rapid  | stage/360 stage open @rapid 
+- stage o-stage-controls 010101: 3 trials; e.g. reduced/390 stage open @rapid  | stage/360 stage open @rapid 
+- stage o-stage 101: 12 trials; e.g. reduced/390 stage close @0.5  | reduced/390 stage close @0.5 
+- stage o-stage-past 1010: 14 trials; e.g. reduced/390 stage close @0.5  | reduced/390 stage close @0.5 
+- stage o-stage-past-inner 1010: 14 trials; e.g. reduced/390 stage close @0.5  | reduced/390 stage close @0.5 
+- stage o-stage-controls 101: 12 trials; e.g. reduced/390 stage close @0.5  | reduced/390 stage close @0.5 
+- stage o-stage 1010: 3 trials; e.g. reduced/390 stage close @rapid  | reduced/390 stage close @rapid 
+- stage o-stage-past 01010: 1 trials; e.g. reduced/390 stage close @rapid 
+- stage o-stage-past-inner 01010: 1 trials; e.g. reduced/390 stage close @rapid 
+- stage o-stage-controls 1010: 3 trials; e.g. reduced/390 stage close @rapid  | reduced/390 stage close @rapid 
+- stage o-stage 101010: 2 trials; e.g. stage/360 stage close @rapid  | stage/430 stage close @rapid 
+- stage o-stage-past 101010: 1 trials; e.g. stage/360 stage close @rapid 
+- stage o-stage-past-inner 101010: 1 trials; e.g. stage/360 stage close @rapid 
+- stage o-stage-controls 101010: 2 trials; e.g. stage/360 stage close @rapid  | stage/430 stage close @rapid 
+
+### overlaps
+- work Literatür özeti | Okul: 40 trials; e.g. base/360 work open @0.25 20-164ms f0.85 | base/360 work open @0.5 66-182ms f0.85
+- work Literatür özeti | · Dönem projesi · bugün : 23 trials; e.g. base/360 work open @0.25 20-164ms f0.49 | base/360 work open @0.5 66-182ms f0.49
+- work Sonuç bölümünü yaz | Okul: 40 trials; e.g. base/360 work open @0.25 20-164ms f0.85 | base/360 work open @0.5 66-182ms f0.85
+- work Burs formu | Resmi işler: 29 trials; e.g. base/360 work open @0.25 20-164ms f0.85 | base/360 work open @0.5 66-182ms f0.85
+- work Sonuç bölümünü yaz | · Fizik lab raporu · bug: 6 trials; e.g. base/430 work open @0.25 55-303ms f0.55 | base/430 work open @0.5 211-545ms f0.55
+- group Masayı topla | Çamaşır: 7 trials; e.g. deadlines/390/dl0 group close @rapid 125-208ms f0.37 | deadlines/390/dl1 group open @rapid 304-360ms f0.45
+- group Duş | Masayı topla: 2 trials; e.g. deadlines/390/dl0 group close @rapid 395-599ms f0.55 | deadlines/390/dl8 group open @rapid 140-250ms f0.61
+- group Duş | Ek şey 1: 1 trials; e.g. groups/360/g4 group close @rapid 326-559ms f0.92
+- group Çamaşır | Ek şey 2: 2 trials; e.g. groups/360/g9 group open @rapid 350-450ms f0.88 | groups/390/g9 group close @rapid 202-580ms f0.88
+- group Ek şey 1 | Ek şey 2: 1 trials; e.g. groups/360/g9 group open @rapid 450-546ms f0.31
+- group Ek şey 2 | Ek şey 3: 1 trials; e.g. groups/360/g9 group close @rapid 128-193ms f0.42
+- group Ek şey 2 | Ek şey 5: 1 trials; e.g. groups/360/g9 group close @rapid 128-393ms f0.77
+- group Ek şey 3 | Ek şey 5: 2 trials; e.g. groups/360/g9 group close @rapid 128-449ms f0.92 | groups/390/g9 group close @rapid 202-397ms f0.62
+- group Ek şey 4 | Ek şey 6: 2 trials; e.g. groups/360/g9 group close @rapid 128-299ms f0.96 | groups/390/g9 group close @rapid 202-397ms f0.91
+- group Ek şey 7 | Ek şey 9: 1 trials; e.g. groups/390/g12 group open @0.25 417-582ms f0.4
+- group Ek şey 6 | Ek şey 7: 1 trials; e.g. groups/390/g12 group open @0.5 788-915ms f0.87
+- group Ek şey 7 | Ek şey 8: 1 trials; e.g. groups/390/g12 group close @rapid 145-268ms f0.43
+- group Ek şey 3 | Ek şey 4: 1 trials; e.g. groups/390/g12 group close @rapid 399-527ms f0.48
+- work Staj maili | İş: 4 trials; e.g. light/390 work open @0.25 30-229ms f0.85 | light/390 work open @0.5 42-245ms f0.85
+- work Staj maili | · Perşembe'den beri: 3 trials; e.g. light/390 work open @0.25 30-229ms f0.57 | light/390 work open @0.5 42-245ms f0.57
+
+### overflow
+
+### pageoverflow
+
+### state mismatch
+- pop open @0.25: 4 trials; e.g. base/360 pop open @0.25 expfalse gottrue taps o-thing-title@3,o-pop-kind@168 | base/390 pop open @0.25 expfalse gottrue taps o-thing-title@4,o-pop-kind@230 | base/430 pop open @0.25 expfalse gottrue taps o-thing-title@6,o-pop-kind@254
+- pop close @rapid: 5 trials; e.g. base/360 pop close @rapid expfalse gottrue taps o-pop-close@12,o-thing-title@176,o-pop-card@253,o-pop-scroll@329,o-thing-title@446 | base/390 pop close @rapid expfalse gottrue taps o-pop-close@3,o-thing-title@153,o-pop-scroll@242,o-thing-title@325,o-pop-card@414 | deadlines/390/dl8 pop close @rapid expfalse gottrue taps o-pop-close@5,o-thing-title@207,o-pop-kind@208,o-pop-scroll@340,o-thing-title@482
+- overview open @0.25: 4 trials; e.g. base/360 overview open @0.25 expfalse gottrue taps o-label@12,o-pop-kind@246 | base/390 overview open @0.25 expfalse gottrue taps o-label@4,o-pop-kind@162 | base/430 overview open @0.25 expfalse gottrue taps o-label@4,o-pop-kind@293
+- overview open @0.5: 3 trials; e.g. base/360 overview open @0.5 expfalse gottrue taps o-label@6,o-pop-kind@351 | deadlines/390/dl1 overview open @0.5 expfalse gottrue taps o-label@11,o-pop-close@530 | scroll/390/wheel+tap50 overview open @0.5 expfalse gottrue taps o-label@10,o-pop-kind@340
+- overview open @rapid: 12 trials; e.g. base/360 overview open @rapid exptrue gotfalse taps o-label@6,o-pop-kind@113,o-pop-kind@227,o-pop-close@320,null@405 | base/390 overview open @rapid exptrue gotfalse taps o-label@4,o-pop-kind@103,o-pop-kind@202,o-pop-close@308,o-bot@413 | base/430 overview open @rapid exptrue gotfalse taps o-label@5,o-pop-kind@112,o-pop-kind@201,o-pop-close@407,o-overview@407
+- overview close @rapid: 9 trials; e.g. base/360 overview close @rapid expfalse gottrue taps o-pop-close@4,o-label@119,o-pop-title@217,[object@320,o-label@413 | base/390 overview close @rapid expfalse gottrue taps o-pop-close@2,o-label@116,o-pop-card@202,o-mark@315,o-label@405 | base/430 overview close @rapid expfalse gottrue taps o-pop-close@3,o-label@128,o-pop-card@291,o-pop-title@446,o-pop-title@446
+- pop open @rapid: 8 trials; e.g. base/390 pop open @rapid exptrue gotfalse taps o-thing-title@4,o-pop-kind@108,o-pop-kind@209,o-pop-kind@303,o-pop-close@459 | deadlines/390/dl0 pop open @rapid exptrue gotfalse taps o-stack-title@77,o-stack-title@143,o-stack-title@232,o-stack-title@305,o-stack-title@409 | deadlines/390/dl0 pop open @rapid exptrue gotfalse taps o-stack-title@2,o-stack-title@111,o-stack-title@215,o-stack-title@321,o-stack-title@411
+- pop close @0.5: 1 trials; e.g. base/430 pop close @0.5 exptrue gotfalse taps o-pop-close@3,o-bot@330
+- group open @0.5: 2 trials; e.g. groups/390/g12 group open @0.5 expfalse gottrue taps o-stack-head@11,o-stack-head@808 | groups/430/g2 group open @0.5 expfalse gottrue taps o-stack-head@8,o-stack-head@608
+
+### anims left
+
+### leftover inline
+- group: 2 trials; e.g. groups/390/g9 group close @0.75 o-stack-body => height: 448.91px; overflow: hidden; | groups/390/g12 group open @0.5 o-stack-body => height: 1.48px; overflow: hidden;
+
+### drift after canonical render
+- group close: 1 trials; e.g. groups/390/g9 group close @0.75 64: today d=7 (16,448.8,358,910.7 vs 16,448.8,358,917.8)
+- group open: 2 trials; e.g. groups/390/g12 group open @0.5 78: today d=8 (16,448.8,358,463.3 vs 16,448.8,358,470.8) | groups/430/g2 group open @0.5 51: today d=9 (16,424.7,398,462 vs 16,424.7,398,470.8)
+- pop close: 1 trials; e.g. reduced/390 pop close @rapid 1: dl:burs d=5 (340,295.5,152,100 vs 340,297,147.3,96.9)
+
+### scene not home at end
+- pop open: 9 trials; e.g. base/360 pop open @0.25 pop | base/360 pop open @rapid pop | base/390 pop open @0.25 pop
+- pop close: 22 trials; e.g. base/360 pop close @0.25 pop | base/360 pop close @0.5 pop | base/360 pop close @0.75 pop
+- overview open: 10 trials; e.g. base/360 overview open @0.25 past | base/360 overview open @0.5 past | base/390 overview open @0.25 past
+- overview close: 29 trials; e.g. base/360 overview close @0.25 past | base/360 overview close @0.5 past | base/360 overview close @0.75 past
+- stage open: 6 trials; e.g. reduced/390 stage open @rapid stage | reduced/390 stage open @rapid stage | scroll/390/wheel stage open @null stage
+- stage close: 12 trials; e.g. reduced/390 stage close @0.5 stage | reduced/390 stage close @0.5 stage | scroll/390/wheel+tap50 stage close @0.5 stage
+
+### console
+- overview: 1 trials; e.g. deadlines/390/dl1 overview open @rapid pageerror: Cannot read properties of null (reading 'd')
+- group: 4 trials; e.g. groups/360/g9 group open @0.5 pageerror: Cannot read properties of undefined (reading 'forEach') | groups/390/g9 group close @0.75 pageerror: Cannot read properties of undefined (reading 'forEach') | groups/390/g12 group open @0.5 pageerror: Cannot read properties of undefined (reading 'forEach')
+
+### replaced (redrawn) nodes
+
+### maxDt>60
+- day: 51 trials; e.g. base/360 day open @0.5 107ms | base/360 day open @0.75 64ms | base/360 day open @rapid 66ms
+- work: 48 trials; e.g. base/360 work open @0.25 331ms | base/360 work open @0.5 133ms | base/360 work open @0.75 74ms
+- group: 129 trials; e.g. base/360 group open @0.25 86ms | base/360 group open @0.75 91ms | base/360 group open @rapid 101ms
+- pop: 54 trials; e.g. base/360 pop open @0.25 77ms | base/360 pop open @0.5 85ms | base/360 pop open @0.75 94ms
+- overview: 58 trials; e.g. base/360 overview open @0.25 76ms | base/360 overview open @0.5 130ms | base/360 overview open @0.75 114ms
+- stage: 36 trials; e.g. reduced/390 stage open @0.5 646ms | reduced/390 stage open @0.5 569ms | reduced/390 stage open @rapid 456ms
+
+### fast steps >100px
+- overview: 45 trials; e.g. base/360 overview open @0.75 257px | base/360 overview open @rapid 253px | base/360 overview close @0.25 266px
+- pop: 20 trials; e.g. base/390 pop close @0.25 109px | base/390 pop close @0.5 111px | base/390 pop close @0.75 111px
+- day: 3 trials; e.g. base/430 day open @0.75 103px | base/430 day close @0.5 112px | base/430 day close @0.75 106px
+- group: 19 trials; e.g. groups/360/g12 group open @0.5 117px | groups/360/g12 group open @rapid 114px | groups/360/g12 group close @0.5 121px
+- stage: 2 trials; e.g. reduced/390 stage open @rapid 470px | reduced/390 stage close @rapid 470px

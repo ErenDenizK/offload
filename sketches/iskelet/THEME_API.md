@@ -436,27 +436,37 @@ everything interruptible.
 Test seams (probes only): `app._add(group, titles)`, `app._open(key, on)`,
 `app._emit(type, data)`.
 
-## 11. Core pass 6a: the day line, highlights, own children
+## 11. Core pass 6a/6b: the day line, own children, skin options
 
-**Day line** classes: `.o-day` (`.is-open`, `role=button`, `aria-expanded`)
-with absolutely placed children core moves every frame: `.o-day-now` (bead),
-`.o-day-dot` (a timed thing), `.o-day-seg` (`data-c` one of `apricot sand rose
-lilac`), `.o-day-tx` (`.o-day-nm` name, `.o-day-dt` length, `.o-day-fr` free
-gap, `.is-end`, `em` for the hour), `.o-day-moon`. A theme colours and sizes
-them; it must not set `transform`, `width`, `height`, `clip-path` on them
-(core owns those). `.o-day` clips sideways (`overflow-x: clip`).
+**Day line** classes: `.o-day` (`.is-open`, `role=button`, `aria-expanded`) with absolutely placed text
+pieces core moves with springs: `.o-day-tx` (with `em` for an hour, `em.is-end`), `.o-day-nm` (name),
+`.o-day-dt` (length, "sonrası boş"), `.o-day-fr` (a free gap), `.o-day-sep` (the middle dot, the "+k"
+fold). A theme colours and sizes them; it must not set `transform`, `opacity` or `height` on them or on
+`.o-day` (core owns those). `.o-day` clips sideways (`overflow-x: clip`). No beads, segments or moon any
+more.
 
-**`data-own`.** An element with `data-own` keeps its children through a
-render: core patches its attributes only. For runtime-built parts (the day
-line).
+**Week ahead** classes: `.o-week` · `.o-wk-day` (`.is-quiet`, `.is-due`) `.o-wk-name` `.o-wk-num`
+`.o-wk-bar` (`--h` 0–1, inner `span`) `.o-wk-dots` (`i` per thing with `--o-c`, `em` "+n").
 
-**Stage highlight variants.** `app.setHighlight(v)` sets `.oli[data-hl=v]`
-(none = the skin's default); `app.highlight` reads it. A skin offers its
-variants as `&[data-hl=…]` rules over its own token set; Kil: `a` (default,
-Aydınlık zemin), `b` (Zemin ve uzak çubuk), `e` (Uzak çubuk). The rule for
-every variant: the words come forward, never the bar; nothing touches or
-cuts the letters (a bar keeps a clear gap below the descenders,
-`padding-bottom: .3em`). The shell's "Vurgu" button cycles them (prototype).
+**`data-own`.** An element with `data-own` keeps its children through a render: core patches its
+attributes only. For runtime-built parts (the day line).
+
+**Skin options** (prototype). `app.setSkinOption(k, v)` stores `{k: v}`; the background's
+`uniforms(st, u)` reads them as `u.skin`. Kil: `zemin` `kil` (default, flat clay with a trace more tooth
+where the light falls) · `kum` (deniz kumu) · `kadife`; `warm` 0–1 moves the light toward a warmer
+apricot, never toward plum. The tool strip has "Zemin" and "Işık sıcaklığı".
+
+**Header y** (prototype): `app.setHeaderY(k)` sets `--o-top-k` (default .23).
+
+**Canvas rule** (6b): core assigns the background canvas's width and height only when they change
+(assigning clears a canvas even to the same value) and draws in the same frame after a real change.
+Quality no longer drops a step while anything moves.
+
+**Bot one-shots** (6b, from sketches/bot, on the existing rig, no new character): `nod` (two soft dips,
+eyes down), `settled` (a breath in, then it sinks and its eyes soften; fired when a thing, a share or a
+whole work closes), `wake` (rises, two blinks, a small shake), `settle` (the landing after a travel, a
+grounded squash) and a short crouch when a travel starts. Squash is grounded at the bottom of the body.
+Test seam (probes only): `app._bot(state)`.
 
 ## 9. Sound and haptics
 

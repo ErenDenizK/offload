@@ -83,6 +83,7 @@ async function trial(page, errs, spec) {
   }, {taps, keepMs: spec.keep || 1700});
   if (evP) await evP;
   const mid = await page.evaluate(() => ({state: window.__Q.state(), anims: window.__Q.anims(), left: window.__Q.leftovers(), rects: window.__Q.rects()}));
+  if (spec.shot) await page.screenshot({path: spec.shot});
   const out = await page.evaluate(() => window.__Q.stop());
   // canonical layout: re-render and compare
   await page.evaluate(() => window.oli.setTheme(window.oli.theme));

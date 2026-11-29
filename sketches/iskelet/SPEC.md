@@ -241,27 +241,31 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - **No chevron or arrow on anything that opens** (groups, the day line, a
   pop's "Ayrıntılar", the overview).
 
-## Core pass 6a: the day line, the first screen
+## Core pass 6a/6b: the day line, the first screen, the week ahead
 
-- **Header.** One fixed y for every load: the top room is 14 % of the screen,
-  light or full. A full day's first screen holds the header, the day line,
-  the strip, the work with its share and two more rows; the full home is
-  about 1.5 screens.
-- **Day line** (material3 design A, "Boncuktan sarkma"). Closed: the sentence
-  line (now bead, the timed things, the evening moon). A tap swings the same
-  elements around the now bead into the vertical schedule: hours, the timed
-  things with their length, free gaps said plainly ("2 sa boş", "sonrası
-  boş"). A second tap reverses from wherever it is; one spring drives it, so
-  taps never jump. The room it takes is its elements' room, and the swing's
-  depth grows evenly, so what sits below moves calmly and is never overlapped.
-  A full day whose sentence does not fit folds the later things into "+k"
-  (material3's answer); never dots.
-- **An opened work** whose share would sit in the lower fade is carried up by
-  the scroll spring; a finger or a wheel takes the scroll back at once.
-- **Strip cards** are 100 px: leaf, time and area in the top row, the name
-  (up to two lines) below.
-- **Overview close** fades back over the strip; the overview's rows are not
-  the strip's elements, so they do not travel back to their cards.
+- **Header.** One fixed y for every load: the top room is 23 % of the screen (6b; 14 % slid too high),
+  light or full. Prototype: "Başlık" in the tool strip steps 18 / 23 / 28 %. A full home is about
+  1.8 screens with the week ahead.
+- **Day line** (6b, D22-08/14). Closed: the plain sentence of the first skeleton, "17:00 Grup
+  toplantısı · 19:00 Coffs": bold time, name, a middle dot between things; no beads, no string, nothing
+  trailing. A tap sends each piece from its place in the sentence to its row (time at the left edge, name
+  at the second edge, the length after the name), each on its own spring with a small stagger from the
+  top; the rows only the day has (Şimdi, "2 sa boş", "sonrası boş") come in at their rows. A second tap
+  sends them back from wherever each is. A sentence that does not fit drops later names, then folds the
+  later things into "+k"; never dots.
+- **The week ahead** (6b, D22-12). Under "Önümüzde", before the day groups: six days side by side. Each
+  says how full its fixed hours are (a short bar), what you hold for it (one dot per thing in its area's
+  colour, "+n" past four) and, by a warm date, that something is due. A tap opens that day's group and
+  carries the home to it; a day with nothing is quiet and not a button.
+- **Work** (6b, D22-10): open, the week graph is compact: columns 6–22 px, one tight label line in the
+  small size. Closed stays the small form.
+- **An opened work** whose share would sit in the lower fade is carried up by the scroll spring; a finger
+  or a wheel takes the scroll back at once.
+- **Strip cards** are 100 px: leaf, time and area in the top row, the name (up to two lines) below.
+- **Overview close** fades back over the strip.
+- **A pop closing under a new tap** fades where it is instead of travelling on to a place the home no
+  longer has (6b, D22-09: the dark slab).
+- **Highlight**: A (Aydınlık zemin) only; no underline anywhere (D22-07).
 
 ## One animation language (pass 5)
 

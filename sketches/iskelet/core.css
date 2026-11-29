@@ -470,7 +470,7 @@
 
 /* the week ahead (pass 6b): six days side by side under "Önümüzde" */
 .o-week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
-.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:9px 2px 10px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;padding:7px 2px 8px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .o-wk-day.is-quiet{cursor:default;opacity:.62}
 .o-wk-name{font-size:var(--o-fs-micro,11px);font-weight:var(--o-fw-strong);letter-spacing:.02em;color:var(--o-fg-3);white-space:nowrap}
 .o-wk-num{font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);color:var(--o-fg);line-height:1.1}
