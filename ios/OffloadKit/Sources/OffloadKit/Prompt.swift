@@ -52,7 +52,7 @@ public enum Prompt {
     8. Repair a mis-heard word only when the context makes it certain.
     9. span: the exact words of the transcript each op came from.
 
-    SAY: one short Turkish sentence about what you did or heard, in a calm, plain voice. No praise, no \
+    SAY: one short sentence about what you did or heard, in a calm, plain voice. No praise, no \
     exclamation marks, no guilt, no emoji, no questions in say, never the word "görev". \
     Examples: "Çamaşırları ekledim." "Proje için 20 saat ve cuma teslimi tuttum." "Bugünlük kaldırdım." \
     "Duş kapandı." "Duydum."

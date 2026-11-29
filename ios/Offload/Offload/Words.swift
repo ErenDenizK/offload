@@ -1,0 +1,248 @@
+import Foundation
+import OffloadCore
+import OffloadKit
+
+/// Turns the kit's structured lines into words: every string from Localizable.xcstrings
+/// (Turkish is the development language, English the second), every date, time and number through
+/// Foundation's formatters with the current locale. Interpolated values are always Strings (%@).
+enum Words {
+    static var calendar: Calendar {
+        var c = Calendar.offload
+        c.locale = .current
+        return c
+    }
+
+    // MARK: Formatting
+
+    static func time(_ t: ClockTime, on day: Day) -> String {
+        guard let d = calendar.date(day, t) else { return t.hhmm }
+        return d.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: calendar.timeZone))
+    }
+
+    static func dateLine(_ now: Now) -> String {
+        guard let d = calendar.date(now.day) else { return now.day.iso }
+        var style = Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide).day().month(.wide)
+        style.calendar = calendar
+        return d.formatted(style)
+    }
+
+    static func dayMonth(_ day: Day) -> String {
+        guard let d = calendar.date(day) else { return day.iso }
+        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).day().month(.wide))
+    }
+
+    static func weekday(_ day: Day) -> String {
+        guard let d = calendar.date(day) else { return day.iso }
+        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide))
+    }
+
+    static func weekday(_ w: Weekday, near now: Now) -> String {
+        weekday(now.day.adding(days: (w.index - now.day.weekday.index + 7) % 7))
+    }
+
+    static func number(_ x: Double) -> String { x.formatted(.number) }
+
+    static func amount(_ a: Double, _ unit: WorkUnit) -> String {
+        switch unit {
+        case .hours: return Measurement(value: a, unit: UnitDuration.hours).formatted(.measurement(width: .wide))
+        case .steps: return String(localized: "unit.steps \(number(a))")
+        }
+    }
+
+    static func cost(_ usd: Double) -> String {
+        usd.formatted(.currency(code: "USD").precision(.fractionLength(2...4)))
+    }
+
+    /// First letter in upper case, for sentences that start with a filled-in word.
+    static func sentence(_ s: String) -> String {
+        guard let f = s.first else { return s }
+        return String(f).uppercased(with: .current) + s.dropFirst()
+    }
+
+    // MARK: Areas and parts of the day
+
+    static func area(_ a: Area) -> String {
+        switch a {
+        case .school: return String(localized: "area.school")
+        case .official: return String(localized: "area.official")
+        case .home: return String(localized: "area.home")
+        case .work: return String(localized: "area.work")
+        case .myself: return String(localized: "area.myself")
+        case .social: return String(localized: "area.social")
+        }
+    }
+
+    static func part(_ p: PartOfDay) -> String {
+        switch p {
+        case .morning: return String(localized: "part.morning")
+        case .noon: return String(localized: "part.noon")
+        case .afternoon: return String(localized: "part.afternoon")
+        case .evening: return String(localized: "part.evening")
+        case .night: return String(localized: "part.night")
+        }
+    }
+
+    /// "bu akşam" / "this evening", "yarın akşam" / "tomorrow evening".
+    static func when(_ p: PartOfDay, tomorrow: Bool) -> String {
+        switch (p, tomorrow) {
+        case (.morning, false): return String(localized: "part.this.morning")
+        case (.noon, false): return String(localized: "part.this.noon")
+        case (.afternoon, false): return String(localized: "part.this.afternoon")
+        case (.evening, false): return String(localized: "part.this.evening")
+        case (.night, false): return String(localized: "part.this.night")
+        case (.morning, true): return String(localized: "part.tomorrow.morning")
+        case (.noon, true): return String(localized: "part.tomorrow.noon")
+        case (.afternoon, true): return String(localized: "part.tomorrow.afternoon")
+        case (.evening, true): return String(localized: "part.tomorrow.evening")
+        case (.night, true): return String(localized: "part.tomorrow.night")
+        }
+    }
+
+    // MARK: Home
+
+    static func header(_ h: Home.HeaderLine) -> String {
+        let t = h.tomorrow
+        switch h.header {
+        case .deadline(let title, let part):
+            let when = part.map { Words.when($0, tomorrow: t) } ?? (t ? String(localized: "when.tomorrow") : String(localized: "when.today"))
+            if let title { return sentence(String(localized: "header.deadline \(title) \(when)")) }
+            return sentence(String(localized: "header.deadline.untitled \(when)"))
+        case .overlap(let p): return sentence(String(localized: "header.overlap \(part(p))"))
+        case .open: return t ? String(localized: "header.open.tomorrow") : String(localized: "header.open.today")
+        case .light: return t ? String(localized: "header.light.tomorrow") : String(localized: "header.light.today")
+        case .fits: return t ? String(localized: "header.fits.tomorrow") : String(localized: "header.fits.today")
+        case .full: return t ? String(localized: "header.full.tomorrow") : String(localized: "header.full.today")
+        case .tooMuch: return t ? String(localized: "header.tooMuch.tomorrow") : String(localized: "header.tooMuch.today")
+        }
+    }
+
+    static func dayLine(_ entries: [DayEntry], on day: Day) -> String {
+        guard !entries.isEmpty else { return String(localized: "dayline.empty") }
+        let items = entries.map { "\(time($0.start, on: day)) \($0.title)" }
+        return items.formatted(.list(type: .and)) + "."
+    }
+
+    static func detail(_ parts: [Home.Detail], now: Now) -> String {
+        parts.map { d -> String in
+            switch d {
+            case .area(let a): return area(a)
+            case .shareToday(let a, let u): return String(localized: "detail.shareToday \(amount(a, u))")
+            case .shareDone: return String(localized: "detail.shareDone")
+            case .time(let t): return time(t, on: now.day)
+            case .part(let p): return part(p)
+            case .deadline(let dl, let fact): return deadline(dl, fact, now: now)
+            case .done: return String(localized: "detail.done")
+            case .dropped: return String(localized: "detail.dropped")
+            }
+        }.joined(separator: " · ")
+    }
+
+    /// A deadline as a plain fact, never as lateness.
+    static func deadline(_ d: Deadline, _ fact: DeadlineFact, now: Now) -> String {
+        var s: String
+        switch fact {
+        case .daysLeft(0): s = String(localized: "deadline.today")
+        case .daysLeft(1): s = String(localized: "deadline.tomorrow")
+        case .daysLeft(let n): s = String(localized: "deadline.days \(weekday(d.day)) \(number(Double(n)))")
+        case .passed: return String(localized: "deadline.passed \(dayMonth(d.day))")
+        }
+        if let t = d.time { s += " · " + time(t, on: d.day) }
+        return s
+    }
+
+    // MARK: Pop
+
+    static func facts(_ facts: [Home.Fact], now: Now) -> String {
+        facts.map { f -> String in
+            switch f {
+            case .work(let total, let left, let unit): return String(localized: "pop.work \(amount(total, unit)) \(amount(left, unit))")
+            case .deadline(let d, let fact): return sentence(deadline(d, fact, now: now)) + "."
+            case .undated: return String(localized: "pop.undated")
+            case .on(let d, let offset, let p):
+                let day = relativeDay(d, offset: offset)
+                return p.map { String(localized: "pop.onPart \(day) \(part($0))") } ?? String(localized: "pop.on \(day)")
+            case .at(let d, let offset, let t): return String(localized: "pop.at \(relativeDay(d, offset: offset)) \(time(t, on: d))")
+            case .weekly(let w, let t): return String(localized: "pop.weekly \(weekday(w, near: now)) \(time(t, on: now.day))")
+            case .note(let n): return n
+            }
+        }.joined(separator: " ")
+    }
+
+    static func relativeDay(_ d: Day, offset: Int) -> String {
+        switch offset {
+        case 0: return String(localized: "day.today")
+        case 1: return String(localized: "day.tomorrow")
+        default: return weekday(d) + " " + dayMonth(d)
+        }
+    }
+
+    static func choice(_ k: Home.ChoiceKind) -> String {
+        switch k {
+        case .done: return String(localized: "choice.done")
+        case .notToday: return String(localized: "choice.notToday")
+        case .drop: return String(localized: "choice.drop")
+        }
+    }
+
+    // MARK: The bot's line
+
+    static func bot(_ line: BotLine) -> String {
+        switch line {
+        case .said(let s): return s
+        case .placed(let p): return placed(p)
+        case .failure(let f): return failure(f)
+        case .unclear(let q): return q ?? String(localized: "bot.unclear")
+        case .undone: return String(localized: "bot.undone")
+        case .nothingHeard: return String(localized: "bot.nothingHeard")
+        }
+    }
+
+    static func placed(_ p: PlacedSummary) -> String {
+        switch p {
+        case .heard: return String(localized: "placed.heard")
+        case .addedOne: return String(localized: "placed.addedOne")
+        case .addedMany(let n): return String(localized: "placed.addedMany \(number(Double(n)))")
+        case .changed: return String(localized: "placed.changed")
+        case .closed: return String(localized: "placed.closed")
+        case .partLogged: return String(localized: "placed.partLogged")
+        case .notToday: return String(localized: "placed.notToday")
+        case .moved: return String(localized: "placed.moved")
+        case .dropped: return String(localized: "placed.dropped")
+        case .restored: return String(localized: "placed.restored")
+        case .many: return String(localized: "placed.many")
+        }
+    }
+
+    static func failure(_ f: InterpretFailure) -> String {
+        switch f {
+        case .offline: return String(localized: "failure.offline")
+        case .timeout: return String(localized: "failure.timeout")
+        case .noKey: return String(localized: "failure.noKey")
+        case .keyRejected: return String(localized: "failure.keyRejected")
+        case .spendLimit: return String(localized: "failure.spendLimit")
+        case .rateLimited, .overloaded, .server: return String(localized: "failure.busy")
+        case .refusal: return String(localized: "failure.refusal")
+        case .truncated, .malformed: return String(localized: "failure.unclear")
+        case .badRequest: return String(localized: "failure.badRequest")
+        }
+    }
+
+    static func speech(_ f: SpeechFailure) -> String {
+        switch f {
+        case .microphoneDenied: return String(localized: "speech.micDenied")
+        case .recognitionDenied: return String(localized: "speech.recognitionDenied")
+        case .turkishUnsupported: return String(localized: "speech.turkishUnsupported")
+        case .unavailable: return String(localized: "speech.unavailable")
+        }
+    }
+
+    static func check(_ c: KeyCheck) -> String {
+        switch c {
+        case .valid: return String(localized: "check.valid")
+        case .failed(.keyRejected): return String(localized: "check.rejected")
+        case .failed(.noKey): return String(localized: "settings.key.missing")
+        case .failed(.offline), .failed(.timeout): return String(localized: "check.offline")
+        case .failed: return String(localized: "check.other")
+        }
+    }
+}

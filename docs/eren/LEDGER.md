@@ -908,3 +908,11 @@ Verbatim: "ben zaten ing tr karışık kullanıyorum ilk briefte olması lazım,
 | T33-02 | The system that decides by code must be bulletproof | Planned | core hardening: fuzz/property tests, total decoding, invariants |
 | T33-03 | Every problem solved; each piece, bot animation, technical, design, motion flawless before he installs | In progress | QA3 → pass 10; ios slice; port plan |
 | T33-04 | Write to him everything being done; estimate when it is ready | Answered | chat 11-29 |
+
+## T34 — typed message 34 (2026-11-29)
+Verbatim: "niye gün gün uzatıyorsun abi böyle planlar no, mantıklı bir sırayla ya lineer gerektiğinde uygun gördüğünde paralel bitire bitire git niye gün gün sürsün hatalar bitince atarız telefona işte, sen linux makinede test kurarsın ya da seni local makinede çalıştırıım simulatör için sen iste yeter ki"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T34-01 | No plans stretched over days; go in a sensible order, serial or parallel as fits, finishing piece by piece; when the bugs are done it goes on the phone | Decided | work_system rule below; PLAN has no dates |
+| T34-02 | The lead may set up tests on Linux, or he runs the lead on his local machine for the Simulator; just ask | Answered | chat: asked him to open a local Claude Code session in the repo on his Mac |

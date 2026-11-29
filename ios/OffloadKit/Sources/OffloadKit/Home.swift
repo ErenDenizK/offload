@@ -1,45 +1,54 @@
 import OffloadCore
 
-/// What the home screen and a thing's pop say, derived from the core's state (pure, testable).
+/// What the home screen and a thing's pop say, as structured values derived from the core's state.
+/// The app turns them into words through its String Catalog and Foundation formatters.
 public enum Home {
     // MARK: Header (docs/research/header_voice.md, the slice's subset)
 
-    /// "Pazar, 29 Kasım"
-    public static func dateLine(_ now: Now) -> String {
-        "\(Prompt.weekdays[now.day.weekday.index]), \(now.day.day) \(Prompt.months[now.day.month - 1])"
+    /// One sentence about one day. No counts, no clock times, no questions.
+    public enum Header: Hashable, Sendable {
+        /// A deadline that day. `title` is nil when it is too long for one line.
+        case deadline(title: String?, part: PartOfDay?)
+        /// Two fixed entries overlap in this part of the day.
+        case overlap(PartOfDay)
+        case open
+        case light
+        case fits
+        case full
+        case tooMuch
     }
 
-    /// One sentence about one day: today, or tomorrow from 22:00. Rules in order: a deadline that
-    /// day; two fixed entries overlapping; otherwise the weight of the day in time. No counts, no
-    /// clock times, no questions.
-    public static func headerLine(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> String {
+    public struct HeaderLine: Hashable, Sendable {
+        public var header: Header
+        /// From 22:00 the header talks about tomorrow.
+        public var tomorrow: Bool
+    }
+
+    /// Rules in order: a deadline that day; two fixed entries overlapping; the weight of the day in time.
+    public static func header(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> HeaderLine {
         let night = now.time.hour >= 22
         let day = night ? now.day.adding(days: 1) : now.day
-        let word = night ? "Yarın" : "Bugün"
+        func line(_ h: Header) -> HeaderLine { HeaderLine(header: h, tomorrow: night) }
 
         let due = Views.deadlines(state).filter { $0.deadline!.day == day && $0.kind == .thing }
         if let first = due.first {
-            let part = first.deadline!.time.map { partWord(for: $0) }
-            let title = first.title
-            if title.count <= 18 {
-                if let part { return "\(title) \(night ? "yarın" : "bu") \(part) teslim." }
-                return "\(title) \(night ? "yarın" : "bugün") teslim."
-            }
-            if let part { return "\(night ? "Yarın" : "Bu") \(part) bir teslim var." }
-            return "\(word) bir teslim var."
+            return line(.deadline(title: first.title.count <= 18 ? first.title : nil, part: first.deadline!.time.map(part(of:))))
         }
-
         let s = DayView.summary(state, on: day, now: night ? Now(day: day, time: settings.dayStart) : now, settings: settings)
-        if let overlap = firstOverlap(s.entries) {
-            return "\(capitalized(partWord(for: overlap))) bir çakışma var."
-        }
+        if let overlap = firstOverlap(s.entries) { return line(.overlap(part(of: overlap))) }
+        if s.thingCount == 0 && s.entries.isEmpty { return line(.open) }
         let small = DayView.things(state, on: day).filter { $0.work == nil }.count
-        if s.thingCount == 0 && s.entries.isEmpty { return "\(word) açık." }
         let load = s.shareHours + 0.25 * Double(small)
-        if load > s.freeHours { return night ? "Yarına hepsi sığmıyor." : "Bugüne hepsi sığmıyor." }
-        if s.weight == .full { return night ? "Yarın dolu, ama sığıyor." : "Dolu bir gün, ama sığıyor." }
-        if load < s.freeHours * 0.4 { return "\(word) hafif." }
-        return night ? "Hepsi yarına sığıyor." : "Hepsi bugüne sığıyor."
+        // A work on that day whose shares cannot hold what is left before its deadline also does not fit.
+        let short = DayView.things(state, on: day).contains { t in
+            guard let w = t.work else { return false }
+            let planned = w.shares.filter { $0.status == .open && $0.day >= day }.reduce(0) { $0 + $1.amount }
+            return planned + w.done < w.total
+        }
+        if load > s.freeHours || short { return line(.tooMuch) }
+        if s.weight == .full { return line(.full) }
+        if load < s.freeHours * 0.4 { return line(.light) }
+        return line(.fits)
     }
 
     static func firstOverlap(_ entries: [DayEntry]) -> ClockTime? {
@@ -50,30 +59,26 @@ public enum Home {
         return nil
     }
 
-    static func partWord(for t: ClockTime) -> String {
+    static func part(of t: ClockTime) -> PartOfDay {
         switch t.hour {
-        case ..<12: return "sabah"
-        case 12..<14: return "öğlen"
-        case 14..<17: return "öğleden sonra"
-        case 17..<22: return "akşam"
-        default: return "gece"
+        case ..<12: return .morning
+        case 12..<14: return .noon
+        case 14..<17: return .afternoon
+        case 17..<22: return .evening
+        default: return .night
         }
     }
 
-    static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    // MARK: Day line (collapsed form: one plain sentence of the timed entries still ahead today)
 
-    // MARK: Day line (the collapsed form: one plain sentence)
-
-    public static func dayLine(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> String {
-        let entries = DayView.entries(state, on: now.day, settings: settings).filter { $0.end > now.time.minutes }
-        guard !entries.isEmpty else { return "Bugün saatli bir şey yok." }
-        return entries.map { "\($0.start.hhmm) \($0.title)" }.joined(separator: ", ") + "."
+    public static func dayLine(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> [DayEntry] {
+        DayView.entries(state, on: now.day, settings: settings).filter { $0.end > now.time.minutes }
     }
 
     // MARK: Lists
 
     public struct Sections: Hashable, Sendable {
-        /// On you today: small things for today, today's shares, things due today, done-today things last.
+        /// On you today, then what was closed today (done things never vanish).
         public var today: [Thing]
         /// Everything else still open, in capture order (nothing is hidden).
         public var later: [Thing]
@@ -83,98 +88,79 @@ public enum Home {
         let onToday = DayView.things(state, on: now.day)
         let todayIDs = Set(onToday.map(\.id))
         let closedToday = state.things.filter { t in
-            guard t.kind == .thing else { return false }
-            if t.state != .open { return t.closedOn == now.day }
-            return t.work?.share(on: now.day)?.status == .closed
+            guard t.kind == .thing, !todayIDs.contains(t.id) else { return false }
+            return t.state != .open && t.closedOn == now.day
         }
         let shown = todayIDs.union(closedToday.map(\.id))
         let later = state.things.filter { $0.state == .open && $0.kind == .thing && !shown.contains($0.id) }
         return Sections(today: onToday + closedToday, later: later)
     }
 
-    /// The small grey detail under a row: area, then the time or the deadline as a plain fact.
-    public static func detail(_ t: Thing, now: Now) -> String {
-        var parts = [Copy.areaName(t.area)]
-        if let w = t.work, let s = w.share(on: now.day), s.status == .open {
-            parts.append("bugün " + amount(s.amount, w.unit))
+    /// The parts of a row's detail line, in order; the app joins them with " · ".
+    public enum Detail: Hashable, Sendable {
+        case area(Area)
+        case shareToday(Double, WorkUnit)
+        case shareDone
+        case time(ClockTime)
+        case part(PartOfDay)
+        case deadline(Deadline, DeadlineFact)
+        case done
+        case dropped
+    }
+
+    public static func detail(_ t: Thing, now: Now) -> [Detail] {
+        var out: [Detail] = [.area(t.area)]
+        if let w = t.work, let s = w.share(on: now.day) {
+            out.append(s.status == .open ? .shareToday(s.amount, w.unit) : .shareDone)
         }
         switch t.when {
-        case .time(let d, let time) where d == now.day: parts.append(time.hhmm)
-        case .day(let d, let part?) where d == now.day: parts.append(partName(part))
+        case .time(let d, let time) where d == now.day: out.append(.time(time))
+        case .day(let d, let p?) where d == now.day: out.append(.part(p))
         default: break
         }
-        if let d = t.deadline { parts.append(deadlineText(d, now: now)) }
-        if t.state == .done { parts.append("bitti") }
-        if t.state == .dropped { parts.append("bıraktın") }
-        return parts.joined(separator: " · ")
+        if let d = t.deadline { out.append(.deadline(d, Views.deadlineFact(d, now: now))) }
+        if t.state == .done { out.append(.done) }
+        if t.state == .dropped { out.append(.dropped) }
+        return out
     }
 
-    static func amount(_ a: Double, _ unit: WorkUnit) -> String {
-        if unit == .steps { return a == 1 ? "bir adım" : "\(fmt(a)) adım" }
-        return a == 0.5 ? "yarım saat" : "\(fmt(a)) saat"
+    // MARK: Pop (design A reduced: head, one sentence of facts, choices)
+
+    public enum Fact: Hashable, Sendable {
+        case work(total: Double, remaining: Double, unit: WorkUnit)
+        case deadline(Deadline, DeadlineFact)
+        /// No day and no deadline: "Tarihi yok, ben tutuyorum."
+        case undated
+        /// `offset` is days from today (0 today, 1 tomorrow).
+        case on(Day, offset: Int, part: PartOfDay?)
+        case at(Day, offset: Int, ClockTime)
+        case weekly(Weekday, ClockTime)
+        case note(String)
     }
 
-    static func fmt(_ x: Double) -> String {
-        x.rounded() == x ? String(Int(x)) : String(Int(x)) + ",5"
-    }
-
-    static func partName(_ p: PartOfDay) -> String {
-        switch p {
-        case .morning: return "sabah"
-        case .noon: return "öğlen"
-        case .afternoon: return "öğleden sonra"
-        case .evening: return "akşam"
-        case .night: return "gece"
-        }
-    }
-
-    /// A deadline as a plain fact, never as lateness.
-    static func deadlineText(_ d: Deadline, now: Now) -> String {
-        let when: String
-        switch Views.deadlineFact(d, now: now) {
-        case .daysLeft(0): when = "bugün teslim"
-        case .daysLeft(1): when = "yarın teslim"
-        case .daysLeft(let n): when = "\(Prompt.weekdays[d.day.weekday.index]) teslim, \(n) gün var"
-        case .passed: return "teslim günü \(d.day.day) \(Prompt.months[d.day.month - 1])"
-        }
-        return d.time.map { "\(when) · \($0.hhmm)" } ?? when
-    }
-
-    // MARK: Pop (design A reduced: head, one sentence, choices)
-
-    public struct Choice: Hashable, Sendable {
-        public var label: String
-        public var action: Action
-    }
-
-    /// The bot says the facts once, in one or two short clauses.
-    public static func sentence(_ t: Thing, now: Now) -> String {
-        var parts: [String] = []
-        if let w = t.work {
-            let left = w.remaining
-            parts.append("Toplam \(amount(w.total, w.unit)), \(amount(left, w.unit)) kaldı")
-        }
+    /// The facts the bot says once, in order.
+    public static func facts(_ t: Thing, now: Now) -> [Fact] {
+        var out: [Fact] = []
+        if let w = t.work { out.append(.work(total: w.total, remaining: w.remaining, unit: w.unit)) }
         if let d = t.deadline {
-            parts.append(capitalized(deadlineText(d, now: now)))
+            out.append(.deadline(d, Views.deadlineFact(d, now: now)))
         } else if t.work == nil {
             switch t.when {
-            case .none: parts.append("Tarihi yok, ben tutuyorum")
-            case .day(let d, let p): parts.append(dayName(d, now: now) + (p.map { ", " + partName($0) } ?? ""))
-            case .time(let d, let time): parts.append(dayName(d, now: now) + " " + time.hhmm)
-            case .weekly(let w, let time): parts.append("Her \(Prompt.weekdays[w.index].lowercased()) \(time.hhmm)")
+            case .none: out.append(.undated)
+            case .day(let d, let p): out.append(.on(d, offset: now.day.days(until: d), part: p))
+            case .time(let d, let time): out.append(.at(d, offset: now.day.days(until: d), time))
+            case .weekly(let w, let time): out.append(.weekly(w, time))
             }
         }
-        var s = parts.joined(separator: ". ") + "."
-        if let note = t.note { s += " " + note.trimmingCharacters(in: .whitespaces) + (note.hasSuffix(".") ? "" : ".") }
-        return s
+        if let note = t.note { out.append(.note(note)) }
+        return out
     }
 
-    static func dayName(_ d: Day, now: Now) -> String {
-        switch now.day.days(until: d) {
-        case 0: return "Bugün"
-        case 1: return "Yarın"
-        default: return "\(Prompt.weekdays[d.weekday.index]) \(d.day) \(Prompt.months[d.month - 1])"
-        }
+    public enum ChoiceKind: Hashable, Sendable { case done, notToday, drop }
+
+    public struct Choice: Hashable, Sendable {
+        public var kind: ChoiceKind
+        public var action: Action
     }
 
     /// Bitti, Bugün değil (only when it is on today), Bırak. Fixed entries and closed things have none.
@@ -183,15 +169,14 @@ public enum Home {
         var out: [Choice] = []
         let onToday: Bool
         if let w = t.work {
-            let share = w.share(on: now.day)
-            onToday = share?.status == .open
-            if onToday { out.append(Choice(label: Copy.choiceDone, action: .close(t.id))) }
+            onToday = w.share(on: now.day)?.status == .open
+            if onToday { out.append(Choice(kind: .done, action: .close(t.id))) }
         } else {
             onToday = t.when.day == now.day
-            out.append(Choice(label: Copy.choiceDone, action: .close(t.id)))
+            out.append(Choice(kind: .done, action: .close(t.id)))
         }
-        if onToday { out.append(Choice(label: Copy.choiceNotToday, action: .notToday(t.id))) }
-        out.append(Choice(label: Copy.choiceDrop, action: .drop(t.id)))
+        if onToday { out.append(Choice(kind: .notToday, action: .notToday(t.id))) }
+        out.append(Choice(kind: .drop, action: .drop(t.id)))
         return out
     }
 }

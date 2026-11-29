@@ -460,3 +460,9 @@ Rules:
    piece is pending.
 3. Each pass ends with the full probe run and a "Technical state" line.
 4. Same long-lived maker; briefs cite quality_gate.md and exemplars.md.
+
+### No calendar plans (message 34, 2026-11-29)
+Never give Eren a plan in days or weeks. Work continuously in a sensible
+order, parallel where it fits, and finish piece by piece. Say what is
+running and what comes next, not when. If something needs his machine,
+ask for it at once.

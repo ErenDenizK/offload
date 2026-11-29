@@ -25,23 +25,19 @@ function analyze(R) {
   // ---- jumps / vanish across both phases
   const J = {};
   const track = (ph, name) => {
+    const cs = ph.filter(f => f.els.card);
+    for (let k = 1; k < cs.length; k++) { const f = cs[k], p = cs[k - 1], n = cs[k + 1], q = cs[k - 2], c = f.els.card, pc = p.els.card;
+      for (const [nm, i, lim] of [['x', 0, 12], ['y', 1, 12], ['w', 2, 12], ['visH', 4, 12], ['rTL', 5, 4], ['rBL', 8, 4]]) { const d = Math.abs(c[i] - pc[i]); if (d <= lim) continue;
+        const nb = Math.max(q ? Math.abs(pc[i] - q.els.card[i]) : 0, n ? Math.abs(n.els.card[i] - c[i]) : 0); const kind = d > 2.2 * nb + 4 ? 'snap' : 'fast'; const key = name + nm + kind; J[key] = J[key] || {n: 0, max: 0, first: f.i, name, q: nm, kind}; J[key].n++; if (d > J[key].max) { J[key].max = d; J[key].at = f.i; J[key].nb = nb; } } }
     let prev = null, seenGone = false, wasVisible = false;
-    for (const f of ph) {
-      const c = f.els.card;
-      if (prev && prev.els.card && c) {
-        const p = prev.els.card;
-        for (const [n, i, lim] of [['x', 0, 12], ['y', 1, 12], ['w', 2, 12], ['visH', 4, 12], ['rTL', 5, 4], ['rBL', 8, 4]]) { const d = Math.abs(c[i] - p[i]); if (d > lim) { const k = name + n; J[k] = J[k] || {n: 0, max: 0, first: f.i, name, q: n, from: p[i], to: c[i]}; J[k].n++; if (d > J[k].max) { J[k].max = d; J[k].at = f.i; } } }
-        const dop = Math.abs(c[10] - p[10]); if (dop > .3) flag('major', 'opacity-jump', `${name} card effective opacity ${fmt(p[10], 2)} → ${fmt(c[10], 2)} in one frame (frame ${f.i})`);
-        // kids
-        const kp = Object.fromEntries(prev.kids.map(k => [k[0] + k.length, k])), ck = f.kids;
-        for (let i = 0; i < ck.length; i++) { const a = ck[i], b = prev.kids[i]; if (!b || a[0] !== b[0]) continue; const dxk = Math.abs((a[1] - c[0]) - (b[1] - p[0])), dyk = Math.abs((a[2] - c[1]) - (b[2] - p[1])); if (dxk > 12 || dyk > 12) flag('major', 'child-jump', `${name} head child .${a[0]} moves ${fmt(dxk)}/${fmt(dyk)} px relative to its card in one frame (frame ${f.i})`); }
-      }
+    for (const f of ph) { const c = f.els.card;
+      if (prev && prev.els.card && c) { const p = prev.els.card; const dop = Math.abs(c[10] - p[10]); if (dop > .3) flag('major', 'opacity-jump', `${name} card effective opacity ${fmt(p[10], 2)} → ${fmt(c[10], 2)} in one frame (frame ${f.i})`);
+        for (let i = 0; i < f.kids.length; i++) { const a = f.kids[i], b = prev.kids[i]; if (!b || a[0] !== b[0]) continue; const dxk = Math.abs((a[1] - c[0]) - (b[1] - p[0])), dyk = Math.abs((a[2] - c[1]) - (b[2] - p[1])); if (dxk > 12 || dyk > 12) flag('major', 'child-jump', `${name} head child .${a[0]} moves ${fmt(dxk)}/${fmt(dyk)} px relative to its card in one frame (frame ${f.i})`); } }
       if (c) { if (seenGone && wasVisible) flag('major', 'reappear', `${name} card reappears after being absent (frame ${f.i})`); wasVisible = true; } else if (wasVisible) seenGone = true;
-      prev = f;
-    }
+      prev = f; }
   };
   track(open, 'open'); track(close, 'close');
-  for (const j of Object.values(J)) flag(j.max > 24 || j.q.startsWith('r') ? 'major' : 'minor', 'jump', `${j.name}: card ${j.q} changes more than ${j.q.startsWith('r') ? 4 : 12} px in one frame on ${j.n} frames (worst ${fmt(j.max)} px at frame ${j.at}; first at frame ${j.first})`);
+  for (const j of Object.values(J)) flag(j.kind === 'snap' ? 'major' : 'minor', j.kind === 'snap' ? 'snap' : 'fast-travel', `${j.name}: card ${j.q} moves ${fmt(j.max)} px in one frame (limit ${j.q.startsWith('r') ? 4 : 12}) on ${j.n} frames, worst at frame ${j.at} (neighbouring frames ${fmt(j.nb)} px: ${j.kind === 'snap' ? 'a step, not the spring' : 'spring velocity'})`);
   // ---- head children clipped by the card's visible height / cut sides
   for (const [ph, nm] of [[open, 'open'], [close, 'close']]) { let n = 0, ex = null; for (const f of ph) { const c = f.els.card; if (!c || c[10] < .3) continue; for (const k of f.kids) { if (!/title|meta/.test(k[0])) continue; const bottom = k[2] + k[4]; if (k[6] > .3 && (bottom > c[1] + c[4] + .5 || k[1] < c[0] - 1 || k[1] + k[3] > c[0] + c[2] + 1)) { n++; if (!ex) ex = `frame ${f.i} .${k[0]} bottom ${fmt(bottom)} vs visible bottom ${fmt(c[1] + c[4])}`; } } } if (n) flag('major', 'text-cut', `${nm}: head text is cut by the card clip / edges in ${n} samples, first ${ex}`); }
   // ---- z-order

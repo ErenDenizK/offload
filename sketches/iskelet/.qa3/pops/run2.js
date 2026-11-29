@@ -33,7 +33,7 @@ const tag = (REDUCED ? 'red-' : '') + (TOPF ? 'top' + TOPF + '-' : '');
           // final close if still open, then check cleanliness
           if (st.scene === 'pop') { const [x, y] = outside(); await L.tapAt(x, y); await L.settle(1800); }
           const stF = await stateOf(); dom1 = await L.dom(); src1 = await L.rect(srcSel);
-          runs.push(Object.assign({name, frames: fr, stAfterSettle: st, stFinal: stF, dom0, dom1, src0, src1, restCardAfter: sample.els.card, restCardBase: restCard, errs: L.errs.slice()}, extra || {})); L.errs.length = 0; await L.settle(400); };
+          runs.push(Object.assign({name, frames: fr, stAfterSettle: st, stFinal: stF, dom0, dom1, src0, src1, restCardAfter: sample.els.card, restCardBase: restCard, finalEls: sample.els, errs: L.errs.slice()}, extra || {})); L.errs.length = 0; await L.settle(400); };
         for (const pct of [.25, .5, .75]) {
           // open → close at pct
           await prepare(sc, load); { const f = Math.max(1, Math.round(pct * To)); const fr = await frames(f + 50, spec, srcSel, {0: () => openAct(sc), [f]: async () => { const [x, y] = outside(); await L.tapAt(x, y); }}); await finish(`o2c-${pct * 100}`, fr, {tapFrame: f}); }

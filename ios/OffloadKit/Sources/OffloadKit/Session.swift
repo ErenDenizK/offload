@@ -6,9 +6,9 @@ public struct Snapshot: Hashable, Codable, Sendable {
     public var state: OffloadState
     public var queue: OfflineQueue
     public var usage: UsageLog
-    public var line: String?
+    public var line: BotLine?
 
-    public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: String? = nil) {
+    public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil) {
         self.state = state
         self.queue = queue
         self.usage = usage
@@ -87,7 +87,7 @@ public struct Session: Sendable {
     public private(set) var usage: UsageLog
     public private(set) var phase: Phase = .idle
     /// The bot's one line.
-    public private(set) var line: String?
+    public private(set) var line: BotLine?
     public private(set) var inFlight: Call?
     private var lastUndo: [Undo]?
     /// The held transcript the stage is waiting for.
@@ -161,16 +161,17 @@ public struct Session: Sendable {
             guard let undos = lastUndo else { return [] }
             state = undos.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
-            line = Copy.undone
+            line = .undone
             if case .placing = phase { phase = .idle }
             return [.persist]
 
         case .choose(let id, let action):
+            guard action.target == id else { return [] }
             let out = Reducer.reduce(state, [Op(action)], now: now)
-            guard !out.applied.isEmpty, out.state[id] != nil else { return [] }
+            guard !out.applied.isEmpty else { return [] }
             state = out.state
             lastUndo = out.undos
-            line = Copy.template(for: out.applied)
+            line = .placed(PlacedSummary(out.applied))
             return [.persist]
 
         case .answer(let choice):
@@ -197,7 +198,7 @@ public struct Session: Sendable {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty else {
             phase = .idle
-            line = Copy.nothingHeard
+            line = .nothingHeard
             return []
         }
         // Held before the call: nothing he says is lost, even if the app closes now.
@@ -228,7 +229,7 @@ public struct Session: Sendable {
                 if onStage {
                     queue.remove(call.heldID)
                     phase = .unclear(words: call.transcript, question: q, choices: choices)
-                    line = q ?? Copy.unclear
+                    line = .unclear(question: q)
                     stageHeldID = nil
                 } else {
                     queue.setAside(call.heldID)
@@ -237,7 +238,7 @@ public struct Session: Sendable {
                 queue.remove(call.heldID)
                 state = out.state
                 if !out.applied.isEmpty { lastUndo = out.undos }
-                line = out.say ?? Copy.template(for: out.applied)
+                line = out.say.map(BotLine.said) ?? .placed(PlacedSummary(out.applied))
                 if onStage {
                     let before = Set(call.state.things.map(\.id))
                     let added = out.state.things.map(\.id).filter { !before.contains($0) }
@@ -258,13 +259,13 @@ public struct Session: Sendable {
                     phase = .held(words: item.text, reason: f)
                     stageHeldID = nil
                 }
-                line = Copy.line(for: f)
+                line = .failure(f)
                 return [.persist]
             case .keepOnStage:
                 queue.setAside(call.heldID)
                 if onStage {
                     phase = .notPlaced(words: call.transcript, reason: f)
-                    line = Copy.line(for: f)
+                    line = .failure(f)
                     stageHeldID = nil
                 }
                 return [.persist] + startNextCall()

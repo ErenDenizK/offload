@@ -10,15 +10,6 @@ public enum SpeechFailure: Error, Hashable, Sendable {
     case recognitionDenied
     case turkishUnsupported
     case unavailable(String)
-
-    public var line: String {
-        switch self {
-        case .microphoneDenied: return Copy.micDenied
-        case .recognitionDenied: return Copy.speechDenied
-        case .turkishUnsupported: return Copy.turkishUnsupported
-        case .unavailable: return Copy.speechUnavailable
-        }
-    }
 }
 
 /// Speech behind one interface: Apple's on-device engine, the typed path, later a cloud engine.

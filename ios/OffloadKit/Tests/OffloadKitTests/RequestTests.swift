@@ -76,7 +76,7 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(field(a, "system") == field(b, "system"))
     guard case .array(let blocks)? = field(a, "system") else { Issue.record("no system"); return }
     #expect(field(blocks[0], "cache_control", "type") == .string("ephemeral"))
-    #expect(!Prompt.system.contains("!"))
+    #expect(AppLanguage.allCases.allSatisfy { !Prompt.system($0).contains("!") })
 }
 
 @Test func schemaCopyEqualsTheCoreFile() throws {
