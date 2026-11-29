@@ -52,6 +52,7 @@
 .o-scrim{position:absolute;inset:0;z-index:20;background:var(--o-scrim);-webkit-backdrop-filter:blur(var(--o-blur));backdrop-filter:blur(var(--o-blur));
   opacity:0;visibility:hidden;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s linear var(--o-d-pop)}
 .oli[data-pop] .o-scrim{opacity:1;visibility:visible;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s}
+.oli:not([data-pop]) .o-scrim,.oli:not([data-pop]) .o-pop,.oli:not([data-scene=stage]) .o-stage,.oli:not([data-scene=stage]) .o-stage *{pointer-events:none!important}
 .o-pop{position:absolute;inset:0;z-index:21;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 .o-pop::-webkit-scrollbar{display:none}
 .o-stage{position:absolute;inset:0;z-index:30;opacity:0;visibility:hidden}
@@ -63,17 +64,28 @@
 
 /* ---------- home flow ---------- */
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
-.o-top{flex:none;height:calc(var(--o-h) * .29)}
+.o-top{flex:none;height:calc(var(--o-h) * .29);transition:height var(--o-d-stack) var(--o-e-move)}
+/* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
+.oli[data-dense] .o-top{height:calc(var(--o-h) * .21)}
+.oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
+.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 5)}
+.oli[data-dense] .o-shape{margin-top:calc(var(--o-u) * 3)}
+.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 3)}
+.oli[data-dense] .o-end{height:76px}
+/* on a full day the later days fold to one line each: name, count and hint side by side */
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:48px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title .o-stack-head{flex:none}
 .o-overview{display:flex;flex-direction:column}
 .o-date{font-size:var(--o-fs-small);line-height:1.3;font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
 .o-sentence{margin-top:calc(var(--o-u) * 2.5);font-family:var(--o-font-display);font-size:var(--o-fs-display);line-height:var(--o-lh-tight);
-  font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);text-wrap:balance}
+  font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);text-wrap:pretty}
 .o-sub{margin-top:calc(var(--o-u) * 2);font-size:var(--o-fs-body);color:var(--o-fg-2)}
 .o-section{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2);margin-top:calc(var(--o-u) * 3)}
 .o-coming{margin-top:calc(var(--o-u) * 7)}
+.o-today>.o-label{margin-bottom:calc(var(--o-u) * -1)}
 .o-label{font-size:var(--o-fs-micro);line-height:1.3;font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3);padding:0 2px calc(var(--o-u) * 1)}
 .o-past-line{align-self:flex-start;margin-top:calc(var(--o-u) * 6);min-height:44px;padding:0 2px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
-.o-end{flex:none;height:150px}
+.o-end{flex:none;height:96px}
 
 /* ---------- the shape of the day: one line that opens into the rail ---------- */
 .o-shape{margin-top:calc(var(--o-u) * 5);position:relative}
@@ -127,7 +139,7 @@
 .o-minibar-cell b{position:absolute;left:0;top:0;bottom:0;background:var(--o-c);display:block}
 /* the pinned work: title, a thin band of its days, today's share inside; the mark is on the share only */
 .o-pinned{position:relative;display:flex;flex-direction:column;border-radius:var(--o-r-work);background:var(--o-surface);box-shadow:var(--o-depth-1);padding-bottom:4px}
-.o-pinned-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--o-u) * 3);width:100%;padding:14px 16px 0}
+.o-pinned-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--o-u) * 3);width:100%;min-height:44px;padding:14px 16px 0}
 .o-pinned-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);line-height:1.25;color:var(--o-fg-2)}
 .o-pinned-meta{flex:none;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-band{display:flex;gap:2px;height:4px;margin:calc(var(--o-u) * 2.5) 16px calc(var(--o-u) * 1);pointer-events:none}
@@ -140,20 +152,21 @@
 .o-pinned.is-quiet{padding-bottom:10px}
 .o-pinned.is-quiet .o-pinned-title{color:var(--o-fg-2)}
 .o-sharebar-cell.is-gone{min-width:0}
-.o-thing.is-quiet{background:transparent;box-shadow:none}
-.o-thing.is-quiet .o-thing-title{font-weight:var(--o-fw-body);color:var(--o-fg-2)}
+.o-thing.is-quiet{background:color-mix(in srgb,var(--o-surface) 45%,transparent);box-shadow:inset 0 0 0 1px var(--o-line)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
 .o-thing.is-quiet .o-mark-dot{box-shadow:inset 0 0 0 1.5px var(--o-fg-4)}
 .o-thing.is-passed .o-thing-meta{color:var(--o-fg-2)}
 .is-lifted{opacity:0!important}
 .is-holding{visibility:hidden}
 
 /* the two quiet endings: done and dropped look different */
-.o-done,.o-dropped{display:flex;align-items:center;width:100%;min-height:40px;padding-right:14px;border-radius:var(--o-r-thing);color:var(--o-fg-3);font-size:var(--o-fs-body)}
+.o-done,.o-dropped{display:flex;align-items:center;width:100%;min-height:48px;padding-right:14px;border-radius:var(--o-r-thing);color:var(--o-fg-3);font-size:var(--o-fs-body)}
 .o-done>.o-mark-dot,.o-dropped>.o-mark-dot{flex:none;margin:0 16px 0 15px;width:13px;height:13px}
-.o-done>.o-mark-dot{background:var(--o-c);box-shadow:none;opacity:.7}
-.o-dropped>.o-mark-dot{height:2px;border-radius:1px;background:var(--o-fg-4);box-shadow:none}
+.o-done>.o-mark-dot{background:var(--o-c);box-shadow:none}
+.o-dropped>.o-mark-dot{height:2px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
 .o-done-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.o-dropped .o-done-title{color:var(--o-fg-4)}
+/* dropped: struck once, not faded to look disabled (critique item 5) */
+.o-dropped .o-done-title{text-decoration:line-through 1px var(--o-fg-4)}
 .o-done-note{flex:none;margin-left:calc(var(--o-u) * 2);font-size:var(--o-fs-small);color:var(--o-fg-4)}
 
 /* ---------- the stack: several things gathered into one line ---------- */
@@ -166,10 +179,12 @@
 .o-stack-count::before{content:"·";margin-right:.4em}
 .o-stack-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3);transition:opacity var(--o-d-stack)}
 .o-stack.is-open:not(.is-gathering) .o-stack-hint{opacity:.45}
-.o-stack-body{height:0;overflow:hidden}
+.o-stack-body{position:relative;height:0;overflow:hidden}
+.o-stack-rail{position:absolute;left:3px;top:calc(var(--o-u) * 2);bottom:6px;width:2px;border-radius:1px;background:var(--o-cs,var(--o-line-2));opacity:.55;pointer-events:none}
+.o-stack-past .o-stack-rail,.o-stack-day .o-stack-rail{background:var(--o-line-2)}
 .o-stack.is-open>.o-stack-body{height:auto}
 .o-stack:not(.is-open) .o-stack-inner{visibility:hidden}
-.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2);padding:calc(var(--o-u) * 2) 0 0}
+.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2);padding:calc(var(--o-u) * 2) 0 0 14px}
 .o-stack-shape{display:flex;flex-wrap:wrap;gap:2px calc(var(--o-u) * 2);padding:2px 16px 4px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape b{font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;margin-right:.2em}
 .o-stack-shape i{font-style:normal;color:var(--o-fg-4)}
@@ -181,7 +196,7 @@
   background:var(--o-surface-2);box-shadow:var(--o-depth-2);transform-origin:0 0}
 .o-pop-card>*{transition:opacity calc(var(--o-d-pop) * .6) var(--o-e-move)}
 .o-pop-card.is-veiled>*{opacity:0}
-.o-pop-close{position:absolute!important;top:10px;right:10px;width:40px;height:40px;border-radius:50%;color:var(--o-fg-3)}
+.o-pop-close{position:absolute!important;top:8px;right:8px;width:44px;height:44px;border-radius:50%;color:var(--o-fg-3)}
 .o-pop-close::before,.o-pop-close::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
 .o-pop-close::after{transform:rotate(-45deg)}
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
@@ -224,18 +239,18 @@
   font-weight:var(--o-fw-strong);transition:background-color var(--o-d-quick),opacity var(--o-d-quick)}
 .o-menu>:first-child{border-top-left-radius:var(--o-r-menu);border-top-right-radius:var(--o-r-menu)}
 .o-menu>:last-child{border-bottom-left-radius:var(--o-r-menu);border-bottom-right-radius:var(--o-r-menu)}
-.o-menu-head{min-height:38px;gap:8px;font-size:var(--o-fs-small);color:var(--o-fg-2);background:var(--o-surface-2);box-shadow:inset 0 0 0 1px var(--o-surface-3)}
+.o-menu-head{min-height:44px;gap:8px;font-size:var(--o-fs-small);color:var(--o-fg-2);background:var(--o-surface-2);box-shadow:inset 0 0 0 1px var(--o-surface-3)}
 .o-menu-head::before{content:"";width:6px;height:6px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
 .o-menu-part.is-chosen{background:var(--o-fg);color:var(--o-ink)}
 .o-menu-part:disabled:not(.is-chosen){opacity:.45}
-.o-menu-or{align-self:flex-start;min-height:32px;padding:0 18px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-menu-or{align-self:flex-start;min-height:44px;padding:0 18px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 
 /* the past pop */
 .o-past-week{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:-6px}
 .o-past-week .o-pop-title{margin:0}
 .o-past-range{font-size:var(--o-fs-small);color:var(--o-fg-3);white-space:nowrap}
 .o-past-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2)}
-.o-past-more{align-self:flex-start;min-height:40px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+.o-past-more{align-self:flex-start;min-height:44px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
 .o-past-card .o-stack-title{background:var(--o-surface)}
 
 /* ---------- the stage ---------- */
@@ -249,10 +264,13 @@
   transition:font-size var(--o-d-pop) var(--o-e-move),color var(--o-d-pop),opacity var(--o-d-pop);overflow-wrap:anywhere}
 .o-lyric-line.is-current{font-size:var(--o-fs-lyric);color:var(--o-fg-2)}
 .o-word{display:inline-block}
-.o-block{padding-bottom:.07em;background:linear-gradient(var(--o-c,var(--o-fg)),var(--o-c,var(--o-fg))) 0 100%/0% var(--o-hl-h) no-repeat;
-  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--o-d-stack) var(--o-e-move)}
+.o-block{--o-hl-c:var(--o-c,var(--o-fg));padding-bottom:.07em;
+  background-image:radial-gradient(circle closest-side,var(--o-hl-c) 92%,transparent),linear-gradient(var(--o-hl-c),var(--o-hl-c)),radial-gradient(circle closest-side,var(--o-hl-c) 92%,transparent);
+  background-repeat:no-repeat;background-size:0 var(--o-hl-h),0 var(--o-hl-h),0 var(--o-hl-h);
+  background-position:0 100%,calc(var(--o-hl-h) / 2) 100%,0 100%;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--o-d-stack) var(--o-e-move),background-position var(--o-d-stack) var(--o-e-move)}
 .o-block .o-word{transition:color var(--o-d-stack)}
-.o-block.is-caught{background-size:100% var(--o-hl-h)}
+.o-block.is-caught{background-size:var(--o-hl-h) var(--o-hl-h),calc(100% - var(--o-hl-h)) var(--o-hl-h),var(--o-hl-h) var(--o-hl-h);background-position:0 100%,calc(var(--o-hl-h) / 2) 100%,100% 100%}
 .o-lyric-line .o-block.is-caught .o-word{color:var(--o-fg)}
 .o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--o-fg-2)}
 .o-caret{display:inline-block;width:2px;height:.95em;margin-left:1px;vertical-align:-.1em;background:var(--o-fg);animation:o-blink 1.1s steps(1) infinite}
@@ -276,77 +294,100 @@
 .o-heard-row>.o-mark-dot{justify-self:center}
 .o-heard-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .o-heard-where{font-size:var(--o-fs-small);font-weight:var(--o-fw-body);color:var(--o-fg-2);white-space:nowrap;text-align:right}
-.o-stage-past{position:absolute;left:var(--o-gutter);right:var(--o-gutter);top:calc(var(--o-h) * .07);overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;
-  opacity:0;visibility:hidden;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s linear var(--o-d-pop);
-  -webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+/* waiting: the earlier exchanges are most of the stage and scroll over their whole area (QA-04, dictation 10) */
+.o-stage-past{position:absolute;z-index:2;left:0;right:0;top:calc(var(--o-safe-t) + 24px);bottom:calc(84px + var(--o-safe-b));padding:0 var(--o-gutter);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s linear var(--o-d-pop);touch-action:pan-y;
+  -webkit-mask-image:linear-gradient(transparent,#000 64px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 64px,#000 calc(100% - 12px),transparent)}
+.o-stage-past:not(.is-on){pointer-events:none}
+.o-lyric,.o-listen-hint,.o-heard{pointer-events:none}
+.o-wait-tail{display:grid;grid-template-columns:calc(var(--o-bot-size) * .8) minmax(0,1fr);gap:calc(var(--o-u) * 3);align-items:start;margin-top:calc(var(--o-u) * 8);padding-bottom:calc(var(--o-u) * 2)}
+.o-wait-botslot{display:block;width:calc(var(--o-bot-size) * .8);height:calc(var(--o-bot-size) * .8)}
+.o-wait-text{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);padding-top:calc(var(--o-bot-size) * .4 - .66em * 1.3)}
+.o-wait-say{font-size:var(--o-fs-lead);line-height:1.3}
+.o-wait-hint{font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stage-past::-webkit-scrollbar{display:none}
 .o-stage-past.is-on{opacity:1;visibility:visible;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s}
-.o-stage-past-inner{margin-top:auto;display:flex;flex-direction:column;padding-top:40%}
+.o-stage-past-inner{margin-top:auto;display:flex;flex-direction:column;padding-top:28px}
 .o-ex-day{margin-top:calc(var(--o-u) * 5);font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3)}
 .o-ex{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);margin-top:calc(var(--o-u) * 3)}
 .o-ex-said{font-family:var(--o-font-lyric);font-size:var(--o-fs-lead);line-height:1.25;font-weight:var(--o-fw-display);color:var(--o-fg-2)}
-.o-ex-said .o-block{background-size:100% var(--o-hl-h)}
+.o-ex-said .o-block{transition:none}
 .o-ex-line{font-size:var(--o-fs-body);color:var(--o-fg-2)}
 .o-ex-line b{font-weight:var(--o-fw-body);color:var(--o-fg-4);font-variant-numeric:tabular-nums;margin-right:.5em}
 .o-ex .o-heard-row{min-height:36px;padding:0;background:none;font-size:var(--o-fs-small)}
 .o-stage-controls{position:absolute;right:var(--o-gutter);bottom:calc(26px + var(--o-safe-b));display:flex;gap:calc(var(--o-u) * 2.5);
   opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s linear var(--o-d-quick)}
-.o-stage[data-phase=wait] .o-stage-controls,.o-stage[data-phase=type] .o-stage-controls{opacity:1;visibility:visible;transform:none;transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s}
-.o-ctl{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--o-r-ctl);color:var(--o-fg-2);background:var(--o-surface);transition:background-color var(--o-d-quick),color var(--o-d-quick)}
+.o-stage[data-phase=wait] .o-stage-controls,.o-stage[data-phase=type] .o-stage-controls,.o-stage[data-phase=listen] .o-stage-controls,.o-stage[data-phase=speak] .o-stage-controls{opacity:1;visibility:visible;transform:none;transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s}
+.o-ctl{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--o-r-ctl);color:var(--o-fg-2);background:var(--o-surface);transition:background-color var(--o-d-quick),color var(--o-d-quick)}
 .o-ctl svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .o-ctl.is-on{color:var(--o-fg);background:var(--o-surface-3)}
-/* a prototype aid, not part of the app: it stands in for your voice */
-.o-proto-aid{position:absolute;left:var(--o-gutter);bottom:calc(30px + var(--o-safe-b));min-height:32px;padding:0 12px;border-radius:999px;border:1px dashed var(--o-line-2);
-  font-size:12px;color:var(--o-fg-3);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity var(--o-d-quick),visibility 0s linear var(--o-d-quick)}
-.o-proto-aid.is-on{opacity:1;visibility:visible;transition:opacity var(--o-d-quick),visibility 0s}
-
+.o-ctl-talk.is-on{color:var(--o-ink);background:var(--o-fg)}
+.o-ctl-talk.is-on .o-ctl-off{display:none}
 /* the bot's floating line on the home */
-.o-say.is-float{position:absolute;z-index:39;right:calc(var(--o-gutter) + var(--o-bot-size) + 10px);bottom:calc(24px + var(--o-safe-b) + var(--o-bot-size) * .5 - .66em);
-  max-width:230px;margin:0;text-align:right;font-size:var(--o-fs-body);opacity:0;transform:translateY(4px);
+.o-say.is-float{position:absolute;z-index:39;right:var(--o-gutter);bottom:calc(24px + var(--o-safe-b) + var(--o-bot-size) + 10px);
+  max-width:calc(100% - var(--o-gutter) * 2);min-height:0;margin:0;padding:10px 14px;border-radius:var(--o-r-menu);border-bottom-right-radius:var(--o-r-join);
+  background:var(--o-surface-2);box-shadow:var(--o-depth-3),inset 0 0 0 1px var(--o-line);font-size:var(--o-fs-body);line-height:1.35;opacity:0;transform:translateY(6px);
   transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move);pointer-events:none}
 .o-say.is-float.is-on{opacity:1;transform:none}
+
+/* a thing the bot just placed: a soft glow in its own colour that fades over about four seconds */
+.is-placed{animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
+@keyframes o-placed{0%,35%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o-c) 70%,transparent),0 0 26px -4px color-mix(in srgb,var(--o-c) 55%,transparent)}100%{box-shadow:0 0 0 1.5px transparent,0 0 26px -4px transparent}}
+/* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
+.o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
+.o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-pop-more::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 
 </style>
 <style>
 html,body{margin:0;height:100%;background:#050506;overflow:hidden}
 body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:#d8d5cf;-webkit-font-smoothing:antialiased}
-.sh{position:fixed;inset:0;display:grid;place-items:center}
+/* Test controls live outside the phone and look like a tool, not like the app: a cool grey strip with a dashed edge.
+   Laptop: a column beside the phone. Phone width: a strip above the app; the app gets the rest of the screen. */
+.sh{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:20px}
 .sh-phone{position:relative;width:390px;height:780px;border-radius:40px;overflow:hidden;transform-origin:50% 50%;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 40px 120px rgba(0,0,0,.6);flex:none}
-.sh.is-full .sh-phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}
-.sh-ctl{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
-  background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(255,255,255,.07);opacity:.6;transition:opacity .25s}
-.sh-ctl:hover,.sh-ctl:focus-within,.sh-ctl.is-open{opacity:1}
-.sh.is-full .sh-ctl{left:max(10px,env(safe-area-inset-left,0px));right:auto;opacity:.42}
-.sh-ctl button{font:inherit;font-size:12px;color:rgba(235,232,226,.6);background:none;border:0;border-radius:999px;min-height:26px;padding:0 9px;cursor:pointer}
-.sh-ctl button[aria-pressed=true]{color:#f3f0ea;background:rgba(255,255,255,.1)}
-.sh-ctl i{width:1px;height:14px;background:rgba(255,255,255,.12);margin:0 2px}
-.sh-menu{position:fixed;z-index:11;min-width:140px;padding:4px;border-radius:14px;background:rgba(30,30,32,.95);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.5)}
-.sh-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;color:#e8e5df;background:none;border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
-.sh-menu button[aria-checked=true]{background:rgba(255,255,255,.08)}
-.sh-notes{position:fixed;z-index:12;right:12px;top:52px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto;padding:16px 18px;border-radius:16px;
-  background:rgba(24,24,26,.97);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6);font-size:13px;line-height:1.5}
-.sh-notes h2{font-size:14px;margin:0 0 8px}.sh-notes h3{font-size:12px;margin:14px 0 4px;color:rgba(235,232,226,.55);text-transform:uppercase;letter-spacing:.06em}
+.sh-ctl{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:150px;padding:8px;border-radius:12px;background:#17191c;border:1px dashed rgba(160,175,190,.28);font:12px/1.3 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.7);flex:none}
+.sh-ctl .sh-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(160,175,190,.55);padding:2px 4px 4px}
+.sh-ctl .sh-row{display:flex;gap:4px}
+.sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
+.sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
+.sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
+.sh-ctl .sh-aid[hidden]{display:none}
+body.is-full .sh{flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start}
+body.is-full .sh-phone{width:100vw;height:calc(100dvh - 40px - env(safe-area-inset-top,0px));border-radius:0;box-shadow:none;transform:none!important}
+body.is-full .sh-ctl{order:-1;flex-direction:row;align-items:center;width:auto;height:40px;box-sizing:border-box;margin-top:env(safe-area-inset-top,0px);padding:4px 6px;border-radius:0;border-width:0 0 1px;overflow-x:auto;scrollbar-width:none}
+body.is-full .sh-ctl .sh-tag{display:none}
+body.is-full .sh-ctl button{flex:none;min-height:30px}
+body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
+.sh-menu{position:fixed;z-index:11;min-width:140px;padding:4px;border-radius:10px;background:#1d2024;border:1px dashed rgba(160,175,190,.3);font:12px ui-monospace,Menlo,monospace}
+.sh-menu button{display:block;width:100%;text-align:left;font:inherit;color:#dfe6ec;background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer}
+.sh-menu button[aria-checked=true]{background:rgba(150,180,210,.16)}
+.sh-notes{position:fixed;z-index:12;right:12px;top:52px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto;padding:16px 18px;border-radius:12px;
+  background:#16181b;border:1px dashed rgba(160,175,190,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:13px;line-height:1.5}
+.sh-notes h2{font-size:14px;margin:0 0 8px}.sh-notes h3{font-size:12px;margin:14px 0 4px;color:rgba(200,210,220,.55);text-transform:uppercase;letter-spacing:.06em}
 .sh-notes p,.sh-notes ul{margin:0 0 6px}.sh-notes ul{padding-left:18px}
 </style>
-<div class="sh" id="sh"><div class="sh-phone" id="sh-phone"></div></div>
-<div class="sh-ctl" id="sh-ctl" role="toolbar" aria-label="Prototip">
-  <button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button><i></i>
-  <button data-reset aria-label="Baştan">↺</button><i></i>
+<div class="sh" id="sh"><div class="sh-phone" id="sh-phone"></div>
+<div class="sh-ctl" id="sh-ctl" role="toolbar" aria-label="Prototip denetimleri">
+  <span class="sh-tag">prova · uygulamanın dışı</span>
+  <button class="sh-aid" data-aid hidden></button>
+  <div class="sh-row"><button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button></div>
+  <button data-reset aria-label="Baştan">↺ baştan</button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-notes aria-pressed="false">Notlar</button>
-</div>
+</div></div>
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor</h3>
-  <p>Dokuz prototipten tuttuğun parçalar tek bir yapıda: yığınlar, günün şekli, açılan şey ve yanına gelen bot, parçalı seçim balonu, kısa dinleyip bekleyen sahne. Temalar bu iskeleti giydirecek; yapıyı yeniden çözmeyecekler.</p>
+  <h3>Ne deneniyor (çekirdek, 1. geçiş)</h3>
+  <p>Ferahlık için bekletmeyen bir iskelet. Bir şeye dokununca seçenekler kartla birlikte geliyor (yaklaşık 0,25 saniye). Bot söylediklerini beş saniye içinde yerine koyuyor ve koyduklarını gösterip bitiyor. Her hareket yay gibi: ortasında dokunursan tersine döner, dokunuşun kaybolmaz.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Yığın gerçekten toplanıyor: şeyler başlığın içine gidiyor.</li><li>Bota dokun, iki saniye sessiz kal: son konuşmalar ve iki küçük tuş gelir.</li><li>Büyük iş üstte sabit; işaret yalnızca bugünkü payı kapatır.</li></ul>
+  <ul><li>Sessiz kalınca eski konuşmalar ekranın çoğunu kaplıyor ve her yerinden kaydırılıyor; yukarı kaydırınca bot aşağı itiliyor.</li><li>Mikrofon tuşu yalnızca gerçekten dinlerken yanıyor; dinlemeyi bırakınca bot bunu söylüyor.</li><li>Dolu bir günde ana ekran bir buçuk ekrana sığıyor: sessiz şeyler bekleyenlerde, sonraki günler tek satır.</li><li>“Geri aç” her seferinde çalışıyor.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>“Konuşmuş gibi yap” bir prova düğmesi; gerçek ses yok.</li><li>“Plan artık sığmıyor” durumu bu veride yok.</li></ul>
+  <ul><li>Gerçek ses ve mikrofon yok; “prova” düğmesi (telefonun dışında) senin yerine konuşuyor.</li><li>Bot hâlâ eski çizim; göz, eğilme ve ses sistemi sıradaki adım.</li><li>Arka plan henüz tek bir lamba; ışık motoru sonraki adım.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Kapanan bir satıra dokununca bot “Geri aç” diyor; geri almak hiç kazara olmuyor.</p>
+  <p>Bot bir şeyi yerine koyduğunda o şey birkaç saniye kendi renginde hafifçe parlıyor; böylece “nereye koydu” sorusu hiç sorulmuyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Üstte sabit duran Dönem projesi kartı, akışın geri kalanından ayrı bir şey gibi mi duruyor, yoksa günün bir parçası gibi mi? Bunu soruyorum çünkü kartın ağırlığı bütün ana ekranın dengesini belirliyor.</p>
+  <p>Sessiz kaldığında mikrofon kapanıyor ve bot bunu söylüyor. Bekleme anında mikrofon açık mı kalsın, yoksa kapanıp söylemesi mi daha rahat hissettiriyor? Soruyorum çünkü sahnenin nasıl kapanacağı da bu cevaba bağlı.</p>
 </aside>
 <script>/* core.js */
 /* Offload İskelet: the shared structure. Data, state, rendering, the touch grammar, stacks, the opened
@@ -461,6 +502,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
   const EXCHANGES = () => [
     {day: 'Dün', at: '18:05', said: 'Kargoyu aldım, faturayı da ödedim.', line: 'İkisini kapattım.', rows: [['Kargoyu al', 'bitti', 'sand'], ['Faturayı öde', 'bitti', 'butter']]},
     {day: 'Dün', at: '21:40', said: 'Yarın duş alayım, bir de masayı toplarım.', line: 'İkisini bugüne koydum.', rows: [['Duş', 'bugün', 'sky'], ['Masayı topla', 'bugün', 'sand']]},
+    {day: 'Dün', at: '22:15', said: 'Pasaport işini bir ara halletmem lazım, acelesi yok.', line: 'Tarihsiz tutuyorum, bekleyenlerde.', rows: [['Pasaport yenile', 'Bekleyenler', 'sand']]},
+    {day: 'Bugün', at: '09:30', said: 'Calculus ödevi pazartesi sabah teslim, bir de kitapları iade edeyim.', line: 'Biri teslimlerde, biri yarında.', rows: [['Calculus ödev seti', 'Teslimler · Pazartesi', 'sage'], ['Kitap iade', 'Yarın', 'sand']]},
     {day: 'Bugün', at: '11:10', said: 'Staj maili hâlâ duruyor, bir ara atarım.', line: 'Bugünün akışında tutuyorum.', rows: [['Staj maili', 'bugün', 'peach']]}
   ];
 
@@ -589,13 +632,17 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         today.push(stack('stack:g:' + t.group, 'group', t.group, groups[t.group].map(x => th(x, 'thing'))));
       } else today.push(th(t, 'thing'));
     });
+    // a full day is not made fuller: with more than six things on you today the bot pulls nothing quiet into today
+    // (undated picks stay in Bekleyenler, near deadlines stay in Teslimler). Density adapts by stacking.
+    const onYou = e => e.type === 'stack' ? e.items.reduce((n, x) => n + onYou(x), 0) : e.type === 'pin' ? (e.share ? 1 : 0) : (entryOpen(e) ? 1 : 0);
+    const dense = today.reduce((n, e) => n + onYou(e), 0) > 6;
     // a thing with no measure stays quietly in today from three days before its date
-    list.filter(t => !t.spread && t.plan == null && t.due && t.due.d > 0 && t.due.d <= 3).forEach(t => today.push(th(t, 'soon')));
-    list.filter(t => isUndated(t) && t.pick).forEach(t => today.push(th(t, 'quiet')));
-    const waiting = list.filter(t => isUndated(t) && !t.pick);
+    if (!dense) list.filter(t => !t.spread && t.plan == null && t.due && t.due.d > 0 && t.due.d <= 3).forEach(t => today.push(th(t, 'soon')));
+    if (!dense) list.filter(t => isUndated(t) && t.pick).forEach(t => today.push(th(t, 'quiet')));
+    const waiting = list.filter(t => isUndated(t) && (dense || !t.pick));
     if (waiting.length) today.push(stack('stack:wait', 'wait', 'Bekleyenler', waiting.map(t => th(t, 'wait'))));
 
-    const dues = list.filter(t => t !== pinned && t.plan == null && t.due && (t.spread ? t.spread.today === 0 : t.due.d > 3)).sort((a, b) => a.due.d - b.due.d);
+    const dues = list.filter(t => t !== pinned && t.plan == null && t.due && (t.spread ? t.spread.today === 0 : t.due.d > (dense ? 0 : 3))).sort((a, b) => a.due.d - b.due.d);
     if (dues.length) coming.push(stack('stack:due', 'due', 'Teslimler', dues.map(t => th(t, 'due'))));
     for (let d = 1; d <= 6; d++) {
       const items = list.filter(t => t.plan === d && !t.spread);
@@ -616,7 +663,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     const held = list.filter(t => t.state === 'open' && !counted.has(t.id)).length;
     const sentence = mine ? `Bugün ${num(mine)} şey sende.` : 'Bugün için bir şey kalmadı.';
     const sub = held ? `${cap(num(held))} şey daha bende.` : 'Başka bir şey yok.';
-    return {today, coming, where, byKey, sentence, sub};
+    return {today, coming, where, byKey, sentence, sub, dense};
   }
 
   /* =====================================================================
@@ -673,7 +720,150 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     window.dispatchEvent(new CustomEvent('oli:themes'));
     return def;
   };
-  OLI.themes = () => REG.map(t => ({id: t.id, name: t.name || t.id}));
+  OLI.themes = () => REG.map(t => ({id: t.id, name: t.name || t.id, notes: typeof t.notes === 'string' ? t.notes : ''}));
+
+  /* =====================================================================
+     the motion runtime: spring channels (SYSTEMS.md §1)
+     Every value that moves in space or size is a channel {x, v, t}: value, velocity, target. A new target
+     keeps the value and the velocity, so a reversed motion never stops and restarts. Channels per element:
+     x y (px), sx sy (scale), o (opacity), h (height px), clip (visible height px of a card), ps (press scale,
+     written to the independent `scale` property), st (scrollTop). Integrated at fixed 1/240 s sub-steps.
+     ===================================================================== */
+  const SPRINGS = {press: [.18, 0], quick: [.24, 0], settle: [.36, .08], pop: [.38, .06], popClose: [.30, 0], stack: [.42, .04],
+    travel: [.62, .12], carry: [.20, 0], land: [.40, .15], menu: [.30, 0], scene: [.48, 0], scroll: [.70, 0]};
+  const SPRING_RANGE = {press: [[.14, .24], [0, .1]], quick: [[.18, .36], [0, .15]], settle: [[.26, .48], [0, .2]], pop: [[.26, .48], [0, .15]], popClose: [[.24, .40], [0, .1]],
+    stack: [[.28, .52], [0, .12]], travel: [[.50, .80], [0, .3]], carry: [[.14, .28], [0, 0]], land: [[.30, .52], [0, .25]], menu: [[.24, .40], [0, .1]], scene: [[.36, .60], [0, 0]], scroll: [[.55, .85], [0, 0]]};
+  // a theme without motion.springs tunes durations through its d-* tokens: each spring scales with the token it belongs to
+  const SPRING_TOKEN = {quick: 'quick', settle: 'quick', press: null, pop: 'pop', popClose: 'pop', stack: 'stack', travel: 'travel', carry: null, land: 'pop', menu: 'quick', scene: 'pop', scroll: 'travel'};
+  const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
+  OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
+  const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
+  const REST = {x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const FX = {
+    els: new Set(), raf: 0, last: 0,
+    chans(el) { return el._oc || (el._oc = {}); },
+    read(el, p) {
+      if (p === 'o') return +getComputedStyle(el).opacity;
+      if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
+      if (p === 'clip') return el.offsetHeight;
+      if (p === 'st') return el.scrollTop;
+      if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
+      return 0;
+    },
+    // set values at once (no motion); keeps channels in sync so the next motion starts from here
+    set(el, props) {
+      const C = FX.chans(el);
+      for (const [p, v] of Object.entries(props)) { const ch = C[p] || (C[p] = {x: v, v: 0, t: v, k: 0, c: 0}); ch.x = ch.t = v; ch.v = 0; ch.rest = true; }
+      FX.write(el);
+    },
+    to(el, props, spring, opt = {}) {
+      if (el._od) { clearTimeout(el._od); el._od = 0; }
+      if (opt.delay > 0) {
+        // a staggered start: the start values apply now, the motion starts later
+        const prev = el._om; if (prev) { el._om = null; if (prev.resolve) prev.resolve({done: false}); }
+        if (opt.from) FX.set(el, opt.from);
+        const pd = new Promise(res => {
+          const hold = el._om = {pending: true, resolve: res};
+          el._od = setTimeout(() => { el._od = 0; if (el._om === hold) el._om = null; FX.to(el, props, spring, Object.assign({}, opt, {delay: 0, from: null})).then(res); }, opt.delay);
+        });
+        pd.at = () => pd;
+        return pd;
+      }
+      // script animations on the same element would fight the springs; CSS ones (a theme's glow, a blink) stay
+      el.getAnimations().forEach(a => { if (!(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) a.cancel(); });
+      const C = FX.chans(el), from = opt.from || {}, vel = opt.vel || {};
+      let lead = null, span = 0;
+      for (const [p, t] of Object.entries(props)) {
+        let ch = C[p];
+        if (!ch) ch = C[p] = {x: from[p] != null ? from[p] : FX.read(el, p), v: 0};
+        else if (from[p] != null && ch.rest) ch.x = from[p];
+        if (vel[p] != null) ch.v = vel[p];
+        ch.t = t; ch.k = spring.k; ch.c = spring.c; ch.x0 = ch.x; ch.rest = false; ch.crossed = false;
+        const d = Math.abs(t - ch.x) / (p === 'o' || p === 'sx' || p === 'sy' || p === 'ps' ? .01 : 1);
+        if (d >= span) { span = d; lead = p; }
+      }
+      const prev = el._om;
+      const m = el._om = {lead, cues: [], clear: opt.clear, onContact: opt.contact || null};
+      if (prev && prev.resolve) prev.resolve({done: false});
+      const pr = new Promise(res => { m.resolve = res; });
+      pr.at = q => new Promise(res => { if (el._om !== m) return res(false); m.cues.push({q, res}); });
+      FX.els.add(el);
+      if (!FX.raf) { FX.last = performance.now(); FX.raf = requestAnimationFrame(FX.tick); }
+      FX.write(el);
+      return pr;
+    },
+    tick(now) {
+      FX.raf = 0;
+      let dt = Math.min(.05, (now - FX.last) / 1000); FX.last = now;
+      const h = 1 / 240;
+      for (const el of FX.els) {
+        if (!el.isConnected) { FX.els.delete(el); const m = el._om; if (m && m.resolve) { el._om = null; m.resolve({done: false}); } continue; }
+        const C = el._oc, m = el._om;
+        if (!C) { FX.els.delete(el); if (m && el._om === m && !m.pending) { el._om = null; m.cues.forEach(c => c.res(true)); m.resolve({done: true}); } continue; }
+        let moving = false;
+        for (const [p, ch] of Object.entries(C)) {
+          if (ch.rest) continue;
+          for (let s = dt; s > 1e-6; s -= h) {
+            const st = Math.min(h, s), a = -ch.k * (ch.x - ch.t) - ch.c * ch.v;
+            ch.v += a * st; ch.x += ch.v * st;
+          }
+          if (!ch.crossed && (ch.x0 - ch.t) * (ch.x - ch.t) <= 0) ch.crossed = true;
+          if (Math.abs(ch.x - ch.t) < REST[p] && Math.abs(ch.v) < (REST[p] < .1 ? .02 : 2)) { ch.x = ch.t; ch.v = 0; ch.rest = true; }
+          else moving = true;
+        }
+        FX.write(el);
+        if (m && m.lead) {
+          const ch = C[m.lead] || {x: 0, x0: 0, t: 0, rest: true}, span = Math.abs(ch.x0 - ch.t), prog = span ? Math.min(1, 1 - Math.abs(ch.x - ch.t) / span) : 1;
+          m.cues = m.cues.filter(c => { if (prog >= c.q || ch.rest) { c.res(true); return false; } return true; });
+          if (m.onContact && (ch.crossed || ch.rest)) { const f = m.onContact; m.onContact = null; f(); }
+        }
+        if (!moving) {
+          FX.els.delete(el);
+          if (m && el._om === m) { el._om = null; if (m.clear) FX.clear(el); m.cues.forEach(c => c.res(true)); if (m.resolve) m.resolve({done: true}); }
+        }
+      }
+      if (FX.els.size) FX.raf = requestAnimationFrame(FX.tick);
+    },
+    write(el) {
+      const C = el._oc;
+      if (!C) return;
+      const v = p => C[p] ? C[p].x : null;
+      if (C.x || C.y || C.sx || C.sy) el.style.transform = `translate(${(v('x') || 0).toFixed(2)}px,${(v('y') || 0).toFixed(2)}px) scale(${(v('sx') ?? 1).toFixed(4)},${(v('sy') ?? v('sx') ?? 1).toFixed(4)})`;
+      if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
+      if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
+      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
+      if (C.ps) el.style.scale = C.ps.x.toFixed(4);
+      if (C.st) el.scrollTop = C.st.x;
+    },
+    // a motion that ended: drop the channels and the inline styles they wrote
+    clear(el, props) {
+      const C = el._oc; if (!C) return;
+      const ps = props || Object.keys(C);
+      ps.forEach(p => delete C[p]);
+      if (!C.x && !C.y && !C.sx && !C.sy) el.style.transform = '';
+      if (!C.o) el.style.opacity = '';
+      if (!C.h) el.style.height = '';
+      if (!C.clip) el.style.clipPath = '';
+      if (!C.ps) el.style.scale = '';
+      if (!Object.keys(C).length) el._oc = null;
+    },
+    moving: el => !!(el && el._oc && Object.values(el._oc).some(c => !c.rest)),
+    vel: (el, p) => (el && el._oc && el._oc[p]) ? el._oc[p].v : 0,
+    val: (el, p) => (el && el._oc && el._oc[p]) ? el._oc[p].x : null
+  };
+  OLI.FX = FX;
+
+  // a tiny sequencer: after / cue / stagger (nearest the cause first). Steps scheduled by a seq that was
+  // dropped never start, so an interrupted choreography does not keep firing.
+  function makeSeq(alive) {
+    const q = {
+      alive,
+      after: (p, fn) => Promise.resolve(p).then(r => alive() ? fn(r) : null),
+      cue: (p, at, fn) => (p && p.at ? p.at(at) : Promise.resolve(p)).then(() => alive() ? fn() : null),
+      stagger: (items, fn, step = 28, cap = 168) => Promise.all(items.map((it, i) => new Promise(res => setTimeout(() => res(alive() ? fn(it, i) : null), Math.min(cap, i * step)))))
+    };
+    return q;
+  }
 
   /* =====================================================================
      default motion: a theme may replace any of these (see THEME_API.md)
@@ -682,7 +872,9 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
   const T_OF = (r, el) => `translate(${r.x}px,${r.y}px) scale(${r.w / (el.offsetWidth || 1)},${r.h / (el.offsetHeight || 1)})`;
   const done = a => a && a.finished ? a.finished.catch(noop) : Promise.resolve();
   const cur = el => { const cs = getComputedStyle(el); return {t: cs.transform === 'none' ? 'none' : cs.transform, o: +cs.opacity}; };
-  const stop = els => els.forEach(e => e && e.getAnimations().forEach(a => a.cancel()));
+  // cancel script animations only: a theme's CSS animations (a glow, a blink) are not motion state
+  const isCSSAnim = a => (window.CSSAnimation && a instanceof CSSAnimation) || (window.CSSTransition && a instanceof CSSTransition);
+  const stop = els => els.forEach(e => e && e.getAnimations().forEach(a => { if (!isCSSAnim(a)) a.cancel(); }));
 
   const DEF = {
     // a thing has just become its done (or dropped) form; from = the rect it had as an open thing
@@ -813,6 +1005,108 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       return done(L.stage.animate([{opacity: 1, visibility: 'visible'}, {opacity: 0, visibility: 'visible'}], {duration: d * .8, easing: e}));
     }
   };
+  OLI.legacy = DEF;
+
+  /* the five main motions on the spring runtime (the default for any theme that defines no motion hook).
+     Same contract as the legacy hooks above: real elements, root-px rects, a promise that never rejects. */
+  const SDEF = Object.assign({}, DEF, {
+    // row → done/dropped form: the height travels from the old row's, the dot fills with weight; contact at the fill
+    settle(el, from) {
+      const c = this, to = c.rel(el), dot = el.querySelector('.o-mark-dot');
+      if (c.reduced) { c.contact(el); return c.to(el, {o: 1}, 'quick', {from: {o: .4}, clear: true}); }
+      el.style.overflow = 'hidden';
+      if (dot) c.to(dot, {sx: 1, sy: 1}, 'settle', {from: {sx: 1.7, sy: 1.7}, clear: true, contact: () => c.contact(el)});
+      else c.contact(el);
+      return c.to(el, {h: to.h, y: 0}, 'settle', {from: {h: from ? from.h : to.h, y: from ? from.y - to.y : 0}, clear: true}).then(r => { el.style.overflow = ''; return r; });
+    },
+    unsettle(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) return c.to(el, {o: 1}, 'quick', {from: {o: .4}, clear: true});
+      el.style.overflow = 'hidden';
+      return c.to(el, {h: to.h}, 'settle', {from: {h: from ? from.h : to.h}, clear: true}).then(r => { el.style.overflow = ''; return r; });
+    },
+    // the card grows out of the row: it starts at the row's place and height (uniform, never squashed) and its
+    // clip opens to the full card; closing reverses from wherever it is, with its velocity
+    pop(el, from, open) {
+      const c = this, to = c.rel(el), live = c.moving(el);
+      const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
+      if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
+      if (open) {
+        el.classList.add('is-veiled');
+        const p = c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: .6}, at), clear: true});
+        p.at(.4).then(() => el.classList.remove('is-veiled'));
+        return p;
+      }
+      el.classList.add('is-veiled');
+      const p = c.to(el, {x: at.x, y: at.y, clip: at.clip}, 'popClose');
+      p.at(.55).then(() => c.to(el, {x: at.x, y: at.y, clip: at.clip, o: 0}, 'popClose'));
+      return p.then(() => c.to(el, {o: 0}, 'quick'));
+    },
+    // a stack opens: the body grows from the height it has now (0, or mid-gather), the things travel out of the
+    // title nearest first; a spread called mid-gather just reverses every channel
+    spread(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      const h0 = c.val(body, 'h') != null ? c.val(body, 'h') : (stack._h0 || 0);
+      body.style.height = 'auto';
+      const h1 = body.scrollHeight, tr = c.rel(title);
+      body.style.height = h0 + 'px';
+      if (c.reduced) { body.style.height = ''; c.clear(body); kids.forEach(k => c.to(k, {o: 1}, 'quick', {from: {o: 0}, clear: true})); return Promise.resolve({done: true}); }
+      body.style.overflow = 'hidden';
+      const a = c.to(body, {h: h1}, 'stack', {from: {h: h0}});
+      kids.forEach((k, i) => {
+        // the rail's rows are lines of one timeline: they unroll a short way instead of leaving the title
+        const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
+        c.to(k, {y: 0, sx: 1, o: 1}, 'stack', {from: c.moving(k) ? null : {y: dy, sx: rail ? 1 : .94, o: 0}, delay: c.moving(k) ? 0 : c.stagger(i), clear: true});
+      });
+      return a.then(r => { if (r.done) { c.clear(body); body.style.overflow = ''; } return r; });
+    },
+    // a stack closes: the things travel into the title farthest first, the body folds to 0; end state held
+    gather(stack, kids) {
+      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
+      const h0 = c.val(body, 'h') != null ? c.val(body, 'h') : body.getBoundingClientRect().height / c.scale(), tr = c.rel(title), n = kids.length;
+      if (c.reduced) return c.to(body, {o: 0}, 'quick').then(r => { c.clear(body); return r; });
+      body.style.overflow = 'hidden';
+      kids.forEach((k, i) => {
+        const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
+        c.to(k, {y: dy, sx: rail ? 1 : .92, o: 0}, 'stack', {delay: c.stagger(n - 1 - i) * .6});
+      });
+      return c.to(body, {h: 0}, 'stack', {from: {h: h0}, contact: () => c.contact(stack)});
+    },
+    // a thing leaves the bot and lands in its slot; contact at the first crossing
+    land(el, from) {
+      const c = this, to = c.rel(el);
+      if (c.reduced) { c.contact(el); return c.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true}); }
+      const fx = from ? from.x + from.w / 2 - (to.x + to.w / 2) : 0, fy = from ? from.y + from.h / 2 - (to.y + to.h / 2) : -10;
+      c.to(el, {o: 1}, 'quick', {from: {o: 0}});
+      return c.to(el, {x: 0, y: 0, sx: 1, sy: 1, o: 1}, 'land', {from: {x: fx, y: fy, sx: .35, sy: .35}, clear: true, contact: () => c.contact(el)});
+    },
+    // the menu's height follows its parts on the menu spring; the parts arrive as a quick fade
+    menuStep(menu, dir, prevH) {
+      const c = this, was = c.val(menu, 'h');
+      menu.style.height = '';
+      const h = menu.offsetHeight;
+      if (was != null) menu.style.height = was + 'px';
+      if (c.reduced) return c.to(menu, {o: 1}, 'quick', {from: {o: 0}, clear: true});
+      menu.style.overflow = 'hidden';
+      [...menu.children].forEach((p, i) => p.animate([{opacity: 0, transform: `translateY(${dir === 'back' ? -6 : 8}px)`}, {opacity: 1, transform: 'none'}],
+        {duration: c.dur('quick'), delay: 20 + i * 26, easing: c.ease('enter'), fill: 'backwards'}));
+      return c.to(menu, {h}, 'menu', {from: c.moving(menu) ? null : {h: prevH}, clear: true}).then(r => { menu.style.overflow = ''; return r; });
+    },
+    // the bot (or a thing going into a gathered stack) travels; the target is the rect, scale = w / own width.
+    // A thing shrinks into the stack title instead of fading where it was (SYSTEMS §1, point 5).
+    travel(el, from, to, o = {}) {
+      const c = this, w = el.offsetWidth || 1;
+      const T = r => ({x: r.x, y: r.y, sx: r.w / w, sy: r.h / (el.offsetHeight || 1)});
+      if (c.reduced) { c.set(el, T(to)); return Promise.resolve({done: true}); }
+      if (!c.moving(el)) c.set(el, T(from));
+      if (o.kind === 'thing') {
+        const p = c.to(el, T(to), 'stack');
+        p.at(.6).then(() => c.to(el, Object.assign(T(to), {o: 0}), 'quick'));
+        return p;
+      }
+      return c.to(el, T(to), 'travel', {contact: () => c.contact(el)});
+    }
+  });
   OLI.defaults = DEF;
 
   // the bot core falls back to when a theme draws none
@@ -841,9 +1135,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
   <textarea class="o-type-input" rows="1" aria-label="Yaz" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" spellcheck="false"></textarea>
   <div class="o-stage-controls">
     <button class="o-ctl o-ctl-key" data-act="ctl-key" aria-label="Klavye"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/></svg></button>
-    <button class="o-ctl o-ctl-talk" data-act="ctl-talk" aria-label="Konuş"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
+    <button class="o-ctl o-ctl-talk" data-act="ctl-talk" aria-label="Konuş"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/><path class="o-ctl-off" d="M4.5 4.5l15 15"/></svg></button>
   </div>
-  <button class="o-proto-aid" data-act="aid"></button>
 </div>
 <p class="o-say is-float" aria-live="polite"></p>
 <button class="o-bot" data-bot><span class="o-bot-body"></span></button>`;
@@ -852,17 +1145,21 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     const home = q('.o-home'), flow = q('.o-flow'), ghosts = q('.o-ghosts'), scrim = q('.o-scrim'), pop = q('.o-pop'), stage = q('.o-stage');
     const canvas = q('.o-bg-canvas'), bgDom = q('.o-bg-dom'), botEl = q('.o-bot'), botBody = q('.o-bot-body'), floatSayEl = q('.o-say.is-float');
     const lyric = q('.o-lyric'), lyricFlow = q('.o-lyric-flow'), stageSay = q('.o-stage-say'), stageHint = q('.o-stage-hint'), heardEl = q('.o-heard');
-    const pastEl = q('.o-stage-past'), pastInner = q('.o-stage-past-inner'), askEl = q('.o-stage-ask'), typeIn = q('.o-type-input'), aidEl = q('.o-proto-aid');
+    const pastEl = q('.o-stage-past'), pastInner = q('.o-stage-past-inner'), askEl = q('.o-stage-ask'), typeIn = q('.o-type-input');
     const listenHint = q('.o-listen-hint');
 
     // ---------- instance state ----------
     let S;
-    const I = {theme: null, M: DEF, bg: null, bot: null, words: WORDS, botState: 'idle', pointer: {x: 0, y: 0, down: false},
+    const I = {u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
-      return {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
-        scene: 'home', busy: false, rush: false, gen: 0, turn: 0, first: true, hold: null, popKey: null, popEntry: null, closing: false,
-        where: new Map(), byKey: new Map(), pastWeek: 0};
+      const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
+        scene: 'home', busy: false, rush: false, gen: S ? S.gen + 1 : 0, turn: 0, first: true, hold: null, popKey: null, popEntry: null, closing: false,
+        where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map()};
+      // every new intent bumps gen; ctx.signal is aborted at that moment
+      let gen = o.gen; delete o.gen;
+      Object.defineProperty(o, 'gen', {get: () => gen, set: v => { gen = v; if (I.abort) I.abort.abort(); I.abort = null; }, enumerable: true});
+      return o;
     }
 
     // ---------- geometry ----------
@@ -886,12 +1183,54 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       rel, scale,
       size: () => ({w: I.w, h: I.h}),
       get scene() { return S.scene; },
-      defaults: DEF
+      defaults: SDEF,
+      // the motion runtime (THEME_API §6): name = a spring from SPRINGS, tuned by the theme
+      spring(name) { return springFor(name); },
+      to(el, props, name = 'quick', o = {}) {
+        if (!el) return Promise.resolve({done: true});
+        if (ctx.reduced) {
+          // reduced motion: positions jump, opacity cross-fades; same order, same contact moments
+          const pos = {}, op = {};
+          for (const [k, v] of Object.entries(props)) (k === 'o' ? op : pos)[k] = v;
+          FX.set(el, pos);
+          if (o.contact) o.contact();
+          if (!('o' in op)) { if (o.clear) FX.clear(el); return Promise.resolve({done: true}); }
+          return FX.to(el, op, springOf(.2, 0), {from: o.from && o.from.o != null ? {o: o.from.o} : null, clear: o.clear});
+        }
+        return FX.to(el, props, springFor(name), o);
+      },
+      set: (el, props) => FX.set(el, props),
+      clear: (el, props) => FX.clear(el, props),
+      moving: el => FX.moving(el),
+      val: (el, p) => FX.val(el, p),
+      seq: () => { const g = S.gen; return makeSeq(() => S.gen === g); },
+      stagger: i => Math.min(168, i * 28 * (I.character.stagger * 2 || 1)),
+      // a hook announces the moment its weight touches; background impulses (and later sound) fire then
+      contact(el) { const d = el && el._contact; if (!d) return; el._contact = null; emit(d.type, d.data); },
+      get signal() { if (!I.abort) I.abort = new AbortController(); return I.abort.signal; },
+      get time() { return timeNow(); },
+      get quality() { return 3; },
+      get character() { return I.character; }
     };
+    function springFor(name) {
+      const base = SPRINGS[name] || SPRINGS.quick, rg = SPRING_RANGE[name] || SPRING_RANGE.quick, th = (I.springs || {})[name];
+      let dur = base[0], bounce = base[1];
+      if (th) { if (th.duration != null) dur = th.duration; if (th.bounce != null) bounce = th.bounce; }
+      else if (SPRING_TOKEN[name]) { const t = parseFloat(tok('d-' + SPRING_TOKEN[name])); if (isFinite(t)) dur = base[0] * t / TOKEN_BASE[SPRING_TOKEN[name]]; }
+      dur = Math.min(rg[0][1], Math.max(rg[0][0], dur)); bounce = Math.min(rg[1][1], Math.max(rg[1][0], bounce));
+      return springOf(dur, bounce);
+    }
+    // the prototype's clock: fixed at the fake "now" of the data
+    function timeNow() { const m = toMin(NOW), hour = m / 60; return {hour, part: hour < 6 ? 'gece' : hour < 11 ? 'sabah' : hour < 18 ? 'gün' : hour < 23 ? 'akşam' : 'gece', night: hour >= 23 || hour < 5}; }
+    // an element that will announce a contact: core emits it when the hook says so, or when the hook ends
+    function withContact(el, type, data, p) {
+      el._contact = {type, data};
+      return Promise.resolve(p).then(r => { ctx.contact(el); return r; });
+    }
     const hook = (name, ...args) => {
       let p;
-      try { p = (I.M[name] || DEF[name]).call(ctx, ...args, ctx); }
-      catch (e) { console.warn(`OLI theme motion "${name}" failed, using the default`, e); try { p = DEF[name].call(ctx, ...args, ctx); } catch (e2) { p = null; } }
+      try { p = (I.M[name] || SDEF[name]).call(ctx, ...args, ctx); }
+      catch (e) { console.warn(`OLI theme motion "${name}" failed, using the default`, e); try { p = I.base[name].call(ctx, ...args, ctx); } catch (e2) { p = null; } }
       return Promise.resolve(p).catch(noop);
     };
     const W = ms => new Promise(r => setTimeout(r, S && S.rush ? 0 : ms));
@@ -902,7 +1241,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (!I.bg || !I.bg.frame) return;
       const t = now / 1000, dt = I.last ? Math.min(.1, t - I.last) : 0;
       I.last = t;
-      try { I.bg.frame(t, dt, I.pointer); } catch (e) { console.warn('OLI theme background failed', e); I.bg = null; return; }
+      try { I.bg.frame(t, dt, I.pointer, uniforms()); } catch (e) { console.warn('OLI theme background failed', e); I.bg = null; return; }
       if (I.running) I.raf = requestAnimationFrame(frame);
     }
     function loop() {
@@ -911,21 +1250,41 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       else if (!run && I.running) { I.running = false; cancelAnimationFrame(I.raf); I.raf = 0; }
       if (!run && I.bg && I.bg.frame && !I.raf) I.raf = requestAnimationFrame(frame); // one still frame
     }
+    // a snapshot for frame(t, dt, pointer, u): scroll, bot, voice level (0 until the rig), day, stage state
+    function uniforms() {
+      const tm = timeNow(), u = I.u;
+      u.scroll = home.scrollTop / (home.clientHeight || 1); u.scrollMax = (home.scrollHeight - home.clientHeight) / (home.clientHeight || 1);
+      u.day = tm.hour / 24; u.night = tm.night ? 1 : 0; u.scene = S.scene; u.phase = ST.phase; u.w = I.w; u.h = I.h;
+      return u;
+    }
     function emit(type, data = {}) {
+      if (type === 'listening') I.u.listen = data.on ? 1 : 0;
+      if (type === 'thinking') I.u.think = data.on ? 1 : 0;
       if (I.bg && I.bg.event) { try { I.bg.event(type, data); } catch (e) { console.warn('OLI theme background event failed', e); } }
       if (!I.running && I.bg && I.bg.frame && !I.raf) I.raf = requestAnimationFrame(frame);
     }
 
     // ---------- the bot: core owns where and when; the theme owns how it looks ----------
     const B = {x: 0, y: 0, s: 1};
+    // moods (SYSTEMS §3) include attend and wait; a skin written for the old contract gets only the old names
+    const LEGACY_STATE = {attend: 'idle', wait: 'idle'};
     function botSet(state, info) {
-      if (state !== 'nod' && state !== 'settle' && state !== 'travel') I.botState = state;
-      R.dataset.botState = I.botState;
-      try { I.bot && I.bot.set && I.bot.set(state, info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
+      const once = state === 'nod' || state === 'settle' || state === 'travel';
+      if (!once) { I.botMood = state; I.botState = LEGACY_STATE[state] || state; }
+      R.dataset.botState = I.botState; R.dataset.botMood = I.botMood || I.botState;
+      try { I.bot && I.bot.set && I.bot.set(once ? state : I.botState, info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
+      emitBot();
+    }
+    // the bot's place and velocity for the background: every frame while it moves, else on change
+    function emitBot() {
+      const r = botCur(), z = BOT();
+      I.u.bot = {x: r.x + r.w / 2, y: r.y + r.h / 2, vx: FX.vel(botEl, 'x'), vy: FX.vel(botEl, 'y'), mood: I.botMood || I.botState};
+      emit('bot', I.u.bot);
+      if (FX.moving(botEl) && !I.botRaf) I.botRaf = requestAnimationFrame(() => { I.botRaf = 0; emitBot(); });
     }
     const botRectAt = (x, y, s) => { const z = BOT() * s; return {x: x - z / 2, y: y - z / 2, w: z, h: z}; };
     function botCur() { const m = new DOMMatrixReadOnly(getComputedStyle(botEl).transform); const z = BOT(); return {x: m.e, y: m.f, w: z * m.a, h: z * m.a}; }
-    const botPlace = r => { botEl.style.transform = `translate(${r.x}px,${r.y}px) scale(${r.w / BOT()})`; };
+    const botPlace = r => { const k = r.w / BOT(); FX.set(botEl, {x: r.x, y: r.y, sx: k, sy: k}); };
     async function botTo(p, o = {}) {
       const to = botRectAt(p.x, p.y, p.s);
       Object.assign(B, p);
@@ -933,8 +1292,11 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const t = I.botTok = {};
       if (o.instant || Math.hypot(from.x - to.x, from.y - to.y) + Math.abs(from.w - to.w) < 1.5) { stop([botEl]); botPlace(to); return; }
       stop([botEl]);
-      botSet('travel', {from, to});
-      await hook('travel', botEl, from, to, {kind: 'bot'});
+      // a new destination mid-flight keeps the bot's velocity: no "travel" restart for the skin either
+      if (!FX.moving(botEl)) botSet('travel', {from, to});
+      const tp = hook('travel', botEl, from, to, {kind: 'bot'});
+      emitBot();
+      await tp;
       if (I.botTok !== t) return;
       botPlace(to);
       botSet('settle');
@@ -964,7 +1326,17 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         R.style.setProperty('--o-' + k, val);
         tokenKeys.push('--o-' + k);
       }
-      I.M = Object.assign({}, DEF, th.motion || {});
+      // a theme that defines its own motion hooks (the four frozen themes) stays on the legacy path: its other
+      // hooks and ctx.defaults are the legacy WAAPI ones. A theme without hooks runs on the spring runtime and
+      // tunes it with motion.springs and motion.character.
+      const mo = th.motion || {}, legacy = Object.keys(mo).some(k => typeof mo[k] === 'function');
+      I.base = legacy ? DEF : SDEF;
+      I.M = Object.assign({}, I.base, mo);
+      ctx.defaults = I.base;
+      I.springs = legacy ? null : (mo.springs || null);
+      I.character = Object.assign({lean: .5, squash: .5, arc: .5, wordBlur: 1, stagger: .5}, mo.character || {});
+      R.dataset.motion = legacy ? 'legacy' : 'springs';
+      R.dataset.daypart = timeNow().part;
       I.words = Object.assign({}, WORDS, Object.fromEntries(Object.entries(th.words || {}).filter(([k]) => WORD_KEYS.includes(k))));
       botEl.setAttribute('aria-label', I.words.botLabel + ': dokun, konuşalım');
       listenHint.textContent = I.words.listening;
@@ -1001,6 +1373,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 
     /* ---------------- rendering the home ---------------- */
     const tagVar = c => `--o-c:var(--o-tag-${c})`;
+    const tagColor = c => tok('tag-' + c) || '';
     function metaOf(e) {
       const t = e.t;
       if (e.as === 'share') {
@@ -1050,14 +1423,20 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     function bandHTML(t) {
       return `<span class="o-band" aria-hidden="true">${barCells(t).map(c => `<i class="o-band-cell ${c.cls}${c.f >= 100 ? ' is-full' : ''}" style="flex-grow:${c.h}">${c.f ? `<b style="width:${c.f}%"></b>` : ''}</i>`).join('')}</span>`;
     }
+    // a stack carries the colours of what is inside: data-colors, --o-c0…--o-c3, --o-c (the first) and --o-cs (a gradient top to bottom)
+    function stackColors(cs) {
+      const u = cs.slice(0, 4), v = u.map(c => `var(--o-tag-${c})`);
+      const grad = v.length > 1 ? `linear-gradient(180deg,${v.join(',')})` : (v[0] || 'var(--o-line-2)');
+      return `data-colors="${esc(cs.join(' '))}" style="--o-c:${v[0] || 'var(--o-fg-3)'};${v.map((x, i) => `--o-c${i}:${x};`).join('')}--o-cs:${grad}"`;
+    }
     function stackHTML(st, kidsHTML = st.items.map(thingHTML).join('')) {
       const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e)), gone = st.items.length - live.length;
       const hint = live.length ? live.map(titleOf).join(', ') + (gone ? ` · ${gone} kapandı` : '') : 'hepsi kapandı';
       const shape = st.shape && st.shape.length ? `<p class="o-stack-shape">${st.shape.map(x => `<span><b>${x.h}</b>${esc(x.t)}</span>`).join('<i>·</i>')}</p>` : '';
-      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}">`
+      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" ${stackColors(st.items.map(e => e.t.c))}>`
         + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}"><span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span>`
-        + `<span class="o-stack-count">${live.length || 'bitti'}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
-        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
+        + `<span class="o-stack-count">${live.length || st.items.length}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
+        + `<div class="o-stack-body" data-body><i class="o-stack-rail" aria-hidden="true"></i><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
     }
     function railRows(E) {
       const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
@@ -1084,7 +1463,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
         + shapeHTML()
-        + `<section class="o-section o-today" aria-label="Bugün">${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
+        + `<section class="o-section o-today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
         + (m.coming.length ? `<section class="o-section o-coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
@@ -1092,12 +1471,14 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     // render with FLIP: every keyed element travels from where it was to where it is now
     function render(o = {}) {
       const k = scale(), before = new Map();
-      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || ''}));
+      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', vx: FX.vel(el, 'x'), vy: FX.vel(el, 'y')}));
       const oldText = [q('.o-sentence'), q('.o-sub')].map(e => e && e.textContent);
       if (o.hold !== undefined) S.hold = o.hold;
       const m = model(S.things, S.shape);
       S.where = m.where; S.byKey = m.byKey;
+      if (m.dense) R.dataset.dense = ''; else delete R.dataset.dense;
       flow.innerHTML = homeHTML(m);
+      S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
       if (S.first) { S.first = false; return; }
       const deltas = new Map(), seen = new Set();
       for (const el of flow.querySelectorAll('[data-k]')) {
@@ -1110,17 +1491,22 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         deltas.set(el, {dx, dy});
         const par = el.parentElement && el.parentElement.closest('[data-k]'), pd = (par && deltas.get(par)) || {dx: 0, dy: 0};
         const form = el.dataset.form || '';
-        if (form !== b.form && (form === 'done' || form === 'dropped')) { hook('settle', el, relOf(b.r)); emitAt('settle', el); continue; }
+        if (form !== b.form && (form === 'done' || form === 'dropped')) {
+          const e = S.byKey.get(key), kind = form === 'dropped' ? 'dropped' : e && e.as === 'share' ? 'share' : e && (e.t.spread || e.t.steps.length) ? 'work' : 'done';
+          withContact(el, 'settle', Object.assign(center(el), {el, color: e ? tagColor(e.t.c) : '', kind}), hook('settle', el, relOf(b.r)));
+          continue;
+        }
         if (form !== b.form && form === 'open') { hook('unsettle', el, relOf(b.r)); continue; }
         const rx = dx - pd.dx, ry = dy - pd.dy;
         if (Math.abs(rx) < .5 && Math.abs(ry) < .5) continue;
         if (ctx.reduced) continue;
-        el.animate([{transform: `translate(${rx}px,${ry}px)`}, {transform: 'none'}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
+        // the element is new (innerHTML), so it starts where the old one was drawn, with the old one's velocity
+        FX.to(el, {x: 0, y: 0}, springFor('stack'), {from: {x: rx, y: ry}, vel: {x: b.vx, y: b.vy}, clear: true});
       }
       for (const [key, b] of before) if (!seen.has(key) && b.vis) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
-      [q('.o-sentence'), q('.o-sub')].forEach((e, i) => { if (e && e.textContent !== oldText[i]) e.animate([{opacity: .15}, {opacity: 1}], {duration: ctx.dur('pop')}); });
+      [q('.o-sentence'), q('.o-sub')].forEach((e, i) => { if (e && oldText[i] && e.textContent !== oldText[i] && !ctx.reduced) e.animate([{opacity: .35, transform: 'translateY(.18em)', filter: 'blur(2px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: ctx.dur('quick') * 1.4, easing: ctx.ease('enter')}); });
     }
-    const appear = el => ctx.reduced || el.animate([{opacity: 0}, {opacity: 1}], {duration: ctx.dur('quick'), easing: ctx.ease('enter')});
+    const appear = el => ctx.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true});
     const center = el => { const r = rel(el); return {x: r.x + r.w / 2, y: r.y + r.h / 2}; };
     const emitAt = (type, el) => emit(type, center(el));
     // an element that left the view travels into a gathered stack's title (or fades where it was)
@@ -1131,9 +1517,10 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       ghosts.appendChild(g);
       const title = stackEl && stackEl.querySelector('[data-title]');
       let to;
-      if (title && visible(stackEl)) { const tr = rel(title); to = {x: tr.x + 10, y: tr.y + (tr.h - from.h * .55) / 2, w: from.w * .55, h: from.h * .55}; }
+      if (title && visible(stackEl)) { const tr = rel(title); to = {x: tr.x + 16, y: tr.y + (tr.h - from.h * .4) / 2, w: from.w * .4, h: from.h * .4}; }
       else to = {x: from.x, y: from.y - 8, w: from.w, h: from.h};
       g.style.transform = T_OF(from, g);
+      FX.clear(g); g._oc = null;
       hook('travel', g, from, to, {kind: 'thing', fade: true}).then(() => {
         g.remove();
         const cnt = title && title.querySelector('.o-stack-count');
@@ -1149,39 +1536,59 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const key = el.dataset.stack;
       if (key === 'shape') S.railOpen = open; else S.open[key] = open;
       const t = el._tok = {};
-      const btn = el.querySelector('[data-title]');
+      const btn = el.querySelector('[data-title]'), body = el.querySelector('[data-body]');
       if (btn) btn.setAttribute('aria-expanded', String(open));
-      emit(open ? 'spread' : 'gather', center(el));
+      const colors = (el.dataset.colors || '').split(' ').filter(Boolean).map(tagColor);
+      // the height the body has right now, before the class changes it (QA-02)
+      el._h0 = FX.val(body, 'h') != null ? FX.val(body, 'h') : body.getBoundingClientRect().height / scale();
       if (open) {
+        emit('spread', Object.assign(center(el), {el, colors}));
         el.classList.add('is-open'); el.classList.remove('is-gathering');
-        return hook('spread', el, kidsOf(el)).then(() => { if (el._tok !== t) return; const body = el.querySelector('[data-body]'); body.style.height = ''; body.style.overflow = ''; stop(kidsOf(el)); });
+        return hook('spread', el, kidsOf(el)).then(() => { if (el._tok !== t) return; body.style.height = ''; body.style.overflow = ''; FX.clear(body); stop(kidsOf(el)); });
       }
       el.classList.add('is-gathering');
-      return hook('gather', el, kidsOf(el)).then(() => {
+      return withContact(el, 'gather', Object.assign(center(el), {el, colors}), hook('gather', el, kidsOf(el))).then(() => {
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
-        const body = el.querySelector('[data-body]');
         stop([body, ...kidsOf(el)]);
+        [body, ...kidsOf(el)].forEach(x => FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
     }
     const toggleStack = el => setStack(el, !(el.dataset.stack === 'shape' ? S.railOpen : el.closest('.o-past-card') ? el.classList.contains('is-open') && !el.classList.contains('is-gathering') : S.open[el.dataset.stack]));
 
     /* ---------------- the touch grammar on the home ---------------- */
+    // one-shot snapshot, used only by "Bugün değil → Geri aç" on a spread share (its menu has nothing else)
     function snap(t) { t._prev = clone(Object.assign({}, t, {_prev: null})); }
     function restore(t) { const p = t._prev; if (!p) return false; Object.keys(t).forEach(k => delete t[k]); Object.assign(t, p); t._prev = null; return true; }
+    // "Geri aç" is semantic, not an undo stack: it reopens what the row says is closed, every time.
+    // Hours you said you did beyond today's share stay logged (QA-01, QA-05).
+    function reopen(t) {
+      if (t._prev && t._prevKind === 'not') { restore(t); return; }
+      const sp = t.spread;
+      if (t.state !== 'open') {
+        t.state = 'open';
+        if (!sp && t.steps.length && t.steps.every(s => s.done)) { const i = t.lastTick != null ? t.lastTick : t.steps.length - 1; t.steps[i].done = false; t.shareTitle = null; }
+        if (!t.shareDone) return;
+      }
+      if (sp && t.shareDone) {
+        const h = sp.closedH || 0;
+        sp.done = Math.max(0, sp.done - h); sp.logged = Math.max(0, sp.logged - h); sp.plan[0] = (sp.plan[0] || 0) + h; sp.today = Math.max(sp.today, sp.plan[0]);
+        sp.closedH = 0;
+      } else if (t.shareDone && t.lastTick != null) t.steps[t.lastTick].done = false;
+      t.shareDone = false; t.shareTitle = null; t.lastTick = null;
+    }
     const find = id => S.things.find(t => t.id === id);
     // the mark closes what the row says: a small thing, or today's share only
     function closeShare(t) {
-      if (t.spread) { const sp = t.spread, r = sp.plan[0] || 0; t.shareTitle = nextStep(t) || null; sp.done += r; sp.logged += r; sp.plan[0] = 0; t.shareDone = true; return; }
+      if (t.spread) { const sp = t.spread, r = sp.plan[0] || 0; t.shareTitle = nextStep(t) || null; sp.done += r; sp.logged += r; sp.closedH = r; sp.plan[0] = 0; t.shareDone = true; return; }
       const i = t.steps.findIndex(s => !s.done);
-      if (i >= 0) { t.shareTitle = t.steps[i].t; t.steps[i].done = true; }
+      if (i >= 0) { t.shareTitle = t.steps[i].t; t.steps[i].done = true; t.lastTick = i; }
       if (!t.steps.some(s => !s.done)) { t.state = 'done'; t.shareTitle = null; } else t.shareDone = true;
     }
     function markThing(key) {
       const e = S.byKey.get(key);
       if (!e || e.type !== 'thing' || !entryOpen(e)) return;
-      snap(e.t);
       if (e.as === 'share') closeShare(e.t); else e.t.state = 'done';
       render();
     }
@@ -1191,7 +1598,11 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     const firstFree = () => (S.shape[0] || []).find(x => toMin(x.h) > toMin(NOW));
     function kindLine(e) {
       const t = e.t;
+      if (t.state === 'done') return t.spread || t.steps.length ? 'Bitti · bütün iş' : 'Bitti';
+      if (t.state === 'dropped') return 'Bıraktın';
       if (e.as === 'pin') return `${DAYS[t.due.d]} ${t.due.at} teslim · bugün payı yok`;
+      if (e.as === 'share' && t.shareDone) return (t.spread ? 'Bugünkü pay kapandı · ' : 'Bugünkü adım kapandı · ') + titleOf(e);
+      if (e.as === 'share' && t.spread && !(t.spread.plan[0] > 0)) return 'Bugün payı yok · ' + t.t;
       if (e.as === 'share') return (t.spread ? 'Bugünkü pay · ' : 'Bugünkü adım · ') + titleOf(e);
       if (e.as === 'passed') return 'Teslim tarihi geçti';
       if (e.as === 'due' || e.as === 'soon') return `Teslim · ${dayName(t.due.d)} ${t.due.at}`;
@@ -1199,9 +1610,18 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (e.as === 'quiet' || e.as === 'wait') return 'Tarihsiz';
       return t.group ? `${t.group} · bugün` : 'Bugün';
     }
+    const dec = n => String(n).replace('.', ',');
     function explainRows(e) {
       const t = e.t, i = t.info || {}, rows = [], sp = t.spread;
       rows.push(['Ne', i.what || `${t.t}.`]);
+      // a closed or dropped thing explains itself as closed: no plan for days that no longer exist (QA-08)
+      if (t.state !== 'open') {
+        const dropped = t.state === 'dropped';
+        rows.push(['Durum', dropped ? 'Bıraktın. Ben tutmayı bıraktım; istersen geri açarım.' : 'Bitti. Kapattım.']);
+        if (sp) rows.push(['Ne kadarı', `${sp.total} saatlik işti. ${dec(sp.done)} saati yapıldı.`]);
+        else if (t.steps.length) { const n = t.steps.filter(x => x.done).length; rows.push(['Ne kadarı', `${cap(num(t.steps.length))} adımın ${num(n)} tanesi yapıldı.`]); }
+        return rows;
+      }
       let when = i.when;
       if (sp) {
         const ff = firstFree(), free = ff ? toMin(ff.h) - toMin(NOW) : 0;
@@ -1222,7 +1642,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       rows.push([isTodayEntry(e) ? 'Neden bugün' : 'Neden burada', why]);
       if (sp) {
         const days = Object.values(sp.plan).filter(h => h > 0).length;
-        rows.push(['Ne kadarı bitti', `${sp.total} saatlik iş. ${sp.done} saati bitti.` + (sp.total > sp.done ? ` Kalanı ${num(days)} güne böldüm, ${low(DAYS[t.due.d])} gününe sığıyor.` : '')]);
+        rows.push(['Ne kadarı bitti', `${sp.total} saatlik iş. ${dec(sp.done)} saati bitti.` + (sp.total > sp.done ? ` Kalanı ${num(days)} güne böldüm, ${low(DAYS[t.due.d])} gününe sığıyor.` : '')]);
       } else if (t.steps.length) { const n = t.steps.filter(s => s.done).length, nx = nextStep(t); rows.push(['Ne kadarı bitti', `${cap(num(t.steps.length))} adımın ${num(n)} tanesi bitti.` + (nx ? ` Sırada ${low(nx)} var.` : '')]); }
       return rows;
     }
@@ -1232,6 +1652,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     }
     function stepsHTML(t) {
       const n = t.steps.filter(s => s.done).length;
+      // the steps of a closed work are a record: no marks that look tappable and do nothing (QA-21)
+      if (t.state !== 'open') return `<div class="o-steps is-closed"><p class="o-steps-label">Adımlar · <span class="o-steps-count">${n}/${t.steps.length}</span></p>${t.steps.map(s => `<div class="o-step${s.done ? ' is-done' : ''}"><span class="o-mark" aria-hidden="true"><i class="o-mark-dot"></i></span><span class="o-step-title">${esc(s.t)}</span></div>`).join('')}</div>`;
       return `<div class="o-steps"><p class="o-steps-label">Adımlar · <span class="o-steps-count">${n}/${t.steps.length}</span></p>${t.steps.map((s, i) => `<div class="o-step${s.done ? ' is-done' : ''}">`
         + `<button class="o-mark" data-act="step" data-step="${i}" aria-label="${esc(s.t)}: ${s.done ? 'geri al' : 'bitti'}"><i class="o-mark-dot"></i></button><span class="o-step-title">${esc(s.t)}</span></div>`).join('')}</div>`;
     }
@@ -1240,12 +1662,12 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       return `<div class="o-pop-scroll"><article class="o-pop-card" style="${tagVar(t.c)}" aria-label="${esc(t.t)}">`
         + `<button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button><p class="o-pop-kind">${esc(kindLine(e))}</p><h2 class="o-pop-title">${esc(work ? t.t : titleOf(e))}</h2>`
         + `<dl class="o-explain">${explainRows(e).map(([l, x]) => `<div class="o-explain-row"><dt class="o-explain-label">${l}</dt><dd class="o-explain-text">${esc(x)}</dd></div>`).join('')}</dl>`
-        + (t.spread ? sharebarHTML(t) : '') + (t.steps.length ? stepsHTML(t) : '') + `</article>`
+        + (t.spread && t.state === 'open' ? sharebarHTML(t) : '') + (t.steps.length ? stepsHTML(t) : '') + `</article>`
         + `<div class="o-pop-talk"><span class="o-pop-botslot" aria-hidden="true"></span><div class="o-pop-talk-body"><p class="o-say" aria-live="polite"></p>`
         + `<div class="o-menu" role="menu"></div><button class="o-menu-or" data-act="say">ya da söyle</button></div></div></div>`;
     }
-    const NOT_TODAY = () => [{id: 'plan:1', label: 'Yarına'}, {id: 'pick', label: 'Bir gün seç', next: [2, 3, 4, 5].map(d => ({id: 'plan:' + d, label: DAYS[d]}))}, {id: 'later', label: 'Sonra'}];
-    const HOURS = (p, max) => [[.5, '½ saat'], [1, '1 saat'], [2, '2 saat']].filter(([h]) => max == null || h < max).map(([h, l]) => ({id: p + h, label: l}));
+    const NOT_TODAY = t => [{id: 'plan:1', label: 'Yarına'}, {id: 'pick', label: 'Bir gün seç', next: [2, 3, 4, 5].map(d => ({id: 'plan:' + d, label: DAYS[d]}))}, t && t.due ? null : {id: 'later', label: 'Sonra'}].filter(Boolean);
+    const HOURS = (p, max) => [[.5, 'Yarım saat'], [1, '1 saat'], [2, '2 saat']].filter(([h]) => max == null || h < max).map(([h, l]) => ({id: p + h, label: l}));
     const WHOLE = () => ({id: 'whole', label: 'Bütün iş…', next: [{id: 'done', label: 'Hepsi bitti'}, {id: 'drop', label: 'Bırak'}]});
     function menuFor(e) {
       const t = e.t;
@@ -1256,12 +1678,12 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (e.as === 'share') {
         const less = t.spread ? HOURS('less:', t.spread.plan[0]) : t.steps.map((s, i) => s.done ? null : {id: 'tick:' + i, label: s.t}).filter(Boolean);
         return [{id: 'share-done', label: 'Bitti'}, {id: 'less', label: 'Daha az yaptım…', next: less},
-          t.spread ? {id: 'share-not', label: 'Bugün değil'} : {id: 'not', label: 'Bugün değil', next: NOT_TODAY()}, WHOLE()];
+          t.spread ? {id: 'share-not', label: 'Bugün değil'} : {id: 'not', label: 'Bugün değil', next: NOT_TODAY(t)}, WHOLE()];
       }
       if (e.as === 'passed') return [{id: 'done', label: 'Bitti'}, {id: 'newdate', label: 'Yeni tarih', next: [{id: 'due:1', label: 'Yarın'}, {id: 'due:2', label: 'Pazartesi'}, {id: 'due:6', label: 'Cuma'}]},
         {id: 'undated', label: 'Tarihsiz kalsın'}, {id: 'drop', label: 'Bırak'}];
-      if (['due', 'later', 'wait', 'soon'].includes(e.as)) return [{id: 'done', label: 'Bitti'}, {id: 'today', label: 'Bugüne al'}, {id: 'drop', label: 'Bırak'}];
-      return [{id: 'done', label: 'Bitti'}, {id: 'not', label: 'Bugün değil', next: NOT_TODAY()}, {id: 'drop', label: 'Bırak'}];
+      if (['due', 'later', 'wait'].includes(e.as)) return [{id: 'done', label: 'Bitti'}, {id: 'today', label: 'Bugüne al'}, {id: 'drop', label: 'Bırak'}];
+      return [{id: 'done', label: 'Bitti'}, {id: 'not', label: 'Bugün değil', next: NOT_TODAY(t)}, {id: 'drop', label: 'Bırak'}];
     }
     function botLineFor(e) {
       const t = e.t;
@@ -1285,18 +1707,19 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const ws = [...el.querySelectorAll('.o-word')];
       ws.forEach(w => { w.style.opacity = '0'; });
       return new Promise(res => {
-        ws.forEach((w, i) => setTimeout(() => { w.style.opacity = ''; hook('word', w); if (i === ws.length - 1) setTimeout(res, ctx.dur('word')); }, S.rush ? 0 : i * 42));
+        ws.forEach((w, i) => setTimeout(() => { w.style.opacity = ''; hook('word', w); if (i === ws.length - 1) setTimeout(res, ctx.dur('word')); }, S.rush ? 0 : i * 30));
         if (!ws.length) res();
       });
     }
     let floatT = 0;
-    function floatSay(text) { clearTimeout(floatT); say(floatSayEl, text); floatSayEl.classList.add('is-on'); floatT = setTimeout(() => floatSayEl.classList.remove('is-on'), 2800); }
-    const hushFloat = () => { clearTimeout(floatT); floatSayEl.classList.remove('is-on'); };
+    // the bot's line on the home sits on a small backing above the bot; it leaves on your next touch, not on a timer
+    function floatSay(text) { floatT = performance.now(); say(floatSayEl, text); floatSayEl.classList.add('is-on'); }
+    const hushFloat = () => { floatSayEl.classList.remove('is-on'); };
 
     let MENU = null;
     function menuShow(el, items, onChoose) { MENU = {el, items, path: [], onChoose, busy: false}; return menuDraw('in'); }
-    function menuDraw(dir) {
-      const m = MENU, el = m.el, prevH = dir === 'in' ? 0 : el.offsetHeight, lvl = m.path.length ? m.path[m.path.length - 1].next : m.items;
+    function menuDraw(dir, ph) {
+      const m = MENU, el = m.el, prevH = ph != null ? ph : dir === 'in' ? 0 : el.offsetHeight, lvl = m.path.length ? m.path[m.path.length - 1].next : m.items;
       el.innerHTML = (m.path.length ? `<button class="o-menu-head" data-act="menu-back" aria-label="Geri: ${esc(m.path[m.path.length - 1].label)}"><span>${esc(m.path[m.path.length - 1].label)}</span></button>` : '')
         + lvl.map((it, i) => `<button class="o-menu-part" role="menuitem" data-act="menu" data-i="${i}">${esc(it.label)}</button>`).join('');
       el.dataset.level = String(m.path.length + 1);
@@ -1304,19 +1727,25 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     }
     function menuChoose(i) {
       const m = MENU;
-      if (!m || m.busy) return;
+      if (!m) return;
       const lvl = m.path.length ? m.path[m.path.length - 1].next : m.items, it = lvl[i];
       if (!it) return;
       if (it.next) { m.path.push(it); menuDraw('forward'); return; }
-      m.busy = true;
-      m.el.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (b.dataset.i === String(i)) b.classList.add('is-chosen'); });
-      Promise.resolve(m.onChoose(it.id)).catch(e => console.warn(e)).finally(() => { if (MENU === m) m.busy = false; });
+      // the choice is committed at once; the chosen part shows it while the result plays (no busy flag:
+      // a menu that leaves takes no taps because its layer has stopped taking pointer events)
+      m.el.querySelectorAll('button').forEach(b => b.classList.toggle('is-chosen', b.dataset.i === String(i)));
+      Promise.resolve(m.onChoose(it.id)).catch(e => console.warn(e));
     }
-    function menuBack() { if (!MENU || MENU.busy || !MENU.path.length) return; MENU.path.pop(); menuDraw('back'); }
+    function menuBack() { if (!MENU || !MENU.path.length) return; MENU.path.pop(); menuDraw('back'); }
 
     const slotPt = sl => { const r = rel(sl); return {x: r.x + r.w / 2, y: r.y + r.h / 2, s: .72}; };
+    // tap → the card grows from its row; the menu comes with the card (at ~45% of the pop), the bot's line
+    // and the bot's travel run beside it, nothing waits for words (critique item 2). The pop never scrolls on
+    // its own: if card and menu would not fit, the card is laid out short and opens fully on "Ayrıntılar".
     async function openPop(key) {
-      if (S.scene !== 'home' || S.busy) return;
+      if (S.tour) finishTour();
+      if (S.scene === 'pop' || S.scene === 'past') { if (!S.closing) return; detachClosing(); }
+      if (S.scene !== 'home') return;
       const e0 = S.byKey.get(key), src = $k(key);
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
@@ -1327,28 +1756,54 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       R.dataset.pop = 'thing';
       pop.innerHTML = popHTML(e); pop.hidden = false; pop.scrollTop = 0;
       const card = pop.querySelector('.o-pop-card'), from = rel(src);
+      fitPop(card, menuFor(e).length);
       src.classList.add('is-lifted');
-      emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
+      emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2, rect: from, color: tagColor(e.t.c)});
       S.botInPop = false;
+      const dPop = ctx.dur('pop');
       hook('pop', card, from, true);
-      // make room for the bot's line and menu: the opened thing scrolls up a little when it is tall
-      const items = menuFor(e).length, talk = pop.querySelector('.o-pop-talk');
-      talk.style.minHeight = (64 + items * 50 + 44) + 'px';
-      const need = talk.offsetTop + 64 + items * 50 + 44 - pop.clientHeight;
-      await W(ctx.dur('pop') * .35);
+      const menuEl = pop.querySelector('.o-pop-talk .o-menu'), or = pop.querySelector('.o-pop-talk .o-menu-or');
+      or.style.visibility = 'hidden';
+      setTimeout(() => {
+        if (g !== S.gen) return;
+        menuShow(menuEl, menuFor(e), perform);
+        or.style.visibility = '';
+        if (!ctx.reduced) or.animate([{opacity: 0}, {opacity: 1}], {duration: ctx.dur('quick'), delay: 120, fill: 'backwards'});
+      }, ctx.reduced ? 0 : dPop * .45);
+      await W(dPop * .3);
       if (g !== S.gen) return;
       botSet('speak');
-      const sp = slotPt(pop.querySelector('.o-pop-botslot'));
-      // the bot goes to where its slot will be once the opened thing has made room
-      if (need > 0) { const top = Math.min(need, pop.scrollHeight - pop.clientHeight); pop.scrollTo({top, behavior: ctx.reduced ? 'auto' : 'smooth'}); sp.y -= top; }
-      await Promise.all([botTo(sp), need > 0 ? waitScroll(pop) : null]);
+      say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e)).then(() => { if (g === S.gen && S.scene === 'pop') botSet('attend'); });
+      await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
       if (g !== S.gen) return;
-      botTo(slotPt(pop.querySelector('.o-pop-botslot')), {instant: true});
       S.botInPop = true;
-      await say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e));
-      if (g !== S.gen) return;
-      botSet('idle');
-      await menuShow(pop.querySelector('.o-pop-talk .o-menu'), menuFor(e), perform);
+    }
+    // lay the card out short when card + bot + menu would not fit on the screen
+    function fitPop(card, items) {
+      const talk = pop.querySelector('.o-pop-talk'), avail = pop.clientHeight;
+      const need = () => talk.offsetTop + 64 + items * 50 + 56;
+      if (need() <= avail) return;
+      card.classList.add('is-short');
+      const more = document.createElement('button');
+      more.className = 'o-pop-more'; more.dataset.act = 'pop-more'; more.textContent = 'Ayrıntılar';
+      card.appendChild(more);
+    }
+    function popMore() {
+      const card = pop.querySelector('.o-pop-card.is-short');
+      if (!card) return;
+      const h0 = card.offsetHeight;
+      card.classList.remove('is-short');
+      const m = card.querySelector('.o-pop-more'); if (m) m.remove();
+      const h1 = card.offsetHeight;
+      if (!ctx.reduced) card.animate([{height: h0 + 'px', overflow: 'hidden'}, {height: h1 + 'px', overflow: 'hidden'}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
+    }
+    // a pop that is still closing when a new one opens leaves with its own motion, in the ghost layer
+    function detachClosing() {
+      const sc = pop.querySelector('.o-pop-scroll');
+      if (sc) { const r = rel(pop); sc.style.cssText += `;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;overflow:hidden;pointer-events:none`; sc.scrollTop = pop.scrollTop; ghosts.appendChild(sc); }
+      pop.innerHTML = ''; pop.hidden = true;
+      flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
+      S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false; MENU = null;
     }
     async function closePop() {
       if ((S.scene !== 'pop' && S.scene !== 'past') || S.closing) return;
@@ -1363,11 +1818,16 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const to = src && visible(src) ? rel(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); botHome(); }
+      const scroller = pop.querySelector('.o-pop-scroll');
       await hook('pop', card, to, false);
+      // detached by a new tap while it closed: the new intent already owns the state
+      if (scroller && scroller.parentNode === ghosts) { scroller.remove(); return; }
+      if (!S.closing) return;
       pop.hidden = true; pop.innerHTML = '';
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
       S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false;
     }
+    function followSlot() { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); } }
     pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
 
     // a choice was made in the opened thing
@@ -1375,19 +1835,22 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const e = S.popEntry;
       if (!e) return;
       const t = e.t, talkSay = pop.querySelector('.o-pop-talk .o-say'), sp = t.spread;
-      const after = async (fn, line, o) => { await closePop(); fn(); render(o); if (line) floatSay(line); };
+      const after = async (fn, line, o) => { await closePop(); fn(); render(o); const l = typeof line === 'function' ? line() : line; if (l) floatSay(l); };
       // a change that stays inside the opened work: the band shows it and the bot says one line
       const inPlace = async (line, items) => {
         updateBar(t); render(); refreshExplain(e); refreshKind(e);
         botSet('nod');
-        await say(talkSay, line);
-        return menuShow(pop.querySelector('.o-pop-talk .o-menu'), items || menuFor(e), perform);
+        // the next menu is there at once; the bot's line arrives beside it
+        const prevH = pop.querySelector('.o-pop-talk .o-menu').offsetHeight;
+        MENU = {el: pop.querySelector('.o-pop-talk .o-menu'), items: items || menuFor(e), path: [], onChoose: perform};
+        menuDraw('back', prevH);
+        followSlot();
+        return say(talkSay, line).then(followSlot);
       };
       if (id.startsWith('less:')) {
         const h = +id.slice(5), r = (sp.plan[0] || 0) - h;
-        snap(t);
         t.shareTitle = nextStep(t) || null;
-        sp.done += h; sp.logged += h; sp.plan[0] = 0; t.shareDone = true;
+        sp.done += h; sp.logged += h; sp.closedH = h; sp.plan[0] = 0; t.shareDone = true;
         const days = moveEffort(sp, r);
         return inPlace(`Bugünü kapattım. Kalan ${hrsAcc(r)} ${andList(days.map(toDay))} koydum.`);
       }
@@ -1400,20 +1863,23 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       }
       if (id === 'share-not') {
         const r = sp.plan[0] || 0;
-        snap(t);
+        if (!r) return inPlace('Bugün bunun payı yok, dokunmadım.');
+        snap(t); t._prevKind = 'not';
         sp.plan[0] = 0; sp.today = 0;
         const days = moveEffort(sp, r);
-        return inPlace(`Bugünkü ${hrsAcc(r)} ${andList(days.map(toDay))} koydum.`, [{id: 'reopen', label: 'Geri al'}]);
+        return inPlace(`Bugünkü ${hrsAcc(r)} ${andList(days.map(toDay))} koydum.`, [{id: 'reopen', label: 'Geri aç'}]);
       }
-      if (id.startsWith('tick:')) return after(() => { snap(t); const i = +id.slice(5); t.shareTitle = t.steps[i].t; t.steps[i].done = true; if (t.steps.every(s => s.done)) t.state = 'done'; else t.shareDone = true; }, '');
-      if (id === 'share-done') return after(() => { snap(t); closeShare(t); }, '');
-      if (id === 'reopen') return after(() => { restore(t); }, '');
-      if (id === 'today-share') return after(() => { snap(t); const d = [1, 2, 3, 4, 5].find(x => sp.plan[x] > 0); if (d) { const h = Math.min(2, sp.plan[d]); sp.plan[d] -= h; if (!sp.plan[d]) delete sp.plan[d]; sp.plan[0] = h; sp.today = h; t.shareDone = false; } }, 'Bugüne bir pay koydum.');
-      if (id === 'done') return after(() => { snap(t); t.state = 'done'; t.shareDone = false; t.steps.forEach(s => { s.done = true; }); }, '');
-      if (id === 'drop') return after(() => { snap(t); t.state = 'dropped'; }, 'Bıraktım. Dokunursan geri açabilirsin.');
+      if (id.startsWith('tick:')) return after(() => { const i = +id.slice(5); t.shareTitle = t.steps[i].t; t.steps[i].done = true; t.lastTick = i; if (t.steps.every(s => s.done)) t.state = 'done'; else t.shareDone = true; }, '');
+      if (id === 'share-done') return after(() => { closeShare(t); }, '');
+      if (id === 'reopen') return after(() => { reopen(t); }, '');
+      if (id === 'today-share') return after(() => { const d = [1, 2, 3, 4, 5].find(x => sp.plan[x] > 0); if (d) { const h = Math.min(2, sp.plan[d]); sp.plan[d] -= h; if (!sp.plan[d]) delete sp.plan[d]; sp.plan[0] = h; sp.today = h; t.shareDone = false; } }, 'Bugüne bir pay koydum.');
+      if (id === 'done') return after(() => { t.state = 'done'; t.steps.forEach(s => { s.done = true; }); }, '');
+      if (id === 'drop') return after(() => { t.state = 'dropped'; }, 'Bıraktım. Dokunursan geri açabilirsin.');
       if (id.startsWith('plan:')) { const d = +id.slice(5); return after(() => { t.plan = d; t.pick = false; }, `${cap(toDay(d))} koydum.`); }
       if (id === 'later' || id === 'undated') return after(() => { t.plan = null; t.pick = false; if (t.due && t.due.d < 0) t.due = null; }, 'Tarihsiz tutuyorum, bekleyenlerde.');
-      if (id.startsWith('due:')) { const d = +id.slice(4); return after(() => { t.due = {d, at: '23:59'}; t.plan = null; }, `${cap(toDay(d))} koydum, ` + (d <= 3 ? 'bugünde sessizce duruyor.' : 'teslimlerde.')); }
+      if (id.startsWith('due:')) { const d = +id.slice(4); return after(() => { t.due = {d, at: '23:59'}; t.plan = null; },
+        // say only what the home now shows: in today quietly, or in Teslimler (critique item 6)
+        () => `Teslim ${low(dayName(d))}. ` + (S.byKey.get(t.id) && S.byKey.get(t.id).as === 'soon' ? 'Yaklaştığı için bugünde sessizce tutuyorum.' : 'Teslimlerde tutuyorum.')); }
       if (id === 'today') return after(() => { t.plan = 0; t.pick = false; }, 'Bugüne aldım.');
     }
     function refreshKind(e) { const k = pop.querySelector('.o-pop-kind'); if (k) k.textContent = kindLine(e); }
@@ -1438,14 +1904,13 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (!e || !e.t.steps[i] || S.closing || e.t.state !== 'open') return;
       const t = e.t, s = t.steps[i], row = pop.querySelectorAll('.o-step')[i];
       const willClose = !s.done && t.steps.filter(x => !x.done).length === 1;
-      if (willClose) snap(t);
       s.done = !s.done;
+      if (s.done) t.lastTick = i;
       if (row) { row.classList.toggle('is-done', s.done); const b = row.querySelector('.o-mark'); if (b) b.setAttribute('aria-label', `${s.t}: ${s.done ? 'geri al' : 'bitti'}`); const dot = row.querySelector('.o-mark-dot'); if (dot && s.done && !ctx.reduced) dot.animate([{transform: 'scale(1.5)'}, {transform: 'none'}], {duration: ctx.dur('quick') * 1.3, easing: ctx.ease('spring')}); }
       const cnt = pop.querySelector('.o-steps .o-steps-count');
       if (cnt) cnt.textContent = `${t.steps.filter(x => x.done).length}/${t.steps.length}`;
       refreshExplain(e);
       if (willClose) {
-        if (MENU) MENU.busy = true;
         t.state = 'done';
         await say(pop.querySelector('.o-pop-talk .o-say'), 'Son adım da bitti. Kapatıyorum.');
         await W(450);
@@ -1460,7 +1925,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       const today = S.things.filter(t => t.state !== 'open' || t.shareDone);
       const days = (w === 0 && today.length ? [{d: 'Bugün', items: today.map(t => [t.kind === 'spread' && t.state === 'open' ? `${nextStep(t) || t.t} · bugünkü pay` : t.t, t.c, t.state === 'dropped' ? 1 : 0])}] : []).concat(PAST[w].days);
       return days.map((day, n) => {
-        const key = `past:${w}:${n}`, open = S.open[key];
+        const key = `past:${w}:${day.d}`, open = S.open[key];
         const kids = day.items.map(([t, c, dr]) => `<div class="${dr ? 'o-dropped' : 'o-done'}" style="${tagVar(c)}"><i class="o-mark-dot"></i><span class="o-done-title">${esc(t)}</span><span class="o-done-note">${dr ? 'bıraktın' : 'bitti'}</span></div>`).join('');
         return `<div class="o-stack o-stack-past${open ? ' is-open' : ''}" data-stack="${key}" data-n="${Math.min(3, day.items.length)}"><button class="o-stack-title" data-title data-act="stack" aria-expanded="${!!open}">`
           + `<span class="o-stack-head"><span class="o-stack-name">${day.d}</span><span class="o-stack-count">${day.items.length}</span></span><span class="o-stack-hint">${esc(day.items.map(x => x[0]).join(', '))}</span>`
@@ -1474,7 +1939,9 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         + `<div class="o-past-days">${pastDaysHTML(w)}</div><button class="o-past-more" data-act="week">${w === 0 ? 'Geçen hafta' : 'Bu hafta'}</button></article></div>`;
     }
     async function openPast() {
-      if (S.scene !== 'home' || S.busy) return;
+      if (S.tour) finishTour();
+      if (S.closing) detachClosing();
+      if (S.scene !== 'home') return;
       ++S.gen; hushFloat();
       S.scene = 'past'; R.dataset.pop = 'past';
       pop.innerHTML = pastHTML(); pop.hidden = false; pop.scrollTop = 0;
@@ -1482,32 +1949,51 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
-    async function switchWeek() {
-      if (S.scene !== 'past' || S.weekBusy) return;
-      S.weekBusy = true;
-      const card = pop.querySelector('.o-pop-card'), dir = S.pastWeek === 0 ? 1 : -1, parts = () => card.querySelectorAll('.o-past-week, .o-past-days, .o-past-more');
-      const h0 = card.offsetHeight;
-      await Promise.all([...parts()].map(p => done(p.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: `translateX(${-16 * dir}px)`}], {duration: ctx.dur('quick'), easing: ctx.ease('exit'), fill: 'forwards'}))));
+    // another week: the content changes at once and arrives from the side it comes from; the card's height
+    // follows on a spring, so a second tap mid-motion simply retargets it (no busy flag)
+    function switchWeek() {
+      if (S.scene !== 'past') return;
+      const card = pop.querySelector('.o-pop-card'), dir = S.pastWeek === 0 ? 1 : -1;
+      const h0 = FX.val(card, 'h') != null ? FX.val(card, 'h') : card.offsetHeight;
       S.pastWeek = dir > 0 ? 1 : 0;
       const tmp = document.createElement('div'); tmp.innerHTML = pastHTML();
       card.innerHTML = tmp.querySelector('.o-pop-card').innerHTML;
-      const h1 = card.offsetHeight;
-      if (!ctx.reduced) card.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
-      parts().forEach(p => p.animate([{opacity: 0, transform: `translateX(${16 * dir}px)`}, {opacity: 1, transform: 'none'}], {duration: ctx.dur('quick'), easing: ctx.ease('enter')}));
-      S.weekBusy = false;
+      card.style.height = 'auto'; const h1 = card.scrollHeight;
+      if (ctx.reduced) { card.style.height = ''; return; }
+      card.style.overflow = 'hidden';
+      FX.to(card, {h: h1}, springFor('stack'), {from: {h: h0}, clear: true}).then(r => { if (r.done) card.style.overflow = ''; });
+      card.querySelectorAll('.o-past-week, .o-past-days, .o-past-more').forEach((p, i) => ctx.to(p, {x: 0, o: 1}, 'stack', {from: {x: 18 * dir, o: 0}, delay: i * 30, clear: true}));
     }
 
     /* ---------------- the stage ---------------- */
     const ST = {phase: 'off', ctx: null, timers: [], lines: [], typed: '', under: 'home', rushSpeak: false, res: null, caught: new Set(), typeT: 0, demoT: 0, askResolve: null};
     function stTimer(fn, ms) { ST.timers.push(setTimeout(fn, ms)); }
     function stClear() { ST.timers.forEach(clearTimeout); ST.timers = []; clearTimeout(ST.typeT); clearInterval(ST.demoT); }
-    function phase(p) { ST.phase = p; stage.dataset.phase = p; q('.o-ctl-key').classList.toggle('is-on', p === 'type'); }
+    // the microphone control tells the truth: lit only while it really listens
+    function phase(p) {
+      ST.phase = p; stage.dataset.phase = p;
+      const mic = p === 'listen' || p === 'speak', talk = q('.o-ctl-talk');
+      q('.o-ctl-key').classList.toggle('is-on', p === 'type');
+      talk.classList.toggle('is-on', mic);
+      talk.setAttribute('aria-label', mic ? 'Mikrofon açık: dinlemeyi durdur' : 'Mikrofon kapalı: konuş');
+      talk.setAttribute('aria-pressed', String(mic));
+      R.dataset.mic = mic ? 'on' : 'off';
+    }
     const Y = () => ({top: Math.round(I.h * .3), wait: Math.round(I.h * .6)});
     const rulesNow = () => ST.ctx ? RULES.ctx : ST.phase === 'ask' ? RULES.answer : RULES.general;
+    // the prototype aid stands in for your voice. It is not part of the app, so core draws nothing for it:
+    // it announces {kind, label} with an "oli:aid" event (bubbling from the root) and api.aid() runs it.
+    // The shell shows it as a test control outside the phone (critique item 7).
+    const AID_LABEL = {talk: 'prova · konuşmuş gibi yap', type: 'prova · yazmış gibi yap', answer: 'prova · cevabı söyle'};
     function aid(kind) {
-      aidEl.dataset.kind = kind || '';
-      aidEl.textContent = kind === 'talk' ? 'prova · konuşmuş gibi yap' : kind === 'type' ? 'prova · yazmış gibi yap' : kind === 'answer' ? 'prova · cevabı söyle' : '';
-      aidEl.classList.toggle('is-on', !!kind);
+      I.aid = kind || null;
+      R.dispatchEvent(new CustomEvent('oli:aid', {bubbles: true, detail: {kind: I.aid, label: AID_LABEL[kind] || ''}}));
+    }
+    function runAid() {
+      const k = I.aid;
+      if (k === 'talk') speakScript(scriptFor());
+      else if (k === 'type') { demoType(); try { typeIn.focus({preventScroll: true}); } catch (e) { /* ignore */ } }
+      else if (k === 'answer') answerBySpeech();
     }
     const layers = () => ({root: R, home, pop, scrim, stage});
     function sayAt(el, y, text) { el.style.top = y + 'px'; el.classList.add('is-on'); return say(el, text); }
@@ -1518,13 +2004,14 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       heardEl.innerHTML = ''; askEl.classList.remove('is-on'); pastEl.classList.remove('is-on'); typeIn.value = '';
     }
     async function stageOpen(ctxEntry) {
-      if (S.scene === 'stage' || S.busy || S.closing) return;
+      if (S.tour) finishTour();
+      if (S.closing) detachClosing();
+      if (S.scene === 'stage') return;
       const from = S.scene === 'pop' ? 'pop' : 'home';
       if (S.scene === 'past') return;
       ++S.gen;
       ST.under = from; ST.ctx = ctxEntry || null; S.botInPop = false;
       resetStage(); hushFloat();
-      if (from === 'pop' && MENU) MENU.busy = true;
       S.scene = 'stage'; R.dataset.scene = 'stage';
       emit('scene', {from, to: 'stage'}); emit('stage', {open: true});
       const p = hook('sceneChange', from, 'stage', layers());
@@ -1595,31 +2082,38 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
           if (!ST.rushSpeak) await W(190 + Math.random() * 120);
         }
         ST.lines.push(text);
-        if (!ST.rushSpeak) { await W(380); followLine(line); }
+        if (!ST.rushSpeak) { await W(380); if (g !== S.gen || ST.phase !== 'speak') return; followLine(line); }
       }
       if (g !== S.gen || ST.phase !== 'speak') return;
       if (ST.rushSpeak) { await W(300); return finish(); }
       stTimer(() => { if (ST.phase === 'speak') finish(); }, 2200); // a long silence ends it
     }
+    // waiting: the microphone is off and the screen says so. The earlier exchanges fill the stage and scroll
+    // over their whole area; the bot and its line are the last item of that flow, so scrolling up pushes the
+    // bot down (dictation 10). The bot rests in the bottom strip, beside the controls, never over the text.
     function waiting() {
       stClear(); phase('wait');
       emit('listening', {on: false}); botSet('idle');
-      const y = Y().wait;
-      pastInner.innerHTML = exchangesHTML();
-      pastEl.style.bottom = (I.h - y + 34) + 'px';
+      pastInner.innerHTML = exchangesHTML()
+        + `<div class="o-wait-tail"><span class="o-wait-botslot" aria-hidden="true"></span><div class="o-wait-text"><p class="o-say o-wait-say"></p><p class="o-wait-hint">Kapatmak için bana dokun.</p></div></div>`;
       pastEl.classList.add('is-on');
       pastEl.scrollTop = pastEl.scrollHeight;
-      [...pastInner.children].forEach((c, i) => ctx.reduced || c.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], {duration: ctx.dur('pop'), delay: i * 50, easing: ctx.ease('enter'), fill: 'backwards'}));
-      sayAt(stageSay, y, 'Buradayım. Söyle ya da yaz.');
-      stageHint.style.top = (y + pxTok('fs-lead', 20) * 1.3 + 8) + 'px';
-      stageHint.textContent = 'Kapatmak için bana dokun.';
-      stageHint.classList.add('is-on');
-      botTo({x: stageX(), y: y + pxTok('fs-lead', 20) * .65, s: .8});
+      [...pastInner.children].forEach((c, i, all) => ctx.reduced || c.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], {duration: ctx.dur('pop'), delay: (all.length - 1 - i) * 40, easing: ctx.ease('enter'), fill: 'backwards'}));
+      say(pastInner.querySelector('.o-wait-say'), 'Dinlemeyi durdurdum. Mikrofona dokun ya da yaz.');
+      ST.waitFollow = false;
+      botTo(waitBotPt()).then(() => { if (ST.phase === 'wait') ST.waitFollow = true; });
       aid('talk');
     }
+    function waitBotPt() {
+      const sl = pastInner.querySelector('.o-wait-botslot');
+      if (!sl) return {x: stageX(), y: I.h * .6, s: .8};
+      const r = rel(sl), maxY = I.h - safeB - 48;
+      return {x: r.x + r.w / 2, y: Math.min(maxY, Math.max(rel(pastEl).y + r.h / 2, r.y + r.h / 2)), s: .8};
+    }
+    pastEl.addEventListener('scroll', () => { if (ST.phase === 'wait' && ST.waitFollow) botTo(waitBotPt(), {instant: true}); emit('scroll', {target: 'stage', y: pastEl.scrollTop, max: pastEl.scrollHeight - pastEl.clientHeight}); }, {passive: true});
     function exchangesHTML() {
       let day = '';
-      return S.exchanges.slice(-4).map(x => {
+      return S.exchanges.slice(-6).map(x => {
         const words = x.said.split(/\s+/), blocks = blocksOf(words, RULES.general);
         const tmp = document.createElement('p'); buildLine(tmp, words, blocks);
         tmp.querySelectorAll('.o-block').forEach(b => b.classList.add('is-caught'));
@@ -1640,7 +2134,11 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       botTo({x: stageX(), y: Y().top + lineMid(), s: .8});
       aid('type');
     }
-    function talkMode() { if (['wait', 'type'].includes(ST.phase)) { typeIn.blur(); listen(); } }
+    function talkMode() {
+      if (['wait', 'type'].includes(ST.phase)) { typeIn.blur(); listen(); }
+      else if (ST.phase === 'listen') waiting();
+      else if (ST.phase === 'speak') finish();
+    }
     // typing writes into the lyric area itself; caught blocks are drawn after a short pause
     function renderTyped(mark) {
       const text = ST.typed;
@@ -1691,6 +2189,9 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         if (!bl.length) return {ops: [], rows: []};
         const ws = words.map(norm), d = dayIn(words), has = (...k) => ws.some(w => k.some(x => w.startsWith(x)));
         let id = null, where = '', line = '';
+        // nothing moves a closed thing by voice: the menu path offers only "Geri aç" too (QA-07)
+        if (!entryOpen(e) || t.state !== 'open') return {ops: [], rows: [{t, title: titleOf(e), where: 'kapalı'}], line: 'Bu kapanmıştı, dokunmadım. İstersen geri açarım.', noop: true};
+        if (d != null && t.spread && !(t.spread.plan[0] > 0)) return {ops: [], rows: [{t, title: titleOf(e), where: 'değişmedi'}], line: 'Bugün bunun payı yok, dokunmadım.', noop: true};
         if (d != null && t.spread) { id = 'share-not'; where = 'sonraki günler'; line = 'Bugünkü payı sonraki günlere dağıtıyorum.'; }
         else if (d != null) { id = e.as === 'passed' ? 'due:' + d : 'plan:' + d; where = dayName(d); line = `${cap(toDay(d))} koyuyorum.`; }
         else if (has('bırak', 'vazgeç')) { id = 'drop'; where = 'bırakıldı'; line = 'Bırakıyorum.'; }
@@ -1762,7 +2263,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       emit('thinking', {on: false});
       const res = understand(text);
       res.said = text;
-      if (!res.ops.length && !res.ctxAction && !res.ask) return notUnderstood();
+      if (!res.ops.length && !res.ctxAction && !res.ask && !(res.rows && res.rows.length)) return notUnderstood();
+      if (!res.ops.length && !res.ctxAction && !res.ask && !res.line) res.line = 'Bunlar zaten öyleydi, dokunmadım.';
       if (res.ask) {
         const ans = await ask(res.ask);
         if (g !== S.gen) return;
@@ -1789,16 +2291,14 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       botTo({x: stageX(), y: y + lineMid(), s: .8}); botSet('speak');
       return new Promise(resolve => {
         ST.askResolve = id => { ST.askResolve = null; resolve(id); };
-        say(askEl.querySelector('.o-say'), qn.q).then(() => {
-          botSet('idle');
-          if (ST.phase === 'ask') menuShow(askEl.querySelector('.o-menu'), qn.items, id => { if (ST.askResolve) ST.askResolve(id); });
-        });
+        // the choices come with the question, as in the opened thing; the words arrive beside them
+        menuShow(askEl.querySelector('.o-menu'), qn.items, id => { if (ST.askResolve) ST.askResolve(id); });
+        say(askEl.querySelector('.o-say'), qn.q).then(() => { if (ST.phase === 'ask') botSet('idle'); });
       });
     }
     // answering the question by voice instead of choosing
     async function answerBySpeech() {
       if (ST.phase !== 'ask' || !ST.askResolve) return;
-      if (MENU) MENU.busy = true;
       aid(null);
       const menu = askEl.querySelector('.o-menu');
       [menu, askEl.querySelector('.o-menu-or')].forEach(x => x.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick'), fill: 'forwards'}));
@@ -1823,14 +2323,14 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       for (const r of res.rows) {
         heardEl.insertAdjacentHTML('beforeend', `<div class="o-heard-row" style="${tagVar(r.t.c)}"><i class="o-mark-dot"></i><span class="o-heard-title">${esc(r.title)}</span><span class="o-heard-where">${esc(r.where)}</span></div>`);
         hook('land', heardEl.lastChild, br);
-        await W(130);
+        await W(90);
       }
       await sp;
       botSet('idle');
-      const past = res.line.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım').replace(/koyuyorum/g, 'koydum').replace(/dağıtıyorum/g, 'dağıttım').replace(/Bırakıyorum/g, 'Bıraktım').replace(/Kapatıyorum/g, 'Kapattım').replace(/tutuyorum/g, 'tuttum');
+      const past = pastTense(res.line);
       S.exchanges.push({day: 'Bugün', at: NOW, said: res.said, line: past, rows: res.rows.map(r => [r.title, r.where, r.t.c])});
       const g = S.gen;
-      stTimer(() => { if (ST.phase === 'heard' && g === S.gen) stageClose(res); }, 1900 + res.rows.length * 120);
+      stTimer(() => { if (ST.phase === 'heard' && g === S.gen) stageClose(res); }, 1300 + res.rows.length * 90);
     }
     async function stageClose(res) {
       if (S.scene !== 'stage') return;
@@ -1843,7 +2343,6 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         const sl = pop.querySelector('.o-pop-botslot');
         if (sl) botTo(slotPt(sl)).then(() => { if (S.scene === 'pop') S.botInPop = true; });
         await p;
-        if (MENU) MENU.busy = false;
         if (res && res.ctxAction) { await W(120); await perform(res.ctxAction); }
         return;
       }
@@ -1860,7 +2359,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       if (op.type === 'add') { list.push(real ? op.t : clone(op.t)); return; }
       const t = list.find(x => x.id === op.id);
       if (!t) return;
-      if (op.type === 'close') { if (real) snap(t); t.state = 'done'; }
+      if (op.type === 'close') t.state = 'done';
       if (op.type === 'move') { t.plan = op.plan; t.pick = false; }
     }
     function whereAfter(op) {
@@ -1872,86 +2371,135 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     function waitScroll(el = home) {
       return new Promise(res => {
         let last = -1, still = 0, n = 0;
-        const tick = () => { const y = el.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50 || S.rush) res(); else requestAnimationFrame(tick); };
+        const tick = () => { const y = el.scrollTop; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y; if (still > 2 || ++n > 50) res(); else requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
       });
     }
-    async function scrollComfort(el, el2) {
-      if (!el) return;
-      const H = home.clientHeight, r = rel(el), r2 = el2 ? rel(el2) : r;
-      const top = Math.min(r.y, r2.y), bot = Math.max(r.y + r.h, r2.y + r2.h), lo = H * .2, hi = H - 170;
-      if (top >= lo && bot <= hi) return;
-      const target = Math.max(0, Math.min(home.scrollHeight - H, home.scrollTop + (bot - top > hi - lo ? top - lo : (top + bot) / 2 - (lo + hi) / 2)));
-      home.scrollTo({top: target, behavior: ctx.reduced || S.rush ? 'auto' : 'smooth'});
-      await waitScroll();
+    // where the home should scroll so a rect (root px) sits in the comfortable band; returns the delta
+    function comfortDelta(r, r2 = r) {
+      const H = home.clientHeight, top = Math.min(r.y, r2.y), bot = Math.max(r.y + r.h, r2.y + r2.h), lo = H * .2, hi = H - 170;
+      if (top >= lo && bot <= hi) return 0;
+      const want = bot - top > hi - lo ? top - lo : (top + bot) / 2 - (lo + hi) / 2;
+      const target = Math.max(0, Math.min(home.scrollHeight - H, home.scrollTop + want));
+      return target - home.scrollTop;
     }
+    function scrollBy(dy) { if (Math.abs(dy) < 1) return; home.scrollTo({top: home.scrollTop + dy, behavior: ctx.reduced ? 'auto' : 'smooth'}); }
+    const shifted = (r, dy) => ({x: r.x, y: r.y - dy, w: r.w, h: r.h});
+    const besideRect = (r, s = .62) => { const z = BOT() * s; return {x: Math.min(I.w - z / 2 - 4, r.x + r.w - z * .3), y: r.y + Math.min(r.h / 2, 24), s}; };
+    const opKey = op => op.type === 'add' ? op.t.id : op.id;
+
+    // The bot places what it understood: it visits each thing for about 0.8 s, top to bottom, opens the stack
+    // a thing goes into and leaves it open, and the home ends where the placed things are, each glowing in its
+    // colour for a few seconds (critique item 3). Up to five things are visited; the rest arrive in one sweep.
+    // Any tap or scroll finishes the tour at once and then does what it was meant to do (QA-12).
     async function place(ops, line) {
-      S.busy = true; S.rush = false;
       const g = S.gen;
-      // visit top to bottom, the order you read the home in
       const list = clone(S.things.map(t => Object.assign({}, t, {_prev: null})));
       ops.forEach(o => applyTo(list, o, false));
       const m = model(list, S.shape), order = [];
-      const walk = e => { order.push(e.key); if (e.items) e.items.forEach(walk); };
+      const walk = e => { order.push(e.key); if (e.items) e.items.forEach(walk); if (e.share) walk(e.share); };
       m.today.forEach(walk); m.coming.forEach(walk);
-      const rank = o => { const k = o.type === 'add' ? o.t.id : o.id, i = order.indexOf(k); return i < 0 ? 999 : i; };
-      ops.sort((a, b) => rank(a) - rank(b));
-      try {
-        for (const op of ops) { if (g !== S.gen) break; await placeOne(op); }
-      } finally {
-        // anything left (after a reset) is applied without the tour
-        if (g === S.gen) {
-          await W(200);
-          home.scrollTo({top: 0, behavior: ctx.reduced || S.rush ? 'auto' : 'smooth'});
-          botSet('idle'); botHome();
-          await waitScroll();
-          S.busy = false; S.rush = false;
-          if (line) floatSay(line.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım'));
-        }
+      const rank = o => { const i = order.indexOf(opKey(o)); return i < 0 ? 999 : i; };
+      ops = ops.slice().sort((a, b) => rank(a) - rank(b));
+      const tour = S.tour = {g, ops, done: new Set(), keys: ops.map(opKey), line, t0: performance.now()};
+      S.busy = true;
+      const visitN = 5;
+      for (let i = 0; i < ops.length && S.tour === tour; i++) {
+        if (i === visitN) { await sweep(tour, ops.slice(i)); break; }
+        await visit(tour, ops[i], i === ops.length - 1);
       }
+      if (S.tour === tour) endTour(tour, true);
     }
-    async function placeOne(op) {
-      const key = op.type === 'add' ? op.t.id : op.id;
-      if (op.type !== 'add' && !find(key)) return;
-      const srcStack = op.type === 'add' ? null : (S.where.get(key) || null);
-      const tgtStack = whereAfter(op);
-      const opened = [];
-      let visit = op.type === 'add' ? (tgtStack ? $k(tgtStack) : null) : (srcStack ? $k(srcStack) : $k(key));
-      if (op.type === 'add' && !tgtStack) { applyTo(S.things, op, true); render({hold: key}); visit = $k(key); }
-      if (visit) { await scrollComfort(visit); await botBeside(visit.querySelector('[data-title]') || visit); }
-      const sk = op.type === 'add' ? tgtStack : srcStack;
-      if (sk && !S.open[sk]) { await setStack($k(sk), true); opened.push(sk); await W(140); }
+    async function visit(tour, op, last) {
+      const key = opKey(op), alive = () => S.tour === tour;
+      if (op.type !== 'add' && !find(key)) { tour.done.add(op); return; }
+      const travel = ctx.dur('travel');
       if (op.type === 'add') {
-        if (tgtStack) { applyTo(S.things, op, true); render({hold: key}); await W(ctx.dur('stack')); }
-        const el = $k(key);
-        if (el) {
-          await scrollComfort(el); await botBeside(el);
-          el.classList.remove('is-holding'); S.hold = null;
-          hook('land', el, botCur()); emitAt('settle', el); botSet('nod');
-          await W(ctx.dur('travel') * .85);
-        }
-      } else if (op.type === 'close') {
-        const el = $k(key);
-        if (el) { await scrollComfort(el); await botBeside(el); }
-        applyTo(S.things, op, true); render(); botSet('nod');
-        await W(ctx.dur('quick') + 240);
-      } else if (op.type === 'move') {
-        const el = $k(key), tEl = tgtStack ? $k(tgtStack) : null;
-        if (el) { await scrollComfort(el, tEl); await botBeside(el); }
-        applyTo(S.things, op, true); render();
-        const t2 = tgtStack ? $k(tgtStack) : null;
-        if (t2) botBeside(t2.querySelector('[data-title]'));
-        await W(ctx.dur('stack') * 1.3 + 160);
+        applyTo(S.things, op, true); tour.done.add(op); render({hold: key});
+        const el = $k(key); if (!el) return;
+        const sk = S.where.get(key), stEl = sk ? $k(sk) : null, closed = stEl && !S.open[sk];
+        const r = rel(el), dy = comfortDelta(r);
+        scrollBy(dy);
+        const go = botTo(besideRect(shifted(r, dy)));
+        // the bot opens the stack itself, on its way there: the cause leads
+        if (closed) setTimeout(() => { if (alive()) setStack($k(sk), true); }, travel * .45);
+        await go;
+        if (!alive()) return;
+        const el2 = $k(key);
+        if (!el2) return;
+        el2.classList.remove('is-holding'); S.hold = null;
+        glow(key);
+        hook('land', el2, botCur()); emitAt('land', el2); botSet('nod');
+        await W(last ? 240 : 170);
+        return;
       }
-      for (const k of opened) { await W(220); await setStack($k(k), false); }
+      // close and move: the bot goes to the thing first, then the change happens under it
+      const sk = S.where.get(key), stEl = sk ? $k(sk) : null;
+      if (stEl && !S.open[sk]) setStack(stEl, true);
+      const el = $k(key);
+      if (el) { const r = rel(el), dy = comfortDelta(r); scrollBy(dy); await botTo(besideRect(shifted(r, dy))); }
+      if (!alive()) return;
+      applyTo(S.things, op, true); tour.done.add(op); render(); botSet('nod'); glow(key);
+      if (op.type === 'move') { const tk = S.where.get(key), t2 = tk ? $k(tk) : $k(key); if (t2) botBeside(t2.querySelector('[data-title]') || t2); }
+      await W(op.type === 'move' ? 320 : 200);
     }
-    const rush = () => { S.rush = true; };
+    // more than five things: the rest leave the bot together
+    async function sweep(tour, rest) {
+      rest.forEach(op => { if (op.type === 'add' || find(opKey(op))) applyTo(S.things, op, true); tour.done.add(op); });
+      rest.forEach(op => { const sk = S.where.get(opKey(op)); if (sk) S.open[sk] = true; });
+      const br = botCur();
+      render();
+      rest.forEach((op, i) => { const el = $k(opKey(op)); if (el) { glow(opKey(op)); setTimeout(() => hook('land', el, br), i * 40); } });
+      botSet('nod');
+      await W(400);
+    }
+    // the placed things keep a soft glow in their colour for a while; the class survives re-renders
+    function glow(key) { S.glow.set(key, performance.now()); const el = $k(key); if (el) applyGlow(el, key); }
+    function applyGlow(el, key) {
+      const t0 = S.glow.get(key), age = performance.now() - t0;
+      if (age > GLOW_MS) { S.glow.delete(key); return; }
+      el.classList.add('is-placed'); el.style.setProperty('--o-glow-age', `-${Math.round(age)}ms`);
+    }
+    const GLOW_MS = 4200;
+    function endTour(tour, natural) {
+      if (S.tour !== tour) return;
+      S.tour = null; S.busy = false; S.hold = null;
+      const shown = tour.keys.map(k => $k(k)).filter(el => el && visible(el));
+      if (natural && shown.length) {
+        // end where the placed things are: all of them if they fit, else the last one
+        const rs = shown.map(rel), top = Math.min(...rs.map(r => r.y)), bot = Math.max(...rs.map(r => r.y + r.h));
+        const H = home.clientHeight;
+        const span = {x: 0, y: top, w: 1, h: bot - top};
+        const dy = bot - top <= H - 170 - H * .2 ? comfortDelta(span) : comfortDelta(rs[rs.length - 1]);
+        scrollBy(dy);
+      }
+      botSet('idle'); botHome();
+      if (tour.line) floatSay(pastTense(tour.line));
+      emit('settle', {x: I.w / 2, y: I.h / 2, kind: 'held'});
+    }
+    // a tap, scroll or the bot during the tour: everything left lands at once, nothing is lost
+    function finishTour() {
+      const tour = S.tour;
+      if (!tour) return;
+      ++S.gen;
+      tour.ops.forEach(op => { if (!tour.done.has(op)) { if (op.type === 'add' || find(opKey(op))) applyTo(S.things, op, true); tour.done.add(op); } });
+      tour.keys.forEach(k => { const sk = S.where.get(k) || whereOfKey(k); if (sk) S.open[sk] = true; });
+      S.hold = null;
+      render();
+      tour.keys.forEach(k => { if (!S.glow.has(k)) glow(k); });
+      endTour(tour, false);
+    }
+    const whereOfKey = k => model(S.things, S.shape).where.get(k) || null;
+    const pastTense = l => l.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım').replace(/koyuyorum/g, 'koydum')
+      .replace(/dağıtıyorum/g, 'dağıttım').replace(/Bırakıyorum/g, 'Bıraktım').replace(/Kapatıyorum/g, 'Kapattım').replace(/tutuyorum/g, 'tuttum');
 
     /* ---------------- input ---------------- */
     function onBot() {
-      if (S.busy) return rush();
+      if (S.tour) finishTour();
+      // the bot tapped while a pop is still leaving: the pop goes on leaving, the stage opens from the home
+      if (S.closing) detachClosing();
       if (S.scene === 'home') return stageOpen();
-      if (S.scene === 'pop') return S.popEntry && !S.closing ? stageOpen(S.popEntry) : undefined;
+      if (S.scene === 'pop') return S.popEntry ? stageOpen(S.popEntry) : undefined;
       if (S.scene === 'past') return closePop();
       if (S.scene !== 'stage') return;
       switch (ST.phase) {
@@ -1964,11 +2512,17 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       }
     }
     function onClick(ev) {
+      // a tap on the home while a pop is still closing goes to the home at once (never swallowed)
+      if (S.closing && flow.contains(ev.target)) detachClosing();
       if (ev.target.closest('[data-bot]')) return onBot();
-      if (S.busy) return rush();
-      const a = ev.target.closest('[data-act]');
+      // during the tour the tap finishes it, then goes to what is under the finger now
+      let target = ev.target;
+      if (S.tour) { finishTour(); const t2 = document.elementFromPoint(ev.clientX, ev.clientY); if (t2 && R.contains(t2)) target = t2; }
+      const a = target.closest('[data-act]');
+      // the pinned card is one object: a tap on its band or its edges opens the work too (QA-16)
+      if (!a && S.scene === 'home' && target.closest('.o-pinned')) return openPop(target.closest('.o-pinned').dataset.k);
       if (!a) {
-        if ((S.scene === 'pop' || S.scene === 'past') && !ev.target.closest('.o-pop-card, .o-pop-talk')) closePop();
+        if ((S.scene === 'pop' || S.scene === 'past') && !target.closest('.o-pop-card, .o-pop-talk')) closePop();
         else if (S.scene === 'stage' && ST.phase === 'heard') stageClose(ST.res);
         else if (S.scene === 'stage' && ST.phase === 'type') typeMode();
         return;
@@ -1980,6 +2534,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         case 'stack': case 'shape': toggleStack(a.closest('[data-stack]')); break;
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
+        case 'pop-more': popMore(); break;
         case 'menu': menuChoose(+a.dataset.i); break;
         case 'menu-back': menuBack(); break;
         case 'say': if (S.scene === 'pop' && !S.closing) stageOpen(S.popEntry); break;
@@ -1988,16 +2543,34 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         case 'week': switchWeek(); break;
         case 'ctl-key': typeMode(); break;
         case 'ctl-talk': talkMode(); break;
-        case 'aid': {
-          const k = aidEl.dataset.kind;
-          if (k === 'talk') speakScript(scriptFor());
-          else if (k === 'type') { demoType(); try { typeIn.focus({preventScroll: true}); } catch (e) { /* ignore */ } }
-          else if (k === 'answer') answerBySpeech();
-          break;
-        }
       }
     }
     R.addEventListener('click', onClick);
+    // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
+    // independent `scale` property, so it composes with whatever motion the element is in.
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-shape-line,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    let pressed = null, pressAt = null;
+    function pressTarget(t) {
+      if (t.closest('[data-bot]')) return {el: botBody, k: .9};
+      const mk = t.closest('.o-mark'); if (mk && mk.querySelector('.o-mark-dot') && mk.closest('[data-act="mark"], .o-step')) return {el: mk.querySelector('.o-mark-dot'), k: .78};
+      const el = t.closest(PRESS); if (!el || !R.contains(el)) return null;
+      return {el: el.closest('.o-pinned') && el.classList.contains('o-thing') ? el : el, k: el.matches('.o-thing,.o-done,.o-dropped,.o-stack-title') ? .985 : .965};
+    }
+    function release() { if (!pressed) return; const el = pressed; pressed = null; if (ctx.reduced) { el.style.filter = ''; return; } FX.to(el, {ps: 1}, springFor('press')).then(r => { if (r.done) FX.clear(el, ['ps']); }); }
+    R.addEventListener('pointerdown', ev => {
+      release();
+      const p = pressTarget(ev.target); if (!p) return;
+      pressed = p.el; pressAt = {x: ev.clientX, y: ev.clientY};
+      if (ctx.reduced) { p.el.style.filter = 'brightness(1.08)'; return; }
+      FX.to(p.el, {ps: p.k}, springFor('press'));
+    }, {passive: true});
+    R.addEventListener('pointermove', ev => { if (pressed && pressAt && Math.hypot(ev.clientX - pressAt.x, ev.clientY - pressAt.y) > 8) release(); }, {passive: true});
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => R.addEventListener(t, release, {passive: true}));
+    // the bot's own scroll (the end of a tour) must not take its line away; a later scroll by the finger does
+    home.addEventListener('scroll', () => { release(); if (performance.now() - floatT > 1200 && !S.tour) hushFloat(); emit('scroll', {target: 'home', y: home.scrollTop, max: home.scrollHeight - home.clientHeight, h: home.clientHeight}); }, {passive: true});
+    home.addEventListener('wheel', () => { if (S.tour) finishTour(); }, {passive: true});
+    home.addEventListener('touchmove', () => { if (S.tour) finishTour(); }, {passive: true});
+    R.addEventListener('pointerdown', ev => { if (floatSayEl.classList.contains('is-on') && performance.now() - floatT > 400 && !ev.target.closest('[data-bot]')) hushFloat(); }, {passive: true});
     R.addEventListener('pointermove', ev => { const b = R.getBoundingClientRect(), k = (b.width / (R.offsetWidth || 1)) || 1; I.pointer = {x: (ev.clientX - b.left) / k, y: (ev.clientY - b.top) / k, down: ev.buttons > 0}; }, {passive: true});
     const onDown = ev => { I.active = R.contains(ev.target); };
     document.addEventListener('pointerdown', onDown, true);
@@ -2046,6 +2619,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
         if (I.bot && I.bot.destroy) try { I.bot.destroy(); } catch (e) { /* ignore */ }
         R.remove();
       },
+      aid() { runAid(); return api; },
+      get aidKind() { return I.aid || null; },
       get theme() { return I.theme && I.theme.id; },
       get load() { return S.load; },
       get state() { return {scene: S.scene, phase: ST.phase, busy: S.busy, turn: S.turn, bot: I.botState}; }
@@ -2097,7 +2672,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
   transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
 .o-stack-title::after{left:20px;right:20px;bottom:-8px;background:rgba(255,252,246,.025)}
 .o-stack[data-n="1"] .o-stack-title::before,.o-stack[data-n="1"] .o-stack-title::after,.o-stack[data-n="2"] .o-stack-title::after,.o-stack[data-n="0"] .o-stack-title::before,.o-stack[data-n="0"] .o-stack-title::after{display:none}
-.o-stack:not(.is-open){margin-bottom:6px}
+.o-stack{margin-bottom:6px}
+&[data-dense] .o-stack{margin-bottom:3px}
 .o-stack.is-open:not(.is-gathering) .o-stack-title::before,.o-stack.is-open:not(.is-gathering) .o-stack-title::after{opacity:0;transform:translateY(-6px)}
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
@@ -2127,6 +2703,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .duz-bot.is-think .e{transform:translate(-2.5px,-3px) scaleY(.72)}
 .duz-bot.is-think svg{animation:duz-think 1.6s ease-in-out infinite}
 .duz-bot.is-speak .e{animation:duz-talk .5s ease-in-out infinite}
+&[data-bot-mood=attend] .duz-bot .e{transform:translate(-1.5px,0) scaleY(1.05)}
 .duz-bot.is-travel svg{animation:none;transform:rotate(var(--duz-tilt,0deg)) scale(1.04,.96);transition:transform .25s var(--o-e-move)}
 .duz-bot.is-nod svg{animation:duz-nod .34s var(--o-e-move)}
 .duz-bot.is-settle svg{animation:duz-settle .42s var(--o-e-spring)}
@@ -2139,61 +2716,81 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 @keyframes duz-settle{0%{transform:scale(1.06,.94)}60%{transform:scale(.97,1.03)}}
 `;
 
-  // the background: deep graphite, one soft pool of light that breathes in the empty top,
-  // faint grain, and quiet rings where things settle
+  // the background: deep graphite and one lamp. The lamp is the meaning of the empty top: its place and warmth
+  // follow the hour (morning cool and high on the left, afternoon warm on the right, night low and dim); it
+  // swells and comes to the words while you speak, slows while the bot thinks, and stays with the top of the
+  // page as you scroll. Where something settles or lands, a ring opens in that thing's colour, at the contact.
+  // Grain is static (lead's decision) and drawn once at device pixels into a DOM layer, not every frame.
   const background = {
     create(layer, ctx) {
       const cv = layer.canvas, g = cv.getContext('2d');
-      let W = 390, H = 780, D = 1, grain = null;
-      const pool = {x: .64, y: .12, tx: .64, ty: .12, k: 1, tk: 1, r: 1};
+      let W = 390, H = 780, D = 1, base = null;
+      const tm = ctx.time || {hour: 14.3}, hr = tm.hour;
+      const day = Math.max(0, Math.min(1, (hr - 6) / 14));               // 06:00 → 0, 20:00 → 1
+      const night = hr >= 22 || hr < 6 ? 1 : 0;
+      const home = {x: .22 + .56 * day, y: .1 + .06 * Math.abs(day - .5) * 2};
+      const warm = [[236, 238, 240], [248, 236, 214], [250, 214, 170]];  // morning, afternoon, evening
+      const tint = day < .5 ? mix(warm[0], warm[1], day * 2) : mix(warm[1], warm[2], (day - .5) * 2);
+      const lamp = {x: home.x, y: home.y, tx: home.x, ty: home.y, k: 1, tk: 1, a: night ? .06 : .12};
       const rings = [];
-      let think = 0, thinkT = 0;
-      function makeGrain() {
-        const n = document.createElement('canvas'); n.width = n.height = 128;
-        const c = n.getContext('2d'), img = c.createImageData(128, 128);
-        for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 9; }
+      let listen = 0, think = 0, scroll = 0, tScroll = 0;
+      function mix(a, b, q) { return a.map((v, i) => Math.round(v + (b[i] - v) * q)); }
+      function grain(dpr) {
+        const n = document.createElement('canvas'), z = 128; n.width = n.height = z;
+        const c = n.getContext('2d'), img = c.createImageData(z, z);
+        for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 10; }
         c.putImageData(img, 0, 0);
-        grain = g.createPattern(n, 'repeat');
+        layer.dom.style.cssText = `position:absolute;inset:0;background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
       }
-      makeGrain();
+      function paintBase() {
+        base = document.createElement('canvas'); base.width = Math.round(W * D); base.height = Math.round(H * D);
+        const b = base.getContext('2d'), lg = b.createLinearGradient(0, 0, 0, base.height);
+        lg.addColorStop(0, night ? '#121314' : '#171819'); lg.addColorStop(.55, '#111213'); lg.addColorStop(1, '#0d0e0f');
+        b.fillStyle = lg; b.fillRect(0, 0, base.width, base.height);
+      }
+      const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec((c || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
       return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; },
+        resize(w, h, dpr) { W = w; H = h; D = dpr; paintBase(); grain(dpr); },
         event(type, d) {
-          if (type === 'listening') pool.tk = d.on ? 1.7 : 1;
+          if (type === 'listening') listen = d.on ? 1 : 0;
           if (type === 'thinking') think = d.on ? 1 : 0;
-          if (type === 'stage') { pool.tx = d.open ? .22 : .64; pool.ty = d.open ? .22 : .12; }
-          if (type === 'pop') pool.tk = d.open ? .7 : 1;
-          if ((type === 'settle') && d.x != null && rings.length < 6) rings.push({x: d.x, y: d.y, t: 0});
+          if (type === 'stage') { lamp.tx = d.open ? .3 : home.x; lamp.ty = d.open ? .26 : home.y; }
+          if (type === 'pop') lamp.tk = d.open ? .65 : 1;
+          if (type === 'scroll' && d.target === 'home') tScroll = d.y / (d.h || H);
+          if ((type === 'settle' || type === 'land') && d.x != null && d.kind !== 'held' && rings.length < 6) rings.push({x: d.x, y: d.y, t: 0, c: hex(d.color) || [246, 238, 224], dropped: d.kind === 'dropped'});
         },
-        frame(t, dt, p) {
-          const k = Math.min(1, dt * 2.2);
-          pool.x += (pool.tx + (p.x / W - .5) * .04 - pool.x) * k;
-          pool.y += (pool.ty - pool.y) * k;
-          pool.k += (pool.tk - pool.k) * k;
-          thinkT += dt * (think ? 1 : 0);
+        frame(t, dt) {
+          const k = Math.min(1, dt * 2.4);
+          scroll += (tScroll - scroll) * Math.min(1, dt * 8);
+          lamp.x += (lamp.tx - lamp.x) * k; lamp.y += (lamp.ty - lamp.y) * k;
+          lamp.k += ((lamp.tk + listen * .9) - lamp.k) * Math.min(1, dt * (listen ? 3 : 1.6));
+          if (!base) paintBase();
+          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0);
           g.setTransform(D, 0, 0, D, 0, 0);
-          const bg = g.createLinearGradient(0, 0, 0, H);
-          bg.addColorStop(0, '#161718'); bg.addColorStop(.55, '#111213'); bg.addColorStop(1, '#0d0e0f');
-          g.fillStyle = bg; g.fillRect(0, 0, W, H);
-          const breathe = 1 + Math.sin(t * .45) * .06 + (think ? Math.sin(thinkT * 3.2) * .1 : 0);
-          const R = Math.max(W, H) * .62 * breathe, cx = pool.x * W, cy = pool.y * H;
-          const lg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-          const a = .07 * pool.k;
-          lg.addColorStop(0, `rgba(246,238,224,${a})`); lg.addColorStop(.45, `rgba(246,238,224,${a * .35})`); lg.addColorStop(1, 'rgba(246,238,224,0)');
+          // breath: slower and deeper while listening, almost still while thinking
+          const br = listen ? Math.sin(t * 2.6) * .08 : think ? Math.sin(t * .9) * .03 : Math.sin(t * .45) * .05;
+          const R = Math.max(W, H) * (.5 + .22 * (lamp.k - 1)) * (1 + br), cx = lamp.x * W, cy = lamp.y * H - scroll * H * .45;
+          const lg = g.createRadialGradient(cx, cy, 0, cx, cy, R), a = lamp.a * lamp.k * (1 + br);
+          lg.addColorStop(0, `rgba(${tint},${a})`); lg.addColorStop(.42, `rgba(${tint},${a * .38})`); lg.addColorStop(1, `rgba(${tint},0)`);
           g.fillStyle = lg; g.fillRect(0, 0, W, H);
           for (let i = rings.length - 1; i >= 0; i--) {
             const r = rings[i]; r.t += dt;
-            const q = r.t / 1.1;
+            const q = r.t / 1.3;
             if (q >= 1) { rings.splice(i, 1); continue; }
-            g.beginPath(); g.arc(r.x, r.y, 12 + q * 70, 0, Math.PI * 2);
-            g.strokeStyle = `rgba(246,238,224,${.09 * (1 - q) * (1 - q)})`; g.lineWidth = 1.5; g.stroke();
+            const e = 1 - Math.pow(1 - q, 3);
+            g.beginPath(); g.arc(r.x, r.y, 14 + e * (r.dropped ? 40 : 84), 0, Math.PI * 2);
+            g.strokeStyle = `rgba(${r.c},${(r.dropped ? .1 : .26) * (1 - q) * (1 - q)})`; g.lineWidth = 2; g.stroke();
           }
-          g.fillStyle = grain; g.fillRect(0, 0, W, H);
         },
-        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
+        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); layer.dom.style.cssText = ''; }
       };
     }
   };
+
+  const notes = `Düz, temel tema: karanlık bir odada tek bir masa lambası.
+Üstteki boşluğun anlamı lamba: yeri ve sıcaklığı saate göre değişiyor (sabah serin ve solda, öğleden sonra sıcak ve sağda, gece kısık). Konuşurken büyüyüp sözlerin yanına geliyor, bot düşünürken yavaşlıyor, sayfayı kaydırınca üstte kalıyor.
+Bir şey kapanınca ya da yerine konunca, o şeyin renginde bir halka açılıyor; dokunma anında, hareketin başında değil.
+Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine dönebilir, hız kaybolmaz.`;
 
   // the bot: core moves the host; the theme draws states
   const bot = {
@@ -2218,7 +2815,9 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
     }
   };
 
-  OLI.theme({id: 'duz', name: 'Düz', tokens, css, background, bot, motion: {}, words: {}});
+  OLI.theme({id: 'duz', name: 'Düz', tokens, css, background, bot, notes,
+    // no hooks: Düz runs on the spring runtime with the default springs; a calm character, no bounce for show
+    motion: {springs: {}, character: {lean: .4, squash: .3, arc: .4, wordBlur: 1, stagger: .5}}, words: {}});
 })();
 
 </script>
@@ -4664,17 +5263,28 @@ ${pile}
   window.oli = app;
   function fit() {
     const full = innerWidth <= 500 || (innerHeight <= 560 && matchMedia('(pointer:coarse)').matches);
-    sh.classList.toggle('is-full', full);
-    if (!full) phone.style.transform = `scale(${Math.min(1, (innerHeight - 32) / 780, (innerWidth - 32) / 390)})`;
+    document.body.classList.toggle('is-full', full);
+    if (!full) phone.style.transform = `scale(${Math.min(1, (innerHeight - 32) / 780, (innerWidth - 220) / 390)})`;
   }
+  // the prova aid: core announces what it stands in for; the button lives here, outside the phone
+  const aidBtn = ctl.querySelector('[data-aid]');
+  phone.addEventListener('oli:aid', e => { aidBtn.hidden = !e.detail.kind; aidBtn.textContent = e.detail.label; });
   addEventListener('resize', fit); fit();
+  // a theme's own notes (THEME_API §1 "notes") appear under the skeleton's notes
+  function themeNotes() {
+    let box = notes.querySelector('[data-theme-notes]');
+    if (!box) { box = document.createElement('section'); box.dataset.themeNotes = ''; notes.appendChild(box); }
+    const t = OLI.themes().find(x => x.id === app.theme);
+    box.innerHTML = t && t.notes ? '<h3>Tema · ' + t.name.replace(/[<>&]/g, '') + '</h3>' + t.notes.split(/\n+/).map(x => '<p>' + x.replace(/[<>&]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;'}[c])) + '</p>').join('') : '';
+  }
   const label = () => { const t = OLI.themes().find(x => x.id === app.theme); ctl.querySelector('[data-themes]').textContent = t ? t.name : 'Tema'; };
   label();
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if ('aid' in b.dataset) { app.aid(); return; }
     if (b.dataset.load) { load = b.dataset.load; ctl.querySelectorAll('[data-load]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); app.setLoad(load); }
     else if ('reset' in b.dataset) app.reset();
-    else if ('notes' in b.dataset) { notes.hidden = !notes.hidden; b.setAttribute('aria-pressed', String(!notes.hidden)); }
+    else if ('notes' in b.dataset) { notes.hidden = !notes.hidden; b.setAttribute('aria-pressed', String(!notes.hidden)); themeNotes(); }
     else if ('themes' in b.dataset) {
       if (!menu.hidden) { menu.hidden = true; ctl.classList.remove('is-open'); return; }
       menu.innerHTML = OLI.themes().map(t => `<button role="menuitemradio" aria-checked="${t.id === app.theme}" data-id="${t.id}">${t.name}</button>`).join('');
@@ -4683,7 +5293,7 @@ ${pile}
       menu.hidden = false; ctl.classList.add('is-open');
     }
   });
-  menu.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; app.setTheme(b.dataset.id); label(); menu.hidden = true; ctl.classList.remove('is-open'); });
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; app.setTheme(b.dataset.id); label(); themeNotes(); menu.hidden = true; ctl.classList.remove('is-open'); });
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !ctl.contains(e.target)) { menu.hidden = true; ctl.classList.remove('is-open'); } });
   addEventListener('oli:themes', label);
 })();

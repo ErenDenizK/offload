@@ -1,43 +1,52 @@
 <style>
 html,body{margin:0;height:100%;background:#050506;overflow:hidden}
 body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:#d8d5cf;-webkit-font-smoothing:antialiased}
-.sh{position:fixed;inset:0;display:grid;place-items:center}
+/* Test controls live outside the phone and look like a tool, not like the app: a cool grey strip with a dashed edge.
+   Laptop: a column beside the phone. Phone width: a strip above the app; the app gets the rest of the screen. */
+.sh{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:20px}
 .sh-phone{position:relative;width:390px;height:780px;border-radius:40px;overflow:hidden;transform-origin:50% 50%;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 40px 120px rgba(0,0,0,.6);flex:none}
-.sh.is-full .sh-phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}
-.sh-ctl{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
-  background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(255,255,255,.07);opacity:.6;transition:opacity .25s}
-.sh-ctl:hover,.sh-ctl:focus-within,.sh-ctl.is-open{opacity:1}
-.sh.is-full .sh-ctl{left:max(10px,env(safe-area-inset-left,0px));right:auto;opacity:.42}
-.sh-ctl button{font:inherit;font-size:12px;color:rgba(235,232,226,.6);background:none;border:0;border-radius:999px;min-height:26px;padding:0 9px;cursor:pointer}
-.sh-ctl button[aria-pressed=true]{color:#f3f0ea;background:rgba(255,255,255,.1)}
-.sh-ctl i{width:1px;height:14px;background:rgba(255,255,255,.12);margin:0 2px}
-.sh-menu{position:fixed;z-index:11;min-width:140px;padding:4px;border-radius:14px;background:rgba(30,30,32,.95);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.5)}
-.sh-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;color:#e8e5df;background:none;border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
-.sh-menu button[aria-checked=true]{background:rgba(255,255,255,.08)}
-.sh-notes{position:fixed;z-index:12;right:12px;top:52px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto;padding:16px 18px;border-radius:16px;
-  background:rgba(24,24,26,.97);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6);font-size:13px;line-height:1.5}
-.sh-notes h2{font-size:14px;margin:0 0 8px}.sh-notes h3{font-size:12px;margin:14px 0 4px;color:rgba(235,232,226,.55);text-transform:uppercase;letter-spacing:.06em}
+.sh-ctl{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:150px;padding:8px;border-radius:12px;background:#17191c;border:1px dashed rgba(160,175,190,.28);font:12px/1.3 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.7);flex:none}
+.sh-ctl .sh-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(160,175,190,.55);padding:2px 4px 4px}
+.sh-ctl .sh-row{display:flex;gap:4px}
+.sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
+.sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
+.sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
+.sh-ctl .sh-aid[hidden]{display:none}
+body.is-full .sh{flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start}
+body.is-full .sh-phone{width:100vw;height:calc(100dvh - 40px - env(safe-area-inset-top,0px));border-radius:0;box-shadow:none;transform:none!important}
+body.is-full .sh-ctl{order:-1;flex-direction:row;align-items:center;width:auto;height:40px;box-sizing:border-box;margin-top:env(safe-area-inset-top,0px);padding:4px 6px;border-radius:0;border-width:0 0 1px;overflow-x:auto;scrollbar-width:none}
+body.is-full .sh-ctl .sh-tag{display:none}
+body.is-full .sh-ctl button{flex:none;min-height:30px}
+body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
+.sh-menu{position:fixed;z-index:11;min-width:140px;padding:4px;border-radius:10px;background:#1d2024;border:1px dashed rgba(160,175,190,.3);font:12px ui-monospace,Menlo,monospace}
+.sh-menu button{display:block;width:100%;text-align:left;font:inherit;color:#dfe6ec;background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer}
+.sh-menu button[aria-checked=true]{background:rgba(150,180,210,.16)}
+.sh-notes{position:fixed;z-index:12;right:12px;top:52px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto;padding:16px 18px;border-radius:12px;
+  background:#16181b;border:1px dashed rgba(160,175,190,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:13px;line-height:1.5}
+.sh-notes h2{font-size:14px;margin:0 0 8px}.sh-notes h3{font-size:12px;margin:14px 0 4px;color:rgba(200,210,220,.55);text-transform:uppercase;letter-spacing:.06em}
 .sh-notes p,.sh-notes ul{margin:0 0 6px}.sh-notes ul{padding-left:18px}
 </style>
-<div class="sh" id="sh"><div class="sh-phone" id="sh-phone"></div></div>
-<div class="sh-ctl" id="sh-ctl" role="toolbar" aria-label="Prototip">
-  <button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button><i></i>
-  <button data-reset aria-label="Baştan">↺</button><i></i>
+<div class="sh" id="sh"><div class="sh-phone" id="sh-phone"></div>
+<div class="sh-ctl" id="sh-ctl" role="toolbar" aria-label="Prototip denetimleri">
+  <span class="sh-tag">prova · uygulamanın dışı</span>
+  <button class="sh-aid" data-aid hidden></button>
+  <div class="sh-row"><button data-load="light" aria-pressed="true">Hafif</button><button data-load="packed" aria-pressed="false">Dolu</button></div>
+  <button data-reset aria-label="Baştan">↺ baştan</button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-notes aria-pressed="false">Notlar</button>
-</div>
+</div></div>
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor</h3>
-  <p>Dokuz prototipten tuttuğun parçalar tek bir yapıda: yığınlar, günün şekli, açılan şey ve yanına gelen bot, parçalı seçim balonu, kısa dinleyip bekleyen sahne. Temalar bu iskeleti giydirecek; yapıyı yeniden çözmeyecekler.</p>
+  <h3>Ne deneniyor (çekirdek, 1. geçiş)</h3>
+  <p>Ferahlık için bekletmeyen bir iskelet. Bir şeye dokununca seçenekler kartla birlikte geliyor (yaklaşık 0,25 saniye). Bot söylediklerini beş saniye içinde yerine koyuyor ve koyduklarını gösterip bitiyor. Her hareket yay gibi: ortasında dokunursan tersine döner, dokunuşun kaybolmaz.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Yığın gerçekten toplanıyor: şeyler başlığın içine gidiyor.</li><li>Bota dokun, iki saniye sessiz kal: son konuşmalar ve iki küçük tuş gelir.</li><li>Büyük iş üstte sabit; işaret yalnızca bugünkü payı kapatır.</li></ul>
+  <ul><li>Sessiz kalınca eski konuşmalar ekranın çoğunu kaplıyor ve her yerinden kaydırılıyor; yukarı kaydırınca bot aşağı itiliyor.</li><li>Mikrofon tuşu yalnızca gerçekten dinlerken yanıyor; dinlemeyi bırakınca bot bunu söylüyor.</li><li>Dolu bir günde ana ekran bir buçuk ekrana sığıyor: sessiz şeyler bekleyenlerde, sonraki günler tek satır.</li><li>“Geri aç” her seferinde çalışıyor.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>“Konuşmuş gibi yap” bir prova düğmesi; gerçek ses yok.</li><li>“Plan artık sığmıyor” durumu bu veride yok.</li></ul>
+  <ul><li>Gerçek ses ve mikrofon yok; “prova” düğmesi (telefonun dışında) senin yerine konuşuyor.</li><li>Bot hâlâ eski çizim; göz, eğilme ve ses sistemi sıradaki adım.</li><li>Arka plan henüz tek bir lamba; ışık motoru sonraki adım.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Kapanan bir satıra dokununca bot “Geri aç” diyor; geri almak hiç kazara olmuyor.</p>
+  <p>Bot bir şeyi yerine koyduğunda o şey birkaç saniye kendi renginde hafifçe parlıyor; böylece “nereye koydu” sorusu hiç sorulmuyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Üstte sabit duran Dönem projesi kartı, akışın geri kalanından ayrı bir şey gibi mi duruyor, yoksa günün bir parçası gibi mi? Bunu soruyorum çünkü kartın ağırlığı bütün ana ekranın dengesini belirliyor.</p>
+  <p>Sessiz kaldığında mikrofon kapanıyor ve bot bunu söylüyor. Bekleme anında mikrofon açık mı kalsın, yoksa kapanıp söylemesi mi daha rahat hissettiriyor? Soruyorum çünkü sahnenin nasıl kapanacağı da bu cevaba bağlı.</p>
 </aside>
 <!-- @scripts -->
 <script>
@@ -49,17 +58,28 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
   window.oli = app;
   function fit() {
     const full = innerWidth <= 500 || (innerHeight <= 560 && matchMedia('(pointer:coarse)').matches);
-    sh.classList.toggle('is-full', full);
-    if (!full) phone.style.transform = `scale(${Math.min(1, (innerHeight - 32) / 780, (innerWidth - 32) / 390)})`;
+    document.body.classList.toggle('is-full', full);
+    if (!full) phone.style.transform = `scale(${Math.min(1, (innerHeight - 32) / 780, (innerWidth - 220) / 390)})`;
   }
+  // the prova aid: core announces what it stands in for; the button lives here, outside the phone
+  const aidBtn = ctl.querySelector('[data-aid]');
+  phone.addEventListener('oli:aid', e => { aidBtn.hidden = !e.detail.kind; aidBtn.textContent = e.detail.label; });
   addEventListener('resize', fit); fit();
+  // a theme's own notes (THEME_API §1 "notes") appear under the skeleton's notes
+  function themeNotes() {
+    let box = notes.querySelector('[data-theme-notes]');
+    if (!box) { box = document.createElement('section'); box.dataset.themeNotes = ''; notes.appendChild(box); }
+    const t = OLI.themes().find(x => x.id === app.theme);
+    box.innerHTML = t && t.notes ? '<h3>Tema · ' + t.name.replace(/[<>&]/g, '') + '</h3>' + t.notes.split(/\n+/).map(x => '<p>' + x.replace(/[<>&]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;'}[c])) + '</p>').join('') : '';
+  }
   const label = () => { const t = OLI.themes().find(x => x.id === app.theme); ctl.querySelector('[data-themes]').textContent = t ? t.name : 'Tema'; };
   label();
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if ('aid' in b.dataset) { app.aid(); return; }
     if (b.dataset.load) { load = b.dataset.load; ctl.querySelectorAll('[data-load]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); app.setLoad(load); }
     else if ('reset' in b.dataset) app.reset();
-    else if ('notes' in b.dataset) { notes.hidden = !notes.hidden; b.setAttribute('aria-pressed', String(!notes.hidden)); }
+    else if ('notes' in b.dataset) { notes.hidden = !notes.hidden; b.setAttribute('aria-pressed', String(!notes.hidden)); themeNotes(); }
     else if ('themes' in b.dataset) {
       if (!menu.hidden) { menu.hidden = true; ctl.classList.remove('is-open'); return; }
       menu.innerHTML = OLI.themes().map(t => `<button role="menuitemradio" aria-checked="${t.id === app.theme}" data-id="${t.id}">${t.name}</button>`).join('');
@@ -68,7 +88,7 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
       menu.hidden = false; ctl.classList.add('is-open');
     }
   });
-  menu.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; app.setTheme(b.dataset.id); label(); menu.hidden = true; ctl.classList.remove('is-open'); });
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; app.setTheme(b.dataset.id); label(); themeNotes(); menu.hidden = true; ctl.classList.remove('is-open'); });
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !ctl.contains(e.target)) { menu.hidden = true; ctl.classList.remove('is-open'); } });
   addEventListener('oli:themes', label);
 })();

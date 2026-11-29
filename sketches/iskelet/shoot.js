@@ -23,6 +23,32 @@ async function open(browser, vp, label) {
   return {ctx, page};
 }
 const R = '.sh-phone .oli';
+// at phone width the shell puts its test strip (40 px) above the app, so the app itself is 390×780
+const PHONE = {width: 390, height: 820};
+// tap a row's body and measure until the first menu part is on screen, visible and hit-testable
+async function tapToMenu(page, sel) {
+  return page.evaluate(sel => new Promise(res => {
+    const el = document.querySelector(sel), r = el.getBoundingClientRect(), t0 = performance.now();
+    el.click();
+    const tick = () => {
+      const part = document.querySelector('.oli .o-pop .o-menu-part');
+      if (part) {
+        const b = part.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        let o = 1; for (let e = part; e && e.classList; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+        if (hit && part.contains(hit) && o > .5 && b.bottom <= innerHeight) return res(Math.round(performance.now() - t0));
+      }
+      if (performance.now() - t0 > 4000) return res(9999);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), `${R} ${sel}`);
+}
+// test controls never overlap the phone
+async function controlsOutside(page, label) {
+  const ok = await page.evaluate(() => { const a = document.querySelector('.sh-ctl').getBoundingClientRect(), b = document.querySelector('.sh-phone').getBoundingClientRect();
+    return a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1; });
+  check(ok, `${label}: test controls sit outside the phone`);
+}
 const shotter = (page, prefix) => name => page.screenshot({path: path.join(SHOTS, `${prefix}-${name}.png`)});
 const phase = (page, p, ms = 20000) => page.waitForFunction(p => window.oli.state.phase === p, p, {timeout: ms});
 const idle = (page, ms = 30000) => page.waitForFunction(() => !window.oli.state.busy && window.oli.state.scene === 'home', null, {timeout: ms});
@@ -49,7 +75,7 @@ async function layoutCheck(page, label) {
 }
 
 async function phoneFlows(browser) {
-  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'phone');
+  const {ctx, page} = await open(browser, PHONE, 'phone');
   const shot = shotter(page, 'p');
   // home, light
   await shot('01-home-light');
@@ -61,13 +87,13 @@ async function phoneFlows(browser) {
   await sleep(500); await shot('04-rail-open');
   await click(page, '.o-shape-line'); await sleep(600);
   // packed week
-  await page.click('[data-load=packed]'); await sleep(500);
+  await page.click('.sh-ctl [data-load=packed]'); await sleep(500);
   await shot('05-home-packed');
   await scrollHome(page, 460); await sleep(200); await shot('06-home-packed-scrolled');
   await scrollHome(page, 900); await sleep(200); await shot('07-home-packed-end');
   await layoutCheck(page, 'packed 390');
   const height = await page.evaluate(() => document.querySelector('.o-flow').scrollHeight / document.querySelector('.o-home').clientHeight);
-  check(height < 2.1, `packed home is about ${height.toFixed(2)} screens`);
+  check(height <= 1.6, `packed home is about ${height.toFixed(2)} screens (≤ 1.6)`);
   // stack spread and gather, mid-motion
   await scrollTo(page, '[data-k="stack:g:Ev"]'); await sleep(200);
   await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(150); await shot('08-stack-spread-mid');
@@ -88,7 +114,13 @@ async function phoneFlows(browser) {
   check(await page.evaluate(() => document.querySelector('[data-k="dus"]').dataset.form === 'open'), 'Geri aç brings the thing back');
   await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(600);
   await scrollHome(page, 0); await sleep(200);
-  // today's share inside the pinned card
+  await controlsOutside(page, 'phone');
+  // today's share inside the pinned card: the menu comes with the card
+  const tm = await tapToMenu(page, '[data-k="share:donem"] .o-thing-body');
+  check(tm <= 450, `tap → first actionable menu part ${tm} ms (≤ 450)`);
+  const popTop = await page.evaluate(() => { const c = document.querySelector('.oli .o-pop-close').getBoundingClientRect(), h = document.querySelector('.oli .o-pop-title').getBoundingClientRect(); return {x: c.top, t: h.top, s: document.querySelector('.oli .o-pop').scrollTop}; });
+  check(popTop.s === 0 && popTop.x >= 0 && popTop.t >= 0, `tall pop opens unscrolled, title and ✕ on screen (${JSON.stringify(popTop)})`);
+  await page.keyboard.press('Escape'); await sleep(700);
   await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(160); await shot('17-pop-share-mid');
   await sleep(1400); await shot('18-pop-share');
   await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(500); await shot('19-menu-less');
@@ -104,8 +136,11 @@ async function phoneFlows(browser) {
   await click(page, '[data-k="burs"] .o-thing-body'); await sleep(1500); await shot('24-pop-passed');
   await page.keyboard.press('Escape'); await sleep(700);
   // the menu two levels deep and back (Staj maili)
-  await scrollTo(page, '[data-k="staj"]'); await sleep(200);
-  await click(page, '[data-k="staj"] .o-thing-body'); await sleep(1500); await shot('25-pop-small');
+  // the menu two levels deep and back (Masayı topla, inside Ev; on a full day Staj maili waits in Bekleyenler)
+  await scrollTo(page, '[data-k="stack:g:Ev"]'); await sleep(200);
+  await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(600);
+  await scrollTo(page, '[data-k="masa"]'); await sleep(200);
+  await click(page, '[data-k="masa"] .o-thing-body'); await sleep(1500); await shot('25-pop-small');
   await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(120); await shot('26-menu-step-mid');
   await sleep(400); await shot('27-menu-level2');
   await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(500); await shot('28-menu-level3');
@@ -121,34 +156,56 @@ async function phoneFlows(browser) {
 }
 
 async function stageFlows(browser) {
-  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'stage');
+  const {ctx, page} = await open(browser, PHONE, 'stage');
   const shot = shotter(page, 's');
-  await page.click('[data-load=packed]'); await sleep(400);
+  await page.click('.sh-ctl [data-load=packed]'); await sleep(400);
   // silent → waiting
   await click(page, '.o-bot'); await sleep(500); await shot('01-listening');
   await phase(page, 'wait'); await sleep(900); await shot('02-waiting');
+  // the history scrolls by touch over its whole area and pushes the bot down
+  const hs = await page.evaluate(() => {
+    const past = document.querySelector('.oli .o-stage-past'), b = past.getBoundingClientRect(), out = {cover: 0, n: 0};
+    for (let y = b.top + 70; y < b.bottom - 16; y += 20) for (const x of [40, 195, 350]) { out.n++; const e = document.elementFromPoint(x, y); if (e && past.contains(e)) out.cover++; }
+    out.max = past.scrollHeight - past.clientHeight; out.st0 = past.scrollTop; out.h = Math.round(b.height);
+    return out;
+  });
+  const bot0 = await page.evaluate(() => document.querySelector('.oli .o-bot').getBoundingClientRect().top);
+  const cdp = await page.context().newCDPSession(page);
+  // a real touch drag (finger down, move, up) from the upper text downwards: scroll back to earlier exchanges
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: 200, y: 260}]});
+  for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: 200, y: 260 + i * 25}]}); await sleep(16); }
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await sleep(300);
+  const after = await page.evaluate(() => ({st: document.querySelector('.oli .o-stage-past').scrollTop, bot: document.querySelector('.oli .o-bot').getBoundingClientRect().top}));
+  check(hs.cover >= hs.n - 3 && hs.max > 0 && after.st < hs.st0 - 100 && after.bot > bot0 + 20, `history: scroll area ${hs.h}px covers ${hs.cover}/${hs.n} probes, touch scroll moved it (max ${hs.max}, now ${Math.round(after.st)}), bot pushed down ${Math.round(after.bot - bot0)}px`);
+  await shot('02b-waiting-scrolled');
   // the typed path: keyboard control, the prova types the first turn
   await click(page, '.o-ctl-key'); await sleep(400); await shot('03-typing-empty');
-  await click(page, '.o-proto-aid'); await sleep(2600); await shot('04-typing-mid');
+  await page.click('[data-aid]'); await sleep(2600); await shot('04-typing-mid');
   await sleep(3200); await shot('05-typed');
   await page.keyboard.press('Enter'); await sleep(500); await shot('06-thinking');
   await phase(page, 'ask'); await sleep(1100); await shot('07-question');
   await click(page, '.o-stage-ask .o-menu-part[data-i="2"]');
   await phase(page, 'heard'); await sleep(900); await shot('08-heard');
+  await phase(page, 'off', 8000);
+  const tourT0 = Date.now();
   await page.waitForFunction(() => window.oli.state.busy, null, {timeout: 8000});
-  await sleep(1500); await shot('09-placing');
-  await sleep(1400); await shot('10-placing-2');
-  await sleep(1400); await shot('11-placing-3');
-  await idle(page); await sleep(500); await shot('12-placed');
+  await sleep(1300); await shot('09-placing');
+  await sleep(900); await shot('10-placing-2');
+  await sleep(900); await shot('11-placing-3');
+  await idle(page); const tourMs = Date.now() - tourT0; await sleep(500); await shot('12-placed');
+  const vis = await page.evaluate(() => { const H = document.querySelector('.oli .o-home').getBoundingClientRect(); return ['alg', 'anne', 'pil', 'cop', 'sac'].map(k => { const e = document.querySelector(`.oli [data-k="${k}"]`); if (!e) return 0; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= H.top && r.bottom <= H.bottom - 90 ? 1 : 0; }); });
+  check(tourMs <= 5500, `placing tour ${tourMs} ms from stage close to idle home (≤ ~5 s)`);
+  check(vis.some(Boolean) && vis.filter(Boolean).length >= 2, `placed things visible at the end of the tour (${vis.join('')})`);
   const placed = await page.evaluate(() => ['alg', 'anne', 'pil', 'cop', 'sac'].map(k => !!document.querySelector(`[data-k="${k}"]`)));
   check(placed.every(Boolean), `typed turn placed five things (${placed})`);
   await ctx.close();
 
   // the spoken path, then the second turn closes two things by voice
-  const o2 = await open(browser, {width: 390, height: 780}, 'speak');
+  const o2 = await open(browser, PHONE, 'speak');
   const p2 = o2.page, shot2 = shotter(p2, 's');
   await click(p2, '.o-bot'); await sleep(450);
-  await click(p2, '.o-proto-aid'); await sleep(2200); await shot2('20-speaking');
+  await p2.click('[data-aid]'); await sleep(2200); await shot2('20-speaking');
   await sleep(4200); await shot2('21-speaking-more');
   await click(p2, '.o-bot'); // finish
   await phase(p2, 'ask'); await sleep(1100);
@@ -156,7 +213,7 @@ async function stageFlows(browser) {
   await phase(p2, 'heard'); await sleep(900); await shot2('23-heard');
   await sleep(3200); await shot2('24-landing-in-stack');
   await idle(p2); await sleep(400); await shot2('25-placed');
-  await click(p2, '.o-bot'); await sleep(400); await click(p2, '.o-proto-aid');
+  await click(p2, '.o-bot'); await sleep(400); await p2.click('[data-aid]');
   await sleep(2000); await shot2('26-close-two');
   await phase(p2, 'heard', 15000); await sleep(700); await shot2('27-close-heard');
   await p2.waitForFunction(() => window.oli.state.busy, null, {timeout: 8000}); await sleep(1700); await shot2('28-closing-in-stack');
@@ -168,7 +225,7 @@ async function stageFlows(browser) {
   await click(p2, '.o-bot'); await sleep(800);
   // talking about one thing from its pop ("ya da söyle")
   await click(p2, '[data-k="burs"] .o-thing-body'); await sleep(1400);
-  await click(p2, '.o-pop .o-menu-or'); await sleep(500); await click(p2, '.o-proto-aid'); await sleep(1500); await shot2('30-ctx-speaking');
+  await click(p2, '.o-pop .o-menu-or'); await sleep(500); await p2.click('[data-aid]'); await sleep(1500); await shot2('30-ctx-speaking');
   await idle(p2, 20000); await sleep(600); await shot2('31-ctx-done');
   await o2.ctx.close();
 }
@@ -178,7 +235,8 @@ async function wide(browser) {
   const shot = shotter(page, 'w');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wide: no horizontal scroll');
   await shot('01-home');
-  await page.click('[data-load=packed]'); await sleep(400);
+  await controlsOutside(page, 'wide');
+  await page.click('.sh-ctl [data-load=packed]'); await sleep(400);
   await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(1500); await shot('02-pop');
   await page.keyboard.press('Escape'); await sleep(700);
   await click(page, '.o-bot'); await phase(page, 'wait'); await sleep(900); await shot('03-waiting');
@@ -191,7 +249,7 @@ async function widths(browser) {
     const {ctx, page} = await open(browser, {width: w, height: w === 360 ? 720 : 900}, 'w' + w);
     const shot = shotter(page, 'x' + w);
     for (const load of ['light', 'packed']) {
-      await page.click(`[data-load=${load}]`); await sleep(400);
+      await page.click(`.sh-ctl [data-load=${load}]`); await sleep(400);
       await page.evaluate(() => document.querySelectorAll('.oli .o-stack:not(.is-open) .o-stack-title, .oli .o-shape-line').forEach(b => b.click()));
       await sleep(700);
       await layoutCheck(page, `${load} ${w} all open`);
@@ -207,7 +265,7 @@ async function widths(browser) {
 async function themeTest(browser) {
   const f = path.join(SHOTS, 'theme-test.js');
   if (!fs.existsSync(f)) { console.log('skip theme test: .shots/theme-test.js missing'); return; }
-  const {ctx, page} = await open(browser, {width: 390, height: 780}, 'theme');
+  const {ctx, page} = await open(browser, PHONE, 'theme');
   const shot = shotter(page, 't');
   await page.addScriptTag({content: fs.readFileSync(f, 'utf8')});
   await sleep(100);

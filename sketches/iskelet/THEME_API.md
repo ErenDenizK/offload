@@ -19,8 +19,11 @@ OLI.theme({
   css: `…`,              // §3, skins on stable class names
   background: { create(layer, ctx) { … } },   // §4, optional
   bot: { create(host, ctx) { … } },           // §5, optional (core draws a plain circle)
-  motion: { settle(el, from) { … }, … },      // §6, optional, any subset
-  words: { listening, typeHint, botLabel }    // §7, optional
+  motion: { springs: {…}, character: {…} },   // §6, optional: tune the spring runtime
+                                              //   (or legacy hooks: settle(el, from) { … }, …)
+  words: { listening, typeHint, botLabel },   // §7, optional
+  notes: `…`                                  // optional: the theme's own notes, Turkish, plain text;
+                                              //   blank lines split paragraphs; shown in the shell's "Notlar"
 });
 ```
 
@@ -33,14 +36,26 @@ const app = OLI.mount(containerEl, {theme: 'mist', load: 'light'});
 app.setTheme('duz');            // live switch: tokens, css scope, background, bot, motion
 app.setLoad('packed');          // 'light' | 'packed', resets the data
 app.reset();                    // back to the first moment
+app.aid();                      // prototype only: run the stand-in for your voice (see below)
 app.destroy();                  // stops the loop, removes listeners and the DOM
 app.state;                      // {scene, phase, busy, turn, bot} for tests
 ```
 
+The prototype aid ("prova · konuşmuş gibi yap") is not part of the app and core
+draws nothing for it: it dispatches `oli:aid` (bubbling from the root,
+`detail = {kind, label}`, kind `talk` · `type` · `answer` · `null`) and the
+host shows a test control outside the phone that calls `app.aid()`.
+
 Several instances on one page work; each has its own theme, data, loop and bot.
 The instance root is `.oli[data-theme="<id>"]`, also carrying
 `data-scene` (`home` | `pop` | `stage`), `data-pop` (`thing` | `past`, while a
-pop is open), `data-load` and `data-bot-state`.
+pop is open), `data-load`, `data-bot-state` (idle · listen · think · speak),
+`data-bot-mood` (adds `attend` beside an opened thing and `wait` on a silent
+stage), `data-dense` (present on a full day: more than six things on you; the
+empty top is lower and later days fold to one line), `data-mic` (`on` only
+while the microphone really listens), `data-motion` (`springs` | `legacy`) and
+`data-daypart` (`sabah` · `gün` · `akşam` · `gece`). Note: `data-load` is on
+the root, so a host must scope its own `[data-load]` selectors.
 
 ## 2. Tokens
 
@@ -98,15 +113,16 @@ Stable class names:
 | Mark | `.o-mark` (the 44 px target) `.o-mark-dot` (uses `--o-c`) |
 | Done form | `.o-done` (`.is-share` for a closed share) `.o-done-title` `.o-done-note` |
 | Dropped form | `.o-dropped` (same parts; must look different from done) |
-| Stack | `.o-stack` + `.o-stack-group` `.o-stack-wait` `.o-stack-due` `.o-stack-day` `.o-stack-past`; states `.is-open` `.is-gathering`; `data-n` = 0–3 visible count · `.o-stack-title` `.o-stack-head` `.o-stack-name` `.o-stack-count` `.o-stack-hint` `.o-stack-chev` · `.o-stack-body` `.o-stack-inner` `.o-stack-shape` (a day's fixed entries) |
-| Opened thing | `.o-pop-scroll` `.o-pop-card` (`.is-veiled` while it grows) `.o-pop-close` `.o-pop-kind` `.o-pop-title` · `.o-explain` `.o-explain-row` `.o-explain-label` `.o-explain-text` |
+| Stack | `.o-stack` + `.o-stack-group` `.o-stack-wait` `.o-stack-due` `.o-stack-day` `.o-stack-past`; states `.is-open` `.is-gathering`; `data-n` = 0–3 visible count; the colours inside: `data-colors="sand peach …"` and custom properties `--o-c` (first), `--o-c0`…`--o-c3`, `--o-cs` (a top-to-bottom gradient of them) · `.o-stack-rail` (inside the body: the open stack's left edge, drawn with `--o-cs`) · `.o-stack-title` `.o-stack-head` `.o-stack-name` `.o-stack-count` `.o-stack-hint` `.o-stack-chev` · `.o-stack-body` `.o-stack-inner` `.o-stack-shape` (a day's fixed entries) |
+| Placed by the bot | `.is-placed` on a row for about four seconds after the bot placed it (core animates a glow in `--o-c`; `--o-glow-age` is the negative delay that keeps it continuous across re-renders) |
+| Opened thing | `.o-pop-scroll` `.o-pop-card` (`.is-veiled` while it grows, `.is-short` when laid out short) `.o-pop-more` ("Ayrıntılar": opens the short card fully) `.o-pop-close` `.o-pop-kind` `.o-pop-title` · `.o-explain` `.o-explain-row` `.o-explain-label` `.o-explain-text` |
 | Share bar | `.o-sharebar` `.o-sharebar-cell` (`.is-done` `.is-today` `.is-later`) `.o-sharebar-end` |
 | Steps | `.o-steps` `.o-steps-label` `.o-steps-count` `.o-step` (`.is-done`) `.o-step-title` |
 | Bot beside the thing | `.o-pop-talk` `.o-pop-botslot` `.o-pop-talk-body` |
 | Bot speech line | `.o-say` (in the pop, on the stage as `.o-stage-say`, on the home as `.o-say.is-float` with `.is-on`) and its `.o-word` |
 | Menu bubble | `.o-menu` (`data-level` 1–3) `.o-menu-head` (the chosen part, tap = back) `.o-menu-part` (`.is-chosen`, `:disabled` while acting) `.o-menu-or` ("ya da söyle") |
 | Past pop | `.o-past-card` `.o-past-week` `.o-past-range` `.o-past-days` `.o-past-more` |
-| Stage | `.o-stage[data-phase=listen\|speak\|wait\|type\|think\|ask\|heard\|off]` · `.o-listen-hint` · `.o-lyric` (`.is-shifted` `.is-dim` `.is-gone`) `.o-lyric-flow` `.o-lyric-line` (`.is-current`) `.o-word` `.o-block` (`.is-caught`; uses `--o-c`) `.o-caret` `.o-type-hint` · `.o-stage-hint` `.o-stage-ask` · `.o-heard` `.o-heard-row` `.o-heard-title` `.o-heard-where` · `.o-stage-past` `.o-ex-day` `.o-ex` `.o-ex-said` `.o-ex-line` · `.o-stage-controls` `.o-ctl` (`.o-ctl-key` `.o-ctl-talk`, `.is-on`) · `.o-proto-aid` (prototype only) |
+| Stage | `.o-stage[data-phase=listen\|speak\|wait\|type\|think\|ask\|heard\|off]` · `.o-listen-hint` · `.o-lyric` (`.is-shifted` `.is-dim` `.is-gone`) `.o-lyric-flow` `.o-lyric-line` (`.is-current`) `.o-word` `.o-block` (`.is-caught`; uses `--o-c`) `.o-caret` `.o-type-hint` · `.o-stage-hint` `.o-stage-ask` · `.o-heard` `.o-heard-row` `.o-heard-title` `.o-heard-where` · `.o-stage-past` (the scroller; most of the stage while waiting) `.o-ex-day` `.o-ex` `.o-ex-said` `.o-ex-line` · `.o-wait-tail` (last item of the scroller: the bot's slot and its line, so scrolling up pushes the bot down) `.o-wait-botslot` `.o-wait-text` `.o-wait-say` `.o-wait-hint` · `.o-stage-controls` `.o-ctl` (`.o-ctl-key` `.o-ctl-talk`; `.is-on` on the talk control only while the microphone listens; `.o-ctl-off` is the slash shown while it does not) |
 
 ## 4. Background hook
 
@@ -115,7 +131,10 @@ background: {
   create(layer, ctx) {      // layer = {canvas, dom, root}; full-bleed, behind everything
     return {
       resize(w, h, dpr) {},  // css px and device ratio; core already sized the canvas to w*dpr × h*dpr
-      frame(t, dt, pointer) {}, // seconds, seconds since last frame, {x, y, down} in root px
+      frame(t, dt, pointer, u) {}, // seconds, seconds since last frame, {x, y, down} in root px,
+                                   // u = {scroll, scrollMax (home, in screen heights), bot {x, y, vx, vy, mood},
+                                   //      level (0 until the bot rig), listen, think (0|1), day (0–1 from midnight),
+                                   //      night (0|1), scene, phase, w, h}
       event(type, data) {},     // see below
       destroy() {}
     };
@@ -131,9 +150,12 @@ picture then. Events (`data` in root px):
 | type | data |
 |---|---|
 | `scene` | `{from, to}` (`home` · `pop` · `stage`) |
-| `settle` | `{x, y}` a thing closed, landed or went into a stack |
-| `spread` / `gather` | `{x, y}` a stack (or the rail) opened / closed |
-| `pop` | `{open: true, x, y}` / `{open: false}` |
+| `settle` | `{x, y, el, color, kind}` at the contact moment (the mark's fill), kind `done` · `dropped` · `share` · `work`; `{x, y, kind: 'held'}` once when a placing tour ends; also `{x, y}` when a thing went into a gathered stack |
+| `land` | `{x, y}` a thing the bot placed touched its slot (contact) |
+| `spread` / `gather` | `{x, y, el, colors[]}` a stack (or the rail) opened / closed; gather fires when the body has folded (contact) |
+| `scroll` | `{target: 'home' \| 'stage', y, max, h}` |
+| `bot` | `{x, y, vx, vy, mood}` every frame while the bot moves, else on a change |
+| `pop` | `{open: true, x, y, rect, color}` / `{open: false}` |
 | `stage` | `{open}` |
 | `listening` | `{on}` |
 | `thinking` | `{on}` |
@@ -154,13 +176,70 @@ bot: {
 Core owns where the bot is and when it moves; the theme owns how it looks at
 any scale (core scales the host from about 0.6 to 1). States:
 
-- persistent: `idle`, `listen`, `think`, `speak`;
+- persistent: `idle`, `listen`, `think`, `speak` (core's moods `attend` and
+  `wait` reach `set()` as `idle`; read `data-bot-mood` on the root for them);
 - `travel` with `info = {from, to}` (rects in root px) at the start of a move;
 - one-shots that must not change the persistent look for long: `settle`
   (end of a move), `nod` (understood, placed). After a one-shot return to the
   last persistent state yourself; core also re-sends it after a travel.
 
-## 6. Motion hooks
+## 6. Motion
+
+### 6a. The spring runtime (default)
+
+Everything that moves in space or size runs on spring channels: each value
+keeps its velocity, and a new target mid-motion simply retargets it. A spread
+called during a gather reverses without stopping; a tap is never dropped
+because a motion is running. A theme tunes it with numbers, not code:
+
+```js
+motion: {
+  springs: { settle: {duration: .40, bounce: .12}, travel: {duration: .7, bounce: .2} },
+  character: { lean: .4, squash: .3, arc: .4, wordBlur: 1, stagger: .5 }   // 0–1; stagger scales the 28 ms step
+}
+```
+
+| Spring | Used by | Default (s, bounce) | Range |
+|---|---|---|---|
+| `press` | every tappable on pointer-down (scale ≈ .97 on the `scale` property) | .18, 0 | .14–.24, 0–.1 |
+| `quick` | fades, the menu parts, small one-shots | .24, 0 | .18–.36, 0–.15 |
+| `settle` | row → done/dropped form (height, the mark's fill) | .36, .08 | .26–.48, 0–.2 |
+| `pop` / `popClose` | the card grows from its row / shrinks back | .38, .06 / .30, 0 | .26–.48 / .24–.40 |
+| `stack` | spread/gather body and children; the FLIP of rows that move | .42, .04 | .28–.52, 0–.12 |
+| `travel` | the bot | .62, .12 | .50–.80, 0–.3 |
+| `land` | a thing leaving the bot for its slot | .40, .15 | .30–.52, 0–.25 |
+| `menu` | the menu's height | .30, 0 | .24–.40, 0–.1 |
+| `scene`, `scroll`, `carry` | reserved for the next steps | .48 / .70 / .20 | |
+
+Without `springs`, the `d-*` tokens scale the springs they belong to (a theme
+with `d-stack: 456ms` gets a stack spring 1.2× longer). `e-*` easings remain
+for words and fades.
+
+`ctx` for motion code (also usable inside hooks):
+- `ctx.to(el, props, spring, {from, vel, delay, clear, contact})` → a promise
+  `{done: true}` at rest or `{done: false}` when retargeted; never rejects.
+  `props` are channels: `x y` (px), `sx sy` (scale), `o` (opacity), `h`
+  (height px), `clip` (visible height of a card), `ps` (press scale), `st`
+  (scrollTop). The promise has `.at(p)`: resolves when the motion reaches
+  progress `p` (a cue). `contact` is called at the first crossing of the target.
+- `ctx.set(el, props)`, `ctx.clear(el)`, `ctx.moving(el)`, `ctx.val(el, p)`.
+- `ctx.seq()` → `{after, cue, stagger, alive}`: steps of a sequence that the
+  user has interrupted never start. `ctx.stagger(i)` → ms for the i-th item.
+- `ctx.signal`: an `AbortSignal`, aborted when the user's intent changes.
+- `ctx.contact(el)`: a hook announces the moment its weight touches; core
+  then fires the background event (`settle`, `land`, `gather`). If a hook
+  never calls it, core fires at the hook's end.
+- `ctx.time` `{hour, part, night}`, `ctx.quality` (3 until the background
+  engine), `ctx.character`.
+- Reduced motion: positions jump, opacity cross-fades (~.2 s); same order of
+  events, same contact moments.
+
+### 6b. Hooks (override, legacy path)
+
+A theme that defines any hook function is on the **legacy path**: its hooks
+run as before, and every hook it does not define, plus `ctx.defaults`, is the
+legacy WAAPI version (`OLI.legacy`). The four round-2 themes are on this path.
+A new theme should tune springs instead. When a hook is used:
 
 Each hook gets real elements and rects (`{x, y, w, h}` in root px, not
 screen px) and must return a promise that resolves when its motion ends, so
@@ -179,7 +258,7 @@ Defaults live in `OLI.defaults` / `ctx.defaults`; call one to extend it:
 | `word(el)` | one word of the lyric or a bot line appears | |
 | `highlight(blockEl)` | a whole block of meaning is caught | default adds `.is-caught` (a continuous underline); one line under the whole block, never per word |
 | `menuStep(menuEl, dir, prevH)` | the menu shows / goes deeper / goes back | `dir` = `in` · `forward` · `back`; animate height from `prevH` |
-| `travel(el, from, to, o)` | the bot moves (`o.kind = 'bot'`) or a thing goes into a closed stack (`o.kind = 'thing'`, `o.fade = true`) | `el` is absolutely placed at 0,0 with `transform-origin: 0 0`; leave `el.style.transform` at `to` |
+| `travel(el, from, to, o)` | the bot moves (`o.kind = 'bot'`) or a thing goes into a closed stack (`o.kind = 'thing'`; legacy themes also get `o.fade = true`; the spring default shrinks it into the title instead of fading) | `el` is absolutely placed at 0,0 with `transform-origin: 0 0`; leave `el.style.transform` at `to` |
 | `sceneChange(from, to, layers)` | home or pop ↔ stage | `layers = {root, home, pop, scrim, stage}`; core sets `data-scene` first, so animate from the old look to the CSS end state |
 
 `ctx`: `root`, `reduced` (prefers-reduced-motion; cross-fades only, same

@@ -51,7 +51,12 @@ Top to bottom:
    softly beneath it. Nothing else lives at the bottom.
 
 Density adapts by stacking, not by scrolling: with a packed week more things
-are stacked and the home stays near one and a half screens.
+are stacked and the home stays near one and a half screens. A **full day**
+(more than six things on you today) is not made fuller: the bot then pulls
+nothing quiet into today (undated picks stay in "Bekleyenler", deadlines
+three days out stay in "Teslimler"), the empty top lowers to about a fifth,
+and later days fold to one line each. "Bugün" and "Önümüzde" both carry a
+quiet label. (core pass 1)
 
 ## Touch grammar
 
@@ -60,14 +65,23 @@ are stacked and the home stays near one and a half screens.
   spec follows for every work that has hours or steps). Closed rows settle
   into a quiet done form in place.
 - **Tap always opens, also on a closed row.** There the bot offers "Geri aç"
-  (and, for a share, "Hepsi bitti" / "Biraz daha yaptım…").
+  (and, for a share, "Hepsi bitti" / "Biraz daha yaptım…"). "Geri aç" is not
+  an undo: it reopens what the row says is closed, every time; hours you said
+  you did beyond today's share stay logged.
+- **Quiet open is never confused with done:** every open thing keeps a plate
+  (a quiet one a fainter plate, same title weight); only closed forms lose it.
+  Done: the dot filled in full colour. Dropped: a dash, the title struck once.
 - **Tap a thing:** it pops open from its place, the home behind blurs, and
   the bot comes beside it. The opened thing explains itself in words (what
   it is, when, why it is here today, how far along), shows the share bar if
   the work is spread, and its steps.
 - **The bot speaks first** in the opened thing: one short line and a choice
   menu with the changes that make sense for this thing. No buttons anywhere
-  else.
+  else. The menu arrives with the card (actionable within about 450 ms of
+  the tap); the bot's words and its travel run beside it, never before it.
+  The opened thing never scrolls on its own; when it would not fit with its
+  menu it is laid out short (first two explain rows, steps' count) with
+  "Ayrıntılar" to open it fully.
 - **Tap the stack title:** open / gather.
 - **Tap the bot:** talk (see below).
 - No long-press is required for anything. (Hold-to-talk on a thing may be
@@ -78,7 +92,8 @@ are stacked and the home stays near one and a half screens.
 One bubble split into parts: outer corners round, inner joins flat. Parts
 are stacked vertically. Choosing a part that needs more opens the next step
 in the same bubble (the chosen part stays as a small header, the new parts
-grow beneath it): "Bugün değil" → "Yarına" / "Bir gün seç" / "Sonra".
+grow beneath it): "Bugün değil" → "Yarına" / "Bir gün seç" / "Sonra"
+("Sonra", i.e. undated, only for a thing without a deadline).
 A back step is always possible by tapping the header part. Under the menu a
 quiet line "ya da söyle"; tapping the bot there lets you say or type your
 own answer.
@@ -118,7 +133,13 @@ Steps are simple and never mean two things:
   - If you say nothing, it understands you are reading: it settles into a
     waiting state. The last few exchanges (what you said, what it did) fade
     in above, by day, and two small quiet controls appear in thumb reach:
-    keyboard and talk.
+    keyboard and talk. The screen never says something the app is not doing:
+    the microphone is off here and the bot says so ("Dinlemeyi durdurdum.
+    Mikrofona dokun ya da yaz."); the talk control is lit only while it really
+    listens. The exchanges are most of the stage and scroll over their whole
+    area; the bot and its line are the last item of that flow, so scrolling
+    up pushes the bot down to the bottom strip. (Whether the microphone stays
+    live while waiting, and how the stage closes, are Eren's to decide.)
 - **Typing** writes directly into the lyric area, in the same type. There is
   no separate text field.
 - **Caught meaning** is marked with one continuous line under the whole
@@ -126,9 +147,12 @@ Steps are simple and never mean two things:
   block is complete; never word by word.
 - **After you finish:** calm thinking (1.3–1.8 s), then the understood
   things as equal rows and one short sentence from the bot. Then the stage
-  closes and the bot places each thing on the home: it travels there, opens
-  a stack itself when the place is inside one, lets the thing land, and
-  gathers the stack again.
+  closes and the bot places each thing on the home: it travels there (about
+  0.8 s a thing, top to bottom, five at most; the rest leave the bot together),
+  opens a stack itself when the place is inside one and leaves it open, and
+  lets the thing land. The tour ends where the placed things are; each glows
+  softly in its colour for a few seconds. The whole tour stays near five
+  seconds. Any tap or scroll finishes it at once and then does what it meant.
 - **A question from the bot** uses the same choice menu, on the stage.
 
 ## What a theme may and may not change
@@ -152,4 +176,8 @@ the three endings; the stack primitive; the stage sequence; the copy.
   260–420 ms; stack spread/gather 280–480 ms; bot travel 500–800 ms;
   word arrival 160–320 ms; thinking 1.3–1.8 s.
 - Everything is interruptible; a second tap during a motion never breaks
-  state. Reduced motion: cross-fades only, same order of events.
+  state and is never dropped: state is committed at once, presentation
+  catches up (springs keep their velocity when retargeted, see
+  `THEME_API.md` §6). Reduced motion: cross-fades only, same order of events.
+- Test controls (and the prototype's stand-in for the voice) sit outside
+  the phone, in the shell.

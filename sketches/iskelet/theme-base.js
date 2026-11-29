@@ -39,7 +39,8 @@
   transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
 .o-stack-title::after{left:20px;right:20px;bottom:-8px;background:rgba(255,252,246,.025)}
 .o-stack[data-n="1"] .o-stack-title::before,.o-stack[data-n="1"] .o-stack-title::after,.o-stack[data-n="2"] .o-stack-title::after,.o-stack[data-n="0"] .o-stack-title::before,.o-stack[data-n="0"] .o-stack-title::after{display:none}
-.o-stack:not(.is-open){margin-bottom:6px}
+.o-stack{margin-bottom:6px}
+&[data-dense] .o-stack{margin-bottom:3px}
 .o-stack.is-open:not(.is-gathering) .o-stack-title::before,.o-stack.is-open:not(.is-gathering) .o-stack-title::after{opacity:0;transform:translateY(-6px)}
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
@@ -69,6 +70,7 @@
 .duz-bot.is-think .e{transform:translate(-2.5px,-3px) scaleY(.72)}
 .duz-bot.is-think svg{animation:duz-think 1.6s ease-in-out infinite}
 .duz-bot.is-speak .e{animation:duz-talk .5s ease-in-out infinite}
+&[data-bot-mood=attend] .duz-bot .e{transform:translate(-1.5px,0) scaleY(1.05)}
 .duz-bot.is-travel svg{animation:none;transform:rotate(var(--duz-tilt,0deg)) scale(1.04,.96);transition:transform .25s var(--o-e-move)}
 .duz-bot.is-nod svg{animation:duz-nod .34s var(--o-e-move)}
 .duz-bot.is-settle svg{animation:duz-settle .42s var(--o-e-spring)}
@@ -81,61 +83,81 @@
 @keyframes duz-settle{0%{transform:scale(1.06,.94)}60%{transform:scale(.97,1.03)}}
 `;
 
-  // the background: deep graphite, one soft pool of light that breathes in the empty top,
-  // faint grain, and quiet rings where things settle
+  // the background: deep graphite and one lamp. The lamp is the meaning of the empty top: its place and warmth
+  // follow the hour (morning cool and high on the left, afternoon warm on the right, night low and dim); it
+  // swells and comes to the words while you speak, slows while the bot thinks, and stays with the top of the
+  // page as you scroll. Where something settles or lands, a ring opens in that thing's colour, at the contact.
+  // Grain is static (lead's decision) and drawn once at device pixels into a DOM layer, not every frame.
   const background = {
     create(layer, ctx) {
       const cv = layer.canvas, g = cv.getContext('2d');
-      let W = 390, H = 780, D = 1, grain = null;
-      const pool = {x: .64, y: .12, tx: .64, ty: .12, k: 1, tk: 1, r: 1};
+      let W = 390, H = 780, D = 1, base = null;
+      const tm = ctx.time || {hour: 14.3}, hr = tm.hour;
+      const day = Math.max(0, Math.min(1, (hr - 6) / 14));               // 06:00 → 0, 20:00 → 1
+      const night = hr >= 22 || hr < 6 ? 1 : 0;
+      const home = {x: .22 + .56 * day, y: .1 + .06 * Math.abs(day - .5) * 2};
+      const warm = [[236, 238, 240], [248, 236, 214], [250, 214, 170]];  // morning, afternoon, evening
+      const tint = day < .5 ? mix(warm[0], warm[1], day * 2) : mix(warm[1], warm[2], (day - .5) * 2);
+      const lamp = {x: home.x, y: home.y, tx: home.x, ty: home.y, k: 1, tk: 1, a: night ? .06 : .12};
       const rings = [];
-      let think = 0, thinkT = 0;
-      function makeGrain() {
-        const n = document.createElement('canvas'); n.width = n.height = 128;
-        const c = n.getContext('2d'), img = c.createImageData(128, 128);
-        for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 9; }
+      let listen = 0, think = 0, scroll = 0, tScroll = 0;
+      function mix(a, b, q) { return a.map((v, i) => Math.round(v + (b[i] - v) * q)); }
+      function grain(dpr) {
+        const n = document.createElement('canvas'), z = 128; n.width = n.height = z;
+        const c = n.getContext('2d'), img = c.createImageData(z, z);
+        for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 10; }
         c.putImageData(img, 0, 0);
-        grain = g.createPattern(n, 'repeat');
+        layer.dom.style.cssText = `position:absolute;inset:0;background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
       }
-      makeGrain();
+      function paintBase() {
+        base = document.createElement('canvas'); base.width = Math.round(W * D); base.height = Math.round(H * D);
+        const b = base.getContext('2d'), lg = b.createLinearGradient(0, 0, 0, base.height);
+        lg.addColorStop(0, night ? '#121314' : '#171819'); lg.addColorStop(.55, '#111213'); lg.addColorStop(1, '#0d0e0f');
+        b.fillStyle = lg; b.fillRect(0, 0, base.width, base.height);
+      }
+      const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec((c || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
       return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; },
+        resize(w, h, dpr) { W = w; H = h; D = dpr; paintBase(); grain(dpr); },
         event(type, d) {
-          if (type === 'listening') pool.tk = d.on ? 1.7 : 1;
+          if (type === 'listening') listen = d.on ? 1 : 0;
           if (type === 'thinking') think = d.on ? 1 : 0;
-          if (type === 'stage') { pool.tx = d.open ? .22 : .64; pool.ty = d.open ? .22 : .12; }
-          if (type === 'pop') pool.tk = d.open ? .7 : 1;
-          if ((type === 'settle') && d.x != null && rings.length < 6) rings.push({x: d.x, y: d.y, t: 0});
+          if (type === 'stage') { lamp.tx = d.open ? .3 : home.x; lamp.ty = d.open ? .26 : home.y; }
+          if (type === 'pop') lamp.tk = d.open ? .65 : 1;
+          if (type === 'scroll' && d.target === 'home') tScroll = d.y / (d.h || H);
+          if ((type === 'settle' || type === 'land') && d.x != null && d.kind !== 'held' && rings.length < 6) rings.push({x: d.x, y: d.y, t: 0, c: hex(d.color) || [246, 238, 224], dropped: d.kind === 'dropped'});
         },
-        frame(t, dt, p) {
-          const k = Math.min(1, dt * 2.2);
-          pool.x += (pool.tx + (p.x / W - .5) * .04 - pool.x) * k;
-          pool.y += (pool.ty - pool.y) * k;
-          pool.k += (pool.tk - pool.k) * k;
-          thinkT += dt * (think ? 1 : 0);
+        frame(t, dt) {
+          const k = Math.min(1, dt * 2.4);
+          scroll += (tScroll - scroll) * Math.min(1, dt * 8);
+          lamp.x += (lamp.tx - lamp.x) * k; lamp.y += (lamp.ty - lamp.y) * k;
+          lamp.k += ((lamp.tk + listen * .9) - lamp.k) * Math.min(1, dt * (listen ? 3 : 1.6));
+          if (!base) paintBase();
+          g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0);
           g.setTransform(D, 0, 0, D, 0, 0);
-          const bg = g.createLinearGradient(0, 0, 0, H);
-          bg.addColorStop(0, '#161718'); bg.addColorStop(.55, '#111213'); bg.addColorStop(1, '#0d0e0f');
-          g.fillStyle = bg; g.fillRect(0, 0, W, H);
-          const breathe = 1 + Math.sin(t * .45) * .06 + (think ? Math.sin(thinkT * 3.2) * .1 : 0);
-          const R = Math.max(W, H) * .62 * breathe, cx = pool.x * W, cy = pool.y * H;
-          const lg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-          const a = .07 * pool.k;
-          lg.addColorStop(0, `rgba(246,238,224,${a})`); lg.addColorStop(.45, `rgba(246,238,224,${a * .35})`); lg.addColorStop(1, 'rgba(246,238,224,0)');
+          // breath: slower and deeper while listening, almost still while thinking
+          const br = listen ? Math.sin(t * 2.6) * .08 : think ? Math.sin(t * .9) * .03 : Math.sin(t * .45) * .05;
+          const R = Math.max(W, H) * (.5 + .22 * (lamp.k - 1)) * (1 + br), cx = lamp.x * W, cy = lamp.y * H - scroll * H * .45;
+          const lg = g.createRadialGradient(cx, cy, 0, cx, cy, R), a = lamp.a * lamp.k * (1 + br);
+          lg.addColorStop(0, `rgba(${tint},${a})`); lg.addColorStop(.42, `rgba(${tint},${a * .38})`); lg.addColorStop(1, `rgba(${tint},0)`);
           g.fillStyle = lg; g.fillRect(0, 0, W, H);
           for (let i = rings.length - 1; i >= 0; i--) {
             const r = rings[i]; r.t += dt;
-            const q = r.t / 1.1;
+            const q = r.t / 1.3;
             if (q >= 1) { rings.splice(i, 1); continue; }
-            g.beginPath(); g.arc(r.x, r.y, 12 + q * 70, 0, Math.PI * 2);
-            g.strokeStyle = `rgba(246,238,224,${.09 * (1 - q) * (1 - q)})`; g.lineWidth = 1.5; g.stroke();
+            const e = 1 - Math.pow(1 - q, 3);
+            g.beginPath(); g.arc(r.x, r.y, 14 + e * (r.dropped ? 40 : 84), 0, Math.PI * 2);
+            g.strokeStyle = `rgba(${r.c},${(r.dropped ? .1 : .26) * (1 - q) * (1 - q)})`; g.lineWidth = 2; g.stroke();
           }
-          g.fillStyle = grain; g.fillRect(0, 0, W, H);
         },
-        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
+        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); layer.dom.style.cssText = ''; }
       };
     }
   };
+
+  const notes = `Düz, temel tema: karanlık bir odada tek bir masa lambası.
+Üstteki boşluğun anlamı lamba: yeri ve sıcaklığı saate göre değişiyor (sabah serin ve solda, öğleden sonra sıcak ve sağda, gece kısık). Konuşurken büyüyüp sözlerin yanına geliyor, bot düşünürken yavaşlıyor, sayfayı kaydırınca üstte kalıyor.
+Bir şey kapanınca ya da yerine konunca, o şeyin renginde bir halka açılıyor; dokunma anında, hareketin başında değil.
+Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine dönebilir, hız kaybolmaz.`;
 
   // the bot: core moves the host; the theme draws states
   const bot = {
@@ -160,5 +182,7 @@
     }
   };
 
-  OLI.theme({id: 'duz', name: 'Düz', tokens, css, background, bot, motion: {}, words: {}});
+  OLI.theme({id: 'duz', name: 'Düz', tokens, css, background, bot, notes,
+    // no hooks: Düz runs on the spring runtime with the default springs; a calm character, no bounce for show
+    motion: {springs: {}, character: {lean: .4, squash: .3, arc: .4, wordBlur: 1, stagger: .5}}, words: {}});
 })();
