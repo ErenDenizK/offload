@@ -167,6 +167,7 @@ section{margin-top:36px}
 .tk.frag{border:1.5px solid var(--dim);background:linear-gradient(90deg,var(--dim) 50%,transparent 50%)}
 .tk.risk{border-radius:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--dim);background:none}
 #tech .li>.tk{margin-top:5px}
+@media(min-width:760px){.grid.one{grid-template-columns:1fr}.grid.one .card{flex-direction:row}.grid.one .card .thumb{width:420px;flex:none;aspect-ratio:4/3}.grid.one .card .body{padding:20px 24px}}
 </style>
 <script>
 /* SKELETON_THUMB: picture of the skeleton (İskelet). Swap this one string when the second pass is in. */
@@ -486,6 +487,7 @@ const $ = id => document.getElementById(id);
 $('skeleton-img').src = SKELETON_THUMB;
 
 const open = STUDIES.filter(s => s.st !== 'done'), decided = STUDIES.filter(s => s.st === 'done');
+$('studies').classList.toggle('one', open.length === 1);
 $('studies').innerHTML = open.map(s => `
   <article class="card ${s.tier==='look'?'look':''}">
     <img class="thumb" src="${img(s.img)}" alt="${esc(s.name)}" loading="lazy">
