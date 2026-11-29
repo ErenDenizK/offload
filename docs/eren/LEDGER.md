@@ -1034,3 +1034,16 @@ Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin h
 | D47-02 | Parallel vs serial does not matter when the total is the same; avoid waste: unnecessary work, unnecessary expensive rounds | Decided | same |
 | D47-03 | Finishing within a week would be great | Noted | no calendar promises (message 34); port is the only priority |
 | D47-04 | Optimisation in both sessions is left to the lead | Decided | Mac session told |
+
+## T48 — messages after dictation 47 (2026-11-29 night), summarised rows
+| id | what he said | status | trace |
+|---|---|---|---|
+| T48-01 | Giant mic and keyboard buttons at the bottom of the app | Built | home dock removed (not in the prototype); bot opens the stage |
+| T48-02 | A developer mode that loads the web version's fake data on the phone; API key and dictation tested later | Built | Settings → Örnek gün yükle |
+| T48-03 | Opened a $20 test workspace for the API | Noted | DL §50 |
+| T48-04 | No visible place for Settings / the API key | Built | gear top-right; real entry is his taste decision |
+| T48-05 | Dictation says no Turkish recognition on this phone | In progress | DictationTranscriber tr_TR fallback; not yet seen live |
+| T48-06 | The look is solid; animations, morphs, transitions, opening/closing, scrolling are very much missing; tap vs hold unclear | In progress | Mac: motion coverage overnight |
+| T48-07 | AI never answers ("cevap gecikti"); key gives HTTP 200 | In progress | STATE "Open technical problems" 1 |
+| T48-08 | Everything like the skeleton by morning: animations, bot movement, typing a message, coming back; spend less (we use ~1.5x) | In progress | Mac overnight order; token discipline |
+| T48-09 | He compacts and sleeps; take every precaution that nothing mixes up and the main goals do not drift; do not ask him questions | Decided | docs/STATE.md rewritten top section |
