@@ -1,0 +1,13 @@
+const {launch,decodePNG}=require('./lib');
+(async()=>{const L=await launch({w:390});L.pace=0;
+await L.load('light'); console.log('m',await L.calib(true));
+const key=process.argv[2]||'share:donem', sel=`[data-k="${key}"]`;
+await L.place(sel,200);
+const pts=(c,ro)=>{const [x,y,w,h,vh]=c;return [[ro[0]+x+w*.5,ro[1]+y+3],[ro[0]+x+w-14,ro[1]+y+vh/2],[ro[0]+x+w*.5,ro[1]+y+vh-3]]};
+const src=await L.rect(sel);const sp=[[src.x+src.w*.5,src.y+3],[src.x+src.w-14,src.y+src.h/2],[src.x+src.w*.5,src.y+src.h-3]];
+let buf=await L.shot(null);let img=decodePNG(buf);console.log('SRC rest',sp.map(p=>img.patch(p[0],p[1]).join(',')).join(' | '));
+await L.tap(sel+' .o-thing-body');
+const t0=Date.now();
+await L.run(24,{},{0:async()=>{},each:async(i,f)=>{const c=f.els.card;if(!c)return;const b=await L.shot((i<4)?'exp2-open-'+i:null);const im=decodePNG(b);const p=pts(c,f.ro);console.log(i,'y',c[1].toFixed(1),'vh',c[4].toFixed(1),'r',c[5].toFixed(1),p.map(q=>im.patch(q[0],q[1]).join(',')).join(' | '),'scrim',f.els.scrim[10])}});
+console.log('ms',Date.now()-t0);
+await L.browser.close()})();

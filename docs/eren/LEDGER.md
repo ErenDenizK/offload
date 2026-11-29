@@ -879,3 +879,11 @@ Verbatim: "iki hata arama çalışması başlasın sonnet ile, birisi pop-up lar
 | T30-05 | Would a very fine grain with the blur feel better | In progress | pass 10: a switch in the tool strip, off by default, for him to judge |
 | T30-06 | Explain how the AI model will be done; discuss the technical side | Answered | chat 11-29 |
 | T30-07 | Pull everything together: code, design, technical problems, the real app | In progress | docs/PLAN.md rewritten as the port plan |
+
+## T31 — typed message 31 (2026-11-29)
+Verbatim: "Tamamdır taramalar bitsin, yazılması gerekenler yazılsın, ben kendi telefonuma kurup test ederim her şey hazır olsun tam bitmiş bir biçimde."
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T31-01 | Let the sweeps finish; write what must be written | In progress | QA3; core pass 10; PLAN part A |
+| T31-02 | He will install it on his own phone and test; everything ready, fully finished | In progress | ios/Offload slice (opus af404018d9d67d0e2); honest limit told in chat: no Xcode here, first build is on his Mac |

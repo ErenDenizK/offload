@@ -71,11 +71,11 @@ async function launch(o = {}) {
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   if (o.virtual !== false) await page.clock.install({time: 0});
   await page.goto('file://' + FILE);
-  if (o.virtual !== false) { await page.clock.runFor(3000); } else await sleep(1500);
+  if (o.virtual !== false) { await sleep(600); await page.clock.pauseAt(4000); } else await sleep(1500);
   await page.evaluate(SAMPLER);
   const L = {browser, ctx, page, errs, w, h, virtual: o.virtual !== false, t: 0};
   L.step = async (n = 1, pace = 0) => { for (let i = 0; i < n; i++) { await page.clock.runFor(FRAME); L.t += FRAME; if (pace) await sleep(pace); } };
-  L.settle = async (ms = 1500) => { await L.step(Math.ceil(ms / FRAME)); };
+  L.curRate = 1; L.settle = async (ms = 1500) => { await page.clock.runFor(ms); L.t += ms; await sleep(Math.min(2500, ms / L.curRate)); };
   L.ev = (fn, a) => page.evaluate(fn, a);
   L.tap = sel => page.evaluate(s => window.__P.tap(s), sel);
   L.tapAt = (x, y) => page.evaluate(([x, y]) => window.__P.tapAt(x, y), [x, y]);
@@ -87,7 +87,11 @@ async function launch(o = {}) {
   L.table = () => page.evaluate(() => window.__P.table());
   L.dom = () => page.evaluate(() => window.__P.dom());
   // run n frames, sampling each; hooks: {frameNo: async fn}
-  L.run = async (n, spec, hooks = {}) => { const fr = []; for (let i = 0; i < n; i++) { if (hooks[i]) await hooks[i](i); await L.step(1, o.pace || 0); const s = await L.sampleOnce(spec); s.i = i; s.t = (i + 1) * FRAME; fr.push(s); if (hooks.each) await hooks.each(i, s); } return fr; };
+  L.run = async (n, spec, hooks = {}) => { const fr = []; for (let i = 0; i < n; i++) { if (hooks[i]) { await hooks[i](i); if (i === 0) { const s0 = await L.sampleOnce(spec); s0.i = -1; s0.t = 0; fr.push(s0); if (hooks.each) await hooks.each(-1, s0); } } await L.step(1, L.pace); const s = await L.sampleOnce(spec); s.i = i; s.t = (i + 1) * FRAME; fr.push(s); if (hooks.each) await hooks.each(i, s); } return fr; };
+  L.pace = o.pace == null ? 0 : o.pace;
+  // CSS transitions and WAAPI run on the wall clock: match their rate to the virtual frames (virtual ms per real ms)
+  L.calib = async (withShot) => { const t = Date.now(); for (let i = 0; i < 4; i++) { await L.step(1, L.pace); await L.sampleOnce({}); if (withShot) await page.screenshot(); } const m = (Date.now() - t) / 4; await L.rate(Math.min(1, FRAME / m)); L.msPerFrame = m; return m; };
+  L.rate = async r => { if (!L.cdp) { L.cdp = await ctx.newCDPSession(page); await L.cdp.send('Animation.enable'); } await L.cdp.send('Animation.setPlaybackRate', {playbackRate: r}); L.curRate = r; };
   L.shot = async (name, clip) => { const buf = await page.screenshot(clip ? {clip} : {}); if (name) fs.writeFileSync(path.join(HERE, 'shots', name + '.png'), buf); return buf; };
   return L;
 }

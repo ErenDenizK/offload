@@ -1,0 +1,14 @@
+const {launch}=require('./lib');
+(async()=>{const L=await launch({w:390});
+await L.load('packed'); await L.ev(()=>window.oli._open('stack:g:Ev',true)); await L.settle(1000);
+await L.place('[data-k="masa"]',250);
+const info=async n=>console.log(n,JSON.stringify(await L.ev(()=>({scene:window.oli.state.scene,pop:document.querySelector('.oli').dataset.pop,lvl:document.querySelector('.o-menu')&&document.querySelector('.o-menu').dataset.level,parts:[...document.querySelectorAll('.o-pop .o-menu-part,.o-pop .o-menu-head')].map(e=>e.textContent.trim()), masa:document.querySelector('[data-k="masa"]').dataset.form, mcls:document.querySelector('[data-k="masa"]').className}))));
+await L.tap('[data-k="masa"] .o-thing-body'); await L.settle(1500); await info('open');
+await L.tap('.o-pop .o-menu-part[data-i="1"]'); await L.settle(1000); await info('bugun degil');
+await L.tap('.o-pop .o-menu-part[data-i="1"]'); await L.settle(1000); await info('bir gun sec');
+await L.tap('.o-pop .o-menu-head'); await L.settle(800); await info('back');
+await L.tap('.o-pop .o-menu-head'); await L.settle(800); await info('back2');
+await L.tap('.o-pop .o-menu-part[data-i="2"]'); await L.settle(2500); await info('birak');
+await L.tap('[data-k="masa"] .o-done-body, [data-k="masa"]'); await L.settle(1500); await info('reopen');
+console.log(L.errs);
+await L.browser.close()})();
