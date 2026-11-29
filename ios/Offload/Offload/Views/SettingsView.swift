@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var confirmErase = false
     #if DEBUG
     @State private var showGallery = false
+    @State private var diagnostics: [(String, String)] = []
     #endif
 
     var body: some View {
@@ -29,7 +30,9 @@ struct SettingsView: View {
                             .disabled(!model.hasKey || model.isChecking)
                         Spacer()
                         if model.isChecking { ProgressView() }
-                        else if let check = model.keyCheck { Text(Words.check(check)).foregroundStyle(Theme.fg3) }
+                        else if let check = model.keyCheck {
+                            Text(Words.check(check) + (RecordingTransport.lastLine.map { "\n" + $0 } ?? "")).foregroundStyle(Theme.fg3)
+                        }
                     }
                     if model.hasKey {
                         Button(String(localized: "settings.key.remove"), role: .destructive) { model.removeKey() }
@@ -39,6 +42,10 @@ struct SettingsView: View {
                 } footer: {
                     Text(model.hasKey ? String(localized: "settings.key.saved") : String(localized: "settings.key.missing"))
                 }
+
+                #if DEBUG
+                debugSection
+                #endif
 
                 Section {
                     Picker(String(localized: "settings.engine.label"), selection: $model.engine) {
@@ -61,10 +68,6 @@ struct SettingsView: View {
                 Section {
                     Button(String(localized: "settings.erase"), role: .destructive) { confirmErase = true }
                 }
-
-                #if DEBUG
-                debugSection
-                #endif
             }
             .scrollContentBackground(.hidden)
             .background(Theme.deep)
@@ -127,6 +130,18 @@ extension SettingsView {
                  ? "Örnek gün ayrı tutulur; kendi verin değişmez. Saat, örneğin saatinden başlar."
                  : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
         }
+        Section {
+            ForEach(Array(diagnostics.enumerated()), id: \.offset) { _, row in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: row.0).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: row.1).font(.footnote.monospaced()).textSelection(.enabled)
+                }
+            }
+            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() } } label: { Text(verbatim: "Yenile") }
+        } header: {
+            Text(verbatim: "Tanılama · konuşma ve istek")
+        }
+        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() }
     }
 
     static func sampleName(_ d: SampleDay) -> String {

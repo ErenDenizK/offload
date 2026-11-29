@@ -23,6 +23,8 @@ final class AppModel {
     private(set) var hasKey: Bool
     /// True while the stage takes typed words.
     private(set) var typing = false
+    /// True while the on-device Turkish model downloads.
+    private(set) var speechDownloading = false
 
     var engine: EngineChoice {
         didSet { UserDefaults.standard.set(engine.rawValue, forKey: Self.engineKey) }
@@ -55,8 +57,8 @@ final class AppModel {
         session = Session(snapshot)
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         let config = InterpreterConfig(language: language)
-        interpreter = Interpreter(transport: URLSessionTransport(), config: config)
-        assistant = Assistant(transport: URLSessionTransport(), config: config)
+        interpreter = Interpreter(transport: RecordingTransport(base: URLSessionTransport()), config: config)
+        assistant = Assistant(transport: RecordingTransport(base: URLSessionTransport()), config: config)
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         hasKey = Keychain().read() != nil
         watcher = NetworkWatcher { [weak self] in
@@ -144,8 +146,8 @@ final class AppModel {
         switch effect {
         case .startSpeech:
             switch engine {
-            case .appleSpeech: startEngine(AppleSpeechEngine(model: .speech))
-            case .appleDictation: startEngine(AppleSpeechEngine(model: .dictation))
+            case .appleSpeech: startEngine(AppleSpeechEngine(model: .speech, onDownload: downloadFlag))
+            case .appleDictation: startEngine(AppleSpeechEngine(model: .dictation, onDownload: downloadFlag))
             case .typed: startEngine(typedEngine)
             }
         case .stopSpeech:
@@ -184,6 +186,10 @@ final class AppModel {
         }
     }
 
+    private var downloadFlag: @Sendable (Bool) -> Void {
+        { [weak self] on in Task { @MainActor in self?.speechDownloading = on } }
+    }
+
     private func startEngine(_ engine: any SpeechEngine, initial: String = "") {
         stopEngine()
         activeEngine = engine
@@ -219,12 +225,16 @@ final class AppModel {
     // MARK: Settings
 
     func saveKey(_ key: String) {
-        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Pasted keys may carry spaces or line breaks anywhere: a key never contains whitespace, so all of it goes.
+        let trimmed = key.filter { !$0.isWhitespace && !$0.isNewline }
         guard !trimmed.isEmpty else { return }
         hasKey = keychain.save(trimmed)
         keyCheck = nil
         if hasKey { send(.retryHeld) }
     }
+
+    /// The stored key's shape for Tanılama (never its value).
+    var keyShape: String { RecordingTransport.keyShape(keychain.read()) }
 
     func removeKey() {
         keychain.delete()

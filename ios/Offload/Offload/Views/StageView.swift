@@ -14,6 +14,9 @@ struct StageView: View {
             conversationLines
             status
             words
+            if model.speechDownloading {
+                Text(String(localized: "speech.downloading")).font(Theme.small).foregroundStyle(Theme.fg3)
+            }
             if let problem = model.speechProblem {
                 Text(Words.speech(problem))
                     .font(Theme.small)

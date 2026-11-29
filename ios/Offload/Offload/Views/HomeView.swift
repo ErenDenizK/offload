@@ -40,6 +40,18 @@ struct HomeView: View {
                     .padding(.trailing, f.width - o.x - s.size[0].pt)
                     .padding(.bottom, -o.y - s.size[1].pt)
             }
+            .overlay(alignment: .topTrailing) {
+                // TEMP (until Eren picks the real entry, BUILD_LOG open questions): a quiet glyph at the top-right.
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(Tokens.Text.rowMeta.font)
+                        .foregroundStyle(Tokens.Surfaces.headerDate.text!.resolve(Tokens.Palette.fg3).color)
+                        .frame(width: Tokens.Surfaces.ctl.size[0].pt, height: Tokens.Surfaces.ctl.size[1].pt)
+                        .contentShape(Rectangle())
+                }
+                .padding(.trailing, Tokens.Space.gutter - (Tokens.Surfaces.ctl.size[0].pt - Tokens.TypeScale.body) / 2)
+                .accessibilityLabel(String(localized: "home.settings"))
+            }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
 

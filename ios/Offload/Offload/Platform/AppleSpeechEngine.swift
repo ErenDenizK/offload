@@ -38,43 +38,57 @@ actor AppleSpeechEngine: SpeechEngine {
     private var finalized = ""
     private var volatile = ""
 
-    init(model: Model) {
+    /// True while the Turkish model downloads (the stage shows "Türkçe tanıma indiriliyor…").
+    private let onDownload: @Sendable (Bool) -> Void
+
+    init(model: Model, onDownload: @escaping @Sendable (Bool) -> Void = { _ in }) {
         self.model = model
+        self.onDownload = onDownload
     }
 
     func start() async throws(SpeechFailure) -> AsyncStream<SpeechUpdate> {
-        guard await AVAudioApplication.requestRecordPermission() else { throw .microphoneDenied }
-        guard await Self.recognitionAuthorized() else { throw .recognitionDenied }
+        guard await AVAudioApplication.requestRecordPermission() else { SpeechDiagnostics.lastError = "microphone denied"; throw .microphoneDenied }
+        guard await Self.recognitionAuthorized() else { SpeechDiagnostics.lastError = "speech recognition denied"; throw .recognitionDenied }
         finalized = ""
         volatile = ""
 
+        // SpeechTranscriber first, DictationTranscriber when it has no Turkish (on iOS 27.2.1 SpeechTranscriber lists
+        // 45 locales and no Turkish; DictationTranscriber lists tr_TR: BUILD_LOG "Turkish speech on the phone").
         let turkish = Locale(identifier: "tr-TR")
-        let speechModule: any SpeechModule
-        switch model {
-        case .speech:
-            guard SpeechTranscriber.isAvailable else { throw .unavailable("SpeechTranscriber is not available on this device") }
-            guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: turkish) else { throw .turkishUnsupported }
-            let t = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
-            module = .speech(t)
-            speechModule = t
-        case .dictation:
-            guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: turkish) else { throw .turkishUnsupported }
-            let t = DictationTranscriber(locale: locale, preset: .progressiveLongDictation)
-            module = .dictation(t)
-            speechModule = t
+        var speechModule: (any SpeechModule)?
+        search: for m in model == .speech ? [Model.speech, .dictation] : [.dictation] {
+            switch m {
+            case .speech:
+                guard SpeechTranscriber.isAvailable,
+                      let locale = await SpeechTranscriber.supportedLocale(equivalentTo: turkish) else { continue }
+                let t = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
+                module = .speech(t); speechModule = t
+            case .dictation:
+                guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: turkish) else { continue }
+                let t = DictationTranscriber(locale: locale, preset: .progressiveLongDictation)
+                module = .dictation(t); speechModule = t
+            }
+            break search
+        }
+        guard let speechModule else {
+            SpeechDiagnostics.lastError = "no Turkish locale in SpeechTranscriber or DictationTranscriber"
+            throw .turkishUnsupported
         }
 
-        // UNVERIFIED: https://developer.apple.com/documentation/speech/assetinventory/assetinstallationrequest(supporting:)
-        // The calls are confirmed; not confirmed is whether the module types are Sendable, which Swift 6
-        // needs to pass them from this actor to these nonisolated async calls (here and below).
+        // The Turkish model may still have to come to the phone: the stage says so calmly while it downloads.
         do {
-            if let request = try await AssetInventory.assetInstallationRequest(supporting: [speechModule]) {
+            if await AssetInventory.status(forModules: [speechModule]) != .installed,
+               let request = try await AssetInventory.assetInstallationRequest(supporting: [speechModule]) {
+                onDownload(true)
+                defer { onDownload(false) }
                 try await request.downloadAndInstall()
             }
         } catch {
-            throw .unavailable("the Turkish model could not be installed")
+            SpeechDiagnostics.lastError = "asset install: \(error)"
+            throw .unavailable("the Turkish model could not be installed: \(error)")
         }
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [speechModule]) else {
+            SpeechDiagnostics.lastError = "no audio format for the module"
             throw .unavailable("no audio format")
         }
 
@@ -83,7 +97,8 @@ actor AppleSpeechEngine: SpeechEngine {
         do {
             try await analyzer.start(inputSequence: inputs)
         } catch {
-            throw .unavailable("the analyzer did not start")
+            SpeechDiagnostics.lastError = "analyzer start: \(error)"
+            throw .unavailable("the analyzer did not start: \(error)")
         }
         self.analyzer = analyzer
         inputBuilder = builder
@@ -95,8 +110,9 @@ actor AppleSpeechEngine: SpeechEngine {
         do {
             try startAudio(format: format, builder: builder)
         } catch {
+            SpeechDiagnostics.lastError = "audio start: \(error)"
             await stop()
-            throw .unavailable("the microphone did not start")
+            throw .unavailable("the microphone did not start: \(error)")
         }
         return stream
     }
@@ -130,6 +146,7 @@ actor AppleSpeechEngine: SpeechEngine {
             }
         } catch {
             // The words heard so far are still delivered below.
+            SpeechDiagnostics.lastError = "results: \(error)"
         }
         updates?.yield(.final((finalized + volatile).trimmingCharacters(in: .whitespacesAndNewlines)))
         updates?.finish()

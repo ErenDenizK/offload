@@ -2841,6 +2841,23 @@
         }
       }
     },
+    "speech.downloading": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turkish recognition is downloading…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türkçe tanıma indiriliyor…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "speech.micDenied": {
       "extractionState": "manual",
       "localizations": {
@@ -2876,21 +2893,21 @@
       }
     },
     "speech.turkishUnsupported": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone has no Turkish speech recognition. You can type for now."
+            "value": "This phone has no on-device Turkish recognition. You can type for now."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefonda Türkçe konuşma tanıma yok. Şimdilik yazabilirsin."
+            "value": "Bu telefonda cihaz üstünde Türkçe tanıma yok. Şimdilik yazabilirsin."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "speech.unavailable": {
       "extractionState": "manual",
