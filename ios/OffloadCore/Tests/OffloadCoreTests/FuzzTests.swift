@@ -140,11 +140,14 @@ func randomSequencesKeepEveryInvariant(_ seed: Int) throws {
     var s = OffloadState()
     var n = Now(day: day("2026-11-28"), time: ClockTime(hour: r.next(24), minute: 0)!)
     let length = 1 + r.next(200)
+    // The plan is valid as of the last change; time passing alone does not re-plan (the app settles on open).
+    var plannedAt = n
     for step in 0..<length {
         n = advance(n, minutes: r.pick([0, 0, 5, 30, 90, 240, 600]))
         let batch = (0..<(1 + r.next(3))).map { _ in Op(randomAction(s, &r, today: n.day)) }
         let out = Reducer.reduce(s, batch, now: n)
-        let broken = violations(out.state, now: n)
+        if !out.applied.isEmpty { plannedAt = n }
+        let broken = violations(out.state, now: plannedAt)
         try #require(broken.isEmpty, "seed \(seed) step \(step) after \(batch.map(\.action)): \(broken)")
         try #require(Reducer.undo(out) == s, "seed \(seed) step \(step): undo is not exact for \(batch.map(\.action))")
         if step % 25 == 0 {
