@@ -1075,10 +1075,53 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
   const IMP_KIND = {done: 1, share: 1, dropped: 2, work: 3, land: 4, spread: 5, gather: 6, pop: 7, highlight: 8, held: 9};
   OLI.IMP_KIND = IMP_KIND;
   const QUALITY = [{scale: 0, fps: 0, imp: 0}, {scale: .5, fps: 30, imp: 4}, {scale: .5, fps: 60, imp: 8}, {scale: .75, fps: 60, imp: 8}];
+  /* two-pass form (pass 5): background = {passes: {light, composite, tile: {data, n}, lightRes, fps, uniforms(st, u)}}.
+     Pass 1 (the light) renders at lightRes css scale into a texture; pass 2 composites at device pixels with a
+     static material tile (so a texture can show only where the light falls). The theme writes both shaders in
+     full (with main); core binds uL (pass 1 output) and uTile, sets uRes/uOrig/uSpan, and the rest comes from
+     uniforms(st, u) → {name: number | [..]} per pass ({light: {...}, composite: {...}}). */
+  function makeTwoPass(cv, def, opts) {
+    const P = def.passes, gl = cv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power'});
+    if (!gl) return null;
+    const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
+    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return {p, U: {}}; };
+    const PL = prog(P.light), PC = prog(P.composite);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tex = (w, h, data, filt, wrap) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t; };
+    const tileTex = P.tile ? tex(P.tile.n, P.tile.n, P.tile.data, gl.NEAREST, gl.REPEAT) : null;
+    let lt = null, fb = null, lw = 0, lh = 0;
+    const ensure = (w, h) => { if (w === lw && h === lh) return; if (lt) gl.deleteTexture(lt); if (fb) gl.deleteFramebuffer(fb);
+      lt = tex(w, h, null, gl.LINEAR, gl.CLAMP_TO_EDGE); fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lt, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); lw = w; lh = h; };
+    const set = (pr, vals) => { for (const [n, v] of Object.entries(vals)) { if (!(n in pr.U)) pr.U[n] = gl.getUniformLocation(pr.p, n); const l = pr.U[n]; if (!l) continue;
+      if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); } };
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (opts.lost) opts.lost(); });
+    return {
+      draw(st, u, W, H, span) {
+        const lr = Math.min(P.lightRes || .5, opts.scale()), w = Math.max(2, Math.round(W * lr)), h = Math.max(2, Math.round(H * lr));
+        ensure(w, h);
+        const vals = P.uniforms(st, u) || {};
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.useProgram(PL.p);
+        set(PL, Object.assign({uRes: [w, h], uOrig: [0, 0], uSpan: span}, vals.light || {}));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(PC.p);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lt);
+        if (tileTex) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tileTex); }
+        if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
+        gl.uniform1i(PC.U.uL, 0); if (PC.U.uTile) gl.uniform1i(PC.U.uTile, 1);
+        set(PC, Object.assign({uRes: [cv.width, cv.height], uOrig: [0, 0], uSpan: span}, vals.composite || {}));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      finish() { gl.finish(); },
+      destroy() { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+    };
+  }
   function makeEngine(layer, def, opts) {
     const glCv = document.createElement('canvas'); glCv.className = 'o-bg-gl';
     layer.root.querySelector('.o-bg').insertBefore(glCv, layer.dom);
-    let gl = null, prog = null, loc = {}, W = 390, H = 780, D = 1, fallback = !def.fragment || opts.force2d, g2 = null;
+    let gl = null, prog = null, loc = {}, W = 390, H = 780, D = 1, fallback = !(def.fragment || def.passes) || opts.force2d, g2 = null, two = null;
     const imps = []; // {x, y, age, kind, color:[r,g,b]}
     const st = {listen: 0, listenT: 0, think: 0, thinkT: 0, scene: [1, 0, 0], sceneT: [1, 0, 0], pop: 0, time: 0, timeK: 1, seed: Math.random() * 100};
     function compile() {
@@ -1100,11 +1143,17 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       } catch (e) { console.info('OLI background: WebGL unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); gl = null; return false; }
     }
     function toFallback() { fallback = true; gl = null; glCv.width = glCv.height = 1; size(); }
-    if (!fallback && !compile()) fallback = true;
+    if (!fallback && def.passes) {
+      try { two = makeTwoPass(glCv, def, {scale: () => (QUALITY[opts.quality()] || QUALITY[3]).scale || .5, lost: () => toFallback()}); }
+      catch (e) { console.info('OLI background: WebGL two-pass unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); two = null; }
+      if (!two) fallback = true;
+    } else if (!fallback && !compile()) fallback = true;
     function size() {
       const q = QUALITY[opts.quality()] || QUALITY[3], k = (q.scale || .5) * Math.min(2, D);
       if (fallback) { const k2 = .5 * Math.min(2, D); layer.canvas.width = Math.max(1, Math.round(W * k2)); layer.canvas.height = Math.max(1, Math.round(H * k2)); g2 = layer.canvas.getContext('2d'); layer.canvas.style.display = ''; glCv.style.display = 'none'; return; }
-      glCv.width = Math.max(1, Math.round(W * k)); glCv.height = Math.max(1, Math.round(H * k)); layer.canvas.style.display = 'none'; glCv.style.display = '';
+      // two-pass: the composite runs at device pixels (cap 2), the light pass at its own resolution
+      const kk = two ? Math.min(2, D) * (opts.quality() >= 3 ? 1 : .75) : k;
+      glCv.width = Math.max(1, Math.round(W * kk)); glCv.height = Math.max(1, Math.round(H * kk)); layer.canvas.style.display = 'none'; glCv.style.display = '';
       if (gl) gl.viewport(0, 0, glCv.width, glCv.height);
     }
     const pal = () => ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'].map(t => rgbOf(opts.tok('tag-' + t)).map(v => v / 255));
@@ -1117,6 +1166,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const uu = Object.assign({}, u, {imps, time: st.time, listen: st.listen, think: st.think, scene: st.scene, pop: st.pop, w: W, h: H});
         if (def.paint2d) { try { def.paint2d(g2, uu); } catch (e) { console.warn('OLI paint2d failed', e); def.paint2d = null; } }
         else { g2.fillStyle = opts.tok('ink') || '#111'; g2.fillRect(0, 0, W, H); const rg = g2.createRadialGradient(W * .6, H * .12, 0, W * .6, H * .12, H * .6); rg.addColorStop(0, 'rgba(240,232,220,.1)'); rg.addColorStop(1, 'rgba(240,232,220,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, W, H); }
+        return;
+      }
+      if (two) {
+        const set = imps.filter(m => m.kind >= 1 && m.kind <= 4).pop();
+        two.draw({time: st.time, listen: st.listen, think: st.think, scene: st.scene, settle: set ? [set.x * 390 / W, set.y * 390 / W, set.age] : [0, 0, -1], w: W, h: H}, u, W, H, [390, 390 * H / W]);
         return;
       }
       if (!gl) return;
@@ -1167,13 +1221,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         st.timeK += (tk - st.timeK) * Math.min(1, dt / .6); st.time += dt * st.timeK;
         for (let i = imps.length - 1; i >= 0; i--) { imps[i].age += dt; if (imps[i].age > 4) imps.splice(i, 1); }
         // Q1 and calm: 30 fps for the background; the UI keeps 60
-        const q = QUALITY[opts.quality()] || QUALITY[3], fps = u.calm ? Math.min(30, q.fps || 30) : q.fps;
+        const q = QUALITY[opts.quality()] || QUALITY[3], cap = (def.passes && def.passes.fps) || def.fps || 60, fps = Math.min(cap, u.calm ? Math.min(30, q.fps || 30) : q.fps);
         acc += dt; if (fps && fps < 60 && acc < 1 / fps - .004 && !u.force) return; acc = 0;
         // probes may set OLI.perf = [] to time each draw, GPU included (gl.finish)
-        if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); OLI.perf.push(performance.now() - t0); }
+        if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); if (two) two.finish(); OLI.perf.push(performance.now() - t0); }
         else draw(Object.assign({pointer}, u));
       },
-      destroy() { if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext(); glCv.remove(); layer.canvas.style.display = ''; }
+      destroy() { if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext(); if (two) two.destroy(); glCv.remove(); layer.canvas.style.display = ''; }
     };
   }
 
@@ -1471,7 +1525,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // a fresh canvas each switch: core never takes a context on it, so a legacy theme may use 2D or WebGL (gap 8)
       const fresh = document.createElement('canvas'); fresh.className = 'o-bg-canvas'; canvas.replaceWith(fresh); canvas = fresh;
       const bgDef = th.background || {};
-      const engine = !!(bgDef.fragment || bgDef.paint2d) && typeof bgDef.create !== 'function';
+      const engine = !!(bgDef.fragment || bgDef.paint2d || bgDef.passes) && typeof bgDef.create !== 'function';
       R.dataset.bg = engine ? 'engine' : bgDef.create ? 'legacy' : 'none';
       grainEl.style.cssText = ''; I.grainDpr = 0;
       try {
