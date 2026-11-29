@@ -88,3 +88,12 @@ when he contradicts a line, change the line and note the date.
 - No boxes of sentences: show the thing, one short line, colour-coded
   chips, detail behind a toggle (`docs/presentation_system.md`).
   (2026-11-29)
+
+## 2026-11-29, dictation 22
+- The bot is cute because it is NOT human: a plain ball, a little otherworldly. Hands, changing faces, costumes and variants spoil it.
+- Few things, each excellent. Many props with none beautiful = unusable. Cut, then perfect.
+- A prop drawn thin and detailed at small size reads as low quality.
+- A line with a dot at its end, loose gaps, a string joining beads: "what a random AI would do". Decoration without a reason reads as cheap.
+- An effect that shows only in part of the screen (grain only where light falls) makes the rest look bad.
+- Small and minimal was the beauty of the work's form; growing it big ruined it.
+- Motion: pieces may fly and assemble individually; a rigid rope swing is not "magical".

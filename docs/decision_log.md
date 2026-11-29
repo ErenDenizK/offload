@@ -764,3 +764,13 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Started (lead):** the bot study (base = Kil's bot; body animations,
   reactions, activities, customization), which had been recorded since
   dictation 13 but not begun. A pool rebuild with a gap audit.
+
+## §40 — Dictation 22: the bot stays the plain ball; surface and day line corrected (2026-11-29)
+
+- **Bot:** only the main character (the plain clay ball). Its charm is that it is not human. No other forms, no eye variants, no wardrobe, no ready bots; customization is colour only, with the theme. Hands off by default; the face does not change beyond eyelids; few props and reactions, each drawn and tuned to a high standard (quality over count). This supersedes the wardrobe wish of dictation 21.
+- **Highlight:** A "Aydınlık zemin" is final. No underline anywhere.
+- **Surface:** the lead's pick "Işıkla beliren kil" (§38) is overruled. Flat clay (or a much softer blend with it); sea sand and velvet stay as options.
+- **Light:** current colour or slightly warmer, never more plum (open; he is unsure).
+- **Day line:** the bead-and-string drawing is rejected as cheap; the vertical form should assemble from flying pieces, not swing as one rope. Collapsed form goes back to the plain sentence line.
+- **Work:** the open form must be small again.
+- **Week-ahead look** returns to the bottom of home.

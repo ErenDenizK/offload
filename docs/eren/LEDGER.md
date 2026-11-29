@@ -769,3 +769,24 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | D21-05 | Take past experience into account: what system work was wasted and what was not; do only steps that truly pay | Decided | WS "Budget review", "Review load"; PLAN |
 | D21-06 | Bot: not only reactions; customization including dressing it: glasses, hats, wearing things; different bots, accessories, reactions, tried in prototypes | In progress | bot study (`sketches/bot/`), message to its maker |
 | D21-07 | Confirm he can leave with peace of mind; he will compact and go | Answered | chat 11-29 |
+
+## D22 — dictation 22 (2026-11-29): bot study, surface, material 3, skeleton
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| D22-01 | Bot: keep the main character; side concepts not liked | Decided | DL §40; pass 6b |
+| D22-02 | Customization: colour only, changing with a theme, is enough | Decided | DL §40; supersedes D21 wardrobe wish |
+| D22-03 | Too human spoils it; hands doubtful; face changes not liked; the plain ball was happy; charm = not human, otherworldly | Decided | DL §40; EYE |
+| D22-04 | Props look low quality (book, laptop, coffee, magnifier), hands, blush; many props, none beautiful; few but excellent; select and perfect; quality over count; produce usable things | Decided | DL §40; pass 6b: three activities at most |
+| D22-05 | Light colour: maybe slightly warmer, never more plum; unsure | In progress | pass 6b: warmth slider; ask after he sees it |
+| D22-06 | Surface: sand good; sediment and mineral pigment no (texture invisible); velvet possible; "Işıkla beliren kil" no (unlit parts look bad) → flat clay, or blend its transition more with flat clay | Decided | DL §40 (overrules lead's pick §38); pass 6b surface switch |
+| D22-07 | Underline abandoned for good (the dot at the line's end is ugly); "Aydınlık zemin" (A) makes sense | Decided | DL §40; highlight question closed |
+| D22-08 | Day line: neither "Boncuktan sarkma" nor "Kurdele"; need not move as one rope; pieces can fly together, more magical | In progress | pass 6b item 5 |
+| D22-09 | Work "Dönem projesi": closing buggy, pieces do not return; blackout during fast open/close | In progress | pass 6b item 1 |
+| D22-10 | The open work is too big; the earlier short, minimal form was the beauty | In progress | pass 6b item 2 |
+| D22-11 | Marks of waiting things (Staj maili, Pasaport) render wrong (image) | In progress | pass 6b item 3 |
+| D22-12 | Wants the small wider look at the week ahead back (was in the original version) | In progress | pass 6b item 4 |
+| D22-13 | Did not fully understand the questions | Open | re-present as easy decision items (presentation system) |
+| D22-14 | The lines (day line) are cheap and thoughtless: too much gap, a pointless dot; old line prototypes were better; fits none of our design ideas | In progress | EYE; pass 6b item 5 |
+| D22-15 | Repo question (main): no answer now, did not understand the technique | Open | OPEN 1; explain simply later |
+| D22-16 | Bring further questions as easy-to-read, decidable items | Noted | presentation_system.md |
