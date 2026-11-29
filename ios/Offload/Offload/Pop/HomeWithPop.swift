@@ -1,0 +1,68 @@
+import SwiftUI
+import OffloadCore
+import OffloadKit
+
+extension PopContent {
+    /// The pop of one thing, from the core: the head is the source's own row form (the row, the share, or a strip
+    /// card's thing as a row), the sentence its note and facts, the choices what the core allows for its state.
+    @MainActor init?(source: String, thingID: String, data: HomeData, state: OffloadState, now: Now) {
+        guard let t = state.things.first(where: { $0.id.rawValue == thingID }) else { return nil }
+        let rows = data.today + data.picks + (data.pinned.map { [$0.share] } ?? [])
+        head = rows.first { $0.id == source } ?? HomeData.row(t, now: now)
+        sentence = Words.facts(Home.facts(t, now: now), now: now)   // the core's facts include the note
+        ask = nil
+        choices = Home.choices(t, now: now).map { (Words.choice($0.kind), $0.action) }
+    }
+}
+
+/// The home with its pop: the sharp home, a blurred copy that is always in the hierarchy at opacity p (blur present
+/// from the first visible frame, never inserted on demand), and the pop layer above both.
+struct HomeWithPop: View {
+    let data: HomeData
+    let state: OffloadState
+    let height: CGFloat
+    var stripPosition: Double = 0
+    var fixedScroll: CGFloat? = nil
+    /// A still pop for the Gallery: (source key, thing id), opened at rest.
+    var pinned: (source: String, thing: String)? = nil
+    /// An outcome chosen in the menu: applied through the core by the owner, then the pop closes.
+    var choose: (ThingID, Action) -> Void = { _, _ in }
+    /// An owner-held controller (motion runs drive it); otherwise the view keeps its own.
+    var controller: PopController? = nil
+    @State private var own = PopController()
+    private var pop: PopController { controller ?? own }
+
+    var body: some View {
+        GeometryReader { geo in
+            let p = pop.p.value
+            let skin = 1 - Tokens.Motion.Pop.ramp(p, Tokens.Motion.Pop.plateSkinFade)
+            ZStack(alignment: .topLeading) {
+                // Sharp and blurred copies crossfade on p: the blur is visible exactly as far as the pop is open.
+                home(skin: skin, bot: 1 - p).opacity(1 - p)
+                home(skin: skin, bot: 1 - p)
+                    .blur(radius: Tokens.Blur.scrim)
+                    .opacity(p)
+                    .allowsHitTesting(false)
+                PopLayer(pop: pop, content: content, size: geo.size) { action in
+                    if let action, let id = pop.thingID { choose(ThingID(id), action) }
+                    pop.close()
+                }
+            }
+        }
+    }
+
+    private var content: PopContent? {
+        guard let s = pop.sourceKey, let t = pop.thingID else { return nil }
+        return PopContent(source: s, thingID: t, data: data, state: state, now: data.now)
+    }
+
+    private func home(skin: Double, bot: Double) -> some View {
+        HomeScreen(data: data, height: height, stripPosition: stripPosition, fixedScroll: fixedScroll, botOpacity: bot,
+                   onOpen: { s, t in pop.open(source: s, thing: t) },
+                   popSource: pop.sourceKey, popSkin: skin,
+                   onSources: { v in
+                       pop.sources = v
+                       if let pin = pinned, !pop.isOpen, v[pin.source] != nil { pop.pin(source: pin.source, thing: pin.thing) }
+                   })
+    }
+}

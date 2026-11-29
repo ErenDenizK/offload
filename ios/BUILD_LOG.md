@@ -229,3 +229,23 @@ Open items:
    tooth export `surface_tile_512_tooth.png` is used (red identical). Grain (high-pass std at the golden's ×2):
    native 2.7, golden 1.7. The browser blurs its 1.5 px/pt canvas onto ×2 while native goes onto ×3; judge in hand.
    Sand and velvet floors need g/b/a, so they will need an unpremultiplied decode.
+
+# Step 6 — the pop (first pass)
+
+- Light-time goldens (lead, cc4a1fc): the Gallery's `-lightTime` default 0 matches; `LightConfig` now reads
+  `Tokens.Background` (swell, scale, lightT/compositeT, Span, Passes, Colors, Composite.defaultMaterial).
+- `Pop/PopHost.swift`: `PopSourceKey` (every row, the share, strip cards report their frame in `popSpace`),
+  `PopController` (source, thing, `p` on a `SpringDriver` with the `pop` spring; open, close on the same spring
+  from wherever it is, pin for Gallery stills), `PopLayer` (scrim at opacity p, always in the hierarchy; the plate
+  carries the head from the source frame to the card; talk = bot slot + sentence, then the menu and "ya da söyle",
+  following the plate's y at opacity ramp(p, talkIn)), `MenuView` (one bubble: parts 48 tall, joins 3, outer 22 /
+  inner 5, Surfaces.menuPart layers, the menu drop shadow), `PressStyle`.
+- `Pop/HomeWithPop.swift`: the sharp home and a blurred copy crossfade on p (the blur exists from the first frame);
+  the source's skin fades 1 − ramp(p, plateSkinFade); the resting bot fades while the pop owns it.
+  `PopContent` from the core: head = the source's row form; sentence = `Home.facts` (note included); choices =
+  `Home.choices` (Bitti / Bugün değil / Bırak, per the lead's ruling 7: no invented menu items). The app's
+  HomeView uses it with outcomes sent through the kit's Session (`.choose(id, action)`, undo via Geri al).
+- Measured, not tokens yet (asked of the lead): `PopMetrics.lift` (source → card at rest: 220.23 → 216, 4 pt) and
+  `bottomRoom` (28 pt kept under "ya da söyle" when the column moves up).
+- Not built: sub-menus (the core has no sub-choices for Bugün değil), the share's band inside the pop head, the
+  bot's travel (parked), the ask line (assistant's words; the Gallery has no sample for it).

@@ -26,8 +26,9 @@ struct HomeView: View {
 
             // The ported home (Home/HomeScreen): fills the device; header at 35 % of the usable height.
             GeometryReader { geo in
-                HomeScreen(data: HomeData(state, now: now), height: geo.size.height) { id in
-                    if let t = state.things.first(where: { $0.id.rawValue == id }) { openPop(t.id) }
+                // Outcomes go through the kit's Session (the core applies them; Geri al undoes).
+                HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height) { id, action in
+                    model.send(.choose(id, action))
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -36,8 +37,8 @@ struct HomeView: View {
                     controls
                 }
             }
-            .blur(radius: stageOpen || popID != nil ? Tokens.Blur.scrim : 0)
-            .allowsHitTesting(!stageOpen && popID == nil)
+            .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
+            .allowsHitTesting(!stageOpen)
 
             if let id = popID, let thing = state[id] {
                 Theme.scrim

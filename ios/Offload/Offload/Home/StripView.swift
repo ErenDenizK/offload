@@ -12,6 +12,8 @@ struct StripView: View {
     /// The shared position the owner asks for (cards); a change slides there on `stack`, velocity kept.
     var position: Double = 0
     var onOpen: (String) -> Void = { _ in }
+    var popSource: String? = nil
+    var popSkin: Double = 1
 
     @State private var driver: SpringDriver
     /// The card width for this strip's track (cardLayout), set by the cards' geometry.
@@ -19,8 +21,10 @@ struct StripView: View {
     @State private var dragStart: Double?
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
-    init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in }) {
+    init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
+         popSource: String? = nil, popSkin: Double = 1) {
         self.items = items; self.barDays = barDays; self.today = today; self.position = position; self.onOpen = onOpen
+        self.popSource = popSource; self.popSkin = popSkin
         _driver = State(initialValue: SpringDriver(Tokens.Motion.stack, value: position))
     }
 
@@ -80,6 +84,8 @@ struct StripView: View {
                     let o = min(1, over / (0.6 * pitch))
                     cardView(it)
                         .motionProbe("[data-k=\"dl:\(it.id)\"]")
+                        .popSource("dl:" + it.id)
+                        .opacity("dl:" + it.id == popSource ? popSkin : 1)
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
                         .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()
                         .offset(x: x)

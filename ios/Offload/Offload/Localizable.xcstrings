@@ -1753,6 +1753,23 @@
         }
       }
     },
+    "pop.orSay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "or say it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ya da söyle"
+          }
+        }
+      }
+    },
     "pop.undated": {
       "extractionState": "manual",
       "localizations": {

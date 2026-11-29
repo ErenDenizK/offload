@@ -8,15 +8,18 @@ enum HomeGallery {
     static let ids = ["home.light", "home.full", "home.full.mid", "home.full.end", "home.light.end", "home.light.scrolled",
                       "home.closedDay", "dayline.open", "row.open", "row.done", "row.waiting", "row.dropped", "share.closed",
                       "strip.end", "strip.many", "strip.none", "strip.one", "strip.pos1", "strip.pos2"]
-    @MainActor static let states: [(id: String, view: () -> AnyView)] = ids.map { id in (id, { AnyView(HomeState(id: id)) }) }
+    static let popIDs = ["pop.thing", "pop.share", "pop.strip", "pop.done", "pop.waiting", "pop.steps", "pop.closedShare",
+                         "menu.notToday", "menu.pickDay", "menu.whole", "menu.less"]
+    @MainActor static let states: [(id: String, view: () -> AnyView)] = (ids + popIDs).map { id in (id, { AnyView(HomeState(id: id)) }) }
 }
 
 struct HomeState: View {
     let id: String
     var body: some View {
         if let f = Fixtures.state(id) {
-            HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(id)), height: Gallery.canvas.height,
-                       stripPosition: f.view.stripPos ?? 0, fixedScroll: CGFloat(f.view.scroll ?? 0))
+            HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(id)), state: f.state, height: Gallery.canvas.height,
+                        stripPosition: f.view.stripPos ?? 0, fixedScroll: CGFloat(f.view.scroll ?? 0),
+                        pinned: f.view.pop == nil ? nil : f.view.popTarget.map { (source: $0, thing: HomeScreen.thingID($0)) })
                 .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .top)
         } else {
             MissingState(id: id)

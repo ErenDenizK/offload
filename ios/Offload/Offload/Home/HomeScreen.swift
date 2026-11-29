@@ -10,8 +10,17 @@ struct HomeScreen: View {
     var stripPosition: Double = 0
     /// A fixed scroll offset in pt (the Gallery's states); nil = a normal scroll view.
     var fixedScroll: CGFloat? = nil
-    /// A tap on a row or card: the thing's id (shares and pins carry their thing's id after the colon).
-    var onOpen: (String) -> Void = { _ in }
+    /// The resting bot fades while a pop owns it (its slot is in the pop).
+    var botOpacity: Double = 1
+    /// A tap on a row or card: (source key, thing id). Shares and pins carry their thing's id after the colon.
+    var onOpen: (String, String) -> Void = { _, _ in }
+    /// The pop's source while a pop is open, and its skin's opacity (1 − ramp(p, plateSkinFade)).
+    var popSource: String? = nil
+    var popSkin: Double = 1
+    /// The sources' frames in `popSpace`, for the pop to start from.
+    var onSources: ([String: CGRect]) -> Void = { _ in }
+
+    private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
 
     var body: some View {
         Group {
@@ -23,10 +32,13 @@ struct HomeScreen: View {
             }
         }
         .mask(HomeFade())
+        .coordinateSpace(.named(popSpace))
+        .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { onSources(v) } }
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
             BotView()
+                .opacity(botOpacity)
                 .padding(.trailing, f.width - o.width - b.size[0].pt)
                 .padding(.bottom, f.height - o.height - b.size[1].pt)
         }
@@ -38,7 +50,7 @@ struct HomeScreen: View {
                 HeaderView(date: data.date, sentence: data.sentence, sub: data.sub, height: height)
                 DayLineView(entries: data.dayEntries, day: data.now.day)
                     .padding(.top, G.Header.subToDayLine)
-                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: onOpen)
+                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin)
                     .padding(.top, G.Home.dayLineToStrip)
                 today.padding(.top, G.Home.stripToToday)
         }
@@ -52,10 +64,16 @@ struct HomeScreen: View {
                 .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
                 .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
                 .padding(.bottom, G.labelToFirst - G.rowToRow)
-            if let w = data.pinned { WorkView(work: w).onTapGesture { onOpen(w.id) } }
-            ForEach(data.today) { r in RowView(row: r).onTapGesture { onOpen(HomeScreen.thingID(r.id)) } }
+            if let w = data.pinned {
+                WorkView(work: w, shareSkin: skin(w.share.id)).onTapGesture { onOpen(w.share.id, w.id) }
+            }
+            ForEach(data.today) { r in
+                RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
+            }
             ForEach(data.groups) { GroupView(group: $0) }
-            ForEach(data.picks) { r in RowView(row: r).onTapGesture { onOpen(HomeScreen.thingID(r.id)) } }
+            ForEach(data.picks) { r in
+                RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
+            }
             if let w = data.waiting { GroupView(group: w) }
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))

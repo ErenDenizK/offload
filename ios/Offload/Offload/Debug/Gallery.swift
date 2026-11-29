@@ -130,15 +130,21 @@ struct MotionRun: View {
     let id: String
     @State private var stripPos: Double = 0
     @State private var stateID: String
-    init(id: String) { self.id = id; _stateID = State(initialValue: id == "row.settle" ? "row.open" : "home.full") }
+    @State private var pop = PopController()
+    init(id: String) { self.id = id; _stateID = State(initialValue: id == "row.settle" || id.hasPrefix("pop.") ? "row.open" : "home.full") }
 
     var body: some View {
         ZStack(alignment: .top) {
             Tokens.Palette.kilDeep.color.ignoresSafeArea()
             Group {
                 if let f = Fixtures.state(stateID) {
-                    HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
-                               stripPosition: stripPos, fixedScroll: CGFloat(Fixtures.state(id == "row.settle" ? "row.open" : "home.full")?.view.scroll ?? 0))
+                    if id.hasPrefix("pop.") {
+                        HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
+                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), controller: pop)
+                    } else {
+                        HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
+                                   stripPosition: stripPos, fixedScroll: CGFloat(Fixtures.state(id == "row.settle" ? "row.open" : "home.full")?.view.scroll ?? 0))
+                    }
                 }
             }
             .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .top)
@@ -149,9 +155,17 @@ struct MotionRun: View {
         .ignoresSafeArea()
         .statusBarHidden(true)
         .task {
+            if id == "pop.close" {
+                try? await Task.sleep(for: .seconds(0.6))
+                pop.open(source: "burs", thing: "burs")
+            }
             try? await Task.sleep(for: .seconds(1))
             MotionProbe.shared.start(id)
-            if id == "row.settle" {
+            if id == "pop.open" {
+                pop.open(source: "burs", thing: "burs")
+            } else if id == "pop.close" {
+                pop.close()
+            } else if id == "row.settle" {
                 withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { stateID = "row.done" }
             } else {
                 // The recording's start conditions (ios/reports/parity_step6.md): x velocity +140 pt/s means the

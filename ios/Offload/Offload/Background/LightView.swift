@@ -15,14 +15,15 @@ struct LightState: Equatable, Sendable {
     var warm: Double = 0
 }
 
+/// The light's fixed values, from Tokens.Background (tokens.json → background).
 enum LightConfig {
-    static let swell: Float = 1.12          // background.uniforms.uSw
-    static let scale: Float = 0.95          // background.uniforms.uSc
-    static let timeScale = 1.12, timeOffset = 14.0   // uT = time × 1.12 + 14
-    static let material: Float = 1          // uMat: kil (düz kil)
-    static let lightRes: CGFloat = 0.5      // passes.lightRes (pt → light pixels)
-    static let q2CompositeScale: CGFloat = 1.5   // min(2, dpr) × 0.75 at Q2, pinned (spec §10 #8)
-    static let fpsCap = 30                  // passes.fpsCap
+    static let swell = Tokens.Background.swell
+    static let scale = Tokens.Background.scale
+    static let material = Tokens.Background.Composite.defaultMaterial
+    static let lightRes = Tokens.Background.Passes.lightRes
+    /// Q2 pinned (spec §10 #8): min(2, dpr) × 0.75 on a ×3 screen.
+    static let q2CompositeScale = Tokens.Background.Passes.compositeScale(dpr: 3, quality: Tokens.Background.QualityRules.start)
+    static let fpsCap = Tokens.Background.Passes.fpsCap
 }
 
 /// The background: Kil's two passes in an MTKView. Pass 1 renders the caustic light at half the point size into an
@@ -104,7 +105,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         let pt = view.bounds.size
         guard pt.width > 0, pt.height > 0 else { return }
         // Design units: 390 wide, H = 390 × h / w.
-        let span = SIMD2<Float>(390, Float(390 * pt.height / pt.width))
+        let span = Tokens.Background.Span.span(pt)
         let lw = max(1, Int(pt.width * LightConfig.lightRes)), lh = max(1, Int(pt.height * LightConfig.lightRes))
         if lightTex?.width != lw || lightTex?.height != lh {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: lw, height: lh, mipmapped: false)
@@ -115,7 +116,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         let time = still ? state.time : state.time + (CACurrentMediaTime() - start)
 
         var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
-                        uT: Float(time * LightConfig.timeScale + LightConfig.timeOffset), uSw: LightConfig.swell, uSc: LightConfig.scale,
+                        uT: Tokens.Background.lightT(time), uSw: LightConfig.swell, uSc: LightConfig.scale,
                         uListen: Float(state.listen), uThink: Float(state.think), uSet: state.settle)
         let lp = MTLRenderPassDescriptor()
         lp.colorAttachments[0].texture = lightTex
@@ -130,10 +131,10 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 
         let ds = view.drawableSize
         func c(_ x: RGBA) -> SIMD3<Float> { [Float(x.r), Float(x.g), Float(x.b)] }
-        let P = Tokens.Palette.self
-        var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Float(time),
+        let P = Tokens.Background.Colors.self
+        var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Tokens.Background.compositeT(time),
                        uMat: LightConfig.material, uWarm: Float(state.warm),
-                       cTop: c(P.kilTop), cMid: c(P.kilMid), cDeep: c(P.kilDeep), cLight0: c(P.kilLight), cGlow: c(P.kilGlow))
+                       cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow))
         pass.colorAttachments[0].loadAction = .dontCare
         if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {
             e.setRenderPipelineState(compPipe)

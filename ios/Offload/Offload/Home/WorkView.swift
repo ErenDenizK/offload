@@ -4,6 +4,7 @@ import SwiftUI
 /// in front as a row, overlapping the backing.
 struct WorkView: View {
     let work: PinnedWork
+    var shareSkin: Double = 1
 
     var body: some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
@@ -23,6 +24,8 @@ struct WorkView: View {
             .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
             .background(Plate(surface: back, area: a))
             RowView(row: work.share)
+                .popSource(work.share.id)
+                .opacity(shareSkin)
                 .padding(.top, Tokens.Gap.Work.backToShare)
         }
     }

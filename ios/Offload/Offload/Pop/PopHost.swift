@@ -1,0 +1,191 @@
+import SwiftUI
+import OffloadCore
+import OffloadKit
+
+/// The coordinate space pops measure their sources in (the home's frame).
+let popSpace = "popSpace"
+
+/// Every tappable source on the home reports its frame (rows, the share, strip cards, pieces), so a pop can start
+/// from wherever the thing was touched.
+struct PopSourceKey: PreferenceKey {
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
+}
+
+extension View {
+    func popSource(_ key: String) -> some View {
+        background(GeometryReader { g in Color.clear.preference(key: PopSourceKey.self, value: [key: g.frame(in: .named(popSpace))]) })
+    }
+}
+
+/// Measured on the prototype, not yet tokens (asked of the lead): the card's lift above its source at rest
+/// (pop.open.json: source y 220.23 → plate 216), and the bottom room the pop column keeps when it must move up
+/// (pop.share / pop.strip goldens: "ya da söyle" ends about 28 pt above the frame's bottom).
+enum PopMetrics {
+    static let lift: CGFloat = Tokens.Space.scale[1]
+    static let bottomRoom: CGFloat = Tokens.Space.scale[10]
+}
+
+/// One open pop: which source, which thing, and its progress p on the `pop` spring (design_spec §5.8).
+@MainActor @Observable
+final class PopController {
+    private(set) var sourceKey: String?
+    private(set) var thingID: String?
+    /// The source's frame at the tap (re-measured at close, so the card lands on the row's new form).
+    private(set) var from: CGRect = .zero
+    let p = SpringDriver(Tokens.Motion.pop, value: 0)
+    var sources: [String: CGRect] = [:]
+
+    var isOpen: Bool { thingID != nil }
+
+    func open(source: String, thing: String) {
+        sourceKey = source; thingID = thing
+        from = sources[source] ?? .zero
+        p.go(to: 1)
+    }
+
+    /// Close on the same spring from wherever it is; the pop leaves when p reaches 0.
+    func close() {
+        if let k = sourceKey, let r = sources[k] { from = r }
+        p.go(to: 0)
+        p.onFrame = { [weak self] v in
+            guard let self, v <= 0.001, self.p.target == 0 else { return }
+            self.sourceKey = nil; self.thingID = nil; self.p.onFrame = nil
+        }
+    }
+
+    /// The Gallery's still pops: open at rest, no motion.
+    func pin(source: String, thing: String) {
+        sourceKey = source; thingID = thing; from = sources[source] ?? .zero
+        p.hold(at: 1)
+    }
+}
+
+/// What the pop says about its thing.
+struct PopContent {
+    let head: RowModel
+    let sentence: String
+    let ask: String?
+    let choices: [(label: String, action: Action?)]
+}
+
+/// The pop layer: scrim over the (blurred) home, the plate carrying the thing from its source to the card, the bot
+/// slot and sentence, the menu and "ya da söyle". Everything reads one progress p (Tokens.Motion.Pop ramps).
+struct PopLayer: View {
+    let pop: PopController
+    let content: PopContent?
+    let size: CGSize
+    var choose: (Action?) -> Void = { _ in }
+    @State private var columnHeight: CGFloat = 0
+
+    var body: some View {
+        let p = pop.p.value, R = Tokens.Motion.Pop.self
+        ZStack(alignment: .topLeading) {
+            // The scrim is in the hierarchy from the first frame at opacity p (never inserted late).
+            Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
+                .opacity(p)
+                .contentShape(Rectangle())
+                .onTapGesture { pop.close() }
+                .allowsHitTesting(pop.isOpen)
+            if let c = content, pop.isOpen {
+                let card = target(c)
+                let plate = lerp(pop.from, card, p)
+                RowView(row: c.head)
+                    .frame(width: plate.width, height: plate.height)
+                    .motionProbe(".o-pop-plate")
+                    .offset(x: plate.minX, y: plate.minY)
+                talk(c)
+                    .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
+                    .offset(x: Tokens.Space.gutter, y: plate.maxY + Tokens.Gap.Pop.cardToTalk)
+                    .opacity(R.ramp(p, R.talkIn))
+                    .allowsHitTesting(p > 0.5)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
+    }
+
+    /// The card: full width at the gutters, at the source's y lifted, moved up only as far as the column needs.
+    private func target(_ c: PopContent) -> CGRect {
+        let w = size.width - 2 * Tokens.Space.gutter
+        // The head keeps its row form's height (a strip card grows into its thing's row).
+        let h = (c.head.form == .done || c.head.form == .dropped ? Tokens.Surfaces.done : Tokens.Surfaces.row).size[1].pt
+        let bottom = size.height - PopMetrics.bottomRoom
+        let y = min(pop.from.minY - PopMetrics.lift, bottom - h - Tokens.Gap.Pop.cardToTalk - columnHeight)
+        return CGRect(x: Tokens.Space.gutter, y: max(0, y), width: w, height: h)
+    }
+
+    private func lerp(_ a: CGRect, _ b: CGRect, _ t: Double) -> CGRect {
+        let t = CGFloat(t)
+        return CGRect(x: a.minX + (b.minX - a.minX) * t, y: a.minY + (b.minY - a.minY) * t,
+                      width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t)
+    }
+
+    private func talk(_ c: PopContent) -> some View {
+        let S = Tokens.Surfaces.self, T = Tokens.Text.self
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Tokens.Gap.Pop.botSlotToBody) {
+                BotView()
+                    .scaleEffect(S.popBotslot.size[0].pt / S.bot.size[0].pt)
+                    .frame(width: S.popBotslot.size[0].pt, height: S.popBotslot.size[1].pt)
+                    .offset(x: S.popBotslot.origin?.x ?? 0, y: S.popBotslot.origin?.y ?? 0)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: c.sentence).modifier(TextRoleModifier(role: T.popSay))
+                        .foregroundStyle(S.popSay.text!.resolve(Tokens.Palette.fg).color)
+                    if let ask = c.ask {
+                        Text(verbatim: ask).modifier(TextRoleModifier(role: T.popSayAsk))
+                            .foregroundStyle(S.popAsk.text!.resolve(Tokens.Palette.fg).color)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.trailing, S.popTalk.padding[1])
+            if !c.choices.isEmpty {
+                MenuView(parts: c.choices.map(\.label)) { i in choose(c.choices[i].action) }
+                    .padding(.top, Tokens.Gap.Pop.sayToMenu)
+                Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: T.menuOr))
+                    .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                    .padding(.leading, S.popTalk.padding[3])
+                    .padding(.top, Tokens.Gap.Menu.menuToOr)
+            }
+        }
+    }
+}
+
+/// The menu: one cream bubble, parts 48 tall joined by 3 pt, outer corners 22, inner joins 5, text at x 44.
+struct MenuView: View {
+    let parts: [String]
+    let tap: (Int) -> Void
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, R = Tokens.Radius.self
+        VStack(spacing: Tokens.Gap.Menu.partToPart) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { i, label in
+                let first = i == 0, last = i == parts.count - 1
+                let surface = Surface(ground: S.menuPart.ground, fills: S.menuPart.fills,
+                                      shadows: S.menuPart.shadows,
+                                      corners: Corners(first ? R.menu : R.join, first ? R.menu : R.join, last ? R.menu : R.join, last ? R.menu : R.join))
+                Button { tap(i) } label: {
+                    Text(verbatim: label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
+                        .foregroundStyle((S.menuPart.text ?? .fixed(Tokens.Palette.ink)).resolve(Tokens.Palette.fg).color)
+                        .padding(.leading, S.popTalk.padding[3])
+                        .frame(maxWidth: .infinity, minHeight: Tokens.Hit.menuPart, alignment: .leading)
+                        .background(Plate(surface: surface))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .cssFilters(S.menu.filters)
+    }
+}
+
+/// Every tappable presses to Tokens.Press.scale on the `press` spring.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? Tokens.Press.scale : 1)
+            .animation(Tokens.Motion.animation(Tokens.Motion.press), value: configuration.isPressed)
+    }
+}

@@ -14,9 +14,11 @@ def main():
     dt = ref['frameMs']
     for spec in sys.argv[3:]:
         key, prop = spec.rsplit(':', 1)
-        r = [f.get(key, {}).get(prop) for f in ref['frames']]
+        rprop, nprop = (prop.split('=') + [None])[:2]   # REF=NATIVE when the native log stores it under another field
+        prop = rprop; nprop = nprop or rprop
+        r = [(f.get(key) or {}).get(prop) for f in ref["frames"]]
         r = [v for v in r if v is not None]
-        s = sorted((x['t'], x[prop]) for x in log['samples'] if x['k'] == key)
+        s = sorted((x['t'], x[nprop]) for x in log['samples'] if x['k'] == key)
         if not s or not r:
             print('%s %s: no data (native %d, ref %d)' % (key, prop, len(s), len(r))); continue
         # native relative to its own start: the probe starts at the trigger
@@ -38,14 +40,15 @@ def main():
         dn, dr = [v - r[0] for v in n], [v - r[0] for v in r]
         span = max(abs(v) for v in dr) or 1
         worst = max(abs(a - b) for a, b in zip(dn, dr))
+        unit = 'pt' if prop in ('x', 'y', 'w', 'h') else ''
         def settle(c):
             end = c[-1]
             for i in range(len(c)):
                 if all(abs(v - end) <= .5 for v in c[i:]): return i
             return len(c)
-        ok = worst <= max(1, .02 * span) and abs(settle(dn) - settle(dr)) <= 1
-        print('%-28s %-2s span %7.2f  worst %6.2f pt (%4.1f %%)  settle native %2d / ref %2d frames  onset latency %3.0f ms  %s'
-              % (key, prop, span, worst, 100 * worst / span, settle(dn), settle(dr), lat, 'pass' if ok else 'FAIL'))
+        ok = worst <= (max(1, .02 * span) if unit else .02 * span) and abs(settle(dn) - settle(dr)) <= 1
+        print('%-28s %-2s span %7.2f  worst %6.2f %s (%4.1f %%)  settle native %2d / ref %2d frames  onset latency %3.0f ms  %s'
+              % (key, prop, span, worst, unit, 100 * worst / span, settle(dn), settle(dr), lat, 'pass' if ok else 'FAIL'))
 
 if __name__ == '__main__':
     main()

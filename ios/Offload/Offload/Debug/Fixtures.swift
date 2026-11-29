@@ -12,6 +12,8 @@ enum Fixtures {
         var scroll: Double?
         var scene: String?
         var pop: String?
+        var popTarget: String?
+        var menuPath: [String]?
     }
     struct Spec: Decodable { var fixture: String; var ops: [Op]; var view: View }
     struct StatesFile: Decodable { var states: [String: Spec] }
