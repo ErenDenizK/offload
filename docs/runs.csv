@@ -55,3 +55,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,qa,sonnet,QA3 bot + stage (stopped at 64 min by lead),283,64,8 findings (2 high 3 medium 3 low); tour scenarios not run → pass 10b,
 2026-11-29,builder,opus,core hardening (mixed TR/EN dates; fuzz; idempotency; versioning),419,27,core 81 tests / kit 61 pass; fuzz found 7 real bugs; all fixed,
 2026-11-29,builder,opus,kit date paths + date question view (tr/en),451 (cumulative for this agent),,kit 67 / core 81 pass; StageView uncompiled,
+2026-11-29,thinker,opus,assistant design (routing; tool loop; context; notifications),248,5,docs/research/assistant.md → kit stage 1 build started,

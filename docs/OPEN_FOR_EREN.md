@@ -50,3 +50,7 @@ record of misses; needs his decision before any build.
 21. "Daha az yaptım, 1 saat": does it close today's share (the rest is re-spread), or leave today's share open?
 22. Routines (a class every Tuesday): fixed entries on the day line, with no "skip this week" yet. Needed in the first version? (links to items 4, 18)
 Lead to reconcile (not his): op names differ between tech_ai_dictation.md and the core (core wins); `say` inside the ops; "waiting" = undated (SPEC) vs waiting on someone (`waitingOn`): keep both as separate fields; fixed entries are not things (SPEC wins; capture prompt to be updated).
+
+## From the assistant design (2026-11-29), docs/research/assistant.md
+23. Cost: about $0.05 on a light day, about $0.20 on a heavy day (about $6 a month) on his own Claude key. Fine? (estimate; unmeasured)
+Lead decided for now (he delegated direction; overrule any): asking notifications are OFF at install and offered once in context; at most one a day and three a week; the assistant remembers a preference only after he says yes, and Settings shows and deletes what it remembers.
