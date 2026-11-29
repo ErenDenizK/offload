@@ -362,3 +362,33 @@ Open items:
   (TEMP: the prototype has no Settings entry; asked of the lead). The bot's line is the botSay bubble above the bot.
 - Checked on the simulator (402 pt): sample Dolu loads, pop opens with blur from the first frame and the bot beside
   the sentence (not behind choices), "Bitti" goes through the core with "Kapattım · Geri al", relaunch keeps the sample.
+
+## Turkish speech on the phone (iPhone 17, iOS 27.2.1), AI requests, Settings entry
+
+Device facts (`-speechDiag` on launch, read with `devicectl device process launch --console`):
+- Microphone granted, speech recognition authorized. `SpeechTranscriber.isAvailable` true.
+- `SpeechTranscriber.supportedLocale(equivalentTo: tr-TR)`: nil. `supportedLocales`: 45, no Turkish. `installedLocales`:
+  9, no Turkish.
+- `DictationTranscriber.supportedLocale(equivalentTo: tr-TR)`: tr_TR. `supportedLocales`: 54, including tr_TR.
+  `installedLocales`: 2, including tr_TR. `AssetInventory.status(forModules:)` for it: `supported` (not `installed`).
+  `AssetInventory.reservedLocales`: empty.
+- Cause of "Bu telefonda Türkçe konuşma tanıma yok": the default engine (Apple Speech → SpeechTranscriber) has no
+  Turkish, so `start` threw `.turkishUnsupported`. Fix: the engine tries SpeechTranscriber, then DictationTranscriber
+  (tr_TR), then says plainly that on-device Turkish is missing and offers typing. When the asset status is not
+  `installed`, it asks `AssetInventory.assetInstallationRequest(supporting:)` and shows "Türkçe tanıma indiriliyor…"
+  while `downloadAndInstall()` runs. Errors now carry the system's own text (Settings → Tanılama "Last error").
+- Not yet seen on the device: a live start with the fallback (`-speechTest` prints it). The phone was locked when I
+  tried it.
+
+AI requests: every request goes through `RecordingTransport`. It sets a hard deadline (the request's timeout + 5 s;
+`URLRequest.timeoutInterval` is an idle timeout, not a total one) and records the last request: time, route, HTTP
+status, the API's error type/message, duration and model id. Never headers or body. The key is stripped of all
+whitespace when saved. Tanılama shows the key's shape (length, sk-ant- prefix, inner whitespace), never the key.
+"Sına" adds the HTTP line. ios/OffloadKit/card.json (an untracked live eval run): 46/46 keyRejected at 198–397 ms,
+which means the API refused that key.
+
+Settings entry: a quiet gear at the top-right of the home (all builds), plus the long press on the bot. In Settings,
+the key comes first, then the sample days and Tanılama (Debug).
+
+Open questions:
+- Settings entry. TEMP: gear top-right plus long press on the bot. The prototype has none; Eren decides.
