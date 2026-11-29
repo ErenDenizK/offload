@@ -669,7 +669,8 @@
       }
       el.classList.add('is-veiled');
       const p = c.to(el, {x: at.x, y: at.y, clip: at.clip}, 'popClose');
-      p.at(.55).then(() => c.to(el, {x: at.x, y: at.y, clip: at.clip, o: 0}, 'popClose'));
+      // the card's ground fades with its content, so a closing card never reads as an empty dark slab (D22-09)
+      p.at(.2).then(() => c.to(el, {x: at.x, y: at.y, clip: at.clip, o: 0}, 'popClose'));
       return p.then(() => c.to(el, {o: 0}, 'quick'));
     },
     // a stack opens: the body grows from the height it has now (0, or mid-gather), the things travel out of the
@@ -2329,150 +2330,79 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!E.length) return '';
       return `<div class="o-shape o-day${S.railOpen ? ' is-open' : ''}" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="${S.railOpen}" aria-label="Günün çizgisi: ${esc(E.map(x => x.h + ' ' + x.t).join(', '))}"></div>`;
     }
-    const DSEG = ['apricot', 'sand', 'rose', 'lilac'];
-    const dEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    const dClamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-    const dLerp = (a, b, t) => a + (b - a) * t;
+    // the day line (pass 6b, D22-08/14): collapsed it is the plain sentence of the first skeleton ("17:00 Grup
+    // toplantısı · 19:00 Coffs"), no beads, no string. A tap sends each piece (time, name) from its place in the
+    // sentence to its row in the day, every piece on its own spring, a small stagger from the top; the pieces
+    // only the day has (now, lengths, free gaps, the evening) come in at their rows. Reversed the same way, from
+    // wherever each piece is. A sentence that does not fit folds the later things into "+k" (never dots).
     function mountDay(host) {
-      const E = S.shape[0] || [], nowH = toMin(NOW) / 60;
-      const items = E.filter(x => toMin(x.end) > toMin(NOW)).map((x, i) => ({h: toMin(x.h) / 60, dur: (toMin(x.end) - toMin(x.h)) / 60, time: x.h, name: x.t, det: span(toMin(x.end) - toMin(x.h)), slot: DSEG[(i + 1) % DSEG.length]}));
-      const endH = items.length ? items[items.length - 1].h + items[items.length - 1].dur : nowH + 1, endT = fromMin(Math.round(endH * 60));
+      const E = S.shape[0] || [];
+      const items = E.filter(x => toMin(x.end) > toMin(NOW)).map(x => ({time: x.h, name: x.t, det: span(toMin(x.end) - toMin(x.h)), h: toMin(x.h), end: toMin(x.end)}));
       host.innerHTML = '';
-      const els = [];
-      const add = (cls, html, style) => { const e = document.createElement('div'); e.className = cls; if (html != null) e.innerHTML = html; if (style) e.setAttribute('style', style); host.append(e); els.push(e); return e; };
-      const W = host.clientWidth || 350, Y = 22, ROW = 38, NX = 72;
-      const nowB = add('o-day-now'), nowL = add('o-day-tx', `<em>${NOW}</em>`), nowN = add('o-day-tx o-day-nm', 'Şimdi');
-      const its = items.map(it => ({it, dot: add('o-day-dot', null, `--o-c:var(--o-tag-${it.slot})`), time: add('o-day-tx', `<em>${it.time}</em>`), name: add('o-day-tx o-day-nm', esc(it.name)), det: add('o-day-tx o-day-dt', esc(it.det))}));
-      const endM = add('o-day-moon'), endTt = add('o-day-tx', `<em class="is-end">${endT}</em>`), endN = add('o-day-tx o-day-dt', 'sonrası boş');
-      const segs = [];
-      for (let i = 0; i <= its.length; i++) {
-        const a = i === 0 ? nowH : items[i - 1].h + items[i - 1].dur, b = i < items.length ? items[i].h : endH;
-        const c1 = DSEG[Math.min(3, Math.floor(i * 4 / (its.length + 1)))], c2 = DSEG[Math.min(3, Math.floor((i + 1) * 4 / (its.length + 1)))];
-        const seg = add('o-day-seg', null, `background:linear-gradient(90deg,color-mix(in oklab,var(--o-tag-${c1}) 72%,var(--o-surface)),color-mix(in oklab,var(--o-tag-${c2}) 55%,var(--o-surface)))`);
-        const gap = b - a, lab = gap >= 1 ? add('o-day-tx o-day-fr', `${Math.floor(gap + 1e-6)} sa boş`) : null;
-        segs.push({seg, lab, gap});
-      }
+      const els = [], H = new Map(), V = new Map(), order = new Map();
+      const add = (cls, html) => { const e = document.createElement('div'); e.className = 'o-day-tx ' + cls; e.innerHTML = html; host.append(e); els.push(e); return e; };
+      const W = host.clientWidth || 350, Y = 13, ROW = 30, GAP = 22, NX = 62;
       const w = e => e.offsetWidth;
-      const tokE = add('o-day-tx', '');
-      // horizontal: as much of the sentence as fits; the rest folds into "+k" (never dots)
-      const H = new Map(), SEGMIN = 16;
-      const tryLayout = (vis, shown, fl) => {
-        let fixed = 11 + 10 + 8;
-        its.slice(0, vis).forEach((o, i) => { fixed += 5 + 4 + w(o.time) + (i < shown ? 4 + w(o.name) : 0) + 8; });
-        if (vis < its.length) { tokE.innerHTML = `<em class="is-end">+${its.length - vis}</em>`; fixed += w(tokE) + 8; }
-        if (fl && segs[0].lab) fixed += w(segs[0].lab) + 8;
-        const n = vis + 1, avail = W - fixed;
-        return {ok: avail >= n * SEGMIN, avail, n};
-      };
-      let best = null;
-      for (const fl of (segs[0].gap >= 1.5 ? [true, false] : [false]))
-        for (let vis = its.length; vis >= 1; vis--) for (let sh = vis; sh >= 0; sh--) { if (!tryLayout(vis, sh, fl).ok) continue; const sc = sh * 2 + vis + (fl ? 1 : 0); if (!best || sc > best.sc) best = {vis, sh, fl, sc}; }
-      if (!best) best = {vis: Math.min(1, its.length), sh: 0, fl: false};
-      const {vis, sh: shown, fl: firstLabel} = best, Lt = tryLayout(vis, shown, firstLabel);
-      if (vis === its.length) tokE.innerHTML = '<em class="is-end">+0</em>';
-      const gaps = segs.slice(0, vis + 1).map(q => q.gap), tg = gaps.reduce((a, b) => a + b, 0) || 1;
-      const lens = gaps.map(g => Math.max(SEGMIN, Lt.avail * g / tg)), scl = Math.min(1, Lt.avail / lens.reduce((a, b) => a + b, 0));
-      let x = 0, foldX = 0;
-      H.set(nowB, {x: 5.5, y: Y, s: 1}); x = 11;
-      if (firstLabel && segs[0].lab) { H.set(segs[0].lab, {x: x + 5, y: Y - 9, clip: 0}); x += w(segs[0].lab) + 8; }
-      segs.forEach((q, i) => {
-        if (i > vis) { H.set(q.seg, {x: foldX, y: Y, len: 0, a: 0}); if (q.lab) H.set(q.lab, {x: foldX, y: Y - 9, clip: 1}); return; }
-        if (q.lab && !(i === 0 && firstLabel)) H.set(q.lab, {x: x + 4, y: Y - 9, clip: 1});
-        const len = lens[i] * scl;
-        H.set(q.seg, {x: x + 4, y: Y, len: Math.max(6, len - 8), a: 0}); x += len;
+      const its = items.map(it => ({it, time: add('', `<em>${it.time}</em>`), name: add('o-day-nm', esc(it.name)), det: add('o-day-dt', esc(it.det)), sep: add('o-day-sep', '·')}));
+      const fold = add('o-day-sep', '');
+      // collapsed: as many things as fit, names first dropped from the end, then whole things fold into "+k"
+      const lineW = (vis, named) => its.slice(0, vis).reduce((n, o, i) => n + w(o.time) + (i < named ? 5 + w(o.name) : 0) + (i < vis - 1 ? 18 : 0), 0);
+      let vis = its.length, named = its.length;
+      const fits = () => { let x = lineW(vis, named); if (vis < its.length) { fold.innerHTML = `<em class="is-end">+${its.length - vis}</em>`; x += 18 + w(fold); } return x <= W; };
+      while (vis > 0 && !fits()) { if (named > Math.max(1, vis - 1)) named--; else { vis--; named = Math.min(named, vis); } }
+      let x = 0;
+      its.forEach((o, i) => {
         if (i < vis) {
-          const o = its[i];
-          H.set(o.dot, {x: x + 2.5, y: Y, s: 5}); x += 9;
-          H.set(o.time, {x, y: Y - 9}); x += w(o.time);
-          if (i < shown) { H.set(o.name, {x: x + 4, y: Y - 9, clip: 0}); x += 4 + w(o.name); } else H.set(o.name, {x, y: Y - 9, clip: 1});
-          H.set(o.det, {x, y: Y - 9, clip: 1}); x += 4;
-        } else if (vis < its.length) {
-          H.set(tokE, {x: x + 4, y: Y - 9, clip: 0}); foldX = x + 4; x += w(tokE) + 8;
-          for (let k = vis; k < its.length; k++) { const o = its[k]; H.set(o.dot, {x: foldX + 4, y: Y, s: 0}); [o.time, o.name, o.det].forEach(e => H.set(e, {x: foldX, y: Y - 9, clip: 1})); }
-        }
+          H.set(o.time, {x, y: Y, o: 1}); x += w(o.time);
+          if (i < named) { H.set(o.name, {x: x + 5, y: Y, o: 1}); x += 5 + w(o.name); } else H.set(o.name, {x, y: Y, o: 0});
+          if (i < vis - 1 || vis < its.length) { H.set(o.sep, {x: x + 6, y: Y, o: 1}); x += 18; } else H.set(o.sep, {x: x + 6, y: Y, o: 0});
+        } else { H.set(o.time, {x, y: Y, o: 0}); H.set(o.name, {x, y: Y, o: 0}); H.set(o.sep, {x, y: Y, o: 0}); }
       });
-      if (vis === its.length) H.set(tokE, {x, y: Y - 9, clip: 1});
-      [endM, endTt, endN].forEach((e, i) => H.set(e, i ? {x: Math.min(W - 5, x + 9), y: Y - 9, clip: 1} : {x: Math.min(W - 5, x + 9), y: Y, s: 1}));
-      H.set(nowL, {x: 5.5, y: Y - 9, clip: 1}); H.set(nowN, {x: 5.5, y: Y - 9, clip: 1});
-      // vertical: the rail at 5.5, times at 24, names at 72
-      const V = new Map(); let y = Y;
-      V.set(nowB, {x: 5.5, y, s: 1}); V.set(nowL, {x: 24, y: y - 9, clip: 0}); V.set(nowN, {x: NX, y: y - 9, clip: 0});
-      segs.forEach((q, i) => {
-        const y0 = y; let next = y + ROW;
-        if (q.lab) { V.set(q.lab, {x: NX, y: y + ROW / 2 + 1, clip: 0}); next += 20; }
-        V.set(q.seg, {x: 5.5, y: y0 + 9, len: next - y0 - 18, a: 90}); y = next;
-        if (i < its.length) { const o = its[i]; V.set(o.dot, {x: 5.5, y, s: 11}); V.set(o.time, {x: 24, y: y - 9}); V.set(o.name, {x: NX, y: y - 9, clip: 0}); V.set(o.det, {x: NX + w(o.name) + 8, y: y - 9, clip: 0}); }
+      H.set(fold, {x, y: Y, o: vis < its.length ? 1 : 0});
+      // the day: now, the free gaps said plainly, each thing with its length, then the evening
+      let y = Y, row = 0;
+      const nowT = add('', `<em>${NOW}</em>`), nowN = add('o-day-nm', 'Şimdi');
+      V.set(nowT, {x: 0, y, o: 1}); V.set(nowN, {x: NX, y, o: 1}); order.set(nowT, row); order.set(nowN, row);
+      let prev = toMin(NOW);
+      const gapRow = (a, b) => { const g = Math.floor((b - a) / 60 + 1e-6); if (g < 1) return; const e = add('o-day-fr', `${g} sa boş`); y += GAP; V.set(e, {x: NX, y: y - 3, o: 1}); order.set(e, ++row); H.set(e, {x: NX, y: y - 9, o: 0}); };
+      its.forEach(o => {
+        gapRow(prev, o.it.h); y += ROW; row++;
+        V.set(o.time, {x: 0, y, o: 1}); V.set(o.name, {x: NX, y, o: 1}); V.set(o.det, {x: NX + w(o.name) + 8, y, o: 1}); V.set(o.sep, {x: H.get(o.sep).x, y: H.get(o.sep).y, o: 0});
+        [o.time, o.name, o.det, o.sep].forEach(e => order.set(e, row));
+        H.set(o.det, {x: NX + w(o.name) + 8, y: y - 6, o: 0});
+        prev = o.it.end;
       });
-      if (its.length) { const tv = V.get(its[Math.min(vis, its.length - 1)].time); V.set(tokE, {x: tv.x, y: tv.y, clip: 1}); } else V.set(tokE, {x: 24, y: Y - 9, clip: 1});
-      V.set(endM, {x: 5.5, y, s: 1}); V.set(endTt, {x: 24, y: y - 9, clip: 0}); V.set(endN, {x: NX, y: y - 9, clip: 0});
-      const HV = y + 20, rank = new Map(), parent = new Map(), segEnds = new Map(), anchor = new Map(), bead = {x: 5.5, y: Y};
-      [nowB, nowL, nowN].forEach(e => rank.set(e, 0));
-      segs.forEach((q, i) => { rank.set(q.seg, i + .5); if (q.lab) rank.set(q.lab, i + .5); });
-      its.forEach((o, i) => [o.dot, o.time, o.name, o.det].forEach(e => rank.set(e, i + 1)));
-      [endM, endTt, endN].forEach(e => rank.set(e, its.length + 1)); rank.set(tokE, vis + 1);
-      [nowL, nowN].forEach(e => parent.set(e, nowB)); its.forEach(o => [o.time, o.name, o.det].forEach(e => parent.set(e, o.dot))); [endTt, endN].forEach(e => parent.set(e, endM));
-      segs.forEach((q, i) => { const an = i === 0 ? nowB : its[i - 1].dot; if (q.lab) parent.set(q.lab, an); segEnds.set(q.seg, [an, i < its.length ? its[i].dot : endM]); });
-      const Rk = its.length + 1;
-      const ordered = els.filter(e => !parent.has(e) && !segEnds.has(e)).concat(els.filter(e => parent.has(e)), els.filter(e => segEnds.has(e)));
-      function place(t) {
-        t = dClamp(t); let maxY = 22;
-        for (const e of ordered) {
-          const a = H.get(e), b = V.get(e); if (!a || !b) continue;
-          const r = rank.get(e) || 0, st = .09, te = dClamp((t - r / Rk * st * Rk * .5) / (1 - st * Rk * .5)), k = dEase(te);
-          const ends = segEnds.get(e), par = parent.get(e);
-          if (ends) {
-            const [s0, s1] = ends, A0 = anchor.get(s0), A1 = anchor.get(s1), h0 = H.get(s0), v0 = V.get(s0), h1 = H.get(s1), v1 = V.get(s1);
-            const sx = A0[0] + dLerp(a.x - h0.x, b.x - v0.x, k), sy = A0[1] + dLerp(a.y - h0.y, b.y - v0.y, k);
-            const ex = A1[0] + dLerp(a.x + a.len - h1.x, b.x - v1.x, k), ey = A1[1] + dLerp(a.y - h1.y, b.y + b.len - v1.y, k);
-            e.style.width = Math.max(0, Math.hypot(ex - sx, ey - sy)).toFixed(2) + 'px';
-            e.style.transform = `translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px) rotate(${(Math.atan2(ey - sy, ex - sx) * 180 / Math.PI).toFixed(2)}deg)`;
-            maxY = Math.max(maxY, sy + 6, ey + 6); continue;
-          }
-          let px, py;
-          if (!par) { // design A: the bead stays; everything swings around it, from the line down into the day
-            const pa = [a.x - bead.x, a.y - bead.y], pb = [b.x - bead.x, b.y - bead.y], ra = Math.hypot(pa[0], pa[1]), rb = Math.hypot(pb[0], pb[1]);
-            // still a swing on a circle around the bead, but the depth grows evenly with k and the angle follows
-            // from it (a plain angle lerp reaches its depth in the first third and pushes what sits below too fast)
-            const rr = dLerp(ra, rb, k), dy = dLerp(pa[1], pb[1], k), s1 = rr > 1e-3 ? Math.max(-1, Math.min(1, dy / rr)) : 0;
-            const sx = Math.sign(dLerp(pa[0], pb[0], k) || 1);
-            px = bead.x + sx * rr * Math.sqrt(1 - s1 * s1); py = bead.y + dy; anchor.set(e, [px, py]);
-          } else { const pa = H.get(par), pb = V.get(par), ap = anchor.get(par); px = ap[0] + dLerp(a.x - pa.x, b.x - pb.x, k); py = ap[1] + dLerp(a.y - pa.y, b.y - pb.y, k); }
-          let tr = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)`;
-          if (a.s != null) { const sc = dLerp(a.s, b.s, k); if (e.classList.contains('o-day-dot')) { e.style.width = e.style.height = sc + 'px'; e.style.margin = (-sc / 2) + 'px 0 0 ' + (-sc / 2) + 'px'; } }
-          if (a.clip != null || b.clip != null) { const ac = a.clip != null ? a.clip : 0, bc = b.clip != null ? b.clip : 0, c = dLerp(ac, bc, dEase(dClamp((te - (ac > bc ? .25 : 0)) / .75))); e.style.clipPath = `inset(0 ${(c * 100).toFixed(1)}% 0 0)`; }
-          e.style.transform = tr;
-          maxY = Math.max(maxY, py + (e.classList.contains('o-day-tx') ? 18 : 6));
-        }
-        // the room the day takes is the room its elements take, so nothing overlaps what sits below
-        host.style.height = Math.max(44, Math.min(HV, maxY + 10)) + 'px';
-      }
-      return {place, sig: W + '|' + S.load};
+      V.set(fold, {x: H.get(fold).x, y: Y, o: 0}); order.set(fold, 0);
+      const endT = add('', `<em class="is-end">${fromMin(prev)}</em>`), endN = add('o-day-dt', 'sonrası boş');
+      y += ROW; row++;
+      V.set(endT, {x: 0, y, o: 1}); V.set(endN, {x: NX, y, o: 1}); order.set(endT, row); order.set(endN, row);
+      // pieces only the day has wait at their rows, a little higher, unseen
+      [nowT, nowN, endT, endN].forEach(e => { const v = V.get(e); H.set(e, {x: v.x, y: v.y - 6, o: 0}); });
+      return {els, H, V, order, rows: row, hOpen: y + 22, sig: W + '|' + S.load};
     }
-    // the day line's t runs on a spring (the travel spring: the longest form change), so a second tap reverses it
+    function placeDay(host, open, animate) {
+      const D = host._day; if (!D) return;
+      const T = open ? D.V : D.H, sp = springFor('stack');
+      D.els.forEach(e => {
+        const t = T.get(e); if (!t) return;
+        const r = D.order.get(e) || 0, delay = animate && !FX.moving(e) ? Math.min(160, (open ? r : D.rows - r) * 26) : 0;
+        // what fades out leaves at once; what fades in waits for its turn
+        if (!animate || ctx.reduced) { FX.set(e, {x: t.x, y: t.y, o: t.o}); return; }
+        FX.to(e, {x: t.x, y: t.y, o: t.o}, sp, {delay: t.o > 0 ? delay : 0});
+      });
+      const h = open ? D.hOpen : 44;
+      if (!animate || ctx.reduced) FX.set(host, {h}); else FX.to(host, {h}, sp);
+    }
     function attachDay() {
       const host = flow.querySelector('.o-day'); if (!host) return;
       const sig = (host.clientWidth || 350) + '|' + S.load;
-      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); host._dt = host._dt || {t: S.railOpen ? 1 : 0, v: 0}; }
-      host._day.place(host._dt.t);
+      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); placeDay(host, S.railOpen, false); }
     }
     function toggleDay() {
       const host = flow.querySelector('.o-day'); if (!host) return;
       S.railOpen = !S.railOpen; host.classList.toggle('is-open', S.railOpen); host.setAttribute('aria-expanded', String(S.railOpen));
-      const d = host._dt = host._dt || {t: 0, v: 0}, target = S.railOpen ? 1 : 0, sp = springFor('travel');
       emit(S.railOpen ? 'spread' : 'gather', Object.assign(center(host), {el: host, colors: []}));
-      if (ctx.reduced) { d.t = target; d.v = 0; host._day.place(target); return; }
-      d.target = target;
-      if (d.raf) return;
-      let last = 0;
-      const tick = now => {
-        const dt = Math.min(.034, last ? (now - last) / 1000 : 1 / 60); last = now;
-        for (let s2 = dt; s2 > 1e-6; s2 -= 1 / 240) { const h = Math.min(1 / 240, s2), acc = -sp.k * (d.t - d.target) - sp.c * d.v; d.v += acc * h; d.t += d.v * h; }
-        const done = Math.abs(d.t - d.target) < .001 && Math.abs(d.v) < .01;
-        if (done) { d.t = d.target; d.v = 0; }
-        if (host.isConnected && host._day) host._day.place(d.t);
-        d.raf = done || !host.isConnected ? 0 : requestAnimationFrame(tick);
-      };
-      d.raf = requestAnimationFrame(tick);
+      placeDay(host, S.railOpen, true);
     }
     // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
     // the strip's end open the overview. No deadlines: one quiet line.
@@ -2488,13 +2418,32 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
+    // the week ahead at a glance (D22-12, back from the first version): six days side by side; each says how
+    // full its fixed hours are (a short bar), what you hold for it (one dot per thing, in its area's colour) and
+    // whether something is due (a leaf edge). A tap opens that day's group below; a day with nothing is quiet.
+    const WD = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
+    function weekHTML(m) {
+      const days = [];
+      for (let d = 1; d <= 6; d++) {
+        const hrs = ((S.shape && S.shape[d]) || []).reduce((n, x) => n + (toMin(x.end) - toMin(x.h)) / 60, 0)
+          + S.things.filter(t => t.state === 'open' && t.spread && t.spread.plan && t.spread.plan[d]).reduce((n, t) => n + t.spread.plan[d], 0);
+        const things = S.things.filter(t => t.state === 'open' && t.plan === d && !t.spread), due = S.things.some(t => t.state === 'open' && t.due && t.due.d === d);
+        const st = m.coming.find(e => e.day === d), num = ((28 + d - 1) % 30) + 1;
+        const dots = things.slice(0, 4).map(t => `<i style="${tagVar(t.c)}"></i>`).join('') + (things.length > 4 ? `<em>+${things.length - 4}</em>` : '');
+        const label = `${dayName(d)} ${num}: ${hrs ? Math.round(hrs) + ' saat dolu' : 'saatler boş'}` + (things.length ? `, ${things.length} şey` : '') + (due ? ', teslim var' : '');
+        days.push(`<button class="o-wk-day${st ? '' : ' is-quiet'}${due ? ' is-due' : ''}" data-k="wk:${d}" ${st ? `data-act="wk" data-day="${d}"` : 'disabled'} aria-label="${esc(label)}">`
+          + `<span class="o-wk-name">${d === 1 ? 'Yarın' : WD[d % 7]}</span><b class="o-wk-num">${num}</b>`
+          + `<span class="o-wk-bar" style="--h:${Math.min(1, hrs / 8).toFixed(2)}"><span></span></span><span class="o-wk-dots">${dots}</span></button>`);
+      }
+      return `<div class="o-week" data-k="week">${days.join('')}</div>`;
+    }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
         + shapeHTML() + stripHTML(m)
         + `<section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
-        + (m.coming.length ? `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
+        + `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${weekHTML(m)}${m.coming.map(e => stackHTML(e)).join('')}</section>`
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
 
@@ -3013,7 +2962,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     // a pop that is still closing when a new one opens leaves with its own motion, in the ghost layer
     function detachClosing() {
       const sc = pop.querySelector('.o-pop-scroll');
-      if (sc) { const r = rel(pop); sc.style.cssText += `;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;overflow:hidden;pointer-events:none`; sc.scrollTop = pop.scrollTop; ghosts.appendChild(sc); }
+      if (sc) { const r = rel(pop); sc.style.cssText += `;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;overflow:hidden;pointer-events:none`; sc.scrollTop = pop.scrollTop; ghosts.appendChild(sc);
+        // the home under it is about to change (D22-09): the detached card must not keep travelling to a place
+        // that no longer exists as an empty dark slab over the home; it fades where it is, quickly
+        const cd = sc.querySelector('.o-pop-card'); if (cd) FX.to(cd, {o: 0}, springFor('quick')).then(() => sc.remove()); else sc.remove(); }
       pop.innerHTML = ''; pop.hidden = true;
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
       S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false; MENU = null;
@@ -3034,7 +2986,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const scroller = pop.querySelector('.o-pop-scroll');
       await hook('pop', card, to, false);
       // detached by a new tap while it closed: the new intent already owns the state
-      if (scroller && scroller.parentNode === ghosts) { scroller.remove(); return; }
+      if (scroller && scroller.parentNode === ghosts) return; // its own fade removes it
       if (!S.closing) return;
       pop.hidden = true; pop.innerHTML = '';
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
@@ -3789,6 +3741,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
         case 'stack': case 'shape': toggleStack(a.closest('[data-stack]')); break;
+        case 'wk': { const st = flow.querySelector(`[data-stack="stack:day:${a.dataset.day}"]`); if (st) { if (!st.classList.contains('is-open')) toggleStack(st); const h = home, k = scale(); FX.to(h, {st: Math.min(h.scrollHeight - h.clientHeight, h.scrollTop + (st.getBoundingClientRect().top - h.getBoundingClientRect().top) / k - 120)}, springFor('travel'), {from: {st: h.scrollTop}, clear: true}); } break; }
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
         case 'pop-more': popMore(); break;

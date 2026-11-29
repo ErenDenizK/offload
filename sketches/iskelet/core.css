@@ -244,19 +244,20 @@
 .o-pinned.o-work{background:transparent!important;box-shadow:none!important;padding:0;gap:0}
 .o-work-back{position:relative;display:block;overflow:hidden;margin:0 10px -14px;padding:10px 14px 22px;border-radius:18px 18px 0 0;cursor:pointer;
   background:color-mix(in oklab,var(--o-surface-2) 80%,var(--o-ink));box-shadow:0 1px 1px rgba(0,0,0,.35)}
-.o-work.is-open .o-work-back{margin:0 0 3px;padding:12px 16px 12px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
+.o-work.is-open .o-work-back{margin:0 0 3px;padding:10px 14px 10px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
 .o-work-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
 .o-work-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
-.o-work.is-open .o-work-title{font-size:var(--o-fs-body);color:var(--o-fg)}
+.o-work.is-open .o-work-title{color:var(--o-fg)}
 .o-work-days{display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:8px}
 .o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(0,0,0,.3)}
 .o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface-2))}
 .o-wd.is-today{background:var(--o-work-today,var(--o-accent))}
-.o-work.is-open .o-work-days{height:56px;gap:6px;margin-top:12px}
-.o-work.is-open .o-wd{flex:1 1 0;height:calc(10px + 44px * var(--hh));border-radius:8px}
-.o-work-labels{display:flex;gap:6px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
-.o-work.is-open .o-work-labels{height:auto;margin-top:6px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
-.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+/* open: compact (D22-10), short columns and one tight label line; the small form was the beauty */
+.o-work.is-open .o-work-days{height:22px;gap:4px;margin-top:8px}
+.o-work.is-open .o-wd{flex:1 1 0;height:calc(6px + 16px * var(--hh));border-radius:4px}
+.o-work-labels{display:flex;gap:4px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
+.o-work.is-open .o-work-labels{height:auto;margin-top:4px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-micro);line-height:1.2;color:var(--o-fg-2)}
 .o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
 .o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
 .o-work-labels>u.is-today b{color:inherit}
@@ -456,15 +457,26 @@
 .o-day em.is-end{color:var(--o-fg-2)}
 .o-day-nm{color:var(--o-fg-2)}
 .o-day-dt{color:var(--o-fg-3)}
-.o-day-fr{color:var(--o-fg-4);font-size:calc(var(--o-fs-small) - 1px)}
-.o-day-seg{height:5px;margin-top:-2.5px;border-radius:3px;box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.05)}
-.o-day-dot{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 60%),var(--o-c);box-shadow:0 1px 1.5px rgba(8,4,14,.55);transform-origin:50% 50%}
-.o-day-now{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--o-tag-apricot);
+.o-day-fr{color:var(--o-fg-3);font-size:calc(var(--o-fs-small) - 1px)}
+.o-day-sep{color:var(--o-fg-3)}
   box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--o-tag-apricot) 14%,transparent);transform-origin:50% 50%}
-.o-day-moon{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:inset 2.5px -1.5px 0 0 color-mix(in oklab,var(--o-tag-lilac) 70%,var(--o-fg));opacity:.85;transform-origin:50% 50%}
 
 /* a full day: rows a little tighter (their two lines and the leaf keep their size) */
 .oli[data-dense] .o-thing-body{padding-top:8px;padding-bottom:8px}
 .oli[data-dense] .o-work .o-share .o-thing-body{padding-top:9px;padding-bottom:9px}
 .oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
 .oli[data-dense] .o-section{gap:5px}
+
+/* the week ahead (pass 6b): six days side by side under "Önümüzde" */
+.o-week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
+.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:9px 2px 10px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.o-wk-day.is-quiet{cursor:default;opacity:.62}
+.o-wk-name{font-size:var(--o-fs-micro,11px);font-weight:var(--o-fw-strong);letter-spacing:.02em;color:var(--o-fg-3);white-space:nowrap}
+.o-wk-num{font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);color:var(--o-fg);line-height:1.1}
+/* a day with a deadline: its date is warm (no underline, no red) */
+.o-wk-day.is-due .o-wk-num{color:color-mix(in oklab,var(--o-tag-apricot,#f4b08e) 85%,var(--o-fg))}
+.o-wk-bar{position:relative;width:18px;height:22px;border-radius:5px;background:color-mix(in oklab,var(--o-fg) 8%,transparent);overflow:hidden}
+.o-wk-bar>span{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) * 100%);border-radius:5px;background:color-mix(in oklab,var(--o-fg) 34%,transparent)}
+.o-wk-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:7px;max-width:40px}
+.o-wk-dots>i{width:7px;height:7px;border-radius:50%;background:var(--o-c)}
+.o-wk-dots>em{font-style:normal;font-size:10px;line-height:7px;color:var(--o-fg-3)}

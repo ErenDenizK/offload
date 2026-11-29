@@ -798,3 +798,15 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | T23-01 | A very short flicker/blackout on every interaction; maybe a technical fault | In progress | pass 6b item 1 |
 | T23-02 | Should we do a technical round; is all code and file structure sound | Planned | after 6b: root cause, QA2, code/file audit with a short status report |
 | T23-03 | Fear of quality loss after compaction; did we lose anything; wants no loss of fine craft | Answered | chat 11-29: git holds everything; lesson: no taste decision enters the skeleton before he sees a small sample (work_system "Review load") |
+
+## T24 — typed message 24 (2026-11-29)
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T24-01 | Pop-ups are not finely worked: horizontal/vertical lines, fullness/emptiness, typography, colour, logic, feeling; nothing may be made without passing through all of these | In progress | pop study `sketches/pops/` |
+| T24-02 | Make sure of everything; assess what we did right and wrong so far and follow the best assessment | In progress | docs/quality_gate.md; work_system "Assessment 11-29" |
+| T24-03 | The greeting at the top slid too high again; not good | In progress | pass 6b (header position) |
+| T24-04 | The "sende / bende" talk is outdated; design a more natural, fitting system of feeling and logic | In progress | thinker: header voice → docs/research/header_voice.md |
+| T24-05 | The bot as it was before the update was mostly the best; continue limited work | Decided | DL §40; pass 6b |
+| T24-06 | Every step and build focuses on quality, detail, feeling; principles skipped in no piece | Decided | docs/quality_gate.md, in every brief |
+| T24-07 | Is a two-agent limit always sensible; decide when serial, when parallel; do not shy from parallel where useful | Decided | work_system rule below |

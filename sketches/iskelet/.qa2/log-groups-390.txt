@@ -1,0 +1,11 @@
+groups 390 g2 group open 0.25 T1166 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0ggroups 390 g2 group open 0.5 T1166 spk0 fl0 ov0 ofl0 st-ok dr0 an0 ergrgroups 390 g2 group open 0.75 T1166 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g2 group open rapid T1166 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g2 group close 0.25 T802 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g2 group close 0.5 T802 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g2 group close 0.75 T802 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g2 group close rapid T802 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g4 group open 0.25 T818 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g4 group open 0.5 T818 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g4 group open 0.75 T818 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g4 group open rapid T818 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g4 group close 0.25 T804 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g4 group close 0.5 T804 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g4 group close 0.75 T804 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g4 group close rapid T804 spk0 fl0 ov0 ofl0 st-ok dr0 an0 grougroups 390 g9 group open 0.25 T1030 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g9 group open 0.5 T1030 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g9 group open 0.75 T1030 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g9 group open rapid T1030 spk0 fl0 ov0 ofl0 st-ok dr0 an0 egrogroups 390 g9 group close 0.25 T1628 spk6 fl0 ov0 ofl0 st-ok dr0 an0 egrogroups 390 g9 group close 0.5 T1628 spk0 fl0 ov0 ofl0 st-ok dr0 an0 egrogroups 390 g9 group close 0.75 T1628 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0ggroups 390 g9 group close rapid T1628 spk0 fl12 ov0 ofl0 st-ok dr0 an0 ergrgroups 390 g12 group open 0.25 T1419 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+groups 390 g12 group open 0.5 T1419 spk9 fl0 ov1 ofl0 st-ok dr0 an0 er1
+0 er1
+groups 390 g12 group open 0.75 T1532 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0

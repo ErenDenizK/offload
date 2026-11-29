@@ -424,3 +424,22 @@ Rules:
 No visual-taste choice enters the skeleton before Eren has seen it as a
 small sample. The lead may decide logic and bugs alone, never look.
 Count is never a goal: few pieces, each finished.
+
+### Assessment 2026-11-29 (asked in message 24)
+Worked: study pages per object with likes/dislikes and reasons; the
+skeleton as one place to judge in context; verbatim archive + ledger +
+EYE; one long-lived maker for the skeleton; interrupt probes.
+Went wrong: the lead put unseen taste choices into the skeleton (bead day
+line, light-revealed surface, header height); breadth over finish (bot
+variants, many props); pops never got their own study; too many options
+per page; text-heavy pages.
+Follow: docs/quality_gate.md in every brief; sample first, then the
+skeleton; fewer pieces, finished.
+
+### Parallel or serial (replaces the fixed "two Opus" habit)
+Parallel when pieces do not share files and do not depend on each
+other's result: separate studies, a thinker, QA on a frozen snapshot,
+bookkeeping. Serial when they write the same files (the skeleton has
+one writer) or when one needs the other's verdict or Eren's answer.
+Ceiling stays four Opus at once. Do not parallelize variants of the
+same question: that produced breadth without finish.

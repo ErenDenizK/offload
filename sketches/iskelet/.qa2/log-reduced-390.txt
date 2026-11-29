@@ -1,0 +1,17 @@
+reduced 390  day open 0.5 T200 spk168 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  day open rapid T200 spk420 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  day close 0.5 T200 spk168 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  day close rapid T200 spk420 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  work open 0.5 T200 spk50 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  work open rapid T200 spk125 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  work close 0.5 T200 spk50 fl1 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  work close rapid T200 spk125 fl1 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  group open 0.5 T200 spk20 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  group open rapid T200 spk10 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  group close 0.5 T372 spk0 fl9 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  group close rapid T372 spk10 fl9 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  pop open 0.5 T205 spk0 fl3 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  pop open rapid T205 spk25 fl3 ov0 ofl0 ST-MISMATCH dr0 an0 er0
+reduced 390  pop close 0.5 T200 spk4 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  pop close rapid T200 spk26 fl0 ov0 ofl0 ST-MISMATCH dr1 anreducereduced 390  overview open 0.5 T200 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+reduced 390  overview open rapid T200 spk0 fl0 ov0 ofl0 ST-MISMATCH dr0 anreducereduced 390  overview close 0.5 T200 spk0 fl0 ov0 ofl0 st-ok dr0 anreducereduced 390  overview close rapid T200 spk0 fl0 ov0 ofl0 ST-MISMATCH dr0 anreducereduced 390  stage open 0.5 T900 spk4 fl0 ov0 ofl0 st-ok dr0 anreducereduced 390  stage open rapid T900 spk6 fl2 ov0 ofl0 st-ok dr0 anreducereduced 390  stage close 0.5 T900 spk4 fl4 ov0 ofl0 st-ok dr0 anreducereduced 390  stage close rapid T900 spk2 fl2 ov0 ofl0 st-ok dr0 an0 er0
