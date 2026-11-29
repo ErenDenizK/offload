@@ -16,3 +16,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-28,maker,opus,theme kil revision (resumed),,20,window removed; tray for stacks,pending
 2026-11-28,thinker,opus,shared systems design,,,
 2026-11-29,critic,opus,skeleton critique,,,
+2026-11-29,qa,sonnet,skeleton QA sweep,,,33 findings (1 blocker; 11 major),pending
