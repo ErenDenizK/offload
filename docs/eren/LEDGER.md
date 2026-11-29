@@ -446,3 +446,37 @@ Questions already put to him and unanswered, or decisions that are his.
 | D6-19 | "When am I busy" — the grey things; a routine vs a task to watch: how to tell? | Open | DL §26 Open timed things; DAY_SHAPE (partial) |
 | D6-20 | "Spora gideceğim" is a thing I do, so it should stay in the to-do list | In progress | DAY_SHAPE (self-chosen block lives in the flow); not confirmed by Eren |
 | D6-21 | Start an evaluation query on that whole question | In progress | DAY_SHAPE proposal exists; DL §26 says 'its own question' |
+
+### D10 scroll and Opus count (2026-11-28 night)
+
+| id | item | status | trace |
+|---|---|---|---|
+| D10-01 | Correction: stage messages do scroll in the skeleton | Noted | archive D10 |
+| D10-02 | Scrolling earlier messages must push the bot down, as in the previous prototype | Built | reports/core_pass1.md item 1; SPEC.md |
+| D10-03 | Most of the opened view must be the scroll area, not a small strip | Built | reports/core_pass1.md (672 px area) |
+| D10-04 | Not sure running Opus for this many design directions at once is sensible; fine for now; talk later | Open | OPEN_FOR_EREN 12; WS "Parallel variants" |
+| D10-05 | Q: should I look at the agent that returned before sleeping? | Answered | chat reply that night |
+
+### D11 skeleton first (2026-11-28 night)
+
+| id | item | status | trace |
+|---|---|---|---|
+| D11-01 | From now on work on the main skeleton | Decided | DL §31; ROUND3.md |
+| D11-02 | Themes are good as material; tomorrow he talks over all of them to find liked and disliked sides, not to use all | Open | DL §31; whiteboard row T; waits for Eren |
+| D11-03 | General, style-independent work: planned things, improvements, possibilities; keep prototyping | In progress | ROUND3.md; SYSTEMS.md |
+| D11-04 | Every design will sit on the skeleton | Decided | DL §31; THEME_API.md legacy path |
+| D11-05 | Many Opus doing the same thing differently at once is not sensible; no need to stop the running ones; next rounds more sensibly | Decided | WS "Parallel variants"; DL §31 |
+
+### T12 shared system first (typed, 2026-11-28 night)
+
+| id | item | status | trace |
+|---|---|---|---|
+| T12-01 | No needless work on unapproved designs | Decided | DL §31 (themes frozen) |
+| T12-02 | Think about effects, texture, shaders | Planned | SYSTEMS.md background engine (build step 3) |
+| T12-03 | Animation systems | Built | core pass 1 motion runtime; THEME_API §6 |
+| T12-04 | Sound effects | In progress | SYSTEMS.md sound; core pass 2 |
+| T12-05 | Customizable bot, bot designs | In progress | SYSTEMS.md bot rig; core pass 2; OPEN_FOR_EREN 17 |
+| T12-06 | Optimizations | Planned | SYSTEMS.md quality ladder; keyed row patch noted in core_pass1 |
+| T12-07 | Page and skeleton improvement rounds | In progress | ROUND3.md; core_pass1.md |
+| T12-08 | Criticize the main system ruthlessly, per component and as a whole; strongest and weakest sides | Built | reports/critique_core.md; QA.md |
+| T12-09 | Big steps, no standing still; best in visual, technical, animation, sound, motion, UX; advance through the shared system | In progress | ROUND3.md build order |

@@ -30,11 +30,12 @@ every one verbatim in `docs/eren/` and trace its items before planning.
 Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
 switch live, zero errors; sheets were made with `node sheet.js`; reports
 in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
-Running: ONE maker (a3be4f89ea2608ab7) on core pass 1 (fixes + motion runtime), report → reports/core_pass1.md; resume the SAME maker for SYSTEMS.md steps 2 (bot rig + sound) and 3 (background engine). Critique and SYSTEMS are done; decisions at the end of ROUND3.md. İskelet with four frozen themes is published. Older lines below are history:
-- critic (aaf602e7961c3932a) → `reports/critique_core.md` (track A)
-- thinker (a2d72e679da993f54) → `SYSTEMS.md` (track B)
-- Sonnet QA (a28bc505d568ad1a9) → `QA.md`
-- Kil maker (ab5fed023e62ebd50) told to wrap up its revision.
+Core pass 1 is DONE, published (İskelet version 3) and committed
+(`reports/core_pass1.md`). Running: the SAME maker (a3be4f89ea2608ab7) on
+core pass 2 = SYSTEMS step 2 (bot rig, five designs, sound, haptic map),
+report -> reports/core_pass2.md, sheet .shots/core_pass2.jpg. After it:
+review, publish, commit, then resume the same maker for step 3
+(background engine). Ledger and decision log (§31) are current.
 Next, in order, ONE maker at a time on shared files:
 1. Core pass 1: QA.md + API gaps + Eren's stage-scroll note + test chips
    outside the phone + BLOCKING items of the critique.

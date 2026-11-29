@@ -584,3 +584,30 @@ Raw text: `docs/eren/2026-11-28_dictation_9_qa_and_system.md`.
   remarks, and reports back on it. The aim is to make agents stronger, not
   to restrict them. First measured signals are now in work_system; a full
   redesign by the lead is owed (see `docs/STATE.md`).
+
+### 31. Skeleton first; themes frozen; work system v2 (2026-11-28 night to 11-29)
+
+From dictations 10 and 11 and typed message 12 (`docs/eren/`).
+
+- **Decided (Eren):** the four themes (Minimal, Sıcak, Sakin, Kil) are
+  material for a conversation, not products. No more work on them until he
+  has spoken about each. They stay switchable on the skeleton.
+- **Decided (Eren):** effort goes to the shared, style-independent system:
+  motion, sound, the bot and its designs, background and texture engine,
+  optimization, skeleton improvement rounds, with ruthless critique first.
+- **Decided (Eren):** not many Opus doing the same thing in different ways
+  at once. Rule in `docs/work_system.md` ("Parallel variants").
+- **Decided (lead):** Work system v2 (`docs/work_system.md`): two-layer
+  reports, one contact sheet per piece, round packs, `docs/eren/EYE.md`,
+  one writer at a time on shared files, `docs/runs.csv`.
+- **Decided (lead, round 3):** critique items 1–3 and 5–9 accepted, item 4
+  wording only, 10–12 wait for Eren; SYSTEMS.md accepted with its build
+  order (motion runtime, then bot rig with sound and haptics, then
+  background engine). See the end of `sketches/iskelet/ROUND3.md`.
+- **Built:** core pass 1 (`sketches/iskelet/reports/core_pass1.md`): menu
+  arrives with the card (1.38 s to about 0.3 s), placing tour 14.3 s to
+  4.6 s, scrolling history that pushes the bot, test controls outside the
+  phone, semantic "Geri aç", spring motion runtime without busy flags.
+- **Provisional (lead, for Eren):** at the end of placing, the bot's line
+  names the places ("İkisi bugünde, biri Ev'de, ikisi Teslimlerde.").
+- **Open:** `docs/OPEN_FOR_EREN.md` items 12–17.
