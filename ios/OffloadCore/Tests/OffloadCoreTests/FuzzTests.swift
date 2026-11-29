@@ -181,7 +181,7 @@ private func randomValue(_ r: inout Rng, depth: Int) -> JSONValue {
     switch r.next(depth > 3 ? 4 : 7) {
     case 0: return .null
     case 1: return .bool(r.chance(50))
-    case 2: return .number(r.pick([0, -0.0, 0.5, 1, 1.3, 2, 20, 1440, 1441, -3, 1e300, -1e300, 1e-300, 9.2e18, 4.9e-324]))
+    case 2: return .number(r.pick([0, -0.0, 0.5, 1, 1.3, 2, 20, 1440, 1441, -3, 1e300, -1e300, 1e-300, 9.2e18, Double.leastNonzeroMagnitude]))
     case 3: return .string(r.pick(["", " ", "t1", "n1", "2026-11-28", "2026-02-30", "25:00", "19:00", "evening", "tue", "fixed",
                                    "haftaya salı", "Friday 5 pm", "ömür", "\u{0}", String(repeating: "a", count: 600), "🙂"]))
     case 4: return .array((0..<r.next(5)).map { _ in randomValue(&r, depth: depth + 1) })

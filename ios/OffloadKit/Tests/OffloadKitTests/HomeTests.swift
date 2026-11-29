@@ -113,3 +113,9 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
     guard case .object(let o) = body, case .array(let sys)? = o["system"], case .object(let b) = sys[0] else { Issue.record("shape"); return }
     #expect(b["text"] == .string(en))
 }
+
+@Test func afterMidnightTheHeaderStillTalksAboutTheComingDay() throws {
+    let s = try state(#"{"ops":[{"op":"add","title":"Çamaşırları as","day":"2026-11-29"}]}"#)
+    #expect(Home.header(s, now: now("2026-11-29", "00:30")).tomorrow)
+    #expect(!Home.header(s, now: now("2026-11-29", "04:00")).tomorrow)
+}

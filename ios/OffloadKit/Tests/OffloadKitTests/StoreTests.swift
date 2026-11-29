@@ -71,3 +71,14 @@ private func tempStore() -> SnapshotStore {
     for await u in stream { seen.append(u) }
     #expect(seen == [.partial("annemi"), .partial("annemi ara"), .final("annemi ara")])
 }
+
+@Test func damagedBytesAreKeptAsideInsteadOfTrapping() throws {
+    // Foundation's decoder traps on bytes like these on Linux; the core's parser refuses them first.
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    var bytes = Data(#"{"state":{"things":[{"title":""#.utf8)
+    bytes.append(contentsOf: [0xFF, 0x00, 0xC3])
+    bytes.append(contentsOf: Array(#""}]}}"#.utf8))
+    try bytes.write(to: store.url)
+    guard case .unreadable = store.load() else { Issue.record("expected unreadable"); return }
+}

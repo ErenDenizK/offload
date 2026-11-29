@@ -52,3 +52,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,builder,opus,pure-Swift core ios/OffloadCore (model; ops; reducer; TR dates; planner),250,18,41 tests (224 cases) pass; 0 warnings; verified by lead,
 2026-11-29,builder,opus,iOS slice: OffloadKit (58 tests) + SwiftUI app + project + README,468,32,packages verified on Linux; app uncompiled (no Xcode); 7 UNVERIFIED items,
 2026-11-29,qa,sonnet,QA3 pops (every pop transformation per frame),390,59,0 blocker 6 major 2 minor in 8 root causes → pass 10a,
+2026-11-29,qa,sonnet,QA3 bot + stage (stopped at 64 min by lead),283,64,8 findings (2 high 3 medium 3 low); tour scenarios not run → pass 10b,
