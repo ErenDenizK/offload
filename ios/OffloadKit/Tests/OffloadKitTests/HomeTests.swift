@@ -68,14 +68,15 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
 @Test func popChoices() throws {
     let s = try sampleState()
     #expect(Home.choices(s["n1"]!, now: saturday).map(\.kind) == [.done, .notToday, .drop])
-    #expect(Home.choices(s["n5"]!, now: saturday).map(\.kind) == [.done, .drop], "not on today: no 'bugün değil'")
-    #expect(Home.choices(s["n4"]!, now: saturday).map(\.kind) == [.done, .notToday, .drop])
+    #expect(Home.choices(s["n5"]!, now: saturday).map(\.kind) == [.done, .toToday, .drop], "not on today: no 'bugün değil'")
+    #expect(Home.choices(s["n4"]!, now: saturday).map(\.kind) == [.done, .less, .notToday, .whole])
     #expect(Home.choices(s["n2"]!, now: saturday).isEmpty, "fixed entries pass")
-    #expect(Home.choices(s["n6"]!, now: saturday).isEmpty, "already closed")
-    // Every choice is accepted by the reducer.
+    #expect(Home.choices(s["n6"]!, now: saturday).map(\.kind) == [.restore], "closed: the way back")
+    // Every choice, sub-menus included, is accepted by the reducer.
+    func all(_ cs: [Home.Choice]) -> [Home.Choice] { cs.flatMap { $0.next.isEmpty ? [$0] : all($0.next) } }
     for t in s.things {
-        for c in Home.choices(t, now: saturday) {
-            #expect(Reducer.reduce(s, [Op(c.action)], now: saturday).rejected.isEmpty, "\(t.id) \(c.kind)")
+        for c in all(Home.choices(t, now: saturday)) {
+            #expect(Reducer.reduce(s, [Op(c.action!)], now: saturday).rejected.isEmpty, "\(t.id) \(c.kind)")
         }
     }
 }
