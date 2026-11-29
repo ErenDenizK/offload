@@ -114,3 +114,22 @@ Open items:
   (`Text.leafSmall` is the inherited 16): the small leaf uses the big leaf's roles until they are emitted.
 - Mark radial gradients on a non-square bounding box: SVG draws an ellipse; native uses the mean side. Check in
   compare (marks are near square).
+
+# Port, step 2 — Gallery, Referans, capture
+
+- `Debug/Gallery.swift` (debug only): launch with `-gallery <manifest id>` (one state in a 390 × 780 canvas at the
+  top-left, no safe area, status bar hidden, "settled" after 1 s) or `-gallery index` (list; each state also opens in
+  Referans). A launch argument instead of an `offload://` URL: no Info.plist URL type needed; same effect for capture.
+  Part sheets so far: `parts.marks` (6 areas × 5 states), `parts.leaves` (leaf, small leaf, strip-card plate).
+- `Debug/ReferenceView.swift`: the prototype in a WKWebView at 390 × 780 over (opacity slider) or beside the native
+  state. The prototype is copied into Debug builds only by a new build phase "Bundle reference (debug)"
+  (removed from Release builds by the same phase).
+- `ios/scripts/capture_sim.sh [-d device] [-o dir] [-b] [ids…]`: boots the newest runtime's device, installs,
+  launches each id, screenshots to `ios/.shots/gallery/<id>.png`; prints the crop for compare.py (×3: 0,0,1170,2340).
+- Looked at in the simulator: marks and leaves draw as the spec says (open with lo/hi/rim, pressed done with tick,
+  quiet undated, dash, share with the bead). Note: the rim stroke of multi-circle shapes (ev, kendim) shows the inner
+  circle arcs; the SVG strokes the same subpaths, so this is expected to match; check in compare.
+- **compare.py cannot run here yet**: this Mac's python3 has neither Pillow nor NumPy. Installing them is an
+  external install, which needs Eren's yes.
+- Not yet: Referans cannot drive the prototype to a given state (it shows the prototype's default home); the
+  state picker needs the capture.js setup steps run in the web view.
