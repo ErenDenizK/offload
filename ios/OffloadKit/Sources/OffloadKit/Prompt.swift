@@ -130,16 +130,47 @@ public enum DateTables {
 }
 
 /// Prompt texts shipped as resources, so they are data, reviewed as text, and snapshot-tested.
+/// Every file carries a version id (first line `version: ...` of a text file, the `version` key of a
+/// JSON file); it is not sent to the model, and it is recorded in every trace record and scorecard.
 enum PromptFile {
-    static func text(_ name: String) -> String {
+    static func raw(_ name: String) -> String {
         guard let url = Bundle.module.url(forResource: name, withExtension: "txt", subdirectory: "Prompts"),
               let s = try? String(contentsOf: url, encoding: .utf8) else { return "" }
         return s
     }
 
-    static func json(_ name: String) -> JSONValue {
+    static func text(_ name: String) -> String {
+        let s = raw(name)
+        guard s.hasPrefix("version: "), let nl = s.firstIndex(of: "\n") else { return s }
+        return String(s[s.index(after: nl)...])
+    }
+
+    static func version(_ name: String) -> String {
+        let s = raw(name)
+        guard s.hasPrefix("version: "), let nl = s.firstIndex(of: "\n") else { return "\(name)@unversioned" }
+        return String(s[s.index(s.startIndex, offsetBy: 9)..<nl])
+    }
+
+    static func jsonFile(_ name: String) -> JSONValue {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Prompts"),
               let data = try? Data(contentsOf: url), let v = JSONValue.parse(data) else { return .null }
         return v
     }
+
+    /// The file's content without its version key.
+    static func json(_ name: String) -> JSONValue {
+        if case .object(let o) = jsonFile(name), let body = o["tools"] { return body }
+        return jsonFile(name)
+    }
+
+    static func jsonVersion(_ name: String) -> String {
+        if case .object(let o) = jsonFile(name), case .string(let v)? = o["version"] { return v }
+        return "\(name)@unversioned"
+    }
+}
+
+/// The prompt versions in use, recorded with every trace record and scorecard.
+public enum PromptVersions {
+    public static var fast: String { PromptFile.version("fast_system") }
+    public static var assistant: String { PromptFile.version("assistant_system") + "+" + PromptFile.jsonVersion("assistant_tools") }
 }

@@ -1,0 +1,50 @@
+Offload evals · canned · prompts fast-2026-11-29.2, assistant-2026-11-29.1+tools-2026-11-29.1
+
+pass  c01   route place  0 ms  in 1500 out 200 cached 1500
+pass  c02   route place  0 ms  in 1500 out 200 cached 1500
+pass  c03   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c04   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c05   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c06   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c07   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c08   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c09   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c10   route place  0 ms  in 1500 out 200 cached 1500
+pass  c11   route place  0 ms  in 1500 out 200 cached 1500
+pass  c12   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c13   route place  0 ms  in 1500 out 200 cached 1500
+pass  c14   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c15   route place  0 ms  in 1500 out 200 cached 1500
+pass  c16   route place  0 ms  in 1500 out 200 cached 1500
+pass  c17   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  c18   route place  0 ms  in 1500 out 200 cached 1500
+pass  c19   route place  0 ms  in 1500 out 200 cached 1500
+pass  c20   route place  dates 2/2  0 ms  in 1500 out 200 cached 1500
+pass  c21   route place  0 ms  in 1500 out 200 cached 1500
+FAIL  c22   route place (wrong)  0 ms  in 1500 out 200 cached 1500
+        extra:   add thing undated
+pass  c23   route place  0 ms  in 1500 out 200 cached 1500
+pass  c24   route place  0 ms  in 1500 out 200 cached 1500
+pass  n01   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n02   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n03   route place  0 ms  in 1500 out 200 cached 1500
+pass  n04   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n05   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n06   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n07   route place  0 ms  in 1500 out 200 cached 1500
+pass  n08   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n09   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n10   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n11   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  n12   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  a01   route assistant  end reply  0 ms  in 3000 out 400 cached 3000
+pass  a02   route assistant  end proposal  0 ms  in 4500 out 600 cached 4500
+pass  a03   route assistant  end proposal  0 ms  in 4500 out 600 cached 4500
+pass  a04   route assistant  end ask  0 ms  in 3000 out 400 cached 3000
+pass  a05   route assistant  end reply  0 ms  in 3000 out 400 cached 3000
+pass  a06   route assistant  end ask  0 ms  in 3000 out 400 cached 3000
+pass  a07   route assistant  end reply  0 ms  in 4500 out 600 cached 4500
+pass  a08   route assistant  end proposal  0 ms  in 6000 out 800 cached 6000
+
+passed 43/44 · route 98% · dates 100% · latency p50 0 ms p95 0 ms
+tokens in 85500 out 11400 cached 85500 · cost about $0.0151 (estimate, Haiku 5.5 prices)

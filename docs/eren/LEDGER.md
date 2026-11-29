@@ -1017,3 +1017,10 @@ Verbatim: "Cloud anahtarı hiçbir yerde durmayacak tabii ki de public repo'day�
 |---|---|---|---|
 | D45-01 | The Claude ("Cloud") key stays nowhere in the repo; the repo is public; handled manually for now; a better solution later | Decided | DL §50; key entered by him in the app's Settings (Keychain); never in files, logs, or messages |
 | D45-02 | Keep working; the Mac is kept awake, screen dimmed; he will check in now and then | Noted | lead continues; Mac session in Auto mode |
+
+## D46 — dictated message 46 (2026-11-29)
+Verbatim: "İki oturum içinde basit soruları bana sormayın. Bakın döndüm. İkiniz de benden soru bekliyorsunuz. Biri işte Python kurayım mı demiş. Diğeri de yani sen de bana mesaj göndereyim mi diye sormuşsun. Bunları sormayın abi. Çalışın işte kendi aranızda."
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| D46-01 | Neither session asks him simple questions; both were waiting on him (the Mac one about installing Python packages, the cloud one with a prompt to send a message); work it out between yourselves | Decided | work_system rule below; Mac session told |

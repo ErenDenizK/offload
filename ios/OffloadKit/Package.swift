@@ -12,6 +12,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "OffloadKit", dependencies: ["OffloadCore"], resources: [.copy("Prompts")]),
+        .executableTarget(name: "Evals", dependencies: ["OffloadKit", "OffloadCore"]),
         .testTarget(name: "OffloadKitTests", dependencies: ["OffloadKit", "OffloadCore"], exclude: ["Fixtures"])
     ]
 )

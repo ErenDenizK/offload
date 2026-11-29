@@ -5,7 +5,7 @@ Three parts, from most to least verified:
 | Part | What it is | Verified how |
 |---|---|---|
 | `OffloadCore/` | Model (versioned), operations, strict JSON parser, validator, reducer with undo and idempotent batches, tr/en/mixed dates, planner, day summary | `swift build` + `swift test` on Linux (81 tests, 424 cases incl. seeded fuzzing), zero warnings |
-| `OffloadKit/` | Claude client (`Interpreter`), the assistant's tool loop (`Assistant`, `Conversation`, `Simulator`, `Offers`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (96 tests, 169 cases), zero warnings; it also checks the app's String Catalogs |
+| `OffloadKit/` | Claude client (`Interpreter`), the assistant's tool loop (`Assistant`, `Conversation`, `Simulator`, `Offers`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (110 tests, 186 cases), zero warnings; it also checks the app's String Catalogs |
 | `Offload/` | The SwiftUI app (iOS 26, dark only, Swift 6 strict concurrency) | **Not compiled here** (no Xcode on Linux). `Words.swift` and `AppModel.swift` were type-checked on Linux with stubs for the Apple-only parts; every Apple API used was looked up in Apple's documentation |
 
 Run the tests:
@@ -71,7 +71,7 @@ AVAudioConverter, AVAudioSession, AVAudioApplication, SFSpeechRecognizer, Keycha
 NWPathMonitor, the SwiftUI and Foundation APIs used, privacy manifest keys and the UserDefaults reason
 code `CA92.1`.
 
-### UNVERIFIED (4 in code, 8 outside code)
+### UNVERIFIED (4 in code, 9 outside code)
 
 1. `Offload/Offload/Platform/AppleSpeechEngine.swift:67` — whether the Speech module types are Sendable, which Swift 6 needs to pass them from the actor to `AssetInventory` / `SpeechAnalyzer` async calls.
 2. `Offload/Offload/Platform/AppleSpeechEngine.swift:164` — the audio tap closure under Swift 6 (nonisolated on purpose) and the mutable `consumed` captured by the converter's input block.
@@ -84,7 +84,8 @@ code `CA92.1`.
 9. **Needs a real API key:** that the assistant request is accepted as built (`tools` with strict tools plus the non-strict `simulate`, `tool_choice: {type: auto, disable_parallel_tool_use: true}`, `output_config.effort` with tools, top-level and system `cache_control`); the shapes follow the docs read 2026-11-29 (cited in `Assistant.swift`), no call was made from here.
 10. **Needs a real API key:** routing accuracy (`route`) on his real utterances: the 24 capture cases plus about 20 question and planning lines; and whether Haiku 5.5 at effort `low` makes usable proposals (the owner chose Haiku for both paths; `ModelConfig` switches the assistant to Sonnet 5.5 for a comparison).
 11. **Needs a real API key:** cache hits (`cache_read_input_tokens` > 0 from the second assistant request), latency p50/p90, and the real cost per day from `UsageLog`.
-12. `Offload/Offload/Views/StageView.swift` — the proposal card, the assistant turn and the conversation lines: not compiled here (SwiftUI); `AppModel.swift` and `Words.swift` type-check on Linux with stubs.
+12. `OffloadKit/Package.swift` now also has an `Evals` executable target; that Xcode ignores it when the app links the `OffloadKit` library product (it should; no app file changed).
+13. `Offload/Offload/Views/StageView.swift` — the proposal card, the assistant turn and the conversation lines: not compiled here (SwiftUI); `AppModel.swift` and `Words.swift` type-check on Linux with stubs.
 
 Known limit: the system keyboard's own mic key stays visible in the text field (iOS gives no way to hide
 it); the app never uses it.

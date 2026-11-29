@@ -3,7 +3,7 @@
 The app's logic without UI: the Claude client, the assistant's tool loop, the `Session` state machine,
 the offline queue, usage log, snapshot store and the home/pop derivations. Pure Swift on top of
 OffloadCore; every network call goes through an injected `Transport`, so all of it is tested on Linux
-with canned Messages API answers (`swift test`: 96 tests, 169 cases).
+with canned Messages API answers (`swift test`: 110 tests, 186 cases).
 
 ## Two paths, one model by default
 
@@ -54,6 +54,43 @@ checked by the core's strict decoder.
 
 Haiku 5.5 for both paths: a capture is about $0.0003; an assistant exchange (1–2 requests, cached tools
 and system) about $0.001–0.002. A heavy day (60 captures, 10 exchanges) is about $0.04.
+
+## Trace (on the device only)
+
+`Session.trace` (`Trace.swift`) keeps one record per utterance: time, utterance id, prompt versions,
+language guess, route, op kinds and counts, rejection reason codes, date outcomes (resolved, ambiguous,
+unknown, model fallback, words-vs-value disagreement), proposal shown/accepted/declined, an undo within
+2 minutes (the wrong-intent signal), latency and tokens per call, cost estimate, error state. No words by
+default: only their length and a salted hash (the salt is per install). `setTraceStoresText(true)` is the
+owner's debug switch (turning it off erases stored words). It is a ring (500 records, 512 KB), saved
+inside the snapshot file, never sent anywhere. `Session.traceReport` (`TraceReport.make`, pure) gives
+counts and rates per day, routing share, rejection rate and top reasons, undo rate, p50/p95 latency,
+tokens and cost; `.json` is the export.
+
+**App hooks to add (Mac side):** a Settings row that shows `model.session.traceReport` (counts, rates,
+latency, cost) with a share button for `traceReport.json`, and a debug toggle that calls
+`session.setTraceStoresText(_:)` through a small `AppModel` method (the session is `private(set)` there).
+
+## Evals
+
+`Evals/cases.jsonl`: the 24 capture cases (c01–c24) plus 20 new ones (n01–n12 mixed TR/EN dates,
+a01–a08 the assistant path; fake content only). Each case: words, now, starting things, the expected
+route, a reference answer (placed cases) or the expected end (assistant cases), and canned answers.
+The scorecard lists per case pass/fail on the facts, route, dates matched, latency and tokens, then the
+totals and the prompt versions. From `ios/OffloadKit`:
+
+    swift run Evals                                  # canned answers, no network (as in CI)
+    ANTHROPIC_API_KEY=sk-... swift run Evals --live  # the real API; the key is read from the environment only
+    swift run Evals --json card.json                 # also write the scorecard as JSON
+
+The key is never printed, logged or written. The canned scorecard is pinned in
+`Tests/OffloadKitTests/Fixtures/eval_scorecard.txt` (43/44: c22 is the known Haiku miss).
+
+## Prompt versions
+
+Each prompt file starts with its version id (`version: fast-2026-11-29.2`, the `version` key of
+`assistant_tools.json`); it is not sent to the model, and it goes into every trace record and scorecard
+(`PromptVersions`). Bump it with every prompt change, so before and after can be compared.
 
 ## Not in this stage
 

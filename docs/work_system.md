@@ -488,3 +488,11 @@ Files travel by git; instructions travel by message. To keep it safe:
   resolve by guessing, message the other side.
 - Generated files (`ios/Offload/Offload/Generated/`) are written only by
   `design/generate.py`, run by the cloud side.
+
+### Do not ask Eren what the sessions can decide (dictation 46, 2026-11-29)
+The Mac session asks the lead, not Eren. The lead decides. Eren is asked
+only for what only he can do or give: a click needing his password or
+Apple ID, his API key in the app, spending money, a taste judgment the
+spec does not settle (and taste never blocks: build the spec's reading,
+note it, move on). No external installs are proposed to him for
+convenience: find the dependency-free way first.

@@ -11,15 +11,18 @@ public struct Snapshot: Hashable, Codable, Sendable {
     public var lastOpened: Date?
     /// Opening offers already shown; each key carries its day, so an offer comes back at most once a day.
     public var shownOffers: [String]?
+    /// The on-device trace (`Trace.swift`); never sent anywhere.
+    public var trace: TraceLog?
 
     public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil,
-                lastOpened: Date? = nil, shownOffers: [String]? = nil) {
+                lastOpened: Date? = nil, shownOffers: [String]? = nil, trace: TraceLog? = nil) {
         self.state = state
         self.queue = queue
         self.usage = usage
         self.line = line
         self.lastOpened = lastOpened
         self.shownOffers = shownOffers
+        self.trace = trace
     }
 }
 
@@ -64,6 +67,8 @@ public struct Session: Sendable {
         /// The model's named answers, kept for the app; Evet and Hayır are always there.
         public var answers: [String]
         var offerKey: String?
+        /// The trace record this proposal belongs to.
+        var traceID: String?
     }
 
     public struct AssistantTurn: Hashable, Sendable {
@@ -196,6 +201,14 @@ public struct Session: Sendable {
     private var shownOffers: [String] = []
     /// Pricing of the assistant's model, for the usage log.
     public var assistantPricing: Pricing = ModelConfig.Model.haiku.pricing
+    /// The on-device trace of how utterances were handled (no words unless `setTraceStoresText(true)`).
+    public private(set) var trace: TraceLog
+    /// Pricing of the fast path's model, for the trace's cost estimate.
+    public var fastPricing: Pricing = ModelConfig.Model.haiku.pricing
+    private var eventDate = Date(timeIntervalSince1970: 0)
+    private var callStartedAt: Date?
+    /// The last placing, for "undone soon after".
+    private var lastPlacedTrace: (id: String, at: Date)?
     /// How long after the assistant's last turn (or an undo) his next words still go to it.
     public static let continuitySeconds: TimeInterval = 120
     /// The held transcript the stage is waiting for.
@@ -210,15 +223,27 @@ public struct Session: Sendable {
         line = snapshot.line
         lastOpened = snapshot.lastOpened
         shownOffers = snapshot.shownOffers ?? []
+        trace = snapshot.trace ?? TraceLog()
     }
 
+    /// The owner's debug switch: keep his words in the trace (on the device only). Turning it off erases them.
+    public mutating func setTraceStoresText(_ on: Bool) {
+        trace.storesText = on
+        if !on { for r in trace.records where r.text != nil { trace.update(r.utterance) { $0.text = nil } } }
+    }
+
+    /// The report for Settings and the owner's export.
+    public var traceReport: TraceReport { TraceReport.make(trace.records, calendar: calendar) }
+
     public var snapshot: Snapshot {
-        Snapshot(state: state, queue: queue, usage: usage, line: line, lastOpened: lastOpened, shownOffers: shownOffers.isEmpty ? nil : shownOffers)
+        Snapshot(state: state, queue: queue, usage: usage, line: line, lastOpened: lastOpened, shownOffers: shownOffers.isEmpty ? nil : shownOffers,
+                 trace: trace.records.isEmpty ? nil : trace)
     }
     public var canUndo: Bool { lastUndo != nil }
 
     public mutating func handle(_ event: Event, at date: Date) -> [Effect] {
         let now = Now(date, calendar: calendar)
+        eventDate = date
         switch event {
         case .appeared:
             state = Reducer.settle(state, now: now)
@@ -226,7 +251,10 @@ public struct Session: Sendable {
             lastOpened = date
             shownOffers = shownOffers.filter { $0.hasSuffix(now.day.iso) }
             if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso) {
-                phase = .proposal(Proposal(words: "", source: .offer(offer.kind), draft: offer.draft, answers: [], offerKey: offer.key))
+                trace.begin(offer.key + "@" + now.day.iso, words: "", at: date, versions: [])
+                trace.update(offer.key + "@" + now.day.iso) { $0.proposal = "shown"; $0.route = "offer" }
+                phase = .proposal(Proposal(words: "", source: .offer(offer.kind), draft: offer.draft, answers: [], offerKey: offer.key,
+                                           traceID: offer.key + "@" + now.day.iso))
             }
             return [.persist] + startNextCall()
 
@@ -278,6 +306,7 @@ public struct Session: Sendable {
             guard case .proposal(let p) = phase else { return [] }
             conversation?.note("he said no; nothing changed")
             conversation?.clearShown()
+            if let id = p.traceID { trace.update(id) { $0.proposal = "declined" } }
             closeOffer(p, now: now)
             phase = .idle
             return [.persist] + nextAsk()
@@ -314,6 +343,10 @@ public struct Session: Sendable {
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
             lastUndoAt = date  // his next words may say what he meant instead: they go to the assistant
+            if let last = lastPlacedTrace, date.timeIntervalSince(last.at) <= TraceLog.undoWindow {
+                trace.update(last.id) { $0.undoneAfter = date.timeIntervalSince(last.at) }
+            }
+            lastPlacedTrace = nil
             asks = []
             placingAfterAsks = nil
             answering = false
@@ -374,6 +407,7 @@ public struct Session: Sendable {
         // Held before the call: nothing he says is lost, even if the app closes now.
         let item = queue.hold(words, at: date)
         stageHeldID = item.id
+        trace.begin("held-\(item.id)", words: words, at: date, versions: [PromptVersions.fast])
         // Continuity, by state and time, never by his words: inside a conversation the assistant hears him.
         let recent = { (d: Date?) in d.map { date.timeIntervalSince($0) <= Self.continuitySeconds } ?? false }
         if answeringAssistant || recent(lastAssistantAt) || recent(lastUndoAt) { toAssistant.insert(item.id) }
@@ -387,6 +421,7 @@ public struct Session: Sendable {
         guard inFlight == nil, assistInFlight == nil, let item = queue.first else { return [] }
         token += 1
         queue.markAttempt(item.id)
+        callStartedAt = eventDate
         if toAssistant.contains(item.id) {
             guard item.id == stageHeldID else {
                 // The assistant needs him there: a question held from earlier waits aside, never lost.
@@ -498,12 +533,25 @@ public struct Session: Sendable {
 
     private mutating func receiveAssist(_ call: AssistCall, _ result: AssistResult, now: Now, at date: Date) -> [Effect] {
         for u in result.usage { usage.record(u, at: date, pricing: assistantPricing) }
+        let tid = "held-\(call.heldID)"
+        trace.begin(tid, words: call.words, at: date, versions: [PromptVersions.fast])
+        trace.update(tid) { r in
+            if !r.promptVersions.contains(PromptVersions.assistant) { r.promptVersions.append(PromptVersions.assistant) }
+            if r.route == nil { r.route = "assistant" }
+        }
+        // One latency for the whole turn, shared out over its requests; tokens per request.
+        let turnMs = callStartedAt.map { max(0, Int(date.timeIntervalSince($0) * 1000)) } ?? 0
+        for (k, u) in result.usage.enumerated() {
+            let ms = result.usage.isEmpty ? 0 : turnMs / result.usage.count + (k == 0 ? turnMs % result.usage.count : 0)
+            trace.update(tid) { $0.calls.append(.init(path: "assistant", latencyMs: ms, usage: u, costUSD: assistantPricing.cost(u))) }
+        }
         conversation = result.conversation
         conversation?.lastActivity = date
         lastAssistantAt = date
         let onStage = call.heldID == stageHeldID
         switch result.outcome {
         case .failure(let f):
+            trace.update(tid) { $0.error = TraceLog.code(f) }
             switch f.policy {
             case .hold:
                 if onStage { phase = .held(words: call.words, reason: f); stageHeldID = nil }
@@ -525,7 +573,8 @@ public struct Session: Sendable {
             switch end {
             case .proposal(let draft, let l, let answers):
                 log.append(LogLine(fromUser: false, text: l))
-                phase = .proposal(Proposal(words: call.words, source: .assistant(line: l), draft: draft, answers: answers, offerKey: nil))
+                trace.update(tid) { $0.proposal = "shown" }
+                phase = .proposal(Proposal(words: call.words, source: .assistant(line: l), draft: draft, answers: answers, offerKey: nil, traceID: tid))
             case .ask(let q, let answers):
                 log.append(LogLine(fromUser: false, text: q))
                 phase = .assistant(AssistantTurn(words: call.words, text: q, answers: answers))
@@ -534,7 +583,8 @@ public struct Session: Sendable {
                 line = text.map(BotLine.said)
                 phase = .assistant(AssistantTurn(words: call.words, text: text, answers: []))
             case .apply(let draft):
-                effects += applyDraft(draft, now: now, offerKey: nil)
+                trace.update(tid) { $0.proposal = "accepted" }
+                effects += applyDraft(draft, now: now, offerKey: nil, traceID: tid)
             case .undo:
                 if let outcomes = lastUndo {
                     state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
@@ -563,10 +613,18 @@ public struct Session: Sendable {
             draft = fresh
         }
         conversation?.note("he tapped yes; applied")
-        return applyDraft(draft, now: now, offerKey: p.offerKey)
+        if let id = p.traceID { trace.update(id) { $0.proposal = "accepted" } }
+        return applyDraft(draft, now: now, offerKey: p.offerKey, traceID: p.traceID)
     }
 
-    private mutating func applyDraft(_ draft: Draft, now: Now, offerKey: String?) -> [Effect] {
+    /// A call's latency (from the effect to its result) and tokens, into the utterance's record.
+    private mutating func traceCall(_ id: String, path: String, usage: Usage?, pricing: Pricing, at date: Date) {
+        let ms = callStartedAt.map { max(0, Int(date.timeIntervalSince($0) * 1000)) } ?? 0
+        let u = usage ?? Usage()
+        trace.update(id) { $0.calls.append(.init(path: path, latencyMs: ms, usage: u, costUSD: pricing.cost(u))) }
+    }
+
+    private mutating func applyDraft(_ draft: Draft, now: Now, offerKey: String?, traceID: String? = nil) -> [Effect] {
         let out = Simulator.apply(draft, to: state, now: now, dates: dates)
         if let key = offerKey { shownOffers.append(key + "@" + now.day.iso) }
         conversation?.markApplied(draft.id)
@@ -574,6 +632,7 @@ public struct Session: Sendable {
         let before = Set(state.things.map(\.id))
         state = out.state
         lastUndo = [out]
+        if let id = traceID { lastPlacedTrace = (id, eventDate) }
         token += 1
         let added = out.state.things.map(\.id).filter { !before.contains($0) }
         phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target)))
@@ -586,11 +645,20 @@ public struct Session: Sendable {
     }
 
     private mutating func receive(_ call: Call, _ result: InterpretResult, now: Now, at date: Date) -> [Effect] {
-        if let u = result.usage { usage.record(u, at: date) }
+        if let u = result.usage { usage.record(u, at: date, pricing: fastPricing) }
         let onStage = call.heldID == stageHeldID
         var effects: [Effect] = []
+        let tid = "held-\(call.heldID)"
+        trace.begin(tid, words: call.transcript, at: date, versions: [PromptVersions.fast])
+        traceCall(tid, path: "fast", usage: result.usage, pricing: fastPricing, at: date)
         switch result.outcome {
         case .success(let understanding):
+            trace.update(tid) { r in
+                r.route = understanding.route.rawValue
+                r.why = understanding.why
+                r.ops = Dictionary(grouping: understanding.ops, by: { $0.action.name }).mapValues(\.count)
+                r.rejections += understanding.rejected.values.map(TraceLog.code)
+            }
             if understanding.route == .assistant {
                 // A question or a plan: the ops are dropped and the assistant takes the same words.
                 toAssistant.insert(call.heldID)
@@ -604,7 +672,8 @@ public struct Session: Sendable {
                     if onStage || phase == .idle {
                         queue.remove(call.heldID)
                         if onStage { stageHeldID = nil }
-                        phase = .proposal(Proposal(words: call.transcript, source: .gate, draft: draft, answers: [], offerKey: nil))
+                        trace.update(tid) { $0.proposal = "shown" }
+                        phase = .proposal(Proposal(words: call.transcript, source: .gate, draft: draft, answers: [], offerKey: nil, traceID: tid))
                     } else {
                         queue.setAside(call.heldID)  // he is busy elsewhere; never applied without him, never lost
                     }
@@ -614,6 +683,11 @@ public struct Session: Sendable {
             // Applied against the state as it is now, not as it was when the call left.
             // The held id makes the batch idempotent: a retried answer is never applied twice.
             let out = Reducer.reduce(state, understanding.ops, now: now, source: call.transcript, utterance: "held-\(call.heldID)")
+            trace.update(tid) { r in
+                r.rejections += out.rejected.values.map(TraceLog.code)
+                r.dates = TraceLog.dates(understanding.ops, questions: out.questions, now: now, resolver: dates)
+            }
+            if !out.applied.isEmpty, !out.replayed { lastPlacedTrace = (tid, date) }
             if out.replayed {
                 // Already placed before (an offline retry): nothing changes, the words leave the queue.
                 queue.remove(call.heldID)
@@ -657,6 +731,7 @@ public struct Session: Sendable {
             return effects + startNextCall()
 
         case .failure(let f):
+            trace.update(tid) { $0.error = TraceLog.code(f) }
             switch f.policy {
             case .hold:
                 // Stay in the queue; the next try comes with `.appeared` or `.retryHeld`.
