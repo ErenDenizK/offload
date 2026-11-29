@@ -31,14 +31,18 @@ struct Lyric {
 struct Caught: TextAttribute {}
 
 /// "Aydınlık zemin": a ground with round ends behind the caught runs, in em of the lyric size (Tokens.Highlight).
-struct HighlightRenderer: TextRenderer {
+struct HighlightRenderer: TextRenderer, Animatable {
     let ground: Color
     let size: CGFloat
+    /// The ground grows across each caught run from its start (prototype --kil-p 0 → 1, on `stack`).
+    var grow: Double = 1
+    var animatableData: Double { get { grow } set { grow = newValue } }
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
         let H = Tokens.Highlight.self
         for line in layout {
-            for run in line where run[Caught.self] != nil {
-                let r = run.typographicBounds.rect.insetBy(dx: -H.padXEm * size, dy: H.bodyInsetEm * size / 2)
+            for run in line where run[Caught.self] != nil && grow > 0 {
+                var r = run.typographicBounds.rect.insetBy(dx: -H.padXEm * size, dy: H.bodyInsetEm * size / 2)
+                r.size.width = max(r.height, r.width * grow)
                 ctx.fill(Path(roundedRect: r, cornerRadius: H.radiusEm * size * 2, style: .continuous), with: .color(ground))
             }
             for run in line { ctx.draw(run) }
@@ -60,6 +64,8 @@ struct StageLook: View {
     /// The stage bot's centre in global space, for the travelling bot to fly to and from.
     var onBotCenter: (CGPoint) -> Void = { _ in }
     @State private var breathe = false
+    /// The caught grounds' growth: 0 → 1 on `stack` whenever the current line's caught runs change.
+    @State private var grow: Double = 1
     @State private var hintIn = false
     @State private var blockHeight: CGFloat = 0
     /// The current line's top inside the block (the bot drops to it, not to the block's end).
@@ -107,9 +113,14 @@ struct StageLook: View {
                     if let editor { editor }
                     else if let c = model.current {
                         // Words arrive as he says them: each new part fades in (the text interpolates on `quick`).
-                        lyric(c, line: St.lyricCurrent, distance: 0)
+                        lyric(c, line: St.lyricCurrent, distance: 0, grow: grow)
                             .contentTransition(.interpolate)
                             .animation(Anim.spring(Tokens.Motion.quick), value: c.text)
+                            .onChange(of: c.caught.count, initial: true) { old, new in
+                                guard new > 0, old != new || grow == 1 else { return }
+                                grow = 0
+                                withAnimation(Anim.spring(Tokens.Motion.stack)) { grow = 1 }
+                            }
                     }
                 }
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("stageBlock")).minY }) { currentTop = $0 }
@@ -183,7 +194,7 @@ struct StageLook: View {
         .animation(Anim.spring(Tokens.Motion.settle), value: model.heard.count)
     }
 
-    private func lyric(_ l: Lyric, line: Tokens.Stage.Line, distance: Int) -> some View {
+    private func lyric(_ l: Lyric, line: Tokens.Stage.Line, distance: Int, grow: Double = 1) -> some View {
         let caught = distance == 0 ? Tokens.Stage.caughtNewest : Tokens.Stage.caughtEarlier
         var t = Text(verbatim: "")
         var cursor = l.text.startIndex
@@ -198,7 +209,7 @@ struct StageLook: View {
             .modifier(TextRoleModifier(role: line.role))
             .foregroundStyle(line.color.color)
             // The highlight ground as emitted: the prototype's apricot for every area (lead ruling).
-            .textRenderer(HighlightRenderer(ground: Tokens.Derive.highlightGround(Tokens.Palette.accent).color, size: line.role.size))
+            .textRenderer(HighlightRenderer(ground: Tokens.Derive.highlightGround(Tokens.Palette.accent).color, size: line.role.size, grow: grow))
             .shadow(color: l.caught.isEmpty ? .clear : (shadow?.color.color ?? .clear), radius: (shadow?.blur ?? 0) / 2,
                     x: shadow?.x ?? 0, y: shadow?.y ?? 0)
             .opacity(l.opacity ?? Tokens.Stage.lyricOpacity(distance: distance))
@@ -254,9 +265,7 @@ enum StageLayout {
     /// The stage's first line: the listen hint's measured y as a share of the frame (the goldens: bot, hint, first
     /// line and the heard list all start there).
     static let lyricTop: CGFloat = (Tokens.Surfaces.stageListenHint.origin?.y ?? 0) / Tokens.Layout.frame.height
-    /// TEMP (prototype stageX / lineMid, not tokens yet; asked): the stage bot's scale and its line-mid drop.
-    static let botScale: CGFloat = 0.8
-    /// TEMP (measured on golden stage.ask: text at 97, menu at 75; asked): the stage menu's text inset.
-    static let askTextInset: CGFloat = 22
-    static let lineMid: CGFloat = Tokens.Stage.lyricCurrent.role.size * 0.6
+    static let botScale: CGFloat = Tokens.Stage.Bot.scale
+    static let askTextInset: CGFloat = Tokens.Stage.askTextInset
+    static let lineMid: CGFloat = Tokens.Stage.Bot.lineMid
 }

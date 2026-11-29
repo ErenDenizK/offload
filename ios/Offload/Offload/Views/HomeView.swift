@@ -17,9 +17,11 @@ struct HomeView: View {
 
     /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
     @State private var showingHeard = false
-    /// TEMP: the pop's close (popClose) is done by then.
-    static let nodDelay: Double = 0.45
-    static let heardHold: Double = Session.placingSeconds / 2   // TEMP share of the placing time (prototype heard → placed)
+    /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
+    /// as the pop leaves.
+    static let nodDelay: Double = 0
+    /// The heard rows hold before the stage closes (Tokens.Stage.Hold).
+    static func heardHold(rows: Int) -> Double { Tokens.Stage.Hold.heardHold + Tokens.Stage.Hold.heardHoldPerRow * Double(rows) }
 
     private var stageOpen: Bool {
         switch model.session.phase {
@@ -94,7 +96,8 @@ struct HomeView: View {
             guard isPlacing else { return }
             showingHeard = true
             Feedback.shared.play(.land)
-            Task { try? await Task.sleep(for: .seconds(Self.heardHold)); showingHeard = false; BotCue.nod(after: Self.nodDelay) }
+            let rows: Int = { if case .placing(let p) = model.session.phase { return p.added.count + p.changed.count } else { return 0 } }()
+            Task { try? await Task.sleep(for: .seconds(Self.heardHold(rows: rows))); showingHeard = false; BotCue.nod(after: Self.nodDelay) }
         }
         .onChange(of: stageOpen) {
             guard !reduceMotion else { atStage = stageOpen; return }

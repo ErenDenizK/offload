@@ -53,7 +53,7 @@ struct WorkView: View {
             }
             .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
             .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
-            .background(Plate(surface: back, area: a).matchedGeometryEffect(id: "back", in: morph))
+            .background(backPlate(back, a))
     }
 
     static var labelRow: CGFloat { Tokens.Surfaces.workOpenLabels.size[1].pt + Tokens.Surfaces.workOpenLabels.gap }
@@ -101,7 +101,16 @@ struct WorkView: View {
         }
         .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Plate(surface: back, area: a).matchedGeometryEffect(id: "back", in: morph))
+        .background(backPlate(back, a))
+    }
+
+    /// The backing in either form: the corners morph on `stack` (MorphPlate), the frame moves by matched geometry.
+    private func backPlate(_ surface: Surface, _ a: RGBA) -> some View {
+        let S = Tokens.Surfaces.self
+        let closed = S.workBack.corners ?? Corners(0, 0, 0, 0), opened = S.workOpenBack.corners ?? closed
+        return MorphPlate(surface: surface, area: a, from: closed, to: opened, progress: open ? 1 : 0)
+            .animation(Anim.spring(Tokens.Motion.stack), value: open)
+            .matchedGeometryEffect(id: "back", in: morph)
     }
 }
 

@@ -11,6 +11,8 @@ struct StageView: View {
     var onBotCenter: (CGPoint) -> Void = { _ in }
     @FocusState private var fieldFocused: Bool
     @State private var draft = ""
+    /// The last words heard (the placing phase carries only the caught spans; the transcript is these).
+    @State private var lastWords = ""
     /// The height left above the keyboard (the stage itself ignores the keyboard).
     @State private var available: CGFloat = 0
 
@@ -28,6 +30,7 @@ struct StageView: View {
         .onChange(of: model.typing, initial: true) { fieldFocused = model.typing }
         .onChange(of: phaseWords, initial: true) {
             // While he types, the field is the source; the stream only echoes it back.
+            if !phaseWords.isEmpty { lastWords = phaseWords }
             if case .listening = model.session.phase, model.typing { return }
             draft = phaseWords
         }
@@ -92,13 +95,26 @@ struct StageView: View {
             let heard = (p.added + p.changed).compactMap { id in things.first { $0.id == id } }.map { t in
                 (area: Tokens.AreaKey(t.area), title: t.title, place: Words.detail(Home.detail(t, now: now), now: now))
             }
-            m = StageModel(phase: .heard, botLine: line, heard: heard)
+            // The answer is in: the caught spans light in the transcript (ground grows), the rest steps back.
+            let said = lastWords.isEmpty ? draft : lastWords
+            m = StageModel(phase: .heard, current: Lyric(text: said, caught: Self.ranges(of: p.caught, in: said)), botLine: line, heard: heard)
         case .idle:
             m = StageModel(phase: .heard)
         }
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }
         else if let p = model.speechProblem { m.note = Words.speech(p) }
         return m
+    }
+
+    /// Each span found in the transcript (case-insensitive, in order, not overlapping); a span not found is skipped.
+    static func ranges(of spans: [String], in text: String) -> [Range<String.Index>] {
+        var out: [Range<String.Index>] = [], from = text.startIndex
+        for span in spans where !span.isEmpty {
+            let r = text.range(of: span, options: [.caseInsensitive, .diacriticInsensitive], range: from..<text.endIndex)
+                ?? text.range(of: span, options: [.caseInsensitive, .diacriticInsensitive])
+            if let r, !out.contains(where: { $0.overlaps(r) }) { out.append(r); if r.upperBound > from { from = r.upperBound } }
+        }
+        return out
     }
 
     /// The typed line, in the current line's place and type.

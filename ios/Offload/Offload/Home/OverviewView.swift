@@ -22,8 +22,7 @@ struct OverviewView: View {
                         .foregroundStyle(S.overviewDayname.text!.resolve(Tokens.Palette.fg).color)
                 }
                 ForEach(days, id: \.key) { day, its in
-                    // .o-due-dayhead margin-bottom 6 + .o-due-row margin-top 4 (TEMP: not tokens yet, asked).
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Tokens.Sheet.dayheadToRow) {
                         HStack(spacing: S.overviewDayhead.gap) {
                             LeafView(area: its[0].area, weekday: its[0].weekday, day: its[0].dayNumber)
                             Text(verbatim: day == today ? String(localized: "day.today") : Words.weekdayLong(day))
@@ -49,12 +48,13 @@ struct OverviewView: View {
         }
     }
 
-    /// TEMP (measured on goldens overview and past: the card's top at 78 pt; not a token yet, asked).
-    static let sheetTop: CGFloat = 78
+    /// The sheet card's top as a frame share, kept clear of the top (Tokens.Sheet).
+    static var sheetTop: CGFloat { Tokens.Sheet.top }
 
-    /// TEMP (prototype .o-pop-title: display × .8, line-height 1.15; not a TextRole token yet; asked).
-    static let title = Tokens.TextRole(size: Tokens.Text.headerSentence.size * 0.8, cssWeight: Tokens.Text.headerSentence.cssWeight,
-                                       lineHeight: Tokens.Text.headerSentence.size * 0.8 * 1.15, tracking: Tokens.Text.headerSentence.tracking)
+    /// .o-pop-title: the display size × Sheet.titleSizeShare, line height × Sheet.titleLineHeight.
+    static let title = Tokens.TextRole(size: Tokens.Text.headerSentence.size * Tokens.Sheet.titleSizeShare, cssWeight: Tokens.Text.headerSentence.cssWeight,
+                                       lineHeight: Tokens.Text.headerSentence.size * Tokens.Sheet.titleSizeShare * Tokens.Sheet.titleLineHeight,
+                                       tracking: Tokens.Text.headerSentence.tracking)
 
     private func row(_ it: StripItem) -> some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)

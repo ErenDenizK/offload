@@ -166,3 +166,23 @@ enum PlateGeometry {
 private extension Path {
     func offsetBy(dx: CGFloat, dy: CGFloat) -> Path { applying(CGAffineTransform(translationX: dx, y: dy)) }
 }
+
+/// A plate whose corners morph between two shapes on a progress the caller animates (0 = `from`, 1 = `to`): the
+/// work's backing (18 18 0 0 closed → 20 20 8 8 open) changes shape on the same spring as its frame, instead of
+/// cross-fading two plates.
+struct MorphPlate: View, @preconcurrency Animatable {
+    let surface: Surface
+    var area: RGBA = Tokens.areaColor(.okul)
+    let from: Corners
+    let to: Corners
+    var progress: Double
+    var animatableData: Double { get { progress } set { progress = newValue } }
+
+    var body: some View {
+        var s = surface
+        let p = progress, l = { (a: Double, b: Double) in a + (b - a) * p }
+        s.corners = Corners(l(from.topLeft, to.topLeft), l(from.topRight, to.topRight),
+                            l(from.bottomRight, to.bottomRight), l(from.bottomLeft, to.bottomLeft))
+        return Plate(surface: s, area: area)
+    }
+}
