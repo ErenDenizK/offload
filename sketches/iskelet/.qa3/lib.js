@@ -83,6 +83,7 @@ async function launch(o = {}) {
   L.load = async (load) => { await page.evaluate(l => window.oli.setLoad(l), load); await L.settle(1800); await page.evaluate(() => { document.querySelector('.o-home').scrollTop = 0; }); await L.settle(400); };
   // scroll the home so the element's top sits at `top` px below the phone's top
   L.place = async (sel, top) => { await page.evaluate(([s, top]) => { const e = document.querySelector('.oli ' + s), h = document.querySelector('.o-home'); if (!e) return; const hb = h.getBoundingClientRect(), b = e.getBoundingClientRect(); h.scrollTop = Math.max(0, h.scrollTop + (b.top - hb.top) - top); }, [sel, top]); await L.settle(500); };
+  L.centerOf = async sel => { const r = await L.rect(sel); return [r.x + r.w / 2, r.y + r.h / 2]; };
   L.sampleOnce = spec => page.evaluate(s => window.__P.sample(s), spec || {});
   L.table = () => page.evaluate(() => window.__P.table());
   L.dom = () => page.evaluate(() => window.__P.dom());
