@@ -17,7 +17,7 @@ struct PressTap: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(pressed && !reduceMotion ? scale : 1)
-            .animation(Tokens.Motion.animation(Tokens.Motion.press), value: pressed)
+            .animation(Anim.spring(Tokens.Motion.press), value: pressed)
             .onTapGesture(perform: action)
             .onLongPressGesture(minimumDuration: hold == nil ? .infinity : Self.holdDuration, maximumDistance: Self.slop,
                                 perform: { hold?() }) { down in

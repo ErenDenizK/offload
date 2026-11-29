@@ -47,7 +47,7 @@ struct PastView: View {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
                     ForEach(days) { g in
                         GroupView(group: g, open: open.contains(g.id), showsSign: false, onTitle: {
-                            withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) {
+                            withAnimation(Anim.spring(Tokens.Motion.stack)) {
                                 if open.contains(g.id) { open.remove(g.id) } else { open.insert(g.id) }
                             }
                         })
@@ -63,7 +63,7 @@ struct PastView: View {
                         .foregroundStyle(S.pastMore.text!.resolve(Tokens.Palette.fg).color)
                         .frame(minHeight: S.pastMore.size[2].pt)
                         .contentShape(Rectangle())
-                        .pressTap { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { weeksBack = weeksBack == 0 ? 1 : 0; open = [] } }
+                        .pressTap { withAnimation(Anim.spring(Tokens.Motion.menu)) { weeksBack = weeksBack == 0 ? 1 : 0; open = [] } }
                 }
                 .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
                 .background(Plate(surface: c))

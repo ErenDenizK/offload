@@ -69,7 +69,7 @@ struct RowView: View {
         .modifier(AnimatedHeight(height: (well ? S.done : S.row).size[1].pt, key: "[data-k=\"\(row.id)\"]"))
         .background(Plate(surface: platedWith ?? p.plate, area: a).opacity(plated ? 1 : 0))
         .scaleEffect(pressed ? Tokens.Press.scale : 1)
-        .animation(Tokens.Motion.animation(Tokens.Motion.press), value: pressed)
+        .animation(Anim.spring(Tokens.Motion.press), value: pressed)
         .accessibilityElement(children: .combine)
     }
 

@@ -12,6 +12,8 @@ struct HomeView: View {
     @State private var travelling = false
     @State private var atStage = false
     @State private var stageBot: CGPoint?
+    /// Low Power Mode holds the light still (as Reduce Motion does); the adaptive quality steps are not ported yet.
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     private var stageOpen: Bool {
         switch model.session.phase {
@@ -24,7 +26,10 @@ struct HomeView: View {
         let now = model.now
         let state = model.session.state
         ZStack {
-            LightView().ignoresSafeArea()
+            LightView(still: reduceMotion || lowPower).ignoresSafeArea()
+                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                    lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+                }
 
             // The ported home (Home/HomeScreen): fills the device; header at 35 % of the usable height.
             GeometryReader { geo in
@@ -33,7 +38,7 @@ struct HomeView: View {
                 HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
                             choose: { id, action in
                                 // The outcome re-lays the list on the settle spring (rows move, appear, leave).
-                                withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
+                                withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                             },
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
@@ -71,11 +76,11 @@ struct HomeView: View {
             // Above the blur and the stage: the one bot in flight.
             GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
         }
-        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Tokens.Motion.animation(Tokens.Motion.scene), value: stageOpen)
+        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
         .onChange(of: stageOpen) {
             guard !reduceMotion else { atStage = stageOpen; return }
             travelling = true
-            withAnimation(Tokens.Motion.animation(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
+            withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
                 atStage = stageOpen
             } completion: { travelling = false }
         }
@@ -149,7 +154,7 @@ struct BotLineView: View {
                     .foregroundStyle(s.text!.resolve(Tokens.Palette.fg).color)
                     .fixedSize(horizontal: false, vertical: true)
                 if model.session.canUndo {
-                    Button(String(localized: "bot.undo")) { withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { model.send(.undo) } }
+                    Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(Tokens.Palette.accent.color)
                 }

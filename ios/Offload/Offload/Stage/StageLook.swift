@@ -109,7 +109,7 @@ struct StageLook: View {
                         // Words arrive as he says them: each new part fades in (the text interpolates on `quick`).
                         lyric(c, line: St.lyricCurrent, distance: 0)
                             .contentTransition(.interpolate)
-                            .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: c.text)
+                            .animation(Anim.spring(Tokens.Motion.quick), value: c.text)
                     }
                 }
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("stageBlock")).minY }) { currentTop = $0 }
@@ -154,7 +154,7 @@ struct StageLook: View {
                 .pressTap(onBot)
                 .accessibilityLabel(String(localized: "stage.done"))
                 .offset(x: botOrigin.x, y: botOrigin.y)
-                .animation(Tokens.Motion.animation(Tokens.Motion.travel), value: botDrop)
+                .animation(Anim.spring(Tokens.Motion.travel), value: botDrop)
 
             if model.phase == .listen {
                 let H = St.Hint.self
@@ -174,13 +174,13 @@ struct StageLook: View {
                 .opacity(controlsOn ? 1 : 0)
                 .offset(y: controlsOn ? 0 : Tokens.Surfaces.controls.offset.height)
                 .allowsHitTesting(controlsOn)
-                .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: controlsOn)
+                .animation(Anim.spring(Tokens.Motion.quick), value: controlsOn)
                 .frame(width: size.width, height: size.height, alignment: .bottomTrailing)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .animation(Tokens.Motion.animation(Tokens.Motion.settle), value: model.earlier.count)
-        .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: model.botLine)
-        .animation(Tokens.Motion.animation(Tokens.Motion.settle), value: model.heard.count)
+        .animation(Anim.spring(Tokens.Motion.settle), value: model.earlier.count)
+        .animation(Anim.spring(Tokens.Motion.quick), value: model.botLine)
+        .animation(Anim.spring(Tokens.Motion.settle), value: model.heard.count)
     }
 
     private func lyric(_ l: Lyric, line: Tokens.Stage.Line, distance: Int) -> some View {
@@ -233,7 +233,7 @@ struct StageLook: View {
         }
         .padding(.trailing, Tokens.Space.gutter)
         .padding(.bottom, keyboard > 0 ? keyboard + Tokens.Space.gutter : -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
-        .animation(Tokens.Motion.animation(Tokens.Motion.scene), value: keyboard)
+        .animation(Anim.spring(Tokens.Motion.scene), value: keyboard)
     }
 
     private func control(_ symbol: String, lit: Bool, label: String.LocalizationValue, action: @escaping () -> Void) -> some View {
@@ -243,7 +243,7 @@ struct StageLook: View {
             .foregroundStyle((lit ? S.ctlKeyOn : S.ctl).text!.resolve(Tokens.Palette.fg).color)
             .frame(width: S.ctl.size[0].pt, height: S.ctl.size[1].pt)
             .background { ZStack { Plate(surface: S.ctl); Plate(surface: S.ctlKeyOn).opacity(lit ? 1 : 0) } }
-            .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: lit)
+            .animation(Anim.spring(Tokens.Motion.quick), value: lit)
             .pressTap(action)
             .accessibilityLabel(String(localized: label))
     }

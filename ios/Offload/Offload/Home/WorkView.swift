@@ -31,7 +31,7 @@ struct WorkView: View {
         // The label row's space comes and goes at once (the recording's first-frame step); the rest springs.
         .modifier(AnimatedHeight(height: (natural ?? S.work.size[1].pt) - (measuredOpen ? WorkView.labelRow : 0),
                                  key: "[data-k=\"pin:\(work.id)\"]", instant: measuredOpen ? WorkView.labelRow : 0))
-        .animation(Tokens.Motion.animation(Tokens.Motion.stack), value: natural)
+        .animation(Anim.spring(Tokens.Motion.stack), value: natural)
     }
 
     private func closedBack(_ a: RGBA, _ back: Surface) -> some View {

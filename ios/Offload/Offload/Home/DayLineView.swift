@@ -17,13 +17,13 @@ struct DayLineView: View {
         ZStack(alignment: .topLeading) {
             closed
                 .opacity(open ? 0 : 1)
-                .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: open)
+                .animation(Anim.spring(Tokens.Motion.quick), value: open)
             if open {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
                         row(r)
                             .transition(.opacity.combined(with: .offset(y: -CGFloat(i) * D.row)))
-                            .transaction { $0.animation = Tokens.Motion.animation(Tokens.Motion.stack).delay(Tokens.Motion.MenuStep.delay(i)) }
+                            .transaction { $0.animation = Anim.spring(Tokens.Motion.stack).delay(Tokens.Motion.MenuStep.delay(i)) }
                     }
                 }
                 .padding(.top, D.firstY)
@@ -35,7 +35,7 @@ struct DayLineView: View {
         .padding(.horizontal, Tokens.Space.gutter)
         .contentShape(Rectangle())
         .pressTap(scale: 1, onTap)
-        .animation(Tokens.Motion.animation(Tokens.Motion.stack), value: open)
+        .animation(Anim.spring(Tokens.Motion.stack), value: open)
     }
 
     // MARK: Closed

@@ -72,7 +72,7 @@ struct HomeWithPop: View {
                         Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(Tokens.Motion.animation(Tokens.Motion.popClose)) { overview = false; past = false } }
+                    .onTapGesture { withAnimation(Anim.spring(Tokens.Motion.popClose)) { overview = false; past = false } }
                     .transition(.opacity)
                     Group {
                         if past { PastView(state: state, today: data.now.day) }
@@ -120,8 +120,8 @@ struct HomeWithPop: View {
                        if let pin = pinned, !pop.isOpen, v[pin.source] != nil { pop.pin(source: pin.source, thing: pin.thing) }
                    },
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
-                   onOverview: { withAnimation(Tokens.Motion.animation(Tokens.Motion.pop)) { overview = true } },
-                   onPast: { withAnimation(Tokens.Motion.animation(Tokens.Motion.pop)) { past = true } },
+                   onOverview: { withAnimation(Anim.spring(Tokens.Motion.pop)) { overview = true } },
+                   onPast: { withAnimation(Anim.spring(Tokens.Motion.pop)) { past = true } },
                    initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
     }
 }

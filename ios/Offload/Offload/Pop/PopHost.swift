@@ -193,7 +193,7 @@ struct MenuView: View {
         let S = Tokens.Surfaces.self, R = Tokens.Radius.self, l = level
         VStack(spacing: Tokens.Gap.Menu.partToPart) {
             if let head = l.head {
-                Button { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { _ = path.popLast() } } label: {
+                Button { withAnimation(Anim.spring(Tokens.Motion.menu)) { _ = path.popLast() } } label: {
                     Text(verbatim: head).modifier(TextRoleModifier(role: Tokens.Text.menuHead))
                         .foregroundStyle(S.menuHead.text!.resolve(Tokens.Palette.fg).color)
                         .padding(.leading, S.menuHead.padding[3])
@@ -209,7 +209,7 @@ struct MenuView: View {
                 let surface = Surface(ground: S.menuPart.ground, fills: S.menuPart.fills, shadows: S.menuPart.shadows,
                                       corners: Corners(first ? R.menu : R.join, first ? R.menu : R.join, last ? R.menu : R.join, last ? R.menu : R.join))
                 Button {
-                    if !item.sub.isEmpty { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { path.append(i) } }
+                    if !item.sub.isEmpty { withAnimation(Anim.spring(Tokens.Motion.menu)) { path.append(i) } }
                     else if let tap = item.tap { tap() } else { choose(item.action) }
                 } label: {
                     Text(verbatim: item.label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
@@ -221,8 +221,8 @@ struct MenuView: View {
                 }
                 .buttonStyle(PressStyle())
                 .transition(.asymmetric(
-                    insertion: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick).delay(Tokens.Motion.MenuStep.delay(i))),
-                    removal: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick))))
+                    insertion: .opacity.animation(Anim.spring(Tokens.Motion.quick).delay(Tokens.Motion.MenuStep.delay(i))),
+                    removal: .opacity.animation(Anim.spring(Tokens.Motion.quick))))
             }
         }
         .cssFilters(S.menu.filters)
@@ -276,6 +276,6 @@ struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? Tokens.Press.scale : 1)
-            .animation(Tokens.Motion.animation(Tokens.Motion.press), value: configuration.isPressed)
+            .animation(Anim.spring(Tokens.Motion.press), value: configuration.isPressed)
     }
 }

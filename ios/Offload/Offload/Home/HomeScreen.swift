@@ -37,9 +37,9 @@ struct HomeScreen: View {
     private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
     private var workOpen: Bool { openWork ?? initialOpenWork }
     private var groupsOpen: Set<String> { openGroups ?? initialOpenGroups }
-    private func toggleWork() { withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) { openWork = !workOpen } }
+    private func toggleWork() { withAnimation(Anim.spring(Tokens.Motion.stack)) { openWork = !workOpen } }
     private func toggle(_ g: String) {
-        withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) {
+        withAnimation(Anim.spring(Tokens.Motion.stack)) {
             var s = groupsOpen; if s.contains(g) { s.remove(g) } else { s.insert(g) }; openGroups = s
         }
     }
