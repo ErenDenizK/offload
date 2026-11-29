@@ -38,6 +38,16 @@ public struct DaySummary: Hashable, Sendable {
 }
 
 public enum DayView {
+    /// The day the header speaks about. From `nightStart` (22:00) to `nightEnd` (04:00) it is the coming
+    /// day, and `isTomorrow` is true: after 22:00 that is the next calendar day; after midnight it is
+    /// the calendar day just begun, which he still thinks of as tomorrow.
+    public static func headerDay(_ now: Now, settings: DaySettings = .init()) -> (day: Day, isTomorrow: Bool) {
+        let m = now.time.minutes
+        if m >= settings.nightStart.minutes { return (now.day.adding(days: 1), true) }
+        if m < settings.nightEnd.minutes { return (now.day, true) }
+        return (now.day, false)
+    }
+
     public static func entries(_ state: OffloadState, on day: Day, settings: DaySettings = .init()) -> [DayEntry] {
         state.things.compactMap { t -> DayEntry? in
             guard t.state != .dropped, let start = t.when.start(on: day) else { return nil }

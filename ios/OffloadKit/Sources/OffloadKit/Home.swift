@@ -20,14 +20,13 @@ public enum Home {
 
     public struct HeaderLine: Hashable, Sendable {
         public var header: Header
-        /// From 22:00 the header talks about tomorrow.
+        /// From 22:00 to 04:00 the header talks about the coming day (`DayView.headerDay`).
         public var tomorrow: Bool
     }
 
     /// Rules in order: a deadline that day; two fixed entries overlapping; the weight of the day in time.
     public static func header(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> HeaderLine {
-        let night = now.time.hour >= 22
-        let day = night ? now.day.adding(days: 1) : now.day
+        let (day, night) = DayView.headerDay(now, settings: settings)
         func line(_ h: Header) -> HeaderLine { HeaderLine(header: h, tomorrow: night) }
 
         let due = Views.deadlines(state).filter { $0.deadline!.day == day && $0.kind == .thing }

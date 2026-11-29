@@ -121,6 +121,12 @@ public struct Work: Hashable, Codable, Sendable {
     public var remaining: Double { max(0, total - done) }
     public func share(on day: Day) -> Share? { shares.first { $0.day == day } }
 
+    /// What is left that no open share from `day` on holds: a plain amount the bot can talk about
+    /// ("Yetiştiğim kadar / Yeni tarih / Bırak"), never a "behind" state.
+    public func unplaced(from day: Day) -> Double {
+        max(0, remaining - shares.filter { $0.status == .open && $0.day >= day }.reduce(0) { $0 + $1.amount })
+    }
+
     /// The step a day's share is named after: the first step not covered by the days before it
     /// (what was done on closed days, what is planned on open ones).
     public func stepName(on day: Day) -> String? {
@@ -172,14 +178,20 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
 }
 
 /// Everything the app holds. Things keep their capture order.
-public struct OffloadState: Hashable, Codable, Sendable {
+public struct OffloadState: Hashable, Sendable {
+    /// The stored format's version. Bump it and add a step to `migrations` when the format changes.
+    public static let currentVersion = 1
+
     public var things: [Thing]
     /// Counter for new ids ("n1", "n2", ...), so ids are deterministic.
     public var nextNumber: Int
+    /// Utterance ids already applied, oldest first, so a retried batch is not applied twice.
+    public var appliedUtterances: [String]
 
-    public init(things: [Thing] = [], nextNumber: Int = 1) {
+    public init(things: [Thing] = [], nextNumber: Int = 1, appliedUtterances: [String] = []) {
         self.things = things
         self.nextNumber = nextNumber
+        self.appliedUtterances = appliedUtterances
     }
 
     public subscript(id: ThingID) -> Thing? {
@@ -188,6 +200,59 @@ public struct OffloadState: Hashable, Codable, Sendable {
             guard let i = things.firstIndex(where: { $0.id == id }) else { return }
             if let newValue { things[i] = newValue } else { things.remove(at: i) }
         }
+    }
+}
+
+public enum StateDecodingError: Error, Hashable, Sendable {
+    /// Written by a newer app; never guessed at, so nothing is lost by reading it wrongly.
+    case newerVersion(Int)
+    case noMigration(from: Int)
+}
+
+extension OffloadState: Codable {
+    /// Step `n` turns stored version `n` into version `n + 1`, on the raw JSON. Version 1 is the first
+    /// format (also data written before the version field existed), so there are no steps yet.
+    public typealias Migration = @Sendable (JSONValue) throws -> JSONValue
+    public static let migrations: [Int: Migration] = [:]
+
+    /// Runs the migration steps from `version` up to `target` (the hook the app runs on every load).
+    public static func migrate(_ raw: JSONValue, from version: Int, to target: Int = currentVersion,
+                               steps: [Int: Migration] = migrations) throws -> JSONValue {
+        guard version <= target else { throw StateDecodingError.newerVersion(version) }
+        var value = raw
+        for v in version..<target {
+            guard let step = steps[v] else { throw StateDecodingError.noMigration(from: v) }
+            value = try step(value)
+        }
+        return value
+    }
+
+    private enum Key: String, CodingKey { case version, things, nextNumber, appliedUtterances }
+
+    private struct Stored: Decodable {
+        var things: [Thing]
+        var nextNumber: Int
+        var appliedUtterances: [String]?
+    }
+
+    public init(from decoder: Decoder) throws {
+        let raw = try JSONValue(from: decoder)
+        var version = 1
+        if case .object(let o) = raw, case .number(let n)? = o["version"] {
+            guard n.rounded() == n, n >= 1, n < 1_000_000 else { throw StateDecodingError.newerVersion(Int.max) }
+            version = Int(n)
+        }
+        let current = try Self.migrate(raw, from: version)
+        let stored = try JSONDecoder().decode(Stored.self, from: try JSONEncoder().encode(current))
+        self.init(things: stored.things, nextNumber: stored.nextNumber, appliedUtterances: stored.appliedUtterances ?? [])
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(Self.currentVersion, forKey: .version)
+        try c.encode(things, forKey: .things)
+        try c.encode(nextNumber, forKey: .nextNumber)
+        try c.encode(appliedUtterances, forKey: .appliedUtterances)
     }
 }
 
@@ -200,14 +265,20 @@ public struct DaySettings: Hashable, Sendable {
     public var minGapMinutes: Int
     /// More than this many things on you today makes a full day (SPEC: "more than six").
     public var fullDayThings: Int
+    /// The header's night window: from `nightStart` until `nightEnd` it talks about the coming day.
+    public var nightStart: ClockTime
+    public var nightEnd: ClockTime
 
     public init(dayStart: ClockTime = ClockTime(hour: 8, minute: 0)!, dayEnd: ClockTime = ClockTime(hour: 23, minute: 0)!,
-                maxWorkHoursPerDay: Double = 6, defaultEntryMinutes: Int = 60, minGapMinutes: Int = 30, fullDayThings: Int = 6) {
+                maxWorkHoursPerDay: Double = 6, defaultEntryMinutes: Int = 60, minGapMinutes: Int = 30, fullDayThings: Int = 6,
+                nightStart: ClockTime = ClockTime(hour: 22, minute: 0)!, nightEnd: ClockTime = ClockTime(hour: 4, minute: 0)!) {
         self.dayStart = dayStart
         self.dayEnd = dayEnd
         self.maxWorkHoursPerDay = maxWorkHoursPerDay
         self.defaultEntryMinutes = defaultEntryMinutes
         self.minGapMinutes = minGapMinutes
         self.fullDayThings = fullDayThings
+        self.nightStart = nightStart
+        self.nightEnd = nightEnd
     }
 }

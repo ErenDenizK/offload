@@ -18,6 +18,19 @@ public enum OpError: Error, Hashable, Sendable {
     case workHasNoDay
     case badSay(String)
     case duplicate(String)
+    /// A day more than ten years away (or a deadline more than ten years back).
+    case dayTooFar(Day)
+}
+
+/// A date the code could not settle: the session asks one short question about this field only.
+public struct DateQuestion: Hashable, Sendable {
+    /// Index of the operation in the batch.
+    public var op: Int
+    public var field: DateField
+    public var phrase: String
+    /// Two or more readings to choose from; empty when the words are in no table and the model gave
+    /// no plausible value.
+    public var candidates: [Moment]
 }
 
 /// The inverse of one applied operation: the things as they were, and the ids it added.
@@ -36,15 +49,33 @@ public struct Outcome: Hashable, Sendable {
     public var rejected: [Int: OpError]
     public var say: String?
     public var unclear: Action?
+    public var questions: [DateQuestion] = []
+    /// True when this utterance id was already applied: nothing was changed.
+    public var replayed = false
+    /// The utterance id this outcome recorded (nil when none was given or it was a replay).
+    public var utterance: String?
 }
 
 public enum Reducer {
     /// Applies the operations of one utterance in order. Invalid ones are skipped with a typed error.
-    public static func reduce(_ state: OffloadState, _ ops: [Op], now: Now, source: String? = nil,
-                              settings: DaySettings = .init()) -> Outcome {
+    /// `utterance` makes the batch idempotent: the same id applied again changes nothing.
+    /// Date words in `Op.said` are resolved by `dates` (see `resolveDates`).
+    public static func reduce(_ state: OffloadState, _ ops: [Op], now: Now, source: String? = nil, utterance: String? = nil,
+                              dates: any DateResolver = TableDateResolver(.mixed), settings: DaySettings = .init()) -> Outcome {
         var out = Outcome(state: state, applied: [], undos: [], rejected: [:], say: nil, unclear: nil)
-        for (i, op) in ops.enumerated() {
+        if let utterance {
+            if state.appliedUtterances.contains(utterance) {
+                out.replayed = true
+                return out
+            }
+            out.state.appliedUtterances.append(utterance)
+            out.utterance = utterance
+        }
+        for (i, raw) in ops.enumerated() {
             do {
+                let (resolved, questions) = resolveDates(raw, index: i, now: now, dates: dates)
+                out.questions += questions
+                guard let op = resolved else { continue }
                 switch op.action {
                 case .say(let text):
                     guard out.say == nil else { throw OpError.duplicate("say") }
@@ -73,6 +104,8 @@ public enum Reducer {
                              settings: DaySettings = .init()) throws -> (OffloadState, Undo) {
         var s = state
         try mutate(action, &s, now: now, source: source, settings: settings)
+        // Any change can move free time (a new timed entry, a dropped class), so every work is re-planned.
+        s = settle(s, now: now, settings: settings)
         let old = Dictionary(uniqueKeysWithValues: state.things.map { ($0.id, $0) })
         let undo = Undo(before: s.things.compactMap { t in old[t.id].flatMap { $0 != t ? $0 : nil } },
                         added: s.things.map(\.id).filter { old[$0] == nil },
@@ -88,24 +121,107 @@ public enum Reducer {
         return s
     }
 
-    /// Undoes a whole utterance ("geri al").
-    public static func undo(_ outcome: Outcome) -> OffloadState {
-        outcome.undos.reversed().reduce(outcome.state) { undo($1, in: $0) }
+    /// Undoes a whole utterance ("geri al"), including its utterance id.
+    public static func undo(_ outcome: Outcome) -> OffloadState { undo(outcome, in: outcome.state) }
+
+    /// Undoes a whole utterance in a state that may have moved on since.
+    public static func undo(_ outcome: Outcome, in state: OffloadState) -> OffloadState {
+        var s = outcome.undos.reversed().reduce(state) { undo($1, in: $0) }
+        if let u = outcome.utterance, let i = s.appliedUtterances.lastIndex(of: u) { s.appliedUtterances.remove(at: i) }
+        return s
+    }
+
+    // MARK: - Date words
+
+    /// How far ahead a value the model computed may lie when the words themselves were not understood.
+    public static let plausibleDays = 366
+
+    /// Resolves the spoken date words of one op. Three outcomes per field:
+    /// - resolved by the table: the code's value replaces whatever the model computed (code does the arithmetic);
+    /// - ambiguous: a question with the candidates; the field is left out;
+    /// - not in any table: the model's absolute value if it is plausible (from today up to a year ahead),
+    ///   otherwise a question with no candidates; the field is left out.
+    /// A field left out drops only that field; the op is skipped only when it means nothing without it
+    /// (a move, a fixed entry). Returns nil for a skipped op.
+    static func resolveDates(_ op: Op, index: Int, now: Now, dates: any DateResolver) -> (Op?, [DateQuestion]) {
+        guard !op.said.isEmpty else { return (op, []) }
+        var questions: [DateQuestion] = []
+        let today = now.day
+        func plausible(_ d: Day?) -> Bool { d.map { $0 >= today && today.days(until: $0) <= plausibleDays } ?? false }
+
+        /// .some(value) when settled (value may be nil = undated); nil when a question was asked.
+        func settle<T>(_ field: DateField, given: T?, givenDay: Day?, week: (Moment) -> T?, from moment: (Moment) -> T) -> T?? {
+            guard let words = op.said[field] else { return .some(given) }
+            // A repetition is not computed by the tables: treated as words not in any table.
+            let reading = dates.resolve(words, now: now).flatMap { $0.isRepeating ? nil : $0 }
+            if let r = reading, r.isUndated { return .some(nil) }
+            if let r = reading, r.isWeek, let m = r.candidates.first {
+                if let v = week(m) { return .some(v) }
+                if let g = given, let d = givenDay, d >= m.day, d < m.day.adding(days: 7), plausible(d) { return .some(g) }
+            } else if let r = reading, r.candidates.count == 1 {
+                return .some(moment(r.candidates[0]))
+            } else if let r = reading, r.candidates.count > 1 {
+                questions.append(DateQuestion(op: index, field: field, phrase: words, candidates: r.candidates))
+                return nil
+            } else if let g = given, givenDay == nil || plausible(givenDay) {
+                return .some(g)  // not in any table: the model's value, if plausible
+            }
+            questions.append(DateQuestion(op: index, field: field, phrase: words, candidates: []))
+            return nil
+        }
+        func when(given: When) -> When?? {
+            let g: When? = given == .none ? nil : given
+            guard let v = settle(.when, given: g, givenDay: g?.day, week: { _ in nil },
+                                 from: { m in m.time.map { .time(m.day, $0) } ?? .day(m.day, part: m.part) }) else { return nil }
+            return .some(v ?? When.none)
+        }
+        func deadline(given: Deadline?) -> Deadline?? {
+            settle(.deadline, given: given, givenDay: given?.day, week: { Deadline(day: $0.day.adding(days: 6)) },
+                   from: { Deadline(day: $0.day, time: $0.time) })
+        }
+
+        var out = op
+        switch op.action {
+        case .add(var n):
+            if let w = when(given: n.when) { n.when = w! } else {
+                if n.kind == .fixed { return (nil, questions) }
+                n.when = .none
+            }
+            if let d = deadline(given: n.deadline) { n.deadline = d } else { n.deadline = nil }
+            out.action = .add(n)
+        case .edit(let id, var p):
+            if op.said[.deadline] != nil {
+                let given: Deadline? = if case .set(let d) = p.deadline { d } else { nil }
+                if let d = deadline(given: given) { p.deadline = d.map(Patch.set) ?? .clear } else { p.deadline = .unchanged }
+            }
+            out.action = .edit(id, p)
+        case .move(let id, let w):
+            guard let resolved = when(given: w) else { return (nil, questions) }
+            out.action = .move(id, resolved!)
+        default:
+            break
+        }
+        out.said = [:]
+        return (out, questions)
     }
 
     /// Re-plans every open work, nearest deadline first (for example when the app opens on a new day).
     public static func settle(_ state: OffloadState, now: Now, settings: DaySettings = .init()) -> OffloadState {
-        let works = state.things.filter { $0.state == .open && $0.work != nil && $0.deadline != nil }
-            .sorted { ($0.deadline!.day, $0.id) < ($1.deadline!.day, $1.id) }
+        // Works without a deadline come first: re-planning removes their shares, freeing the days.
+        let works = state.things.filter { $0.state == .open && $0.work != nil }
+            .sorted { ($0.deadline.map { $0.day } ?? Day(ordinal: Int.min / 4), $0.id) < ($1.deadline.map { $0.day } ?? Day(ordinal: Int.min / 4), $1.id) }
         return works.reduce(state) { replan($1.id, in: $0, now: now, settings: settings) }
     }
 
     /// Re-plans one work over the days from today (or tomorrow, once today's share is closed) to its deadline.
     public static func replan(_ id: ThingID, in state: OffloadState, now: Now, settings: DaySettings = .init()) -> OffloadState {
-        guard var t = state[id], t.state == .open, var w = t.work, let deadline = t.deadline else { return state }
+        guard var t = state[id], t.state == .open, var w = t.work else { return state }
         let today = now.day
         let start = (w.share(on: today).map { $0.status == .open } ?? true) ? today : today.adding(days: 1)
-        let window = start <= deadline.day ? (0...start.days(until: deadline.day)).map { start.adding(days: $0) } : []
+        // No deadline: nothing is planned. A far deadline is planned over the next `planningDays` only.
+        let last = t.deadline.map { min($0.day, start.adding(days: planningDays - 1)) }
+        let window = last.map { start <= $0 ? (0...start.days(until: $0)).map { start.adding(days: $0) } : [] } ?? []
+        let deadline = t.deadline
         let inWindow = { (sh: Share) in sh.status == .open && sh.day >= start }
         let others = state.things.filter { $0.id != id && $0.state == .open }.compactMap(\.work)
         var capacity: [Day: Double] = [:]
@@ -143,6 +259,13 @@ public enum Reducer {
         }
         func checkDay(_ when: When) throws {
             if let d = when.day, d < today { throw OpError.dayInPast(d) }
+            if let d = when.day, today.days(until: d) > horizonDays { throw OpError.dayTooFar(d) }
+        }
+        func checkDeadline(_ d: Deadline?) throws {
+            if let d, abs(today.days(until: d.day)) > horizonDays { throw OpError.dayTooFar(d.day) }
+        }
+        func checkMinutes(_ m: Int?) throws {
+            if let m, !(1...1440).contains(m) { throw OpError.badAmount(Double(m)) }
         }
         func finish(_ t: inout Thing, _ state: ThingState) {
             t.state = state
@@ -165,7 +288,11 @@ public enum Reducer {
                 if n.when == .none || n.when.day != nil && n.when.start(on: n.when.day!) == nil { throw OpError.notForFixedEntry("no time") }
             }
             if measured, n.when != .none { throw OpError.workHasNoDay }
-            if let h = n.hours, !isMultiple(h, of: 0.5) { throw OpError.badAmount(h) }
+            if let h = n.hours, !validHours(h) { throw OpError.badAmount(h) }
+            if n.kind != .fixed, case .weekly = n.when { throw OpError.notForFixedEntry("weekly") }
+            if n.steps.count > Limits.maxSteps { throw OpError.badAmount(Double(n.steps.count)) }
+            try checkDeadline(n.deadline)
+            try checkMinutes(n.minutes)
             var id: ThingID
             repeat {
                 id = ThingID("n\(s.nextNumber)")
@@ -187,10 +314,12 @@ public enum Reducer {
             t.note = p.note.apply(to: t.note)
             t.minutes = p.minutes.apply(to: t.minutes)
             t.deadline = p.deadline.apply(to: t.deadline)
+            try checkMinutes(t.minutes)
+            if case .set(let d) = p.deadline { try checkDeadline(d) }
             if t.kind == .fixed, t.deadline != nil { throw OpError.notForFixedEntry("deadline") }
             if let h = p.hours {
                 if t.kind == .fixed { throw OpError.notForFixedEntry("measure") }
-                guard isMultiple(h, of: 0.5) else { throw OpError.badAmount(h) }
+                guard validHours(h) else { throw OpError.badAmount(h) }
                 if t.work == nil {
                     guard t.when == .none else { throw OpError.workHasNoDay }
                     t.work = Work(unit: .hours, total: h)
@@ -219,7 +348,7 @@ public enum Reducer {
         case .closePart(let id, let amount):
             var t = try open(id)
             var w = try work(t)
-            guard amount > 0, isMultiple(amount, of: w.unit.granule) else { throw OpError.badAmount(amount) }
+            guard amount > 0, amount <= Limits.maxHours, isMultiple(amount, of: w.unit.granule) else { throw OpError.badAmount(amount) }
             if let i = w.shares.firstIndex(where: { $0.day == today }) {
                 w.shares[i].done += amount
                 w.shares[i].amount = w.shares[i].done
@@ -252,6 +381,9 @@ public enum Reducer {
         case .move(let id, let when):
             var t = try open(id)
             if t.work != nil { throw OpError.isAWork(id) }
+            if t.kind == .fixed, case .day = when { throw OpError.notForFixedEntry("no time") }
+            if t.kind == .fixed, when == .none { throw OpError.notForFixedEntry("no time") }
+            if t.kind != .fixed, case .weekly = when { throw OpError.notForFixedEntry("weekly") }
             try checkDay(when)
             t.when = when
             store(t, replan: false)
@@ -287,6 +419,13 @@ public enum Reducer {
             break
         }
     }
+
+    /// Days ahead a day or deadline may lie at all.
+    public static let horizonDays = 3660
+    /// Days a work is planned over at most (a far deadline is planned again as days pass).
+    public static let planningDays = 120
+
+    private static func validHours(_ h: Double) -> Bool { h > 0 && h <= Limits.maxHours && isMultiple(h, of: 0.5) }
 
     private static func isMultiple(_ x: Double, of g: Double) -> Bool {
         let q = x / g

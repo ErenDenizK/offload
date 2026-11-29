@@ -110,15 +110,34 @@ public enum Action: Hashable, Sendable {
     }
 }
 
+/// A date field of an operation that may come as spoken words instead of (or beside) a value.
+public enum DateField: String, Hashable, Codable, Sendable {
+    /// `day` / `time` / `part` (add, move).
+    case when
+    /// `deadline` / `deadline_time` (add, edit).
+    case deadline
+}
+
 /// An action plus the words it came from (used to draw the caught meaning).
 public struct Op: Hashable, Sendable {
     public var action: Action
     public var span: String?
+    /// Date words as said ("haftaya salı", "Friday 5 pm"), resolved by code in the reducer. When
+    /// they resolve, they win over any value the model computed.
+    public var said: [DateField: String]
 
-    public init(_ action: Action, span: String? = nil) {
+    public init(_ action: Action, span: String? = nil, said: [DateField: String] = [:]) {
         self.action = action
         self.span = span
+        self.said = said
     }
+}
+
+/// Upper bounds that keep every number the model sends inside what the planner can handle.
+public enum Limits {
+    public static let maxHours = 1000.0
+    public static let maxSteps = 50
+    public static let maxText = 500
 }
 
 public enum DecodeError: Error, Hashable, Sendable {
@@ -129,6 +148,9 @@ public enum DecodeError: Error, Hashable, Sendable {
     case wrongType(op: String, field: String, expected: String)
     case badValue(op: String, field: String, reason: String)
     case unknownOp(String)
+    case tooLarge
+    case tooDeep
+    case duplicateKey(String)
 }
 
 /// The model's answer: `{"ops":[...]}`. Ops that fail to decode are reported, the rest are kept.
@@ -140,7 +162,14 @@ public struct DecodedBatch: Hashable, Sendable {
 public enum OpDecoder {
     /// Throws only when the envelope itself is unusable (not JSON, no `ops` array, extra keys).
     public static func decode(_ data: Data) throws -> DecodedBatch {
-        guard let root = JSONValue.parse(data) else { throw DecodeError.notJSON }
+        let root: JSONValue
+        switch JSONValue.read(data) {
+        case .success(let v): root = v
+        case .failure(.tooLarge): throw DecodeError.tooLarge
+        case .failure(.tooDeep): throw DecodeError.tooDeep
+        case .failure(.duplicateKey(let k)): throw DecodeError.duplicateKey(k)
+        case .failure(.invalidUTF8), .failure(.syntax): throw DecodeError.notJSON
+        }
         guard case .object(let o) = root else { throw DecodeError.notAnObject(at: "$") }
         if let extra = o.keys.sorted().first(where: { $0 != "ops" }) { throw DecodeError.unknownField(op: "$", field: extra) }
         guard let opsValue = o["ops"] else { throw DecodeError.missingField(op: "$", field: "ops") }
@@ -157,11 +186,12 @@ public enum OpDecoder {
 // MARK: - Decoding one operation
 
 private let fieldsByOp: [String: Set<String>] = [
-    "add": ["title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes", "deadline", "deadline_time", "note", "hours", "steps"],
-    "edit": ["id", "title", "area", "group", "note", "deadline", "deadline_time", "minutes", "hours"],
+    "add": ["title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes", "deadline", "deadline_time", "note", "hours", "steps",
+            "when_said", "deadline_said"],
+    "edit": ["id", "title", "area", "group", "note", "deadline", "deadline_time", "minutes", "hours", "deadline_said"],
     "close": ["id"], "not_today": ["id"], "drop": ["id"], "restore": ["id"], "close_work": ["id"],
     "close_part": ["id", "amount"],
-    "move": ["id", "day", "time", "part"],
+    "move": ["id", "day", "time", "part", "when_said"],
     "say": ["text"],
     "unclear": ["question", "choices"],
 ]
@@ -180,6 +210,7 @@ private struct Fields {
         case .string(let s)?:
             let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
             if t.isEmpty { throw DecodeError.badValue(op: op, field: k, reason: "empty") }
+            if t.count > Limits.maxText { throw DecodeError.badValue(op: op, field: k, reason: "too long") }
             return t
         case let v?: throw DecodeError.wrongType(op: op, field: k, expected: "string, got \(v.typeName)")
         }
@@ -190,6 +221,7 @@ private struct Fields {
         case nil: if required { throw DecodeError.missingField(op: op, field: k) }; return nil
         case .number(let n)?:
             guard n.isFinite, n > 0 else { throw DecodeError.badValue(op: op, field: k, reason: "must be > 0") }
+            guard n <= Limits.maxHours * 60 else { throw DecodeError.badValue(op: op, field: k, reason: "too large") }
             return n
         case let v?: throw DecodeError.wrongType(op: op, field: k, expected: "number, got \(v.typeName)")
         }
@@ -210,6 +242,7 @@ private struct Fields {
     func hours() throws -> Double? {
         guard let h = try number("hours") else { return nil }
         guard (h * 2).rounded() == h * 2 else { throw DecodeError.badValue(op: op, field: "hours", reason: "half hours only") }
+        guard h <= Limits.maxHours else { throw DecodeError.badValue(op: op, field: "hours", reason: "too large") }
         return h
     }
 
@@ -223,10 +256,11 @@ private struct Fields {
         switch o[k] {
         case nil: return []
         case .array(let a)?:
+            if a.count > Limits.maxSteps { throw DecodeError.badValue(op: op, field: k, reason: "too many") }
             return try a.map {
                 guard case .string(let s) = $0 else { throw DecodeError.wrongType(op: op, field: k, expected: "array of strings") }
                 let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
-                if t.isEmpty { throw DecodeError.badValue(op: op, field: k, reason: "empty item") }
+                if t.isEmpty || t.count > Limits.maxText { throw DecodeError.badValue(op: op, field: k, reason: "empty or too long item") }
                 return t
             }
         case let v?: throw DecodeError.wrongType(op: op, field: k, expected: "array, got \(v.typeName)")
@@ -269,6 +303,11 @@ extension Op {
         if op != "say", case .string(let s)? = o["span"] { span = s; o["span"] = nil }
         if let extra = o.keys.sorted().first(where: { !allowed.contains($0) }) { throw DecodeError.unknownField(op: op, field: extra) }
         let f = Fields(op: op, o: o)
+        var said: [DateField: String] = [:]
+        for field in [DateField.when, .deadline] {
+            let k = field.rawValue + "_said"
+            if f.has(k), !f.isNull(k) { said[field] = try f.string(k) }
+        }
         // A null is only meaningful in `edit` (it clears a field).
         if op != "edit", let k = o.keys.sorted().first(where: { o[$0] == .null }) {
             throw DecodeError.wrongType(op: op, field: k, expected: "a value, not null")
@@ -279,7 +318,7 @@ extension Op {
         case "add":
             let kind = try f.parsed("kind", Kind.init(rawValue:)) ?? .thing
             let when = try f.when()
-            if kind == .fixed, !hasTime(when) {
+            if kind == .fixed, !hasTime(when), said[.when] == nil {
                 throw DecodeError.badValue(op: op, field: "time", reason: "a fixed entry needs a time")
             }
             if isWeekly(when), kind != .fixed { throw DecodeError.badValue(op: op, field: "weekly", reason: "only fixed entries repeat") }
@@ -309,7 +348,7 @@ extension Op {
         case "close_part": action = .closePart(try f.id(), amount: try f.number("amount", required: true)!)
         case "move":
             let id = try f.id()
-            _ = try f.day("day", required: true)
+            _ = try f.day("day", required: said[.when] == nil)
             action = .move(id, try f.when())
         case "say": action = .say(try f.string("text", required: true)!)
         default: // unclear
@@ -319,7 +358,7 @@ extension Op {
             }
             action = .unclear(question: try f.string("question"), choices: choices)
         }
-        self.init(action, span: span)
+        self.init(action, span: span, said: said)
     }
 }
 
@@ -380,6 +419,7 @@ extension Op {
         case .close, .notToday, .drop, .restore, .closeWork: break
         }
         put("span", span)
+        for (field, words) in said { put(field.rawValue + "_said", words) }
         return .object(o)
     }
 }

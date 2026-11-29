@@ -89,7 +89,7 @@ public struct Session: Sendable {
     /// The bot's one line.
     public private(set) var line: BotLine?
     public private(set) var inFlight: Call?
-    private var lastUndo: [Undo]?
+    private var lastUndo: Outcome?
     /// The held transcript the stage is waiting for.
     private var stageHeldID: Int?
     private var token = 0
@@ -158,8 +158,8 @@ public struct Session: Sendable {
             return []
 
         case .undo:
-            guard let undos = lastUndo else { return [] }
-            state = undos.reversed().reduce(state) { Reducer.undo($1, in: $0) }
+            guard let last = lastUndo else { return [] }
+            state = Reducer.undo(last, in: state)
             lastUndo = nil
             line = .undone
             if case .placing = phase { phase = .idle }
@@ -170,7 +170,7 @@ public struct Session: Sendable {
             let out = Reducer.reduce(state, [Op(action)], now: now)
             guard !out.applied.isEmpty else { return [] }
             state = out.state
-            lastUndo = out.undos
+            lastUndo = out
             line = .placed(PlacedSummary(out.applied))
             return [.persist]
 
@@ -224,7 +224,8 @@ public struct Session: Sendable {
         switch result.outcome {
         case .success(let understanding):
             // Applied against the state as it is now, not as it was when the call left.
-            let out = Reducer.reduce(state, understanding.ops, now: now, source: call.transcript)
+            // The held id makes the batch idempotent: a retried answer is never applied twice.
+            let out = Reducer.reduce(state, understanding.ops, now: now, source: call.transcript, utterance: "held-\(call.heldID)")
             if out.applied.isEmpty, case .unclear(let q, let choices)? = out.unclear {
                 if onStage {
                     queue.remove(call.heldID)
@@ -237,7 +238,7 @@ public struct Session: Sendable {
             } else {
                 queue.remove(call.heldID)
                 state = out.state
-                if !out.applied.isEmpty { lastUndo = out.undos }
+                if !out.applied.isEmpty { lastUndo = out }
                 line = out.say.map(BotLine.said) ?? .placed(PlacedSummary(out.applied))
                 if onStage {
                     let before = Set(call.state.things.map(\.id))

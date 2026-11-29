@@ -42,7 +42,7 @@
                   "type" : "array"
                 },
                 "day" : {
-                  "description" : "add, move (required). The day it is done or happens; not a deadline.",
+                  "description" : "add, move (required unless when_said). The day it is done or happens; not a deadline.",
                   "format" : "date",
                   "type" : "string"
                 },
@@ -53,6 +53,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "deadline_said" : {
+                  "description" : "add, edit. The deadline words exactly as said (cumaya kadar, by Friday). Same rule as when_said.",
+                  "type" : "string"
                 },
                 "deadline_time" : {
                   "description" : "add, edit; only together with deadline.",
@@ -164,6 +168,10 @@
                     "sat",
                     "sun"
                   ],
+                  "type" : "string"
+                },
+                "when_said" : {
+                  "description" : "add, move. The date and time words exactly as said (haftaya salı, Friday 5 pm, akşam 7'de). Code resolves them and its result wins; also send day/time if you computed them, they are used only when the words are in no table.",
                   "type" : "string"
                 }
               },

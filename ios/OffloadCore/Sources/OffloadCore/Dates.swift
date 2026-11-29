@@ -1,0 +1,392 @@
+import Foundation
+
+/// One possible reading of a spoken time.
+public struct Moment: Hashable, Comparable, Sendable, CustomStringConvertible {
+    public var day: Day
+    public var time: ClockTime?
+    public var part: PartOfDay?
+
+    public init(_ day: Day, time: ClockTime? = nil, part: PartOfDay? = nil) {
+        self.day = day
+        self.time = time
+        self.part = part
+    }
+
+    public static func < (a: Moment, b: Moment) -> Bool {
+        (a.day, a.time?.minutes ?? -1) < (b.day, b.time?.minutes ?? -1)
+    }
+
+    public var description: String {
+        [day.iso, time?.hhmm, part?.rawValue].compactMap { $0 }.joined(separator: " ")
+    }
+}
+
+/// The result of reading the time words in a phrase. More than one candidate means the words
+/// are ambiguous; the caller asks instead of guessing.
+public struct DateReading: Hashable, Sendable {
+    /// "...'e kadar", "by", "deadline": the moment is a deadline, not a day to do it.
+    public var isDeadline: Bool
+    /// "bir ara", "someday": said to have no date.
+    public var isUndated: Bool
+    /// "haftaya", "next week": the one candidate is the Monday of that week.
+    public var isWeek: Bool = false
+    /// "her salı", "every Tuesday": a repetition. The candidates are only the next occurrence.
+    public var isRepeating: Bool = false
+    public var candidates: [Moment]
+    public var isAmbiguous: Bool { candidates.count > 1 }
+}
+
+public enum DateLanguage: String, CaseIterable, Codable, Sendable {
+    case turkish = "tr", english = "en", mixed
+}
+
+/// Reads date and time words in one language against an injected `Now`. The model never does
+/// calendar math; it may only copy from `promptTable`.
+public protocol DateResolver: Sendable {
+    var language: DateLanguage { get }
+    func resolve(_ text: String, now: Now) -> DateReading?
+    func promptTable(now: Now, days: Int) -> [String]
+}
+
+/// The one resolver: generic code over a language's `DateWords` table.
+public struct TableDateResolver: DateResolver {
+    public let language: DateLanguage
+    let words: DateWords
+
+    public init(_ language: DateLanguage) {
+        self.language = language
+        switch language {
+        case .turkish: words = .turkish
+        case .english: words = .english
+        case .mixed: words = .mixed
+        }
+    }
+
+    public func resolve(_ text: String, now: Now) -> DateReading? {
+        var r = Reader(tokens: Self.tokenize(text), now: now, w: words)
+        return r.read()
+    }
+
+    public func promptTable(now: Now, days: Int = 14) -> [String] {
+        (0..<max(0, days)).map { i in
+            let d = now.day.adding(days: i)
+            let label = i < words.labels.count ? " (\(words.labels[i]))" : ""
+            return "\(d.iso) \(words.weekdayNames[d.weekday.index]) \(d.day) \(words.monthNames[d.month - 1])\(label)"
+        }
+    }
+
+    /// Lowercase (Turkish I/İ kept apart), Turkish letters to ASCII, apostrophes unified.
+    static func fold(_ s: String) -> String {
+        let lowered = s.replacingOccurrences(of: "İ", with: "i").replacingOccurrences(of: "I", with: "ı").lowercased()
+        let map: [Character: Character] = ["ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u", "’": "'", "‘": "'"]
+        return String(lowered.map { map[$0] ?? $0 })
+    }
+
+    static func tokenize(_ text: String) -> [String] {
+        let cleaned = fold(text).map { c -> Character in ",;!?\"()[]{}".contains(c) ? " " : c }
+        return String(cleaned).split(whereSeparator: \.isWhitespace).map { t in
+            var s = String(t)
+            while s.hasSuffix(".") { s.removeLast() }
+            return s
+        }.filter { !$0.isEmpty }
+    }
+}
+
+/// Kept for callers that only speak Turkish.
+public enum TurkishDates {
+    public static func resolve(_ text: String, now: Now) -> DateReading? { TableDateResolver(.turkish).resolve(text, now: now) }
+    public static func promptTable(now: Now, days: Int = 14) -> [String] { TableDateResolver(.turkish).promptTable(now: now, days: days) }
+}
+
+// MARK: - The reader
+
+private typealias W = DateWords.W
+
+/// The suffix left after a word, if the token is that word ("salıya" → "ya"); nil if not.
+private func rest(_ token: String, _ w: W) -> String? {
+    let base = token.split(separator: "'", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? token
+    let full = token.replacingOccurrences(of: "'", with: "")
+    if base == w.stem { return String(full.dropFirst(w.stem.count)) }
+    if full.hasPrefix(w.stem), full.count - w.stem.count <= w.suffix { return String(full.dropFirst(w.stem.count)) }
+    return nil
+}
+
+private func first<T>(_ token: String?, _ table: [(W, T)]) -> T? {
+    guard let token else { return nil }
+    return table.first { rest(token, $0.0) != nil }?.1
+}
+
+private func any(_ token: String?, _ table: [W]) -> Bool {
+    guard let token else { return false }
+    return table.contains { rest(token, $0) != nil }
+}
+
+private struct Reader {
+    let tokens: [String]
+    let now: Now
+    let w: DateWords
+    var i = 0
+    var days: [Day]?
+    var weekend = false
+    var week = false
+    var part: PartOfDay?
+    var exact: ClockTime?
+    var hour: Int?
+    var minute = 0
+    var pm: Bool?
+    var deadline = false
+    var undated = false
+    var repeating = false
+
+    init(tokens: [String], now: Now, w: DateWords) {
+        self.tokens = tokens
+        self.now = now
+        self.w = w
+    }
+
+    var today: Day { now.day }
+    func at(_ k: Int) -> String? { k >= 0 && k < tokens.count ? tokens[k] : nil }
+
+    /// Matches a phrase starting at `k`; returns the number of tokens it takes.
+    func phrase(_ p: [W], at k: Int) -> Int? {
+        for (j, word) in p.enumerated() {
+            guard let t = at(k + j), rest(t, word) != nil else { return nil }
+        }
+        return p.count
+    }
+
+    func phrase(_ list: [[W]], at k: Int) -> Int? { list.lazy.compactMap { phrase($0, at: k) }.first }
+
+    func matched<T>(_ list: [([W], T)], at k: Int) -> (Int, T)? {
+        for (p, v) in list { if let n = phrase(p, at: k) { return (n, v) } }
+        return nil
+    }
+
+    /// A leading number, in digits or words, and what follows it ("10'da" → (10, "da"), "dörtte" → (4, "te")).
+    func number(_ token: String?) -> (Int, String)? {
+        guard let token else { return nil }
+        let digits = token.prefix { $0.isASCII && $0.isNumber }
+        if !digits.isEmpty, digits.count <= 4, let n = Int(digits) {
+            return (n, String(token.dropFirst(digits.count)).replacingOccurrences(of: "'", with: ""))
+        }
+        for (word, n) in w.numbers { if let r = rest(token, word) { return (n, r) } }
+        return nil
+    }
+
+    func meridiem(_ token: String?) -> Bool? { first(token, w.meridiem.map { ($0.0, $0.pm) }) }
+    func isMeridiemSuffix(_ s: String) -> Bool? { w.meridiem.first { $0.0.stem == s }?.pm }
+
+    /// Next occurrence of a weekday; today's own name is ambiguous (today or a week later).
+    func next(_ d: Weekday, includeToday: Bool) -> [Day] {
+        let delta = (d.index - today.weekday.index + 7) % 7
+        if delta == 0 { return includeToday ? [today, today.adding(days: 7)] : [today.adding(days: 7)] }
+        return [today.adding(days: delta)]
+    }
+
+    /// "haftaya salı", "next Tuesday": next calendar week's, or a week after the coming one. Both when they differ.
+    func nextWeek(_ d: Weekday) -> [Day] {
+        let calendarWeek = today.weekStart.adding(days: 7 + d.index)
+        let comingPlusWeek = next(d, includeToday: false).last!.adding(days: 7)
+        return Array(Set([calendarWeek, comingPlusWeek])).sorted()
+    }
+
+    func weekendDays(next: Bool) -> [Day] {
+        let sat = today.weekStart.adding(days: 5 + (next ? 7 : 0))
+        let ds = [sat, sat.adding(days: 1)].filter { $0 >= today }
+        return ds.isEmpty ? weekendDays(next: true) : ds
+    }
+
+    func dayOfMonth(_ n: Int) -> Day? {
+        var y = today.year, m = today.month
+        for _ in 0..<13 {
+            if let d = Day(year: y, month: m, day: n), d >= today { return d }
+            m += 1
+            if m > 12 { m = 1; y += 1 }
+        }
+        return nil
+    }
+
+    func date(month m: Int, day n: Int) -> Day? {
+        guard let d = Day(year: today.year, month: m, day: n) else { return Day(year: today.year + 1, month: m, day: n) }
+        return d >= today ? d : Day(year: today.year + 1, month: m, day: n) ?? d
+    }
+
+    /// A later day replaces an earlier one ("cuma değil perşembe").
+    mutating func setDays(_ d: [Day], weekend: Bool = false, week: Bool = false) {
+        days = d
+        self.weekend = weekend
+        self.week = week
+    }
+
+    mutating func setHour(_ h: Int) {
+        hour = h
+        minute = 0
+        if any(at(i), w.halfWords) { i += 1; minute = 30 }
+        if let m = meridiem(at(i)) { i += 1; pm = m }
+        if let t = at(i), w.hourSuffixes.contains(t.replacingOccurrences(of: "'", with: "")) { i += 1 }
+    }
+
+    enum Marker { case next, coming, this }
+
+    /// Weekday, weekend or week after a marker word ("haftaya salı", "this weekend", "next week").
+    mutating func afterMarker(_ k: Int, _ marker: Marker) -> Bool {
+        let nextWeekend = marker == .next
+        if let d = first(at(k), w.weekdays) {
+            i = k + 1
+            switch marker {
+            case .next: setDays(nextWeek(d))
+            case .coming: setDays(next(d, includeToday: false))
+            case .this: setDays([next(d, includeToday: true)[0]])
+            }
+            return true
+        }
+        if let n = phrase(w.weekendPhrases, at: k) { i = k + n; setDays(weekendDays(next: nextWeekend), weekend: true); return true }
+        if any(at(k), w.weekendWords) { i = k + 1; setDays(weekendDays(next: nextWeekend), weekend: true); return true }
+        if marker != .coming, any(at(k), w.weekWords) {
+            i = k + 1
+            setDays([today.weekStart.adding(days: marker == .next ? 7 : 0)], week: true)
+            return true
+        }
+        return false
+    }
+
+    mutating func read() -> DateReading? {
+        let nextMonday = today.weekStart.adding(days: 7)
+        while i < tokens.count {
+            let t = tokens[i]
+            let k = i
+            i += 1
+            if any(t, w.deadlineWords) { deadline = true; continue }
+            if any(t, w.repeatWords) { repeating = true; continue }
+            if let n = phrase(w.undatedPhrases, at: k) { i = k + n; undated = true; continue }
+            if let m = matched(w.exactPhrases, at: k) { i = k + m.0; exact = m.1; part = nil; continue }
+            if let m = matched(w.partPhrases, at: k) { i = k + m.0; part = m.1; continue }
+            if let m = matched(w.offsetPhrases, at: k) { i = k + m.0; setDays([today.adding(days: m.1)]); continue }
+            if let n = phrase(w.weekendPhrases, at: k) { i = k + n; setDays(weekendDays(next: false), weekend: true); continue }
+            if let alone = first(t, w.nextMarkers.map { ($0.0, $0.alone) }) {
+                if afterMarker(k + 1, .next) { continue }
+                if let o = first(at(k + 1), w.dayOffsets.map { ($0.0, $0.1) }), o == 0 { i = k + 2; setDays([today.adding(days: 7)]); continue }
+                if alone { setDays([nextMonday], week: true) }
+                continue
+            }
+            if any(t, w.comingMarkers), afterMarker(k + 1, .coming) { continue }
+            if any(t, w.thisMarkers) {
+                if afterMarker(k + 1, .this) { continue }
+                if let p = first(at(k + 1), w.parts) { i = k + 2; setDays([today]); part = p; continue }
+            }
+            if any(t, w.dayOfMonthMarkers), let n = number(at(k + 1))?.0, let d = dayOfMonth(n) { i = k + 2; setDays([d]); continue }
+            if any(t, w.inWords), let n = number(at(k + 1))?.0 ?? (any(at(k + 1), w.articles) ? 1 : nil),
+               let u = first(at(k + 2), w.units) {
+                i = k + 3; setDays([today.adding(days: n * u)]); continue
+            }
+            if let o = w.dayOffsets.first(where: { rest(t, $0.0) != nil }) {
+                setDays([today.adding(days: o.1)])
+                if let p = o.2 { part = p }
+                continue
+            }
+            if let d = first(t, w.weekdays) { setDays(next(d, includeToday: true)); continue }
+            if any(t, w.weekendWords) { setDays(weekendDays(next: false), weekend: true); continue }
+            if let p = first(t, w.parts) { part = p; continue }
+            if let m = first(t, w.months), let x = number(at(k + 1)), x.1.isEmpty || w.ordinalSuffixes.contains(x.1), let d = date(month: m, day: x.0) {
+                i = k + 2; setDays([d]); continue
+            }
+            if let d = Day(iso: t) { setDays([d]); continue }
+            if clock(t) { continue }
+            if any(t, w.hourMarkers), let x = number(at(k + 1)), x.0 <= 23,
+               x.1.isEmpty || w.hourSuffixes.contains(x.1) || isMeridiemSuffix(x.1) != nil {
+                i = k + 2
+                setHour(x.0)
+                if let m = isMeridiemSuffix(x.1) { pm = m }
+                continue
+            }
+            guard let num = number(t) else { continue }
+            var (n, r) = num
+            // "on bir", "yirmi üç", "twenty one": tens and a unit.
+            if n % 10 == 0, n >= 10, r.isEmpty, let u = number(at(k + 1)), (1...9).contains(u.0) { i = k + 2; n += u.0; r = u.1 }
+            if r.isEmpty, let u = first(at(i), w.units), any(at(i + 1), w.laterWords) { i += 2; setDays([today.adding(days: n * u)]); continue }
+            if r.isEmpty || w.ordinalSuffixes.contains(r), let m = first(at(i), w.months), let d = date(month: m, day: n) { i += 1; setDays([d]); continue }
+            if w.ordinalSuffixes.contains(r), any(at(i), w.linkWords), let m = first(at(i + 1), w.months), let d = date(month: m, day: n) {
+                i += 2; setDays([d]); continue  // "3rd of December"
+            }
+            if w.ordinalSuffixes.contains(r), let d = dayOfMonth(n) { setDays([d]); continue }
+            guard n <= 23 else { continue }
+            if let m = isMeridiemSuffix(r) { setHour(n); pm = m; continue }
+            let suffixed = w.hourSuffixes.contains(r)
+            let followed = meridiem(at(i)) != nil || any(at(i), w.halfWords) || at(i).map { w.hourSuffixes.contains($0.replacingOccurrences(of: "'", with: "")) } ?? false
+            let afterPart = r.isEmpty && first(at(k - 1), w.parts) != nil  // "akşam 5"
+            if suffixed || (r.isEmpty && (followed || afterPart)) { setHour(n); continue }
+        }
+        return compose()
+    }
+
+    /// "23:59", "17.30", "19:00'da", "5:30pm". A two-digit hour is read as 24-hour time.
+    mutating func clock(_ token: String) -> Bool {
+        var core = token.split(separator: "'").first.map(String.init) ?? token
+        var mer: Bool?
+        for (m, isPM) in w.meridiem where core.hasSuffix(m.stem) && core.count > m.stem.count {
+            core = String(core.dropLast(m.stem.count)); mer = isPM; break
+        }
+        let p = core.split(omittingEmptySubsequences: false, whereSeparator: { $0 == ":" || $0 == "." })
+        guard p.count == 2, (1...2).contains(p[0].count), p[1].count == 2, p.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+              let h = Int(p[0]), let m = Int(p[1]), h <= 23, m <= 59 else { return false }
+        if mer == nil, let next = meridiem(at(i)) { i += 1; mer = next }
+        if p[0].count == 2 && mer == nil || h >= 13 { exact = ClockTime(hour: h, minute: m) } else { hour = h; minute = m; pm = mer }
+        return true
+    }
+
+    /// The clock times the spoken hour can mean.
+    func times() -> [ClockTime] {
+        if let exact { return [exact] }
+        guard let h = hour else { return [] }
+        let hours: [Int]
+        if let pm {
+            hours = [pm ? (h < 12 ? h + 12 : h) : (h == 12 ? 0 : h)]
+        } else {
+            switch part {
+            case .morning?: hours = [h == 12 ? 0 : h]
+            case .noon?: hours = [h <= 3 ? h + 12 : h]
+            case .afternoon?, .evening?: hours = [h < 12 ? h + 12 : h]
+            case .night?: hours = [(8...11).contains(h) ? h + 12 : h == 12 ? 0 : h]
+            case nil: hours = h >= 12 || h == 0 ? [h] : h <= 6 ? [h + 12] : [h, h + 12]
+            }
+        }
+        return hours.compactMap { ClockTime(hour: $0 % 24, minute: minute) }
+    }
+
+    static func partEnd(_ p: PartOfDay) -> Int {
+        switch p {
+        case .morning: return 12 * 60
+        case .noon: return 14 * 60
+        case .afternoon: return 17 * 60
+        case .evening: return 22 * 60
+        case .night: return 24 * 60
+        }
+    }
+
+    func compose() -> DateReading? {
+        guard var r = composeOnce() else { return nil }
+        r.isRepeating = repeating
+        return r
+    }
+
+    func composeOnce() -> DateReading? {
+        if week, let d = days?.first { return DateReading(isDeadline: deadline, isUndated: false, isWeek: true, candidates: [Moment(d)]) }
+        let times = times()
+        var moments: [Moment]
+        if let days, !days.isEmpty {
+            let ds = weekend && deadline ? [days.last!] : days  // "hafta sonuna kadar", "by the weekend" = by Sunday
+            moments = ds.flatMap { d in times.isEmpty ? [Moment(d, part: part)] : times.map { Moment(d, time: $0) } }
+            let upcoming = moments.filter { !($0.day == today && ($0.time.map { $0.minutes < now.time.minutes } ?? false)) }
+            if !upcoming.isEmpty { moments = upcoming }
+        } else if !times.isEmpty {
+            moments = times.map { Moment($0.minutes > now.time.minutes ? today : today.adding(days: 1), time: $0) }
+        } else if let part {
+            moments = [Moment(Self.partEnd(part) > now.time.minutes ? today : today.adding(days: 1), part: part)]
+        } else if undated {
+            return DateReading(isDeadline: false, isUndated: true, candidates: [])
+        } else {
+            return nil
+        }
+        return DateReading(isDeadline: deadline, isUndated: false, candidates: Array(Set(moments)).sorted())
+    }
+}

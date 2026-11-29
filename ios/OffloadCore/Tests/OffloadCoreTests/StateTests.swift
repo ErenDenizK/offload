@@ -1,0 +1,160 @@
+import Foundation
+import Testing
+@testable import OffloadCore
+
+// MARK: - Idempotency (an offline queue may send the same answer twice)
+
+private let batch = [Op(.add(NewThing(title: "Süt al"))), Op(.add(NewThing(title: "Proje", deadline: Deadline(day: day("2026-12-04")), hours: 10))),
+                     Op(.say("İkisini tuttum."))]
+
+@Test func replayingTheSameUtteranceChangesNothing() {
+    let first = Reducer.reduce(OffloadState(), batch, now: saturday, utterance: "held-1")
+    #expect(first.applied.count == 2 && !first.replayed)
+    let second = Reducer.reduce(first.state, batch, now: saturday, utterance: "held-1")
+    #expect(second.replayed)
+    #expect(second.state == first.state)
+    #expect(second.applied.isEmpty && second.say == nil)
+    // Even later, after the clock moved.
+    #expect(Reducer.reduce(first.state, batch, now: now("2026-11-29", "08:00"), utterance: "held-1").state == first.state)
+    // Another utterance with the same words is applied.
+    #expect(Reducer.reduce(first.state, batch, now: saturday, utterance: "held-2").state.things.count == 4)
+}
+
+@Test func undoForgetsTheUtteranceSoTheStateIsExactlyAsBefore() {
+    let s = OffloadState()
+    let out = Reducer.reduce(s, batch, now: saturday, utterance: "held-1")
+    #expect(Reducer.undo(out) == s)
+    #expect(Reducer.undo(out, in: out.state) == s)
+}
+
+@Test func appliedUtterancesSurviveStorage() throws {
+    let s = Reducer.reduce(OffloadState(), batch, now: saturday, utterance: "held-7").state
+    let back = try JSONDecoder().decode(OffloadState.self, from: try JSONEncoder().encode(s))
+    #expect(back == s)
+    #expect(Reducer.reduce(back, batch, now: saturday, utterance: "held-7").replayed)
+}
+
+// MARK: - Versioning
+
+@Test func storedStateCarriesItsVersion() throws {
+    let data = try JSONEncoder().encode(OffloadState())
+    guard case .object(let o)? = JSONValue.parse(data) else { Issue.record(); return }
+    #expect(o["version"] == .number(Double(OffloadState.currentVersion)))
+}
+
+@Test func stateWrittenBeforeTheVersionFieldStillLoads() throws {
+    let old = #"{"things":[{"id":"t1","title":"Duş","area":"home","kind":"thing","state":"open","when":{"none":{}}}],"nextNumber":4}"#
+    let s = try JSONDecoder().decode(OffloadState.self, from: Data(old.utf8))
+    #expect(s.things.map(\.title) == ["Duş"])
+    #expect(s.nextNumber == 4)
+    #expect(s.appliedUtterances.isEmpty)
+}
+
+@Test func aNewerVersionIsRefusedNotGuessed() {
+    let newer = #"{"version":2,"things":[],"nextNumber":1}"#
+    #expect(throws: StateDecodingError.newerVersion(2)) { try JSONDecoder().decode(OffloadState.self, from: Data(newer.utf8)) }
+}
+
+@Test func migrationHook() throws {
+    let raw = json(#"{"things":[],"nextNumber":3}"#)
+    #expect(try OffloadState.migrate(raw, from: 1) == raw)  // v1 → v1 is the identity
+    // A future step runs on the raw JSON; a missing step is an error, never a silent pass.
+    let rename: OffloadState.Migration = { v in
+        guard case .object(var o) = v else { return v }
+        o["nextNumber"] = o["counter"]
+        o["counter"] = nil
+        return .object(o)
+    }
+    let v1 = json(#"{"things":[],"counter":9}"#)
+    #expect(try OffloadState.migrate(v1, from: 1, to: 2, steps: [1: rename]) == json(#"{"things":[],"nextNumber":9}"#))
+    #expect(throws: StateDecodingError.noMigration(from: 1)) { try OffloadState.migrate(v1, from: 1, to: 2, steps: [:]) }
+}
+
+// MARK: - Clock edges
+
+@Test(arguments: [("21:59", "2026-11-28", false), ("22:00", "2026-11-29", true), ("23:59", "2026-11-29", true),
+                  ("00:00", "2026-11-28", true), ("03:59", "2026-11-28", true), ("04:00", "2026-11-28", false)])
+func headerNightWindow(_ t: String, _ expected: String, _ tomorrow: Bool) {
+    let h = DayView.headerDay(now("2026-11-28", t))
+    #expect(h.day == day(expected))
+    #expect(h.isTomorrow == tomorrow)
+}
+
+private func utc(_ s: String) -> Date { ISO8601DateFormatter().date(from: s)! }
+
+@Test func istanbulAroundMidnightAllYear() {
+    // Istanbul is UTC+3 all year (no DST since 2016).
+    #expect(Now(utc("2026-11-28T20:59:00Z")) == now("2026-11-28", "23:59"))
+    #expect(Now(utc("2026-11-28T21:00:00Z")) == now("2026-11-29", "00:00"))
+    #expect(Now(utc("2026-07-01T21:00:00Z")) == now("2026-07-02", "00:00"))
+    #expect(Now(utc("2026-12-31T21:00:00Z")) == now("2027-01-01", "00:00"))
+}
+
+@Test func aZoneWithDaylightSavingKeepsTheWallClockAndTheDays() {
+    var berlin = Calendar(identifier: .gregorian)
+    berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+    // Spring forward on 2026-03-29: 02:00 does not exist.
+    #expect(Now(utc("2026-03-29T00:59:00Z"), calendar: berlin) == now("2026-03-29", "01:59"))
+    #expect(Now(utc("2026-03-29T01:00:00Z"), calendar: berlin) == now("2026-03-29", "03:00"))
+    // Fall back on 2026-10-25: 02:30 happens twice, the day stays the same.
+    #expect(Now(utc("2026-10-25T00:30:00Z"), calendar: berlin) == now("2026-10-25", "02:30"))
+    #expect(Now(utc("2026-10-25T01:30:00Z"), calendar: berlin) == now("2026-10-25", "02:30"))
+    // Day arithmetic is civil, so a 23- or 25-hour day is still one day.
+    #expect(TurkishDates.resolve("yarın", now: Now(utc("2026-03-28T22:59:00Z"), calendar: berlin))?.candidates == [Moment(day("2026-03-29"))])
+    #expect(TurkishDates.resolve("yarın", now: Now(utc("2026-03-29T01:30:00Z"), calendar: berlin))?.candidates == [Moment(day("2026-03-30"))])
+    #expect(TurkishDates.resolve("öbür gün", now: Now(utc("2026-10-24T22:30:00Z"), calendar: berlin))?.candidates == [Moment(day("2026-10-27"))])
+}
+
+@Test(arguments: [
+    ("yarın", "2026-11-30", "2026-12-01"), ("yarın", "2026-12-31", "2027-01-01"), ("yarın", "2028-02-28", "2028-02-29"),
+    ("yarın", "2028-02-29", "2028-03-01"), ("yarın", "2027-02-28", "2027-03-01"), ("ayın 31'i", "2026-11-15", "2026-12-31"),
+    ("ayın 29'u", "2027-02-10", "2027-03-29"), ("ayın 29'u", "2028-02-10", "2028-02-29"), ("pazartesi", "2026-11-29", "2026-11-30"),
+    ("pazar", "2026-11-30", "2026-12-06"), ("cumartesi", "2026-11-29", "2026-12-05"), ("hafta sonu", "2026-11-29", "2026-11-29"),
+    ("31 aralık", "2026-12-31", "2026-12-31"), ("1 ocak", "2026-12-31", "2027-01-01"), ("in 3 days", "2026-12-30", "2027-01-02"),
+])
+func monthYearAndWeekEdges(_ text: String, _ today: String, _ expected: String) {
+    #expect(TableDateResolver(.mixed).resolve(text, now: now(today, "12:00"))?.candidates == [Moment(day(expected))])
+}
+
+@Test func haftayaOnASundayIsAmbiguous() {
+    #expect(TurkishDates.resolve("haftaya pazartesi", now: now("2026-11-29", "12:00"))?.candidates.map(\.day)
+        == [day("2026-11-30"), day("2026-12-07")])
+}
+
+@Test func timesAroundMidnight() {
+    #expect(TurkishDates.resolve("yarın", now: now("2026-11-28", "23:55"))?.candidates == [Moment(day("2026-11-29"))])
+    #expect(TurkishDates.resolve("bugün", now: now("2026-11-29", "00:05"))?.candidates == [Moment(day("2026-11-29"))])
+    #expect(TurkishDates.resolve("gece", now: now("2026-11-29", "00:30"))?.candidates == [Moment(day("2026-11-29"), part: .night)])
+    #expect(TurkishDates.resolve("akşam", now: now("2026-11-28", "23:00"))?.candidates == [Moment(day("2026-11-29"), part: .evening)])
+    #expect(TurkishDates.resolve("23:59", now: now("2026-11-28", "23:59"))?.candidates == [Moment(day("2026-11-29"), time: time("23:59"))])
+}
+
+@Test func civilDayMathAgreesWithFoundationOverThreeCenturies() {
+    var utcCal = Calendar(identifier: .gregorian)
+    utcCal.timeZone = TimeZone(identifier: "UTC")!
+    #expect(Day(iso: "2100-02-29") == nil && Day(iso: "2000-02-29") != nil && Day(iso: "1900-02-29") == nil)
+    var previous = Day(ordinal: -25568)
+    for o in -25567...84_000 {  // 1900 to 2199
+        let d = Day(ordinal: o)
+        #expect(d.ordinal == o)
+        #expect(d.weekday.index == (previous.weekday.index + 1) % 7)
+        if o % 211 == 0 {
+            let date = Date(timeIntervalSince1970: Double(o) * 86_400)
+            let c = utcCal.dateComponents([.year, .month, .day, .weekday], from: date)
+            #expect(c.year == d.year && c.month == d.month && c.day == d.day)
+            #expect((c.weekday! + 5) % 7 == d.weekday.index)  // Foundation: Sunday = 1
+        }
+        previous = d
+    }
+}
+
+@Test func planningNearMidnight() {
+    // At 23:30 today has no room left; the share goes to tomorrow, the deadline day.
+    let late = Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-11-29")), hours: 3)))],
+                              now: now("2026-11-28", "23:30")).state
+    #expect(late.things[0].work!.shares.map(\.day) == [day("2026-11-29")])
+    #expect(late.things[0].work!.unplaced(from: day("2026-11-28")) == 0)
+    // On the deadline day just after midnight the plan starts today.
+    let s = Reducer.settle(late, now: now("2026-11-29", "00:10"))
+    #expect(s.things[0].work!.shares.map(\.day) == [day("2026-11-29")])
+}
