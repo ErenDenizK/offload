@@ -279,7 +279,7 @@ void main() {
     if (uMix > 0.) L = mix(L, light(uV1, p, uT), uMix);
     // thinking: the waves settle and the light gathers into one broad pool (a Gaussian: no edge to trace)
     vec2 d = (p - vec2(205., 175.)) / vec2(200., 150.);
-    L = L * (1. - .55 * uThink) + vec2(.42, .1) * uThink * exp(-dot(d, d));
+    L = L * (1. - .55 * uThink) + vec2(.2, .06) * uThink * exp(-dot(d, d));
   }
   float even = .1 * mix(.15, 1., exp(-ty / .2));        // light off: the same light, spread evenly
   L = mix(vec2(even, 0.), L, uOn);
@@ -327,8 +327,8 @@ vec3 surf(float m, vec3 b, vec2 L, float slope, float n1, vec4 T, vec2 p) {
     float n2 = n1 * .5;
     vec3 b2 = b * mix(vec3(1.), vec3(1.08, .96, .94), smoothstep(.5, .8, n1) * .6);
     col = b2 + Lc * (1. - b2 * .6);
-    col *= 1. + tooth * (.04 + .6 * la);
-    col += cLight * tooth * .1 * la;
+    col *= 1. + tooth * (.04 + .3 * la);
+    col += cLight * tooth * .05 * la;
   }
   return col;
 }

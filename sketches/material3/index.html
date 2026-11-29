@@ -208,7 +208,7 @@ details.notes summary{font:600 12px var(--mono);color:#e8e5df;cursor:pointer}
 </div>
 
 <main>
-  <div class="question"><b>Tek soru</b>Üstteki ekranda gün çizgisine dokun (istersen panelde "Yavaş ×4"): çizgi dikey bir gün çizelgesine dönerken her şeyi gözünle takip edebiliyor musun, yoksa bir an bir şeyi kaybediyor musun? Sorma sebebim: üç geçişten hangisinin "aynı şey, sadece döndü" hissini verdiğine senin gözün karar verecek.</div>
+  <div class="question"><b>Tek soru</b>Yakalanan sözlerin üç hâline bak (birleşik ekranda panelden geçip "Sözleri yeniden yakala"ya bas): hangisinde sözler en çok öne çıkıyor ama bağırmıyor, A, B mi E mi? Sorma sebebim: cevabın sahnedeki her yakalama anının nasıl çizileceğini belirliyor.</div>
   <p class="lead">Sabit: Erik ve kayısı · Takvim yaprağı · Yıldız ailesi (Rafine) · Biçim = alan, adı yanında · Tik boncuğu. Arka plan düz ve durgun. Bir seçeneğe tıkla, üstteki ekrana uygulanır. ★ benim seçimim.</p>
   <section class="combo">
     <div><p class="cap">birleşik · ana ekran · gün çizgisine dokun</p><div id="c-home"></div></div>
@@ -221,6 +221,7 @@ details.notes summary{font:600 12px var(--mono);color:#e8e5df;cursor:pointer}
     <p>Yığın kümelerinde üç işaret gösteriyorum; yedi şeylik grupta da üç, sayıyı grubun adı söylüyor ("· 7"). Biçim = alan olduğu için tek alanlı bir grup (ör. Ev) aynı biçimden üç tane gösterir; çeşitlilik ancak karışık gruplarda görünür.</p>
     <p>Açılan hiçbir şeyde ok yok: gün çizgisinde de, grup satırlarında da oku kaldırdım. İskelette de kaldırılmalı.</p>
   </details>
+  <details class="notes"><summary>diğerleri (bakmana gerek yok)</summary><div id="rest"></div></details>
 </main>
 
 <script>
@@ -516,7 +517,10 @@ function mountDay(host, cfg, getT) {
   [nowL, nowN].forEach(e => parent.set(e, nowB));
   items.forEach(o => [o.time, o.name, o.det].forEach(e => parent.set(e, o.dot)));
   [endT, endN].forEach(e => parent.set(e, endM));
-  segs.forEach((q, i) => { const an = i === 0 ? nowB : items[i - 1].dot; parent.set(q.seg, an); if (q.lab) parent.set(q.lab, an); });
+  segs.forEach((q, i) => { const an = i === 0 ? nowB : items[i - 1].dot; if (q.lab) parent.set(q.lab, an); });
+  // a segment always hangs between the row above and the row below, so the rail never comes apart
+  const segEnds = new Map();
+  segs.forEach((q, i) => segEnds.set(q.seg, [i === 0 ? nowB : items[i - 1].dot, i < items.length ? items[i].dot : endM]));
   const anchorPos = new Map();
   function move(e, a, b, te, design) {
     let px, py;
@@ -535,13 +539,24 @@ function mountDay(host, cfg, getT) {
   function place(t) {
     const design = cfg.dayT;
     let maxY = 22;
-    const ordered = els.filter(e => !parent.has(e)).concat(els.filter(e => parent.has(e)));
+    const ordered = els.filter(e => !parent.has(e) && !segEnds.has(e)).concat(els.filter(e => parent.has(e)), els.filter(e => segEnds.has(e)));
     for (const e of ordered) {
       const a = H.get(e), b = V.get(e); if (!a || !b) continue;
       const r = rank.get(e) || 0, st = design === 'b' ? .05 : .09;
       const te = clamp((t - r / R * st * R * .5) / (1 - st * R * .5));
       let px, py, ang = 0, len, sc;
-      const par = parent.get(e);
+      const par = parent.get(e), ends = segEnds.get(e);
+      if (ends) {
+        const k = ease(te), [s0, s1] = ends, A0 = anchorPos.get(s0), A1 = anchorPos.get(s1);
+        const h0 = H.get(s0), v0 = V.get(s0), h1 = H.get(s1), v1 = V.get(s1);
+        const sx = A0[0] + lerp(a.x - h0.x, b.x - v0.x, k), sy = A0[1] + lerp(a.y - h0.y, b.y - v0.y, k);
+        const ex = A1[0] + lerp(a.x + a.len - h1.x, b.x - v1.x, k), ey = A1[1] + lerp(a.y - h1.y, b.y + b.len - v1.y, k);
+        const L2 = Math.max(0, Math.hypot(ex - sx, ey - sy)), an = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI;
+        e.style.width = L2.toFixed(2) + 'px';
+        e.style.transform = `translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px) rotate(${an.toFixed(2)}deg)`;
+        if (Math.max(sy, ey) + 6 > maxY) maxY = Math.max(sy, ey) + 6;
+        continue;
+      }
       if (!par) { [px, py] = move(e, a, b, te, design); anchorPos.set(e, [px, py]); }
       else {
         const pa = H.get(par), pb = V.get(par), ap = anchorPos.get(par), k = ease(te);
@@ -695,21 +710,21 @@ function tick(now) {
 
 /* ====== options ====== */
 const AXES = [
-  {key:'hl', title:'1 · Yakalanan sözler', feel:'Yazı her zaman öne çıkar; çubuk varsa yazıdan belirgin bir boşlukla ayrılır ve öne çıkan o değildir. Her satırda yuvarlak uçla kapanır, üç bitişik blok ayrı okunur, sözler yakalandıkça çizilir. Üçüncü kare Türkçe alt uzantıları (ç, ş, ğ, y, p, g) gösteriyor.', show:'stage', opts:[
+  {key:'hl', title:'1 · Yakalanan sözler', feel:'Yazı her zaman öne çıkar; çubuk varsa yazıdan belirgin bir boşlukla ayrılır ve öne çıkan o değildir. Her satırda yuvarlak uçla kapanır, üç bitişik blok ayrı okunur, sözler yakalandıkça çizilir. Üçüncü kare Türkçe alt uzantıları (ç, ş, ğ, y, p, g) gösteriyor. Tercih sıram: A, B, E.', show:'stage', opts:[
     {id:'a', name:'Aydınlık zemin', pick:true, look:'yakalanan sözler bembeyaz; çevresindeki sözler bir adım geride.', logic:'zemin rengi açık, renk bloğu ayırır, beyaz yazı öne çıkar.', when:'her zaman; çubuksuz en sade yol.', p:'Yazı en öne çıkan şey; üç blok rengiyle ayrılıyor, kesen çizgi yok.', m:'Zemin rengi açık olunca pastel blokları birbirine yakınlaşıyor (gül ve kum).'},
     {id:'b', name:'Zemin ve uzak çubuk', look:'çubuk alt uzantıların bile altında, ince ve sessiz.', logic:'zemin yazıyı taşır; çubuk yalnızca bloğun bittiği yeri söyler.', when:'satır arası geniş olduğunda; sıkı satırda çubuk bir alttaki satıra yaklaşır.', p:'A ile D arasındaki yol: çubuk var ama yazıya dokunmuyor ve bağırmıyor.', m:'Satır aralığı açılmak zorunda; iki katman, biraz daha meşgul.'},
-    {id:'c', name:'Odak', look:'yakalanmayan sözler belirgin şekilde sönüyor.', logic:'vurguyu zemin değil, çevrenin geri çekilmesi yapıyor.', when:'uzun bir cümlede birkaç şey yakalandığında.', p:'Yazı en net öne çıkıyor; zemin çok hafif, ekran sakin.', m:'Renk bloğu soluk; üç bitişik blok rengiyle zor ayrışıyor.'},
-    {id:'d', name:'İç ışık', look:'bloğun ortası hafifçe aydınlık, kenara taşmıyor.', logic:'"önemli kısım ışıyor" fikri, ama ışık zeminin içinde kalıyor.', when:'parlamayı sevdiğin, yine de net sınır istediğin zaman.', p:'Işıyan sözler fikrinin taşmayan hâli; blok sınırı net.', m:'Uzun satırlarda ortadaki ışık sözün bir kısmını öne alıyor, eşit değil.'},
-    {id:'e', name:'Uzak çubuk, zemin yok', look:'yazı beyaz, altında boşluk, sonra yumuşak bir çubuk.', logic:'renk yalnızca çubukta; yazı ile çubuk arasında açık bir nefes var.', when:'en sade ekran istendiğinde.', p:'Alt çizgi sistemini sevmiştin: bu onun yazıyı kesmeyen, uzak hâli.', m:'Bloklar yalnızca çubukla ayrılıyor; bitişik bloklar uzaktan tek çizgi gibi.'}]},
-  {key:'dayT', title:'2 · Günün çizgisi', feel:'Kapalıyken tek satır, okla değil dokununca açılır. Aynı parçalar (şimdi boncuğu, saatler, adlar, aralar) yer değiştirip dönerek dikey bir gün çizelgesine dönüşür; hiçbir şey kaybolup yerine başka bir şey gelmez. Tekrar dokun: nerede olursa oradan geri döner. Panelden hafif/dolu gün ve Yavaş ×4.', show:'day', opts:[
-    {id:'a', name:'Boncuktan sarkma', pick:true, look:'şimdi boncuğu yerinde kalıyor; çizgi onun etrafında aşağı dönüyor.', logic:'gün senin şimdinden aşağı akar; her şey sırayla ona asılır.', when:'güne "şimdiden sonra ne var" diye bakarken.', p:'Tek bir menteşe: göz boncuğa bakar, gerisi onun etrafında yerine oturur.', m:'Uzaktaki öğeler uzun bir yay çiziyor; dolu günde hareket fazla gelebilir.'},
+    {id:'e', name:'Uzak çubuk, zemin yok', look:'yazı beyaz, altında boşluk, sonra yumuşak bir çubuk.', logic:'renk yalnızca çubukta; yazı ile çubuk arasında açık bir nefes var.', when:'en sade ekran istendiğinde.', p:'Alt çizgi sistemini sevmiştin: bu onun yazıyı kesmeyen, uzak hâli.', m:'Bloklar yalnızca çubukla ayrılıyor; bitişik bloklar uzaktan tek çizgi gibi.'},
+    {hide:true, id:'c', name:'Odak', look:'yakalanmayan sözler belirgin şekilde sönüyor.', logic:'vurguyu zemin değil, çevrenin geri çekilmesi yapıyor.', when:'uzun bir cümlede birkaç şey yakalandığında.', p:'Yazı en net öne çıkıyor; zemin çok hafif, ekran sakin.', m:'Renk bloğu soluk; üç bitişik blok rengiyle zor ayrışıyor.'},
+    {hide:true, id:'d', name:'İç ışık', look:'bloğun ortası hafifçe aydınlık, kenara taşmıyor.', logic:'"önemli kısım ışıyor" fikri, ama ışık zeminin içinde kalıyor.', when:'parlamayı sevdiğin, yine de net sınır istediğin zaman.', p:'Işıyan sözler fikrinin taşmayan hâli; blok sınırı net.', m:'Uzun satırlarda ortadaki ışık sözün bir kısmını öne alıyor, eşit değil.'}]},
+  {key:'dayT', title:'2 · Günün çizgisi', feel:'Kapalıyken tek satır, okla değil dokununca açılır. Aynı parçalar (şimdi boncuğu, saatler, adlar, aralar) yer değiştirip dönerek dikey bir gün çizelgesine dönüşür; hiçbir şey kaybolup yerine başka bir şey gelmez. Tekrar dokun: nerede olursa oradan geri döner. Panelden hafif/dolu gün ve Yavaş ×4. Karar verildi: "Şimdi" yazısı yok, parlayan boncuk şimdi demek; "2 sa boş" yalnızca sığarsa çizgide; dolu günde son şeyler "+3" olarak katlanır ve açılınca yerine iner.', show:'day', opts:[
+    {id:'a', name:'Boncuktan sarkma', pick:true, big:true, look:'şimdi boncuğu yerinde kalıyor; çizgi onun etrafında aşağı dönüyor.', logic:'gün senin şimdinden aşağı akar; her şey sırayla ona asılır.', when:'güne "şimdiden sonra ne var" diye bakarken.', p:'Tek bir menteşe: göz boncuğa bakar, gerisi onun etrafında yerine oturur.', m:'Uzaktaki öğeler uzun bir yay çiziyor; dolu günde hareket fazla gelebilir.'},
     {id:'b', name:'Kurdele', look:'çizgi önce yerinde aşağı doğru açılıyor, sonra öğeler sütununa kayıyor.', logic:'bir kurdele gibi katlanan çizgi, açılınca liste olur.', when:'hareketin en sakin olmasını istediğinde.', p:'En sakin, en az dönüş; okunurluk geçiş boyunca kalıyor.', m:'İki aşamalı; ortasında kısa bir an her şey üst üste.'},
-    {id:'c', name:'Yaylı düşüş', look:'her öğe hafif bir yayla iner ve oturur; çizgi raya bükülür.', logic:'yerçekimi: gün aşağı düşer, yerine oturur.', when:'biraz canlılık ve oyun istendiğinde.', p:'En canlı ve en "kil" olan; iniş fiziksel hissettiriyor.', m:'Yay sekmesi geri dönüşte ters ve biraz tuhaf duruyor.'}]},
-  {key:'pile', title:'3 · Kapalı grubun işaret yığını', feel:'Dağınık bir üçlü: biri önde, biri hafif sağ üstte, biri sol arkada. Hiçbiri çok küçük değil, çeşitlilik görünür, derinliği saklanma değil gölge ve parlaklık veriyor. 2, 3 ve 7 şeylik gruplar.', show:'pile', opts:[
+    {hide:true, id:'c', name:'Yaylı düşüş', look:'her öğe hafif bir yayla iner ve oturur; çizgi raya bükülür.', logic:'yerçekimi: gün aşağı düşer, yerine oturur.', when:'biraz canlılık ve oyun istendiğinde.', p:'En canlı ve en "kil" olan; iniş fiziksel hissettiriyor.', m:'Yay sekmesi geri dönüşte ters ve biraz tuhaf duruyor.'}]},
+  {key:'pile', decided:true, title:'3 · Kapalı grubun işaret yığını (karar verildi)', feel:'Seçim: Dengeli üçlü. Dağınık bir üçlü: biri önde, biri hafif sağ üstte, biri sol arkada. Hiçbiri çok küçük değil, çeşitlilik görünür, derinliği saklanma değil gölge ve parlaklık veriyor. 2, 3 ve 7 şeylik gruplar.', show:'pile', opts:[
     {id:'a', name:'Dengeli üçlü', pick:true, look:'öndeki 21 piksel, arkadakiler 18 ve 17; hafif eğik.', logic:'hiyerarşi boyla ve parlaklıkla; hepsi okunur.', when:'çoğu grup için varsayılan.', p:'A\'daki okunurluk, B\'deki küme hissi; üçü de seçiliyor.', m:'Biraz düzenli; "dağınık" istediğinden az.'},
-    {id:'b', name:'Dağınık', look:'arkadakiler daha eğik (12° ve −14°), daha açık aralıklı.', logic:'elden bırakılmış gibi; "bir avuç şey".', when:'grup gevşek bir arada durduğunda (hafta sonu, bekleyenler).', p:'En canlı ve en el yapımı; çeşitlilik çok net.', m:'Eğiklik satırdaki dik düzene karşı biraz gürültülü.'},
-    {id:'c', name:'Sıkı ve sakin', look:'eğiklik az, parlaklık farkı az, birbirine yakın.', logic:'grup bir bütün; hiyerarşi yalnızca konumla.', when:'iş gibi sıkı bağlı gruplar.', p:'En sakini; küçük boyda en temiz.', m:'Hiyerarşi zayıf; üçü eşit duruyor.'},
-    {id:'d', name:'Derin', look:'öndeki büyük ve parlak; arkadakiler belirgin koyu ve gölgesi az.', logic:'derinlik ışıkla: önde olan aydınlıkta.', when:'grubun "önde" bir şeyi olduğunda.', p:'Hiyerarşi en güçlü olan; öndeki hemen okunuyor.', m:'Arkadakiler koyulaşınca renkleri karışabiliyor.'}]}
+    {hide:true, id:'b', name:'Dağınık', look:'arkadakiler daha eğik (12° ve −14°), daha açık aralıklı.', logic:'elden bırakılmış gibi; "bir avuç şey".', when:'grup gevşek bir arada durduğunda (hafta sonu, bekleyenler).', p:'En canlı ve en el yapımı; çeşitlilik çok net.', m:'Eğiklik satırdaki dik düzene karşı biraz gürültülü.'},
+    {hide:true, id:'c', name:'Sıkı ve sakin', look:'eğiklik az, parlaklık farkı az, birbirine yakın.', logic:'grup bir bütün; hiyerarşi yalnızca konumla.', when:'iş gibi sıkı bağlı gruplar.', p:'En sakini; küçük boyda en temiz.', m:'Hiyerarşi zayıf; üçü eşit duruyor.'},
+    {hide:true, id:'d', name:'Derin', look:'öndeki büyük ve parlak; arkadakiler belirgin koyu ve gölgesi az.', logic:'derinlik ışıkla: önde olan aydınlıkta.', when:'grubun "önde" bir şeyi olduğunda.', p:'Hiyerarşi en güçlü olan; öndeki hemen okunuyor.', m:'Arkadakiler koyulaşınca renkleri karışabiliyor.'}]}
 ];
 const PICK = {hl:'a', dayT:'a', pile:'a'};
 const BASE = Object.assign({dayload: 'light'}, PICK);
@@ -724,7 +739,7 @@ document.getElementById('c-home').append(cHome); document.getElementById('c-stag
 const panel = document.getElementById('panel');
 function drawPanel() {
   panel.innerHTML = '<h3>Birleşik sürüm · kur</h3>' +
-    AXES.map(ax => `<div class="ax"><span>${ax.title}</span><div class="chips">${ax.opts.map(o => `<button class="chip${o.pick ? ' pk' : ''}" data-ax="${ax.key}" data-id="${o.id}" aria-pressed="${state[ax.key] === o.id}">${o.id.toUpperCase()} ${o.name}</button>`).join('')}</div></div>`).join('') +
+    AXES.filter(ax => !ax.decided).map(ax => `<div class="ax"><span>${ax.title}</span><div class="chips">${ax.opts.filter(o => !o.hide).map(o => `<button class="chip${o.pick ? ' pk' : ''}" data-ax="${ax.key}" data-id="${o.id}" aria-pressed="${state[ax.key] === o.id}">${o.id.toUpperCase()} ${o.name}</button>`).join('')}</div></div>`).join('') +
     `<div class="ax"><span>Gün</span><div class="chips"><button class="chip" data-load="light" aria-pressed="${state.dayload === 'light'}">Hafif gün</button><button class="chip" data-load="full" aria-pressed="${state.dayload === 'full'}">Dolu gün (5 şey)</button></div></div>
      <div class="row2"><button class="tb" id="slow" aria-pressed="${SLOW > 1}">Yavaş ×4</button><button class="tb" id="rm" aria-pressed="${FORCE_REDUCED}">Azaltılmış hareket</button></div>
      <div class="row2"><button class="tb" id="recatch">Sözleri yeniden yakala</button><button class="tb" id="reset">Seçimime dön ★</button></div>
@@ -776,29 +791,42 @@ function buildCell(ax, o, s, cell) {
     add(frame('piles', get, s, {x: 0, y: 8, w: 390, h: 232}), 'gerçek boy');
   }
 }
+function makeCell(ax, o, s, grid) {
+  const cell = document.createElement('div');
+  cell.className = 'opt' + (state[ax.key] === o.id ? ' on' : ''); cell.tabIndex = 0; cell.setAttribute('role', 'button');
+  cell.dataset.ax = ax.key; cell.dataset.id = o.id; cell.style.setProperty('--cw', Math.round(390 * s) + 'px');
+  const badge = ax.decided && !o.hide ? '<span class="pick">karar verildi</span>' : o.pick ? '<span class="pick">★ seçimim</span>' : '';
+  cell.innerHTML = `<div class="lab"><b>${o.id.toUpperCase()} · ${o.name}</b>${badge}</div>`;
+  cell.insertAdjacentHTML('beforeend', readBlock(o));
+  const body = document.createElement('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+  cell.append(body);
+  buildCell(ax, o, s, body);
+  if (ax.key === 'dayT') dayCells.push({ax, o, s, body});
+  cell.insertAdjacentHTML('beforeend', `<div class="pm"><div class="p">+ ${o.p}</div><div class="m">− ${o.m}</div>${ax.decided ? '' : '<div class="use">tıkla (telefonun dışında): birleşik ekrana uygula</div>'}</div>`);
+  if (!ax.decided) {
+    cell.addEventListener('click', () => apply(ax.key, o.id));
+    cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(ax.key, o.id); } });
+  }
+  grid.append(cell);
+}
 function build() {
   axesEl.innerHTML = ''; dayCells = [];
+  const rest = document.getElementById('rest'); rest.innerHTML = '';
+  const s = cellScale(4);
   for (const ax of AXES) {
-    const n = ax.opts.length, s = cellScale(Math.max(4, n));
     const sec = document.createElement('section'); sec.className = 'axis';
     sec.innerHTML = `<h3>${ax.title}</h3><p>${ax.feel}</p>`;
-    const grid = document.createElement('div'); grid.className = 'opts';
-    for (const o of ax.opts) {
-      const cell = document.createElement('div');
-      cell.className = 'opt' + (state[ax.key] === o.id ? ' on' : ''); cell.tabIndex = 0; cell.setAttribute('role', 'button');
-      cell.dataset.ax = ax.key; cell.dataset.id = o.id; cell.style.setProperty('--cw', Math.round(390 * s) + 'px');
-      cell.innerHTML = `<div class="lab"><b>${o.id.toUpperCase()} · ${o.name}</b>${o.pick ? '<span class="pick">★ seçimim</span>' : ''}</div>`;
-      cell.insertAdjacentHTML('beforeend', readBlock(o));
-      const body = document.createElement('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:6px';
-      cell.append(body);
-      buildCell(ax, o, s, body);
-      if (ax.key === 'dayT') dayCells.push({ax, o, s, body});
-      cell.insertAdjacentHTML('beforeend', `<div class="pm"><div class="p">+ ${o.p}</div><div class="m">− ${o.m}</div><div class="use">tıkla (telefonun dışında): birleşik ekrana uygula</div></div>`);
-      cell.addEventListener('click', () => apply(ax.key, o.id));
-      cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(ax.key, o.id); } });
-      grid.append(cell);
-    }
+    const grid = document.createElement('div'); grid.className = 'opts'; grid.style.alignItems = 'flex-start';
+    for (const o of ax.opts.filter(o => !o.hide)) makeCell(ax, o, o.big ? 1 : s, grid);
     sec.append(grid); axesEl.append(sec);
+    const hidden = ax.opts.filter(o => o.hide);
+    if (hidden.length) {
+      const hs = document.createElement('section'); hs.className = 'axis';
+      hs.innerHTML = `<h3>${ax.title}</h3>`;
+      const g2 = document.createElement('div'); g2.className = 'opts';
+      for (const o of hidden) makeCell(ax, o, s, g2);
+      hs.append(g2); rest.append(hs);
+    }
   }
 }
 function rebuildDayCells() {
