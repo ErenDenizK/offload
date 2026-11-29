@@ -4,7 +4,13 @@ import OffloadCore
 /// What the model reads: a fixed system prompt (cacheable, never changes per call) and one user
 /// message with now, the date table, the compact list of current things and the transcript.
 public enum Prompt {
-    public static let system = """
+    /// The fixed part, the same bytes on every call in one language (so it can be cached).
+    public static func system(_ language: AppLanguage) -> String {
+        base + "\n\nLANGUAGE: write say, the unclear question and its choices in \(language.promptName)." +
+            (language == .turkish ? "" : " The examples above are Turkish; answer in \(language.promptName) with the same calm, plain voice.")
+    }
+
+    static let base = """
     You are the understanding step of Offload, a calm personal app. The user speaks rambling Turkish \
     (sometimes with English words) and the app holds what he said. You turn one transcript into \
     operations. The app's code checks and applies them, does all date math and splits work over days; \
@@ -52,13 +58,6 @@ public enum Prompt {
     "Duş kapandı." "Duydum."
     """
 
-    static let weekdays = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-    static let months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
-
-    /// "Cumartesi 28 Kasım 2026, 12:40"
-    public static func nowLine(_ now: Now) -> String {
-        "\(weekdays[now.day.weekday.index]) \(now.day.day) \(months[now.day.month - 1]) \(now.day.year), \(now.time.hhmm)"
-    }
 
     /// The things the model may refer to: open things, and things closed today (so "geri aç" works).
     public static func things(_ state: OffloadState, now: Now) -> [JSONValue] {
@@ -92,12 +91,13 @@ public enum Prompt {
     }
 
     /// The user message of one call.
-    public static func userMessage(transcript: String, state: OffloadState, now: Now) -> String {
-        let table = TurkishDates.promptTable(now: now).joined(separator: "\n")
+    public static func userMessage(transcript: String, state: OffloadState, now: Now, language: AppLanguage = .turkish) -> String {
+        let dates = DateTables.table(for: language)
+        let table = dates.dayTable(now).joined(separator: "\n")
         let lines = things(state, now: now).map { encodeLine($0) }
         let thingsText = lines.isEmpty ? "(yok)" : lines.joined(separator: "\n")
         return """
-        now: \(nowLine(now))
+        now: \(dates.nowLine(now))
 
         dates:
         \(table)
@@ -116,5 +116,36 @@ public enum Prompt {
         let e = JSONEncoder()
         e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return (try? e.encode(v)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+    }
+}
+
+/// The date words the model copies from. Keyed by language so English can be added; today only the
+/// Turkish table exists and every language uses it (the transcript is Turkish speech).
+public protocol DateTable: Sendable {
+    /// "Cumartesi 28 Kasım 2026, 12:40"
+    func nowLine(_ now: Now) -> String
+    /// The 14-day table, one day per line.
+    func dayTable(_ now: Now) -> [String]
+}
+
+public struct TurkishDateTable: DateTable {
+    static let weekdays = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    static let months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+    public init() {}
+
+    public func nowLine(_ now: Now) -> String {
+        "\(Self.weekdays[now.day.weekday.index]) \(now.day.day) \(Self.months[now.day.month - 1]) \(now.day.year), \(now.time.hhmm)"
+    }
+
+    public func dayTable(_ now: Now) -> [String] { TurkishDates.promptTable(now: now) }
+}
+
+public enum DateTables {
+    /// NOT YET DONE: an English table. English falls back to the Turkish one.
+    public static func table(for language: AppLanguage) -> any DateTable {
+        switch language {
+        case .turkish, .english: return TurkishDateTable()
+        }
     }
 }

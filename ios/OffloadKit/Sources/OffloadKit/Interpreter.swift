@@ -3,7 +3,7 @@ import OffloadCore
 
 /// Every way one call can fail, each with one calm state the UI shows. Nothing here is "an error"
 /// to the user: the words are either held for later or stay on the stage.
-public enum InterpretFailure: Error, Hashable, Sendable {
+public enum InterpretFailure: Error, Hashable, Codable, Sendable {
     /// No key entered yet.
     case noKey
     /// No network, or the host could not be reached.
@@ -82,8 +82,12 @@ public struct InterpreterConfig: Hashable, Sendable {
     public var maxTokens = 4096
     public var effort = "low"
     public var timeout: TimeInterval = 25
+    /// The language `say`, questions and choices come back in.
+    public var language: AppLanguage = .turkish
 
-    public init() {}
+    public init(language: AppLanguage = .turkish) {
+        self.language = language
+    }
 }
 
 /// Builds the Messages API request, sends it through an injected transport and maps every answer to
@@ -134,12 +138,12 @@ public struct Interpreter: Sendable {
             "max_tokens": .number(Double(config.maxTokens)),
             "system": .array([.object([
                 "type": .string("text"),
-                "text": .string(Prompt.system),
+                "text": .string(Prompt.system(config.language)),
                 "cache_control": .object(["type": .string("ephemeral")]),
             ])]),
             "messages": .array([.object([
                 "role": .string("user"),
-                "content": .string(Prompt.userMessage(transcript: transcript, state: state, now: now)),
+                "content": .string(Prompt.userMessage(transcript: transcript, state: state, now: now, language: config.language)),
             ])]),
             "output_config": .object([
                 "effort": .string(config.effort),
