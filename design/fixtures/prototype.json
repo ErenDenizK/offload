@@ -195,11 +195,1197 @@
    }
   }
  },
- "note": "What the prototype's own model() says (counts the Swift test checks the core against). thingsToday is the header's \"Bugün N şey sende\".",
+ "note": "What the prototype's own model() says (counts the Swift test checks the core against). thingsToday is the header's \"Bugün N şey sende\". pops: per fixture and entry key, the pop the prototype opens (menuFor: labels, ids, sub-menus; talkOf: [facts, request]); states[id].pop: the same for a golden's open pop.",
  "past": {
   "days": 10,
   "dropped": 3,
   "items": 21
+ },
+ "pops": {
+  "day_full": {
+   "bisiklet": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Arka fren ve zincir. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "bisiklet"
+   },
+   "burs": {
+    "as": "passed",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "newdate",
+      "label": "Yeni tarih",
+      "next": [
+       {
+        "id": "due:1",
+        "label": "Yarın"
+       },
+       {
+        "id": "due:2",
+        "label": "Pazartesi"
+       },
+       {
+        "id": "due:6",
+        "label": "Cuma"
+       }
+      ]
+     },
+     {
+      "id": "undated",
+      "label": "Tarihsiz kalsın"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Burs başvurusunun imzalı formu. Teslim tarihi geçti.",
+     "Yeni bir tarih koyalım mı?"
+    ],
+    "thing": "burs"
+   },
+   "calc": {
+    "as": "due",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Haftalık problem seti, on soru. Son saat 09:00.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "calc"
+   },
+   "camasir": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Bir makine çamaşır, sonra asmak. Sepet doldu, perşembe söylemiştin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "camasir"
+   },
+   "dis": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Altı aylık kontrol. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "dis"
+   },
+   "dus": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Kısa bir duş. Dün akşam “yarın duş alayım” dedin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "dus"
+   },
+   "ekran": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Telefon için ekran koruyucu.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "ekran"
+   },
+   "haftalik": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Haftaya on dakikalık bir bakış. Yarın için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "haftalik"
+   },
+   "kayit": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Bahar dönemi seçmeli dersleri. Salı için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kayit"
+   },
+   "kira": {
+    "as": "due",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Aralık kirası, ev arkadaşınla yarı yarıya. Son saat 23:59.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kira"
+   },
+   "kitap": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Kütüphaneden aldığın iki kitap. Yarın için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kitap"
+   },
+   "kulup": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Robotik kulübü formu. Pazartesi için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kulup"
+   },
+   "masa": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Çalışma masası, kâğıtlar ve bardaklar. Dün akşam “masayı toplarım” dedin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "masa"
+   },
+   "pasaport": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Randevu almak ve fotoğraf çektirmek. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "pasaport"
+   },
+   "quiz": {
+    "as": "due",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Dördüncü hafta quizi, online. Son saat 23:59.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "quiz"
+   },
+   "share:donem": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "less:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "less:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "less:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "share-not",
+      "label": "Bugün değil"
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Programlamaya giriş dersinin dönem projesi. Şimdi ile 17:00 arası boş.",
+     "Bitince kapatayım."
+    ],
+    "thing": "donem"
+   },
+   "share:fizik": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "tick:2",
+        "label": "Sonuç bölümünü yaz"
+       }
+      ]
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+     "Bitince kapatayım."
+    ],
+    "thing": "fizik"
+   },
+   "staj": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Yaz stajı için başvuru maili. Taslağı notlarında. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "staj"
+   },
+   "sticker": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Laptop için sticker.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "sticker"
+   },
+   "yedek": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Dosyaları diske almak. Pazartesi için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "yedek"
+   }
+  },
+  "day_light": {
+   "bisiklet": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Arka fren ve zincir. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "bisiklet"
+   },
+   "burs": {
+    "as": "passed",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "newdate",
+      "label": "Yeni tarih",
+      "next": [
+       {
+        "id": "due:1",
+        "label": "Yarın"
+       },
+       {
+        "id": "due:2",
+        "label": "Pazartesi"
+       },
+       {
+        "id": "due:6",
+        "label": "Cuma"
+       }
+      ]
+     },
+     {
+      "id": "undated",
+      "label": "Tarihsiz kalsın"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Burs başvurusunun imzalı formu. Teslim tarihi geçti.",
+     "Yeni bir tarih koyalım mı?"
+    ],
+    "thing": "burs"
+   },
+   "dis": {
+    "as": "wait",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Altı aylık kontrol. Tarihi yok, ben tutuyorum.",
+     "Bugün hafif; istersen öne alayım."
+    ],
+    "thing": "dis"
+   },
+   "dus": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Kısa bir duş. Dün akşam “yarın duş alayım” dedin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "dus"
+   },
+   "haftalik": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Haftaya on dakikalık bir bakış. Yarın için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "haftalik"
+   },
+   "kira": {
+    "as": "due",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Aralık kirası, ev arkadaşınla yarı yarıya. Son saat 23:59.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kira"
+   },
+   "masa": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Çalışma masası, kâğıtlar ve bardaklar. Dün akşam “masayı toplarım” dedin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "masa"
+   },
+   "pasaport": {
+    "as": "quiet",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Randevu almak ve fotoğraf çektirmek. Bugün araya sığar gibi.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "pasaport"
+   },
+   "share:donem": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "less:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "less:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "less:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "share-not",
+      "label": "Bugün değil"
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Programlamaya giriş dersinin dönem projesi. Şimdi ile 17:00 arası boş.",
+     "Bitince kapatayım."
+    ],
+    "thing": "donem"
+   },
+   "share:fizik": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "tick:2",
+        "label": "Sonuç bölümünü yaz"
+       }
+      ]
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+     "Bitince kapatayım."
+    ],
+    "thing": "fizik"
+   },
+   "staj": {
+    "as": "quiet",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Yaz stajı için başvuru maili. Taslağı notlarında. Bugün araya sığar gibi.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "staj"
+   },
+   "sticker": {
+    "as": "later",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Laptop için sticker. Yarın için tutuyorum.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "sticker"
+   }
+  }
  },
  "states": {
   "dayline.open": {
@@ -1306,6 +2492,56 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "less:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "less:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "less:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "share-not",
+      "label": "Bugün değil"
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Programlamaya giriş dersinin dönem projesi. Şimdi ile 17:00 arası boş.",
+     "Bitince kapatayım."
+    ],
+    "thing": "donem"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1384,6 +2620,60 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "quiet",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Yaz stajı için başvuru maili. Taslağı notlarında. Bugün araya sığar gibi.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "staj"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1462,6 +2752,60 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "quiet",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Yaz stajı için başvuru maili. Taslağı notlarında. Bugün araya sığar gibi.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "staj"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1540,6 +2884,56 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "less:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "less:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "less:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "share-not",
+      "label": "Bugün değil"
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Programlamaya giriş dersinin dönem projesi. Şimdi ile 17:00 arası boş.",
+     "Bitince kapatayım."
+    ],
+    "thing": "donem"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1786,6 +3180,42 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Hepsi bitti"
+     },
+     {
+      "id": "more",
+      "label": "Biraz daha yaptım…",
+      "next": [
+       {
+        "id": "more:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "more:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "more:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "reopen",
+      "label": "Geri aç"
+     }
+    ],
+    "talk": [
+     "Bugünkü kısım kapandı.",
+     "Hepsi mi bitti?"
+    ],
+    "thing": "donem"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1861,6 +3291,20 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "passed",
+    "menu": [
+     {
+      "id": "reopen",
+      "label": "Geri aç"
+     }
+    ],
+    "talk": [
+     "Kapanmıştı.",
+     "İstersen geri açarım."
+    ],
+    "thing": "burs"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -1939,6 +3383,60 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "thing",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Kısa bir duş. Dün akşam “yarın duş alayım” dedin.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "dus"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -2017,6 +3515,56 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "less:0.5",
+        "label": "Yarım saat"
+       },
+       {
+        "id": "less:1",
+        "label": "1 saat"
+       },
+       {
+        "id": "less:2",
+        "label": "2 saat"
+       }
+      ]
+     },
+     {
+      "id": "share-not",
+      "label": "Bugün değil"
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Programlamaya giriş dersinin dönem projesi. Şimdi ile 17:00 arası boş.",
+     "Bitince kapatayım."
+    ],
+    "thing": "donem"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -2095,6 +3643,76 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "share",
+    "menu": [
+     {
+      "id": "share-done",
+      "label": "Bitti"
+     },
+     {
+      "id": "less",
+      "label": "Daha az yaptım…",
+      "next": [
+       {
+        "id": "tick:2",
+        "label": "Sonuç bölümünü yaz"
+       }
+      ]
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "whole",
+      "label": "Bütün iş…",
+      "next": [
+       {
+        "id": "done",
+        "label": "Hepsi bitti"
+       },
+       {
+        "id": "drop",
+        "label": "Bırak"
+       }
+      ]
+     }
+    ],
+    "talk": [
+     "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+     "Bitince kapatayım."
+    ],
+    "thing": "fizik"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -2173,6 +3791,28 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "due",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "today",
+      "label": "Bugüne al"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Aralık kirası, ev arkadaşınla yarı yarıya. Son saat 23:59.",
+     "İstersen bugüne alayım."
+    ],
+    "thing": "kira"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -2251,6 +3891,46 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "passed",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "newdate",
+      "label": "Yeni tarih",
+      "next": [
+       {
+        "id": "due:1",
+        "label": "Yarın"
+       },
+       {
+        "id": "due:2",
+        "label": "Pazartesi"
+       },
+       {
+        "id": "due:6",
+        "label": "Cuma"
+       }
+      ]
+     },
+     {
+      "id": "undated",
+      "label": "Tarihsiz kalsın"
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Burs başvurusunun imzalı formu. Teslim tarihi geçti.",
+     "Yeni bir tarih koyalım mı?"
+    ],
+    "thing": "burs"
+   },
    "quietPicks": [
     "staj",
     "pasaport"
@@ -2329,6 +4009,60 @@
     "staj",
     "pasaport"
    ],
+   "pop": {
+    "as": "quiet",
+    "menu": [
+     {
+      "id": "done",
+      "label": "Bitti"
+     },
+     {
+      "id": "not",
+      "label": "Bugün değil",
+      "next": [
+       {
+        "id": "plan:1",
+        "label": "Yarına"
+       },
+       {
+        "id": "pick",
+        "label": "Bir gün seç",
+        "next": [
+         {
+          "id": "plan:2",
+          "label": "Pazartesi"
+         },
+         {
+          "id": "plan:3",
+          "label": "Salı"
+         },
+         {
+          "id": "plan:4",
+          "label": "Çarşamba"
+         },
+         {
+          "id": "plan:5",
+          "label": "Perşembe"
+         }
+        ]
+       },
+       {
+        "id": "later",
+        "label": "Sonra"
+       }
+      ]
+     },
+     {
+      "id": "drop",
+      "label": "Bırak"
+     }
+    ],
+    "talk": [
+     "Yaz stajı için başvuru maili. Taslağı notlarında. Bugün araya sığar gibi.",
+     "Yaptıysan kapatayım."
+    ],
+    "thing": "staj"
+   },
    "quietPicks": [
     "staj",
     "pasaport"

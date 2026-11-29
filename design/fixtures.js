@@ -26,8 +26,13 @@ const DATA_SRC = cut('  const esc = ', '  /* ===================================
 const method = name => { const m = CORE.match(new RegExp('\\n\\s*' + name + '\\(([^)]*)\\) \\{([^\\n]*)\\n')); if (!m) throw new Error('no ' + name); return `function ${name}(S, ${m[1]}) {${m[2].replace(/;?\s*render\(\);\s*return api;\s*\}\s*,?\s*$/, '; }')}`; };
 const CLOSE_SRC = (CORE.match(/\n(\s*function closeShare\(t\) \{[\s\S]*?\n\s*\})\n/) || [])[1];
 if (!CLOSE_SRC) throw new Error('no closeShare');
+// the pop's words and menus (core.js "the pop"): what the bot says about an entry and the choices it offers
+const FIRST_FREE = (CORE.match(/\n(\s*const firstFree = [^\n]*)\n/) || [])[1];
+const TALK_MENU = cut('    function talkOf(e) {', '    // the bot\'s line: words arrive');
+if (!FIRST_FREE) throw new Error('no firstFree');
 const P = vm.runInNewContext(`(function () { const OLI = {}; const window = {OLI}; const matchMedia = () => ({matches: false});\n${DATA_SRC}\n${CLOSE_SRC}\n${method('_deadlines')}\n${method('_add')}\n
-  return {things, shapeOf, model, PAST, NOW, TODAY_LABEL, NEW, num, cap, AREAS, AREA_OF, isUndated, closeShare, _deadlines, _add, DAYS}; })()`, {JSON, Math, Object, Array, String, Number, Map, Set}, {filename: 'prototype core.js (data + model)'});
+  const popOf = shape => { const S = {shape};\n${FIRST_FREE}\n${TALK_MENU}\n return {talkOf, menuFor}; };
+  return {things, shapeOf, model, PAST, NOW, TODAY_LABEL, NEW, num, cap, AREAS, AREA_OF, isUndated, closeShare, _deadlines, _add, DAYS, popOf}; })()`, {JSON, Math, Object, Array, String, Number, Map, Set}, {filename: 'prototype core.js (data + model)'});
 
 /* ---------- 2. the clock ---------- */
 const [, DATE, CLOCK] = manifest.clock.match(/(\d{4}-\d{2}-\d{2}) (\d\d:\d\d)/);
@@ -122,6 +127,21 @@ function says(list, shape) {
     fixedPerDay: Object.fromEntries(Object.entries(shape).map(([d, es]) => [day(+d), es.length]))};
 }
 
+// the pop of every entry the home shows (rows, shares, strip dues, later days, waiting), as the prototype opens it: its
+// menu (labels and ids, sub-menus nested) and its words [facts, request]. A pinned work with a share today opens the share.
+const menuTree = items => items.map(it => Object.assign({id: it.id, label: it.label}, it.next ? {next: menuTree(it.next)} : {}));
+const popEntry = (m, key, list) => {
+  let e = m.byKey.get(key);
+  if (key.startsWith('dl:')) { const id = key.slice(3), t = list.find(x => x.id === id); const home = [...m.byKey.values()].find(x => x.t && x.t.id === id && x.type === 'thing' && x.as !== 'due'); if (t) e = home || {type: 'thing', key, t, as: 'due'}; }
+  return e && e.type === 'pin' && e.share ? e.share : e;
+};
+const popSays = (e, shape) => { const {talkOf, menuFor} = P.popOf(shape); return {thing: e.t.id, as: e.as, menu: menuTree(menuFor(e)), talk: talkOf(e)}; };
+function pops(list, shape) {
+  const m = P.model(list, shape), out = {};
+  for (const [key, e] of m.byKey) if ((e.type === 'thing' || e.type === 'pin') && !(e.type === 'pin' && e.share)) out[key] = popSays(e, shape);
+  return out;
+}
+
 /* ---------- 5. manifest states → ops + view state ---------- */
 const FIXTURE = {light: 'day_light', packed: 'day_full'};
 // the driver calls in a steps function, in order: A.name(args), with the args' parentheses and quotes balanced
@@ -171,7 +191,7 @@ function stateSpec(id) {
   return {spec: clean({fixture: FIXTURE[load], ops, view: {scene: data.state.scene, pop: data.pop, popTarget: popTarget || undefined, menuPath: menuPath.length ? menuPath : undefined,
       openGroups: data.openGroups, openWork: data.openWork, dayOpen: data.dayOpen, stripPos: data.dlPos, scroll: data.scroll, scrollTo: scrollTo.length ? scrollTo : undefined,
       stagePhase: data.state.phase, bot: data.state.bot, busy: data.state.busy, turn: data.state.turn, quality: 2},
-    note: manifest.states[id].note || undefined, approx: approx || undefined}), says: says(list, shape)};
+    note: manifest.states[id].note || undefined, approx: approx || undefined}), says: Object.assign(says(list, shape), popTarget && data.pop === 'thing' ? {pop: popSays(popEntry(P.model(list, shape), popTarget, list), shape)} : {})};
 }
 
 /* ---------- 6. display-only strings (what the core does not hold) ---------- */
@@ -197,9 +217,10 @@ put('states.json', {note: 'Per manifest id: the fixture, the OffloadCore ops (op
   states});
 put('display.json', {note: 'What the prototype shows that OffloadCore does not hold, per thing id (light / packed): the bot\'s words (why, when, line), "since", the day pick of an undated thing, a deadline written as a word, the pinned flag, per-step done flags, the legacy colour. Gallery data, not localised.',
   light: display('light'), packed: display('packed')});
-put('prototype.json', {note: 'What the prototype\'s own model() says (counts the Swift test checks the core against). thingsToday is the header\'s "Bugün N şey sende".',
+put('prototype.json', {note: 'What the prototype\'s own model() says (counts the Swift test checks the core against). thingsToday is the header\'s "Bugün N şey sende". pops: per fixture and entry key, the pop the prototype opens (menuFor: labels, ids, sub-menus; talkOf: [facts, request]); states[id].pop: the same for a golden\'s open pop.',
   past: {days: P.PAST.reduce((n, w) => n + w.days.length, 0), items: P.PAST.reduce((n, w) => n + w.days.reduce((k, d) => k + d.items.length, 0), 0), dropped: P.PAST.reduce((n, w) => n + w.days.reduce((k, d) => k + d.items.filter(x => x[2]).length, 0), 0)},
-  fixtures: {day_light: says(P.things('light'), lightShape), day_full: says(P.things('packed'), P.shapeOf('packed')), day_empty: says([], lightShape)}, states: statesSays});
+  fixtures: {day_light: says(P.things('light'), lightShape), day_full: says(P.things('packed'), P.shapeOf('packed')), day_empty: says([], lightShape)}, states: statesSays,
+  pops: {day_light: pops(P.things('light'), lightShape), day_full: pops(P.things('packed'), P.shapeOf('packed'))}});
 
 fs.mkdirSync(OUT, {recursive: true});
 const stale = [];
