@@ -443,3 +443,20 @@ bookkeeping. Serial when they write the same files (the skeleton has
 one writer) or when one needs the other's verdict or Eren's answer.
 Ceiling stays four Opus at once. Do not parallelize variants of the
 same question: that produced breadth without finish.
+
+### When to run a skeleton pass (analysis 2026-11-29, asked in message 26)
+Data (docs/runs.csv): skeleton work ≈ 4.3 M of ≈ 9.8 M tokens.
+Paid off: the first build and pass 1 (structure, motion runtime); pass 5
+(decided parts joined: only there did he see header height, work size
+and flicker); 6b and 7 (root causes found by probes and QA).
+Wasted: four themes (≈ 1.2 M; one survived as a base); pass 6a mostly
+(bead day line, highlight switch, raised header: all undone in 6b) and
+part of 5 (surface 6): every case was a taste choice he had not seen.
+Rules:
+1. A pass only integrates what he has already chosen in a study, or fixes
+   measured bugs. Never explores a look.
+2. One pass per batch of decisions, not per item; then one QA sweep on a
+   frozen snapshot and one fix pass. No pass while his answer on that
+   piece is pending.
+3. Each pass ends with the full probe run and a "Technical state" line.
+4. Same long-lived maker; briefs cite quality_gate.md and exemplars.md.

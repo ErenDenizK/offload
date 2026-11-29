@@ -819,3 +819,11 @@ Verbatim: "pop-up'lar üzerine hiç taslak ve konsept çalışmadan ekledik o y�
 | T25-01 | Pops went in with no sketch or concept work; that caused the problem; before we always went skeleton and concept first | Decided | work_system rule "sample first"; pop study |
 | T25-02 | What was done about the bot | Answered | chat 11-29; DL §40 |
 | T25-03 | Feed agents the rules together with past successful examples | Built | docs/exemplars.md; in every brief |
+
+## T26 — typed message 26 (2026-11-29)
+Verbatim: "pop-up çalışmasını beğendim A olabilir bence, iskelet turları neye yaradı gerçekten verimli mi, ne zaman yapmak lazım onları da analizle"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T26-01 | Liked the pop study; A | Decided | DL §41; core pass 8 |
+| T26-02 | What did the skeleton passes achieve, are they efficient, when should they be done: analyse | Answered | chat 11-29; work_system "When to run a skeleton pass" |

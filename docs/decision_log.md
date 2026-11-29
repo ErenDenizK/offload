@@ -774,3 +774,6 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Day line:** the bead-and-string drawing is rejected as cheap; the vertical form should assemble from flying pieces, not swing as one rope. Collapsed form goes back to the plain sentence line.
 - **Work:** the open form must be small again.
 - **Week-ahead look** returns to the bottom of home.
+
+## §41 — Pops: design A (2026-11-29)
+Eren liked the pop study and chose A ("Bot söyler: bir cümle, sonra seçenekler"): the touched row comes forward, the bot says the facts once, then the choices. To fix while bringing it in: a simple thing barely grows (opening must still feel like opening); the bot must not cross the choices while travelling; the leaf's day label is a third type size.
