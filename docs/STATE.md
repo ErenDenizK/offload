@@ -39,14 +39,15 @@ Takvim, Mercek). No agent is running.
 READ `docs/eren/POOL.md` FIRST for what Eren wants now (22 topics,
 merged through dictation 16; its last section lists ten questions and
 the stale ledger rows). Dictation 16 is archived (ledger D16, DL §35).
-Running: deadlines round 2 (`sketches/objects/deadlines2/`, maker
-a6064d68ef31c12fe) and group + work round 2
-(`sketches/objects/work_group2/`, maker a3f25452d58e9add9). New study
-page format: question on top; "Neye bak / Mantık / Ne zaman" on each
-card. Eren still owes reviews of material round 2
-(https://claude.ai/artifact/LZ5cp3c5uH3rYcbBLt1byK) and the light study
-(https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a). The artifact
-webhook limit (10) is reached: new artifacts are not watched.
+Dictation 17 archived (ledger D17, DL §36): light chosen and tuned,
+marks settled. Published, waiting for his review: deadlines round 2
+(https://claude.ai/artifact/98BgSM4C5VCQKyKUH14gc7), group + work round 2
+(https://claude.ai/artifact/2GEybTWmgVF49bVZc2BBc6).
+Running: material round 3 (`sketches/material3/`, maker
+a10aac2fe6e6484ba: highlight, day line morph, pile) and light round 2
+(`sketches/light2/`, maker a7bba3d499f95822a: tuned light + texture and
+material colour). POOL.md is current through dictation 16 only; rebuild
+it after the next dictation. The artifact webhook limit (10) is reached.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
 has not understood them yet; explain with a picture).

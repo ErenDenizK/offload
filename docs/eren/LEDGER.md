@@ -621,3 +621,25 @@ DS = deadlines study (`sketches/objects/deadlines/`), WG = group/work study (`sk
 | D16-28 | Principle: we prototype for every situation, take the strongest of each, and design one system that adapts to all; he gives likes and dislikes, not single picks | Decided | DL §35; WS |
 | D16-29 | He never reads the Notes view; use it better; in drafts bring forward, with colour or highlight, what is to be judged, the logic, the reason, and in which situation this UI is used | In progress | R2 briefs; WS "Study page format" |
 | D16-30 | Prototyping pace is very good; he is happy | Noted | - |
+
+### D17 review of the light study and material round 2 (2026-11-29)
+
+LS = `sketches/light/`, M2 = `sketches/material2/`, M3 = `sketches/material3/` (round 3), LS2 = `sketches/light2/`.
+
+| id | item | status | trace |
+|---|---|---|---|
+| D17-01 | Light study: liked very much; feels understood | Decided | DL §36 |
+| D17-02 | Likes that the background texture is plain; something could still be done inside the texture | In progress | LS2 |
+| D17-03 | His light: A (Hafif kabarma) turned up, which is nearly F (Dip ışığı); tune: swell and speed +0.10 to 0.15, scale 0.95 | Decided | DL §36; LS2 defaults |
+| D17-04 | Work a bit on textures and materials, on colour | In progress | LS2 |
+| D17-05 | Highlight: dislikes drawn underline (C), glowing words (E), half-height pen (F) | Decided | DL §36 |
+| D17-06 | All underlines sit too close and cut the text; need a gap between text and bar; so D is disliked as it is | In progress | M3 highlight |
+| D17-07 | Zemin ve ışık (A) is at a good point but does not highlight the text enough; calm clay strip (B) liked but dropped | In progress | M3 highlight |
+| D17-08 | Go between A and D: the TEXT must come forward (brighter text, lighter ground, or other means: lead's call); the bar must not cut text and must not dominate; text first, always | In progress | M3 highlight; EYE |
+| D17-09 | Day line: sun path and dial were unnecessary; what he wants was clear | Noted | WS (do not over-vary a settled idea) |
+| D17-10 | Day line: the collapsed default should be A or B (find the better way; is "Şimdi" / "2 sa boş" the right text, removed, or an icon? lead's call) | In progress | M3 day line |
+| D17-11 | Day line: no chevron on things that open; on tap it becomes, with a beautiful animation, a vertical day schedule with detail; both forms must feel like one UI; transition method is the lead's | In progress | M3 day line; EYE |
+| D17-12 | Marks: B Rafine liked (clean, small parts more readable); flat clay not good | Decided | DL §36 |
+| D17-13 | Meaning: B (shape = area, the area's name written beside it) is the simplest and right for now; A not good; D icon tiles dropped; C still a control | Decided | DL §36 |
+| D17-14 | Share closed: the tick bead (B) is the most readable and sweetest; engraved tick and arrow look cheap; coloured trace unreadable | Decided | DL §36 |
+| D17-15 | Pile on a closed group: likes none; fan worst, then D, then B; A most readable; wants a cluster like B but not too small, loosely scattered with hierarchy: one in front, one up-right, one back-left; variety must not be hidden | In progress | M3 pile |

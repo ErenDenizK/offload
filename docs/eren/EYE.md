@@ -63,6 +63,12 @@ when he contradicts a line, change the line and note the date.
   (2026-11-29)
 - Plain without soul is rejected (Minimal). Warm tones lift; monotone
   and colourless does not. Not every mark the same blob. (2026-11-29)
+- In a highlight the text comes forward, never the mark; a bar keeps
+  a gap from the text and does not cut it. (2026-11-29)
+- No chevron or arrow on things that open; they open on tap and change
+  form in one natural motion. (2026-11-29)
+- Variety inside a group must stay visible, with hierarchy, not hidden
+  behind one item. (2026-11-29)
 - Components need substance and detail; hair-thin, detail-less parts read
   as unfinished.
 

@@ -692,3 +692,24 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Study pages (Eren):** he does not read a Notes view. Each option
   must show on its face what to judge, its logic, and when it is used.
 - **Open:** a system for hourly or recurring things (OPEN_FOR_EREN 18).
+
+### 36. Light chosen; marks settled; highlight and day line narrowed (2026-11-29, dictation 17)
+
+- **Decided (Eren):** the background light is the gentle-swell family
+  (A turned up, equal to F "Dip ışığı"), tuned: swell and speed about
+  1.12, scale 0.95. The plain texture is right; colour and material in
+  the texture may be explored.
+- **Decided (Eren):** marks = the refined Yıldız family. A shape means
+  the thing's area and the area's name is written beside it. "Today's
+  share closed" = the small cream tick bead.
+- **Highlight (Eren):** the text must come forward, always; a bar may
+  exist only with a gap from the text and must not dominate. Dropped:
+  drawn underline as it was, glowing words, half-height pen, clay strip.
+- **Day line (Eren):** collapsed form is the sentence line (A or B). No
+  chevron on things that open. A tap turns it, in one beautiful motion,
+  into a vertical day schedule with detail; both forms are one UI.
+- **Pile on a closed group (Eren):** a loose cluster of three with
+  hierarchy (one in front, one up-right, one back-left), none too small,
+  variety visible.
+- **Method (lead, from his remark):** when what he wants is clear, do
+  not pad a round with unrelated variants.
