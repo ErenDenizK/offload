@@ -29,6 +29,13 @@ final class AppModel {
     }
 
     private let store: SnapshotStore?
+    #if DEBUG
+    /// A sample day from design/fixtures, kept in its own file (never mixed with his data) with its own clock.
+    private(set) var sample: SampleDay?
+    private var sampleStore: SnapshotStore?
+    /// Sample clock − real clock while a sample is loaded: the fixture's "now", moving on in real time.
+    private var clockOffset: TimeInterval = 0
+    #endif
     private let interpreter: Interpreter
     /// The tool loop for questions and plans (same transport and models config as the fast path).
     private let assistant: Assistant
@@ -56,14 +63,34 @@ final class AppModel {
             Task { @MainActor in self?.send(.retryHeld) }
         }
         session.assistantPricing = config.models.assistant.pricing
+        #if DEBUG
+        restoreSample()
+        #endif
     }
 
-    var now: Now { Now(Date(), calendar: .offload) }
+    /// The clock every event and view reads (the sample's while one is loaded).
+    var date: Date {
+        #if DEBUG
+        return Date().addingTimeInterval(clockOffset)
+        #else
+        return Date()
+        #endif
+    }
+
+    var now: Now { Now(date, calendar: .offload) }
+
+    /// Where this session's snapshot is saved: the sample's file while a sample is loaded.
+    private var activeStore: SnapshotStore? {
+        #if DEBUG
+        if sample != nil { return sampleStore }
+        #endif
+        return store
+    }
 
     // MARK: Events
 
     func send(_ event: Session.Event) {
-        let effects = session.handle(event, at: Date())
+        let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
     }
 
@@ -138,7 +165,7 @@ final class AppModel {
                 self.send(.assisted(token: call.token, result))
             }
         case .persist:
-            try? store?.save(session.snapshot)
+            try? activeStore?.save(session.snapshot)
         case .settle(let token, let seconds):
             Task {
                 try? await Task.sleep(for: .seconds(seconds))
@@ -146,6 +173,10 @@ final class AppModel {
             }
         case .erase:
             stopEngine()
+            #if DEBUG
+            // With a sample loaded, "erase" removes the sample only; his own data stays untouched.
+            if sample != nil { removeSample(); return }
+            #endif
             try? store?.erase()
             keychain.delete()
             hasKey = false
@@ -215,3 +246,65 @@ final class AppModel {
 
     func eraseAll() { send(.eraseAll) }
 }
+
+#if DEBUG
+/// The prototype's three fake days (design/fixtures), for trying the app on the phone without a key.
+enum SampleDay: String, CaseIterable, Identifiable {
+    case light, full, empty
+    var id: String { rawValue }
+    var fixture: String { "day_" + rawValue }
+}
+
+extension AppModel {
+    private static let sampleKey = "debugSample"
+    private static let sampleURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("sample_snapshot.json")
+
+    /// Loads a fresh sample day: its state from the fixture, "now" from clock.json. His own snapshot is not touched.
+    func loadSample(_ day: SampleDay) {
+        guard let d = Fixtures.data(day.fixture), let state = try? JSONDecoder().decode(OffloadState.self, from: d) else { return }
+        stopEngine()
+        let store = SnapshotStore(url: Self.sampleURL)
+        try? store.erase()
+        sampleStore = store
+        sample = day
+        clockOffset = Self.sampleOffset()
+        UserDefaults.standard.set(day.rawValue, forKey: Self.sampleKey)
+        session = Session(Snapshot(state: state))
+        session.assistantPricing = InterpreterConfig(language: AppLanguage(code: Bundle.main.preferredLocalizations.first)).models.assistant.pricing
+        try? store.save(session.snapshot)
+    }
+
+    /// Back to his own data, exactly as it was saved.
+    func removeSample() {
+        stopEngine()
+        try? sampleStore?.erase()
+        sampleStore = nil
+        sample = nil
+        clockOffset = 0
+        UserDefaults.standard.removeObject(forKey: Self.sampleKey)
+        var snapshot = Snapshot()
+        if case .loaded(let s)? = store?.load() { snapshot = s }
+        session = Session(snapshot)
+    }
+
+    /// A sample still loaded at the last launch comes back where it was (its clock restarts at the fixture's now).
+    fileprivate func restoreSample() {
+        guard let raw = UserDefaults.standard.string(forKey: Self.sampleKey), let day = SampleDay(rawValue: raw) else { return }
+        let store = SnapshotStore(url: Self.sampleURL)
+        guard case .loaded(let s) = store.load() else { loadSample(day); return }
+        sampleStore = store
+        sample = day
+        clockOffset = Self.sampleOffset()
+        session = Session(s)
+    }
+
+    private static func sampleOffset() -> TimeInterval {
+        let n = Fixtures.now
+        var c = DateComponents()
+        c.year = n.day.year; c.month = n.day.month; c.day = n.day.day; c.hour = n.time.hour; c.minute = n.time.minute
+        guard let d = Calendar.offload.date(from: c) else { return 0 }
+        return d.timeIntervalSinceNow
+    }
+}
+#endif

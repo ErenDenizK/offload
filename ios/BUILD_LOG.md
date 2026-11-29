@@ -350,3 +350,15 @@ Open items:
   -allowProvisioningUpdates build`, then `xcrun devicectl device install app` and `device process launch`.
 - Build succeeded, installed and launched on the iPhone (Debug). A free Personal Team profile expires after 7 days:
   rebuild to renew.
+
+## Sample day on the device, no home dock
+
+- Settings (Debug only) → "Geliştirici · Örnek gün yükle": Hafif / Dolu / Boş load design/fixtures day_light / day_full
+  / day_empty into their own file (Application Support/sample_snapshot.json) with clock.json's "now" as the app's
+  clock (moving on in real time). "Örneği kaldır" reloads his own snapshot untouched; "erase" with a sample loaded
+  removes only the sample. A loaded sample comes back on relaunch. "Galeri ve Referans" opens the Gallery index.
+- The home has no dock (goldens and prototype: the stage's controls show only on the stage). The giant mic/keyboard
+  buttons were the slice's old dock: removed. The resting bot is the way in (tap → stage); long press → Settings
+  (TEMP: the prototype has no Settings entry; asked of the lead). The bot's line is the botSay bubble above the bot.
+- Checked on the simulator (402 pt): sample Dolu loads, pop opens with blur from the first frame and the bot beside
+  the sentence (not behind choices), "Bitti" goes through the core with "Kapattım · Geri al", relaunch keeps the sample.

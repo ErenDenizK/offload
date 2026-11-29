@@ -41,6 +41,9 @@ struct HomeWithPop: View {
     var choose: (ThingID, Action) -> Void = { _, _ in }
     /// An owner-held controller (motion runs drive it); otherwise the view keeps its own.
     var controller: PopController? = nil
+    /// The resting bot: tap opens the stage, long press Settings (the app passes them; the Gallery does not).
+    var onBot: (() -> Void)? = nil
+    var onBotLong: (() -> Void)? = nil
     @State private var own = PopController()
     private var pop: PopController { controller ?? own }
 
@@ -91,6 +94,7 @@ struct HomeWithPop: View {
                        pop.sources = v
                        if let pin = pinned, !pop.isOpen, v[pin.source] != nil { pop.pin(source: pin.source, thing: pin.thing) }
                    },
+                   onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    initialOpenWork: openWork, initialOpenGroups: openGroups)
     }
 }
