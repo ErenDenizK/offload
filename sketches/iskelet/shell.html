@@ -47,23 +47,24 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor (çekirdek, 4. geçiş: senin yorumların)</h3>
-  <p>Üstteki yazı artık hafif ve dolu günde aynı yerde. Bota dokununca ayrı bir sayfa açılmıyor: konuşma, bulanıklaşan ana ekranın üstüne geliyor. Gruplarda soldaki çizgi yok; grup tek bir zemin, açılırken zemin, içindekiler ve ok birlikte hareket ediyor.</p>
+  <h3>Ne deneniyor (çekirdek, 5. geçiş: tek sürüm)</h3>
+  <p>Seçtiğin parçalar tek bir derinin içinde, gerçek ekranda: Erik ve kayısı, Yıldız işaretleri, takvim yaprağı, dip ışığı ve ışıkla beliren kil, Kil botu, eski Kil'in düğmeleri. Teslimler artık üstte kayan kartlar; gruplar kare ve satırlarla açılıyor; büyük iş arkadan haftaya büyüyor.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Arkadaki katman artık öndekinden parlak görünmüyor: sebep çekirdekteki bir katman sırası hatasıydı.</li><li>Satır başlıkları tek boyda; ayrıntılar tek boyda. Toplam iki boy.</li><li>Sağdaki oklar her satırda aynı yerde.</li><li>Geçmişteki satırların arasında hava var; açılan şeyin menüsü daha büyük ve okunaklı.</li><li>Botun gezintisindeki ani sıçramalar giderildi.</li></ul>
+  <ul><li>Her biçim değişimi aynı parçanın yumuşakça başka biçime dönmesi: grup açılıp kapanırken, sekiz şeyden dokuza geçerken, kare satıra dönerken hiçbir şey silinip yeniden çizilmiyor.</li><li>Teslim şeridini parmakla kaydırınca kartlar yaylanarak yerine oturuyor; sağdaki kart biraz geride duruyor.</li><li>"Teslimler" yazısına ya da şeridin sonuna dokununca bütün teslimler takvim gibi öne geliyor.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>Dolu gün biraz daha uzun (yaklaşık 1,7 ekran), çünkü üstteki boşluğu artık küçültmüyoruz.</li><li>Grupların son biçimi ayrı bir çalışmada (B) seçilecek; buradaki sade zemin geçici.</li></ul>
+  <ul><li>Günün çizgisinin dikey açılışı ve sahne vurgusunun son seçimi henüz yok; vurgu şimdilik "Aydınlık zemin".</li><li>Dolu gün yaklaşık 1,9 ekran; teslim şeridi yer kaplıyor.</li><li>Sakin, Sıcak ve Minimal artık bakımda değil; yüklenir ama yeni parçalarda eksik görünür.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Konuşma ekranında ana ekranın bulanık da olsa yerinde durması, “uygulamadan çıkmadım” hissini veriyor; bunu en önemli düzeltme sayıyorum.</p>
+  <p>Büyük işin hafta grafiğine büyümesi, kapalıyken gördüğün ince çizginin parçalarının sütunlara dönüşmesiyle oluyor; böylece "bu çizgi neydi" sorusu açınca cevaplanıyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Konuşurken arkadaki ana ekran ne kadar görünsün: şu anki kadar mı, yoksa biraz daha mı silik? Soruyorum çünkü sözlerin okunurluğu ile “aynı yerdeyim” hissi arasında bir denge var.</p>
+  <p>Teslim şeridini kaydırırken kartların yaylanıp oturması sana canlı mı geliyor, yoksa biraz fazla mı hareketli? Soruyorum çünkü aynı yay bütün açılıp kapanmalarda kullanılıyor.</p>
 </aside>
 <!-- @scripts -->
 <script>
 (function () {
   const sh = document.getElementById('sh'), phone = document.getElementById('sh-phone'), ctl = document.getElementById('sh-ctl');
   const menu = document.getElementById('sh-menu'), notes = document.getElementById('sh-notes');
-  let load = 'light', themeId = (OLI.themes()[0] || {}).id;
+  // the owner's one version opens first when it is built; Düz stays the plain reference in the picker
+  let load = 'light', themeId = (OLI.themes().find(t => t.id === 'kil') || OLI.themes()[0] || {}).id;
   const app = OLI.mount(phone, {theme: themeId, load});
   window.oli = app;
   function fit() {

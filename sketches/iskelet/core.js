@@ -1667,7 +1667,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (e.as === 'quiet' || e.as === 'wait') return t.since || '';
       return '';
     }
-    const metaHTML = e => { const a = areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
+    // inside a group whose things all share one area, the area is not repeated on every piece (EYE: no badge on every thing)
+    const metaHTML = (e, noArea) => { const a = noArea ? '' : areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
     // marks: a theme may draw them (marks.render(slot, state) → markup); core's default is the ring
     const MARK_STATES = ['open', 'done', 'undated', 'dropped', 'share'];
     function markInner(t, state) {
@@ -1688,7 +1689,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function thingHTML(e, pc) {
       const t = e.t, k = esc(e.key), extra = (S.popKey === e.key ? ' is-lifted' : '') + (S.hold === e.key ? ' is-holding' : '');
       if (!entryOpen(e)) return doneHTML(e, extra, pc);
-      const label = titleOf(e), meta = metaHTML(e), P = pcAttr(pc);
+      const label = titleOf(e), meta = metaHTML(e, pc && pc.noArea), P = pcAttr(pc);
       let cls = 'o-thing';
       if (e.as === 'share') cls += ' o-share';
       else cls += ' o-small';
@@ -1743,7 +1744,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return items.map((e, i) => {
         const w = textW(titleOf(e)), sub = entryOpen(e) && !!metaOf(e);
         let k = 'full';
-        if (n >= 9 && w <= sqW) k = 'sq'; else if (n >= 4 && !sub && w <= halfW) k = 'half';
+        if (n >= 9) k = w <= sqW ? 'sq' : 'full';            // b1: squares, then full rows
+        else if (n >= 4 && !sub && w <= halfW) k = 'half';     // b2: half rows, then full rows
         return {k, o: (k === 'full' ? 100 : 0) + i};
       });
     }
@@ -1755,7 +1757,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function stackHTML(st) {
       const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e));
-      const pcs = piecesOf(st.items);
+      const pcs = piecesOf(st.items), one = new Set(st.items.map(e => e.t.area)).size === 1;
+      pcs.forEach(x => { x.noArea = one; });
       const shape = st.shape && st.shape.length ? `<p class="o-stack-shape">${st.shape.map(x => `<span><b>${x.h}</b>${esc(x.t)}</span>`).join('<i>·</i>')}</p>` : '';
       return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" data-count="${st.items.length}" ${stackColors(st.items.map(e => e.t.c))}>`
         + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}">${pileHTML(st)}<span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span></span>`
@@ -1792,7 +1795,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
       return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
         + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
-        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
@@ -1972,7 +1975,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0;
         go(sc.pos + v * .18, v);
       };
-      view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+      // a drag swallows the click that follows it, and only that one
+      view.addEventListener('pointerup', e => { end(e); if (sc.dragged) setTimeout(() => { sc.dragged = false; }, 0); }); view.addEventListener('pointercancel', end);
       view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); sc.wheel = (sc.wheel || 0) + e.deltaX; if (Math.abs(sc.wheel) > 40 && e.timeStamp - (sc.wt || 0) > 160) { go(sc.target + Math.sign(sc.wheel)); sc.wheel = 0; sc.wt = e.timeStamp; } }, {passive: false});
       view.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(sc.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(sc.target - 1); e.preventDefault(); } });
       draw();
@@ -2243,7 +2247,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (S.scene !== 'home') return;
       let e0 = S.byKey.get(key);
       const src = $k(key);
-      if (key.startsWith('dl:')) { const t = find(key.slice(3)); if (t) e0 = {type: 'thing', key, t, as: 'due'}; }
+      // a strip card opens its thing: the same entry the home has for it (its menu), grown from the card
+      if (key.startsWith('dl:')) { const id = key.slice(3), t = find(id); const home = [...S.byKey.values()].find(x => x.t && x.t.id === id && x.type === 'thing' && x.as !== 'due'); if (t) e0 = home ? Object.assign({}, home, {key}) : {type: 'thing', key, t, as: 'due'}; }
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
       const e = e0.type === 'pin' && e0.share ? e0.share : e0;
@@ -3066,7 +3071,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         else if (S.scene === 'stage' && ST.phase === 'type') typeMode();
         return;
       }
-      const act = a.dataset.act, key = (a.closest('[data-k]') || {}).dataset ? a.closest('[data-k]') && a.closest('[data-k]').dataset.k : null;
+      // the thing's key: the nearest keyed element that is a thing, not one of its parts (part keys hold a '#')
+      let ke = a.closest('[data-k]'); while (ke && ke.dataset.k.includes('#')) ke = ke.parentElement && ke.parentElement.closest('[data-k]');
+      const act = a.dataset.act, key = ke ? ke.dataset.k : null;
       switch (act) {
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
@@ -3180,6 +3187,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       get quality() { return {level: qNow(), auto: I.q.forced == null, fallback: !!(I.eng && I.eng.fallback), bg: R.dataset.bg}; },
       // test seam (probes only): fire a background/sound event as core would at a contact
       _emit(type, data) { emit(type, data || {}); return api; },
+      // test seam (probes only): add things to a group by name, then render as any change would
+      _add(group, titles) { titles.forEach((t, i) => S.things.push(T('x' + S.things.length + '_' + i, t, {group, plan: 0, area: 'ev', c: 'rose'}))); render(); return api; },
+      _open(key, on = true) { const el = $k(key); if (el) setStack(el, on); return api; },
       // the owner's choice of the bot (prototype: from the shell): form and colour only
       setBot(o = {}) { I.botChoice = Object.assign({}, I.botChoice, o); if (I.rig) { applyTheme(I.theme.id); render(); botHome({instant: true}); } return api; },
       get bot() { return I.rigInfo && I.rig ? Object.assign({}, I.rigInfo, {mood: I.rig.mood}) : null; },

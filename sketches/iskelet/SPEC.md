@@ -207,3 +207,55 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - At the end of a placing the bot's line names where things went ("İkisi
   bugünde, biri Ev'de, ikisi Teslimlerde."), or the count when more than three
   places. Provisional copy for Eren.
+
+## Core pass 5: the one version's structure
+
+- **Areas.** Every thing belongs to an area (Okul, Resmi işler, Ev, İş, Kendim,
+  Sosyal). The area gives the mark's shape and colour, and its name opens the
+  row's detail line in the area's colour (left out inside a group whose things
+  share one area). Marks have five states: open, done, undated, dropped, and
+  today's share closed (the tick bead).
+- **Deadlines.** The calendar leaf (weekday, day of month) sits on every thing
+  with a deadline, and only there, with the time or the days left beside it.
+  The "Teslimler" stack is gone from the lower page: deadlines are a strip near
+  the top, under the day line and above "Bugün": equal cards (leaf, time,
+  name, area), two and a half visible, slid card by card. A tap on a card opens
+  that thing as usual; the strip's label or its end card opens the overview,
+  all deadlines as a calendar list by day, coming forward over the blurred
+  home; closing returns it to the strip. No deadlines: one quiet line.
+- **Groups.** Closed: one header row, a pile of three marks (one in front, one
+  up-right, one back-left), the name, the count. No chevron, no preview; the
+  layers behind it darker and narrower. Open, the things are pieces by a
+  measured rule: a name that fits one line in a square is a square (mark above,
+  title on a fixed bottom line), else a row; sub-lines only on rows. Density:
+  3 or fewer full rows; 4–8 half rows where they fit; 9 or more squares where
+  they fit; fitting pieces first. Every change of form is a morph of the same
+  element.
+- **Works with shares.** Today's share is the object in front; the whole work
+  is a narrower, darker backing above it with a thin segmented line (one
+  segment per day, as long as its hours) and the leaf. A tap on the backing
+  grows it into the week graph: the segments become the columns (real
+  heights), the numbers on one line under the columns beside the day labels;
+  done, today and remaining in different colours. Tap again folds it back from
+  wherever it is. No "behind plan" display, no step-task form.
+- **No chevron or arrow on anything that opens** (groups, the day line).
+
+## One animation language (pass 5)
+
+Everything that opens or changes form (a group, a work, the deadline
+overview, a pop, the stage, later the day line) follows one rule:
+
+1. **The same element moves.** Nothing is removed and redrawn: the flow is
+   patched by key, so a thing that changes form, size or parent is the same
+   element, and it travels and resizes from where it was drawn.
+2. **One family of springs.** Position, size, height and turn run on the
+   spring runtime (`stack` for structure, `pop` for coming forward, `travel`
+   for the bot); a new target keeps the velocity.
+3. **Elements follow each other.** A container's size and its children move on
+   the same spring at the same time; what sits below follows the container;
+   nothing is detached or snaps after the motion.
+4. **Coming forward** is one language: the home stays where it is, blurred and
+   dimmed, and the thing (pop, overview, stage) grows out of what you touched
+   and shrinks back into it.
+5. **Interruptible.** A tap mid-motion is an intent, never dropped: the motion
+   reverses or retargets from wherever it is.

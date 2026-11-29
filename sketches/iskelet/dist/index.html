@@ -268,14 +268,15 @@
 .o-dl{margin-top:calc(var(--o-u) * 2)}
 .o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:32px;padding:0 2px}
 .o-dl-label span{color:var(--o-fg-2)}
-.o-dl-view{position:relative;overflow:visible;touch-action:pan-y;outline:none}
+/* the strip bleeds to the screen's edges and clips there, so the next card peeks from the edge */
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:4px var(--o-gutter) 10px}
 .o-dl-track{display:flex;gap:10px;will-change:transform}
-.o-dl-card{flex:none;width:152px;height:112px;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+.o-dl-card{flex:none;width:152px;height:124px;border-radius:16px;padding:11px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;
   background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
 .o-dl-top{display:flex;justify-content:flex-end}
 .o-dl-top .o-due{margin:0;flex-direction:row-reverse;width:100%;justify-content:space-between}
 .o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.o-dl-area{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-area{margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
 .o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
@@ -495,16 +496,16 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor (çekirdek, 4. geçiş: senin yorumların)</h3>
-  <p>Üstteki yazı artık hafif ve dolu günde aynı yerde. Bota dokununca ayrı bir sayfa açılmıyor: konuşma, bulanıklaşan ana ekranın üstüne geliyor. Gruplarda soldaki çizgi yok; grup tek bir zemin, açılırken zemin, içindekiler ve ok birlikte hareket ediyor.</p>
+  <h3>Ne deneniyor (çekirdek, 5. geçiş: tek sürüm)</h3>
+  <p>Seçtiğin parçalar tek bir derinin içinde, gerçek ekranda: Erik ve kayısı, Yıldız işaretleri, takvim yaprağı, dip ışığı ve ışıkla beliren kil, Kil botu, eski Kil'in düğmeleri. Teslimler artık üstte kayan kartlar; gruplar kare ve satırlarla açılıyor; büyük iş arkadan haftaya büyüyor.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Arkadaki katman artık öndekinden parlak görünmüyor: sebep çekirdekteki bir katman sırası hatasıydı.</li><li>Satır başlıkları tek boyda; ayrıntılar tek boyda. Toplam iki boy.</li><li>Sağdaki oklar her satırda aynı yerde.</li><li>Geçmişteki satırların arasında hava var; açılan şeyin menüsü daha büyük ve okunaklı.</li><li>Botun gezintisindeki ani sıçramalar giderildi.</li></ul>
+  <ul><li>Her biçim değişimi aynı parçanın yumuşakça başka biçime dönmesi: grup açılıp kapanırken, sekiz şeyden dokuza geçerken, kare satıra dönerken hiçbir şey silinip yeniden çizilmiyor.</li><li>Teslim şeridini parmakla kaydırınca kartlar yaylanarak yerine oturuyor; sağdaki kart biraz geride duruyor.</li><li>"Teslimler" yazısına ya da şeridin sonuna dokununca bütün teslimler takvim gibi öne geliyor.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>Dolu gün biraz daha uzun (yaklaşık 1,7 ekran), çünkü üstteki boşluğu artık küçültmüyoruz.</li><li>Grupların son biçimi ayrı bir çalışmada (B) seçilecek; buradaki sade zemin geçici.</li></ul>
+  <ul><li>Günün çizgisinin dikey açılışı ve sahne vurgusunun son seçimi henüz yok; vurgu şimdilik "Aydınlık zemin".</li><li>Dolu gün yaklaşık 1,9 ekran; teslim şeridi yer kaplıyor.</li><li>Sakin, Sıcak ve Minimal artık bakımda değil; yüklenir ama yeni parçalarda eksik görünür.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Konuşma ekranında ana ekranın bulanık da olsa yerinde durması, “uygulamadan çıkmadım” hissini veriyor; bunu en önemli düzeltme sayıyorum.</p>
+  <p>Büyük işin hafta grafiğine büyümesi, kapalıyken gördüğün ince çizginin parçalarının sütunlara dönüşmesiyle oluyor; böylece "bu çizgi neydi" sorusu açınca cevaplanıyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Konuşurken arkadaki ana ekran ne kadar görünsün: şu anki kadar mı, yoksa biraz daha mı silik? Soruyorum çünkü sözlerin okunurluğu ile “aynı yerdeyim” hissi arasında bir denge var.</p>
+  <p>Teslim şeridini kaydırırken kartların yaylanıp oturması sana canlı mı geliyor, yoksa biraz fazla mı hareketli? Soruyorum çünkü aynı yay bütün açılıp kapanmalarda kullanılıyor.</p>
 </aside>
 <script>/* core.js */
 /* Offload İskelet: the shared structure. Data, state, rendering, the touch grammar, stacks, the opened
@@ -1271,6 +1272,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     damla: {name: 'Damla', form: 'drop', aspect: .9, round: 2, material: 'soft', light: 'rim', glow: .3, eyes: {spacing: .26, height: .56, slant: 2, length: .13}, color: 'sky', size: 52, weight: .8},
     fener: {name: 'Fener', form: 'lantern', aspect: 1, round: 3.4, material: 'glow', light: 'inner', glow: .6, eyes: {spacing: .24, height: .42, slant: 0, length: .14}, color: 'butter', size: 54, weight: 1},
     bulut: {name: 'Bulut', form: 'puff', aspect: 1.2, round: 2, material: 'soft', light: 'top', glow: .25, eyes: {spacing: .36, height: .5, slant: 8, length: .12}, color: 'lilac', size: 58, weight: .9},
+    // pass 5: the Kil skin's bot, from the material study: soft apricot clay, bead eyes with a catchlight, blush
+    kil: {name: 'Kil', form: 'clay', aspect: 1.1, round: 2.3, material: 'clay', light: 'top', glow: .18, eyes: {spacing: .31, height: .47, slant: 0, length: .2, style: 'bead'}, color: 'apricot', size: 56, weight: 1.1},
     kor: {name: 'Kor', form: 'ember', aspect: 1, round: 2, material: 'glow', light: 'inner', glow: .8, eyes: {spacing: .28, height: .5, slant: 3, length: .1, open: .8}, color: 'peach', size: 46, weight: .85}
   };
   OLI.BOT_DESIGNS = BOT_DESIGNS;
@@ -1306,6 +1309,13 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       pts.push([50 + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / round), 52 + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / round)]); }
     return 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
   }
+  // the clay body: rounder above, fuller below (the study's 50/50/46/46 · 58/58/42/42 radii)
+  function clayPath() {
+    const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523;
+    const mx = (x0 + x1) / 2, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}`
+      + `C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`;
+  }
   function dropPath(aspect, tip) {
     // a round body with a soft tip upward; tip = horizontal offset of the tip (secondary motion)
     const w = 38 * aspect, cy = 58, r = w;
@@ -1328,22 +1338,30 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       const grad = D.material === 'matte' ? `<linearGradient id="${id}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], D.light === 'top' ? .16 : .06))}"/><stop offset="1" stop-color="${css(lo)}"/></linearGradient>`
         : D.material === 'soft' ? `<radialGradient id="${id}-f" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="${css(hi)}"/><stop offset=".55" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(lo)}"/></radialGradient>`
         : `<radialGradient id="${id}-f" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .55))}"/><stop offset=".6" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(body)}" stop-opacity="${D.form === 'ember' ? 0 : 1}"/></radialGradient>`;
-      const bodyEl = D.form === 'puff'
+      const clayDefs = D.material === 'clay' ? `<radialGradient id="${id}-c" cx="46%" cy="40%" r="62%"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .28))}"/><stop offset=".52" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(mixRGB(body, [120, 50, 40], .28))}"/></radialGradient>`
+        + `<radialGradient id="${id}-h" cx="32%" cy="22%" r="48%"><stop offset="0" stop-color="#fffaf2" stop-opacity=".46"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>`
+        + `<radialGradient id="${id}-s" cx="70%" cy="78%" r="60%"><stop offset="0" stop-color="#8c422c" stop-opacity=".4"/><stop offset="1" stop-color="#8c422c" stop-opacity="0"/></radialGradient>` : '';
+      const bodyEl = D.form === 'clay'
+        ? `<g class="o-rig-clay"><path class="o-rig-shape" fill="url(#${id}-c)" d=""/><path class="o-rig-shape2" fill="url(#${id}-s)" d=""/><path class="o-rig-shape3" fill="url(#${id}-h)" d=""/>`
+          + `<ellipse cx="22" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/></g>`
+        : D.form === 'puff'
         ? `<g class="o-rig-puff" fill="url(#${id}-f)" ${D.material === 'soft' ? `filter="url(#${id}-fz)"` : ''}><circle class="l0" cx="32" cy="58" r="24"/><circle class="l1" cx="54" cy="44" r="27"/><circle class="l2" cx="70" cy="60" r="21"/><rect x="22" y="56" width="56" height="26" rx="13"/></g>`
         : D.form === 'ember' ? `<circle class="o-rig-shape" cx="50" cy="52" r="42" fill="url(#${id}-f)"/>`
         : `<path class="o-rig-shape" fill="url(#${id}-f)" d=""/>`;
-      svg.innerHTML = `<defs>${grad}<radialGradient id="${id}-g"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${css(body)}" stop-opacity="0"/></radialGradient>`
+      svg.innerHTML = `<defs>${grad}${clayDefs}<radialGradient id="${id}-g"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${css(body)}" stop-opacity="0"/></radialGradient>`
         + `<filter id="${id}-fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>`
         + `<ellipse class="o-rig-shadow" cx="50" cy="96" rx="26" ry="3.2" fill="rgba(0,0,0,.35)"/>`
         + `<circle class="o-rig-glow" cx="50" cy="52" r="50" fill="url(#${id}-g)"/>`
         + (D.form === 'ember' ? `<circle class="o-rig-after" cx="50" cy="52" r="30" fill="url(#${id}-f)" opacity="0"/>` : '')
         + `<g class="o-rig-body">${bodyEl}`
         + (D.light === 'rim' ? `<path class="o-rig-rim" d="" fill="none" stroke="${css(hi)}" stroke-width="1.4" opacity=".55"/>` : '')
-        + (D.material !== 'glow' ? `<ellipse class="o-rig-hi" cx="38" cy="${D.form === 'drop' ? 44 : 30}" rx="10" ry="4.5" fill="#fff" opacity="${D.material === 'matte' ? .1 : .32}"/>` : '')
-        + `<g class="o-rig-eyes" stroke="${css(deep)}" stroke-linecap="round" fill="none"><line class="el"/><line class="er"/></g></g>`;
+        + (D.material !== 'glow' && D.material !== 'clay' ? `<ellipse class="o-rig-hi" cx="38" cy="${D.form === 'drop' ? 44 : 30}" rx="10" ry="4.5" fill="#fff" opacity="${D.material === 'matte' ? .1 : .32}"/>` : '')
+        + (e.style === 'bead'
+          ? `<g class="o-rig-eyes"><ellipse class="el" fill="#3b2431"/><ellipse class="er" fill="#3b2431"/><circle class="cl" r="1.7" fill="rgba(255,246,236,.9)"/><circle class="cr" r="1.7" fill="rgba(255,246,236,.9)"/></g></g>`
+          : `<g class="o-rig-eyes" stroke="${css(deep)}" stroke-linecap="round" fill="none"><line class="el"/><line class="er"/></g></g>`);
       parts = {body: svg.querySelector('.o-rig-body'), shape: svg.querySelector('.o-rig-shape'), rim: svg.querySelector('.o-rig-rim'), glow: svg.querySelector('.o-rig-glow'),
-        el: svg.querySelector('.el'), er: svg.querySelector('.er'), eyes: svg.querySelector('.o-rig-eyes'), lobes: [...svg.querySelectorAll('.o-rig-puff circle')], after: svg.querySelector('.o-rig-after'), shadow: svg.querySelector('.o-rig-shadow')};
-      parts.eyes.setAttribute('stroke-width', (D.form === 'ember' ? 5.2 : 6.4).toFixed(1));
+        el: svg.querySelector('.el'), er: svg.querySelector('.er'), cl: svg.querySelector('.cl'), cr: svg.querySelector('.cr'), shape2: svg.querySelector('.o-rig-shape2'), shape3: svg.querySelector('.o-rig-shape3'), eyes: svg.querySelector('.o-rig-eyes'), lobes: [...svg.querySelectorAll('.o-rig-puff circle')], after: svg.querySelector('.o-rig-after'), shadow: svg.querySelector('.o-rig-shadow')};
+      if (e.style !== 'bead') parts.eyes.setAttribute('stroke-width', (D.form === 'ember' ? 5.2 : 6.4).toFixed(1));
       host.dataset.botForm = D.form; host.dataset.botDesign = Object.keys(BOT_DESIGNS).find(k => BOT_DESIGNS[k] === D) || '';
     }
     build();
@@ -1403,6 +1421,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       const shape = parts.shape;
       if (shape && D.form === 'pebble') shape.setAttribute('d', R0.p || (R0.p = superPath(D.aspect, D.round)));
       if (shape && D.form === 'lantern') shape.setAttribute('d', R0.l || (R0.l = superPath(D.aspect, D.round, .98)));
+      if (shape && D.form === 'clay') { const d = R0.c || (R0.c = clayPath()); shape.setAttribute('d', d); parts.shape2.setAttribute('d', d); parts.shape3.setAttribute('d', d); }
       if (shape && D.form === 'drop') shape.setAttribute('d', dropPath(D.aspect, ch.tip));
       if (parts.rim) parts.rim.setAttribute('d', D.form === 'drop' ? dropPath(D.aspect * .97, ch.tip) : (R0.p || superPath(D.aspect, D.round)));
       if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
@@ -1415,6 +1434,15 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (parts.after) { parts.after.setAttribute('opacity', (ch.after * .45).toFixed(2)); parts.after.setAttribute('cx', (50 - Math.cos(ch.dir) * 14 * ch.after).toFixed(1)); parts.after.setAttribute('cy', (52 - Math.sin(ch.dir) * 14 * ch.after).toFixed(1)); }
       // the eyes: two short strokes; open stretches them, gaze moves them, slant and tilt lean them inward
       const ey = (D.form === 'drop' ? 58 : 52) - 40 + e.height * 80 + ch.gazeY * 6, len = e.length * 100 * o, sl = (e.slant + ch.tilt) * Math.PI / 180;
+      if (e.style === 'bead') {
+        // bead eyes: dark ovals with a catchlight; openness is their height, gaze moves them
+        [[parts.el, parts.cl, -1], [parts.er, parts.cr, 1]].forEach(([el, cl, side]) => {
+          const cx = 50 + side * e.spacing * 50 + ch.gazeX * 5, cy = e.height * 100 + ch.gazeY * 4.5, ry = 9.6 * o, rx = 5.6;
+          el.setAttribute('cx', cx.toFixed(2)); el.setAttribute('cy', cy.toFixed(2)); el.setAttribute('rx', rx); el.setAttribute('ry', Math.max(.6, ry).toFixed(2));
+          el.setAttribute('transform', `rotate(${(ch.tilt * -side * .5).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+          cl.setAttribute('cx', (cx + 1.4).toFixed(2)); cl.setAttribute('cy', (cy - ry * .45).toFixed(2)); cl.setAttribute('opacity', o > .35 ? 1 : 0);
+        });
+      } else
       [[parts.el, -1], [parts.er, 1]].forEach(([ln, side]) => {
         const cx = 50 + side * e.spacing * 50 + ch.gazeX * 6.5, dx = Math.sin(sl) * len / 2 * -side, dy = Math.cos(sl) * len / 2;
         ln.setAttribute('x1', (cx - dx).toFixed(2)); ln.setAttribute('y1', (ey - dy).toFixed(2)); ln.setAttribute('x2', (cx + dx).toFixed(2)); ln.setAttribute('y2', (ey + dy).toFixed(2));
@@ -2149,7 +2177,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (e.as === 'quiet' || e.as === 'wait') return t.since || '';
       return '';
     }
-    const metaHTML = e => { const a = areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
+    // inside a group whose things all share one area, the area is not repeated on every piece (EYE: no badge on every thing)
+    const metaHTML = (e, noArea) => { const a = noArea ? '' : areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
     // marks: a theme may draw them (marks.render(slot, state) → markup); core's default is the ring
     const MARK_STATES = ['open', 'done', 'undated', 'dropped', 'share'];
     function markInner(t, state) {
@@ -2170,7 +2199,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function thingHTML(e, pc) {
       const t = e.t, k = esc(e.key), extra = (S.popKey === e.key ? ' is-lifted' : '') + (S.hold === e.key ? ' is-holding' : '');
       if (!entryOpen(e)) return doneHTML(e, extra, pc);
-      const label = titleOf(e), meta = metaHTML(e), P = pcAttr(pc);
+      const label = titleOf(e), meta = metaHTML(e, pc && pc.noArea), P = pcAttr(pc);
       let cls = 'o-thing';
       if (e.as === 'share') cls += ' o-share';
       else cls += ' o-small';
@@ -2225,7 +2254,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return items.map((e, i) => {
         const w = textW(titleOf(e)), sub = entryOpen(e) && !!metaOf(e);
         let k = 'full';
-        if (n >= 9 && w <= sqW) k = 'sq'; else if (n >= 4 && !sub && w <= halfW) k = 'half';
+        if (n >= 9) k = w <= sqW ? 'sq' : 'full';            // b1: squares, then full rows
+        else if (n >= 4 && !sub && w <= halfW) k = 'half';     // b2: half rows, then full rows
         return {k, o: (k === 'full' ? 100 : 0) + i};
       });
     }
@@ -2237,7 +2267,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function stackHTML(st) {
       const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e));
-      const pcs = piecesOf(st.items);
+      const pcs = piecesOf(st.items), one = new Set(st.items.map(e => e.t.area)).size === 1;
+      pcs.forEach(x => { x.noArea = one; });
       const shape = st.shape && st.shape.length ? `<p class="o-stack-shape">${st.shape.map(x => `<span><b>${x.h}</b>${esc(x.t)}</span>`).join('<i>·</i>')}</p>` : '';
       return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" data-count="${st.items.length}" ${stackColors(st.items.map(e => e.t.c))}>`
         + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}">${pileHTML(st)}<span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span></span>`
@@ -2274,7 +2305,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
       return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
         + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
-        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
@@ -2454,7 +2485,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0;
         go(sc.pos + v * .18, v);
       };
-      view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+      // a drag swallows the click that follows it, and only that one
+      view.addEventListener('pointerup', e => { end(e); if (sc.dragged) setTimeout(() => { sc.dragged = false; }, 0); }); view.addEventListener('pointercancel', end);
       view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); sc.wheel = (sc.wheel || 0) + e.deltaX; if (Math.abs(sc.wheel) > 40 && e.timeStamp - (sc.wt || 0) > 160) { go(sc.target + Math.sign(sc.wheel)); sc.wheel = 0; sc.wt = e.timeStamp; } }, {passive: false});
       view.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(sc.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(sc.target - 1); e.preventDefault(); } });
       draw();
@@ -2725,7 +2757,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (S.scene !== 'home') return;
       let e0 = S.byKey.get(key);
       const src = $k(key);
-      if (key.startsWith('dl:')) { const t = find(key.slice(3)); if (t) e0 = {type: 'thing', key, t, as: 'due'}; }
+      // a strip card opens its thing: the same entry the home has for it (its menu), grown from the card
+      if (key.startsWith('dl:')) { const id = key.slice(3), t = find(id); const home = [...S.byKey.values()].find(x => x.t && x.t.id === id && x.type === 'thing' && x.as !== 'due'); if (t) e0 = home ? Object.assign({}, home, {key}) : {type: 'thing', key, t, as: 'due'}; }
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
       const e = e0.type === 'pin' && e0.share ? e0.share : e0;
@@ -3548,7 +3581,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         else if (S.scene === 'stage' && ST.phase === 'type') typeMode();
         return;
       }
-      const act = a.dataset.act, key = (a.closest('[data-k]') || {}).dataset ? a.closest('[data-k]') && a.closest('[data-k]').dataset.k : null;
+      // the thing's key: the nearest keyed element that is a thing, not one of its parts (part keys hold a '#')
+      let ke = a.closest('[data-k]'); while (ke && ke.dataset.k.includes('#')) ke = ke.parentElement && ke.parentElement.closest('[data-k]');
+      const act = a.dataset.act, key = ke ? ke.dataset.k : null;
       switch (act) {
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
@@ -3662,6 +3697,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       get quality() { return {level: qNow(), auto: I.q.forced == null, fallback: !!(I.eng && I.eng.fallback), bg: R.dataset.bg}; },
       // test seam (probes only): fire a background/sound event as core would at a contact
       _emit(type, data) { emit(type, data || {}); return api; },
+      // test seam (probes only): add things to a group by name, then render as any change would
+      _add(group, titles) { titles.forEach((t, i) => S.things.push(T('x' + S.things.length + '_' + i, t, {group, plan: 0, area: 'ev', c: 'rose'}))); render(); return api; },
+      _open(key, on = true) { const el = $k(key); if (el) setStack(el, on); return api; },
       // the owner's choice of the bot (prototype: from the shell): form and colour only
       setBot(o = {}) { I.botChoice = Object.assign({}, I.botChoice, o); if (I.rig) { applyTheme(I.theme.id); render(); botHome({instant: true}); } return api; },
       get bot() { return I.rigInfo && I.rig ? Object.assign({}, I.rigInfo, {mood: I.rig.mood}) : null; },
@@ -3825,717 +3863,319 @@ Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine d�
 
 </script>
 <script>/* themes/kil.js */
-/* Offload İskelet — theme "Kil" (round 2 of the Kil direction).
-   Feeling: joy you can touch, held calmly. A dark table of hand-smoothed clay under afternoon window
-   light; on it, calm matte slabs. Clay lives only on what is alive: the bot, the mark under your thumb,
-   the menu that speaks to you, the controls you press, today's piece of a spread work.
-   Background meaning: the table is soft clay with a palm-sized hollow pressed into its top, the cup that
-   holds what you put down. A soft lamp slowly circles it, so the rim's light turns. Listening, the hollow
-   opens and deepens with a breath; thinking, the clay is kneaded and the light dims; on the stage the hollow
-   moves under the words; behind a pop it goes shallow. Where something settles a thumbprint is pressed in
-   and smooths away; where a stack spreads the clay lifts a little. The table holds things. Texture is fine and dense, drawn at device pixels, so it reads as material.
-   Motion: press in fast, puff back with one soft overshoot. Springy, calm, never childish.
-   Intended iOS faces: SF Pro Rounded (display Bold, text Medium). */
+/* Offload İskelet: skin "Kil" (core pass 5). The one version, built from the owner's picks.
+   Feeling: a warm plum room at the bottom of calm water; light moves softly over a clay floor and shows its
+   grain only where it falls. Things are small clay pieces you can hold: warm, matte, quiet, readable.
+   Picks (decision log §34–§37): palette "Erik ve kayısı"; marks = the refined Yıldız family, the shape is
+   the thing's area and the area's name is written beside it; today's share closed = the cream tick bead;
+   the calendar leaf wherever a thing has a deadline; the sea-floor light ("Dip ışığı", swell and speed 1.12,
+   scale 0.95) on "Işıkla beliren kil"; Kil's apricot clay bot; the old Kil's buttons; no edge glow anywhere;
+   two type sizes on rows (16 and 13.5). Stage highlight for now: "Aydınlık zemin" (one token set, swappable).
+   The old Kil look is kept in themes/kil_old.js, out of the build. */
 (function () {
   'use strict';
   if (!window.OLI || !OLI.theme) return;
 
-  /* ---------- springs sampled into CSS linear(): one soft overshoot, normalized to any duration ---------- */
-  function spring(zeta) {
-    const n = 40, T = 1, w0 = Math.log(250) / (zeta * T), wd = w0 * Math.sqrt(1 - zeta * zeta), pts = [];
-    for (let i = 0; i <= n; i++) {
-      const t = T * i / n;
-      const x = 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
-      pts.push(i === n ? '1' : x.toFixed(4));
-    }
-    return 'linear(' + pts.join(',') + ')';
-  }
-  const SP = {
-    puff: spring(.5),    // clay comes back after a press: one soft overshoot (~16%) on a small squash
-    settle: spring(.62), // something lands and rests
-    calm: spring(.82),   // a move that must not bounce visibly
-    press: 'cubic-bezier(.3,0,.5,1)',
-    tuck: 'cubic-bezier(.55,0,.75,.2)'
-  };
-  // the highlight rolls out through a registered number, so each line's strip can close on itself
-  try { CSS.registerProperty({name: '--kil-p', syntax: '<number>', inherits: false, initialValue: '0'}); } catch (e) { /* already registered or unsupported: it then appears without rolling */ }
+  /* ---------- palette: Erik ve kayısı ---------- */
+  const PA = {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', ink: '#1b151d', surface: '#2e2531', fg: '#f7eee4', fg2: '#ddd0d4', fg3: '#ad9fae', fg4: '#857889', on: '#2d2030',
+    light: '#ffbf9e', glow: '#b58ad6', c: {lilac: '#c8acef', apricot: '#f4b08e', butter: '#efd28d', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3'}};
+  const SLAB = (k = 12) => `linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} ${100 - k}%,var(--o-c,${PA.surface}))`;
+  const LIFT = 'inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)';
+  const WELL = 'inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06)';
+  const CREAM = `linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(90,60,70,0) 66%,rgba(90,60,70,.13) 100%),radial-gradient(120% 140% at 15% 0%,#f8efe3,#efe4d5 60%,#e0d3c3)`;
+  const FONT = 'ui-rounded, "SF Pro Rounded", -apple-system, Inter, system-ui, sans-serif';
 
   const tokens = {
-    // colour: a dusk-plum clay table, warm cream ink, pastel clay
-    ink: '#1c1820', fg: '#f6eee4', 'fg-2': '#d8cdd3', 'fg-3': '#ab9fae', 'fg-4': '#908596',
-    surface: '#2a2530', 'surface-2': '#2c2733', 'surface-3': '#efe4d5',
-    line: 'rgba(255,240,228,.08)', 'line-2': 'rgba(255,240,228,.16)', scrim: 'rgba(20,15,24,.42)', accent: '#f2b498',
-    'tag-sand': '#e3cba6', 'tag-peach': '#f2b498', 'tag-sage': '#b1d0a0', 'tag-butter': '#eed493', 'tag-sky': '#a9c5ec', 'tag-lilac': '#c8b2ec',
-    // type: rounded, soft, a little chunky; generous sizes
-    'font-ui': 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", -apple-system, Inter, system-ui, sans-serif',
-    'font-display': 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", -apple-system, "Inter Display", Inter, system-ui, sans-serif',
-    'font-lyric': 'ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, "Inter Display", Inter, system-ui, sans-serif',
-    'fs-micro': '11px', 'fs-small': '13.5px', 'fs-body': '16px', 'fs-title': '18px', 'fs-lead': '21px', 'fs-display': '32px', 'fs-lyric': '30px', 'fs-lyric-old': '20px',
-    'fw-body': '500', 'fw-strong': '620', 'fw-display': '700', 'lh-body': '1.4', 'lh-tight': '1.12', 'track-display': '-.02em',
-    // space: roomy
-    u: '4.25px', gutter: '20px', 'r-thing': '18px', 'r-work': '22px', 'r-pop': '30px', 'r-menu': '26px', 'r-join': '6px', 'r-ctl': '999px',
-    blur: '14px',
-    'depth-1': 'inset 0 1px 0 rgba(255,240,228,.06), 0 1px 1px rgba(8,4,14,.45), 0 10px 18px -12px rgba(8,4,14,.8)',
-    'depth-2': 'inset 0 1px 0 rgba(255,240,228,.08), 0 2px 3px rgba(8,4,14,.4), 0 34px 64px -20px rgba(8,4,14,.85)',
-    'depth-3': '0 14px 26px -10px rgba(8,4,14,.6)',
-    'hl-h': '.26em',
-    // motion
-    'd-quick': '260ms', 'd-pop': '380ms', 'd-stack': '440ms', 'd-travel': '680ms', 'd-word': '260ms', 'd-think': '1600ms',
-    'e-move': 'cubic-bezier(.3,.75,.2,1)', 'e-enter': 'cubic-bezier(.2,.8,.2,1)', 'e-exit': SP.tuck, 'e-spring': SP.puff,
-    'bot-size': '58px'
+    ink: PA.ink, fg: PA.fg, 'fg-2': PA.fg2, 'fg-3': PA.fg3, 'fg-4': PA.fg4,
+    surface: PA.surface, 'surface-2': '#2a2130', 'surface-3': '#3a3040', line: 'rgba(255,240,228,.08)', 'line-2': 'rgba(255,240,228,.15)',
+    scrim: 'rgba(15,10,17,.42)', accent: PA.c.apricot, 'stage-veil': 'rgba(15,10,17,.34)',
+    'tag-lilac': PA.c.lilac, 'tag-apricot': PA.c.apricot, 'tag-butter': PA.c.butter, 'tag-sky': PA.c.sky, 'tag-rose': PA.c.rose, 'tag-sand': PA.c.sand,
+    'tag-peach': PA.c.apricot, 'tag-sage': '#bcc79f',
+    'font-ui': FONT, 'font-display': FONT, 'font-lyric': FONT,
+    // two type sizes on rows: 16 and 13.5
+    'fs-micro': '11.5px', 'fs-small': '13.5px', 'fs-body': '16px', 'fs-title': '17px', 'fs-lead': '20px', 'fs-display': '31px', 'fs-lyric': '30px', 'fs-lyric-old': '20px',
+    'fw-body': '500', 'fw-strong': '620', 'fw-display': '700', 'track-display': '-.022em',
+    u: '4px', gutter: '16px', 'r-thing': '18px', 'r-work': '20px', 'r-pop': '26px', 'r-menu': '22px', 'r-join': '5px',
+    blur: '16px', 'depth-1': LIFT, 'depth-2': '0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85)', 'depth-3': '0 10px 22px -10px rgba(8,4,14,.7)',
+    'd-quick': '240ms', 'd-pop': '340ms', 'd-stack': '400ms', 'd-travel': '640ms', 'd-word': '240ms', 'd-think': '1500ms',
+    'e-move': 'cubic-bezier(.3,.75,.2,1)', 'e-enter': 'cubic-bezier(.2,.8,.2,1)', 'e-exit': 'cubic-bezier(.5,0,.75,.3)', 'e-spring': 'cubic-bezier(.3,1.35,.5,1)',
+    'bot-size': '56px', grain: '0'
   };
 
-  /* clay recipes, reused below */
-  const NUB = `radial-gradient(circle at 32% 26%, rgba(255,250,242,.5), rgba(255,250,242,0) 60%),
-    radial-gradient(circle at 68% 88%, rgba(58,26,54,.32), rgba(58,26,54,0) 64%), var(--o-c)`;
-  const NUB_SH = 'inset 0 -2px 3px rgba(50,24,48,.28), inset 0 1px 1px rgba(255,250,242,.3), 0 2px 2px rgba(8,4,14,.5), 0 5px 8px -3px rgba(8,4,14,.5)';
-  const WELL = 'inset 0 1.5px 2.5px rgba(8,4,14,.6), 0 1px 0 rgba(255,240,228,.06)';
-  const CREAM = `linear-gradient(180deg, rgba(255,253,248,.5) 0%, rgba(255,253,248,0) 34%, rgba(90,60,70,0) 66%, rgba(90,60,70,.13) 100%),
-    radial-gradient(120% 140% at 15% 0%, #f8efe3, #efe4d5 60%, #e0d3c3)`;
-  const SLAB = (k = 6) => `linear-gradient(180deg, rgba(255,240,228,.028), rgba(255,240,228,0) 60%), color-mix(in oklab, var(--o-surface) ${100 - k}%, var(--o-c, var(--o-surface)))`;
+  /* ---------- marks: the refined Yıldız family (material2, family b, share b) ---------- */
+  const f2 = n => Math.round(n * 100) / 100;
+  const circ = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}a${r} ${r} 0 1 0 ${f2(2 * r)} 0a${r} ${r} 0 1 0 ${f2(-2 * r)} 0Z`;
+  function roundPoly(pts, rs) {
+    let d = ''; const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], r = Array.isArray(rs) ? rs[i % rs.length] : rs;
+      const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+      const p1 = [p[0] + (a[0] - p[0]) * ra / la, p[1] + (a[1] - p[1]) * ra / la], p2 = [p[0] + (b[0] - p[0]) * rb / lb, p[1] + (b[1] - p[1]) * rb / lb];
+      d += (i ? 'L' : 'M') + f2(p1[0]) + ' ' + f2(p1[1]) + 'Q' + f2(p[0]) + ' ' + f2(p[1]) + ' ' + f2(p2[0]) + ' ' + f2(p2[1]);
+    }
+    return d + 'Z';
+  }
+  function star(cx, cy, R, r, n) { const pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return roundPoly(pts, [2.3, 1.2]); }
+  function crescent() {
+    const A = [11.2, 12.6, 9.6], B = [16.2, 8.4, 7.9], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
+    const a = (A[2] * A[2] - B[2] * B[2] + d * d) / (2 * d), h = Math.sqrt(A[2] * A[2] - a * a), mx = A[0] + a * dx / d, my = A[1] + a * dy / d;
+    const P1 = [mx + h * dy / d, my - h * dx / d], P2 = [mx - h * dy / d, my + h * dx / d];
+    return `M${f2(P1[0])} ${f2(P1[1])}A${A[2]} ${A[2]} 0 1 0 ${f2(P2[0])} ${f2(P2[1])}A${B[2]} ${B[2]} 0 0 1 ${f2(P1[0])} ${f2(P1[1])}Z`;
+  }
+  // one shape per area (slot): Okul a star, İş a drop, Resmi işler a crescent, Ev a flower, Sosyal a leaf, Kendim a cloud
+  const SHAPE = {
+    lilac: star(12, 12.8, 11.2, 5.4, 5),
+    sky: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z',
+    butter: crescent(),
+    rose: [0, 1, 2, 3, 4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return circ(12 + Math.cos(a) * 5.4, 12.4 + Math.sin(a) * 5.4, 4.8); }).join('') + circ(12, 12.4, 4.4),
+    apricot: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z',
+    sand: circ(7.6, 14.6, 4.6) + circ(12.4, 10.8, 5.9) + circ(17.1, 14.1, 4.5) + circ(10.6, 16.4, 4.2) + circ(14.8, 16.5, 4.1)
+  };
+  SHAPE.peach = SHAPE.apricot; SHAPE.sage = SHAPE.lilac;
+  const CHECK_D = 'M8.1 12.5l2.7 2.7 5.1-5.6';
+  // the gradients the marks share, defined once in the document
+  if (!document.getElementById('kil-mk-defs')) {
+    const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    d.id = 'kil-mk-defs'; d.setAttribute('width', '0'); d.setAttribute('height', '0'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<defs><radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="mk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"/><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"/><stop offset="1" stop-color="#3a1a36" stop-opacity=".35"/></linearGradient>'
+      + '<linearGradient id="mk-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".48" stop-color="#08040e" stop-opacity="0"/><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"/><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"/></linearGradient></defs>';
+    (document.body || document.documentElement).appendChild(d);
+  }
+  function mark(slot, state) {
+    const d = SHAPE[slot] || SHAPE.sand, c = `var(--o-tag-${slot})`;
+    const raised = `<path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-lo)"/><path d="${d}" fill="url(#mk-hi)"/><path d="${d}" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/>`;
+    let body, cls = 'kil-mk-r';
+    if (state === 'open') body = raised;
+    else if (state === 'done') { body = `<path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK_D}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/>`; cls = ''; }
+    else if (state === 'undated') { body = `<path d="${d}" fill="none" stroke-width="3.4" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 52%,var(--o-fg-3))"/><path d="${d}" style="fill:color-mix(in oklab,${PA.surface} 55%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)" opacity=".7"/>`; cls = ''; }
+    else if (state === 'dropped') { body = '<rect x="6" y="11.2" width="12" height="3.4" rx="1.7" style="fill:rgba(8,4,14,.55)"/><rect x="6.5" y="14.4" width="11" height="1" rx=".5" style="fill:rgba(255,240,228,.09)"/>'; cls = ''; }
+    else body = `<g transform="translate(12 12) scale(.88) translate(-12 -12) translate(-1 -1)">${raised}</g><circle cx="18.6" cy="18.4" r="5" fill="#f4ead9" stroke="rgba(8,4,14,.35)" stroke-width=".6"/><circle cx="18.6" cy="18.4" r="5" fill="url(#mk-hi)"/><path d="M16.4 18.5l1.5 1.5 2.9-3.1" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:${PA.on}"/>`;
+    return `<svg class="kil-mk ${cls}" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  }
 
-  const css = `
-&{--k-puff:${SP.puff};--k-settle:${SP.settle};--k-press:${SP.press};--k-on:#2c2030;--k-voice:color-mix(in oklab, var(--o-tag-peach) 52%, var(--o-fg));--k-p1:#3a3440;--k-p2:#2e2934;
-  font-feature-settings:"ss01" 0;}
-
-/* ---------- overview ---------- */
-.o-date{letter-spacing:.05em;font-weight:600}
-.o-sentence{letter-spacing:-.022em}
-.o-sub{font-weight:500}
-.o-shape-line{color:var(--o-fg-2)}
-.o-shape-sep{color:var(--o-fg-4)}
-.o-label{letter-spacing:.1em;padding-left:4px}
-.o-past-line{padding-left:4px}
-
-/* the rail: a thin pressed groove, "now" is a small apricot clay bead */
-.o-rail-row::before{width:2px;border-radius:1px;background:rgba(8,4,14,.45);box-shadow:1px 0 0 rgba(255,240,228,.05)}
-.o-rail-row::after{background:var(--o-ink);box-shadow:inset 0 1px 1.5px rgba(8,4,14,.7),0 0 0 1px rgba(255,240,228,.08)}
-.o-rail-row.is-fixed::after{background:radial-gradient(circle at 35% 30%,#fff8ee,#d9cdbf);box-shadow:0 1px 1px rgba(8,4,14,.5)}
-.o-rail-row.is-now::after{width:10px;height:10px;left:0;margin-top:-5px;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.6),rgba(255,250,242,0) 60%),var(--o-accent);box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px rgba(242,180,152,.1)}
-
-/* ---------- rows: calm matte slabs, each with its own body and a breath of its colour ---------- */
-.o-thing{background:${SLAB(6)};min-height:54px}
-.o-thing-title{font-weight:600}
-.o-small .o-thing-body{padding:13px 16px 13px 0}
-.o-share .o-thing-title{font-weight:650;letter-spacing:-.005em}
-.o-share .o-thing-meta{color:var(--o-fg-2)}
-.o-thing.is-passed .o-thing-meta,.o-thing.is-soon .o-thing-meta{color:color-mix(in oklab, var(--o-c) 55%, var(--o-fg-2));font-weight:600}
-/* kept in today without a date: no slab, a hairline outline, the clay not yet coloured */
-.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
-.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
-.o-thing.is-quiet .o-thing-meta{color:var(--o-fg-3)}
-
-/* the mark: a fat pastel clay button under your thumb */
-.o-mark .o-mark-dot{width:22px;height:22px;border-radius:50% 52% 48% 50% / 52% 48% 52% 48%;background:${NUB};box-shadow:${NUB_SH};
-  transform-origin:50% 62%;transition:transform 520ms var(--k-puff),box-shadow 300ms ease}
-.o-share .o-mark .o-mark-dot,.o-work .o-mark .o-mark-dot{width:25px;height:25px}
-.o-mark:active .o-mark-dot{transform:scale(1.1,.78) translateY(1px);transition:transform 110ms var(--k-press)}
-.o-thing.is-quiet .o-mark .o-mark-dot{width:18px;height:18px;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.35),rgba(255,250,242,0) 60%),#4a4250;
-  box-shadow:inset 0 -1.5px 2px rgba(8,4,14,.35),0 1.5px 2px rgba(8,4,14,.5),inset 0 0 0 1.5px color-mix(in oklab, var(--o-c) 45%, transparent)}
-@media (hover:hover){.o-mark:hover .o-mark-dot{transform:translateY(-1px) scale(1.04)}
-  .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name,.o-pinned-head:hover .o-pinned-title{color:#fff}}
-
-/* ---------- the pinned work: a larger slab, the band is a groove with today as a clay bead ---------- */
-.o-pinned{background:${SLAB(9)};box-shadow:var(--o-depth-1),inset 0 0 0 1px rgba(255,240,228,.03)}
-.o-pinned-title{font-weight:650;color:var(--o-fg-2)}
-.o-pinned .o-share,.o-pinned .o-share.is-quiet{background:none;box-shadow:none}
-.o-pinned>.o-done,.o-pinned>.o-dropped{width:calc(100% - 16px);margin:2px 8px 4px;border-radius:14px}
-.o-band{height:7px;gap:3px}
-.o-band-cell{border-radius:4px;background:rgba(8,4,14,.32);box-shadow:${WELL}}
-.o-band-cell.is-done{background:color-mix(in oklab, var(--o-c) 55%, var(--o-surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
-.o-band-cell.is-today{background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
-.o-band-cell b{background:color-mix(in oklab, var(--o-c) 55%, var(--o-surface))}
-
-/* ---------- the quiet endings, told apart by their body ---------- */
-/* done: the slab sank into the table and left an imprint; the button is pressed into it, a check in the clay */
-.o-done{background:rgba(8,4,14,.17);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.4),inset 0 -1px 0 rgba(255,240,228,.035);min-height:44px}
-.o-done>.o-mark-dot{position:relative;width:17px;height:17px;margin:0 15px 0 13.5px;opacity:1;background:color-mix(in oklab, var(--o-c) 48%, var(--o-ink));
-  box-shadow:inset 0 2px 3px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.08)}
-.o-done>.o-mark-dot::after{content:"";position:absolute;left:5.6px;top:3.6px;width:4px;height:7.5px;border-right:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-bottom:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-radius:0 0 1.5px 0;transform:rotate(42deg);opacity:.9}
-.o-done-title{color:var(--o-fg-3)}
-/* a closed share: today's piece is pressed, the work goes on: the well is half filled, the next piece is named */
-.o-done.is-share>.o-mark-dot{background:linear-gradient(0deg, color-mix(in oklab, var(--o-c) 70%, var(--o-ink)) 50%, rgba(8,4,14,.35) 50%)}
-.o-done.is-share>.o-mark-dot::after{display:none}
-.o-done.is-share .o-done-title{color:var(--o-fg-2)}
-.o-done.is-share .o-done-note{color:var(--o-fg-2)}
-/* dropped: it left the table: no imprint, only a short groove where it was */
-.o-dropped{background:transparent;min-height:44px}
-.o-dropped>.o-mark-dot{width:15px;height:4px;margin:0 16px 0 14.5px;border-radius:2px;background:rgba(8,4,14,.45);box-shadow:inset 0 1px 1px rgba(8,4,14,.7),0 1px 0 rgba(255,240,228,.08)}
-.o-dropped .o-done-title{color:var(--o-fg-4)}
-.o-done-note{color:var(--o-fg-3)}
-.o-dropped .o-done-note{color:var(--o-fg-4)}
-
-/* ---------- stacks: slabs laid on slabs ---------- */
-.o-stack-title{background:${SLAB(4)};min-height:58px;
-  box-shadow:0 9px 0 -4px var(--k-p1),0 17px 0 -9px var(--k-p2),var(--o-depth-1);
-  transition:box-shadow var(--o-d-stack) var(--o-e-move)}
-.o-stack[data-n="1"] .o-stack-title,.o-stack[data-n="0"] .o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack[data-n="2"] .o-stack-title{box-shadow:0 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack:not(.is-open){margin-bottom:4px}
-.o-stack.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack-name{font-weight:650}
-.o-stack-count{color:var(--o-fg-3);font-weight:600}
-.o-stack-hint{color:var(--o-fg-3)}
-.o-stack-body{margin:4px 7px 0;border-radius:12px 12px 22px 22px;background:rgba(8,4,14,.2);box-shadow:inset 0 2px 5px rgba(8,4,14,.5),inset 0 -1px 0 rgba(255,240,228,.045)}
-.o-stack-inner{padding:7px 7px 8px;gap:6px}
-/* things inside a stack sit in its tray: a little smaller, a little lower, so they belong to it */
-.o-stack-inner>.o-thing{min-height:46px;border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05),0 1px 1px rgba(8,4,14,.45),0 6px 10px -8px rgba(8,4,14,.7)}
-.o-stack-inner>.o-thing .o-thing-body{padding-top:11px;padding-bottom:11px}
-.o-stack-inner>.o-thing .o-thing-title{font-size:15px}
-.o-stack-inner>.o-thing .o-mark .o-mark-dot{width:19px;height:19px}
-.o-stack-inner>.o-done,.o-stack-inner>.o-dropped{min-height:40px;border-radius:14px}
-.o-stack-chev::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:rgba(8,4,14,.22);box-shadow:${WELL};z-index:-1}
-.o-stack-chev{right:16px}
-/* Teslimler: dated slips piled loosely, offset to the right */
-.o-stack-due .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),12px 17px 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack-due[data-n="2"] .o-stack-title{box-shadow:6px 9px 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack-due[data-n="1"] .o-stack-title,.o-stack-due.is-open:not(.is-gathering)>.o-stack-title{box-shadow:0 0 0 -4px var(--k-p1),0 0 0 -9px var(--k-p2),var(--o-depth-1)}
-.o-stack-due .o-stack-name{color:color-mix(in oklab, var(--o-tag-butter) 40%, var(--o-fg))}
-/* Bekleyenler: things resting in a hollow of the table, held */
-.o-stack-wait .o-stack-title,.o-stack-wait[data-n] .o-stack-title,.o-stack-wait.is-open:not(.is-gathering)>.o-stack-title{background:rgba(8,4,14,.2);
-  box-shadow:inset 0 2px 5px rgba(8,4,14,.5),inset 0 -1px 0 rgba(255,240,228,.04),0 1px 0 rgba(255,240,228,.04)}
-.o-stack-wait .o-stack-name{color:var(--o-fg-2);font-weight:600}
-.o-stack-wait:not(.is-open){margin-bottom:0}
-/* day stacks: plain slabs, a little quieter */
-.o-stack-day .o-stack-title{background:${SLAB(0)}}
-.o-stack-shape{color:var(--o-fg-3)}
-
-/* ---------- the opened thing ---------- */
-.o-pop-card{background:linear-gradient(180deg, rgba(255,240,228,.035), rgba(255,240,228,0) 40%),color-mix(in oklab, var(--o-surface-2) 92%, var(--o-c, var(--o-surface-2)))}
-.o-pop-kind{display:flex;align-items:center;gap:9px;color:var(--o-fg-3)}
-.o-pop-kind::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
-.o-past-card .o-pop-kind::before{--o-c:#d9cdbf}
-.o-pop-title{letter-spacing:-.018em}
-.o-pop-close{color:var(--o-fg-3)}
-.o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};width:36px;height:36px;top:14px;right:14px}
-.o-explain-text{color:var(--o-fg-2)}
-
-/* the share bar: later days are hollows, today is a clay piece, done days are pressed flat */
-.o-sharebar{gap:4px}
-.o-sharebar-cell{gap:6px;min-width:31px}
-.o-sharebar-cell.is-today{min-width:38px}
-.o-sharebar-cell>i{height:32px;border-radius:12px 12px 11px 13px / 12px 13px 12px 11px;background:rgba(8,4,14,.28);box-shadow:inset 0 2px 3px rgba(8,4,14,.55),0 1px 0 rgba(255,240,228,.06)}
-.o-sharebar-cell>i>em{font-size:12px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;color:var(--o-fg-2)}
-.o-sharebar-cell.is-today>i{background:radial-gradient(120% 90% at 30% 10%, rgba(255,252,246,.55), rgba(255,252,246,0) 50%),radial-gradient(circle at 70% 100%, rgba(58,26,54,.28), transparent 70%),var(--o-c);
-  box-shadow:inset 0 -2px 3px rgba(50,24,48,.26),0 2px 2px rgba(8,4,14,.55),0 6px 8px -3px rgba(8,4,14,.5)}
-.o-sharebar-cell.is-today>i>em{color:var(--k-on)}
-.o-sharebar-cell.is-done>i{background:color-mix(in oklab, var(--o-c) 50%, var(--o-surface-2));box-shadow:inset 0 2px 3px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.07)}
-.o-sharebar-cell.is-done>i>em{color:var(--o-fg)}
-.o-sharebar-cell>i>b{background:color-mix(in oklab, var(--o-c) 60%, #3a3040);box-shadow:inset 0 2px 3px rgba(8,4,14,.35)}
-.o-sharebar-cell>u{font-size:11.5px;color:var(--o-fg-3);text-align:center}
-.o-sharebar-cell.is-today>u{color:var(--o-fg)}
-.o-sharebar-end>i{width:3px;height:32px;border-radius:2px;background:linear-gradient(90deg,#d9cdbf,#a69aa6);box-shadow:0 1px 1px rgba(8,4,14,.5)}
-
-/* steps */
-.o-steps-label{color:var(--o-fg-3)}
-.o-step .o-mark .o-mark-dot{width:20px;height:20px}
-.o-step.is-done .o-mark .o-mark-dot{position:relative;background:color-mix(in oklab, var(--o-c) 48%, var(--o-surface-2));box-shadow:inset 0 2px 3px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.08);transform:scale(.92)}
-.o-step.is-done .o-mark .o-mark-dot::after{content:"";position:absolute;left:6.4px;top:3.6px;width:4px;height:8px;border-right:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);border-bottom:2px solid color-mix(in oklab, var(--o-c) 70%, #fff);transform:rotate(42deg)}
-
-/* ---------- the bot speaks: its line is in its own warm voice ---------- */
-.o-say{color:var(--k-voice);font-weight:650;letter-spacing:-.005em}
-.o-say.is-float{color:var(--k-voice);text-shadow:0 1px 10px rgba(20,15,24,.9),0 0 2px rgba(20,15,24,.8)}
-.o-stage .o-stage-say{color:var(--k-voice);font-weight:650}
-
-/* ---------- the choice menu: one bar of cream clay, cut into pieces with a knife ---------- */
-.o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
-.o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--k-on);background:${CREAM};
-  box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55);transform-origin:50% 60%;
-  transition:transform 560ms var(--k-puff),background-color var(--o-d-quick),opacity var(--o-d-quick),filter var(--o-d-quick)}
-.o-menu-part:active:not(:disabled){transform:scale(.985,.92);transition:transform 110ms var(--k-press)}
-.o-menu-part.is-chosen{color:var(--k-on);background:linear-gradient(180deg,rgba(90,60,70,.16),rgba(90,60,70,0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(80,50,60,.3);transform:scale(.99,.95)}
-.o-menu-part:disabled:not(.is-chosen){opacity:.5;filter:saturate(.6) brightness(.86)}
-/* the chosen step stays as a pressed piece at the top of the same bar; tap it to go back */
-.o-menu-head{min-height:40px;padding:0 18px;color:#5b4a58;font-size:var(--o-fs-small);font-weight:650;background:linear-gradient(180deg,rgba(90,60,70,.14),rgba(90,60,70,0) 50%),#d8cab8;box-shadow:inset 0 2px 3px rgba(80,50,60,.26)}
-@media (hover:hover){.o-menu-part:hover:not(:disabled){filter:brightness(1.04)}.o-menu-head:hover{filter:brightness(1.04)}}
-.o-menu-or{color:var(--o-fg-3);padding-left:22px}
-
-/* ---------- the past pop ---------- */
-.o-past-card .o-stack-title{background:${SLAB(0)}}
-.o-past-more{color:var(--o-fg-2);font-weight:600}
-
-/* ---------- the stage ---------- */
-.o-listen-hint{color:var(--o-fg-4)}
-.o-lyric-line{letter-spacing:-.012em}
-.o-lyric-line.is-current{letter-spacing:-.018em}
-/* caught meaning: a rolled coil of pastel clay under the words; every line's piece closes on itself with round ends */
-.o-block{padding-bottom:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;--kil-t:.3em;
-  background:
-    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left calc(100% * var(--kil-p)) bottom .03em / var(--kil-t) var(--kil-t) no-repeat,
-    linear-gradient(180deg, rgba(255,252,246,.5), rgba(255,252,246,0)) left calc(var(--kil-t) * .7) bottom calc(.03em + var(--kil-t) * .5) / calc((100% - var(--kil-t) * 1.4) * var(--kil-p)) calc(var(--kil-t) * .36) no-repeat,
-    linear-gradient(var(--o-c), var(--o-c)) left calc(var(--kil-t) / 2) bottom .03em / calc((100% - var(--kil-t)) * var(--kil-p)) var(--kil-t) no-repeat,
-    radial-gradient(circle closest-side, var(--o-c) 86%, transparent 100%) left 0 bottom .03em / var(--kil-t) var(--kil-t) no-repeat;
-  --kil-p:0;transition:--kil-p 640ms var(--k-settle), opacity 200ms}
-.o-block:not(.is-caught){background-image:none}
-.o-block.is-caught{--kil-p:1}
-.o-lyric-line:not(.is-current) .o-block.is-caught{opacity:.8}
-.o-ex-said .o-block{--kil-p:1;--kil-t:.24em;opacity:.75}
-.o-caret{width:3px;border-radius:2px;background:var(--o-accent)}
-.o-type-hint{color:var(--o-fg-4)}
-
-/* heard rows: the understood things, as slabs */
-.o-heard-row{background:${SLAB(7)};box-shadow:var(--o-depth-1);font-weight:600}
-.o-heard-row>.o-mark-dot,.o-ex .o-heard-row>.o-mark-dot{width:14px;height:14px;background:${NUB};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
-.o-heard-where{color:var(--o-fg-2)}
-.o-ex .o-heard-row{background:none;box-shadow:none}
-.o-ex-day{letter-spacing:.1em}
-
-/* the two small controls: dark clay pebbles under the thumb */
-.o-ctl{width:44px;height:44px;color:var(--o-fg-2);background:radial-gradient(circle at 34% 26%, rgba(255,240,228,.14), rgba(255,240,228,0) 60%),#37303d;
-  box-shadow:inset 0 -2px 3px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,240,228,.08),0 2px 3px rgba(8,4,14,.5),0 8px 12px -6px rgba(8,4,14,.6);
-  transition:transform 520ms var(--k-puff),background-color var(--o-d-quick),color var(--o-d-quick)}
-.o-ctl:active{transform:scale(1.06,.88);transition:transform 110ms var(--k-press)}
-.o-ctl.is-on{color:var(--k-on);background:${CREAM}}
-
-/* ---------- the bot: a small apricot clay dumpling ---------- */
-.kil-bot{position:absolute;left:0;top:0;width:56px;height:56px;transform-origin:0 0;pointer-events:none}
-.kil-bot i{position:absolute;display:block}
-.kb-shadow{left:11px;right:11px;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side, rgba(8,4,14,.7), rgba(8,4,14,0));animation:kil-shadow 5.2s ease-in-out infinite}
-.kb-bob{left:0;right:0;top:0;bottom:4px;animation:kil-bob 5.2s ease-in-out infinite}
-.kb-tilt{inset:0;transform-origin:50% 92%;transition:transform 700ms var(--k-puff)}
-.kb-sq{inset:0;transform-origin:50% 100%}
-.kb-clay{left:3px;right:3px;bottom:2px;height:46px;transform-origin:50% 100%;border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;
-  background:radial-gradient(circle at 32% 22%, rgba(255,250,242,.46), rgba(255,250,242,0) 48%),
-    radial-gradient(ellipse 70% 50% at 50% 104%, rgba(255,214,190,.3), transparent 70%),
-    radial-gradient(circle at 70% 78%, rgba(140,66,44,.4), rgba(140,66,44,0) 60%),
-    radial-gradient(circle at 46% 40%, #f8c9a4, #f3b48e 52%, #db9270 100%);
-  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28), inset 3px 4px 8px rgba(255,236,222,.4), 0 1px 2px rgba(8,4,14,.3);
-  animation:kil-breathe 4.4s ease-in-out infinite}
-.kb-print{right:7px;top:14px;width:12px;height:16px;border-radius:50%;transform:rotate(-18deg);background:radial-gradient(closest-side at 46% 40%, rgba(130,56,58,.2), transparent 80%);box-shadow:1px 1px 1px rgba(255,236,222,.16)}
-.kb-face{left:0;right:0;top:20px;height:16px;transform:translate(var(--lx,0px),var(--ly,0px));transition:transform 600ms var(--k-puff)}
-.kb-eyes{inset:0;transform-origin:50% 50%}
-.kb-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%, rgba(255,246,236,.9) 0 1.1px, transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45), 0 1px 0 rgba(255,232,216,.5);
-  transition:height 320ms var(--k-puff), top 320ms var(--k-puff), width 320ms var(--k-puff), border-radius 320ms ease}
-.kb-eye.l{left:16px}.kb-eye.r{right:16px}
-.kb-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.2);filter:blur(1px);transition:opacity 400ms}
-.kb-blush.l{left:8px}.kb-blush.r{right:8px}
-.kil-bot.is-listen .kb-tilt{transform:rotate(7deg) translateX(1.5px)}
-.kil-bot.is-listen .kb-eye{height:12px;top:-1px}
-.kil-bot.is-listen .kb-bob{animation-duration:3.4s}
-.kil-bot.is-listen .kb-sq{animation:kil-hum 1.7s ease-in-out infinite}
-.kil-bot.is-think .kb-clay{animation:kil-knead 1.5s ease-in-out infinite}
-.kil-bot.is-think .kb-eye{height:6px;width:6px;top:0}
-.kil-bot.is-think .kb-face{animation:kil-ponder 3s ease-in-out infinite}
-.kil-bot.is-think .kb-tilt{transform:rotate(-4deg)}
-.kil-bot.is-speak .kb-eye,.kil-bot.is-nod .kb-eye{height:6px;top:3px;border-radius:50% 50% 40% 40% / 85% 85% 15% 15%}
-.kil-bot.is-speak .kb-sq{animation:kil-chat .46s ease-in-out infinite}
-.kil-bot.is-speak .kb-tilt{transform:rotate(-3deg)}
-.kil-bot.is-nod .kb-blush{opacity:1.6}
-.kil-bot.is-travel .kb-tilt{transform:rotate(var(--kil-tilt,0deg)) scale(.94,1.07);transition:transform 260ms var(--o-e-move)}
-.kil-bot.is-travel .kb-bob,.kil-bot.is-travel .kb-shadow{animation-play-state:paused}
-.kil-bot.tl .kb-tilt{transform:rotate(-9deg)}
-.kil-bot.tr .kb-tilt{transform:rotate(8deg) translateX(1px)}
-@keyframes kil-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-4px)}}
-@keyframes kil-shadow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(.86);opacity:.6}}
-@keyframes kil-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
-@keyframes kil-hum{0%,100%{transform:none}50%{transform:translateY(1px) scale(1.02,.975)}}
-@keyframes kil-chat{0%,100%{transform:none}40%{transform:translateY(-1.5px) scale(.985,1.025)}75%{transform:scale(1.025,.97)}}
-@keyframes kil-knead{0%,100%{transform:scale(1,1);border-radius:50% 50% 46% 46% / 58% 58% 42% 42%}
-  30%{transform:scale(1.06,.93);border-radius:54% 46% 48% 44% / 52% 60% 40% 48%}
-  65%{transform:scale(.96,1.05);border-radius:46% 54% 44% 48% / 62% 54% 46% 40%}}
-@keyframes kil-ponder{0%,100%{transform:translate(-3px,-3px)}45%,55%{transform:translate(3px,-4px)}}
-
-@media (prefers-reduced-motion: reduce){
-  .kil-bot *{animation:none!important}
-  .o-block{transition:none}
-}
+  /* ---------- the light: "Dip ışığı" on "Işıkla beliren kil" (light2: two passes) ---------- */
+  const HEAD = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+const float W = 390., TAU = 6.2831853;
+uniform vec2 uRes, uOrig, uSpan;
+#define H (uSpan.y)
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  float a = hash(i), b = hash(i + vec2(1, 0)), c = hash(i + vec2(0, 1)), d = hash(i + vec2(1, 1)); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+vec2 ptOf(vec2 frag) { vec2 uv = frag / uRes; return uOrig + vec2(uv.x, 1. - uv.y) * uSpan; }
 `;
-
-  /* =====================================================================
-     the background: a table of soft clay with a hand-pressed hollow that holds what you put down
-     ===================================================================== */
-  const CACHE = {};
-  // a fine, tileable relief: the tooth of hand-smoothed clay, lit from the upper right. Device pixels, 1:1.
-  function makeTooth(size) {
-    if (CACHE['tooth' + size]) return CACHE['tooth' + size];
-    const P = 64, rnd = new Float32Array(P * P);
-    let s = 7; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const LIGHT = HEAD + `
+uniform float uT, uSw, uSc, uListen, uThink;
+uniform vec3 uSet;
+void wv(vec2 p, float t, float ang, float lam, float m, float ph, inout vec2 g, inout vec3 j) {
+  vec2 d = vec2(cos(ang), sin(ang)); float k = TAU / lam, w = sqrt(k) * 2.1;
+  float a = k * dot(d, p) - w * t + ph, s = sin(a), c = cos(a); g += (m / k) * c * d; j += m * s * vec3(d.x * d.x, d.x * d.y, d.y * d.y); }
+void swell(vec2 p, float t, float sc, float m, float beat, inout vec2 g, inout vec3 j) {
+  wv(p, t, .35, 310. * sc, m * .34, 0., g, j); wv(p, t, 2.04, 240. * sc, m * .28, 1.7, g, j);
+  wv(p, t, 4.36, 410. * sc, m * .22, 4.1, g, j); wv(p, t, 1.13, 175. * sc, m * .16, 2.6, g, j);
+  if (beat > 0.) wv(p, t, .43, 283. * sc, m * beat, .9, g, j); }
+float det1(vec3 j) { return (1. - j.x) * (1. - j.z) - j.y * j.y; }
+vec2 caus2(vec2 p, float t, float sc, float m, float beat) {
+  vec2 g = vec2(0.); vec3 j = vec3(0.); swell(p, t, sc, m, beat, g, j);
+  vec2 g0 = g, gw = vec2(0.), gc = vec2(0.); vec3 jw = vec3(0.), jc = vec3(0.);
+  swell(p - g0, t, sc, m, beat, gw, jw); swell(p - g0 * .9, t, sc * 1.03, m * .9, beat, gc, jc);
+  return vec2(1. / max(det1(jw), .15), 1. / max(det1(jc), .15)); }
+float local(vec2 p) {   // a thing settling: the light gathers briefly where it happened, then calms (no ring)
+  if (uSet.z < 0.) return 1.;
+  float age = uSet.z, env = smoothstep(0., .9, age) * exp(-max(age - .9, 0.) / 1.3);
+  vec2 d = (p - uSet.xy) / (150. + age * 22.); return 1. + .9 * env * exp(-dot(d, d)); }
+void main() {
+  vec2 p = ptOf(gl_FragCoord.xy); float ty = p.y / H;
+  float sw = uSw * (1. + .3 * uListen) * (1. - .5 * uThink) * local(p), mask = mix(.15, 1., exp(-ty / .2));
+  float m = min(.44 * sw, .9), r = 9. + 16. * smoothstep(.1, .6, ty);
+  vec2 o = vec2(r, r * .4), o2 = vec2(-o.y, o.x);
+  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p - o, uT, uSc, m, .2) + caus2(p + o2, uT, uSc, m, .2) + caus2(p - o2, uT, uSc, m, .2));
+  vec2 L = vec2(.9 * (I.x - 1.), .45 * (I.y - 1.)) * mask * (1. + .12 * uListen);
+  // thinking: the waves settle and the light gathers into one broad pool (a Gaussian: no edge to trace)
+  vec2 dd = (p - vec2(205., 175.)) / vec2(200., 150.);
+  L = L * (1. - .55 * uThink) + vec2(.2, .06) * uThink * exp(-dot(dd, dd));
+  float n1 = vnoise(p / 480. + vec2(uT * .004, 2.7));
+  gl_FragColor = vec4(clamp(L * .4 + .35, 0., 1.), .5, n1);
+}`;
+  const COMPOSITE = HEAD + `
+uniform sampler2D uL, uTile;
+uniform float uT;
+uniform vec3 cTop, cMid, cDeep, cLight, cGlow;
+void main() {
+  vec2 p = ptOf(gl_FragCoord.xy), uv = gl_FragCoord.xy / uRes; float ty = p.y / H;
+  vec4 l = texture2D(uL, uv); vec2 L = (l.rg - .35) / .4; float n1 = l.a;
+  vec4 T = texture2D(uTile, gl_FragCoord.xy / 512.);
+  vec3 b = mix(cTop, mix(cMid, cTop, .35), smoothstep(0., .3, ty)); b = mix(b, cMid, smoothstep(.3, .6, ty)); b = mix(b, cDeep, smoothstep(.6, 1., ty));
+  vec2 s1 = (p - vec2(270., -40.)) / vec2(330., 250.), s2 = (p - vec2(40., 240.)) / vec2(280., 230.);
+  b += cLight * .13 * exp(-dot(s1, s1)) + cGlow * .07 * exp(-dot(s2, s2));
+  // clay revealed by light: smooth in the dark, its tooth shows only where the light falls
+  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5;
+  vec3 b2 = b * mix(vec3(1.), vec3(1.08, .96, .94), smoothstep(.5, .8, n1) * .6);
+  vec3 col = b2 + Lc * (1. - b2 * .6);
+  col *= 1. + tooth * (.04 + .3 * la); col += cLight * tooth * .05 * la;
+  float e = smoothstep(.26, 1., ty); col = mix(col, cDeep, .62 * e * e * (3. - 2. * e));
+  col += (hash(gl_FragCoord.xy) - .5) / 255.;
+  gl_FragColor = vec4(max(col, 0.), 1.);
+}`;
+  // the material tile (light2): r = clay tooth relief at device pixels; made once, when the skin is first shown
+  let TILE = null;
+  function makeTile() {
+    const P = 256, rnd = new Float32Array(P * P); let s = 11;
+    const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < rnd.length; i++) rnd[i] = rand();
     const sm = t => t * t * (3 - 2 * t);
-    const vn = (x, y, per) => { // periodic value noise
-      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, m = per;
-      const a = rnd[((yi % m + m) % m) * P + ((xi % m + m) % m)], b = rnd[((yi % m + m) % m) * P + (((xi + 1) % m + m) % m)];
-      const c = rnd[(((yi + 1) % m + m) % m) * P + ((xi % m + m) % m)], d = rnd[(((yi + 1) % m + m) % m) * P + (((xi + 1) % m + m) % m)];
-      const u = sm(xf), v = sm(yf);
-      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-    };
-    const N = size, H = new Float32Array(N * N);
+    const vn = (x, y, m) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, w = q => ((q % m) + m) % m;
+      const a = rnd[w(yi) * P + w(xi)], b = rnd[w(yi) * P + w(xi + 1)], c = rnd[w(yi + 1) * P + w(xi)], d = rnd[w(yi + 1) * P + w(xi + 1)];
+      const u = sm(xf), v = sm(yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+    const N = 512, Hh = new Float32Array(N * N), out = new Uint8Array(N * N * 4);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, w = vn(u * 16, v * 16, 16);
+      Hh[y * N + x] = vn(u * 256, v * 256, 256) * .5 + vn(u * 128 + w * 1.5, v * 128, 128) * .35 + vn(u * 64 + w * 2, v * 64, 64) * .15; }
+    const L = [.48, -.58, .66];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      // features of a few device pixels: 64, then 32 cells across the tile; slightly smeared sideways like a palm stroke
-      const u = x / N, v = y / N;
-      const w = vn(u * 8, v * 8, 8);
-      H[y * N + x] = vn(u * 128, v * 128, 64) * .5 + vn(u * 64 + w * 1.5, v * 48, 64) * .35 + vn(u * 32 + w * 2, v * 32, 32) * .15;
+      const i = y * N + x, dx = (Hh[y * N + (x + 1) % N] - Hh[y * N + (x + N - 1) % N]) * 3.2, dy = (Hh[((y + 1) % N) * N + x] - Hh[((y + N - 1) % N) * N + x]) * 3.2;
+      const d = (-dx * L[0] - dy * L[1] + L[2]) / Math.hypot(dx, dy, 1);
+      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (rand() - .5) * 26)); out[i * 4 + 1] = 128; out[i * 4 + 2] = 0; out[i * 4 + 3] = 255;
     }
-    const cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d'), img = g.createImageData(N, N), L = [.48, -.58, .66];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const xl = (x + N - 1) % N, xr = (x + 1) % N, yu = (y + N - 1) % N, yd = (y + 1) % N;
-      const dx = (H[y * N + xr] - H[y * N + xl]) * 3.2, dy = (H[yd * N + x] - H[yu * N + x]) * 3.2;
-      const il = 1 / Math.hypot(dx, dy, 1), d = (-dx * L[0] - dy * L[1] + L[2]) * il;
-      const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230)), i = (y * N + x) * 4;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-    return (CACHE['tooth' + size] = cv);
+    return out;
   }
-  // film grain, one value per device pixel, zero mean
-  function makeGrain() {
-    if (CACHE.grain) return CACHE.grain;
-    const N = 192, cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d'), img = g.createImageData(N, N);
-    for (let i = 0; i < img.data.length; i += 4) { const up = Math.random() < .5, a = Math.random() * 13; img.data[i] = img.data[i + 1] = img.data[i + 2] = up ? 255 : 0; img.data[i + 3] = a; }
-    g.putImageData(img, 0, 0);
-    return (CACHE.grain = cv);
-  }
-  // the tooth and the grain in one device-pixel layer, centred on mid grey, laid over the table with 'overlay'
-  function makeFine() {
-    if (CACHE.fine) return CACHE.fine;
-    const t = makeTooth(256), N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d'); g.drawImage(t, 0, 0);
-    const gr = makeGrain(); g.fillStyle = g.createPattern(gr, 'repeat'); g.globalAlpha = 1; g.fillRect(0, 0, N, N);
-    return (CACHE.fine = cv);
-  }
-
-  const background = {
-    create(layer, ctx) {
-      const cv = layer.canvas, g = cv.getContext('2d');
-      const S = 5; // the relief is smooth: it is solved on a 5-point grid and drawn up; fine texture is added at device pixels
-      let W = 390, H = 780, D = 1, gw = 0, gh = 0, hf = null, small = null, sg = null, img = null, finePat = null;
-      const fine = makeFine();
-      // the hollow: where it sits, how deep, how wide; the light that rakes across it
-      const P = {cx: .6, cy: .15, tcx: .6, tcy: .15, A: 1, tA: 1, rx: .46, trx: .46, I: 1, tI: 1};
-      let think = 0, thinkK = 0, listen = 0, listenK = 0, phase = 0, wob = 0;
-      const marks = [];
-      let acc = 0, drawn = false;
-      function size() {
-        gw = Math.ceil(W / S) + 2; gh = Math.ceil(H / S) + 2;
-        hf = new Float32Array(gw * gh);
-        small = document.createElement('canvas'); small.width = gw; small.height = gh;
-        sg = small.getContext('2d'); img = sg.createImageData(gw, gh);
-        finePat = g.createPattern(fine, 'repeat');
-      }
-      const target = () => {
-        const sc = ctx.scene;
-        if (sc === 'stage') { P.tcx = .3; P.tcy = .24; P.tA = 1.15; P.trx = .5; P.tI = 1.05; }
-        else if (sc === 'pop' || sc === 'past') { P.tcx = .6; P.tcy = .13; P.tA = .55; P.trx = .44; P.tI = .7; }
-        else { P.tcx = .6; P.tcy = .15; P.tA = 1; P.trx = .46; P.tI = 1; }
-      };
-      function paint(t, dt, p) {
-        const still = ctx.reduced, k = still ? 1 : Math.min(1, dt * 1.5);
-        P.cx += (P.tcx - P.cx) * k; P.cy += (P.tcy - P.cy) * k; P.A += (P.tA - P.A) * k; P.rx += (P.trx - P.rx) * k; P.I += (P.tI - P.I) * k;
-        listenK += (listen - listenK) * (still ? 1 : Math.min(1, dt * 2.2));
-        thinkK += (think - thinkK) * (still ? 1 : Math.min(1, dt * 1.6));
-        // the clay is slowly settling; kneaded faster while the bot thinks
-        if (!still) { phase += dt * (.05 + thinkK * .7); wob += dt * (1 + thinkK * 2.2); }
-        const breath = still ? 0 : Math.sin(t * 2.4) * .12 * listenK;
-        const A = 15 * P.A * (1 + listenK * .45 + breath), rx = W * P.rx * (1 + listenK * .1), ry = H * .19 * (1 + listenK * .08);
-        const cx = P.cx * W + (p.x / W - .5) * 6 + Math.cos(wob) * 5 * thinkK, cy = P.cy * H + Math.sin(wob * 1.3) * 4 * thinkK;
-        // heights: the cupped hollow with its soft rim, palm strokes that smoothed the clay, dents and swells
-        for (let j = 0; j < gh; j++) {
-          const y = (j - 1) * S, fadeY = Math.exp(-Math.pow(y / (H * .62), 2));
-          if (y > H * .76) { hf.fill(0, j * gw, (j + 1) * gw); continue; } // flat below: nothing to solve
-          for (let i = 0; i < gw; i++) {
-            const x = (i - 1) * S, dx = (x - cx) / rx, dy = (y - cy) / ry, q = dx * dx + dy * dy;
-            // a cup pressed by a palm: a smooth bowl, a soft raised rim, slightly uneven like a hand made it
-            const th = Math.atan2(dy, dx), rr = Math.sqrt(q) / (1 + .07 * Math.sin(2 * th + .6) + .04 * Math.sin(3 * th - 1.1));
-            let h = rr < 1 ? -A * (1 - rr * rr) * (1 - rr * rr) : 0;
-            const rim = (rr - 1.03) / .2;
-            h += A * .3 * Math.exp(-rim * rim);
-            // the palm strokes that smoothed the table: long, fine, very shallow
-            const u = x * .93 + y * .37 + 14 * Math.sin(y * .005 + x * .003);
-            h += .14 * Math.sin(u * .33 + phase) * (.6 + .4 * Math.sin(y * .008 + x * .002 + phase * .3)) * fadeY;
-            hf[j * gw + i] = h;
-          }
-        }
-        for (let m = marks.length - 1; m >= 0; m--) {
-          const d = marks[m]; d.t += dt;
-          const inn = Math.min(1, d.t / .16), a = inn * Math.exp(-Math.max(0, d.t - .25) / 1.7) * d.a;
-          if (a < .02 && d.t > .5) { marks.splice(m, 1); continue; }
-          const r2 = d.r * d.r, i0 = Math.max(0, Math.floor((d.x - d.r * 2.4) / S) + 1), i1 = Math.min(gw - 1, Math.ceil((d.x + d.r * 2.4) / S) + 1);
-          const j0 = Math.max(0, Math.floor((d.y - d.r * 2.4) / S) + 1), j1 = Math.min(gh - 1, Math.ceil((d.y + d.r * 2.4) / S) + 1);
-          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-            const ex = (i - 1) * S - d.x, ey = (j - 1) * S - d.y, q = (ex * ex + ey * ey) / r2;
-            hf[j * gw + i] += d.depth * a * (-Math.exp(-q) + .45 * Math.exp(-q * .4));
-          }
-        }
-        // light: a soft lamp that slowly circles the hollow, so the rim's lit side turns; warmer when listening, dimmer under a passing thought
-        const az = -.85 + (still ? 0 : Math.sin(t * .045) * .55), el = .62;
-        const Lx = Math.cos(az) * Math.cos(el), Ly = Math.sin(az) * Math.cos(el), Lz = Math.sin(el);
-        const I = Math.max(0, P.I * (1 + listenK * .3 + breath * .6 - thinkK * (.22 + (still ? 0 : Math.sin(t * 1.7) * .06))));
-        const warm = listenK;
-        const data = img.data;
-        for (let j = 0; j < gh; j++) {
-          const y = (j - 1) * S, v = y / H, jm = Math.max(0, j - 1), jp = Math.min(gh - 1, j + 1);
-          // the table: lighter far away under the lamp, falling into shade toward you
-          const br = 39 - 13 * Math.min(1, v / .45) - 8 * Math.max(0, (v - .45) / .55);
-          for (let i = 0; i < gw; i++) {
-            const im = Math.max(0, i - 1), ip = Math.min(gw - 1, i + 1);
-            const hx = (hf[j * gw + ip] - hf[j * gw + im]) / (2 * S), hy = (hf[jp * gw + i] - hf[jm * gw + i]) / (2 * S);
-            const il = 1 / Math.sqrt(hx * hx + hy * hy + 1), sh = ((-hx * Lx - hy * Ly + Lz) * il - Lz) * I;
-            const x = (i - 1) * S, ddx = (x - cx) / (rx * 1.5), ddy = (y - cy) / (ry * 1.9);
-            const pool = Math.exp(-(ddx * ddx + ddy * ddy)) * I; // the lamp's light pooling in the cup
-            const lit = sh * 175, o = (j * gw + i) * 4;
-            data[o] = br + 3 + pool * (24 + warm * 10) + lit * 1.05;
-            data[o + 1] = br - 4 + pool * (16 + warm * 6) + lit * .9;
-            data[o + 2] = br + 6 + pool * (13 + warm * 2) + lit * .8;
-            data[o + 3] = 255;
-          }
-        }
-        sg.putImageData(img, 0, 0);
-        blit();
-      }
-      function blit() {
-        g.setTransform(D, 0, 0, D, 0, 0);
-        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-        g.drawImage(small, -S * 1.5, -S * 1.5, gw * S, gh * S);
-        // the clay's tooth and the film grain, one value per device pixel
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'overlay'; g.globalAlpha = .16;
-        g.fillStyle = finePat; g.fillRect(0, 0, cv.width, cv.height);
-        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-      }
-      return {
-        resize(w, h, dpr) { W = w; H = h; D = dpr; size(); drawn = false; },
-        event(type, d) {
-          if (type === 'scene' || type === 'stage' || type === 'pop') target();
-          if (type === 'listening') listen = d.on ? 1 : 0;
-          if (type === 'thinking') think = d.on ? 1 : 0;
-          if (d && d.x != null && !ctx.reduced && (type === 'settle' || type === 'gather' || type === 'spread')) {
-            if (marks.length > 9) marks.shift();
-            // settle: a thumbprint pressed in; gather: things pressed back into the pile; spread: the clay lifts a little where they come out
-            marks.push({x: d.x, y: d.y, t: 0, r: type === 'settle' ? 26 : 34, depth: type === 'spread' ? -4 : type === 'settle' ? 7 : 4.5, a: 1});
-          }
-        },
-        frame(t, dt, p) {
-          if (!hf) size();
-          // the relief changes slowly: solve it about 30 times a second, draw it every frame
-          acc += dt;
-          if (acc >= 1 / 32 || ctx.reduced || !drawn) { paint(t, acc, p); acc = 0; drawn = true; }
-        },
-        destroy() { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); hf = null; }
-      };
+  const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const COL = {cTop: hex3(PA.top), cMid: hex3(PA.mid), cDeep: hex3(PA.deep), cLight: hex3(PA.light), cGlow: hex3(PA.glow)};
+  const passes = {
+    light: LIGHT, composite: COMPOSITE, lightRes: .5, fps: 30,
+    get tile() { if (!TILE) TILE = makeTile(); return {data: TILE, n: 512}; },
+    // tuned: swell 1.12, speed 1.12, scale 0.95; listening lifts the swell a little; thinking nearly stops it
+    uniforms(st) {
+      return {light: {uT: st.time * 1.12 + 14, uSw: 1.12, uSc: .95, uListen: st.listen, uThink: st.think, uSet: st.settle},
+        composite: Object.assign({uT: st.time}, COL)};
     }
   };
+  // the 2D fallback (light study): soft pools on the plum depth, darkening downward; no lines
+  const rgb = (c, a) => `rgba(${c.map(x => Math.round(x * 255)).join(',')},${a})`;
+  function paint2d(g, u) {
+    const W = u.w, Hh = u.h, t = u.time * .045 * 1.12, C = {top: COL.cTop, mid: COL.cMid, deep: COL.cDeep, light: COL.cLight, glow: COL.cGlow};
+    const gr = g.createLinearGradient(0, 0, 0, Hh);
+    gr.addColorStop(0, rgb(C.top, 1)); gr.addColorStop(.3, rgb(C.mid.map((v, i) => v + (C.top[i] - v) * .35), 1)); gr.addColorStop(.6, rgb(C.mid, 1)); gr.addColorStop(1, rgb(C.deep, 1));
+    g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+    g.globalCompositeOperation = 'lighter';
+    const sw = 1.12 * (1 + .3 * (u.listen || 0)) * (1 - .5 * (u.think || 0));
+    [[.3, .08, .7, 1.1, 0], [.75, .14, .55, .8, 1], [.5, .26, .6, 1.4, 0], [.15, .3, .5, .9, 1], [.85, .03, .45, 1.2, 0]].forEach(([x, y, r, sp, cool], i) => {
+      const cx = W * (x + .12 * Math.sin(t * sp + i * 2.1)), cy = Hh * (y + .04 * Math.cos(t * sp * .8 + i)), R = W * r * .95;
+      const a = (.1 + .05 * Math.sin(t * sp * 1.3 + i * 4)) * Math.min(sw, 2) * (1 - y * 1.6);
+      const pg = g.createRadialGradient(cx, cy, 0, cx, cy, R); pg.addColorStop(0, rgb(cool ? C.glow : C.light, a)); pg.addColorStop(1, rgb(C.light, 0));
+      g.fillStyle = pg; g.fillRect(0, 0, W, Hh);
+    });
+    g.globalCompositeOperation = 'source-over';
+    const dk = g.createLinearGradient(0, Hh * .26, 0, Hh);
+    for (let i = 0; i <= 10; i++) { const q = i / 10, e = q * q * (3 - 2 * q); dk.addColorStop(q, rgb(C.deep, .62 * e)); }
+    g.fillStyle = dk; g.fillRect(0, Hh * .26, W, Hh * .74);
+  }
 
-  /* =====================================================================
-     the bot: a small apricot clay dumpling. Core moves the host; this draws the states.
-     ===================================================================== */
-  const bot = {
-    create(host, ctx) {
-      const el = document.createElement('span');
-      el.className = 'kil-bot';
-      el.innerHTML = '<i class="kb-shadow"></i><i class="kb-bob"><i class="kb-tilt"><i class="kb-sq"><i class="kb-clay"></i><i class="kb-print"></i>'
-        + '<i class="kb-face"><i class="kb-blush l"></i><i class="kb-blush r"></i><i class="kb-eyes"><i class="kb-eye l"></i><i class="kb-eye r"></i></i></i></i></i></i>';
-      host.appendChild(el);
-      const $ = s => el.querySelector(s), sq = $('.kb-sq'), eyes = $('.kb-eyes'), face = $('.kb-face');
-      const fit = () => { const z = parseFloat(getComputedStyle(ctx.root).getPropertyValue('--o-bot-size')) || 58; el.style.transform = `scale(${z / 56})`; };
-      fit();
-      let st = 'idle', once = 0, dead = false, life = 0, lookT = 0;
-      const R = () => ctx.reduced;
-      const cls = extra => { el.className = 'kil-bot is-' + st + (extra ? ' is-' + extra : ''); };
-      const anim = (node, kf, ms, ease) => R() ? null : node.animate(kf, {duration: ms, easing: ease || SP.puff});
-      const look = (x, y) => { face.style.setProperty('--lx', x + 'px'); face.style.setProperty('--ly', y + 'px'); };
-      cls();
-      // ambient life: blinks, and now and then a small head tilt; never wandering
-      (function ambient() {
-        if (dead) return;
-        life = setTimeout(() => {
-          if (dead) return;
-          if (!R() && !document.hidden) {
-            anim(eyes, [{transform: 'scaleY(1)'}, {transform: 'scaleY(.12)'}, {transform: 'scaleY(1)'}], 190, 'ease-in-out');
-            if (st === 'idle' && Math.random() < .35) {
-              const side = Math.random() < .5 ? 'tl' : 'tr';
-              el.classList.add(side); look(side === 'tl' ? -2 : 2, -1);
-              setTimeout(() => { el.classList.remove('tl', 'tr'); look(0, 0); }, 1500);
-            }
-          }
-          ambient();
-        }, 2600 + Math.random() * 3400);
-      })();
-      // a press on the bot squashes it: the thing under your finger
-      const btn = host.closest('.o-bot');
-      const down = () => { anim(sq, [{transform: 'none'}, {transform: 'scale(1.12,.84)'}], 110, SP.press); sq._held = true; };
-      const up = () => { if (!sq._held) return; sq._held = false; anim(sq, [{transform: 'scale(1.12,.84)'}, {transform: 'none'}], 560, SP.puff); };
-      // eyes glance toward where you touch, briefly
-      const move = e => {
-        if (st !== 'idle' || R()) return;
-        const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
-        look(dx / d * 2.4, dy / d * 1.6); clearTimeout(lookT); lookT = setTimeout(() => look(0, 0), 1400);
-      };
-      if (btn) { btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up); }
-      ctx.root.addEventListener('pointerdown', move);
-      return {
-        set(state, info) {
-          fit();
-          if (state === 'nod') {
-            clearTimeout(once); cls('nod');
-            anim(sq, [{transform: 'none'}, {transform: 'translateY(2px) scale(1.06,.9)', offset: .32}, {transform: 'none'}], 460, 'ease-out');
-            once = setTimeout(() => cls(), 520); return;
-          }
-          if (state === 'settle') {
-            clearTimeout(once); look(0, 0); cls();
-            anim(sq, [{transform: 'scale(1.14,.84)'}, {transform: 'none'}], 620, SP.puff);
-            return;
-          }
-          if (state === 'travel') {
-            const dx = info.to.x - info.from.x, dy = info.to.y - info.from.y;
-            el.style.setProperty('--kil-tilt', Math.max(-12, Math.min(12, dx / 18)) + 'deg');
-            look(Math.sign(dx) * 2.5, Math.sign(dy) * 1.5);
-            clearTimeout(once); cls('travel'); return;
-          }
-          st = state; clearTimeout(once);
-          if (st === 'listen') look(2, 1); else if (st === 'think') look(0, 0); else if (st === 'speak') look(1, 0); else look(0, 0);
-          cls();
-        },
-        destroy() {
-          dead = true; clearTimeout(once); clearTimeout(life); clearTimeout(lookT);
-          if (btn) { btn.removeEventListener('pointerdown', down); btn.removeEventListener('pointerup', up); btn.removeEventListener('pointerleave', up); btn.removeEventListener('pointercancel', up); }
-          ctx.root.removeEventListener('pointerdown', move);
-          el.remove();
-        }
-      };
-    }
-  };
+  /* ---------- the stage highlight, swappable by one token set: A "Aydınlık zemin" ---------- */
+  try { CSS.registerProperty({name: '--kil-p', syntax: '<number>', inherits: false, initialValue: '0'}); } catch (e) { /* already there or unsupported: it then appears at once */ }
+  const HL = `
+&{--kil-hl-ground:color-mix(in oklab,color-mix(in oklab,var(--o-c,${PA.c.apricot}) 72%,var(--o-fg)) 40%,#2a1f2c);--kil-hl-word:#fffaf4;--kil-hl-dim:var(--o-fg-3)}
+.o-lyric-line.is-current{color:var(--kil-hl-dim)}
+.o-lyric-line .o-block{--o-hl-c:transparent;background:
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left calc(100% * var(--kil-p)) top 0 / calc(.72em * var(--kil-p)) 100% no-repeat,
+    linear-gradient(var(--kil-hl-ground),var(--kil-hl-ground)) left .36em top 0 / calc((100% - .72em) * var(--kil-p)) 100% no-repeat,
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left 0 top 0 / calc(.72em * var(--kil-p)) 100% no-repeat;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.36em;padding:0 .16em;margin:0 .04em;--kil-p:0;
+  transition:--kil-p .7s cubic-bezier(.3,.75,.2,1)}
+.o-lyric-line .o-block.is-caught{--kil-p:1}
+.o-lyric-line .o-block.is-caught .o-word,.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--kil-hl-word);text-shadow:0 1px 2px rgba(20,10,24,.35)}
+.o-ex-said .o-block{--kil-p:1;transition:none}
+.o-ex-said .o-block.is-caught .o-word{color:var(--o-fg)}
+`;
 
-  /* =====================================================================
-     motion: press in fast, puff back with one soft overshoot
-     ===================================================================== */
-  const done = a => a && a.finished ? a.finished.catch(() => {}) : Promise.resolve();
-  const cur = el => { const cs = getComputedStyle(el); return {t: cs.transform === 'none' ? 'none' : cs.transform, o: +cs.opacity}; };
-  const stop = els => els.forEach(e => e && e.getAnimations().forEach(a => a.cancel()));
-  const T_OF = (r, el) => `translate(${r.x}px,${r.y}px) scale(${r.w / (el.offsetWidth || 1)},${r.h / (el.offsetHeight || 1)})`;
+  const css = `
+&{background:${PA.deep};color:var(--o-fg);letter-spacing:-.003em;--o-work-today:${PA.c.apricot};--kil-on:${PA.on}}
+.o-sentence{font-weight:700}
+.o-date{font-size:13.5px;letter-spacing:.04em}
+.o-sub{font-size:16px}
+.o-label{color:var(--o-fg-3);letter-spacing:.09em}
+/* plates: matte clay, faintly tinted by the thing's area; front things lighter, backs darker. No edge glow. */
+.o-thing:not(.is-quiet),.o-stack{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c,${PA.surface}) 13%,transparent),transparent),${SLAB()};box-shadow:${LIFT};border-radius:18px}
+.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+.o-done,.o-dropped{min-height:48px;background:rgba(8,4,14,.17);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.4),inset 0 -1px 0 rgba(255,240,228,.035);border-radius:16px;color:var(--o-fg-3)}
+.o-done-title{font-weight:560}
+.o-thing-title{font-weight:620}
+.o-mark .kil-mk,.o-mark-dot.is-drawn{display:block}
+.kil-mk{display:block;overflow:visible}
+.kil-mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.o-mark:active .o-mark-dot{transform:scale(1.08,.84) translateY(1px);transition:transform 110ms ease}
+.o-area{color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg));font-weight:650}
+/* the calendar leaf */
+.o-leaf{width:36px;height:40px;border-radius:9px;color:var(--kil-on);
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5)}
+.o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
+.o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
+/* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
+.o-stack:not(.is-open){margin-bottom:12px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
+.o-stack-sign{width:48px;height:34px}
+.o-stack-sign>.o-pile-0{left:12px;top:13px}
+.o-stack-sign>.o-pile-1{left:26px;top:2px;transform:rotate(9deg);filter:brightness(.9) saturate(.97) drop-shadow(0 1px 1.75px rgba(8,4,14,.35))}
+.o-stack-sign>.o-pile-2{left:2px;top:4px;transform:rotate(-8deg);filter:brightness(.78) saturate(.94) drop-shadow(0 .75px 1.25px rgba(8,4,14,.25))}
+.o-stack-sign>.o-pile-0{filter:drop-shadow(0 1.5px 2.5px rgba(8,4,14,.5))}
+.o-stack-sign>.o-pile-0 .kil-mk{width:21px;height:21px}.o-stack-sign>.o-pile-1 .kil-mk{width:18px;height:18px}.o-stack-sign>.o-pile-2 .kil-mk{width:17px;height:17px}
+.o-stack-sign .kil-mk-r{filter:none}
+.o-stack-sign[data-n="1"]>.o-pile-0{left:12px;top:6px}
+.o-stack-sign[data-n="2"]>.o-pile-1{left:24px;top:4px}
+.o-stack-name{font-weight:620}
+.o-stack-count{font-size:13.5px;color:var(--o-fg-2)}
+/* pieces of an open group */
+.o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
+.o-stack-inner{gap:4px}
+/* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
+.o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
+.o-work-title{font-weight:620}
+.o-wd{background:rgba(8,4,14,.3);box-shadow:inset 0 1px 2px rgba(8,4,14,.5)}
+.o-wd.is-done{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--o-c) 50%,${PA.surface});box-shadow:0 1px 1.5px rgba(8,4,14,.5)}
+.o-wd.is-today{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),${PA.c.apricot};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(8,4,14,.26);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
+.o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),${SLAB()};box-shadow:${LIFT}}
+/* the deadline strip */
+.o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45)}
+.o-dl-more{background:rgba(8,4,14,.18);box-shadow:${WELL}}
+.o-due-row{background:${SLAB()};box-shadow:${LIFT}}
+/* the opened thing and the menu: the old Kil's buttons (cream clay parts) */
+.o-pop-card{background:linear-gradient(180deg,rgba(255,240,228,.04),rgba(255,240,228,0) 30%),#2a2130;box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85)}
+.o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};color:var(--o-fg-3)}
+.o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
+.o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:${CREAM};box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55)}
+.o-menu-part.is-chosen{color:var(--kil-on);background:linear-gradient(180deg,rgba(90,60,70,.16),rgba(90,60,70,0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(80,50,60,.3)}
+.o-menu-head{min-height:44px;color:#5b4a58;font-weight:650;background:linear-gradient(180deg,rgba(90,60,70,.14),rgba(90,60,70,0) 50%),#d8cab8;box-shadow:inset 0 2px 3px rgba(80,50,60,.26)}
+@media (hover:hover){.o-menu-part:hover:not(:disabled){filter:brightness(1.04)}}
+.o-menu-or{color:var(--o-fg-3);padding-left:22px}
+.o-ctl{color:var(--o-fg-2);background:radial-gradient(circle at 34% 26%,rgba(255,240,228,.14),rgba(255,240,228,0) 60%),#37303d;box-shadow:inset 0 -2px 3px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,240,228,.08),0 2px 3px rgba(8,4,14,.5),0 8px 12px -6px rgba(8,4,14,.6)}
+.o-ctl.is-on{color:var(--kil-on);background:${CREAM}}
+.o-ctl-talk.is-on{color:var(--kil-on);background:${CREAM}}
+.o-heard-row{background:${SLAB(6)};box-shadow:${LIFT}}
+.o-say.is-float{background:#2a2130;box-shadow:0 1px 1px rgba(8,4,14,.5),0 10px 22px -10px rgba(8,4,14,.7)}
+.o-shape-line{color:var(--o-fg-2)}
+.o-stage::before{background:var(--o-stage-veil)}
+` + HL;
 
-  const motion = {
-    // the row is pressed and sinks into the table; the button stays down
-    settle(el, from) {
-      const c = this, to = c.rel(el);
-      if (c.reduced) return c.defaults.settle.call(c, el, from);
-      el.style.overflow = 'hidden';
-      const d = c.dur('quick') * 1.3;
-      const a = el.animate([
-        {height: (from ? from.h : to.h) + 'px', transform: `translateY(${from ? from.y - to.y : 0}px) scale(1,.97)`, opacity: .5},
-        {height: to.h + 'px', transform: 'none', opacity: 1}], {duration: d, easing: SP.settle});
-      const dot = el.querySelector('.o-mark-dot');
-      if (dot) dot.animate([{transform: 'scale(1.3,.7)'}, {transform: 'none'}], {duration: d * 1.6, easing: SP.puff});
-      return done(a).then(() => { el.style.overflow = ''; });
-    },
-    // it puffs back up out of the table
-    unsettle(el, from) {
-      const c = this, to = c.rel(el);
-      if (c.reduced) return c.defaults.unsettle.call(c, el, from);
-      el.style.overflow = 'hidden';
-      const d = c.dur('quick') * 1.3;
-      const a = el.animate([{height: (from ? from.h : to.h) + 'px', transform: 'scale(1,.96)', opacity: .5}, {height: to.h + 'px', transform: 'none', opacity: 1}], {duration: d, easing: SP.settle});
-      const dot = el.querySelector('.o-mark-dot');
-      if (dot) dot.animate([{transform: 'scale(.6)'}, {transform: 'none'}], {duration: d * 1.6, easing: SP.puff});
-      return done(a).then(() => { el.style.overflow = ''; });
-    },
-    // the thing lifts out of its place and grows; a slight stretch as it rises, a soft squash as it arrives
-    pop(el, from, open) {
-      const c = this;
-      if (!open || c.reduced) return c.defaults.pop.call(c, el, from, open);
-      const now = cur(el); stop([el]);
-      const to = c.rel(el), d = c.dur('pop');
-      const at = from ? T_OF({x: from.x - to.x, y: from.y - to.y, w: from.w, h: from.h}, el) : 'translateY(10px) scale(.96)';
-      el.classList.add('is-veiled');
-      setTimeout(() => el.classList.remove('is-veiled'), d * .45);
-      const start = now.t !== 'none' ? now.t : at;
-      return done(el.animate([
-        {transform: start, opacity: now.t !== 'none' ? now.o : .45, borderRadius: '20px'},
-        {transform: 'translateY(-3px) scale(.992,1.008)', opacity: 1, offset: .62},
-        {transform: 'translateY(0) scale(1.004,.993)', offset: .84},
-        {transform: 'none', opacity: 1}], {duration: d * 1.15, easing: c.ease('move')}));
-    },
-    // the things come out of the title and puff into their places
-    spread(stack, kids) {
-      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
-      if (c.reduced) return c.defaults.spread.call(c, stack, kids);
-      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
-      stop([body, ...kids]);
-      body.style.height = 'auto';
-      const h1 = body.offsetHeight, tr = c.rel(title), d = c.dur('stack');
-      body.style.overflow = 'visible';
-      if (title) title.animate([{transform: 'scale(1.012,.95)'}, {transform: 'none'}], {duration: d * 1.2, easing: SP.puff});
-      const a = body.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: d, easing: SP.calm});
-      kids.forEach((k, i) => {
-        const r = c.rel(k), mid = now[i].t !== 'none' && now[i].o < .99;
-        const from = mid ? now[i] : {t: `translate(0px,${tr.y + 8 - r.y}px) scale(.92,.6)`, o: 0};
-        k.style.transformOrigin = '50% 0';
-        k.animate([{transform: from.t, opacity: from.o}, {opacity: 1, offset: .22}, {transform: 'none', opacity: 1}],
-          {duration: d * 1.15, delay: Math.min(i, 5) * 34, easing: SP.settle, fill: 'backwards'});
-      });
-      return done(a).then(() => { body.style.height = ''; body.style.overflow = ''; kids.forEach(k => { k.style.transformOrigin = ''; }); });
-    },
-    // they tuck back into the title without bounce; the pile receives them with a small squash
-    gather(stack, kids) {
-      const c = this, body = stack.querySelector('[data-body]'), title = stack.querySelector('[data-title]');
-      if (c.reduced) return c.defaults.gather.call(c, stack, kids);
-      const h0 = body.getBoundingClientRect().height / c.scale(), now = kids.map(cur);
-      stop([body, ...kids]);
-      const tr = c.rel(title), d = c.dur('stack'), n = kids.length;
-      body.style.overflow = 'visible';
-      kids.forEach((k, i) => {
-        const r = c.rel(k);
-        k.animate([{transform: now[i].t, opacity: now[i].o}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.94,.7)`, opacity: .2, offset: .78}, {transform: `translate(0px,${tr.y + 8 - r.y}px) scale(.9,.6)`, opacity: 0}],
-          {duration: d * .9, delay: Math.min(n - 1 - i, 5) * 18, easing: c.ease('move'), fill: 'forwards'});
-      });
-      const total = d * .9 + Math.min(n - 1, 5) * 18;
-      setTimeout(() => { if (title && stack.classList.contains('is-gathering')) title.animate([{transform: 'scale(1.018,.94)'}, {transform: 'none'}], {duration: 560, easing: SP.puff}); }, total * .8);
-      return done(body.animate([{height: h0 + 'px'}, {height: '0px'}], {duration: total, easing: c.ease('move'), fill: 'forwards'}));
-    },
-    // a thing comes from the bot, lands, squashes a little and rests
-    land(el, from) {
-      const c = this, to = c.rel(el);
-      if (c.reduced) return c.defaults.land.call(c, el, from);
-      const fx = from ? from.x + from.w / 2 - (to.x + to.w / 2) : 0, fy = from ? from.y + from.h / 2 - (to.y + to.h / 2) : -10;
-      el.style.transformOrigin = '50% 100%';
-      return done(el.animate([
-        {transform: `translate(${fx}px,${fy}px) scale(.3)`, opacity: 0},
-        {transform: `translate(${fx * .3}px,${fy * .3 - 10}px) scale(.9,1.04)`, opacity: 1, offset: .5},
-        {transform: 'translate(0,0) scale(1.02,.95)', offset: .78},
-        {transform: 'none', opacity: 1}], {duration: c.dur('travel') * .85, easing: 'cubic-bezier(.35,.2,.3,1)'})).then(() => { el.style.transformOrigin = ''; });
-    },
-    // a word sets down like a small soft piece
-    word(el) {
-      const c = this;
-      if (c.reduced) return c.defaults.word.call(c, el);
-      el.style.transformOrigin = '50% 90%';
-      return done(el.animate([{opacity: 0, transform: 'translateY(.3em) scale(.94,.72)'}, {opacity: 1, offset: .35}, {opacity: 1, transform: 'none'}],
-        {duration: c.dur('word') * 1.6, easing: SP.settle}));
-    },
-    highlight(block) {
-      block.classList.add('is-caught');
-      return new Promise(r => setTimeout(r, this.dur('stack')));
-    },
-    // the bar grows to its new size; the pieces puff in from flat
-    menuStep(menu, dir, prevH) {
-      const c = this, h = menu.offsetHeight, d = c.dur('quick');
-      if (c.reduced) return c.defaults.menuStep.call(c, menu, dir, prevH);
-      stop([menu, ...menu.children]);
-      menu.style.overflow = 'hidden';
-      const a = menu.animate([{height: prevH + 'px'}, {height: h + 'px'}], {duration: d * 1.35, easing: SP.calm});
-      [...menu.children].forEach((p, i) => p.animate([
-        {opacity: 0, transform: `translateY(${dir === 'back' ? -6 : 6}px) scale(.96,.4)`}, {opacity: 1, offset: .25}, {opacity: 1, transform: 'none'}],
-        {duration: d * 2, delay: 30 + i * 46, easing: SP.puff, fill: 'backwards'}));
-      return done(a).then(() => { menu.style.overflow = ''; });
-    },
-    // home sinks a little into the table, the stage rises; no blur
-    sceneChange(from, to, L) {
-      const c = this, d = c.dur('pop') * 1.2, e = c.ease('move');
-      if (c.reduced) return c.defaults.sceneChange.call(c, from, to, L);
-      const under = [L.home].concat(from === 'pop' || to === 'pop' ? [L.pop, L.scrim] : []);
-      if (to === 'stage') {
-        under.forEach(x => x.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(8px) scale(.985)'}], {duration: d, easing: e}));
-        return done(L.stage.animate([{opacity: 0, visibility: 'visible', transform: 'translateY(12px)'}, {opacity: 1, visibility: 'visible', transform: 'none'}], {duration: d, easing: e}));
-      }
-      under.forEach(x => x.animate([{opacity: 0, transform: 'translateY(8px) scale(.985)'}, {opacity: 1, transform: 'none'}], {duration: d, easing: e}));
-      return done(L.stage.animate([{opacity: 1, visibility: 'visible'}, {opacity: 0, visibility: 'visible', transform: 'translateY(-8px)'}], {duration: d * .8, easing: e}));
-    }
-  };
+  const notes = `Kil, tek sürüm: senin seçtiklerin bir arada.
+Erik ve kayısı paleti; işaretler Yıldız ailesinin incelmiş hâli: biçim alanı gösteriyor, alanın adı satırın altında, kendi renginde. Bugünkü pay kapanınca küçük krem tik boncuğu.
+Tarihi olan her şeyde takvim yaprağı, yalnız orada. Teslimler üstte, kayan kartlar hâlinde; etikete ya da şeridin sonuna dokununca hepsi takvim gibi öne geliyor.
+Arka plan dip ışığı: kil zemin karanlıkta pürüzsüz, ışığın düştüğü yerde dişi çıkıyor. Konuşurken dalga biraz büyüyor, bot düşünürken dalgalar neredeyse duruyor ve ışık geniş tek bir havuzda toplanıyor, bir şey kapanınca ışık oraya kısaca toplanıyor. Kenar parıltısı hiçbir yerde yok.
+Sahnede yakalanan sözler için şimdilik "Aydınlık zemin": sözün arkasında açık bir zemin, yakalanan sözler beyaz, gerisi geride.`;
 
-  OLI.theme({id: 'kil', name: 'Kil', tokens, css, background, bot, motion,
-    words: {listening: 'anlat, dinliyorum', typeHint: 'yaz…', botLabel: 'Asistan'}});
+  OLI.theme({id: 'kil', name: 'Kil', tokens, css, notes,
+    marks: {render: mark},
+    background: {passes, paint2d},
+    bot: {params: {design: 'kil'}},
+    motion: {springs: {}, character: {lean: .5, squash: .45, arc: .5, wordBlur: 1, stagger: .5}},
+    words: {}});
 })();
 
 </script>
@@ -6261,7 +5901,8 @@ ${pile}
 (function () {
   const sh = document.getElementById('sh'), phone = document.getElementById('sh-phone'), ctl = document.getElementById('sh-ctl');
   const menu = document.getElementById('sh-menu'), notes = document.getElementById('sh-notes');
-  let load = 'light', themeId = (OLI.themes()[0] || {}).id;
+  // the owner's one version opens first when it is built; Düz stays the plain reference in the picker
+  let load = 'light', themeId = (OLI.themes().find(t => t.id === 'kil') || OLI.themes()[0] || {}).id;
   const app = OLI.mount(phone, {theme: themeId, load});
   window.oli = app;
   function fit() {

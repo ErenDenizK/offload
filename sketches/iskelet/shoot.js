@@ -57,7 +57,8 @@ async function rowRules(page, label) {
     return {sizes: [...sizes], rights: [...new Set(ch.map(c => c.r))], dys: [...new Set(ch.map(c => c.dy))], rail: document.querySelectorAll('.oli .o-stack-rail').length};
   });
   check(r.sizes.length <= 2, `${label}: row titles and details use ${r.sizes.length} sizes (${r.sizes.join(', ')})`);
-  check(r.rights.length === 1 && r.dys.every(d => Math.abs(d) <= 1), `${label}: chevrons share one x (${r.rights.join(', ')}) and their row's centre (${r.dys.join(', ')})`);
+  // no chevron or arrow on anything that opens (EYE 2026-11-29, pass 5)
+  check(r.rights.length === 0, `${label}: no chevrons on things that open (${r.rights.length})`);
   check(r.rail === 0, `${label}: no left rail`);
   await page.evaluate(() => document.querySelectorAll('.oli .o-stack.is-open .o-stack-title').forEach(b => b.click()));
   await sleep(800);

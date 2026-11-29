@@ -1,0 +1,1191 @@
+<title>Offload · Bot çalışması</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ===== page chrome: flat grey monospace tools, never the app's language ===== */
+:root{
+  --page:#17161a; --page-2:#1f1e23; --page-3:#26252b; --tool:#d9d6d0; --tool-ink:#1d1c20; --tool-line:#3a3940;
+  --tool-text:#c9c6c0; --tool-dim:#8d8a86; --tool-hi:#ece9e3;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,Inter,system-ui,sans-serif;
+  --t1:#b9d79a; --t1-ink:#1f2a16;           /* önce buna bak */
+  --t2:#9fb6cf; --t2-ink:#18222e;           /* benzeri */
+  --t3:#5e5b62; --t3-ink:#d7d3cd;           /* muhtemelen değil */
+  --when:#e4cf96; --when-ink:#2a2416;       /* ne zaman */
+  --plus:#b9d79a; --minus:#e2b483;
+  --q:#efe3b8; --q-ink:#2a2416;
+  /* the app: Erik ve kayısı */
+  --top:#5c3651; --mid:#2b1e2c; --deep:#0f0a11; --surface:#2e2531; --surface-2:#382d3b;
+  --fg:#f7eee4; --fg2:#ddd0d4; --fg3:#ad9fae; --fg4:#857889; --bot:#f4b08e;
+  --c-lilac:#c8acef; --c-apricot:#f4b08e; --c-butter:#efd28d; --c-sky:#a9c4ec; --c-rose:#eba2ad; --c-sand:#e3c8a3;
+  --ui:ui-rounded,"SF Pro Rounded",-apple-system,"Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+table{font:inherit}
+.top{padding:18px 16px 6px;max-width:1900px;margin:0 auto}
+.top h1{margin:0 0 10px;font:600 13px var(--mono);color:var(--tool-hi);letter-spacing:.02em}
+.question{background:var(--q);color:var(--q-ink);border-radius:10px;padding:14px 18px;font:600 19px/1.35 var(--sans);max-width:900px}
+.feel{margin:10px 0 0;font:15px/1.45 var(--sans);color:var(--tool-hi);max-width:900px}
+.feel b{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tool-dim);margin-right:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 var(--mono);padding:4px 8px;border-radius:99px;white-space:nowrap}
+.c-t1{background:var(--t1);color:var(--t1-ink)}
+.c-t2{background:var(--t2);color:var(--t2-ink)}
+.c-t3{background:var(--t3);color:var(--t3-ink)}
+.c-when{background:transparent;color:var(--when);border:1px solid color-mix(in oklab,var(--when) 55%,transparent)}
+.c-layer{background:var(--page-3);color:var(--tool-text);border:1px solid var(--tool-line)}
+
+.wrap{display:grid;grid-template-columns:676px minmax(0,1fr);gap:32px;padding:14px 16px 60px;max-width:1900px;margin:0 auto}
+.live{position:sticky;top:12px;align-self:start;display:grid;grid-template-columns:360px 296px;gap:16px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{border:1px dashed var(--tool-line);border-radius:8px;padding:10px;background:var(--page-2)}
+.box h3{margin:0 0 8px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tool-dim)}
+.big4{display:flex;justify-content:center;background:radial-gradient(120% 90% at 50% 10%,var(--top),var(--mid) 55%,var(--deep));border-radius:6px;overflow:hidden}
+.real{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.real>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border-radius:6px;padding:6px 0 4px;min-height:96px}
+.real .on-s{background:var(--surface)}.real .on-d{background:var(--deep)}
+.real small{font-size:10px;color:var(--tool-dim)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tb{font:12px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.tb:hover{border-color:#5a5960}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:focus-visible,.it:focus-visible{outline:2px solid #e9e1c8;outline-offset:2px}
+.readout{margin-top:8px;font:11px/1.5 var(--mono);color:var(--tool-dim);min-height:34px}
+.readout b{color:var(--tool-hi);font-weight:600}
+
+/* ===== the phone (the app's own language) ===== */
+.phone{width:360px;max-width:100%;height:640px;border-radius:46px;padding:8px;background:#0b0a0d;box-shadow:0 0 0 1px #2c2b31,0 20px 40px -20px #000}
+.scr{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,var(--mid) 48%,var(--deep) 100%);font-family:var(--ui);color:var(--fg);-webkit-tap-highlight-color:transparent}
+.scr .lightw{position:absolute;inset:-20%;background:radial-gradient(40% 26% at 30% 18%,rgba(244,176,142,.16),transparent 70%),radial-gradient(36% 22% at 74% 30%,rgba(200,172,239,.10),transparent 70%);animation:lw 26s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lw{to{transform:translate(4%,3%) scale(1.05)}}
+.hdr{position:absolute;left:24px;right:24px;top:206px;z-index:2;transition:opacity .35s}
+.hdr p{margin:0;font-size:22px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.hdr p+p{color:var(--fg3);font-weight:500}
+.cards{position:absolute;left:14px;right:14px;top:282px;z-index:2;transition:opacity .25s}
+.cards.fading{opacity:0}
+.card{position:relative;display:flex;align-items:center;gap:12px;padding:12px 64px 12px 14px;margin-bottom:9px;border-radius:18px;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 8px 16px -12px rgba(8,4,14,.9);
+  max-height:80px;transition:opacity .45s cubic-bezier(.3,.7,.3,1),transform .45s cubic-bezier(.3,.7,.3,1),max-height .5s cubic-bezier(.4,0,.2,1) .15s,margin .5s cubic-bezier(.4,0,.2,1) .15s,padding .5s cubic-bezier(.4,0,.2,1) .15s,filter .4s}
+.card.hide{opacity:0;transform:translateY(8px)}
+.card.gone{opacity:0;max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+.card.drop{transform:translateX(26px);filter:saturate(.2);opacity:0}
+.card .mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--c);transition:background .3s,box-shadow .3s}
+.card.done .mk{background:var(--c);box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 22%,transparent)}
+.card.done b{color:var(--fg3)}
+.card .tx{display:flex;flex-direction:column;min-width:0}
+.card b{font-size:16px;font-weight:600;line-height:1.3;transition:color .3s}
+.card span{font-size:16px;line-height:1.3;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .dl{color:var(--c-butter)}
+.card .dl::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50% 0;background:var(--c-butter);margin:0 5px 1px 2px;transform:rotate(-45deg)}
+.card.stack{box-shadow:0 7px 0 -4px #261e29,0 13px 0 -8px #1f1922,inset 0 1px 0 rgba(255,240,228,.06)}
+.card.tap .mk{animation:tap .5s}
+@keyframes tap{50%{transform:scale(.82)}}
+.dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:flex;gap:10px}
+.dock i{display:block;width:44px;height:44px;border-radius:50%;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,240,228,.08);position:relative;cursor:pointer}
+.dock i.mic::after{content:"";position:absolute;left:17px;top:11px;width:10px;height:16px;border-radius:6px;background:var(--fg3)}
+.dock i.kb::after{content:"";position:absolute;left:12px;top:16px;width:20px;height:12px;border-radius:3px;border:2px solid var(--fg3)}
+.stage{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .4s;background:rgba(18,11,20,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.stage.on{opacity:1;pointer-events:auto}
+.lyr{position:absolute;left:24px;right:26px;top:136px}
+.lyr p{margin:0 0 10px;font-size:22px;line-height:1.35;font-weight:600;transition:opacity .5s,color .5s}
+.lyr p.o1{opacity:.55;color:var(--fg2)}.lyr p.o2{opacity:.28}.lyr p.o3{opacity:0}
+.lyr .w{opacity:0;transition:opacity .25s}.lyr .w.in{opacity:1}
+.lyr .hl{border-radius:.4em;padding:0 .12em;margin:0 -.12em;transition:background .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lyr .hl.on{background:color-mix(in oklab,var(--c) 34%,transparent)}
+.night{position:absolute;inset:0;z-index:4;background:rgba(6,3,9,.5);opacity:0;pointer-events:none;transition:opacity 1.2s}
+.night.on{opacity:1}
+.say{position:absolute;z-index:8;max-width:210px;padding:9px 13px;border-radius:16px;background:var(--surface-2);font-size:16px;line-height:1.3;color:var(--fg);opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 8px 16px -10px rgba(0,0,0,.8)}
+.say.on{opacity:1}
+.botsvg{position:absolute;left:0;top:0;z-index:6;overflow:visible;cursor:pointer;transition:opacity .18s}
+.botsvg.behind{z-index:1}
+.touch{position:absolute;z-index:9;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(247,238,228,.55);opacity:0;pointer-events:none}
+.touch.on{animation:touch .7s ease-out}
+@keyframes touch{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.4)}}
+
+/* ===== sections ===== */
+.sec{margin-bottom:46px}
+.sec>h2{margin:0 0 10px;font:600 20px var(--sans);color:var(--tool-hi)}
+.head{display:grid;gap:5px;background:var(--page-3);border-left:4px solid var(--q);border-radius:6px;padding:10px 14px;margin-bottom:14px}
+.head div{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font:14px/1.4 var(--sans);color:var(--tool-hi)}
+.head b{font:600 11px var(--mono);letter-spacing:.05em;color:var(--q);min-width:72px}
+.tier{margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.tier::after{content:"";flex:1;height:1px;background:var(--tool-line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.it{position:relative;text-align:left;border-radius:10px;padding:11px 12px 10px;background:var(--page-2);border:1px solid var(--tool-line);cursor:pointer;display:flex;flex-direction:column;gap:7px;min-width:0}
+.it:hover{border-color:#57565d}
+.it.t1{border-color:color-mix(in oklab,var(--t1) 55%,transparent);background:color-mix(in oklab,var(--t1) 7%,var(--page-2))}
+.it.t3{opacity:.82;background:var(--page)}
+.it.playing{box-shadow:0 0 0 2px var(--tool-hi)}
+.it .nm{display:flex;align-items:center;gap:8px;font:600 18px/1.2 var(--sans);color:var(--tool-hi)}
+.it .nm .pl{margin-left:auto;font:11px var(--mono);color:var(--tool-dim);border:1px solid var(--tool-line);border-radius:4px;padding:2px 7px}
+.it .ln{font:14px/1.35 var(--sans);color:var(--tool-text)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.pm{display:flex;flex-wrap:wrap;gap:4px 12px;font:12px/1.3 var(--sans);color:var(--tool-text)}
+.pm span{display:inline-flex;align-items:center;gap:6px}
+.pm i{width:8px;height:8px;border-radius:50%;flex:none}
+.pm .p{background:var(--plus)}.pm .m{background:var(--minus)}
+.it details{font:12.5px/1.45 var(--sans);color:var(--tool-dim)}
+.it summary{font:11px var(--mono);color:var(--tool-dim);cursor:pointer;list-style:none;display:inline-block;border-bottom:1px dotted var(--tool-dim)}
+.it summary::-webkit-details-marker{display:none}
+.it details p{margin:6px 0 0}
+.layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.layers div{background:var(--page-2);border:1px solid var(--tool-line);border-radius:8px;padding:8px 10px}
+.layers b{display:block;font:600 15px var(--sans);color:var(--tool-hi)}
+.layers span{font:12px/1.35 var(--sans);color:var(--tool-dim)}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.rules .chip{font-size:12px;padding:6px 10px;background:var(--page-3);color:var(--tool-hi);border:1px solid var(--tool-line)}
+details.more{margin-top:8px;font:13px/1.5 var(--sans);color:var(--tool-dim)}
+details.more summary{font:11px var(--mono);cursor:pointer;color:var(--tool-dim)}
+details.more ul{margin:6px 0 0;padding-left:18px}
+
+/* customization */
+.axes{display:grid;gap:8px;margin-bottom:10px}
+.ax{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}
+.ax>span{font:11px var(--mono);color:var(--tool-dim)}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opt{font:12px var(--mono);border:1px solid var(--tool-line);border-radius:4px;padding:4px 8px;background:transparent;color:var(--tool-text);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.opt[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.opt .sw{width:12px;height:12px;border-radius:50%}
+.opt.no{opacity:.6;border-style:dashed}
+.ax input[type=range]{width:100%;max-width:280px;accent-color:#d9d6d0}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pr{background:var(--page-2);border:1px solid var(--tool-line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center}
+.pr.t1{border-color:color-mix(in oklab,var(--t1) 55%,transparent)}
+.pr.t3{opacity:.82}
+.pr .stagebg{width:100%;display:flex;justify-content:center;border-radius:7px;background:radial-gradient(120% 90% at 50% 10%,var(--top),var(--mid) 60%,var(--deep))}
+.pr b{font:600 15px/1.2 var(--sans);color:var(--tool-hi)}
+.pr .ln{font:12px/1.3 var(--sans);color:var(--tool-dim)}
+.runall{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;align-items:center}
+.runall>span{font:11px var(--mono);color:var(--tool-dim);margin-right:4px}
+.notes{max-width:900px;border-top:1px solid var(--tool-line);padding-top:14px;font:14px/1.6 var(--sans);color:#cfcbc4}
+.notes h2{font:600 13px var(--mono);color:var(--tool-hi)}
+.notes ul{padding-left:18px;margin:6px 0}
+.mini{position:fixed;right:12px;bottom:12px;z-index:40;width:112px;border:1px dashed var(--tool-line);border-radius:8px;background:rgba(23,22,26,.96);padding:6px;display:none;flex-direction:column;align-items:center;gap:2px}
+.mini.on{display:flex}
+.mini small{font:10px/1.2 var(--mono);color:var(--tool-dim);text-align:center}
+.mini .stagebg{border-radius:5px;background:radial-gradient(120% 90% at 50% 10%,var(--top),var(--mid) 60%,var(--deep));display:flex;justify-content:center;width:100%}
+#sheet{display:none;padding:16px;background:#121115}
+#sheet.on{display:block}
+.srow{padding:12px;background:#17161a;margin-bottom:12px;border-radius:8px;width:max-content}
+.srow h4{margin:0 0 8px;font:600 13px var(--mono);color:var(--tool-hi)}
+.srow .cells{display:flex;gap:10px}
+.srow .cell{display:flex;flex-direction:column;align-items:center;gap:4px;font:11px var(--mono);color:var(--tool-text)}
+.srow .cell .stagebg{border-radius:6px;background:radial-gradient(120% 90% at 50% 10%,var(--top),var(--mid) 60%,var(--deep));display:flex;justify-content:center;align-items:flex-end}
+.srow .cell .flat{background:var(--surface)}
+
+@media (max-width:1240px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .live{position:static;grid-template-columns:360px minmax(0,296px)}
+}
+@media (max-width:700px){
+  .live{grid-template-columns:minmax(0,1fr)}
+  .phone{margin:0 auto}
+  .question{font-size:17px}
+  .ax{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.scr .lightw{animation:none}}
+</style>
+
+<header class="top">
+  <h1>OFFLOAD · BOT ÇALIŞMASI · Kil'in kayısı botu, tek iskelet</h1>
+  <div class="question">Bot işini yaparken yanında sessizce duran biri gibi mi, yoksa senden tepki bekleyen biri gibi mi hissettiriyor?</div>
+  <p class="feel"><b>his</b>Bot yükünü alıp tutan sakin bir el; ona bakınca omzun hafifler.</p>
+  <div class="legend"><span class="chip c-t1">önce buna bak</span><span class="chip c-t2">benzeri: …</span><span class="chip c-t3">muhtemelen değil</span><span class="chip c-when">ne zaman</span><span class="chip c-layer">katman</span></div>
+</header>
+
+<main class="wrap">
+  <section class="live" aria-label="Canlı bot">
+    <div>
+      <div class="phone"><div class="scr" id="scr">
+        <div class="lightw"></div>
+        <div class="hdr" id="hdr"><p id="h1">Bugün üç şey var.</p><p id="h2">Gerisi yerinde duruyor.</p></div>
+        <div class="cards" id="cards"></div>
+        <div class="dock"><i class="mic" id="mic" title="konuş"></i><i class="kb"></i></div>
+        <div class="night" id="night"></div>
+        <div class="stage" id="stage"><div class="lyr" id="lyr"></div></div>
+        <div class="say" id="say"></div>
+        <div class="touch" id="touch"></div>
+        <svg class="botsvg" id="botsvg"></svg>
+      </div></div>
+      <div class="tools">
+        <button class="tb" id="t-life" aria-pressed="true">kendi hayatı</button>
+        <button class="tb" id="t-rm" aria-pressed="false">azaltılmış hareket</button>
+        <button class="tb" id="t-mix">karıştır</button>
+        <button class="tb" id="t-reset">sıfırla</button>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>×4 · aynı bot, canlı</h3><div class="big4" id="v-big"></div></div>
+      <div class="box"><h3>gerçek boy · canlı</h3>
+        <div class="real">
+          <div class="on-s"><span id="v-56"></span><small>56 px</small></div>
+          <div class="on-d"><span id="v-62"></span><small>0,62 ölçek</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div>
+    <!-- ================= A ================= -->
+    <section class="sec" id="secA">
+      <h2>A · Davranış: beş katman</h2>
+      <div class="head">
+        <div><b>NEYE BAK</b>Ruh hali silüetten okunuyor mu.</div>
+        <div><b>MANTIK</b>Üstteki katman alttakini kısa susturur, geri bırakır.</div>
+        <div><b>NE ZAMAN</b><span class="chip c-when">her an</span><span class="chip c-when">kendi işi: sen boşken</span></div>
+      </div>
+      <div class="layers">
+        <div><b>1 · yaşam</b><span>nefes, göz kırpma, süzülme, bakış</span></div>
+        <div><b>2 · ruh hali</b><span>duruş: 8 hal</span></div>
+        <div><b>3 · tepki</b><span>tek seferlik, geri döner</span></div>
+        <div><b>4 · etkinlik</b><span>2–6 sn döngü, tek eşya</span></div>
+        <div><b>5 · yolculuk</b><span>eğilerek gider, oturarak varır</span></div>
+      </div>
+      <div class="rules">
+        <span class="chip">kendi işi: ~her 12–40 sn</span>
+        <span class="chip">dolu gün: yarısı</span>
+        <span class="chip">gece: hiç</span>
+        <span class="chip">dokunuşun hep kazanır</span>
+        <span class="chip">tek eşya, kilden çıkar</span>
+        <span class="chip">alkış yok, övgü yok</span>
+        <span class="chip">hiçbir şey sıçramaz</span>
+      </div>
+      <details class="more"><summary>neden · kuralların tamamı</summary><ul>
+        <li>Kendi kendine bir şey: karakter sakinse ~40 sn, oyuncuysa ~12 sn'de bir. Dolu günde yarı sıklıkta ve sadece sessiz olanlar. Gece hiç.</li>
+        <li>Sen dokunurken, konuşurken ya da bir şey açıkken kendi işine başlamaz. Dokunduğunda ne yapıyorsa bırakır.</li>
+        <li>Küçük tepki (duydum, yakaladım, yerleşti, mahcup) eşyayı elde tutar; etkinlik bekler, kaldığı yerden sürer.</li>
+        <li>Büyük tepki (şaşırdı, anlamadım, esneme, uyanma) eşyayı kile geri alır; etkinlik sonra baştan başlar.</li>
+        <li>Asla: gösteriş için dolaşmak, zıplayıp sevinmek, kapanıştan sonra sana dönüp onay beklemek, metnin üstünü kapatmak, aynı şeyi iki kez üst üste yapmak.</li>
+        <li>Her kanal bir yaydır. Hedef ortada değişirse hız korunur; yolculuk bölünse de takılmaz.</li>
+        <li>"Sevinç" senin başarına değil ana dair: nefes verip yerleşir.</li>
+      </ul></details>
+      <div class="tier"><span class="chip c-t1">önce buna bak</span></div><div class="grid" id="a1"></div>
+      <div class="tier"><span class="chip c-t2">benzeri</span></div><div class="grid" id="a2"></div>
+      <div class="tier"><span class="chip c-t3">muhtemelen değil</span></div><div class="grid" id="a3"></div>
+    </section>
+
+    <!-- ================= B ================= -->
+    <section class="sec" id="secB">
+      <h2>B · Durumlar: uygulamada ne oynar</h2>
+      <div class="head">
+        <div><b>NEYE BAK</b>Bot yükü mü alıyor, dikkat mi istiyor.</div>
+        <div><b>MANTIK</b>Bir durum: ruh hali + en çok bir tepki + etkinlik.</div>
+        <div><b>NE ZAMAN</b><span class="chip c-when">ev</span><span class="chip c-when">sahne</span><span class="chip c-when">gece</span><span class="chip c-when">dönüş</span></div>
+      </div>
+      <div class="tier"><span class="chip c-t1">önce buna bak</span></div><div class="grid" id="b1"></div>
+      <div class="tier"><span class="chip c-t2">benzeri</span></div><div class="grid" id="b2"></div>
+      <div class="tier"><span class="chip c-t3">muhtemelen değil</span></div><div class="grid" id="b3"></div>
+    </section>
+
+    <!-- ================= C ================= -->
+    <section class="sec" id="secC">
+      <h2>C · Kişiselleştirme ve gardırop</h2>
+      <div class="head">
+        <div><b>NEYE BAK</b>Sekizi aynı tepkide aynı yaratık mı.</div>
+        <div><b>MANTIK</b>Az eksen; doku, ışık, hareket kuralı sabit.</div>
+        <div><b>NE ZAMAN</b><span class="chip c-when">ilk açılış</span><span class="chip c-when">ayarlar</span></div>
+      </div>
+      <div class="axes" id="axes"></div>
+      <div class="runall" id="runall"><span>hepsi aynı anda:</span></div>
+      <div class="tier"><span class="chip c-t1">önce buna bak</span></div><div class="presets" id="p1"></div>
+      <div class="tier"><span class="chip c-t2">benzeri</span></div><div class="presets" id="p2"></div>
+      <div class="tier"><span class="chip c-t3">muhtemelen değil</span></div><div class="presets" id="p3"></div>
+    </section>
+
+    <section class="notes">
+      <h2>Notlar</h2>
+      <ul>
+        <li>Telefon 344 px genişlikte, gerçek iPhone'dan biraz dar; bot ölçüsü gerçek (56 px).</li>
+        <li>×4 ve gerçek boy kutuları duruşu gösterir, yolculuğu değil; yolculuk telefonda.</li>
+        <li>Ses yok. Doku sabit sistemde; burada kil sadece ışık ve gölge.</li>
+        <li>Rig'e taşıma: kanallar <code>open, gaze, tilt, lean, squash, lift, glow, blink</code> rig'le aynı adlarda; yeni olanlar eller, eşya, gardırop gecikmesi.</li>
+        <li>Azaltılmış harekette her şey net bir duruşa oturur, yolculuk yerine kısa bir solma.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<div class="mini" id="mini"><div class="stagebg" id="v-mini"></div><small id="mini-l">dinlenme</small></div>
+<div id="sheet"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+let RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- maths ---------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, q) => a + (b - a) * q;
+const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const hump = (t, a, b) => t <= a || t >= b ? 0 : .5 - .5 * Math.cos(2 * Math.PI * (t - a) / (b - a));
+const plat = (t, a, b, r = .25, f = .35) => t <= a || t >= b ? 0 : Math.min(sm((t - a) / r), sm((b - t) / f));
+const l2 = (a, b, q) => [lerp(a[0], b[0], q), lerp(a[1], b[1], q)];
+const vnoise = (() => { const r = Array.from({length: 64}, () => Math.random()); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return r[i & 63] * (1 - u) + r[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; })();
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, q) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(q, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const f2 = v => (Math.round(v * 100) / 100).toString();
+
+function Spring(v, k, z) { this.v = v; this.t = v; this.vel = 0; this.k = k; this.c = 2 * z * Math.sqrt(k); }
+Spring.prototype.step = function (dt) { const a = this.k * (this.t - this.v) - this.c * this.vel; this.vel += a * dt; this.v += this.vel * dt; };
+Spring.prototype.snap = function () { this.v = this.t; this.vel = 0; };
+
+/* ---------- palette and axes ---------- */
+const COLORS = {apricot: '#f4b08e', lilac: '#c8acef', butter: '#efd28d', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3', cream: '#efe4d5', ash: '#b9adb8'};
+const COLOR_N = {apricot: 'Kayısı', lilac: 'Lila', butter: 'Tereyağı', sky: 'Gök', rose: 'Gül', sand: 'Kum', cream: 'Krem', ash: 'Kül'};
+const EYE_INK = '#3b2431';
+const FORMS = {
+  bun: {n: 'Topuz', hw: 46, ht: 47, hb: 35, e: 2, eb: 2.5},
+  drop: {n: 'Damla', hw: 42, ht: 53, hb: 33, e: 2, eb: 2.4, tip: 1},
+  pebble: {n: 'Çakıl', hw: 53, ht: 35, hb: 29, e: 2.6, eb: 2.9},
+  bean: {n: 'Fasulye', hw: 47, ht: 45, hb: 34, e: 2.1, eb: 2.4, dent: 1},
+  cloud: {n: 'Bulut', hw: 50, ht: 44, hb: 31, e: 2.3, eb: 3, lobes: 1}
+};
+const EYES = {
+  kil: {n: 'Kil (oval)', rx: 4.6, ry: 8.6, shine: 1, spK: 1},
+  dot: {n: 'Nokta', rx: 4.2, ry: 4.6, shine: 1, spK: .95},
+  line: {n: 'Çizgi', rx: 1.4, ry: 7, shine: 0, spK: 1.12}
+};
+const SIZES = {s: {n: 'küçük', px: 46}, m: {n: 'orta', px: 56}, l: {n: 'büyük', px: 66}};
+const WARD = {
+  head: {n: 'baş', items: {none: 'yok', beanie: 'bere', cap: 'kasket', leaf: 'yaprak', bow: 'fiyonk'}},
+  face: {n: 'yüz', items: {none: 'yok', round: 'yuvarlak gözlük', reading: 'okuma gözlüğü', mask: 'uyku maskesi', shades: 'güneş gözlüğü'}},
+  body: {n: 'gövde', items: {none: 'yok', scarf: 'atkı', bag: 'çanta', collar: 'yaka', apron: 'önlük'}}
+};
+const WEAR_NO = {shades: 'Gözleri kapatır; ruh hali okunmaz.'};
+
+/* ---------- body geometry ---------- */
+const NP = 48;
+function formPoints(f, time, tipX) {
+  const pts = new Float32Array(NP * 2), cy = -f.hb;
+  for (let i = 0; i < NP; i++) {
+    const t = i / NP * 2 * Math.PI - Math.PI / 2, c = Math.cos(t), s = Math.sin(t), up = s < 0;
+    const ex = up ? f.e : f.eb, ry = up ? f.ht : f.hb;
+    let x = f.hw * Math.sign(c) * Math.pow(Math.abs(c), 2 / ex), y = ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / ex);
+    if (f.tip && up) { const k = Math.pow(-s, 3); x *= 1 - .5 * k; y -= 9 * k * k; x += (tipX || 0) * k * k; }
+    if (f.dent && up) { y += 6.5 * Math.exp(-Math.pow((x / f.hw - .12) / .3, 2)) * s * s; x += 3 * (y / f.ht); }
+    if (f.lobes && up) { const r = 1 + .065 * Math.cos(6 * t + Math.PI) * Math.sqrt(-s) + .014 * Math.sin(time * 1.4 + i * .65) * (-s); x *= r; y *= r; }
+    pts[i * 2] = x; pts[i * 2 + 1] = cy + y;
+  }
+  return pts;
+}
+function pathOf(P) {
+  const n = P.length / 2; let d = '';
+  for (let i = 0; i < n; i++) {
+    const i0 = (i - 1 + n) % n, i2 = (i + 1) % n, i3 = (i + 2) % n;
+    const x1 = P[i * 2], y1 = P[i * 2 + 1], x2 = P[i2 * 2], y2 = P[i2 * 2 + 1];
+    if (!i) d = 'M' + f2(x1) + ' ' + f2(y1);
+    d += 'C' + f2(x1 + (x2 - P[i0 * 2]) / 6) + ' ' + f2(y1 + (y2 - P[i0 * 2 + 1]) / 6) + ' ' + f2(x2 - (P[i3 * 2] - x1) / 6) + ' ' + f2(y2 - (P[i3 * 2 + 1] - y1) / 6) + ' ' + f2(x2) + ' ' + f2(y2);
+  }
+  return d + 'Z';
+}
+function eyePath(x, y, rx, ryT, ryB, bend) {
+  const k = .552;
+  return `M${f2(x - rx)} ${f2(y)}C${f2(x - rx)} ${f2(y - k * ryT + bend)} ${f2(x - k * rx)} ${f2(y - ryT + bend)} ${f2(x)} ${f2(y - ryT + bend)}C${f2(x + k * rx)} ${f2(y - ryT + bend)} ${f2(x + rx)} ${f2(y - k * ryT + bend)} ${f2(x + rx)} ${f2(y)}C${f2(x + rx)} ${f2(y + k * ryB + bend)} ${f2(x + k * rx)} ${f2(y + ryB + bend)} ${f2(x)} ${f2(y + ryB + bend)}C${f2(x - k * rx)} ${f2(y + ryB + bend)} ${f2(x - rx)} ${f2(y + k * ryB + bend)} ${f2(x - rx)} ${f2(y)}Z`;
+}
+
+/* ---------- layer 2: moods (posture first, eyes second) ---------- */
+const MOODS = {
+  rest: {n: 'Dinlenme', bT: 5.2, bA: .018, look: 1, drift: 1, ch: {gy: .1}},
+  attend: {n: 'Dikkat', bT: 4.2, bA: .02, look: .5, drift: .4, ch: {grow: 1.02, lift: 7, open: 1.06}, dir: {lean: 4, gx: .55}},
+  listen: {n: 'Dinleme', bT: 2.6, bA: .024, look: .25, drift: 0, ch: {grow: 1.05, squash: -.09, lift: 9, open: 1.16, gy: -.12, glow: .3}, dir: {lean: 9, gx: .6}},
+  think: {n: 'Düşünme', bT: 2.2, bA: .015, look: 0, drift: 0, ch: {grow: .94, squash: .04, tilt: -5, open: .72, gx: -.65, gy: -.9}, hands: {R: [.98, .44, .85]}, sway: .3},
+  speak: {n: 'Konuşma', bT: 3.2, bA: .02, look: .3, drift: .2, ch: {squash: -.02, open: .96, lift: 6}, dir: {gx: .35}, talk: 1},
+  wait: {n: 'Bekleme', bT: 5, bA: .02, look: .6, drift: .4, ch: {grow: .97, squash: .07, lean: -2, lift: 3, open: .95, gx: .15, gy: -.3}},
+  sleep: {n: 'Uyku', bT: 7.5, bA: .035, look: 0, drift: 0, ch: {squash: .2, grow: 1.03, lift: 0, open: 0, tilt: 3, blush: .2, gy: .4}, noBlink: 1},
+  sleepy: {n: 'Uykulu', bT: 6.5, bA: .026, look: .3, drift: .3, ch: {squash: .07, open: .58, lift: 2, gy: .35, blush: .25}},
+  sad: {n: 'Üzgün', bT: 6, bA: .015, look: 0, drift: 0, ch: {squash: .12, grow: .93, lift: 0, open: .7, gy: 1, gx: -.2, tilt: -3}}
+};
+
+/* ---------- layer 3: reactions (one-shot offsets, authored to return to zero) ---------- */
+const REACT = {
+  nod: {n: 'Duydum', dur: .8, key: .2, pose: (t, g, d) => ({gy: .9 * hump(t, 0, .4) + .6 * hump(t, .38, .78), squash: .06 * hump(t, 0, .4) + .04 * hump(t, .38, .78), lift: -3 * hump(t, 0, .4) - 2 * hump(t, .38, .78), tilt: 2 * d * hump(t, 0, .78)})},
+  caught: {n: 'Yakaladım', dur: .75, key: .24, pose: (t, g, d) => ({lift: 8 * hump(t, 0, .6), open: .4 * hump(t, 0, .55), squash: -.07 * hump(t, 0, .3) + .05 * hump(t, .3, .65), lean: 5 * d * hump(t, 0, .6), gx: .5 * d * plat(t, 0, .7, .1, .3),
+    hands: {[d > 0 ? 'R' : 'L']: [d * 1.12, .62, .85]}, hw: plat(t, .03, .64, .1, .25)})},
+  settled: {n: 'Yerleşti', dur: 1.9, key: 1.0, pose: t => ({lift: 4 * hump(t, 0, .6) - 3 * plat(t, .5, 1.9, .3, .5), squash: -.05 * hump(t, 0, .6) + .11 * plat(t, .45, 1.9, .35, .6), open: -.78 * plat(t, .5, 1.75, .3, .45), blush: .35 * plat(t, .4, 1.9, .4, .6), gy: .3 * plat(t, .5, 1.8), grow: .02 * plat(t, .5, 1.8)})},
+  confused: {n: 'Anlamadım', dur: 1.7, key: .85, big: 1, pose: (t, g, d) => { const p = plat(t, .05, 1.6, .3, .4), s = hump(t, .45, .95); return {tilt: 13 * d * p, eyeL: .2 * p, eyeR: -.35 * p, gx: -.25 * p, gy: -.45 * p, squash: .03 * p, lift: 3 * s,
+    hands: {L: [-1.08, .42 + .08 * s, .85], R: [1.08, .42 + .08 * s, .85]}, hw: plat(t, .3, 1.4, .25, .3)}; }},
+  surprised: {n: 'Şaşırdı', dur: 1.0, key: .18, big: 1, pose: (t, g, d) => ({squash: -.17 * hump(t, 0, .4) + .06 * hump(t, .38, .75), lift: 11 * hump(t, 0, .55), open: .65 * plat(t, 0, .9, .06, .4), tilt: -4 * d * hump(t, 0, .6),
+    hands: {L: [-1.02, .78, .7], R: [1.02, .78, .7]}, hw: hump(t, 0, .6)})},
+  shy: {n: 'Mahcup', dur: 1.8, key: .7, pose: (t, g, d) => { const p = plat(t, .1, 1.6, .3, .45); return {turn: -.85 * d * plat(t, .05, 1.6, .3, .45), squint: .7 * p, blush: .75 * plat(t, .1, 1.7), tilt: 7 * Math.sin(t * 2 * Math.PI * 1.1) * plat(t, .1, 1.5), squash: .04 * p, gy: .35 * p, lift: -2 * p}; }},
+  yawn: {n: 'Esneme', dur: 2.2, key: .75, big: 1, pose: (t, g, d) => { const p = plat(t, .25, 1.35, .2, .2); return {squash: -.14 * plat(t, 0, 1.3, .6, .35) + .07 * hump(t, 1.25, 2.1), lift: 4 * plat(t, 0, 1.3), tilt: -5 * d * plat(t, .1, 1.4), open: -.9 * p, squint: .9 * p,
+    hands: {L: [-.98, .82, .6], R: [.98, .82, .6]}, hw: plat(t, .2, 1.4)}; }},
+  wake: {n: 'Uyanma', dur: 1.5, key: .3, big: 1, blinks: [.55, .85], pose: t => ({squash: -.12 * hump(t, 0, .5), lift: 6 * hump(t, 0, .7), tilt: 4 * Math.sin(t * 2 * Math.PI * 3) * hump(t, .7, 1.3), open: .25 * hump(t, .1, .6)})},
+  jump: {n: 'Sevinç zıplaması', dur: 1.3, key: .28, big: 1, pose: t => ({lift: 30 * hump(t, 0, .55) + 18 * hump(t, .6, 1.0), squash: -.12 * hump(t, .05, .5) + .1 * hump(t, .5, .64), squint: .8 * plat(t, 0, 1.1),
+    hands: {L: [-.88, 1.12, .9], R: [.88, 1.12, .9]}, hw: plat(t, 0, 1.1)})}
+};
+
+/* ---------- layer 4: activities (body + at most one prop that comes out of the clay) ---------- */
+function sortState(t, g) {
+  t %= 4.4; const hw = g.hw;
+  const pile = k => [hw * .98 + (k === 1 ? 6 : 0) - (k === 2 ? 2 : 0), k === 2 ? -9 : -4];
+  const slot = k => [-hw * .42 + k * hw * .3, -3.5];
+  const rest = [hw * .7, -g.H * .3];
+  let hand = rest.slice(), beads = [0, 1, 2].map(pile), carry = -1;
+  if (t < 3.6) {
+    const k = Math.floor(t / 1.2), u = (t - k * 1.2) / 1.2;
+    for (let i = 0; i < k; i++) beads[i] = slot(i);
+    const from = k === 0 ? rest : [slot(k - 1)[0], slot(k - 1)[1] - 11];
+    const Pa = [pile(k)[0], pile(k)[1] - 8], Sa = [slot(k)[0], slot(k)[1] - 8];
+    if (u < .3) hand = l2(from, Pa, sm(u / .3));
+    else if (u < .75) { const v = sm((u - .3) / .45); hand = l2(Pa, Sa, v); hand[1] -= 10 * Math.sin(Math.PI * v); carry = k; }
+    else { hand = [Sa[0], Sa[1] - 3 * sm((u - .75) / .25)]; beads[k] = slot(k); }
+  } else { const v = sm((t - 3.6) / .6); beads = [0, 1, 2].map(i => l2(slot(i), pile(i), v)); hand = l2([slot(2)[0], slot(2)[1] - 11], rest, sm((t - 3.6) / .4)); }
+  return {hand, beads, carry};
+}
+const ACT = {
+  sort: {n: 'Ayıklama', loop: 4.4, key: 1.9, prop: 1,
+    pose(t, g) { const s = sortState(t, g); return {lean: 2.5, squash: .03, gx: clamp(s.hand[0] / g.hw * .8, -1, 1), gy: .8, hands: {R: [s.hand[0], s.hand[1], .85]}}; },
+    draw(P) { const s = sortState(P.t, P.g), cs = ['lilac', 'butter', 'sky']; return s.beads.map((b, i) => { const p = i === s.carry ? [P.hand[1][0], P.hand[1][1] + 5] : b, c = P.own(COLORS[cs[i]]);
+      return `<circle cx="${f2(p[0])}" cy="${f2(p[1] + .9)}" r="4.3" fill="#1a0f18" opacity=".35"/><circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="4.3" fill="${c}"/><circle cx="${f2(p[0] - 1.4)}" cy="${f2(p[1] - 1.5)}" r="1.3" fill="#fffaf2" opacity=".55"/>`; }).join(''); }},
+  read: {n: 'Okuma', loop: 5.6, key: 1.2, prop: 1,
+    pose(t, g) { const u = t % 1.4 / 1.4; return {lean: 1.5, tilt: -2, squash: .02, gy: .7, gx: -.35 + .7 * sm(u * 1.15), open: -.06, hands: {L: [-.3 * g.hw, -.33 * g.H, .8], R: [.3 * g.hw, -.33 * g.H, .8]}}; },
+    draw(P) { const m = [(P.hand[0][0] + P.hand[1][0]) / 2, (P.hand[0][1] + P.hand[1][1]) / 2 - 1], x = m[0], y = m[1], cov = P.own(COLORS.sky), pg = P.own('#f5ece0'), ln = '#b5a6b0';
+      const page = (dx) => `M${f2(x)} ${f2(y - 7)}L${f2(x + dx)} ${f2(y - 8.6)}L${f2(x + dx)} ${f2(y + 5.6)}L${f2(x)} ${f2(y + 7)}Z`;
+      const u = P.t % 2.8; let flip = '';
+      if (u > 2.3) { const q = (u - 2.3) / .5, w = 12.5 * Math.cos(Math.PI * q); flip = `<path d="M${f2(x)} ${f2(y - 7)}L${f2(x + w)} ${f2(y - 8.6 - 2 * Math.sin(Math.PI * q))}L${f2(x + w)} ${f2(y + 5.6 - 2 * Math.sin(Math.PI * q))}L${f2(x)} ${f2(y + 7)}Z" fill="${pg}" stroke="${ln}" stroke-width=".5"/>`; }
+      return `<path d="M${f2(x)} ${f2(y + 9)}L${f2(x - 14.5)} ${f2(y + 7.2)}L${f2(x - 14.5)} ${f2(y - 9.8)}L${f2(x)} ${f2(y - 7.4)}L${f2(x + 14.5)} ${f2(y - 9.8)}L${f2(x + 14.5)} ${f2(y + 7.2)}Z" fill="${cov}"/>
+        <path d="${page(-12.5)}" fill="${pg}"/><path d="${page(12.5)}" fill="${pg}"/>
+        <path d="M${f2(x - 10)} ${f2(y - 3.5)}h7M${f2(x - 10)} ${f2(y)}h6M${f2(x + 3)} ${f2(y - 3.5)}h7M${f2(x + 3)} ${f2(y)}h5" stroke="${ln}" stroke-width=".9" stroke-linecap="round" opacity="${f2(P.e)}"/>${flip}`; }},
+  write: {n: 'Not yazma', loop: 4.2, key: 1.7, prop: 1,
+    note: g => [.44 * g.hw, -9],
+    pt(t, g) { const N = this.note(g), u = t % 4.2; if (u < 3.15) { const i = Math.floor(u / 1.05), q = (u - i * 1.05) / 1.05; return {w: [N[0] - 6.5 + 12 * q, N[1] - 3.5 + i * 3.5], i, q}; } return {w: [N[0] + 5, N[1] + 3.5], i: 3, q: 1}; },
+    pose(t, g) { const p = this.pt(t, g), u = t % 4.2, tap = u > 3.15 && u < 3.7 ? 4 * (hump(u, 3.15, 3.42) + hump(u, 3.42, 3.7)) : 0;
+      return {lean: 3.5, squash: .035, tilt: 2, gx: .55, gy: .85, hands: {R: [p.w[0] + 3 + 1.3 * Math.sin(t * 38), p.w[1] - 3 - tap + .8 * Math.sin(t * 53), .72]}}; },
+    draw(P) { const N = this.note(P.g), u = P.t % 4.2, p = this.pt(P.t, P.g), fade = u > 3.7 ? 1 - sm((u - 3.7) / .45) : 1, c = P.own('#f5ece0'), ink = '#7d6a86';
+      let ls = ''; for (let i = 0; i < 3; i++) { const len = i < p.i ? 12 : i === p.i ? 12 * p.q : 0; if (len > .2) ls += `M${f2(N[0] - 6.5)} ${f2(N[1] - 3.5 + i * 3.5)}h${f2(len)}`; }
+      return `<g transform="rotate(-9 ${f2(N[0])} ${f2(N[1])})"><rect x="${f2(N[0] - 10)}" y="${f2(N[1] - 7 + 1.2)}" width="20" height="15" rx="2.5" fill="#1a0f18" opacity=".3"/><rect x="${f2(N[0] - 10)}" y="${f2(N[1] - 7)}" width="20" height="15" rx="2.5" fill="${c}"/>
+        <path d="${ls}" stroke="${ink}" stroke-width="1.1" stroke-linecap="round" opacity="${f2(fade * P.e)}"/></g>`; }},
+  sip: {n: 'Kahve', loop: 5.4, key: 2.7, prop: 1,
+    a: t => { t %= 5.4; return t < 1.4 ? 0 : t < 2.1 ? sm((t - 1.4) / .7) : t < 3.4 ? 1 : t < 4.1 ? 1 - sm((t - 3.4) / .7) : 0; },
+    pose(t, g) { const u = t % 5.4, a = this.a(t), s = plat(u, 2.0, 3.5, .25, .3), h = l2([-.92 * g.hw, -.26 * g.H], [-.44 * g.hw, -.5 * g.H], a);
+      return {gx: -.45 * (1 - s), gy: .45 * (1 - a) - .1 * s, open: -.9 * s, tilt: 3 * s - 1, squash: -.025 * s + .035 * plat(u, 4.0, 5.3, .4, .5), blush: .25 * plat(u, 3.6, 5.4), lean: -1.5 * s, hands: {L: [h[0], h[1], .8]}}; },
+    draw(P) { const h = P.hand[0], x = h[0] + 1, y = h[1] - 3, u = P.t % 5.4, s = plat(u, 2.0, 3.5, .25, .3), a = this.a(P.t), c = P.own('#f1e6d6'), st = P.own(COLORS.rose);
+      const steam = (1 - a) * P.e; let sw = '';
+      if (steam > .05) for (let i = 0; i < 2; i++) { const ph = (P.t * .9 + i * .5) % 1; sw += `<path d="M${f2(x - 1.5 + i * 3)} ${f2(y - 7 - ph * 7)}c-1.6 -2 1.6 -3 0 -5" stroke="#f7eee4" stroke-width="1" fill="none" stroke-linecap="round" opacity="${f2(steam * .55 * Math.sin(Math.PI * ph))}"/>`; }
+      return `<g transform="rotate(${f2(30 * s)} ${f2(x)} ${f2(y)})"><path d="M${f2(x - 5)} ${f2(y - 2)}c-4.6 0 -4.6 6 -.4 5.6" stroke="${c}" stroke-width="1.7" fill="none"/>
+        <path d="M${f2(x - 5)} ${f2(y - 5)}h10l-1 9q0 1.6 -1.6 1.6h-4.8q-1.6 0 -1.6 -1.6z" fill="${c}"/><rect x="${f2(x - 4.6)}" y="${f2(y - 1.2)}" width="9.2" height="2" fill="${st}" opacity=".85"/>
+        <ellipse cx="${f2(x)}" cy="${f2(y - 5)}" rx="5" ry="1.3" fill="#6f4434" opacity="${f2(P.e)}"/></g>${sw}`; }},
+  tidy: {n: 'Toparlama', loop: 4.2, key: 1.9, prop: 1,
+    al: t => { t %= 4.2; return t < .6 ? 0 : t < 1.6 ? sm((t - .6)) : t < 3.4 ? 1 : 1 - sm((t - 3.4) / .8); },
+    pose(t, g) { const u = t % 4.2, a = this.al(t), pats = hump(u, 1.7, 2.1) + hump(u, 2.15, 2.55), onTop = plat(u, 1.6, 2.7, .12, .15);
+      const L = [-14 + 3 * a, -9], Rs = [17 - 3 * a, -9], Rt = [2, -19 + 5 * pats];
+      return {lean: 1, squash: .03, gx: .05, gy: .85, hands: {L: [L[0], L[1], .8], R: [lerp(Rs[0], Rt[0], onTop), lerp(Rs[1], Rt[1], onTop), .8]}}; },
+    draw(P) { const a = this.al(P.t), b = P.own(COLORS.rose), tp = P.own(COLORS.sky);
+      const slab = (x, y, r, c) => `<g transform="rotate(${f2(r)} ${f2(x)} ${f2(y)})"><rect x="${f2(x - 9)}" y="${f2(y - 2.7 + 1)}" width="18" height="5.5" rx="2.6" fill="#1a0f18" opacity=".3"/><rect x="${f2(x - 9)}" y="${f2(y - 2.7)}" width="18" height="5.5" rx="2.6" fill="${c}"/></g>`;
+      return slab(2 - 3 * (1 - a), -3.5, -9 * (1 - a), b) + slab(2 + 5 * (1 - a), -9, 13 * (1 - a), tp); }},
+  lookup: {n: 'Bakma', loop: 3.6, key: .9, prop: 1,
+    lens(t, g) { const u = t % 3.6, w = [6 * Math.sin(2 * Math.PI * u / 3.6), 3.5 * Math.sin(4 * Math.PI * u / 3.6)], away = plat(u, 1.6, 2.8); return [g.sp + 2 + w[0] + 10 * away, g.faceY + 1 + w[1] - 4 * away]; },
+    pose(t, g) { const L = this.lens(t, g), near = clamp(1 - Math.hypot(L[0] - g.sp, L[1] - g.faceY) / 11, 0, 1);
+      return {lean: 3, lift: 2, gx: clamp((L[0] - g.sp) / 8 + .2, -1, 1), gy: clamp((L[1] - g.faceY) / 6, -1, 1), eyeR: .5 * near, hands: {R: [L[0] + 8, L[1] + 11, .8]}}; },
+    draw(P) { const h = P.hand[1], x = h[0] - 8, y = h[1] - 11, c = P.own('#d9bf98');
+      return `<path d="M${f2(x + 5.6)} ${f2(y + 5.6)}L${f2(h[0] - 1)} ${f2(h[1] - 1)}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${f2(x)}" cy="${f2(y)}" r="8" fill="#fffaf2" fill-opacity=".14" stroke="${c}" stroke-width="2.2"/>
+        <path d="M${f2(x - 4.5)} ${f2(y - 2.5)}q2 -3 5 -3.2" stroke="#fffaf2" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/>`; }},
+  laptop: {n: 'Dizüstü', loop: 6, key: 1.4, prop: 1,
+    pose(t, g) { const u = t % 6, typing = !(u > 3 && u < 3.7), tL = typing ? 2.2 * Math.max(0, Math.sin(u * 15)) : 0, tR = typing ? 2.2 * Math.max(0, Math.sin(u * 15 + Math.PI)) : 0, pause = plat(u, 3, 3.8, .15, .25);
+      return {gy: .6 - .4 * pause + .4 * hump(u, 4.9, 5.4), gx: .1 * Math.sin(u * 1.3), squint: .25 * (1 - pause), lean: 1.5 - 3.5 * pause, glow: .2, open: -.05, hands: {L: [-16, -7 - tL, .7], R: [16, -7 - tR, .7]}}; },
+    draw(P) { const o = sm(P.e * 1.3 - .2), lh = 21 * o, b = P.own('#d9ccb9'), lid = P.own('#cbbca7');
+      return `<ellipse cx="0" cy="${f2(P.faceY + 6)}" rx="26" ry="19" fill="url(#${P.id}l)" opacity="${f2(o)}"/>
+        <rect x="-17" y="-3.2" width="34" height="5" rx="2" fill="#1a0f18" opacity=".3"/><rect x="-17" y="-4.5" width="34" height="4.5" rx="1.8" fill="${b}"/>
+        <rect x="-15" y="${f2(-4.5 - lh)}" width="30" height="${f2(lh + .5)}" rx="2.2" fill="${lid}"/><rect x="-12" y="${f2(-3.5 - lh)}" width="24" height="1" rx=".5" fill="#fffaf2" opacity="${f2(.35 * o)}"/>`; }},
+  stretch: {n: 'Gerinme', loop: 3.4, key: 1.0, once: 1,
+    pose(t, g) { const up = plat(t, 0, 2.0, .9, .6), rel = hump(t, 1.8, 3.3);
+      return {squash: -.15 * up + .09 * rel, lift: 4 * up, open: -.85 * up, squint: .7 * up, tilt: 3 * Math.sin(t * 2.2) * up, blush: .2 * rel, gy: -.3 * up + .3 * rel,
+        hands: {L: [-.76 * g.hw, -1.08 * g.H, .85 * up], R: [.76 * g.hw, -1.08 * g.H, .85 * up]}}; }},
+  zzz: {n: 'Zzz harfleri', loop: 3, key: 1.4, prop: 1,
+    pose: () => ({}),
+    draw(P) { let s = ''; for (let i = 0; i < 3; i++) { const ph = (P.t / 3 + i / 3) % 1; s += `<text x="${f2(30 + ph * 16)}" y="${f2(P.g.top - 4 - ph * 26)}" font-size="${f2(9 + ph * 5)}" font-family="ui-rounded,system-ui" font-weight="700" fill="#ad9fae" opacity="${f2(Math.sin(Math.PI * ph) * P.e)}">z</text>`; } return s; }}
+};
+
+/* ---------- the bot ---------- */
+const CH = {
+  lean: [0, 180, .7], squash: [0, 220, .58], grow: [1, 160, .8], tilt: [0, 140, .75], lift: [5, 160, .7],
+  open: [1, 300, .9], gx: [0, 200, .85], gy: [0, 200, .85], squint: [0, 220, .9], turn: [0, 140, .85],
+  eyeL: [1, 200, .8], eyeR: [1, 200, .8], blush: [.35, 120, 1], glow: [0, 90, 1],
+  hLx: [-28, 170, .75], hLy: [-25, 170, .75], hRx: [28, 170, .75], hRy: [-25, 170, .75], hLo: [0, 200, .8], hRo: [0, 200, .8],
+  prop: [0, 120, .9], wA: [0, 140, 1], lag: [0, 70, .35], slide: [0, 110, .45], tipX: [0, 70, .4],
+  size: [56 / 66, 120, .85], cheek: [1, 120, 1], colQ: [1, 90, 1], morph: [1, 90, 1],
+  wHead: [0, 150, .6], wFace: [0, 150, .6], wBody: [0, 150, .6]
+};
+const BOTS = [];
+let VID = 0;
+class Bot {
+  constructor(p, o = {}) {
+    this.p = Object.assign({form: 'bun', color: 'apricot', eyes: 'kil', cheeks: true, size: 'm', head: 'none', face: 'none', body: 'none', pers: .45}, p);
+    this.ch = {}; for (const k in CH) this.ch[k] = new Spring(CH[k][0], CH[k][1], CH[k][2]);
+    this.ch.size.v = this.ch.size.t = SIZES[this.p.size].px / 66;
+    this.ch.cheek.v = this.ch.cheek.t = this.p.cheeks ? 1 : 0;
+    this.mood = 'rest'; this.reaction = null; this.activity = null; this.nextAct = null; this.views = []; this.dir = 1;
+    this.time = Math.random() * 10; this.breathPh = Math.random(); this.blink = 0; this.blinkT = -1; this.nextBlink = 1 + Math.random() * 3; this.sacc = {x: 0, y: 0, next: 1};
+    this.from = formPoints(FORMS[this.p.form], 0, 0); this.fromG = this.baseGeom(this.p.form);
+    this.colFrom = COLORS[this.p.color];
+    this.wear = {head: this.p.head, face: this.p.face, body: this.p.body};
+    for (const s of ['head', 'face', 'body']) { const c = this.ch['w' + s[0].toUpperCase() + s.slice(1)]; c.v = c.t = this.wear[s] === 'none' ? 0 : 1; }
+    this.loco = o.loco ? {gx: new Spring(o.x, 110, 1), gy: new Spring(o.y, 110, 1), px: new Spring(o.x, 150, 1), py: new Spring(o.y, 150, 1), tx: o.x, ty: o.y, hop: null, antic: null, moving: false, landT: null} : null;
+    this.x = o.x || 0; this.y = o.y || 0; this.drift = {x: 0, y: 0};
+    BOTS.push(this);
+  }
+  baseGeom(form) { const f = FORMS[form]; return {hw: f.hw, ht: f.ht, hb: f.hb}; }
+  geom() {
+    const B = this.baseGeom(this.p.form), q = sm(this.ch.morph.v), A = this.fromG;
+    const hw = lerp(A.hw, B.hw, q), ht = lerp(A.ht, B.ht, q), hb = lerp(A.hb, B.hb, q), H = ht + hb, top = -H;
+    return {hw, ht, hb, H, top, cy: -hb, faceY: top + .4 * H, sp: .34 * hw, F: (fx, fy) => [fx * hw, -fy * H]};
+  }
+  set(k, v) {
+    if (this.p[k] === v && k !== 'form') return;
+    if (k === 'form') { if (v === this.p.form) return; this.from = this.points(); this.fromG = this.geom(); this.p.form = v; this.ch.morph.v = 0; this.ch.morph.vel = 0; this.ch.morph.t = 1; }
+    else if (k === 'color') { this.colFrom = this.base(); this.p.color = v; this.ch.colQ.v = 0; this.ch.colQ.vel = 0; }
+    else if (k === 'size') { this.p.size = v; this.ch.size.t = SIZES[v].px / 66; }
+    else if (k === 'cheeks') { this.p.cheeks = v; this.ch.cheek.t = v ? 1 : 0; }
+    else this.p[k] = v;
+    if (RM) for (const c of Object.values(this.ch)) c.snap();
+  }
+  base() { return mix(this.colFrom, COLORS[this.p.color], sm(this.ch.colQ.v)); }
+  points() {
+    const q = sm(this.ch.morph.v), B = formPoints(FORMS[this.p.form], this.time, this.ch.tipX.v);
+    if (q >= 1) return B; const A = this.from, P = new Float32Array(B.length); for (let i = 0; i < B.length; i++) P[i] = lerp(A[i], B[i], q); return P;
+  }
+  setMood(m) { this.mood = m; }
+  react(id) {
+    const def = REACT[id]; this.reaction = {id, def, t: 0, blinks: (def.blinks || []).slice()};
+    if (this.activity && def.big) this.activity.restart = true;
+  }
+  act(id, o = {}) {
+    if (this.activity && this.activity.id === id && !this.activity.stopping) return;
+    if (this.activity) { this.activity.stopping = true; this.nextAct = {id, o}; return; }
+    this.activity = {id, def: ACT[id], t: 0, stopping: false, maxT: o.maxT || 1e9};
+  }
+  stopAct() { if (this.activity) this.activity.stopping = true; this.nextAct = null; }
+  travelTo(x, y, o = {}) {
+    const L = this.loco; if (!L) return;
+    const dx = x - L.px.v, dy = y - L.py.v, d = Math.hypot(dx, dy), sp = Math.hypot(L.px.vel, L.py.vel);
+    if (Math.abs(dx) > 20) this.dir = Math.sign(dx);
+    L.tx = x; L.ty = y;
+    if (RM) { this.teleport(x, y); return; }
+    L.hop = o.hop && d > 30 ? {d} : null;
+    if (sp < 25 && d > 24 && !o.noAntic) { L.antic = {t: 0, dir: Math.sign(dx) || this.dir}; }
+    else { L.antic = null; L.gx.t = x; L.gy.t = y; }
+  }
+  teleport(x, y) { const L = this.loco; this.fadeTo = {x, y}; L.tx = x; L.ty = y; }
+  arrived() { const L = this.loco; return !L || (!L.antic && Math.hypot(L.tx - L.px.v, L.ty - L.py.v) < 2 && Math.hypot(L.px.vel, L.py.vel) < 8); }
+
+  update(dt, snap) {
+    const still = snap || RM;
+    this.time += dt;
+    const g = this.geom(), M = MOODS[this.mood] || MOODS.rest, amp = .75 + .4 * this.p.pers, c = this.ch, d = this.dir;
+    const T = {}; for (const k in CH) T[k] = CH[k][0];
+    T.size = c.size.t; T.cheek = c.cheek.t; T.colQ = 1; T.morph = 1;
+    Object.assign(T, M.ch); if (M.dir) for (const k in M.dir) T[k] += M.dir[k] * d;
+    // hands: tucked into the clay unless a layer needs one
+    let H = {L: [-.62 * g.hw, -.3 * g.H, 0], R: [.62 * g.hw, -.3 * g.H, 0]};
+    if (M.hands) for (const s in M.hands) { const h = M.hands[s]; H[s] = [h[0] * g.hw, -h[1] * g.H, h[2]]; }
+    // layer 1: life
+    if (!still) {
+      this.breathPh += dt / M.bT;
+      const b = Math.sin(this.breathPh * 2 * Math.PI);
+      T.squash += -M.bA * b;
+      if (T.lift > 0) T.lift += 1.8 * Math.sin(this.breathPh * 2 * Math.PI - .9);
+      this.drift.x = 2.4 * M.drift * vnoise(this.time * .17); this.drift.y = 1.8 * M.drift * vnoise(this.time * .13 + 7);
+      if ((this.sacc.next -= dt) < 0) { this.sacc.x = (Math.random() - .5) * .5 * M.look; this.sacc.y = (Math.random() - .5) * .3 * M.look; this.sacc.next = 1.2 + Math.random() * 2.6; }
+      T.gx += this.sacc.x; T.gy += this.sacc.y;
+      if (M.sway) T.turn += M.sway * Math.sin(this.time * 2 * Math.PI / 3.2);
+      if (M.talk) T.squash -= .05 * Math.max(0, vnoise(this.time * 7));
+      if (!M.noBlink && (this.nextBlink -= dt) < 0) { this.blinkT = 0; this.nextBlink = 3 + Math.random() * 4; this.dbl = Math.random() < 1 / 7; }
+    } else { this.drift.x = this.drift.y = 0; }
+    if (this.blinkT >= 0) { this.blinkT += dt; const t = this.blinkT; this.blink = t < .06 ? t / .06 : t < .15 ? 1 - (t - .06) / .09 : 0; if (t >= .15) { if (this.dbl) { this.dbl = false; this.blinkT = -.08; } else this.blinkT = -1; } }
+    else if (this.blinkT < -.5) this.blink = 0; else if (this.blinkT < 0) { this.blinkT += dt; this.blink = 0; if (this.blinkT >= 0) this.blinkT = 0; }
+    if (still) this.blink = 0;
+    // layer 4: activity
+    const R = this.reaction, A = this.activity;
+    if (A) {
+      const big = R && R.def.big;
+      T.wA = A.stopping || big ? 0 : R ? .15 : 1;
+      T.prop = A.def.prop && !(A.stopping || big) ? 1 : 0;
+      if (!R && !A.stopping && (!A.def.prop || c.prop.v > .7)) A.t += dt;
+      if (A.t > A.maxT || (A.def.once && A.t > A.def.loop)) A.stopping = true;
+      const at = still && !snap ? A.def.key : A.t;
+      const o = A.def.pose(at, g), w = c.wA.v * amp;
+      for (const k in o) if (k !== 'hands') T[k] += o[k] * w;
+      if (o.hands) for (const s in o.hands) H[s] = [lerp(H[s][0], o.hands[s][0], clamp(c.wA.v, 0, 1)), lerp(H[s][1], o.hands[s][1], clamp(c.wA.v, 0, 1)), lerp(H[s][2], o.hands[s][2], clamp(c.wA.v, 0, 1))];
+      A.drawT = at;
+      if (A.stopping && c.prop.v < .03 && c.wA.v < .05) { this.activity = null; if (this.nextAct) { const n = this.nextAct; this.nextAct = null; this.act(n.id, n.o); } }
+    }
+    // layer 3: reaction
+    if (R) {
+      R.t += dt;
+      while (R.blinks.length && R.t >= R.blinks[0]) { R.blinks.shift(); this.blinkT = 0; }
+      const rt = still && !snap ? R.def.key : R.t;
+      const o = R.def.pose(rt, g, d), ra = R.id === 'jump' ? 1 : amp;
+      for (const k in o) if (k !== 'hands' && k !== 'hw') T[k] += o[k] * ra;
+      if (o.hands) for (const s in o.hands) { const h = o.hands[s], w = o.hw; H[s] = [lerp(H[s][0], h[0] * g.hw, w), lerp(H[s][1], -h[1] * g.H, w), lerp(H[s][2], h[2], w)]; }
+      if (R.t > R.def.dur && !snap) { this.reaction = null; if (A && A.restart) { A.t = 0; A.restart = false; } }
+    }
+    if (this.look) T.gx += this.look;
+    if (this.hopT != null && !still) { this.hopT += dt; T.lift += 34 * hump(this.hopT, 0, .7); T.squash -= .08 * hump(this.hopT, 0, .35); if (this.hopT > .75) this.hopT = null; }
+    // layer 5: locomotion
+    const L = this.loco;
+    if (L) {
+      if (this.fadeTo) { this.fadeT = (this.fadeT || 0) + dt; if (this.fadeT > .18) { for (const s of ['gx', 'gy', 'px', 'py']) { L[s].v = L[s].t = s.endsWith('x') ? this.fadeTo.x : this.fadeTo.y; L[s].vel = 0; } this.fadeTo = null; this.fadeT = 0; } }
+      if (L.antic) { L.antic.t += dt; const q = sm(L.antic.t / .17); T.squash += .09 * q; T.lean += -4 * L.antic.dir * q; T.gx += .6 * L.antic.dir; if (L.antic.t >= .17) { L.gx.t = L.tx; L.gy.t = L.ty; L.antic = null; } }
+      const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
+      for (let i = 0; i < n; i++) { L.gx.step(h); L.gy.step(h); L.px.t = L.gx.v; L.py.t = L.gy.v; L.px.step(h); L.py.step(h); }
+      const vx = L.px.vel, vy = L.py.vel, sp = Math.hypot(vx, vy);
+      T.lean += clamp(vx * .022, -10, 10);
+      T.squash -= clamp(sp * .00022, 0, .09);
+      if (sp > 40) { T.gx += clamp(vx / 250, -.7, .7); T.gy += clamp(vy / 300, -.5, .5); }
+      if (L.hop) { const p = clamp(1 - Math.hypot(L.tx - L.px.v, L.ty - L.py.v) / L.hop.d, 0, 1); T.lift += 40 * Math.sin(Math.PI * p); if (p > .97) L.hop = null; }
+      if (sp > 60) L.moving = true; else if (L.moving && sp < 12) { L.moving = false; L.landT = 0; }
+      if (L.landT != null) { L.landT += dt; T.squash += .07 * hump(L.landT, 0, .42); T.lift -= 2 * hump(L.landT, 0, .42); if (L.landT > .45) L.landT = null; }
+      this.x = L.px.v + this.drift.x; this.y = L.py.v + this.drift.y; this.vx = vx;
+    }
+    // secondary motion: wardrobe and the drop's tip lag behind
+    T.lag = -c.lean.v * .5 - clamp(c.lift.vel * .05, -6, 6) - clamp((this.vx || 0) * .01, -4, 4);
+    T.slide = clamp(c.gy.v, -1, 1) * .5 + clamp(c.lift.vel * .02, -1.5, 1.5) + clamp(c.squash.v * 6, -1, 1.5);
+    T.tipX = -c.lean.v * .6 - clamp((this.vx || 0) * .02, -6, 6);
+    // wardrobe: swap through zero so an item never pops
+    for (const s of ['head', 'face', 'body']) { const k = 'w' + s[0].toUpperCase() + s.slice(1), want = this.p[s];
+      if (this.wear[s] !== want) { T[k] = 0; if (c[k].v < .04) { this.wear[s] = want; } } else T[k] = want === 'none' ? 0 : 1; }
+    T.hLx = H.L[0]; T.hLy = H.L[1]; T.hLo = H.L[2]; T.hRx = H.R[0]; T.hRy = H.R[1]; T.hRo = H.R[2];
+    for (const k in CH) c[k].t = T[k];
+    if (still) { for (const k in CH) c[k].snap(); }
+    else { const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n; for (const k in CH) for (let i = 0; i < n; i++) c[k].step(h); }
+    if (still) for (const s of ['head', 'face', 'body']) this.wear[s] = this.p[s];
+  }
+
+  frame() {
+    const c = this.ch, g = this.geom(), base = this.base();
+    const hi = mix(base, '#fff4e8', .35), lo = mix(base, '#7a3e38', .32), deep = mix(base, '#3b1f2a', .5);
+    const sq = c.squash.v, gr = c.grow.v, sx = (1 + sq * .7) * gr, sy = (1 - sq) * gr, Ln = c.lean.v, lift = c.lift.v;
+    const Tp = (x, y) => [x * sx + Ln * (-y * sy) / 80, y * sy - lift];
+    const P = this.points(), Q = new Float32Array(P.length);
+    for (let i = 0; i < P.length; i += 2) { const p = Tp(P[i], P[i + 1]); Q[i] = p[0]; Q[i + 1] = p[1]; }
+    const d = pathOf(Q);
+    const cxB = Tp(0, g.cy)[0], cyB = g.cy * sy - lift;
+    const E = EYES[this.p.eyes], turn = c.turn.v, sp = g.sp * E.spK * (1 - .22 * Math.abs(turn));
+    const eyes = [], shines = [], cheeks = [], eyeC = [];
+    const o = Math.max(0, c.open.v * (1 - this.blink));
+    for (const side of [-1, 1]) {
+      const [X, Y] = Tp(side * sp + turn * 11 + c.gx.v * 5, g.faceY + c.gy.v * 4);
+      const m = Math.max(.3, side < 0 ? c.eyeL.v : c.eyeR.v), ry = E.ry * m * gr * Math.sqrt(sy), rx = E.rx * m * gr * (1 + Math.max(0, o - 1) * .3);
+      const ryT = ry * Math.min(o, 1.7), ryB = ryT * (1 - .85 * clamp(c.squint.v, 0, 1)), closed = clamp(1 - o * 3.2, 0, 1);
+      eyes.push(eyePath(X, Y, rx, ryT, ryB, closed * 2.6 * gr)); eyeC.push([X, Y, rx, ryT]);
+      shines.push(E.shine ? [X + rx * .3, Y - ryT * .42, 1.5 * gr, clamp((o - .45) * 3, 0, 1)] : [0, 0, 0, 0]);
+      const [CX, CY] = Tp(side * (sp + 13) + turn * 9, g.faceY + 16);
+      cheeks.push([CX, CY, 7.5 * gr, 3.8 * gr]);
+    }
+    const hands = [['hLx', 'hLy', 'hLo'], ['hRx', 'hRy', 'hRo']].map(([a, b, k]) => { const [X, Y] = Tp(c[a].v, c[b].v), oo = clamp(c[k].v, 0, 1.2); return [X, Y, 9 * gr * Math.sqrt(oo), .22 * clamp(oo * 2, 0, 1)]; });
+    const liftK = clamp(lift, 0, 60);
+    const F = {d, base, hi, lo, deep, tilt: c.tilt.v, lift, size: c.size.v,
+      gm: [cxB - .2 * g.hw * sx, cyB - .3 * g.ht * sy, 1.25 * g.hw * gr], gs: [cxB + .3 * g.hw * sx, cyB + .45 * g.hb * sy, .95 * g.hw * gr], gh: [cxB - .28 * g.hw * sx, cyB - .55 * g.ht * sy, .55 * g.hw * gr],
+      shadow: [g.hw * .66 * sx * (1 - liftK / 110), 5.5 * (1 - liftK / 130), .8 * (1 - liftK / 90)],
+      glow: [cxB, cyB, g.hw * 1.6, clamp(c.glow.v, 0, 1) * .55],
+      eyes, shines, cheeks, cheekOp: clamp(c.blush.v, 0, 1.2) * .95 * clamp(c.cheek.v, 0, 1), hands};
+    // wardrobe
+    const W = this.wardrobe(g, Tp, sx, sy, gr, eyeC, o);
+    F.wBack = W.back; F.wClip = W.clip; F.wFront = W.front; F.wFace = W.face;
+    // prop
+    const A = this.activity;
+    F.prop = A && A.def.draw && c.prop.v > .01 ? (() => {
+      const e = clamp(c.prop.v, 0, 1), own = col => mix(base, col, sm(e * 1.6 - .35));
+      const Pc = {g, e, t: A.drawT || A.t, hand: hands.map(h => [h[0], h[1]]), own, faceY: Tp(0, g.faceY)[1], id: '§'};
+      const s = A.def.draw(Pc), anchor = A.id === 'lookup' || A.id === 'sip' ? (A.id === 'sip' ? hands[0] : hands[1]) : [0, -4];
+      const k = f2(.35 + .65 * sm(e));
+      return `<g transform="translate(${f2(anchor[0])} ${f2(anchor[1])}) scale(${k}) translate(${f2(-anchor[0])} ${f2(-anchor[1])})">${s}</g>`;
+    })() : '';
+    return F;
+  }
+
+  // the wardrobe sits ON the clay: anchored through the same deformation, with a contact shadow and its own small lag
+  wardrobe(g, Tp, sx, sy, gr, eyeC, o) {
+    const c = this.ch, lag = c.lag.v, slide = c.slide.v, base = this.base(), out = {back: '', clip: '', front: '', face: ''};
+    const ang = Math.atan2(c.lean.v, 80) * 180 / Math.PI;
+    const sh = (inner, dy = 1.6) => `<g transform="translate(0 ${dy})" opacity=".32" fill="#1a0f18" stroke="none">${inner.replace(/fill="[^"]*"/g, 'fill="#1a0f18"').replace(/stroke="[^"]*"/g, 'stroke="#1a0f18"')}</g>${inner}`;
+    const pop = (k, ax, ay, s) => { const v = clamp(c[k].v, 0, 1.3), q = .55 + .45 * v; return v < .01 ? '' : `<g opacity="${f2(clamp(v * 1.6, 0, 1))}" transform="translate(${f2(ax)} ${f2(ay - 6 * (1 - Math.min(1, v)))}) scale(${f2(q)}) translate(${f2(-ax)} ${f2(-ay)})">${s}</g>`; };
+    const warm = ['rose', 'apricot', 'sand', 'butter'].includes(this.p.color);
+    // head
+    const hd = this.wear.head;
+    if (hd !== 'none') {
+      const tx = (FORMS[this.p.form].tip ? c.tipX.v : 0), [X, Y] = Tp(tx * .7, g.top + 2), r = ang + lag * 2.2, k = gr;
+      let s = '';
+      if (hd === 'beanie') { const cb = warm ? '#9a78b4' : '#e2a08b', band = mix(cb, '#2b1a2a', .18);
+        s = sh(`<path d="M-17 1C-17 -16 17 -16 17 1Z" fill="${cb}"/>`) + `<path d="M-18 -1h36v5.5q0 2 -2 2h-32q-2 0 -2 -2z" fill="${band}"/><path d="M-13 1v5M-8 1v5M-3 1v5M2 1v5M7 1v5M12 1v5" stroke="${mix(band, '#1a0f18', .25)}" stroke-width=".8"/><circle cx="0" cy="-15" r="4.2" fill="#f3e9dc"/><path d="M-9 -9q4 -5 9 -5.5" stroke="#fffaf2" stroke-width="1.2" fill="none" opacity=".4" stroke-linecap="round"/>`;
+        s = `<g transform="translate(${f2(X)} ${f2(Y + 5)}) rotate(${f2(r)}) scale(${f2(k * sx / gr)} ${f2(k * sy / gr)})">${s}</g>`; }
+      else if (hd === 'cap') { const cc = warm ? '#7e9bc6' : '#e3b48a';
+        s = sh(`<path d="M-13 0C-13 -13 13 -13 13 0Z" fill="${cc}"/><path d="M8 -1q12 -1 15 3q-6 2 -15 1z" fill="${mix(cc, '#2b1a2a', .2)}"/>`) + `<circle cx="0" cy="-10.5" r="1.6" fill="${mix(cc, '#2b1a2a', .25)}"/><path d="M-7 -7q3 -3 7 -3.5" stroke="#fffaf2" stroke-width="1" fill="none" opacity=".4" stroke-linecap="round"/>`;
+        s = `<g transform="translate(${f2(X)} ${f2(Y + 3)}) rotate(${f2(r)}) scale(${f2(k * sx / gr)} ${f2(k * sy / gr)})">${s}</g>`; }
+      else if (hd === 'leaf') {
+        s = sh(`<path d="M0 1C0 -3 1 -6 3 -8" stroke="#8fae7d" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M3 -8C4 -16 13 -19 19 -18C18 -11 11 -6 3 -8Z" fill="#b5d19c"/>`, 1.2) + `<path d="M4 -9C9 -13 13 -15 16 -16" stroke="#8fae7d" stroke-width="1" fill="none"/>`;
+        s = `<g transform="translate(${f2(X)} ${f2(Y + 1)}) rotate(${f2(r * 1.6)}) scale(${f2(k)})">${s}</g>`; }
+      else if (hd === 'bow') { const bc = warm ? '#c8acef' : '#eba2ad', dk = mix(bc, '#2b1a2a', .22);
+        s = sh(`<path d="M0 -3C-6 -10 -14 -8 -13 -2C-12 4 -5 3 0 -3Z" fill="${bc}"/><path d="M0 -3C6 -10 14 -8 13 -2C12 4 5 3 0 -3Z" fill="${bc}"/>`) + `<circle cx="0" cy="-3" r="3.2" fill="${dk}"/><path d="M-10 -5q2 -2 5 -1.5M10 -5q-2 -2 -5 -1.5" stroke="#fffaf2" stroke-width=".9" fill="none" opacity=".45" stroke-linecap="round"/>`;
+        const [BX, BY] = Tp(g.hw * .42, g.top + g.H * .1); s = `<g transform="translate(${f2(BX)} ${f2(BY)}) rotate(${f2(r + 18)}) scale(${f2(k * .85)})">${s}</g>`; }
+      out.front += pop('wHead', X, Y, s);
+    }
+    // face: rides the eyes, slides on a nod
+    const fc = this.wear.face;
+    if (fc !== 'none') {
+      const [L, R] = eyeC, mx = (L[0] + R[0]) / 2, my = (L[1] + R[1]) / 2, half = (R[0] - L[0]) / 2, k = gr; let s = '';
+      const rim = '#5a3a4f';
+      if (fc === 'round') { const y = my + slide * 2.2, rr = 8.5 * k;
+        s = sh(`<circle cx="${f2(mx - half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="1.8"/><circle cx="${f2(mx + half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="1.8"/><path d="M${f2(mx - half + rr)} ${f2(y - 1)}q${f2(half - rr)} -3 ${f2(2 * (half - rr))} 0" fill="none" stroke="${rim}" stroke-width="1.6"/>`, 1.3)
+          + `<circle cx="${f2(mx - half)}" cy="${f2(y)}" r="${f2(rr - 1)}" fill="#fffaf2" opacity=".08"/><circle cx="${f2(mx + half)}" cy="${f2(y)}" r="${f2(rr - 1)}" fill="#fffaf2" opacity=".08"/><path d="M${f2(mx + half - 4)} ${f2(y - 4)}q2 -2 4.5 -1.6" stroke="#fffaf2" stroke-width=".9" fill="none" opacity=".55"/>`; }
+      else if (fc === 'reading') { const y = my + 5.5 * k + slide * 3.2, w = 8 * k;
+        s = sh(`<path d="M${f2(mx - half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="1.7"/><path d="M${f2(mx + half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="1.7"/><path d="M${f2(mx - half + w)} ${f2(y - 2)}h${f2(2 * (half - w))}" stroke="${rim}" stroke-width="1.5"/>`, 1.2); }
+      else if (fc === 'shades') { const y = my + slide * 2.2, w = 8.5 * k;
+        s = sh(`<rect x="${f2(mx - half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="${f2(11)}" rx="5" fill="#2a1a28"/><rect x="${f2(mx + half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="11" rx="5" fill="#2a1a28"/><path d="M${f2(mx - half + w)} ${f2(y - 3)}h${f2(2 * (half - w))}" stroke="#2a1a28" stroke-width="1.8"/>`, 1.3); }
+      else if (fc === 'mask') { // rests on the forehead; slides down over the eyes as they close
+        const down = clamp(1 - o * 1.6, 0, 1), y = lerp(my - 15 * k, my, sm(down)) + slide, mc = warm ? '#a4b8dc' : '#e7b7a6';
+        s = sh(`<path d="M${f2(mx - half - 12 * k)} ${f2(y)}C${f2(mx - half - 12 * k)} ${f2(y - 8)} ${f2(mx + half + 12 * k)} ${f2(y - 8)} ${f2(mx + half + 12 * k)} ${f2(y)}C${f2(mx + half + 12 * k)} ${f2(y + 7)} ${f2(mx - half - 12 * k)} ${f2(y + 7)} ${f2(mx - half - 12 * k)} ${f2(y)}Z" fill="${mc}"/>`)
+          + `<path d="M${f2(mx - half - 4)} ${f2(y + 1)}q4 2.5 8 0M${f2(mx + half - 4)} ${f2(y + 1)}q4 2.5 8 0" stroke="${mix(mc, '#2b1a2a', .45)}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="${f2(down)}"/>`; }
+      out.face += pop('wFace', mx, my, s);
+    }
+    // body: scarf, bag, collar, apron
+    const bd = this.wear.body;
+    if (bd !== 'none') {
+      const bc = warm ? '#b79ad6' : '#e6a3ae', dk = mix(bc, '#2b1a2a', .22), k = gr;
+      if (bd === 'scarf') { const [, y] = Tp(0, -g.hb * .52), [TX, TY] = Tp(g.hw * .38, -g.hb * .5);
+        out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 5 * k + 1.6)}" width="180" height="${f2(10 * k)}" fill="#1a0f18" opacity=".3"/><rect x="-90" y="${f2(y - 5 * k)}" width="180" height="${f2(10 * k)}" fill="${bc}"/><path d="M-90 ${f2(y - 1)}H90" stroke="${dk}" stroke-width="1.2" opacity=".6"/>`);
+        out.front += pop('wBody', TX, TY, `<g transform="translate(${f2(TX)} ${f2(TY)}) rotate(${f2(8 + lag * 4)})">${sh(`<rect x="-3.8" y="-1" width="7.6" height="${f2(16 * k)}" rx="3" fill="${bc}"/>`, 1)}<path d="M-3 ${f2(13 * k)}h6" stroke="${dk}" stroke-width="1"/></g>`); }
+      else if (bd === 'bag') { const [AX, AY] = Tp(-g.hw * .55, g.top + g.H * .2), [BX, BY] = Tp(g.hw * .7, -g.hb * .35);
+        out.clip += pop('wBody', 0, AY, `<path d="M${f2(AX)} ${f2(AY + 1.6)}L${f2(BX)} ${f2(BY + 1.6)}" stroke="#1a0f18" stroke-width="3.2" opacity=".3"/><path d="M${f2(AX)} ${f2(AY)}L${f2(BX)} ${f2(BY)}" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>`);
+        out.front += pop('wBody', BX, BY, `<g transform="translate(${f2(BX + 2)} ${f2(BY)}) rotate(${f2(lag * 5)})">${sh(`<path d="M-7 0h14v8q0 3 -3 3h-8q-3 0 -3 -3z" fill="${bc}"/>`)}<path d="M-7 0h14v3.5q-7 3 -14 0z" fill="${dk}"/><circle cx="0" cy="3" r="1.1" fill="#f3e9dc"/></g>`); }
+      else if (bd === 'collar') { const [CX, CY] = Tp(0, -g.hb * .5), w = g.sp * .8;
+        out.front += pop('wBody', CX, CY, sh(`<path d="M${f2(CX)} ${f2(CY)}L${f2(CX - w)} ${f2(CY - 3)}Q${f2(CX - w - 2)} ${f2(CY + 6)} ${f2(CX - 3)} ${f2(CY + 7)}Z" fill="#f3e9dc"/><path d="M${f2(CX)} ${f2(CY)}L${f2(CX + w)} ${f2(CY - 3)}Q${f2(CX + w + 2)} ${f2(CY + 6)} ${f2(CX + 3)} ${f2(CY + 7)}Z" fill="#f3e9dc"/>`, 1.2) + `<circle cx="${f2(CX)}" cy="${f2(CY + 2.5)}" r="1.6" fill="${bc}"/>`); }
+      else if (bd === 'apron') { const [, y] = Tp(0, -g.hb * .5), [, y2] = Tp(0, 0);
+        out.clip += pop('wBody', 0, y, `<path d="M-20 ${f2(y + 1.6)}h40v${f2(y2 - y)}h-40z" fill="#1a0f18" opacity=".28"/><path d="M-20 ${f2(y)}h40v${f2(y2 - y + 2)}h-40z" fill="#f3e9dc"/><path d="M-20 ${f2(y)}h40" stroke="${bc}" stroke-width="2.2"/>`); }
+    }
+    return out;
+  }
+  draw() { if (!this.views.length) return; const F = this.frame(); for (const v of this.views) v.render(F); }
+}
+
+class View {
+  constructor(bot, host, o = {}) {
+    this.bot = bot; this.o = o; const id = 'v' + (++VID); this.id = id;
+    const vb = o.crop ? '-64 -132 128 144' : '-90 -170 180 200', w = o.crop ? 128 : 180, h = o.crop ? 144 : 200, s = (o.scale || 1) * .66;
+    const svg = o.svg || document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', vb); svg.setAttribute('width', f2(w * s)); svg.setAttribute('height', f2(h * s));
+    svg.innerHTML = `<defs>
+      <radialGradient id="${id}m" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset=".52"/><stop offset="1"/></radialGradient>
+      <radialGradient id="${id}s" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}h" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffaf2" stop-opacity=".5"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}g"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}l"><stop offset="0" stop-color="#cfe0f6" stop-opacity=".28"/><stop offset="1" stop-color="#cfe0f6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}c"><stop offset="0" stop-color="#ec8c8a" stop-opacity=".9"/><stop offset="1" stop-color="#ec8c8a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}sh"><stop offset="0" stop-color="#08040e" stop-opacity=".75"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}k"><path class="kp"/></clipPath></defs>
+      <g class="sz"><ellipse class="shd" cx="0" cy="3" fill="url(#${id}sh)"/><g class="rot">
+        <ellipse class="glw" fill="url(#${id}g)"/>
+        <path class="body" fill="url(#${id}m)"/><path class="bs" fill="url(#${id}s)"/><path class="bh" fill="url(#${id}h)"/>
+        <g class="wclip" clip-path="url(#${id}k)"></g>
+        <ellipse class="ck" fill="url(#${id}c)"/><ellipse class="ck" fill="url(#${id}c)"/>
+        <path class="eye" fill="${EYE_INK}" stroke="${EYE_INK}" stroke-width="2.2" stroke-linejoin="round"/><path class="eye" fill="${EYE_INK}" stroke="${EYE_INK}" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle class="shn" fill="#fff6ec"/><circle class="shn" fill="#fff6ec"/>
+        <g class="wface"></g>
+        <circle class="hand" fill="url(#${id}m)"/><circle class="hand" fill="url(#${id}m)"/>
+        <g class="wfront"></g><g class="prop"></g>
+      </g></g>`;
+    if (!o.svg) host.appendChild(svg);
+    this.svg = svg; const q = s => svg.querySelector(s), qa = s => [...svg.querySelectorAll(s)];
+    this.e = {sz: q('.sz'), rot: q('.rot'), shd: q('.shd'), glw: q('.glw'), body: q('.body'), bs: q('.bs'), bh: q('.bh'), kp: q('.kp'), wclip: q('.wclip'), wface: q('.wface'), wfront: q('.wfront'), prop: q('.prop'),
+      ck: qa('.ck'), eye: qa('.eye'), shn: qa('.shn'), hand: qa('.hand'), gm: qa(`#${id}m stop`), gs: q(`#${id}s`), gss: q(`#${id}s stop`), gmE: q(`#${id}m`), ghE: q(`#${id}h`), gg: qa(`#${id}g stop`)};
+    this.cache = {};
+    bot.views.push(this);
+  }
+  set(el, k, v) { el.setAttribute(k, v); }
+  html(el, key, s) { if (this.cache[key] !== s) { this.cache[key] = s; el.innerHTML = s; } }
+  render(F) {
+    const e = this.e, a = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
+    a(e.sz, {transform: `scale(${f2(F.size)})`});
+    a(e.rot, {transform: `rotate(${f2(F.tilt)} 0 ${f2(-F.lift)})`});
+    a(e.shd, {rx: f2(F.shadow[0]), ry: f2(F.shadow[1]), opacity: f2(F.shadow[2])});
+    a(e.glw, {cx: f2(F.glow[0]), cy: f2(F.glow[1]), rx: f2(F.glow[2]), ry: f2(F.glow[2] * .9), opacity: f2(F.glow[3])});
+    if (this.cache.col !== F.base) { this.cache.col = F.base; e.gm[0].setAttribute('stop-color', F.hi); e.gm[1].setAttribute('stop-color', F.base); e.gm[2].setAttribute('stop-color', F.lo);
+      e.gs.querySelectorAll('stop').forEach(s => s.setAttribute('stop-color', F.lo)); e.gg[0].setAttribute('stop-color', F.base); e.gg[1].setAttribute('stop-color', F.base);
+      e.hand.forEach(h => h.setAttribute('stroke', F.deep)); }
+    a(e.gmE, {cx: f2(F.gm[0]), cy: f2(F.gm[1]), r: f2(F.gm[2])}); a(e.gs, {cx: f2(F.gs[0]), cy: f2(F.gs[1]), r: f2(F.gs[2])}); a(e.ghE, {cx: f2(F.gh[0]), cy: f2(F.gh[1]), r: f2(F.gh[2])});
+    e.body.setAttribute('d', F.d); e.bs.setAttribute('d', F.d); e.bh.setAttribute('d', F.d); e.kp.setAttribute('d', F.d);
+    for (let i = 0; i < 2; i++) {
+      a(e.ck[i], {cx: f2(F.cheeks[i][0]), cy: f2(F.cheeks[i][1]), rx: f2(F.cheeks[i][2]), ry: f2(F.cheeks[i][3]), opacity: f2(F.cheekOp)});
+      e.eye[i].setAttribute('d', F.eyes[i]);
+      a(e.shn[i], {cx: f2(F.shines[i][0]), cy: f2(F.shines[i][1]), r: f2(F.shines[i][2]), opacity: f2(F.shines[i][3])});
+      const h = F.hands[i]; a(e.hand[i], {cx: f2(h[0]), cy: f2(h[1]), r: f2(h[2]), 'stroke-opacity': f2(h[3]), 'stroke-width': 1.2});
+    }
+    this.html(e.wclip, 'wc', F.wClip); this.html(e.wface, 'wf', F.wFace); this.html(e.wfront, 'wF', F.wFront);
+    this.html(e.prop, 'p', F.prop.replace(/§/g, this.id));
+  }
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now(), SCENE_TICK = null;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (const b of BOTS) { if (b.frozen) continue; b.update(dt); b.draw(); }
+  if (SCENE_TICK) SCENE_TICK(dt, now);
+  requestAnimationFrame(loop);
+}
+
+/* ================= the phone scene ================= */
+const scr = $('#scr');
+const SW = () => scr.clientWidth, SH = () => scr.clientHeight;
+const T_ = {
+  anne: {t: 'Annemi ara', m: 'Bugün', c: 'rose'},
+  odev: {t: 'Algoritma ödevi', m: 'Okul', dl: 'bu gece', c: 'lilac'},
+  pil: {t: 'Kumandanın pili', m: 'Ev', c: 'sand'},
+  burs: {t: 'Burs formu', m: 'Resmi işler · Pazar', c: 'butter'},
+  staj: {t: 'Staj maili', m: 'İş', c: 'sky'},
+  sac: {t: 'Saç kestir', m: 'Kendim · acelesi yok', c: 'apricot'},
+  bek: {t: 'Bekleyenler · 4', m: 'Kargo, Lamba, Fatura…', c: 'sand', stack: 1}
+};
+const SCENES = {
+  light: {h: ['Bugün üç şey var.', 'Gerisi yerinde duruyor.'], ids: ['anne', 'odev', 'pil']},
+  full: {h: ['Bugün altı şey var.', 'Sıradaki: Annemi ara.'], ids: ['anne', 'odev', 'pil', 'burs', 'staj', 'bek']},
+  empty: {h: ['Bugün boş.', 'Tutman gereken bir şey yok.'], ids: []}
+};
+let sceneKind = null, sceneDirty = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function cardHTML(id, hidden) { const x = T_[id]; return `<div class="card${x.stack ? ' stack' : ''}${hidden ? ' hide' : ''}" data-id="${id}" style="--c:var(--c-${x.c})"><i class="mk"></i><div class="tx"><b>${x.t}</b><span>${x.m}${x.dl ? ` · <em class="dl">${x.dl}</em>` : ''}</span></div></div>`; }
+async function setScene(kind, o = {}) {
+  if (kind === sceneKind && !sceneDirty && !o.hidden) { [...$('#cards').children].forEach(c => c.classList.remove('hide')); return; }
+  const box = $('#cards'), hdr = $('#hdr');
+  if (sceneKind !== null) { box.classList.add('fading'); if (SCENES[kind].h[0] !== $('#h1').textContent) hdr.style.opacity = 0; await sleep(260); }
+  box.innerHTML = SCENES[kind].ids.map(id => cardHTML(id, o.hidden)).join('');
+  $('#h1').textContent = SCENES[kind].h[0]; $('#h2').textContent = SCENES[kind].h[1];
+  box.classList.remove('fading'); hdr.style.opacity = 1;
+  sceneKind = kind; sceneDirty = !!o.hidden;
+}
+function card(id) { return $(`#cards .card[data-id="${id}"]`); }
+function rectOf(el) { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(); return {x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height}; }
+function spotAt(id) { const r = rectOf(card(id)); return {x: r.x + r.w - 32, y: r.y + r.h - 6}; }
+function stage(on) { $('#stage').classList.toggle('on', on); if (!on) $('#lyr').innerHTML = ''; }
+function night(on) { $('#night').classList.toggle('on', on); }
+let sayTimer = 0;
+function say(text, ms = 2600) {
+  const el = $('#say'); el.textContent = text; el.classList.add('on'); bot.say = true;
+  const prev = bot.mood; if (prev !== 'sleep') bot.setMood('speak');
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => { el.classList.remove('on'); bot.say = false; if (bot.mood === 'speak') bot.setMood(prev === 'speak' ? 'rest' : prev); }, ms);
+}
+function hush() { clearTimeout(sayTimer); $('#say').classList.remove('on'); bot.say = false; }
+function touchAt(x, y) { const t = $('#touch'); t.style.left = x + 'px'; t.style.top = y + 'px'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); }
+
+const bot = new Bot({}, {loco: true, x: 290, y: 168});
+const SV = $('#botsvg');
+new View(bot, null, {svg: SV, scale: 1});
+const vBig = new View(bot, $('#v-big'), {crop: 1, scale: 4 * 56 / 66 * .94});
+new View(bot, $('#v-56'), {crop: 1, scale: 1});
+new View(bot, $('#v-62'), {crop: 1, scale: .62});
+new View(bot, $('#v-mini'), {crop: 1, scale: 1.4});
+
+/* ---------- situations: each run can be cut by the next one ---------- */
+let RUN = 0, curSit = '', curItem = null;
+const life = {on: true, rate: 1, quiet: false, idle: false, next: 0, last: ''};
+const ok = my => my === RUN;
+const wait = (ms, my) => new Promise(r => setTimeout(() => r(my === RUN), RM ? Math.min(ms, 900) : ms));
+async function arrive(my, max = 3000) { const t0 = performance.now(); while (my === RUN && !bot.arrived() && performance.now() - t0 < max) await sleep(40); return my === RUN; }
+const REST = {light: () => ({x: SW() - 62, y: 172}), full: () => ({x: SW() - 50, y: 150}), empty: () => ({x: SW() * .66, y: 360}), stage: () => ({x: SW() - 50, y: 110})};
+async function ensureFront(my) {
+  if (!SV.classList.contains('behind')) return true;
+  bot.travelTo(SW() + 50, bot.y, {noAntic: true}); if (!await arrive(my, 1500)) { SV.classList.remove('behind'); return false; }
+  SV.classList.remove('behind'); return true;
+}
+function begin(name, o = {}) {
+  const my = ++RUN; curSit = name; hush(); life.idle = false;
+  bot.reaction = null; if (!o.keepAct) bot.stopAct();
+  return my;
+}
+function idle(my, kind, o = {}) { if (!ok(my)) return; life.idle = true; life.kind = kind; life.rate = o.rate || 1; life.quiet = !!o.quiet; life.next = performance.now() + (o.first || 5000); }
+
+async function liveLines(my, lines, o = {}) {
+  const lyr = $('#lyr');
+  for (const L of lines) {
+    if (!ok(my)) return false;
+    [...lyr.children].forEach(p => { p.className = p.className === '' ? 'o1' : p.className === 'o1' ? 'o2' : 'o3'; });
+    const p = document.createElement('p'); lyr.appendChild(p);
+    const parts = L.split(/(\[[^\]]+\]\([a-z]+\))/).filter(Boolean);
+    for (const part of parts) {
+      const m = /^\[([^\]]+)\]\(([a-z]+)\)$/.exec(part);
+      const words = (m ? m[1] : part).split(/(\s+)/).filter(Boolean);
+      const host = m ? Object.assign(document.createElement('span'), {className: 'hl'}) : p; if (m) { host.style.setProperty('--c', `var(--c-${m[2]})`); p.appendChild(host); }
+      for (const w of words) { if (/^\s+$/.test(w)) { host.appendChild(document.createTextNode(w)); continue; } const s = document.createElement('span'); s.className = 'w'; s.textContent = w; host.appendChild(s); await sleep(10); s.classList.add('in'); if (!await wait(o.pace || 250, my)) return false; }
+      if (m) { host.classList.add('on'); bot.react('caught'); if (!await wait(300, my)) return false; }
+    }
+    if (o.nod !== false) bot.react('nod');
+    if (!await wait(o.gap || 650, my)) return false;
+  }
+  return true;
+}
+const DICT = ['yarın sabah [annemi arayayım](rose)', 'bir de [kumandanın pili](sand) bitti, onu da alayım', '[algoritma ödevini](lilac) bu gece bitirmem lazım', 'saç kestirmek var ama acelesi yok'];
+
+const SIT = {
+  async homeLight() { const my = begin('Ev · hafif gün'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); bot.setMood('rest'); bot.travelTo(REST.light().x, REST.light().y); idle(my, 'light', {first: 4000}); },
+  async homeFull() { const my = begin('Ev · dolu gün'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('full'); bot.setMood('rest'); bot.travelTo(REST.full().x, REST.full().y); idle(my, 'full', {rate: .5, quiet: true, first: 6000}); },
+  async speakStart() { const my = begin('Konuşmaya başlıyorsun'); if (!await ensureFront(my)) return; night(false); stage(true); $('#lyr').innerHTML = ''; bot.dir = -1;
+    bot.travelTo(REST.stage().x, REST.stage().y); bot.setMood('attend'); if (!await arrive(my)) return; bot.dir = -1; bot.react('caught'); if (!await wait(500, my)) return; bot.setMood('listen');
+    await liveLines(my, DICT.slice(0, 1)); },
+  async longDict() { const my = begin('Uzun dikte'); if (!await ensureFront(my)) return; night(false); stage(true); $('#lyr').innerHTML = ''; bot.travelTo(REST.stage().x, REST.stage().y); bot.dir = -1; bot.setMood('listen'); if (!await arrive(my)) return; bot.dir = -1;
+    await liveLines(my, DICT); },
+  async thinking() { const my = begin('Söylediğini düşünüyor'); if (!await ensureFront(my)) return; night(false); stage(true);
+    if (!$('#lyr').children.length) $('#lyr').innerHTML = '<p class="o2">bir de kumandanın pili bitti</p><p class="o1">algoritma ödevini bu gece bitirmem lazım</p>';
+    bot.travelTo(REST.stage().x, REST.stage().y); bot.setMood('think'); if (!await wait(1400, my)) return;
+    bot.act(bot.p.pers > .55 ? 'laptop' : 'lookup', {maxT: 4.5}); if (!await wait(6200, my)) return; bot.setMood('rest'); bot.react('nod'); },
+  async placing() { const my = begin('Yerleştiriyor'); if (!await ensureFront(my)) return; night(false); stage(false); await setScene('light', {hidden: true}); bot.setMood('attend');
+    const ids = ['anne', 'pil', 'odev'];
+    for (let i = 0; i < ids.length; i++) { const id = ids[i], s = spotAt(id); bot.travelTo(s.x, s.y, {hop: i === 1}); bot.dir = -1; if (!await arrive(my)) return; bot.dir = -1; bot.react('nod'); card(id).classList.remove('hide'); if (!await wait(650, my)) return; }
+    sceneDirty = false; bot.travelTo(REST.light().x, REST.light().y); if (!await arrive(my)) return; bot.setMood('rest'); bot.react('settled'); if (!await wait(900, my)) return; say('Üçünü yerleştirdim.'); idle(my, 'light', {first: 7000}); },
+  async closed() { const my = begin('Bir şey kapandı'); if (!await ensureFront(my)) return; night(false); stage(false); await setScene('light'); const s = spotAt('anne');
+    bot.travelTo(s.x, s.y); bot.dir = -1; bot.setMood('attend'); if (!await arrive(my)) return; bot.dir = -1; if (!await wait(500, my)) return;
+    const c = card('anne'), r = rectOf(c); touchAt(r.x + 24, r.y + r.h / 2); c.classList.add('tap', 'done'); if (!await wait(180, my)) return; bot.react('settled');
+    if (!await wait(1400, my)) return; c.classList.add('gone'); sceneDirty = true; bot.setMood('rest'); bot.travelTo(REST.light().x, REST.light().y); idle(my, 'light', {first: 6000}); },
+  async workClosed() { const my = begin('Bütün bir iş kapandı'); if (!await ensureFront(my)) return; night(false); stage(false); await setScene('light'); const s = spotAt('odev');
+    bot.travelTo(s.x, s.y); bot.dir = -1; bot.setMood('attend'); if (!await arrive(my)) return; bot.dir = -1; if (!await wait(500, my)) return;
+    const c = card('odev'), r = rectOf(c); touchAt(r.x + 24, r.y + r.h / 2); c.classList.add('tap', 'done'); if (!await wait(180, my)) return;
+    bot.amp = 1.2; bot.react('settled'); if (!await wait(1900, my)) return; bot.setMood('rest'); bot.act('stretch'); if (!await wait(3500, my)) return; c.classList.add('gone'); sceneDirty = true;
+    bot.travelTo(REST.light().x, REST.light().y); if (!await arrive(my)) return; say('Bu gece boş.'); idle(my, 'light', {first: 8000}); },
+  async dropped() { const my = begin('Bir şey bırakıldı'); if (!await ensureFront(my)) return; night(false); stage(false); await setScene('light'); const s = spotAt('pil');
+    bot.travelTo(s.x - 40, s.y - 46); bot.dir = 1; bot.setMood('attend'); if (!await arrive(my)) return; bot.dir = 1; if (!await wait(400, my)) return;
+    const c = card('pil'); c.classList.add('drop'); bot.look = .9; if (!await wait(700, my)) { bot.look = 0; return; } bot.look = 0; bot.react('nod'); if (!await wait(500, my)) return; c.classList.add('gone'); sceneDirty = true;
+    bot.setMood('rest'); bot.travelTo(REST.light().x, REST.light().y); idle(my, 'light', {first: 6000}); },
+  async notUnderstood() { const my = begin('Hiçbir şey anlaşılmadı'); if (!await ensureFront(my)) return; night(false); stage(true); $('#lyr').innerHTML = ''; bot.travelTo(REST.stage().x, REST.stage().y); bot.dir = -1; bot.setMood('listen'); if (!await arrive(my)) return; bot.dir = -1;
+    if (!await liveLines(my, ['şey… hani o vardı ya, neydi'], {nod: false, gap: 500})) return; bot.setMood('wait'); bot.react('confused'); if (!await wait(1500, my)) return; say('Tam çıkaramadım. Bir daha söyler misin?', 3400); await wait(3400, my); if (ok(my)) bot.setMood('wait'); },
+  async lateNight() { const my = begin('Gece geç'); if (!await ensureFront(my)) return; stage(false); await setScene('light'); night(true); bot.setMood('sleepy'); bot.travelTo(REST.light().x, REST.light().y + 24); if (!await wait(2200, my)) return; bot.react('yawn'); },
+  async away() { const my = begin('Uzun süre yoktun'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); bot.travelTo(REST.light().x, REST.light().y + 10); bot.setMood('sleep'); if (!await wait(3200, my)) return;
+    touchAt(bot.x, bot.y - 25); bot.setMood('rest'); bot.react('wake'); if (!await wait(1500, my)) return; bot.react('shy'); if (!await wait(1200, my)) return; say('Hepsi yerinde.'); idle(my, 'light', {first: 8000}); },
+  async deadline() { const my = begin('Teslim bu gece'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); const s = spotAt('odev');
+    bot.travelTo(s.x, s.y); bot.dir = -1; bot.setMood('attend'); if (!await arrive(my)) return; bot.dir = -1; if (!await wait(400, my)) return; say('Bu gece bir tane var.', 2400); if (!await wait(2500, my)) return; bot.setMood('rest'); bot.act('read', {maxT: 9}); },
+  async emptyDay() { const my = begin('Boş gün'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('empty'); bot.travelTo(REST.empty().x, REST.empty().y); bot.setMood('rest'); if (!await arrive(my)) return; if (!await wait(600, my)) return; bot.act('sip', {maxT: 11}); idle(my, 'empty', {first: 14000}); },
+  // the ones that probably do not belong
+  async awaySad() { const my = begin('Uzun süre yoktun · üzgün'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); bot.setMood('sleep'); bot.travelTo(REST.light().x, REST.light().y + 10); if (!await wait(2500, my)) return; bot.setMood('sad'); bot.react('wake'); },
+  async workJump() { const my = begin('Bütün iş kapandı · zıplama'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); const s = spotAt('odev'); bot.travelTo(s.x, s.y); bot.setMood('attend'); if (!await arrive(my)) return;
+    card('odev').classList.add('done'); bot.react('jump'); if (!await wait(1400, my)) return; bot.react('jump'); },
+  async deadlineNag() { const my = begin('Teslim bu gece · dürtme'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); const s = spotAt('odev'); bot.travelTo(s.x, s.y); bot.dir = -1; bot.setMood('attend'); if (!await arrive(my)) return;
+    for (let i = 0; i < 3; i++) { bot.dir = -1; bot.react('caught'); if (!await wait(1100, my)) return; } }
+};
+const LOCO = {
+  async travel() { const my = begin('Yolculuk', {keepAct: true}); if (!await ensureFront(my)) return; await setScene(sceneKind || 'light'); const pts = [[60, 150], [SW() - 60, 172], [SW() / 2, 600 - 140]]; const p = pts[(LOCO.i = ((LOCO.i || 0) + 1) % 3)]; bot.travelTo(p[0], p[1]); },
+  async hop() { const my = begin('Satırın üstünden'); if (!await ensureFront(my)) return; stage(false); await setScene('light'); const a = spotAt('anne'), b = spotAt('pil'); bot.travelTo(a.x, a.y); if (!await arrive(my)) return; if (!await wait(300, my)) return; bot.travelTo(b.x, b.y, {hop: true}); if (!await arrive(my)) return; if (!await wait(500, my)) return; bot.travelTo(a.x, a.y, {hop: true}); },
+  async peek() { const my = begin('Kartın arkasından'); if (!await ensureFront(my)) return; stage(false); night(false); await setScene('light'); const r = rectOf(card('pil'));
+    bot.travelTo(SW() + 50, r.y + r.h - 4); if (!await arrive(my, 2500)) return; SV.classList.add('behind'); bot.setMood('attend');
+    bot.travelTo(r.x + r.w - 92, r.y + r.h - 4, {noAntic: true}); if (!await arrive(my)) return; bot.dir = -1;
+    bot.travelTo(r.x + r.w - 92, r.y + 20, {noAntic: true}); if (!await arrive(my)) return; if (!await wait(300, my)) return; bot.react('shy'); if (!await wait(1700, my)) return;
+    bot.travelTo(r.x + r.w - 92, r.y + r.h - 4, {noAntic: true}); if (!await arrive(my)) return; bot.travelTo(SW() + 50, r.y + r.h - 4, {noAntic: true}); if (!await arrive(my, 2500)) return; SV.classList.remove('behind');
+    bot.setMood('rest'); bot.travelTo(REST.light().x, REST.light().y); idle(my, 'light'); },
+  async wander() { const my = begin('Çevre turu'); if (!await ensureFront(my)) return; stage(false); await setScene('light'); const W = SW();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; bot.travelTo(W / 2 + Math.cos(a) * 110, 330 + Math.sin(a) * 150, {noAntic: true}); if (!await wait(420, my)) return; }
+    bot.travelTo(REST.light().x, REST.light().y); },
+  async splitSmall() { const my = begin('Kahve sırasında duydum'); if (!await ensureFront(my)) return; stage(false); await setScene(sceneKind === 'empty' ? 'empty' : 'light'); bot.setMood('rest'); bot.act('sip', {maxT: 9}); if (!await wait(2600, my)) return; bot.react('nod'); if (!await wait(1400, my)) return; bot.react('nod'); },
+  async splitBig() { const my = begin('Not sırasında şaşırdı'); if (!await ensureFront(my)) return; stage(false); await setScene(sceneKind === 'empty' ? 'empty' : 'light'); bot.setMood('rest'); bot.act('write', {maxT: 9}); if (!await wait(2400, my)) return; bot.react('surprised'); }
+};
+
+/* ---------- self life: rare, quiet, never while the owner is busy ---------- */
+const QUIET = ['read', 'sip', 'write', 'tidy'], PLAY = ['sort', 'laptop', 'lookup', 'stretch'];
+const interval = () => lerp(40, 12, bot.p.pers) * 1000 / life.rate;
+SCENE_TICK = (dt, now) => {
+  // position the scene bot (ground point → svg box)
+  const s = 66 / 100 * .66 / .66, w = 180 * .66, h = 200 * .66;
+  SV.style.transform = `translate(${f2(bot.x - w / 2)}px,${f2(bot.y - h * .85)}px)`;
+  SV.style.opacity = bot.fadeTo ? 0 : 1;
+  if (bot.say) { const el = $('#say'), left = bot.x > 180; el.style.left = left ? '' : (bot.x + 34) + 'px'; el.style.right = left ? (SW() - bot.x + 34) + 'px' : ''; el.style.top = (bot.y - 72) + 'px'; }
+  if (life.on && life.idle && !RM && !bot.reaction && !bot.activity && bot.arrived() && now > life.next && !$('#night').classList.contains('on')) {
+    let pool = life.quiet ? ['read', 'tidy'] : (Math.random() < .3 + .55 * bot.p.pers ? QUIET.concat(PLAY) : QUIET);
+    pool = pool.filter(x => x !== life.last); const id = pool[Math.floor(Math.random() * pool.length)]; life.last = id;
+    bot.act(id, {maxT: lerp(5, 9, Math.random()) * (.8 + .4 * bot.p.pers)});
+    life.next = now + interval() + 6000;
+  }
+};
+setInterval(() => {
+  const A = bot.activity, R = bot.reaction;
+  const nx = life.idle && life.on && !RM ? Math.max(0, Math.round((life.next - performance.now()) / 1000)) + ' sn' : 'kapalı';
+  $('#readout').innerHTML = `durum <b>${curSit || '—'}</b><br>ruh hali <b>${(MOODS[bot.mood] || {}).n}</b> · tepki <b>${R ? R.def.n : '—'}</b> · etkinlik <b>${A ? A.def.n : '—'}</b><br>kendi işi ~her ${Math.round(interval() / 1000)} sn · sıradaki ${nx}`;
+  $('#mini-l').textContent = (R ? R.def.n : A ? A.def.n : (MOODS[bot.mood] || {}).n);
+}, 250);
+
+/* ---------- touches inside the phone ---------- */
+SV.addEventListener('pointerdown', e => { e.stopPropagation(); if (bot.mood === 'sleep') { const my = begin('Uyandırdın'); bot.setMood('rest'); bot.react('wake'); setTimeout(() => ok(my) && bot.react('shy'), 1500); idle(my, sceneKind || 'light'); } else SIT.speakStart(); });
+$('#mic').addEventListener('pointerdown', () => SIT.speakStart());
+$('#stage').addEventListener('pointerdown', () => SIT.homeLight());
+
+/* ================= section content ================= */
+const sect = (id, items) => { const host = $('#' + id); for (const it of items) host.appendChild(itemEl(it)); };
+function itemEl(it) {
+  const el = document.createElement('div'); el.className = 'it t' + it.tier; el.tabIndex = 0; el.setAttribute('role', 'button');
+  const tierChip = it.tier === 1 ? '<span class="chip c-t1">önce buna bak</span>' : it.tier === 2 ? `<span class="chip c-t2">benzeri: ${it.sim}</span>` : '<span class="chip c-t3">muhtemelen değil</span>';
+  el.innerHTML = `<div class="nm">${it.name}<span class="pl">oynat</span></div><div class="ln">${it.line}</div>
+    <div class="chips">${tierChip}${(it.layer ? [`<span class="chip c-layer">${it.layer}</span>`] : []).join('')}${(it.when || []).map(w => `<span class="chip c-when">${w}</span>`).join('')}</div>
+    <div class="pm"><span><i class="p"></i>${it.plus}</span><span><i class="m"></i>${it.minus}</span></div>
+    <details><summary>neden</summary><p>${it.why}</p></details>`;
+  const go = () => { document.querySelectorAll('.it.playing').forEach(x => x.classList.remove('playing')); el.classList.add('playing'); it.play(); if (matchMedia('(max-width:1240px)').matches) showMini(); };
+  el.addEventListener('click', e => { if (e.target.closest('details')) return; go(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  return el;
+}
+const moodPlay = m => () => { const my = begin(MOODS[m].n); stage(m === 'listen' || m === 'speak'); night(false); if (sceneKind !== 'light' && sceneKind !== 'empty') setScene('light'); bot.dir = -1;
+  bot.travelTo((m === 'listen' || m === 'speak' ? REST.stage() : REST.light()).x, (m === 'listen' || m === 'speak' ? REST.stage() : REST.light()).y); bot.setMood(m); if (m === 'speak') say('Üçünü yerleştirdim.', 3000); };
+const reactPlay = r => () => { begin(REACT[r].n, {keepAct: true}); if (r === 'wake') { bot.setMood('rest'); } bot.react(r); };
+const actPlay = a => () => { const my = begin(ACT[a].n); stage(false); bot.setMood(a === 'zzz' ? 'sleep' : 'rest'); bot.act(a, {maxT: a === 'stretch' ? 4 : 12}); };
+
+sect('a1', [
+  {tier: 1, name: 'Düşünme', line: 'Küçülür, eli yanağında, yukarı bakar.', layer: 'ruh hali', when: ['sahne'], plus: 'silüetten okunur', minus: 'biraz poz gibi', why: 'Düşünme sadece gözle olunca 56 px\'te okunmuyordu. Yanaktaki el silüette bir çıkıntı yapar; gövde küçülür ve yavaşça sallanır. Dönen bir çark yerine biri senin işine bakıyor.', play: moodPlay('think')},
+  {tier: 1, name: 'Yerleşti', line: 'Nefes alır, verir, biraz çöker.', layer: 'tepki', when: ['ev', 'kapanış'], plus: 'ödül bedende', minus: 'hızlı bakışta kaçar', why: 'Bir şey kapanınca bot sana dönüp onay beklemez. Kendi bedeninde bir yük iner: kısa bir nefes, sonra genişleyip oturur, gözler yumuşakça kapanır. Övgü değil, rahatlama.', play: reactPlay('settled')},
+  {tier: 1, name: 'Not yazma', line: 'Kendi küçük notunu karalıyor.', layer: 'etkinlik', when: ['ev', 'boş gün'], plus: 'kendi hayatı var', minus: 'küçükte ince', why: 'Not kağıdı kilden çıkar, bir el uzar, üç satır yazar, iki kez dokunur. Bot senin için değil, kendisi için meşgul. Bu, "bir şey yapmalıyım" baskısı vermeden canlılık verir.', play: actPlay('write')}
+]);
+sect('a2', [
+  {tier: 2, sim: 'Kil\'in eski duruşu', name: 'Dinlenme', line: 'Nefes alır, hafifçe süzülür.', layer: 'ruh hali', when: ['ev'], plus: 'sakin', minus: 'tek başına sade', why: 'Temel yaşam katmanı burada en açık: nefes, 3–7 sn\'de bir göz kırpma, ara sıra çift kırpma, küçük bakış kaymaları.', play: moodPlay('rest')},
+  {tier: 2, sim: 'dinlemenin hafifi', name: 'Dikkat', line: 'Bir karta doğru hafifçe eğilir.', layer: 'ruh hali', when: ['ev'], plus: 'yönü belli', minus: 'dinlemeye yakın', why: 'Açılan bir şeyin yanında durur; neye baktığı eğilişinden belli.', play: moodPlay('attend')},
+  {tier: 2, sim: 'düşünmenin tersi', name: 'Dinleme', line: 'Uzar, sözlere doğru eğilir.', layer: 'ruh hali', when: ['sahne'], plus: 'uzaktan okunur', minus: 'parıltı ince', why: 'Uzayan, öne eğilen silüet; düşünmenin küçülen silüetinin tersi. İkisi yan yana karışmaz.', play: moodPlay('listen')},
+  {tier: 2, sim: 'dinleme + nabız', name: 'Konuşma', line: 'Sözüyle birlikte hafif nabız atar.', layer: 'ruh hali', when: ['sahne'], plus: 'kısa konuşur', minus: 'durağanda zor', why: 'Gövde kendi sözleriyle nabız atar. Durağan karede dinlenmeye yakın.', play: moodPlay('speak')},
+  {tier: 2, sim: 'dinlenme, çökük', name: 'Bekleme', line: 'Biraz çöker, hafif geri yaslanır.', layer: 'ruh hali', when: ['sahne'], plus: 'acele ettirmez', minus: 'üzgüne yakın', why: 'Senden bir şey bekler ama acele ettirmez: geri yaslanır, yukarı değil yana bakar.', play: moodPlay('wait')},
+  {tier: 2, sim: 'yere oturmuş somun', name: 'Uyku', line: 'Yayvanlaşır, yere oturur.', layer: 'ruh hali', when: ['gece', 'dönüş'], plus: 'en net silüet', minus: 'yok', why: 'Süzülmeyi bırakır, gölgesi koyulaşır, gövde somun gibi genişler. Gözler aşağı kıvrık çizgi.', play: moodPlay('sleep')},
+  {tier: 2, sim: 'dinlenmenin yavaşı', name: 'Uykulu', line: 'Alçalır, gözler yarı kapalı.', layer: 'ruh hali', when: ['gece'], plus: 'geceyi söyler', minus: 'dinlenmeye yakın', why: 'Gece geç saatte: nefes yavaşlar, bot biraz alçalır.', play: moodPlay('sleepy')},
+  {tier: 2, sim: 'küçük bir baş sallama', name: 'Duydum', line: 'İki kez hafifçe başını sallar.', layer: 'tepki', when: ['sahne'], plus: 'çok kısa', minus: 'küçükte ince', why: 'Cümle sonlarında. Eşyayı elinde tutar, etkinlik bekler.', play: reactPlay('nod')},
+  {tier: 2, sim: 'kısa bir uzanış', name: 'Yakaladım', line: 'Sıçrar gibi kalkar, bir el uzanır.', layer: 'tepki', when: ['sahne'], plus: 'nedeni görünür', minus: 'sık olursa yorar', why: 'Sözlerinde bir şey yakalandığında; el yakalanan şeyin yönüne uzanır.', play: reactPlay('caught')},
+  {tier: 2, sim: 'omuz silkme', name: 'Anlamadım', line: 'Başını eğer, iki el yana açılır.', layer: 'tepki', when: ['sahne'], plus: 'suç bende der', minus: 'büyük tepki', why: 'Hata senin değil; bot kendi anlamadığını gösterir. Eşyayı kile geri alır.', play: reactPlay('confused')},
+  {tier: 2, sim: 'yakaladım\'ın büyüğü', name: 'Şaşırdı', line: 'Uzar, gözler açılır, eller kalkar.', layer: 'tepki', when: ['nadir'], plus: 'net', minus: 'sert olabilir', why: 'Nadir: uzun süredir duran bir şey sonunda kapanınca. Büyük tepki, eşya kile döner.', play: reactPlay('surprised')},
+  {tier: 2, sim: 'yerleşti\'nin sıcak hali', name: 'Mahcup', line: 'Yana bakar, yanakları ısınır.', layer: 'tepki', when: ['dönüş', 'dokunuş'], plus: 'övgü yok', minus: 'şirinliğe kayabilir', why: 'Sen dönünce ya da ona dokununca. Senin başarına değil, karşılaşmaya dair küçük bir sevinç.', play: reactPlay('shy')},
+  {tier: 2, sim: 'gerinmenin kısası', name: 'Esneme', line: 'Uzar, gözlerini sıkar, gevşer.', layer: 'tepki', when: ['gece'], plus: 'gece söyler', minus: 'ağızsız esneme', why: 'Ağız yok; esneme bedenle: uzama, gözleri sıkma, sonra çökme.', play: reactPlay('yawn')},
+  {tier: 2, sim: 'şaşırdı\'nın yumuşağı', name: 'Uyanma', line: 'Somundan kalkar, iki kez kırpar.', layer: 'tepki', when: ['dönüş'], plus: 'sürekli', minus: 'yok', why: 'Uykudan dinlenmeye: kalkış, iki göz kırpma, küçük silkinme.', play: () => { begin('Uyanma'); bot.setMood('sleep'); setTimeout(() => { bot.setMood('rest'); bot.react('wake'); }, 1400); }},
+  {tier: 2, sim: 'not yazmaya', name: 'Ayıklama', line: 'Üç boncuğu tek tek sıraya dizer.', layer: 'etkinlik', when: ['ev'], plus: 'oyuncu', minus: 'küçükte kalabalık', why: 'Üç küçük boncuk (şeylerin renkleri) yığından sıraya; sonra yığına geri yuvarlanır.', play: actPlay('sort')},
+  {tier: 2, sim: 'teslim yanında', name: 'Okuma', line: 'Küçük kitap; gözler satır tarar.', layer: 'etkinlik', when: ['ev', 'teslim'], plus: 'sessiz', minus: 'kitap küçük', why: 'Teslimin yanında oturup okur: panik değil, eşlik.', play: actPlay('read')},
+  {tier: 2, sim: 'boş günün molası', name: 'Kahve', line: 'Fincanı kaldırır, yudumlar, gevşer.', layer: 'etkinlik', when: ['boş gün'], plus: 'en sıcak', minus: 'klişe olabilir', why: 'Buhar, kaldırma, yudum sırasında gözler kapanır, sonra küçük bir nefes.', play: actPlay('sip')},
+  {tier: 2, sim: 'yığını düzeltme', name: 'Toparlama', line: 'İki küçük kartı hizaya getirir.', layer: 'etkinlik', when: ['dolu gün'], plus: 'düzen hissi', minus: 'yavaş', why: 'Dolu günde sessiz olanlardan: iki eğri kartı iki eliyle sıkıştırıp hizalar, üstüne iki kez vurur.', play: actPlay('tidy')},
+  {tier: 2, sim: 'düşünürken', name: 'Bakma', line: 'Büyüteçle bir şeye bakar.', layer: 'etkinlik', when: ['sahne'], plus: 'göz büyür', minus: 'dedektif klişesi', why: 'Düşünürken: büyüteç gözün önüne gelir, göz camın arkasında büyür.', play: actPlay('lookup')},
+  {tier: 2, sim: 'düşünürken', name: 'Dizüstü', line: 'Kapağı açar, iki eliyle yazar.', layer: 'etkinlik', when: ['sahne'], plus: 'işi gösterir', minus: 'ofis hissi', why: 'Senin istediğin dizüstü: kapak kilden çıkıp açılır, yüze hafif bir ekran ışığı düşer.', play: actPlay('laptop')},
+  {tier: 2, sim: 'yerleşti\'nin büyüğü', name: 'Gerinme', line: 'İki eli yukarı, sonra gevşer.', layer: 'etkinlik', when: ['iş bitti'], plus: 'beden ödülü', minus: 'bir kez olmalı', why: 'Büyük bir iş kapanınca bir kez. Eşyasız.', play: actPlay('stretch')},
+  {tier: 2, sim: 'yolculuk', name: 'Yolculuk', line: 'Çömelir, eğilerek gider, oturarak varır.', layer: 'yolculuk', when: ['her an'], plus: 'takılmaz', minus: 'yok', why: 'İki yay arka arkaya: yumuşak başlar, yumuşak durur. Yolda tekrar tıklarsan hız korunur, sıçramaz.', play: () => LOCO.travel()},
+  {tier: 2, sim: 'yolculuk + kavis', name: 'Satır üstünden', line: 'Bir satırın üstünden kavisle geçer.', layer: 'yolculuk', when: ['yerleştirme'], plus: 'üstünü kapatmaz', minus: 'zıplamaya yakın', why: 'Bir kartı aşarken yay ile yükselir; yolda kesilirse yumuşakça iner.', play: () => LOCO.hop()},
+  {tier: 2, sim: 'mahcup', name: 'Kartın arkasından', line: 'Kartın arkasından gözleri görünür.', layer: 'yolculuk', when: ['boş gün'], plus: 'oyuncu', minus: 'ekrandan çıkar', why: 'Ekranın kenarından girip kartın arkasına geçer, yükselir, bakar, geri iner.', play: () => LOCO.peek()},
+  {tier: 2, sim: 'kural denemesi', name: 'Kahve + duydum', line: 'Fincan elde kalır, sonra sürer.', layer: 'kural', when: ['her an'], plus: 'kesinti yumuşak', minus: 'yok', why: 'Küçük tepki etkinliği böler: eşya elde kalır, etkinlik bekler ve kaldığı yerden devam eder.', play: () => LOCO.splitSmall()},
+  {tier: 2, sim: 'kural denemesi', name: 'Not + şaşırdı', line: 'Not kile döner, sonra baştan.', layer: 'kural', when: ['her an'], plus: 'net kural', minus: 'yok', why: 'Büyük tepki eşyayı kile geri alır; etkinlik sonra baştan başlar.', play: () => LOCO.splitBig()}
+]);
+sect('a3', [
+  {tier: 3, name: 'Sevinç zıplaması', line: 'İki kez zıplar, eller havada.', layer: 'tepki', when: ['kapanış'], plus: 'enerjik', minus: 'alkış gibi', why: 'Senin başarına tezahürat gibi okunur. Ödülü bedenin rahatlamasında istiyoruz, gösteride değil.', play: reactPlay('jump')},
+  {tier: 3, name: 'Zzz harfleri', line: 'Uyurken z harfleri yükselir.', layer: 'etkinlik', when: ['gece'], plus: 'herkes anlar', minus: 'çizgi film', why: 'Uyku silüetten zaten okunuyor; harf, çözülmesi gereken bir işaret ve klişe.', play: actPlay('zzz')},
+  {tier: 3, name: 'Çevre turu', line: 'Ekranda boşuna daire çizer.', layer: 'yolculuk', when: ['ev'], plus: 'canlı', minus: 'gösteriş', why: 'Gösteriş için dolaşmak kurala aykırı ve 20. kullanımda yorar.', play: () => LOCO.wander()}
+]);
+
+sect('b1', [
+  {tier: 1, name: 'Konuşmaya başlıyorsun', line: 'Hemen gelir, uzar, sözlerine eğilir.', layer: 'yakaladım → dinleme', when: ['sahne'], plus: 'duyulduğunu görürsün', minus: 'parıltı ince', why: 'Ferahlık: söylemeye başlamak için hiçbir şey beklemezsin; bot ilk satırın yanında, üst köşede, metni kapatmadan durur.', play: () => SIT.speakStart()},
+  {tier: 1, name: 'Yerleştiriyor', line: 'Her şeyi tek tek yerine taşır.', layer: 'yolculuk · duydum · yerleşti', when: ['ev'], plus: 'nereye gittiği belli', minus: 'üç saniye sürer', why: 'Ferahlık: her şeyin nereye gittiğini gözünle izlersin. Kontrol sende, iş onda. İkinci kartı aşarken satırın üstünden kavisle geçer.', play: () => SIT.placing()},
+  {tier: 1, name: 'Bir şey kapandı', line: 'Yanında durur; kapanınca nefes verir.', layer: 'dikkat → yerleşti', when: ['ev'], plus: 'alkış değil nefes', minus: 'hızlıda kaçar', why: 'Ferahlık: kapanış bir yükün inmesi gibi gelir. Bot sana dönüp onay beklemez.', play: () => SIT.closed()}
+]);
+sect('b2', [
+  {tier: 2, sim: 'kendi hayatı', name: 'Ev · hafif gün', line: 'Dinlenir; arada kendi küçük işi.', layer: 'dinlenme · etkinlik', when: ['ev'], plus: 'bot rahat, sen rahat', minus: 'bekletir', why: 'Ferahlık: az şey var ve hepsi tutuluyor. Kendi işi karaktere göre ~12–40 sn\'de bir; ilki 4 sn sonra.', play: () => SIT.homeLight()},
+  {tier: 2, sim: 'hafif günün sessizi', name: 'Ev · dolu gün', line: 'Yukarıda küçük kalır, sadece sessiz işler.', layer: 'dinlenme · yarı sıklık', when: ['ev'], plus: 'listeyle yarışmaz', minus: 'az görünür', why: 'Ferahlık: dolu günde bot yer kaplamaz; orada olduğunu bilmek yeter.', play: () => SIT.homeFull()},
+  {tier: 2, sim: 'konuşmanın uzunu', name: 'Uzun dikte', line: 'Her cümlede baş sallar.', layer: 'dinleme · duydum · yakaladım', when: ['sahne'], plus: 'sözün kaybolmaz', minus: 'çok tepki', why: 'Ferahlık: uzun konuşurken de biri başını sallıyor. Yakalanan her şey renkle işaretlenir ve bot ona uzanır.', play: () => SIT.longDict()},
+  {tier: 2, sim: 'düşünme + bakma', name: 'Düşünüyor', line: 'Eli yanağında, sonra büyüteçle bakar.', layer: 'düşünme · bakma', when: ['sahne'], plus: 'boş çark yok', minus: 'biraz uzun', why: 'Ferahlık: beklerken biri senin işine bakıyor. Karakter oyuncuysa büyüteç yerine dizüstü.', play: () => SIT.thinking()},
+  {tier: 2, sim: 'kapandı\'nın derini', name: 'Bütün iş kapandı', line: 'Derin nefes, sonra bir kez gerinir.', layer: 'yerleşti · gerinme', when: ['ev'], plus: 'beden ödülü', minus: 'yok', why: 'Ferahlık: büyük bir şey bitince bot da gerinir. "Bu gece boş." bilgi, övgü değil.', play: () => SIT.workClosed()},
+  {tier: 2, sim: 'kapandı, nefessiz', name: 'Bir şey bırakıldı', line: 'Gözüyle uğurlar, küçük baş sallar.', layer: 'dikkat · duydum', when: ['ev'], plus: 'suç yok', minus: 'kapanışa yakın', why: 'Ferahlık: bırakmak suç değil. Bot üzülmez, nefes de vermez; sadece "tamam, kaldırdım".', play: () => SIT.dropped()},
+  {tier: 2, sim: 'bekleme + omuz silkme', name: 'Hiç anlaşılmadı', line: 'Omuz silker, sakin bir soru sorar.', layer: 'anlamadım → bekleme', when: ['sahne'], plus: 'hata senin değil', minus: 'tek satır yazı', why: 'Ferahlık: bot kendi anlamadığını gösterir ve tekrar söylemen için acele ettirmeden bekler.', play: () => SIT.notUnderstood()},
+  {tier: 2, sim: 'dinlenmenin yavaşı', name: 'Gece geç', line: 'Alçalır, bir kez esner.', layer: 'uykulu · esneme', when: ['gece'], plus: '"bırak" der', minus: 'yok', why: 'Ferahlık: gece bot da yavaşlar; kendi işi yok, ekran sakinleşir.', play: () => SIT.lateNight()},
+  {tier: 2, sim: 'gecenin derini', name: 'Uzun süre yoktun', line: 'Uyuyor; dokununca uyanır: "Hepsi yerinde."', layer: 'uyku · uyanma · mahcup', when: ['dönüş'], plus: 'kaçırdığın sayılmaz', minus: 'yok', why: 'Ferahlık: döndüğünde ilk duyduğun "hepsi yerinde". Ne kadar yoktun, ne kaçırdın; hiçbiri söylenmez.', play: () => SIT.away()},
+  {tier: 2, sim: 'kapandı gibi karta gider', name: 'Teslim bu gece', line: 'Kartın yanında oturup okur.', layer: 'dikkat · okuma', when: ['ev'], plus: 'görünür ama sakin', minus: 'tek satır yazı', why: 'Ferahlık: teslim fark edilir ama bot paniklemez; yanında oturup seninle bakar. Kırmızı yok, tekrar yok.', play: () => SIT.deadline()},
+  {tier: 2, sim: 'hafif günün oyuncusu', name: 'Boş gün', line: 'Ortada, kahvesini içiyor.', layer: 'dinlenme · kahve', when: ['ev'], plus: 'boşluk değil mola', minus: 'yok', why: 'Ferahlık: boş gün bir eksiklik değil; bot bile kahvesini içiyor.', play: () => SIT.emptyDay()}
+]);
+sect('b3', [
+  {tier: 3, name: 'Yoktun → üzgün', line: 'Uyanır, üzgün ve çökük bakar.', layer: 'uyku · üzgün', when: ['dönüş'], plus: 'duygu net', minus: 'suçluluk verir', why: 'Dönmen bir hesap sorulmasına dönüşür. Tam kaçındığımız şey.', play: () => SIT.awaySad()},
+  {tier: 3, name: 'İş bitti → zıplama', line: 'Kartın yanında iki kez zıplar.', layer: 'sevinç zıplaması', when: ['ev'], plus: 'enerjik', minus: 'övgü ve alkış', why: 'Ödülü sözden ve gösteriden değil, bedenin rahatlamasından istiyoruz.', play: () => SIT.workJump()},
+  {tier: 3, name: 'Teslim → dürtme', line: 'Karta üç kez uzanır.', layer: 'yakaladım ×3', when: ['ev'], plus: 'fark edilir', minus: 'baskı yapar', why: 'Teslimi görünür yapmak yerine dürter; nag gibi.', play: () => SIT.deadlineNag()}
+]);
+
+/* ---------- C: axes ---------- */
+const AX = [
+  ['form', 'biçim', Object.fromEntries(Object.entries(FORMS).map(([k, v]) => [k, v.n]))],
+  ['color', 'renk', COLOR_N],
+  ['eyes', 'göz', Object.fromEntries(Object.entries(EYES).map(([k, v]) => [k, v.n]))],
+  ['cheeks', 'yanak', {true: 'açık', false: 'kapalı'}],
+  ['size', 'boy', Object.fromEntries(Object.entries(SIZES).map(([k, v]) => [k, v.n + ' ' + v.px]))],
+  ['head', 'baş', WARD.head.items], ['face', 'yüz', WARD.face.items], ['body', 'gövde', WARD.body.items]
+];
+const axesEl = $('#axes');
+function renderAxes() {
+  axesEl.innerHTML = AX.map(([k, n, opts]) => `<div class="ax"><span>${n}</span><div class="opts">${Object.entries(opts).map(([v, l]) => {
+    const on = String(bot.p[k]) === v, sw = k === 'color' ? `<i class="sw" style="background:${COLORS[v]}"></i>` : '', no = WEAR_NO[v] ? ' no' : '';
+    return `<button class="opt${no}" data-k="${k}" data-v="${v}" aria-pressed="${on}"${WEAR_NO[v] ? ` title="muhtemelen değil: ${WEAR_NO[v]}"` : ''}>${sw}${l}${WEAR_NO[v] ? ' · değil' : ''}</button>`; }).join('')}</div></div>`).join('')
+    + `<div class="ax"><span>karakter</span><div class="opts" style="align-items:center;gap:10px"><span style="font:11px var(--mono);color:var(--tool-dim)">sakin</span><input type="range" id="pers" min="0" max="1" step=".05" value="${bot.p.pers}"><span style="font:11px var(--mono);color:var(--tool-dim)">oyuncu</span></div></div>`;
+}
+renderAxes();
+axesEl.addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; let v = b.dataset.v; if (b.dataset.k === 'cheeks') v = v === 'true'; bot.set(b.dataset.k, v); renderAxes(); });
+axesEl.addEventListener('input', e => { if (e.target.id === 'pers') { bot.p.pers = +e.target.value; } });
+
+/* ---------- C: presets wearing different sets ---------- */
+const PRESETS = [
+  {tier: 1, name: 'Kayısı', line: 'Kil\'in kendisi, süssüz.', p: {form: 'bun', color: 'apricot', eyes: 'kil', cheeks: true, size: 'm'}},
+  {tier: 1, name: 'Lila damla', line: 'Yapraklı, nokta gözlü.', p: {form: 'drop', color: 'lilac', eyes: 'dot', cheeks: true, size: 'm', head: 'leaf'}},
+  {tier: 1, name: 'Tereyağı çakıl', line: 'Okuma gözlüğü, atkı.', p: {form: 'pebble', color: 'butter', eyes: 'kil', cheeks: true, size: 'm', face: 'reading', body: 'scarf'}},
+  {tier: 2, sim: 'topuz, yana yatık', name: 'Gök fasulye', line: 'Bereli.', p: {form: 'bean', color: 'sky', eyes: 'kil', cheeks: true, size: 'm', head: 'beanie'}},
+  {tier: 2, sim: 'topuzun loblusu', name: 'Gül bulut', line: 'Fiyonk ve yaka.', p: {form: 'cloud', color: 'rose', eyes: 'dot', cheeks: true, size: 'm', head: 'bow', body: 'collar'}},
+  {tier: 2, sim: 'kayısının küçüğü', name: 'Kum topuz', line: 'Küçük, kasketli, çantalı.', p: {form: 'bun', color: 'sand', eyes: 'kil', cheeks: true, size: 's', head: 'cap', body: 'bag'}},
+  {tier: 2, sim: 'çakılın sadesi', name: 'Krem çakıl', line: 'Yuvarlak gözlük, önlük.', p: {form: 'pebble', color: 'cream', eyes: 'line', cheeks: false, size: 'm', face: 'round', body: 'apron'}},
+  {tier: 3, name: 'Kül damla', line: 'Gri, büyük, güneş gözlüklü.', no: 'Gözler gizli, renk soğuk: ruhsuz.', p: {form: 'drop', color: 'ash', eyes: 'kil', cheeks: false, size: 'l', face: 'shades', head: 'cap'}}
+];
+const pBots = [];
+for (const pr of PRESETS) {
+  const el = document.createElement('div'); el.className = 'pr t' + pr.tier;
+  const tierChip = pr.tier === 1 ? '<span class="chip c-t1">önce buna bak</span>' : pr.tier === 2 ? `<span class="chip c-t2">benzeri: ${pr.sim}</span>` : `<span class="chip c-t3">muhtemelen değil</span>`;
+  el.innerHTML = `<div class="stagebg"></div><b>${pr.name}</b><span class="ln">${pr.line}</span><div class="chips" style="justify-content:center">${tierChip}</div>${pr.no ? `<div class="pm" style="justify-content:center"><span><i class="m"></i>${pr.no}</span></div>` : ''}<span class="ln" style="font-family:var(--mono);font-size:10px">tıkla: canlı bota giydir</span>`;
+  $('#p' + pr.tier).appendChild(el);
+  const b = new Bot(Object.assign({pers: .45}, pr.p)); new View(b, el.querySelector('.stagebg'), {crop: 1, scale: 1.25}); pBots.push(b);
+  el.addEventListener('click', () => applyLook(pr.p));
+}
+function applyLook(p) { const full = Object.assign({head: 'none', face: 'none', body: 'none', cheeks: true, size: 'm', eyes: 'kil'}, p); for (const k of ['form', 'color', 'eyes', 'cheeks', 'size', 'head', 'face', 'body']) bot.set(k, full[k]); renderAxes(); }
+const RUNALL = [['nod', 'Duydum'], ['caught', 'Yakaladım'], ['settled', 'Yerleşti'], ['confused', 'Anlamadım'], ['surprised', 'Şaşırdı'], ['shy', 'Mahcup'], ['yawn', 'Esneme'], ['hop', 'Zıplayarak geçiş'], ['write', 'Not yazma'], ['sip', 'Kahve'], ['sleep', 'Uyku']];
+for (const [id, n] of RUNALL) { const b = document.createElement('button'); b.className = 'tb'; b.textContent = n; $('#runall').appendChild(b);
+  b.addEventListener('click', () => { for (const pb of pBots) {
+    if (REACT[id]) { if (pb.mood === 'sleep') pb.setMood('rest'); pb.react(id); }
+    else if (ACT[id]) { pb.setMood('rest'); pb.act(id, {maxT: 6}); }
+    else if (id === 'sleep') { pb.setMood(pb.mood === 'sleep' ? 'rest' : 'sleep'); if (pb.mood === 'rest') pb.react('wake'); }
+    else if (id === 'hop') { pb.hopT = 0; }
+  } }); }
+// presets have no travel; a "hop" there is a lift arc driven here, so glasses slide and hats lag
+
+/* ---------- tools ---------- */
+$('#t-life').addEventListener('click', e => { life.on = !life.on; e.target.setAttribute('aria-pressed', life.on); if (!life.on) bot.stopAct(); });
+$('#t-rm').addEventListener('click', e => { RM = !RM; e.target.setAttribute('aria-pressed', RM); });
+$('#t-rm').setAttribute('aria-pressed', RM);
+$('#t-reset').addEventListener('click', () => { applyLook(PRESETS[0].p); bot.p.pers = .45; renderAxes(); SIT.homeLight(); });
+const pick = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+$('#t-mix').addEventListener('click', () => {
+  const p = {form: pick(FORMS), color: pick(COLORS), eyes: pick(EYES), cheeks: Math.random() < .7, size: pick(SIZES)};
+  for (const s of ['head', 'face', 'body']) { let v = Math.random() < .5 ? 'none' : pick(WARD[s].items); if (WEAR_NO[v]) v = 'none'; p[s] = v; }
+  applyLook(p); bot.react('shy');
+});
+
+/* mini mirror on narrow screens, when the phone scrolls away */
+const mini = $('#mini');
+let phoneVisible = true;
+new IntersectionObserver(es => { phoneVisible = es[0].isIntersecting; mini.classList.toggle('on', !phoneVisible && matchMedia('(max-width:1240px)').matches); }, {threshold: .25}).observe($('.phone'));
+function showMini() { mini.classList.toggle('on', !phoneVisible); }
+
+/* ================= contact sheet (?sheet) ================= */
+function stillBot(p, spec, scale = 1.6, flat) {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  const bg = document.createElement('div'); bg.className = 'stagebg' + (flat ? ' flat' : ''); cell.appendChild(bg);
+  const b = new Bot(Object.assign({pers: .45}, p)); b.frozen = true; new View(b, bg, {crop: 1, scale});
+  b.mood = spec.mood || 'rest'; b.dir = spec.dir || 1;
+  if (spec.react) b.reaction = {id: spec.react, def: REACT[spec.react], t: REACT[spec.react].key, blinks: []};
+  if (spec.act) { b.activity = {id: spec.act, def: ACT[spec.act], t: ACT[spec.act].key, stopping: false, maxT: 1e9}; }
+  b.update(0, true); if (b.activity) { b.ch.prop.v = 1; b.ch.wA.v = 1; } b.update(0, true); b.draw();
+  const cap = document.createElement('span'); cap.textContent = spec.label || ''; cell.appendChild(cap);
+  return cell;
+}
+function sheetRow(title, cells) { const r = document.createElement('div'); r.className = 'srow'; r.innerHTML = `<h4>${title}</h4><div class="cells"></div>`; cells.forEach(c => r.querySelector('.cells').appendChild(c)); $('#sheet').appendChild(r); }
+if (/sheet/.test(location.search)) {
+  document.querySelector('header').style.display = 'none'; document.querySelector('main').style.display = 'none'; $('#sheet').classList.add('on');
+  const K = PRESETS[0].p;
+  sheetRow('Ruh halleri (silüet)', ['rest', 'attend', 'listen', 'think', 'speak', 'wait', 'sleepy', 'sleep'].map(m => stillBot(K, {mood: m, dir: -1, label: MOODS[m].n})));
+  sheetRow('Tepkiler (anahtar kare)', ['nod', 'caught', 'settled', 'confused', 'surprised', 'shy', 'yawn', 'wake'].map(r => stillBot(K, {react: r, dir: -1, mood: r === 'wake' ? 'rest' : 'rest', label: REACT[r].n})));
+  sheetRow('Etkinlikler (anahtar kare)', ['sort', 'read', 'write', 'sip', 'tidy', 'lookup', 'laptop', 'stretch'].map(a => stillBot(K, {act: a, label: ACT[a].n})));
+  sheetRow('8 hazır bot · aynı tepki: Yerleşti', PRESETS.map(pr => stillBot(Object.assign({head: 'none', face: 'none', body: 'none'}, pr.p), {react: 'settled', label: pr.name})));
+  sheetRow('8 hazır bot · Duydum', PRESETS.map(pr => stillBot(Object.assign({head: 'none', face: 'none', body: 'none'}, pr.p), {react: 'nod', label: pr.name})));
+  sheetRow('Gerçek boy: 56 px ve 0,62', ['rest', 'listen', 'think', 'wait', 'sleep'].flatMap(m => [stillBot(K, {mood: m, dir: -1, label: MOODS[m].n + ' 56'}, 1, true), stillBot(K, {mood: m, dir: -1, label: '0,62'}, .62, true)])
+    .concat(['settled', 'confused'].map(r => stillBot(K, {react: r, dir: -1, label: REACT[r].n + ' 56'}, 1, true))));
+}
+
+/* ---------- start ---------- */
+setScene('light').then(() => { const r = REST.light(); for (const s of ['gx', 'gy', 'px', 'py']) { bot.loco[s].v = bot.loco[s].t = s.endsWith('x') ? r.x : r.y; } bot.loco.tx = r.x; bot.loco.ty = r.y; SIT.homeLight(); });
+requestAnimationFrame(loop);
+window.STUDY = {bot, SIT, LOCO, BOTS, pBots, applyLook};
+})();
+</script>

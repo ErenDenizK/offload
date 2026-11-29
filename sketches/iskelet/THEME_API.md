@@ -19,6 +19,7 @@ OLI.theme({
   css: `…`,              // §3, skins on stable class names
   background: { fragment, paint2d },          // §4, optional: the engine (or create(layer, ctx), legacy)
   bot: { params: {design, color}, skin },     // §5, optional (core's rig); or bot.create (legacy)
+  marks: { render(slot, state, o) { … } },   // §10, optional: draws the marks
   motion: { springs: {…}, character: {…} },   // §6, optional: tune the spring runtime
                                               //   (or legacy hooks: settle(el, from) { … }, …)
   words: { listening, typeHint, botLabel },   // §7, optional
@@ -391,6 +392,49 @@ atmospheric strings; other keys are ignored:
 - No network: no web fonts or images from outside; draw in code.
 - No red, no exclamation marks, no praise, no confetti.
 - Check with `node shoot.js --theme` after dropping your file in `.shots/theme-test.js`, or build and switch in the picker.
+
+## 10. Core pass 5: marks, areas, the new structures
+
+**Registration** gains `marks: {render(slot, state, {area}) → markup}`.
+`slot` is the area's colour slot (`lilac` Okul, `butter` Resmi işler, `rose`
+Ev, `sky` İş, `sand` Kendim, `apricot` Sosyal; `OLI.AREAS`), `state` is one of
+`open` `done` `undated` `dropped` `share` (today's share closed). Core puts the
+markup in `.o-mark-dot.is-drawn[data-state]`; without `marks`, core draws its
+ring. Tokens gain `tag-apricot` and `tag-rose`.
+
+**Background** gains a two-pass form: `background: {passes: {light,
+composite, tile: {data, n}, lightRes, fps, uniforms(st, u)}, paint2d}`. Both
+shaders are full GLSL (with `main`); core sets `uRes`, `uOrig`, `uSpan` (390 ×
+the screen's height in those units), binds `uL` (pass 1's output) and
+`uTile`, and calls `uniforms(st, u)` → `{light: {...}, composite: {...}}`
+each frame, where `st = {time, listen, think, scene, settle: [x, y, age]}`.
+Pass 1 renders at `lightRes` (css scale), pass 2 at device pixels; `fps` caps
+the background's rate. Token `grain: 0` turns core's grain off (the skin's
+material is in its composite).
+
+**Stable classes**:
+
+| Part | Classes |
+|---|---|
+| Area and leaf | `.o-area` (in the detail line) · `.o-due` (`.is-small`) `.o-due-hr` `.o-leaf` (`b` weekday, `span` day) |
+| Group header | `.o-stack-title` · `.o-stack-sign` (`data-n`) `.o-pile-0` (front) `.o-pile-1` (up-right) `.o-pile-2` (back-left) · `.o-stack-name` · `.o-stack-count`. No chevron, no hint. |
+| Pieces | `.o-pc` + `.is-sq` · `.is-half` · `.is-full` on the thing's own element (CSS `order` sets the band order) |
+| Work | `.o-pinned.o-work` (`.is-open`) · `.o-work-back` · `.o-work-head` `.o-work-title` · `.o-work-days` `.o-wd` (`.is-done` `.is-today` `.is-later`; `--h` hours, `--hh` share of the largest) · `.o-work-labels` (`u` per day) · token `--o-work-today` |
+| Deadline strip | `.o-dl` (`.is-empty`) `.o-dl-label` `.o-dl-view` `.o-dl-track` `.o-dl-card` (`.o-dl-top` `.o-dl-name` `.o-dl-area`) `.o-dl-more` `.o-dl-none` |
+| Overview | `.oli[data-pop=due]` · `.o-due-card` `.o-due-days` `.o-due-day` `.o-due-dayhead` `.o-due-dayname` `.o-due-left` `.o-due-row` `.o-due-rowt` `.o-due-rowh` |
+| Bot | rig design `kil` (`form: 'clay'`, bead eyes) |
+
+**Morphs.** A theme must not set `width`/`height` inline-sensitive rules on
+`.o-pc`, `.o-wd`, `.o-work-back` with `!important`: core animates their size
+from the old form to the new. Spring channel `w` (width) joins `h`.
+
+**Animation rule** (also in SPEC "One animation language"): the same element
+moves; one family of springs; containers and children move together; coming
+forward = the home stays, blurred, and the thing grows out of what was touched;
+everything interruptible.
+
+Test seams (probes only): `app._add(group, titles)`, `app._open(key, on)`,
+`app._emit(type, data)`.
 
 ## 9. Sound and haptics
 
