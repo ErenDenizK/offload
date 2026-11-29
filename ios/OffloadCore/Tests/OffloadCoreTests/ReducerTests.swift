@@ -115,6 +115,7 @@ private func run(_ s: OffloadState, _ a: Action, at n: Now = saturday) -> Outcom
     #expect(Views.mark(kira, today: saturday.day) == .open)
     #expect(Views.deadlineFact(kira.deadline!, now: saturday) == .passed(daysAgo: 8))
     #expect(Views.deadlineFact(fri, now: saturday) == .daysLeft(6))
+    #expect(Views.deadlines(s).map(\.id) == ["kira", "proje"])
     // A work whose deadline passed keeps its hours as a plain unplaced amount; nothing else changes.
     let late = Reducer.settle(s, now: now("2026-12-05", "10:00"))
     #expect(late["proje"]!.state == .open)

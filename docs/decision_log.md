@@ -786,3 +786,6 @@ Eren liked the pop study and chose A ("Bot söyler: bir cümle, sonra seçenekle
 ## §43 — Bot parked; Apple Developer Program (2026-11-29)
 - The bot is parked until Eren returns to it for taste. In the skeleton it stays as it is; no held squint. No new bot studies or samples meanwhile.
 - He will join the paid Apple Developer Program when convenient (no weekly re-install).
+
+## §44 — First product code: OffloadCore (2026-11-29)
+`ios/OffloadCore` is a pure-Swift package (no UI, speech, network or persistence) built and tested on Linux: model, operations (the model's tool-call schema), validator and reducer with undo, Turkish date resolution by code, share planner, day summary. 41 tests / 224 cases pass. Where docs disagreed: the core's op names win; fixed entries are not things; "undated" and "waiting on someone" are separate fields. Assumptions that are Eren's to confirm: OPEN_FOR_EREN 19–22.

@@ -43,3 +43,10 @@ Should the app have its own form for things that repeat (one unit a day,
 "drink water every hour")? Lead's view: possible as one more shape of a
 "work" (the segmented line), but it must never turn into streaks or a
 record of misses; needs his decision before any build.
+
+## From the Swift core (2026-11-29), `ios/OffloadCore/README.md` "ASSUMED"
+19. "Haftaya salı" said on a Saturday: the Tuesday in 3 days or the one in 10? (The core returns both and the bot would ask.)
+20. Planning limits: day 08:00–23:00, at most 6 work hours a day, shares in half hours. Right for him?
+21. "Daha az yaptım, 1 saat": does it close today's share (the rest is re-spread), or leave today's share open?
+22. Routines (a class every Tuesday): fixed entries on the day line, with no "skip this week" yet. Needed in the first version? (links to items 4, 18)
+Lead to reconcile (not his): op names differ between tech_ai_dictation.md and the core (core wins); `say` inside the ops; "waiting" = undated (SPEC) vs waiting on someone (`waitingOn`): keep both as separate fields; fixed entries are not things (SPEC wins; capture prompt to be updated).
