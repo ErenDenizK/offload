@@ -679,7 +679,14 @@
       const c = this, to = c.rel(el), live = c.moving(el); to.x -= c.val(el, 'x') || 0; to.y -= c.val(el, 'y') || 0;
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
-      if (el.closest('.o-pop-a')) {
+      // the overview and the past (pass 9) come and go the same way; they are not a row, so in the last part of
+      // the return they fade into what they came from
+      if (el.closest('.o-pop-rev') && !open) {
+        const r0 = from && from.rt != null ? {rt: from.rt, rb: from.rb} : {};
+        const p = c.to(el, Object.assign({x: at.x, y: at.y, clip: at.clip}, r0), 'pop');
+        return p.at(.7).then(() => c.to(el, Object.assign({x: at.x, y: at.y, clip: at.clip, o: 0}, r0), 'pop'));
+      }
+      if (el.closest('.o-pop-a, .o-pop-rev')) {
         // design A (pass 8, message 27): the head is the row. Opening, the row lifts forward (it starts with the
         // row's look and place; its depth grows). Closing is the exact reverse on the same spring, from wherever it
         // is: the card returns into its row and hands over to it at rest, no fade
@@ -2151,7 +2158,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function dueHTML() {
       const xs = model(S.things, S.shape).dls, days = [];
       xs.forEach(t => { let d = days.find(x => x.d === t.due.d); if (!d) days.push(d = {d: t.due.d, items: []}); d.items.push(t); });
-      return `<div class="o-pop-scroll"><article class="o-pop-card o-due-card" aria-label="Teslimler"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+      return `<div class="o-pop-scroll o-pop-rev"><article class="o-pop-card o-due-card" aria-label="Teslimler">`
         + `<p class="o-pop-kind">Teslimler</p><h2 class="o-pop-title">${xs.length ? cap(num(xs.length)) + ' teslim' : 'Teslim yok'}</h2>`
         + `<div class="o-due-days">${days.map(day => `<div class="o-due-day"><div class="o-due-dayhead"><span class="o-leaf" style="${tagVar(day.items[0].c)}"><b>${DAY3[wday(day.d)]}</b><span>${dateOf(day.d)}</span></span><span class="o-due-dayname">${esc(dayName(day.d))}</span><span class="o-due-left">${day.d === 0 ? 'bugün' : day.d === 1 ? 'yarın' : day.d + ' gün'}</span></div>`
           + day.items.map(t => `<button class="o-due-row" data-act="dl-open" data-id="${esc(t.id)}" style="${tagVar(t.c)}"><span class="o-mark">${markInner(t, 'open')}</span><span class="o-due-rowt">${esc(t.t)}</span><span class="o-due-rowh">${esc(t.due.at)}</span></button>`).join('') + `</div>`).join('')}</div></article></div>`;
@@ -2163,7 +2170,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       ++S.gen; hushFloat();
       S.scene = 'past'; R.dataset.pop = 'due';
       pop.innerHTML = dueHTML(); pop.hidden = false; pop.scrollTop = 0;
-      const src = $k('dl:view') || $k('dl'), from = src ? rel(src) : null;
+      const src = $k('dl:box') || $k('dl'), from = src ? relR(src) : null;
       emit('pop', {open: true, x: from ? from.x + from.w / 2 : I.w / 2, y: from ? from.y + from.h / 2 : I.h / 3});
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
@@ -2426,6 +2433,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       S.botInPop = false;
       const dPop = ctx.dur('pop');
       hook('pop', card, from, true);
+      // (pass 9) the sentence and the choices travel with the card, on its spring, so nothing of the pop shows
+      // where the card is not yet (a card that rises to fit used to leave its sentence waiting above it)
+      const talkEl = pop.querySelector('.o-pop-a .o-pop-talk'), cy = FX.val(card, 'y');
+      if (talkEl && !ctx.reduced && cy) FX.to(talkEl, {y: 0, o: 1}, springFor('pop'), {from: {y: cy, o: 0}, clear: true});
       const menuEl = pop.querySelector('.o-pop-talk .o-menu'), or = pop.querySelector('.o-pop-talk .o-menu-or');
       or.style.visibility = 'hidden';
       // the choices unfold with the card; the bot travels behind the pop's layer (under the choices, over the
@@ -2480,9 +2491,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // the choices fold back on their spring, as they unfolded
       const mnu = talk && talk.querySelector('.o-menu');
       if (mnu && !ctx.reduced && card && card.closest('.o-pop-a')) { mnu.style.overflow = 'hidden'; FX.to(mnu, {h: 0}, springFor('menu'), {from: FX.val(mnu, 'h') == null ? {h: mnu.offsetHeight} : null}); }
+      // (pass 9) which pop this is, read before the attribute goes: the overview returns into the strip's plate
+      const kind = R.dataset.pop;
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
-      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
+      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : kind === 'due' ? ($k('dl:box') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? relR(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
@@ -2590,7 +2603,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function pastHTML() {
       const w = S.pastWeek, P = PAST[w];
-      return `<div class="o-pop-scroll"><article class="o-pop-card o-past-card" aria-label="Geçmiş"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+      return `<div class="o-pop-scroll o-pop-rev"><article class="o-pop-card o-past-card" aria-label="Geçmiş">`
         + `<p class="o-pop-kind">Geçmiş</p><div class="o-past-week"><h2 class="o-pop-title">${P.title}</h2><p class="o-past-range">${P.range}</p></div>`
         + `<div class="o-past-days">${pastDaysHTML(w)}</div><button class="o-past-more" data-act="week">${w === 0 ? 'Geçen hafta' : 'Bu hafta'}</button></article></div>`;
     }
@@ -2601,7 +2614,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       ++S.gen; hushFloat();
       S.scene = 'past'; R.dataset.pop = 'past';
       pop.innerHTML = pastHTML(); pop.hidden = false; pop.scrollTop = 0;
-      const src = q('.o-past-line'), from = rel(src);
+      const src = q('.o-past-line'), from = relR(src);
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
@@ -3252,7 +3265,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     R.addEventListener('click', onClick);
     // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
     // independent `scale` property, so it composes with whatever motion the element is in.
-    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-past-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
     let pressed = null, pressAt = null;
     function pressTarget(t) {
       if (t.closest('[data-bot]')) return {el: botBody, k: .9};

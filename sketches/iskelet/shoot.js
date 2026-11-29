@@ -137,7 +137,7 @@ async function phoneFlows(browser) {
   // the overview: open, glyph check, close
   await click(page, '.o-dl-label'); await sleep(1400); await shot('05b-overview');
   await noChevrons(page, 'overview');
-  await click(page, '.o-pop-close'); await sleep(900);
+  await page.mouse.click(10, 300); await sleep(900);
   await shot('05-home-packed');
   await scrollHome(page, 460); await sleep(200); await shot('06-home-packed-scrolled');
   await scrollHome(page, 900); await sleep(200); await shot('07-home-packed-end');
@@ -204,7 +204,7 @@ async function phoneFlows(browser) {
   await click(page, '.o-past-line'); await sleep(500); await shot('32-past');
   await click(page, '.o-pop .o-stack-title'); await sleep(550); await shot('33-past-day-open');
   await click(page, '.o-past-more'); await sleep(700); await shot('34-past-week-before');
-  await click(page, '.o-pop-close'); await sleep(600);
+  await page.mouse.click(10, 300); await sleep(600);
   await ctx.close();
 }
 

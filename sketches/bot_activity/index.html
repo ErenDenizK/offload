@@ -1,0 +1,366 @@
+<title>Offload · Bot: kahve</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Feeling: company, not performance. The bot has a small coffee beside you; it never asks for attention.
+   Page chrome is a flat neutral tool (presentation_system rule 11); only the panels carry the app. */
+:root{
+  --page:#17161a; --page-2:#1f1e23; --page-3:#26252b; --tool:#d9d6d0; --tool-ink:#1d1c20; --tool-line:#3a3940;
+  --tool-text:#c9c6c0; --tool-dim:#8d8a86; --tool-hi:#ece9e3;
+  --q:#efe3b8; --q-ink:#2a2416;
+  --sans:-apple-system,Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  /* the app: Erik ve kayısı (themes/kil.js) */
+  --a-top:#5c3651; --a-mid:#2b1e2c; --a-deep:#0f0a11; --a-surface:#2e2531; --a-fg:#f7eee4; --a-fg3:#ad9fae;
+  --a-ui:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 64px}
+.lbl{font:600 12px/1.3 var(--mono);letter-spacing:.04em;color:var(--tool-dim);margin:0 0 8px}
+.q{background:var(--q);color:var(--q-ink);border-radius:10px;padding:14px 16px;font-weight:600;max-width:760px}
+.q .chip{background:rgba(42,36,22,.12);color:var(--q-ink);margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--mono);padding:4px 8px;border-radius:99px;white-space:nowrap}
+.feel{margin:10px 0 0;color:var(--tool-hi);max-width:760px}
+section{margin-top:26px}
+h2{font:600 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tool-dim);margin:0 0 10px}
+
+/* live */
+.live{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.panel{border-radius:8px;overflow:hidden;position:relative;background:radial-gradient(130% 100% at 50% 0%,var(--a-top),var(--a-mid) 58%,var(--a-deep))}
+.panel figcaption,.cap{font:12px/1.3 var(--mono);color:var(--tool-dim);padding:6px 0 0}
+figure{margin:0}
+.p-real{width:300px;height:300px}
+.p-real .row{position:absolute;left:16px;right:16px;top:20px;height:56px;border-radius:18px;background:var(--a-surface);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45);display:flex;align-items:center;padding:0 16px;
+  font:500 16px var(--a-ui);color:var(--a-fg)}
+.p-real .row span{font-size:13.5px;color:var(--a-fg3);margin-left:auto}
+.p-real .bot{position:absolute;right:24px;bottom:28px;width:56px;height:56px}
+.p-big{width:340px;height:300px}
+.p-big .bot{position:absolute;left:84px;top:50px;width:224px;height:224px}
+.bot{cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0}
+.bot svg{width:100%;height:100%;overflow:visible;display:block}
+.bot:focus-visible{outline:2px solid #e9e1c8;outline-offset:6px;border-radius:50%}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-width:656px}
+.tb{font:13px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:7px 12px;cursor:pointer}
+.tb:hover{border-color:#5a5960}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:focus-visible,summary:focus-visible{outline:2px solid #e9e1c8;outline-offset:2px}
+.readout{font:12px/1.4 var(--mono);color:var(--tool-dim);margin-top:8px;min-height:17px}
+.readout b{color:var(--tool-hi);font-weight:600}
+
+/* filmstrip */
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fr .panel{height:250px}
+.fr .bot{position:absolute;left:calc(50% - 92px);top:24px;width:200px;height:200px;cursor:default}
+.fr .cap b{color:var(--tool-hi);font-weight:600}
+.still{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.still .p-s56{width:120px;height:120px}
+.still .p-s56 .bot{position:absolute;left:40px;top:34px;width:56px;height:56px;cursor:default}
+.still .p-s4{width:250px;height:250px}
+.still .p-s4 .bot{position:absolute;left:58px;top:24px;width:200px;height:200px;cursor:default}
+
+details{max-width:760px;border-top:1px solid var(--tool-line);padding-top:10px}
+summary{cursor:pointer;font:600 13px var(--mono);color:var(--tool-hi);list-style:none}
+summary::-webkit-details-marker{display:none}
+details ul{margin:8px 0 0;padding-left:18px;color:var(--tool-text);font-size:13.5px}
+details li{margin:3px 0}
+details h3{font:600 12px var(--mono);color:var(--tool-dim);margin:12px 0 0;letter-spacing:.04em}
+</style>
+
+<main>
+  <p class="lbl">Bot · tek etkinlik, bitmiş seviyede: küçük bir kahve</p>
+  <div class="q"><span class="chip">? sana soru</span><br>Bu çizim ve hareket seviyesi bot için doğru mu: diğer etkinlikler de bu ölçüde mi yapılsın?</div>
+  <p class="feel">Eşlik, gösteri değil. Kahvesini yanında içiyor, senden bir şey istemiyor; ödül gövdesindeki yavaş nefeste.</p>
+
+  <section>
+    <h2>Canlı · aynı an, iki boy</h2>
+    <div class="live">
+      <figure>
+        <div class="panel p-real"><div class="row">Fatura öde<span>Cuma</span></div>
+          <button class="bot" id="b56" aria-label="Bot: dokun, sana döner"></button></div>
+        <figcaption>gerçek boy · 56 px, uygulamanın zemininde</figcaption>
+      </figure>
+      <figure>
+        <div class="panel p-big"><button class="bot" id="b4x" aria-label="Bot, 4 kat: dokun, sana döner"></button></div>
+        <figcaption>4x · aynı hareket</figcaption>
+      </figure>
+    </div>
+    <div class="tools" role="group" aria-label="Deneme kontrolleri">
+      <button class="tb" id="play">Kahve molası başlat</button>
+      <button class="tb" id="tap">Bota dokun (böl)</button>
+      <button class="tb" id="slow" aria-pressed="false">yavaş</button>
+      <button class="tb" id="reduce" aria-pressed="false">az hareket</button>
+    </div>
+    <div class="readout" id="readout" aria-live="polite">durum: <b>bekliyor</b> · bota istediğin an dokunabilirsin</div>
+  </section>
+
+  <section>
+    <h2>Altı anahtar kare · 4x</h2>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section>
+    <h2>Az hareket · tek duruş</h2>
+    <div class="still">
+      <figure><div class="panel p-s56"><div class="bot" id="s56"></div></div><figcaption>56 px</figcaption></figure>
+      <figure><div class="panel p-s4"><div class="bot" id="s4"></div></div><figcaption>4x · fincan yanında, buhar durgun</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <details>
+      <summary>neden · notlar</summary>
+      <h3>NE DENENDİ</h3>
+      <ul>
+        <li>Tek etkinlik, sonuna kadar: fincan kilden çıkıyor, bot ona eğiliyor, üç yudum, sonra fincan kile geri iniyor.</li>
+        <li>El, kol, ağız yok; göz biçimi hiç değişmiyor. Kırpma yalnızca hızlı ve tam.</li>
+        <li>Fincan, gövdeden kabaran yumuşak bir kil çıkıntısının üstünde duruyor; kilden yükseliyor, kile batıyor.</li>
+        <li>Fincan üç ton: krem, sıcak gölge, kahve. Işık gövdeyle aynı yerden, sol üstten; gölgesi gövdeye düşüyor.</li>
+        <li>Yudum: bütün gövdenin küçük bir eğilip oturması. Sonra yavaş bir nefes verme; buhar bu nefesle hafifçe yana kayıyor.</li>
+        <li>Her şey yay ile. Dokununca fincan olduğu yerden kile döner, bot sana bakar.</li>
+      </ul>
+      <h3>NE İŞLİYOR, NE İŞLEMİYOR</h3>
+      <ul>
+        <li>İşliyor: 4x'te fincan kilin parçası gibi; aynı el çizmiş gibi duruyor.</li>
+        <li>İşliyor: nefes verme gövdede okunuyor, yüz değişmeden.</li>
+        <li>Zayıf: 56 px'te fincanın kulpu ve kahve yüzü çok küçük; fincan yine fincan okunuyor ama ayrıntı kayboluyor.</li>
+        <li>Zayıf: yudum, ağız olmadığı için soyut; "içiyor" değil "fincana eğiliyor" gibi okunabilir.</li>
+      </ul>
+      <h3>BENİM FİKRİM</h3>
+      <ul>
+        <li>Bu, boş bir günde ya da her şey tutulduğunda görünmeli; hiç bir şey beklemediği anlarda. Sık olmamalı.</li>
+        <li>Bu seviye uygunsa sıradaki tek etkinlik: uyuklama. Yine tek, yine bitmiş.</li>
+      </ul>
+      <h3>SORU</h3>
+      <ul><li>Bu çizim ve hareket seviyesi bot için doğru mu?</li></ul>
+    </details>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ================= drawing: the skeleton's Kil rig, same numbers (core.js makeRig, design kil) ================= */
+  const BODY = [244, 176, 142];
+  const mix = (a, b, q) => a.map((v, i) => Math.round(v + (b[i] - v) * q));
+  const rgb = c => `rgb(${c.join(',')})`;
+  const f = n => (Math.round(n * 100) / 100).toString();
+  function clayPath() {
+    const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523;
+    const mx = (x0 + x1) / 2, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}`
+      + `C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`;
+  }
+  const CLAY = clayPath();
+  // the body's gradients in user space (the body's own box 6..94 × 14..96), so the lip of clay shares the body's light
+  const BOX = 'matrix(88 0 0 82 6 14)';
+  // the cup, in its own space: base centre at 0,0, up is negative; 22 wide, 19 tall
+  const CUP = 'M-11 -18.6C-11.2 -10.6 -10.6 -3.4 -7.2 -.9C-6 0 -4.4 .3 0 .3C4.4 .3 6 0 7.2 -.9C10.6 -3.4 11.2 -10.6 11 -18.6Z';
+  const HANDLE = 'M-9.6 -15.6C-15.6 -16.8 -19.2 -13.6 -19.2 -9.8C-19.2 -5.8 -15.4 -3.2 -9.2 -4.2L-9.6 -7.6C-13 -7.2 -14.8 -8.4 -14.8 -10C-14.8 -11.8 -12.8 -12.8 -9.8 -12.2Z';
+  const CREAM = ['#f9efe3', '#eadbcb', '#c99f8f'];   // lit, mid, warm shade (palette cream drawn toward the clay)
+  const COFFEE = ['#3b2431', '#6a4038'];               // the eyes' ink, and a warm lift toward the front
+  let N = 0;
+
+  function makeBot(host) {
+    const id = 'kb' + (++N);
+    host.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+<radialGradient id="${id}-c" gradientUnits="userSpaceOnUse" gradientTransform="${BOX}" cx=".46" cy=".40" r=".62"><stop offset="0" stop-color="${rgb(mix(BODY, [255, 255, 255], .28))}"/><stop offset=".52" stop-color="${rgb(BODY)}"/><stop offset="1" stop-color="${rgb(mix(BODY, [120, 50, 40], .28))}"/></radialGradient>
+<radialGradient id="${id}-s" gradientUnits="userSpaceOnUse" gradientTransform="${BOX}" cx=".70" cy=".78" r=".60"><stop offset="0" stop-color="#8c422c" stop-opacity=".4"/><stop offset="1" stop-color="#8c422c" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}-h" gradientUnits="userSpaceOnUse" gradientTransform="${BOX}" cx=".32" cy=".22" r=".48"><stop offset="0" stop-color="#fffaf2" stop-opacity=".46"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}-g"><stop offset="0" stop-color="${rgb(mix(BODY, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${rgb(BODY)}" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}-k" cx=".3" cy=".2" r=".95"><stop offset="0" stop-color="${CREAM[0]}"/><stop offset=".5" stop-color="${CREAM[1]}"/><stop offset="1" stop-color="${CREAM[2]}"/></radialGradient>
+<linearGradient id="${id}-r" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#fcf4ea"/><stop offset="1" stop-color="#e4d2c1"/></linearGradient>
+<linearGradient id="${id}-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COFFEE[0]}"/><stop offset="1" stop-color="${COFFEE[1]}"/></linearGradient>
+<radialGradient id="${id}-lh" cx=".4" cy=".25" r=".6"><stop offset="0" stop-color="#fffaf2" stop-opacity=".34"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+<filter id="${id}-fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<filter id="${id}-fs" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="${id}-fw" x="-120%" y="-60%" width="340%" height="220%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="${id}-goo" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.4"/><feComponentTransfer><feFuncA type="linear" slope="16" intercept="-7.5"/></feComponentTransfer></filter>
+<mask id="${id}-m" maskUnits="userSpaceOnUse" x="-30" y="-10" width="160" height="120"><g filter="url(#${id}-goo)"><path d="${CLAY}" fill="#fff"/><ellipse class="lm" fill="#fff"/></g></mask>
+<clipPath id="${id}-cl" clipPathUnits="userSpaceOnUse"><rect class="clr" x="-40" y="-60" width="200" height="140"/></clipPath>
+</defs>
+<ellipse class="sh" cx="50" cy="96" rx="26" ry="3.2" fill="rgba(0,0,0,.35)"/>
+<ellipse class="sh2" cx="24" cy="96" rx="0" ry="2.6" fill="rgba(0,0,0,.28)"/>
+<circle cx="50" cy="52" r="47.7" fill="url(#${id}-g)" opacity=".19"/>
+<g class="bd">
+  <g mask="url(#${id}-m)"><rect x="-30" y="-10" width="160" height="120" fill="url(#${id}-c)"/><rect x="-30" y="-10" width="160" height="120" fill="url(#${id}-s)"/><rect x="-30" y="-10" width="160" height="120" fill="url(#${id}-h)"/>
+    <ellipse class="lbh" fill="url(#${id}-lh)"/><ellipse class="cast" fill="#7a3426" filter="url(#${id}-fs)"/><ellipse class="ao" fill="#7a3426" filter="url(#${id}-fs)"/></g>
+  <ellipse cx="22" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/>
+  <g><ellipse class="el" fill="#3b2431"/><ellipse class="er" fill="#3b2431"/><circle class="cl" r="1.7" fill="rgba(255,246,236,.9)"/><circle class="cr" r="1.7" fill="rgba(255,246,236,.9)"/></g>
+  <g clip-path="url(#${id}-cl)"><g class="cup">
+    <path d="${HANDLE}" fill="url(#${id}-k)"/>
+    <path d="${CUP}" fill="url(#${id}-k)"/>
+    <ellipse cx="0" cy="-18.6" rx="11" ry="3.8" fill="url(#${id}-r)"/>
+    <ellipse cx="0" cy="-18.3" rx="8.4" ry="2.5" fill="url(#${id}-cf)"/>
+  </g></g>
+  <path class="lf" fill="url(#${id}-c)"/>
+  <path class="lfs" fill="url(#${id}-s)"/><path class="lfh" fill="url(#${id}-h)"/>
+  <g class="stm" filter="url(#${id}-fw)"><path class="w0" fill="#ffeadf"/><path class="w1" fill="#ffeadf"/></g>
+</g></svg>`;
+    const q = s => host.querySelector(s);
+    const P = {bd: q('.bd'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), cast: q('.cast'), ao: q('.ao'), lm: q('.lm'), lbh: q('.lbh'), lfh: q('.lfh'),
+      clr: q('.clr'), cup: q('.cup'), lf: q('.lf'), lfs: q('.lfs'), w: [q('.w0'), q('.w1')], sh: q('.sh'), sh2: q('.sh2'), stm: q('.stm')};
+    const A = (el, o) => { for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? f(o[k]) : o[k]); };
+    // s = channels: lip, cup, lean, dip, sq, tilt, lift, gx, gy, steam, sway, open; st = steam clock (s)
+    return function render(s, st) {
+      const sx = 1 + s.sq * .7, sy = 1 - s.sq;
+      P.bd.setAttribute('transform', `translate(0 ${f(s.dip)}) rotate(${f(s.lean)} 50 94) translate(50 94) scale(${f(sx)} ${f(sy)}) translate(-50 -94)`);
+      // eyes: never reshaped; open is only the blink
+      const o = Math.max(.05, s.open);
+      [[P.el, P.cl, -1], [P.er, P.cr, 1]].forEach(([e, c, side]) => {
+        const cx = 50 + side * 15.5 + s.gx * 5, cy = 47 + s.gy * 4.5, ry = 9.6 * o;
+        A(e, {cx, cy, rx: 5.6, ry: Math.max(.6, ry)}); A(c, {cx: cx + 1.4, cy: cy - ry * .45, opacity: o > .35 ? 1 : 0});
+      });
+      // the lip of clay: swells out of the lower left of the body; the cup rests in it
+      const L = Math.max(0, s.lip), lift = s.lift;
+      const Lc = Math.min(1, L), lcx = 27 - 9 * Lc, lcy = 84 + 1.2 * Lc - lift * .55, lrx = 12.5 * L, lry = 5.6 * L + lift * .15;
+      A(P.lm, {cx: lcx, cy: lcy, rx: Math.max(0, lrx), ry: Math.max(0, lry)});
+      A(P.lbh, {cx: lcx - 1.5, cy: lcy - lry * .55, rx: Math.max(0, lrx * .78), ry: Math.max(0, lry * .42)});
+      const front = lrx > .2 ? `M${f(lcx - lrx)} ${f(lcy)}Q${f(lcx)} ${f(lcy - lry * .2)} ${f(lcx + lrx)} ${f(lcy)}A${f(lrx)} ${f(lry)} 0 0 1 ${f(lcx - lrx)} ${f(lcy)}Z` : 'M0 0Z';
+      [P.lf, P.lfs, P.lfh].forEach(e => e.setAttribute('d', front));
+      A(P.ao, {cx: lcx + 3, cy: lcy + lry + 1.2, rx: Math.max(0, lrx * .85), ry: Math.max(0, 2.6 * L), opacity: .22 * Math.min(1, L)});
+      A(P.sh2, {cx: lcx - 2, rx: Math.max(0, 11 * L)});
+      // the cup: rises out of the lip (clipped at the lip's middle), tilts toward the body to sip
+      const C = Math.max(0, Math.min(1.2, s.cup)), down = (1 - C) * 23, sc = .5 + .5 * Math.min(1, C);
+      const bx = lcx + .5, by = lcy + 1.2;
+      P.cup.setAttribute('transform', `translate(${f(bx)} ${f(by + down)}) rotate(${f(s.tilt)}) scale(${f(sc)})`);
+      P.clr.setAttribute('height', f(lcy + 60 + .4));
+      // its shadow on the body: the light comes from the upper left, so it falls to the right and a little down
+      const vis = Math.max(0, Math.min(1, (C - .25) / .75));
+      A(P.cast, {cx: bx + 13.5 + s.tilt * .08, cy: by - 9 - lift * .3, rx: 4.2 * vis, ry: 8.5 * vis, opacity: .3 * vis});
+      // steam: two soft wisps, slow, from the rim; the exhale pushes them gently away
+      const rimY = by + down - 19 * sc;
+      [0, 1].forEach(i => {
+        const p = ((st / 4.6 + i * .5) % 1 + 1) % 1, a = Math.max(0, s.steam) * Math.sin(Math.PI * p) * Math.min(1, vis * 1.4);
+        const x = bx - 2.5 + i * 5 + Math.sin(p * 4.2 + i * 2) * 1.6 - s.sway * 5 * p, y = rimY - 3.5 - p * 16, wv = 2.6 + p * 1.8, hv = 5 + p * 3;
+        const bend = Math.sin(p * 3 + i) * 1.4 - s.sway * 1.5;
+        P.w[i].setAttribute('d', `M${f(x)} ${f(y + hv)}C${f(x - wv)} ${f(y + hv * .5)} ${f(x - wv * .6 + bend)} ${f(y - hv * .4)} ${f(x + bend)} ${f(y - hv)}C${f(x + wv * .7 + bend)} ${f(y - hv * .4)} ${f(x + wv)} ${f(y + hv * .5)} ${f(x)} ${f(y + hv)}Z`);
+        P.w[i].setAttribute('opacity', f(a * .62));
+      });
+      P.sh.setAttribute('opacity', f(.9 - s.dip * .04));
+    };
+  }
+
+  /* ================= motion: springs on every channel, a calm script on top ================= */
+  // [omega rad/s, damping ratio]; all below or near critical so nothing snaps
+  const SP = {lip: [8, .92], cup: [7.5, .86], lean: [5.2, .82], dip: [6.5, .72], sq: [5.5, .78], tilt: [6.2, .84], lift: [6, .85],
+    gx: [7, 1], gy: [7, 1], steam: [1.6, 1], sway: [2.2, .95]};
+  const REST = {lip: 0, cup: 0, lean: 0, dip: 0, sq: 0, tilt: 0, lift: 0, gx: 0, gy: 0, steam: 0, sway: 0};
+  const ch = {}; for (const k in SP) ch[k] = {x: REST[k], v: 0, T: REST[k], om: SP[k][0]};
+  const set = (o, om) => { for (const k in o) { ch[k].T = o[k]; ch[k].om = (om && om[k]) || SP[k][0]; } };
+  const LOOK = {gx: -.5, gy: .42};
+  const SIP = (n) => [
+    {name: 'yudum', dur: 1.15, set: {lean: -10, dip: 1.2, tilt: 15, lift: 5, sq: -.02, gx: -.62, gy: .58, steam: .35}},
+    {name: 'bırakıyor', dur: .75, set: {lean: -4, dip: -1.4, tilt: 0, lift: 0, sq: -.045, gx: LOOK.gx, gy: LOOK.gy}},
+    {name: 'nefes veriyor', dur: 1.9, set: {sq: .065, dip: 2.2, sway: 1, steam: .9, lean: -3}, om: {sq: 2.6, dip: 2.6, lean: 3}, blink: 1.25},
+    {name: 'dinleniyor', dur: n === 2 ? 1.8 : 2.6, set: {sq: 0, dip: 0, sway: 0, ...(n === 1 ? {gx: .12, gy: -.06} : LOOK)}, om: {sq: 2.4, dip: 2.4, gx: 3, gy: 3}}
+  ];
+  const SCRIPT = [
+    {name: 'çıkıyor', dur: 1.5, set: {lip: 1, lean: -1.5, ...LOOK}, at: [[.32, {cup: 1}]]},
+    {name: 'yanında', dur: 1.5, set: {lean: -3.5, steam: .9}},
+    ...SIP(0), ...SIP(1), ...SIP(2),
+    {name: 'kile dönüyor', dur: 1.9, set: {steam: 0, tilt: 0, lift: 0, cup: 0, sq: 0, dip: 0}, at: [[.45, {lip: 0, lean: 0, gx: 0, gy: 0}]]}
+  ];
+  const S = {mode: 'rest', i: 0, tIn: 0, fired: 0, steamT: 0, blinkT: -1, nextBlink: 3, attendT: 0, raf: 0, last: 0, slow: false, reduced: false, quiet: 0};
+  let open = 1;
+  const renders = [];
+  const readout = document.getElementById('readout');
+  const say = t => { readout.innerHTML = 'durum: <b>' + t + '</b>' + (t === 'bekliyor' ? ' · bota istediğin an dokunabilirsin' : ''); };
+
+  function enter(i) {
+    S.i = i; S.tIn = 0; S.fired = 0;
+    const st = SCRIPT[i]; set(st.set, st.om); say(st.name);
+    if (st.blink != null) S.blinkAt = st.blink; else S.blinkAt = null;
+  }
+  function play() {
+    if (S.reduced) { still(true); return; }
+    S.mode = 'play'; enter(0); wake();
+  }
+  // tap: the cup goes back into the clay from wherever it is; the bot turns to you
+  function attend() {
+    if (S.reduced) { still(false); say('sana bakıyor'); return; }
+    S.mode = 'attend'; S.attendT = 0;
+    set({cup: 0, tilt: 0, lift: 0, steam: 0, sq: 0, dip: 0, sway: 0, lean: 1.2, gx: 0, gy: -.18}, {steam: 4});
+    ch.dip.v -= 16; // a small lift toward you, from the current motion
+    say('sana bakıyor'); wake();
+  }
+  function step(dt) {
+    S.steamT += dt;
+    if (S.mode === 'play') {
+      S.tIn += dt; const st = SCRIPT[S.i];
+      if (st.at) while (S.fired < st.at.length && S.tIn >= st.at[S.fired][0]) set(st.at[S.fired++][1]);
+      if (S.blinkAt != null && S.tIn >= S.blinkAt) { S.blinkAt = null; if (S.blinkT < 0) S.blinkT = 0; }
+      if (S.tIn >= st.dur) { if (S.i + 1 < SCRIPT.length) enter(S.i + 1); else { S.mode = 'settle'; say('bekliyor'); } }
+    } else if (S.mode === 'attend') {
+      S.attendT += dt;
+      // the lip follows the cup in: it melts back once the cup is mostly inside
+      if (ch.cup.x < .4 && ch.lip.T !== 0) set({lip: 0});
+      if (S.attendT > 2.8) { set({lean: 0, gx: 0, gy: 0}, {lean: 3, gx: 3, gy: 3}); S.mode = 'settle'; say('bekliyor'); }
+    }
+    // springs (sub-stepped)
+    let n = Math.ceil(dt / (1 / 240)); const h = dt / n;
+    while (n--) for (const k in ch) { const c = ch[k], z = SP[k][1], w = c.om; c.v += (-w * w * (c.x - c.T) - 2 * z * w * c.v) * h; c.x += c.v * h; }
+    // blink: quick and full (160 ms), every 4–8 s while active, plus one after each exhale
+    if (S.mode !== 'rest') { S.nextBlink -= dt; if (S.blinkT < 0 && S.nextBlink <= 0) S.blinkT = 0; }
+    if (S.blinkT >= 0) { S.blinkT += dt; const u = S.blinkT / .16; open = u < .5 ? 1 - u * 2 * .95 : .05 + (u - .5) * 2 * .95; if (u >= 1) { open = 1; S.blinkT = -1; S.nextBlink = 4 + Math.random() * 4; } }
+  }
+  const snap = () => { const o = {open}; for (const k in ch) o[k] = ch[k].x; return o; };
+  function frame(now) {
+    S.raf = 0;
+    const t = now / 1000, dt = S.last ? Math.min(.05, t - S.last) * (S.slow ? .4 : 1) : 0; S.last = t;
+    step(dt);
+    const s = snap(); renders.forEach(r => r(s, S.steamT));
+    window.__bot && window.__bot.log && window.__bot.log.push(s);
+    // nothing he did not start: once everything rests the loop stops and the bot is still
+    let moving = S.mode === 'play' || S.mode === 'attend' || S.blinkT >= 0;
+    for (const k in ch) if (Math.abs(ch[k].x - ch[k].T) > 2e-3 || Math.abs(ch[k].v) > 2e-3) moving = true;
+    if (S.mode === 'settle' && !moving) S.mode = 'rest';
+    if (moving || S.mode !== 'rest' || ch.steam.x > .01) S.raf = requestAnimationFrame(frame); else S.last = 0;
+  }
+  function wake() { if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); } }
+
+  /* ================= poses for the strip and the reduced-motion still ================= */
+  const pose = o => Object.assign({lip: 1, cup: 1, lean: -3.5, dip: 0, sq: 0, tilt: 0, lift: 0, gx: LOOK.gx, gy: LOOK.gy, steam: .9, sway: 0, open: 1}, o);
+  const STILL = pose({});
+  const FRAMES = [
+    ['1 · çıkıyor', 'kilden bir çıkıntı, fincan yükseliyor', pose({lip: .95, cup: .6, lean: -1.5, steam: 0}), 1],
+    ['2 · yanında', 'gövde fincana eğik, buhar başlıyor', pose({}), 2.1],
+    ['3 · yudum', 'bütün gövde eğilip oturuyor', pose({lean: -10, dip: 1.2, tilt: 15, lift: 5, sq: -.02, gx: -.62, gy: .58, steam: .35}), 2.6],
+    ['4 · nefes veriyor', 'yavaş çöküş; buhar yana kayıyor', pose({lean: -3, sq: .065, dip: 2.2, sway: .8}), 3.4],
+    ['5 · dinleniyor', 'bir an uzağa bakıyor', pose({gx: .12, gy: -.06}), 1.4],
+    ['6 · kile dönüyor', 'fincan çıktığı yere iniyor', pose({cup: .55, lip: .85, lean: -.8, gx: -.2, gy: .2, steam: 0}), 1]
+  ];
+  const strip = document.getElementById('strip');
+  FRAMES.forEach(([name, line, p, t]) => {
+    const fig = document.createElement('figure'); fig.className = 'fr';
+    fig.innerHTML = `<div class="panel"><div class="bot"></div></div><figcaption class="cap"><b>${name}</b> · ${line}</figcaption>`;
+    strip.appendChild(fig); makeBot(fig.querySelector('.bot'))(p, t);
+  });
+  makeBot(document.getElementById('s56'))(STILL, 2.1);
+  makeBot(document.getElementById('s4'))(STILL, 2.1);
+
+  /* ================= live ================= */
+  renders.push(makeBot(document.getElementById('b56')), makeBot(document.getElementById('b4x')));
+  const draw = () => { const s = snap(); renders.forEach(r => r(s, S.steamT)); };
+  function still(withCup) {
+    for (const k in ch) { const v = withCup ? STILL[k] : REST[k]; ch[k].x = ch[k].T = v; ch[k].v = 0; }
+    S.mode = 'rest'; S.steamT = 2.1; draw(); say(withCup ? 'kahvesiyle duruyor' : 'bekliyor');
+  }
+  draw();
+  document.getElementById('play').onclick = play;
+  document.getElementById('tap').onclick = attend;
+  ['b56', 'b4x'].forEach(i => document.getElementById(i).addEventListener('click', attend));
+  const tog = (el, fn) => el.onclick = () => { const on = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', on); fn(on); };
+  tog(document.getElementById('slow'), on => { S.slow = on; });
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const setReduced = on => { S.reduced = on; if (on) { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; S.last = 0; open = 1; S.blinkT = -1; still(S.mode !== 'rest' || ch.cup.x > .3); } };
+  const red = document.getElementById('reduce');
+  if (mq.matches) { red.setAttribute('aria-pressed', 'true'); S.reduced = true; }
+  tog(red, setReduced);
+  window.__bot = {S, ch, play, attend, log: null};
+})();
+</script>

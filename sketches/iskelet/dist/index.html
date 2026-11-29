@@ -280,11 +280,6 @@
   background:var(--o-surface-2);box-shadow:var(--o-depth-2);transform-origin:0 0}
 .o-pop-card>*{transition:opacity calc(var(--o-d-pop) * .6) var(--o-e-move)}
 .o-pop-card.is-veiled>*{opacity:0}
-/* z-index (pass 7, QA2-3): while the card's parts fade in (opacity < 1) each is its own stacking context and,
-   later in order, covered the ✕ for hit-testing; the ✕ is on top from its first visible frame */
-.o-pop-close{position:absolute!important;z-index:2;top:8px;right:8px;width:44px;height:44px;border-radius:50%;color:var(--o-fg-3)}
-.o-pop-close::before,.o-pop-close::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
-.o-pop-close::after{transform:rotate(-45deg)}
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
 .o-pop-title{margin-top:calc(var(--o-u) * -2.5);font-family:var(--o-font-display);font-size:calc(var(--o-fs-display) * .8);line-height:1.15;
   font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);padding-right:28px;text-wrap:balance}
@@ -876,7 +871,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, rt: .1, rb: .1, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, rt: .1, rb: .1, pl: .002, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -884,6 +879,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (p === 'o') return +getComputedStyle(el).opacity;
       if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
       if (p === 'clip') return el.offsetHeight;
+      if (p === 'pl') { const v = parseFloat(getComputedStyle(el).getPropertyValue('--o-pl')); return isFinite(v) ? v : 1; }
       if (p === 'rt') return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
       if (p === 'rb') return parseFloat(getComputedStyle(el).borderBottomLeftRadius) || 0;
       if (p === 'w') return el.offsetWidth;
@@ -987,6 +983,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (C.clip) { const t = C.rt ? Math.max(0, C.rt.x).toFixed(2) + 'px' : getComputedStyle(el).borderTopLeftRadius, b = C.rb ? Math.max(0, C.rb.x).toFixed(2) + 'px' : getComputedStyle(el).borderBottomLeftRadius;
         el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${t} ${t} ${b} ${b})`; }
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
+      // pl (pass 9): how far a group's back plates stand out from under it, 0 tucked … 1 out (a skin reads --o-pl)
+      if (C.pl) el.style.setProperty('--o-pl', Math.max(0, C.pl.x).toFixed(4));
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
     },
@@ -1003,6 +1001,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (!C.rt) el.style.borderTopLeftRadius = el.style.borderTopRightRadius = '';
       if (!C.rb) el.style.borderBottomLeftRadius = el.style.borderBottomRightRadius = '';
       if (!C.ps) el.style.scale = '';
+      if (!C.pl) el.style.removeProperty('--o-pl');
       if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
     },
@@ -1198,7 +1197,14 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       const c = this, to = c.rel(el), live = c.moving(el); to.x -= c.val(el, 'x') || 0; to.y -= c.val(el, 'y') || 0;
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
-      if (el.closest('.o-pop-a')) {
+      // the overview and the past (pass 9) come and go the same way; they are not a row, so in the last part of
+      // the return they fade into what they came from
+      if (el.closest('.o-pop-rev') && !open) {
+        const r0 = from && from.rt != null ? {rt: from.rt, rb: from.rb} : {};
+        const p = c.to(el, Object.assign({x: at.x, y: at.y, clip: at.clip}, r0), 'pop');
+        return p.at(.7).then(() => c.to(el, Object.assign({x: at.x, y: at.y, clip: at.clip, o: 0}, r0), 'pop'));
+      }
+      if (el.closest('.o-pop-a, .o-pop-rev')) {
         // design A (pass 8, message 27): the head is the row. Opening, the row lifts forward (it starts with the
         // row's look and place; its depth grows). Closing is the exact reverse on the same spring, from wherever it
         // is: the card returns into its row and hands over to it at rest, no fade
@@ -2670,7 +2676,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function dueHTML() {
       const xs = model(S.things, S.shape).dls, days = [];
       xs.forEach(t => { let d = days.find(x => x.d === t.due.d); if (!d) days.push(d = {d: t.due.d, items: []}); d.items.push(t); });
-      return `<div class="o-pop-scroll"><article class="o-pop-card o-due-card" aria-label="Teslimler"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+      return `<div class="o-pop-scroll o-pop-rev"><article class="o-pop-card o-due-card" aria-label="Teslimler">`
         + `<p class="o-pop-kind">Teslimler</p><h2 class="o-pop-title">${xs.length ? cap(num(xs.length)) + ' teslim' : 'Teslim yok'}</h2>`
         + `<div class="o-due-days">${days.map(day => `<div class="o-due-day"><div class="o-due-dayhead"><span class="o-leaf" style="${tagVar(day.items[0].c)}"><b>${DAY3[wday(day.d)]}</b><span>${dateOf(day.d)}</span></span><span class="o-due-dayname">${esc(dayName(day.d))}</span><span class="o-due-left">${day.d === 0 ? 'bugün' : day.d === 1 ? 'yarın' : day.d + ' gün'}</span></div>`
           + day.items.map(t => `<button class="o-due-row" data-act="dl-open" data-id="${esc(t.id)}" style="${tagVar(t.c)}"><span class="o-mark">${markInner(t, 'open')}</span><span class="o-due-rowt">${esc(t.t)}</span><span class="o-due-rowh">${esc(t.due.at)}</span></button>`).join('') + `</div>`).join('')}</div></article></div>`;
@@ -2682,7 +2688,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       ++S.gen; hushFloat();
       S.scene = 'past'; R.dataset.pop = 'due';
       pop.innerHTML = dueHTML(); pop.hidden = false; pop.scrollTop = 0;
-      const src = $k('dl:view') || $k('dl'), from = src ? rel(src) : null;
+      const src = $k('dl:box') || $k('dl'), from = src ? relR(src) : null;
       emit('pop', {open: true, x: from ? from.x + from.w / 2 : I.w / 2, y: from ? from.y + from.h / 2 : I.h / 3});
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
@@ -2745,9 +2751,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (open) {
         emit('spread', Object.assign(center(el), {el, colors}));
         el.classList.add('is-open'); el.classList.remove('is-gathering');
+        plates(el, 0);
         return hook('spread', el, kidsOf(el)).then(() => { if (el._tok !== t) return; body.style.height = ''; body.style.overflow = ''; FX.clear(body); stop(kidsOf(el)); });
       }
       el.classList.add('is-gathering');
+      plates(el, 1);
       return withContact(el, 'gather', Object.assign(center(el), {el, colors}), hook('gather', el, kidsOf(el))).then(() => {
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
@@ -2755,6 +2763,15 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         [body, ...kidsOf(el)].forEach(x => x && FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
+    }
+    // the back plates of a group ride the stack's spring: they tuck under the front plate as it opens and come
+    // back out as it closes (pass 9: no CSS transition, so a reversal keeps their velocity)
+    function plates(el, to) {
+      if (ctx.reduced) { FX.clear(el, ['pl']); return; }
+      FX.chans(el); const from = FX.val(el, 'pl') == null ? {pl: to ? 0 : 1} : null;
+      const C = el._oc; if (!C.pl) C.pl = {x: from ? from.pl : 1, v: 0, t: to, rest: true};
+      const ch = C.pl; ch.t = to; const sp = springFor('stack'); ch.k = sp.k; ch.c = sp.c; ch.x0 = ch.x; if (ch.rest) ch.fresh = true; ch.rest = false;
+      FX.els.add(el); if (!FX.raf) { FX.last = performance.now(); FX.raf = requestAnimationFrame(FX.tick); } FX.write(el);
     }
     const toggleStack = el => setStack(el, !(el.closest('.o-past-card') ? el.classList.contains('is-open') && !el.classList.contains('is-gathering') : S.open[el.dataset.stack]));
 
@@ -2934,6 +2951,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       S.botInPop = false;
       const dPop = ctx.dur('pop');
       hook('pop', card, from, true);
+      // (pass 9) the sentence and the choices travel with the card, on its spring, so nothing of the pop shows
+      // where the card is not yet (a card that rises to fit used to leave its sentence waiting above it)
+      const talkEl = pop.querySelector('.o-pop-a .o-pop-talk'), cy = FX.val(card, 'y');
+      if (talkEl && !ctx.reduced && cy) FX.to(talkEl, {y: 0, o: 1}, springFor('pop'), {from: {y: cy, o: 0}, clear: true});
       const menuEl = pop.querySelector('.o-pop-talk .o-menu'), or = pop.querySelector('.o-pop-talk .o-menu-or');
       or.style.visibility = 'hidden';
       // the choices unfold with the card; the bot travels behind the pop's layer (under the choices, over the
@@ -2988,9 +3009,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // the choices fold back on their spring, as they unfolded
       const mnu = talk && talk.querySelector('.o-menu');
       if (mnu && !ctx.reduced && card && card.closest('.o-pop-a')) { mnu.style.overflow = 'hidden'; FX.to(mnu, {h: 0}, springFor('menu'), {from: FX.val(mnu, 'h') == null ? {h: mnu.offsetHeight} : null}); }
+      // (pass 9) which pop this is, read before the attribute goes: the overview returns into the strip's plate
+      const kind = R.dataset.pop;
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
-      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
+      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : kind === 'due' ? ($k('dl:box') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? relR(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
@@ -3098,7 +3121,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function pastHTML() {
       const w = S.pastWeek, P = PAST[w];
-      return `<div class="o-pop-scroll"><article class="o-pop-card o-past-card" aria-label="Geçmiş"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+      return `<div class="o-pop-scroll o-pop-rev"><article class="o-pop-card o-past-card" aria-label="Geçmiş">`
         + `<p class="o-pop-kind">Geçmiş</p><div class="o-past-week"><h2 class="o-pop-title">${P.title}</h2><p class="o-past-range">${P.range}</p></div>`
         + `<div class="o-past-days">${pastDaysHTML(w)}</div><button class="o-past-more" data-act="week">${w === 0 ? 'Geçen hafta' : 'Bu hafta'}</button></article></div>`;
     }
@@ -3109,7 +3132,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       ++S.gen; hushFloat();
       S.scene = 'past'; R.dataset.pop = 'past';
       pop.innerHTML = pastHTML(); pop.hidden = false; pop.scrollTop = 0;
-      const src = q('.o-past-line'), from = rel(src);
+      const src = q('.o-past-line'), from = relR(src);
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
@@ -3760,7 +3783,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     R.addEventListener('click', onClick);
     // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
     // independent `scale` property, so it composes with whatever motion the element is in.
-    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-past-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
     let pressed = null, pressAt = null;
     function pressTarget(t) {
       if (t.closest('[data-bot]')) return {el: botBody, k: .9};
@@ -4302,12 +4325,10 @@ void main() {
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack:not(.is-open),.o-stack.is-gathering{margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
-/* the plates behind take part in the motion (pass 8, message 27): opening, they slide up under the front plate
-   as the body grows (they ride its bottom edge); closing, they come back out from under it while the pieces tuck
-   in. Same layers in both states, so the shadow list interpolates; no fade, no swap */
-.o-stack{transition:box-shadow var(--o-d-stack) var(--o-e-move),margin-bottom var(--o-d-stack) var(--o-e-move)}
-.o-stack.is-open:not(.is-gathering){box-shadow:0 0 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 0 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack{--o-pl:1;margin-bottom:calc(11px * var(--o-pl));box-shadow:0 calc(7px * var(--o-pl)) 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 calc(13px * var(--o-pl)) 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+/* the plates behind take part in the motion (pass 8/9, message 27): core's spring channel --o-pl runs 1 (out)
+   → 0 (tucked under the front plate) as the group opens, and back as it closes; no fade, no swap */
+.o-stack.is-open:not(.is-gathering){--o-pl:0}
 .o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
@@ -4323,7 +4344,7 @@ void main() {
 /* pieces of an open group */
 .o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
 .o-stack-inner{gap:4px}
-&[data-dense] .o-stack:not(.is-open),&[data-dense] .o-stack.is-gathering{margin-bottom:9px}
+&[data-dense] .o-stack{margin-bottom:calc(9px * var(--o-pl))}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
 .o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
 .o-work-title{font-weight:620}
@@ -4344,7 +4365,6 @@ void main() {
    forward (is-landing = the row's lift) and settles back */
 .o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,${PA.surface}) 13%,transparent),transparent),${SLAB()};box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85),inset 0 1px 0 rgba(255,240,228,.065);transition:box-shadow var(--o-d-pop) var(--o-e-move)}
 .o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8),inset 0 1px 0 rgba(255,240,228,.065)}
-.o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};color:var(--o-fg-3)}
 .o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
 .o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:${CREAM};box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55)}
 .o-menu-part.is-chosen{color:var(--kil-on);background:linear-gradient(180deg,rgba(90,60,70,.16),rgba(90,60,70,0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(80,50,60,.3)}

@@ -103,3 +103,8 @@ when he contradicts a line, change the line and note the date.
 - Outline (hollow) marks beside filled ones look odd and oversized.
 - A thing that opens changes its neighbours' shape to fit (the share row squares its top corners under an open work).
 - What arrives on a spring leaves on the same spring.
+
+## 2026-11-29, message 29 (correction of the message-27 entry)
+- The bot's eye may change (blink, a brief reaction). What is wrong is the eye STAYING squinted. The lead over-read this as "never changes".
+- The bot wants a simpler system, not a "very real character": less rendering, less acting.
+- Lesson for the lead: when he corrects a detail, change that detail only; do not turn it into a wider rule. If a sentence can be read two ways, restate it back in one line before building on it.

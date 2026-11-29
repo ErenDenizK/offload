@@ -782,3 +782,7 @@ Eren liked the pop study and chose A ("Bot söyler: bir cümle, sonra seçenekle
 - Dictation happens only on the app's own stage. The iPhone keyboard's dictation (its mic key and its UI) is a design "no". Engines to test, in this order: Apple's on-device speech API used inside our own stage (it is an API, not the keyboard), and a Whisper-class cloud model; he accepts a modest cost.
 - The week look is the "Sıra" day bar he saw in the deadlines 2 study (one window around the days the visible cards cover), or nothing. Samples A and B are rejected.
 - The visual side is near its end; the technical side and the port begin: pure-Swift core first, then the device steps of docs/research/tech_ai_dictation.md.
+
+## §43 — Bot parked; Apple Developer Program (2026-11-29)
+- The bot is parked until Eren returns to it for taste. In the skeleton it stays as it is; no held squint. No new bot studies or samples meanwhile.
+- He will join the paid Apple Developer Program when convenient (no weekly re-install).

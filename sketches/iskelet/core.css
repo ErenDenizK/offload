@@ -277,11 +277,6 @@
   background:var(--o-surface-2);box-shadow:var(--o-depth-2);transform-origin:0 0}
 .o-pop-card>*{transition:opacity calc(var(--o-d-pop) * .6) var(--o-e-move)}
 .o-pop-card.is-veiled>*{opacity:0}
-/* z-index (pass 7, QA2-3): while the card's parts fade in (opacity < 1) each is its own stacking context and,
-   later in order, covered the ✕ for hit-testing; the ✕ is on top from its first visible frame */
-.o-pop-close{position:absolute!important;z-index:2;top:8px;right:8px;width:44px;height:44px;border-radius:50%;color:var(--o-fg-3)}
-.o-pop-close::before,.o-pop-close::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
-.o-pop-close::after{transform:rotate(-45deg)}
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
 .o-pop-title{margin-top:calc(var(--o-u) * -2.5);font-family:var(--o-font-display);font-size:calc(var(--o-fs-display) * .8);line-height:1.15;
   font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);padding-right:28px;text-wrap:balance}

@@ -855,3 +855,14 @@ Verbatim: "pop-up çalışmasını beğendim A olabilir bence, iskelet turları 
 | T28-06 | What happened to the bot animations | In progress | chat; one activity sample `sketches/bot_activity/` |
 | T28-07 | Was the eye feedback taken | Answered | done in pass 8 (no squint anywhere) |
 | T28-08 | Visual side near its end; wants to start tests; solve the technical side and move to the port soon | In progress | DL §42; Swift core |
+
+## T29 — typed message 29 (2026-11-29)
+Verbatim: "gözü değişmeden değil, gözü kısılı kalmadan, daha basit, çok gerçek karakter gibi değil daha basit sistemde yapılmalı bence yani neyse üzerine çok odaklanmadığım için oldu şimdilik geçsin ben fırsat buldukça taste için yoğunlaşacağım üzerine, burada anlaşamadık bu üzdü beni, apple ücretli alırım uygun fırsat bulunca sen çalış kolay gelsin"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T29-01 | Not "the eye never changes": the eye must not STAY squinted | Decided | EYE corrected; pass 9 note |
+| T29-02 | The bot should be simpler; a simpler system, not like a very real character | Noted | EYE; bot parked |
+| T29-03 | Bot: let it pass for now; he will focus on it for taste when he can | Deferred | bot activity sample stopped; no bot work until he returns to it |
+| T29-04 | We did not understand each other here; it saddened him | Noted | lead's error: over-reading; rule below |
+| T29-05 | Will buy the paid Apple Developer Program when convenient | Decided | DL §43; tech decision 3 closed |
