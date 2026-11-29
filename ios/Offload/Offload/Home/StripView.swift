@@ -9,6 +9,8 @@ struct StripView: View {
     let items: [StripItem]
     let barDays: [Day]
     let today: Day
+    /// The shared position the owner asks for (cards); a change slides there on `stack`, velocity kept.
+    var position: Double = 0
     var onOpen: (String) -> Void = { _ in }
 
     @State private var channel: SpringChannel
@@ -16,7 +18,7 @@ struct StripView: View {
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in }) {
-        self.items = items; self.barDays = barDays; self.today = today; self.onOpen = onOpen
+        self.items = items; self.barDays = barDays; self.today = today; self.position = position; self.onOpen = onOpen
         _channel = State(initialValue: SpringChannel(Tokens.Motion.stack, value: position))
     }
 
@@ -60,6 +62,7 @@ struct StripView: View {
         .contentShape(Rectangle())
         .gesture(drag)
         .task(id: channel.target) { await run() }
+        .onChange(of: position) { slide(to: position, velocity: channel.velocity) }
     }
 
     // MARK: Cards
@@ -73,6 +76,7 @@ struct StripView: View {
                     let over = max(0, x + Tokens.Hit.stripCard.width - w)
                     let o = min(1, over / (0.6 * pitch))
                     card(it)
+                        .motionProbe("[data-k=\"dl:\(it.id)\"]")
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
                         .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()
                         .offset(x: x)

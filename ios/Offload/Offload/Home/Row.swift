@@ -61,7 +61,8 @@ struct RowView: View {
             if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day) }
         }
         .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
-        .frame(minHeight: (well ? S.done : S.row).size[2].pt)
+        // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.
+        .modifier(AnimatedHeight(height: (well ? S.done : S.row).size[1].pt, key: "[data-k=\"\(row.id)\"]"))
         .background(Plate(surface: p.plate, area: a))
         .scaleEffect(pressed ? Tokens.Press.scale : 1)
         .animation(Tokens.Motion.animation(Tokens.Motion.press), value: pressed)

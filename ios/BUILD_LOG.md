@@ -198,3 +198,16 @@ Open items:
    (`shape` at [0.5, 0]) and rows (burs [0, 0]). Cause: compare.py's global phase correlation locks onto the light's
    caustics, which are at a different time than the golden's. No layout nudge; re-check with the light time.
 6. "Dün dört şey kapandı" from `Views.history` (yesterday's count spelled out, `home.closedYesterday`).
+
+# Device fill (Eren, via lead) and step 5
+
+- Gallery: the 390 × 780 canvas is centred horizontally, top at the screen top; capture_sim.sh writes the exact
+  crop to `crop.txt`. `-gallery app.<id>`: the app's own home with a fixture on the whole device.
+- The app's home (`Views/HomeView.swift`) now is the ported `HomeScreen` over the full-bleed `LightView`, header at
+  35 % of the usable height, bot at the frame's distance from the bottom-right corner, the slice's controls and bot
+  line in the bottom inset, pops still the slice's PopView (step 6 replaces it). Nothing assumes 390.
+- `Motion/MotionProbe.swift` (debug): per-frame frames of tracked parts (`motionProbe(key)`), and `AnimatedHeight`
+  (an Animatable height that is logged as it springs). `-gallery motion.strip.slide | motion.row.settle` runs the
+  trigger at 1 s and writes `Documents/motion_<id>.json`. `ios/scripts/compare_motion.py` compares against the
+  prototype's frame JSON (onset-aligned shape, latency reported separately).
+- Report: `ios/reports/parity_step5.md` + `parity_step5.jpg` + `devices_step5.jpg`.

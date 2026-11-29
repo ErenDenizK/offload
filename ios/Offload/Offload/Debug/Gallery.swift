@@ -41,6 +41,8 @@ struct GalleryRoot: View {
     var body: some View {
         if id == "index" {
             GalleryIndex()
+        } else if id.hasPrefix("motion.") {
+            MotionRun(id: String(id.dropFirst(7)))
         } else if id.hasPrefix("app.") {
             AppHomePreview(id: String(id.dropFirst(4)))
         } else {
@@ -119,6 +121,44 @@ struct AppHomePreview: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+/// A motion run (`-gallery motion.<id>`): the start state in the canvas, then at 1 s the trigger, probed for 1.4 s.
+/// strip.slide: the full day's strip from position 0 to 1. row.settle: Burs formu from row.open to row.done.
+struct MotionRun: View {
+    let id: String
+    @State private var stripPos: Double = 0
+    @State private var stateID: String
+    init(id: String) { self.id = id; _stateID = State(initialValue: id == "row.settle" ? "row.open" : "home.full") }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Tokens.Palette.kilDeep.color.ignoresSafeArea()
+            Group {
+                if let f = Fixtures.state(stateID) {
+                    HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
+                               stripPosition: stripPos, fixedScroll: CGFloat(Fixtures.state(id == "row.settle" ? "row.open" : "home.full")?.view.scroll ?? 0))
+                }
+            }
+            .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .top)
+            .background(LightView(state: LightState(time: Gallery.lightTime), still: true))
+            .coordinateSpace(.named(motionSpace))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea()
+        .statusBarHidden(true)
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            MotionProbe.shared.start(id)
+            if id == "row.settle" {
+                withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { stateID = "row.done" }
+            } else {
+                stripPos = 1
+            }
+            try? await Task.sleep(for: .seconds(1.4))
+            MotionProbe.shared.finish()
+        }
     }
 }
 
