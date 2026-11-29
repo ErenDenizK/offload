@@ -20,4 +20,4 @@ show "it went through these steps". One line per stage; details live in
 | 11 | 11-29 | Light study | sea-floor light, six variants, with research | gentle swell, tuned (§36) | https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a |
 | 12 | 11-29 | Deadlines 2 | six slidable prototypes | Sıra; overview on tap (§37) | https://claude.ai/artifact/98BgSM4C5VCQKyKUH14gc7 |
 | 13 | 11-29 | Group + work 2 | ten working prototypes | square-then-row by density, with morphs (§37) | https://claude.ai/artifact/2GEybTWmgVF49bVZc2BBc6 |
-| 14 | 11-29 | Material 3 | three highlights; the day line that becomes a vertical schedule; the pile | (waiting) | https://claude.ai/artifact/PENDING |
+| 14 | 11-29 | Material 3 | three highlights; the day line that becomes a vertical schedule; the pile | (waiting) | https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1 |
