@@ -991,3 +991,13 @@ Verbatim: "dikte ilk açıldığında blur gelmiyor ya da geç geliyor, sonuç b
 | T42-03 | Is it sensible to fix these here, since we will work on Apple | Answered | chat: no; record as requirements; skeleton frozen (work_system) |
 | T42-04 | How native should we be: evaluate | Answered | chat; native_parity.md "How native" |
 | T42-05 | He had not realised there is a port; thought it would run directly; do not forget to extract every detail | In progress | native_parity.md "What a port means here"; extraction completeness checklist; lead's fault for not saying it plainly earlier |
+
+## T43 — typed message 43 (2026-11-29)
+Verbatim: "İnce ayar (fine-tune) derken modele vereceğimiz sistem prompt'u diyebiliriz hani kendimiz haikuya vereceğimiz talimatları ve kişiliği bot'un asistan yönüne yönelik demiştim, ama çalışırken arkada bir ölçü sistemi kurabiliriz bilmiyorum ne kadar optimize hani bakabiliriz sistemi sekteye uğratmadan model nasıl değerlendirmiş inputları problem yaşamış mı nasıl yönlendirmiş ama fazla maliyet ya da eksileri olabilir kesin bir istek değil. / neyse o zaman teknikte arkada çalışırken local oturuma o zaman sağlam bir görev geçirelim, istersen oraya bile transfer edebilirim eve geçince seni, böylece diğer oturumun yükleme yapmasını beklemeden direkt oradan yönetirsin, ya da o sohbete mesaj göndererek yine buradan yönetirsin / tüm ağırlığı porta verelim o zaman"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T43-01 | By "fine-tune" he meant tuning the system prompt: the instructions and personality given to Haiku for the assistant | Noted | DL §49 corrected; prompts are data files with snapshot tests |
+| T43-02 | Maybe a measuring system in the background: how the model judged inputs, problems, routing; without disturbing the system; not a firm request (cost/downsides) | Planned | kit stage 2: on-device trace log (no extra model calls) + replayable eval set |
+| T43-03 | Give the local (Mac) session a solid task; he can transfer the lead there when home, or the lead directs it by messages from here | Decided | lead stays here and directs by message; ios/PORT_BRIEF.md prepared for the Mac session |
+| T43-04 | Put all the weight on the port | Decided | PLAN: port first; assistant work continues only in the background on Linux |

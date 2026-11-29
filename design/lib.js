@@ -19,7 +19,7 @@ async function openPage(browser, {dpr = 3, reduced = false, clock = false} = {})
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/GL Driver Message/.test(m.text())) errors.push(m.text()); });
   await page.addInitScript(SEED);
-  if (clock) await page.clock.install({time: new Date('2026-11-28T14:20:00')});
+  if (clock) { await page.clock.install({time: new Date('2026-11-28T14:20:00')}); await page.clock.pauseAt(new Date('2026-11-28T14:20:01')); }
   await page.setContent(wrap(fs.readFileSync(BUILD, 'utf8')), {waitUntil: 'load'});
   if (clock) await page.clock.runFor(600); else await sleep(600);
   // the shell toolbar must not be the app's: confirm the app sits exactly where APP says

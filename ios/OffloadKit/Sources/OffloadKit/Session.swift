@@ -7,12 +7,19 @@ public struct Snapshot: Hashable, Codable, Sendable {
     public var queue: OfflineQueue
     public var usage: UsageLog
     public var line: BotLine?
+    /// When the app was last open (for "a date passed while away").
+    public var lastOpened: Date?
+    /// Opening offers already shown; each key carries its day, so an offer comes back at most once a day.
+    public var shownOffers: [String]?
 
-    public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil) {
+    public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil,
+                lastOpened: Date? = nil, shownOffers: [String]? = nil) {
         self.state = state
         self.queue = queue
         self.usage = usage
         self.line = line
+        self.lastOpened = lastOpened
+        self.shownOffers = shownOffers
     }
 }
 
@@ -35,6 +42,53 @@ public struct Session: Sendable {
         /// The candidates are choices (`.pickDate`); he may also say or type an answer (`.startListening`
         /// then `.finish`), which goes through the same date resolver; `.dismiss` leaves the field empty.
         case dateQuestion(words: String, ask: DateAsk)
+        /// A change to agree to: the bot's one line, the effect rows, Evet / Hayır / say something else.
+        case proposal(Proposal)
+        /// The assistant's short answer, or its one question with ready answers.
+        case assistant(AssistantTurn)
+    }
+
+    public struct Proposal: Hashable, Sendable {
+        public enum Source: Hashable, Sendable {
+            /// The assistant's line; nil when it broke the voice rules (the app shows its template).
+            case assistant(line: String?)
+            /// A capture that would change things he did not name (the effect gate).
+            case gate
+            /// The quiet line on opening.
+            case offer(Offer.Kind)
+        }
+        public var words: String
+        public var source: Source
+        /// nil for an offer with no ready move: only "Kalsın" and "say something else".
+        public var draft: Draft?
+        /// The model's named answers, kept for the app; Evet and Hayır are always there.
+        public var answers: [String]
+        var offerKey: String?
+    }
+
+    public struct AssistantTurn: Hashable, Sendable {
+        public var words: String
+        /// nil when the model's text broke the voice rules: the app shows its template line.
+        public var text: String?
+        /// Ready answers to a question (empty for a plain reply).
+        public var answers: [String]
+    }
+
+    /// One line of the short conversation shown above the stage (the app shows the last two).
+    public struct LogLine: Hashable, Sendable {
+        public var fromUser: Bool
+        /// nil: the app's template line.
+        public var text: String?
+    }
+
+    /// One assistant turn to run: his words and the conversation so far.
+    public struct AssistCall: Hashable, Sendable {
+        public var token: Int
+        public var heldID: Int
+        public var words: String
+        public var conversation: Conversation
+        public var state: OffloadState
+        public var now: Now
     }
 
     /// A date field to ask about: its words, the readings to choose from (empty when the words were
@@ -86,6 +140,11 @@ public struct Session: Sendable {
         case answer(String)
         /// A candidate chosen under a date question.
         case pickDate(Moment)
+        case assisted(token: Int, AssistResult)
+        /// "Evet" on a proposal card: applies its draft as one undoable utterance.
+        case accept
+        /// "Hayır": nothing changes.
+        case decline
         case dismiss
         case eraseAll
     }
@@ -94,6 +153,8 @@ public struct Session: Sendable {
         case startSpeech
         case stopSpeech
         case interpret(Call)
+        /// Run one assistant turn (`Assistant.turn`) and send `.assisted`.
+        case assist(AssistCall)
         case persist
         /// Send `.settled(token)` after this many seconds.
         case settle(token: Int, after: TimeInterval)
@@ -120,6 +181,23 @@ public struct Session: Sendable {
     private var answering = false
     /// Reads spoken answers to date questions (Turkish with English words).
     public var dates: any DateResolver = TableDateResolver(.mixed)
+    public private(set) var assistInFlight: AssistCall?
+    public private(set) var conversation: Conversation?
+    /// The short conversation, newest last.
+    public private(set) var log: [LogLine] = []
+    /// Held ids whose words go to the assistant (routed there, or said inside a conversation).
+    private var toAssistant: Set<Int> = []
+    private var conversations = 0
+    private var lastAssistantAt: Date?
+    private var lastUndoAt: Date?
+    /// Listening was started from a proposal or an assistant turn.
+    private var answeringAssistant = false
+    private var lastOpened: Date?
+    private var shownOffers: [String] = []
+    /// Pricing of the assistant's model, for the usage log.
+    public var assistantPricing: Pricing = ModelConfig.Model.haiku.pricing
+    /// How long after the assistant's last turn (or an undo) his next words still go to it.
+    public static let continuitySeconds: TimeInterval = 120
     /// The held transcript the stage is waiting for.
     private var stageHeldID: Int?
     private var token = 0
@@ -130,9 +208,13 @@ public struct Session: Sendable {
         queue = snapshot.queue
         usage = snapshot.usage
         line = snapshot.line
+        lastOpened = snapshot.lastOpened
+        shownOffers = snapshot.shownOffers ?? []
     }
 
-    public var snapshot: Snapshot { Snapshot(state: state, queue: queue, usage: usage, line: line) }
+    public var snapshot: Snapshot {
+        Snapshot(state: state, queue: queue, usage: usage, line: line, lastOpened: lastOpened, shownOffers: shownOffers.isEmpty ? nil : shownOffers)
+    }
     public var canUndo: Bool { lastUndo != nil }
 
     public mutating func handle(_ event: Event, at date: Date) -> [Effect] {
@@ -140,6 +222,12 @@ public struct Session: Sendable {
         switch event {
         case .appeared:
             state = Reducer.settle(state, now: now)
+            let seen = lastOpened.map { Now($0, calendar: calendar) }
+            lastOpened = date
+            shownOffers = shownOffers.filter { $0.hasSuffix(now.day.iso) }
+            if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso) {
+                phase = .proposal(Proposal(words: "", source: .offer(offer.kind), draft: offer.draft, answers: [], offerKey: offer.key))
+            }
             return [.persist] + startNextCall()
 
         case .retryHeld:
@@ -150,6 +238,10 @@ public struct Session: Sendable {
             case .listening, .thinking: return []
             default:
                 if case .dateQuestion = phase { answering = true }
+                switch phase {
+                case .proposal, .assistant: answeringAssistant = true
+                default: break
+                }
                 phase = .listening(words: "")
                 return voice ? [.startSpeech] : []
             }
@@ -173,6 +265,22 @@ public struct Session: Sendable {
         case .pickDate(let m):
             guard case .dateQuestion = phase else { return [] }
             return settleAsk(with: m, now: now)
+
+        case .assisted(let t, let result):
+            guard let call = assistInFlight, call.token == t else { return [] }
+            assistInFlight = nil
+            return receiveAssist(call, result, now: now, at: date)
+
+        case .accept:
+            return accept(now: now, at: date)
+
+        case .decline:
+            guard case .proposal(let p) = phase else { return [] }
+            conversation?.note("he said no; nothing changed")
+            conversation?.clearShown()
+            closeOffer(p, now: now)
+            phase = .idle
+            return [.persist] + nextAsk()
 
         case .cancel:
             switch phase {
@@ -205,6 +313,7 @@ public struct Session: Sendable {
             guard let outcomes = lastUndo else { return [] }
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
+            lastUndoAt = date  // his next words may say what he meant instead: they go to the assistant
             asks = []
             placingAfterAsks = nil
             answering = false
@@ -222,6 +331,10 @@ public struct Session: Sendable {
             return [.persist]
 
         case .answer(let choice):
+            if case .assistant = phase {
+                answeringAssistant = true
+                return submit(choice, at: date)
+            }
             guard case .unclear(let words, let question, _) = phase else { return [] }
             let text = "\(words)\n(\(question ?? "Seçilen"): \(choice))"
             return submit(text, at: date)
@@ -234,6 +347,11 @@ public struct Session: Sendable {
             case .dateQuestion:
                 // The field stays empty; the thing is already held without it.
                 asks.removeFirst()
+                return nextAsk()
+            case .proposal:
+                return handle(.decline, at: date)
+            case .assistant:
+                phase = .idle
                 return nextAsk()
             default: return []
             }
@@ -256,14 +374,37 @@ public struct Session: Sendable {
         // Held before the call: nothing he says is lost, even if the app closes now.
         let item = queue.hold(words, at: date)
         stageHeldID = item.id
+        // Continuity, by state and time, never by his words: inside a conversation the assistant hears him.
+        let recent = { (d: Date?) in d.map { date.timeIntervalSince($0) <= Self.continuitySeconds } ?? false }
+        if answeringAssistant || recent(lastAssistantAt) || recent(lastUndoAt) { toAssistant.insert(item.id) }
+        answeringAssistant = false
+        lastUndoAt = nil
         phase = .thinking(words: words)
         return [.persist] + startNextCall()
     }
 
     private mutating func startNextCall() -> [Effect] {
-        guard inFlight == nil, let item = queue.first else { return [] }
+        guard inFlight == nil, assistInFlight == nil, let item = queue.first else { return [] }
         token += 1
         queue.markAttempt(item.id)
+        if toAssistant.contains(item.id) {
+            guard item.id == stageHeldID else {
+                // The assistant needs him there: a question held from earlier waits aside, never lost.
+                toAssistant.remove(item.id)
+                queue.setAside(item.id)
+                return startNextCall()
+            }
+            let now = Now(item.saidAt, calendar: calendar)
+            if conversation.map({ $0.isStale(at: item.saidAt) }) ?? true {
+                conversations += 1
+                // Held ids are persisted and only grow, so draft ids never repeat (they are utterance ids).
+                conversation = Conversation(id: "a\(item.id)")
+                log = []
+            }
+            let call = AssistCall(token: token, heldID: item.id, words: item.text, conversation: conversation!, state: state, now: now)
+            assistInFlight = call
+            return [.assist(call)]
+        }
         let call = Call(token: token, heldID: item.id, transcript: item.text, state: state, now: Now(item.saidAt, calendar: calendar))
         inFlight = call
         return [.interpret(call)]
@@ -353,12 +494,123 @@ public struct Session: Sendable {
         return [.persist] + nextAsk()
     }
 
+    // MARK: - The assistant
+
+    private mutating func receiveAssist(_ call: AssistCall, _ result: AssistResult, now: Now, at date: Date) -> [Effect] {
+        for u in result.usage { usage.record(u, at: date, pricing: assistantPricing) }
+        conversation = result.conversation
+        conversation?.lastActivity = date
+        lastAssistantAt = date
+        let onStage = call.heldID == stageHeldID
+        switch result.outcome {
+        case .failure(let f):
+            switch f.policy {
+            case .hold:
+                if onStage { phase = .held(words: call.words, reason: f); stageHeldID = nil }
+                line = .failure(f)
+                return [.persist]
+            case .keepOnStage:
+                toAssistant.remove(call.heldID)
+                queue.setAside(call.heldID)
+                if onStage { phase = .notPlaced(words: call.words, reason: f); line = .failure(f); stageHeldID = nil }
+                return [.persist] + startNextCall()
+            }
+        case .success(let end):
+            toAssistant.remove(call.heldID)
+            queue.remove(call.heldID)
+            log.append(LogLine(fromUser: true, text: call.words))
+            guard onStage else { return [.persist] + startNextCall() }
+            stageHeldID = nil
+            var effects: [Effect] = [.persist]
+            switch end {
+            case .proposal(let draft, let l, let answers):
+                log.append(LogLine(fromUser: false, text: l))
+                phase = .proposal(Proposal(words: call.words, source: .assistant(line: l), draft: draft, answers: answers, offerKey: nil))
+            case .ask(let q, let answers):
+                log.append(LogLine(fromUser: false, text: q))
+                phase = .assistant(AssistantTurn(words: call.words, text: q, answers: answers))
+            case .reply(let text):
+                log.append(LogLine(fromUser: false, text: text))
+                line = text.map(BotLine.said)
+                phase = .assistant(AssistantTurn(words: call.words, text: text, answers: []))
+            case .apply(let draft):
+                effects += applyDraft(draft, now: now, offerKey: nil)
+            case .undo:
+                if let outcomes = lastUndo {
+                    state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
+                    lastUndo = nil
+                    line = .undone
+                }
+                conversation?.note("undone")
+                phase = .idle
+            }
+            log = Array(log.suffix(6))
+            return effects + startNextCall()
+        }
+    }
+
+    /// "Evet": applies the draft as one utterance. If his things changed since it was simulated, it is
+    /// simulated again: the same effect applies; a different one updates the card and asks again.
+    private mutating func accept(now: Now, at date: Date) -> [Effect] {
+        guard case .proposal(var p) = phase, var draft = p.draft else { return [] }
+        if Simulator.hash(state) != draft.stateHash {
+            let fresh = Simulator.simulate(draft.ops, on: state, now: now, id: draft.id, dates: dates)
+            guard fresh.isClean, fresh.effect == draft.effect else {
+                p.draft = fresh.isClean ? fresh : nil
+                phase = .proposal(p)
+                return []
+            }
+            draft = fresh
+        }
+        conversation?.note("he tapped yes; applied")
+        return applyDraft(draft, now: now, offerKey: p.offerKey)
+    }
+
+    private mutating func applyDraft(_ draft: Draft, now: Now, offerKey: String?) -> [Effect] {
+        let out = Simulator.apply(draft, to: state, now: now, dates: dates)
+        if let key = offerKey { shownOffers.append(key + "@" + now.day.iso) }
+        conversation?.markApplied(draft.id)
+        guard !out.replayed else { phase = .idle; return [.persist] }
+        let before = Set(state.things.map(\.id))
+        state = out.state
+        lastUndo = [out]
+        token += 1
+        let added = out.state.things.map(\.id).filter { !before.contains($0) }
+        phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target)))
+        line = .placed(PlacedSummary(out.applied))
+        return [.persist, .settle(token: token, after: Self.placingSeconds)]
+    }
+
+    private mutating func closeOffer(_ p: Proposal, now: Now) {
+        if let key = p.offerKey { shownOffers.append(key + "@" + now.day.iso) }
+    }
+
     private mutating func receive(_ call: Call, _ result: InterpretResult, now: Now, at date: Date) -> [Effect] {
         if let u = result.usage { usage.record(u, at: date) }
         let onStage = call.heldID == stageHeldID
         var effects: [Effect] = []
         switch result.outcome {
         case .success(let understanding):
+            if understanding.route == .assistant {
+                // A question or a plan: the ops are dropped and the assistant takes the same words.
+                toAssistant.insert(call.heldID)
+                return startNextCall()
+            }
+            // The effect gate: a capture that would change things he did not name is asked first.
+            let utterance = "held-\(call.heldID)"
+            if !state.appliedUtterances.contains(utterance) {
+                let draft = Simulator.simulate(understanding.ops, on: state, now: now, id: utterance)
+                if draft.isClean, draft.effect.needsConsent {
+                    if onStage || phase == .idle {
+                        queue.remove(call.heldID)
+                        if onStage { stageHeldID = nil }
+                        phase = .proposal(Proposal(words: call.transcript, source: .gate, draft: draft, answers: [], offerKey: nil))
+                    } else {
+                        queue.setAside(call.heldID)  // he is busy elsewhere; never applied without him, never lost
+                    }
+                    return [.persist] + startNextCall()
+                }
+            }
             // Applied against the state as it is now, not as it was when the call left.
             // The held id makes the batch idempotent: a retried answer is never applied twice.
             let out = Reducer.reduce(state, understanding.ops, now: now, source: call.transcript, utterance: "held-\(call.heldID)")
