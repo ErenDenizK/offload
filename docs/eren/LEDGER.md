@@ -898,3 +898,13 @@ Verbatim: "onun için local bir oturum açarım sen yönetirsin, bir de animasyo
 | T32-03 | The day bar under Teslimler (Bgn Paz…) should itself slide, adaptive and dynamic; maybe a corner radius problem there | In progress | core pass 10 |
 | T32-04 | Eyes still closed and the text starts at the top: is he seeing an old build | Answered | chat: eyes = real bug (moods think/sleep/offline hold the eye at 40–60%, core.js MOODS); header default is 29% in v12; pass 10 adds a visible build stamp |
 | T32-05 | Language support and the standards Apple requires; accessibility only if mandatory | In progress | ios slice addendum (String Catalog tr+en, privacy manifest, purpose strings) |
+
+## T33 — typed message 33 (2026-11-29)
+Verbatim: "ben zaten ing tr karışık kullanıyorum ilk briefte olması lazım, bu kodla karar veren sistemi nasıl yapıyorsun bilmiyorum ama bulletproof olması lazım bir de tüm problemler çözülsün her bir parça bot animasyonu kusursuz tam istenilen ince ayara gelsin teknik tasarım animasyon uygulamadaki her bir bileşen kusursuz olsun öyle telefonuma kurarım kolay gelsin yaptığın her şeyi yaz bana ve ne zamana hazır olur tahmini"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T33-01 | He speaks mixed English and Turkish (it is in the first brief) | Planned | core hardening: date/phrase table handles mixed TR/EN; speech engine choice must handle code-switching |
+| T33-02 | The system that decides by code must be bulletproof | Planned | core hardening: fuzz/property tests, total decoding, invariants |
+| T33-03 | Every problem solved; each piece, bot animation, technical, design, motion flawless before he installs | In progress | QA3 → pass 10; ios slice; port plan |
+| T33-04 | Write to him everything being done; estimate when it is ready | Answered | chat 11-29 |
