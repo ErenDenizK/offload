@@ -1638,6 +1638,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (changed && S.scene === 'home' && !S.busy) botHome({instant: first});
       else if (changed && S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); }
       if (I.bg && !I.running) emit('resize', {w: I.w, h: I.h});
+      if (changed && !first) attachDay();
     }
 
     /* ---------------- rendering the home ---------------- */
@@ -1648,11 +1649,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const dateOf = d => { const n = 28 + d; return n > 30 ? n - 30 : n < 1 ? n + 31 : n; };
     const wday = d => ((d % 7) + 7) % 7;
     // the calendar leaf: only where a thing has a deadline (pass 5). Beside it, the time (or "geçti").
-    function leafHTML(t, small) {
+    function leafHTML(t, small, under) {
       if (!t.due) return '';
       const passed = t.due.d < 0, d = t.due.d;
       const hr = passed ? 'geçti' : d === 0 ? t.due.at : d === 1 ? 'yarın' : `${d} gün`;
-      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
+      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}${under ? under : ''}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
     }
     // the area's name, in the area's colour, opens the row's detail line
     const areaHTML = t => t.area ? `<span class="o-area">${esc(AREAS[t.area].n)}</span>` : '';
@@ -1765,25 +1766,156 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         + `<span class="o-stack-count">${live.length || st.items.length}</span></button>`
         + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${st.items.map((e, i) => thingHTML(e, pcs[i])).join('')}</div></div></div>`;
     }
-    function railRows(E) {
-      const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
-      let c = toMin(NOW);
-      for (const x of E) {
-        const a = toMin(x.h), b = toMin(x.end);
-        if (b <= c) continue;
-        if (a > c) out.push(`<div class="o-rail-row is-free"><span class="o-rail-time">${fromMin(c)}–${x.h}</span><span class="o-rail-text">boş · ${span(a - c)}</span></div>`);
-        out.push(`<div class="o-rail-row is-fixed"><span class="o-rail-time">${x.h}–${x.end}</span><span class="o-rail-text">${esc(x.t)}</span></div>`);
-        c = Math.max(c, b);
-      }
-      out.push(`<div class="o-rail-row is-free"><span class="o-rail-time">${fromMin(c)} sonrası</span><span class="o-rail-text">boş</span></div>`);
-      return out.join('');
-    }
+    // the day line (pass 6, material3 design A "Boncuktan sarkma"): one set of elements, two forms. Collapsed,
+    // the sentence on a line (now-bead, segments, times, names; a full day folds its last things into "+k",
+    // never dots); open, the same elements hang down from the now-bead into the day's schedule (times, names,
+    // durations, free stretches said plainly). A tap toggles; the form follows one spring-driven t, so a tap
+    // mid-motion reverses from wherever it is. No chevron.
     function shapeHTML() {
       const E = S.shape[0] || [];
       if (!E.length) return '';
-      return `<div class="o-shape${S.railOpen ? ' is-open' : ''}" data-k="shape" data-stack="shape"><button class="o-shape-line" data-title data-act="shape" aria-expanded="${S.railOpen}" aria-label="Günün şekli">`
-        + E.map(x => `<span class="o-shape-entry"><b class="o-shape-time">${x.h}</b>${esc(x.t)}</span>`).join('<span class="o-shape-sep">·</span>')
-        + `</button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+      return `<div class="o-shape o-day${S.railOpen ? ' is-open' : ''}" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="${S.railOpen}" aria-label="Günün çizgisi: ${esc(E.map(x => x.h + ' ' + x.t).join(', '))}"></div>`;
+    }
+    const DSEG = ['apricot', 'sand', 'rose', 'lilac'];
+    const dEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const dClamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const dLerp = (a, b, t) => a + (b - a) * t;
+    function mountDay(host) {
+      const E = S.shape[0] || [], nowH = toMin(NOW) / 60;
+      const items = E.filter(x => toMin(x.end) > toMin(NOW)).map((x, i) => ({h: toMin(x.h) / 60, dur: (toMin(x.end) - toMin(x.h)) / 60, time: x.h, name: x.t, det: span(toMin(x.end) - toMin(x.h)), slot: DSEG[(i + 1) % DSEG.length]}));
+      const endH = items.length ? items[items.length - 1].h + items[items.length - 1].dur : nowH + 1, endT = fromMin(Math.round(endH * 60));
+      host.innerHTML = '';
+      const els = [];
+      const add = (cls, html, style) => { const e = document.createElement('div'); e.className = cls; if (html != null) e.innerHTML = html; if (style) e.setAttribute('style', style); host.append(e); els.push(e); return e; };
+      const W = host.clientWidth || 350, Y = 22, ROW = 38, NX = 72;
+      const nowB = add('o-day-now'), nowL = add('o-day-tx', `<em>${NOW}</em>`), nowN = add('o-day-tx o-day-nm', 'Şimdi');
+      const its = items.map(it => ({it, dot: add('o-day-dot', null, `--o-c:var(--o-tag-${it.slot})`), time: add('o-day-tx', `<em>${it.time}</em>`), name: add('o-day-tx o-day-nm', esc(it.name)), det: add('o-day-tx o-day-dt', esc(it.det))}));
+      const endM = add('o-day-moon'), endTt = add('o-day-tx', `<em class="is-end">${endT}</em>`), endN = add('o-day-tx o-day-dt', 'sonrası boş');
+      const segs = [];
+      for (let i = 0; i <= its.length; i++) {
+        const a = i === 0 ? nowH : items[i - 1].h + items[i - 1].dur, b = i < items.length ? items[i].h : endH;
+        const c1 = DSEG[Math.min(3, Math.floor(i * 4 / (its.length + 1)))], c2 = DSEG[Math.min(3, Math.floor((i + 1) * 4 / (its.length + 1)))];
+        const seg = add('o-day-seg', null, `background:linear-gradient(90deg,color-mix(in oklab,var(--o-tag-${c1}) 72%,var(--o-surface)),color-mix(in oklab,var(--o-tag-${c2}) 55%,var(--o-surface)))`);
+        const gap = b - a, lab = gap >= 1 ? add('o-day-tx o-day-fr', `${Math.floor(gap + 1e-6)} sa boş`) : null;
+        segs.push({seg, lab, gap});
+      }
+      const w = e => e.offsetWidth;
+      const tokE = add('o-day-tx', '');
+      // horizontal: as much of the sentence as fits; the rest folds into "+k" (never dots)
+      const H = new Map(), SEGMIN = 16;
+      const tryLayout = (vis, shown, fl) => {
+        let fixed = 11 + 10 + 8;
+        its.slice(0, vis).forEach((o, i) => { fixed += 5 + 4 + w(o.time) + (i < shown ? 4 + w(o.name) : 0) + 8; });
+        if (vis < its.length) { tokE.innerHTML = `<em class="is-end">+${its.length - vis}</em>`; fixed += w(tokE) + 8; }
+        if (fl && segs[0].lab) fixed += w(segs[0].lab) + 8;
+        const n = vis + 1, avail = W - fixed;
+        return {ok: avail >= n * SEGMIN, avail, n};
+      };
+      let best = null;
+      for (const fl of (segs[0].gap >= 1.5 ? [true, false] : [false]))
+        for (let vis = its.length; vis >= 1; vis--) for (let sh = vis; sh >= 0; sh--) { if (!tryLayout(vis, sh, fl).ok) continue; const sc = sh * 2 + vis + (fl ? 1 : 0); if (!best || sc > best.sc) best = {vis, sh, fl, sc}; }
+      if (!best) best = {vis: Math.min(1, its.length), sh: 0, fl: false};
+      const {vis, sh: shown, fl: firstLabel} = best, Lt = tryLayout(vis, shown, firstLabel);
+      if (vis === its.length) tokE.innerHTML = '<em class="is-end">+0</em>';
+      const gaps = segs.slice(0, vis + 1).map(q => q.gap), tg = gaps.reduce((a, b) => a + b, 0) || 1;
+      const lens = gaps.map(g => Math.max(SEGMIN, Lt.avail * g / tg)), scl = Math.min(1, Lt.avail / lens.reduce((a, b) => a + b, 0));
+      let x = 0, foldX = 0;
+      H.set(nowB, {x: 5.5, y: Y, s: 1}); x = 11;
+      if (firstLabel && segs[0].lab) { H.set(segs[0].lab, {x: x + 5, y: Y - 9, clip: 0}); x += w(segs[0].lab) + 8; }
+      segs.forEach((q, i) => {
+        if (i > vis) { H.set(q.seg, {x: foldX, y: Y, len: 0, a: 0}); if (q.lab) H.set(q.lab, {x: foldX, y: Y - 9, clip: 1}); return; }
+        if (q.lab && !(i === 0 && firstLabel)) H.set(q.lab, {x: x + 4, y: Y - 9, clip: 1});
+        const len = lens[i] * scl;
+        H.set(q.seg, {x: x + 4, y: Y, len: Math.max(6, len - 8), a: 0}); x += len;
+        if (i < vis) {
+          const o = its[i];
+          H.set(o.dot, {x: x + 2.5, y: Y, s: 5}); x += 9;
+          H.set(o.time, {x, y: Y - 9}); x += w(o.time);
+          if (i < shown) { H.set(o.name, {x: x + 4, y: Y - 9, clip: 0}); x += 4 + w(o.name); } else H.set(o.name, {x, y: Y - 9, clip: 1});
+          H.set(o.det, {x, y: Y - 9, clip: 1}); x += 4;
+        } else if (vis < its.length) {
+          H.set(tokE, {x: x + 4, y: Y - 9, clip: 0}); foldX = x + 4; x += w(tokE) + 8;
+          for (let k = vis; k < its.length; k++) { const o = its[k]; H.set(o.dot, {x: foldX + 4, y: Y, s: 0}); [o.time, o.name, o.det].forEach(e => H.set(e, {x: foldX, y: Y - 9, clip: 1})); }
+        }
+      });
+      if (vis === its.length) H.set(tokE, {x, y: Y - 9, clip: 1});
+      [endM, endTt, endN].forEach((e, i) => H.set(e, i ? {x: Math.min(W - 5, x + 9), y: Y - 9, clip: 1} : {x: Math.min(W - 5, x + 9), y: Y, s: 1}));
+      H.set(nowL, {x: 5.5, y: Y - 9, clip: 1}); H.set(nowN, {x: 5.5, y: Y - 9, clip: 1});
+      // vertical: the rail at 5.5, times at 24, names at 72
+      const V = new Map(); let y = Y;
+      V.set(nowB, {x: 5.5, y, s: 1}); V.set(nowL, {x: 24, y: y - 9, clip: 0}); V.set(nowN, {x: NX, y: y - 9, clip: 0});
+      segs.forEach((q, i) => {
+        const y0 = y; let next = y + ROW;
+        if (q.lab) { V.set(q.lab, {x: NX, y: y + ROW / 2 + 1, clip: 0}); next += 20; }
+        V.set(q.seg, {x: 5.5, y: y0 + 9, len: next - y0 - 18, a: 90}); y = next;
+        if (i < its.length) { const o = its[i]; V.set(o.dot, {x: 5.5, y, s: 11}); V.set(o.time, {x: 24, y: y - 9}); V.set(o.name, {x: NX, y: y - 9, clip: 0}); V.set(o.det, {x: NX + w(o.name) + 8, y: y - 9, clip: 0}); }
+      });
+      if (its.length) { const tv = V.get(its[Math.min(vis, its.length - 1)].time); V.set(tokE, {x: tv.x, y: tv.y, clip: 1}); } else V.set(tokE, {x: 24, y: Y - 9, clip: 1});
+      V.set(endM, {x: 5.5, y, s: 1}); V.set(endTt, {x: 24, y: y - 9, clip: 0}); V.set(endN, {x: NX, y: y - 9, clip: 0});
+      const HV = y + 20, rank = new Map(), parent = new Map(), segEnds = new Map(), anchor = new Map(), bead = {x: 5.5, y: Y};
+      [nowB, nowL, nowN].forEach(e => rank.set(e, 0));
+      segs.forEach((q, i) => { rank.set(q.seg, i + .5); if (q.lab) rank.set(q.lab, i + .5); });
+      its.forEach((o, i) => [o.dot, o.time, o.name, o.det].forEach(e => rank.set(e, i + 1)));
+      [endM, endTt, endN].forEach(e => rank.set(e, its.length + 1)); rank.set(tokE, vis + 1);
+      [nowL, nowN].forEach(e => parent.set(e, nowB)); its.forEach(o => [o.time, o.name, o.det].forEach(e => parent.set(e, o.dot))); [endTt, endN].forEach(e => parent.set(e, endM));
+      segs.forEach((q, i) => { const an = i === 0 ? nowB : its[i - 1].dot; if (q.lab) parent.set(q.lab, an); segEnds.set(q.seg, [an, i < its.length ? its[i].dot : endM]); });
+      const Rk = its.length + 1;
+      const ordered = els.filter(e => !parent.has(e) && !segEnds.has(e)).concat(els.filter(e => parent.has(e)), els.filter(e => segEnds.has(e)));
+      function place(t) {
+        t = dClamp(t); let maxY = 22;
+        for (const e of ordered) {
+          const a = H.get(e), b = V.get(e); if (!a || !b) continue;
+          const r = rank.get(e) || 0, st = .09, te = dClamp((t - r / Rk * st * Rk * .5) / (1 - st * Rk * .5)), k = dEase(te);
+          const ends = segEnds.get(e), par = parent.get(e);
+          if (ends) {
+            const [s0, s1] = ends, A0 = anchor.get(s0), A1 = anchor.get(s1), h0 = H.get(s0), v0 = V.get(s0), h1 = H.get(s1), v1 = V.get(s1);
+            const sx = A0[0] + dLerp(a.x - h0.x, b.x - v0.x, k), sy = A0[1] + dLerp(a.y - h0.y, b.y - v0.y, k);
+            const ex = A1[0] + dLerp(a.x + a.len - h1.x, b.x - v1.x, k), ey = A1[1] + dLerp(a.y - h1.y, b.y + b.len - v1.y, k);
+            e.style.width = Math.max(0, Math.hypot(ex - sx, ey - sy)).toFixed(2) + 'px';
+            e.style.transform = `translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px) rotate(${(Math.atan2(ey - sy, ex - sx) * 180 / Math.PI).toFixed(2)}deg)`;
+            maxY = Math.max(maxY, sy + 6, ey + 6); continue;
+          }
+          let px, py;
+          if (!par) { // design A: the bead stays; everything swings around it, from the line down into the day
+            const pa = [a.x - bead.x, a.y - bead.y], pb = [b.x - bead.x, b.y - bead.y], ra = Math.hypot(pa[0], pa[1]), rb = Math.hypot(pb[0], pb[1]);
+            const rr = dLerp(ra, rb, k), th = dLerp(Math.atan2(pa[1], pa[0]), Math.atan2(pb[1], pb[0]), k);
+            px = bead.x + rr * Math.cos(th); py = bead.y + rr * Math.sin(th); anchor.set(e, [px, py]);
+          } else { const pa = H.get(par), pb = V.get(par), ap = anchor.get(par); px = ap[0] + dLerp(a.x - pa.x, b.x - pb.x, k); py = ap[1] + dLerp(a.y - pa.y, b.y - pb.y, k); }
+          let tr = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)`;
+          if (a.s != null) { const sc = dLerp(a.s, b.s, k); if (e.classList.contains('o-day-dot')) { e.style.width = e.style.height = sc + 'px'; e.style.margin = (-sc / 2) + 'px 0 0 ' + (-sc / 2) + 'px'; } }
+          if (a.clip != null || b.clip != null) { const ac = a.clip != null ? a.clip : 0, bc = b.clip != null ? b.clip : 0, c = dLerp(ac, bc, dEase(dClamp((te - (ac > bc ? .25 : 0)) / .75))); e.style.clipPath = `inset(0 ${(c * 100).toFixed(1)}% 0 0)`; }
+          e.style.transform = tr;
+          maxY = Math.max(maxY, py + (e.classList.contains('o-day-tx') ? 18 : 6));
+        }
+        host.style.height = Math.max(44, Math.min(HV, maxY + 10)) + 'px';
+      }
+      return {place, sig: W + '|' + S.load};
+    }
+    // the day line's t runs on a spring (the travel spring: the longest form change), so a second tap reverses it
+    function attachDay() {
+      const host = flow.querySelector('.o-day'); if (!host) return;
+      const sig = (host.clientWidth || 350) + '|' + S.load;
+      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); host._dt = host._dt || {t: S.railOpen ? 1 : 0, v: 0}; }
+      host._day.place(host._dt.t);
+    }
+    function toggleDay() {
+      const host = flow.querySelector('.o-day'); if (!host) return;
+      S.railOpen = !S.railOpen; host.classList.toggle('is-open', S.railOpen); host.setAttribute('aria-expanded', String(S.railOpen));
+      const d = host._dt = host._dt || {t: 0, v: 0}, target = S.railOpen ? 1 : 0, sp = springFor('travel');
+      emit(S.railOpen ? 'spread' : 'gather', Object.assign(center(host), {el: host, colors: []}));
+      if (ctx.reduced) { d.t = target; d.v = 0; host._day.place(target); return; }
+      d.target = target;
+      if (d.raf) return;
+      let last = 0;
+      const tick = now => {
+        const dt = Math.min(.034, last ? (now - last) / 1000 : 1 / 60); last = now;
+        for (let s2 = dt; s2 > 1e-6; s2 -= 1 / 240) { const h = Math.min(1 / 240, s2), acc = -sp.k * (d.t - d.target) - sp.c * d.v; d.v += acc * h; d.t += d.v * h; }
+        const done = Math.abs(d.t - d.target) < .001 && Math.abs(d.v) < .01;
+        if (done) { d.t = d.target; d.v = 0; }
+        if (host.isConnected && host._day) host._day.place(d.t);
+        d.raf = done || !host.isConnected ? 0 : requestAnimationFrame(tick);
+      };
+      d.raf = requestAnimationFrame(tick);
     }
     // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
     // the strip's end open the overview. No deadlines: one quiet line.
@@ -1795,7 +1927,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
       return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
         + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
-        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true, areaHTML(t))}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
@@ -1855,7 +1987,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         }
         if (m) {
           used.add(m);
-          if (m.nodeType === 1) { patchAttrs(m, nn); patchKids(m, nn, pool, used); }
+          if (m.nodeType === 1) { patchAttrs(m, nn); if (!m.dataset.own) patchKids(m, nn, pool, used); }
           else if (m.nodeValue !== nn.nodeValue) m.nodeValue = nn.nodeValue;
           out.push(m);
         } else { out.push(nn); if (nn.nodeType === 1) { nn._ms = styleProps(nn.getAttribute('style')); nn.querySelectorAll('[style]').forEach(x => { x._ms = styleProps(x.getAttribute('style')); }); } }
@@ -1880,7 +2012,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // elements that will vanish are captured before the patch removes them (for the ghost into a stack)
       if (S.first) flow.innerHTML = homeHTML(m); else { patchFlow(flow, homeHTML(m)); }
       S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
-      attachStrip();
+      attachStrip(); attachDay();
       if (S.first) { S.first = false; return; }
       const deltas = new Map(), seen = new Set();
       for (const el of flow.querySelectorAll('[data-k]')) {
@@ -3082,6 +3214,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'pop-close': closePop(); break;
         case 'pop-more': popMore(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
+        case 'day': if (S.scene === 'home') toggleDay(); break;
         case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
         case 'dl-open': {
           const view = flow.querySelector('.o-dl-view');
@@ -3102,7 +3235,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     R.addEventListener('click', onClick);
     // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
     // independent `scale` property, so it composes with whatever motion the element is in.
-    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-shape-line,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
     let pressed = null, pressAt = null;
     function pressTarget(t) {
       if (t.closest('[data-bot]')) return {el: botBody, k: .9};
@@ -3178,6 +3311,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         R.remove();
       },
       aid() { runAid(); return api; },
+      // prototype: which stage highlight a skin shows (its own token sets; Kil: a, b, e)
+      setHighlight(v) { if (v) R.dataset.hl = v; else delete R.dataset.hl; return api; },
+      get highlight() { return R.dataset.hl || 'a'; },
       // prototype: force a quality level ('auto' | 0–3) or the 2D fallback ('2d')
       setQuality(v) {
         const was2d = I.q.twoD; I.q.twoD = v === '2d'; I.q.forced = v === 'auto' || v == null ? null : v === '2d' ? 2 : Math.max(0, Math.min(3, +v));

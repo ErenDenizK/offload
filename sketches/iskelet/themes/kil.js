@@ -224,6 +224,19 @@ void main() {
   transition:--kil-p .7s cubic-bezier(.3,.75,.2,1)}
 .o-lyric-line .o-block.is-caught{--kil-p:1}
 .o-lyric-line .o-block.is-caught .o-word,.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--kil-hl-word);text-shadow:0 1px 2px rgba(20,10,24,.35)}
+/* B · Zemin ve uzak çubuk: the same ground, shorter, and a quiet thin bar below it with a clear gap */
+&[data-hl=b]{--kil-hl-ground:color-mix(in oklab,color-mix(in oklab,var(--o-c,${PA.c.apricot}) 72%,var(--o-fg)) 32%,#2a1f2c)}
+&[data-hl=b] .o-lyric-line .o-block{padding-bottom:.3em;background:
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left calc(100% * var(--kil-p)) top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
+    linear-gradient(var(--kil-hl-ground),var(--kil-hl-ground)) left .36em top 0 / calc((100% - .72em) * var(--kil-p)) calc(100% - .3em) no-repeat,
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left 0 top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
+    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .3em bottom .1em / calc((100% - .6em) * var(--kil-p)) .075em no-repeat}
+/* E · Uzak çubuk: no ground; the words come forward, a soft bar far below them */
+&[data-hl=e] .o-lyric-line .o-block{padding-bottom:.3em;border-radius:.1em;background:
+    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left calc(100% * var(--kil-p)) bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat,
+    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .2em bottom .08em / calc((100% - .4em) * var(--kil-p)) .1em no-repeat,
+    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left .15em bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat}
+&[data-hl=e] .o-lyric-line .o-block.is-caught .o-word{text-shadow:none}
 .o-ex-said .o-block{--kil-p:1;transition:none}
 .o-ex-said .o-block.is-caught .o-word{color:var(--o-fg)}
 `;
@@ -253,7 +266,7 @@ void main() {
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack:not(.is-open){margin-bottom:12px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack:not(.is-open){margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
 .o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
@@ -269,6 +282,7 @@ void main() {
 /* pieces of an open group */
 .o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
 .o-stack-inner{gap:4px}
+&[data-dense] .o-stack:not(.is-open){margin-bottom:9px}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
 .o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
 .o-work-title{font-weight:620}

@@ -71,15 +71,15 @@
 
 /* ---------- home flow ---------- */
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
-.o-top{flex:none;height:calc(var(--o-h) * .29);transition:height var(--o-d-stack) var(--o-e-move)}
+.o-top{flex:none;height:calc(var(--o-h) * .14);transition:height var(--o-d-stack) var(--o-e-move)}
 /* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
 .oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
-.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 5)}
+.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 3.5)}
 .oli[data-dense] .o-shape{margin-top:calc(var(--o-u) * 3)}
-.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 3)}
-.oli[data-dense] .o-end{height:76px}
+.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 1)}
+.oli[data-dense] .o-end{height:56px}
 /* on a full day the later days fold to one line each: name, count and hint side by side */
-.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:48px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:44px;padding-top:4px;padding-bottom:4px}
 .oli[data-dense] .o-coming>.o-stack>.o-stack-title .o-stack-head{flex:none}
 .o-overview{display:flex;flex-direction:column}
 .o-date{font-size:var(--o-fs-small);line-height:1.3;font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
@@ -258,25 +258,29 @@
 .o-work.is-open .o-wd{flex:1 1 0;height:calc(10px + 44px * var(--hh));border-radius:8px}
 .o-work-labels{display:flex;gap:6px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
 .o-work.is-open .o-work-labels{height:auto;margin-top:6px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
-.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
-.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
 .o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
 .o-work-labels>u.is-today b{color:inherit}
 .o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
 .oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
 /* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
 .o-dl{margin-top:calc(var(--o-u) * 2)}
-.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:32px;padding:0 2px}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:26px;padding:0 2px}
 .o-dl-label span{color:var(--o-fg-2)}
 /* the strip bleeds to the screen's edges and clips there, so the next card peeks from the edge */
-.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:4px var(--o-gutter) 10px}
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:3px var(--o-gutter) 6px}
 .o-dl-track{display:flex;gap:10px;will-change:transform}
-.o-dl-card{flex:none;width:152px;height:124px;border-radius:16px;padding:11px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;
+.o-dl-card{flex:none;width:152px;height:100px;border-radius:16px;padding:10px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;text-align:left;
   background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
-.o-dl-top{display:flex;justify-content:flex-end}
-.o-dl-top .o-due{margin:0;flex-direction:row-reverse;width:100%;justify-content:space-between}
+
 .o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.o-dl-area{margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-top{display:flex;align-items:center;gap:10px;min-height:31px}
+.o-dl-top .o-due{margin:0;flex-direction:row-reverse;justify-content:flex-start;gap:10px}
+.o-dl-top .o-due-hr{display:flex;flex-direction:column;line-height:1.15}
+.o-dl-top .o-due-hr .o-area{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong)}
+.o-dl-area{display:none}
+.o-dl-more .o-dl-area{display:block;margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
 .o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
@@ -444,7 +448,28 @@
 .o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
 .o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
 .o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
-.o-pop-more::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+/* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
+
+/* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
+.o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
+.o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;will-change:transform}
+.o-day-tx{line-height:18px;height:18px}
+.o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums}
+.o-day em.is-end{color:var(--o-fg-2)}
+.o-day-nm{color:var(--o-fg-2)}
+.o-day-dt{color:var(--o-fg-3)}
+.o-day-fr{color:var(--o-fg-4);font-size:calc(var(--o-fs-small) - 1px)}
+.o-day-seg{height:5px;margin-top:-2.5px;border-radius:3px;box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.05)}
+.o-day-dot{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 60%),var(--o-c);box-shadow:0 1px 1.5px rgba(8,4,14,.55);transform-origin:50% 50%}
+.o-day-now{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--o-tag-apricot);
+  box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--o-tag-apricot) 14%,transparent);transform-origin:50% 50%}
+.o-day-moon{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:inset 2.5px -1.5px 0 0 color-mix(in oklab,var(--o-tag-lilac) 70%,var(--o-fg));opacity:.85;transform-origin:50% 50%}
+
+/* a full day: rows a little tighter (their two lines and the leaf keep their size) */
+.oli[data-dense] .o-thing-body{padding-top:8px;padding-bottom:8px}
+.oli[data-dense] .o-work .o-share .o-thing-body{padding-top:9px;padding-bottom:9px}
+.oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-section{gap:5px}
 
 </style>
 <style>
@@ -490,6 +515,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-reset aria-label="Baştan">↺<span class="sh-long"> baştan</span></button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
+  <button data-hl aria-label="Sahne vurgusu">Vurgu <b class="sh-hlv">A</b></button>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-notes aria-pressed="false">Notlar</button>
 </div></div>
@@ -2148,6 +2174,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (changed && S.scene === 'home' && !S.busy) botHome({instant: first});
       else if (changed && S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); }
       if (I.bg && !I.running) emit('resize', {w: I.w, h: I.h});
+      if (changed && !first) attachDay();
     }
 
     /* ---------------- rendering the home ---------------- */
@@ -2158,11 +2185,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const dateOf = d => { const n = 28 + d; return n > 30 ? n - 30 : n < 1 ? n + 31 : n; };
     const wday = d => ((d % 7) + 7) % 7;
     // the calendar leaf: only where a thing has a deadline (pass 5). Beside it, the time (or "geçti").
-    function leafHTML(t, small) {
+    function leafHTML(t, small, under) {
       if (!t.due) return '';
       const passed = t.due.d < 0, d = t.due.d;
       const hr = passed ? 'geçti' : d === 0 ? t.due.at : d === 1 ? 'yarın' : `${d} gün`;
-      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
+      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}${under ? under : ''}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
     }
     // the area's name, in the area's colour, opens the row's detail line
     const areaHTML = t => t.area ? `<span class="o-area">${esc(AREAS[t.area].n)}</span>` : '';
@@ -2275,25 +2302,156 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         + `<span class="o-stack-count">${live.length || st.items.length}</span></button>`
         + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${st.items.map((e, i) => thingHTML(e, pcs[i])).join('')}</div></div></div>`;
     }
-    function railRows(E) {
-      const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
-      let c = toMin(NOW);
-      for (const x of E) {
-        const a = toMin(x.h), b = toMin(x.end);
-        if (b <= c) continue;
-        if (a > c) out.push(`<div class="o-rail-row is-free"><span class="o-rail-time">${fromMin(c)}–${x.h}</span><span class="o-rail-text">boş · ${span(a - c)}</span></div>`);
-        out.push(`<div class="o-rail-row is-fixed"><span class="o-rail-time">${x.h}–${x.end}</span><span class="o-rail-text">${esc(x.t)}</span></div>`);
-        c = Math.max(c, b);
-      }
-      out.push(`<div class="o-rail-row is-free"><span class="o-rail-time">${fromMin(c)} sonrası</span><span class="o-rail-text">boş</span></div>`);
-      return out.join('');
-    }
+    // the day line (pass 6, material3 design A "Boncuktan sarkma"): one set of elements, two forms. Collapsed,
+    // the sentence on a line (now-bead, segments, times, names; a full day folds its last things into "+k",
+    // never dots); open, the same elements hang down from the now-bead into the day's schedule (times, names,
+    // durations, free stretches said plainly). A tap toggles; the form follows one spring-driven t, so a tap
+    // mid-motion reverses from wherever it is. No chevron.
     function shapeHTML() {
       const E = S.shape[0] || [];
       if (!E.length) return '';
-      return `<div class="o-shape${S.railOpen ? ' is-open' : ''}" data-k="shape" data-stack="shape"><button class="o-shape-line" data-title data-act="shape" aria-expanded="${S.railOpen}" aria-label="Günün şekli">`
-        + E.map(x => `<span class="o-shape-entry"><b class="o-shape-time">${x.h}</b>${esc(x.t)}</span>`).join('<span class="o-shape-sep">·</span>')
-        + `</button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+      return `<div class="o-shape o-day${S.railOpen ? ' is-open' : ''}" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="${S.railOpen}" aria-label="Günün çizgisi: ${esc(E.map(x => x.h + ' ' + x.t).join(', '))}"></div>`;
+    }
+    const DSEG = ['apricot', 'sand', 'rose', 'lilac'];
+    const dEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const dClamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const dLerp = (a, b, t) => a + (b - a) * t;
+    function mountDay(host) {
+      const E = S.shape[0] || [], nowH = toMin(NOW) / 60;
+      const items = E.filter(x => toMin(x.end) > toMin(NOW)).map((x, i) => ({h: toMin(x.h) / 60, dur: (toMin(x.end) - toMin(x.h)) / 60, time: x.h, name: x.t, det: span(toMin(x.end) - toMin(x.h)), slot: DSEG[(i + 1) % DSEG.length]}));
+      const endH = items.length ? items[items.length - 1].h + items[items.length - 1].dur : nowH + 1, endT = fromMin(Math.round(endH * 60));
+      host.innerHTML = '';
+      const els = [];
+      const add = (cls, html, style) => { const e = document.createElement('div'); e.className = cls; if (html != null) e.innerHTML = html; if (style) e.setAttribute('style', style); host.append(e); els.push(e); return e; };
+      const W = host.clientWidth || 350, Y = 22, ROW = 38, NX = 72;
+      const nowB = add('o-day-now'), nowL = add('o-day-tx', `<em>${NOW}</em>`), nowN = add('o-day-tx o-day-nm', 'Şimdi');
+      const its = items.map(it => ({it, dot: add('o-day-dot', null, `--o-c:var(--o-tag-${it.slot})`), time: add('o-day-tx', `<em>${it.time}</em>`), name: add('o-day-tx o-day-nm', esc(it.name)), det: add('o-day-tx o-day-dt', esc(it.det))}));
+      const endM = add('o-day-moon'), endTt = add('o-day-tx', `<em class="is-end">${endT}</em>`), endN = add('o-day-tx o-day-dt', 'sonrası boş');
+      const segs = [];
+      for (let i = 0; i <= its.length; i++) {
+        const a = i === 0 ? nowH : items[i - 1].h + items[i - 1].dur, b = i < items.length ? items[i].h : endH;
+        const c1 = DSEG[Math.min(3, Math.floor(i * 4 / (its.length + 1)))], c2 = DSEG[Math.min(3, Math.floor((i + 1) * 4 / (its.length + 1)))];
+        const seg = add('o-day-seg', null, `background:linear-gradient(90deg,color-mix(in oklab,var(--o-tag-${c1}) 72%,var(--o-surface)),color-mix(in oklab,var(--o-tag-${c2}) 55%,var(--o-surface)))`);
+        const gap = b - a, lab = gap >= 1 ? add('o-day-tx o-day-fr', `${Math.floor(gap + 1e-6)} sa boş`) : null;
+        segs.push({seg, lab, gap});
+      }
+      const w = e => e.offsetWidth;
+      const tokE = add('o-day-tx', '');
+      // horizontal: as much of the sentence as fits; the rest folds into "+k" (never dots)
+      const H = new Map(), SEGMIN = 16;
+      const tryLayout = (vis, shown, fl) => {
+        let fixed = 11 + 10 + 8;
+        its.slice(0, vis).forEach((o, i) => { fixed += 5 + 4 + w(o.time) + (i < shown ? 4 + w(o.name) : 0) + 8; });
+        if (vis < its.length) { tokE.innerHTML = `<em class="is-end">+${its.length - vis}</em>`; fixed += w(tokE) + 8; }
+        if (fl && segs[0].lab) fixed += w(segs[0].lab) + 8;
+        const n = vis + 1, avail = W - fixed;
+        return {ok: avail >= n * SEGMIN, avail, n};
+      };
+      let best = null;
+      for (const fl of (segs[0].gap >= 1.5 ? [true, false] : [false]))
+        for (let vis = its.length; vis >= 1; vis--) for (let sh = vis; sh >= 0; sh--) { if (!tryLayout(vis, sh, fl).ok) continue; const sc = sh * 2 + vis + (fl ? 1 : 0); if (!best || sc > best.sc) best = {vis, sh, fl, sc}; }
+      if (!best) best = {vis: Math.min(1, its.length), sh: 0, fl: false};
+      const {vis, sh: shown, fl: firstLabel} = best, Lt = tryLayout(vis, shown, firstLabel);
+      if (vis === its.length) tokE.innerHTML = '<em class="is-end">+0</em>';
+      const gaps = segs.slice(0, vis + 1).map(q => q.gap), tg = gaps.reduce((a, b) => a + b, 0) || 1;
+      const lens = gaps.map(g => Math.max(SEGMIN, Lt.avail * g / tg)), scl = Math.min(1, Lt.avail / lens.reduce((a, b) => a + b, 0));
+      let x = 0, foldX = 0;
+      H.set(nowB, {x: 5.5, y: Y, s: 1}); x = 11;
+      if (firstLabel && segs[0].lab) { H.set(segs[0].lab, {x: x + 5, y: Y - 9, clip: 0}); x += w(segs[0].lab) + 8; }
+      segs.forEach((q, i) => {
+        if (i > vis) { H.set(q.seg, {x: foldX, y: Y, len: 0, a: 0}); if (q.lab) H.set(q.lab, {x: foldX, y: Y - 9, clip: 1}); return; }
+        if (q.lab && !(i === 0 && firstLabel)) H.set(q.lab, {x: x + 4, y: Y - 9, clip: 1});
+        const len = lens[i] * scl;
+        H.set(q.seg, {x: x + 4, y: Y, len: Math.max(6, len - 8), a: 0}); x += len;
+        if (i < vis) {
+          const o = its[i];
+          H.set(o.dot, {x: x + 2.5, y: Y, s: 5}); x += 9;
+          H.set(o.time, {x, y: Y - 9}); x += w(o.time);
+          if (i < shown) { H.set(o.name, {x: x + 4, y: Y - 9, clip: 0}); x += 4 + w(o.name); } else H.set(o.name, {x, y: Y - 9, clip: 1});
+          H.set(o.det, {x, y: Y - 9, clip: 1}); x += 4;
+        } else if (vis < its.length) {
+          H.set(tokE, {x: x + 4, y: Y - 9, clip: 0}); foldX = x + 4; x += w(tokE) + 8;
+          for (let k = vis; k < its.length; k++) { const o = its[k]; H.set(o.dot, {x: foldX + 4, y: Y, s: 0}); [o.time, o.name, o.det].forEach(e => H.set(e, {x: foldX, y: Y - 9, clip: 1})); }
+        }
+      });
+      if (vis === its.length) H.set(tokE, {x, y: Y - 9, clip: 1});
+      [endM, endTt, endN].forEach((e, i) => H.set(e, i ? {x: Math.min(W - 5, x + 9), y: Y - 9, clip: 1} : {x: Math.min(W - 5, x + 9), y: Y, s: 1}));
+      H.set(nowL, {x: 5.5, y: Y - 9, clip: 1}); H.set(nowN, {x: 5.5, y: Y - 9, clip: 1});
+      // vertical: the rail at 5.5, times at 24, names at 72
+      const V = new Map(); let y = Y;
+      V.set(nowB, {x: 5.5, y, s: 1}); V.set(nowL, {x: 24, y: y - 9, clip: 0}); V.set(nowN, {x: NX, y: y - 9, clip: 0});
+      segs.forEach((q, i) => {
+        const y0 = y; let next = y + ROW;
+        if (q.lab) { V.set(q.lab, {x: NX, y: y + ROW / 2 + 1, clip: 0}); next += 20; }
+        V.set(q.seg, {x: 5.5, y: y0 + 9, len: next - y0 - 18, a: 90}); y = next;
+        if (i < its.length) { const o = its[i]; V.set(o.dot, {x: 5.5, y, s: 11}); V.set(o.time, {x: 24, y: y - 9}); V.set(o.name, {x: NX, y: y - 9, clip: 0}); V.set(o.det, {x: NX + w(o.name) + 8, y: y - 9, clip: 0}); }
+      });
+      if (its.length) { const tv = V.get(its[Math.min(vis, its.length - 1)].time); V.set(tokE, {x: tv.x, y: tv.y, clip: 1}); } else V.set(tokE, {x: 24, y: Y - 9, clip: 1});
+      V.set(endM, {x: 5.5, y, s: 1}); V.set(endTt, {x: 24, y: y - 9, clip: 0}); V.set(endN, {x: NX, y: y - 9, clip: 0});
+      const HV = y + 20, rank = new Map(), parent = new Map(), segEnds = new Map(), anchor = new Map(), bead = {x: 5.5, y: Y};
+      [nowB, nowL, nowN].forEach(e => rank.set(e, 0));
+      segs.forEach((q, i) => { rank.set(q.seg, i + .5); if (q.lab) rank.set(q.lab, i + .5); });
+      its.forEach((o, i) => [o.dot, o.time, o.name, o.det].forEach(e => rank.set(e, i + 1)));
+      [endM, endTt, endN].forEach(e => rank.set(e, its.length + 1)); rank.set(tokE, vis + 1);
+      [nowL, nowN].forEach(e => parent.set(e, nowB)); its.forEach(o => [o.time, o.name, o.det].forEach(e => parent.set(e, o.dot))); [endTt, endN].forEach(e => parent.set(e, endM));
+      segs.forEach((q, i) => { const an = i === 0 ? nowB : its[i - 1].dot; if (q.lab) parent.set(q.lab, an); segEnds.set(q.seg, [an, i < its.length ? its[i].dot : endM]); });
+      const Rk = its.length + 1;
+      const ordered = els.filter(e => !parent.has(e) && !segEnds.has(e)).concat(els.filter(e => parent.has(e)), els.filter(e => segEnds.has(e)));
+      function place(t) {
+        t = dClamp(t); let maxY = 22;
+        for (const e of ordered) {
+          const a = H.get(e), b = V.get(e); if (!a || !b) continue;
+          const r = rank.get(e) || 0, st = .09, te = dClamp((t - r / Rk * st * Rk * .5) / (1 - st * Rk * .5)), k = dEase(te);
+          const ends = segEnds.get(e), par = parent.get(e);
+          if (ends) {
+            const [s0, s1] = ends, A0 = anchor.get(s0), A1 = anchor.get(s1), h0 = H.get(s0), v0 = V.get(s0), h1 = H.get(s1), v1 = V.get(s1);
+            const sx = A0[0] + dLerp(a.x - h0.x, b.x - v0.x, k), sy = A0[1] + dLerp(a.y - h0.y, b.y - v0.y, k);
+            const ex = A1[0] + dLerp(a.x + a.len - h1.x, b.x - v1.x, k), ey = A1[1] + dLerp(a.y - h1.y, b.y + b.len - v1.y, k);
+            e.style.width = Math.max(0, Math.hypot(ex - sx, ey - sy)).toFixed(2) + 'px';
+            e.style.transform = `translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px) rotate(${(Math.atan2(ey - sy, ex - sx) * 180 / Math.PI).toFixed(2)}deg)`;
+            maxY = Math.max(maxY, sy + 6, ey + 6); continue;
+          }
+          let px, py;
+          if (!par) { // design A: the bead stays; everything swings around it, from the line down into the day
+            const pa = [a.x - bead.x, a.y - bead.y], pb = [b.x - bead.x, b.y - bead.y], ra = Math.hypot(pa[0], pa[1]), rb = Math.hypot(pb[0], pb[1]);
+            const rr = dLerp(ra, rb, k), th = dLerp(Math.atan2(pa[1], pa[0]), Math.atan2(pb[1], pb[0]), k);
+            px = bead.x + rr * Math.cos(th); py = bead.y + rr * Math.sin(th); anchor.set(e, [px, py]);
+          } else { const pa = H.get(par), pb = V.get(par), ap = anchor.get(par); px = ap[0] + dLerp(a.x - pa.x, b.x - pb.x, k); py = ap[1] + dLerp(a.y - pa.y, b.y - pb.y, k); }
+          let tr = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)`;
+          if (a.s != null) { const sc = dLerp(a.s, b.s, k); if (e.classList.contains('o-day-dot')) { e.style.width = e.style.height = sc + 'px'; e.style.margin = (-sc / 2) + 'px 0 0 ' + (-sc / 2) + 'px'; } }
+          if (a.clip != null || b.clip != null) { const ac = a.clip != null ? a.clip : 0, bc = b.clip != null ? b.clip : 0, c = dLerp(ac, bc, dEase(dClamp((te - (ac > bc ? .25 : 0)) / .75))); e.style.clipPath = `inset(0 ${(c * 100).toFixed(1)}% 0 0)`; }
+          e.style.transform = tr;
+          maxY = Math.max(maxY, py + (e.classList.contains('o-day-tx') ? 18 : 6));
+        }
+        host.style.height = Math.max(44, Math.min(HV, maxY + 10)) + 'px';
+      }
+      return {place, sig: W + '|' + S.load};
+    }
+    // the day line's t runs on a spring (the travel spring: the longest form change), so a second tap reverses it
+    function attachDay() {
+      const host = flow.querySelector('.o-day'); if (!host) return;
+      const sig = (host.clientWidth || 350) + '|' + S.load;
+      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); host._dt = host._dt || {t: S.railOpen ? 1 : 0, v: 0}; }
+      host._day.place(host._dt.t);
+    }
+    function toggleDay() {
+      const host = flow.querySelector('.o-day'); if (!host) return;
+      S.railOpen = !S.railOpen; host.classList.toggle('is-open', S.railOpen); host.setAttribute('aria-expanded', String(S.railOpen));
+      const d = host._dt = host._dt || {t: 0, v: 0}, target = S.railOpen ? 1 : 0, sp = springFor('travel');
+      emit(S.railOpen ? 'spread' : 'gather', Object.assign(center(host), {el: host, colors: []}));
+      if (ctx.reduced) { d.t = target; d.v = 0; host._day.place(target); return; }
+      d.target = target;
+      if (d.raf) return;
+      let last = 0;
+      const tick = now => {
+        const dt = Math.min(.034, last ? (now - last) / 1000 : 1 / 60); last = now;
+        for (let s2 = dt; s2 > 1e-6; s2 -= 1 / 240) { const h = Math.min(1 / 240, s2), acc = -sp.k * (d.t - d.target) - sp.c * d.v; d.v += acc * h; d.t += d.v * h; }
+        const done = Math.abs(d.t - d.target) < .001 && Math.abs(d.v) < .01;
+        if (done) { d.t = d.target; d.v = 0; }
+        if (host.isConnected && host._day) host._day.place(d.t);
+        d.raf = done || !host.isConnected ? 0 : requestAnimationFrame(tick);
+      };
+      d.raf = requestAnimationFrame(tick);
     }
     // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
     // the strip's end open the overview. No deadlines: one quiet line.
@@ -2305,7 +2463,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
       return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
         + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
-        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true, areaHTML(t))}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
@@ -2365,7 +2523,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         }
         if (m) {
           used.add(m);
-          if (m.nodeType === 1) { patchAttrs(m, nn); patchKids(m, nn, pool, used); }
+          if (m.nodeType === 1) { patchAttrs(m, nn); if (!m.dataset.own) patchKids(m, nn, pool, used); }
           else if (m.nodeValue !== nn.nodeValue) m.nodeValue = nn.nodeValue;
           out.push(m);
         } else { out.push(nn); if (nn.nodeType === 1) { nn._ms = styleProps(nn.getAttribute('style')); nn.querySelectorAll('[style]').forEach(x => { x._ms = styleProps(x.getAttribute('style')); }); } }
@@ -2390,7 +2548,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // elements that will vanish are captured before the patch removes them (for the ghost into a stack)
       if (S.first) flow.innerHTML = homeHTML(m); else { patchFlow(flow, homeHTML(m)); }
       S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
-      attachStrip();
+      attachStrip(); attachDay();
       if (S.first) { S.first = false; return; }
       const deltas = new Map(), seen = new Set();
       for (const el of flow.querySelectorAll('[data-k]')) {
@@ -3592,6 +3750,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'pop-close': closePop(); break;
         case 'pop-more': popMore(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
+        case 'day': if (S.scene === 'home') toggleDay(); break;
         case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
         case 'dl-open': {
           const view = flow.querySelector('.o-dl-view');
@@ -3612,7 +3771,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     R.addEventListener('click', onClick);
     // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
     // independent `scale` property, so it composes with whatever motion the element is in.
-    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-shape-line,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
     let pressed = null, pressAt = null;
     function pressTarget(t) {
       if (t.closest('[data-bot]')) return {el: botBody, k: .9};
@@ -3688,6 +3847,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         R.remove();
       },
       aid() { runAid(); return api; },
+      // prototype: which stage highlight a skin shows (its own token sets; Kil: a, b, e)
+      setHighlight(v) { if (v) R.dataset.hl = v; else delete R.dataset.hl; return api; },
+      get highlight() { return R.dataset.hl || 'a'; },
       // prototype: force a quality level ('auto' | 0–3) or the 2D fallback ('2d')
       setQuality(v) {
         const was2d = I.q.twoD; I.q.twoD = v === '2d'; I.q.forced = v === 'auto' || v == null ? null : v === '2d' ? 2 : Math.max(0, Math.min(3, +v));
@@ -4089,6 +4251,19 @@ void main() {
   transition:--kil-p .7s cubic-bezier(.3,.75,.2,1)}
 .o-lyric-line .o-block.is-caught{--kil-p:1}
 .o-lyric-line .o-block.is-caught .o-word,.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--kil-hl-word);text-shadow:0 1px 2px rgba(20,10,24,.35)}
+/* B · Zemin ve uzak çubuk: the same ground, shorter, and a quiet thin bar below it with a clear gap */
+&[data-hl=b]{--kil-hl-ground:color-mix(in oklab,color-mix(in oklab,var(--o-c,${PA.c.apricot}) 72%,var(--o-fg)) 32%,#2a1f2c)}
+&[data-hl=b] .o-lyric-line .o-block{padding-bottom:.3em;background:
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left calc(100% * var(--kil-p)) top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
+    linear-gradient(var(--kil-hl-ground),var(--kil-hl-ground)) left .36em top 0 / calc((100% - .72em) * var(--kil-p)) calc(100% - .3em) no-repeat,
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left 0 top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
+    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .3em bottom .1em / calc((100% - .6em) * var(--kil-p)) .075em no-repeat}
+/* E · Uzak çubuk: no ground; the words come forward, a soft bar far below them */
+&[data-hl=e] .o-lyric-line .o-block{padding-bottom:.3em;border-radius:.1em;background:
+    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left calc(100% * var(--kil-p)) bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat,
+    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .2em bottom .08em / calc((100% - .4em) * var(--kil-p)) .1em no-repeat,
+    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left .15em bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat}
+&[data-hl=e] .o-lyric-line .o-block.is-caught .o-word{text-shadow:none}
 .o-ex-said .o-block{--kil-p:1;transition:none}
 .o-ex-said .o-block.is-caught .o-word{color:var(--o-fg)}
 `;
@@ -4118,7 +4293,7 @@ void main() {
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack:not(.is-open){margin-bottom:12px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack:not(.is-open){margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
 .o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
@@ -4134,6 +4309,7 @@ void main() {
 /* pieces of an open group */
 .o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
 .o-stack-inner{gap:4px}
+&[data-dense] .o-stack:not(.is-open){margin-bottom:9px}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
 .o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
 .o-work-title{font-weight:620}
@@ -5927,6 +6103,11 @@ ${pile}
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
+    if ('hl' in b.dataset) {
+      // the stage highlight, compared in place: A Aydınlık zemin → B Zemin ve uzak çubuk → E Uzak çubuk
+      const seq = ['a', 'b', 'e'], nx = seq[(seq.indexOf(app.highlight) + 1) % seq.length];
+      app.setHighlight(nx); b.querySelector('.sh-hlv').textContent = nx.toUpperCase(); return;
+    }
     if ('q' in b.dataset) {
       // the background's quality level, forced for testing: oto → Q3 → Q2 → Q1 → Q0 → 2D → oto
       const seq = ['auto', 3, 2, 1, 0, '2d'], cur = b.dataset.cur || 'auto', i = seq.findIndex(x => String(x) === cur), nx = seq[(i + 1) % seq.length];

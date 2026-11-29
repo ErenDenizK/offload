@@ -41,6 +41,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-reset aria-label="Baştan">↺<span class="sh-long"> baştan</span></button>
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
+  <button data-hl aria-label="Sahne vurgusu">Vurgu <b class="sh-hlv">A</b></button>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-notes aria-pressed="false">Notlar</button>
 </div></div>
@@ -89,6 +90,11 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
+    if ('hl' in b.dataset) {
+      // the stage highlight, compared in place: A Aydınlık zemin → B Zemin ve uzak çubuk → E Uzak çubuk
+      const seq = ['a', 'b', 'e'], nx = seq[(seq.indexOf(app.highlight) + 1) % seq.length];
+      app.setHighlight(nx); b.querySelector('.sh-hlv').textContent = nx.toUpperCase(); return;
+    }
     if ('q' in b.dataset) {
       // the background's quality level, forced for testing: oto → Q3 → Q2 → Q1 → Q0 → 2D → oto
       const seq = ['auto', 3, 2, 1, 0, '2d'], cur = b.dataset.cur || 'auto', i = seq.findIndex(x => String(x) === cur), nx = seq[(i + 1) % seq.length];

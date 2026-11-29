@@ -34,3 +34,5 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,light round 2 (tuned light + 6 surfaces),72,17,page + sheet; resumed maker; not sent to Eren (lead decided: surface 6),
 2026-11-29,auditor,sonnet,pool rebuild through D19 + GAPS.md,150,5,116 rows: built 26; in study 46; not started 44; lost 0,
 2026-11-29,maker,opus,core pass 5 (one skin Kil in the skeleton),858,30,verified; published v7; home 1.87 screens,
+2026-11-29,maker,opus,bot study (behaviour + wardrobe),290,32,page + sheet; published,
+2026-11-29,auditor,sonnet,bookkeeping: pool D21 + ledger D7-D9 + 51 stale rows,177,4,done; 2 minor rows still lost,

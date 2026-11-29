@@ -120,6 +120,7 @@ table{font:inherit}
 .it.playing{box-shadow:0 0 0 2px var(--tool-hi)}
 .it .nm{display:flex;align-items:center;gap:8px;font:600 18px/1.2 var(--sans);color:var(--tool-hi)}
 .it .nm .pl{margin-left:auto;font:11px var(--mono);color:var(--tool-dim);border:1px solid var(--tool-line);border-radius:4px;padding:2px 7px}
+.it .chip{white-space:normal}
 .it .ln{font:14px/1.35 var(--sans);color:var(--tool-text)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .pm{display:flex;flex-wrap:wrap;gap:4px 12px;font:12px/1.3 var(--sans);color:var(--tool-text)}
@@ -156,6 +157,7 @@ details.more ul{margin:6px 0 0;padding-left:18px}
 .pr.t3{opacity:.82}
 .pr .stagebg{width:100%;display:flex;justify-content:center;border-radius:7px;background:radial-gradient(120% 90% at 50% 10%,var(--top),var(--mid) 60%,var(--deep))}
 .pr b{font:600 15px/1.2 var(--sans);color:var(--tool-hi)}
+.pr .chip{white-space:normal;text-align:center}
 .pr .ln{font:12px/1.3 var(--sans);color:var(--tool-dim)}
 .runall{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;align-items:center}
 .runall>span{font:11px var(--mono);color:var(--tool-dim);margin-right:4px}
@@ -749,14 +751,14 @@ class Bot {
       if (bd === 'scarf') { const [, y] = Tp(0, -g.hb * .52), [TX, TY] = Tp(g.hw * .38, -g.hb * .5);
         out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 5 * k + 1.6)}" width="180" height="${f2(10 * k)}" fill="#1a0f18" opacity=".3"/><rect x="-90" y="${f2(y - 5 * k)}" width="180" height="${f2(10 * k)}" fill="${bc}"/><path d="M-90 ${f2(y - 1)}H90" stroke="${dk}" stroke-width="1.2" opacity=".6"/>`);
         out.front += pop('wBody', TX, TY, `<g transform="translate(${f2(TX)} ${f2(TY)}) rotate(${f2(8 + lag * 4)})">${sh(`<rect x="-3.8" y="-1" width="7.6" height="${f2(16 * k)}" rx="3" fill="${bc}"/>`, 1)}<path d="M-3 ${f2(13 * k)}h6" stroke="${dk}" stroke-width="1"/></g>`); }
-      else if (bd === 'bag') { const [AX, AY] = Tp(-g.hw * .55, g.top + g.H * .2), [BX, BY] = Tp(g.hw * .7, -g.hb * .35);
+      else if (bd === 'bag') { const [AX, AY] = Tp(-g.hw * .78, -g.hb * .95), [BX, BY] = Tp(g.hw * .7, -g.hb * .35);
         out.clip += pop('wBody', 0, AY, `<path d="M${f2(AX)} ${f2(AY + 1.6)}L${f2(BX)} ${f2(BY + 1.6)}" stroke="#1a0f18" stroke-width="3.2" opacity=".3"/><path d="M${f2(AX)} ${f2(AY)}L${f2(BX)} ${f2(BY)}" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>`);
         out.front += pop('wBody', BX, BY, `<g transform="translate(${f2(BX + 2)} ${f2(BY)}) rotate(${f2(lag * 5)})">${sh(`<path d="M-7 0h14v8q0 3 -3 3h-8q-3 0 -3 -3z" fill="${bc}"/>`)}<path d="M-7 0h14v3.5q-7 3 -14 0z" fill="${dk}"/><circle cx="0" cy="3" r="1.1" fill="#f3e9dc"/></g>`); }
       else if (bd === 'collar') { const [, y] = Tp(0, -g.hb * .62), [CX, CY] = Tp(0, -g.hb * .5), w = g.sp * .9;
         out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 2 + 1.4)}" width="180" height="4" fill="#1a0f18" opacity=".3"/><rect x="-90" y="${f2(y - 2)}" width="180" height="4" fill="${bc}"/>`);
         out.front += pop('wBody', CX, CY, sh(`<path d="M${f2(CX - 1)} ${f2(y)}Q${f2(CX - w)} ${f2(y - 1)} ${f2(CX - w - 1)} ${f2(y + 2)}Q${f2(CX - w * .5)} ${f2(y + 9)} ${f2(CX - 1)} ${f2(y + 2)}Z" fill="${bc}"/><path d="M${f2(CX + 1)} ${f2(y)}Q${f2(CX + w)} ${f2(y - 1)} ${f2(CX + w + 1)} ${f2(y + 2)}Q${f2(CX + w * .5)} ${f2(y + 9)} ${f2(CX + 1)} ${f2(y + 2)}Z" fill="${bc}"/>`, 1.2) + `<circle cx="${f2(CX)}" cy="${f2(y + 1.5)}" r="1.8" fill="${dk}"/>`); }
-      else if (bd === 'apron') { const [, y] = Tp(0, -g.hb * .5), [, y2] = Tp(0, 0);
-        out.clip += pop('wBody', 0, y, `<path d="M-20 ${f2(y + 1.6)}h40v${f2(y2 - y)}h-40z" fill="#1a0f18" opacity=".28"/><path d="M-20 ${f2(y)}h40v${f2(y2 - y + 2)}h-40z" fill="${bc}"/><path d="M-20 ${f2(y + 2.5)}h40" stroke="${dk}" stroke-width="1" opacity=".5"/>`); }
+      else if (bd === 'apron') { const [, y] = Tp(0, -g.hb * .36), [, y2] = Tp(0, 0);
+        out.clip += pop('wBody', 0, y, `<path d="M-26 ${f2(y + 1.6)}h52v${f2(y2 - y)}h-52z" fill="#1a0f18" opacity=".28"/><path d="M-26 ${f2(y)}h52v${f2(y2 - y + 2)}h-52z" fill="${bc}"/><path d="M-26 ${f2(y + 2.5)}h52" stroke="${dk}" stroke-width="1" opacity=".5"/>`); }
     }
     return out;
   }

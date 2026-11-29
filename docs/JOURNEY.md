@@ -23,3 +23,4 @@ show "it went through these steps". One line per stage; details live in
 | 14 | 11-29 | Material 3 | three highlights; the day line that becomes a vertical schedule; the pile | (waiting) | https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1 |
 | 15 | 11-29 | Light and surface | the tuned light over six surface materials | lead picked surface 6 (differences subtle); open for Eren to overrule | https://claude.ai/artifact/MuGE76JRwYw5MNiVSmrVdD |
 | 16 | 11-29 | İskelet, the one version | every decided part in one skin (Kil) with one animation language (core pass 5) | (waiting) | https://claude.ai/artifact/Hc1JUGeA1jcatubMCWCfQb |
+| 17 | 11-29 | Bot study | behaviour layers, reactions, activities, 14 situations, wardrobe and 8 ready bots | (waiting) | https://claude.ai/artifact/YV6uA96xaXCfQQsSvtq436 |

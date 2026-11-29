@@ -1,7 +1,8 @@
 # Ledger of what Eren said
 
-Date: 2026-11-28. Items: 273 atomic statements from 19 messages (kickoff, 12 earlier messages M1–M12, dictations D1–D6).
-Counts: Decided 154, Built 28, In progress 24, Open 16, Deferred 5, Rejected 21, Answered 10, Answered in chat only 9, LOST 6.
+Date: 2026-11-28; refreshed 2026-11-29 (bookkeeping pass, through dictation 21). Items: 502 rows in the full ledger (kickoff, M1–M12, D1–D21, T12; D7, D8, D9 itemized 11-29).
+Counts (11-29): Decided 248, In progress 90, Built 56, Rejected 24, Superseded 19, Answered 18, Open 15, Noted 12, Answered in chat only 9, Planned 6, Deferred 3, LOST 2 (D1-09, D1-37). "Superseded" is new: a later word of his replaced the row; the trace names the replacement. "Built ... His check pending" means a report proves it and he has not looked yet. The sections below (1 to 3) are older than this pass: read them with the rows, which are current.
+Update 11-29: M1-04, M3-08, M3-16 and D5-07 were recovered by DL §27 (rows now Decided or Open); D4-03, D5-01..04, D6-15 in the at-risk table below are answered by D13-22, D13-03 and DL §28.
 
 Sources not itemized: the planning briefs. Trace abbreviations: DL = docs/decision_log.md (§ = section number), PL = docs/product_logic.md (P = principle, sc. = scenario number), SWM = docs/spread_work_model.md, WS = docs/work_system.md, SPEC = sketches/iskelet/SPEC.md, DIRECTIONS BRIEF = sketches/directions/BRIEF.md, CONTRACT = sketches/workbench/CONTRACT.md, DAY_SHAPE = docs/research/day_shape/proposal.md, PAST = docs/research/past/proposal.md.
 
@@ -119,7 +120,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | M1-01 | Read every file in the zip thoroughly and understand it | Decided | CLAUDE.md "Read before working" |
 | M1-02 | Offload is all about design and feeling; UI/UX is the main point, directly serving the user | Decided | DL §12b |
 | M1-03 | Understand the examples and context emotionally, to know Fable's present and future tasks | Built | DL §12b/§14 read-back |
-| M1-04 | He works by chatting and dictating, in a friendly tone | LOST | No trace that his text is speech-to-text and must be read for mis-hearings (lead notes appear only inside D3, D5) |
+| M1-04 | He works by chatting and dictating, in a friendly tone | Decided | DL §27 rule "Eren's messages are speech-to-text"; CLAUDE.md rule "Long unbroken messages from Eren are dictated"; D7 sharpened it (DL §28) |
 | M1-05 | Ask him whenever anything is unclear | Decided | CLAUDE.md (ask one question at a time) |
 
 ### M2 after the first read-back
@@ -144,7 +145,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | M3-05 | Scrolling below the overview is allowed when needed | Decided | DL §15 |
 | M3-06 | Judge by thumb distance, hierarchy, simplicity, minimalism | Decided | DL §15 |
 | M3-07 | Q: does the documentation forbid scrolling? | Answered | DL §15 ("refines no endless scrolling": bounded, end visible) |
-| M3-08 | Liked the agent screen overall; motion can always be improved; no fine detail now | LOST | No record of the like or of what exactly was liked |
+| M3-08 | Liked the agent screen overall; motion can always be improved; no fine detail now | Decided | DL §27 "Kept: Eren liked the bot's screen (the dictation stage) from the start"; also DL §27 in POOL topic 16 |
 | M3-09 | Nessie photo is only for texture and glass, not colors, fonts, cards | Decided | DL §15 |
 | M3-10 | Lead's job is the whole design language: color, texture, image, animation, sound, light, motion | Decided | DL §15, §21 Rule; DIRECTIONS BRIEF (sound/haptic named) |
 | M3-11 | Navy gradient, light blob, italic serif + sans pairing come from Nessie; not wanted | Decided | DL §15 |
@@ -152,7 +153,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | M3-13 | Visual language grows from the design_brief feelings: shelf, promise, tension to ease, calm hand | Decided | DL §15; DIRECTIONS BRIEF |
 | M3-14 | After structure is set, propose several truly different visual directions (color/texture, type, motion, bot); he picks, then dressed onto structure | Built | DL §15 order of work; DIRECTIONS BRIEF (4 dirs) → DL §23 |
 | M3-15 | No need for lead to access the pofu agent system now | Decided | DL §15 |
-| M3-16 | Wants both big whole-screen visuals seen at once and many small interaction details that carry feeling | LOST | No explicit trace (DL §7 sound/haptics first-class is only a loose relative) |
+| M3-16 | Wants both big whole-screen visuals seen at once and many small interaction details that carry feeling | Decided | DL §27 "Principle: big and small together"; POOL topic 1 |
 | M3-17 | Sketch artifact must carry prompts, what the lead likes/dislikes and its own ideas in later iterations | Decided | DL §15; CLAUDE.md (notes view rule) |
 
 ### M4 on sketch 02
@@ -173,8 +174,8 @@ Questions already put to him and unanswered, or decisions that are his.
 | M4-12 | Bot marks the important parts of plain conversation; input is chat, not plain dictation | Decided | DL §16; SPEC › Talking (caught meaning) |
 | M4-13 | Understood items have different widths top to bottom; looks bad | Decided | DL §16 "equal width"; CONTRACT OL.stage.heard |
 | M4-14 | Q: should the bot be at the top or at the side? | Answered | DL §16 Open → DL §17 (top side/left); SPEC › Talking |
-| M4-15 | Bot look concepts: alternatives, fixed or customizable | Deferred | DL §16 Later; DL §26 Later; PL scenario 57 |
-| M4-16 | Later: bot animations by the kind of work it does, beyond looking around | Deferred | DL §16 Later |
+| M4-15 | Bot look concepts: alternatives, fixed or customizable | In progress | DL §16 Later; planned since D13-19 (owner customizes the bot); `sketches/bot/` (running), OPEN_FOR_EREN 17 for the amount |
+| M4-16 | Later: bot animations by the kind of work it does, beyond looking around | In progress | DL §16 Later; planned as D13-40 (body animations and activities); `sketches/bot/` (running) |
 | M4-17 | Q: one screen in the artifact or two side by side? | Answered | DL §16/§17 (wide screens show states side by side) |
 | M4-18 | Notes should be dynamic on objects, not one page, to understand his questions and criticism better | Built | DL §16; CONTRACT pins (data-pin) |
 | M4-19 | Start the full design system when it is time; do not forget the app's strong point | Decided | DL §16 Later → §20 "start the visual language now" |
@@ -352,7 +353,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | id | item | status | trace |
 |---|---|---|---|
 | D3-01 | None of the four is complete | Decided | DL §23 |
-| D3-02 | Order: Su, then Kil, then Mürekkep, then Keçe | Decided | DL §23 |
+| D3-02 | Order: Su, then Kil, then Mürekkep, then Keçe | Superseded | DL §23; superseded 11-29: the ranking gave way to one version from Kil (D13-05, D13-07, DL §32) |
 | D3-03 | Keçe: everything is texture and mud color, too dense, same texture everywhere | Rejected | DL §23 (dropped) |
 | D3-04 | Keçe: a flag on every thing makes the flag meaningless | Rejected | DL §23 |
 | D3-05 | Keçe: line/highlight system is buggy | Rejected | DL §23 |
@@ -364,9 +365,9 @@ Questions already put to him and unanswered, or decisions that are his.
 | D3-11 | Mürekkep's stage fits his head slightly better than Su's | Decided | DL §23 parenthesis |
 | D3-12 | Su moves ahead: understands minimalism and background-as-material best; closest to his first feeling | Decided | DL §23 |
 | D3-13 | Su is cleanest, most minimal, most calming; chat question menu is the best | Decided | DL §23 |
-| D3-14 | Su is too colorless and monotone, in color and in features | In progress | DL §23 "Fix"; D5 Minimal; no Su v2 built |
-| D3-15 | Su is too thin, too simple; "we do not want it this simple" | In progress | DL §23 "Fix" |
-| D3-16 | Su's half-fake glass buttons are disliked (maybe because of the web replica) | In progress | DL §23 "Fix"; web limits noted by Eren himself |
+| D3-14 | Su is too colorless and monotone, in color and in features | Superseded | DL §23 "Fix"; Su is not a separate version after D13-05 (DL §32); colour question answered by the palette D15-03 (Erik ve kayısı, DL §34), built in CP5 (core_pass5.md "the skin") |
+| D3-15 | Su is too thin, too simple; "we do not want it this simple" | Superseded | DL §23 "Fix"; Su is not a separate version after D13-05; "substance, not hair-thin" lives on in EYE and D13-08 |
+| D3-16 | Su's half-fake glass buttons are disliked (maybe because of the web replica) | Superseded | DL §23 "Fix"; Su dropped (D13-05); buttons now Kil's cream clay parts (D13-33; core_pass5.md "Buttons") |
 | D3-17 | Su's grouping is closest to our structure | Decided | DL §23 |
 | D3-18 | Su's short line at the start (the band) was nicer at first look | Decided | DL §23; SWM band kept (E) |
 | D3-19 | Kil: palette, liveliness and feeling make him happiest | Decided | DL §23 |
@@ -385,7 +386,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | D3-32 | Texture mainly in the background as a GPU/optimized shader; modern iPhones; optimization is not a worry | Decided | DL §23 Rule; DL §7 |
 | D3-33 | Not everything the same texture; higher resolution; textures must not shout | Decided | DL §23 Rule |
 | D3-34 | Su, Mürekkep and Kil all pleased him on the stage; Su is too calm for what he has in mind | Decided | DL §23 |
-| D3-35 | Su and Kil are the two to keep; the other two are eliminated | Decided | DL §23 |
+| D3-35 | Su and Kil are the two to keep; the other two are eliminated | Superseded | DL §23; superseded 11-29: Su is no longer a separate version, Kil is the base, Sıcak blended in (D13-05, D13-07, D13-22, DL §32) |
 | D3-36 | Kil's grouping opens everything piece by piece and Su's fits better | Decided | DL §23 (same as D3-17/-23) |
 
 ### D4 two directions and spread work
@@ -394,8 +395,8 @@ Questions already put to him and unanswered, or decisions that are his.
 |---|---|---|---|
 | D4-01 | Su direction = the calm direction | Decided | DL §24 "Sakin" |
 | D4-02 | Kil direction = more cheerful, can mix with Tolan | Decided | DL §24 "Neşeli" |
-| D4-03 | Tolan is not a firm direction; second or third prototype | Decided | DL §24 |
-| D4-04 | He will narrow the directions himself, then ask friends which they would pick | Open | DL §24; DL §26 Context — his decision, no date |
+| D4-03 | Tolan is not a firm direction; second or third prototype | Superseded | DL §24; absorbed by the Sıcak blend (D13-22, DL §32); the warm pastel language stays (D3-31) |
+| D4-04 | He will narrow the directions himself, then ask friends which they would pick | Decided | DL §24; answered 11-29: he narrowed by elimination himself, one version from Kil (D13-02, D13-05, DL §32). Asking friends is not scheduled |
 | D4-05 | Spread work C (hours) is confusing; but "how long did you work" can be a tool; or steps; lead picks, the AI agent chooses the fitting one per task | Decided | DL §24; SWM (hours as measure inside menu; bot decides) |
 | D4-06 | E (Şerit) the same: goes to his own example | Decided | SWM table (band kept as picture of the plan) |
 | D4-07 | We will not be minimal by having few features but by merging all of them | Decided | DL §24; DL §1 |
@@ -410,13 +411,13 @@ Questions already put to him and unanswered, or decisions that are his.
 
 | id | item | status | trace |
 |---|---|---|---|
-| D5-01 | Wants a direction where texture is just a simple single-color gradient | Decided | DL §25 "Minimal" |
-| D5-02 | Very high-resolution gradient texture, colors, lights, glints, like the water in the first example image | Decided | DL §25 |
-| D5-03 | Light that reacts to speech and sound, not just drifting | Decided | DL §25 |
-| D5-04 | Merge that light, grain, color with the minimalism of today's system, which he finds beautiful | Decided | DL §25 |
-| D5-05 | Maybe keep all three: monochrome minimal, calm (Su), Kil | Open | DL §25 "Possible outcome" |
+| D5-01 | Wants a direction where texture is just a simple single-color gradient | Rejected | DL §25 "Minimal"; Eren rejected it: "Minimal out: too plain, no soul" (D13-03, DL §32) |
+| D5-02 | Very high-resolution gradient texture, colors, lights, glints, like the water in the first example image | Superseded | DL §25; the Minimal direction is out (D13-03); the wish (fine gradient, light, glints like water) lives on as the sea-floor light (D15-07, DL §34), built in CP5 (core_pass5.md "Background") |
+| D5-03 | Light that reacts to speech and sound, not just drifting | Built | DL §25; kept although Minimal is out: core pass 3 engine takes `listen` and `level` (core_pass3.md); CP5 "Listening lifts the swell a little" (core_pass5.md) |
+| D5-04 | Merge that light, grain, color with the minimalism of today's system, which he finds beautiful | Rejected | DL §25; Minimal is out (D13-03, DL §32); today's minimal grammar survives as "minimal by merging" (D4-07, DL §1) |
+| D5-05 | Maybe keep all three: monochrome minimal, calm (Su), Kil | Superseded | DL §25 "Possible outcome"; answered by D13-05: not three looks, ONE version (DL §32) |
 | D5-06 | Any of them can be cancelled | Decided | DL §25 |
-| D5-07 | "ikisi videolar artık gelecek sürümde": unclear mis-heard clause (possibly: the other two come in a later version) | LOST | Not interpreted anywhere; DL §25 only says 'three looks kept' |
+| D5-07 | "ikisi videolar artık gelecek sürümde": unclear mis-heard clause (possibly: the other two come in a later version) | Open | DL §27 "Open: one clause could not be read"; OPEN_FOR_EREN 11; to ask once (lead's turn, not yet asked) |
 | D5-08 | Let us do general evaluations (take stock) | Open | DL §26 Open (technical side, honest check); no evaluation written |
 | D5-09 | He goes to sleep soon; wants the system to keep working overnight | Decided | DL §25 |
 | D5-10 | Overnight work only if budget is not badly hurt; lead judges and proposes, controlled | Decided | DL §25; WS Budget |
@@ -427,25 +428,87 @@ Questions already put to him and unanswered, or decisions that are his.
 | id | item | status | trace |
 |---|---|---|---|
 | D6-01 | Eight agents feels too many (past experience); frightening number | Decided | DL §26 |
-| D6-02 | Keep eight only as an upper limit | Decided | DL §26; WS Budget |
+| D6-02 | Keep eight only as an upper limit | Superseded | DL §26; replaced by D7: at most four Opus at once, five a hard ceiling (DL §28; WS Budget rules; CLAUDE.md) |
 | D6-03 | May optimize the work environment/repo as needed | Decided | DL §26 |
 | D6-04 | Strengthen orchestration: which models, instructions, agents; be the best orchestrator so the lower work runs better tonight | Built | DL §26; WS Playbook; .claude/agents (thinker, critic, maker, auditor) |
 | D6-05 | Suggested directions are good but many things may be missed; let an agent check each of his prompts | Built | DL §26; this ledger |
 | D6-06 | Itemize prompts first, then see whether each item was kept for later, rejected, noted, assigned, used | Built | DL §26; this ledger |
-| D6-07 | Chat menu and bot designs; bot tied to the theme; can it be customized? To be touched later | Deferred | DL §26 Later; DL §16 Later; PL sc. 57 |
+| D6-07 | Chat menu and bot designs; bot tied to the theme; can it be customized? To be touched later | In progress | DL §26 Later; planned since D13-19 and D13-40; bot study `sketches/bot/` (running 11-29), widened by D21-06 (dressing) |
 | D6-09 | Native Apple first; if it ever goes to everyone, AI budget/backend would be easy because of how we build | Decided | DL §26 Context; DL §1 Personal first |
 | D6-10 | First he wants an app he uses himself; then friends and girlfriend; then maybe continue, which is a separate job | Decided | DL §26 Context; DL §1 |
 | D6-11 | It is his first app that uses an AI API | Decided | DL §26 Context |
-| D6-12 | Q: when do we talk about the technical side? Right now it is all design | Open | DL §26 Open — technical side |
+| D6-12 | Q: when do we talk about the technical side? Right now it is all design | Decided | DL §26 Open; answered by D7 (DL §28): free speech-to-text first, Haiku capture test (docs/research/speech_to_text.md, capture_test/); the lead decides, no technical question to him |
 | D6-13 | Q: are we on the right path; did we skip things; on purpose or forgotten? | Open | DL §26 Open — honest check, not yet written |
-| D6-14 | Q: does "do not commit" restrict the lead? never discussed | Open | DL §26 Open — commits and PRs |
-| D6-15 | In his other repos Claude commits with a standard convention; Claude and he as co-author; Claude follows PRs; big steps as PRs | Open | DL §26 (convention and PRs recorded). Co-author wish recorded nowhere |
-| D6-16 | Q: bigger steps vs many small commits/PRs: which fits us? | Open | DL §26 |
+| D6-14 | Q: does "do not commit" restrict the lead? never discussed | Answered | DL §26 Open; answered by D7 and CLAUDE.md "Commits": the lead commits, PRs at big steps (DL §28) |
+| D6-15 | In his other repos Claude commits with a standard convention; Claude and he as co-author; Claude follows PRs; big steps as PRs | Decided | DL §26; DL §28: PRs at big steps, no version numbers, both names; CLAUDE.md "Commits". Residual: the session trailer names Claude only (OPEN_FOR_EREN 2) |
+| D6-16 | Q: bigger steps vs many small commits/PRs: which fits us? | Decided | DL §26 Open; answered by D7 (DL §28): PRs at big steps, no version numbers, the PR list is the history |
 | D6-17 | Q: will a time I set myself show in the "shape of the day" line? where must I be | In progress | DAY_SHAPE proposal question; DL §26 Open timed things |
 | D6-18 | First-brief idea: fixed things (school) faint behind, own additions in front; he had rejected it for confusion, but logic may work | In progress | DL §26; DAY_SHAPE (self-chosen blocks differ from classes) |
 | D6-19 | "When am I busy" — the grey things; a routine vs a task to watch: how to tell? | Open | DL §26 Open timed things; DAY_SHAPE (partial) |
 | D6-20 | "Spora gideceğim" is a thing I do, so it should stay in the to-do list | In progress | DAY_SHAPE (self-chosen block lives in the flow); not confirmed by Eren |
 | D6-21 | Start an evaluation query on that whole question | In progress | DAY_SHAPE proposal exists; DL §26 says 'its own question' |
+
+### D7 before sleep: technical side, commits, directions, budget (2026-11-28)
+
+Archive: `docs/eren/2026-11-28_dictation_7_before_sleep.md`. DL §28. Added 11-29 by the bookkeeping pass (no rows existed before).
+
+| id | item | status | trace |
+|---|---|---|---|
+| D7-01 | Can the lead run a first test in its own environment on his Claude membership, without writing into the repo? | Decided | DL §28 "a first technical step on cheap models"; `docs/research/capture_test/` |
+| D7-02 | A small model like Haiku is plenty for that and cheap | Built | DL §28; `docs/research/capture_test/results_haiku.md` (21/24 pass, nothing lost; STATE "Done tonight") |
+| D7-03 | He has an unused USD 200 API credit (Ultra plan); may have claimed it, only has no key; can claim it when needed | Noted | DL §28 "unused 200 USD credit for later"; nothing spent |
+| D7-04 | First try the free versions, for his own use | Decided | DL §28 "speech-to-text starts with free options" |
+| D7-05 | Does not know Whisper-class models, local vs cloud; paying for cloud is a cost; the phone's own built-in dictation, if Apple opens its kits, may do | Decided | DL §28; `docs/research/speech_to_text.md`; no real test yet (needs OPEN_FOR_EREN 10, ten recorded sentences) |
+| D7-06 | He is not technical and does not want to confuse the lead with opinions; the lead is smarter there; he steers taste | Decided | DL §14 and §28 ("the lead decides the technical route"); POOL topic 20 |
+| D7-07 | Are the Karpathy skills installed? Think and assess before doing; install if missing | Decided | DL §28 "Allowed", nothing installed; CLAUDE.md "Engineering habits" carries the content |
+| D7-08 | Open pull requests at big steps | Decided | DL §28; CLAUDE.md. Blocked: no `main` branch (OPEN_FOR_EREN 1) |
+| D7-09 | No version numbers yet; a number makes him anxious ("0. infinity"); the PR list is the version list | Decided | DL §28; CLAUDE.md "no version numbers" |
+| D7-10 | When opening PRs look at examples; both names (Claude and he); say openly he directs and the lead works; his direction visible on his account | Decided | DL §28; CLAUDE.md "Commits credit both". Residual: this session's trailer names Claude only (OPEN_FOR_EREN 2) |
+| D7-11 | How will it integrate with the calendar? Does the app have a calendar side? He doubts it, especially for fixed routines | Open | DL §28 "Open"; OPEN_FOR_EREN 9; DAY_SHAPE; POOL topic 9 |
+| D7-12 | Not every message is dictation: long unbroken text is dictated, paragraphs are typed | Decided | DL §28 "Corrected"; CLAUDE.md "Long unbroken messages" |
+| D7-13 | Review the whole process so far (good and bad), automate and harden the system so problems do not recur and it works smarter | Built | DL §28 "Asked"; `docs/work_system.md` Retrospective, Round protocol, Budget rules; DL §31 work system v2 |
+| D7-14 | His four directions: (1) minimal, near-monochrome; (2) a bit happy, Tolan colours, a little texture, closest to the original brief; (3) Sakin; (4) Kil. Expects Kil and the happy one to merge, maybe Sakin and Minimal too | Superseded | DL §28 "Directions"; replaced by "one version, from Kil" (D13-05, DL §32) |
+| D7-15 | Lead's task: make the system the best; solve problems; learn from mistakes; keep doing the tasks within it | Built | `docs/work_system.md` v2 (DL §31); DL §30 |
+| D7-16 | Many agents are fine on cheap models; on Opus never eight at once; at most four, maybe five; these are upper limits | Decided | DL §28 "Decided: budget"; WS Budget rules; CLAUDE.md |
+| D7-17 | The lead must make sure the budget is not uncontrolled | Built | WS "Budget rules", "Budget review 11-29"; `docs/runs.csv` |
+| D7-18 | If an automatic reminder is set up, and the system improves, use the time until morning | Noted | STATE "Trigger ... has fired"; DL §31 |
+| D7-19 | Trust: "Fable 5.2 is the smartest of the series, you can handle it"; good luck | Noted | no action asked |
+| D7-20 | Mis-hearings: "Tonal" = Tolan, "upuzun kesintisiz", "üst sanır" = upper limit | Built | note at the end of the archive |
+
+### D8 compacting the context, who does what, texture scale (2026-11-28)
+
+Archive: `docs/eren/2026-11-28_dictation_8_compaction_models_texture.md`. DL §29.
+
+| id | item | status | trace |
+|---|---|---|---|
+| D8-01 | The lead's context is too full (about 60%): get everything in order so he can clear it soon; he does not want to leave the night like this | Decided | DL §29; `docs/STATE.md` (kept current, re-written for each compaction) |
+| D8-02 | Orchestration works; as the lead orchestrates more, context will last; he will compact at a convenient moment | Decided | DL §29 |
+| D8-03 | He still trusts Fable to design and make some things: artistic work, a beautiful element; mostly Opus does it, Fable plans; sometimes Fable directly | Decided | DL §29 "the lead may still make things itself"; WS "Who does what" |
+| D8-04 | One model plans, another does, can be costly; choose per task | Decided | DL §29 "Principle: quality first" |
+| D8-05 | He looked at pofu's plan-then-execute system, researched it, did not like it much | Noted | DL §29 "Note" |
+| D8-06 | Quality first; a result that must be redone is the real cost | Decided | DL §29; WS; CLAUDE.md |
+| D8-07 | Handing work between models can raise cost and lower quality, or keep quality, cheaper and faster; decide per task | Decided | DL §29; WS "Briefs by model" |
+| D8-08 | Brief each model its own way: Opus and Fable goal-driven; Sonnet and Haiku need precise tasks | Decided | DL §29; WS §4; `.claude/agents/` |
+| D8-09 | No agents below agents; only the lead orchestrates and decides who does what, including itself | Decided | DL §29; WS |
+| D8-10 | He liked the example outputs | Noted | DL §29 |
+| D8-11 | Texture resolution still too high: zoom out a lot, everything smaller; closer looks fake, farther looks real; cheap in code | Decided | DL §29; EYE; confirmed D13-11 ("right resolution in Sakin and Kil"); CP5 background scale 0.95 |
+| D8-12 | Look at the first example he showed to see what he means | Decided | DL §29 "see the first reference"; D15-05 reference |
+| D8-13 | He will compact at a good moment and check before sleep | Noted | STATE.md |
+
+### D9 QA sweep, iteration, "design the system yourself" (2026-11-28)
+
+Archive: `docs/eren/2026-11-28_dictation_9_qa_and_system.md`. DL §30.
+
+| id | item | status | trace |
+|---|---|---|---|
+| D9-01 | Start a cheap agent to find every skeleton error: inconsistencies, menu errors, animation problems, history not scrolling, resolution, home vs waiting tab taps and scroll differing, texture present in some places only | Built | DL §30; `sketches/iskelet/QA.md`; fixed in core pass 1 (reports/core_pass1.md) |
+| D9-02 | Use harsh independent critics and a maker in big iterations, a few rounds before he looks; need not be tonight | Decided | DL §30 "Method"; `sketches/iskelet/reports/critique_core.md`; WS "unattended loop" (§5) |
+| D9-03 | Did the lead design its work system? That is what matters | Built | `docs/work_system.md` v2; DL §31 |
+| D9-04 | With which model to talk how, when to give to whom, optimize budgets, tasks, contexts, time; design every detail yourself | Built | WS §4 Briefs by model, §8 Cost, Budget rules |
+| D9-05 | The lead need not obey his words: use own intelligence, research, data; build and improve its own prompt orchestration | Decided | DL §30 "Asked, firmly" |
+| D9-06 | He told the lead many times to improve the system; why no feedback about it? | Answered | morning report in chat 11-29 (STATE); `docs/work_system.md` v2. The report exists only in chat |
+| D9-07 | The point is to strengthen agents, not restrict them | Decided | DL §30; WS "strengthen, do not restrict" |
+| D9-08 | He had not yet said anything about compaction; "you said all is ready, pardon"; he will send this and compact | Noted | STATE.md |
 
 ### D10 scroll and Opus count (2026-11-28 night)
 
@@ -454,7 +517,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | D10-01 | Correction: stage messages do scroll in the skeleton | Noted | archive D10 |
 | D10-02 | Scrolling earlier messages must push the bot down, as in the previous prototype | Built | reports/core_pass1.md item 1; SPEC.md |
 | D10-03 | Most of the opened view must be the scroll area, not a small strip | Built | reports/core_pass1.md (672 px area) |
-| D10-04 | Not sure running Opus for this many design directions at once is sensible; fine for now; talk later | Open | OPEN_FOR_EREN 12; WS "Parallel variants" |
+| D10-04 | Not sure running Opus for this many design directions at once is sensible; fine for now; talk later | Decided | OPEN_FOR_EREN 12; answered by D11-05 (DL §31; WS "Parallel variants"): same-job Opus variants in parallel are not sensible; four Opus at most (DL §28) |
 | D10-05 | Q: should I look at the agent that returned before sleeping? | Answered | chat reply that night |
 
 ### D11 skeleton first (2026-11-28 night)
@@ -462,7 +525,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | id | item | status | trace |
 |---|---|---|---|
 | D11-01 | From now on work on the main skeleton | Decided | DL §31; ROUND3.md |
-| D11-02 | Themes are good as material; tomorrow he talks over all of them to find liked and disliked sides, not to use all | Open | DL §31; whiteboard row T; waits for Eren |
+| D11-02 | Themes are good as material; tomorrow he talks over all of them to find liked and disliked sides, not to use all | Answered | DL §31; done in D13 (first review of the themes, 11-29 morning; DL §32) |
 | D11-03 | General, style-independent work: planned things, improvements, possibilities; keep prototyping | In progress | ROUND3.md; SYSTEMS.md |
 | D11-04 | Every design will sit on the skeleton | Decided | DL §31; THEME_API.md legacy path |
 | D11-05 | Many Opus doing the same thing differently at once is not sensible; no need to stop the running ones; next rounds more sensibly | Decided | WS "Parallel variants"; DL §31 |
@@ -496,36 +559,36 @@ RP = `sketches/iskelet/ROUND4.md` (numbers are its list items; A/B/C/D its track
 | D13-07 | Kil is his favourite: best texture resolution, sweetest bot, most pleasant; its background shape is not good | Decided | DL §32; RP 17 |
 | D13-08 | Sakin: the main touched elements are not done well (general problem) | In progress | tracks A, B |
 | D13-09 | Works with shares look like stacked notifications; back layers look bright / on top; feels buggy | In progress | RP 4; track A |
-| D13-10 | Stage history: rows the bot produced sit too tight | In progress | RP 3; track A |
+| D13-10 | Stage history: rows the bot produced sit too tight | Built | RP 3; core_pass4.md item 3 (6 px between history rows, 40 px height). His check pending |
 | D13-11 | Sakin and Kil have the right texture resolution | Decided | EYE; track C |
 | D13-12 | Sıcak's window means little | Decided | DL §32 |
-| D13-13 | Blend Kil with Sıcak and more natural tones; not sure Kil should stay fully clay; other material directions in palette and texture | In progress | track C |
-| D13-14 | Doubts about Sakin being green | Noted | DL §32 |
+| D13-13 | Blend Kil with Sıcak and more natural tones; not sure Kil should stay fully clay; other material directions in palette and texture | Decided | track C; palette settled by D15-03 (Erik ve kayısı, DL §34), built in CP5 skin (core_pass5.md). Texture "a bit different from clay" stays open as D15-02 |
+| D13-14 | Doubts about Sakin being green | Superseded | DL §32; moot: Sakin is not a separate version (D13-05), palette picked by D15-03 |
 | D13-15 | Sakin's background understands his original idea best: alive, beautiful, darkening gently downward; bottom must feel natural | Decided | EYE; track C |
-| D13-16 | Far fewer lines/caustics; not scratched everywhere; resolution is good | Decided | EYE; track C |
+| D13-16 | Far fewer lines/caustics; not scratched everywhere; resolution is good | Superseded | EYE; track C; corrected by D15-06 ("no lines at all, only light"; DL §34); built in CP5 as sea-floor light (core_pass5.md) |
 | D13-17 | Problems with groups ("folders") opening from beneath; stacked structures | In progress | RP 5, 6; tracks A, B |
-| D13-18 | The menu of an opened thing must be more readable (all skins) | In progress | RP 7; track A |
+| D13-18 | The menu of an opened thing must be more readable (all skins) | Built | RP 7; core_pass4.md item 6 (pop menu one bubble, readable); CP5 "pop menu above the fold". His check pending |
 | D13-19 | Owner customizes the bot; base all on Kil's bot; palette selectable; texture system may stay fixed | Planned | RP Bot; track D; OPEN 17 |
 | D13-20 | Focus on Kil now, but improve the skeleton so everything later improves | Decided | DL §32; RP |
 | D13-21 | Kil: day line does not read as a line; it did in Sıcak and the original | In progress | RP 15; track C |
 | D13-22 | Kil and Sıcak: take the best of both | In progress | track C |
-| D13-23 | Colour code: everything is a clay ball; try other shapes (star, icon-like) | In progress | RP 13; track C |
-| D13-24 | Title sizes differ without reason; needs clear separation for reading | In progress | RP 8; track A |
-| D13-25 | Chevrons on the right are misaligned | In progress | RP 9; track A |
-| D13-26 | Group opening snaps because the left rail snaps; must be one smooth whole | In progress | RP 5; track A |
-| D13-27 | Dislikes the left rail entirely | Decided | RP 5; tracks A, B |
+| D13-23 | Colour code: everything is a clay ball; try other shapes (star, icon-like) | Decided | RP 13; settled by D15-10 (Yıldız family) and D17-12 (Rafine; DL §34, §36); built in CP5 (core_pass5.md "Marks") |
+| D13-24 | Title sizes differ without reason; needs clear separation for reading | Built | RP 8; core_pass4.md item 7 (two row sizes); CP5 16 / 13.5 px verified. His check pending |
+| D13-25 | Chevrons on the right are misaligned | Built | RP 9; core_pass4.md item 8 (chevrons aligned); since then no chevrons at all (D17-11; core_pass5.md "no chevrons"). His check pending |
+| D13-26 | Group opening snaps because the left rail snaps; must be one smooth whole | Built | RP 5; core_pass4.md item 5 (one spring for body, children and chevron); CP5 morphs on the same elements (core_pass5.md Stage 2). His check pending |
+| D13-27 | Dislikes the left rail entirely | Built | RP 5; core_pass4.md item 5 (rail gone); CP5 "no rail". Decided in DL §32 |
 | D13-28 | Such structures: prototype form variants first, plainly; then animate | In progress | track B |
 | D13-29 | Kil feels a bit colourless and monotone | In progress | RP 12; track C |
 | D13-30 | Typography: at most two sizes / two fonts; keep under control | In progress | RP 8; track A; EYE |
-| D13-31 | Header text shifts with load; must always sit as in the light state | In progress | RP 1; track A |
+| D13-31 | Header text shifts with load; must always sit as in the light state | Built | RP 1; core_pass4.md item 1 (header y equal on light and full); re-verified in CP5 (core_pass5.md "header at the same y"). His check pending |
 | D13-32 | Research textures; work as directions of ONE version (background texture, motion, light), not separate prototypes | In progress | track C; DL §32 |
 | D13-33 | Likes Kil's buttons; dislikes its underline highlight | In progress | RP 14; track C |
 | D13-34 | Open/close animations to be refined later | Planned | track A (structure), later rounds |
 | D13-35 | Scrolling down feels monotone, anxious, endless; cannot predict; too tight (all skins) | In progress | RP 10; track B |
-| D13-36 | Sıcak's tones lift more; likes Kil's purple | In progress | RP 12; track C |
+| D13-36 | Sıcak's tones lift more; likes Kil's purple | Decided | RP 12; track C; warm lift settled by D15-03 (DL §34), built in CP5. Whether Kil's purple stays inside Erik ve kayısı is still unasked (POOL question 10) |
 | D13-37 | Opening the bot must not go to another page; it comes forward over the blurred home; the app keeps its form (important) | In progress | RP 2; track A; EYE |
-| D13-38 | Kil: deadlines do not strike the eye | In progress | RP 16; tracks B, C |
-| D13-39 | Bot sometimes stutters while moving; travel in edge cases | In progress | RP 11; track A |
+| D13-38 | Kil: deadlines do not strike the eye | Built | RP 16; answered in form by the Takvim yaprağı (D15-19, DL §34); built in CP5 (leaf on every dated thing, Sıra strip; core_pass5.md Stage 1, 4). His check pending |
+| D13-39 | Bot sometimes stutters while moving; travel in edge cases | Built | RP 11; core_pass4.md item 9 (travel jumps fixed); CP5 "travel: clean". Real-device frame drops unmeasured (GAPS gap 9). His check pending |
 | D13-40 | Bot body animations and activities (thinking, reacting, glad, laptop, coffee; funny), designed on the skeleton first, under control | Planned | RP Bot; track D |
 | D13-41 | Likes the keyboard + microphone structure | Decided | EYE |
 | D13-42 | Ask him guiding, specific questions in reviews | Decided | EYE Presentation; WS |
@@ -541,11 +604,11 @@ FS = `sketches/forms/` (letters are its forms). OBJ = `sketches/objects/` (round
 | D14-01 | Take the strongest concept of each form, as always | Decided | DL §33 |
 | D14-02 | A Raf: does not fit; everything feels endless downward | Decided | DL §33 |
 | D14-03 | B Gün ekseni: pointless; scrolling down to see a deadline is absurd. Deadlines must be visible early | Decided | DL §33; EYE |
-| D14-04 | C: loves how Ev is foldered and how a thing (Literatür özeti) can be shown small in square pieces; "indexing". Not everywhere: things can be wide or small | In progress | DL §33; OBJ groups |
+| D14-04 | C: loves how Ev is foldered and how a thing (Literatür özeti) can be shown small in square pieces; "indexing". Not everywhere: things can be wide or small | Decided | DL §33; settled by D18-02 (rules 1 and 4: squares when the name fits, rows when not; DL §37); built in CP5 (core_pass5.md Stage 2) |
 | D14-05 | D İki kat: not liked; it reused the chat's three-part bubble language in the wrong place | Decided | DL §33; EYE |
 | D14-06 | E Ufuk: logic is good and would work, but the drawing means nothing yet (vertical ticks on a line; cheap, choppy, no weight). Needs "spice" | In progress | OBJ deadlines |
 | D14-07 | Prototype many different versions per object, quickly; start with the deadlines object | In progress | OBJ deadlines; DL §33 |
-| D14-08 | Likes E's graphic version of the term project and also F's line version; unsure; think conceptually: what does the user need, what does the app give, which problem needs solving | In progress | OBJ work; brief's frame |
+| D14-08 | Likes E's graphic version of the term project and also F's line version; unsure; think conceptually: what does the user need, what does the app give, which problem needs solving | Decided | OBJ work; settled by D16-22 and D16-27 (W1 week graph, W8 line; DL §35); built in CP5 as the share in front opening to the week graph (core_pass5.md Stage 3). His check pending |
 | D14-09 | Under Ev, E's joined rows are not bad but plain; prefers a box with a header as in C, without breaking vertical and horizontal lines; F boxes Ev and Teslimler well; F has strengths to take | In progress | OBJ groups |
 | D14-10 | G: folders Ev sensibly but goes too far down; the counters row is not expressive | Decided | DL §33 |
 | D14-11 | Widgets (later): the horizon with deadlines, a project's progress, counters, small or priority things. A widget evaluation at some point | Deferred | DL §33 Later; idea pool |
@@ -574,14 +637,14 @@ MS = `sketches/material/`. M2 = `sketches/material2/` (round 2). LS = `sketches/
 | D15-08 | How to make such a shader, optimized and beautiful: research on the internet, look at existing examples | In progress | LS (research in Notlar) |
 | D15-09 | Katmanlar feels empty; Halka very bad, meaningless thick moving lines; Su ışığı's crossing lines disturb; Akşam göğü least bad | Decided | DL §34; EYE |
 | D15-10 | Marks: Yıldız family, definitely; Çakıl cannot be told apart; Mühür unreadable and all round | Decided | DL §34 |
-| D15-11 | Worry: the owner must learn what each shape means; maybe keep C (icons) or try it larger | In progress | M2 marks (b), (c) |
+| D15-11 | Worry: the owner must learn what each shape means; maybe keep C (icons) or try it larger | Superseded | M2 marks; answered by D17-13 (area name written beside the shape; DL §36); built in CP5 (core_pass5.md "Areas") |
 | D15-12 | Three marks side by side on a closed group: side by side or another arrangement? Left to the lead | In progress | M2 marks (e) |
-| D15-13 | "Today's share closed" half-filled mark: means little, the empty half looks dead; try something else | In progress | M2 marks (d) |
-| D15-14 | Highlight: he had liked the underline system too; iterate in several directions | In progress | M2 highlight |
-| D15-15 | Highlight: hates Halka; likes A, B, C; C's "important part lights up" is good but glows bleed and blocks are not distinct; B loved before but too much for a calm UI; A colourless; try soft ground plus light | In progress | M2 highlight |
+| D15-13 | "Today's share closed" half-filled mark: means little, the empty half looks dead; try something else | Superseded | M2 marks (d); replaced by D17-14 (the cream tick bead; DL §36); built in CP5 (core_pass5.md "Marks") |
+| D15-14 | Highlight: he had liked the underline system too; iterate in several directions | Superseded | M2 highlight; replaced by D17-05 and D17-06 (drawn underline disliked, any underline sits too close; DL §36) |
+| D15-15 | Highlight: hates Halka; likes A, B, C; C's "important part lights up" is good but glows bleed and blocks are not distinct; B loved before but too much for a calm UI; A colourless; try soft ground plus light | Superseded | M2 highlight; replaced by D17-07 and D17-08 (DL §36); CP5 builds option A "Aydınlık zemin"; his round 3 answer (A/B/E) still waits (DL §38) |
 | D15-16 | Day line: D thick and ugly; B endless, empty lengths, too tall; A good and minimal but could explain more | In progress | M2 day line |
-| D15-17 | Day line: liked the earlier version that drops entries downward on tap (a vertical line) | In progress | M2 day line |
-| D15-18 | Day line C: pretty but meaningless (sunset? sun's path? noon on top?); usable only with a meaning | In progress | M2 day line |
+| D15-17 | Day line: liked the earlier version that drops entries downward on tap (a vertical line) | Superseded | M2 day line; carried by D17-11 (tap turns the line into a vertical schedule; DL §36); not yet in the skeleton (core pass 6 part A running) |
+| D15-18 | Day line C: pretty but meaningless (sunset? sun's path? noon on top?); usable only with a meaning | Rejected | M2 day line; sun path out: "unnecessary" (D17-09, noted in WS) |
 | D15-19 | Deadline: Bitiş direği looked like a CSS bug; Takvim yaprağı: loved, solves everything; Gün boncukları force learning; edge glow disliked anywhere ("AI-made, soulless") | Decided | DL §34; EYE |
 | D15-20 | Q: review the object studies in the next dictation separately, or all together? | Answered | chat 11-29: separately is fine |
 
@@ -599,17 +662,17 @@ DS = deadlines study (`sketches/objects/deadlines/`), WG = group/work study (`sk
 | D16-06 | Taşlar, Nehir: linear order is a good idea; stones/river meaningless; needless empty space; fullness balance wrong | Decided | DL §35 |
 | D16-07 | Cümle: works, but giving the UI answer as plain text betrays the app's idea | Decided | DL §35; EYE |
 | D16-08 | Aralık: stacks too much vertically; tiring to digest; day-by-day division is better | Decided | DL §35 |
-| D16-09 | Takvim: liked, but unclear what is where; try one horizontal block instead of two rows; looks pointless when empty | In progress | DS R2 |
+| D16-09 | Takvim: liked, but unclear what is where; try one horizontal block instead of two rows; looks pointless when empty | Superseded | DS R2; replaced by D18-12: Takvim şeridi rejected (DL §37) |
 | D16-10 | Yay: takes much space; an arc for a week is illogical (maybe for a single day) | Decided | DL §35 |
 | D16-11 | Mercek: his personal pick, most sensible, short and simple, but soulless; needs soul, light, transitions | In progress | DS R2 |
-| D16-12 | Deste: liked a lot, but not vertical; reconsider; Deste and Mercek could be widgets | In progress | DS R2; DL §33 Later (widgets) |
+| D16-12 | Deste: liked a lot, but not vertical; reconsider; Deste and Mercek could be widgets | Superseded | DS R2; replaced by D18-12: Deste "hard to read, bad" (DL §37); only Mercek stays a widget candidate (D18-13) |
 | D16-13 | Şafak: light idea nice, but lights are cut off and mean nothing | Decided | DL §35 |
 | D16-14 | His own idea: a horizontal, widget-like strip you slide with a finger (like the timer picker in the Dynamic Island); as you slide, the light shifts with the day, the thing and its values change; dynamic, interactive | In progress | DS R2 (lead: mechanism hint only, not a look to copy) |
 | D16-15 | Blocks are getting soulless (maybe because greybox); some parts should be spicier, some calmer: balances of excitement/calm, colour, fullness/emptiness, sizes, vertical/horizontal lines; the lead is to weigh all of it | In progress | EYE; R2 briefs |
 | D16-16 | Group, closed: nearly all the same; miniature preview feels wrong; just open on tap | Decided | DL §35 |
 | D16-17 | Group: G1, G2, G3 are very good; G2's vertical rows not loved but expandable; G3's mix is good but its alignment rule is not; run a round to blend the strongest | In progress | WG R2 |
 | D16-18 | Square tiles: how many can sit side by side? Text is unbalanced (one word low, a long name wraps, a sub-line in a small font); size and alignment inconsistent | In progress | WG R2 |
-| D16-19 | Wants to see G4's and G7's motion; cannot judge without animation; several squares for several things can work | In progress | WG R2 |
+| D16-19 | Wants to see G4's and G7's motion; cannot judge without animation; several squares for several things can work | Decided | WG R2; settled by D18-02 (he saw the motion and picked rules 1 and 4; DL §37); built in CP5 (core_pass5.md Stage 2) |
 | D16-20 | G5 Sekme: nice but against our style. G6 (reach the top item without opening): not needed, adds fatigue; this is where we go minimal | Decided | DL §35; EYE |
 | D16-21 | Box over outline (G8), but wants to see it in the real UI; trusts the lead's choice | In progress | WG R2; later in skin |
 | D16-22 | Work: W1 week graph explains day by day what to do until when; the share row with tick is well arranged | Decided | DL §35 |

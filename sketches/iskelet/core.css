@@ -68,15 +68,15 @@
 
 /* ---------- home flow ---------- */
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
-.o-top{flex:none;height:calc(var(--o-h) * .29);transition:height var(--o-d-stack) var(--o-e-move)}
+.o-top{flex:none;height:calc(var(--o-h) * .14);transition:height var(--o-d-stack) var(--o-e-move)}
 /* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
 .oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
-.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 5)}
+.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 3.5)}
 .oli[data-dense] .o-shape{margin-top:calc(var(--o-u) * 3)}
-.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 3)}
-.oli[data-dense] .o-end{height:76px}
+.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 1)}
+.oli[data-dense] .o-end{height:56px}
 /* on a full day the later days fold to one line each: name, count and hint side by side */
-.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:48px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:44px;padding-top:4px;padding-bottom:4px}
 .oli[data-dense] .o-coming>.o-stack>.o-stack-title .o-stack-head{flex:none}
 .o-overview{display:flex;flex-direction:column}
 .o-date{font-size:var(--o-fs-small);line-height:1.3;font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
@@ -255,25 +255,29 @@
 .o-work.is-open .o-wd{flex:1 1 0;height:calc(10px + 44px * var(--hh));border-radius:8px}
 .o-work-labels{display:flex;gap:6px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
 .o-work.is-open .o-work-labels{height:auto;margin-top:6px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
-.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
-.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
 .o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
 .o-work-labels>u.is-today b{color:inherit}
 .o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
 .oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
 /* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
 .o-dl{margin-top:calc(var(--o-u) * 2)}
-.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:32px;padding:0 2px}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:26px;padding:0 2px}
 .o-dl-label span{color:var(--o-fg-2)}
 /* the strip bleeds to the screen's edges and clips there, so the next card peeks from the edge */
-.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:4px var(--o-gutter) 10px}
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:3px var(--o-gutter) 6px}
 .o-dl-track{display:flex;gap:10px;will-change:transform}
-.o-dl-card{flex:none;width:152px;height:124px;border-radius:16px;padding:11px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;
+.o-dl-card{flex:none;width:152px;height:100px;border-radius:16px;padding:10px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;text-align:left;
   background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
-.o-dl-top{display:flex;justify-content:flex-end}
-.o-dl-top .o-due{margin:0;flex-direction:row-reverse;width:100%;justify-content:space-between}
+
 .o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.o-dl-area{margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-top{display:flex;align-items:center;gap:10px;min-height:31px}
+.o-dl-top .o-due{margin:0;flex-direction:row-reverse;justify-content:flex-start;gap:10px}
+.o-dl-top .o-due-hr{display:flex;flex-direction:column;line-height:1.15}
+.o-dl-top .o-due-hr .o-area{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong)}
+.o-dl-area{display:none}
+.o-dl-more .o-dl-area{display:block;margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
 .o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
@@ -441,4 +445,25 @@
 .o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
 .o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
 .o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
-.o-pop-more::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+/* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
+
+/* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
+.o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
+.o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;will-change:transform}
+.o-day-tx{line-height:18px;height:18px}
+.o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums}
+.o-day em.is-end{color:var(--o-fg-2)}
+.o-day-nm{color:var(--o-fg-2)}
+.o-day-dt{color:var(--o-fg-3)}
+.o-day-fr{color:var(--o-fg-4);font-size:calc(var(--o-fs-small) - 1px)}
+.o-day-seg{height:5px;margin-top:-2.5px;border-radius:3px;box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.05)}
+.o-day-dot{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 60%),var(--o-c);box-shadow:0 1px 1.5px rgba(8,4,14,.55);transform-origin:50% 50%}
+.o-day-now{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--o-tag-apricot);
+  box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--o-tag-apricot) 14%,transparent);transform-origin:50% 50%}
+.o-day-moon{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:inset 2.5px -1.5px 0 0 color-mix(in oklab,var(--o-tag-lilac) 70%,var(--o-fg));opacity:.85;transform-origin:50% 50%}
+
+/* a full day: rows a little tighter (their two lines and the leaf keep their size) */
+.oli[data-dense] .o-thing-body{padding-top:8px;padding-bottom:8px}
+.oli[data-dense] .o-work .o-share .o-thing-body{padding-top:9px;padding-bottom:9px}
+.oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-section{gap:5px}

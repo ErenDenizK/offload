@@ -1,14 +1,14 @@
 # POOL: what Eren wants for Offload, merged
 
-Date: 2026-11-29. Current through dictation 19 (2026-11-29).
-Built by a Sonnet pass from the archives, LEDGER, decision log (through §39), EYE and OPEN_FOR_EREN.
+Date: 2026-11-29. Current through dictation 21 (2026-11-29).
+Built by a Sonnet pass from the archives, LEDGER, decision log (through §39), EYE and OPEN_FOR_EREN; dictations 20 and 21 merged in a second pass (11-29).
 The ledger stays the per-dictation trace. This file is the merged picture.
 
 How to read it
 - Authority: his words (archives) beat the ledger, the ledger beats the decision log.
-- Ids: `K-`, `M1`..`M12`, `D1`..`D19`, `T12` are ledger ids. `D7`, `D8`, `D9` have no ledger rows
-  (see last section); they are cited from the archive and `DL §28`..`§30`.
-- `DL §n` = docs/decision_log.md (through §39). `CP5` = core pass 5 (running). `EYE` = docs/eren/EYE.md. `OFE n` = OPEN_FOR_EREN.md item n.
+- Ids: `K-`, `M1`..`M12`, `D1`..`D21`, `T12` are ledger ids. `D7`, `D8`, `D9` got ledger rows on 11-29
+  (they were first cited from the archive and `DL §28`..`§30`).
+- `DL §n` = docs/decision_log.md (through §39). `CP5` = core pass 5 (built and verified 11-29, `sketches/iskelet/reports/core_pass5.md`; his check pending). `EYE` = docs/eren/EYE.md. `OFE n` = OPEN_FOR_EREN.md item n.
 - Names: Sakin = "Su". Neşeli = "Kil" (clay). Sıcak = the warm Tolan-like theme.
 - Each topic: Stands, Replaced, Conflicts or unclear, Open / waiting.
 
@@ -76,6 +76,12 @@ How to read it
 - Quality first; redoing work is the real cost. D8, DL §29
 - Test controls sit outside the component. D4-12, EYE
 - He is happy with the prototyping pace. D16-30
+- Miss nothing he said; he does not want to repeat himself; the lead searches the pool and finds. D20-01, DL (ledger D20)
+- When there is nothing to build: look in the pool for open things, optimize the workflow, assess what was made and improve it sensibly. D20-02, `docs/PLAN.md` "When idle"
+- He is away for a while and wants to review everything together on return; the lead prepares a plan of several hours that runs by itself. D20-04, D20-05, `docs/PLAN.md`
+- PRESENTATION TO HIM: do not give explanations as boxes of text. With his ADHD, reading "what to look at / the logic / when" for six or seven items one by one is hard; much text makes him stop reading. Use colour codes, highlights, different box styles so nothing escapes the eye; research how to present to him and design a system for it. D21-02, D21-03, `docs/presentation_system.md` (draft; PLAN step 8a)
+- Tell him only what will be done and when to come back, so he can leave with a calm mind; he asks for status now and then. D21-04, D21-07
+- Take past experience into account: which system work was wasted and which was not; do only steps that truly pay. D21-05, WS "Budget review", "Review load"
 - Long unbroken text is dictation; paragraphs are typed. D7, DL §28
 - Makers work inside the system but decide details. D2-25
 - Colour his own picks apart from the lead's on boards. M11-01
@@ -89,11 +95,12 @@ How to read it
 - "At most three options per part, the rest folded away" (D18-01, D18-10, DL §37) is replaced by "show all, tier them". D19-01, D19-02 over D18-10 (DL §39).
 
 **Conflicts or unclear**
-- CLAUDE.md still demands a Turkish notes view in every sketch. D16-29 says he never reads it. Ask: drop the rule or keep a short one?
+- CLAUDE.md still demands a Turkish notes view in every sketch. D16-29 says he never reads it; D21-02 (text boxes are hard to read, use colour codes and highlights) points the same way. Ask: drop the rule or keep a short one?
 - He wants many variants, and also fewer tokens. D14-18, D14-19. The lead balances; not a contradiction, but he said "follow your view".
 
 **Open / waiting**
-- Whether to run a Sonnet pool rebuild on a schedule or only on demand. D16-01 (left to the lead). Rebuilt through D19 now.
+- Whether to run a Sonnet pool rebuild on a schedule or only on demand. D16-01 (left to the lead). Rebuilt through D21 now.
+- The presentation system (colour codes, highlights, one line per item, detail behind a toggle) is a draft; the review hub and later study pages must follow it. D21-03, PLAN steps 8a and 8
 
 ---
 
@@ -195,7 +202,7 @@ How to read it
 - D1-16 life-area page "later": parked in idea pool; D14-04 "folder logic" liked: not the same thing, yet confusable.
 
 **Open / waiting**
-- Round 2 group study reviewed (`sketches/objects/work_group2/`); picks go into core pass 5 (running). D16-17, D18-02
+- Round 2 group study reviewed (`sketches/objects/work_group2/`); picks went into core pass 5 (built; his check pending). D16-17, D18-02
 
 ---
 
@@ -233,7 +240,7 @@ How to read it
 **Open / waiting**
 - Does the spread-work model feel right once tried? OFE 5, M8-01
 - One counter per work (hours only, or steps only). OFE 14 (lead's critic, his taste)
-- Study reviewed: `sketches/objects/work_group2/`; build in CP5 (running); judge in the skeleton. D18-04, D16-23, D16-24, D16-27
+- Study reviewed: `sketches/objects/work_group2/`; built in CP5 (his check pending); judge in the skeleton. D18-04, D16-23, D16-24, D16-27
 
 ---
 
@@ -291,7 +298,7 @@ How to read it
 - Yaklaşan could encourage last-minute habit (D16-04); he asked, not decided.
 
 **Open / waiting**
-- Round 2 study reviewed (`sketches/objects/deadlines2/`); Sıra plus the blurred overview go into CP5 (running). D18-15, D18-16
+- Round 2 study reviewed (`sketches/objects/deadlines2/`); Sıra plus the blurred overview built in CP5 (his check pending). D18-15, D18-16
 - Scroll feel and spice for Sıra. D18-16
 - Widgetizing: see topic 19.
 
@@ -348,7 +355,7 @@ How to read it
 - Who assigns a thing's area (bot or user) is still unsaid; the shape only shows it. Not worth asking now.
 
 **Open / waiting**
-- Rafine marks and the tick bead go into CP5 (running). D17-12, D17-14
+- Rafine marks and the tick bead built in CP5 (his check pending). D17-12, D17-14
 - Pile on a closed group: see topic 5. D17-15
 
 ---
@@ -485,19 +492,20 @@ How to read it
 - A bot that adapts to every situation. D19-06
 - He asked much about the bot's movements and reactions: it comes, speaks, reacts differently. D19-04
 - Bot study started (`sketches/bot/`): body animations, reactions, activities, customization; recorded since D13 and begun only now. DL §39
+- Customization means more than reactions: dress the bot (glasses, a hat, things to wear); different bots, different accessories, different reactions; try these in prototypes. D21-06, `docs/PLAN.md` B (study widened to a wardrobe)
 
 **Replaced**
 - Deferred customization (D6-07, M4-15, M4-16) is replaced by planned customization. D13-19, D13-40.
 - Bot as a corner icon replaced by a bot that moves. D2-16.
 
 **Conflicts or unclear**
-- Enough customization (form and colour, eyes and character fixed) or more? OFE 17. He said "can customize"; amount not given.
+- Enough customization (form and colour, eyes and character fixed) or more? OFE 17. D13-19 said "can customize"; D21-06 adds dressing and accessories, which is more than form and colour; the amount is still not given.
 - He did not understand "bot names the places" or OFE 12–17 (D13-01). Needs plain explanation.
 
 **Open / waiting**
 - Bot rig and designs built in the skeleton (core pass 2, 3: five designs, moods by posture). T12-05
 - Body animations, activities (laptop, coffee), reactions, customization UI: bot study `sketches/bot/` (running). D13-40, D13-19, D19-04
-- Customization amount: OFE 17 (unanswered).
+- Customization amount: OFE 17 (unanswered). D21-06 widens it to wearables (glasses, hats) and accessories; still no word on how much is wanted.
 
 ---
 
@@ -545,16 +553,18 @@ How to read it
 - A tap turns the day line into the day schedule in one beautiful motion. D17-11
 - Sıra: a bit more spice in scroll and motion. D18-16
 - The bot's movements, things that open, grow and change shape: all asked as one animation system. D19-04
+- In the skeleton, animations, transitions and menus always hide edge cases; filing them down for the best fluidity is standing work, never finished. D20-03, `docs/PLAN.md` steps 5 and 6
 
 **Replaced**
 - Wish to see G4 and G7 motion before judging (D16-19): settled by D18-02.
+- "Refine open/close later, after forms are chosen" (D13-34, D13-28) is replaced by "filing down edge cases is standing work now". D20-03 over D13-34 (forms are mostly chosen after D18).
 
 **Conflicts or unclear**
 - None.
 
 **Open / waiting**
-- Timing of motion polish: after forms are chosen. D13-28
-- One animation language: CP5 (running) and the bot study. D18-11, D19-04
+- Motion polish now runs as standing work (PLAN steps 5 and 6, QA2). D20-03; his feel check pending.
+- One animation language: written and built in CP5 (his check pending); the bot study carries the rest. D18-11, D19-04
 
 ---
 
@@ -640,6 +650,9 @@ How to read it
 - Does his heavy dictating harm the lead's context? He asks and hopes not. D16
 - A pool-rebuilding Sonnet agent is welcome when needed. D16-01 (done through D19)
 - Leave the work to the lead; he decides in batches and looks again in about an hour. D19-07, DL §39
+- Plan several hours of work, run automatically; write it down before he compacts the context (about 60 to 70% full). D20-05, `docs/PLAN.md`, STATE.md
+- Do everything that needs doing: he is not a good prompter, so understand his goals; work the best two hours; make everything ready for the compaction. D21-01
+- He can leave with a calm mind; he asks for status now and then. D21-04, D21-07
 - He is tired of reviewing too much; this is a cost to him, not only tokens. D18-01
 
 **Replaced**
@@ -650,7 +663,7 @@ How to read it
 - D14-18 asks if a Fable pass is needed; the lead's WS answer is no separate pass; he said he follows the lead. Fine, unconfirmed.
 
 **Open / waiting**
-- None waiting on him.
+- None waiting on him. He is away; he looks again at the end of about two hours (D21), then compacts.
 
 ---
 
@@ -679,7 +692,7 @@ How to read it
 (Asked only when the answer changes what is built. Dropped as answered: clay vs sea-floor light, small squares vs closed group, leaf vs widgets, day line form, star meaning, which underline.)
 
 1. Should the app have its own form for hourly and repeating things in V1? (D16-25, OFE 18, OFE 4)
-2. Bot customization: form and colour only, or more? (D13-19, OFE 17)
+2. Bot customization: form and colour only, or also wearables (glasses, hats) and accessories? (D13-19, D21-06, OFE 17)
 3. After trying works in the skeleton: does the share-in-front feel right? (D18-04, OFE 5)
 4. Is a calendar side needed beyond the day line? (D7, OFE 9)
 5. Should the mic stay live while the stage waits, and how does the stage close? (OFE 13)
@@ -691,32 +704,15 @@ How to read it
 
 ---
 
-## Ledger rows that look stale
+## Ledger rows that looked stale (fixed 11-29)
 
-Count: 25 entries (some cover several rows), plus the header.
+The first version of this section listed about 29 stale ledger entries. On 11-29 the bookkeeping pass changed their status in
+`LEDGER.md` (new status "Superseded" where a later word of his replaced the row; "Built ... his check pending" where core pass 4 or 5
+built it) and added ledger sections D7, D8, D9. Recovered from "LOST": M1-04, M3-08, M3-16 (DL §27) and D5-07 (Open, OFE 11).
 
-- Header of LEDGER: says 273 items from D1–D6 and "19 messages". Rows for D7, D8, D9 do not exist; D10–D16 are missing from the header counts. See DL §28–§30.
-- D3-02, D3-35: ranking and "Su and Kil are the two to keep"; replaced by D13-05, D13-07.
-- D3-14, D3-15, D3-16: Su "fix" lists; Sakin no longer a separate version after D13-05.
-- D4-03: Tolan as second prototype; absorbed by D13-22 (Sıcak blend).
-- D4-04, D5-05: "which looks stay"; answered by D13-03, D13-05.
-- D5-01, D5-02, D5-03, D5-04: Minimal direction; Minimal is out (D13-03). Idea pool row "light reacts to speech, waiting Minimal" also stale.
-- D6-02: eight-agent ceiling; replaced by D7 (four Opus).
-- D6-07, M4-15, M4-16: bot customization "Deferred"; now planned (D13-19, D13-40).
-- D6-12: technical side "Open"; partly answered by D7 (DL §28).
-- D6-14, D6-15, D6-16: commits and PRs "Open"; answered by D7 (DL §28).
-- D10-04: Opus count "Open"; answered by D11-05.
-- D11-02: "talk over all themes tomorrow"; done in D13.
-- D13-13 (palette part), D13-14, D13-36: palette and green doubts; settled by D15-03.
-- D13-16: "far fewer lines"; corrected by D15-06.
-- D13-23: clay-ball marks; settled by D15-10.
-- D13-38: Kil deadlines do not strike; answered by D15-19.
-- D14-08: liked E graphic and F line; mostly settled by D16-22, D16-27.
-- D14-04: small square pieces; read as settled by D18-02.
-- D15-11, D15-13: star learning worry and half-filled share mark; settled by D17-13, D17-14.
-- D15-14, D15-15: underline back in the running; replaced by D17-05, D17-06, D17-08.
-- D15-17, D15-18: day line drop and sun path; settled by D17-09, D17-11.
-- D16-12 (Deste liked), D16-09 (Takvim block), D16-19 (G4, G7 motion): replaced by D18-12, D18-02.
-- D13-31, D13-10, D13-18, D13-24, D13-25, D13-26, D13-27, D13-39: "In progress" in the ledger; built in core pass 4 (his check pending).
-- D5-03 (light reacts to speech) is not unowned: the engine takes `listen` and `level` (core pass 3).
-- Ledger header counts still end at D6; D17..D19 are in ledger only (see sections).
+Still true after the pass:
+- LEDGER sections 1 to 3 (LOST, at risk, open, contradictions) are older than the rows; the header says so. Read the rows.
+- Two ledger rows are still LOST: D1-09 (GA5 unreadable to him) and D1-37 (heaviness from 50 images at once). Both minor.
+- `docs/idea_pool.md` still lists "light that reacts to speech, waiting Minimal" and "three looks kept side by side" as waiting; both are answered
+  (D5-03 built in the engine; D13-05 one version).
+- D5-03 (light reacts to speech) is built in the engine (`listen`, `level`; core pass 3); CP5 lifts the swell while listening.

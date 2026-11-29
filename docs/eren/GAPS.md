@@ -1,4 +1,4 @@
-# GAPS: what he asked for that is not finished (through dictation 19)
+# GAPS: what he asked for that is not finished (through dictation 19; built-marks refreshed after core pass 5, 11-29)
 
 Date: 2026-11-29. Audit of `POOL.md` against the repo. Question (D19-05): "did anything I asked slip,
 especially about the bot: were those words wasted, or is someone working on them?"
@@ -11,6 +11,14 @@ especially about the bot: were those words wasted, or is someone working on them
   Asked in D13-40 (morning); `sketches/bot/` was only created on 11-29 after D19. The gap was about half a day.
 - Weak spots: no phone-size proof of moods; no owner-facing customization; "glad" and other reactions do not exist yet.
 - Nothing from his review rounds slipped, but many decided items live only in studies, not in the skeleton (core pass 5 runs now).
+
+## Totals (refreshed 11-29 after core pass 5)
+
+123 wishes in the tables below: 50 Built, 29 In a study, 44 Recorded but not started, 0 Lost.
+(Audit as first written: 30 Built, 49 In a study, 44 not started. Core pass 5 moved 20 wishes from "In a study" to "Built".
+The 116 / 26 / 46 / 44 in PLAN.md was a count made before the last rows were added.)
+Now built since this audit: gap 3 (animation language) and gap 4 (decided parts in the skeleton) are mostly closed by core pass 5.
+Still open from the ten: 1, 2 (bot study running), 5 (review hub), 6, 7 (pass 6 part A running), 8, 9, 10.
 
 ## How statuses are read (strict)
 
@@ -67,7 +75,7 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 | Header never moves with load (D13-31) | Built | R/core_pass4.md item 1: header y 266.2 equal on light and full |
 | Scroll not endless or anxious; predictable (D13-35, D14-02) | In a study | Packed home 1.67 screens (R/core_pass4.md); his feel check pending; Sıra peeks in CP5 |
 | Opening the bot never leaves the home; blurred veil (D13-37) | Built | R/core_pass4.md "stage over the blurred home" (blur 9.6 px); one question left on balance |
-| Deadlines seen early (D14-03) | In a study | `sketches/objects/deadlines2/` Sıra; CP5 |
+| Deadlines seen early (D14-03) | Built | R/core_pass5.md Stage 4: Sıra strip under the day line, above "Bugün"; his feel check pending |
 | Dense home vs not tight (D1-06 vs D13-35) | Recorded but not started | POOL topic 3 conflict; "density test" not run |
 | Navbar need (M5-08) | Recorded but not started | Open since round 3; waits for a real use |
 | Equal widths of understood items (M4-13) | Recorded but not started | No trace of a build in reports |
@@ -89,9 +97,9 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 |---|---|---|
 | Group opens and closes as one smooth whole; no rail (D13-26, D13-27) | Built | R/core_pass4.md item 5: rail gone, one spring for body, children, chevron |
 | Back layers read as behind (D13-09) | Built | R/core_pass4.md item 4: stacking-context fix |
-| Squares when name fits, rows when not; steps with count (D18-02) | In a study | `sketches/objects/work_group2/index.html`; CP5 running |
-| Every form change is a morph (D18-03) | In a study | CP5 running |
-| Pile of three, hierarchy, none too small (D17-15) | In a study | `sketches/material3/index.html` "Dengeli üçlü" (DL §38); not in skeleton |
+| Squares when name fits, rows when not; steps with count (D18-02) | Built | R/core_pass5.md Stage 2 and "Verified" (8 to 9 things: same DOM elements, largest per-frame change 14 px) |
+| Every form change is a morph (D18-03) | Built | R/core_pass5.md Stage 2, 3, 5 (keyed patching, FLIP, size morph; interrupt 12/12). Not built: overview cards do not travel back individually |
+| Pile of three, hierarchy, none too small (D17-15) | Built | R/core_pass5.md Stage 2 "Closed group": pile "Dengeli üçlü", no chevron, no preview |
 | Gathering needs its own animation (D2-06) | Built | R/core_pass4.md item 5 (one spring, reversals keep velocity) |
 | Box with header, no breaking lines (D14-09, D16-21) | In a study | work_group2; CP5 |
 
@@ -99,10 +107,10 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 
 | Wish | Status | Evidence or next step |
 |---|---|---|
-| Share in front, whole behind, tap grows the week graph (D4-09, D16-22, DL §37) | In a study | `sketches/objects/work_group2/index.html`; CP5 |
-| Size shown, not hours as numbers only (D18-05) | In a study | work_group2 cards 1 and 3 |
-| States in different colours (D18-09) | In a study | CP5 |
-| Numbers on one common baseline (D18-07) | In a study | CP5 (lead's choice) |
+| Share in front, whole behind, tap grows the week graph (D4-09, D16-22, DL §37) | Built | R/core_pass5.md Stage 3 (morph 330x77 to 350x147 over about 300 ms) |
+| Size shown, not hours as numbers only (D18-05) | Built | R/core_pass5.md Stage 3: segment per day as long as its hours; columns with real heights |
+| States in different colours (D18-09) | Built | R/core_pass5.md Stage 3: done, today, remaining in different colours |
+| Numbers on one common baseline (D18-07) | Built | R/core_pass5.md Stage 3: day and number together under the columns (lead's choice) |
 | Closed and open forms agree (D18-06) | In a study | CP5 |
 | Assessment of the cards with pros and cons (D18-04) | Recorded but not started | Ledger says given in chat; no file holds it. Write it into the review hub |
 | Step task form (D18-08, OFE 18) | Recorded but not started | Decided as "not built"; question open |
@@ -122,9 +130,9 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 
 | Wish | Status | Evidence or next step |
 |---|---|---|
-| Deadline noticeable, no red (D13-38) | In a study | `sketches/material/index.html` Takvim yaprağı; CP5 |
-| Sıra strip, next card peeks (D18-16) | In a study | `sketches/objects/deadlines2/index.html`; CP5 |
-| Tap: blur, overview in a calendar list (D18-15) | In a study | CP5 |
+| Deadline noticeable, no red (D13-38) | Built | R/core_pass5.md Stage 1 "Calendar leaf" on every dated thing; "geçti" without red |
+| Sıra strip, next card peeks (D18-16) | Built | R/core_pass5.md Stage 4: 2.5 cards visible, snap, peeking card sits back |
+| Tap: blur, overview in a calendar list (D18-15) | Built | R/core_pass5.md Stage 4 "Overview": over the blurred home, grows from and returns into the strip |
 | Better scroll feel and spice (D18-14, D18-16) | In a study | CP5 |
 | Mercek as widget candidate (D18-13) | Recorded but not started | DL §37; widgets are later |
 | His own horizontal strip idea (D16-14) | In a study | deadlines2; unclear whether Sıra absorbs it |
@@ -146,9 +154,9 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 
 | Wish | Status | Evidence or next step |
 |---|---|---|
-| Rafine star family, area name beside (D17-12, D17-13) | In a study | `sketches/material3/index.html`, `material2/index.html`; CP5 |
-| Tick bead for share closed (D17-14) | In a study | material3; CP5 |
-| Everything a clay ball is wrong (D13-23) | In a study | Replaced by stars; not in skeleton yet |
+| Rafine star family, area name beside (D17-12, D17-13) | Built | R/core_pass5.md Stage 1 "Marks" and "Areas": area name opens the detail line |
+| Tick bead for share closed (D17-14) | Built | R/core_pass5.md Stage 1 "Marks": share closed = cream tick bead |
+| Everything a clay ball is wrong (D13-23) | Built | R/core_pass5.md Stage 1: refined Yıldız family replaces the clay ball |
 | Do not repeat a badge on every thing (D3-04) | Recorded but not started | EYE only |
 
 ## 11. Caught-word highlight
@@ -162,7 +170,7 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 
 | Wish | Status | Evidence or next step |
 |---|---|---|
-| Erik ve kayısı palette in the skin (D15-03) | In a study | `sketches/material/index.html`; CP5 |
+| Erik ve kayısı palette in the skin (D15-03) | Built | R/core_pass5.md Stage 1 "Palette"; shell opens on Kil |
 | Theme system with mood slider (D15-04) | In a study | slider tool in `sketches/material2/index.html`; not in skeleton |
 | Owner may choose a palette (D13-19) | In a study | Bot colour switch only; no app palette picker |
 | Texture feels a bit different from clay (D15-02) | Recorded but not started | "I will say how later" |
@@ -181,8 +189,8 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 | Wish | Status | Evidence or next step |
 |---|---|---|
 | Sea-floor light, no lines (D15-06, D15-07) | Built | R/core_pass3.md background engine; study `sketches/light/index.html` |
-| Tuned light: swell 1.12, scale 0.95 (D17-03) | In a study | `sketches/light2/index.html` defaults; not in skeleton |
-| Surface "Işıkla beliren kil" (DL §38) | In a study | `sketches/light2/index.html` variant 6 |
+| Tuned light: swell 1.12, scale 0.95 (D17-03) | Built | R/core_pass5.md Stage 1 "Background": swell 1.12, speed 1.12, scale 0.95 |
+| Surface "Işıkla beliren kil" (DL §38) | Built | R/core_pass5.md Stage 1 "Background": plates carry no texture, grain where light falls |
 | Material and colour inside the texture (D17-02, D17-04) | In a study | light2 |
 | Light that reacts to speech (D5-03) | Built | R/core_pass3.md uniforms `listen`, `level`; may not survive the new light |
 | Shader research for beauty and speed (D15-08) | In a study | Notes beside `sketches/light/` |
@@ -199,7 +207,7 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 | Bot opens closed days (M5-15) | Recorded but not started | Ledger cites the workbench CONTRACT only; in IS the tour just leaves stacks open (R/core_pass1.md) |
 | Five designs, one chosen, owner switch (T12-05) | Built | `core.js` BOT_DESIGNS (Çakıl, Damla, Fener, Bulut, Kor); `app.setBot`; shell control outside the phone (R/core_pass2.md) |
 | Moods by posture (rest, listen, think, speak, wait, attend, sleep) | Built | R/core_pass3.md "Review fix 1"; weak at 33 px |
-| Base everything on Kil's bot (D13-07, D13-19, D3-20) | In a study | R/kil.md and `sketches/directions/kil.js`; the rig uses its own five designs, so "Kil's bot" is not the base yet |
+| Base everything on Kil's bot (D13-07, D13-19, D3-20) | Built | R/core_pass5.md Stage 1 "Bot": rig design `kil`, the skin's default |
 | Owner customizes the bot, palette selectable (D13-19) | In a study | `sketches/bot/` (just started); only the test control exists |
 | Body animations: thinking, reacting, glad (D13-40) | In a study | `sketches/bot/`; "think" posture exists, "glad" does not |
 | Activities: laptop, coffee, funny versions (D13-40) | In a study | `sketches/bot/`; no trace in IS (grep: none in `core.js`) |
@@ -223,7 +231,7 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 | Wish | Status | Evidence or next step |
 |---|---|---|
 | Continuous, interruptible, every change visible (T12-03, EYE) | Built | R/core_pass1.md "motion runtime" (spring channels; `interrupt.js` suite) |
-| One animation language for all forms (D18-11, D18-03) | In a study | CP5 running |
+| One animation language for all forms (D18-11, D18-03) | Built | R/core_pass5.md Stage 5; SPEC "One animation language"; THEME_API §10; interrupt 12/12 |
 | Refine open/close later (D13-34) | Recorded but not started | "after forms are chosen" |
 | Sıra scroll spice (D18-16) | In a study | CP5 |
 | Reduced motion gives a still complete picture | Built | R/core_pass3.md `reduced.js` |
@@ -243,7 +251,7 @@ Paths: IS = `sketches/iskelet/`, R = `sketches/iskelet/reports/`.
 | Widgets: horizon, project progress, counters (D14-11) | Recorded but not started | DL §33 Later; no widget file anywhere |
 | Mercek as a widget (D18-13) | Recorded but not started | DL §37 |
 | Mood-slider theme system in the app (D15-04) | In a study | material2 tool only |
-| Components that open into a list (D18-15) | In a study | CP5, one case only |
+| Components that open into a list (D18-15) | Built | R/core_pass5.md Stage 4 "Overview" (one case) |
 | Bas konuş panel, Kil as own concept, life-area page (D2-17, D3-28, D1-16) | Recorded but not started | `docs/idea_pool.md` |
 
 ## 20. Technical side
@@ -290,4 +298,4 @@ Nothing found Lost. I searched the dictation files 1 to 19 and `2026-11-28_earli
 animasyon, ses, haptic, widget, özelleştir, kahve and komik. Every hit maps to a ledger row or a pool line.
 The ledger's own LOST rows (M1-04, M3-08, M3-16, D1-09, D1-37, D5-07) are old; none concerns the bot beyond M3-08 and M3-16,
 which POOL topics 1 and 16 now carry.
-Not covered here: dictation 20 (archived, not in the pool).
+Not covered here: dictations 20 and 21 (archived and in POOL.md; their wishes are in the ledger sections D20 and D21; the bot dressing wish D21-06 belongs to the bot study).
