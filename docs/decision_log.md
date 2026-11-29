@@ -611,3 +611,24 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Provisional (lead, for Eren):** at the end of placing, the bot's line
   names the places ("İkisi bugünde, biri Ev'de, ikisi Teslimlerde.").
 - **Open:** `docs/OPEN_FOR_EREN.md` items 12–17.
+
+### 32. One version, from Kil; parts chosen one by one (2026-11-29, dictation 13)
+
+- **Decided (Eren):** Minimal is out. Sıcak's window is out. One version
+  only, based on Kil, blended with Sıcak's warmth and text treatment and
+  with Sakin's idea of a living background (far fewer lines, darkening
+  gently downward). Green is doubtful.
+- **Decided (Eren):** the theme is fixed; palette, texture, background,
+  light, motion and marks are chosen piece by piece from variants of the
+  same version, not as separate prototypes.
+- **Decided (Eren):** opening the bot never leaves the home; it comes
+  forward over the blurred home. The header never moves with load. At
+  most two type sizes. No left rail on groups.
+- **Decided (Eren):** forms of groups, works with shares and deadlines
+  are prototyped plainly as variants before any animation.
+- **Decided (Eren):** the bot is customizable, based on Kil's bot; body
+  animations and small activities are designed on the skeleton first.
+- **Method (Eren):** reviews get guiding, specific questions.
+- **Open:** he did not follow the tour line or OPEN items 12–17; explain
+  each plainly, one at a time. `main` branch question still unanswered.
+- Round pack: `sketches/iskelet/ROUND4.md`.

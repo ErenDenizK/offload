@@ -29,7 +29,15 @@ when he contradicts a line, change the line and note the date.
 - A choice menu is one bubble split into parts with flat inner joins,
   stacked vertically; stepwise.
 - Every change has a visible cause; motion is continuous and
-  interruptible. Nothing jumps.
+  interruptible. Nothing jumps. A group opens and closes as one whole.
+- Opening the bot never leaves the home: it comes forward over the
+  blurred home. The app does not change form. (2026-11-29)
+- The header never moves with the load. (2026-11-29)
+- No left rail on groups. Back layers of a stacked thing must read as
+  behind, never brighter. (2026-11-29)
+- A deadline must be noticeable as a deadline, without red or guilt.
+- A long scroll must not feel endless: one can predict where things
+  are; not everything tight against everything. (2026-11-29)
 
 ## Visual language
 - A visual language is the whole atmosphere: feeling, material, light,
@@ -45,6 +53,12 @@ when he contradicts a line, change the line and note the date.
 - A highlight that wraps closes on each line with rounded ends, and is
   continuous per block of meaning, not per word.
 - Things should not feel too big; density and air both matter.
+- At most two type sizes; a size difference needs a reason the eye
+  can read. (2026-11-29)
+- Background: alive and beautiful, darkening gently downward; high
+  resolution but few lines, never scratched all over. (2026-11-29)
+- Plain without soul is rejected (Minimal). Warm tones lift; monotone
+  and colourless does not. Not every mark the same blob. (2026-11-29)
 - Components need substance and detail; hair-thin, detail-less parts read
   as unfinished.
 
@@ -55,4 +69,7 @@ when he contradicts a line, change the line and note the date.
   his way.
 - Each thing shown carries its strengths and weaknesses beneath it, and
   the lead's own preference is marked.
-- One question at a time, with the reason.
+- One question at a time, with the reason. Ask guiding, specific
+  questions ("how does X feel"), not "what do you think". (2026-11-29)
+- Variants are directions of ONE version, not separate prototypes.
+  (2026-11-29)

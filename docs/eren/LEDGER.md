@@ -480,3 +480,54 @@ Questions already put to him and unanswered, or decisions that are his.
 | T12-07 | Page and skeleton improvement rounds | In progress | ROUND3.md; core_pass1.md |
 | T12-08 | Criticize the main system ruthlessly, per component and as a whole; strongest and weakest sides | Built | reports/critique_core.md; QA.md |
 | T12-09 | Big steps, no standing still; best in visual, technical, animation, sound, motion, UX; advance through the shared system | In progress | ROUND3.md build order |
+
+### D13 first review of the four themes (2026-11-29 morning)
+
+RP = `sketches/iskelet/ROUND4.md` (numbers are its list items; A/B/C/D its tracks).
+
+| id | item | status | trace |
+|---|---|---|---|
+| D13-01 | Did not understand "bot names the places" and OPEN items 12–17 | Open | explain each plainly with a picture, one at a time |
+| D13-02 | None of the four is complete; focus on strengths; go by elimination | Decided | DL §32 |
+| D13-03 | Minimal out: too plain, no soul | Decided | DL §32 |
+| D13-04 | Doubts about the piece-by-piece look of works with shares | In progress | RP 4, 6; track B |
+| D13-05 | Thought of two directions (a plain blend; a soulful, cheerful Kil+Sıcak), then: wants ONE version | Decided | DL §32 |
+| D13-06 | Sıcak is thematically closer to us in places (text, background blur) | In progress | RP decided; track C |
+| D13-07 | Kil is his favourite: best texture resolution, sweetest bot, most pleasant; its background shape is not good | Decided | DL §32; RP 17 |
+| D13-08 | Sakin: the main touched elements are not done well (general problem) | In progress | tracks A, B |
+| D13-09 | Works with shares look like stacked notifications; back layers look bright / on top; feels buggy | In progress | RP 4; track A |
+| D13-10 | Stage history: rows the bot produced sit too tight | In progress | RP 3; track A |
+| D13-11 | Sakin and Kil have the right texture resolution | Decided | EYE; track C |
+| D13-12 | Sıcak's window means little | Decided | DL §32 |
+| D13-13 | Blend Kil with Sıcak and more natural tones; not sure Kil should stay fully clay; other material directions in palette and texture | In progress | track C |
+| D13-14 | Doubts about Sakin being green | Noted | DL §32 |
+| D13-15 | Sakin's background understands his original idea best: alive, beautiful, darkening gently downward; bottom must feel natural | Decided | EYE; track C |
+| D13-16 | Far fewer lines/caustics; not scratched everywhere; resolution is good | Decided | EYE; track C |
+| D13-17 | Problems with groups ("folders") opening from beneath; stacked structures | In progress | RP 5, 6; tracks A, B |
+| D13-18 | The menu of an opened thing must be more readable (all skins) | In progress | RP 7; track A |
+| D13-19 | Owner customizes the bot; base all on Kil's bot; palette selectable; texture system may stay fixed | Planned | RP Bot; track D; OPEN 17 |
+| D13-20 | Focus on Kil now, but improve the skeleton so everything later improves | Decided | DL §32; RP |
+| D13-21 | Kil: day line does not read as a line; it did in Sıcak and the original | In progress | RP 15; track C |
+| D13-22 | Kil and Sıcak: take the best of both | In progress | track C |
+| D13-23 | Colour code: everything is a clay ball; try other shapes (star, icon-like) | In progress | RP 13; track C |
+| D13-24 | Title sizes differ without reason; needs clear separation for reading | In progress | RP 8; track A |
+| D13-25 | Chevrons on the right are misaligned | In progress | RP 9; track A |
+| D13-26 | Group opening snaps because the left rail snaps; must be one smooth whole | In progress | RP 5; track A |
+| D13-27 | Dislikes the left rail entirely | Decided | RP 5; tracks A, B |
+| D13-28 | Such structures: prototype form variants first, plainly; then animate | In progress | track B |
+| D13-29 | Kil feels a bit colourless and monotone | In progress | RP 12; track C |
+| D13-30 | Typography: at most two sizes / two fonts; keep under control | In progress | RP 8; track A; EYE |
+| D13-31 | Header text shifts with load; must always sit as in the light state | In progress | RP 1; track A |
+| D13-32 | Research textures; work as directions of ONE version (background texture, motion, light), not separate prototypes | In progress | track C; DL §32 |
+| D13-33 | Likes Kil's buttons; dislikes its underline highlight | In progress | RP 14; track C |
+| D13-34 | Open/close animations to be refined later | Planned | track A (structure), later rounds |
+| D13-35 | Scrolling down feels monotone, anxious, endless; cannot predict; too tight (all skins) | In progress | RP 10; track B |
+| D13-36 | Sıcak's tones lift more; likes Kil's purple | In progress | RP 12; track C |
+| D13-37 | Opening the bot must not go to another page; it comes forward over the blurred home; the app keeps its form (important) | In progress | RP 2; track A; EYE |
+| D13-38 | Kil: deadlines do not strike the eye | In progress | RP 16; tracks B, C |
+| D13-39 | Bot sometimes stutters while moving; travel in edge cases | In progress | RP 11; track A |
+| D13-40 | Bot body animations and activities (thinking, reacting, glad, laptop, coffee; funny), designed on the skeleton first, under control | Planned | RP Bot; track D |
+| D13-41 | Likes the keyboard + microphone structure | Decided | EYE |
+| D13-42 | Ask him guiding, specific questions in reviews | Decided | EYE Presentation; WS |
+| D13-43 | Fix the theme; choose its parts (colours, palettes, textures, sub-components) piece by piece | Decided | DL §32; track C |
+| D13-44 | Work on the feedback and make every system structurally flawless; meet him with examples, questions and next steps | In progress | RP |

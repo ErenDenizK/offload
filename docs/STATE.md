@@ -26,7 +26,18 @@ every one verbatim in `docs/eren/` and trace its items before planning.
   (publish with `url` set to this link; capabilities db+user).
 - Sketch 01 (old): https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6.
 
-## Now: round 3, the shared system (Eren, message 12)
+## Now: round 4 (dictation 13, 2026-11-29 morning)
+Pack: `sketches/iskelet/ROUND4.md`. Eren is at breakfast and expects, on
+return: examples, the fixed skeleton, specific questions, next steps.
+Running: A core pass 4 (maker a3be4f89ea2608ab7, reports/core_pass4.md);
+B form study (sketches/forms/); C material study (sketches/material/).
+When each returns: review its sheet, publish as an artifact with a
+Turkish notes view and ONE question, commit. Then tell Eren in Turkish.
+Still owed to him: plain explanations of the tour line and OPEN 12-17,
+one at a time; the `main` branch question. Track D (bot) not started.
+
+## Earlier: round 3
+, the shared system (Eren, message 12)
 Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
 switch live, zero errors; sheets were made with `node sheet.js`; reports
 in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
