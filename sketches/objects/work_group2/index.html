@@ -1,0 +1,522 @@
+<title>Grup ve paylı iş · 2</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  /* study page chrome: flat, grey, monospace; never the app's language */
+  --page:#151417; --tool:#d9d6d0; --tool-ink:#1d1c20; --tool-line:#3a3940; --tool-text:#c9c6c0; --tool-dim:#8d8a86;
+  --info:#e9dfcc; --info-ink:#2a2224; --info-k:#7a3f4f;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  /* Erik ve kayısı (decided) */
+  --top:#5c3651; --mid:#2b1e2c; --deep:#0f0a11; --ink:#1b151d; --surface:#2e2531;
+  --fg:#f7eee4; --fg2:#ddd0d4; --fg3:#ad9fae; --fg4:#857889; --on:#2d2030;
+  --c-lilac:#c8acef; --c-apricot:#f4b08e; --c-butter:#efd28d; --c-sky:#a9c4ec; --c-rose:#eba2ad; --c-sand:#e3c8a3;
+  --s1:16px; --s2:13.5px;
+  --slow:1;
+  --spring:cubic-bezier(.3,1.16,.42,1);
+  --ease:cubic-bezier(.3,.75,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:rgba(21,20,23,.95);border-bottom:1px solid var(--tool-line)}
+.bar h1{margin:0 auto 0 0;font:600 13px var(--mono);color:#e8e5df}
+.tb{font:12px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:5px 9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:focus-visible{outline:2px solid #e9e1c8;outline-offset:2px}
+.ask{margin:18px 16px 4px;max-width:900px;background:var(--tool);color:var(--tool-ink);border-radius:6px;padding:14px 16px;font:15px/1.5 -apple-system,system-ui,sans-serif}
+.ask b{font:600 12px var(--mono);letter-spacing:.05em;display:block;margin-bottom:6px}
+.ask small{display:block;margin-top:6px;font-size:13px;color:#55524d}
+.sec{margin:34px 16px 0;font:600 14px var(--mono);color:#ece9e3}
+.secp{margin:6px 16px 0;max-width:900px;color:var(--tool-dim)}
+.grid{display:flex;flex-wrap:wrap;gap:40px 30px;padding:20px 16px 20px;align-items:flex-start}
+.card{width:390px;max-width:100%}
+.cap{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:12px;color:#ece9e3}
+.cap b{font-weight:600}
+.pick{font-size:11px;color:var(--tool-ink);background:#e9e1c8;border-radius:3px;padding:1px 7px}
+.info{background:var(--info);color:var(--info-ink);border-radius:8px;padding:11px 13px;margin:0 0 10px;font:13.5px/1.42 -apple-system,system-ui,sans-serif}
+.info p{margin:0 0 5px}
+.info p b{color:var(--info-k);font-weight:700}
+.info ul{list-style:none;margin:7px 0 0;padding:7px 0 0;border-top:1px solid rgba(42,34,36,.18)}
+.info li{position:relative;padding-left:16px;margin-bottom:2px}
+.info li::before{position:absolute;left:0;font-family:var(--mono);font-weight:700}
+.info li.p::before{content:"+";color:#4d6b3a} .info li.mi::before{content:"\2212";color:#8a4a3a}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}
+.tools .lab{font-size:11px;color:var(--tool-dim);margin-right:2px}
+.tools .sp{width:8px}
+.notes{max-width:860px;margin:30px 16px 80px;padding-top:16px;border-top:1px solid var(--tool-line);font:14px/1.55 -apple-system,system-ui,sans-serif;color:#cfcbc5}
+.notes h2{font:600 13px var(--mono);color:#e8e5df;margin:0 0 8px}
+.notes ul{margin:0;padding-left:18px}
+@media (max-width:430px){.grid{padding:16px 0}.cap,.tools{padding:0 12px}.info{border-radius:0}}
+
+/* ================= the phone slice: the app's language lives only inside ================= */
+.fr{position:relative;width:390px;max-width:100%;height:var(--h,720px);border-radius:30px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(70% 34% at 18% 0%,rgba(244,176,142,.13),rgba(244,176,142,0) 70%),
+    radial-gradient(60% 40% at 92% 14%,rgba(200,172,239,.10),rgba(200,172,239,0) 70%),
+    linear-gradient(180deg,#46293f 0%,var(--mid) 42%,#170f19 82%,var(--deep) 100%);
+  box-shadow:0 0 0 1px #34323a;
+  font:500 var(--s1)/20px ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;color:var(--fg)}
+.fr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .9  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:22px 16px 60px}
+.scr::-webkit-scrollbar{display:none}
+.list{display:flex;flex-direction:column;gap:10px}
+body.guides .fr::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:30;opacity:.6;background:
+  linear-gradient(#9fd0e0,#9fd0e0) 16px 0/1px 100% no-repeat,
+  linear-gradient(#9fd0e0,#9fd0e0) 30px 0/1px 100% no-repeat,
+  linear-gradient(#9fd0e0,#9fd0e0) 68px 0/1px 100% no-repeat,
+  linear-gradient(#9fd0e0,#9fd0e0) calc(100% - 32px) 0/1px 100% no-repeat,
+  linear-gradient(#9fd0e0,#9fd0e0) calc(100% - 16px) 0/1px 100% no-repeat}
+
+/* surfaces: raised slab, soft depth, no edge light */
+.slab{position:relative;border-radius:18px;
+  background:radial-gradient(90px 64px at 26px 50%,color-mix(in oklab,var(--c,var(--surface)) 12%,transparent),transparent),
+    linear-gradient(180deg,rgba(255,240,228,.035),rgba(255,240,228,0) 60%),
+    color-mix(in oklab,var(--surface) 90%,var(--c,var(--surface)));
+  box-shadow:0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.85)}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px 8px 14px}
+.mkb{flex:none;width:24px;height:24px;display:block;cursor:pointer;border-radius:50%}
+.mkb:focus-visible{outline:2px solid var(--fg3);outline-offset:2px}
+.tx{flex:1;min-width:0}
+.t{font-size:var(--s1);line-height:20px;font-weight:620;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m{font-size:var(--s2);line-height:18px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt{flex:none;font-size:var(--s2);line-height:20px;font-weight:620;color:var(--fg2);font-variant-numeric:tabular-nums}
+.is-done .t{color:var(--fg3);font-weight:560}
+.mk{display:block;overflow:visible}
+.mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+
+/* calendar leaf (decided component, from material 2) */
+.dl{flex:none;display:flex;align-items:center;gap:8px}
+.leaf{flex:none;width:36px;height:40px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;--c:var(--c-lilac);
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5);transition:opacity .4s}
+.leaf b{display:block;height:12px;font:800 8.5px/12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-align:center;color:var(--on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--c)}
+.leaf span{flex:1;display:grid;place-items:center;font:750 17px/1 ui-rounded,-apple-system,Inter,system-ui,sans-serif;color:var(--on);letter-spacing:-.02em}
+.leaf.quiet{opacity:.55}
+
+/* ================= group ================= */
+.grp{position:relative;border-radius:22px;padding:0 4px 4px;--c:var(--c-sky);
+  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,var(--surface) 74%,var(--deep));
+  box-shadow:0 1px 1px rgba(8,4,14,.45),0 12px 22px -14px rgba(8,4,14,.9);
+  transition:box-shadow calc(.45s * var(--slow)) var(--ease),margin calc(.45s * var(--slow)) var(--ease)}
+.grp:not(.open){margin-bottom:12px;box-shadow:
+  0 7px 0 -4px color-mix(in oklab,var(--surface) 54%,var(--deep)),
+  0 13px 0 -8px color-mix(in oklab,var(--surface) 40%,var(--deep)),
+  0 1px 1px rgba(8,4,14,.45),0 12px 22px -14px rgba(8,4,14,.9)}
+.gh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 12px 8px 10px;cursor:pointer;border-radius:18px}
+.gh:focus-visible{outline:2px solid var(--fg3);outline-offset:-2px}
+.gg{flex:none;width:24px;height:24px;display:grid;grid-template-columns:9px 9px;grid-auto-rows:9px;gap:3px;place-content:center}
+.gg i{border-radius:3px;background:radial-gradient(circle at 34% 26%,rgba(255,250,242,.45),rgba(255,250,242,0) 65%),var(--c);box-shadow:0 1px 1px rgba(8,4,14,.5)}
+.gg i:nth-child(2),.gg i:nth-child(3){background:color-mix(in oklab,var(--c) 55%,var(--surface));box-shadow:0 1px 1px rgba(8,4,14,.4)}
+.gh .n{flex:none;font-size:var(--s2);font-weight:620;color:var(--fg2);font-variant-numeric:tabular-nums}
+.chev{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(8,4,14,.22);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6);display:grid;place-items:center;transition:rotate calc(.5s * var(--slow)) var(--spring)}
+.chev::before{content:"";width:6px;height:6px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:translateY(-1.5px) rotate(45deg)}
+.grp.open .chev{rotate:180deg}
+.gbody{height:0;overflow:hidden;transition:height calc(.62s * var(--slow)) var(--spring)}
+.gin{display:flex;flex-direction:column;gap:4px}
+.band{display:grid;gap:4px}
+.band.q{grid-template-columns:repeat(4,1fr)}
+.band.h{grid-template-columns:1fr 1fr}
+.band.s{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-4px;padding-right:4px}
+.band.s::-webkit-scrollbar{display:none}
+.band.s .pc{flex:none;width:76px;scroll-snap-align:start}
+.pc{position:relative;border-radius:12px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 92%,var(--c));
+  box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8);
+  opacity:0;transform:translateY(-8px) scale(.985);
+  transition:opacity calc(.18s * var(--slow)) ease,transform calc(.3s * var(--slow)) var(--ease)}
+.grp.open .pc{opacity:1;transform:none;transition:opacity calc(.34s * var(--slow)) ease calc((60ms + var(--i) * 22ms) * var(--slow)),transform calc(.55s * var(--slow)) var(--spring) calc((60ms + var(--i) * 22ms) * var(--slow))}
+/* square piece: mark top-left, one-line title on a fixed baseline at the bottom */
+.pc.sq{height:84px}
+.pc.sq .mkb{position:absolute;left:10px;top:10px}
+.pc.sq .t{position:absolute;left:10px;right:8px;bottom:11px;text-overflow:clip}
+/* row piece: mark in the mark column, title on the text column; only rows carry a sub-line */
+.pc.rw{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 12px 8px 10px}
+.band.h .pc.rw{padding-right:10px}
+
+/* ================= work ================= */
+.wg{flex:none;width:24px;height:24px;display:flex;align-items:flex-end;justify-content:center;gap:2.5px;padding-bottom:4px}
+.wg i{width:4.5px;border-radius:2.5px;background:color-mix(in oklab,var(--c-lilac) 60%,var(--surface));box-shadow:0 1px 1px rgba(8,4,14,.5)}
+.wg i:nth-child(1){height:8px}.wg i:nth-child(2){height:14px;background:var(--c-apricot)}.wg i:nth-child(3){height:10px}
+.wk{--c:var(--c-lilac);display:flex;flex-direction:column;gap:2px}
+.wk>.slab:first-child{border-radius:20px 20px 8px 8px}
+.wk>.slab:last-child{border-radius:8px 8px 20px 20px}
+.whd{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px 0 14px}
+.whd .tx .t{font-weight:650}
+.viz{padding:6px 16px 14px 68px}
+/* week graph (W1): one column per day; number inside the bar; label under its own bar */
+.w1{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.w1 .c{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.w1 .bw{height:46px;display:flex;align-items:flex-end}
+.w1 b{display:flex;justify-content:center;align-items:flex-start;width:100%;border-radius:8px;padding-top:3px;
+  font:700 var(--s2)/18px ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:height calc(.5s * var(--slow)) var(--spring),background .4s}
+.w1 span,.w8l span{font-size:var(--s2);line-height:18px;color:var(--fg4);text-align:center;white-space:nowrap}
+.w1 .c.td span,.w8l span.td{color:var(--fg2);font-weight:650}
+.w1 .c.t span,.w8l span.t{color:var(--c-apricot);font-weight:650}
+.bar-d{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--c-lilac) 50%,var(--surface));color:var(--fg);box-shadow:0 1px 1.5px rgba(8,4,14,.5)}
+.bar-t{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--c-apricot);color:var(--on);box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.bar-f{background:rgba(8,4,14,.26);color:var(--fg3);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
+/* column line (W8): one recessed track over the week; each day's piece as thick as its hours, number inside */
+.w8{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:center;height:34px;padding:0 4px;border-radius:17px;background:rgba(8,4,14,.26);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
+.w8 b{display:flex;justify-content:center;align-items:center;border-radius:7px;font:700 var(--s2)/1 ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:height calc(.5s * var(--slow)) var(--spring)}
+.w8 b.bar-f{background:rgba(255,240,228,.05);box-shadow:none;color:var(--fg4)}
+.w8l{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 4px;margin-top:6px}
+.w8 b:first-child{border-radius:12px 7px 7px 12px}.w8 b:last-child{border-radius:7px 12px 12px 7px}
+/* share in front (W3): the whole is a narrower, darker backing that peeks above; tap grows it into the week */
+.po{position:relative;--c:var(--c-lilac);cursor:pointer}
+.bk{position:relative;margin:0 10px -16px;border-radius:18px 18px 0 0;
+  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,var(--surface) 70%,var(--deep));
+  box-shadow:0 1px 1px rgba(8,4,14,.4);
+  transition:margin calc(.6s * var(--slow)) var(--spring),border-radius calc(.6s * var(--slow)) var(--ease)}
+.po.open .bk{margin:0 0 2px;border-radius:20px 20px 8px 8px}
+.bkh{position:relative;height:46px;transition:height calc(.6s * var(--slow)) var(--spring)}
+.po.open .bkh{height:56px}
+.bkh>div{position:absolute;inset:0;display:flex;align-items:center;gap:10px;transition:opacity calc(.3s * var(--slow)) ease}
+.bkh .lo{padding:9px 14px 0 42px;align-items:flex-start}
+.bkh .lo .mini{margin-top:7px}
+.bkh .hi{padding:0 16px 0 14px;gap:14px;opacity:0}
+.po.open .bkh .lo{opacity:0}.po.open .bkh .hi{opacity:1;transition-delay:calc(.12s * var(--slow))}
+.bkh .lo .m{flex:none;margin:0;color:var(--fg2);font-weight:620}
+.bkh .lo .mini{flex:1;display:flex;gap:3px}
+.mini i{flex:1;height:6px;border-radius:3px;background:rgba(8,4,14,.3);box-shadow:inset 0 1px 2px rgba(8,4,14,.5)}
+.mini i.d{background:color-mix(in oklab,var(--c-lilac) 50%,var(--surface));box-shadow:none}
+.mini i.t{background:var(--c-apricot);box-shadow:none}
+.bkb{height:0;overflow:hidden;transition:height calc(.62s * var(--slow)) var(--spring)}
+.bkb .viz{opacity:0;transform:translateY(-6px);transition:opacity calc(.2s * var(--slow)) ease,transform calc(.3s * var(--slow)) var(--ease)}
+.po.open .bkb .viz{opacity:1;transform:none;transition:opacity calc(.35s * var(--slow)) ease calc(.14s * var(--slow)),transform calc(.55s * var(--slow)) var(--spring) calc(.1s * var(--slow))}
+.po>.slab.row{z-index:2;border-radius:18px;transition:border-radius calc(.6s * var(--slow)) var(--ease)}
+.po.open>.slab.row{border-radius:8px 8px 20px 20px}
+/* step task (from W2): one unit a day; the line is the row's second line */
+.st7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:5px}
+.st7 i{height:20px;border-radius:6px;font:620 12.5px/20px ui-rounded,-apple-system,system-ui,sans-serif;font-style:normal;text-align:center;font-size:var(--s2)}
+.st7 i.u-d{background:color-mix(in oklab,var(--c-rose) 48%,var(--surface));color:var(--fg);box-shadow:0 1px 1px rgba(8,4,14,.45)}
+.st7 i.u-t{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.45),rgba(255,250,242,0) 60%),var(--c-apricot);color:var(--on);box-shadow:0 1px 1.5px rgba(8,4,14,.55)}
+.st7 i.u-f{background:rgba(8,4,14,.24);color:var(--fg4);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  .fr *{transition-duration:.01s!important;transition-delay:0s!important}
+  .grp .pc{transition:opacity .2s ease!important}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mk-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".48" stop-color="#08040e" stop-opacity="0"/><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"/><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"/></linearGradient>
+</defs></svg>
+
+<nav class="bar"><h1>Nesne çalışması 2 · Grup ve paylı iş</h1>
+  <a class="tb" href="#grup">Grup</a><a class="tb" href="#is">Paylı iş</a>
+  <button class="tb" id="t-guides" aria-pressed="false">Hizalar</button>
+  <button class="tb" id="t-slow" aria-pressed="false">Yavaş ×4</button>
+  <a class="tb" href="#notlar">Notlar</a>
+</nav>
+
+<section class="ask"><b>SANA TEK SORU</b>
+Dönem projesi gün boyu ekranda dururken, haftanın sütunlarının hep açık olması (3 ve 4) mı sana "yetişiyor" rahatlığını veriyor, yoksa yalnız bugünkü payın önde durması ve haftanın bir dokunuşla açılması (1 ve 2) mı ekranı daha hafif tutuyor?
+<small>Neden soruyorum: bu cevap, büyük bir işin ana ekranda varsayılan olarak ne kadar yer kaplayacağını belirliyor; gruplarda da aynı ilke (kapalı sakin, dokununca açılır) tutulursa iki nesne aynı dili konuşur.</small>
+</section>
+
+<h2 class="sec" id="grup">Grup · beş harman (G1 + G2 + G3)</h2>
+<p class="secp">Hepsinde aynı: kapalıyken tek satır başlık (işaret, ad, sayı), arkasında koyu ve dar iki katman. Başlığa dokun: grup tek parça olarak açılır, yayla oturur; açılırken tekrar dokunursan olduğu yerden geri döner. Bir şeyin işaretine dokunmak onu kapatır. Telefonda iki grup var: Ev (araçla 2, 4, 7, 12 şey; kısa ya da uzun adlar) ve Alışveriş (3 şey).</p>
+<div class="grid" id="groups"></div>
+
+<h2 class="sec" id="is">Paylı iş · beş harman (W1, W3, W8, W2)</h2>
+<p class="secp">Dönem projesi: 20 saat; Cumartesi ve Pazar 3'er saat bitti; bugün Pazartesi, bugünkü pay 3 saat; teslim Cuma 4 Aralık 17:00. Durumu telefonun dışındaki araçla değiştir. 1 ve 2'de işin kendisine dokun: hafta açılır.</p>
+<div class="grid" id="works"></div>
+
+<section class="notes" id="notlar"><h2>Notlar (yalnız artanlar)</h2><ul>
+<li>Ortak ızgara: sayfa kenarı 16, işaret sütunu 30, metin sütunu 68, sağ metin kenarı 358. Grup kutusunun 4 px iç kenarı, içindeki işaretleri ve adları sayfadaki satırlarla aynı çizgiye oturtuyor ("Hizalar" aracı).</li>
+<li>Kare mi satır mı kararını bir ölçü veriyor, bot değil: adın gerçek genişliği ölçülüyor. Karede 64 px'e sığan ad kare olur; yarım satırda 115 px'e sığan yarım satır; gerisi tam satır. Alt satırı olan şey her zaman tam satırdır. Hiçbir ad karede iki satıra kırılmaz.</li>
+<li>İki yazı boyu: 16 ve 13,5. Takvim yaprağının içindeki küçük yazı yaprağın kendisine ait (karar verilmiş parça).</li>
+<li>Gölge planı, "geride" göstergesi, cümle arayüzü, taneler ve dolan başlık bu turda yok; adım işinde kaçırılan gün işaretlenmiyor, seri ya da sayaç yok.</li>
+<li>Yavaş ×4 aracı yalnız bakmak içindir; telefon "hareketi azalt" ayarına uyar (o zaman açılış anlık, parçalar yalnız solarak gelir).</li>
+</ul></section>
+
+<script>
+(function(){
+'use strict';
+/* ---------- marks: the Yıldız family (shapes from material 2) ---------- */
+const f2 = n => Math.round(n * 100) / 100;
+const circ = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}a${r} ${r} 0 1 0 ${f2(2 * r)} 0a${r} ${r} 0 1 0 ${f2(-2 * r)} 0Z`;
+function roundPoly(pts, rs){let d='';const n=pts.length;for(let i=0;i<n;i++){const p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n];const r=rs[i%rs.length];const la=Math.hypot(a[0]-p[0],a[1]-p[1]),lb=Math.hypot(b[0]-p[0],b[1]-p[1]);const ra=Math.min(r,la/2),rb=Math.min(r,lb/2);const p1=[p[0]+(a[0]-p[0])*ra/la,p[1]+(a[1]-p[1])*ra/la],p2=[p[0]+(b[0]-p[0])*rb/lb,p[1]+(b[1]-p[1])*rb/lb];d+=(i?'L':'M')+f2(p1[0])+' '+f2(p1[1])+'Q'+f2(p[0])+' '+f2(p[1])+' '+f2(p2[0])+' '+f2(p2[1]);}return d+'Z';}
+function star(cx,cy,R,r,n){const pts=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]);}return roundPoly(pts,[2.3,1.2]);}
+function crescent(){const A=[11.2,12.6,9.6],B=[16.2,8.4,7.9];const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy);const a=(A[2]*A[2]-B[2]*B[2]+d*d)/(2*d),h=Math.sqrt(A[2]*A[2]-a*a);const mx=A[0]+a*dx/d,my=A[1]+a*dy/d;const P1=[mx+h*dy/d,my-h*dx/d],P2=[mx-h*dy/d,my+h*dx/d];return `M${f2(P1[0])} ${f2(P1[1])}A${A[2]} ${A[2]} 0 1 0 ${f2(P2[0])} ${f2(P2[1])}A${B[2]} ${B[2]} 0 0 1 ${f2(P1[0])} ${f2(P1[1])}Z`;}
+const SHAPE = {
+  lilac: star(12, 12.8, 11.2, 5.4, 5),
+  sky: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z',
+  butter: crescent(),
+  rose: [0,1,2,3,4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return circ(12 + Math.cos(a) * 5.4, 12.4 + Math.sin(a) * 5.4, 4.8); }).join('') + circ(12, 12.4, 4.4),
+  apricot: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z',
+  sand: circ(7.6, 14.6, 4.6) + circ(12.4, 10.8, 5.9) + circ(17.1, 14.1, 4.5) + circ(10.6, 16.4, 4.2) + circ(14.8, 16.5, 4.1)
+};
+const CHECK = 'M8.1 12.5l2.7 2.7 5.1-5.6';
+function mark(slot, state){
+  const c = `var(--c-${slot})`, d = SHAPE[slot];
+  const raised = `<path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-lo)"/><path d="${d}" fill="url(#mk-hi)"/>`;
+  let body, cls = 'mk-r';
+  if (state === 'done') { body = `<path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/>`; cls = ''; }
+  else if (state === 'share') body = `<g transform="translate(12 12) scale(.88) translate(-12 -12) translate(-1 -1)">${raised}</g><circle cx="18.6" cy="18.4" r="5" fill="#f4ead9" stroke="rgba(8,4,14,.35)" stroke-width=".6"/><circle cx="18.6" cy="18.4" r="5" fill="url(#mk-hi)"/><path d="M16.4 18.5l1.5 1.5 2.9-3.1" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--on)"/>`;
+  else body = raised;
+  return `<svg class="mk ${cls}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+const mkb = (slot, state, attrs) => `<span class="mkb" role="button" tabindex="0" aria-label="İşaret" data-slot="${slot}" data-st="${state || 'open'}" ${attrs || ''}>${mark(slot, state)}</span>`;
+const row = (o) => `<div class="slab row${o.done ? ' is-done' : ''}" style="--c:var(--c-${o.slot})">${mkb(o.slot, o.done ? 'done' : 'open')}<div class="tx"><div class="t">${o.t}</div>${o.m ? `<div class="m">${o.m}</div>` : ''}</div>${o.rt ? `<span class="rt">${o.rt}</span>` : ''}</div>`;
+const leaf = (q) => `<span class="dl"><span class="rt">17:00</span><span class="leaf${q ? ' quiet' : ''}"><b>CUM</b><span>4</span></span></span>`;
+const NA = row({slot:'lilac', t:'Sonuç bölümünü yaz', m:'Fizik lab raporu', rt:'23:59'});
+const NB = row({slot:'rose', t:'Kitap iade', rt:'Salı'});
+const NC = row({slot:'sand', t:'Burs formu', m:'resmi', rt:'Pazar'});
+
+/* ---------- measuring: the rule decides, never a guess ---------- */
+const cv = document.createElement('canvas').getContext('2d');
+cv.font = '620 16px ui-rounded, "SF Pro Rounded", -apple-system, Inter, system-ui, sans-serif';
+const W = s => cv.measureText(s).width + 2;
+const FIT_SQ = 64, FIT_HALF = 115;
+function kindOf(it){ if (it.m) return 'full'; const w = W(it.t); return w <= FIT_SQ ? 'sq' : w <= FIT_HALF ? 'half' : 'full'; }
+
+/* ---------- group data ---------- */
+const SHORT = ['Duş','Çöp','Bulaşık',{t:'Çamaşır',m:"makine 18:30'da biter"},'Toz','Çiçek','Fatura','Yatak','Banyo','Ütü','Mama','Süpürge'];
+const LONG = ['Masayı topla','Çöpü çıkar','Bulaşık makinesini boşalt',{t:'Çamaşır',m:"makine 18:30'da biter"},'Banyoyu sil','Çiçekleri sula','Elektrik faturasını öde','Yatak çarşafını değiştir','Tozu al','Ütü','Kedi mamasını al','Süpürge'];
+const SHOP = ['Süt','Sticker','Ekran koruyucu'];
+const items = (arr, n) => arr.slice(0, n).map(x => typeof x === 'string' ? {t:x} : x);
+
+function piece(it, kind, i, slot){
+  const done = it.done ? ' is-done' : '';
+  if (kind === 'sq') return `<div class="pc sq${done}" style="--i:${i}">${mkb(slot, it.done ? 'done' : 'open')}<div class="t">${it.t}</div></div>`;
+  return `<div class="pc rw${done}" style="--i:${i}${kind === 'full' ? ';grid-column:1/-1' : ''}">${mkb(slot, it.done ? 'done' : 'open')}<div class="tx"><div class="t">${it.t}</div>${it.m ? `<div class="m">${it.m}</div>` : ''}</div></div>`;
+}
+/* the five sizing rules */
+const RULES = {
+  b1(list){ // squares band, then full rows
+    const q = list.filter(it => it.k === 'sq'), r = list.filter(it => it.k !== 'sq');
+    return [['q', q.map(it => [it, 'sq'])], ['f', r.map(it => [it, 'full'])]];
+  },
+  b2(list){ // half rows band, then full rows
+    const h = list.filter(it => it.k !== 'full'), r = list.filter(it => it.k === 'full');
+    return [['h', h.map(it => [it, 'half'])], ['f', r.map(it => [it, 'full'])]];
+  },
+  b3(list){ // three bands
+    return [['q', list.filter(it => it.k === 'sq').map(it => [it, 'sq'])], ['h', list.filter(it => it.k === 'half').map(it => [it, 'half'])], ['f', list.filter(it => it.k === 'full').map(it => [it, 'full'])]];
+  },
+  b4(list){ // density: few things wide, many things small
+    if (list.length <= 3) return [['f', list.map(it => [it, 'full'])]];
+    if (list.length <= 8) return RULES.b2(list);
+    return RULES.b1(list);
+  },
+  b5(list){ // one sliding band of squares, then rows
+    const q = list.filter(it => it.k === 'sq'), r = list.filter(it => it.k !== 'sq');
+    return [['s', q.map(it => [it, 'sq'])], ['f', r.map(it => [it, 'full'])]];
+  }
+};
+function groupInner(rule, list, slot){
+  let i = 0;
+  return RULES[rule](list).filter(b => b[1].length).map(([cls, ps]) =>
+    `<div class="band ${cls === 'f' ? 'h' : cls}">${ps.map(([it, k]) => piece(it, k, i++, slot)).join('')}</div>`).join('');
+}
+function groupHTML(id, name, slot, rule, list, open){
+  return `<div class="grp${open ? ' open' : ''}" data-g="${id}" style="--c:var(--c-${slot})">
+    <button class="gh" aria-expanded="${open}"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="tx"><span class="t" style="display:block">${name}</span></span><span class="n">${list.length}</span><span class="chev"></span></button>
+    <div class="gbody"${open ? ' style="height:auto"' : ''}><div class="gin">${groupInner(rule, list, slot)}</div></div></div>`;
+}
+
+const GROUPS = [
+  {id:'b1', name:'1 · Kare, sonra satır', pick:true,
+   look:'Kısa adların kare bandı ile uzun adların satırları aynı kutuda nasıl duruyor; 12 şeyde kutunun boyu.',
+   logic:'Karede tek satıra sığan ad kare olur (4 sütun, 84 px, işaret üstte, ad sabit alt çizgide). Sığmayan ya da alt satırı olan her şey tam satır olur, karelerin altında.',
+   when:'Evdeki gibi kısa, benzer işler: çoğu kareye düşer, kutu kısa kalır.',
+   plus:'Tek ve açık kural; karelerin yazısı hep aynı yerde, iki satıra hiç kırılmıyor.',
+   minus:'Uzun adlı grupta (Uzun) neredeyse her şey satır olur; kareler tek başına kalabilir.'},
+  {id:'b2', name:'2 · Yarım satır',
+   look:'Yarım genişlik satırların liste gibi okunup okunmadığı; sayfa ne kadar uzuyor.',
+   logic:'Her şey satır biçiminde (işaret solda, ad yanında), ama yarım genişlikte, iki sütun. Yarım satıra sığmayan ad ya da alt satırı olan şey tam satır olur.',
+   when:'Adları orta uzunlukta olan ve listede okunmak isteyen gruplar (alışveriş, telefonlar).',
+   plus:'G2\'nin okunurluğu, ama boyu yarıya iniyor; satır yüksekliği her yerde 56 px.',
+   minus:'Sağ sütun yeni bir dikey çizgi açıyor; kısa adlarda yarım satırın sağı boş.'},
+  {id:'b3', name:'3 · Üç bant',
+   look:'Üç boyun (kare, yarım, tam) birbirine karışmadan bantlara ayrılması.',
+   logic:'Her şey adının boyuna göre kare, yarım ya da tam olur; aynı boydakiler bir bantta toplanır, bantlar büyükten değil küçükten başlar. Her bandın kendi yüksekliği var, çizgiler bant içinde tutuyor.',
+   when:'Karışık gruplar: kısa ve uzun adlı işler birlikte.',
+   plus:'G3\'ün karışımı kaldı, hizası düzeldi; hiçbir parça başka boyla aynı satırda değil.',
+   minus:'Sıra adın uzunluğuna göre değişiyor; söylediğin sıra kayboluyor.'},
+  {id:'b4', name:'4 · Yoğunluğa göre', pick:true,
+   look:'2, 4, 7, 12 arasında geçiş yap: biçim sayıya göre değişiyor; bu tutarlı mı, şaşırtıcı mı.',
+   logic:'Az şey geniş, çok şey küçük: 3 ve altı tam satır, 4 ile 8 arası yarım satır, 9 ve üstü kare. Sığmayan ad her basamakta bir büyük boya çıkar.',
+   when:'Bütün gruplar için tek sistem: küçük grup okunur, büyük grup dizinlenir; sayfa yavaş uzar.',
+   plus:'"Nereye kadar kare?" sorusunun cevabı: çok şey olunca. Boy sayıyla yavaş büyüyor.',
+   minus:'Bir şey eklenince biçim değişebilir (8 → 9); o an bir kez yeniden dizilir.'},
+  {id:'b5', name:'5 · Kayan kareler',
+   look:'Karelerin tek sırada yana kayması; sağdaki yarım kare "devamı var" diyor mu.',
+   logic:'Kareye sığan adlar tek bir bantta, parmakla yana kayar; grup hiçbir zaman bir kare sırasından fazla uzamaz. Sığmayanlar altta tam satır.',
+   when:'Çok sayıda küçük ve eşit şey (alışveriş listesi, ev rutinleri) ve kısa kalması gereken bir sayfa.',
+   plus:'Boy sabit; 12 kısa şey bile tek sıra.',
+   minus:'Kayan bölümdeki şeyler görünmüyor; saklı şey tutma sözüne ters olabilir.'}
+];
+
+/* ---------- work data ---------- */
+const DAYS = [['Cmt',3],['Paz',3],['Pzt',3],['Sal',4],['Çar',2],['Per',2],['Cum',3]];
+function dayStates(st){
+  const today = st === 'last' ? 6 : st === 'all' ? 99 : 2;
+  return DAYS.map(([n, h], i) => {
+    let s = i < today ? 'd' : i === today ? (st === 'closed' ? 'd' : 't') : 'f';
+    if (st === 'all') s = 'd';
+    return {n, h, s, lab: n, today: i === today};
+  });
+}
+function w1(st){
+  return `<div class="w1">${dayStates(st).map(d => `<div class="c ${d.today ? (d.s === 't' ? 't' : 'td') : ''}"><div class="bw"><b class="bar-${d.s}" style="height:${d.h * 10 + 6}px">${d.h}</b></div><span>${d.lab}</span></div>`).join('')}</div>`;
+}
+function w8(st){
+  const ds = dayStates(st);
+  return `<div class="w8">${ds.map(d => `<b class="bar-${d.s}" style="height:${12 + d.h * 3}px">${d.h}</b>`).join('')}</div><div class="w8l">${ds.map(d => `<span class="${d.today ? (d.s === 't' ? 't' : 'td') : ''}">${d.lab}</span>`).join('')}</div>`;
+}
+const mini = st => `<span class="mini">${dayStates(st).map(d => `<i class="${d.s}" style="flex:${d.h}"></i>`).join('')}</span>`;
+function share(st){
+  if (st === 'closed') return {mk:'share', t:'Literatür özeti', m:'yarın 4 saat', dim:true};
+  if (st === 'last') return {mk:'open', t:'Sunum hazırlığı', m:'son kısım · <span style="color:var(--c-apricot)">bugün 3 saat</span>'};
+  if (st === 'all') return {mk:'done', t:'Dönem projesi kapandı', m:'20 saat', dim:true};
+  return {mk:'open', t:'Literatür özeti', m:'<span style="color:var(--c-apricot)">bugün 3 saat</span>'};
+}
+const shareRow = st => { const s = share(st); return `<div class="slab row${s.dim ? ' is-done' : ''}" style="--c:var(--c-lilac)">${mkb('lilac', s.mk, 'data-share="1"')}<div class="tx"><div class="t">${s.t}</div><div class="m">${s.m}</div></div></div>`; };
+const head = st => `<div class="whd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t">Dönem projesi</div></div>${leaf(st === 'all')}</div>`;
+function workFull(st, viz){ return `<div class="wk"><div class="slab">${head(st)}<div class="viz">${viz(st)}</div></div>${shareRow(st)}</div>`; }
+function workFront(st, viz, open){
+  return `<div class="po${open ? ' open' : ''}" role="button" tabindex="0" aria-expanded="${open}"><div class="bk">
+    <div class="bkh"><div class="lo"><span class="m">Dönem projesi</span>${mini(st)}<span class="m" style="color:var(--fg3);font-weight:560">Cum 17:00</span></div>
+    <div class="hi"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t" style="font-weight:650">Dönem projesi</div></div>${leaf(st === 'all')}</div></div>
+    <div class="bkb"${open ? ' style="height:auto"' : ''}><div class="viz">${viz(st)}</div></div></div>${shareRow(st)}</div>`;
+}
+const UNITS = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+function step(st){
+  // done: Pzt Sal Çar; today Per. Last day: today Paz, Cum was not done and is simply not marked.
+  const today = st === 'last' || st === 'all' ? 6 : 3;
+  const doneSet = st === 'last' ? [0,1,2,3,5] : st === 'all' ? [0,1,2,3,5,6] : st === 'closed' ? [0,1,2,3] : [0,1,2];
+  const units = UNITS.map((n, i) => { const c = doneSet.includes(i) ? 'u-d' : (i === today && st !== 'all' && st !== 'closed') ? 'u-t' : 'u-f'; return `<i class="${c}">${n}</i>`; }).join('');
+  const mk = st === 'closed' ? 'share' : st === 'all' ? 'done' : 'open';
+  return `<div class="slab row${st === 'all' ? ' is-done' : ''}" style="--c:var(--c-rose);align-items:flex-start;padding-top:12px;padding-bottom:12px">${mkb('rose', mk, 'data-share="1" style="margin-top:-2px"')}<div class="tx"><div style="display:flex;gap:10px"><div class="t" style="flex:1">Kelime tekrarı</div><span class="rt" style="color:var(--fg3)">günde 1</span></div><div class="st7">${units}</div></div></div>`;
+}
+const WORKS = [
+  {id:'p1', name:'1 · Pay önde, dokununca hafta grafiği', front:true, viz:w1,
+   look:'Kapalıyken yalnız bugünkü pay; işe dokununca arkadaki sırtın genişleyip haftanın sütunlarına dönüşmesi.',
+   logic:'Bugünkü pay öndeki nesne; bütün iş arkasında dar ve koyu bir sırt (arkada olan koyudur). Dokunuş sırtı tam genişliğe ve haftaya açar; pay yerinde kalır, altına oturur.',
+   when:'Gün içinde varsayılan hâl: bugünü yapacak kişi için hafif, hafta merak edilince bir dokunuş uzakta.',
+   plus:'Ekran sakin; hafta istendiğinde W1\'in açıklığıyla geliyor.',
+   minus:'Sırt kapalıyken küçük; Cuma teslimi yazıyla, yaprakla değil.'},
+  {id:'p2', name:'2 · Pay önde, dokununca sütunlu çizgi', front:true, viz:w8, pick:true,
+   look:'Aynı açılış, ama hafta W8 olarak: tek bir çizgi, her günün parçası saati kadar kalın, sayısı içinde.',
+   logic:'Kapalı hâl 1 ile aynı. Açıkken haftanın her günü bir parça; kalınlık saati, içindeki sayı saati söyler; bugün kayısı, biten günler erik, kalanlar oyuk.',
+   when:'Gün içinde varsayılan; açıkken bile kısa kalması gereken bir sayfa.',
+   plus:'Açık hâli 1\'den daha alçak; çizgi kadar sakin, sayılarla W1 kadar açık.',
+   minus:'Kalınlık farkı (2 ile 4 saat) küçük; asıl bilgiyi sayılar taşıyor.'},
+  {id:'p3', name:'3 · Hafta grafiği, hep açık', viz:w1, pick:true,
+   look:'Her günün sütunu, sayısı sütunun içinde, adı kendi sütununun altında; bugünkü pay satırı hemen altta.',
+   logic:'Sütun = gün, yükseklik = saat, sayı sütunun içinde. Biten günler erik, bugün kayısı, kalanlar oyuk. Teslim başlıkta takvim yaprağıyla.',
+   when:'Teslime az kalmış, yoğun haftalar: hafta her an görünür olmalı.',
+   plus:'En açık hâl: "Cuma\'ya kadar her gün ne kadar" tek bakışta.',
+   minus:'Her gün aynı yeri kaplıyor; başka büyük iş olursa sayfa ağırlaşır.'},
+  {id:'p4', name:'4 · Sütunlu çizgi, hep açık', viz:w8,
+   look:'W8\'in sayılarla hâli kartın içinde: W1\'den alçak, ama günler ve saatler okunuyor mu.',
+   logic:'Haftanın üstünde tek oyuk bir yol; her günün parçası saati kadar kalın, sayısı içinde, adı altında.',
+   when:'Hafta görünür kalsın ama kart alçak olsun: birden fazla işin olduğu günler.',
+   plus:'3\'ten yaklaşık 30 px kısa; çizgi bütünü, sayılar günleri anlatıyor.',
+   minus:'Yazılar küçük kutularda sıkışık; 13,5 px sayı parçaya dar geliyor.'},
+  {id:'p5', name:'5 · Adım işi (W2\'den)', stepTask:true,
+   look:'Birimle yapılan bir şeyin tek satırda durması: çizgi, satırın ikinci satırı.',
+   logic:'Günde bir birim; haftanın yedi birimi satırın içinde. Yapılan erik, bugün kayısı, gerisi oyuk. Yapılmayan geçmiş gün de yalnızca oyuk kalır: kaçırılan işaretlenmez, seri ve sayaç yok.',
+   when:'Her gün ya da her saat bir birim yapılan şeyler: kelime tekrarı, su içmek, ilaç.',
+   plus:'En küçük paylı iş; sıradan bir satır kadar yer.',
+   minus:'Saatlik bir şeyde (günde 8 bardak) yedi birim yetmez; ölçek ayrıca düşünülmeli.'}
+];
+const STATES = [['open','Pay açık'],['closed','Bugün kapandı'],['last','Son gün'],['all','Hepsi bitti']];
+
+/* ---------- cards ---------- */
+const cards = {};
+function info(o){ return `<div class="info"><p><b>Neye bak:</b> ${o.look}</p><p><b>Mantık:</b> ${o.logic}</p><p><b>Ne zaman:</b> ${o.when}</p><ul><li class="p">${o.plus}</li><li class="mi">${o.minus}</li></ul></div>`; }
+function seg(name, opts, cur){ return opts.map(([v, l]) => `<button class="tb" data-${name}="${v}" aria-pressed="${v === cur}">${l}</button>`).join(''); }
+
+function renderGroup(g){
+  const s = cards[g.id];
+  const list = items(s.names === 'long' ? LONG : SHORT, s.n).map((it, i) => ({...it, k: kindOf(it), done: s.done.has('ev' + i)}));
+  const shop = items(SHOP, 3).map((it, i) => ({...it, k: kindOf(it), done: s.done.has('al' + i)}));
+  s.el.querySelector('.list').innerHTML = NA + groupHTML('ev', 'Ev', 'sky', g.id, list, s.open.ev) + groupHTML('al', 'Alışveriş', 'butter', g.id, shop, s.open.al) + NB;
+}
+function renderWork(w){
+  const s = cards[w.id];
+  const obj = w.stepTask ? step(s.st) : w.front ? workFront(s.st, w.viz, s.open) : workFull(s.st, w.viz);
+  s.el.querySelector('.list').innerHTML = NA + obj + (w.stepTask ? row({slot:'lilac', t:'Literatür özeti', m:'Dönem projesi · <span style="color:var(--c-apricot)">bugün 3 saat</span>'}) : '') + NC;
+}
+function mountGroup(g){
+  const sec = document.createElement('section'); sec.className = 'card'; sec.id = 'card-' + g.id;
+  sec.innerHTML = `<div class="cap"><b>${g.name}</b>${g.pick ? '<span class="pick">seçimim</span>' : ''}</div>${info(g)}
+    <div class="tools"><span class="lab">Ev:</span>${seg('n', [[2,'2'],[4,'4'],[7,'7'],[12,'12']], 7)}<span class="sp"></span>${seg('names', [['short','Kısa ad'],['long','Uzun ad']], 'short')}</div>
+    <div class="fr" style="--h:760px"><div class="scr"><div class="list"></div></div></div>`;
+  document.getElementById('groups').appendChild(sec);
+  cards[g.id] = {el: sec, n: 7, names: 'short', open: {ev: false, al: false}, done: new Set()};
+  renderGroup(g);
+  sec.querySelector('.tools').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const s = cards[g.id];
+    if (b.dataset.n) s.n = +b.dataset.n; if (b.dataset.names) s.names = b.dataset.names;
+    b.parentNode.querySelectorAll(b.dataset.n ? '[data-n]' : '[data-names]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    s.done.clear(); renderGroup(g);
+  });
+  sec.querySelector('.fr').addEventListener('click', e => {
+    const s = cards[g.id];
+    const m = e.target.closest('.mkb');
+    if (m) { const grp = m.closest('.grp'); if (!grp) return toggleMark(m);
+      const idx = [...grp.querySelectorAll('.mkb')].indexOf(m), key = grp.dataset.g + idx;
+      s.done.has(key) ? s.done.delete(key) : s.done.add(key); toggleMark(m); return; }
+    const h = e.target.closest('.gh'); if (!h) return;
+    const grp = h.closest('.grp'); const open = !grp.classList.contains('open');
+    s.open[grp.dataset.g] = open; setOpen(grp, open, '.gbody');
+  });
+}
+function mountWork(w){
+  const sec = document.createElement('section'); sec.className = 'card'; sec.id = 'card-' + w.id;
+  sec.innerHTML = `<div class="cap"><b>${w.name}</b>${w.pick ? '<span class="pick">seçimim</span>' : ''}</div>${info(w)}
+    <div class="tools">${seg('st', STATES, 'open')}</div>
+    <div class="fr" style="--h:${w.stepTask ? 420 : 560}px"><div class="scr"><div class="list"></div></div></div>`;
+  document.getElementById('works').appendChild(sec);
+  cards[w.id] = {el: sec, st: 'open', open: false};
+  renderWork(w);
+  sec.querySelector('.tools').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cards[w.id].st = b.dataset.st; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderWork(w);
+  });
+  sec.querySelector('.fr').addEventListener('click', e => {
+    const s = cards[w.id];
+    const m = e.target.closest('.mkb');
+    if (m && m.dataset.share) { // the mark closes today's share; again reopens it
+      e.stopPropagation();
+      s.st = s.st === 'open' ? 'closed' : s.st === 'closed' ? 'open' : s.st === 'last' ? 'all' : 'last';
+      sec.querySelectorAll('.tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === s.st));
+      renderWork(w); return;
+    }
+    if (m) return toggleMark(m);
+    const po = e.target.closest('.po'); if (!po) return;
+    s.open = !po.classList.contains('open'); setOpen(po, s.open, '.bkb');
+  });
+}
+function toggleMark(m){
+  const done = m.dataset.st !== 'done'; m.dataset.st = done ? 'done' : 'open';
+  m.innerHTML = mark(m.dataset.slot, done ? 'done' : 'open');
+  const host = m.closest('.pc,.row'); if (host) host.classList.toggle('is-done', done);
+}
+/* one smooth whole: the height follows a spring curve from wherever it is now, so a second tap mid-way turns it back */
+function setOpen(el, open, bodySel){
+  const body = el.querySelector(bodySel);
+  const from = body.getBoundingClientRect().height;
+  el.classList.toggle('open', open);
+  el.setAttribute('aria-expanded', open); const gh = el.querySelector('.gh'); if (gh) gh.setAttribute('aria-expanded', open);
+  const to = open ? body.firstElementChild.getBoundingClientRect().height : 0;
+  body.style.height = from + 'px'; body.offsetHeight; body.style.height = to + 'px';
+  body.ontransitionend = ev => { if (ev.target === body && ev.propertyName === 'height' && el.classList.contains('open')) body.style.height = 'auto'; };
+}
+
+GROUPS.forEach(mountGroup); WORKS.forEach(mountWork);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.mkb,.po')) { e.preventDefault(); e.target.click(); } });
+const tg = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }); };
+tg('t-guides', on => document.body.classList.toggle('guides', on));
+tg('t-slow', on => document.documentElement.style.setProperty('--slow', on ? 4 : 1));
+window.__proto = {cards, GROUPS, WORKS, renderGroup, renderWork, setOpen};
+})();
+</script>

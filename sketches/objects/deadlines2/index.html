@@ -1,0 +1,503 @@
+<title>Teslimler, ikinci tur</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  /* study page chrome: flat, grey, monospace; never the app's language */
+  --page:#17161a; --page2:#1f1e23; --tool:#d9d6d0; --tool-ink:#1d1c20; --tool-line:#3a3940; --tool-text:#c9c6c0; --tool-dim:#8d8a86; --pick:#e9e1c8;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  /* the app: Erik ve kayısı */
+  --top:#5c3651; --mid:#2b1e2c; --deep:#0f0a11; --ink:#1b151d; --surface:#2e2531;
+  --fg:#f7eee4; --fg2:#ddd0d4; --fg3:#ad9fae; --fg4:#857889; --on:#2d2030; --warm:#ffbf9e;
+  --c-lilac:#c8acef; --c-apricot:#f4b08e; --c-butter:#efd28d; --c-sky:#a9c4ec; --c-rose:#eba2ad; --c-sand:#e3c8a3;
+  --grain:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ---------- page tools ---------- */
+.bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:rgba(23,22,26,.95);border-bottom:1px solid var(--tool-line)}
+.bar h2{margin:0 auto 0 0;font:600 13px var(--mono);color:#e8e5df}
+.grp{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--tool-dim)}
+.grp>span{margin-right:4px}
+.tb{font:12px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:5px 10px;cursor:pointer;min-height:30px}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+main{padding:18px 16px 60px;max-width:1700px;margin:0 auto}
+.ask{max-width:820px;background:var(--pick);color:var(--tool-ink);border-radius:6px;padding:14px 16px;margin:0 0 10px;font-size:14px;line-height:1.5}
+.ask b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;color:#5a5348}
+.lead{max-width:820px;color:var(--tool-dim);margin:0 0 22px}
+.grid{display:flex;flex-wrap:wrap;gap:40px 28px;align-items:flex-start}
+.card{width:390px;max-width:100%}
+.cap{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:12px;color:#e8e5df}
+.cap .pk{font-size:10.5px;color:var(--tool-ink);background:var(--pick);border-radius:3px;padding:1px 7px}
+.extra{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.info{margin-top:10px;background:var(--tool);color:var(--tool-ink);border-radius:6px;padding:11px 13px;font-size:12px;line-height:1.5}
+.info p{margin:0 0 3px}
+.info b{font-weight:700}
+.info .pl,.info .mn{margin-top:7px;padding-left:14px;position:relative}
+.info .pl::before{content:"+";position:absolute;left:0}
+.info .mn::before{content:"−";position:absolute;left:0}
+.info .pl{color:#2f4a22}.info .mn{color:#5c3326}
+.notes{max-width:820px;margin-top:48px;border-top:1px solid var(--tool-line);padding-top:16px;color:var(--tool-text)}
+.notes h3{font:600 12px var(--mono);color:#e8e5df;text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin-bottom:6px}
+
+/* ---------- the phone (the app's language lives only inside) ---------- */
+.ph{position:relative;width:390px;height:720px;border-radius:44px 44px 0 0;overflow:hidden;isolation:isolate;
+  font:500 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;color:var(--fg);
+  background:linear-gradient(180deg,var(--top) 0,#47293f 250px,var(--mid) 500px,var(--deep) 844px);box-shadow:0 0 0 1px #34323a}
+.ph::before{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.9;pointer-events:none;z-index:0}
+.ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(rgba(15,10,17,0),rgba(15,10,17,.9));pointer-events:none;z-index:3}
+.ph>*{position:relative;z-index:1}
+.sky{height:170px}
+.tint{position:absolute;left:0;right:0;top:0;height:420px;z-index:0;pointer-events:none;opacity:.55;transition:background .5s}
+.hd{margin:0 20px}
+.hd-date{font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--fg3)}
+.hd h1{margin:9px 0 0;font:700 31px/1.12 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;letter-spacing:-.022em}
+.hd p{margin:7px 0 0;color:var(--fg2)}
+.day{margin:16px 20px 0;font-size:13.5px;color:var(--fg2)}
+.day em{font-style:normal;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+.obj{margin:16px 16px 0;position:relative}
+.list{margin:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+.slab{position:relative;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.row{display:flex;align-items:center;min-height:56px;padding:0 16px 0 0}
+.mkh{flex:none;width:52px;display:flex;justify-content:center}
+.mk{width:22px;height:22px;border-radius:50%;background:color-mix(in oklab,var(--c) 22%,var(--surface));box-shadow:inset 0 0 0 2.5px color-mix(in oklab,var(--c) 70%,var(--surface)),0 1px 1px rgba(8,4,14,.5)}
+.tx{flex:1;min-width:0;padding:10px 0}
+.tt{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:13.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm{color:var(--warm)}
+
+/* the calendar leaf (decided) */
+.leaf{flex:none;width:36px;height:40px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5)}
+.leaf b{display:block;height:12px;font:800 8.5px/12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-align:center;color:var(--on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--c)}
+.leaf span{flex:1;display:grid;place-items:center;font:750 17px/1 ui-rounded,-apple-system,Inter,system-ui,sans-serif;color:var(--on)}
+.leaf.sm{width:30px;height:33px;border-radius:8px}.leaf.sm b{height:10px;line-height:10px;font-size:7.5px}.leaf.sm span{font-size:14px}
+
+/* a share band for a work with shares (no edge light, depth only) */
+.band{display:flex;gap:3px;height:7px;margin-top:6px}
+.band i{flex:1;border-radius:4px;background:rgba(8,4,14,.34);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6)}
+.band i.d{background:color-mix(in oklab,var(--c) 60%,var(--surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
+
+/* scrubbable surfaces */
+.scrub{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+.scrub:active{cursor:grabbing}
+.scrub:focus-visible{box-shadow:0 0 0 2px rgba(247,238,228,.5)}
+.lt{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:opacity .4s}
+.empty{color:var(--fg3);font-size:13.5px}
+
+/* 1 · Kaydır */
+.w1{overflow:hidden;padding:12px 0 0}
+.w1v{position:relative;height:84px}
+.w1cd{position:absolute;left:50%;top:0;width:266px;height:80px;margin-left:-133px;border-radius:16px;padding:12px 12px;display:flex;gap:12px;align-items:center;
+  background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,var(--surface) 82%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45),0 12px 18px -10px rgba(8,4,14,.7);will-change:transform}
+.w1cd .tx{padding:0}
+.w1r{position:relative;height:54px;margin-top:8px;overflow:hidden;border-radius:0 0 18px 18px;background:rgba(8,4,14,.22);box-shadow:inset 0 2px 4px rgba(8,4,14,.4)}
+.w1rt{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.w1rt .dn{position:absolute;top:24px;font-size:13.5px;color:var(--fg3);transform:translateX(-50%);white-space:nowrap}
+.w1rt .tk{position:absolute;top:8px;width:2px;height:10px;border-radius:1px;background:rgba(247,238,228,.16)}
+.w1rt .dt{position:absolute;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);box-shadow:0 1px 2px rgba(8,4,14,.6)}
+.w1rt .nw{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--warm)}
+.w1c{position:absolute;left:50%;top:0;width:24px;margin-left:-12px;height:24px;background:radial-gradient(closest-side,rgba(247,238,228,.24),rgba(247,238,228,0))}
+.w1c::after{content:"";position:absolute;left:10px;top:0;width:4px;height:7px;border-radius:0 0 2px 2px;background:var(--fg2)}
+
+/* 2 · Mercek */
+.w2{padding:10px 10px 12px}
+.w2r{position:relative;height:66px}
+.w2p{position:absolute;top:0;height:66px;border-radius:14px;overflow:hidden;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0)),color-mix(in oklab,var(--surface) 74%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.4)}
+.w2p .k,.w2p .dd{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.w2p .dd{font-size:13.5px;color:var(--fg3)}
+.w2p .lt{background:radial-gradient(120% 100% at 30% 0%,color-mix(in oklab,var(--c) 45%,transparent),transparent 70%)}
+.w2cap{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:44px;padding:0 4px}
+.w2cap .tx{padding:0}
+.fadein{animation:fi .32s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* 3 · Deste */
+.w3{padding:12px 12px 12px}
+.w3d{position:relative;height:96px}
+.w3cd{position:absolute;left:0;top:0;width:274px;height:92px;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;transform-origin:100% 50%;
+  background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,var(--surface) 80%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.07),-6px 0 12px -6px rgba(8,4,14,.7),0 10px 16px -10px rgba(8,4,14,.8);will-change:transform}
+.w3cd .tx{padding:0}
+.w3n{margin-top:10px;font-size:13.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:19px}
+.w3n b{font-weight:620;color:var(--fg2)}
+
+/* 4 · Takvim şeridi */
+.w4{padding:10px 8px 12px}
+.w4s{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;height:84px}
+.w4w{position:absolute;top:0;height:84px;border-radius:12px;pointer-events:none;
+  background:radial-gradient(100% 80% at 50% 0%,rgba(255,191,158,.22),rgba(255,191,158,0) 75%),rgba(247,238,228,.07);box-shadow:inset 0 1px 0 rgba(255,240,228,.08),0 4px 10px -4px rgba(8,4,14,.6);will-change:transform}
+.w4c{position:relative;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:2px;background:rgba(8,4,14,.2);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.45)}
+.w4c .a{font-size:13.5px;color:var(--fg3)}
+.w4c .n{font-weight:650;font-variant-numeric:tabular-nums}
+.w4c .pp{display:flex;gap:3px;margin-top:5px}
+.w4c .pp i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 1px 1.5px rgba(8,4,14,.55)}
+.w4c.has{background:color-mix(in oklab,var(--surface) 90%,var(--c));box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 1px 2px rgba(8,4,14,.4)}
+.w4c.now .a{color:var(--warm)}
+.w4d{margin-top:12px;min-height:44px;padding:0 6px}
+.w4d .it{display:flex;gap:10px;align-items:baseline}
+.w4d .it i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);align-self:center}
+.w4d .h{font-size:13.5px;color:var(--fg3);font-variant-numeric:tabular-nums;width:44px;flex:none}
+
+/* 5 · Sıra */
+.w5{padding:12px 0 12px;overflow:hidden}
+.w5v{position:relative;height:118px;margin:0 12px}
+.w5t{position:absolute;left:0;top:0;height:100%;display:flex;gap:10px;will-change:transform}
+.w5cd{flex:none;width:152px;height:118px;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,var(--surface) 80%,var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45)}
+.w5cd .tt{white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.w5b{position:relative;display:grid;grid-template-columns:repeat(9,1fr);margin:12px 12px 0;height:38px}
+.w5b span{display:flex;flex-direction:column;align-items:center;font-size:13.5px;color:var(--fg4);gap:4px}
+.w5b span i{width:8px;height:8px;border-radius:50%;background:var(--c,transparent)}
+.w5b span.in{color:var(--fg2)}
+.w5win{position:absolute;top:-4px;bottom:-4px;border-radius:10px;background:rgba(247,238,228,.08);box-shadow:inset 0 1px 0 rgba(255,240,228,.07);transition:left .3s ease,width .3s ease}
+
+/* 6 · Pencere (hybrid) */
+.w6{overflow:hidden;padding:12px 0 10px}
+.w6v{position:relative;height:84px}
+.w6s{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 8px 0;height:62px}
+.w6s .w4c{padding-top:6px}
+.w6s .w4c .pl{position:absolute;bottom:5px;font-size:13.5px;color:var(--fg3);opacity:0;transition:opacity .3s}
+.w6s.plan .w4c .pl{opacity:1}
+.w6w{position:absolute;top:0;height:62px;border-radius:12px;pointer-events:none;
+  background:radial-gradient(100% 80% at 50% 0%,var(--lw,rgba(255,191,158,.22)),rgba(0,0,0,0) 75%),rgba(247,238,228,.11);box-shadow:inset 0 1px 0 rgba(255,240,228,.08);will-change:transform}
+
+@media (max-width:430px){.card{zoom:.918}.cap,.info,.extra{zoom:1.09}}
+@media (prefers-reduced-motion:reduce){.fadein{animation:none}.tint,.lt,.w5win,.w6s .w4c .pl{transition:none}}
+body.rm .fadein{animation:none} body.rm .tint,body.rm .lt,body.rm .w5win{transition:none}
+</style>
+
+<div class="bar"><h2>Teslimler · 2. tur · 6 çalışan prototip</h2>
+  <div class="grp" role="group" aria-label="teslim sayısı"><span>teslim sayısı</span>
+    <button class="tb" data-n="0">0</button><button class="tb" data-n="1">1</button><button class="tb" data-n="5" aria-pressed="true">5</button><button class="tb" data-n="8">8</button></div>
+  <div class="grp"><span>hareket</span><button class="tb" id="rm" aria-pressed="false">azalt</button></div>
+</div>
+<main>
+  <div class="ask"><b>Tek soru</b>6'da (Pencere) parmağını kaydırırken, alttaki gün şeridinde ışığın Pazartesi'den Cuma'ya yürüdüğünü görmek sana "haftanın tamamı önümde, hiçbiri sürpriz değil" huzurunu mu veriyor, yoksa yine "sırayla yaklaşan işler" baskısını mı? Bunu soruyorum çünkü son dakikaya bırakma endişeni en çok bu şerit gidermeye çalışıyor.</div>
+  <p class="lead">Her telefonun içi gerçek: parmakla ya da fareyle yatay kaydır, bırakınca ivmeyle gidip bir teslimde durur; dokununca da gider. Ok tuşları da çalışır. Üstteki araçlar telefonun dışında: teslim sayısını 0, 1, 5, 8 yapar. Bugün Cumartesi 28 Kasım, saat 14:00; "Sonuç bölümünü yaz" bu gece. Veri sahte.</p>
+  <div class="grid" id="grid"></div>
+  <div class="notes">
+    <h3>Notlar (artanlar)</h3>
+    <ul>
+      <li>Son dakika endişesi: sadece en yakını göstermek ertelemeye davet eder. Bu yüzden 1, 4, 5 ve 6'da haftanın tamamı her an görünür (cetvel, şerit, gün çubuğu); odak bir teslimde olsa da diğerleri yerinde durur. 6'da Dönem projesine gelince şerit günlere düşen payları gösterir: iş Cuma'ya bırakılmış değil, haftaya yayılmış görünür.</li>
+      <li>Işık günün saatine göre: sabah teslimi tereyağı, akşamüstü kayısı, gece leylak. Işık sadece içeride, yüzeyin üstünde yumuşak; hiçbir kenarda parlama yok.</li>
+      <li>Geri sayım yok: "2 gün kaldı" hiçbir yerde yazmıyor; gün, saat ve takvim yaprağı yazıyor.</li>
+      <li>Yazı boyları: 31 (başlık), 16 (şey), 13,5 (ikincil) Malzeme 2'den; nesnelerin içinde sadece 16 ve 13,5.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  /* ---------- fake data: Saturday 28 November, 14:00 ---------- */
+  const DAYS = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const LONG = ['Cumartesi', 'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const DATE = [28, 29, 30, 1, 2, 3, 4, 5, 6];
+  const NOW = 14 / 24;
+  const A = {
+    son: {n: 'Sonuç bölümünü yaz', k: 'Sonuç', d: 0, h: 23.98, t: '23:59', c: 'apricot', sub: 'Fizik lab raporu'},
+    cal: {n: 'Calculus ödev seti', k: 'Calculus', d: 2, h: 9, t: '09:00', c: 'lilac'},
+    staj: {n: 'Staj formu', k: 'Staj', d: 2, h: 17, t: '17:00', c: 'sand'},
+    kit: {n: 'Kitap iadesi', k: 'Kitap', d: 3, h: 12, t: '12:00', c: 'sky'},
+    qz: {n: 'Lineer cebir quiz', k: 'Quiz', d: 4, h: 23.98, t: '23:59', c: 'sky'},
+    kira: {n: 'Kira', k: 'Kira', d: 5, h: 23.98, t: '23:59', c: 'butter'},
+    pro: {n: 'Dönem projesi', k: 'Proje', d: 6, h: 17, t: '17:00', c: 'rose', sh: [6, 20], plan: [3, 4, 2, 2, 3, 0]},
+    burs: {n: 'Burs belgesi', k: 'Burs', d: 8, h: 23.98, t: '23:59', c: 'butter'},
+  };
+  const SETS = {0: [], 1: ['cal'], 5: ['son', 'cal', 'qz', 'kira', 'pro'], 8: ['son', 'cal', 'staj', 'kit', 'qz', 'kira', 'pro', 'burs']};
+  let N = 5;
+  const items = () => SETS[N].map(k => A[k]);
+  const T = x => x.d + x.h / 24;
+  const part = h => h < 12 ? 'sabah' : h < 18 ? 'akşamüstü' : 'gece';
+  const when = x => x.d === 0 ? 'bu gece ' + x.t : x.d === 1 ? 'yarın ' + part(x.h) + ' ' + x.t : `${LONG[x.d]} ${part(x.h)} ${x.t}`;
+  const leaf = (x, sm) => `<span class="leaf${sm ? ' sm' : ''}" style="--c:var(--c-${x.c})"><b>${DAYS[x.d].toLocaleUpperCase('tr')}</b><span>${DATE[x.d]}</span></span>`;
+  const band = x => x.sh ? `<div class="band" style="--c:var(--c-${x.c})">${Array.from({length: 6}, (_, i) => `<i class="${i < 2 ? 'd' : ''}"></i>`).join('')}</div>` : '';
+  const sub = x => x.sh ? `${when(x)} · 20 saatin 6'sı` : x.d === 0 ? `<span class="wm">${when(x)}</span>${x.sub ? ' · ' + x.sub : ''}` : when(x);
+
+  /* light follows the hour of the deadline: morning butter, late afternoon apricot, night lilac */
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const LC = {m: '#efd28d', a: '#ffbf9e', n: '#c8acef'};
+  const lightOf = x => x ? hex(x.h < 12 ? LC.m : x.h < 19 ? LC.a : LC.n) : hex('#c8acef');
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const lightAt = (xs, p) => { if (!xs.length) return lightOf(null); const i = Math.max(0, Math.min(xs.length - 1, Math.floor(p))), j = Math.min(xs.length - 1, i + 1); return mix(lightOf(xs[i]), lightOf(xs[j]), Math.max(0, Math.min(1, p - i))); };
+
+  /* ---------- motion ---------- */
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const RM = () => mq.matches || document.body.classList.contains('rm');
+
+  /* one scrubber: drag with momentum, snap to an index, interruptible at any time */
+  function Scrub(el, o) {
+    const S = {pos: 0, target: 0, raf: 0, last: 0};
+    let drag = null, wheelAcc = 0, wheelT = 0;
+    const max = () => Math.max(0, o.n() - 1);
+    const rub = p => { const m = max(); return p < 0 ? p * .3 : p > m ? m + (p - m) * .3 : p; };
+    const draw = () => o.render(S.pos);
+    function step(ts) {
+      const dt = Math.min(40, S.last ? ts - S.last : 16); S.last = ts;
+      S.pos += (S.target - S.pos) * (1 - Math.exp(-dt / 80));
+      if (Math.abs(S.target - S.pos) < .001) { S.pos = S.target; S.raf = 0; S.last = 0; draw(); o.settle && o.settle(S.pos); return; }
+      draw(); S.raf = requestAnimationFrame(step);
+    }
+    function go(i) {
+      S.target = Math.max(0, Math.min(max(), Math.round(i)));
+      if (RM()) { cancelAnimationFrame(S.raf); S.raf = 0; S.pos = S.target; draw(); o.settle && o.settle(S.pos); return; }
+      if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(step); }
+    }
+    el.classList.add('scrub'); el.tabIndex = 0;
+    el.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      cancelAnimationFrame(S.raf); S.raf = 0;
+      drag = {x: e.clientX, p0: S.pos, moved: false, id: e.pointerId, h: [[e.timeStamp, S.pos]]};
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) { if (Math.abs(dx) < 6) return; drag.moved = true; try { el.setPointerCapture(drag.id); } catch (_) {} }
+      S.pos = S.target = rub(drag.p0 - dx / o.px() * (o.dir || 1));
+      drag.h.push([e.timeStamp, S.pos]); while (drag.h.length > 2 && e.timeStamp - drag.h[0][0] > 90) drag.h.shift();
+      draw();
+    });
+    const end = e => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.moved) { if (e.type === 'pointerup' && o.tap) { const t = o.tap(e); if (t != null) { go(t); return; } } go(S.pos); return; }
+      const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+      go(S.pos + v * (RM() ? 0 : 200));
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(S.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(S.target - 1); e.preventDefault(); } });
+    el.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
+      wheelAcc += e.deltaX * (o.dir || 1); const now = e.timeStamp;
+      if (Math.abs(wheelAcc) > 40 && now - wheelT > 160) { go(S.target + Math.sign(wheelAcc)); wheelAcc = 0; wheelT = now; }
+    }, {passive: false});
+    return {go, set(p) { cancelAnimationFrame(S.raf); S.raf = 0; S.pos = S.target = p; draw(); }, get pos() { return S.pos; }};
+  }
+
+  /* ---------- the home around the object ---------- */
+  const phone = (id) => `<div class="ph" id="ph-${id}"><i class="tint"></i><div class="sky"></div>
+    <header class="hd"><div class="hd-date">Cumartesi, 28 Kasım</div><h1>Bugün yedi şey sende.</h1><p>On iki şey daha bende.</p></header>
+    <div class="day"><em>17:00</em> Grup toplantısı · <em>19:00</em> Coffs</div>
+    <div class="obj" id="o-${id}"></div>
+    <div class="list">
+      <div class="slab row" style="--c:var(--c-rose)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Literatür özeti</div><div class="mt">Dönem projesi · bugün 3 saat</div></div></div>
+      <div class="slab row" style="--c:var(--c-apricot)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Sonuç bölümünü yaz</div><div class="mt">Fizik lab raporu · <span class="wm">bu gece</span></div></div></div>
+      <div class="slab row" style="--c:var(--c-butter)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Burs formu</div><div class="mt">Pazar geçti, bende duruyor</div></div></div>
+    </div></div>`;
+  const tintSky = (id, c, a = .5) => { const t = document.querySelector(`#ph-${id} .tint`); if (t) t.style.background = `radial-gradient(80% 60% at 50% 42%,${rgba(c, a * .5)},rgba(0,0,0,0) 70%)`; };
+  const cardFace = (x, short) => `${leaf(x)}<div class="tx"><div class="tt">${x.n}</div><div class="mt">${short ? (x.d === 0 ? `<span class="wm">${when(x)}</span>` : when(x)) : sub(x)}</div>${band(x)}</div>`;
+  const emptyCard = `<div class="tx"><div class="tt">Bu hafta teslim yok</div><div class="mt">Tarihli bir şey gelirse burada durur.</div></div>`;
+
+  const P = [];
+
+  /* 1 · Kaydır: his own idea */
+  P.push({id: 'kaydir', name: '1 · Kaydır', pick: 1,
+    look: 'Parmağını sağa sola kaydır: kart değişirken ışık o teslimin saatine göre (sabah, akşamüstü, gece) yavaşça renk değiştiriyor mu?',
+    logic: 'Bir teslim odakta, komşuları kenardan görünüyor; alttaki cetvel haftanın zamanı, odak cetvelde kayıyor.',
+    use: 'Haftada 2 ile 8 teslim; bir bakış, bir kaydırma.',
+    plus: 'Canlı ve dokunsal: kaydırınca hafta elinin altında akıyor, değerler değişiyor.',
+    minus: 'Bir anda tek teslimin adı okunuyor; diğerleri sadece cetvelde renkli nokta.',
+    build(o, xs) {
+      o.innerHTML = `<div class="slab w1"><i class="lt"></i><div class="w1v">${xs.length ? xs.map((x, i) => `<div class="w1cd" data-i="${i}" style="--c:var(--c-${x.c})">${cardFace(x, 1)}</div>`).join('') : `<div class="w1cd" style="--c:var(--c-lilac)">${emptyCard}</div>`}</div>
+        <div class="w1r"><div class="w1rt">${DAYS.map((d, i) => `<i class="tk" style="left:${i * 58}px"></i><span class="dn" style="left:${(i + .5) * 58}px">${i ? d : 'Bugün'}</span>`).join('')}
+        <i class="nw" style="left:${NOW * 58}px"></i>${xs.map(x => `<i class="dt" style="left:${T(x) * 58}px;--c:var(--c-${x.c})"></i>`).join('')}</div><i class="w1c"></i></div></div>`;
+      const cds = [...o.querySelectorAll('.w1cd')], rt = o.querySelector('.w1rt'), lt = o.querySelector('.lt'), W = 358;
+      return {el: o.firstElementChild, px: () => 250, tap: e => { const c = e.target.closest('.w1cd'); return c && c.dataset.i != null ? +c.dataset.i : null; },
+        render: p => {
+          cds.forEach((c, i) => { const d = i - p, a = Math.min(1.6, Math.abs(d));
+            c.style.transform = `translateX(${d * 250}px) scale(${1 - .1 * Math.min(1, a)})`; c.style.opacity = xs.length ? Math.max(0, 1 - .5 * a) : 1; c.style.zIndex = 10 - Math.round(a * 3); });
+          let t = NOW; if (xs.length) { const i = Math.max(0, Math.min(xs.length - 1, Math.floor(p))), j = Math.min(xs.length - 1, i + 1), f = Math.max(0, Math.min(1, p - i)); t = T(xs[i]) + (T(xs[j]) - T(xs[i])) * f; if (p < 0) t = T(xs[0]) + p * .6; if (p > xs.length - 1) t = T(xs[xs.length - 1]) + (p - xs.length + 1) * .6; }
+          rt.style.transform = `translateX(${W / 2 - t * 58}px)`;
+          const c = lightAt(xs, p); lt.style.background = `radial-gradient(70% 70% at 50% 30%,${rgba(c, .2)},${rgba(c, 0)} 75%)`; tintSky('kaydir', c);
+        }};
+    }});
+
+  /* 2 · Mercek with soul */
+  P.push({id: 'mercek', name: '2 · Mercek', pick: 0,
+    look: 'Parmağını plakaların üstünde gezdir: mercek altındaki plaka genişleyip ışık alıyor, altındaki satır o teslime dönüyor. Aracı "en yakını kapat" ile dene.',
+    logic: 'Genişlik yakınlık: yakın olan doğal olarak geniş. Mercek bir plakayı ayrıca büyütür; adı ve günü altta tam yazar.',
+    use: 'Az yer varken, haftayı tek satırda görmek için; 3 ile 6 teslim en iyisi.',
+    plus: 'Kısa ve sade kalıyor ama artık ışıkla ve geçişle canlı; hepsi aynı anda görünüyor.',
+    minus: 'Sekizde plakalar daralıyor, bazıları sadece renk ve gün oluyor.',
+    tools: [['en yakını kapat', 'close']],
+    build(o, xs0) {
+      let xs = xs0.slice(), born = performance.now(), closing = null;
+      o.innerHTML = `<div class="slab w2"><div class="w2r"></div><div class="w2cap"></div></div>`;
+      const row = o.querySelector('.w2r'), cap = o.querySelector('.w2cap');
+      const mk = () => { row.innerHTML = xs.length ? xs.map((x, i) => `<div class="w2p" data-i="${i}" style="--c:var(--c-${x.c})"><i class="lt"></i><span class="k">${x.k}</span><span class="dd">${x.d === 0 ? '<span class="wm">bu gece</span>' : DAYS[x.d]}</span></div>`).join('') : `<div class="w2p" style="left:0;width:100%;--c:var(--c-lilac)"><span class="k">Bu hafta teslim yok</span><span class="dd">Hafta açık</span></div>`; };
+      mk();
+      let lastI = -1, api;
+      const near = x => 1 / (1 + x.d * .45);
+      const self = {el: o.firstElementChild, px: () => 52, dir: -1, tap: e => { const c = e.target.closest('.w2p'); return c && c.dataset.i != null ? +c.dataset.i : null; },
+        render: p => {
+          const ps = [...row.children]; if (!xs.length) { cap.innerHTML = ''; return; }
+          const now = performance.now(), g = RM() ? 1 : Math.min(1, (now - born) / 450), eg = 1 - Math.pow(1 - g, 3);
+          const W = 338, gap = 5, n = xs.length, min = n > 6 ? 30 : 40;
+          const w = xs.map((x, i) => { const f = Math.max(0, 1 - Math.abs(i - p)); let v = (.25 + near(x)) * eg + 1.4 * f * f; if (closing && closing.i === i) v *= closing.k; return v; });
+          const free = W - gap * (n - 1) - min * n, sum = w.reduce((a, b) => a + b, 0);
+          let x0 = 0;
+          ps.forEach((el, i) => { let px = min + free * w[i] / sum; if (closing && closing.i === i) px *= closing.k; el.style.left = x0 + 'px'; el.style.width = px + 'px'; el.style.opacity = closing && closing.i === i ? closing.k : 1;
+            x0 += px + gap * (closing && closing.i === i ? closing.k : 1); const f = Math.max(0, 1 - Math.abs(i - p)); el.querySelector('.lt').style.opacity = f * f; el.querySelector('.k').style.opacity = px > xs[i].k.length * 8.6 + 20 ? 1 : 0; const dd = el.querySelector('.dd'); const nt = xs[i].d === 0 ? (px > 74 ? '<span class="wm">bu gece</span>' : '<span class="wm">' + DATE[0] + '</span>') : px > 44 ? DAYS[xs[i].d] : String(DATE[xs[i].d]); if (dd.dataset.v !== nt) { dd.dataset.v = nt; dd.innerHTML = nt; } });
+          const ci = Math.max(0, Math.min(n - 1, Math.round(p)));
+          if (ci !== lastI) { lastI = ci; const x = xs[ci]; cap.innerHTML = `<div class="fadein" style="display:flex;gap:12px;align-items:center;width:100%">${leaf(x)}<div class="tx"><div class="tt">${x.n}</div><div class="mt">${sub(x)}</div></div></div>`; }
+          const c = lightAt(xs, p); tintSky('mercek', c, .4);
+          if (g < 1 && !self.q) { self.q = 1; requestAnimationFrame(() => { self.q = 0; self.render(api ? api.pos : p); }); }
+        },
+        action(k) {
+          if (k !== 'close' || !xs.length || closing) return;
+          closing = {i: 0, k: 1, run: true}; const t0 = performance.now();
+          const tick = now => { const t = RM() ? 1 : Math.min(1, (now - t0) / 420); closing.k = 1 - t * t * (3 - 2 * t); self.render(api.pos);
+            if (t < 1) requestAnimationFrame(tick); else { xs.shift(); closing = null; mk(); lastI = -1; api.set(Math.max(0, api.pos - 1)); api.go(0); } };
+          requestAnimationFrame(tick);
+        }, bind(a) { api = a; }};
+      return self;
+    }});
+
+  /* 3 · Deste, sideways */
+  P.push({id: 'deste', name: '3 · Deste', pick: 0,
+    look: 'Kartı sola it: öndeki kenara kayıyor, arkadaki öne geliyor. Arkadakiler sağda koyu ve dar mı, yani gerçekten arkada mı okunuyor?',
+    logic: 'En yakın teslim önde ve tam; diğerleri yakınlık sırasıyla arkasında, sağa yelpaze gibi açılmış. Altta sıradakiler yazıyor.',
+    use: 'Az sayıda ama ağır teslimde; bir şeyi tam görmek, gerisini arkada tutulur bilmek.',
+    plus: 'Derin ve sakin: bir şey önde, gerisi gerçekten arkada tutuluyor.',
+    minus: 'Arkadakilerin adı kartta değil, alt satırda; uzaktakiler kenar şeridi olarak kalıyor.',
+    build(o, xs) {
+      o.innerHTML = `<div class="slab w3"><div class="w3d">${xs.length ? xs.map((x, i) => `<div class="w3cd" data-i="${i}" style="--c:var(--c-${x.c})"><i class="lt"></i>${cardFace(x)}</div>`).join('') : `<div class="w3cd" style="--c:var(--c-lilac);width:100%">${emptyCard}</div>`}</div><div class="w3n"></div></div>`;
+      const cds = [...o.querySelectorAll('.w3cd')], nx = o.querySelector('.w3n');
+      let lastI = -1;
+      return {el: o.firstElementChild, px: () => 200, tap: e => { const c = e.target.closest('.w3cd'); return c && c.dataset.i != null ? +c.dataset.i : null; },
+        render: p => {
+          if (!xs.length) { nx.textContent = ''; return; }
+          cds.forEach((c, i) => { const d = i - p; let x, s, op = 1, br = 1;
+            if (d >= 0) { const q = Math.min(d, 3.2); x = 22 * q + Math.max(0, d - 3.2) * 3; s = 1 - .07 * q; br = 1 - .15 * Math.min(d, 3.5); }
+            else { x = d * 300; s = 1; op = Math.max(0, 1 + d * 1.2); }
+            c.style.transform = `translateX(${x}px) scale(${s})`; c.style.opacity = op; c.style.zIndex = 100 - i; c.style.filter = `brightness(${br.toFixed(3)})`; });
+          const ci = Math.max(0, Math.min(xs.length - 1, Math.round(p)));
+          if (ci !== lastI) { lastI = ci; const rest = xs.slice(ci + 1); nx.innerHTML = `<span class="fadein">${rest.length ? 'Sırada: ' + rest.map(x => `<b>${x.k}</b> ${DAYS[x.d]}`).join(' · ') : 'Arkada başka teslim yok.'}</span>`; }
+          tintSky('deste', lightAt(xs, p), .4);
+        }};
+    }});
+
+  /* 4 · Takvim, one horizontal strip */
+  P.push({id: 'takvim', name: '4 · Takvim şeridi', pick: 1,
+    look: 'Şeritte parmağını gün gün gezdir: ışıklı pencere hangi günde, altında o günün teslimleri. Boş günlere gelince "boş" demesi rahatlatıyor mu? 0 teslimi de dene.',
+    logic: 'Dokuz gün tek bir yatay blok. Teslimi olan gün kabarık ve renkli noktalar taşır, boş gün içe gömük. Ne nerede, şeritte; ne olduğu, altta.',
+    use: 'Haftayı planlarken; özellikle boş günleri görmek, bir şeye ne zaman başlanacağını seçmek için.',
+    plus: 'Son dakikaya karşı en iyisi: boş günler ve dolu günler aynı anda görünüyor.',
+    minus: 'Şerit önce günü söylüyor, işi sonra; işin adını görmek için bir gün seçmek gerek.',
+    build(o, xs) {
+      const by = DAYS.map((_, d) => xs.filter(x => x.d === d));
+      o.innerHTML = `<div class="slab w4"><div class="w4s"><i class="w4w"></i>${DAYS.map((d, i) => `<div class="w4c ${by[i].length ? 'has' : ''} ${i ? '' : 'now'}" data-i="${i}" style="--c:var(--c-${by[i][0] ? by[i][0].c : 'lilac'})"><span class="a">${i ? d : 'Bgn'}</span><span class="n">${DATE[i]}</span><span class="pp">${by[i].map(x => `<i style="--c:var(--c-${x.c})"></i>`).join('')}</span></div>`).join('')}</div><div class="w4d"></div></div>`;
+      const win = o.querySelector('.w4w'), det = o.querySelector('.w4d'), cells = [...o.querySelectorAll('.w4c')];
+      let lastI = -1;
+      const self = {el: o.firstElementChild, n: () => 9, px: () => 38, dir: -1, start: xs.length ? xs[0].d : 0,
+        tap: e => { const c = e.target.closest('.w4c'); return c ? +c.dataset.i : null; },
+        render: p => {
+          const c0 = cells[0], cw = c0.offsetWidth || 34, step = cw + 4;
+          win.style.width = cw + 'px'; win.style.transform = `translateX(${p * step}px)`;
+          const ci = Math.max(0, Math.min(8, Math.round(p)));
+          if (ci !== lastI) { lastI = ci; const its = by[ci];
+            det.innerHTML = `<div class="fadein">${!xs.length ? `<div class="tt">Önümüzdeki dokuz gün teslimsiz.</div><div class="mt">Tarihli bir şey gelirse günü burada belirir.</div>` :
+              its.length ? its.map(x => `<div class="it" style="--c:var(--c-${x.c})"><i></i><span class="h">${x.t}</span><span class="tt">${x.n}</span>${x.sh ? `<span class="mt">&nbsp;6/20 saat</span>` : ''}</div>`).join('') :
+              `<div class="tt" style="color:var(--fg2)">${ci ? LONG[ci] : 'Bugün'} boş.</div><div class="mt">${(() => { const nx = xs.find(x => x.d > ci); return nx ? 'Sonraki: ' + nx.k + ', ' + LONG[nx.d] : 'Sonrasında teslim yok.'; })()}</div>`}</div>`; }
+          const f = by[ci][0]; tintSky('takvim', lightOf(f), f ? .4 : .2);
+        }};
+      return self;
+    }});
+
+  /* 5 · Sıra: ordered by nearness, even rhythm */
+  P.push({id: 'sira', name: '5 · Sıra', pick: 0,
+    look: 'Kartlar eşit ve eşit aralıklı mı, hiçbir yerde yığılma ya da boşluk var mı? Kaydırınca alttaki gün çubuğunda pencere ilerliyor mu?',
+    logic: 'Yaklaşan\'ın mantığı (yakından uzağa sıra) ama eşit ritimle: kartlar aynı boyda, mesafeyi takvim yaprağı ve alttaki gün çubuğu söylüyor.',
+    use: 'Çok teslimli haftada (5 ile 8); iki-üç tanesini aynı anda okumak için.',
+    plus: 'Düzenli ve sakin; aynı anda iki teslimin adı tam okunuyor.',
+    minus: 'Uzaklık sadece yazıda ve küçük çubukta; kartlar Pazartesi\'yi ve Cuma\'yı aynı ağırlıkta veriyor.',
+    build(o, xs) {
+      o.innerHTML = `<div class="slab w5"><div class="w5v"><div class="w5t">${xs.length ? xs.map((x, i) => `<div class="w5cd" data-i="${i}" style="--c:var(--c-${x.c})"><div style="display:flex;justify-content:space-between;align-items:flex-start">${leaf(x)}<span class="mt">${x.d === 0 ? '<span class="wm">' + x.t + '</span>' : x.t}</span></div><div><div class="tt">${x.n}</div>${x.sh ? band(x) : ''}</div></div>`).join('') : `<div class="w5cd" style="--c:var(--c-lilac);width:334px">${emptyCard}</div>`}</div></div>
+        <div class="w5b"><i class="w5win"></i>${DAYS.map((d, i) => { const f = xs.find(x => x.d === i); return `<span data-d="${i}" style="${f ? `--c:var(--c-${f.c})` : ''}">${i ? d : 'Bgn'}<i></i></span>`; }).join('')}</div></div>`;
+      const tr = o.querySelector('.w5t'), win = o.querySelector('.w5win'), bar = o.querySelector('.w5b'), sp = [...bar.querySelectorAll('span')];
+      let last = '';
+      return {el: o.firstElementChild, px: () => 162, n: () => Math.max(1, xs.length - 1),
+        tap: e => { const c = e.target.closest('.w5cd'); return c && c.dataset.i != null ? Math.min(+c.dataset.i, Math.max(0, xs.length - 2)) : null; },
+        render: p => {
+          tr.style.transform = `translateX(${-p * 162}px)`;
+          if (!xs.length) { win.style.width = '0'; return; }
+          const i = Math.max(0, Math.min(xs.length - 1, Math.round(p))), j = Math.min(xs.length - 1, i + 1), a = xs[i].d, b = xs[j].d, key = a + '-' + b;
+          if (key !== last) { last = key; const cw = bar.offsetWidth / 9; win.style.left = a * cw + 'px'; win.style.width = (b - a + 1) * cw + 'px'; sp.forEach((s, k) => s.classList.toggle('in', k >= a && k <= b)); }
+          tintSky('sira', lightAt(xs, p), .35);
+        }};
+    }});
+
+  /* 6 · Pencere: the hybrid */
+  P.push({id: 'pencere', name: '6 · Pencere', pick: 1,
+    look: 'Üstte kaydırdıkça alttaki gün şeridinde ışıklı pencere yürüyor mu? Dönem projesine gel: şerit günlere düşen saatleri gösteriyor. Bir güne dokun: o günün teslimine gidiyor.',
+    logic: 'Senin kaydırgacın (1) ile takvim şeridinin (4) birleşimi: odakta bir teslim, ama haftanın tamamı şeritte hep görünür; paylı iş haftaya yayılmış görünür.',
+    use: 'Her gün, evin üstünde varsayılan; 0 ile 8 teslim, bugün teslim olan gün dahil.',
+    plus: 'Ne, ne zaman, ne kadar yakın ve haftanın geri kalanı tek blokta; son dakikaya değil, yayılmaya bakıyor.',
+    minus: 'İki katlı bir widget: kart ve şerit; en yüksek olanı bu ve iki hareket birlikte öğrenilmeli.',
+    build(o, xs) {
+      const by = DAYS.map((_, d) => xs.filter(x => x.d === d)), pro = xs.find(x => x.plan);
+      o.innerHTML = `<div class="slab w6"><i class="lt"></i><div class="w6v">${xs.length ? xs.map((x, i) => `<div class="w1cd" data-i="${i}" style="--c:var(--c-${x.c})">${cardFace(x, 1)}</div>`).join('') : `<div class="w1cd" style="--c:var(--c-lilac)">${emptyCard}</div>`}</div>
+        <div class="w6s"><i class="w6w"></i>${DAYS.map((d, i) => `<div class="w4c ${by[i].length ? 'has' : ''} ${i ? '' : 'now'}" data-day="${i}" style="--c:var(--c-${by[i][0] ? by[i][0].c : 'lilac'})"><span class="a">${i ? d : 'Bgn'}</span><span class="pp">${by[i].map(x => `<i style="--c:var(--c-${x.c})"></i>`).join('')}</span>${pro && pro.plan[i] ? `<span class="pl">${pro.plan[i]}s</span>` : ''}</div>`).join('')}</div></div>`;
+      const cds = [...o.querySelectorAll('.w1cd')], win = o.querySelector('.w6w'), strip = o.querySelector('.w6s'), cells = [...strip.querySelectorAll('.w4c')], lt = o.querySelector('.lt');
+      return {el: o.firstElementChild, px: () => 250,
+        tap: e => { const c = e.target.closest('.w1cd'); if (c && c.dataset.i != null) return +c.dataset.i; const d = e.target.closest('[data-day]'); if (d && xs.length) { const k = +d.dataset.day; let i = xs.findIndex(x => x.d >= k); return i < 0 ? xs.length - 1 : i; } return null; },
+        render: p => {
+          cds.forEach((c, i) => { const d = i - p, a = Math.min(1.6, Math.abs(d));
+            c.style.transform = `translateX(${d * 250}px) scale(${1 - .1 * Math.min(1, a)})`; c.style.opacity = xs.length ? Math.max(0, 1 - .5 * a) : 1; c.style.zIndex = 10 - Math.round(a * 3); });
+          const cw = cells[0].offsetWidth || 34, step = cw + 4;
+          let dd = 0; if (xs.length) { const i = Math.max(0, Math.min(xs.length - 1, Math.floor(p))), j = Math.min(xs.length - 1, i + 1), f = Math.max(0, Math.min(1, p - i)); dd = xs[i].d + (xs[j].d - xs[i].d) * f; if (p < 0) dd = xs[0].d + p * .5; if (p > xs.length - 1) dd = xs[xs.length - 1].d + (p - xs.length + 1) * .5; }
+          win.style.width = cw + 'px'; win.style.transform = `translateX(${dd * step}px)`;
+          const c = lightAt(xs, p); win.style.setProperty('--lw', rgba(c, .26));
+          lt.style.background = `radial-gradient(70% 60% at 50% 25%,${rgba(c, .2)},${rgba(c, 0)} 75%)`; tintSky('pencere', c);
+          const ci = Math.max(0, Math.min(xs.length - 1, Math.round(p)));
+          strip.classList.toggle('plan', !!(xs[ci] && xs[ci].plan));
+        }};
+    }});
+
+  /* ---------- page ---------- */
+  const grid = document.getElementById('grid');
+  grid.innerHTML = P.map(v => `<div class="card" id="c-${v.id}"><div class="cap"><span>${v.name}</span>${v.pick ? '<span class="pk">seçimim</span>' : ''}</div>
+    ${phone(v.id)}${v.tools ? `<div class="extra">${v.tools.map(([l, k]) => `<button class="tb" data-act="${k}" data-for="${v.id}">${l}</button>`).join('')}</div>` : ''}
+    <div class="info"><p><b>Neye bak:</b> ${v.look}</p><p><b>Mantık:</b> ${v.logic}</p><p><b>Ne zaman:</b> ${v.use}</p><p class="pl">${v.plus}</p><p class="mn">${v.minus}</p></div></div>`).join('');
+
+  const live = {};
+  function mount(v) {
+    const o = document.getElementById('o-' + v.id), xs = items();
+    const r = v.build(o, xs);
+    const api = Scrub(r.el, {n: r.n || (() => Math.max(1, xs.length)), px: r.px, dir: r.dir, render: r.render, tap: r.tap});
+    r.bind && r.bind(api);
+    api.set(r.start || 0);
+    live[v.id] = {r, api};
+  }
+  const mountAll = () => P.forEach(mount);
+
+  document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => {
+    N = +b.dataset.n; document.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); mountAll(); }));
+  document.getElementById('rm').addEventListener('click', e => { const on = document.body.classList.toggle('rm'); e.currentTarget.setAttribute('aria-pressed', on); });
+  grid.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) live[b.dataset.for].r.action(b.dataset.act); });
+
+  /* fine grain, made once */
+  const N0 = 160, cv = document.createElement('canvas'); cv.width = cv.height = N0;
+  const g = cv.getContext('2d'), img = g.createImageData(N0, N0);
+  for (let i = 0; i < img.data.length; i += 4) { const up = Math.random() < .5; img.data[i] = img.data[i + 1] = img.data[i + 2] = up ? 255 : 0; img.data[i + 3] = Math.random() * 14; }
+  g.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty('--grain', `url(${cv.toDataURL()})`);
+
+  mountAll();
+  /* for frame capture only */
+  window.__study = {set: (id, p) => live[id].api.set(p), count: n => { N = n; mountAll(); }, act: (id, k) => live[id].r.action(k)};
+})();
+</script>
