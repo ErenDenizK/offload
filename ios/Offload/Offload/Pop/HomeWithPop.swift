@@ -15,9 +15,12 @@ extension PopContent {
             ? RowModel(id: row.id, area: row.area, title: row.title, facts: row.facts, form: .open, hour: row.hour,
                        leaf: row.leaf, note: row.note, mark: .undated)
             : row
-        sentence = Words.facts(Home.facts(t, now: now), now: now)   // the core's facts include the note
-        ask = nil
-        menu = Home.choices(t, now: now).map { MenuItem(label: Words.choice($0.kind), action: $0.action) }
+        // The kit's sentence parts: the facts once (dim), then one request drawn strong.
+        let parts = Home.sentence(t, in: state, now: now)
+        sentence = parts.filter { $0.role == .fact }.map { Words.say($0.say, now: now) }.joined(separator: " ")
+        ask = parts.first { $0.role == .request }.map { Words.say($0.say, now: now) }
+        func item(_ c: Home.Choice) -> MenuItem { MenuItem(label: Words.choice(c.kind), action: c.action, sub: c.next.map(item)) }
+        menu = Home.choices(t, now: now).map(item)
         band = source.hasPrefix("share:") && data.pinned?.id == thingID ? data.pinned : nil
     }
 }
@@ -53,7 +56,10 @@ struct HomeWithPop: View {
                     .opacity(p)
                     .allowsHitTesting(false)
                 PopLayer(pop: pop, content: content, size: geo.size) { action in
-                    if let action, let id = pop.thingID { choose(ThingID(id), action) }
+                    if let action, let id = pop.thingID {
+                        choose(ThingID(id), action)
+                        Feedback.shared.play(HomeWithPop.contact(action))
+                    }
                     pop.close()
                 }
             }
@@ -62,6 +68,16 @@ struct HomeWithPop: View {
 
     /// Gallery only: replaces the core's menu with a TEMP one and opens a sub-menu path (until the kit's menus land).
     var menuOverride: ((PopContent) -> PopContent)? = nil
+
+    /// The contact moment of an outcome (design_spec §8).
+    static func contact(_ a: Action) -> Contact {
+        switch a {
+        case .close, .closePart: return .tick
+        case .drop: return .drop
+        case .closeWork: return .whole
+        default: return .selection
+        }
+    }
 
     private var content: PopContent? {
         guard let s = pop.sourceKey, let t = pop.thingID,

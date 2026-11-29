@@ -33,10 +33,8 @@ struct GroupView: View {
         .background(Plate(surface: open ? S.groupOpen : S.group))
         // A closed stack keeps the depth of its deepest back plate below it (the plates read as a stack); open, the
         // plates slide under and the room goes.
-        .padding(.bottom, open ? 0 : GroupView.plateDepth)
+        .padding(.bottom, open ? 0 : Tokens.Gap.Today.groupToRow - Tokens.Gap.Today.rowToRow)
     }
-
-    static var plateDepth: CGFloat { Tokens.Surfaces.group.shadows.filter { !$0.inset }.map { $0.y }.max() ?? 0 }
 
     @ViewBuilder private var title: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Group.self, T = Tokens.Text.self
@@ -72,8 +70,7 @@ struct GroupView: View {
 struct GroupPieces: View {
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
     var onPiece: (String) -> Void = { _ in }
-    /// Spread: children come from the title's y at this scale (design_spec §5.6; not a token yet, asked of the lead).
-    static let spreadScale: CGFloat = 0.94
+    static let spreadScale = Tokens.Motion.StackPieces.spreadScale
 
     var body: some View {
         let S = Tokens.Surfaces.self, gap = S.groupInner.gap

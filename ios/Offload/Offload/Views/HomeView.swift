@@ -40,20 +40,6 @@ struct HomeView: View {
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
 
-            if let id = popID, let thing = state[id] {
-                Theme.scrim
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture { closePop() }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel(String(localized: "pop.close"))
-                PopView(thing: thing, now: now, namespace: pops) { choice in
-                    model.send(.choose(id, choice.action))
-                    closePop()
-                }
-                .padding(.horizontal, Theme.gutter)
-            }
-
             if stageOpen {
                 StageView()
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))

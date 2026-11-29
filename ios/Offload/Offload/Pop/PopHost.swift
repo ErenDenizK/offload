@@ -18,12 +18,11 @@ extension View {
     }
 }
 
-/// Measured on the prototype, not yet tokens (asked of the lead): the card's lift above its source at rest
-/// (pop.open.json: source y 220.23 → plate 216), and the bottom room the pop column keeps when it must move up
-/// (pop.share / pop.strip goldens: "ya da söyle" ends about 28 pt above the frame's bottom).
+/// Where the pop card sits: lifted above its source, kept clear of the top and the bottom (Tokens.Motion.PopPlace).
 enum PopMetrics {
-    static let lift: CGFloat = Tokens.Space.scale[1]
-    static let bottomRoom: CGFloat = Tokens.Space.scale[10]
+    static let lift = Tokens.Motion.PopPlace.lift
+    static let topMin = Tokens.Motion.PopPlace.topMin
+    static let bottomRoom = Tokens.Motion.PopPlace.bottomRoom
 }
 
 /// One open pop: which source, which thing, and its progress p on the `pop` spring (design_spec §5.8).
@@ -126,7 +125,7 @@ struct PopLayer: View {
             + (c.band == nil ? 0 : PopHead.bandHeight)
         let bottom = size.height - PopMetrics.bottomRoom
         let y = min(pop.from.minY - PopMetrics.lift, bottom - h - Tokens.Gap.Pop.cardToTalk - columnHeight)
-        return CGRect(x: Tokens.Space.gutter, y: max(0, y), width: w, height: h)
+        return CGRect(x: Tokens.Space.gutter, y: max(PopMetrics.topMin, y), width: w, height: h)
     }
 
     private func lerp(_ a: CGRect, _ b: CGRect, _ t: Double) -> CGRect {
@@ -215,7 +214,7 @@ struct MenuView: View {
                 }
                 .buttonStyle(PressStyle())
                 .transition(.asymmetric(
-                    insertion: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick).delay(Tokens.Motion.menuPartDelay(i))),
+                    insertion: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick).delay(Tokens.Motion.MenuStep.delay(i))),
                     removal: .opacity.animation(Tokens.Motion.animation(Tokens.Motion.quick))))
             }
         }

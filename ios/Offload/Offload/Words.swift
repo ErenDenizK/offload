@@ -182,7 +182,48 @@ enum Words {
         switch k {
         case .done: return String(localized: "choice.done")
         case .notToday: return String(localized: "choice.notToday")
+        case .toToday: return String(localized: "choice.toToday")
+        case .shareToday: return String(localized: "choice.shareToday")
+        case .newDate: return String(localized: "choice.newDate")
+        case .undated: return String(localized: "choice.undated")
         case .drop: return String(localized: "choice.drop")
+        case .less: return String(localized: "choice.less")
+        case .more: return String(localized: "choice.more")
+        case .whole: return String(localized: "choice.whole")
+        case .allDone: return String(localized: "choice.allDone")
+        case .restore: return String(localized: "choice.restore")
+        case .tomorrow: return String(localized: "choice.tomorrow")
+        case .pickDay: return String(localized: "choice.pickDay")
+        case .later: return String(localized: "choice.later")
+        case .day(let d, let offset): return offset == 1 ? String(localized: "day.tomorrow") : weekday(d)
+        case .amount(let a, let unit):
+            if unit == .hours && a == 0.5 { return String(localized: "choice.halfHour") }
+            return unit == .hours ? String(localized: "choice.hours \(number(a))") : String(localized: "choice.steps \(number(a))")
+        }
+    }
+
+    /// One part of the pop sentence (the facts once, then the request).
+    static func say(_ s: Home.Say, now: Now) -> String {
+        switch s {
+        case .note(let n): return n
+        case .undated: return String(localized: "say.undated")
+        case .holding(let d, let offset): return String(localized: "say.holding \(relativeDay(d, offset: offset))")
+        case .lastHour(let t): return String(localized: "say.lastHour \(time(t, on: now.day))")
+        case .deadlinePassed: return String(localized: "say.deadlinePassed")
+        case .freeUntil(let t): return String(localized: "say.freeUntil \(time(t, on: now.day))")
+        case .noShareToday: return String(localized: "say.noShareToday")
+        case .nextShare(let d, let offset, let a, let u): return String(localized: "say.nextShare \(relativeDay(d, offset: offset)) \(amount(a, u))")
+        case .shareClosed: return String(localized: "say.shareClosed")
+        case .closed: return String(localized: "say.closed")
+        case .dropped: return String(localized: "say.dropped")
+        case .closeIfDone: return String(localized: "say.closeIfDone")
+        case .closeWhenDone: return String(localized: "say.closeWhenDone")
+        case .bringToday: return String(localized: "say.bringToday")
+        case .bringForward: return String(localized: "say.bringForward")
+        case .newDate: return String(localized: "say.newDate")
+        case .reopen: return String(localized: "say.reopen")
+        case .allDone: return String(localized: "say.allDone")
+        case .shareToday: return String(localized: "say.shareToday")
         }
     }
 

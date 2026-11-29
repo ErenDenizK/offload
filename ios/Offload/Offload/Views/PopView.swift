@@ -12,7 +12,7 @@ struct PopView: View {
     let choose: (Home.Choice) -> Void
 
     var body: some View {
-        let choices = Home.choices(thing, now: now)
+        let choices = Home.choices(thing, now: now).filter { $0.action != nil }
         VStack(alignment: .leading, spacing: 12) {
             ThingRow(thing: thing, now: now)
             Text(Words.facts(Home.facts(thing, now: now), now: now))
