@@ -52,8 +52,14 @@ verify build + shoot, publish İskelet (same path), add to JOURNEY.md,
 tell Eren ONE thing to look at.
 Waiting for Eren: material round 3
 (https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1), one question
-(highlight A/B/E). Light round 2 is committed, not published (lead
-decided). POOL.md is current through dictation 16: rebuild with Sonnet
+(highlight A/B/E). Light round 2 is published too
+(https://claude.ai/artifact/MuGE76JRwYw5MNiVSmrVdD; no question).
+Dictation 19 (ledger D19, DL §39): NOTHING is hidden from Eren; tiers
+instead; he reviews in batches from ONE hub page: build
+`sketches/review/index.html` (links, what to look at, the question)
+when core pass 5 and the bot study are in, and publish it. Also running:
+bot study (`sketches/bot/`, maker a2b03f2d6ea8fc5b3) and a Sonnet pool
+rebuild + `docs/eren/GAPS.md` (a77889dec0a51e7c6). POOL.md is current through dictation 16: rebuild with Sonnet
 once core pass 5 is in (dictations 17 and 18 are in ledger only).
 The artifact webhook limit (10) is reached; new artifacts are not watched.
 Waiting for Eren: his picks on the material study (question: star marks
