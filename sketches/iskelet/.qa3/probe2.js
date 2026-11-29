@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:820}});
+await p.goto('file://'+path.join(__dirname,'snapshot.html'));await p.waitForTimeout(1500);
+const tap=async s=>p.evaluate(s=>{const e=document.querySelector(s);const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const t=document.elementFromPoint(x,y);const o={bubbles:true,cancelable:true,clientX:x,clientY:y,view:window,pointerId:1,pointerType:'touch',isPrimary:true};t.dispatchEvent(new PointerEvent('pointerdown',o));t.dispatchEvent(new PointerEvent('pointerup',o));t.dispatchEvent(new MouseEvent('click',o));return t.className},s);
+await p.evaluate(()=>{const h=document.querySelector('.o-home');h.scrollTop=420});await p.waitForTimeout(500);
+console.log(await tap('.oli [data-k="share:donem"] .o-thing-body'));await p.waitForTimeout(2000);
+console.log(await p.evaluate(()=>document.querySelector('.o-pop').innerHTML));
+console.log(await p.evaluate(()=>{const c=document.querySelector('.o-pop-card'),s=document.querySelector('[data-k="share:donem"]');const f=e=>{const cs=getComputedStyle(e);return [cs.backgroundColor,cs.backgroundImage.slice(0,300),cs.boxShadow,cs.borderRadius,cs.opacity].join(' || ')};return 'CARD '+f(c)+'\nSRC '+f(s)+'\nSRCcls '+s.className}));
+await p.screenshot({path:'shots/probe-pop.png'});
+await b.close()})();

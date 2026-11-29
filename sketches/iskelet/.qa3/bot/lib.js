@@ -1,0 +1,79 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const SNAP='file://'+path.resolve(__dirname,'../snapshot.html');
+const SHOTS=path.resolve(__dirname,'../shots'),RES=path.resolve(__dirname,'../results');
+const INIT=`(()=>{
+ window.__raf={n:0,on:false};
+ const oRaf=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=cb=>oRaf(t=>{window.__raf.n++;cb(t)});
+ window.__cv={set:0,clr:0,gl:0};
+ for(const k of ['width','height']){const d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,k);
+  Object.defineProperty(HTMLCanvasElement.prototype,k,{get:d.get,set(v){window.__cv.set++;window.__cv.last=performance.now();return d.set.call(this,v)},configurable:true});}
+ const cr=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...a){window.__cv.clr++;return cr.apply(this,a)};
+ for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){if(!C)continue;const c=C.prototype.clear;C.prototype.clear=function(...a){window.__cv.gl++;return c.apply(this,a)}}
+})()`;
+async function launch(w=390,opts={}){
+ const b=await chromium.launch();
+ const ctx=await b.newContext({viewport:{width:w,height:opts.h||820},deviceScaleFactor:1,reducedMotion:opts.reduced?'reduce':'no-preference'});
+ await ctx.addInitScript(INIT);
+ const p=await ctx.newPage();const errs=[];
+ p.on('console',m=>{const t=m.text();if(/GL Driver Message/.test(t))return;if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+': '+t.slice(0,200))});
+ p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+ await p.goto(SNAP);await p.waitForTimeout(1600);
+ return {b,ctx,p,errs};
+}
+// sampler injected into page
+const SAMPLER=`(()=>{
+ if(window.__S)return;const R=document.querySelector('.oli'),bot=R.querySelector('.o-bot'),body=bot.querySelector('.o-bot-body');
+ const q=s=>R.querySelector(s);const rc=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(1))};
+ const cs=(e,p,ps)=>e?getComputedStyle(e,ps)[p]:null;
+ const OVS=['.o-say','.o-menu-part','.o-menu','.o-pop-card','.o-pop-head','.o-lyric-line','.o-heard-row','.o-ex','.o-ctl','.o-wait-text','.o-listen-hint','.o-stage-hint','.o-wait-hint','.o-pop-bd','.o-thing','.o-ex-said'];
+ const home=R.querySelector('.o-home');const S=window.__S={on:false,F:[],mark:[],t0:0};
+ function fr(){ if(!S.on)return;
+  const t=performance.now(),br=bot.getBoundingClientRect();
+  const el=body.querySelector('.el'),er=body.querySelector('.er');
+  const says=[...R.querySelectorAll('.o-say')].map(e=>{const o=cs(e,'opacity');return {c:e.className.replace('o-say','').trim()+(e.closest('.o-pop')?' inpop':'')+(e.closest('.o-stage')?' instage':''),r:rc(e),o:+o,vis:cs(e,'visibility'),on:e.classList.contains('is-on')}}).filter(s=>s.r&&(s.r[2]-s.r[0])>0&&s.o>0.02);
+  const st=q('.o-stage'),home=q('.o-home'),pop=q('.o-pop'),scrim=q('.o-scrim');
+  const cvs=[...R.querySelectorAll('.o-bg canvas')].map(c=>c.width+'x'+c.height+'/'+c.clientWidth);
+  const ov={};for(const sel of OVS){for(const e of R.querySelectorAll(sel)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const ix=Math.min(r.right,br.right)-Math.max(r.left,br.left),iy=Math.min(r.bottom,br.bottom)-Math.max(r.top,br.top);if(ix>1&&iy>1){const o=+getComputedStyle(e).opacity;if(o>.05)ov[sel+(ov[sel]!=null?'+':'')]=+(ix*iy/(br.width*br.height)).toFixed(2)}}}
+  const cx=br.left+br.width/2,cy=br.top+br.height/2;const top=document.elementFromPoint(cx,cy);const topc=top?(top.closest('[data-bot]')?'BOT':(top.className&&top.className.baseVal==null?top.className:top.tagName)).toString().slice(0,40):null;
+  S.F.push({ov,top:topc,hs:home.scrollTop,rw:R.clientWidth,rh:R.clientHeight,x:br.left,y:br.top,w:br.width,h:br.height,t,
+   mood:R.dataset.botMood,scene:R.dataset.scene,behind:R.dataset.botBehind||'',
+   bo:+body.style.getPropertyValue('--b-open')||0,sx:+body.style.getPropertyValue('--b-sx'),sy:+body.style.getPropertyValue('--b-sy'),
+   ely:el?+el.getAttribute('ry'):null,ery:er?+er.getAttribute('ry'):null,
+   bz:cs(bot,'zIndex'),bop:+cs(bot,'opacity'),
+   says,
+   stO:+cs(st,'opacity'),stV:cs(st,'visibility'),stBf:cs(st,'backdropFilter','::before')+'|'+cs(st,'opacity','::before'),stBg:cs(st,'backgroundColor','::before'),
+   hO:+cs(home,'opacity'),hF:cs(home,'filter'),hBf:cs(home,'backdropFilter'),hT:cs(home,'transform'),
+   scO:+cs(scrim,'opacity'),scBf:cs(scrim,'backdropFilter'),scV:cs(scrim,'visibility'),
+   popO:pop?+cs(pop,'opacity'):null,popV:pop?cs(pop,'visibility'):null,popH:pop?pop.hidden:null,
+   cv:cvs.join(','),cs:window.__cv.set,cc:window.__cv.clr,cg:window.__cv.gl,raf:window.__raf.n,
+   cvVis:[...R.querySelectorAll('.o-bg canvas')].map(c=>cs(c,'opacity')+'/'+cs(c,'visibility')).join(','),
+   bgO:cs(q('.o-bg'),'opacity'),
+  });
+  requestAnimationFrame(fr);}
+ S.start=()=>{S.F=[];S.on=true;requestAnimationFrame(fr)};S.stop=()=>{S.on=false;const F=S.F;S.F=[];return F};
+})()`;
+async function sampler(p){await p.evaluate(SAMPLER)}
+const start=p=>p.evaluate(()=>window.__S.start());
+const stop=p=>p.evaluate(()=>window.__S.stop());
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// analysis of bot series
+function analyze(F){
+ const out={n:F.length,dur:F.length?F[F.length-1].t-F[0].t:0,maxDt:0,jumps:[],resid:[],stalls:[],maxStep:0};
+ let ptsMoving=false;
+ for(let i=1;i<F.length;i++){const a=F[i-1],b=F[i],dt=b.t-a.t;out.maxDt=Math.max(out.maxDt,dt);
+  const d=Math.hypot(b.x-a.x,b.y-a.y);out.maxStep=Math.max(out.maxStep,d);
+  if(i>=2){const z=F[i-2],dt0=a.t-z.t;if(dt0>0){const vx=(a.x-z.x)/dt0,vy=(a.y-z.y)/dt0;const px=a.x+vx*dt,py=a.y+vy*dt;const r=Math.hypot(b.x-px,b.y-py);if(r>10&&dt<60)out.resid.push({i,t:+(b.t-F[0].t).toFixed(0),r:+r.toFixed(1),dt:+dt.toFixed(0),d:+d.toFixed(1)});}}
+ }
+ // stalls: speed <0.02px/ms for >80ms between moving frames
+ let i=0;const sp=[];for(let k=1;k<F.length;k++){const dt=F[k].t-F[k-1].t;sp.push(Math.hypot(F[k].x-F[k-1].x,F[k].y-F[k-1].y)/Math.max(dt,1))}
+ let lastMove=-1;let still=null;
+ for(let k=0;k<sp.length;k++){if(sp[k]>0.08){if(still&&lastMove>=0){const dur=F[k].t-F[still].t;if(dur>80&&still>lastMove)out.stalls.push({t:+(F[still].t-F[0].t).toFixed(0),dur:+dur.toFixed(0),at:[+F[still].x.toFixed(0),+F[still].y.toFixed(0)]});}still=null;lastMove=k}else if(sp[k]<0.01){if(still==null&&lastMove>=0)still=k}else still=null}
+ return out;
+}
+function eyeStats(F,thr=0.5){ // closed run: bo <thr*max
+ const runs=[];let s=null;for(let i=0;i<F.length;i++){const closed=F[i].bo<0.45;if(closed&&s==null)s=i;if(!closed&&s!=null){runs.push({t:+(F[s].t-F[0].t).toFixed(0),dur:+(F[i].t-F[s].t).toFixed(0),mood:F[s].mood,scene:F[s].scene,min:Math.min(...F.slice(s,i).map(f=>f.bo))});s=null}}
+ if(s!=null)runs.push({t:+(F[s].t-F[0].t).toFixed(0),dur:+(F[F.length-1].t-F[s].t).toFixed(0),mood:F[s].mood,scene:F[s].scene,open:true,min:Math.min(...F.slice(s).map(f=>f.bo))});
+ return runs;
+}
+module.exports={launch,sampler,start,stop,sleep,analyze,eyeStats,SHOTS,RES,fs,path};
