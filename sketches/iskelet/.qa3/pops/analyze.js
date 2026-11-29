@@ -11,7 +11,7 @@ function analyze(R) {
   const T = R.table || [];
   const sty = id => T[id] || {};
   const flag = (sev, k, msg, extra) => F.flags.push(Object.assign({sev, k, msg}, extra || {}));
-  const ro = R.ro, s0 = R.src0, s1 = R.src1;
+  const ro = R.ro, s0 = R.src0 || {x:0,y:0,w:0,h:0,rtl:0,rbl:0}, s1 = R.src1 || s0;
   const open = R.phases.open || [], close = R.phases.close || [];
   const first = open.find(f => f.els.card), fcard = first && first.els.card;
   // ---- origin

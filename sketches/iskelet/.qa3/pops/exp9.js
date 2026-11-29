@@ -1,0 +1,12 @@
+const {launch,FRAME}=require('./lib');const {S,K}=require('./scenarios');
+(async()=>{const L=await launch({w:390});const sc=S.past;await L.load('light');await L.place(sc.srcSel,300);
+const pt=await L.centerOf(sc.srcSel);console.log('pastline',JSON.stringify(await L.rect(sc.srcSel)));
+await L.tap(sc.tapSel);await L.settle(1500);
+const st=()=>L.ev(()=>({scene:window.oli.state.scene,pop:document.querySelector('.oli').dataset.pop||'',cards:document.querySelectorAll('.o-pop-card').length,hidden:document.querySelector('.o-pop').hidden,closing:null}));
+console.log('opened',JSON.stringify(await st()), JSON.stringify(await L.rect('.o-pop-card')));
+await L.tapAt(10,62);for(let i=0;i<10;i++)await L.step(1);
+console.log('tap reopen at',pt,'what is at pt:',await L.ev(([x,y])=>{const e=document.elementFromPoint(x,y);return e.className.toString().slice(0,40)},pt));
+const r=await L.tapAt(pt[0],pt[1]);console.log(JSON.stringify(r));await L.settle(1800);console.log('after',JSON.stringify(await st()),JSON.stringify(await L.rect('.o-pop-card')));
+await L.tapAt(10,62);await L.settle(1500);console.log('after outside tap',JSON.stringify(await st()));
+await L.tapAt(10,62);await L.settle(1500);console.log('after 2nd outside tap',JSON.stringify(await st()));
+await L.browser.close()})();

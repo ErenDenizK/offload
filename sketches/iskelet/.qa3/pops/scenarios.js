@@ -20,7 +20,7 @@ def('waiting-light', {loads: ['light'], desc: 'waiting thing, light day', key: '
 def('later-day', {desc: 'thing inside a later-day stack (open)', load: 'packed', key: 'haftalik', setup: async L => { await L.ev(() => window.oli._open('stack:day:1', true)); await L.settle(1400); }});
 def('strip-card', {desc: 'strip card (Fizik)', key: 'dl:fizik', tapSel: K('dl:fizik'), top: null});
 def('strip-card-kira', {desc: 'strip card (Kira, area Resmi işler)', key: 'dl:kira', tapSel: K('dl:kira'), top: null});
-def('strip-card-donem', {desc: 'strip card (Dönem projesi leaf)', key: 'dl:donem', tapSel: K('dl:donem'), top: null});
+def('strip-card-donem', {desc: 'strip card (Dönem projesi leaf), strip slid to it', key: 'dl:donem', tapSel: K('dl:donem'), top: null, setup: async L => { const r = await L.ev(() => { const b = [...document.querySelectorAll('.o-dl-bar [data-act="dl-day"]')].find(b => b.textContent.trim().startsWith('Cum')); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await L.tapAt(r[0], r[1]); await L.settle(1500); }});
 def('overview', {desc: 'deadline overview (strip label)', srcSel: K('dl:box'), tapSel: '.o-dl-label', top: null, kind: 'rev'});
 def('past', {desc: 'past days (last line)', srcSel: '.o-past-line', tapSel: '.o-past-line', top: 300, kind: 'rev'});
 def('done-reopen', {desc: 'done row opened (Geri aç)', load: 'packed', key: 'dus', setup: async L => { await openGroup(L, 3, 0); await L.place(K('dus'), 250); await L.tap(`${K('dus')} .o-mark`); await L.settle(1800); }, tapSel: K('dus')});
