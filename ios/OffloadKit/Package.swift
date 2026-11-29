@@ -11,7 +11,7 @@ let package = Package(
         .package(path: "../OffloadCore")
     ],
     targets: [
-        .target(name: "OffloadKit", dependencies: ["OffloadCore"]),
+        .target(name: "OffloadKit", dependencies: ["OffloadCore"], resources: [.copy("Prompts")]),
         .testTarget(name: "OffloadKitTests", dependencies: ["OffloadKit", "OffloadCore"], exclude: ["Fixtures"])
     ]
 )

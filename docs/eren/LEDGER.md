@@ -970,3 +970,13 @@ Verbatim: "çok önemli bir soru çalışıyor ama bizim tasarımla alakasız ş
 |---|---|---|---|
 | T40-01 | The app runs on the Mac but looks unrelated to our design | Noted | expected for the plain slice; closed by the parity system |
 | T40-02 | Determine every requirement to carry each feeling and detail of the skeleton into native flawlessly: visual, feel, performance, every aspect; do it or orchestrate it, professionally | In progress | DL §48; design/tokens.json, design/reference/, docs/design_spec.md, docs/native_parity.md (opus a70efe88fb746e849); then native foundations |
+
+## T41 — typed message 41 (2026-11-29)
+Verbatim: "haiku 5.5'i hafife alma yani en ucuz zeki ve hızlısı 5.5'tir bence. o da asistanlık yapabilir kolay kolay sonnet'e gerek yok hatta ful haiku üzerinde çalışıp finetune'layabiliriz bile bence, sesli cevap zaten istemiyoruz. hem daha ucuz ve şöyle diyeyim kişisel olarak claude bana aylık 200 dolar api kredisi veriyor hiç kullanmıyorum yani öyle diyeyim ama haiku yaparsak inanılmaz rahat olacak hız kalite duruma göre deneriz farklı bir sistem, belki ucuz modeller deneriz ama ben haiku'ya güveniyorum"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T41-01 | Do not underestimate Haiku 5.5; it can be the assistant; Sonnet hardly needed | Decided | DL §49; kit: both paths default to Haiku, model in one config |
+| T41-02 | Maybe work fully on Haiku and even fine-tune it | Open | not verified whether fine-tuning is offered; first measure with prompts and real cases |
+| T41-03 | No voice replies at all | Decided | DL §49 (direction D dropped) |
+| T41-04 | He has about $200 a month of API credit, unused; cost is not a worry; speed and quality tested as we go; maybe cheaper models | Noted | OPEN item 23 closed |

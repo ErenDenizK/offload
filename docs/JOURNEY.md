@@ -27,3 +27,4 @@ show "it went through these steps". One line per stage; details live in
 | 18 | 11-29 | Review hub | one page for batch review, built on the presentation system (docs/presentation_system.md) | (waiting) | https://claude.ai/artifact/SoBG7eKEqnQTG9Muo5VX8g |
 | 19 | 11-29 | Pop study | audit of the current pops; two finished designs (A sentence, B fixed card) with visible grid | (waiting) | https://claude.ai/artifact/QQwQ2TjzcdXLkKfRdrsmmB |
 | 20 | 11-29 | Week sample | a small week display under the deadline strip: none / A / B | (waiting) | https://claude.ai/artifact/GPjb7eK1sN9sheqF2WGNHv |
+| 21 | 11-29 | İskelet, frozen reference | pops grow from the touched thing; day bar slides; flicker and stage cuts fixed (passes 6–10) | reference for the native build (§48) | https://claude.ai/artifact/Hc1JUGeA1jcatubMCWCfQb |

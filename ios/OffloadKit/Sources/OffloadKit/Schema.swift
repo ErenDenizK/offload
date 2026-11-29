@@ -66,3 +66,20 @@ public enum OperationsSchema {
         return .object(o)
     }
 }
+
+/// The fast path's answer: the operations schema plus `route` (place here, or hand the utterance to
+/// the assistant) and `why` (logged, never branched on). Both are required, so the optional count
+/// stays that of the operations schema.
+public enum FastSchema {
+    public static var wire: JSONValue {
+        guard case .object(var o) = OperationsSchema.wire, case .object(var props)? = o["properties"] else { return OperationsSchema.wire }
+        props["route"] = .object(["type": .string("string"), "enum": .array([.string("place"), .string("assistant")]),
+                                  "description": .string("place: apply the ops. assistant: a question, a plan or a re-plan; the assistant takes the whole utterance.")])
+        props["why"] = .object(["type": .string("string"),
+                                "enum": .array(["question", "plan", "change_plan", "conflict", "unsure"].map(JSONValue.string)),
+                                "description": .string("For logs only.")])
+        o["properties"] = .object(props)
+        o["required"] = .array([.string("route"), .string("why"), .string("ops")])
+        return .object(o)
+    }
+}

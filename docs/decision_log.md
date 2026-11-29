@@ -804,3 +804,6 @@ Addition (message 39): beyond the line on opening the app, the assistant may sen
 
 ## §48 — Native parity system (2026-11-29)
 The skeleton is carried into SwiftUI by a system, not by eye: one token source (`design/tokens.json`, extracted from the prototype by script) that generates the Swift theme; golden references and per-frame motion data captured from the prototype (`design/reference/`); a frozen `docs/design_spec.md`; and `docs/native_parity.md`: measurable acceptance criteria per aspect, a debug Gallery in the app rendering the same fixed states, simulator captures diffed against the goldens, motion compared curve to curve, performance budgets. Each surface is done only when it passes parity and Eren's hand. State → style functions; no per-case constants.
+
+## §49 — Haiku for both paths; no voice replies (2026-11-29)
+Eren trusts Haiku 5.5: the assistant path also runs on it by default; the model per path stays in one config so others can be compared on real cases. Voice replies are not wanted (direction D of §47 is dropped, not deferred). Cost is not a constraint (he has unused monthly API credit). Fine-tuning: not checked whether it is available; revisit only after measuring prompts on his real utterances.

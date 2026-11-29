@@ -48,6 +48,10 @@ Sheet: `.shots/core_pass10a.jpg`. Probes in `.shots/core6/`:
 - `FX.to` called `getAnimations()` on every call, and the bot's position read the computed transform every frame; both force a style flush.
 - Fix: `getAnimations()` runs once per element, and the bot's place comes from its own springs.
 - The remaining cost is "(program)": the browser's own style, raster and blur. JS is now under 5 ms in the profile.
+- Before/after at 4× CPU throttle in headless Chromium, which is noisy:
+  - pop open: sync 52 ms with 7 long tasks of 50–60 ms before; 52–60 ms with 3–5 after;
+  - stage open: 50 ms and 1 task before; 44–66 ms and 0–2 after.
+- The flushes are gone, but most of each long task is the browser's own work, so the stutter in a software renderer is only a little better.
 
 ## Day bar slider (message 32)
 
@@ -66,7 +70,12 @@ Sheet: `.shots/core_pass10a.jpg`. Probes in `.shots/core6/`:
 
 ## Verified
 
-(see below)
+- shoot.js on Kil passes everything, with no console errors. First tappable choice at 276 ms. Full home 1.82 screens with the header at 35 %. 360/430 and laptop are clean.
+- Interrupt probe: all 29 checks pass, including the stage ×6 at 110 ms (max opacity step 0.16), the bot tapped during a pop's travel (on top, nothing left), pop close at 140 ms and at rest, and groups of 9/12 ×40.
+- Shared-element probe: 7 source types × open and close, plus close after Bitti, at 390 full, 360 light and 430 full scrolled: no failure. Frame 0 Δrect ≤ 0.02 px, ground equal, scrim monotone and never early, last frame ≤ 0.5 px, no leftovers.
+- Radius probe: 11/11.
+- Bar slider: 0, 1, 5 and 8 deadlines.
+- Reduced motion is clean.
 
 ## For the native build
 
