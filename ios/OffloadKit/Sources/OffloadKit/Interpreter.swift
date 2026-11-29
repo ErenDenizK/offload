@@ -131,6 +131,11 @@ public struct InterpreterConfig: Hashable, Sendable {
     /// The API version header (platform.claude.com/docs, read 2026-11-29).
     public var apiVersion = "2026-10-21"
     public var timeout: TimeInterval = 90
+    /// Off by default: the answer's shape is given in the system prompt and checked by the core's
+    /// strict decoder. On, the schema is sent as a structured-output format; the API then compiles
+    /// it to a grammar, and with 23 optional fields that step ran about 25 s and failed (live evals,
+    /// 2026-11-29).
+    public var structured = false
     public var model: String { models.fast.id }
     public var maxTokens: Int { models.fast.maxTokens }
     public var effort: String { models.fast.effort }
@@ -190,17 +195,17 @@ public struct Interpreter: Sendable {
             "max_tokens": .number(Double(config.maxTokens)),
             "system": .array([.object([
                 "type": .string("text"),
-                "text": .string(Prompt.system(config.language)),
+                "text": .string(Prompt.system(config.language, schemaInPrompt: !config.structured)),
                 "cache_control": .object(["type": .string("ephemeral")]),
             ])]),
             "messages": .array([.object([
                 "role": .string("user"),
                 "content": .string(Prompt.userMessage(transcript: transcript, state: state, now: now, language: config.language)),
             ])]),
-            "output_config": .object([
-                "effort": .string(config.effort),
-                "format": .object(["type": .string("json_schema"), "schema": FastSchema.wire]),
-            ]),
+            "output_config": .object(config.structured
+                ? ["effort": .string(config.effort),
+                   "format": .object(["type": .string("json_schema"), "schema": FastSchema.wire])]
+                : ["effort": .string(config.effort)]),
         ])
     }
 
@@ -244,7 +249,7 @@ public struct Interpreter: Sendable {
         }
         // `route` and `why` belong to the fast path, not to the operations: read them, then decode the rest strictly.
         var route = Understanding.Route.place, why: String?
-        var opsData = Data(text.utf8)
+        var opsData = Data(jsonObject(in: text).utf8)
         if case .object(var o)? = JSONValue.parse(opsData) {
             if o["route"] == .string("assistant") { route = .assistant }
             if case .string(let w)? = o["why"] { why = w }
@@ -264,6 +269,12 @@ public struct Interpreter: Sendable {
         let id: String? = r.headers["request-id"]
         return InterpretResult(.success(Understanding(ops: batch.ops, rejected: batch.rejected, requestID: id, route: route, why: why)),
                                usage: usage)
+    }
+
+    /// The answer's JSON object without anything around it (a code fence, a stray sentence).
+    static func jsonObject(in text: String) -> String {
+        guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b else { return text }
+        return String(text[a...b])
     }
 
     /// The schema allows null on a few fields (it is flat, shared by all ops). Outside `edit` a null

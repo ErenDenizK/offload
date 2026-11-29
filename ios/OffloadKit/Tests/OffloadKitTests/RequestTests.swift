@@ -51,9 +51,13 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(r.headers == ["x-api-key": "sk-fake-key", "anthropic-version": "2026-10-21", "content-type": "application/json"])
     let b = body(r)
     #expect(field(b, "model") == .string("claude-haiku-5-5"))
-    #expect(field(b, "output_config", "format", "type") == .string("json_schema"))
+    // No structured-output format by default: the schema travels in the system prompt.
+    #expect(field(b, "output_config", "format") == nil)
     #expect(field(b, "output_config", "effort") == .string("low"))
-    #expect(field(b, "output_config", "format", "schema") == FastSchema.wire)
+    var structured = InterpreterConfig()
+    structured.structured = true
+    let sb = body(Interpreter.request(transcript: "x", state: OffloadState(), now: saturday, key: "k", config: structured))
+    #expect(field(sb, "output_config", "format", "schema") == FastSchema.wire)
     // 2026-10-21 rejects sampling parameters; Haiku 5.5 rejects prefill and budget_tokens.
     for k in ["temperature", "top_p", "top_k", "thinking", "tools", "tool_choice"] { #expect(field(b, k) == nil) }
     guard case .array(let messages)? = field(b, "messages") else { Issue.record("no messages"); return }
@@ -139,4 +143,9 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(seen[0].method == "GET" && seen[0].url.absoluteString == "https://api.anthropic.com/v1/models/claude-haiku-5-5")
     #expect(seen[0].headers["x-api-key"] == "sk-fake")
     #expect(seen[0].body == nil)
+}
+
+@Test func answerWrappedInAFenceStillParses() {
+    #expect(Interpreter.jsonObject(in: "```json\n{\"ops\":[]}\n```") == "{\"ops\":[]}")
+    #expect(Interpreter.jsonObject(in: "{\"ops\":[]}") == "{\"ops\":[]}")
 }
