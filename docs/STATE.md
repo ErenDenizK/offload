@@ -30,12 +30,12 @@ every one verbatim in `docs/eren/` and trace its items before planning.
 Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
 switch live, zero errors; sheets were made with `node sheet.js`; reports
 in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
-Core pass 1 is DONE, published (İskelet version 3) and committed
+Core passes 1 and 2 are DONE, published (İskelet version 4), committed
 (`reports/core_pass1.md`). Running: the SAME maker (a3be4f89ea2608ab7) on
-core pass 2 = SYSTEMS step 2 (bot rig, five designs, sound, haptic map),
-report -> reports/core_pass2.md, sheet .shots/core_pass2.jpg. After it:
-review, publish, commit, then resume the same maker for step 3
-(background engine). Ledger and decision log (§31) are current.
+core pass 3 = SYSTEMS step 3 (background engine) + mood legibility,
+report -> reports/core_pass3.md, sheet .shots/core_pass3.jpg. After it:
+review, publish, commit, add a whiteboard row for the bot designs,
+then the morning report. Ledger and decision log (§31) are current.
 Next, in order, ONE maker at a time on shared files:
 1. Core pass 1: QA.md + API gaps + Eren's stage-scroll note + test chips
    outside the phone + BLOCKING items of the critique.

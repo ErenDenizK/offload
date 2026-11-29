@@ -58,29 +58,7 @@
 .o-ctl{background:rgba(255,252,246,.06)}
 .o-lyric-line.is-current{letter-spacing:-.015em}
 
-/* the bot: a soft rounded light with two eyes */
-.duz-bot{position:absolute;inset:0;display:block;overflow:visible}
-.duz-bot svg{display:block;width:100%;height:100%;overflow:visible;animation:duz-bob 5.5s ease-in-out infinite}
-.duz-bot .b{fill:url(#duz-g)}
-.duz-bot .e{fill:#1b1b1c;transform-box:fill-box;transform-origin:center;transition:transform .32s var(--o-e-spring);animation:duz-blink 6s infinite}
-.duz-bot .h{fill:rgba(255,255,255,.55)}
-.duz-bot .glow{fill:rgba(243,239,231,.18);transform-origin:28px 28px;transform:scale(.6);opacity:0;transition:opacity .5s,transform .5s var(--o-e-move)}
-.duz-bot.is-listen .e{transform:scaleY(1.28)}
-.duz-bot.is-listen .glow{opacity:1;transform:scale(1);animation:duz-breathe 2.4s ease-in-out infinite}
-.duz-bot.is-think .e{transform:translate(-2.5px,-3px) scaleY(.72)}
-.duz-bot.is-think svg{animation:duz-think 1.6s ease-in-out infinite}
-.duz-bot.is-speak .e{animation:duz-talk .5s ease-in-out infinite}
-&[data-bot-mood=attend] .duz-bot .e{transform:translate(-1.5px,0) scaleY(1.05)}
-.duz-bot.is-travel svg{animation:none;transform:rotate(var(--duz-tilt,0deg)) scale(1.04,.96);transition:transform .25s var(--o-e-move)}
-.duz-bot.is-nod svg{animation:duz-nod .34s var(--o-e-move)}
-.duz-bot.is-settle svg{animation:duz-settle .42s var(--o-e-spring)}
-@keyframes duz-bob{50%{transform:translateY(-2px) rotate(-2.5deg)}}
-@keyframes duz-blink{0%,95%,100%{scale:1 1}97.5%{scale:1 .1}}
-@keyframes duz-breathe{50%{transform:scale(1.12);opacity:.55}}
-@keyframes duz-think{50%{transform:translateY(-2px) rotate(4deg)}}
-@keyframes duz-talk{50%{scale:1 .78}}
-@keyframes duz-nod{45%{transform:translateY(3px) rotate(3deg)}}
-@keyframes duz-settle{0%{transform:scale(1.06,.94)}60%{transform:scale(.97,1.03)}}
+/* the bot is core's rig (design Fener by default); nothing to skin here */
 `;
 
   // the background: deep graphite and one lamp. The lamp is the meaning of the empty top: its place and warmth
@@ -159,28 +137,9 @@
 Bir şey kapanınca ya da yerine konunca, o şeyin renginde bir halka açılıyor; dokunma anında, hareketin başında değil.
 Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine dönebilir, hız kaybolmaz.`;
 
-  // the bot: core moves the host; the theme draws states
-  const bot = {
-    create(host) {
-      const el = document.createElement('span');
-      el.className = 'duz-bot';
-      el.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true"><defs><radialGradient id="duz-g" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fbf8f2"/><stop offset="1" stop-color="#d9d4ca"/></radialGradient></defs>'
-        + '<circle class="glow" cx="28" cy="28" r="27"/><path class="b" d="M28 5c13 0 23 9.6 23 22.6C51 41 41.6 51 28 51S5 41 5 27.6C5 14.6 15 5 28 5z"/>'
-        + '<ellipse class="h" cx="20" cy="14" rx="6" ry="3" opacity=".5"/><rect class="e" x="19.5" y="21" width="5" height="12" rx="2.5"/><rect class="e" x="31.5" y="21" width="5" height="12" rx="2.5"/></svg>';
-      host.appendChild(el);
-      let st = 'idle', once = 0;
-      const cls = extra => { el.className = 'duz-bot is-' + st + (extra ? ' is-' + extra : ''); };
-      cls();
-      return {
-        set(state, info) {
-          if (state === 'nod' || state === 'settle') { clearTimeout(once); cls(state); once = setTimeout(() => cls(), 440); return; }
-          if (state === 'travel') { const dx = info.to.x - info.from.x; el.style.setProperty('--duz-tilt', Math.max(-10, Math.min(10, dx / 20)) + 'deg'); cls('travel'); return; }
-          st = state; cls();
-        },
-        destroy() { clearTimeout(once); el.remove(); }
-      };
-    }
-  };
+  // the bot: core's rig. Düz is a lamp in a dark room, so its bot is Fener (a small lantern with its own
+  // light); the owner may choose another form and colour.
+  const bot = {params: {design: 'fener'}};
 
   OLI.theme({id: 'duz', name: 'Düz', tokens, css, background, bot, notes,
     // no hooks: Düz runs on the spring runtime with the default springs; a calm character, no bounce for show

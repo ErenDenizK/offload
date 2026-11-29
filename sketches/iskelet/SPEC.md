@@ -181,3 +181,15 @@ the three endings; the stack primitive; the stage sequence; the copy.
   `THEME_API.md` §6). Reduced motion: cross-fades only, same order of events.
 - Test controls (and the prototype's stand-in for the voice) sit outside
   the phone, in the shell.
+
+## The bot and sound (core pass 2)
+
+- One creature with two fixed eye strokes, five designs (Çakıl, Damla, Fener,
+  Bulut, Kor). The owner chooses form and colour; eyes, motion and personality
+  stay. A theme sets the default design and may draw its own.
+- Five sounds only, at contact moments, never with speech: Bitti, a whole work
+  ending, Bırak, listening opening, and "held" at the end of a placing. All
+  else is silent; a reward is weight, never praise.
+- At the end of a placing the bot's line names where things went ("İkisi
+  bugünde, biri Ev'de, ikisi Teslimlerde."), or the count when more than three
+  places. Provisional copy for Eren.

@@ -18,10 +18,11 @@ OLI.theme({
   tokens: { … },         // §2, CSS custom properties without the "--o-" prefix
   css: `…`,              // §3, skins on stable class names
   background: { create(layer, ctx) { … } },   // §4, optional
-  bot: { create(host, ctx) { … } },           // §5, optional (core draws a plain circle)
+  bot: { params: {design, color}, skin },     // §5, optional (core's rig); or bot.create (legacy)
   motion: { springs: {…}, character: {…} },   // §6, optional: tune the spring runtime
                                               //   (or legacy hooks: settle(el, from) { … }, …)
   words: { listening, typeHint, botLabel },   // §7, optional
+  sound: { body, bright, air, decay, held },  // §9, optional timbre
   notes: `…`                                  // optional: the theme's own notes, Turkish, plain text;
                                               //   blank lines split paragraphs; shown in the shell's "Notlar"
 });
@@ -163,7 +164,55 @@ picture then. Events (`data` in root px):
 
 The top third of the home is empty on purpose: the background lives there.
 
-## 5. Bot hook
+## 5. The bot
+
+### 5a. Core's rig (default)
+
+Core owns the bot: where it is, when it moves, and how it behaves. It draws one
+creature with **fixed eyes** (two short rounded strokes, nothing else on the
+face) in five designs. A theme picks the default design; the owner may choose
+**form and colour** (prototype: the shell's "Bot" control, `app.setBot({design,
+color})`); eyes, motion and personality stay. `app.bot` → `{design, color, mood}`.
+
+```js
+bot: {
+  params: { design: 'fener', color: 'butter', size: 54 },   // all optional
+  skin: { create(host, ctx) { return { draw(ch, t) {}, destroy() {} }; } }  // optional: draw on top / instead
+}
+```
+
+| Design | Form | Material · light | Eyes (spacing · height · slant · length) | Colour · size |
+|---|---|---|---|---|
+| `cakil` Çakıl | `pebble` superellipse, aspect 1.14, round 2.6 | matte · top | .34 · .52 · 4° · .13 | sand · 56 |
+| `damla` Damla | `drop`, tip upward that trails the motion | soft · rim | .26 · .56 · 2° · .13 | sky · 52 |
+| `fener` Fener | `lantern`, rounded square, round 3.4 | glow · inner | .24 · .42 · 0° · .14 | butter · 54 |
+| `bulut` Bulut | `puff`, three lobes breathing out of phase | soft · top, fuzzy edge | .36 · .50 · 8° · .12 | lilac · 58 |
+| `kor` Kor | `ember`, a near-circle with no hard edge, afterglow in travel | glow · inner | .28 · .50 · 3° · .10, open ×.8 | peach · 46 |
+
+`OLI.BOT_DESIGNS` lists them. The design's size sets `--o-bot-size` (44–64).
+
+**Channels**, computed every frame (written as custom properties on the host
+for a CSS skin, and passed to `skin.draw(ch, t)`): `--b-open` (eye openness,
+blink included), `--b-gaze-x` `--b-gaze-y` (−1…1), `--b-tilt` (deg),
+`--b-lean` (deg), `--b-sx` `--b-sy` (gesture squash), `--b-bob` (px),
+`--b-glow` (0–1), `--b-level` (voice 0–1). The SVG has stable classes
+`.o-rig` `.o-rig-body` `.o-rig-shape` `.o-rig-eyes` `.o-rig-glow`
+`.o-rig-shadow`; the host carries `data-bot-form` and `data-bot-design`.
+
+**Three layers**, composed by core: mood (`idle` `attend` `listen` `wait`
+`think` `speak` `sleep` `offline`; root `data-bot-mood`), locomotion (lean
+into the velocity, stretch along the speed, `character.lean` and `.squash`;
+gaze leads toward the destination before it leaves; the path bows by
+`character.arc`), gestures (`nod`, `settle`, `wake`, `notice`, blended over the
+mood). Blinks every 3–7 s, one double blink in seven; breath and drift are
+value noise, never a sine. Listening opens the eyes and the glow with the
+voice level; speaking narrows them a little on each of its own words. 60 s
+without a touch on the home: `sleep`; a touch wakes it. Reduced motion: a
+still pose per mood, no breath. Not yet: `offline` has no trigger in the sketch.
+
+### 5b. A theme's own bot (legacy)
+
+If `bot.create` exists, it wins and core's rig is not drawn:
 
 ```js
 bot: {
@@ -285,3 +334,39 @@ atmospheric strings; other keys are ignored:
 - No network: no web fonts or images from outside; draw in code.
 - No red, no exclamation marks, no praise, no confetti.
 - Check with `node shoot.js --theme` after dropping your file in `.shots/theme-test.js`, or build and switch in the picker.
+
+## 9. Sound and haptics
+
+Core synthesises five material sounds with WebAudio (no files) and fires them
+at contact moments; everything else is silent. Audio starts only after the
+first gesture on the page; the shell has "Ses" and "Titreşim" toggles
+(`OLI.sound.setOn`, `OLI.sound.setHaptics`).
+
+| Moment (event) | Sound | Peak | Haptic (iOS mapping) |
+|---|---|---|---|
+| Bitti on a small thing or a share (`settle` done/share) | `tick`: band-passed noise 8 ms + 170 Hz body | −32 dBFS | transient .55 / sharpness .25 |
+| A whole work ends (`settle` work) | `whole`: the tick, then a soft fifth 220 + 330 Hz | −34 | two transients .55, then .3 after 90 ms |
+| Bırak (`settle` dropped) | `drop` ("nefes"): pink noise swept 900 → 320 Hz, no pitch | −36 | transient .3 / .1 |
+| Listening opens (tap on the bot) | `listen` ("kulak"): 520 → 660 Hz glide + soft noise, before the mic opens | −36 | transient .45 / .4 |
+| Held (`settle` held, the tour's end) | `held`: 392 → 294 Hz falling fourth, sine + triangle | −32 | transient .6 |
+| A thing lands (`land`), a stack opens/closes | — | | transient .25 / `.selection` |
+| "Bugün değil" and other moves | — | | `.selection` |
+
+Rules: never while the microphone listens (`data-mic="on"`: dropped, not
+delayed); one sound at a time (a new one ducks the old by 9 dB); the same
+sound at most once per 250 ms; ±3 % pitch and ±1.5 dB per play; late night
+(23–05) −6 dB and "held" becomes a tick. Haptics are data (`OLI.HAPTICS`) and
+use `navigator.vibrate` where it exists; on device they map to
+`UIImpactFeedbackGenerator` / `CHHapticPattern` transients with the
+intensity and sharpness above, `.selection` to `UISelectionFeedbackGenerator`.
+
+A theme may retune the timbre, never the moments or the level:
+
+```js
+sound: { body: 1.0, bright: 1.0, air: 1.0, decay: 1.0, held: [1, .75] }
+// body .7–1.3 · bright .7–1.4 · air .5–1.5 · decay .8–1.4 · held: each note .6–1.0 of 392 Hz
+```
+
+`OLI.sound.log` records every play (with `played` and a `reason`: muted,
+speech, locked, repeat) and every haptic; `OLI.sound.render(name)` renders a
+sound offline. `app._emit(type, data)` is a test seam for probes.

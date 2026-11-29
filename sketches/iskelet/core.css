@@ -332,5 +332,6 @@
 @keyframes o-placed{0%,35%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o-c) 70%,transparent),0 0 26px -4px color-mix(in srgb,var(--o-c) 55%,transparent)}100%{box-shadow:0 0 0 1.5px transparent,0 0 26px -4px transparent}}
 /* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
 .o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
+.o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
 .o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
 .o-pop-more::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}

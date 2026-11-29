@@ -258,6 +258,8 @@ async function widths(browser) {
       await scrollHome(page, 0);
     }
     await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(1500); await shot('pop');
+    const fold = await page.evaluate(() => { const H = document.querySelector('.oli').getBoundingClientRect().bottom; return [...document.querySelectorAll('.oli .o-pop .o-menu-part')].map(b => b.getBoundingClientRect().bottom <= H ? 1 : 0).join(''); });
+    check(!fold.includes('0'), `${w}: every menu part of the tall pop above the fold (${fold})`);
     await ctx.close();
   }
 }

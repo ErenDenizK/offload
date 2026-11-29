@@ -423,7 +423,7 @@
         if (m && m.lead) {
           const ch = C[m.lead] || {x: 0, x0: 0, t: 0, rest: true}, span = Math.abs(ch.x0 - ch.t), prog = span ? Math.min(1, 1 - Math.abs(ch.x - ch.t) / span) : 1;
           m.cues = m.cues.filter(c => { if (prog >= c.q || ch.rest) { c.res(true); return false; } return true; });
-          if (m.onContact && (ch.crossed || ch.rest)) { const f = m.onContact; m.onContact = null; f(); }
+          if (m.onContact && (ch.crossed || ch.rest || prog >= .92)) { const f = m.onContact; m.onContact = null; f(); }
         }
         if (!moving) {
           FX.els.delete(el);
@@ -623,9 +623,12 @@
       const c = this, to = c.rel(el), dot = el.querySelector('.o-mark-dot');
       if (c.reduced) { c.contact(el); return c.to(el, {o: 1}, 'quick', {from: {o: .4}, clear: true}); }
       el.style.overflow = 'hidden';
-      if (dot) c.to(dot, {sx: 1, sy: 1}, 'settle', {from: {sx: 1.7, sy: 1.7}, clear: true, contact: () => c.contact(el)});
-      else c.contact(el);
-      return c.to(el, {h: to.h, y: 0}, 'settle', {from: {h: from ? from.h : to.h, y: from ? from.y - to.y : 0}, clear: true}).then(r => { el.style.overflow = ''; return r; });
+      // the hook ends when both the height and the mark's fill rest, so the contact is never pre-empted
+      // contact at the fill's peak weight: half way home (≈ 110 ms), as SYSTEMS §1 names it
+      const pd = dot ? c.to(dot, {sx: 1, sy: 1}, 'settle', {from: {sx: 1.7, sy: 1.7}, clear: true}) : (c.contact(el), null);
+      if (pd) pd.at(.5).then(() => c.contact(el));
+      const ph = c.to(el, {h: to.h, y: 0}, 'settle', {from: {h: from ? from.h : to.h, y: from ? from.y - to.y : 0}, clear: true}).then(r => { el.style.overflow = ''; return r; });
+      return Promise.all([ph, pd]).then(r => r[0]);
     },
     unsettle(el, from) {
       const c = this, to = c.rel(el);
@@ -712,10 +715,323 @@
         p.at(.6).then(() => c.to(el, Object.assign(T(to), {o: 0}), 'quick'));
         return p;
       }
-      return c.to(el, T(to), 'travel', {contact: () => c.contact(el)});
+      // the path bows a little, perpendicular to the way (character.arc): a second channel on the body
+      const body = el.querySelector('.o-bot-body'), d = Math.hypot(to.x - from.x, to.y - from.y), A = Math.min(40, d * .08) * ((c.character && c.character.arc != null) ? c.character.arc : .5);
+      const p = c.to(el, T(to), 'travel', {contact: () => c.contact(el)});
+      if (body && A > 2) {
+        const nx = -(to.y - from.y) / d, ny = (to.x - from.x) / d, side = ny > 0 ? -1 : 1;
+        c.to(body, {x: nx * A * side, y: ny * A * side}, 'land');
+        p.at(.4).then(() => c.to(body, {x: 0, y: 0}, 'travel', {clear: true}));
+      }
+      return p;
     }
   });
   OLI.defaults = DEF;
+
+  /* =====================================================================
+     the bot rig (SYSTEMS.md §3): one creature, many coats. Core computes expression channels every frame
+     from three layers (mood · locomotion · gesture); a skin only draws them. Eyes are fixed: two short
+     rounded strokes, nothing else on the face. The owner may choose form and colour; the rest stays.
+     ===================================================================== */
+  const BOT_DESIGNS = {
+    cakil: {name: 'Çakıl', form: 'pebble', aspect: 1.14, round: 2.6, material: 'matte', light: 'top', glow: .2, eyes: {spacing: .34, height: .52, slant: 4, length: .13}, color: 'sand', size: 56, weight: 1.25},
+    damla: {name: 'Damla', form: 'drop', aspect: .9, round: 2, material: 'soft', light: 'rim', glow: .3, eyes: {spacing: .26, height: .56, slant: 2, length: .13}, color: 'sky', size: 52, weight: .8},
+    fener: {name: 'Fener', form: 'lantern', aspect: 1, round: 3.4, material: 'glow', light: 'inner', glow: .6, eyes: {spacing: .24, height: .42, slant: 0, length: .14}, color: 'butter', size: 54, weight: 1},
+    bulut: {name: 'Bulut', form: 'puff', aspect: 1.2, round: 2, material: 'soft', light: 'top', glow: .25, eyes: {spacing: .36, height: .5, slant: 8, length: .12}, color: 'lilac', size: 58, weight: .9},
+    kor: {name: 'Kor', form: 'ember', aspect: 1, round: 2, material: 'glow', light: 'inner', glow: .8, eyes: {spacing: .28, height: .5, slant: 3, length: .1, open: .8}, color: 'peach', size: 46, weight: .85}
+  };
+  OLI.BOT_DESIGNS = BOT_DESIGNS;
+  // mood → channel targets (open, glow, breath period s, gaze, tilt, lean offset)
+  const MOODS = {
+    idle: {open: 1, glow: .35, breath: 5.5, drift: 1},
+    attend: {open: 1.05, glow: .45, breath: 4.5, gx: -.55, gy: .1, drift: .3},
+    listen: {open: 1.15, glow: .45, breath: 2.4, gx: .5, gy: -.05, leanTo: 4, drift: 0, voice: 1},
+    wait: {open: .95, glow: .3, breath: 5, gx: .2, gy: -.7, drift: .4},
+    think: {open: .62, glow: .4, breath: 1.6, gx: -.7, gy: -.85, tilt: -6, sway: 1, pulse: 1, drift: 0},
+    speak: {open: 1, glow: .45, breath: 3.2, gx: .6, gy: .15, drift: 0, voice: .8, talk: 1},
+    sleep: {open: .5, glow: .2, breath: 8, drift: .2},
+    offline: {open: .4, glow: .15, breath: 6, tilt: 0, drop: 4, drift: 0}
+  };
+  // a colour as rgb, from a token value (hex or any CSS colour)
+  const rgbOf = (() => { let cv; return c => {
+    c = (c || '').trim(); const m = /^#?([0-9a-f]{6})$/i.exec(c);
+    if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    cv = cv || document.createElement('canvas').getContext('2d'); cv.fillStyle = '#000'; cv.fillStyle = c || '#ccc'; const h = cv.fillStyle;
+    return /^#/.test(h) ? rgbOf(h) : (h.match(/\d+/g) || [200, 200, 200]).slice(0, 3).map(Number);
+  }; })();
+  const mixRGB = (a, b, q) => a.map((v, i) => Math.round(v + (b[i] - v) * q));
+  const css = c => `rgb(${c.join(',')})`;
+  // two-octave value noise for breath and drift: it never ticks like a metronome
+  const vnoise = (() => { const r = Array.from({length: 64}, () => Math.random()); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return r[i & 63] * (1 - u) + r[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; })();
+  let rigN = 0;
+  // superellipse outline, as an SVG path in a 100×100 box
+  function superPath(aspect, round, k = 1) {
+    const a = 40 * Math.min(1, aspect) * k, b = 40 / Math.max(1, aspect) * k, pts = [];
+    for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      pts.push([50 + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / round), 52 + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / round)]); }
+    return 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
+  }
+  function dropPath(aspect, tip) {
+    // a round body with a soft tip upward; tip = horizontal offset of the tip (secondary motion)
+    const w = 38 * aspect, cy = 58, r = w;
+    return `M${50 - r} ${cy}C${50 - r} ${cy + r * .78} ${50 - r * .55} ${cy + r} 50 ${cy + r}C${50 + r * .55} ${cy + r} ${50 + r} ${cy + r * .78} ${50 + r} ${cy}`
+      + `C${50 + r} ${cy - r * .62} ${54 + tip} ${cy - r * 1.05} ${50 + tip} ${cy - r * 1.32}C${46 + tip} ${cy - r * 1.05} ${50 - r} ${cy - r * .62} ${50 - r} ${cy}Z`;
+  }
+  // a rig draws into a host box; opts = {design, color (rgb), skin?, reduced()}
+  function makeRig(host, opts) {
+    const id = 'oli-rig-' + (++rigN), R0 = {};
+    let D = BOT_DESIGNS[opts.design] || BOT_DESIGNS.cakil, col = opts.color || [205, 190, 155];
+    let mood = 'idle', gest = null, loc = {vx: 0, vy: 0, travel: null}, level = 0, levelT = 0;
+    const ch = {open: 1, gazeX: 0, gazeY: 0, tilt: 0, lean: 0, sx: 1, sy: 1, bob: 0, glow: .35, level: 0, scale: 1, blink: 1, tip: 0, after: 0, gy: 0, stretch: 0, dir: 0};
+    let nextBlink = 2 + Math.random() * 3, blinkT = -1, dbl = false, driftT = 0, drift = {x: 0, y: 0}, last = 0, raf = 0, running = false, gazeLead = null;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'o-rig');
+    host.appendChild(svg);
+    let parts = {};
+    function build() {
+      const e = D.eyes, body = col, deep = mixRGB(body, [17, 18, 19], .78), hi = mixRGB(body, [255, 255, 255], .45), lo = mixRGB(body, [10, 10, 12], .22);
+      const grad = D.material === 'matte' ? `<linearGradient id="${id}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], D.light === 'top' ? .16 : .06))}"/><stop offset="1" stop-color="${css(lo)}"/></linearGradient>`
+        : D.material === 'soft' ? `<radialGradient id="${id}-f" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="${css(hi)}"/><stop offset=".55" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(lo)}"/></radialGradient>`
+        : `<radialGradient id="${id}-f" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .55))}"/><stop offset=".6" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(body)}" stop-opacity="${D.form === 'ember' ? 0 : 1}"/></radialGradient>`;
+      const bodyEl = D.form === 'puff'
+        ? `<g class="o-rig-puff" fill="url(#${id}-f)" ${D.material === 'soft' ? `filter="url(#${id}-fz)"` : ''}><circle class="l0" cx="32" cy="58" r="24"/><circle class="l1" cx="54" cy="44" r="27"/><circle class="l2" cx="70" cy="60" r="21"/><rect x="22" y="56" width="56" height="26" rx="13"/></g>`
+        : D.form === 'ember' ? `<circle class="o-rig-shape" cx="50" cy="52" r="42" fill="url(#${id}-f)"/>`
+        : `<path class="o-rig-shape" fill="url(#${id}-f)" d=""/>`;
+      svg.innerHTML = `<defs>${grad}<radialGradient id="${id}-g"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${css(body)}" stop-opacity="0"/></radialGradient>`
+        + `<filter id="${id}-fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>`
+        + `<ellipse class="o-rig-shadow" cx="50" cy="96" rx="26" ry="3.2" fill="rgba(0,0,0,.35)"/>`
+        + `<circle class="o-rig-glow" cx="50" cy="52" r="50" fill="url(#${id}-g)"/>`
+        + (D.form === 'ember' ? `<circle class="o-rig-after" cx="50" cy="52" r="30" fill="url(#${id}-f)" opacity="0"/>` : '')
+        + `<g class="o-rig-body">${bodyEl}`
+        + (D.light === 'rim' ? `<path class="o-rig-rim" d="" fill="none" stroke="${css(hi)}" stroke-width="1.4" opacity=".55"/>` : '')
+        + (D.material !== 'glow' ? `<ellipse class="o-rig-hi" cx="38" cy="${D.form === 'drop' ? 44 : 30}" rx="10" ry="4.5" fill="#fff" opacity="${D.material === 'matte' ? .1 : .32}"/>` : '')
+        + `<g class="o-rig-eyes" stroke="${css(deep)}" stroke-linecap="round" fill="none"><line class="el"/><line class="er"/></g></g>`;
+      parts = {body: svg.querySelector('.o-rig-body'), shape: svg.querySelector('.o-rig-shape'), rim: svg.querySelector('.o-rig-rim'), glow: svg.querySelector('.o-rig-glow'),
+        el: svg.querySelector('.el'), er: svg.querySelector('.er'), eyes: svg.querySelector('.o-rig-eyes'), lobes: [...svg.querySelectorAll('.o-rig-puff circle')], after: svg.querySelector('.o-rig-after'), shadow: svg.querySelector('.o-rig-shadow')};
+      parts.eyes.setAttribute('stroke-width', (D.form === 'ember' ? 5.2 : 6.4).toFixed(1));
+      host.dataset.botForm = D.form; host.dataset.botDesign = Object.keys(BOT_DESIGNS).find(k => BOT_DESIGNS[k] === D) || '';
+    }
+    build();
+    function setMood(m) { if (MOODS[m]) mood = m; if (opts.reduced()) draw(0); }
+    // one-shots blended over the mood: nod (a vertical squash), settle (arrival), wake, notice
+    function gesture(name, info) {
+      if (name === 'travel') { loc.travel = performance.now(); if (info && info.from && info.to) gazeLead = {x: Math.sign(info.to.x - info.from.x), y: Math.sign(info.to.y - info.from.y) * .6, until: performance.now() + 500}; return; }
+      gest = {name, t0: performance.now(), dur: name === 'nod' ? 340 : name === 'settle' ? 420 : 380};
+      if (opts.reduced()) draw(0);
+    }
+    function velocity(vx, vy) { loc.vx = vx; loc.vy = vy; }
+    // the voice: a level envelope, attack 40 ms, release 220 ms (the sketch synthesises it per word)
+    function voice(v) { levelT = Math.max(levelT, v); }
+    const ease = (c, t, k) => c + (t - c) * k;
+    function step(t, dt) {
+      const M = MOODS[mood], k = Math.min(1, dt * 7), now = performance.now(), wt = D.weight || 1;
+      // voice envelope
+      level += (levelT - level) * Math.min(1, dt / (levelT > level ? .04 : .22)); levelT = Math.max(0, levelT - dt * 2.2);
+      ch.level = M.voice ? level * M.voice : ease(ch.level, 0, k);
+      // gaze: mood target, slow drift at rest, leading toward a destination before travel
+      driftT -= dt; if (driftT <= 0) { driftT = 2 + Math.random() * 4; drift = {x: (Math.random() * 2 - 1) * .6, y: (Math.random() * 2 - 1) * .35}; }
+      let gx = (M.gx || 0) + drift.x * (M.drift || 0), gy = (M.gy || 0) + drift.y * (M.drift || 0);
+      if (gazeLead && now < gazeLead.until) { gx = gazeLead.x; gy = gazeLead.y; } else gazeLead = null;
+      ch.gazeX = ease(ch.gazeX, gx, Math.min(1, dt * 5)); ch.gazeY = ease(ch.gazeY, gy, Math.min(1, dt * 5));
+      // blink every 3–7 s, a double blink one time in seven
+      if (blinkT < 0 && (nextBlink -= dt) <= 0) { blinkT = 0; }
+      if (blinkT >= 0) { blinkT += dt; const q = blinkT / .16; ch.blink = q < .5 ? 1 - q * 2 * .92 : .08 + (q - .5) * 2 * .92; if (q >= 1) { ch.blink = 1; blinkT = -1; nextBlink = dbl ? 3 + Math.random() * 4 : (dbl = Math.random() < .15) ? .12 : 3 + Math.random() * 4; if (nextBlink > .2) dbl = false; } }
+      // breath: noise-driven, never a sine
+      const br = vnoise(t / M.breath * 1.6);
+      ch.bob = br * 1.4 * (M.sway ? 1.4 : 1) + (M.drop || 0);
+      const pulse = M.pulse ? (Math.sin(t * Math.PI * 2 / 1.6) * .1) : 0;
+      ch.glow = ease(ch.glow, M.glow + .45 * ch.level + pulse + (D.glow - .35) * .5, k);
+      // listening opens the eyes with the voice; speaking narrows them a little on each of its own words
+      ch.open = ease(ch.open, M.open * (D.eyes.open || 1) + (M.talk ? -.22 : .25) * ch.level, Math.min(1, dt * (M.talk ? 14 : 7)));
+      ch.tilt = ease(ch.tilt, (M.tilt || 0) + (M.sway ? vnoise(t * .7 + 40) * 3 : 0), k);
+      // locomotion: lean into the velocity, stretch along the speed (heavier designs lean slower)
+      const cha = opts.character(), vx = loc.vx, vy = loc.vy, sp = Math.hypot(vx, vy);
+      const leanT = (cha.lean != null ? cha.lean : .5) * 2 * Math.max(-1, Math.min(1, vx / 900)) * 10 + (M.leanTo || 0);
+      ch.lean = ease(ch.lean, leanT, Math.min(1, dt * 9 / wt));
+      const st = .08 * (cha.squash != null ? cha.squash : .5) * 2 * Math.min(1, sp / 1300);
+      ch.stretch = ease(ch.stretch || 0, st, Math.min(1, dt * 10)); ch.dir = sp > 30 ? Math.atan2(vy, vx) : (ch.dir || 0);
+      ch.tip = ease(ch.tip, -Math.max(-1, Math.min(1, vx / 700)) * 8, Math.min(1, dt * 6)); // the drop's tip trails
+      ch.after = ease(ch.after, D.form === 'ember' ? Math.min(1, sp / 900) : 0, Math.min(1, dt * 8));
+      // gesture on top
+      let gsx = 1, gsy = 1, gyo = 0;
+      if (gest) { const q = (now - gest.t0) / gest.dur; if (q >= 1) gest = null; else { const w = Math.sin(q * Math.PI);
+        if (gest.name === 'nod') { gsy = 1 - .07 * w; gsx = 1 + .04 * w; gyo = 2.4 * w; }
+        else if (gest.name === 'settle') { const d = Math.sin(q * Math.PI * 2) * (1 - q); gsx = 1 + .06 * d; gsy = 1 - .06 * d; }
+        else if (gest.name === 'wake' || gest.name === 'notice') { ch.open = Math.max(ch.open, 1.1); gyo = -2 * w; } } }
+      ch.sx = gsx; ch.sy = gsy; ch.gy = gyo;
+    }
+    function draw(t) {
+      const e = D.eyes, o = Math.max(.05, ch.open * ch.blink);
+      const shape = parts.shape;
+      if (shape && D.form === 'pebble') shape.setAttribute('d', R0.p || (R0.p = superPath(D.aspect, D.round)));
+      if (shape && D.form === 'lantern') shape.setAttribute('d', R0.l || (R0.l = superPath(D.aspect, D.round, .98)));
+      if (shape && D.form === 'drop') shape.setAttribute('d', dropPath(D.aspect, ch.tip));
+      if (parts.rim) parts.rim.setAttribute('d', D.form === 'drop' ? dropPath(D.aspect * .97, ch.tip) : (R0.p || superPath(D.aspect, D.round)));
+      if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
+      const a = ch.dir * 180 / Math.PI, s = ch.stretch || 0;
+      parts.body.setAttribute('transform', `translate(0 ${(ch.bob + ch.gy).toFixed(2)}) rotate(${ch.lean.toFixed(2)} 50 60) translate(50 60) rotate(${a.toFixed(1)}) scale(${(1 + s).toFixed(3)} ${(1 - s * .7).toFixed(3)}) rotate(${(-a).toFixed(1)}) scale(${ch.sx.toFixed(3)} ${ch.sy.toFixed(3)}) translate(-50 -60)`);
+      parts.glow.setAttribute('opacity', Math.max(0, Math.min(1, ch.glow * (D.material === 'glow' ? 1.25 : .7))).toFixed(3));
+      parts.glow.setAttribute('r', (44 + 14 * ch.glow + 8 * ch.level).toFixed(1));
+      if (parts.shadow) parts.shadow.setAttribute('opacity', (.9 - ch.bob * .06).toFixed(2));
+      if (parts.after) { parts.after.setAttribute('opacity', (ch.after * .45).toFixed(2)); parts.after.setAttribute('cx', (50 - Math.cos(ch.dir) * 14 * ch.after).toFixed(1)); parts.after.setAttribute('cy', (52 - Math.sin(ch.dir) * 14 * ch.after).toFixed(1)); }
+      // the eyes: two short strokes; open stretches them, gaze moves them, slant and tilt lean them inward
+      const ey = (D.form === 'drop' ? 58 : 52) - 40 + e.height * 80 + ch.gazeY * 6, len = e.length * 100 * o, sl = (e.slant + ch.tilt) * Math.PI / 180;
+      [[parts.el, -1], [parts.er, 1]].forEach(([ln, side]) => {
+        const cx = 50 + side * e.spacing * 50 + ch.gazeX * 6.5, dx = Math.sin(sl) * len / 2 * -side, dy = Math.cos(sl) * len / 2;
+        ln.setAttribute('x1', (cx - dx).toFixed(2)); ln.setAttribute('y1', (ey - dy).toFixed(2)); ln.setAttribute('x2', (cx + dx).toFixed(2)); ln.setAttribute('y2', (ey + dy).toFixed(2));
+      });
+      // channels for a CSS skin
+      const hs = host.style;
+      hs.setProperty('--b-open', o.toFixed(3)); hs.setProperty('--b-gaze-x', ch.gazeX.toFixed(3)); hs.setProperty('--b-gaze-y', ch.gazeY.toFixed(3));
+      hs.setProperty('--b-tilt', ch.tilt.toFixed(2) + 'deg'); hs.setProperty('--b-lean', ch.lean.toFixed(2) + 'deg'); hs.setProperty('--b-sx', ch.sx.toFixed(3)); hs.setProperty('--b-sy', ch.sy.toFixed(3));
+      hs.setProperty('--b-bob', ch.bob.toFixed(2) + 'px'); hs.setProperty('--b-glow', ch.glow.toFixed(3)); hs.setProperty('--b-level', ch.level.toFixed(3));
+      if (opts.skin && opts.skin.draw) { try { opts.skin.draw(Object.assign({}, ch, {open: o, mood}), t); } catch (er) { console.warn('OLI bot skin failed', er); opts.skin = null; } }
+    }
+    function frame(now) {
+      raf = 0;
+      const t = now / 1000, dt = last ? Math.min(.05, t - last) : 0; last = t;
+      step(t, dt); draw(t);
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    function run(on) {
+      on = on && !opts.reduced();
+      if (on && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
+      else if (!on && running) { running = false; cancelAnimationFrame(raf); raf = 0; }
+      if (!on) { const M = MOODS[mood]; ch.open = M.open * (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = 0; ch.bob = 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
+    }
+    function setDesign(d, c) { D = BOT_DESIGNS[d] || D; if (c) col = c; for (const k in R0) delete R0[k]; build(); draw(last || 0); }
+    draw(0);
+    return {setMood, gesture, velocity, voice, run, setDesign, get mood() { return mood; }, get design() { return D; }, get channels() { return ch; },
+      destroy() { run(false); svg.remove(); }};
+  }
+  OLI.makeRig = makeRig;
+
+  /* =====================================================================
+     sound (SYSTEMS.md §2): material contact sounds synthesised with WebAudio, no files. Five moments only;
+     everything else is silent. Fired at contact moments, never with speech, one at a time, quiet.
+     Haptics: the same moments as data; navigator.vibrate where it exists (iOS mapping in THEME_API §9).
+     ===================================================================== */
+  const dB = x => Math.pow(10, x / 20);
+  const MASTER = .7;
+  // peak level per sound (dBFS, after the master gain), as specified
+  const PEAK = {tick: -32, whole: -34, drop: -36, listen: -36, held: -32};
+  const HAPTICS = {
+    tick: [{i: .55, s: .25}], whole: [{i: .55, s: .25}, {i: .3, s: .25, at: 90}], drop: [{i: .3, s: .1}],
+    listen: [{i: .45, s: .4}], held: [{i: .6, s: .3}], land: [{i: .25, s: .3}], selection: [{sel: true}]
+  };
+  OLI.HAPTICS = HAPTICS;
+  const TIMBRE = {body: [.7, 1.3], bright: [.7, 1.4], air: [.5, 1.5], decay: [.8, 1.4]};
+  function noiseBuf(ac, sec, pink) {
+    const n = Math.ceil(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+      if (pink) { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .18; } else d[i] = w; }
+    return b;
+  }
+  function env(g, t0, peak, att, dec, kind = 'exp') {
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + att);
+    if (kind === 'exp') g.gain.exponentialRampToValueAtTime(0.0001, t0 + att + dec); else g.gain.linearRampToValueAtTime(0.0001, t0 + att + dec);
+  }
+  // each recipe writes into `out` from t0; p = {pitch, tb: timbre}; levels are normalised by NORM below
+  const RECIPES = {
+    tick(ac, out, t0, p) {
+      const tb = p.tb, n = ac.createBufferSource(); n.buffer = noiseBuf(ac, .05);
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900 * tb.bright * p.pitch; bp.Q.value = 1.1;
+      const g = ac.createGain(); env(g, t0, 1 * tb.air, .001, .035 * tb.decay);
+      n.connect(bp).connect(g).connect(out); n.start(t0); n.stop(t0 + .06 * tb.decay);
+      const o = ac.createOscillator(); o.frequency.value = 170 * p.pitch;
+      const g2 = ac.createGain(); env(g2, t0, dB(-8) * .55 * tb.body, .002, .06 * tb.decay);
+      o.connect(g2).connect(out); o.start(t0); o.stop(t0 + .09 * tb.decay);
+      return .1 * tb.decay;
+    },
+    whole(ac, out, t0, p) {
+      RECIPES.tick(ac, out, t0, p);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400 * p.tb.bright; lp.connect(out);
+      [220, 330].forEach(f => { const o = ac.createOscillator(); o.frequency.value = f * p.pitch; const g = ac.createGain();
+        env(g, t0 + .09, .32, .03, .65 * p.tb.decay); o.connect(g).connect(lp); o.start(t0 + .09); o.stop(t0 + .09 + .75 * p.tb.decay); });
+      return .09 + .7 * p.tb.decay;
+    },
+    drop(ac, out, t0, p) {
+      const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, .2, true);
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9;
+      bp.frequency.setValueAtTime(900 * p.tb.bright * p.pitch, t0); bp.frequency.exponentialRampToValueAtTime(320 * p.tb.bright * p.pitch, t0 + .14);
+      const g = ac.createGain(); env(g, t0, 1 * p.tb.air, .02, .11 * p.tb.decay, 'lin');
+      n.connect(bp).connect(g).connect(out); n.start(t0); n.stop(t0 + .16 * p.tb.decay);
+      return .15 * p.tb.decay;
+    },
+    listen(ac, out, t0, p) {
+      const o = ac.createOscillator(); o.frequency.setValueAtTime(520 * p.pitch, t0); o.frequency.exponentialRampToValueAtTime(660 * p.pitch, t0 + .14);
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(.5, t0 + .02); g.gain.setValueAtTime(.5, t0 + .14); g.gain.exponentialRampToValueAtTime(.0001, t0 + .14 + .12 * p.tb.decay);
+      o.connect(g).connect(out); o.start(t0); o.stop(t0 + .3 * p.tb.decay);
+      const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, .3); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900 * p.tb.bright;
+      const g2 = ac.createGain(); env(g2, t0, dB(-12) * .5 * p.tb.air, .02, .24 * p.tb.decay);
+      n.connect(lp).connect(g2).connect(out); n.start(t0); n.stop(t0 + .28 * p.tb.decay);
+      return .26 * p.tb.decay;
+    },
+    held(ac, out, t0, p) {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200 * p.tb.bright; lp.connect(out);
+      const notes = [392 * p.held[0], 392 * p.held[1]];   // a falling fourth: relief goes down
+      notes.forEach((f, i) => { const at = t0 + i * .2;
+        [['sine', 1], ['triangle', dB(-18)]].forEach(([type, k]) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f * p.pitch;
+          const g = ac.createGain(); env(g, at, .5 * k, .04, .9 * p.tb.decay); o.connect(g).connect(lp); o.start(at); o.stop(at + 1 * p.tb.decay); }); });
+      return .2 + .95 * p.tb.decay;
+    }
+  };
+  // NORM brings each recipe's raw peak to its PEAK level (measured once with sound-probe, see report)
+  const NORM = {tick: 2.11, whole: 1.70, drop: 2.63, listen: 1.91, held: 1.58};
+  OLI.SOUND_NORM = NORM;
+  const SOUND = OLI.sound = {
+    on: true, haptics: true, ac: null, master: null, unlocked: false, log: [], last: {}, inflight: null,
+    unlock() {
+      if (SOUND.ac) { if (SOUND.ac.state === 'suspended') SOUND.ac.resume().catch(noop); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { SOUND.ac = new AC(); SOUND.master = SOUND.ac.createGain(); SOUND.master.gain.value = MASTER; SOUND.master.connect(SOUND.ac.destination); SOUND.unlocked = true; }
+      catch (e) { SOUND.ac = null; }
+    },
+    setOn(v) { SOUND.on = !!v; }, setHaptics(v) { SOUND.haptics = !!v; },
+    // build a sound graph into any context (live or offline); returns its length in seconds
+    build(ac, dest, name, t0, o = {}) {
+      const tb = Object.assign({body: 1, bright: 1, air: 1, decay: 1}, o.timbre || {});
+      for (const k in TIMBRE) tb[k] = Math.min(TIMBRE[k][1], Math.max(TIMBRE[k][0], +tb[k] || 1));
+      const held = (o.timbre && o.timbre.held) || [1, .75];
+      const g = ac.createGain(); g.gain.value = dB(PEAK[name]) / MASTER * NORM[name] * (o.gain || 1); g.connect(dest);
+      const len = RECIPES[name](ac, g, t0, {pitch: o.pitch || 1, tb, held: held.map(x => Math.min(1, Math.max(.6, x)))});
+      return {g, len};
+    },
+    // render one sound offline (for the probe and the waveform frames)
+    render(name, o = {}) {
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100;
+      const ac = new OAC(1, sr * 1.6, sr), m = ac.createGain(); m.gain.value = MASTER; m.connect(ac.destination);
+      SOUND.build(ac, m, name, 0, o);
+      return ac.startRendering();
+    },
+    // the haptic for a moment: data always logged; vibrate where the browser has it
+    feel(name) {
+      const h = HAPTICS[name]; if (!h || !SOUND.haptics) return;
+      SOUND.log.push({kind: 'haptic', name, t: performance.now()});
+      if (navigator.vibrate) { try { const pat = []; let tt = 0; h.forEach(x => { const at = x.at || 0; if (at > tt) pat.push(0, at - tt); const d = x.sel ? 6 : Math.round(8 + x.i * 14); pat.push(d); tt = at + d; }); navigator.vibrate(pat.length === 1 ? pat[0] : pat); } catch (e) { /* ignore */ } }
+    },
+    // play with the rules: unlocked by a gesture, never with speech, one at a time, same sound ≤ 1 per 250 ms
+    play(name, o = {}) {
+      const now = performance.now(), entry = {kind: 'sound', name, t: now, played: false, reason: ''};
+      SOUND.log.push(entry); if (SOUND.log.length > 400) SOUND.log.splice(0, 100);
+      if (!SOUND.on) { entry.reason = 'muted'; return entry; }
+      if (o.speech) { entry.reason = 'speech'; return entry; }
+      if (!SOUND.ac || SOUND.ac.state !== 'running') { entry.reason = 'locked'; return entry; }
+      if (now - (SOUND.last[name] || -1e9) < 250) { entry.reason = 'repeat'; return entry; }
+      SOUND.last[name] = now;
+      const ac = SOUND.ac, t0 = ac.currentTime + .005;
+      // a new sound ducks the one still sounding by 9 dB over 30 ms
+      if (SOUND.inflight && SOUND.inflight.end > t0) { const g = SOUND.inflight.g.gain; g.cancelScheduledValues(t0); g.setValueAtTime(g.value, t0); g.linearRampToValueAtTime(g.value * dB(-9), t0 + .03); }
+      const v = {pitch: 1 + (Math.random() * 2 - 1) * .03, gain: dB((Math.random() * 2 - 1) * 1.5 + (o.night ? -6 : 0)), timbre: o.timbre};
+      const {g, len} = SOUND.build(ac, SOUND.master, name, t0, v);
+      SOUND.inflight = {g, end: t0 + len};
+      entry.played = true;
+      return entry;
+    }
+  };
+  // the first gesture anywhere on the page unlocks audio (browsers require it)
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => SOUND.unlock(), {capture: true, passive: true}));
 
   // the bot core falls back to when a theme draws none
   const DEFAULT_BOT = {create(host) { host.innerHTML = '<span class="o-bot-default"></span>'; return {set: noop, destroy() { host.innerHTML = ''; }}; }};
@@ -853,6 +1169,7 @@
       if (I.running) I.raf = requestAnimationFrame(frame);
     }
     function loop() {
+      if (I.rig) I.rig.run(!document.hidden && I.visible);
       const run = !!(I.bg && I.bg.frame) && !document.hidden && I.visible && !ctx.reduced;
       if (run && !I.running) { I.running = true; I.last = 0; I.raf = requestAnimationFrame(frame); }
       else if (!run && I.running) { I.running = false; cancelAnimationFrame(I.raf); I.raf = 0; }
@@ -865,7 +1182,21 @@
       u.day = tm.hour / 24; u.night = tm.night ? 1 : 0; u.scene = S.scene; u.phase = ST.phase; u.w = I.w; u.h = I.h;
       return u;
     }
+    // sound and haptics hang on the same contact events the background gets (SYSTEMS §2)
+    const speaking = () => R.dataset.mic === 'on';
+    function feel(type, d) {
+      const night = timeNow().night, tb = I.theme && I.theme.sound;
+      const play = n => SOUND.play(n, {speech: speaking(), night, timbre: tb});
+      if (type === 'settle') {
+        if (d.kind === 'held') { play(night ? 'tick' : 'held'); SOUND.feel('held'); }
+        else if (d.kind === 'dropped') { play('drop'); SOUND.feel('drop'); }
+        else if (d.kind === 'work') { play('whole'); SOUND.feel('whole'); }
+        else if (d.kind === 'done' || d.kind === 'share') { play('tick'); SOUND.feel('tick'); }
+      } else if (type === 'land') SOUND.feel('land');
+      else if (type === 'spread' || type === 'gather') SOUND.feel('selection');
+    }
     function emit(type, data = {}) {
+      feel(type, data);
       if (type === 'listening') I.u.listen = data.on ? 1 : 0;
       if (type === 'thinking') I.u.think = data.on ? 1 : 0;
       if (I.bg && I.bg.event) { try { I.bg.event(type, data); } catch (e) { console.warn('OLI theme background event failed', e); } }
@@ -880,13 +1211,15 @@
       const once = state === 'nod' || state === 'settle' || state === 'travel';
       if (!once) { I.botMood = state; I.botState = LEGACY_STATE[state] || state; }
       R.dataset.botState = I.botState; R.dataset.botMood = I.botMood || I.botState;
-      try { I.bot && I.bot.set && I.bot.set(once ? state : I.botState, info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
+      if (I.rig) { if (once) I.rig.gesture(state, info); else I.rig.setMood(I.botMood); }
+      else try { I.bot && I.bot.set && I.bot.set(once ? state : I.botState, info || {}); } catch (e) { console.warn('OLI theme bot failed', e); }
       emitBot();
     }
     // the bot's place and velocity for the background: every frame while it moves, else on change
     function emitBot() {
       const r = botCur(), z = BOT();
       I.u.bot = {x: r.x + r.w / 2, y: r.y + r.h / 2, vx: FX.vel(botEl, 'x'), vy: FX.vel(botEl, 'y'), mood: I.botMood || I.botState};
+      if (I.rig) I.rig.velocity(I.u.bot.vx, I.u.bot.vy);
       emit('bot', I.u.bot);
       if (FX.moving(botEl) && !I.botRaf) I.botRaf = requestAnimationFrame(() => { I.botRaf = 0; emitBot(); });
     }
@@ -953,15 +1286,35 @@
       if (c2) c2.clearRect(0, 0, canvas.width, canvas.height);
       try { I.bg = th.background && th.background.create ? th.background.create({canvas, dom: bgDom, root: R}, ctx) : null; }
       catch (e) { console.warn('OLI theme background failed to start', e); I.bg = null; }
-      botBody.innerHTML = '';
-      try { I.bot = (th.bot && th.bot.create ? th.bot : DEFAULT_BOT).create(botBody, ctx); }
-      catch (e) { console.warn('OLI theme bot failed to start', e); I.bot = DEFAULT_BOT.create(botBody, ctx); }
+      botBody.innerHTML = ''; I.rig = null;
+      botBody.style.cssText = '';
+      // a theme's own create(host) wins (the four round-2 themes); otherwise core's rig draws the bot
+      if (th.bot && typeof th.bot.create === 'function') {
+        try { I.bot = th.bot.create(botBody, ctx); }
+        catch (e) { console.warn('OLI theme bot failed to start', e); I.bot = DEFAULT_BOT.create(botBody, ctx); }
+        R.style.removeProperty('--o-bot-rig');
+      } else startRig(th);
       resize();
       botSet(I.botState);
       loop();
       emit('scene', {from: S.scene, to: S.scene});
     }
 
+    // the rig: the theme picks a default design (bot.params), the owner's choice of form and colour wins
+    function startRig(th) {
+      const pr = (th.bot && th.bot.params) || {}, choice = I.botChoice || {};
+      const key = choice.design || pr.design || 'fener', D = BOT_DESIGNS[key] || BOT_DESIGNS.fener;
+      const tag = choice.color || pr.color || D.color;
+      let skin = null;
+      if (th.bot && th.bot.skin && typeof th.bot.skin.create === 'function') { try { skin = th.bot.skin.create(botBody, ctx); } catch (e) { console.warn('OLI bot skin failed', e); } }
+      const size = Math.min(64, Math.max(44, pr.size || D.size));
+      R.style.setProperty('--o-bot-size', size + 'px'); tokenKeys.push('--o-bot-size');
+      I.rig = makeRig(botBody, {design: key, color: rgbOf(tok('tag-' + tag) || tag), skin, reduced: () => ctx.reduced, character: () => I.character});
+      I.rigInfo = {design: key, color: tag};
+      R.dataset.botDesign = key;
+      I.bot = {set() {}, destroy() { if (I.rig) I.rig.destroy(); if (skin && skin.destroy) skin.destroy(); I.rig = null; }};
+      I.rig.setMood(I.botMood || 'idle');
+    }
     function resize() {
       I.w = R.offsetWidth || 390; I.h = R.offsetHeight || 780;
       R.style.setProperty('--o-h', I.h + 'px');
@@ -1100,7 +1453,8 @@
         const par = el.parentElement && el.parentElement.closest('[data-k]'), pd = (par && deltas.get(par)) || {dx: 0, dy: 0};
         const form = el.dataset.form || '';
         if (form !== b.form && (form === 'done' || form === 'dropped')) {
-          const e = S.byKey.get(key), kind = form === 'dropped' ? 'dropped' : e && e.as === 'share' ? 'share' : e && (e.t.spread || e.t.steps.length) ? 'work' : 'done';
+          // a whole work ending is its own moment (the "tık" and a soft fifth); today's share is a plain "tık"
+          const e = S.byKey.get(key), kind = form === 'dropped' ? 'dropped' : e && e.t.state === 'done' && (e.t.spread || e.t.steps.length) ? 'work' : e && e.as === 'share' ? 'share' : 'done';
           withContact(el, 'settle', Object.assign(center(el), {el, color: e ? tagColor(e.t.c) : '', kind}), hook('settle', el, relOf(b.r)));
           continue;
         }
@@ -1315,7 +1669,7 @@
       const ws = [...el.querySelectorAll('.o-word')];
       ws.forEach(w => { w.style.opacity = '0'; });
       return new Promise(res => {
-        ws.forEach((w, i) => setTimeout(() => { w.style.opacity = ''; hook('word', w); if (i === ws.length - 1) setTimeout(res, ctx.dur('word')); }, S.rush ? 0 : i * 30));
+        ws.forEach((w, i) => setTimeout(() => { w.style.opacity = ''; hook('word', w); if (I.rig && I.botMood === 'speak') I.rig.voice(.45 + Math.random() * .3); if (i === ws.length - 1) setTimeout(res, ctx.dur('word')); }, S.rush ? 0 : i * 30));
         if (!ws.length) res();
       });
     }
@@ -1389,18 +1743,21 @@
     // lay the card out short when card + bot + menu would not fit on the screen
     function fitPop(card, items) {
       const talk = pop.querySelector('.o-pop-talk'), avail = pop.clientHeight;
-      const need = () => talk.offsetTop + 64 + items * 50 + 56;
+      // the bot's line takes two lines on a narrow screen; every menu part must sit above the fold
+      const sayH = pop.clientWidth < 380 ? 72 : 64, need = () => talk.offsetTop + sayH + items * 50 + 56;
       if (need() <= avail) return;
       card.classList.add('is-short');
       const more = document.createElement('button');
       more.className = 'o-pop-more'; more.dataset.act = 'pop-more'; more.textContent = 'Ayrıntılar';
       card.appendChild(more);
+      // still too tall (360 px): one explain row only (lead's decision)
+      if (need() > avail) card.classList.add('is-shorter');
     }
     function popMore() {
       const card = pop.querySelector('.o-pop-card.is-short');
       if (!card) return;
       const h0 = card.offsetHeight;
-      card.classList.remove('is-short');
+      card.classList.remove('is-short', 'is-shorter');
       const m = card.querySelector('.o-pop-more'); if (m) m.remove();
       const h1 = card.offsetHeight;
       if (!ctx.reduced) card.animate([{height: h0 + 'px', overflow: 'hidden'}, {height: h1 + 'px', overflow: 'hidden'}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
@@ -1442,6 +1799,7 @@
     async function perform(id) {
       const e = S.popEntry;
       if (!e) return;
+      if (/^(plan:|later|share-not|due:|undated)/.test(id)) SOUND.feel('selection');
       const t = e.t, talkSay = pop.querySelector('.o-pop-talk .o-say'), sp = t.spread;
       const after = async (fn, line, o) => { await closePop(); fn(); render(o); const l = typeof line === 'function' ? line() : line; if (l) floatSay(l); };
       // a change that stays inside the opened work: the band shows it and the bot says one line
@@ -1586,6 +1944,12 @@
       talk.setAttribute('aria-label', mic ? 'Mikrofon açık: dinlemeyi durdur' : 'Mikrofon kapalı: konuş');
       talk.setAttribute('aria-pressed', String(mic));
       R.dataset.mic = mic ? 'on' : 'off';
+      clearInterval(I.levelI); I.levelI = 0;
+      if (mic) I.levelI = setInterval(() => {
+        const ch = I.rig ? I.rig.channels.level : (I.levelT = Math.max(0, (I.levelT || 0) - .07));
+        I.u.level = ch; emit('level', {v: ch});
+      }, 33);
+      else if (I.u.level) { I.u.level = 0; emit('level', {v: 0}); }
     }
     const Y = () => ({top: Math.round(I.h * .3), wait: Math.round(I.h * .6)});
     const rulesNow = () => ST.ctx ? RULES.ctx : ST.phase === 'ask' ? RULES.answer : RULES.general;
@@ -1627,6 +1991,8 @@
       await p;
     }
     function listen() {
+      // "kulak": the sound of listening opening, played before the microphone opens (never into it)
+      if (ST.phase !== 'listen') { SOUND.play('listen', {night: timeNow().night, timbre: I.theme && I.theme.sound}); SOUND.feel('listen'); }
       stClear(); phase('listen');
       pastEl.classList.remove('is-on'); stageSay.classList.remove('is-on'); stageHint.classList.remove('is-on');
       lyric.className = 'o-lyric'; lyricFlow.innerHTML = ''; lyricFlow.style.transform = ''; ST.lines = [];
@@ -1666,6 +2032,8 @@
       const y = rel(lyric).y + line.offsetTop - (ST.shift || 0) + lineMid();
       if (Math.abs(y - B.y) > 4) botTo({x: stageX(), y, s: .8});
     }
+    // the sketch has no microphone: a voice level is synthesised from the words (rise per word, fall in gaps)
+    function voiceLevel(v) { if (I.rig) I.rig.voice(v); I.levelT = Math.max(I.levelT || 0, v); }
     async function speakScript(lines) {
       if (!['listen', 'wait', 'speak'].includes(ST.phase)) return;
       stClear(); phase('speak'); aid(null);
@@ -1683,6 +2051,7 @@
         for (let i = 0; i < els.length; i++) {
           if (g !== S.gen || ST.phase !== 'speak') return;
           els[i].style.opacity = '';
+          voiceLevel(.5 + Math.min(.45, els[i].textContent.length / 18) + Math.random() * .1);
           if (!ST.rushSpeak) hook('word', els[i]);
           fitLyric();
           const host = ends.get(i);
@@ -1701,7 +2070,7 @@
     // bot down (dictation 10). The bot rests in the bottom strip, beside the controls, never over the text.
     function waiting() {
       stClear(); phase('wait');
-      emit('listening', {on: false}); botSet('idle');
+      emit('listening', {on: false}); botSet('wait');
       pastInner.innerHTML = exchangesHTML()
         + `<div class="o-wait-tail"><span class="o-wait-botslot" aria-hidden="true"></span><div class="o-wait-text"><p class="o-say o-wait-say"></p><p class="o-wait-hint">Kapatmak için bana dokun.</p></div></div>`;
       pastEl.classList.add('is-on');
@@ -2037,7 +2406,7 @@
         if (!el2) return;
         el2.classList.remove('is-holding'); S.hold = null;
         glow(key);
-        hook('land', el2, botCur()); emitAt('land', el2); botSet('nod');
+        withContact(el2, 'land', Object.assign(center(el2), {el: el2, color: tagColor(find(key) ? find(key).c : 'sand'), last}), hook('land', el2, botCur())); botSet('nod');
         await W(last ? 240 : 170);
         return;
       }
@@ -2082,7 +2451,8 @@
         scrollBy(dy);
       }
       botSet('idle'); botHome();
-      if (tour.line) floatSay(pastTense(tour.line));
+      const named = placesLine(tour);
+      if (named || tour.line) floatSay(named || pastTense(tour.line));
       emit('settle', {x: I.w / 2, y: I.h / 2, kind: 'held'});
     }
     // a tap, scroll or the bot during the tour: everything left lands at once, nothing is lost
@@ -2096,6 +2466,30 @@
       render();
       tour.keys.forEach(k => { if (!S.glow.has(k)) glow(k); });
       endTour(tour, false);
+    }
+    // the tour's last line names where things went, from what really happened (lead's decision, provisional
+    // copy for Eren): "İkisi bugünde, biri Ev'de, ikisi Teslimlerde." More than three places: the count.
+    const NOM3 = ['', 'biri', 'ikisi', 'üçü', 'dördü', 'beşi', 'altısı', 'yedisi', 'sekizi', 'dokuzu'];
+    function locative(w, proper) {
+      const lw = low(w), v = (lw.match(/[aıoueiöü](?=[^aıoueiöü]*$)/) || ['e'])[0], back = 'aıou'.includes(v), hard = /[fsthçşkp]$/.test(lw);
+      return w + (proper ? "'" : '') + (hard ? 't' : 'd') + (back ? 'a' : 'e');
+    }
+    function placeName(k) {
+      const sk = S.where.get(k);
+      if (!sk) return 'bugünde';
+      if (sk === 'stack:due') return 'Teslimlerde';
+      if (sk === 'stack:wait') return 'Bekleyenlerde';
+      if (sk.startsWith('stack:g:')) return locative(sk.slice(8), true);
+      if (sk.startsWith('stack:day:')) return low(dayName(+sk.slice(10)));
+      return 'bugünde';
+    }
+    function placesLine(tour) {
+      const adds = tour.ops.filter(o => o.type === 'add' && $k(o.t.id));
+      if (!adds.length || adds.length !== tour.ops.length) return '';
+      const places = [];
+      adds.forEach(o => { const n = placeName(o.t.id), pl = places.find(x => x.n === n); if (pl) pl.c++; else places.push({n, c: 1}); });
+      if (places.length > 3) return '';
+      return cap(places.map(x => `${NOM3[x.c] || num(x.c)} ${x.n}`).join(', ')) + '.';
     }
     const whereOfKey = k => model(S.things, S.shape).where.get(k) || null;
     const pastTense = l => l.replace(/yerleştiriyorum/g, 'yerleştirdim').replace(/kapatıyorum/g, 'kapattım').replace(/koyuyorum/g, 'koydum')
@@ -2166,6 +2560,8 @@
     }
     function release() { if (!pressed) return; const el = pressed; pressed = null; if (ctx.reduced) { el.style.filter = ''; return; } FX.to(el, {ps: 1}, springFor('press')).then(r => { if (r.done) FX.clear(el, ['ps']); }); }
     R.addEventListener('pointerdown', ev => {
+      I.lastTouch = performance.now();
+      if (I.botMood === 'sleep') { botSet('wake'); botSet('idle'); }
       release();
       const p = pressTarget(ev.target); if (!p) return;
       pressed = p.el; pressAt = {x: ev.clientX, y: ev.clientY};
@@ -2189,6 +2585,8 @@
     };
     document.addEventListener('keydown', onKey);
     const onVis = () => loop();
+    I.lastTouch = performance.now();
+    const sleepI = setInterval(() => { if (I.botMood === 'idle' && S.scene === 'home' && !S.tour && performance.now() - I.lastTouch > 60000) botSet('sleep'); }, 5000);
     document.addEventListener('visibilitychange', onVis);
     reducedMQ.addEventListener && reducedMQ.addEventListener('change', onVis);
     const ro = new ResizeObserver(() => resize());
@@ -2220,7 +2618,7 @@
       setLoad(load) { reset(load === 'packed' ? 'packed' : 'light'); return api; },
       reset() { reset(); return api; },
       destroy() {
-        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect();
+        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect(); clearInterval(sleepI); clearInterval(I.levelI);
         cancelAnimationFrame(I.raf); I.running = false;
         document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
         if (I.bg && I.bg.destroy) try { I.bg.destroy(); } catch (e) { /* ignore */ }
@@ -2228,6 +2626,11 @@
         R.remove();
       },
       aid() { runAid(); return api; },
+      // test seam (probes only): fire a background/sound event as core would at a contact
+      _emit(type, data) { emit(type, data || {}); return api; },
+      // the owner's choice of the bot (prototype: from the shell): form and colour only
+      setBot(o = {}) { I.botChoice = Object.assign({}, I.botChoice, o); if (I.rig) { applyTheme(I.theme.id); render(); botHome({instant: true}); } return api; },
+      get bot() { return I.rigInfo && I.rig ? Object.assign({}, I.rigInfo, {mood: I.rig.mood}) : null; },
       get aidKind() { return I.aid || null; },
       get theme() { return I.theme && I.theme.id; },
       get load() { return S.load; },
