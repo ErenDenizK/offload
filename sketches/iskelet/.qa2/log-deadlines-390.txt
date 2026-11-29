@@ -18,4 +18,5 @@ deadlines 390 dl1 work open rapid T653 spk10 fl0 ov2 ofl0 st-ok dr0 an0 deaddead
 deadlines 390 dl1 pop open rapid T425 spk0 fl0 ov0 ofl0 ST-MISMATCH dr0 an0 deaddeadlines 390 dl1 pop close 0.5 T700 spk0 fl0 ov0 ofl0 st-ok drundefined an0 er0
 deadlines 390 dl1 pop close rapid T700 spk0 fl0 ov0 ofl0 st-ok drundefined an0 deaddeadlines 390 dl8 overview open 0.5 T604 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
 deadlines 390 dl8 overview open rapid T604 spk0 fl0 ov0 ofl0 ST-MISMATCH dr0 an0 deaddeadlines 390 dl8 overview close 0.5 T594 spk0 fl0 ov0 ofl0 st-ok dr0 an0 deaddeadlines 390 dl8 overview close rapid T594 spk3 fl0 ov0 ofl0 ST-MISMATCH drdeadlines deadlines 390 dl8 day open 0.5 T570 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
-deadlines 390 dl8 day open rapid T570 spk0 fl0 ov0 ofl0 st-ok drdeadlines deadlines 390 dl8 day close 0.5 T337 spk0 fl0 ov0 ofl0 st-ok drdeadlines deadlines 390 dl8 day close rapid T337 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+deadlines 390 dl8 day open rapid T570 spk0 fl0 ov0 ofl0 st-ok drdeadlines deadlines 390 dl8 day close 0.5 T337 spk0 fl0 ov0 ofl0 st-ok drdeadlines deadlines 390 dl8 day close rapid T337 spk0 fl0 ov0 ofl0 st-ok drdeadlines deadlines 390 dl8 group open 0.5 T622 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+deadlines 390 dl8 group open rapid T622 spk0 fl0 ov1 ofl0 st-ok dr0 an0 er0
