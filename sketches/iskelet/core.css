@@ -210,7 +210,8 @@
 .o-done>.o-mark .o-mark-dot,.o-dropped>.o-mark .o-mark-dot{margin:0}
 .o-done>.o-mark .o-mark-dot:not(.is-drawn){background:var(--o-c);box-shadow:none;width:13px;height:13px}
 .o-dropped>.o-mark .o-mark-dot:not(.is-drawn){height:2px;width:13px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
-.o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+/* a drawn mark shows only its shape: no ring, no box, whatever the row (a quiet row's ring rule is more specific) */
+.o-mark-dot.is-drawn,.o-thing.is-quiet .o-mark-dot.is-drawn,.o-done>.o-mark .o-mark-dot.is-drawn,.o-step.is-done .o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
 .o-mark-dot.is-drawn svg{display:block}
 /* a closed group: a pile of three marks, the name, the count; no chevron (EYE 2026-11-29) */
 .o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);padding:8px 16px 8px 10px}

@@ -213,7 +213,8 @@
 .o-done>.o-mark .o-mark-dot,.o-dropped>.o-mark .o-mark-dot{margin:0}
 .o-done>.o-mark .o-mark-dot:not(.is-drawn){background:var(--o-c);box-shadow:none;width:13px;height:13px}
 .o-dropped>.o-mark .o-mark-dot:not(.is-drawn){height:2px;width:13px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
-.o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+/* a drawn mark shows only its shape: no ring, no box, whatever the row (a quiet row's ring rule is more specific) */
+.o-mark-dot.is-drawn,.o-thing.is-quiet .o-mark-dot.is-drawn,.o-done>.o-mark .o-mark-dot.is-drawn,.o-step.is-done .o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
 .o-mark-dot.is-drawn svg{display:block}
 /* a closed group: a pile of three marks, the name, the count; no chevron (EYE 2026-11-29) */
 .o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);padding:8px 16px 8px 10px}
@@ -485,6 +486,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
 .sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
 .sh-ctl b{font-weight:600}
+.sh-ctl .sh-warm{display:flex;flex-direction:column;gap:2px;padding:2px 6px;font-size:11px}.sh-ctl .sh-warm input{width:100%;accent-color:#a9c3da}
+body.is-full .sh-ctl .sh-warm{flex-direction:row;align-items:center;white-space:nowrap}body.is-full .sh-ctl .sh-warm input{width:70px}
 .sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
 .sh-ctl .sh-aid[hidden]{display:none}
 body.is-full .sh{flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start}
@@ -520,7 +523,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-life aria-pressed="true" aria-label="Botun kendi hayatı">Kendi<span class="sh-long"> hayatı</span></button><button data-night aria-pressed="false">Gece</button><button data-away aria-label="Uzun süre yoktun">Ara</button></div>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
-  <button data-hl aria-label="Sahne vurgusu">Vurgu <b class="sh-hlv">A</b></button>
+  <button data-zemin aria-label="Zemin">Zemin <b class="sh-zv">düz kil</b></button>
+  <label class="sh-warm">Işık sıcaklığı<input type="range" min="0" max="1" step=".05" value="0" data-warm></label>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-notes aria-pressed="false">Notlar</button>
 </div></div>
@@ -2355,7 +2359,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 
     // ---------- instance state ----------
     let S;
-    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', botLook: Object.assign({}, CLAY.LOOK0), pointer: {x: 0, y: 0, down: false},
+    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', botLook: Object.assign({}, CLAY.LOOK0), skinOpt: {zemin: 'kil', warm: 0}, pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
@@ -2493,6 +2497,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       u.day = tm.hour / 24; u.night = tm.night ? 1 : 0; u.scene = S.scene; u.phase = ST.phase; u.w = I.w; u.h = I.h;
       const sy = home.scrollTop; u.scrollV = (sy - (I.lastSY || sy)) / (home.clientHeight || 1); I.lastSY = sy;
       u.botGlow = I.rig ? I.rig.channels.glow : .35;
+      u.skin = I.skinOpt;
       // calm deepening: 20 s without a touch or an event, the background slows to 30 fps and its time ×0.6
       u.calm = performance.now() - Math.max(I.lastTouch || 0, I.lastEvent || 0) > 20000 ? 1 : 0;
       u.force = !I.running;
@@ -4428,6 +4433,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const api = {
       root: R,
       setTheme(id) { applyTheme(id); render(); if (S.scene === 'home' && !S.busy) botHome({instant: true}); return api; },
+      // prototype: a skin's own options (Kil: zemin kil | kum | kadife, warm 0..1), read by its background
+      setSkinOption(k, v) { I.skinOpt = Object.assign({}, I.skinOpt, {[k]: v}); I.lastEvent = performance.now(); loop(); return api; },
+      get skinOption() { return Object.assign({}, I.skinOpt); },
       setLoad(load) { reset(load === 'packed' || load === 'empty' ? load : 'light'); return api; },
       // the bot's look: one object (form, color, eyes, size, head, face, body, cheeks, pers), for a later settings screen
       setBotLook(o = {}) { I.botLook = Object.assign({}, I.botLook, o); if (clay()) clay().setLook(I.botLook); return api; },
@@ -4448,9 +4456,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         R.remove();
       },
       aid() { runAid(); return api; },
-      // prototype: which stage highlight a skin shows (its own token sets; Kil: a, b, e)
-      setHighlight(v) { if (v) R.dataset.hl = v; else delete R.dataset.hl; return api; },
-      get highlight() { return R.dataset.hl || 'a'; },
       // prototype: force a quality level ('auto' | 0–3) or the 2D fallback ('2d')
       setQuality(v) {
         const was2d = I.q.twoD; I.q.twoD = v === '2d'; I.q.forced = v === 'auto' || v == null ? null : v === '2d' ? 2 : Math.max(0, Math.min(3, +v));
@@ -4768,20 +4773,25 @@ void main() {
 }`;
   const COMPOSITE = HEAD + `
 uniform sampler2D uL, uTile;
-uniform float uT;
-uniform vec3 cTop, cMid, cDeep, cLight, cGlow;
+uniform float uT, uMat, uWarm;
+uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;
 void main() {
+  // light warmth (owner's slider): from the current light toward a warmer apricot, never toward plum
+  vec3 cLight = mix(cLight0, vec3(1., .78, .56), uWarm * .45);
   vec2 p = ptOf(gl_FragCoord.xy), uv = gl_FragCoord.xy / uRes; float ty = p.y / H;
   vec4 l = texture2D(uL, uv); vec2 L = (l.rg - .35) / .4; float n1 = l.a;
   vec4 T = texture2D(uTile, gl_FragCoord.xy / 512.);
   vec3 b = mix(cTop, mix(cMid, cTop, .35), smoothstep(0., .3, ty)); b = mix(b, cMid, smoothstep(.3, .6, ty)); b = mix(b, cDeep, smoothstep(.6, 1., ty));
   vec2 s1 = (p - vec2(270., -40.)) / vec2(330., 250.), s2 = (p - vec2(40., 240.)) / vec2(280., 230.);
   b += cLight * .13 * exp(-dot(s1, s1)) + cGlow * .07 * exp(-dot(s2, s2));
-  // clay revealed by light: smooth in the dark, its tooth shows only where the light falls
-  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5;
-  vec3 b2 = b * mix(vec3(1.), vec3(1.08, .96, .94), smoothstep(.5, .8, n1) * .6);
-  vec3 col = b2 + Lc * (1. - b2 * .6);
-  col *= 1. + tooth * (.04 + .3 * la); col += cLight * tooth * .05 * la;
+  // the floor (Zemin, light2): 1 flat clay, its even tooth everywhere with a trace more where the light
+  // falls (so nothing looks bare in the dark); 2 sea sand; 5 velvet
+  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5, grain = T.g - .5;
+  vec3 col;
+  if (uMat < 1.5) { col = b + Lc * (1. - b * .6); col *= 1. + tooth * (.14 + .07 * la); }
+  else if (uMat < 2.5) { col = b + Lc * (1. - b * .6); col *= 1. + grain * (.16 + .3 * la);
+    vec3 sc = mix(vec3(1., .82, .64), vec3(.8, .72, 1.), step(.5, T.a)); col += sc * T.b * (.05 + .65 * la) * (1. - smoothstep(.1, .7, ty) * .85); }
+  else { vec3 bd = b * .9; col = bd + Lc * (1. - bd * .6) + cLight * pow(la, 1.6) * .3; col *= 1. + grain * (.1 + .4 * la); }
   float e = smoothstep(.26, 1., ty); col = mix(col, cDeep, .62 * e * e * (3. - 2. * e));
   col += (hash(gl_FragCoord.xy) - .5) / 255.;
   gl_FragColor = vec4(max(col, 0.), 1.);
@@ -4799,23 +4809,42 @@ void main() {
     const N = 512, Hh = new Float32Array(N * N), out = new Uint8Array(N * N * 4);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, w = vn(u * 16, v * 16, 16);
       Hh[y * N + x] = vn(u * 256, v * 256, 256) * .5 + vn(u * 128 + w * 1.5, v * 128, 128) * .35 + vn(u * 64 + w * 2, v * 64, 64) * .15; }
-    const L = [.48, -.58, .66];
+    const L = [.48, -.58, .66], wn = new Float32Array(N * N);
+    for (let i = 0; i < wn.length; i++) wn[i] = rand();
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const i = y * N + x, dx = (Hh[y * N + (x + 1) % N] - Hh[y * N + (x + N - 1) % N]) * 3.2, dy = (Hh[((y + 1) % N) * N + x] - Hh[((y + N - 1) % N) * N + x]) * 3.2;
+      const i = y * N + x, xm = (x + N - 1) % N, xp = (x + 1) % N, ym = (y + N - 1) % N, yp = (y + 1) % N;
+      const dx = (Hh[y * N + xp] - Hh[y * N + xm]) * 3.2, dy = (Hh[yp * N + x] - Hh[ym * N + x]) * 3.2;
       const d = (-dx * L[0] - dy * L[1] + L[2]) / Math.hypot(dx, dy, 1);
-      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (rand() - .5) * 26)); out[i * 4 + 1] = 128; out[i * 4 + 2] = 0; out[i * 4 + 3] = 255;
+      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (wn[i] - .5) * 26));
+      // g: fine grain (sand, velvet), one or two pixels, never a pattern
+      const g = (4 * wn[i] + 2 * (wn[y * N + xm] + wn[y * N + xp] + wn[ym * N + x] + wn[yp * N + x]) + wn[ym * N + xm] + wn[ym * N + xp] + wn[yp * N + xm] + wn[yp * N + xp]) / 16;
+      out[i * 4 + 1] = Math.max(0, Math.min(255, 128 + (g - .5) * 560));
     }
+    // b, a: sparse soft specks for the sand, warm or cool
+    const spk = new Float32Array(N * N), hue = new Uint8Array(N * N), count = Math.round(N * N * .004);
+    for (let k = 0; k < count; k++) {
+      const cx = rand() * N, cy = rand() * N, r = .55 + rand() * .7, br = .35 + rand() * .65, hu = rand() < .5 ? 0 : 255;
+      for (let yy = Math.floor(cy - 3); yy <= cy + 3; yy++) for (let xx = Math.floor(cx - 3); xx <= cx + 3; xx++) {
+        const v = br * Math.exp(-((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) / (r * r)); if (v < .02) continue;
+        const j = ((yy + N) % N) * N + ((xx + N) % N); if (v > spk[j]) { spk[j] = v; hue[j] = hu; }
+      }
+    }
+    for (let i = 0; i < N * N; i++) { out[i * 4 + 2] = Math.min(255, spk[i] * 255); out[i * 4 + 3] = hue[i]; }
     return out;
   }
   const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const COL = {cTop: hex3(PA.top), cMid: hex3(PA.mid), cDeep: hex3(PA.deep), cLight: hex3(PA.light), cGlow: hex3(PA.glow)};
+  const COMP = {cTop: COL.cTop, cMid: COL.cMid, cDeep: COL.cDeep, cLight0: COL.cLight, cGlow: COL.cGlow};
+  const ZEMIN = {kil: 1, kum: 2, kadife: 5};
   const passes = {
     light: LIGHT, composite: COMPOSITE, lightRes: .5, fps: 30,
     get tile() { if (!TILE) TILE = makeTile(); return {data: TILE, n: 512}; },
     // tuned: swell 1.12, speed 1.12, scale 0.95; listening lifts the swell a little; thinking nearly stops it
-    uniforms(st) {
+    // skin options (prototype, from the tool strip): zemin kil | kum | kadife, warm 0..1
+    uniforms(st, u) {
+      const o = (u && u.skin) || {};
       return {light: {uT: st.time * 1.12 + 14, uSw: 1.12, uSc: .95, uListen: st.listen, uThink: st.think, uSet: st.settle},
-        composite: Object.assign({uT: st.time}, COL)};
+        composite: Object.assign({uT: st.time, uMat: ZEMIN[o.zemin] || 1, uWarm: Math.max(0, Math.min(1, +o.warm || 0))}, COMP)};
     }
   };
   // the 2D fallback (light study): soft pools on the plum depth, darkening downward; no lines
@@ -4852,19 +4881,6 @@ void main() {
   transition:--kil-p .7s cubic-bezier(.3,.75,.2,1)}
 .o-lyric-line .o-block.is-caught{--kil-p:1}
 .o-lyric-line .o-block.is-caught .o-word,.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--kil-hl-word);text-shadow:0 1px 2px rgba(20,10,24,.35)}
-/* B · Zemin ve uzak çubuk: the same ground, shorter, and a quiet thin bar below it with a clear gap */
-&[data-hl=b]{--kil-hl-ground:color-mix(in oklab,color-mix(in oklab,var(--o-c,${PA.c.apricot}) 72%,var(--o-fg)) 32%,#2a1f2c)}
-&[data-hl=b] .o-lyric-line .o-block{padding-bottom:.3em;background:
-    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left calc(100% * var(--kil-p)) top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
-    linear-gradient(var(--kil-hl-ground),var(--kil-hl-ground)) left .36em top 0 / calc((100% - .72em) * var(--kil-p)) calc(100% - .3em) no-repeat,
-    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left 0 top 0 / calc(.72em * var(--kil-p)) calc(100% - .3em) no-repeat,
-    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .3em bottom .1em / calc((100% - .6em) * var(--kil-p)) .075em no-repeat}
-/* E · Uzak çubuk: no ground; the words come forward, a soft bar far below them */
-&[data-hl=e] .o-lyric-line .o-block{padding-bottom:.3em;border-radius:.1em;background:
-    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left calc(100% * var(--kil-p)) bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat,
-    linear-gradient(color-mix(in oklab,var(--o-c) 70%,transparent),color-mix(in oklab,var(--o-c) 70%,transparent)) left .2em bottom .08em / calc((100% - .4em) * var(--kil-p)) .1em no-repeat,
-    radial-gradient(closest-side,color-mix(in oklab,var(--o-c) 70%,transparent) 90%,transparent) left .15em bottom .08em / calc(.1em * var(--kil-p)) .1em no-repeat}
-&[data-hl=e] .o-lyric-line .o-block.is-caught .o-word{text-shadow:none}
 .o-ex-said .o-block{--kil-p:1;transition:none}
 .o-ex-said .o-block.is-caught .o-word{color:var(--o-fg)}
 `;
@@ -6701,13 +6717,14 @@ ${pile}
   const botLabel = () => { const bb = ctl.querySelector('[data-bot-pick]'), cur = app.bot; bb.textContent = cur ? (document.body.classList.contains('is-full') ? '' : 'Bot · ') + OLI.BOT_DESIGNS[cur.design].name : 'Bot · tema'; bb.disabled = !cur; };
   const label = () => { const t = OLI.themes().find(x => x.id === app.theme); ctl.querySelector('[data-themes]').textContent = t ? t.name : 'Tema'; };
   label(); botLabel();
+  ctl.addEventListener('input', e => { if (e.target.matches('[data-warm]')) app.setSkinOption('warm', +e.target.value); });
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
-    if ('hl' in b.dataset) {
-      // the stage highlight, compared in place: A Aydınlık zemin → B Zemin ve uzak çubuk → E Uzak çubuk
-      const seq = ['a', 'b', 'e'], nx = seq[(seq.indexOf(app.highlight) + 1) % seq.length];
-      app.setHighlight(nx); b.querySelector('.sh-hlv').textContent = nx.toUpperCase(); return;
+    if ('zemin' in b.dataset) {
+      // the floor material (light2): düz kil (default) → deniz kumu → kadife
+      const seq = [['kil', 'düz kil'], ['kum', 'deniz kumu'], ['kadife', 'kadife']], i = seq.findIndex(x => x[0] === app.skinOption.zemin), nx = seq[(i + 1) % seq.length];
+      app.setSkinOption('zemin', nx[0]); b.querySelector('.sh-zv').textContent = nx[1]; return;
     }
     if ('q' in b.dataset) {
       // the background's quality level, forced for testing: oto → Q3 → Q2 → Q1 → Q0 → 2D → oto

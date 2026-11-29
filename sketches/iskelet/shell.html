@@ -11,6 +11,8 @@ body{font:13px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:
 .sh-ctl button{flex:1;font:inherit;color:rgba(215,222,230,.75);background:rgba(255,255,255,.04);border:0;border-radius:8px;min-height:30px;padding:0 8px;cursor:pointer;text-align:left}
 .sh-ctl button[aria-pressed=true]{color:#eef3f8;background:rgba(150,180,210,.18)}
 .sh-ctl b{font-weight:600}
+.sh-ctl .sh-warm{display:flex;flex-direction:column;gap:2px;padding:2px 6px;font-size:11px}.sh-ctl .sh-warm input{width:100%;accent-color:#a9c3da}
+body.is-full .sh-ctl .sh-warm{flex-direction:row;align-items:center;white-space:nowrap}body.is-full .sh-ctl .sh-warm input{width:70px}
 .sh-ctl .sh-aid{min-height:40px;color:#0d0f11;background:#a9c3da;font-weight:600}
 .sh-ctl .sh-aid[hidden]{display:none}
 body.is-full .sh{flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start}
@@ -46,6 +48,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-themes aria-haspopup="menu">Düz</button><button data-bot-pick aria-haspopup="menu">Bot</button>
   <div class="sh-row"><button data-life aria-pressed="true" aria-label="Botun kendi hayatı">Kendi<span class="sh-long"> hayatı</span></button><button data-night aria-pressed="false">Gece</button><button data-away aria-label="Uzun süre yoktun">Ara</button></div>
   <div class="sh-row"><button data-sound aria-pressed="true">Ses</button><button data-haptic aria-pressed="true" aria-label="Titreşim">Titr<span class="sh-long">eşim</span></button></div>
+  <button data-zemin aria-label="Zemin">Zemin <b class="sh-zv">düz kil</b></button>
+  <label class="sh-warm">Işık sıcaklığı<input type="range" min="0" max="1" step=".05" value="0" data-warm></label>
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-notes aria-pressed="false">Notlar</button>
 </div></div>
@@ -91,9 +95,15 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   const botLabel = () => { const bb = ctl.querySelector('[data-bot-pick]'), cur = app.bot; bb.textContent = cur ? (document.body.classList.contains('is-full') ? '' : 'Bot · ') + OLI.BOT_DESIGNS[cur.design].name : 'Bot · tema'; bb.disabled = !cur; };
   const label = () => { const t = OLI.themes().find(x => x.id === app.theme); ctl.querySelector('[data-themes]').textContent = t ? t.name : 'Tema'; };
   label(); botLabel();
+  ctl.addEventListener('input', e => { if (e.target.matches('[data-warm]')) app.setSkinOption('warm', +e.target.value); });
   ctl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('aid' in b.dataset) { app.aid(); return; }
+    if ('zemin' in b.dataset) {
+      // the floor material (light2): düz kil (default) → deniz kumu → kadife
+      const seq = [['kil', 'düz kil'], ['kum', 'deniz kumu'], ['kadife', 'kadife']], i = seq.findIndex(x => x[0] === app.skinOption.zemin), nx = seq[(i + 1) % seq.length];
+      app.setSkinOption('zemin', nx[0]); b.querySelector('.sh-zv').textContent = nx[1]; return;
+    }
     if ('q' in b.dataset) {
       // the background's quality level, forced for testing: oto → Q3 → Q2 → Q1 → Q0 → 2D → oto
       const seq = ['auto', 3, 2, 1, 0, '2d'], cur = b.dataset.cur || 'auto', i = seq.findIndex(x => String(x) === cur), nx = seq[(i + 1) % seq.length];

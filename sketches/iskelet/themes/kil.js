@@ -140,20 +140,25 @@ void main() {
 }`;
   const COMPOSITE = HEAD + `
 uniform sampler2D uL, uTile;
-uniform float uT;
-uniform vec3 cTop, cMid, cDeep, cLight, cGlow;
+uniform float uT, uMat, uWarm;
+uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;
 void main() {
+  // light warmth (owner's slider): from the current light toward a warmer apricot, never toward plum
+  vec3 cLight = mix(cLight0, vec3(1., .78, .56), uWarm * .45);
   vec2 p = ptOf(gl_FragCoord.xy), uv = gl_FragCoord.xy / uRes; float ty = p.y / H;
   vec4 l = texture2D(uL, uv); vec2 L = (l.rg - .35) / .4; float n1 = l.a;
   vec4 T = texture2D(uTile, gl_FragCoord.xy / 512.);
   vec3 b = mix(cTop, mix(cMid, cTop, .35), smoothstep(0., .3, ty)); b = mix(b, cMid, smoothstep(.3, .6, ty)); b = mix(b, cDeep, smoothstep(.6, 1., ty));
   vec2 s1 = (p - vec2(270., -40.)) / vec2(330., 250.), s2 = (p - vec2(40., 240.)) / vec2(280., 230.);
   b += cLight * .13 * exp(-dot(s1, s1)) + cGlow * .07 * exp(-dot(s2, s2));
-  // clay revealed by light: smooth in the dark, its tooth shows only where the light falls
-  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5;
-  vec3 b2 = b * mix(vec3(1.), vec3(1.08, .96, .94), smoothstep(.5, .8, n1) * .6);
-  vec3 col = b2 + Lc * (1. - b2 * .6);
-  col *= 1. + tooth * (.04 + .3 * la); col += cLight * tooth * .05 * la;
+  // the floor (Zemin, light2): 1 flat clay, its even tooth everywhere with a trace more where the light
+  // falls (so nothing looks bare in the dark); 2 sea sand; 5 velvet
+  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5, grain = T.g - .5;
+  vec3 col;
+  if (uMat < 1.5) { col = b + Lc * (1. - b * .6); col *= 1. + tooth * (.14 + .07 * la); }
+  else if (uMat < 2.5) { col = b + Lc * (1. - b * .6); col *= 1. + grain * (.16 + .3 * la);
+    vec3 sc = mix(vec3(1., .82, .64), vec3(.8, .72, 1.), step(.5, T.a)); col += sc * T.b * (.05 + .65 * la) * (1. - smoothstep(.1, .7, ty) * .85); }
+  else { vec3 bd = b * .9; col = bd + Lc * (1. - bd * .6) + cLight * pow(la, 1.6) * .3; col *= 1. + grain * (.1 + .4 * la); }
   float e = smoothstep(.26, 1., ty); col = mix(col, cDeep, .62 * e * e * (3. - 2. * e));
   col += (hash(gl_FragCoord.xy) - .5) / 255.;
   gl_FragColor = vec4(max(col, 0.), 1.);
@@ -171,23 +176,42 @@ void main() {
     const N = 512, Hh = new Float32Array(N * N), out = new Uint8Array(N * N * 4);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, w = vn(u * 16, v * 16, 16);
       Hh[y * N + x] = vn(u * 256, v * 256, 256) * .5 + vn(u * 128 + w * 1.5, v * 128, 128) * .35 + vn(u * 64 + w * 2, v * 64, 64) * .15; }
-    const L = [.48, -.58, .66];
+    const L = [.48, -.58, .66], wn = new Float32Array(N * N);
+    for (let i = 0; i < wn.length; i++) wn[i] = rand();
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const i = y * N + x, dx = (Hh[y * N + (x + 1) % N] - Hh[y * N + (x + N - 1) % N]) * 3.2, dy = (Hh[((y + 1) % N) * N + x] - Hh[((y + N - 1) % N) * N + x]) * 3.2;
+      const i = y * N + x, xm = (x + N - 1) % N, xp = (x + 1) % N, ym = (y + N - 1) % N, yp = (y + 1) % N;
+      const dx = (Hh[y * N + xp] - Hh[y * N + xm]) * 3.2, dy = (Hh[yp * N + x] - Hh[ym * N + x]) * 3.2;
       const d = (-dx * L[0] - dy * L[1] + L[2]) / Math.hypot(dx, dy, 1);
-      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (rand() - .5) * 26)); out[i * 4 + 1] = 128; out[i * 4 + 2] = 0; out[i * 4 + 3] = 255;
+      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (wn[i] - .5) * 26));
+      // g: fine grain (sand, velvet), one or two pixels, never a pattern
+      const g = (4 * wn[i] + 2 * (wn[y * N + xm] + wn[y * N + xp] + wn[ym * N + x] + wn[yp * N + x]) + wn[ym * N + xm] + wn[ym * N + xp] + wn[yp * N + xm] + wn[yp * N + xp]) / 16;
+      out[i * 4 + 1] = Math.max(0, Math.min(255, 128 + (g - .5) * 560));
     }
+    // b, a: sparse soft specks for the sand, warm or cool
+    const spk = new Float32Array(N * N), hue = new Uint8Array(N * N), count = Math.round(N * N * .004);
+    for (let k = 0; k < count; k++) {
+      const cx = rand() * N, cy = rand() * N, r = .55 + rand() * .7, br = .35 + rand() * .65, hu = rand() < .5 ? 0 : 255;
+      for (let yy = Math.floor(cy - 3); yy <= cy + 3; yy++) for (let xx = Math.floor(cx - 3); xx <= cx + 3; xx++) {
+        const v = br * Math.exp(-((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) / (r * r)); if (v < .02) continue;
+        const j = ((yy + N) % N) * N + ((xx + N) % N); if (v > spk[j]) { spk[j] = v; hue[j] = hu; }
+      }
+    }
+    for (let i = 0; i < N * N; i++) { out[i * 4 + 2] = Math.min(255, spk[i] * 255); out[i * 4 + 3] = hue[i]; }
     return out;
   }
   const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const COL = {cTop: hex3(PA.top), cMid: hex3(PA.mid), cDeep: hex3(PA.deep), cLight: hex3(PA.light), cGlow: hex3(PA.glow)};
+  const COMP = {cTop: COL.cTop, cMid: COL.cMid, cDeep: COL.cDeep, cLight0: COL.cLight, cGlow: COL.cGlow};
+  const ZEMIN = {kil: 1, kum: 2, kadife: 5};
   const passes = {
     light: LIGHT, composite: COMPOSITE, lightRes: .5, fps: 30,
     get tile() { if (!TILE) TILE = makeTile(); return {data: TILE, n: 512}; },
     // tuned: swell 1.12, speed 1.12, scale 0.95; listening lifts the swell a little; thinking nearly stops it
-    uniforms(st) {
+    // skin options (prototype, from the tool strip): zemin kil | kum | kadife, warm 0..1
+    uniforms(st, u) {
+      const o = (u && u.skin) || {};
       return {light: {uT: st.time * 1.12 + 14, uSw: 1.12, uSc: .95, uListen: st.listen, uThink: st.think, uSet: st.settle},
-        composite: Object.assign({uT: st.time}, COL)};
+        composite: Object.assign({uT: st.time, uMat: ZEMIN[o.zemin] || 1, uWarm: Math.max(0, Math.min(1, +o.warm || 0))}, COMP)};
     }
   };
   // the 2D fallback (light study): soft pools on the plum depth, darkening downward; no lines

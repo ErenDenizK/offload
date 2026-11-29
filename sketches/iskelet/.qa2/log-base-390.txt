@@ -42,3 +42,7 @@ base 390  stage open 0.25 T200 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
 base 390  stage open 0.5 T200 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
 base 390  stage open 0.75 T200 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
 base 390  stage open rapid T200 spk0 fl2 ov0 ofl0 st-ok dr0 an0 er0
+base 390  stage close 0.25 T200 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
+base 390  stage close 0.5 T200 spk1 fl4 ov0 ofl0 st-ok dr0 an0 er0
+base 390  stage close 0.75 T200 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
+base 390  stage close rapid T200 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0

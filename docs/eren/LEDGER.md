@@ -790,3 +790,11 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | D22-14 | The lines (day line) are cheap and thoughtless: too much gap, a pointless dot; old line prototypes were better; fits none of our design ideas | In progress | EYE; pass 6b item 5 |
 | D22-15 | Repo question (main): no answer now, did not understand the technique | Open | OPEN 1; explain simply later |
 | D22-16 | Bring further questions as easy-to-read, decidable items | Noted | presentation_system.md |
+
+## T23 — typed message 23 (2026-11-29): flicker, technical round, fear of quality loss
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T23-01 | A very short flicker/blackout on every interaction; maybe a technical fault | In progress | pass 6b item 1 |
+| T23-02 | Should we do a technical round; is all code and file structure sound | Planned | after 6b: root cause, QA2, code/file audit with a short status report |
+| T23-03 | Fear of quality loss after compaction; did we lose anything; wants no loss of fine craft | Answered | chat 11-29: git holds everything; lesson: no taste decision enters the skeleton before he sees a small sample (work_system "Review load") |

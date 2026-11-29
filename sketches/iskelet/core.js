@@ -1814,7 +1814,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 
     // ---------- instance state ----------
     let S;
-    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', botLook: Object.assign({}, CLAY.LOOK0), pointer: {x: 0, y: 0, down: false},
+    const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', botLook: Object.assign({}, CLAY.LOOK0), skinOpt: {zemin: 'kil', warm: 0}, pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
@@ -1952,6 +1952,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       u.day = tm.hour / 24; u.night = tm.night ? 1 : 0; u.scene = S.scene; u.phase = ST.phase; u.w = I.w; u.h = I.h;
       const sy = home.scrollTop; u.scrollV = (sy - (I.lastSY || sy)) / (home.clientHeight || 1); I.lastSY = sy;
       u.botGlow = I.rig ? I.rig.channels.glow : .35;
+      u.skin = I.skinOpt;
       // calm deepening: 20 s without a touch or an event, the background slows to 30 fps and its time ×0.6
       u.calm = performance.now() - Math.max(I.lastTouch || 0, I.lastEvent || 0) > 20000 ? 1 : 0;
       u.force = !I.running;
@@ -3887,6 +3888,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const api = {
       root: R,
       setTheme(id) { applyTheme(id); render(); if (S.scene === 'home' && !S.busy) botHome({instant: true}); return api; },
+      // prototype: a skin's own options (Kil: zemin kil | kum | kadife, warm 0..1), read by its background
+      setSkinOption(k, v) { I.skinOpt = Object.assign({}, I.skinOpt, {[k]: v}); I.lastEvent = performance.now(); loop(); return api; },
+      get skinOption() { return Object.assign({}, I.skinOpt); },
       setLoad(load) { reset(load === 'packed' || load === 'empty' ? load : 'light'); return api; },
       // the bot's look: one object (form, color, eyes, size, head, face, body, cheeks, pers), for a later settings screen
       setBotLook(o = {}) { I.botLook = Object.assign({}, I.botLook, o); if (clay()) clay().setLook(I.botLook); return api; },

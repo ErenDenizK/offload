@@ -419,3 +419,8 @@ Rules:
 5. A settled idea is deepened, not surrounded with alternatives.
 6. Each published page is added to `docs/JOURNEY.md` (the trail).
 
+
+### Rule added 2026-11-29 (after dictation 22 and message 23)
+No visual-taste choice enters the skeleton before Eren has seen it as a
+small sample. The lead may decide logic and bugs alone, never look.
+Count is never a goal: few pieces, each finished.

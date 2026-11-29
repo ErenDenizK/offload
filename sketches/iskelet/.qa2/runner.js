@@ -95,6 +95,7 @@ async function trial(page, errs, spec) {
 function summ(o) { return {frames: o.frames, maxDt: Math.round(o.maxDt), spikes: o.spikes, fast: o.fast, flicker: o.flicker, overlaps: o.overlaps, overflow: o.overflow, replaced: o.replaced, pageOverflow: o.pageOverflow, activity: o.activity}; }
 // duration: time after tap until activity stays < 1.5 px for the rest
 async function calibrate(page, errs, motion, dir, load, setup, pre) {
+  if (motion === 'stage') return 900;
   const r = await trial(page, errs, {motion, dir, pct: null, load, setup, pre, keep: 3000});
   if (r.error) return 700;
   let T = 150; for (const [t, a] of r.activity) if (a > 1.5) T = t; return Math.max(200, Math.min(2500, T));

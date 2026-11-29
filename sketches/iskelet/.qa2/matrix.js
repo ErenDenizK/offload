@@ -19,6 +19,7 @@ const stripDuring = async page => { await new Promise(r => setTimeout(r, 70)); c
   const cal = async (m, d, load, setup, pre) => { const k = [m, d, load, tagOf(setup)].join(); if (!(k in Tc)) Tc[k] = await R.calibrate(page, errs, m, d, load, setup, pre); return Tc[k]; };
   const tagOf = s => s ? (s.tag || 'x') : '';
   if (name === 'base' || name === 'reduced') for (const m of ms) for (const d of dirs) { const T = await cal(m, d, 'packed'); for (const p of (reduced ? [.5, 'rapid'] : PCT)) await run({motion: m, dir: d, pct: p, T}); }
+  if (name === 'stage') for (const d of dirs) for (const p of PCT) await run({motion: 'stage', dir: d, pct: p, T: 900});
   if (name === 'light') for (const m of ms) for (const d of dirs) { const T = await cal(m, d, 'light'); for (const p of [.25, .5, .75, 'rapid']) await run({motion: m, dir: d, pct: p, T, load: 'light'}); }
   if (name === 'groups') for (const n of [2, 4, 9, 12]) { const s = addTo(n); s.tag = 'g' + n; for (const d of dirs) { const T = await cal('group', d, 'packed', s); for (const p of (w === 390 ? PCT : [.5, 'rapid'])) await run({motion: 'group', dir: d, pct: p, T, setup: s}, 'g' + n); } }
   if (name === 'deadlines') for (const n of [0, 1, 8]) { const s = dueSetup(n); s.tag = 'dl' + n; for (const m of ['overview', 'day', 'group', 'work', 'pop']) for (const d of dirs) { if (n === 0 && m === 'overview') {} const T = await cal(m, d, 'packed', s); for (const p of [.5, 'rapid']) await run({motion: m, dir: d, pct: p, T, setup: s}, 'dl' + n); } }

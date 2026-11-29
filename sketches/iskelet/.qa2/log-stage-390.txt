@@ -1,0 +1,8 @@
+stage 390  stage open 0.25 T900 spk1 fl0 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage open 0.5 T900 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage open 0.75 T900 spk0 fl0 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage open rapid T900 spk0 fl2 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage close 0.25 T900 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage close 0.5 T900 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage close 0.75 T900 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
+stage 390  stage close rapid T900 spk0 fl4 ov0 ofl0 st-ok dr0 an0 er0
