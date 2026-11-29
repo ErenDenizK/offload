@@ -315,6 +315,13 @@ def emit(t, generate):
     w('    enum Leaf {')
     w('        static let size = CGSize(width: %s, height: %s); static let radius: Double = %s; static let band: Double = %s' % (f(lf['size'][0]), f(lf['size'][1]), f(lf['radius']), f(lf['band'])))
     w('        static let smallSize = CGSize(width: %s, height: %s); static let smallRadius: Double = %s; static let smallBand: Double = %s' % (f(lf['small']['size'][0]), f(lf['small']['size'][1]), f(lf['small']['radius']), f(lf['small']['band'])))
+    # the small leaf's own type (measured roles leaf.smallBand / leaf.smallDay; tokens.json leaf.small bandFont, dayFont)
+    for k, role, size in (('smallBandText', 'leaf.smallBand', lf['small']['bandFont']), ('smallDayText', 'leaf.smallDay', lf['small']['dayFont'])):
+        r = t['type']['roles'].get(role)
+        if not r or r['px'] != size:
+            E.gaps.append('leaf.small: role %s missing or not %s pt' % (role, size))
+            continue
+        w('        static let %s = Text.%s  // %s pt, weight %d' % (k, generate.ident(role), generate.f(size), r['weight']))
     w('        static let path = "%s"' % lf['path'])
     w('        static let bandPath = "%s"' % lf['bandPath'])
     w('    }')

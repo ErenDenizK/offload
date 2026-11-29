@@ -275,6 +275,8 @@ enum Tokens {
         static let leafBand = TextRole(size: 8.5, cssWeight: 800, lineHeight: 12, tracking: 0.68)
         static let leafDay = TextRole(size: 17, cssWeight: 750, lineHeight: 17, tracking: 0)
         static let leafSmall = TextRole(size: 16, cssWeight: 500, lineHeight: 22.4, tracking: 0)
+        static let leafSmallBand = TextRole(size: 7.5, cssWeight: 800, lineHeight: 10, tracking: 0.6)
+        static let leafSmallDay = TextRole(size: 14, cssWeight: 750, lineHeight: 14, tracking: 0)
         static let menu = TextRole(size: 16, cssWeight: 500, lineHeight: 22.4, tracking: -0.048)
         static let menuOr = TextRole(size: 13.5, cssWeight: 500, lineHeight: 18.9, tracking: 0)
         static let menuPart = TextRole(size: 16, cssWeight: 620, lineHeight: 22.4, tracking: 0)
@@ -820,6 +822,8 @@ extension Tokens {
     enum Leaf {
         static let size = CGSize(width: 36, height: 40); static let radius: Double = 9; static let band: Double = 12
         static let smallSize = CGSize(width: 28, height: 31); static let smallRadius: Double = 7; static let smallBand: Double = 10
+        static let smallBandText = Text.leafSmallBand  // 7.5 pt, weight 800
+        static let smallDayText = Text.leafSmallDay  // 14 pt, weight 750
         static let path = "M9 0H27A9 9 0 0 1 36 9V31A9 9 0 0 1 27 40H9A9 9 0 0 1 0 31V9A9 9 0 0 1 9 0Z"
         static let bandPath = "M9 0H27A9 9 0 0 1 36 9V12H0V9A9 9 0 0 1 9 0Z"
     }
