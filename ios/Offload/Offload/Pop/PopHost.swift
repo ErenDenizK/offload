@@ -140,7 +140,10 @@ struct PopLayer: View {
         let S = Tokens.Surfaces.self, T = Tokens.Text.self
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Tokens.Gap.Pop.botSlotToBody) {
-                BotView()
+                // Still in the pop (TEMP until measured on the phone): a live rig over the blur doubled the frame time on
+                // the simulator, whose compositor redraws the whole blur for any change above it.
+                BotView(mood: .attend)
+                    .environment(\.botStill, true)
                     .scaleEffect(S.popBotslot.size[0].pt / S.bot.size[0].pt)
                     .frame(width: S.popBotslot.size[0].pt, height: S.popBotslot.size[1].pt)
                     .offset(x: S.popBotslot.origin?.x ?? 0, y: S.popBotslot.origin?.y ?? 0)

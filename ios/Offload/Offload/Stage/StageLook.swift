@@ -81,6 +81,15 @@ struct StageLook: View {
         return CGPoint(x: Tokens.Space.gutter + b * k / 2 - b / 2,
                        y: size.height * StageLayout.lyricTop + StageLayout.lineMid - b / 2 + botDrop)
     }
+    /// The rig's mood for the phase (prototype botSet: listen, think, speak; typing attends).
+    private var botMood: BotMood {
+        switch model.phase {
+        case .listen, .speak: return .listen
+        case .think: return .think
+        case .ask, .heard: return .speak
+        case .typing: return .attend
+        }
+    }
     private var controlsOn: Bool { model.phase == .listen || model.phase == .speak || model.phase == .typing }
 
     private var x: CGFloat { Tokens.Surfaces.stageSay.origin?.x ?? 0 }
@@ -138,7 +147,7 @@ struct StageLook: View {
             .offset(x: x, y: size.height * StageLayout.lyricTop)
 
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
-            BotView()
+            BotView(mood: botMood)
                 .scaleEffect(StageLayout.botScale)
                 .opacity(drawsBot ? 1 : 0)
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }

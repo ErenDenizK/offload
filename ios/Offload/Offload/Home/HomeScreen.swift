@@ -30,6 +30,7 @@ struct HomeScreen: View {
     var initialOpenGroups: Set<String> = []
     var initialDayOpen = false
     @State private var dayOpen: Bool?
+    @Environment(\.botStill) private var botStill
     @State private var openWork: Bool?
     @State private var openGroups: Set<String>?
 
@@ -58,7 +59,9 @@ struct HomeScreen: View {
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
+            // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
             BotView()
+                .environment(\.botStill, botStill || botOpacity == 0)
                 .contentShape(Circle())
                 .pressTap(hold: { onBotLong?() }) { onBot?() }
                 .allowsHitTesting(onBot != nil)

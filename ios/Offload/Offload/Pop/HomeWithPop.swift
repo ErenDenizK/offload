@@ -61,7 +61,7 @@ struct HomeWithPop: View {
             // (step 9: reading p here rebuilt both copies every frame: p50 49 ms on the simulator).
             // The home copies never change for a pop: the plate covers the source, and the resting bot is drawn here.
             ZStack(alignment: .topLeading) {
-                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot ? 1 : 0) }
+                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot ? 1 : 0).environment(\.botStill, pop.isOpen || overview || past) }
                     .opacity(overview || past ? 0 : 1)
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
