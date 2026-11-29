@@ -17,6 +17,8 @@ struct HomeView: View {
 
     /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
     @State private var showingHeard = false
+    @State private var landing: [String] = []
+    @State private var landed = true
     /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
     /// as the pop leaves.
     static let nodDelay: Double = 0
@@ -57,7 +59,7 @@ struct HomeView: View {
                             },
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
-                            restingBot: !stageOpen && !travelling)
+                            restingBot: !stageOpen && !travelling, landing: landing, landed: landed)
             }
             .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
@@ -96,8 +98,14 @@ struct HomeView: View {
             guard isPlacing else { return }
             showingHeard = true
             Feedback.shared.play(.land)
-            let rows: Int = { if case .placing(let p) = model.session.phase { return p.added.count + p.changed.count } else { return 0 } }()
-            Task { try? await Task.sleep(for: .seconds(Self.heardHold(rows: rows))); showingHeard = false; BotCue.nod(after: Self.nodDelay) }
+            let ids: [String] = { if case .placing(let p) = model.session.phase { return (p.added + p.changed).map(\.rawValue) } else { return [] } }()
+            landing = ids; landed = false
+            Task {
+                try? await Task.sleep(for: .seconds(Self.heardHold(rows: ids.count)))
+                showingHeard = false
+                landed = true          // the rows come down as the stage leaves
+                BotCue.nod(after: Self.nodDelay)
+            }
         }
         .onChange(of: stageOpen) {
             guard !reduceMotion else { atStage = stageOpen; return }

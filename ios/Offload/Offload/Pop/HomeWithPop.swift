@@ -50,6 +50,8 @@ struct HomeWithPop: View {
     var onBotLong: (() -> Void)? = nil
     /// False while the bot is away on the stage (or flying there): the home draws no resting bot.
     var restingBot = true
+    var landing: [String] = []
+    var landed = true
     @State private var own = PopController()
     @State private var overview = false
     @State private var past = false
@@ -61,7 +63,7 @@ struct HomeWithPop: View {
             // (step 9: reading p here rebuilt both copies every frame: p50 49 ms on the simulator).
             // The home copies never change for a pop: the plate covers the source, and the resting bot is drawn here.
             ZStack(alignment: .topLeading) {
-                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot ? 1 : 0).environment(\.botStill, pop.isOpen || overview || past) }
+                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0).environment(\.botStill, pop.isOpen || overview || past) }
                     .opacity(overview || past ? 0 : 1)
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
@@ -122,6 +124,7 @@ struct HomeWithPop: View {
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    onOverview: { withAnimation(Anim.spring(Tokens.Motion.pop)) { overview = true } },
                    onPast: { withAnimation(Anim.spring(Tokens.Motion.pop)) { past = true } },
+                   landing: landing, landed: landed,
                    initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
     }
 }

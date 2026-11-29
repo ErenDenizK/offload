@@ -24,6 +24,10 @@ struct HomeScreen: View {
     var onBotLong: (() -> Void)? = nil
     var onOverview: () -> Void = {}
     var onPast: () -> Void = {}
+    /// Things just placed: their rows come down into place on `travel`, one after another (the stage's heard rows
+    /// landing home). `landed` flips to true to start the landing.
+    var landing: [String] = []
+    var landed = true
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -102,12 +106,14 @@ struct HomeScreen: View {
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
+                    .modifier(Landing(index: landing.firstIndex(of: HomeScreen.thingID(r.id)), landed: landed))
             }
             ForEach(data.groups) { g in
                 GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .modifier(Landing(index: landing.firstIndex(of: HomeScreen.thingID(r.id)), landed: landed))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
             if let w = data.waiting {
@@ -139,5 +145,22 @@ struct HomeScreen: View {
             .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
             .padding(EdgeInsets(top: Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
             .padding(.bottom, G.labelToFirst - G.rowToRow)
+    }
+}
+
+/// A placed thing's row landing: lifted toward the stage and clear until `landed`, then down on `travel`, the i-th
+/// after the stagger (Tokens.Motion.stagger).
+struct Landing: ViewModifier {
+    let index: Int?
+    let landed: Bool
+    func body(content: Content) -> some View {
+        if let i = index {
+            content
+                .offset(y: landed ? 0 : -Tokens.Gap.Pop.sayToMenu * 4)
+                .opacity(landed ? 1 : 0)
+                .animation(Anim.spring(Tokens.Motion.travel).delay(Tokens.Motion.stagger(i)), value: landed)
+        } else {
+            content
+        }
     }
 }

@@ -107,6 +107,7 @@ struct PopLayer: View {
                     .frame(width: plate.width, height: plate.height)
                     .motionProbe(".o-pop-plate")
                     .offset(x: plate.minX, y: plate.minY)
+                travellingBot(card: card, p: p)
                 talk(c)
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
@@ -117,6 +118,25 @@ struct PopLayer: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
+    }
+
+    /// The resting bot travels to its slot beside the sentence as the pop opens (and back as it closes), on the pop's
+    /// own progress: first left along the bottom, below the menu, then up the text-free column left of the marks
+    /// (design_spec §5.11 path rule). Still while it moves (TEMP: the rig over the blur doubled the frame time on the
+    /// simulator; measure on the phone).
+    @ViewBuilder private func travellingBot(card: CGRect, p: Double) -> some View {
+        let S = Tokens.Surfaces.self, f = Tokens.Layout.frame, b = S.bot, o = b.offset, d = b.size[0].pt
+        let rest = CGPoint(x: size.width - (f.width - o.width - d) - d / 2, y: size.height - (f.height - o.height - d) - d / 2)
+        let slot = CGPoint(x: Tokens.Space.gutter + (S.popBotslot.origin?.x ?? 0) + S.popBotslot.size[0].pt / 2,
+                           y: card.maxY + Tokens.Gap.Pop.cardToTalk + (S.popBotslot.origin?.y ?? 0) + S.popBotslot.size[1].pt / 2)
+        let R = Tokens.Motion.Pop.self
+        let px = R.ramp(p, 0...0.6), py = R.ramp(p, 0.4...1)
+        let k = 1 + (S.popBotslot.size[0].pt / d - 1) * p
+        BotView(mood: .attend)
+            .environment(\.botStill, true)
+            .scaleEffect(k)
+            .position(x: rest.x + (slot.x - rest.x) * px, y: rest.y + (slot.y - rest.y) * py)
+            .allowsHitTesting(false)
     }
 
     /// The card: full width at the gutters, at the source's y lifted, moved up only as far as the column needs.
@@ -140,11 +160,8 @@ struct PopLayer: View {
         let S = Tokens.Surfaces.self, T = Tokens.Text.self
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Tokens.Gap.Pop.botSlotToBody) {
-                // Still in the pop (TEMP until measured on the phone): a live rig over the blur doubled the frame time on
-                // the simulator, whose compositor redraws the whole blur for any change above it.
-                BotView(mood: .attend)
-                    .environment(\.botStill, true)
-                    .scaleEffect(S.popBotslot.size[0].pt / S.bot.size[0].pt)
+                // The slot keeps its room; the bot itself travels in (travellingBot), drawn above the column.
+                Color.clear
                     .frame(width: S.popBotslot.size[0].pt, height: S.popBotslot.size[1].pt)
                     .offset(x: S.popBotslot.origin?.x ?? 0, y: S.popBotslot.origin?.y ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
