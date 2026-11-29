@@ -340,3 +340,13 @@ Open items:
   shadow). On the device, check with Instruments' Animation Hitches before deciding on a blurred snapshot at pop
   start instead of the live second copy. The two copies cost ~8.5 MB.
 - Not measured here: 120 Hz, GPU time of the light pass (Metal System Trace needs a device), energy, launch time.
+
+## Device install (Eren's iPhone)
+
+- Eren picked his Personal Team; the project file still has `DEVELOPMENT_TEAM = ""` and `com.example.offload`, so the
+  team and bundle id are passed on the command line (pbxproj untouched):
+  `xcodebuild -project Offload.xcodeproj -scheme Offload -configuration Debug -destination 'id=<device udid>'
+  DEVELOPMENT_TEAM=<team> PRODUCT_BUNDLE_IDENTIFIER=com.erendenizk.offload CODE_SIGN_STYLE=Automatic
+  -allowProvisioningUpdates build`, then `xcrun devicectl device install app` and `device process launch`.
+- Build succeeded, installed and launched on the iPhone (Debug). A free Personal Team profile expires after 7 days:
+  rebuild to renew.
