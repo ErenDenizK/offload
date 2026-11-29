@@ -15,7 +15,7 @@
   },
   {
    "tr": "%@ için tutuyorum.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "%@ kapatıyorum.",
@@ -127,11 +127,11 @@
   },
   {
    "tr": "Bir gün seç",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Biraz daha yaptım…",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bisiklet tamiri pazartesiye kalsın, o gün boşum.",
@@ -139,7 +139,7 @@
   },
   {
    "tr": "Bitince kapatayım.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Boncuktan sarkma",
@@ -151,7 +151,7 @@
   },
   {
    "tr": "Bu hafta",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bu kapanmıştı, dokunmadım. İstersen geri açarım.",
@@ -191,7 +191,7 @@
   },
   {
    "tr": "Bugüne al",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bugüne aldım.",
@@ -203,7 +203,7 @@
   },
   {
    "tr": "Bugüne pay koy",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bugünkü %@ %@ koydum.",
@@ -211,7 +211,7 @@
   },
   {
    "tr": "Bugünkü kısım kapandı.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bugünkü payı sonraki günlere dağıtıyorum.",
@@ -235,7 +235,7 @@
   },
   {
    "tr": "Bütün iş…",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Bırak",
@@ -267,7 +267,7 @@
   },
   {
    "tr": "Daha az yaptım…",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz.",
@@ -287,11 +287,11 @@
   },
   {
    "tr": "Geri aç",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Geçen hafta",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Grup toplantısı",
@@ -303,7 +303,7 @@
   },
   {
    "tr": "Hepsi bitti",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Hepsi mi bitti?",
@@ -439,7 +439,7 @@
   },
   {
    "tr": "Son saat %@.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Sıra",
@@ -459,7 +459,7 @@
   },
   {
    "tr": "Tarihsiz kalsın",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Tarihsiz tutuyorum, bekleyenlerde.",
@@ -475,7 +475,7 @@
   },
   {
    "tr": "Teslim tarihi geçti.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Teslim yok",
@@ -503,11 +503,11 @@
   },
   {
    "tr": "Yaptıysan kapatayım.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Yarım saat",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Yarın",
@@ -515,15 +515,15 @@
   },
   {
    "tr": "Yarına",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Yeni bir tarih koyalım mı?",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "Yeni tarih",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "akşam",
@@ -715,7 +715,7 @@
   },
   {
    "tr": "vazgeç",
-   "inCatalog": true
+   "inCatalog": false
   },
   {
    "tr": "ya da söyle",
@@ -727,7 +727,7 @@
   },
   {
    "tr": "yarım saat",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "yarım saati",
@@ -743,7 +743,7 @@
   },
   {
    "tr": "yarına",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "yarından",
@@ -827,7 +827,7 @@
   },
   {
    "tr": "İstersen bugüne alayım.",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "İstersen geri açarım.",
@@ -839,7 +839,7 @@
   },
   {
    "tr": "Şimdi ile %@ arası boş.",
-   "inCatalog": false
+   "inCatalog": true
   }
  ],
  "testData": [
