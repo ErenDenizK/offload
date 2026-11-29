@@ -428,20 +428,6 @@
 .oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
 .oli[data-dense] .o-section{gap:5px}
 
-/* the week ahead (pass 6b): six days side by side under "Önümüzde" */
-.o-week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
-.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;padding:7px 2px 8px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.o-wk-day.is-quiet{cursor:default;opacity:.62}
-.o-wk-name{font-size:var(--o-fs-micro,11px);font-weight:var(--o-fw-strong);letter-spacing:.02em;color:var(--o-fg-3);white-space:nowrap}
-.o-wk-num{font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);color:var(--o-fg);line-height:1.1}
-/* a day with a deadline: its date is warm (no underline, no red) */
-.o-wk-day.is-due .o-wk-num{color:color-mix(in oklab,var(--o-tag-apricot,#f4b08e) 85%,var(--o-fg))}
-.o-wk-bar{position:relative;width:18px;height:22px;border-radius:5px;background:color-mix(in oklab,var(--o-fg) 8%,transparent);overflow:hidden}
-.o-wk-bar>span{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) * 100%);border-radius:5px;background:color-mix(in oklab,var(--o-fg) 34%,transparent)}
-.o-wk-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:7px;max-width:40px}
-.o-wk-dots>i{width:7px;height:7px;border-radius:50%;background:var(--o-c)}
-.o-wk-dots>em{font-style:normal;font-size:10px;line-height:7px;color:var(--o-fg-3)}
-
 /* the pop, design A (pass 8, sketches/pops): the row comes forward as the head; the bot's sentence, then the
    choices, then "ya da söyle", all on one text line (x 60) beside the mark axis (x 38). Spacing 4 · 8 · 12 · 16,
    type 16 / 13.5; choices 48 px. Closed by a tap on the blurred home or on the thing itself (no close well). */

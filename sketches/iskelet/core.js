@@ -1893,32 +1893,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
-    // the week ahead at a glance (D22-12, back from the first version): six days side by side; each says how
-    // full its fixed hours are (a short bar), what you hold for it (one dot per thing, in its area's colour) and
-    // whether something is due (a leaf edge). A tap opens that day's group below; a day with nothing is quiet.
-    const WD = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
-    function weekHTML(m) {
-      const days = [];
-      for (let d = 1; d <= 6; d++) {
-        const hrs = ((S.shape && S.shape[d]) || []).reduce((n, x) => n + (toMin(x.end) - toMin(x.h)) / 60, 0)
-          + S.things.filter(t => t.state === 'open' && t.spread && t.spread.plan && t.spread.plan[d]).reduce((n, t) => n + t.spread.plan[d], 0);
-        const things = S.things.filter(t => t.state === 'open' && t.plan === d && !t.spread), due = S.things.some(t => t.state === 'open' && t.due && t.due.d === d);
-        const st = m.coming.find(e => e.day === d), num = ((28 + d - 1) % 30) + 1;
-        const dots = things.slice(0, 4).map(t => `<i style="${tagVar(t.c)}"></i>`).join('') + (things.length > 4 ? `<em>+${things.length - 4}</em>` : '');
-        const label = `${dayName(d)} ${num}: ${hrs ? Math.round(hrs) + ' saat dolu' : 'saatler boş'}` + (things.length ? `, ${things.length} şey` : '') + (due ? ', teslim var' : '');
-        days.push(`<button class="o-wk-day${st ? '' : ' is-quiet'}${due ? ' is-due' : ''}" data-k="wk:${d}" ${st ? `data-act="wk" data-day="${d}"` : 'disabled'} aria-label="${esc(label)}">`
-          + `<span class="o-wk-name">${d === 1 ? 'Yarın' : WD[d % 7]}</span><b class="o-wk-num">${num}</b>`
-          + `<span class="o-wk-bar" style="--h:${Math.min(1, hrs / 8).toFixed(2)}"><span></span></span><span class="o-wk-dots">${dots}</span></button>`);
-      }
-      return `<div class="o-week" data-k="week">${days.join('')}</div>`;
-    }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
         + shapeHTML() + stripHTML(m)
         + `<section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
-        + `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${weekHTML(m)}${m.coming.map(e => stackHTML(e)).join('')}</section>`
+        + (m.coming.length ? `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
 
@@ -3170,7 +3151,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
         case 'stack': toggleStack(a.closest('[data-stack]')); break;
-        case 'wk': { const st = flow.querySelector(`[data-stack="stack:day:${a.dataset.day}"]`); if (st) { if (!st.classList.contains('is-open')) toggleStack(st); const h = home, k = scale(); FX.to(h, {st: Math.min(h.scrollHeight - h.clientHeight, h.scrollTop + (st.getBoundingClientRect().top - h.getBoundingClientRect().top) / k - 120)}, springFor('travel'), {from: {st: h.scrollTop}, clear: true}); } break; }
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;

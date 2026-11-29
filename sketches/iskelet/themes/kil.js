@@ -303,8 +303,6 @@ void main() {
 .o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(8,4,14,.26);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
 .o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),${SLAB()};box-shadow:${LIFT}}
 /* the deadline strip */
-.o-wk-day{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 86%,transparent);box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 2px 3px rgba(8,4,14,.4)}
-.o-wk-bar>span{background:color-mix(in oklab,${PA.c.apricot} 55%,var(--o-fg-3))}
 .o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45)}
 .o-dl-more{background:rgba(8,4,14,.18);box-shadow:${WELL}}
 .o-due-row{background:${SLAB()};box-shadow:${LIFT}}
