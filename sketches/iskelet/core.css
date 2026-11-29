@@ -68,8 +68,9 @@
 
 /* ---------- home flow ---------- */
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
-/* the header's one fixed y (pass 6b: 14 % slid too high; the middle of the old 35 % and 14 %) */
-.o-top{flex:none;height:calc(var(--o-h) * var(--o-top-k,.23));transition:height var(--o-d-stack) var(--o-e-move)}
+/* the header's one fixed y (6b: 14 % slid too high → 23 %; pass 9, message 28: still too high → 29 %,
+   between 23 % and the old 35 %) */
+.o-top{flex:none;height:calc(var(--o-h) * var(--o-top-k,.29));transition:height var(--o-d-stack) var(--o-e-move)}
 /* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
 .oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
 .oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 3.5)}
@@ -224,7 +225,7 @@
 .o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
 .o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
 .o-work-labels>u.is-today b{color:inherit}
-.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1;transition:border-radius var(--o-d-stack) var(--o-e-move)}
+.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
 /* open, today's share sits attached under the work: its top corners turn squarer (back to round on close) */
 .o-work.is-open>.o-thing,.o-work.is-open>.o-done{border-top-left-radius:8px;border-top-right-radius:8px}
 .oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
@@ -233,7 +234,17 @@
 .o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:26px;padding:0 2px}
 .o-dl-label span{color:var(--o-fg-2)}
 /* the strip bleeds to the screen's edges and clips there, so the next card peeks from the edge */
-.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0 calc(var(--o-gutter) * -1);padding:3px var(--o-gutter) 6px}
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0;padding:0 12px 4px}
+/* the strip and its day bar on one plate (pass 9, deadlines2 "Sıra") */
+.o-dl-box{position:relative;overflow:hidden;padding:12px 0;border-radius:var(--o-r-pop);background:var(--o-surface-2)}
+.o-dl-bar{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:8px 12px 0;height:38px}
+.o-dl-day{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:3px 0 0;border:0;background:none;
+  font:inherit;font-size:var(--o-fs-small);line-height:18px;color:var(--o-fg-4);-webkit-tap-highlight-color:transparent}
+.o-dl-day.has{cursor:pointer}
+.o-dl-day.in{color:var(--o-fg-2)}
+.o-dl-day>i{width:8px;height:8px;border-radius:50%;background:transparent}
+.o-dl-day.has>i{background:var(--o-c)}
+.o-dl-win{position:absolute;left:0;top:-4px;bottom:-4px;width:0;border-radius:10px;background:rgba(247,238,228,.08);box-shadow:inset 0 1px 0 rgba(255,240,228,.07);pointer-events:none}
 .o-dl-track{display:flex;gap:10px;will-change:transform}
 .o-dl-card{flex:none;width:152px;height:100px;border-radius:16px;padding:10px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;text-align:left;
   background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}

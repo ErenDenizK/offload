@@ -309,10 +309,10 @@ void main() {
 .o-wd.is-done{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--o-c) 50%,${PA.surface});box-shadow:0 1px 1.5px rgba(8,4,14,.5)}
 .o-wd.is-today{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),${PA.c.apricot};box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
 .o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(8,4,14,.26);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
-.o-pinned.o-work>.o-thing{transition:border-radius var(--o-d-stack) var(--o-e-move)}
 .o-pinned.o-work.is-open>.o-thing{border-top-left-radius:8px;border-top-right-radius:8px}
 .o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),${SLAB()};box-shadow:${LIFT}}
 /* the deadline strip */
+.o-dl-box{background:linear-gradient(180deg,rgba(255,240,228,.035),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 72%,${PA.deep});box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 1px 1px rgba(8,4,14,.4)}
 .o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45)}
 .o-dl-more{background:rgba(8,4,14,.18);box-shadow:${WELL}}
 .o-due-row{background:${SLAB()};box-shadow:${LIFT}}

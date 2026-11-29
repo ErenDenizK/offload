@@ -353,7 +353,7 @@
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, rt: .1, rb: .1, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -361,6 +361,8 @@
       if (p === 'o') return +getComputedStyle(el).opacity;
       if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
       if (p === 'clip') return el.offsetHeight;
+      if (p === 'rt') return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      if (p === 'rb') return parseFloat(getComputedStyle(el).borderBottomLeftRadius) || 0;
       if (p === 'w') return el.offsetWidth;
       if (p === 'st') return el.scrollTop;
       if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
@@ -454,8 +456,13 @@
       if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
       if (C.w) el.style.width = Math.max(0, C.w.x).toFixed(2) + 'px';
-      // the clip's corner is the element's own radius (pass 8: a pop card that is a row keeps the row's corner)
-      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${el._clipR || (el._clipR = getComputedStyle(el).borderTopLeftRadius || 'var(--o-r-pop)')})`;
+      // corners (pass 9): rt = the top corners, rb = the bottom corners, in px; they morph on the same spring as
+      // the shape that carries them, so a source and a destination with different radii never cut a corner
+      if (C.rt) el.style.borderTopLeftRadius = el.style.borderTopRightRadius = Math.max(0, C.rt.x).toFixed(2) + 'px';
+      if (C.rb) el.style.borderBottomLeftRadius = el.style.borderBottomRightRadius = Math.max(0, C.rb.x).toFixed(2) + 'px';
+      // the clip's corners are the element's own corners, as they are in this frame
+      if (C.clip) { const t = C.rt ? Math.max(0, C.rt.x).toFixed(2) + 'px' : getComputedStyle(el).borderTopLeftRadius, b = C.rb ? Math.max(0, C.rb.x).toFixed(2) + 'px' : getComputedStyle(el).borderBottomLeftRadius;
+        el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${t} ${t} ${b} ${b})`; }
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
@@ -470,6 +477,8 @@
       if (!C.h) el.style.height = '';
       if (!C.w) el.style.width = '';
       if (!C.clip) el.style.clipPath = '';
+      if (!C.rt) el.style.borderTopLeftRadius = el.style.borderTopRightRadius = '';
+      if (!C.rb) el.style.borderBottomLeftRadius = el.style.borderBottomRightRadius = '';
       if (!C.ps) el.style.scale = '';
       if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
@@ -670,10 +679,14 @@
         // design A (pass 8, message 27): the head is the row. Opening, the row lifts forward (it starts with the
         // row's look and place; its depth grows). Closing is the exact reverse on the same spring, from wherever it
         // is: the card returns into its row and hands over to it at rest, no fade
+        // corners: from the touched thing's own (an attached share's squared top, a strip card's 16, a piece's 12)
+        // to the card's, on the same spring, and back; the card's own corner is read once with no inline radius
+        const own = el._r || (el._r = (() => { const t = el.style.borderTopLeftRadius; el.style.borderRadius = ''; const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 18; return r; })());
+        const rf = from && from.rt != null ? {rt: from.rt, rb: from.rb} : {rt: own, rb: own};
         if (open) { el.classList.add('is-landing'); requestAnimationFrame(() => el.classList.remove('is-landing'));
-          return c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: 1}, at), clear: true}); }
+          return c.to(el, {x: 0, y: 0, clip: to.h, o: 1, rt: own, rb: own}, 'pop', {from: live ? null : Object.assign({o: 1}, at, rf), clear: true}); }
         el.classList.add('is-landing');
-        return c.to(el, {x: at.x, y: at.y, clip: at.clip}, 'pop');
+        return c.to(el, Object.assign({x: at.x, y: at.y, clip: at.clip}, rf), 'pop');
       }
       if (open) {
         el.classList.add('is-veiled');
@@ -1900,11 +1913,18 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function stripHTML(m) {
       const xs = m.dls;
       if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
+      // pass 9 (message 28, deadlines2 "Sıra"): the strip and its day bar share one plate; under the cards nine
+      // days (Bgn …), a coloured dot under each day with a deadline, and ONE window around the days the visible
+      // cards cover, moving on the strip's own spring; a day with a deadline slides the strip there
+      const days = [];
+      for (let d = 0; d < 9; d++) { const f = xs.find(t => t.due.d === d);
+        days.push(f ? `<button class="o-dl-day has" data-d="${d}" data-act="dl-day" style="${tagVar(f.c)}" aria-label="${esc(dayName(d))}: ${esc(f.t)}">${d ? SHORT[d % 7] : 'Bgn'}<i></i></button>`
+          : `<span class="o-dl-day" data-d="${d}">${d ? SHORT[d % 7] : 'Bgn'}<i></i></span>`); }
       return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
-        + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
+        + `<div class="o-dl-box" data-k="dl:box"><div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
         + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t, true, areaHTML(t))}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
-        + `</div></div></section>`;
+        + `</div></div><div class="o-dl-bar" data-k="dl:bar"><i class="o-dl-win" aria-hidden="true"></i>${days.join('')}</div></div></section>`;
     }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
@@ -1977,7 +1997,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     // morphs its size (w, h). Things that change parent are the same element too.
     function render(o = {}) {
       const k = scale(), before = new Map();
-      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', tag: el.tagName, cls: el.className}));
+      // (pass 9) with each rect its corners, so a shape whose corners change morphs them on its spring
+      const radii = el => { const cs = getComputedStyle(el); return [parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderBottomLeftRadius) || 0]; };
+      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), rr: el.dataset.k.includes('#') && !el.classList.contains('o-work-back') ? null : radii(el), vis: visible(el), form: el.dataset.form || '', tag: el.tagName, cls: el.className}));
       const oldText = [q('.o-sentence'), q('.o-sub')].map(e => e && e.textContent);
       if (o.hold !== undefined) S.hold = o.hold;
       const m = model(S.things, S.shape);
@@ -2004,6 +2026,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // against its new size and then pushed twice: by the live height and by their own shift)
       morphs.forEach(el => { if (FX.val(el, 'h') == null) { const r = before.get(el.dataset.k).r; FX.set(el, {w: r.width / k, h: r.height / k}); } else FX.write(el); });
       all.forEach(el => { if (!after.has(el)) after.set(el, el.getBoundingClientRect()); });
+      // the new corners, read without the inline ones a running morph wrote
+      const newR = new Map();
+      all.forEach(el => { const b = before.get(el.dataset.k); if (!b || !b.rr || b.el !== el || ctx.reduced) return;
+        const C = el._oc, hadR = C && (C.rt || C.rb); if (hadR) { el.style.borderTopLeftRadius = el.style.borderTopRightRadius = el.style.borderBottomLeftRadius = el.style.borderBottomRightRadius = ''; }
+        newR.set(el, radii(el)); if (hadR) FX.write(el); });
       for (const el of all) {
         const key = el.dataset.k, b = before.get(key), vis = visible(el);
         seen.add(key);
@@ -2030,12 +2057,15 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const rx = dx - pd.dx, ry = dy - pd.dy;
         const nw = a.width / k, nh = a.height / k, ow = FX.val(el, 'w') != null ? FX.val(el, 'w') : b.r.width / k, oh = FX.val(el, 'h') != null ? FX.val(el, 'h') : b.r.height / k;
         const sized = (morph || morphing) && (Math.abs(ow - nw) >= .5 || Math.abs(oh - nh) >= .5);
-        if (Math.abs(rx) < .5 && Math.abs(ry) < .5 && !sized) continue;
+        const nr = newR.get(el), orr = [FX.val(el, 'rt') != null ? FX.val(el, 'rt') : b.rr && b.rr[0], FX.val(el, 'rb') != null ? FX.val(el, 'rb') : b.rr && b.rr[1]];
+        const rounded = !!nr && (Math.abs(nr[0] - orr[0]) >= .5 || Math.abs(nr[1] - orr[1]) >= .5);
+        if (Math.abs(rx) < .5 && Math.abs(ry) < .5 && !sized && !rounded) continue;
         // the same element: shift its springs by the layout change (velocity kept), then home to zero
         // (a size morph moves from its box's centre change; the translation covers the corner)
         FX.shift(el, {x: rx, y: ry});
         const props = {x: 0, y: 0}, from = {};
         if (sized) { props.w = nw; props.h = nh; if (FX.val(el, 'w') == null) { from.w = ow; from.h = oh; } }
+        if (rounded) { props.rt = nr[0]; props.rb = nr[1]; if (FX.val(el, 'rt') == null) { from.rt = orr[0]; from.rb = orr[1]; } }
         FX.to(el, props, springFor('stack'), {clear: true, from});
       }
       for (const [key, b] of before) if (!seen.has(key) && b.vis && !key.includes('#')) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
@@ -2060,7 +2090,20 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           c.style.scale = (1 - .035 * over).toFixed(4); c.style.filter = over > .01 ? `brightness(${(1 - .16 * over).toFixed(3)})` : '';
         });
         S.dlPos = sc.pos;
+        drawWin();
       };
+      // the window: the days the two visible cards cover, interpolated with the strip's position (so it slides
+      // and resizes on the same spring); the end card "Hepsi" counts as the last deadline's day
+      const dayOf = i => { const ks = [...track.children].filter(c => !c.classList.contains('o-dl-more')).map(c => find(c.dataset.k.slice(3))); const t = ks[Math.min(ks.length - 1, Math.max(0, i))]; return t && t.due ? t.due.d : 0; };
+      function drawWin() {
+        const bar = view.parentElement.querySelector('.o-dl-bar'), win = bar && bar.querySelector('.o-dl-win'), cells = bar ? [...bar.querySelectorAll('.o-dl-day')] : [];
+        if (!win || !cells.length) return;
+        const p = Math.max(0, sc.pos), i0 = Math.floor(p), f = p - i0, lerp = (a, b) => a + (b - a) * f;
+        const a = lerp(dayOf(i0), dayOf(i0 + 1)), b = lerp(dayOf(i0 + 1), dayOf(i0 + 2)), cw = bar.clientWidth / cells.length;
+        win.style.transform = `translateX(${(a * cw).toFixed(2)}px)`; win.style.width = ((Math.max(b, a) - a + 1) * cw).toFixed(2) + 'px';
+        cells.forEach((c, k) => c.classList.toggle('in', k >= Math.round(a) && k <= Math.round(b)));
+      }
+      sc.dayTo = d => { const ts = [...track.children].filter(c => !c.classList.contains('o-dl-more')); let i = ts.findIndex(c => { const t = find(c.dataset.k.slice(3)); return t && t.due && t.due.d >= d; }); if (i < 0) i = ts.length - 1; go(Math.min(i, max())); };
       sc.draw = draw;
       const tick = now => {
         sc.raf = 0;
@@ -2339,6 +2382,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function menuBack() { if (!MENU || !MENU.path.length) return; MENU.path.pop(); menuDraw('back'); }
 
+    // a rect with the element's own corners (top, bottom), for a shape that morphs from it or back into it
+    const relR = el => { const r = rel(el), cs = getComputedStyle(el); r.rt = parseFloat(cs.borderTopLeftRadius) || 0; r.rb = parseFloat(cs.borderBottomLeftRadius) || 0; return r; };
     const slotPt = sl => { const r = rel(sl); return {x: r.x + r.w / 2, y: r.y + r.h / 2, s: .72}; };
     // tap → the card grows from its row; the menu comes with the card (at ~45% of the pop), the bot's line
     // and the bot's travel run beside it, nothing waits for words (critique item 2). The pop never scrolls on
@@ -2359,7 +2404,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       S.scene = 'pop'; S.popKey = key; S.popEntry = e;
       R.dataset.pop = 'thing';
       pop.innerHTML = popHTML(e); pop.hidden = false; pop.scrollTop = 0;
-      const card = pop.querySelector('.o-pop-card'), from = rel(src);
+      const card = pop.querySelector('.o-pop-card'), from = relR(src);
       placePop(e, from);
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2, rect: from, color: tagColor(e.t.c)});
@@ -2423,7 +2468,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
-      const to = src && visible(src) ? rel(src) : null;
+      const to = src && visible(src) ? relR(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
       const scroller = pop.querySelector('.o-pop-scroll');
@@ -3171,6 +3216,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'pop-close': closePop(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
         case 'day': if (S.scene === 'home') toggleDay(); break;
+        case 'dl-day': { const v = flow.querySelector('.o-dl-view'); if (v && v._sc) v._sc.dayTo(+a.dataset.d); break; }
         case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
         case 'dl-open': {
           const view = flow.querySelector('.o-dl-view');
@@ -3261,9 +3307,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // prototype: a skin's own options (Kil: zemin kil | kum | kadife, warm 0..1), read by its background
       setSkinOption(k, v) { I.skinOpt = Object.assign({}, I.skinOpt, {[k]: v}); I.lastEvent = performance.now(); loop(); return api; },
       get skinOption() { return Object.assign({}, I.skinOpt); },
-      // prototype: the header's fixed y as a share of the screen (Başlık: .18 / .23 / .28)
+      // prototype: the header's fixed y as a share of the screen (Başlık: .23 / .29 / .35)
       setHeaderY(k) { R.style.setProperty('--o-top-k', String(k)); return api; },
-      get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .23; },
+      get headerY() { return parseFloat(R.style.getPropertyValue('--o-top-k')) || .29; },
       setLoad(load) { reset(load === 'packed' ? 'packed' : 'light'); return api; },
       reset() { reset(); return api; },
       destroy() {
