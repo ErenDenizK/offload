@@ -368,6 +368,20 @@
     }
    },
    "file": "golden/dayline.open.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -528,6 +542,20 @@
     }
    },
    "file": "golden/group.closed.2.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -756,6 +784,20 @@
     }
    },
    "file": "golden/group.closed.4.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1069.6356201171875,
+     0.9440000000000002
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -1013,6 +1055,20 @@
     }
    },
    "file": "golden/group.closed.9.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1069.6356201171875,
+     0.9440000000000002
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -1231,6 +1287,20 @@
     }
    },
    "file": "golden/group.open.4.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1070.8656005859375,
+     2.1279999999999997
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -1430,6 +1500,20 @@
     }
    },
    "file": "golden/group.open.9.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1070.255615234375,
+     2.1279999999999997
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -1572,6 +1656,20 @@
     }
    },
    "file": "golden/home.closedDay.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     848.671875,
+     1.7919999999999998
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "the nearest the prototype has to an empty day: every dated thing of today closed (a truly empty day has no data seam)",
    "pageErrors": [],
@@ -1739,6 +1837,20 @@
     }
    },
    "file": "golden/home.full.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -1967,6 +2079,20 @@
     }
    },
    "file": "golden/home.full.end.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -2219,6 +2345,20 @@
     }
    },
    "file": "golden/home.full.mid.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -2541,6 +2681,20 @@
     }
    },
    "file": "golden/home.light.end.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -2726,6 +2880,20 @@
     }
    },
    "file": "golden/home.light.scrolled.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -2875,6 +3043,20 @@
     }
    },
    "file": "golden/menu.less.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3038,6 +3220,20 @@
     }
    },
    "file": "golden/menu.notToday.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3201,6 +3397,20 @@
     }
    },
    "file": "golden/menu.pickDay.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3346,6 +3556,20 @@
     }
    },
    "file": "golden/menu.whole.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3515,6 +3739,20 @@
     }
    },
    "file": "golden/overview.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -3678,6 +3916,20 @@
     }
    },
    "file": "golden/past.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3829,6 +4081,20 @@
     }
    },
    "file": "golden/pop.closedShare.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     735.671875,
+     3.072
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -3998,6 +4264,20 @@
     }
    },
    "file": "golden/pop.done.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     244.234375,
+     3.1040000000000005
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "a closed thing: Geri aç",
    "pageErrors": [],
@@ -4163,6 +4443,20 @@
     }
    },
    "file": "golden/pop.piece.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -4308,6 +4602,20 @@
     }
    },
    "file": "golden/pop.share.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -4453,6 +4761,20 @@
     }
    },
    "file": "golden/pop.steps.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "a work with steps, due tonight",
    "pageErrors": [],
@@ -4598,6 +4920,20 @@
     }
    },
    "file": "golden/pop.strip.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "a strip card opens its thing; the card becomes the row form",
    "pageErrors": [],
@@ -4767,6 +5103,20 @@
     }
    },
    "file": "golden/pop.thing.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "a passed deadline: Bitti / Yeni tarih / Tarihsiz kalsın / Bırak",
    "pageErrors": [],
@@ -4930,6 +5280,20 @@
     }
    },
    "file": "golden/pop.waiting.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -5090,6 +5454,20 @@
     }
    },
    "file": "golden/pop.work.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "unused when the backing toggles the week; kept if it opens",
    "pageErrors": [],
@@ -5428,6 +5806,20 @@
     }
    },
    "file": "golden/row.dropped.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     302.515625,
+     1.7919999999999998
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -5594,6 +5986,20 @@
     }
    },
    "file": "golden/row.open.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "a small thing whose deadline passed (leaf, \"Pazar\")",
    "pageErrors": [],
@@ -5754,6 +6160,20 @@
     }
    },
    "file": "golden/row.waiting.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "undated things kept in today: quiet plate, quieter mark",
    "pageErrors": [],
@@ -5903,6 +6323,20 @@
     }
    },
    "file": "golden/share.closed.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     735.671875,
+     1.472
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -6069,6 +6503,20 @@
     }
    },
    "file": "golden/stage.ask.webp",
+   "light": {
+    "listen": 1.79376832048287e-17,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0.1029244700541205,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": "the bot asks (the choice menu on the stage); the date question uses this same form",
    "pageErrors": [],
@@ -6233,6 +6681,20 @@
     }
    },
    "file": "golden/stage.heard.webp",
+   "light": {
+    "listen": 9.50057007032145e-20,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0.004986748585620359,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -6397,6 +6859,20 @@
     }
    },
    "file": "golden/stage.listening.webp",
+   "light": {
+    "listen": 0.9237371141388061,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -6417,199 +6893,205 @@
     "regionsAll": {
      "bisiklet": [
       24,
-      652,
+      641,
       342,
       66.3
      ],
      "burs": [
       16,
-      262.2,
+      251.2,
       358,
       66.3
      ],
      "camasir": [
       24,
-      435.5,
+      424.5,
       342,
       48
      ],
      "coming": [
       16,
-      534.5,
+      523.5,
       358,
       192.9
      ],
      "dis": [
       24,
-      722.3,
+      711.3,
       342,
       66.3
      ],
      "dl": [
       16,
-      -155.7,
+      -166.7,
       358,
       200.5
      ],
      "dl:bar": [
       28,
-      -5.3,
+      -16.3,
       334,
       38
      ],
      "dl:box": [
       16,
-      -129.3,
+      -140.3,
       358,
       174
      ],
      "dus": [
       24,
-      383.5,
+      372.5,
       342,
       48
      ],
      "ekran": [
       24,
-      499.5,
+      488.5,
       342,
       48
      ],
      "haftalik": [
       24,
-      602.5,
+      591.5,
       342,
       66.3
      ],
      "kayit": [
       24,
-      747.3,
+      736.3,
       342,
       48
      ],
      "kitap": [
       24,
-      672.7,
+      661.7,
       342,
       66.3
      ],
      "kulup": [
       24,
-      710.2,
+      699.2,
       342,
       66.3
      ],
      "label:coming": [
       16,
-      534.5,
+      523.5,
       358,
       18.9
      ],
      "label:today": [
       16,
-      56.7,
+      45.7,
       358,
       18.9
      ],
      "masa": [
       197,
-      383.5,
+      372.5,
       342,
       48
      ],
      "pasaport": [
       24,
-      581.8,
+      570.8,
       342,
       66.3
      ],
      "past": [
       16,
-      731.5,
+      720.5,
       141.3,
       44
      ],
      "pil": [
       197,
-      435.5,
+      424.5,
       169,
       48
      ],
      "pin:donem": [
       16,
-      76.7,
+      65.7,
       358,
       105.3
      ],
      "share:donem": [
       16,
-      121.7,
+      110.7,
       358,
       60.3
      ],
      "share:fizik": [
       16,
-      187,
+      176,
       358,
       70.3
      ],
      "stack:day:1": [
       16,
-      558.5,
+      547.5,
       358,
       44
      ],
      "stack:day:2": [
       16,
-      616.5,
+      605.5,
       358,
       44
      ],
      "stack:day:3": [
       16,
-      674.5,
+      663.5,
       358,
       44
      ],
      "stack:g:Alışveriş": [
       16,
-      397.5,
+      386.5,
       358,
       50
      ],
      "stack:g:Ev": [
       16,
-      333.5,
+      322.5,
       358,
       50
      ],
      "stack:wait": [
       16,
-      461.5,
+      450.5,
       358,
       50
      ],
      "staj": [
       24,
-      511.5,
+      500.5,
       342,
       66.3
      ],
      "sticker": [
       24,
-      447.5,
+      436.5,
       342,
       48
      ],
      "today": [
       16,
-      56.7,
+      45.7,
       358,
       463.8
+     ],
+     "yedek": [
+      24,
+      769.5,
+      342,
+      66.3
      ]
     },
     "scene": "home",
-    "scroll": 586,
+    "scroll": 597,
     "state": {
      "bot": "idle",
      "busy": true,
@@ -6640,6 +7122,20 @@
     }
    },
    "file": "golden/stage.placed.webp",
+   "light": {
+    "listen": 4.755199071160229e-21,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0.0008842186356876391,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -6850,6 +7346,20 @@
     }
    },
    "file": "golden/stage.placing.webp",
+   "light": {
+    "listen": 3.334889772314152e-23,
+    "settle": [
+     281.5,
+     406.8856201171875,
+     0.7519999999999989
+    ],
+    "think": 0.00005038356770804866,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": "the tour: the bot carries the understood things to their places",
    "pageErrors": [],
@@ -6990,6 +7500,20 @@
     }
    },
    "file": "golden/stage.speaking.webp",
+   "light": {
+    "listen": 0.9999988888369756,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "the prova aid stands in for the voice",
    "pageErrors": [],
@@ -7332,6 +7856,20 @@
     }
    },
    "file": "golden/stage.typing.webp",
+   "light": {
+    "listen": 0.000004725991394352008,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -7496,6 +8034,20 @@
     }
    },
    "file": "golden/stage.waiting.webp",
+   "light": {
+    "listen": 0.031257159130969346,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -7660,6 +8212,20 @@
     }
    },
    "file": "golden/strip.end.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -7836,6 +8402,20 @@
     }
    },
    "file": "golden/strip.many.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "bar slider: 8 deadlines over 20 days, strip at card 3",
    "pageErrors": [],
@@ -7968,6 +8548,20 @@
     }
    },
    "file": "golden/strip.none.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1140.626953125,
+     0.6240000000000001
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": "no deadlines: one quiet line",
    "pageErrors": [],
@@ -8105,6 +8699,20 @@
     }
    },
    "file": "golden/strip.one.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     195,
+     1140.366943359375,
+     0.6240000000000001
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -8271,6 +8879,20 @@
     }
    },
    "file": "golden/strip.pos1.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -8438,6 +9060,20 @@
     }
    },
    "file": "golden/strip.pos2.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "packed",
    "note": null,
    "pageErrors": [],
@@ -8623,6 +9259,20 @@
     }
    },
    "file": "golden/work.closed.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],
@@ -8803,6 +9453,20 @@
     }
    },
    "file": "golden/work.open.webp",
+   "light": {
+    "listen": 0,
+    "settle": [
+     0,
+     0,
+     -1
+    ],
+    "think": 0,
+    "time": 0,
+    "uT": 14,
+    "uTComposite": 0,
+    "uTf32": 14
+   },
+   "lightTime": 0,
    "load": "light",
    "note": null,
    "pageErrors": [],

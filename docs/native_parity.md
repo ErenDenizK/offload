@@ -64,6 +64,9 @@ shipped), or a surface that keeps changing weekly (keep it in the prototype unti
    by the two things it separates, measured on the rendered prototype, §10), the canvas from `Tokens.Layout.frame`.
 2. The debug **Gallery** (debug builds only) renders the fixed data states of `design/reference/manifest.json` by
    id, in a 390 × 780 pt canvas with no safe area, light pinned to Q2 and the fixed "now" of `design/fixtures/clock.json`.
+   The light is still and drawn at the state's `lightTime` from the manifest (seconds of the light's clock, `-lightTime <s>`;
+   0 for every golden: uT = `Tokens.Background.lightT(0)` = 14, composite uT 0); the manifest's `light` also holds the
+   listen, think and settle values drawn, so a stage state can be drawn at the same instant.
    Its data is loaded **through OffloadCore**: decode `design/fixtures/<fixture>.json` as `OffloadState`, apply the
    state's `ops` from `design/fixtures/states.json` with `Reducer.reduce(state, ops, now:)`, then set the view state
    the same entry names (open group, open work, pop target and menu path, strip position, scroll, stage phase, §9).
@@ -71,8 +74,8 @@ shipped), or a surface that keeps changing weekly (keep it in the prototype unti
    390 × 780 size beside or over the native surface; a switch for side by side / overlay and an opacity slider, and the
    same state picker. After load, evaluate `design/reference/state_driver.js` and call
    `await window.__offloadSetState(id)`: it runs capture.js's own steps for that id in the page (real time, same waits),
-   hides the shell's tool strip so the phone area fills the view, and resolves with `{id, scene, pop, phase, quirks,
-   scrollPinned}` once settled. Load the page in **standards mode** as `design/lib.js` `wrap()` does
+   hides the shell's tool strip so the phone area fills the view, pins the light to the golden's `lightTime`, and
+   resolves with `{id, scene, pop, phase, quirks, scrollPinned, lightTime, light}` once settled. Load the page in **standards mode** as `design/lib.js` `wrap()` does
    (`"<!doctype html>…<body>" + file + "</body></html>"` via `loadHTMLString(_:baseURL:)` with the bundle folder): the
    file has no doctype, so `loadFileURL` renders it in quirks mode, where line boxes move rows by ~9 pt (`quirks: true`).
    Parity is judged in the hand, not only from screenshots.
@@ -87,6 +90,15 @@ Motion: in debug builds a `MotionProbe` logs, per display frame, the same proper
 (frame, corner radii, opacity, ground colour, pop progress p) for the tracked views; `design/compare_motion.py` (to
 write, mirrors compare.py) resamples to the 16.667 ms grid from the trigger and reports the worst deviation per
 property. The JSON is the reference: frames on disk are not needed for motion parity.
+
+**Light time and determinism.** Before each still is taken, capture.js draws the light at a fixed time of its clock
+(`LIGHT_TIME` = 0 s, or a state's own `lightTime`) through the theme's own seam: core.js's engine calls
+`kil.background.passes.uniforms(st, u)` at every draw (uT = st.time × 1.12 + 14 in the light pass, st.time in the
+composite), and `PIN_LIGHT` wraps it to draw `time` = lightTime while listen, think and the settle impulse stay live.
+The manifest records per state `lightTime` and `light` {time, uT, uTComposite, uTf32, listen, think, settle}.
+`design/lib.js` navigates to the build (a routed URL) instead of `page.setContent`, so the seeded `Math.random` and
+the fake clock reach the page (with setContent the seed never ran and the bot's gaze differed per run). A state
+captured twice gives identical pixels. Motions keep the moving light (their JSON is the reference, not the pixels).
 
 **Golden format (choice).** Goldens are the phone area only, at deviceScaleFactor 2 (780 × 1560), stored as
 lossless WebP (`design/pack.py` checks every pixel after writing): 50 states ≈ 19 MB. ×3 PNG was 67 MB, ×2 PNG 38 MB;
@@ -108,7 +120,7 @@ Home feeling first (§46): 1 tokens (`Tokens.swift`, colour test) → 2 header +
 | Header, day sentence | `home.light`, `home.full` regions pass; header y identical light/full; sentence change fades as spec §5.1 |
 | Strip + day bar | `strip.*` goldens pass; one shared position; `strip.slide` curve within 2 %; drag never opens |
 | Rows and marks | `row.*`, `share.closed` pass; 6 areas × 5 states drawn from path data; press squash |
-| Light + surface | frame p95 ΔE ≤ 8 against goldens at the same uT (§7); 30 fps; GPU budget; no flash at launch |
+| Light + surface | frame p95 ΔE ≤ 8 against goldens at the same uT (manifest `lightTime`, §7); 30 fps; GPU budget; no flash at launch |
 | Day line | `dayline.open/close` per piece within 2 %; reversal mid-motion continuous |
 | Pop | all `pop.*`, `menu.*` pass; `pop.open/close` curves; scrim tied to p; blur from frame 1; menu ≤ 450 ms |
 | Work, groups | `work.*`, `group.*` goldens and curves; rows below follow live height; plates slide under |
@@ -132,7 +144,7 @@ Every surface: Eren's hand on the phone, Referans screen side by side.
 | Text rasterising and the font | goldens use Inter (Linux), app uses SF Pro Rounded; different glyph widths, hinting | text regions judged by line-box offset ≤ 0.5 pt and width ≤ 4 %; colour ΔE ignored inside glyph bounds |
 | Blur | CSS backdrop-filter Gaussian vs UIKit/SwiftUI blur kernel and saturation | blurred areas p95 ΔE ≤ 6; radius set by eye on the Referans overlay, recorded once |
 | Shadows | CSS blur B vs SwiftUI radius ≈ B / 2; no spread in SwiftUI | shadow bands p95 ΔE ≤ 4; spread drawn as grown/shrunk shape |
-| Light shader | GPU precision, time; dither | same uT: frame p95 ΔE ≤ 8; moving: not diffed, judged in hand |
+| Light shader | GPU precision; dither | same uT (the golden's `lightTime`): frame p95 ΔE ≤ 8; moving: not diffed, judged in hand |
 | Colour space | sRGB on P3 screens is exact when declared sRGB | ±1/255 |
 | Frame rate | prototype 60 Hz, app 120 Hz | curves compared in time, not frames |
 | Safe areas | prototype has none | Gallery canvas has none; device layouts judged by spec §2 rules |
@@ -142,6 +154,9 @@ Native builder, in order (all under `ios/Offload/Offload/`):
 1. `Generated/Tokens.swift` (done; add to the target) and `Theme/Style.swift`: `style(for: state, area:)` from `Tokens.Derive`.
 2. `Theme/Marks.swift` (path data → `Shape`, 5 states), `Theme/Leaf.swift`, `Theme/Plate.swift` (ground + lift layers).
 3. `Background/LightView.swift` + `Background/Light.metal` (two passes, §6 of the spec) + `Assets.xcassets/SurfaceTile`.
+   Every fixed number the light reads is `Tokens.Background` (swell, scale, speed, `lightT` / `compositeT`, `Time` for
+   how the clock advances while listening, thinking, calm, `Listen`, `Think`, `Settle`, `Dispersion`, `Encoding`,
+   `Passes`, `quality` + `QualityRules`, `Colors`, `Composite`, `Tile`, `uniformSource`); `LightConfig` can go.
 4. `Motion/SpringChannel` use for pop p and strip position; `Motion/MotionProbe.swift` (debug).
 5. `Home/` Header, DayLine, Strip (+ DayBar), Row, Group, Work; `Pop/` PopHost (shared element), Menu.
 6. `Debug/Gallery.swift` (manifest states from `design/fixtures/` through OffloadCore) and `Debug/ReferenceView.swift`
@@ -166,13 +181,20 @@ the xctrace steps of §6; optionally `NODE_PATH=$(npm root -g) node design/captu
 `ios/OffloadCore/Tests/OffloadCoreTests/FixtureTests.swift` decodes every fixture with the core (round trip, and
 `Reducer.settle` keeps it: the shares are a fixed point of the planner), checks things today, groups, the strip,
 Bekleyenler, the work's hours and plan, fixed entries per day and the history against `prototype.json`, and applies
-every state's ops (none rejected) and compares again. One state differs by design (`strip.none`, gap 5).
+every state's ops (none rejected) and compares again. Five states differ by design (the stored pick, gap 1).
 `design/test_design.py` fails when the fixtures or the driver are stale.
 
 **Model gaps** (the core is not bent; each with the mapping used and a proposal):
-1. *Undated thing kept in today* (`pick`: Staj maili, Pasaport): no field. Mapped: `when: none` (it is in
-   `Views.waiting`), `pick` in display.json. Proposal: an optional `Thing.pickedFor: Day?` (a stored bot choice), or an
-   app rule; the prototype shows picks quietly in today only on a light day.
+1. *Undated thing kept in today* (`pick`: Staj maili, Pasaport): mapped to `pickedFor` today exactly where the
+   prototype's model shows it as its own quiet row in today: on the light day Staj maili and Pasaport (Bekleyenler 2:
+   Bisiklet, Diş); on the full day none (the prototype picks only on a light day, so all four sit in Bekleyenler).
+   prototype.json `quietPicks`, `waitingStack`, `waitingTitles` hold what it shows. The core counts a picked thing as
+   on you and weighs it; the prototype does not (its sentence: five, a light day): the test counts the fixture's quiet
+   picks out of "today" and the weight. The prototype re-decides at every render, the core stores the pick: after the
+   group fills (`group.*.4`, `group.*.9`, a full day) the prototype drops the picks back into Bekleyenler, and when the
+   deadlines seam dates them (`strip.many`) it stops picking them; the core keeps pickedFor today (known differences
+   in FixtureTests). Proposal: picks are re-made by the planner when the day is weighed (and cleared when a thing gets
+   a deadline), not stored as a fixed day.
 2. *Passed deadline with no day* (Burs formu, due "geçen pazar"): stored as `Deadline(2026-11-22)`, no time. The
    prototype counts it as today's ("Bugün beş şey sende"); `DayView.things` does not (4). The test adds it. Proposal:
    `DayView.things` includes open small things whose deadline passed and that have no day.
@@ -225,4 +247,14 @@ Gaps between two things are measured on the rendered layout by `design/layout.js
 | Named gaps (Tokens.Gap.<component>) | 36 | 36 | measured on the rendered page, CSS value where set (design/layout.js) |
 | Small leaf type (Tokens.Leaf.smallBandText / smallDayText) | 2 | 2 | 7.5 / 14 pt |
 <!-- type:end -->
+
+The light's uniforms (`Tokens.Background`): every uniform the two passes declare, and what feeds it.
+
+<!-- shader:start -->
+| Shader | Uniforms found in the GLSL | Emitted (Tokens.Background.uniformSource → member) | Uniforms |
+|---|---|---|---|
+| light_pass.frag.glsl | 9 | 9 | uRes, uOrig, uSpan, uT, uSw, uSc, uListen, uThink, uSet |
+| composite_pass.frag.glsl | 13 | 13 | uRes, uOrig, uSpan, uL, uTile, uT, uMat, uWarm, cTop, cMid, cDeep, cLight0, cGlow |
+| LightConfig (LightView.swift) values | 8 | 8 | swell, scale, speed, timeOffset, Composite.defaultMaterial, Passes.lightRes, Passes.compositeScale, Passes.fpsCap |
+<!-- shader:end -->
 
