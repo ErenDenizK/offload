@@ -265,7 +265,9 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - **The day bar** (pass 9, message 28; deadlines2 "Sıra"): the strip and its bar share one plate. Under the
   cards, nine days (Bgn, Paz, Pzt …), a dot in its colour under each day with a deadline, and one window
   around the days the two visible cards cover; the window slides and resizes with the strip's own spring. A
-  day with a deadline is a button: it slides the strip to that deadline.
+  day with a deadline is a button: it slides the strip to that deadline. The bar is itself a slider (pass 10a):
+  it holds as many days as the deadlines reach, scrolls so the window stays in view, and a drag on it moves
+  the window across days and the strip with it (one shared position, two views; momentum, card snaps).
 - **Overview close** fades back over the strip.
 - **A pop closing under a new tap** fades where it is instead of travelling on to a place the home no
   longer has (6b, D22-09: the dark slab).
@@ -293,6 +295,24 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - Outcomes show on the row: Bitti → the done form (tick, quiet title, "bitti"); Bırak → the dropped form
   (a dash, "bıraktın"). The overview and the past (pass 9) have no ✕ either: a tap outside closes, and they
   return into the strip's plate / the past line on the same spring, fading only in the last part.
+
+## Pop motion: one shared element (pass 10a)
+
+Every pop (thing, share, work, strip card, piece, overview, past) comes from what was touched and goes back
+to it with one progress on the pop spring: a plate carries the rect, corners and ground from the source's
+(measured at the tap, and again at the close, at its target form) to the card's; inside it the source's content
+fades out and the card's fades in; the scrim (blur) and the sentence take their opacity from the same progress.
+A work's pinned card or strip card opens the work's head. An outcome (Bitti, Bırak) is applied first; the card
+then returns into the row's new form. A pop replaced by a new tap stops where it is and fades there.
+
+## The bot's state (pass 10b)
+
+- Its layer follows the scene in one place: under the pop's layer while a pop is open or closing and it is not
+  at its slot; on top everywhere else (stage, reduced motion, home).
+- Moods hold while their reason holds (attend while a pop is open, wait while the stage waits) and end when it
+  goes: every mood but idle and sleep has an owner.
+- It sleeps only after five minutes of real quiet on a visible page (no pointer, wheel, scroll, key or voice;
+  no pop or stage open); any input wakes it at once. Awake, the eye never stays part-closed.
 
 ## One animation language (pass 5)
 

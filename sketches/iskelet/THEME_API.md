@@ -506,6 +506,21 @@ core writes its transform and width) · `.o-dl-day` (`.has` with `--o-c`, `.in` 
 **Pops**: `.o-pop-rev` marks the overview and the past (reverse on the pop spring, fade in the last part).
 No pop has `.o-pop-close` any more.
 
+## 15. Core pass 10: the pop driver, stage, bot state, Gren, stamp
+
+**Pop motion is core's** (one shared-element driver); a theme's `pop` hook is no longer called. Classes while a
+pop flies: `.o-pop-fx` `.o-pop-plate` (`i.is-dest`, `i.is-src` skins) `.o-pop-clone` (the source's content) and
+`.o-pop-card.is-flying` (transparent; a theme must not give it a ground or shadow with more specificity than
+core's `!important`).
+
+**Stage** (`sceneChange` on the spring runtime): the stage's opacity goes from where it is; `scene` spring.
+
+**Bot**: `data-bot-behind` is core-owned and derived from the scene. Mood owners as in SPEC.
+
+**Gren**: `app.setGrain(on)` sets `.oli[data-grain]` and `--o-grain-tile` (128 px, made once); the scrim and the
+stage veil carry it. **Build stamp**: build.py writes `<!-- @stamp -->` in shell.html (hash · time).
+Test seams: `app._deadlines(n, span)`.
+
 ## 9. Sound and haptics
 
 Core synthesises five material sounds with WebAudio (no files) and fires them
