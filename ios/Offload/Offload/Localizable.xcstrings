@@ -716,6 +716,23 @@
         }
       }
     },
+    "dayline.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "free after"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sonrası boş"
+          }
+        }
+      }
+    },
     "dayline.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -729,6 +746,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün saatli bir şey yok."
+          }
+        }
+      }
+    },
+    "dayline.free %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ free"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ boş"
+          }
+        }
+      }
+    },
+    "dayline.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi"
           }
         }
       }
@@ -1477,6 +1528,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yaz"
+          }
+        }
+      }
+    },
+    "length.hours %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ saat"
+          }
+        }
+      }
+    },
+    "length.hoursShort %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ h"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sa"
+          }
+        }
+      }
+    },
+    "length.minutes %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ min"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dk"
           }
         }
       }

@@ -14,6 +14,14 @@ enum Words {
 
     // MARK: Formatting
 
+    /// A length: "3 saat" / "45 dk" (short: "2 sa"); halves as "1,5 saat".
+    /// `whole`: free stretches count whole hours ("2 sa boş" for 2 h 40 min, as the prototype).
+    static func length(minutes m: Int, short: Bool = false, whole: Bool = false) -> String {
+        if m < 60 { return String(localized: "length.minutes \(number(Double(m)))") }
+        let h = number(whole ? Double(m / 60) : (Double(m) / 30).rounded() / 2)
+        return short ? String(localized: "length.hoursShort \(h)") : String(localized: "length.hours \(h)")
+    }
+
     static func time(_ t: ClockTime, on day: Day) -> String {
         guard let d = calendar.date(day, t) else { return t.hhmm }
         return d.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: calendar.timeZone))

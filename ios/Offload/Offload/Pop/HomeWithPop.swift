@@ -35,6 +35,7 @@ struct HomeWithPop: View {
     var fixedScroll: CGFloat? = nil
     var openWork = false
     var openGroups: Set<String> = []
+    var dayOpen = false
     /// A still pop for the Gallery: (source key, thing id), opened at rest.
     var pinned: (source: String, thing: String)? = nil
     /// An outcome chosen in the menu: applied through the core by the owner, then the pop closes.
@@ -97,7 +98,7 @@ struct HomeWithPop: View {
                        if let pin = pinned, !pop.isOpen, v[pin.source] != nil { pop.pin(source: pin.source, thing: pin.thing) }
                    },
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
-                   initialOpenWork: openWork, initialOpenGroups: openGroups)
+                   initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
     }
 }
 

@@ -26,6 +26,8 @@ struct HomeScreen: View {
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
     var initialOpenGroups: Set<String> = []
+    var initialDayOpen = false
+    @State private var dayOpen: Bool?
     @State private var openWork: Bool?
     @State private var openGroups: Set<String>?
 
@@ -72,7 +74,8 @@ struct HomeScreen: View {
         let G = Tokens.Gap.self
         return VStack(alignment: .leading, spacing: 0) {
                 HeaderView(date: data.date, sentence: data.sentence, sub: data.sub, height: height)
-                DayLineView(entries: data.dayEntries, day: data.now.day)
+                DayLineView(entries: data.dayEntries, day: data.now.day, now: data.now.time, open: dayOpen ?? initialDayOpen,
+                            onTap: { dayOpen = !(dayOpen ?? initialDayOpen) })
                     .padding(.top, G.Header.subToDayLine)
                 StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin)
                     .padding(.top, G.Home.dayLineToStrip)

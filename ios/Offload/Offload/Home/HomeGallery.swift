@@ -23,6 +23,7 @@ struct HomeState: View {
                         stripPosition: f.view.stripPos ?? 0, fixedScroll: CGFloat(f.view.scroll ?? 0),
                         openWork: !(f.view.openWork ?? []).isEmpty,
                         openGroups: Set((f.view.openGroups ?? []).map { $0.replacingOccurrences(of: "stack:", with: "") }),
+                        dayOpen: f.view.dayOpen ?? false,
                         pinned: f.view.pop == nil ? nil : f.view.popTarget.map { (source: $0, thing: HomeScreen.thingID($0)) },
                         menuOverride: { c in TempMenus.apply(c, state: id, path: f.view.menuPath ?? []) })
                 .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .top)
