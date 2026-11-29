@@ -1107,6 +1107,23 @@
         }
       }
     },
+    "home.closedYesterday %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ things closed yesterday"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dün %@ şey kapandı"
+          }
+        }
+      }
+    },
     "home.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -2480,6 +2497,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hepsi"
+          }
+        }
+      }
+    },
+    "strip.all.count %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ deadlines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ teslim"
           }
         }
       }

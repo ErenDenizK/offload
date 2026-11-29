@@ -12,10 +12,17 @@ struct HomeScreen: View {
     var fixedScroll: CGFloat? = nil
 
     var body: some View {
-        if let y = fixedScroll {
-            column.fixedSize(horizontal: false, vertical: true).offset(y: -y).frame(maxHeight: .infinity, alignment: .top).clipped()
-        } else {
-            ScrollView { column }.scrollIndicators(.hidden)
+        Group {
+            if let y = fixedScroll {
+                column.fixedSize(horizontal: false, vertical: true).offset(y: -y)
+                    .frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()   // the screen's height, not the column's
+            } else {
+                ScrollView { column }.scrollIndicators(.hidden)
+            }
+        }
+        .mask(HomeFade())
+        .overlay(alignment: .topLeading) {
+            BotView().offset(Tokens.Surfaces.bot.offset)
         }
     }
 
@@ -47,6 +54,13 @@ struct HomeScreen: View {
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))
                 ForEach(data.ahead) { GroupView(group: $0) }
+            }
+            if let c = data.closedYesterday {
+                let S = Tokens.Surfaces.pastLine
+                Text(verbatim: c).modifier(TextRoleModifier(role: Tokens.Text.pastLine))
+                    .foregroundStyle(S.text!.resolve(Tokens.Palette.fg).color)
+                    .padding(.horizontal, S.padding[1])
+                    .frame(height: S.size[1].pt)
             }
         }
         .padding(.horizontal, Tokens.Space.gutter)

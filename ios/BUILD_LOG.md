@@ -182,3 +182,19 @@ Open items:
 - Core v2 (`pickedFor`): picks = open, ungrouped, undated things with `pickedFor == today`; `DayView.things` takes
   `today:`. The Gallery's prototype-pick stand-in is removed.
 - Report: `ios/reports/parity_step4.md` + `.jpg`.
+
+# Review 1 fixes (lead, after steps 3–4)
+
+1. Strip bleed: the cards run under the box's side padding and are clipped at the box, so the third card peeks at
+   the edge; peek dim is CSS brightness (multiply), not SwiftUI's additive brightness.
+2. Strip card titles wrap to two lines: the hour and area lines use the measured box height
+   (`Surfaces.stripLeafHour`, 15.5) instead of the 18.9 role line box, which had squeezed the name to one line.
+   `TextRoleModifier(lineHeight:)` takes a measured box; `TextRole.apply` allows negative half-leading.
+3. "Hepsi" end card: name at the top, "<n in words> teslim" at the bottom (`strip.all.count`).
+4. Bottom fade (`Surfaces.homeFade` mask, stops resolved against the screen height) and the still bot
+   (`BotView` from `Tokens.Bot` at `Surfaces.bot`). The fade was first resolved against the column's 1201 pt: the
+   fixed-scroll frame took its child's height; now `frame(minHeight: 0, maxHeight: .infinity)`.
+5. Global offset [3, −2]: on every state with the lit header in view, never on the text-only day line region
+   (`shape` at [0.5, 0]) and rows (burs [0, 0]). Cause: compare.py's global phase correlation locks onto the light's
+   caustics, which are at a different time than the golden's. No layout nudge; re-check with the light time.
+6. "Dün dört şey kapandı" from `Views.history` (yesterday's count spelled out, `home.closedYesterday`).
