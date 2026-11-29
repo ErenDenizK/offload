@@ -64,3 +64,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,builder,opus,fixtures + layout tokens + reference state driver,331,31,core 87 tests; design checks pass; driver 50/50; 7 model gaps ruled,
 2026-11-29,builder,opus,core: pickedFor day (state v2 + migration),241,13,core 91 / kit 110 pass; evals 45/46 canned; fixtures generator updated by lead,
 2026-11-29,builder,opus,parity data fixes (deterministic light time + re-capture; fixtures picks; Tokens.Background),309,25,design checks pass; core 91; 3 states re-captured twice = 0 px diff,
+2026-11-29,builder,opus,kit: full pop menus + sub-menus + sentence parts; pop/group/work tokens,379,21,kit 117 (1 pre-existing catalog-unused failure on app side) / core 91; design pass,

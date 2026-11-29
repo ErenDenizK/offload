@@ -22,6 +22,8 @@ const GAPS = {
     'today.labelToFirst': ['.o-today>.o-label', '.o-today>.o-label+*', 'y'],
     'today.rowToRow': ['.o-today>[data-k="share:fizik"]', '.o-today>[data-k="share:fizik"]+*', 'y'],
     'today.workToRow': ['.o-today>.o-pinned', '.o-today>.o-pinned+*', 'y'],
+    // a closed group's back plates hang below it (box-shadow offsets); its margin keeps the next row clear of them
+    'today.groupToRow': ['.o-today>.o-stack:not(.is-open)', '.o-today>.o-stack:not(.is-open)+*', 'y'],
     'work.backToShare': ['.o-work-back', '.o-pinned>.o-share', 'y'],
     'work.backToTitle': ['.o-work-back', '.o-work-title', 'inset-x'],
     'work.titleToDays': ['.o-work-title', '.o-work-days', 'y'],

@@ -307,6 +307,37 @@ def swift(t):
     w('            /// ramp(p, a, b): 0 below a, 1 above b, linear between.')
     w('            static func ramp(_ p: Double, _ r: ClosedRange<Double>) -> Double { max(0, min(1, (p - r.lowerBound) / (r.upperBound - r.lowerBound))) }')
     w('        }')
+    pp = mo['popPlace']
+    w('        /// Where the pop sits (core.js placePop): at the source lifted by `lift`, never above `topMin`, raised only as far as')
+    w('        /// card + cardToTalk + sentence + sayToMenu + room(tallest menu level) + menuToOr + orBox + bottomRoom need.')
+    w('        enum PopPlace {')
+    for k in ('lift', 'topMin', 'bottomRoom', 'cardToTalk', 'sayToMenu', 'menuToOr', 'orBox'):
+        w('            static let %s: CGFloat = %s' % (k, f(pp[k])))
+    w('            /// A menu level\'s room: its title row (sub-menus) and parts, each with the joint after it, less the last joint.')
+    w('            static func menuRoom(parts: Int, titleRow: Bool) -> CGFloat { (titleRow ? %s : 0) + CGFloat(parts) * %s - %s }' % (f(pp['headPitch']), f(pp['partPitch']), f(pp['partGap'])))
+    m = pp['measured']
+    w('            /// Measured on the open pop, from the talk column\'s left edge: the sentence, the menu parts\' text, "ya da söyle".')
+    w('            static let sayIndent: CGFloat = %s' % f(m['sayIndent']))
+    w('            static let partTextInset: CGFloat = %s' % f(m['partTextInset']))
+    w('            static let orIndent: CGFloat = %s' % f(m['orIndent']))
+    w('            static let menuInset: CGFloat = %s' % f(m['menuInset']))
+    w('            static let titleRowHeight: CGFloat = %s' % f(m['menuHead']))
+    w('            static let partHeight: CGFloat = %s' % f(m['menuPart']))
+    w('            static let partGap: CGFloat = %s' % f(pp['partGap']))
+    w('        }')
+    ms = mo['menuStep']
+    w('        /// A sub-menu step: the height follows on `menu`; part i fades in on `%s` after delay(i), rising from `rise` pt (back: `riseBack`).' % ms['fade'])
+    w('        enum MenuStep {')
+    w('            static func delay(_ i: Int) -> Double { (%s + Double(i) * %s) / 1000 }' % (f(ms['delayMs']), f(ms['stepMs'])))
+    w('            static let rise: CGFloat = %s' % f(ms['rise']))
+    w('            static let riseBack: CGFloat = %s' % f(ms['riseBack']))
+    w('        }')
+    sk = mo['stackPieces']
+    w('        /// A group\'s pieces on `%s`: spread from the title (its top + titleOffset) at spreadScale, gather back into it at gatherScale.' % sk['spring'])
+    w('        enum StackPieces {')
+    for k in ('spreadScale', 'gatherScale', 'titleOffset'):
+        w('            static let %s: CGFloat = %s' % (k, f(sk[k])))
+    w('        }')
     s2 = mo['strip']
     w('        enum Strip { static let cardPitch: CGFloat = %s; static let peekScale: CGFloat = %s; static let peekDim: CGFloat = %s; static let momentum: Double = %s; static let rubberBand: CGFloat = %s; static let barDays = %d }' % (f(s2['cardPitch']), f(s2['peekScale']), f(s2['peekDim']), f(s2['momentumS']), f(s2['rubberBand']), s2['barDays']))
     w('    }')

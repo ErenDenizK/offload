@@ -80,6 +80,25 @@ hap = sorted(T['haptics']['map'])
 cov = [h for h in hap if re.search(r'static let %s: \[Tap\]' % h, SWIFT)]
 row('Haptic moments', hap, cov, 'Tokens.Haptic in Tokens.swift', set(hap) - set(cov))
 
+# 4b. the pop's place, the sub-menu step and a group's pieces: constants core.js holds in code (placePop, menuRoom, the
+#     springs' menuStep / spread / gather), parsed by extract.js, each emitted in Tokens.Motion.PopPlace / MenuStep / StackPieces
+MO = T['motion']
+def _num(d):
+    return {k: v for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+FUNC = {'headPitch': r'titleRow \? %s :', 'partPitch': r'CGFloat\(parts\) \* %s', 'delayMs': r'\(%s \+ Double\(i\)', 'stepMs': r'Double\(i\) \* %s\)'}
+def _fmt(v):
+    return ('%g' % v)
+pp = []
+for blk, enum in (('popPlace', 'PopPlace'), ('menuStep', 'MenuStep'), ('stackPieces', 'StackPieces')):
+    body = SWIFT[SWIFT.find('enum %s {' % enum):]
+    body = body[:body.find('\n        }')]
+    vals_ = dict(_num(MO.get(blk, {})), **{'measured.' + k: v for k, v in _num(MO.get(blk, {}).get('measured', {})).items()})
+    for k, v in vals_.items():
+        name = k.split('.')[-1]
+        ok = bool(re.search(FUNC[name] % re.escape(_fmt(v)), body)) if name in FUNC else bool(re.search(r'static let %s: CGFloat = %s\b' % (re.escape({'menuHead': 'titleRowHeight', 'menuPart': 'partHeight'}.get(name, name)), re.escape(_fmt(v))), body))
+        pp.append(('%s.%s' % (blk, k), ok))
+row('Pop place, sub-menu step, group pieces (code constants)', [k for k, _ in pp], [k for k, ok in pp if ok], 'parsed from core.js by extract.js (motion.popPlace / menuStep / stackPieces), each in Tokens.Motion.PopPlace / MenuStep / StackPieces', {k for k, ok in pp if not ok})
+
 # 5. UI copy: readable Turkish literals in core.js, minus the fake data (the things, the past, the exchanges, the aid's script)
 lines = CORE.split('\n')
 data_ranges = []

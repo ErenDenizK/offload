@@ -461,6 +461,7 @@ enum Tokens {
             static let viewToBar: CGFloat = 8  // y set by margins 0/8; .o-dl-view → .o-dl-bar
         }
         enum Today {
+            static let groupToRow: CGFloat = 19  // y set by parent row-gap 8 + margins 11/0; .o-today>.o-stack:not(.is-open) → .o-today>.o-stack:not(.is-open)+*
             static let labelToFirst: CGFloat = 4  // y set by parent row-gap 8 + margins -4/0; .o-today>.o-label → .o-today>.o-label+*
             static let rowToRow: CGFloat = 8  // y set by parent row-gap 8; .o-today>[data-k="share:fizik"] → .o-today>[data-k="share:fizik"]+*
             static let workToRow: CGFloat = 8  // y set by parent row-gap 8; .o-today>.o-pinned → .o-today>.o-pinned+*
@@ -531,6 +532,39 @@ enum Tokens {
             static let talkIn: ClosedRange<Double> = 0.35...0.85
             /// ramp(p, a, b): 0 below a, 1 above b, linear between.
             static func ramp(_ p: Double, _ r: ClosedRange<Double>) -> Double { max(0, min(1, (p - r.lowerBound) / (r.upperBound - r.lowerBound))) }
+        }
+        /// Where the pop sits (core.js placePop): at the source lifted by `lift`, never above `topMin`, raised only as far as
+        /// card + cardToTalk + sentence + sayToMenu + room(tallest menu level) + menuToOr + orBox + bottomRoom need.
+        enum PopPlace {
+            static let lift: CGFloat = 4
+            static let topMin: CGFloat = 56
+            static let bottomRoom: CGFloat = 16
+            static let cardToTalk: CGFloat = 16
+            static let sayToMenu: CGFloat = 12
+            static let menuToOr: CGFloat = 4
+            static let orBox: CGFloat = 40
+            /// A menu level's room: its title row (sub-menus) and parts, each with the joint after it, less the last joint.
+            static func menuRoom(parts: Int, titleRow: Bool) -> CGFloat { (titleRow ? 43 : 0) + CGFloat(parts) * 51 - 3 }
+            /// Measured on the open pop, from the talk column's left edge: the sentence, the menu parts' text, "ya da söyle".
+            static let sayIndent: CGFloat = 44
+            static let partTextInset: CGFloat = 44
+            static let orIndent: CGFloat = 44
+            static let menuInset: CGFloat = 0
+            static let titleRowHeight: CGFloat = 40
+            static let partHeight: CGFloat = 48
+            static let partGap: CGFloat = 3
+        }
+        /// A sub-menu step: the height follows on `menu`; part i fades in on `quick` after delay(i), rising from `rise` pt (back: `riseBack`).
+        enum MenuStep {
+            static func delay(_ i: Int) -> Double { (20 + Double(i) * 26) / 1000 }
+            static let rise: CGFloat = 8
+            static let riseBack: CGFloat = -6
+        }
+        /// A group's pieces on `stack`: spread from the title (its top + titleOffset) at spreadScale, gather back into it at gatherScale.
+        enum StackPieces {
+            static let spreadScale: CGFloat = 0.94
+            static let gatherScale: CGFloat = 0.92
+            static let titleOffset: CGFloat = 6
         }
         enum Strip { static let cardPitch: CGFloat = 162; static let peekScale: CGFloat = 0.035; static let peekDim: CGFloat = 0.16; static let momentum: Double = 0.18; static let rubberBand: CGFloat = 0.3; static let barDays = 9 }
     }
@@ -964,14 +998,14 @@ extension Tokens {
         static let stripWindow = Surface(ground: .fixed(RGBA(247, 238, 228, 0.08)), shadows: [LayerShadow(inset: true, x: 0, y: 1, blur: 0, spread: 0, paint: .fixed(RGBA(255, 240, 228, 0.07)))], corners: Corners(10, 10, 10, 10), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 0, percent: 0, em: 0), Length(pt: 38, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)])
         static let waitHint = Surface(text: .fixed(RGBA(173, 159, 174, 1)), size: [Length(pt: 301.203, percent: 0, em: 0), Length(pt: 18.8906, percent: 0, em: 0), Length(keyword: "auto")])
         static let waitSay = Surface(text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 301.203, percent: 0, em: 0), Length(pt: 26, percent: 0, em: 0), Length(keyword: "auto")])
-        static let work = Surface(corners: Corners(20, 20, 20, 20), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 358, percent: 0, em: 0), Length(pt: 110.281, percent: 0, em: 0), Length(keyword: "auto")])
+        static let work = Surface(corners: Corners(20, 20, 20, 20), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 358, percent: 0, em: 0), Length(pt: 111.28, percent: 0, em: 0), Length(keyword: "auto")])
         static let workBack = Surface(ground: .fixed(RGBA(36, 28, 39, 1)), fills: [Fill(linearAngle: 180, stops: [GradientStop(paint: .fixed(RGBA(255, 240, 228, 0.03)), at: []), GradientStop(paint: .fixed(RGBA(255, 240, 228, 0)), at: [Length(pt: 0, percent: 50, em: 0)])], layerSize: [Length(keyword: "auto")], layerPosition: [Length(pt: 0, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)], repeats: true)], shadows: [LayerShadow(inset: false, x: 0, y: 1, blur: 1, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.4)))], corners: Corners(18, 18, 0, 0), text: .fixed(RGBA(247, 238, 228, 1)), padding: [8, 14, 20, 14], size: [Length(pt: 338, percent: 0, em: 0), Length(pt: 58, percent: 0, em: 0), Length(keyword: "auto")])
         static let workDayDone = Surface(ground: .role(.workDayDone), fills: [Fill(radialExtent: "farthest-corner", circle: true, size: [], center: [Length(pt: 0, percent: 30, em: 0), Length(pt: 0, percent: 0, em: 0)], stops: [GradientStop(paint: .fixed(RGBA(255, 250, 242, 0.18)), at: []), GradientStop(paint: .fixed(RGBA(255, 250, 242, 0)), at: [Length(pt: 0, percent: 60, em: 0)])], layerSize: [Length(keyword: "auto")], layerPosition: [Length(pt: 0, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)], repeats: true)], shadows: [LayerShadow(inset: false, x: 0, y: 1, blur: 1.5, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.5)))], corners: Corners(3, 3, 3, 3), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 134.766, percent: 0, em: 0), Length(pt: 6, percent: 0, em: 0), Length(keyword: "auto")])
         static let workDayLater = Surface(ground: .fixed(RGBA(8, 4, 14, 0.3)), shadows: [LayerShadow(inset: true, x: 0, y: 1, blur: 2, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.5)))], corners: Corners(3, 3, 3, 3), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 89.8438, percent: 0, em: 0), Length(pt: 6, percent: 0, em: 0), Length(keyword: "auto")])
         static let workDayToday = Surface(ground: .fixed(RGBA(244, 176, 142, 1)), fills: [Fill(radialExtent: "farthest-corner", circle: true, size: [], center: [Length(pt: 0, percent: 32, em: 0), Length(pt: 0, percent: 10, em: 0)], stops: [GradientStop(paint: .fixed(RGBA(255, 250, 242, 0.5)), at: []), GradientStop(paint: .fixed(RGBA(255, 250, 242, 0)), at: [Length(pt: 0, percent: 60, em: 0)])], layerSize: [Length(keyword: "auto")], layerPosition: [Length(pt: 0, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)], repeats: true)], shadows: [LayerShadow(inset: false, x: 0, y: 1, blur: 1.5, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.55))), LayerShadow(inset: true, x: 0, y: -1, blur: 1, spread: 0, paint: .fixed(RGBA(50, 24, 48, 0.25)))], corners: Corners(3, 3, 3, 3), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 67.3906, percent: 0, em: 0), Length(pt: 6, percent: 0, em: 0), Length(keyword: "auto")])
         static let workDays = Surface(text: .fixed(RGBA(247, 238, 228, 1)), gap: 3, size: [Length(pt: 298, percent: 0, em: 0), Length(pt: 6, percent: 0, em: 0), Length(keyword: "auto")])
         static let workLabels = Surface(opacity: 0, text: .fixed(RGBA(247, 238, 228, 1)), gap: 4, size: [Length(pt: 310, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0), Length(keyword: "auto")])
-        static let workOpen = Surface(corners: Corners(20, 20, 20, 20), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 358, percent: 0, em: 0), Length(pt: 155.078, percent: 0, em: 0), Length(keyword: "auto")])
+        static let workOpen = Surface(corners: Corners(20, 20, 20, 20), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 358, percent: 0, em: 0), Length(pt: 168.08, percent: 0, em: 0), Length(keyword: "auto")])
         static let workOpenBack = Surface(ground: .fixed(RGBA(36, 28, 39, 1)), fills: [Fill(linearAngle: 180, stops: [GradientStop(paint: .fixed(RGBA(255, 240, 228, 0.03)), at: []), GradientStop(paint: .fixed(RGBA(255, 240, 228, 0)), at: [Length(pt: 0, percent: 50, em: 0)])], layerSize: [Length(keyword: "auto")], layerPosition: [Length(pt: 0, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)], repeats: true)], shadows: [LayerShadow(inset: false, x: 0, y: 1, blur: 1, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.4)))], corners: Corners(20, 20, 8, 8), text: .fixed(RGBA(247, 238, 228, 1)), padding: [10, 14, 10, 14], size: [Length(pt: 358, percent: 0, em: 0), Length(pt: 85.7969, percent: 0, em: 0), Length(keyword: "auto")])
         static let workOpenDayDone = Surface(ground: .role(.workDayDone), fills: [Fill(radialExtent: "farthest-corner", circle: true, size: [], center: [Length(pt: 0, percent: 30, em: 0), Length(pt: 0, percent: 0, em: 0)], stops: [GradientStop(paint: .fixed(RGBA(255, 250, 242, 0.18)), at: []), GradientStop(paint: .fixed(RGBA(255, 250, 242, 0)), at: [Length(pt: 0, percent: 60, em: 0)])], layerSize: [Length(keyword: "auto")], layerPosition: [Length(pt: 0, percent: 0, em: 0), Length(pt: 0, percent: 0, em: 0)], repeats: true)], shadows: [LayerShadow(inset: false, x: 0, y: 1, blur: 1.5, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.5)))], corners: Corners(4, 4, 4, 4), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 107.328, percent: 0, em: 0), Length(pt: 22, percent: 0, em: 0), Length(keyword: "auto")])
         static let workOpenDayLater = Surface(ground: .fixed(RGBA(8, 4, 14, 0.26)), shadows: [LayerShadow(inset: true, x: 0, y: 1.5, blur: 3, spread: 0, paint: .fixed(RGBA(8, 4, 14, 0.55)))], corners: Corners(4, 4, 4, 4), text: .fixed(RGBA(247, 238, 228, 1)), size: [Length(pt: 107.328, percent: 0, em: 0), Length(pt: 15.5938, percent: 0, em: 0), Length(keyword: "auto")])

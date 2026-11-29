@@ -261,6 +261,15 @@ function copyStrings() {
   await rp.page.clock.runFor(1500);
   surf.bot = (await require('./surfaces').run(rp.page)).bot;
   await rp.ctx.close();
+  // the pinned work's two forms take their height from the live card in its golden state (work.closed / work.open,
+  // capture.js's steps): the probe's markup has a shorter share row and no day labels, so its height was stale
+  const workLive = {};
+  for (const [id, part] of [['work.closed', 'work'], ['work.open', 'work.open']]) {
+    const f = await C.fresh(browser, C.STATES[id].load); await C.STATES[id].steps(f.A); await f.A.run(200);
+    const m = (await measure(f.page, {live: '[data-k="pin:donem"]'})).live; await f.ctx.close();
+    if (!m || !surf.a[part]) throw new Error('no live work for ' + id);
+    workLive[part] = {state: id, h: m.rect[3]}; surf.a[part].size[1] = {pt: m.rect[3], pct: 0, em: 0}; surf.a[part].rect[3] = m.rect[3];
+  }
 
   // all colours seen, resolved by the browser; plus each state's derived colour for every area (the recipes below)
   const recipes = {
@@ -326,6 +335,23 @@ function copyStrings() {
     strip: {cardPitch: num(CORE, /const CARD = (\d+);/)[0], peekScale: 0.035, peekDim: 0.16, momentumS: 0.18, rubberBand: 0.3, dragSlopPx: 6, velocityWindowMs: 90, barDays: 9, at: `core.js:${lineOf(CORE, 'const CARD = 162;')}`},
     dayLine: Object.fromEntries(['Y', 'ROW', 'GAP', 'NX'].map(k => [k, num(CORE, new RegExp(`${k} = (\\d+)`))[0]])),
     pop: {plateSkinFade: [0.05, 0.7], cloneFade: [0, 0.45], cardContentIn: [0.25, 0.75], talkIn: [0.35, 0.85], scrimFollows: 'p', restP: 0.0015, restV: 0.01, at: `core.js:${lineOf(CORE, 'function apply(d)')}`},
+    // where the pop sits (core.js placePop / menuRoom): at the source lifted, never above the top floor, raised only as far
+    // as card + sentence + the tallest menu level + "ya da söyle" + the bottom room need
+    popPlace: (() => { const [cardToTalk, sayToMenu, menuToOr, orBox, bottomRoom] = num(CORE, /card\.offsetHeight \+ (\d+) \+ say\.offsetHeight \+ (\d+) \+ menuRoom\(menuFor\(e\)\) \+ (\d+) \+ (\d+) \+ (\d+);/);
+      const [topMin, lift] = num(CORE, /Math\.max\((\d+), Math\.min\(H - total, from\.y - (\d+)\)\)/), [headPitch, partPitch, partGap] = num(CORE, /\(head \? (\d+) : 0\) \+ items\.length \* (\d+) - (\d+)/);
+      // the same geometry measured on the open pop (burs) and its sub-menu (menu.notToday): rows, indents from the talk column
+      const P = popped, x0 = P['pop.talk'].rect[0], measured = {menuHead: states['menu.head'].rect[3], menuPart: P['menu.part'].rect[3], orBox: P['menu.or'].rect[3],
+        sayIndent: P['pop.say'].rect[0] - x0, orIndent: P['menu.or'].rect[0] - x0, menuInset: P['menu'].rect[0] - x0, partTextInset: parseFloat(P['menu.part'].paddingLeft)};
+      if (measured.menuPart + partGap !== partPitch || measured.menuHead + partGap !== headPitch || measured.orBox !== orBox) throw new Error('placePop constants disagree with the rendered menu: ' + JSON.stringify(measured));
+      return {lift, topMin, bottomRoom, cardToTalk, sayToMenu, menuToOr, orBox, headPitch, partPitch, partGap, measured, at: `core.js:${lineOf(CORE, 'function placePop(e, from)')}`}; })(),
+    // a sub-menu step (the springs' menuStep): parts fade in staggered and rise from below (forward) or above (back)
+    menuStep: (() => { const at = CORE.indexOf("const c = this, was = c.val(menu, 'h');"), src = CORE.slice(at, at + 900);
+      const [back, forward] = num(src, /dir === 'back' \? (-?\d+) : (\d+)\}px/), [delayMs, stepMs] = num(src, /delay: (\d+) \+ i \* (\d+)/);
+      return {delayMs, stepMs, rise: forward, riseBack: back, fade: 'quick', height: 'menu', at: `core.js:${lineOf(CORE, "const c = this, was = c.val(menu, 'h');")}`}; })(),
+    // a group's pieces (the springs' spread / gather): from (or into) the title, offset below its top, scaled
+    stackPieces: (() => { const a = CORE.indexOf('// title nearest first; a spread called mid-gather'), src = CORE.slice(a, a + 2600);
+      const [spreadScale] = num(src, /from: c\.moving\(k\) \? null : \{y: dy, sx: ([.\d]+), o: 0\}/), [gatherScale] = num(src, /c\.to\(k, \{y: dy, sx: ([.\d]+), o: 0\}, 'stack'/), [titleOffset] = num(src, /tr\.y \+ (\d+) - \(r\.y/);
+      return {spreadScale, gatherScale, titleOffset, spring: 'stack', at: `core.js:${lineOf(CORE, '// title nearest first; a spread called mid-gather')}`}; })(),
     sleepAfterS: 300, tourPerThingS: 0.8, tourMaxThings: 5, placedGlowS: 4.2
   };
 
@@ -422,14 +448,14 @@ function copyStrings() {
     impulses: {src: 'runtime', kinds: runtime.IMP_KIND},
     motion: {src: 'runtime+source', model: 'mass 1, stiffness k = (2π / duration)², damping c = 4π (1 − bounce) / duration (core.js springOf). Identical to SwiftUI Spring(duration:bounce:).',
       springs: Object.fromEntries(Object.entries(runtime.SPRINGS).map(([k, [d, b]]) => [k, {duration: d, bounce: b, mass: 1, stiffness: +Math.pow(2 * Math.PI / d, 2).toFixed(4), damping: +(4 * Math.PI * (1 - b) / d).toFixed(4), range: runtime.SPRING_RANGE[k]}])),
-      kilOverrides: THEME.motion.springs, character: THEME.motion.character, stagger: source.stagger, integrator: source.integrator, rest: source.rest, pop: source.pop, strip: source.strip, dayLine: source.dayLine,
+      kilOverrides: THEME.motion.springs, character: THEME.motion.character, stagger: source.stagger, integrator: source.integrator, rest: source.rest, pop: source.pop, popPlace: source.popPlace, menuStep: source.menuStep, stackPieces: source.stackPieces, strip: source.strip, dayLine: source.dayLine,
       fades: {glowPlacedS: 4.2, highlightS: 0.7, highlightEase: 'cubic-bezier(.3,.75,.2,1)', workLabelsDelay: 'd-stack × 0.4', listenHintBreathS: 2.4, caretBlinkS: 1.1, reducedMotionFadeS: 0.2, menuPartFadeS: 0.24, sentenceChange: {s: 0.336, from: 'opacity .35, y +.18em, blur 2px'}},
       easings: Object.fromEntries(['e-move', 'e-enter', 'e-exit', 'e-spring'].map(k => [k, T[k]]))},
     bot: {src: 'runtime', design: runtime.BOT, parked: 'decision log §43: no new bot work; port as is', sleepAfterS: source.sleepAfterS},
     tour: {src: 'source', perThingS: source.tourPerThingS, maxThings: source.tourMaxThings, totalNearS: 5},
     themeTokens: {src: 'theme', values: T},
     cssTokens: {src: 'runtime', note: 'every --o-* property named anywhere in the build, as the Kil root resolves it ("" = set per element at run time, or unused by Kil)', values: cssTokens},
-    surfaces: {src: 'runtime', note: 'every visual layer per part (design/surfaces.js): ground, fills (gradients with stops, size, position), shadows, corners, filters, mask, text colour and shadow; colours sRGB 8-bit + alpha; areaDependent lists the leaves that change with the area (read with lilac, then sky)', area: surf.areas[0], parts: surf.a, areaDependent: surf.areaDependent},
+    surfaces: {src: 'runtime', workLive, note: 'work and work.open take their height from the live card in the work.closed / work.open goldens (workLive); every visual layer per part (design/surfaces.js): ground, fills (gradients with stops, size, position), shadows, corners, filters, mask, text colour and shadow; colours sRGB 8-bit + alpha; areaDependent lists the leaves that change with the area (read with lilac, then sky)', area: surf.areas[0], parts: surf.a, areaDependent: surf.areaDependent},
     botDrawing: {src: 'runtime', note: 'the rig at rest (fixed clock): gradients and shapes in a 100 × 100 viewBox; the rig moves them per frame from its channels', drawing: surf.bot},
     markDefs: markDefs(), press: pressRule(), highlightGeometry: highlightGeometry(),
     sites: motionSites(),

@@ -244,7 +244,7 @@ Gaps between two things are measured on the rendered layout by `design/layout.js
 | Layout | Found | Emitted | |
 |---|---|---|---|
 | Phone frame (Tokens.Layout.frame) | 1 | 1 | 390x780 |
-| Named gaps (Tokens.Gap.<component>) | 36 | 36 | measured on the rendered page, CSS value where set (design/layout.js) |
+| Named gaps (Tokens.Gap.<component>) | 37 | 37 | measured on the rendered page, CSS value where set (design/layout.js) |
 | Small leaf type (Tokens.Leaf.smallBandText / smallDayText) | 2 | 2 | 7.5 / 14 pt |
 <!-- type:end -->
 

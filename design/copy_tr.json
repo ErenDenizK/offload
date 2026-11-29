@@ -35,7 +35,7 @@
   },
   {
    "tr": "%@ saati bitti",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "%@ yerleştiriyorum.",
@@ -719,7 +719,7 @@
   },
   {
    "tr": "ya da söyle",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "yaptım",
@@ -811,7 +811,7 @@
   },
   {
    "tr": "önce",
-   "inCatalog": false
+   "inCatalog": true
   },
   {
    "tr": "üç",
