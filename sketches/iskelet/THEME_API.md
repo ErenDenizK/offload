@@ -445,9 +445,6 @@ fold). A theme colours and sizes them; it must not set `transform`, `opacity` or
 `.o-day` (core owns those). `.o-day` clips sideways (`overflow-x: clip`). No beads, segments or moon any
 more.
 
-**Week ahead** classes: `.o-week` · `.o-wk-day` (`.is-quiet`, `.is-due`) `.o-wk-name` `.o-wk-num`
-`.o-wk-bar` (`--h` 0–1, inner `span`) `.o-wk-dots` (`i` per thing with `--o-c`, `em` "+n").
-
 **`data-own`.** An element with `data-own` keeps its children through a render: core patches its
 attributes only. For runtime-built parts (the day line).
 
@@ -481,6 +478,20 @@ shifts. A theme hook must not read layout in between. `.o-work-days` joins the s
 
 **A staggered motion still waiting for its start** (`ctx.to(..., {delay})`) is not resolved by the end of
 an earlier motion on the same element.
+
+## 13. Core pass 8: pops (design A), marks, the bot's eye
+
+**Pop A classes**: `.o-pop-scroll.o-pop-a` · `.o-pop-card` (`.has-body`, `.is-landing` while it has the row's
+depth: at the start of opening and during closing) · `.o-pop-head` (the row's own markup, `data-act="pop-close"`)
+· `.o-pop-bd` (`.o-work-days` band, `.o-pop-bandl` with `.is-today`) · `.o-pop-talk` `.o-pop-botslot`
+`.o-say` (`.o-say-f` facts, `.o-say-ask` request) `.o-menu` `.o-menu-or`. `.oli[data-bot-behind]` while the bot
+travels into or out of a pop (it sits under the pop's layer). The pop hook for a `.o-pop-a` card closes on the
+`pop` spring without fading; a theme that replaces `pop` must keep that. Clips use the element's own corner.
+
+**Marks**: `undated` is the same filled shape at the same size as `open`, quieter (Kil: `.kil-mk-q`).
+
+**Bot**: the eye's openness is fixed (moods are posture and blink); sleep closes it fully. No mood or one-shot
+changes the eye's shape.
 
 ## 9. Sound and haptics
 

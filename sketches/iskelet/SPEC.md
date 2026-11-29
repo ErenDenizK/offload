@@ -245,7 +245,7 @@ the three endings; the stack primitive; the stage sequence; the copy.
 
 - **Header.** One fixed y for every load: the top room is 23 % of the screen (6b; 14 % slid too high),
   light or full. Prototype: "Başlık" in the tool strip steps 18 / 23 / 28 %. A full home is about
-  1.8 screens with the week ahead.
+  1.7 screens.
 - **Day line** (6b, D22-08/14). Closed: the plain sentence of the first skeleton, "17:00 Grup
   toplantısı · 19:00 Coffs": bold time, name, a middle dot between things; no beads, no string, nothing
   trailing. A tap sends each piece from its place in the sentence to its row (time at the left edge, name
@@ -253,12 +253,13 @@ the three endings; the stack primitive; the stage sequence; the copy.
   top; the rows only the day has (Şimdi, "2 sa boş", "sonrası boş") come in at their rows. A second tap
   sends them back from wherever each is. A sentence that does not fit drops later names, then folds the
   later things into "+k"; never dots.
-- **The week ahead** (6b, D22-12). Under "Önümüzde", before the day groups: six days side by side. Each
-  says how full its fixed hours are (a short bar), what you hold for it (one dot per thing in its area's
-  colour, "+n" past four) and, by a warm date, that something is due. A tap opens that day's group and
-  carries the home to it; a day with nothing is quiet and not a button.
-- **Work** (6b, D22-10): open, the week graph is compact: columns 6–22 px, one tight label line in the
-  small size. Closed stays the small form.
+- **Work** (6b/8, D22-10, message 27): closed, one low plate: the title over a short progress line on the
+  left, the leaf beside both on the right. Open, the week graph is compact (columns 6–22 px, one tight label
+  line) and today's share under it turns its top corners squarer, so it reads as attached; round again on
+  close.
+- **Groups** (8): the plates behind a closed group slide up under the front plate as it opens (riding the
+  body's bottom edge) and come back out as it closes; no fade, no swap.
+- **Waiting marks** (8): the same filled mark at the same optical size, quieter; never an outline.
 - **An opened work** whose share would sit in the lower fade is carried up by the scroll spring; a finger
   or a wheel takes the scroll back at once.
 - **Strip cards** are 100 px: leaf, time and area in the top row, the name (up to two lines) below.
@@ -266,6 +267,22 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - **A pop closing under a new tap** fades where it is instead of travelling on to a place the home no
   longer has (6b, D22-09: the dark slab).
 - **Highlight**: A (Aydınlık zemin) only; no underline anywhere (D22-07).
+
+## Pops: design A (pass 8, sketches/pops)
+
+- The touched row itself comes forward as the head: same mark, title, detail line and place (a strip card
+  or a square piece becomes the row form as it comes). The home blurs behind it; the row's depth grows (it
+  lifts forward a few px). A share of a work carries its band and one line (done · today · due) under it.
+- Then the bot says the facts once, in one sentence (facts dim, the request strong on its own line), the
+  choices (48 px cream parts), and "ya da söyle", all on the text line x 60 beside the mark axis x 38;
+  spacing 4 / 8 / 12 / 16; type 16 / 13.5. The bot passes under the pop's layer on its way, so it never
+  crosses over the choices.
+- Sub-menus ("Bir gün seç", "Daha az yaptım…", "Bütün iş…"): the chosen part becomes a quiet head in place;
+  a tap on it goes back.
+- No close well: a tap on the blurred home or on the thing closes. Closing is the exact reverse of opening
+  on the same spring, from any point: the card returns into its row and hands over to it at rest.
+- Outcomes show on the row: Bitti → the done form (tick, quiet title, "bitti"); Bırak → the dropped form
+  (a dash, "bıraktın"). The overview and the past keep their own form (with ✕) for now.
 
 ## One animation language (pass 5)
 

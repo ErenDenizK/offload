@@ -661,7 +661,9 @@
     // the card grows out of the row: it starts at the row's place and height (uniform, never squashed) and its
     // clip opens to the full card; closing reverses from wherever it is, with its velocity
     pop(el, from, open) {
-      const c = this, to = c.rel(el), live = c.moving(el);
+      // (pass 8) the card's own place without its running translation: a close called mid-opening must aim at
+      // the row, not at the row plus wherever the card happens to be on its way
+      const c = this, to = c.rel(el), live = c.moving(el); to.x -= c.val(el, 'x') || 0; to.y -= c.val(el, 'y') || 0;
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
       if (el.closest('.o-pop-a')) {

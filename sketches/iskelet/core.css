@@ -116,7 +116,6 @@
 .o-pinned .o-share,.o-pinned .o-done,.o-pinned .o-dropped{background:transparent;box-shadow:none}
 .o-pinned .o-share .o-thing-body{padding-top:10px}
 .o-pinned.is-quiet{padding-bottom:10px}
-.o-sharebar-cell.is-gone{min-width:0}
 .o-thing.is-quiet{background:color-mix(in srgb,var(--o-surface) 45%,transparent);box-shadow:inset 0 0 0 1px var(--o-line)}
 .o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
 .o-thing.is-quiet .o-mark-dot{box-shadow:inset 0 0 0 1.5px var(--o-fg-4)}
@@ -275,24 +274,6 @@
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
 .o-pop-title{margin-top:calc(var(--o-u) * -2.5);font-family:var(--o-font-display);font-size:calc(var(--o-fs-display) * .8);line-height:1.15;
   font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);padding-right:28px;text-wrap:balance}
-.o-explain{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2.5)}
-.o-explain-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:calc(var(--o-u) * 3)}
-.o-explain-label{font-size:var(--o-fs-small);line-height:calc(var(--o-fs-body) * 1.42);color:var(--o-fg-3)}
-.o-explain-text{font-size:var(--o-fs-body);line-height:1.42;color:var(--o-fg-2);text-wrap:pretty}
-.o-sharebar{display:flex;gap:3px;padding-top:2px}
-.o-sharebar-cell{position:relative;flex:0 1 0px;min-width:22px;display:flex;flex-direction:column;gap:5px}
-.o-sharebar-cell>i{position:relative;display:grid;place-items:center;height:24px;border-radius:7px;background:var(--o-line);overflow:hidden}
-.o-sharebar-cell>i>b{position:absolute;left:0;top:0;bottom:0;background:var(--o-c);display:block;transition:width var(--o-d-stack) var(--o-e-move)}
-.o-sharebar-cell>i>em{position:relative;font-style:normal;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums}
-.o-sharebar-cell.is-done>i{background:var(--o-c)}
-.o-sharebar-cell.is-done>i>em{color:var(--o-ink)}
-.o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px var(--o-fg-2)}
-.o-sharebar-cell>u{text-decoration:none;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-3);white-space:nowrap;overflow:hidden}
-.o-sharebar-cell.is-today{min-width:36px}
-.o-sharebar-cell.is-today>u{color:var(--o-fg)}
-.o-sharebar-end{flex:none;width:26px;display:flex;flex-direction:column;gap:5px;align-items:center}
-.o-sharebar-end>i{width:1.5px;height:24px;background:var(--o-fg-3)}
-.o-sharebar-end>u{text-decoration:none;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
 .o-steps{display:flex;flex-direction:column}
 .o-steps-label{font-size:var(--o-fs-small);color:var(--o-fg-3);margin-bottom:2px}
 .o-step{display:flex;align-items:center;min-height:44px;margin-left:-15px}
@@ -412,9 +393,6 @@
   background:radial-gradient(120px 70px at 26px 50%,color-mix(in srgb,var(--o-c) 26%,transparent),transparent);animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
 @keyframes o-placed{0%,35%{opacity:1}100%{opacity:0}}
 /* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
-.o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
-.o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
-.o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
 /* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
 
 /* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */

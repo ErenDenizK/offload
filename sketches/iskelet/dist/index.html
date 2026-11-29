@@ -119,7 +119,6 @@
 .o-pinned .o-share,.o-pinned .o-done,.o-pinned .o-dropped{background:transparent;box-shadow:none}
 .o-pinned .o-share .o-thing-body{padding-top:10px}
 .o-pinned.is-quiet{padding-bottom:10px}
-.o-sharebar-cell.is-gone{min-width:0}
 .o-thing.is-quiet{background:color-mix(in srgb,var(--o-surface) 45%,transparent);box-shadow:inset 0 0 0 1px var(--o-line)}
 .o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
 .o-thing.is-quiet .o-mark-dot{box-shadow:inset 0 0 0 1.5px var(--o-fg-4)}
@@ -278,24 +277,6 @@
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
 .o-pop-title{margin-top:calc(var(--o-u) * -2.5);font-family:var(--o-font-display);font-size:calc(var(--o-fs-display) * .8);line-height:1.15;
   font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);padding-right:28px;text-wrap:balance}
-.o-explain{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2.5)}
-.o-explain-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:calc(var(--o-u) * 3)}
-.o-explain-label{font-size:var(--o-fs-small);line-height:calc(var(--o-fs-body) * 1.42);color:var(--o-fg-3)}
-.o-explain-text{font-size:var(--o-fs-body);line-height:1.42;color:var(--o-fg-2);text-wrap:pretty}
-.o-sharebar{display:flex;gap:3px;padding-top:2px}
-.o-sharebar-cell{position:relative;flex:0 1 0px;min-width:22px;display:flex;flex-direction:column;gap:5px}
-.o-sharebar-cell>i{position:relative;display:grid;place-items:center;height:24px;border-radius:7px;background:var(--o-line);overflow:hidden}
-.o-sharebar-cell>i>b{position:absolute;left:0;top:0;bottom:0;background:var(--o-c);display:block;transition:width var(--o-d-stack) var(--o-e-move)}
-.o-sharebar-cell>i>em{position:relative;font-style:normal;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums}
-.o-sharebar-cell.is-done>i{background:var(--o-c)}
-.o-sharebar-cell.is-done>i>em{color:var(--o-ink)}
-.o-sharebar-cell.is-today>i{box-shadow:inset 0 0 0 1.5px var(--o-fg-2)}
-.o-sharebar-cell>u{text-decoration:none;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-3);white-space:nowrap;overflow:hidden}
-.o-sharebar-cell.is-today{min-width:36px}
-.o-sharebar-cell.is-today>u{color:var(--o-fg)}
-.o-sharebar-end{flex:none;width:26px;display:flex;flex-direction:column;gap:5px;align-items:center}
-.o-sharebar-end>i{width:1.5px;height:24px;background:var(--o-fg-3)}
-.o-sharebar-end>u{text-decoration:none;font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
 .o-steps{display:flex;flex-direction:column}
 .o-steps-label{font-size:var(--o-fs-small);color:var(--o-fg-3);margin-bottom:2px}
 .o-step{display:flex;align-items:center;min-height:44px;margin-left:-15px}
@@ -415,9 +396,6 @@
   background:radial-gradient(120px 70px at 26px 50%,color-mix(in srgb,var(--o-c) 26%,transparent),transparent);animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
 @keyframes o-placed{0%,35%{opacity:1}100%{opacity:0}}
 /* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
-.o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
-.o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
-.o-pop-more{align-self:flex-start;min-height:44px;margin:calc(var(--o-u) * -2) 0 calc(var(--o-u) * -3);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
 /* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
 
 /* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
@@ -520,16 +498,16 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
   <h2>İskelet · notlar</h2>
-  <h3>Ne deneniyor (çekirdek, 6. geçiş, B bölümü)</h3>
-  <p>Söylediklerin: günün çizgisi yine düz cümle ("17:00 Grup toplantısı · 19:00 Coffs"), boncuk ve ip yok. Dokununca her parça cümledeki yerinden kendi satırına tek tek uçuyor. Büyük iş açıkken küçük kalıyor. Bekleyenlerin işaretlerindeki kare kutu gitti. "Önümüzde"nin başında haftaya kısa bir bakış var. Zemin düz kil; "Zemin" düğmesi deniz kumu ve kadifeyi, "Işık sıcaklığı" ışığı biraz daha sıcak yapıyor. "Başlık" düğmesi başlığın yüksekliğini üç yer arasında değiştiriyor.</p>
+  <h3>Ne deneniyor (çekirdek, 8. geçiş)</h3>
+  <p>Seçtiğin pop A artık iskelette: dokunduğun satır öne geliyor, bot onu tek cümleyle söylüyor, sonra seçenekler. Çarpı yok; bulanık eve ya da şeyin kendisine dokununca kapanıyor, geldiği yaydan geri dönüp satırına oturuyor. Bekleyenlerin işaretleri artık dolu ve sakin; Dönem projesi kapalıyken daha alçak; gruplar açılırken arkadaki plakalar da hareket ediyor; botun gözü hiç kısılmıyor; hafta şeridi kaldırıldı.</p>
   <h3>Neler çalışıyor</h3>
-  <ul><li>Hemen her dokunuşta gördüğün kısa parlama ya da kararmanın sebebini buldum: her harekette arka plan kalitesi bir basamak inip çıkıyordu ve her seferinde ışığın tuvali silinip yeniden çiziliyordu. Artık silinmiyor.</li><li>Dönem projesini açıp, bir pencere açıp kapatırken işe dokununca kalan koyu kutu artık oluşmuyor; kapanan pencere olduğu yerde soluyor.</li><li>Bot yine eski, sade topçuk. Çalışmadan sadece görünmeyen kısımlar geldi: daha yumuşak yolculuk, bir şey kapanınca nefes alıp yerleşmesi, baş sallaması, uyanması. El, eşya, giysi yok.</li></ul>
+  <ul><li>Pop'u açılırken de kapanırken de yarıda kesebilirsin; her seferinde satırına geri oturuyor.</li><li>Bot pop'a gelirken seçeneklerin altından geçiyor, üstlerine binmiyor.</li><li>Bitti ile Bırak'ın sonucu satırda farklı görünüyor.</li></ul>
   <h3>Neler çalışmıyor</h3>
-  <ul><li>Parlamayı telefonda göremiyorum; burada (bilgisayar tarayıcısında) ölçtüm. Telefonda hâlâ görürsen bana söyle.</li><li>Haftaya bakış satırını senden önce küçük bir örnekle göstermedim; geri istediğin için koydum, biçimi senin gözüne bağlı.</li><li>Dolu gün başlık aşağı inince yaklaşık 1,8 ekran oldu.</li></ul>
+  <ul><li>Teslimlerin genel görünümü ve geçmiş penceresi henüz eski biçimde (çarpılı).</li><li>Kısa bir şeyde kart büyümüyor, sadece öne kalkıyor; açıldığını seçeneklerin açılmasından anlıyorsun.</li></ul>
   <h3>Kendi fikrim</h3>
-  <p>Günün çizgisinde parçalar uçarken yalnızca saat ve ad hareket ediyor; "boş" notları ve süreler kendi satırlarında beliriyor. Böylece ekranda aynı anda çok az şey yer değiştiriyor ve sayfa sakin kalıyor.</p>
+  <p>Kartın zemini satırın zemininin aynısı; açılırken yalnızca gölgesi derinleşiyor. Böylece kapanınca satıra geçişte hiçbir şey değişmiyor.</p>
   <h3>Sana bir soru</h3>
-  <p>Başlık için üç yerden (yüksek, orta, alçak) hangisi sana doğru geliyor? Soruyorum çünkü seçtiğin yer bütün günler için sabit kalacak.</p>
+  <p>Kısa bir şeyde kartın sadece öne kalkması "açıldı" gibi geliyor mu, yoksa biraz büyümesini mi istersin? Soruyorum çünkü bütün kısa şeyler böyle açılacak.</p>
 </aside>
 <script>/* core.js */
 /* Offload İskelet: the shared structure. Data, state, rendering, the touch grammar, stacks, the opened
@@ -1195,7 +1173,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     // the card grows out of the row: it starts at the row's place and height (uniform, never squashed) and its
     // clip opens to the full card; closing reverses from wherever it is, with its velocity
     pop(el, from, open) {
-      const c = this, to = c.rel(el), live = c.moving(el);
+      // (pass 8) the card's own place without its running translation: a close called mid-opening must aim at
+      // the row, not at the row plus wherever the card happens to be on its way
+      const c = this, to = c.rel(el), live = c.moving(el); to.x -= c.val(el, 'x') || 0; to.y -= c.val(el, 'y') || 0;
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
       if (el.closest('.o-pop-a')) {
