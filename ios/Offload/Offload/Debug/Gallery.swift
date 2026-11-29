@@ -41,19 +41,22 @@ struct GalleryRoot: View {
     var body: some View {
         if id == "index" {
             GalleryIndex()
+        } else if id.hasPrefix("app.") {
+            AppHomePreview(id: String(id.dropFirst(4)))
         } else {
             GalleryCanvas(id: id)
         }
     }
 }
 
-/// One state in the fixed canvas at the top-left, nothing else drawn. The "settled" marker tells the capture
-/// script the first frames are done.
+/// One state in the fixed 390 × 780 canvas, nothing else drawn. Placement rule (the capture crops exactly this):
+/// centred horizontally, top at the screen's top (no safe area), so x = (screen width − 390) / 2, y = 0.
+/// The "settled" marker tells the capture script the first frames are done.
 struct GalleryCanvas: View {
     let id: String
     @State private var settled = false
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack(alignment: .top) {
             Tokens.Palette.kilDeep.color.ignoresSafeArea()
             Group {
                 if let v = Gallery.view(for: id) { v } else { MissingState(id: id) }
@@ -63,7 +66,7 @@ struct GalleryCanvas: View {
             .clipped()
             .accessibilityIdentifier(settled ? "gallery.settled" : "gallery.loading")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
@@ -97,6 +100,23 @@ struct GalleryIndex: View {
                 } header: { Text(verbatim: "Referans") }
             }
             .navigationTitle(Text(verbatim: "Gallery"))
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+/// The real app's home layout with a fixture's data, on the whole device (safe areas, Dynamic Island, any width):
+/// `-gallery app.<manifest id>`. No golden exists; judged by eye across device sizes.
+struct AppHomePreview: View {
+    let id: String
+    var body: some View {
+        ZStack {
+            LightView(state: LightState(time: Gallery.lightTime), still: true).ignoresSafeArea()
+            if let f = Fixtures.state(id) {
+                GeometryReader { geo in
+                    HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(id)), height: geo.size.height)
+                }
+            }
         }
         .preferredColorScheme(.dark)
     }

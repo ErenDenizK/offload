@@ -21,35 +21,22 @@ struct HomeView: View {
     var body: some View {
         let now = model.now
         let state = model.session.state
-        let sections = Home.sections(state, now: now)
         ZStack {
-            Theme.background.ignoresSafeArea()
+            LightView().ignoresSafeArea()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header(state, now: now)
-                    if !sections.today.isEmpty {
-                        label(String(localized: "section.today"))
-                        rows(sections.today, now: now)
-                    }
-                    if !sections.later.isEmpty {
-                        label(String(localized: "section.later"))
-                        rows(sections.later, now: now)
-                    }
-                    if sections.today.isEmpty && sections.later.isEmpty {
-                        Text(String(localized: "home.empty"))
-                            .font(Theme.body)
-                            .foregroundStyle(Theme.fg3)
-                            .padding(.top, 24)
-                    }
-                    BotLineView()
-                        .padding(.top, 24)
+            // The ported home (Home/HomeScreen): fills the device; header at 35 % of the usable height.
+            GeometryReader { geo in
+                HomeScreen(data: HomeData(state, now: now), height: geo.size.height) { id in
+                    if let t = state.things.first(where: { $0.id.rawValue == id }) { openPop(t.id) }
                 }
-                .padding(.horizontal, Theme.gutter)
-                .padding(.bottom, 24)
             }
-            .safeAreaInset(edge: .bottom) { controls }
-            .blur(radius: stageOpen || popID != nil ? 16 : 0)
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    BotLineView().padding(.horizontal, Tokens.Space.gutter)
+                    controls
+                }
+            }
+            .blur(radius: stageOpen || popID != nil ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen && popID == nil)
 
             if let id = popID, let thing = state[id] {

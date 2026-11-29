@@ -10,6 +10,8 @@ struct HomeScreen: View {
     var stripPosition: Double = 0
     /// A fixed scroll offset in pt (the Gallery's states); nil = a normal scroll view.
     var fixedScroll: CGFloat? = nil
+    /// A tap on a row or card: the thing's id (shares and pins carry their thing's id after the colon).
+    var onOpen: (String) -> Void = { _ in }
 
     var body: some View {
         Group {
@@ -21,8 +23,12 @@ struct HomeScreen: View {
             }
         }
         .mask(HomeFade())
-        .overlay(alignment: .topLeading) {
-            BotView().offset(Tokens.Surfaces.bot.offset)
+        .overlay(alignment: .bottomTrailing) {
+            // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
+            let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
+            BotView()
+                .padding(.trailing, f.width - o.width - b.size[0].pt)
+                .padding(.bottom, f.height - o.height - b.size[1].pt)
         }
     }
 
@@ -32,7 +38,7 @@ struct HomeScreen: View {
                 HeaderView(date: data.date, sentence: data.sentence, sub: data.sub, height: height)
                 DayLineView(entries: data.dayEntries, day: data.now.day)
                     .padding(.top, G.Header.subToDayLine)
-                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition)
+                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: onOpen)
                     .padding(.top, G.Home.dayLineToStrip)
                 today.padding(.top, G.Home.stripToToday)
         }
@@ -46,10 +52,10 @@ struct HomeScreen: View {
                 .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
                 .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
                 .padding(.bottom, G.labelToFirst - G.rowToRow)
-            if let w = data.pinned { WorkView(work: w) }
-            ForEach(data.today) { RowView(row: $0) }
+            if let w = data.pinned { WorkView(work: w).onTapGesture { onOpen(w.id) } }
+            ForEach(data.today) { r in RowView(row: r).onTapGesture { onOpen(HomeScreen.thingID(r.id)) } }
             ForEach(data.groups) { GroupView(group: $0) }
-            ForEach(data.picks) { RowView(row: $0) }
+            ForEach(data.picks) { r in RowView(row: r).onTapGesture { onOpen(HomeScreen.thingID(r.id)) } }
             if let w = data.waiting { GroupView(group: w) }
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))
@@ -65,6 +71,8 @@ struct HomeScreen: View {
         }
         .padding(.horizontal, Tokens.Space.gutter)
     }
+
+    static func thingID(_ rowID: String) -> String { rowID.split(separator: ":").last.map(String.init) ?? rowID }
 
     private func label(_ s: String) -> some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self

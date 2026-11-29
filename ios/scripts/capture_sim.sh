@@ -48,5 +48,9 @@ for id in "$@"; do
   fi
 done
 xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+# The Gallery centres its 390 × 780 pt canvas horizontally at the top (Debug/Gallery.swift). Crop = that frame.
+W=$(sips -g pixelWidth "$OUT/$1.png" | awk '/pixelWidth/{print $2}')
 SCALE=3   # every current iPhone simulator renders at ×3
-echo "done: $OUT (crop: 0,0,$((390*SCALE)),$((780*SCALE)))"
+X=$(( (W - 390 * SCALE) / 2 ))
+echo "$X,0,$((390*SCALE)),$((780*SCALE))" > "$OUT/crop.txt"
+echo "done: $OUT (screen ${W}px wide; crop: $X,0,$((390*SCALE)),$((780*SCALE)), also in crop.txt)"
