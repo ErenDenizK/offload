@@ -1667,7 +1667,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       else cls += ' o-small';
       cls += {quiet: ' is-quiet', wait: ' is-quiet is-waiting', soon: ' is-quiet is-soon', passed: ' is-passed', due: ' is-due', later: ' is-later'}[e.as] || '';
       const st = e.as === 'quiet' || e.as === 'wait' ? 'undated' : 'open';
-      const due = pc && pc.k === 'sq' ? '' : leafHTML(t);
+      // the leaf of a work with a backing sits on the backing, not again on its share
+      const due = (pc && pc.k === 'sq') || (e.as === 'share' && t.pin) ? '' : leafHTML(t);
       return `<div class="${cls}${P.cls}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}${P.style}"><button class="o-mark" data-k="${k}#m" data-act="mark" aria-label="${esc(label)}: bitti">${markInner(t, st)}</button>`
         + `<button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="${k}#t">${esc(label)}</span>${meta ? `<span class="o-thing-meta">${meta}</span>` : ''}</span>${due}</button></div>`;
     }
@@ -1860,9 +1861,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (b.vis && !vis) { if (!part) ghostInto(b, el.closest('.o-stack')); continue; }
         if (!b.vis) { if (vis && !part) appear(el); continue; }
         // a piece or a work column that changes form also morphs its size: measure its natural new size
-        const morph = !ctx.reduced && b.el === el && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back')) && b.cls !== el.className;
-        const morphing = b.el === el && FX.val(el, 'w') != null;
-        if (morph || morphing) { el.style.width = ''; el.style.height = ''; }
+        // morph candidates are measured at their natural size (an inline size from a running morph is cleared)
+        const morph = !ctx.reduced && b.el === el && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back'));
+        const morphing = morph;
+        if (morph) { el.style.width = ''; el.style.height = ''; }
         const a = el.getBoundingClientRect(), dx = (b.r.left - a.left) / k, dy = (b.r.top - a.top) / k;
         if (morph || morphing) FX.write(el);
         deltas.set(el, {dx, dy});

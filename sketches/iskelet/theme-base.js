@@ -10,7 +10,7 @@
     ink: '#111213', fg: '#eeebe5', 'fg-2': 'rgba(238,235,229,.7)', 'fg-3': 'rgba(238,235,229,.47)', 'fg-4': 'rgba(238,235,229,.27)',
     surface: 'rgba(255,252,246,.055)', 'surface-2': '#1b1c1e', 'surface-3': '#292a2d',
     line: 'rgba(255,252,246,.075)', 'line-2': 'rgba(255,252,246,.15)', scrim: 'rgba(9,9,10,.4)', accent: '#f3efe7',
-    'tag-sand': '#cfbd9b', 'tag-peach': '#dba68e', 'tag-sage': '#9fbe9b', 'tag-butter': '#d8cb8c', 'tag-sky': '#95b4d8', 'tag-lilac': '#b6a6d6',
+    'tag-sand': '#cfbd9b', 'tag-peach': '#dba68e', 'tag-sage': '#9fbe9b', 'tag-butter': '#d8cb8c', 'tag-sky': '#95b4d8', 'tag-lilac': '#b6a6d6', 'tag-apricot': '#e2aa8e', 'tag-rose': '#dba3ad',
     // type: one family, real weight contrast, a clear scale
     'font-ui': '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif',
     'font-display': '-apple-system, "SF Pro Display", "Inter Display", Inter, system-ui, sans-serif',
