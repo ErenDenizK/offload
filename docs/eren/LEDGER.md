@@ -643,3 +643,32 @@ LS = `sketches/light/`, M2 = `sketches/material2/`, M3 = `sketches/material3/` (
 | D17-13 | Meaning: B (shape = area, the area's name written beside it) is the simplest and right for now; A not good; D icon tiles dropped; C still a control | Decided | DL §36 |
 | D17-14 | Share closed: the tick bead (B) is the most readable and sweetest; engraved tick and arrow look cheap; coloured trace unreadable | Decided | DL §36 |
 | D17-15 | Pile on a closed group: likes none; fan worst, then D, then B; A most readable; wants a cluster like B but not too small, loosely scattered with hierarchy: one in front, one up-right, one back-left; variety must not be hidden | In progress | M3 pile |
+
+### D18 round 2 reviews; review load; the trail (2026-11-29)
+
+WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5 = core pass 5 (`sketches/iskelet/reports/core_pass5.md`).
+
+| id | item | status | trace |
+|---|---|---|---|
+| D18-01 | Too much is presented; not everything needs this many prototypes; it tires him | Decided | WS "Review load"; DL §37 |
+| D18-02 | Groups: rule 1 (square, then row) plus rule 4 (by density) is right; sliding squares out (you cannot tell how much is hidden) | Decided | DL §37; CP5 |
+| D18-03 | Whenever a form changes, a fitting motion answers: morph, transition; nothing is deleted and redrawn; physics-based system | In progress | CP5; EYE |
+| D18-04 | Work with shares: unsure, does not trust his own read; wants an assessment with pros and cons of each | In progress | chat 11-29 (lead's assessment); CP5 |
+| D18-05 | Hours as numbers only is not good; size is needed; so 2 is hard to read; 1 and 3 make more sense | Decided | DL §37 |
+| D18-06 | Always open may serve the user better, yet he loved the shrink/grow motion; improve the closed form: what is in closed, what in open; lines, gaps, balance, alignment between both | In progress | CP5 |
+| D18-07 | Where do the numbers sit: top of each column, or all on one bottom line, or hierarchy by height? Left to the lead | In progress | CP5 (lead: one common baseline at the bottom) |
+| D18-08 | Step task (card 5): pretty but says nothing; not functional, so a bad design | Decided | DL §37; OPEN 18 stays open |
+| D18-09 | Prefers different colours for states (as in 1 and 2) over one colour | Decided | DL §37; CP5 |
+| D18-10 | Show him only the most important and strongest; two or three examples would have done; keep aside what he need not see | Decided | WS "Review load" |
+| D18-11 | Opening and closing objects need one animation language: everything follows, nothing detached | In progress | CP5; EYE |
+| D18-12 | Deadlines: Deste hard to read, bad. Takvim şeridi: at first liked, then rejected (thin, unreadable, tall day cells useless, needs a tap to see) | Decided | DL §37 |
+| D18-13 | Mercek: liked; problem is text running together; calendar-number under it is sweet; unsure about repeated day labels | Noted | DL §37 (kept as widget candidate) |
+| D18-14 | Kaydır: fine, but the scroll feel must improve, too much sliding when many, and the day strip beneath (also in Pencere) is meaningless and wastes space | Decided | DL §37 |
+| D18-15 | Idea: tap to see all: the background blurs, the deadlines come forward laid out in a proper calendar list; make such components openable | In progress | CP5 |
+| D18-16 | Sıra: loves it; the best and most practical: several visible at once, block by block, the next one peeks so nothing feels missed, not anxious; maybe a bit more spice in scroll and motion | Decided | DL §37; CP5 |
+| D18-17 | Pencere: disliked; cards stuck together; needs gaps and better slide feel | Decided | DL §37 |
+| D18-18 | Method: he gives likes and dislikes with reasons, not picks; many situations, one system that answers all without disconnection | Decided | DL §35, §37 |
+| D18-19 | More could be done with pop-ups | Planned | CP5 (deadline overview pop) |
+| D18-20 | Lead to judge its own questions and outputs: which really need him; some of his feedback was empty, some fruitful; separate and present better | Built | WS "Review load"; chat 11-29 |
+| D18-21 | The trail: staged prototypes, ideas and decisions kept so he can later present "how this was made", level 1 to the end | Built | `docs/JOURNEY.md`; DL §37 |
+| D18-22 | Use the data to improve the workflow: where his time and the lead's time go, what paid off, what was wasted; make it sustainable and efficient | Built | WS "Review load"; chat 11-29 |

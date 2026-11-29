@@ -1,0 +1,22 @@
+# The journey — how Offload was made
+
+The trail of stages, prototypes and decisions, kept so Eren can later
+show "it went through these steps". One line per stage; details live in
+`docs/decision_log.md` (§), his words in `docs/eren/`, costs in
+`docs/runs.csv`. Add a line whenever a page is published.
+
+| # | Date | Stage | What it showed | What Eren decided | Link |
+|---|---|---|---|---|---|
+| 1 | 11-28 | Sketch 01 | first three home ideas in a borrowed look | look rejected: no reference is a starting point (§ early) | https://claude.ai/artifact/9PeysaXFinZd14yo1uYtm6 |
+| 2 | 11-28 | Workbench | grouping, touch and talk prototypes | parts kept; the surface abandoned | https://claude.ai/artifact/MYnLGYDsUZRsbn7yQVTeqm |
+| 3 | 11-28 | Directions round 1 | first visual directions | structure first, then visual language | https://claude.ai/artifact/UXd545jiUSbryf3EbPzNks |
+| 4 | 11-28 | Whiteboard | everything side by side for dictated review | became the review method | https://claude.ai/artifact/GBRedk6DVNwKo3puD55MYA |
+| 5 | 11-28/29 | İskelet | one skeleton, switchable skins; four themes; core passes 1–4 | one version, from Kil (§31, §32) | https://claude.ai/artifact/Hc1JUGeA1jcatubMCWCfQb |
+| 6 | 11-29 | Form study | seven greybox forms of one full day | deadlines must be seen early; per-object studies (§33) | https://claude.ai/artifact/2YzMQBKFfVQ3eYCtNqanWs |
+| 7 | 11-29 | Material study | six axes, four options each | Erik ve kayısı; calendar leaf; Yıldız marks (§34) | https://claude.ai/artifact/BkWRCpj6swvb24h6v3F3wm |
+| 8 | 11-29 | Group + work study | eight forms each | box with header; week graph and share-in-front (§35) | https://claude.ai/artifact/C8zP5Z233JLo9CiuxJQZnU |
+| 9 | 11-29 | Deadlines study | twelve ideas | none as drawn; his own slider idea (§35) | https://claude.ai/artifact/Wp2cq3Lv8UvHMCZvBzosEv |
+| 10 | 11-29 | Material 2 | highlight, day line, marks, mood slider | refined marks; shape = area; tick bead (§36) | https://claude.ai/artifact/LZ5cp3c5uH3rYcbBLt1byK |
+| 11 | 11-29 | Light study | sea-floor light, six variants, with research | gentle swell, tuned (§36) | https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a |
+| 12 | 11-29 | Deadlines 2 | six slidable prototypes | Sıra; overview on tap (§37) | https://claude.ai/artifact/98BgSM4C5VCQKyKUH14gc7 |
+| 13 | 11-29 | Group + work 2 | ten working prototypes | square-then-row by density, with morphs (§37) | https://claude.ai/artifact/2GEybTWmgVF49bVZc2BBc6 |

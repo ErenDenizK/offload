@@ -1,0 +1,812 @@
+<title>Offload · Malzeme 3</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ===== study page chrome (flat, grey, monospace: never the app's language) ===== */
+:root{
+  --page:#17161a; --page-2:#1f1e23; --tool:#d9d6d0; --tool-2:#bdb9b2; --tool-ink:#1d1c20; --tool-line:#3a3940;
+  --tool-text:#c9c6c0; --tool-dim:#8d8a86; --tool-pick:#e9e1c8; --read:#efe3b8; --read-ink:#2a2416;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@property --p{syntax:'<number>';inherits:false;initial-value:1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:rgba(23,22,26,.95);border-bottom:1px solid var(--tool-line)}
+.bar h2{margin:0;font:600 13px var(--mono);color:#e8e5df;margin-right:auto}
+.tb{font:12px var(--mono);color:var(--tool-text);background:transparent;border:1px solid var(--tool-line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+.tb:focus-visible,.opt:focus-visible,.chip:focus-visible{outline:2px solid #e9e1c8;outline-offset:2px}
+main{padding:18px 16px 60px;max-width:1900px;margin:0 auto}
+.question{max-width:980px;background:var(--tool);color:var(--tool-ink);border-radius:6px;padding:14px 16px;margin:0 0 14px;font:15px/1.5 -apple-system,Inter,system-ui,sans-serif}
+.question b{font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:4px}
+.lead{max-width:980px;color:var(--tool-dim);margin:0 0 18px}
+.lead b{color:var(--tool-text);font-weight:600}
+.combo{display:grid;grid-template-columns:auto auto minmax(280px,380px);gap:20px;align-items:start;margin-bottom:34px}
+.cap{font-size:11px;color:var(--tool-dim);margin:0 0 6px}
+.panel{background:var(--tool);color:var(--tool-ink);border-radius:6px;padding:14px 14px 12px;position:sticky;top:64px}
+.panel h3{margin:0 0 10px;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.panel .ax{margin:0 0 10px}
+.panel .ax>span{display:block;font-size:11px;color:#55524d;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:11.5px var(--mono);color:var(--tool-ink);background:transparent;border:1px solid #9d9993;border-radius:3px;padding:3px 7px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--tool-ink);color:var(--tool);border-color:var(--tool-ink)}
+.chip.pk::after{content:" ★";font-size:10px}
+.panel .tb{color:var(--tool-ink);border-color:#9d9993}
+.panel .tb[aria-pressed=true]{background:var(--tool-ink);color:var(--tool)}
+.panel .row2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.panel .hint{font-size:11px;color:#55524d;margin:8px 0 0}
+.axis{border-top:1px solid var(--tool-line);padding:18px 0 26px}
+.axis>h3{margin:0 0 2px;font:600 13px var(--mono);color:#e8e5df}
+.axis>p{margin:0 0 14px;color:var(--tool-dim);max-width:1040px}
+.opts{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
+.opt{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer;color:inherit;text-align:left;font:inherit;width:calc(var(--cw) + 18px)}
+.opt:hover{border-color:var(--tool-line)}
+.opt.on{border-color:var(--tool-2);background:var(--page-2)}
+.lab{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#e8e5df}
+.lab b{font-weight:600}
+.pick{font-size:10.5px;color:var(--tool-ink);background:var(--tool-pick);border-radius:3px;padding:1px 6px}
+.read{background:var(--read);color:var(--read-ink);border-radius:5px;padding:8px 10px;font-size:11.5px;line-height:1.42}
+.read div+div{margin-top:3px}
+.read b{font-weight:700}
+.pm{font-size:11.5px;line-height:1.4}
+.pm .p{color:#b9c3a8}.pm .m{color:#c9b3a6}.pm .use{font-size:10.5px;color:var(--tool-dim);margin-top:2px}
+.zc{font-size:10.5px;color:var(--tool-dim)}
+.strip{display:flex;gap:6px;flex-wrap:wrap}
+details.notes{max-width:900px;margin:30px 0 0;border-top:1px solid var(--tool-line);padding-top:14px;font:14px/1.6 -apple-system,Inter,system-ui,sans-serif;color:#cfcbc4}
+details.notes summary{font:600 12px var(--mono);color:#e8e5df;cursor:pointer}
+@media (max-width:1180px){.combo{grid-template-columns:auto}.panel{position:static}}
+
+/* ===== the phone ===== */
+.fw{position:relative;overflow:hidden;flex:none;background:#000}
+.fw.full{border-radius:calc(46px * var(--s));box-shadow:0 0 0 1px #34323a,0 0 0 calc(5px * var(--s)) #0b0a0d,0 0 0 calc(5px * var(--s) + 1px) #34323a}
+.fw.crop{border-radius:calc(18px * var(--s));box-shadow:0 0 0 1px #34323a}
+.ph{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;overflow:hidden;
+  font:500 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
+.ph canvas.bg{position:absolute;left:0;top:0;display:block}
+.ph .ui{position:absolute;inset:0}
+.layer{position:absolute;inset:0;transition:opacity .34s ease}
+.layer.out{opacity:0}
+.st{position:absolute;top:16px;left:34px;right:28px;display:flex;justify-content:space-between;font:600 15.5px/1 -apple-system,Inter,system-ui;color:var(--fg)}
+.st-r{display:flex;gap:5px;align-items:center}
+.st-r i{display:block;width:17px;height:10px;border-radius:3px;background:var(--fg);opacity:.85}
+.st-r i:first-child{width:16px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.st-r i:last-child{width:24px;height:11px;background:none;box-shadow:inset 0 0 0 1.2px var(--fg);position:relative}
+.st-r i:last-child::after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:15px;border-radius:1.5px;background:var(--fg)}
+.isl{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+.hd{position:absolute;left:20px;right:20px;top:262px}
+.hd-date{font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--fg3)}
+.hd h1{margin:9px 0 0;font:700 31px/1.12 ui-rounded,"SF Pro Rounded",-apple-system,"Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.022em;color:var(--fg)}
+.hd p{margin:7px 0 0;font-size:16px;color:var(--fg2)}
+.below{position:absolute;left:0;right:0;top:384px}
+.list{margin:14px 16px 0;display:flex;flex-direction:column;gap:10px}
+.slab{position:relative;border-radius:18px;
+  background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--c,var(--surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 88%,var(--c,var(--surface)));
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.row{display:flex;align-items:center;min-height:56px;padding:0 16px 0 0}
+.mkh{flex:none;width:52px;display:flex;justify-content:center;align-items:center;align-self:stretch}
+.tx{flex:1;min-width:0;padding:10px 0}
+.tt{font-weight:620;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:13.5px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .ar{font-weight:650}
+.rt{flex:none;margin-left:10px}
+.work{padding:14px 0 2px;background:radial-gradient(90px 70px at 26px 78%,color-mix(in oklab,var(--c) 14%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 86%,var(--c))}
+.work-hd{display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;min-height:40px}
+.work-t{font-weight:650;color:var(--fg2)}
+.band{display:flex;gap:3px;height:7px;margin:9px 20px 4px}
+.band i{flex:1;border-radius:4px;background:rgba(8,4,14,.34);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06)}
+.band i.d{background:color-mix(in oklab,var(--c) 52%,var(--surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.35)}
+.band i.t{flex:1.25;background:radial-gradient(circle at 32% 20%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 1.5px rgba(8,4,14,.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.work .row{min-height:58px}
+.stack{margin-bottom:12px;box-shadow:0 8px 0 -4px color-mix(in oklab,var(--surface) 72%,var(--ink)),0 15px 0 -8px color-mix(in oklab,var(--surface) 52%,var(--ink)),inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.chev{flex:none;width:28px;height:28px;border-radius:50%;margin-left:8px;background:rgba(8,4,14,.22);box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06);display:grid;place-items:center}
+.chev::before{content:"";width:7px;height:7px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:translateY(-2px) rotate(45deg);border-radius:0 0 1px 0}
+.quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
+.quiet .tt{color:var(--fg2)}
+.mk{display:block;overflow:visible}
+.mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.mk-f{filter:drop-shadow(0 1px 1px rgba(8,4,14,.45))}
+.dl-b{display:flex;align-items:center;gap:8px}
+.dl-b .hr{font-size:13.5px;font-weight:620;color:var(--fg2)}
+.leaf{width:36px;height:40px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5)}
+.leaf b{display:block;height:12px;font:800 8.5px/12px Inter,system-ui;letter-spacing:.08em;text-align:center;color:var(--on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--c)}
+.leaf span{flex:1;display:grid;place-items:center;font:750 17px/1 ui-rounded,-apple-system,Inter,system-ui;color:var(--on);letter-spacing:-.02em}
+.bot{position:absolute;left:304px;top:322px;width:56px;height:56px}
+.bot i{position:absolute;display:block}
+.b-shadow{left:11px;right:11px;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(8,4,14,.7),rgba(8,4,14,0));animation:b-shadow 5.2s ease-in-out infinite}
+.b-bob{left:0;right:0;top:0;bottom:4px;animation:b-bob 5.2s ease-in-out infinite}
+.b-clay{left:3px;right:3px;bottom:2px;height:46px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;
+  background:radial-gradient(circle at 32% 22%,rgba(255,250,242,.46),rgba(255,250,242,0) 48%),radial-gradient(circle at 70% 78%,rgba(140,66,44,.4),rgba(140,66,44,0) 60%),radial-gradient(circle at 46% 40%,var(--bot-hi),var(--bot) 52%,var(--bot-lo) 100%);
+  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28),inset 3px 4px 8px rgba(255,236,222,.4),0 1px 2px rgba(8,4,14,.3)}
+.b-face{left:0;right:0;top:20px;height:16px}
+.b-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%,rgba(255,246,236,.9) 0 1.1px,transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45),0 1px 0 rgba(255,232,216,.5)}
+.b-eye.l{left:16px}.b-eye.r{right:16px}
+.b-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.22);filter:blur(1px)}
+.b-blush.l{left:8px}.b-blush.r{right:8px}
+@keyframes b-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-4px)}}
+@keyframes b-shadow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(.86);opacity:.6}}
+.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important;transition:none!important}}
+
+/* ---------- the day: one set of elements, two forms ---------- */
+.dayc{position:relative;margin:0 16px 0 20px;height:44px;cursor:pointer;font-size:13.5px;color:var(--fg2);-webkit-tap-highlight-color:transparent}
+.dayc>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;will-change:transform}
+.dayc .tx-el{line-height:18px;height:18px}
+.dayc em{font-style:normal;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+.dayc .nm{color:var(--fg2)}
+.dayc .dt{color:var(--fg3)}
+.dayc .fr{color:var(--fg4);font-size:12.5px}
+.dayc .seg{height:5px;margin-top:-2.5px;border-radius:3px;box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4),0 1px 0 rgba(255,240,228,.05)}
+.dayc .dot{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 1.5px rgba(8,4,14,.55);transform-origin:50% 50%}
+.dayc .nowb{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--c-apricot);
+  box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--c-apricot) 14%,transparent),0 0 14px 1px color-mix(in oklab,var(--c-apricot) 32%,transparent);transform-origin:50% 50%}
+.dayc .moon{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:inset 2.5px -1.5px 0 0 color-mix(in oklab,var(--c-lilac) 70%,var(--fg));opacity:.85;transform-origin:50% 50%}
+
+/* ---------- caught words ---------- */
+.lyr{position:absolute;left:24px;right:22px;top:222px;font:700 30px/1.5 ui-rounded,"SF Pro Rounded",-apple-system,"Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.018em;color:var(--fg)}
+.lyr p{margin:0}
+.lyr .o1{font-size:20px;line-height:1.35;color:var(--fg4);opacity:.6;margin-bottom:4px}
+.lyr .o2{font-size:20px;line-height:1.35;color:var(--fg3);margin-bottom:10px}
+.lyr .cur{color:var(--fg);transition:color .6s ease .2s}
+.stage-bot.bot{left:22px;top:150px;transform:scale(.82);transform-origin:0 0}
+.blk{-webkit-box-decoration-break:clone;box-decoration-break:clone;--p:1;border-radius:.36em;padding:0 .16em;margin:0 .04em;color:#fffaf4;
+  transition:--p .7s cubic-bezier(.3,.75,.2,1) calc(var(--d,0) * .32s);--gh:100%;--gap:0em;
+  background:
+    radial-gradient(closest-side,var(--g) 94%,transparent) left calc(100% * var(--p)) top 0 / .72em var(--gh) no-repeat,
+    linear-gradient(var(--g),var(--g)) left .36em top 0 / calc((100% - .72em) * var(--p)) var(--gh) no-repeat,
+    radial-gradient(closest-side,var(--g) 94%,transparent) left 0 top 0 / .72em var(--gh) no-repeat}
+.lyr.catching .blk{--p:0;transition:none}
+/* uncaught words step back once something is caught */
+.lyr .cur{color:var(--dim,var(--fg))}
+/* A · Aydınlık zemin: a lighter ground, white words, the rest steps back */
+.hl-a{--dim:var(--fg3)}
+.hl-a .blk{--g:color-mix(in oklab,color-mix(in oklab,var(--c) 72%,var(--fg)) 40%,var(--sbg));text-shadow:0 1px 2px rgba(20,10,24,.35)}
+/* B · Zemin ve uzak çubuk: ground above, a quiet thin bar below with a clear gap */
+.hl-b{--dim:var(--fg3)}
+.hl-b .blk{--g:color-mix(in oklab,color-mix(in oklab,var(--c) 72%,var(--fg)) 32%,var(--sbg));padding-bottom:.3em;--gh:calc(100% - .3em);text-shadow:0 1px 2px rgba(20,10,24,.3);
+  background:
+    radial-gradient(closest-side,var(--g) 94%,transparent) left calc(100% * var(--p)) top 0 / .72em var(--gh) no-repeat,
+    linear-gradient(var(--g),var(--g)) left .36em top 0 / calc((100% - .72em) * var(--p)) var(--gh) no-repeat,
+    radial-gradient(closest-side,var(--g) 94%,transparent) left 0 top 0 / .72em var(--gh) no-repeat,
+    linear-gradient(color-mix(in oklab,var(--c) 70%,transparent),color-mix(in oklab,var(--c) 70%,transparent)) left .3em bottom .1em / calc((100% - .6em) * var(--p)) .075em no-repeat}
+/* C · Odak: the words around fall back strongly; the caught words stand on a faint ground */
+.hl-c{--dim:var(--fg4)}
+.hl-c .blk{--g:color-mix(in oklab,var(--c) 20%,var(--sbg))}
+/* D · İç ışık: the ground is lit from within behind the words; never past its edge */
+.hl-d{--dim:var(--fg3)}
+.hl-d .blk{--g:color-mix(in oklab,var(--c) 28%,var(--sbg));text-shadow:0 1px 2px rgba(20,10,24,.35);
+  background:
+    radial-gradient(70% 90% at 50% 55%,color-mix(in oklab,color-mix(in oklab,var(--c) 60%,var(--fg)) calc(34% * var(--p)),transparent),transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(closest-side,var(--g) 94%,transparent) left calc(100% * var(--p)) top 0 / .72em 100% no-repeat,
+    linear-gradient(var(--g),var(--g)) left .36em top 0 / calc((100% - .72em) * var(--p)) 100% no-repeat,
+    radial-gradient(closest-side,var(--g) 94%,transparent) left 0 top 0 / .72em 100% no-repeat}
+/* E · Uzak çubuk: no ground; the words are white, the rest falls back, a soft bar far below */
+.hl-e{--dim:var(--fg3)}
+.hl-e .blk{padding-bottom:.3em;border-radius:.1em;
+  background:
+    radial-gradient(closest-side,color-mix(in oklab,var(--c) 70%,transparent) 90%,transparent) left calc(100% * var(--p)) bottom .08em / .1em .1em no-repeat,
+    linear-gradient(color-mix(in oklab,var(--c) 70%,transparent),color-mix(in oklab,var(--c) 70%,transparent)) left .2em bottom .08em / calc((100% - .4em) * var(--p)) .1em no-repeat,
+    radial-gradient(closest-side,color-mix(in oklab,var(--c) 70%,transparent) 90%,transparent) left .15em bottom .08em / .1em .1em no-repeat}
+
+/* piles */
+.pile{position:relative;width:52px;height:40px;flex:none;align-self:center}
+.pile>span{position:absolute;display:block}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mk-hi2" cx=".36" cy=".22" r=".55"><stop offset="0" stop-color="#fffaf2" stop-opacity=".34"/><stop offset=".6" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"/><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"/><stop offset="1" stop-color="#3a1a36" stop-opacity=".35"/></linearGradient>
+  <linearGradient id="mk-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".48" stop-color="#08040e" stop-opacity="0"/><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"/><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"/></linearGradient>
+</defs></svg>
+
+<div class="bar">
+  <h2>Offload · Malzeme 3 · üç parça, dar ve derin</h2>
+</div>
+
+<main>
+  <div class="question"><b>Tek soru</b>Üstteki ekranda gün çizgisine dokun (istersen panelde "Yavaş ×4"): çizgi dikey bir gün çizelgesine dönerken her şeyi gözünle takip edebiliyor musun, yoksa bir an bir şeyi kaybediyor musun? Sorma sebebim: üç geçişten hangisinin "aynı şey, sadece döndü" hissini verdiğine senin gözün karar verecek.</div>
+  <p class="lead">Sabit: Erik ve kayısı · Takvim yaprağı · Yıldız ailesi (Rafine) · Biçim = alan, adı yanında · Tik boncuğu. Arka plan düz ve durgun. Bir seçeneğe tıkla, üstteki ekrana uygulanır. ★ benim seçimim.</p>
+  <section class="combo">
+    <div><p class="cap">birleşik · ana ekran · gün çizgisine dokun</p><div id="c-home"></div></div>
+    <div><p class="cap">birleşik · sahne kesiti</p><div id="c-stage"></div></div>
+    <aside class="panel" id="panel"></aside>
+  </section>
+  <div id="axes"></div>
+  <details class="notes"><summary>Notlar (kalanlar)</summary>
+    <p>Dolu günde çizgi önce ilk şeylerin adını, sonra yalnızca saatlerini gösterir; adlar dikey hâlde açılır. "Şimdi" kelimesini kaldırdım: parlayan boncuk zaten şimdi; dikey hâlde "14:20 Şimdi" olarak yazıyla görünüyor. "2 sa boş" yalnızca ilk boşluk bir buçuk saatten uzunsa çıkar; kısa boşlukta yazı yok, çizgi yeter.</p>
+    <p>Yığın kümelerinde üç işaret gösteriyorum; yedi şeylik grupta da üç, sayıyı grubun adı söylüyor ("· 7"). Biçim = alan olduğu için tek alanlı bir grup (ör. Ev) aynı biçimden üç tane gösterir; çeşitlilik ancak karışık gruplarda görünür.</p>
+    <p>Açılan hiçbir şeyde ok yok: gün çizgisinde de, grup satırlarında da oku kaldırdım. İskelette de kaldırılmalı.</p>
+  </details>
+</main>
+
+<script>
+(function(){
+'use strict';
+const PAL = {top:'#5c3651', mid:'#2b1e2c', deep:'#0f0a11', ink:'#1b151d', surface:'#2e2531', fg:'#f7eee4', fg2:'#ddd0d4', fg3:'#ad9fae', fg4:'#857889', on:'#2d2030',
+  c:{lilac:'#c8acef', apricot:'#f4b08e', butter:'#efd28d', sky:'#a9c4ec', rose:'#eba2ad', sand:'#e3c8a3'}};
+const SLOTS = ['lilac','apricot','butter','sky','rose','sand'];
+function hex(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
+function toHex(a){return '#'+a.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');}
+function mixHex(a,b,t){const A=hex(a),B=hex(b);return toHex(A.map((x,i)=>x+(B[i]-x)*t));}
+
+const f2 = n => Math.round(n * 100) / 100;
+const circ = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}a${r} ${r} 0 1 0 ${f2(2 * r)} 0a${r} ${r} 0 1 0 ${f2(-2 * r)} 0Z`;
+function roundPoly(pts, rs) {
+  let d = '';
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+    const r = Array.isArray(rs) ? rs[i % rs.length] : rs;
+    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+    const p1 = [p[0] + (a[0] - p[0]) * ra / la, p[1] + (a[1] - p[1]) * ra / la];
+    const p2 = [p[0] + (b[0] - p[0]) * rb / lb, p[1] + (b[1] - p[1]) * rb / lb];
+    d += (i ? 'L' : 'M') + f2(p1[0]) + ' ' + f2(p1[1]) + 'Q' + f2(p[0]) + ' ' + f2(p[1]) + ' ' + f2(p2[0]) + ' ' + f2(p2[1]);
+  }
+  return d + 'Z';
+}
+function star(cx, cy, R, r, n) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  return roundPoly(pts, [2.3, 1.2]);
+}
+function blob(cx, cy, R, harm) {
+  const N = 40, pts = [];
+  for (let i = 0; i < N; i++) {
+    const t = i / N * Math.PI * 2; let r = 1;
+    for (const [k, a, p] of harm) r += a * Math.cos(k * (t - p));
+    pts.push([cx + Math.cos(t) * R * r, cy + Math.sin(t) * R * r]);
+  }
+  let d = 'M' + f2(pts[0][0]) + ' ' + f2(pts[0][1]);
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i + N - 1) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+    d += 'C' + f2(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f2(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f2(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f2(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f2(p2[0]) + ' ' + f2(p2[1]);
+  }
+  return d + 'Z';
+}
+function crescent() {
+  const A = [11.2, 12.6, 9.6], B = [16.2, 8.4, 7.9];
+  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
+  const a = (A[2] * A[2] - B[2] * B[2] + d * d) / (2 * d), h = Math.sqrt(A[2] * A[2] - a * a);
+  const mx = A[0] + a * dx / d, my = A[1] + a * dy / d;
+  const P1 = [mx + h * dy / d, my - h * dx / d], P2 = [mx - h * dy / d, my + h * dx / d];
+  return `M${f2(P1[0])} ${f2(P1[1])}A${A[2]} ${A[2]} 0 1 0 ${f2(P2[0])} ${f2(P2[1])}A${B[2]} ${B[2]} 0 0 1 ${f2(P1[0])} ${f2(P1[1])}Z`;
+}
+const SHAPE_B = {
+  lilac: star(12, 12.8, 11.2, 5.4, 5),
+  sky: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z',
+  butter: crescent(),
+  rose: [0, 1, 2, 3, 4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return circ(12 + Math.cos(a) * 5.4, 12.4 + Math.sin(a) * 5.4, 4.8); }).join('') + circ(12, 12.4, 4.4),
+  apricot: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z',
+  sand: circ(7.6, 14.6, 4.6) + circ(12.4, 10.8, 5.9) + circ(17.1, 14.1, 4.5) + circ(10.6, 16.4, 4.2) + circ(14.8, 16.5, 4.1)
+};
+const SHAPE_A = {
+  lilac: blob(12, 12.2, 9.6, [[2, .1, .5], [3, .04, 1]]),
+  apricot: blob(12, 12.8, 9.8, [[3, .1, -Math.PI / 2], [2, .02, 0]]),
+  butter: blob(12, 12, 9.4, [[2, .17, .25], [3, .05, 2]]),
+  sky: blob(12, 12, 9.7, [[4, .075, Math.PI / 4]]),
+  rose: blob(12, 12.2, 9.5, [[1, .06, 1.6], [2, .09, 1.2], [5, .03, 0]]),
+  sand: blob(12, 12, 9.6, [[2, .12, 2.2], [3, .05, .4], [1, .04, 0]])
+};
+const TILE = roundPoly([[3, 3], [21, 3], [21, 21], [3, 21]], 6.4);
+const COIN = circ(12, 12, 10.4);
+const GLYPH = {
+  book: 'M6.8 8.1c1.9-.6 3.7-.4 5.2.8v8.4c-1.5-1.1-3.3-1.3-5.2-.7zM17.2 8.1c-1.9-.6-3.7-.4-5.2.8v8.4c1.5-1.1 3.3-1.3 5.2-.7z',
+  pen: 'M7.6 16.6l1.1-3.6 6.4-6.4a1.75 1.75 0 0 1 2.5 2.5l-6.4 6.4z',
+  form: 'M8.6 6.6h4.9l2.9 2.9v7.6a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1V7.6a1 1 0 0 1 1-1zM10 12.2h4.2M10 14.8h3',
+  mail: 'M6.6 8.4h10.8v7.8H6.6zM6.9 8.8l5.1 3.9 5.1-3.9',
+  home: 'M6.8 11.6l5.2-4.4 5.2 4.4v5.8H6.8zM10.6 17.4v-3.1h2.8v3.1',
+  bag: 'M7.4 10.1h9.2l-.9 7.2H8.3zM9.7 10.1a2.3 2.3 0 0 1 4.6 0'
+};
+const SLOT_GLYPH = {lilac:'book', apricot:'pen', butter:'form', sky:'mail', rose:'home', sand:'bag'};
+const SIGN = {
+  lilac: {d: star(12, 12.4, 5.2, 2.5, 5), fill: true},
+  apricot: {d: 'M6.6 12.6c1.8-2.2 3.6-2.2 5.4 0s3.6 2.2 5.4 0', fill: false},
+  butter: {d: circ(12, 12, 3.7), fill: false},
+  sky: {d: circ(9.2, 12, 1.9) + circ(14.8, 12, 1.9), fill: true},
+  rose: {d: roundPoly([[12, 7.6], [16.4, 15.4], [7.6, 15.4]], 1.4), fill: true},
+  sand: {d: 'M7.8 10.4h8.4M7.8 13.8h8.4', fill: false}
+};
+
+
+const SHAPE = SHAPE_B;
+const AREA = {okul:{n:'Okul',slot:'lilac',g:'book'}, resmi:{n:'Resmi işler',slot:'butter',g:'form'}, ev:{n:'Ev',slot:'rose',g:'home'}, is:{n:'İş',slot:'sky',g:'mail'}, kendim:{n:'Kendim',slot:'sand',g:'bag'}, sosyal:{n:'Sosyal',slot:'apricot',g:'pen'}};
+const TILE_SHAPE = {}; SLOTS.forEach((s, i) => TILE_SHAPE[s] = blob(12, 12, 10.3, [[4, .07, Math.PI / 4 + i * .08], [2, .035, i * 1.1], [3, .02, i]]));
+const GLYPH_OF = {lilac:'book', apricot:'pen', butter:'form', sky:'mail', rose:'home', sand:'bag'};
+let UID = 0;
+const engrave = (d, w) => `<path d="${d}" fill="none" stroke="rgba(255,250,240,.45)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .7)"/><path d="${d}" fill="none" stroke="rgba(52,26,44,.6)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const CHECK_D = 'M8.1 12.5l2.7 2.7 5.1-5.6';
+// fam: a Yıldız (round 1), b refined, c flat clay, t = large organic tiles with an engraved sign
+function mark(fam, slot, state, px, share) {
+  const c = `var(--c-${slot})`, tile = fam === 't';
+  const d = tile ? TILE_SHAPE[slot] : SHAPE[slot];
+  px = px || 24;
+  let sc = 1; if (fam === 'b') sc = 1.06;
+  const raisedA = `<path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-lo)"/><path d="${d}" fill="url(#mk-hi)"/>`;
+  const raisedB = raisedA + `<path d="${d}" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/>`;
+  const raisedC = `<path d="${d}" fill="none" style="stroke:color-mix(in oklab,${c} 55%,var(--ink))" stroke-width="2.2" stroke-linejoin="round"/><path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-hi2)"/>`;
+  const raised = fam === 'c' ? raisedC : fam === 'b' ? raisedB : raisedA;
+  const glyph = tile ? engrave(GLYPH[GLYPH_OF[slot]], 2) : '';
+  const pressed = `<path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--ink))"/><path d="${d}" fill="url(#mk-press)"/>`;
+  const lightCheck = `<path d="${CHECK_D}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/>`;
+  let body, cls = 'mk-r';
+  if (state === 'open') body = raised + glyph;
+  else if (state === 'done') { body = pressed + lightCheck; cls = ''; }
+  else if (state === 'undated') { body = `<path d="${d}" fill="none" stroke-width="3.4" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 52%,var(--fg3))"/><path d="${d}" style="fill:color-mix(in oklab,var(--surface) 55%,var(--ink))"/><path d="${d}" fill="url(#mk-press)" opacity=".7"/>`; cls = ''; }
+  else if (state === 'dropped') { body = '<rect x="6" y="11.2" width="12" height="3.4" rx="1.7" style="fill:rgba(8,4,14,.55)"/><rect x="6.5" y="14.4" width="11" height="1" rx=".5" style="fill:rgba(255,240,228,.09)"/>'; cls = ''; }
+  else { // today's share closed: the thing lives on, today's piece is settled
+    share = share || 'b';
+    if (share === 'a') body = raised + engrave(CHECK_D, 2.1);
+    else if (share === 'b') body = `<g transform="translate(12 12) scale(.88) translate(-12 -12) translate(-1 -1)">${raised}</g><circle cx="18.6" cy="18.4" r="5" fill="#f4ead9" stroke="rgba(8,4,14,.35)" stroke-width=".6"/><circle cx="18.6" cy="18.4" r="5" fill="url(#mk-hi)"/><path d="M16.4 18.5l1.5 1.5 2.9-3.1" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--on)"/>`;
+    else if (share === 'c') body = raised + engrave('M10.3 8.4l3.7 3.6-3.7 3.6', 2.2);
+    else { body = `<path d="${d}" style="fill:color-mix(in oklab,${c} 82%,var(--ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK_D}" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="stroke:#fffaf2"/>`; cls = 'mk-f'; }
+  }
+  if (fam === 'c' && cls === 'mk-r') cls = 'mk-f';
+  const s = Math.round(px * sc);
+  return `<svg class="mk ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+
+
+const FAM = 'b', SHARE = 'b';
+const M = (slot, state, px) => mark(FAM, slot, state, px, SHARE);
+const meta = (ar, rest) => `<span class="ar" style="color:color-mix(in oklab,var(--c-${AREA[ar].slot}) 75%,var(--fg))">${AREA[ar].n}</span>${rest ? ' · ' + rest : ''}`;
+
+/* ====== piles: a loose cluster with hierarchy, front / up-right / back-left ====== */
+const PILES = {
+  // [x, y, size, rotation, brightness, shadow] for front, up-right, back-left (drawn back to front)
+  a: [[12, 13, 21, 0, 1, 1], [26, 2, 18, 9, .9, .7], [2, 4, 17, -8, .78, .5]],
+  b: [[12, 15, 22, -5, 1, 1], [30, 1, 19, 13, .92, .75], [-2, 2, 18, -15, .82, .55]],
+  c: [[11, 14, 20, 0, 1, 1], [27, 3, 17, 6, .94, .8], [3, 2, 16, -6, .86, .65]],
+  d: [[14, 13, 23, 0, 1, 1], [29, 1, 18, 10, .74, .45], [-1, 3, 17, -10, .6, .3]]
+};
+function pileHTML(kind, slots) {
+  const P = PILES[kind], n = Math.min(3, slots.length);
+  const order = n === 2 ? [1, 0] : [2, 1, 0];
+  return `<span class="pile">${order.map(i => { const [x, y, sz, r, br, sh] = P[i];
+    return `<span style="left:${x}px;top:${y}px;transform:rotate(${r}deg);filter:brightness(${br}) saturate(${.75 + .25 * br}) drop-shadow(0 ${1.5 * sh}px ${2.5 * sh}px rgba(8,4,14,${.5 * sh}))">${mark(FAM, slots[i], 'open', sz).replace('mk mk-r', 'mk')}</span>`; }).join('')}</span>`;
+}
+const GROUPS = {
+  2: {n:'Yarın · 2', sub:'Kitap iadesi, Staj maili', slots:['lilac', 'sky']},
+  3: {n:'Hafta sonu · 3', sub:'Duş, Kitap iadesi, Kargo', slots:['rose', 'lilac', 'sand']},
+  7: {n:'Bekleyenler · 7', sub:'Staj maili, Burs evrakı, Lamba, Kargo…', slots:['sky', 'butter', 'rose']}
+};
+const stackRow = (pile, g) => `<div class="slab row stack" style="--c:var(--c-${GROUPS[g].slots[0]})">${pileHTML(pile, GROUPS[g].slots)}<div class="tx"><div class="tt">${GROUPS[g].n}</div><div class="mt">${GROUPS[g].sub}</div></div></div>`;
+
+/* ====== the day: data ====== */
+const DAYDATA = {
+  light: {items:[
+    {h:17, dur:1, time:'17:00', name:'Grup toplantısı', det:'Kütüphane · 1 saat', slot:'sand'},
+    {h:19, dur:2, time:'19:00', name:'Coffs', det:'Ece ile · 2 saat', slot:'rose'}], end:{h:21, time:'21:00', name:'Sonrası boş'}},
+  full: {items:[
+    {h:15, dur:.5, time:'15:00', name:'Lab teslimi', det:'B blok · 30 dk', slot:'lilac'},
+    {h:16, dur:.5, time:'16:00', name:'Danışman', det:'Zoom · 30 dk', slot:'lilac'},
+    {h:17, dur:1, time:'17:00', name:'Grup toplantısı', det:'Kütüphane · 1 saat', slot:'sand'},
+    {h:19, dur:2, time:'19:00', name:'Coffs', det:'Ece ile · 2 saat', slot:'rose'},
+    {h:21.5, dur:.25, time:'21:30', name:'Annemi ara', det:'15 dk', slot:'apricot'}], end:{h:22, time:'22:00', name:'Sonrası boş'}}
+};
+const NOW = 14 + 20 / 60;
+const fmtGap = g => Math.floor(g + 1e-6) + ' sa boş';
+const SEGCOL = ['apricot', 'sand', 'rose', 'lilac'];
+
+/* easing */
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+function springEase(x) { if (x <= 0) return 0; if (x >= 1) return 1; const v = 1 - Math.exp(-5.5 * x) * Math.cos(8.6 * x); return v + (1 - v) * Math.pow(x, 6); }
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* builds the day: every element exists once and has a place in both forms */
+function mountDay(host, cfg, getT) {
+  const D = DAYDATA[cfg.dayload];
+  host.innerHTML = '';
+  const els = [];
+  const add = (cls, html, style) => { const e = document.createElement('div'); e.className = cls; if (html != null) e.innerHTML = html; if (style) e.setAttribute('style', style); host.append(e); els.push(e); return e; };
+  const W = host.clientWidth || 354, Y = 22, ROW = 38;
+  const nowB = add('nowb');
+  const nowL = add('tx-el', '<em>14:20</em>');
+  const nowN = add('tx-el nm', 'Şimdi');
+  const items = D.items.map((it, i) => ({it, dot: add('dot', null, `--c:var(--c-${it.slot})`), time: add('tx-el', `<em>${it.time}</em>`), name: add('tx-el nm', it.name), det: add('tx-el dt', it.det)}));
+  const endM = add('moon');
+  const endT = add('tx-el', `<em style="color:var(--fg2)">${D.end.time}</em>`);
+  const endN = add('tx-el dt', D.end.name);
+  // segments: now→1, 1→2, ..., last→end; a free stretch of an hour or more is named
+  const segs = [];
+  for (let i = 0; i <= D.items.length; i++) {
+    const a = i === 0 ? NOW : D.items[i - 1].h + D.items[i - 1].dur, b = i < D.items.length ? D.items[i].h : D.end.h;
+    const col = SEGCOL[Math.min(SEGCOL.length - 1, Math.floor(i * SEGCOL.length / (D.items.length + 1)))], col2 = SEGCOL[Math.min(SEGCOL.length - 1, Math.floor((i + 1) * SEGCOL.length / (D.items.length + 1)))];
+    const seg = add('seg', null, `background:linear-gradient(90deg,color-mix(in oklab,var(--c-${col}) 72%,var(--surface)),color-mix(in oklab,var(--c-${col2}) 55%,var(--surface)))`);
+    const gap = b - a;
+    const lab = gap >= 1 ? add('tx-el fr', fmtGap(gap)) : null;
+    segs.push({seg, lab, gap});
+  }
+  const w = e => e.offsetWidth;
+  // ---- horizontal form: the sentence on the line ----
+  const H = new Map();
+  const tok = add('tx-el', '');
+  const SEGMIN = 16;
+  // vis: how many things sit on the line; shown: how many of those carry their name; the rest fold into "+k"
+  const tryLayout = (vis, namesShown, firstLabel) => {
+    let fixed = 11 + 10 + 8;
+    items.slice(0, vis).forEach((o, i) => { fixed += 5 + 4 + w(o.time) + (i < namesShown ? 4 + w(o.name) : 0) + 8; });
+    if (vis < items.length) { tok.innerHTML = '<em style="color:var(--fg2)">+' + (items.length - vis) + '</em>'; fixed += w(tok) + 8; }
+    if (firstLabel && segs[0].lab) fixed += w(segs[0].lab) + 8;
+    const n = vis + 1, avail = W - fixed;
+    return {ok: avail >= n * SEGMIN, avail, n};
+  };
+  let best = null;
+  for (const fl of (segs[0].gap >= 1.5 ? [true, false] : [false]))
+    for (let vis = items.length; vis >= 1; vis--) for (let sh = vis; sh >= 0; sh--) {
+      if (!tryLayout(vis, sh, fl).ok) continue;
+      const score = sh * 2 + vis + (fl ? 1 : 0);
+      if (!best || score > best.score) best = {vis, sh, fl, score};
+    }
+  if (!best) best = {vis: 1, sh: 0, fl: false};
+  const {vis, sh: shown, fl: firstLabel} = best;
+  const L = tryLayout(vis, shown, firstLabel);
+  if (vis === items.length) tok.innerHTML = '<em style="color:var(--fg2)">+0</em>';
+  const gaps = segs.slice(0, vis + 1).map(q => q.gap), tg = gaps.reduce((a, b) => a + b, 0);
+  const lens = gaps.map(g => Math.max(SEGMIN, L.avail * g / tg));
+  const scale = Math.min(1, L.avail / lens.reduce((a, b) => a + b, 0));
+  let x = 0;
+  H.set(nowB, {x: 5.5, y: Y, s: 1}); x = 11;
+  if (firstLabel && segs[0].lab) { H.set(segs[0].lab, {x: x + 5, y: Y - 9, clip: 0}); x += w(segs[0].lab) + 8; }
+  let foldX = 0;
+  segs.forEach((q, i) => {
+    if (i > vis) { H.set(q.seg, {x: foldX, y: Y, len: 0, a: 0}); if (q.lab) H.set(q.lab, {x: foldX, y: Y - 9, clip: 1}); return; }
+    if (q.lab && !(i === 0 && firstLabel)) H.set(q.lab, {x: x + 4, y: Y - 9, clip: 1});
+    const len = lens[i] * scale;
+    H.set(q.seg, {x: x + 4, y: Y, len: Math.max(6, len - 8), a: 0});
+    x += len;
+    if (i < vis) {
+      const o = items[i];
+      H.set(o.dot, {x: x + 2.5, y: Y, s: 5});
+      x += 5 + 4;
+      H.set(o.time, {x, y: Y - 9}); x += w(o.time);
+      if (i < shown) { H.set(o.name, {x: x + 4, y: Y - 9, clip: 0}); x += 4 + w(o.name); }
+      else H.set(o.name, {x: x, y: Y - 9, clip: 1});
+      H.set(o.det, {x: x, y: Y - 9, clip: 1});
+      x += 4;
+    } else if (vis < items.length) {
+      // the folded rest: "+k", and everything it holds waits inside it
+      H.set(tok, {x: x + 4, y: Y - 9, clip: 0}); foldX = x + 4; x += w(tok) + 8;
+      for (let k = vis; k < items.length; k++) { const o = items[k]; H.set(o.dot, {x: foldX + 4, y: Y, s: 0}); [o.time, o.name, o.det].forEach(e => H.set(e, {x: foldX, y: Y - 9, clip: 1})); }
+    }
+  });
+  if (vis === items.length) H.set(tok, {x: x, y: Y - 9, clip: 1});
+  H.set(endM, {x: Math.min(W - 5, x + 9), y: Y, s: 1});
+  H.set(endT, {x: Math.min(W - 5, x + 9), y: Y - 9, clip: 1});
+  H.set(endN, {x: Math.min(W - 5, x + 9), y: Y - 9, clip: 1});
+  H.set(nowL, {x: 5.5, y: Y - 9, clip: 1}); H.set(nowN, {x: 5.5, y: Y - 9, clip: 1});
+  // ---- vertical form: the day's schedule; the rail at x 5.5, times at 24, names at 72 ----
+  const V = new Map(), rowY = [];
+  let y = Y;
+  const NX = 72;
+  V.set(nowB, {x: 5.5, y, s: 1}); V.set(nowL, {x: 24, y: y - 9, clip: 0}); V.set(nowN, {x: NX, y: y - 9, clip: 0}); rowY.push(y);
+  segs.forEach((q, i) => {
+    const y0 = y;
+    let next = y + ROW;
+    if (q.lab) { V.set(q.lab, {x: NX, y: y + ROW / 2 + 1, clip: 0}); next += 20; }
+    V.set(q.seg, {x: 5.5, y: y0 + 9, len: next - y0 - 18, a: 90});
+    y = next; rowY.push(y);
+    if (i < items.length) {
+      const o = items[i];
+      V.set(o.dot, {x: 5.5, y, s: 11}); V.set(o.time, {x: 24, y: y - 9});
+      V.set(o.name, {x: NX, y: y - 9, clip: 0}); V.set(o.det, {x: NX + w(o.name) + 8, y: y - 9, clip: 0});
+    }
+  });
+  { const fh = Math.min(vis, items.length - 1); const tv = V.get(items[fh].time); V.set(tok, {x: tv.x, y: tv.y, clip: 1}); }
+  V.set(endM, {x: 5.5, y, s: 1}); V.set(endT, {x: 24, y: y - 9, clip: 0}); V.set(endN, {x: NX, y: y - 9, clip: 0});
+  const HV = y + 20;
+  // order along the day: which elements hang off first
+  const rank = new Map();
+  rank.set(nowB, 0); rank.set(nowL, 0); rank.set(nowN, 0);
+  segs.forEach((q, i) => { rank.set(q.seg, i + .5); if (q.lab) rank.set(q.lab, i + .5); });
+  items.forEach((o, i) => [o.dot, o.time, o.name, o.det].forEach(e => rank.set(e, i + 1)));
+  [endM, endT, endN].forEach(e => rank.set(e, items.length + 1));
+  rank.set(tok, vis + 1);
+  const R = items.length + 1;
+  const bead = {x: 5.5, y: Y};
+  // each row moves as one: its bead is the anchor, its words keep their place beside it
+  const parent = new Map();
+  [nowL, nowN].forEach(e => parent.set(e, nowB));
+  items.forEach(o => [o.time, o.name, o.det].forEach(e => parent.set(e, o.dot)));
+  [endT, endN].forEach(e => parent.set(e, endM));
+  segs.forEach((q, i) => { const an = i === 0 ? nowB : items[i - 1].dot; parent.set(q.seg, an); if (q.lab) parent.set(q.lab, an); });
+  const anchorPos = new Map();
+  function move(e, a, b, te, design) {
+    let px, py;
+    if (design === 'a') {
+      const k = ease(te);
+      const pa = [a.x - bead.x, a.y - bead.y], pb = [b.x - bead.x, b.y - bead.y];
+      const ra = Math.hypot(pa[0], pa[1]), rb = Math.hypot(pb[0], pb[1]);
+      const ta = Math.atan2(pa[1], pa[0]), tb = Math.atan2(pb[1], pb[0]);
+      const rr = lerp(ra, rb, k), th = lerp(ta, tb, k);
+      px = bead.x + rr * Math.cos(th); py = bead.y + rr * Math.sin(th);
+    } else if (design === 'b') {
+      px = lerp(a.x, b.x, ease(clamp((te - .3) / .7))); py = lerp(a.y, b.y, easeOut(clamp(te * 1.5)));
+    } else { px = lerp(a.x, b.x, ease(te)); py = lerp(a.y, b.y, springEase(te)); }
+    return [px, py];
+  }
+  function place(t) {
+    const design = cfg.dayT;
+    let maxY = 22;
+    const ordered = els.filter(e => !parent.has(e)).concat(els.filter(e => parent.has(e)));
+    for (const e of ordered) {
+      const a = H.get(e), b = V.get(e); if (!a || !b) continue;
+      const r = rank.get(e) || 0, st = design === 'b' ? .05 : .09;
+      const te = clamp((t - r / R * st * R * .5) / (1 - st * R * .5));
+      let px, py, ang = 0, len, sc;
+      const par = parent.get(e);
+      if (!par) { [px, py] = move(e, a, b, te, design); anchorPos.set(e, [px, py]); }
+      else {
+        const pa = H.get(par), pb = V.get(par), ap = anchorPos.get(par), k = ease(te);
+        px = ap[0] + lerp(a.x - pa.x, b.x - pb.x, k); py = ap[1] + lerp(a.y - pa.y, b.y - pb.y, k);
+      }
+      const ka = design === 'c' ? springEase(clamp(te * 1.1)) : design === 'b' ? ease(clamp((te - .1) / .6)) : ease(te);
+      ang = lerp(a.a || 0, b.a || 0, ka);
+      let tr = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)`;
+      if (a.len != null) { len = lerp(a.len, b.len, ease(te)); e.style.width = len.toFixed(2) + 'px'; tr += ` rotate(${ang.toFixed(2)}deg)`; }
+      if (a.s != null) { sc = lerp(a.s, b.s, ease(te)); if (e.classList.contains('dot')) { e.style.width = e.style.height = sc + 'px'; e.style.margin = (-sc / 2) + 'px 0 0 ' + (-sc / 2) + 'px'; } }
+      if (a.clip != null || b.clip != null) { const ac = a.clip != null ? a.clip : 0, bc = b.clip != null ? b.clip : 0; const c = lerp(ac, bc, ease(clamp((te - (ac > bc ? .25 : 0)) / .75))); e.style.clipPath = `inset(0 ${(c * 100).toFixed(1)}% 0 0)`; }
+      e.style.transform = tr;
+      const bottom = py + (a.len != null ? (len || 0) * Math.sin(ang * Math.PI / 180) : 0) + (e.classList.contains('tx-el') ? 18 : 6);
+      if (bottom > maxY) maxY = bottom;
+    }
+    host.style.height = Math.max(44, Math.min(HV, maxY + 10)) + 'px';
+  }
+  place(getT());
+  return {place};
+}
+
+/* ====== the home ====== */
+function homeHTML(cfg) {
+  return `
+  <header class="hd"><div class="hd-date">Çarşamba, 25 Kasım</div><h1>Bugün beş şey sende.</h1><p>Yedi şey daha bende.</p></header>
+  <div class="below">
+  <div class="dayc" data-day role="button" aria-label="Günün çizgisi"></div>
+  <div class="list">
+    <section class="slab work" style="--c:var(--c-lilac)">
+      <div class="work-hd"><span class="work-t">Dönem projesi</span><span class="dl-b"><span class="hr">17:00</span><span class="leaf"><b>CUM</b><span>27</span></span></span></div>
+      <div class="band"><i class="d"></i><i class="t"></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><span class="mkh">${M('lilac', 'open', 25)}</span><div class="tx"><div class="tt">Literatür özeti</div><div class="mt">${meta('okul', 'Dönem projesi · bugün 3 saat')}</div></div></div>
+    </section>
+    <div class="slab row" style="--c:var(--c-butter)"><span class="mkh">${M('butter', 'open')}</span><div class="tx"><div class="tt">Burs formu</div><div class="mt">${meta('resmi', 'Pazar\'a kadar · 4 gün var')}</div></div><span class="rt dl-b"><span class="leaf"><b>PAZ</b><span>29</span></span></span></div>
+    ${stackRow(cfg.pile, 3)}
+    <div class="slab row quiet" style="--c:var(--c-sky)"><span class="mkh">${M('sky', 'undated', 22)}</span><div class="tx"><div class="tt">Staj maili</div><div class="mt">${meta('is', 'tarihi yok, bende duruyor')}</div></div></div>
+  </div></div>`;
+}
+const pilesHTML = cfg => `<div style="position:absolute;left:16px;right:16px;top:20px;display:flex;flex-direction:column;gap:10px">${[2, 3, 7].map(g => stackRow(cfg.pile, g)).join('')}</div>`;
+function stageHTML(cfg, desc) {
+  if (desc) return `<div class="lyr hl-${cfg.hl}" style="top:40px"><p class="cur"><span class="blk" style="--c:var(--c-butter);--d:0">yoğurt, çay ve peynir</span> alayım, <span class="blk" style="--c:var(--c-sky);--d:1">gözlüğü şıp diye</span> bulayım, <span class="blk" style="--c:var(--c-rose);--d:2">ağabeyimi ara</span></p></div>`;
+  return `<div class="lyr hl-${cfg.hl}">
+    <p class="o1">bugün kafam çok dolu aslında,</p>
+    <p class="o2">tamam, şunları bir yere koy:</p>
+    <p class="cur"><span class="blk" style="--c:var(--c-rose);--d:0">annemi yarın sabah arayayım</span> <span class="blk" style="--c:var(--c-lilac);--d:1">cuma günkü sunumun slaytlarını</span> <span class="blk" style="--c:var(--c-butter);--d:2">perşembeye kadar</span> bitireyim</p>
+  </div>`;
+}
+const BOT = '<div class="bot"><i class="b-shadow"></i><i class="b-bob"><i class="b-clay"></i><i class="b-face"><i class="b-blush l"></i><i class="b-blush r"></i><i class="b-eye l"></i><i class="b-eye r"></i></i></i></div>';
+const CHROME = '<div class="st"><span>14:20</span><span class="st-r"><i></i><i></i><i></i></span></div><div class="isl"></div>';
+function palVars() {
+  const p = PAL, v = {'--sbg': mixHex(p.top, p.mid, .62), '--ink': p.ink, '--surface': p.surface, '--fg': p.fg, '--fg2': p.fg2, '--fg3': p.fg3, '--fg4': p.fg4, '--on': p.on,
+    '--bot': p.c.apricot, '--bot-hi': mixHex(p.c.apricot, '#fff4e8', .35), '--bot-lo': mixHex(p.c.apricot, '#8a4a3a', .3)};
+  for (const k of SLOTS) v['--c-' + k] = p.c[k];
+  return v;
+}
+let GRAIN = null;
+function grainTile() {
+  if (GRAIN) return GRAIN;
+  const N = 192, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), img = g.createImageData(N, N);
+  for (let i = 0; i < img.data.length; i += 4) { const up = Math.random() < .5, a = Math.random() * 16; img.data[i] = img.data[i + 1] = img.data[i + 2] = up ? 255 : 0; img.data[i + 3] = a; }
+  g.putImageData(img, 0, 0); return (GRAIN = cv);
+}
+function drawBg(cv, crop, s) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), k = s * dpr, P = PAL, H = 844, HB = Math.max(H, crop.y + crop.h);
+  cv.width = Math.round(crop.w * k); cv.height = Math.round(crop.h * k);
+  cv.style.left = crop.x + 'px'; cv.style.top = crop.y + 'px'; cv.style.width = crop.w + 'px'; cv.style.height = crop.h + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(k, 0, 0, k, -crop.x * k, -crop.y * k);
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, P.top); gr.addColorStop(.32, mixHex(P.top, P.mid, .55)); gr.addColorStop(.6, P.mid); gr.addColorStop(1, P.deep);
+  g.fillStyle = gr; g.fillRect(0, 0, 390, HB);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = g.createPattern(grainTile(), 'repeat'); g.fillRect(0, 0, cv.width, cv.height);
+}
+
+/* ====== motion state ====== */
+let SLOW = 1;
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const REDUCED = () => mq.matches || FORCE_REDUCED;
+let FORCE_REDUCED = false;
+const DAYS = new Set(); // live day widgets, each with its own t and target
+
+/* ====== a frame ====== */
+function frame(kind, cfgGet, s, crop, opts) {
+  opts = opts || {};
+  const full = !crop; crop = crop || {x: 0, y: 0, w: 390, h: 844};
+  const fw = document.createElement('div');
+  fw.className = 'fw ' + (full ? 'full' : 'crop');
+  fw.style.setProperty('--s', s); fw.style.width = crop.w * s + 'px'; fw.style.height = crop.h * s + 'px';
+  const ph = document.createElement('div'); ph.className = 'ph';
+  ph.style.height = Math.max(844, crop.y + crop.h) + 'px';
+  ph.style.transform = `translate(${-crop.x * s}px,${-crop.y * s}px) scale(${s})`;
+  for (const [k, v] of Object.entries(palVars())) ph.style.setProperty(k, v);
+  const cv = document.createElement('canvas'); cv.className = 'bg';
+  const ui = document.createElement('div'); ui.className = 'ui';
+  ph.append(cv, ui); fw.append(ph);
+  drawBg(cv, crop, s);
+  let lastHTML = null, day = null;
+  const dstate = {t: opts.dayT != null ? opts.dayT : 0, target: opts.dayT != null ? opts.dayT : 0, live: !!opts.live};
+  fw.render = function (animate) {
+    const cfg = cfgGet();
+    const html = (kind === 'stage' ? stageHTML(cfg) + BOT.replace('class="bot"', 'class="bot stage-bot"') : kind === 'desc' ? stageHTML(cfg, true) : kind === 'piles' ? pilesHTML(cfg) : homeHTML(cfg) + BOT) + (kind === 'home' || kind === 'stage' ? CHROME : '');
+    if (html === lastHTML && !opts.force) { if (day) mountNow(); return; }
+    lastHTML = html;
+    const old = [...ui.children];
+    const layer = document.createElement('div'); layer.className = 'layer'; layer.innerHTML = html;
+    if (animate && old.length && !REDUCED()) {
+      layer.classList.add('out'); ui.append(layer);
+      requestAnimationFrame(() => requestAnimationFrame(() => { layer.classList.remove('out'); old.forEach(o => o.classList.add('out')); }));
+      setTimeout(() => old.forEach(o => o.remove()), 400);
+    } else ui.replaceChildren(layer);
+    mountNow();
+    function mountNow() {
+      const host = ui.querySelector('.layer:last-child [data-day]');
+      if (!host) return;
+      if (!host.isConnected) { requestAnimationFrame(mountNow); return; }
+      day = mountDay(host, cfg, () => dstate.t);
+      day.host = host;
+    }
+  };
+  fw.ui = ui; fw.dstate = dstate;
+  fw.render(false);
+  if (dstate.live) {
+    DAYS.add(fw);
+    fw.addEventListener('click', e => {
+      if (!e.target.closest('[data-day]')) return;
+      e.stopPropagation();
+      dstate.target = dstate.target > .5 ? 0 : 1;
+      if (REDUCED()) { // a quick cross-step without travel
+        const h = ui.querySelector('.layer:last-child [data-day]');
+        h.style.transition = 'opacity .12s'; h.style.opacity = 0;
+        setTimeout(() => { dstate.t = dstate.target; day && day.place(dstate.t); h.style.opacity = 1; }, 120);
+      }
+    });
+  }
+  fw.day = () => day;
+  return fw;
+}
+let lastNow = performance.now();
+function tick(now) {
+  const dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
+  for (const fw of DAYS) {
+    const d = fw.dstate; if (d.t === d.target || REDUCED()) continue;
+    const dur = .95 * SLOW, dir = Math.sign(d.target - d.t);
+    d.t = clamp(d.t + dir * dt / dur); if ((dir > 0 && d.t >= d.target) || (dir < 0 && d.t <= d.target)) d.t = d.target;
+    const dy = fw.day(); if (dy) dy.place(d.t);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ====== options ====== */
+const AXES = [
+  {key:'hl', title:'1 · Yakalanan sözler', feel:'Yazı her zaman öne çıkar; çubuk varsa yazıdan belirgin bir boşlukla ayrılır ve öne çıkan o değildir. Her satırda yuvarlak uçla kapanır, üç bitişik blok ayrı okunur, sözler yakalandıkça çizilir. Üçüncü kare Türkçe alt uzantıları (ç, ş, ğ, y, p, g) gösteriyor.', show:'stage', opts:[
+    {id:'a', name:'Aydınlık zemin', pick:true, look:'yakalanan sözler bembeyaz; çevresindeki sözler bir adım geride.', logic:'zemin rengi açık, renk bloğu ayırır, beyaz yazı öne çıkar.', when:'her zaman; çubuksuz en sade yol.', p:'Yazı en öne çıkan şey; üç blok rengiyle ayrılıyor, kesen çizgi yok.', m:'Zemin rengi açık olunca pastel blokları birbirine yakınlaşıyor (gül ve kum).'},
+    {id:'b', name:'Zemin ve uzak çubuk', look:'çubuk alt uzantıların bile altında, ince ve sessiz.', logic:'zemin yazıyı taşır; çubuk yalnızca bloğun bittiği yeri söyler.', when:'satır arası geniş olduğunda; sıkı satırda çubuk bir alttaki satıra yaklaşır.', p:'A ile D arasındaki yol: çubuk var ama yazıya dokunmuyor ve bağırmıyor.', m:'Satır aralığı açılmak zorunda; iki katman, biraz daha meşgul.'},
+    {id:'c', name:'Odak', look:'yakalanmayan sözler belirgin şekilde sönüyor.', logic:'vurguyu zemin değil, çevrenin geri çekilmesi yapıyor.', when:'uzun bir cümlede birkaç şey yakalandığında.', p:'Yazı en net öne çıkıyor; zemin çok hafif, ekran sakin.', m:'Renk bloğu soluk; üç bitişik blok rengiyle zor ayrışıyor.'},
+    {id:'d', name:'İç ışık', look:'bloğun ortası hafifçe aydınlık, kenara taşmıyor.', logic:'"önemli kısım ışıyor" fikri, ama ışık zeminin içinde kalıyor.', when:'parlamayı sevdiğin, yine de net sınır istediğin zaman.', p:'Işıyan sözler fikrinin taşmayan hâli; blok sınırı net.', m:'Uzun satırlarda ortadaki ışık sözün bir kısmını öne alıyor, eşit değil.'},
+    {id:'e', name:'Uzak çubuk, zemin yok', look:'yazı beyaz, altında boşluk, sonra yumuşak bir çubuk.', logic:'renk yalnızca çubukta; yazı ile çubuk arasında açık bir nefes var.', when:'en sade ekran istendiğinde.', p:'Alt çizgi sistemini sevmiştin: bu onun yazıyı kesmeyen, uzak hâli.', m:'Bloklar yalnızca çubukla ayrılıyor; bitişik bloklar uzaktan tek çizgi gibi.'}]},
+  {key:'dayT', title:'2 · Günün çizgisi', feel:'Kapalıyken tek satır, okla değil dokununca açılır. Aynı parçalar (şimdi boncuğu, saatler, adlar, aralar) yer değiştirip dönerek dikey bir gün çizelgesine dönüşür; hiçbir şey kaybolup yerine başka bir şey gelmez. Tekrar dokun: nerede olursa oradan geri döner. Panelden hafif/dolu gün ve Yavaş ×4.', show:'day', opts:[
+    {id:'a', name:'Boncuktan sarkma', pick:true, look:'şimdi boncuğu yerinde kalıyor; çizgi onun etrafında aşağı dönüyor.', logic:'gün senin şimdinden aşağı akar; her şey sırayla ona asılır.', when:'güne "şimdiden sonra ne var" diye bakarken.', p:'Tek bir menteşe: göz boncuğa bakar, gerisi onun etrafında yerine oturur.', m:'Uzaktaki öğeler uzun bir yay çiziyor; dolu günde hareket fazla gelebilir.'},
+    {id:'b', name:'Kurdele', look:'çizgi önce yerinde aşağı doğru açılıyor, sonra öğeler sütununa kayıyor.', logic:'bir kurdele gibi katlanan çizgi, açılınca liste olur.', when:'hareketin en sakin olmasını istediğinde.', p:'En sakin, en az dönüş; okunurluk geçiş boyunca kalıyor.', m:'İki aşamalı; ortasında kısa bir an her şey üst üste.'},
+    {id:'c', name:'Yaylı düşüş', look:'her öğe hafif bir yayla iner ve oturur; çizgi raya bükülür.', logic:'yerçekimi: gün aşağı düşer, yerine oturur.', when:'biraz canlılık ve oyun istendiğinde.', p:'En canlı ve en "kil" olan; iniş fiziksel hissettiriyor.', m:'Yay sekmesi geri dönüşte ters ve biraz tuhaf duruyor.'}]},
+  {key:'pile', title:'3 · Kapalı grubun işaret yığını', feel:'Dağınık bir üçlü: biri önde, biri hafif sağ üstte, biri sol arkada. Hiçbiri çok küçük değil, çeşitlilik görünür, derinliği saklanma değil gölge ve parlaklık veriyor. 2, 3 ve 7 şeylik gruplar.', show:'pile', opts:[
+    {id:'a', name:'Dengeli üçlü', pick:true, look:'öndeki 21 piksel, arkadakiler 18 ve 17; hafif eğik.', logic:'hiyerarşi boyla ve parlaklıkla; hepsi okunur.', when:'çoğu grup için varsayılan.', p:'A\'daki okunurluk, B\'deki küme hissi; üçü de seçiliyor.', m:'Biraz düzenli; "dağınık" istediğinden az.'},
+    {id:'b', name:'Dağınık', look:'arkadakiler daha eğik (12° ve −14°), daha açık aralıklı.', logic:'elden bırakılmış gibi; "bir avuç şey".', when:'grup gevşek bir arada durduğunda (hafta sonu, bekleyenler).', p:'En canlı ve en el yapımı; çeşitlilik çok net.', m:'Eğiklik satırdaki dik düzene karşı biraz gürültülü.'},
+    {id:'c', name:'Sıkı ve sakin', look:'eğiklik az, parlaklık farkı az, birbirine yakın.', logic:'grup bir bütün; hiyerarşi yalnızca konumla.', when:'iş gibi sıkı bağlı gruplar.', p:'En sakini; küçük boyda en temiz.', m:'Hiyerarşi zayıf; üçü eşit duruyor.'},
+    {id:'d', name:'Derin', look:'öndeki büyük ve parlak; arkadakiler belirgin koyu ve gölgesi az.', logic:'derinlik ışıkla: önde olan aydınlıkta.', when:'grubun "önde" bir şeyi olduğunda.', p:'Hiyerarşi en güçlü olan; öndeki hemen okunuyor.', m:'Arkadakiler koyulaşınca renkleri karışabiliyor.'}]}
+];
+const PICK = {hl:'a', dayT:'a', pile:'a'};
+const BASE = Object.assign({dayload: 'light'}, PICK);
+const state = Object.assign({}, BASE);
+
+/* ====== page ====== */
+const CS = Math.min(1, (innerWidth - 44) / 390);
+const cHome = frame('home', () => state, CS, null, {live: true});
+const cStage = frame('stage', () => state, CS, {x: 0, y: 120, w: 390, h: 420});
+document.getElementById('c-home').append(cHome); document.getElementById('c-stage').append(cStage);
+
+const panel = document.getElementById('panel');
+function drawPanel() {
+  panel.innerHTML = '<h3>Birleşik sürüm · kur</h3>' +
+    AXES.map(ax => `<div class="ax"><span>${ax.title}</span><div class="chips">${ax.opts.map(o => `<button class="chip${o.pick ? ' pk' : ''}" data-ax="${ax.key}" data-id="${o.id}" aria-pressed="${state[ax.key] === o.id}">${o.id.toUpperCase()} ${o.name}</button>`).join('')}</div></div>`).join('') +
+    `<div class="ax"><span>Gün</span><div class="chips"><button class="chip" data-load="light" aria-pressed="${state.dayload === 'light'}">Hafif gün</button><button class="chip" data-load="full" aria-pressed="${state.dayload === 'full'}">Dolu gün (5 şey)</button></div></div>
+     <div class="row2"><button class="tb" id="slow" aria-pressed="${SLOW > 1}">Yavaş ×4</button><button class="tb" id="rm" aria-pressed="${FORCE_REDUCED}">Azaltılmış hareket</button></div>
+     <div class="row2"><button class="tb" id="recatch">Sözleri yeniden yakala</button><button class="tb" id="reset">Seçimime dön ★</button></div>
+     <p class="hint">Gün çizgisine telefonun içinde dokun; geçişin ortasında yeniden dokununca oradan geri döner.</p>`;
+}
+function rerenderAll(animate) { cHome.render(animate); cStage.render(animate); for (const fw of DAYS) if (fw !== cHome) fw.render(false); }
+function apply(ax, id) {
+  if (state[ax] === id) return;
+  state[ax] = id; cHome.render(true); cStage.render(true);
+  if (ax === 'hl') recatch();
+  drawPanel();
+  document.querySelectorAll(`.opt[data-ax="${ax}"]`).forEach(b => b.classList.toggle('on', b.dataset.id === id));
+}
+function recatch() {
+  if (REDUCED()) return;
+  const l = cStage.ui.querySelector('.layer:last-child .lyr'); if (!l) return;
+  l.classList.add('catching'); void l.offsetWidth;
+  requestAnimationFrame(() => l.classList.remove('catching'));
+}
+panel.addEventListener('click', e => {
+  const c = e.target.closest('.chip[data-ax]'); if (c) apply(c.dataset.ax, c.dataset.id);
+  const l = e.target.closest('.chip[data-load]'); if (l && state.dayload !== l.dataset.load) { state.dayload = l.dataset.load; BASE.dayload = state.dayload; rebuildDayCells(); cHome.render(false); drawPanel(); }
+  if (e.target.id === 'slow') { SLOW = SLOW > 1 ? 1 : 4; drawPanel(); }
+  if (e.target.id === 'rm') { FORCE_REDUCED = !FORCE_REDUCED; drawPanel(); }
+  if (e.target.id === 'recatch') recatch();
+  if (e.target.id === 'reset') { for (const k in PICK) apply(k, PICK[k]); }
+});
+drawPanel();
+
+function cellScale(n) { return Math.max(.6, Math.min(.8, (Math.min(innerWidth, 1900) - 32 - (n - 1) * 14 - n * 18) / n / 390)); }
+const axesEl = document.getElementById('axes');
+let dayCells = [];
+function readBlock(o) { return `<div class="read"><div><b>Neye bak:</b> ${o.look}</div><div><b>Mantık:</b> ${o.logic}</div><div><b>Ne zaman:</b> ${o.when}</div></div>`; }
+function buildCell(ax, o, s, cell) {
+  const cfg = Object.assign({}, BASE, {[ax.key]: o.id});
+  const get = () => cfg;
+  const add = (f, cap) => { if (cap) { const z = document.createElement('div'); z.className = 'zc'; z.textContent = cap; cell.append(z); } cell.append(f); };
+  if (ax.show === 'stage') {
+    add(frame('stage', get, s, {x: 0, y: 200, w: 390, h: 320}));
+    add(frame('stage', get, s * 2, {x: 14, y: 340, w: 195, h: 96}), 'yakın · 2× · iki bloğun buluştuğu yer');
+    add(frame('desc', get, s * 2, {x: 14, y: 36, w: 195, h: 104}), 'yakın · 2× · ç ş ğ y p g');
+  } else if (ax.show === 'day') {
+    add(frame('home', get, s, {x: 0, y: 360, w: 390, h: 300}, {live: true}), 'canlı · dokun');
+    const strip = document.createElement('div'); strip.className = 'strip';
+    [0, .3, .6, 1].forEach(t => strip.append(frame('home', get, s * .48, {x: 0, y: 370, w: 390, h: 300}, {dayT: t})));
+    const z = document.createElement('div'); z.className = 'zc'; z.textContent = 'kapalı · %30 · %60 · açık'; cell.append(z); cell.append(strip);
+  } else if (ax.show === 'pile') {
+    add(frame('piles', get, s * 2.4, {x: 16, y: 14, w: 130, h: 222}), 'yakın · 2.4× · 2, 3 ve 7 şey');
+    add(frame('piles', get, s, {x: 0, y: 8, w: 390, h: 232}), 'gerçek boy');
+  }
+}
+function build() {
+  axesEl.innerHTML = ''; dayCells = [];
+  for (const ax of AXES) {
+    const n = ax.opts.length, s = cellScale(Math.max(4, n));
+    const sec = document.createElement('section'); sec.className = 'axis';
+    sec.innerHTML = `<h3>${ax.title}</h3><p>${ax.feel}</p>`;
+    const grid = document.createElement('div'); grid.className = 'opts';
+    for (const o of ax.opts) {
+      const cell = document.createElement('div');
+      cell.className = 'opt' + (state[ax.key] === o.id ? ' on' : ''); cell.tabIndex = 0; cell.setAttribute('role', 'button');
+      cell.dataset.ax = ax.key; cell.dataset.id = o.id; cell.style.setProperty('--cw', Math.round(390 * s) + 'px');
+      cell.innerHTML = `<div class="lab"><b>${o.id.toUpperCase()} · ${o.name}</b>${o.pick ? '<span class="pick">★ seçimim</span>' : ''}</div>`;
+      cell.insertAdjacentHTML('beforeend', readBlock(o));
+      const body = document.createElement('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+      cell.append(body);
+      buildCell(ax, o, s, body);
+      if (ax.key === 'dayT') dayCells.push({ax, o, s, body});
+      cell.insertAdjacentHTML('beforeend', `<div class="pm"><div class="p">+ ${o.p}</div><div class="m">− ${o.m}</div><div class="use">tıkla (telefonun dışında): birleşik ekrana uygula</div></div>`);
+      cell.addEventListener('click', () => apply(ax.key, o.id));
+      cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(ax.key, o.id); } });
+      grid.append(cell);
+    }
+    sec.append(grid); axesEl.append(sec);
+  }
+}
+function rebuildDayCells() {
+  for (const d of dayCells) { [...d.body.querySelectorAll('.fw')].forEach(f => DAYS.delete(f)); d.body.innerHTML = ''; buildCell(d.ax, d.o, d.s, d.body); }
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
+  cHome.render(false); build(); setTimeout(recatch, 500); requestAnimationFrame(tick);
+});
+window.__study = {apply, state, recatch, setSlow: v => SLOW = v, cHome};
+})();
+</script>

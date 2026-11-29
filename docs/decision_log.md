@@ -713,3 +713,27 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
   variety visible.
 - **Method (lead, from his remark):** when what he wants is clear, do
   not pad a round with unrelated variants.
+
+### 37. Round 2 picks; less to review; the trail (2026-11-29, dictation 18)
+
+- **Groups (Eren):** pieces are squares when the name fits, rows when
+  not; the form steps with the number of things (few = rows, many =
+  squares). Every change of form is a morph on the spring system;
+  nothing is erased and redrawn. Sliding squares are out.
+- **Deadlines (Eren):** Sıra is the form ("loved it"): equal cards,
+  several visible, the next one peeking. A tap opens an overview: the
+  home blurs and all deadlines come forward in a calendar list. Out:
+  Deste, Takvim şeridi, Pencere, the day strip under Kaydır. Mercek
+  stays a widget candidate.
+- **Works (Eren unsure; lead decides for the build, to be judged in the
+  skeleton):** the share in front, the whole behind; a tap grows the
+  whole into the week graph with real column heights; states in
+  different colours; numbers on one common line under the columns. The
+  step-task form is not built ("pretty, says nothing").
+- **Review load (Eren):** he is shown at most three options per part,
+  chosen by the lead; the rest stay folded away. Questions go to him
+  only when the answer changes what is built.
+- **The trail (Eren):** the staged prototypes and decisions are kept as
+  material for a later presentation: `docs/JOURNEY.md`.
+- **Next (lead):** stop separate studies for decided parts; build them
+  into the skeleton as one skin (core pass 5) so he reviews one thing.
