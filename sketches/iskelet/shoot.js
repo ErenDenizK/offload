@@ -170,14 +170,15 @@ async function phoneFlows(browser) {
   // today's share inside the pinned card: the menu comes with the card
   const tm = await tapToMenu(page, '[data-k="share:donem"] .o-thing-body');
   check(tm <= 450, `tap → first actionable menu part ${tm} ms (≤ 450)`);
-  const popTop = await page.evaluate(() => { const c = document.querySelector('.oli .o-pop-close').getBoundingClientRect(), h = document.querySelector('.oli .o-pop-title').getBoundingClientRect(); return {x: c.top, t: h.top, s: document.querySelector('.oli .o-pop').scrollTop}; });
-  check(popTop.s === 0 && popTop.x >= 0 && popTop.t >= 0, `tall pop opens unscrolled, title and ✕ on screen (${JSON.stringify(popTop)})`);
+  // design A (pass 8): the head is the row itself; no close well; the head, the sentence and every choice on screen
+  const popTop = await page.evaluate(() => { const h = document.querySelector('.oli .o-pop-head').getBoundingClientRect(), ps = [...document.querySelectorAll('.oli .o-pop .o-menu-part')].map(x => x.getBoundingClientRect().bottom), H = document.querySelector('.oli .o-pop').getBoundingClientRect().bottom; return {t: Math.round(h.top), parts: ps.every(b => b <= H), close: !!document.querySelector('.oli .o-pop .o-pop-close'), s: document.querySelector('.oli .o-pop').scrollTop}; });
+  check(popTop.s === 0 && popTop.t >= 0 && popTop.parts && !popTop.close, `pop opens unscrolled: head and every choice on screen, no close well (${JSON.stringify(popTop)})`);
   await page.keyboard.press('Escape'); await sleep(700);
   await click(page, '[data-k="share:donem"] .o-thing-body'); await sleep(160); await shot('17-pop-share-mid');
   await sleep(1400); await shot('18-pop-share');
   await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(500); await shot('19-menu-less');
   await click(page, '.o-pop .o-menu-part[data-i="1"]'); await sleep(1800); await shot('20-less-redistributed');
-  await click(page, '.o-pop-close'); await sleep(700); await shot('21-pinned-after-less');
+  await click(page, '.o-pop-head'); await sleep(700); await shot('21-pinned-after-less');
   // the closed share opened again: Hepsi bitti / Biraz daha yaptım… / Geri aç
   await click(page, '[data-k="share:donem"]'); await sleep(1500); await shot('22-closed-share-opened');
   await click(page, '.o-pop .o-menu-part[data-i="2"]'); await sleep(900);

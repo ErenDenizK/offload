@@ -2237,60 +2237,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     /* ---------------- the opened thing: pop, the bot beside it, the choice menu ---------------- */
     const isTodayEntry = e => ['share', 'passed', 'quiet', 'soon', 'pin'].includes(e.as) || e.t.plan === 0;
     const firstFree = () => (S.shape[0] || []).find(x => toMin(x.h) > toMin(NOW));
-    function kindLine(e) {
-      const t = e.t;
-      if (t.state === 'done') return t.spread || t.steps.length ? 'Bitti · bütün iş' : 'Bitti';
-      if (t.state === 'dropped') return 'Bıraktın';
-      if (e.as === 'pin') return `${DAYS[t.due.d]} ${t.due.at} teslim · bugün payı yok`;
-      if (e.as === 'share' && t.shareDone) return (t.spread ? 'Bugünkü pay kapandı · ' : 'Bugünkü adım kapandı · ') + titleOf(e);
-      if (e.as === 'share' && t.spread && !(t.spread.plan[0] > 0)) return 'Bugün payı yok · ' + t.t;
-      if (e.as === 'share') return (t.spread ? 'Bugünkü pay · ' : 'Bugünkü adım · ') + titleOf(e);
-      if (e.as === 'passed') return 'Teslim tarihi geçti';
-      if (e.as === 'due' || e.as === 'soon') return `Teslim · ${dayName(t.due.d)} ${t.due.at}`;
-      if (e.as === 'later') return dayName(t.plan);
-      if (e.as === 'quiet' || e.as === 'wait') return 'Tarihsiz';
-      return t.group ? `${t.group} · bugün` : 'Bugün';
-    }
     const dec = n => String(n).replace('.', ',');
-    function explainRows(e) {
-      const t = e.t, i = t.info || {}, rows = [], sp = t.spread;
-      rows.push(['Ne', i.what || `${t.t}.`]);
-      // a closed or dropped thing explains itself as closed: no plan for days that no longer exist (QA-08)
-      if (t.state !== 'open') {
-        const dropped = t.state === 'dropped';
-        rows.push(['Durum', dropped ? 'Bıraktın. Ben tutmayı bıraktım; istersen geri açarım.' : 'Bitti. Kapattım.']);
-        if (sp) rows.push(['Ne kadarı', `${sp.total} saatlik işti. ${dec(sp.done)} saati yapıldı.`]);
-        else if (t.steps.length) { const n = t.steps.filter(x => x.done).length; rows.push(['Ne kadarı', `${cap(num(t.steps.length))} adımın ${num(n)} tanesi yapıldı.`]); }
-        return rows;
-      }
-      let when = i.when;
-      if (sp) {
-        const ff = firstFree(), free = ff ? toMin(ff.h) - toMin(NOW) : 0;
-        if (sp.today > 0 && !t.shareDone && t.state === 'open') when = `Bugün ${hrsTxt(sp.plan[0] || 0)}.` + (free ? ` Şimdi ile ${ff.h} arası boş, ${span(free)}.` : '');
-        else { const n = nextShareText(t); when = (sp.today > 0 ? 'Bugünkü kısım kapandı.' : 'Bugün payı yok.') + (n ? ` Sırada ${n}.` : '') + ` Teslim ${low(DAYS[t.due.d])} ${t.due.at}.`; }
-      } else if (!when) {
-        if (t.due && t.due.d < 0) when = 'Teslim tarihi geçti.';
-        else if (t.due && t.due.d === 0) when = `Bu gece, saat ${t.due.at}.`;
-        else if (t.due && t.due.d > 0 && t.plan == null) when = `${dayName(t.due.d)}, saat ${t.due.at}. ${cap(num(t.due.d))} gün var.`;
-        else if (t.plan === 0) when = 'Bugün, ne zaman istersen.';
-        else if (t.plan > 0) { const n = (S.shape[t.plan] || []).length; when = `${dayName(t.plan)}.` + (n ? ` O gün ${num(n)} dersin var.` : ''); }
-        else when = 'Tarihi yok' + (t.since ? `, ${t.since} bekliyor.` : '.');
-      }
-      rows.push(['Ne zaman', when]);
-      let why = i.why;
-      if (!why) why = e.as === 'wait' ? 'Tarihi yok, ben tutuyorum. Hafif bir günde öne alırım.' : e.as === 'due' ? 'Teslim tarihi var, ne kadar süreceği yok. Üç gün kala bugüne sessizce koyarım.'
-        : e.as === 'later' ? `${cap(toDay(t.plan))} koyduk.` : e.as === 'quiet' ? 'Bugün hafif, araya sığar diye öne aldım.' : 'Bugüne koymuştuk.';
-      rows.push([isTodayEntry(e) ? 'Neden bugün' : 'Neden burada', why]);
-      if (sp) {
-        const days = Object.values(sp.plan).filter(h => h > 0).length;
-        rows.push(['Ne kadarı bitti', `${sp.total} saatlik iş. ${dec(sp.done)} saati bitti.` + (sp.total > sp.done ? ` Kalanı ${num(days)} güne böldüm, ${low(DAYS[t.due.d])} gününe sığıyor.` : '')]);
-      } else if (t.steps.length) { const n = t.steps.filter(s => s.done).length, nx = nextStep(t); rows.push(['Ne kadarı bitti', `${cap(num(t.steps.length))} adımın ${num(n)} tanesi bitti.` + (nx ? ` Sırada ${low(nx)} var.` : '')]); }
-      return rows;
-    }
-    function sharebarHTML(t) {
-      return `<div class="o-sharebar" aria-label="Bölünmüş iş: günlere dağılım">${barCells(t).map(c => `<span class="o-sharebar-cell ${c.cls}" data-cell="${c.id}" style="flex-grow:${c.h}">`
-        + `<i>${c.f ? `<b style="width:${c.f}%"></b>` : ''}<em>${String(c.n).replace('.', ',')} sa</em></i><u>${c.label}</u></span>`).join('')}<span class="o-sharebar-end"><i></i><u>${SHORT[t.due.d]}</u></span></div>`;
-    }
     function stepsHTML(t) {
       const n = t.steps.filter(s => s.done).length;
       // the steps of a closed work are a record: no marks that look tappable and do nothing (QA-21)
@@ -2298,14 +2245,47 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return `<div class="o-steps"><p class="o-steps-label">Adımlar · <span class="o-steps-count">${n}/${t.steps.length}</span></p>${t.steps.map((s, i) => `<div class="o-step${s.done ? ' is-done' : ''}">`
         + `<button class="o-mark" data-act="step" data-step="${i}" aria-label="${esc(s.t)}: ${s.done ? 'geri al' : 'bitti'}"><i class="o-mark-dot"></i></button><span class="o-step-title">${esc(s.t)}</span></div>`).join('')}</div>`;
     }
+    // the pop (pass 8, sketches/pops design A "Bot söyler"): the touched row itself comes forward as the head
+    // (same mark, title and place), the bot says the facts once in one sentence (facts dim, the request strong),
+    // then the choices and "ya da söyle". Lines: mark axis 38, text 60; spacing 4/8/12/16; type 16 / 13.5.
+    function headHTML(e) {
+      // the row's own markup, without its keys and actions: the whole head closes the pop
+      const h = thingHTML(Object.assign({}, e, {key: 'pop-head'})).replace(/ data-k="[^"]*"/g, '').replace(/ data-act="[^"]*"/g, '');
+      return h.replace(/^<(div|button) class="/, '<$1 data-act="pop-close" aria-label="Kapat" class="o-pop-head ');
+    }
+    function popBandHTML(t) {
+      // today's share of a work: its days as the work's own band, and one line under it (done · today · due)
+      const sp = t.spread, cells = barCells(t), tot = cells.reduce((n, c) => n + c.h, 0) || 1;
+      let x = 0, todayX = null;
+      const segs = cells.map(c => { if (c.id === 'd0') todayX = (x + c.h / 2) / tot; x += c.h; return `<i class="o-wd ${c.cls}" style="--h:${c.h};flex:${c.h} 1 0"></i>`; }).join('');
+      const done = sp.done > 0 ? `${dec(sp.done)} saati bitti` : '';
+      return `<div class="o-pop-bd"><span class="o-work-days">${segs}</span><p class="o-pop-bandl"><span>${done}</span>`
+        + (todayX != null ? `<span class="is-today" style="left:${(todayX * 100).toFixed(1)}%">bugün</span>` : '') + `<span>${DAYS[t.due.d]} ${t.due.at} teslim</span></p></div>`;
+    }
     function popHTML(e) {
-      const t = e.t, work = !!(t.spread || t.steps.length);
-      return `<div class="o-pop-scroll"><article class="o-pop-card" style="${tagVar(t.c)}" aria-label="${esc(t.t)}">`
-        + `<button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button><p class="o-pop-kind">${esc(kindLine(e))}</p><h2 class="o-pop-title">${esc(work ? t.t : titleOf(e))}</h2>`
-        + `<dl class="o-explain">${explainRows(e).map(([l, x]) => `<div class="o-explain-row"><dt class="o-explain-label">${l}</dt><dd class="o-explain-text">${esc(x)}</dd></div>`).join('')}</dl>`
-        + (t.spread && t.state === 'open' ? sharebarHTML(t) : '') + (t.steps.length ? stepsHTML(t) : '') + `</article>`
+      const t = e.t, body = e.as === 'share' && t.spread && t.state === 'open' ? popBandHTML(t) : t.steps.length && e.as === 'share' ? `<div class="o-pop-bd">${stepsHTML(t)}</div>` : '';
+      return `<div class="o-pop-scroll o-pop-a"><article class="o-pop-card${body ? ' has-body' : ''}" style="${tagVar(t.c)}" aria-label="${esc(titleOf(e))}">${headHTML(e)}${body}</article>`
         + `<div class="o-pop-talk"><span class="o-pop-botslot" aria-hidden="true"></span><div class="o-pop-talk-body"><p class="o-say" aria-live="polite"></p>`
         + `<div class="o-menu" role="menu"></div><button class="o-menu-or" data-act="say">ya da söyle</button></div></div></div>`;
+    }
+    // what the bot says: [facts, request]. Each fact once: what the row, the leaf and the band already show is
+    // not said again.
+    function talkOf(e) {
+      const t = e.t, i = t.info || {}, what = i.what || '', said = i.why && /dedin|söylemiştin/.test(i.why) ? i.why : '';
+      const j = (...xs) => xs.filter(Boolean).join(' ');
+      if (t.state === 'dropped') return ['Bırakmıştın.', 'İstersen geri açarım.'];
+      if (t.state !== 'open') return ['Kapanmıştı.', 'İstersen geri açarım.'];
+      if (e.as === 'share' && t.shareDone) return ['Bugünkü kısım kapandı.', 'Hepsi mi bitti?'];
+      if (!entryOpen(e)) return ['Kapanmıştı.', 'İstersen geri açarım.'];
+      if (e.as === 'pin') { const n = nextShareText(t); return [j('Bugün bunun payı yok.', n ? `Sırada ${n}.` : ''), 'İstersen bugüne pay koyarım.']; }
+      if (e.as === 'share' && t.spread) { const ff = firstFree(); return [j(what, ff ? `Şimdi ile ${ff.h} arası boş.` : ''), 'Bitince kapatayım.']; }
+      if (e.as === 'share') return [t.line || what, 'Bitince kapatayım.'];
+      if (e.as === 'passed') return [j(what, 'Teslim tarihi geçti.'), 'Yeni bir tarih koyalım mı?'];
+      if (e.as === 'due' || e.as === 'soon') return [j(what, t.due ? `Son saat ${t.due.at}.` : ''), e.as === 'soon' ? 'Bugünde sessizce duruyor.' : 'İstersen bugüne alayım.'];
+      if (e.as === 'later') return [j(what, `${dayName(t.plan)} için tutuyorum.`), 'İstersen bugüne alayım.'];
+      if (e.as === 'wait') return [j(what, 'Tarihi yok, ben tutuyorum.'), 'Bugün hafif; istersen öne alayım.'];
+      if (e.as === 'quiet') return [j(what, 'Bugün araya sığar gibi.'), 'Yaptıysan kapatayım.'];
+      return [j(what, said), 'Yaptıysan kapatayım.'];
     }
     const NOT_TODAY = t => [{id: 'plan:1', label: 'Yarına'}, {id: 'pick', label: 'Bir gün seç', next: [2, 3, 4, 5].map(d => ({id: 'plan:' + d, label: DAYS[d]}))}, t && t.due ? null : {id: 'later', label: 'Sonra'}].filter(Boolean);
     const HOURS = (p, max) => [[.5, 'Yarım saat'], [1, '1 saat'], [2, '2 saat']].filter(([h]) => max == null || h < max).map(([h, l]) => ({id: p + h, label: l}));
@@ -2326,25 +2306,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (['due', 'later', 'wait'].includes(e.as)) return [{id: 'done', label: 'Bitti'}, {id: 'today', label: 'Bugüne al'}, {id: 'drop', label: 'Bırak'}];
       return [{id: 'done', label: 'Bitti'}, {id: 'not', label: 'Bugün değil', next: NOT_TODAY(t)}, {id: 'drop', label: 'Bırak'}];
     }
-    function botLineFor(e) {
-      const t = e.t;
-      if (t.state === 'dropped') return 'Bırakmıştın. İstersen geri açarım.';
-      if (t.state !== 'open') return 'Kapanmıştı. İstersen geri açarım.';
-      if (e.as === 'share' && t.shareDone) return 'Bugünkü kısım kapandı. Hepsi mi bitti?';
-      if (!entryOpen(e)) return 'Kapanmıştı. İstersen geri açarım.';
-      if (e.as === 'pin') { const n = nextShareText(t); return 'Bugün bunun payı yok.' + (n ? ` Sırada ${n}.` : ''); }
-      if (e.as === 'share' && t.spread) { const ff = firstFree(); return `Bugün ${num(t.spread.plan[0] || 0)} saat.` + (ff ? ` ${ff.h} öncesi iyi bir zaman.` : ''); }
-      if (t.line) return t.line;
-      if (e.as === 'due') return `${cap(num(t.due.d))} gün var. İstersen bugüne alayım.`;
-      if (e.as === 'soon') return `Teslime ${num(t.due.d)} gün var. Bugünde sessizce duruyor.`;
-      if (e.as === 'later') return `${dayName(t.plan)} için tutuyorum. İstersen bugüne alayım.`;
-      if (e.as === 'wait') return t.since ? `${cap(t.since)} bekliyor. Bugün hafif, istersen öne alayım.` : 'Acelesi yok. İstersen bugüne alayım.';
-      if (e.as === 'quiet') return 'Bugün araya sığar gibi.';
-      return 'Yaptıysan kapatayım.';
-    }
-    // the bot's line: words arrive one after another
+    // the bot's line: words arrive one after another. A pair [facts, request] is said as one sentence with the
+    // facts dim and the request strong on its own line (pass 8)
+    const wordsOf = x => String(x).split(' ').filter(Boolean).map(w => `<span class="o-word">${esc(w)}</span>`).join(' ');
     function say(el, text) {
-      el.innerHTML = String(text).split(' ').filter(Boolean).map(w => `<span class="o-word">${esc(w)}</span>`).join(' ');
+      el.innerHTML = Array.isArray(text) ? (text[0] ? `<span class="o-say-f">${wordsOf(text[0])}</span> ` : '') + `<b class="o-say-ask">${wordsOf(text[1])}</b>` : wordsOf(text);
       const ws = [...el.querySelectorAll('.o-word')];
       ws.forEach(w => { w.style.opacity = '0'; });
       return new Promise(res => {
@@ -2400,7 +2366,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       R.dataset.pop = 'thing';
       pop.innerHTML = popHTML(e); pop.hidden = false; pop.scrollTop = 0;
       const card = pop.querySelector('.o-pop-card'), from = rel(src);
-      fitPop(card, menuFor(e).length);
+      placePop(e, from);
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2, rect: from, color: tagColor(e.t.c)});
       S.botInPop = false;
@@ -2408,42 +2374,36 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       hook('pop', card, from, true);
       const menuEl = pop.querySelector('.o-pop-talk .o-menu'), or = pop.querySelector('.o-pop-talk .o-menu-or');
       or.style.visibility = 'hidden';
-      setTimeout(() => {
-        if (g !== S.gen) return;
+      // the choices unfold with the card; the bot travels behind the pop's layer (under the choices, over the
+      // blurred home), so it never crosses over them, and comes forward again once it sits beside the sentence
+      let shown = false;
+      const showMenu = () => {
+        if (shown || g !== S.gen) return; shown = true;
         menuShow(menuEl, menuFor(e), perform);
         or.style.visibility = '';
         if (!ctx.reduced) or.animate([{opacity: 0}, {opacity: 1}], {duration: ctx.dur('quick'), delay: 120, fill: 'backwards'});
-      }, ctx.reduced ? 0 : dPop * .45);
-      await W(dPop * .3);
-      if (g !== S.gen) return;
+      };
+      if (ctx.reduced) showMenu(); else setTimeout(showMenu, dPop * .45);
+      R.dataset.botBehind = '';
       botSet('speak');
-      say(pop.querySelector('.o-pop-talk .o-say'), botLineFor(e)).then(() => { if (g === S.gen && S.scene === 'pop') botSet('attend'); });
+      say(pop.querySelector('.o-pop-talk .o-say'), talkOf(e)).then(() => { if (g === S.gen && S.scene === 'pop') botSet('attend'); });
       await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
+      if (g === S.gen) delete R.dataset.botBehind;
+      showMenu();
       if (g !== S.gen) return;
       S.botInPop = true;
       followSlot(); // the pop may have scrolled while the bot was on its way
     }
-    // lay the card out short when card + bot + menu would not fit on the screen
-    function fitPop(card, items) {
-      const talk = pop.querySelector('.o-pop-talk'), avail = pop.clientHeight;
-      // the bot's line takes two lines on a narrow screen; every menu part must sit above the fold
-      const sayH = pop.clientWidth < 380 ? 72 : 64, need = () => talk.offsetTop + sayH + items * 50 + 56;
-      if (need() <= avail) return;
-      card.classList.add('is-short');
-      const more = document.createElement('button');
-      more.className = 'o-pop-more'; more.dataset.act = 'pop-more'; more.textContent = 'Ayrıntılar';
-      card.appendChild(more);
-      // still too tall (360 px): one explain row only (lead's decision)
-      if (need() > avail) card.classList.add('is-shorter');
-    }
-    function popMore() {
-      const card = pop.querySelector('.o-pop-card.is-short');
-      if (!card) return;
-      const h0 = card.offsetHeight;
-      card.classList.remove('is-short', 'is-shorter');
-      const m = card.querySelector('.o-pop-more'); if (m) m.remove();
-      const h1 = card.offsetHeight;
-      if (!ctx.reduced) card.animate([{height: h0 + 'px', overflow: 'hidden'}, {height: h1 + 'px', overflow: 'hidden'}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
+    // the pop sits at the touched thing's height, lifted a little, when card, sentence and choices fit; else it
+    // rises as far as it must (and the pop scrolls only when even that is too tall)
+    function menuRoom(items, head) { let m = (head ? 43 : 0) + items.length * 51 - 3; for (const it of items) if (it.next) m = Math.max(m, menuRoom(it.next, true)); return m; }
+    function placePop(e, from) {
+      const sc = pop.querySelector('.o-pop-scroll'), card = sc.querySelector('.o-pop-card'), talk = sc.querySelector('.o-pop-talk'), say = talk.querySelector('.o-say');
+      say.innerHTML = (() => { const [f, a] = talkOf(e); return (f ? `<span class="o-say-f">${esc(f)}</span> ` : '') + `<b class="o-say-ask">${esc(a)}</b>`; })();
+      const k = scale(), H = pop.clientHeight, total = card.offsetHeight + 16 + say.offsetHeight + 12 + menuRoom(menuFor(e)) + 4 + 40 + 16;
+      const y = Math.round(Math.max(56, Math.min(H - total, from.y - 4)));
+      sc.style.paddingTop = y + 'px'; say.innerHTML = '';
+      void k;
     }
     // a pop that is still closing when a new one opens leaves with its own motion, in the ghost layer
     function detachClosing() {
@@ -2468,7 +2428,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? rel(src) : null;
       emit('pop', {open: false});
-      if (S.scene === 'pop') { botSet('idle'); botHome(); }
+      if (S.scene === 'pop') { botSet('idle'); R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
       const scroller = pop.querySelector('.o-pop-scroll');
       await hook('pop', card, to, false);
       // detached by a new tap while it closed: the new intent already owns the state
@@ -2490,7 +2450,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const after = async (fn, line, o) => { await closePop(); fn(); render(o); const l = typeof line === 'function' ? line() : line; if (l) floatSay(l); };
       // a change that stays inside the opened work: the band shows it and the bot says one line
       const inPlace = async (line, items) => {
-        updateBar(t); render(); refreshExplain(e); refreshKind(e);
+        render(); refreshKind(e);
         botSet('nod');
         // the next menu is there at once; the bot's line arrives beside it
         const prevH = pop.querySelector('.o-pop-talk .o-menu').offsetHeight;
@@ -2534,23 +2494,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         () => `Teslim ${low(dayName(d))}. ` + (S.byKey.get(t.id) && S.byKey.get(t.id).as === 'soon' ? 'Yaklaştığı için bugünde sessizce tutuyorum.' : 'Teslimlerde tutuyorum.')); }
       if (id === 'today') return after(() => { t.plan = 0; t.pick = false; }, 'Bugüne aldım.');
     }
-    function refreshKind(e) { const k = pop.querySelector('.o-pop-kind'); if (k) k.textContent = kindLine(e); }
-    function updateBar(t) {
-      const bar = pop.querySelector('.o-sharebar');
-      if (!bar) return;
-      const old = new Map([...bar.querySelectorAll('[data-cell]')].map(c => [c.dataset.cell, parseFloat(c.style.flexGrow) || 0]));
-      const tmp = document.createElement('div'); tmp.innerHTML = sharebarHTML(t);
-      const nb = tmp.firstChild; bar.replaceWith(nb);
-      nb.querySelectorAll('[data-cell]').forEach(c => {
-        const o = old.get(c.dataset.cell), n = parseFloat(c.style.flexGrow);
-        if (ctx.reduced) return;
-        if (o == null) c.animate([{flexGrow: 0, opacity: 0}, {flexGrow: n, opacity: 1}], {duration: ctx.dur('stack'), easing: ctx.ease('move')});
-        else if (o !== n) { c.animate([{flexGrow: o}, {flexGrow: n}], {duration: ctx.dur('stack'), easing: ctx.ease('move')}); c.querySelector('i').animate([{boxShadow: '0 0 0 2px var(--o-fg-2)'}, {boxShadow: '0 0 0 0 transparent'}], {duration: 900, easing: 'ease-out'}); }
-      });
-      // cells that went away fold to nothing in their place
-      old.forEach((o, id) => { if (!nb.querySelector(`[data-cell="${id}"]`) && !ctx.reduced) { const g = document.createElement('span'); g.className = 'o-sharebar-cell is-gone'; g.style.flexGrow = o; g.innerHTML = '<i></i><u></u>'; nb.prepend(g); g.animate([{flexGrow: o, opacity: 1}, {flexGrow: 0, opacity: 0}], {duration: ctx.dur('stack'), easing: ctx.ease('move'), fill: 'forwards'}).finished.then(() => g.remove(), noop); } });
+    // after a choice the head is the row as it now is, and the band shows the new split (pass 8)
+    function refreshKind(e) {
+      const h = pop.querySelector('.o-pop-scroll.o-pop-a .o-pop-head'); if (h) h.outerHTML = headHTML(e);
+      const bd = pop.querySelector('.o-pop-a .o-pop-bd'); if (bd && e.t.spread && e.t.state === 'open') bd.outerHTML = popBandHTML(e.t);
     }
-    function refreshExplain(e) { const dl = pop.querySelector('.o-explain'); if (dl) dl.innerHTML = explainRows(e).map(([l, x]) => `<div class="o-explain-row"><dt class="o-explain-label">${l}</dt><dd class="o-explain-text">${esc(x)}</dd></div>`).join(''); }
     async function tickStep(i) {
       const e = S.popEntry;
       if (!e || !e.t.steps[i] || S.closing || e.t.state !== 'open') return;
@@ -2561,7 +2509,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (row) { row.classList.toggle('is-done', s.done); const b = row.querySelector('.o-mark'); if (b) b.setAttribute('aria-label', `${s.t}: ${s.done ? 'geri al' : 'bitti'}`); const dot = row.querySelector('.o-mark-dot'); if (dot && s.done && !ctx.reduced) dot.animate([{transform: 'scale(1.5)'}, {transform: 'none'}], {duration: ctx.dur('quick') * 1.3, easing: ctx.ease('spring')}); }
       const cnt = pop.querySelector('.o-steps .o-steps-count');
       if (cnt) cnt.textContent = `${t.steps.filter(x => x.done).length}/${t.steps.length}`;
-      refreshExplain(e);
       if (willClose) {
         t.state = 'done';
         await say(pop.querySelector('.o-pop-talk .o-say'), 'Son adım da bitti. Kapatıyorum.');
@@ -3226,7 +3173,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'wk': { const st = flow.querySelector(`[data-stack="stack:day:${a.dataset.day}"]`); if (st) { if (!st.classList.contains('is-open')) toggleStack(st); const h = home, k = scale(); FX.to(h, {st: Math.min(h.scrollHeight - h.clientHeight, h.scrollTop + (st.getBoundingClientRect().top - h.getBoundingClientRect().top) / k - 120)}, springFor('travel'), {from: {st: h.scrollTop}, clear: true}); } break; }
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
-        case 'pop-more': popMore(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
         case 'day': if (S.scene === 'home') toggleDay(); break;
         case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
@@ -3249,7 +3195,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     R.addEventListener('click', onClick);
     // press: the finger gets an answer on touch-down, before the result (SYSTEMS §1, point 8). It uses the
     // independent `scale` property, so it composes with whatever motion the element is in.
-    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-pop-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
+    const PRESS = '.o-menu-part,.o-menu-head,.o-ctl,.o-stack-title,.o-past-line,.o-pop-close,.o-past-more,.o-menu-or,.o-pinned-head,.o-thing,.o-done,.o-dropped';
     let pressed = null, pressAt = null;
     function pressTarget(t) {
       if (t.closest('[data-bot]')) return {el: botBody, k: .9};
@@ -3300,6 +3246,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       MENU = null;
       S = fresh(load || (S && S.load) || opts.load || 'light');
       R.dataset.load = S.load;
+      delete R.dataset.botBehind;
       R.dataset.scene = 'home'; delete R.dataset.pop;
       pop.hidden = true; pop.innerHTML = ''; ghosts.innerHTML = ''; resetStage(); phase('off'); aid(null); hushFloat();
       [home, pop, scrim, stage].forEach(e => stop([e]));

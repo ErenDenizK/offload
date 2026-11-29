@@ -827,3 +827,18 @@ Verbatim: "pop-up çalışmasını beğendim A olabilir bence, iskelet turları 
 |---|---|---|---|
 | T26-01 | Liked the pop study; A | Decided | DL §41; core pass 8 |
 | T26-02 | What did the skeleton passes achieve, are they efficient, when should they be done: analyse | Answered | chat 11-29; work_system "When to run a skeleton pass" |
+
+## T27 — typed message 27 (2026-11-29)
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T27-01 | Hollow (outline) marks look odd and too big | In progress | core pass 8 addendum |
+| T27-02 | Does not remember permitting "Önümüzde" | Answered | chat: the rows existed since the first skeleton; the day-column strip was the lead's unseen addition → removed until a sample |
+| T27-03 | Try a small week display under Teslimler; maybe, maybe not; look by prototype | In progress | sample `sketches/week/` |
+| T27-04 | Work closed form shorter; progress shifts left, leaf moves down; open: the share row below gets squarer top corners to match | In progress | core pass 8 addendum |
+| T27-05 | Stacked groups: open/close motion does not fit the stack; closes slightly wrong | In progress | core pass 8 addendum |
+| T27-06 | Pop return motion does not fully work; should leave on physics as it arrives | In progress | core pass 8 |
+| T27-07 | Remove ✕ from pops; tap the background to close | Decided | core pass 8 (study A already closes this way) |
+| T27-08 | Bot's squinted eye in the menu looks wrong; the long thin eye is its character; squint reads as an error | Decided | EYE; core pass 8 addendum |
+| T27-09 | Move gently to the technical side: evaluate AI and dictation; then maybe a real iOS build on a planned date | In progress | docs/research/tech_ai_dictation.md |
+| T27-10 | Give the general status assessment | Answered | chat 11-29 |

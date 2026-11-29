@@ -97,3 +97,9 @@ when he contradicts a line, change the line and note the date.
 - An effect that shows only in part of the screen (grain only where light falls) makes the rest look bad.
 - Small and minimal was the beauty of the work's form; growing it big ruined it.
 - Motion: pieces may fly and assemble individually; a rigid rope swing is not "magical".
+
+## 2026-11-29, message 27
+- The bot's tall narrow eye IS the character. Squinting it reads as a fault, not an expression. Moods come from posture, never from reshaping the eye.
+- Outline (hollow) marks beside filled ones look odd and oversized.
+- A thing that opens changes its neighbours' shape to fit (the share row squares its top corners under an open work).
+- What arrives on a spring leaves on the same spring.
