@@ -18,3 +18,8 @@ sketches/whiteboard/.shots/
 sketches/directions/.shots/
 
 sketches/iskelet/.shots/
+
+# QA run output (scripts and snapshot stay)
+sketches/iskelet/.qa2/results/
+sketches/iskelet/.qa2/results2/
+sketches/iskelet/.qa2/shots/

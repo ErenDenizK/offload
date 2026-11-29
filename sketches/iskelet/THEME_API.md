@@ -468,6 +468,20 @@ whole work closes), `wake` (rises, two blinks, a small shake), `settle` (the lan
 grounded squash) and a short crouch when a travel starts. Squash is grounded at the bottom of the body.
 Test seam (probes only): `app._bot(state)`.
 
+## 12. Core pass 7: what the build holds, and two runtime rules
+
+**Build**: core, Düz (`theme-base.js`, the plain reference) and Kil. The unmaintained skins (Sakin, Sıcak,
+Minimal, the old Kil) live in `themes/old/`, out of the build and the picker. The legacy contract (a theme
+with its own motion hooks runs on `OLI.defaults`; a theme may bring `background.create` or `bot.create`)
+stays, and shoot.js still tests it with a throwaway theme.
+
+**Layout changes are measured before anything moves**: core measures every keyed element's new rect first
+(a size morph at its natural new size, everything else with the morphs held at their current size), then
+shifts. A theme hook must not read layout in between. `.o-work-days` joins the size morphs.
+
+**A staggered motion still waiting for its start** (`ctx.to(..., {delay})`) is not resolved by the end of
+an earlier motion on the same element.
+
 ## 9. Sound and haptics
 
 Core synthesises five material sounds with WebAudio (no files) and fires them

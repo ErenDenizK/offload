@@ -93,33 +93,6 @@
 
 /* ---------- the shape of the day: one line that opens into the rail ---------- */
 .o-shape{margin-top:calc(var(--o-u) * 5);position:relative}
-.o-shape-line{position:relative;display:flex;align-items:center;gap:calc(var(--o-u) * 2);width:100%;min-height:44px;padding:0 32px 0 0;
-  font-size:var(--o-fs-small);color:var(--o-fg-2);white-space:nowrap;overflow:hidden}
-.o-shape-entry{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
-.o-shape-time{font-weight:var(--o-fw-strong);color:var(--o-fg);font-variant-numeric:tabular-nums;margin-right:.25em}
-.o-shape-sep{flex:none;color:var(--o-fg-4)}
-.o-shape-chev,.o-stack-chev{position:absolute;right:16px;top:50%;width:12px;height:12px;margin-top:-6px;color:var(--o-fg-3);background:currentColor;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat}
-.o-shape.is-open .o-shape-chev,.o-stack.is-open .o-stack-chev{rotate:180deg}
-.oli[data-motion=legacy] .o-shape-chev,.oli[data-motion=legacy] .o-stack-chev{transition:rotate var(--o-d-stack) var(--o-e-move)}
-.oli[data-motion=legacy] .o-shape.is-gathering .o-shape-chev,.oli[data-motion=legacy] .o-stack.is-gathering .o-stack-chev{rotate:0deg}
-.o-rail{height:0;overflow:hidden}
-.o-shape.is-open .o-rail{height:auto}
-.o-shape:not(.is-open) .o-rail-inner{visibility:hidden}
-.o-rail-inner{display:flex;flex-direction:column;padding:calc(var(--o-u) * 1) 0 calc(var(--o-u) * 2)}
-.o-rail-row{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:calc(var(--o-u) * 3);min-height:36px;padding-left:18px}
-.o-rail-row::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:1.5px;background:var(--o-line-2)}
-.o-rail-row:first-child::before{top:50%}.o-rail-row:last-child::before{bottom:50%}
-.o-rail-row::after{content:"";position:absolute;left:1px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--o-ink);box-shadow:inset 0 0 0 1.5px var(--o-line-2)}
-.o-rail-row.is-fixed::after{background:var(--o-fg-2);box-shadow:none}
-.o-rail-row.is-now::after{background:var(--o-accent);box-shadow:0 0 0 4px var(--o-line)}
-.o-rail-row.is-free::after{display:none}
-.o-rail-time{font-size:var(--o-fs-small);font-variant-numeric:tabular-nums;color:var(--o-fg-2);white-space:nowrap}
-.o-rail-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.o-rail-row.is-fixed .o-rail-text{font-weight:var(--o-fw-strong)}
-.o-rail-row.is-free .o-rail-text{color:var(--o-fg-3);font-size:var(--o-fs-small)}
-.o-rail-row.is-now .o-rail-text{color:var(--o-accent);font-size:var(--o-fs-small);font-weight:var(--o-fw-strong)}
 
 /* ---------- things ---------- */
 .o-thing{position:relative;display:flex;align-items:stretch;min-height:48px;border-radius:var(--o-r-thing);background:var(--o-surface);box-shadow:var(--o-depth-1)}
@@ -136,28 +109,13 @@
 /* every row title is fs-body, every detail fs-small: two sizes on the home's rows, no more */
 .o-work .o-mark,.o-share .o-mark{align-self:flex-start;height:50px}
 .o-work .o-thing-body,.o-share .o-thing-body{padding:14px 16px 14px 0}
-.o-thing-steps{display:flex;align-items:baseline;gap:calc(var(--o-u) * 2);min-width:0;margin-top:calc(var(--o-u) * 1.5);font-size:var(--o-fs-small)}
 .o-steps-count{flex:none;color:var(--o-fg-3);font-variant-numeric:tabular-nums}
-.o-thing-next{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--o-fg-2)}
-.o-minibar{display:flex;gap:2px;height:4px;margin-top:calc(var(--o-u) * 2.5)}
-.o-minibar-cell{position:relative;flex:0 1 0px;min-width:3px;border-radius:2px;background:var(--o-line-2);overflow:hidden;display:block}
-.o-minibar-cell.is-done{background:var(--o-c)}
-.o-minibar-cell.is-today{background:var(--o-fg-4)}
-.o-minibar-cell b{position:absolute;left:0;top:0;bottom:0;background:var(--o-c);display:block}
 /* the pinned work: title, a thin band of its days, today's share inside; the mark is on the share only */
 .o-pinned{position:relative;display:flex;flex-direction:column;border-radius:var(--o-r-work);background:var(--o-surface);box-shadow:var(--o-depth-1);padding-bottom:4px}
 .o-pinned-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--o-u) * 3);width:100%;min-height:44px;padding:14px 16px 0}
-.o-pinned-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);line-height:1.25;color:var(--o-fg-2)}
-.o-pinned-meta{flex:none;font-size:var(--o-fs-small);color:var(--o-fg-3)}
-.o-band{display:flex;gap:2px;height:4px;margin:calc(var(--o-u) * 2.5) 16px calc(var(--o-u) * 1);pointer-events:none}
-.o-band-cell{position:relative;flex:0 1 0px;min-width:3px;border-radius:2px;background:var(--o-line-2);overflow:hidden;display:block;transition:flex-grow var(--o-d-stack) var(--o-e-move)}
-.o-band-cell.is-done{background:var(--o-c)}
-.o-band-cell.is-today{background:var(--o-fg-4);box-shadow:0 0 0 1px var(--o-fg-2)}
-.o-band-cell b{position:absolute;left:0;top:0;bottom:0;background:var(--o-c);display:block}
 .o-pinned .o-share,.o-pinned .o-done,.o-pinned .o-dropped{background:transparent;box-shadow:none}
 .o-pinned .o-share .o-thing-body{padding-top:10px}
 .o-pinned.is-quiet{padding-bottom:10px}
-.o-pinned.is-quiet .o-pinned-title{color:var(--o-fg-2)}
 .o-sharebar-cell.is-gone{min-width:0}
 .o-thing.is-quiet{background:color-mix(in srgb,var(--o-surface) 45%,transparent);box-shadow:inset 0 0 0 1px var(--o-line)}
 .o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
@@ -226,7 +184,7 @@
 .o-stack-head{flex:1;min-width:0}
 .o-stack-count{flex:none;margin-left:auto;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
 .o-stack-count::before{content:none}
-.o-stack-hint,.o-stack-chev,.o-shape-chev{display:none}
+.o-stack-hint{display:none}
 /* the deadline's calendar leaf (only where a thing has a deadline) */
 .o-due{flex:none;display:flex;align-items:center;gap:8px;margin-left:10px}
 .o-due-hr{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -302,7 +260,9 @@
   background:var(--o-surface-2);box-shadow:var(--o-depth-2);transform-origin:0 0}
 .o-pop-card>*{transition:opacity calc(var(--o-d-pop) * .6) var(--o-e-move)}
 .o-pop-card.is-veiled>*{opacity:0}
-.o-pop-close{position:absolute!important;top:8px;right:8px;width:44px;height:44px;border-radius:50%;color:var(--o-fg-3)}
+/* z-index (pass 7, QA2-3): while the card's parts fade in (opacity < 1) each is its own stacking context and,
+   later in order, covered the ✕ for hit-testing; the ✕ is on top from its first visible frame */
+.o-pop-close{position:absolute!important;z-index:2;top:8px;right:8px;width:44px;height:44px;border-radius:50%;color:var(--o-fg-3)}
 .o-pop-close::before,.o-pop-close::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
 .o-pop-close::after{transform:rotate(-45deg)}
 .o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
@@ -452,7 +412,7 @@
 
 /* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
 .o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;overflow-x:clip;overflow-clip-margin:14px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
-.o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;will-change:transform}
+.o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%}
 .o-day-tx{line-height:18px;height:18px}
 .o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums}
 .o-day em.is-end{color:var(--o-fg-2)}

@@ -29,7 +29,8 @@ def main():
     themes = sorted(HERE.glob('theme-*.js'))
     # the base theme first, so it is the default
     themes.sort(key=lambda p: (p.name != 'theme-base.js', p.name))
-    # *_old.js files are kept for reference only, out of the build (pass 5: the old Kil)
+    # themes/old/ holds the unmaintained skins (Sakin, Sıcak, Minimal, the old Kil), kept for reference, out of the
+    # build (pass 7); *_old.js files at the top level stay out as well
     themes += sorted(p for p in (HERE / 'themes').glob('*.js') if not p.stem.endswith('_old')) if (HERE / 'themes').is_dir() else []
     only = os.environ.get('OLI_ONLY')  # build with the base theme plus this one theme
     if only:

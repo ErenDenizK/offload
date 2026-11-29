@@ -432,14 +432,16 @@
           else moving = true;
         }
         FX.write(el);
-        if (m && m.lead) {
+        if (m && m.lead && m.cues) {
           const ch = C[m.lead] || {x: 0, x0: 0, t: 0, rest: true}, span = Math.abs(ch.x0 - ch.t), prog = span ? Math.min(1, 1 - Math.abs(ch.x - ch.t) / span) : 1;
           m.cues = m.cues.filter(c => { if (prog >= c.q || ch.rest) { c.res(true); return false; } return true; });
           if (m.onContact && (ch.crossed || ch.rest || prog >= .92)) { const f = m.onContact; m.onContact = null; f(); }
         }
         if (!moving) {
           FX.els.delete(el);
-          if (m && el._om === m) { el._om = null; if (m.clear) FX.clear(el); m.cues.forEach(c => c.res(true)); if (m.resolve) m.resolve({done: true}); }
+          // (pass 7, QA2-1) el._om may be a staggered motion still waiting for its start: it has no cues and must
+          // not be resolved here; resolving it threw and stopped the whole tick, leaving a group half open
+          if (m && el._om === m && !m.pending) { el._om = null; if (m.clear) FX.clear(el); m.cues.forEach(c => c.res(true)); if (m.resolve) m.resolve({done: true}); }
         }
       }
       if (FX.els.size) FX.raf = requestAnimationFrame(FX.tick);
@@ -684,13 +686,10 @@
       if (c.reduced) { body.style.height = ''; c.clear(body); kids.forEach(k => c.to(k, {o: 1}, 'quick', {from: {o: 0}, clear: true})); return Promise.resolve({done: true}); }
       body.style.overflow = 'hidden';
       const a = c.to(body, {h: h1}, 'stack', {from: {h: h0}});
-      // container, children and chevron on the same spring: one motion, nothing snapping
-      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
-      if (chev) c.to(chev, {rot: 180}, 'stack', {from: c.moving(chev) ? null : {rot: c.val(chev, 'rot') != null ? c.val(chev, 'rot') : 0}, clear: true});
+      // container and children on the same spring: one motion, nothing snapping
       kids.forEach((k, i) => {
-        // the rail's rows are lines of one timeline: they unroll a short way instead of leaving the title
-        const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
-        c.to(k, {y: 0, sx: 1, o: 1}, 'stack', {from: c.moving(k) ? null : {y: dy, sx: rail ? 1 : .94, o: 0}, delay: c.moving(k) ? 0 : c.stagger(i), clear: true});
+        const r = c.rel(k), dy = tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
+        c.to(k, {y: 0, sx: 1, o: 1}, 'stack', {from: c.moving(k) ? null : {y: dy, sx: .94, o: 0}, delay: c.moving(k) ? 0 : c.stagger(i), clear: true});
       });
       return a.then(r => { if (r.done) { c.clear(body); body.style.overflow = ''; } return r; });
     },
@@ -701,11 +700,9 @@
       if (c.reduced) return c.to(body, {o: 0}, 'quick').then(r => { c.clear(body); return r; });
       body.style.overflow = 'hidden';
       kids.forEach((k, i) => {
-        const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
-        c.to(k, {y: dy, sx: rail ? 1 : .92, o: 0}, 'stack', {delay: c.stagger(n - 1 - i) * .6});
+        const r = c.rel(k), dy = tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
+        c.to(k, {y: dy, sx: .92, o: 0}, 'stack', {delay: c.stagger(n - 1 - i) * .6});
       });
-      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
-      if (chev) c.to(chev, {rot: 0}, 'stack', {from: c.moving(chev) ? null : {rot: 180}});
       return c.to(body, {h: 0}, 'stack', {from: {h: h0}, contact: () => c.contact(stack)});
     },
     // a thing leaves the bot and lands in its slot; contact at the first crossing
@@ -924,7 +921,8 @@
       const shape = parts.shape;
       if (shape && D.form === 'pebble') shape.setAttribute('d', R0.p || (R0.p = superPath(D.aspect, D.round)));
       if (shape && D.form === 'lantern') shape.setAttribute('d', R0.l || (R0.l = superPath(D.aspect, D.round, .98)));
-      if (shape && D.form === 'clay') { const d = R0.c || (R0.c = clayPath()); shape.setAttribute('d', d); parts.shape2.setAttribute('d', d); parts.shape3.setAttribute('d', d); }
+      // a fixed outline is written once, not every frame (pass 7)
+      if (shape && D.form === 'clay' && !shape.getAttribute('d')) { const d = R0.c || (R0.c = clayPath()); shape.setAttribute('d', d); parts.shape2.setAttribute('d', d); parts.shape3.setAttribute('d', d); }
       if (shape && D.form === 'drop') shape.setAttribute('d', dropPath(D.aspect, ch.tip));
       if (parts.rim) parts.rim.setAttribute('d', D.form === 'drop' ? dropPath(D.aspect * .97, ch.tip) : (R0.p || superPath(D.aspect, D.round)));
       if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
@@ -1339,7 +1337,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const I = {bus: {}, q: {level: 2, forced: null, iv: [], lastStep: 0, goodSince: 0, twoD: false}, eng: null, u: {scroll: 0, scrollMax: 0, bot: null, level: 0, listen: 0, think: 0}, botRaf: 0, botMood: 'idle', theme: null, M: SDEF, base: SDEF, springs: null, character: {stagger: .5}, abort: null, aid: null, bg: null, bot: null, words: WORDS, botState: 'idle', skinOpt: {zemin: 'kil', warm: 0}, pointer: {x: 0, y: 0, down: false},
       visible: true, running: false, raf: 0, last: 0, w: 390, h: 780, botTok: null, active: true};
     function fresh(load) {
-      const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
+      const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, dayOpen: false,
         scene: 'home', busy: false, rush: false, gen: S ? S.gen + 1 : 0, turn: 0, first: true, hold: null, popKey: null, popEntry: null, closing: false,
         where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map(), workOpen: {}, dlPos: 0};
       // every new intent bumps gen; ctx.signal is aborted at that moment
@@ -1465,7 +1463,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function loop() {
       if (I.rig) I.rig.run(!document.hidden && I.visible);
       const run = !!(I.bg && I.bg.frame) && !document.hidden && I.visible && !ctx.reduced && qNow() > 0;
-      if (run && !I.running) { I.running = true; I.last = 0; I.raf = requestAnimationFrame(frame); }
+      // (pass 7) a still frame may already be requested: cancel it, or two frame loops run for ever
+      if (run && !I.running) { I.running = true; I.last = 0; cancelAnimationFrame(I.raf); I.raf = requestAnimationFrame(frame); }
       else if (!run && I.running) { I.running = false; cancelAnimationFrame(I.raf); I.raf = 0; }
       if (!run && I.bg && I.bg.frame && !I.raf) I.raf = requestAnimationFrame(frame); // one still frame
     }
@@ -1804,7 +1803,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function shapeHTML() {
       const E = S.shape[0] || [];
       if (!E.length) return '';
-      return `<div class="o-shape o-day${S.railOpen ? ' is-open' : ''}" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="${S.railOpen}" aria-label="Günün çizgisi: ${esc(E.map(x => x.h + ' ' + x.t).join(', '))}"></div>`;
+      return `<div class="o-shape o-day${S.dayOpen ? ' is-open' : ''}" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="${S.dayOpen}" aria-label="Günün çizgisi: ${esc(E.map(x => x.h + ' ' + x.t).join(', '))}"></div>`;
     }
     // the day line (pass 6b, D22-08/14): collapsed it is the plain sentence of the first skeleton ("17:00 Grup
     // toplantısı · 19:00 Coffs"), no beads, no string. A tap sends each piece (time, name) from its place in the
@@ -1872,13 +1871,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function attachDay() {
       const host = flow.querySelector('.o-day'); if (!host) return;
       const sig = (host.clientWidth || 350) + '|' + S.load;
-      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); placeDay(host, S.railOpen, false); }
+      if (!host._day || host._day.sig !== sig) { host._day = mountDay(host); placeDay(host, S.dayOpen, false); }
     }
     function toggleDay() {
       const host = flow.querySelector('.o-day'); if (!host) return;
-      S.railOpen = !S.railOpen; host.classList.toggle('is-open', S.railOpen); host.setAttribute('aria-expanded', String(S.railOpen));
-      emit(S.railOpen ? 'spread' : 'gather', Object.assign(center(host), {el: host, colors: []}));
-      placeDay(host, S.railOpen, true);
+      S.dayOpen = !S.dayOpen; host.classList.toggle('is-open', S.dayOpen); host.setAttribute('aria-expanded', String(S.dayOpen));
+      emit(S.dayOpen ? 'spread' : 'gather', Object.assign(center(host), {el: host, colors: []}));
+      placeDay(host, S.dayOpen, true);
     }
     // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
     // the strip's end open the overview. No deadlines: one quiet line.
@@ -1996,8 +1995,22 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
       attachStrip(); attachDay();
       if (S.first) { S.first = false; return; }
-      const deltas = new Map(), seen = new Set();
-      for (const el of flow.querySelectorAll('[data-k]')) {
+      const deltas = new Map(), seen = new Set(), all = [...flow.querySelectorAll('[data-k]')];
+      // (pass 7, QA2-2) every new rect is measured before any element is shifted: a parent's shift applied first
+      // used to move its children's measured rects with it, so a child got the parent's delta twice and its text
+      // lagged over its neighbour (a share's title over its own detail line while a work opened)
+      const isMorph = el => !ctx.reduced && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back') || el.classList.contains('o-work-days'));
+      // a morph is measured at its natural new size; everything else with the morphs back at their current
+      // (animated) size, because the layout below a growing card follows its live height on the same spring:
+      // the rows under an opening work move with it in every frame and need no shift of their own
+      const morphs = all.filter(el => { const b = before.get(el.dataset.k); return b && b.el === el && isMorph(el); });
+      morphs.forEach(el => { el.style.width = ''; el.style.height = ''; });
+      const after = new Map(morphs.map(el => [el, el.getBoundingClientRect()]));
+      // a morph that is not moving yet is put back at its old size first (else the rows below are measured
+      // against its new size and then pushed twice: by the live height and by their own shift)
+      morphs.forEach(el => { if (FX.val(el, 'h') == null) { const r = before.get(el.dataset.k).r; FX.set(el, {w: r.width / k, h: r.height / k}); } else FX.write(el); });
+      all.forEach(el => { if (!after.has(el)) after.set(el, el.getBoundingClientRect()); });
+      for (const el of all) {
         const key = el.dataset.k, b = before.get(key), vis = visible(el);
         seen.add(key);
         const part = key.includes('#');
@@ -2006,11 +2019,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (!b.vis) { if (vis && !part) appear(el); continue; }
         // a piece or a work column that changes form also morphs its size: measure its natural new size
         // morph candidates are measured at their natural size (an inline size from a running morph is cleared)
-        const morph = !ctx.reduced && b.el === el && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back'));
+        const morph = b.el === el && isMorph(el);
         const morphing = morph;
-        if (morph) { el.style.width = ''; el.style.height = ''; }
-        const a = el.getBoundingClientRect(), dx = (b.r.left - a.left) / k, dy = (b.r.top - a.top) / k;
-        if (morph || morphing) FX.write(el);
+        const a = after.get(el), dx = (b.r.left - a.left) / k, dy = (b.r.top - a.top) / k;
         deltas.set(el, {dx, dy});
         const par = el.parentElement && el.parentElement.closest('[data-k]'), pd = (par && deltas.get(par)) || {dx: 0, dy: 0};
         const form = el.dataset.form || '';
@@ -2159,12 +2170,12 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       });
     }
 
-    /* ---------------- stacks and the rail ---------------- */
-    const kidsOf = el => { const inner = el.querySelector('.o-stack-inner, .o-rail-inner'); return inner ? [...inner.children] : []; };
+    /* ---------------- stacks ---------------- */
+    const kidsOf = el => { const inner = el.querySelector('.o-stack-inner'); return inner ? [...inner.children] : []; };
     function setStack(el, open) {
       if (!el) return Promise.resolve();
       const key = el.dataset.stack;
-      if (key === 'shape') S.railOpen = open; else S.open[key] = open;
+      S.open[key] = open;
       const t = el._tok = {};
       const btn = el.querySelector('[data-title]'), body = el.querySelector('[data-body]');
       if (btn) btn.setAttribute('aria-expanded', String(open));
@@ -2181,11 +2192,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
         stop([body, ...kidsOf(el)]);
-        [body, ...kidsOf(el), el.querySelector('.o-stack-chev, .o-shape-chev')].forEach(x => x && FX.clear(x));
+        [body, ...kidsOf(el)].forEach(x => x && FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
     }
-    const toggleStack = el => setStack(el, !(el.dataset.stack === 'shape' ? S.railOpen : el.closest('.o-past-card') ? el.classList.contains('is-open') && !el.classList.contains('is-gathering') : S.open[el.dataset.stack]));
+    const toggleStack = el => setStack(el, !(el.closest('.o-past-card') ? el.classList.contains('is-open') && !el.classList.contains('is-gathering') : S.open[el.dataset.stack]));
 
     /* ---------------- the touch grammar on the home ---------------- */
     // one-shot snapshot, used only by "Bugün değil → Geri aç" on a spread share (its menu has nothing else)
@@ -2570,7 +2581,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const kids = day.items.map(([t, c, dr]) => `<div class="${dr ? 'o-dropped' : 'o-done'}" style="${tagVar(c)}"><i class="o-mark-dot"></i><span class="o-done-title">${esc(t)}</span><span class="o-done-note">${dr ? 'bıraktın' : 'bitti'}</span></div>`).join('');
         return `<div class="o-stack o-stack-past${open ? ' is-open' : ''}" data-stack="${key}" data-n="${Math.min(3, day.items.length)}"><button class="o-stack-title" data-title data-act="stack" aria-expanded="${!!open}">`
           + `<span class="o-stack-head"><span class="o-stack-name">${day.d}</span><span class="o-stack-count">${day.items.length}</span></span><span class="o-stack-hint">${esc(day.items.map(x => x[0]).join(', '))}</span>`
-          + `<i class="o-stack-chev" aria-hidden="true"></i></button><div class="o-stack-body" data-body><div class="o-stack-inner">${kids}</div></div></div>`;
+          + `</button><div class="o-stack-body" data-body><div class="o-stack-inner">${kids}</div></div></div>`;
       }).join('');
     }
     function pastHTML() {
@@ -3211,7 +3222,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       switch (act) {
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
-        case 'stack': case 'shape': toggleStack(a.closest('[data-stack]')); break;
+        case 'stack': toggleStack(a.closest('[data-stack]')); break;
         case 'wk': { const st = flow.querySelector(`[data-stack="stack:day:${a.dataset.day}"]`); if (st) { if (!st.classList.contains('is-open')) toggleStack(st); const h = home, k = scale(); FX.to(h, {st: Math.min(h.scrollHeight - h.clientHeight, h.scrollTop + (st.getBoundingClientRect().top - h.getBoundingClientRect().top) / k - 120)}, springFor('travel'), {from: {st: h.scrollTop}, clear: true}); } break; }
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
