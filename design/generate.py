@@ -239,6 +239,30 @@ def swift(t):
             elif isinstance(v, list) and all(isinstance(x, (int, float)) for x in v):
                 w('        static let %s = CGSize(width: %s, height: %s)' % (ident(k), f(v[0]), f(v[1])))
         w('    }')
+    # ---- layout: the phone frame and the named gaps (design/layout.js), by component
+    lay = t['layout']
+    w('    /// The prototype\'s phone frame (the Gallery canvas and the goldens) and the header\'s fixed share of the height.')
+    w('    enum Layout {')
+    w('        static let frame = CGSize(width: %s, height: %s)' % (f(lay['frame'][0]), f(lay['frame'][1])))
+    w('        static let headerTopShare: CGFloat = %s' % f(lay['headerTopShare']))
+    w('    }')
+    w('    /// Named gaps, each named by the two things it separates (measured on the rendered prototype; the CSS value where')
+    w('    /// the CSS sets it). y: space below a, above b; x: space after a, before b; inset: from the container edge. Negative: overlap.')
+    w('    enum Gap {')
+    comps = {}
+    for k in sorted(lay['gaps']):
+        g = lay['gaps'][k]
+        if g is None:
+            continue
+        c, n = k.split('.', 1)
+        comps.setdefault(c, []).append((n, g))
+    for c in sorted(comps):
+        w('        enum %s {' % (c[0].upper() + c[1:]))
+        for n, g in comps[c]:
+            v = g['set'] if g['set'] is not None else g['measured']
+            w('            static let %s: CGFloat = %s  // %s %s; %s' % (ident(n), f(v), g['axis'], 'set by ' + g['by'] if g['set'] is not None else 'measured', ('%s → %s' % (g['a'], g['b']))[:110]))
+        w('        }')
+    w('    }')
     w('    enum Blur {')
     for k in sorted(t['blur']):
         if isinstance(t['blur'][k], (int, float)):

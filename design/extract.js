@@ -213,16 +213,20 @@ function copyStrings() {
   const cssTokens = await page.evaluate(names => { const cs = getComputedStyle(document.querySelector('.sh-phone .oli')); const o = {}; names.forEach(n => { o[n] = cs.getPropertyValue('--o-' + n).trim(); }); return o; }, propNames);
   const fonts = await fontMetrics(page);
   const light = await measure(page, PARTS);
+  const LAYOUT = require('./layout'), gaps = await LAYOUT.measure(page, 'home');
+  const headerTopShare = await page.evaluate(() => window.oli.headerY);
   await page.click('.sh-ctl [data-load=packed]'); await sleep(600);
   const packed = await measure(page, PARTS);
   // open: the first group and the work
   await page.evaluate(() => { const g = document.querySelector('.oli .o-today>.o-stack .o-stack-title'); if (g) g.click(); const w = document.querySelector('.oli .o-work-back'); if (w) w.click(); });
   await sleep(1400);
   const opened = await measure(page, OPEN_PARTS);
+  Object.assign(gaps, await LAYOUT.measure(page, 'opened'));
   await page.evaluate(() => { document.querySelectorAll('.oli .o-stack.is-open .o-stack-title').forEach(b => b.click()); const w = document.querySelector('.oli .o-work.is-open .o-work-back'); if (w) w.click(); });
   await sleep(1200);
   await page.click('.sh-phone .oli [data-k="burs"] .o-thing-body'); await sleep(1800);
   const popped = await measure(page, POP_PARTS);
+  Object.assign(gaps, await LAYOUT.measure(page, 'pop'));
   await page.keyboard.press('Escape'); await sleep(900);
   const sounds = await renderSounds(page);
   // every visual layer, on a page with a fixed clock (the bot at rest is then the same on every run)
@@ -337,6 +341,8 @@ function copyStrings() {
     z: {src: 'source', background: 0, home: 1, ghosts: 16, scrim: 20, pop: 21, botBehindPop: 20, stage: 30, floatSay: 39, bot: 40},
     hit: {src: 'source', min: 44, mark: [44, 44], row: 48, menuPart: 48, menuHead: 40, control: 44, stripCard: [152, 100], dayLine: 44},
     components: {home: comp(light), homeFull: comp(packed), opened: comp(opened), pop: comp(popped)},
+    layout: {src: 'runtime', note: 'named gaps between two things, measured on the rendered page (design/layout.js): measured = box distance, set = what the CSS sets (use it where present); the phone frame and the header share',
+      frame: [APP.width, APP.height], headerTopShare, gaps},
     marks, leaf: {src: 'theme+source+runtime', size: [36, 40], radius: 9, band: 12, bandFont: [8.5, 800, 0.08], dayFont: [17, 750],
       // the small leaf's type is measured (computed style of .o-due.is-small .o-leaf>b / >span), not written by hand
       small: {size: [28, 31], radius: 7, band: 10, bandFont: light['leaf.smallBand'] ? parseFloat(light['leaf.smallBand'].fontSize) : null, dayFont: light['leaf.smallDay'] ? parseFloat(light['leaf.smallDay'].fontSize) : null},

@@ -384,6 +384,69 @@ enum Tokens {
         static let scrim: CGFloat = 20
         static let stage: CGFloat = 30
     }
+    /// The prototype's phone frame (the Gallery canvas and the goldens) and the header's fixed share of the height.
+    enum Layout {
+        static let frame = CGSize(width: 390, height: 780)
+        static let headerTopShare: CGFloat = 0.35
+    }
+    /// Named gaps, each named by the two things it separates (measured on the rendered prototype; the CSS value where
+    /// the CSS sets it). y: space below a, above b; x: space after a, before b; inset: from the container edge. Negative: overlap.
+    enum Gap {
+        enum Group {
+            static let countToEnd: CGFloat = 16  // inset-r set by padding; .o-today>.o-stack .o-stack-title → .o-today>.o-stack .o-stack-count
+            static let innerToPiece: CGFloat = 8  // inset-x set by padding; .o-stack.is-open .o-stack-inner → .o-stack.is-open .o-stack-inner>:nth-child(1)
+            static let pieceToPiece: CGFloat = 4  // y set by parent row-gap 4; .o-stack.is-open .o-stack-inner>:nth-child(1) → .o-stack.is-open .o-stack-inner>:nth-child(2)
+            static let signToHead: CGFloat = 12  // x set by parent column-gap 12; .o-today>.o-stack .o-stack-sign → .o-today>.o-stack .o-stack-head
+            static let titleToInner: CGFloat = 0  // y measured; .o-stack.is-open .o-stack-title → .o-stack.is-open .o-stack-inner
+            static let titleToSign: CGFloat = 10  // inset-x set by padding; .o-today>.o-stack .o-stack-title → .o-today>.o-stack .o-stack-sign
+        }
+        enum Header {
+            static let dateToSentence: CGFloat = 10  // y set by parent row-gap 0 + margins 0/10; .o-date → .o-sentence
+            static let sentenceToSub: CGFloat = 8  // y set by parent row-gap 0 + margins 0/8; .o-sentence → .o-sub
+            static let subToDayLine: CGFloat = 12  // y measured; .o-sub → .o-day
+        }
+        enum Home {
+            static let dayLineToStrip: CGFloat = 8  // y set by parent row-gap 0 + margins 0/8; .o-day → .o-dl
+            static let stripToToday: CGFloat = 12  // y set by parent row-gap 0 + margins 0/12; .o-dl → .o-today
+        }
+        enum Menu {
+            static let menuToOr: CGFloat = 4  // y set by margins 0/4; .o-pop .o-menu → .o-pop .o-menu-or
+            static let partToPart: CGFloat = 3  // y set by parent row-gap 3; .o-pop .o-menu-part:nth-child(1) → .o-pop .o-menu-part:nth-child(2)
+        }
+        enum Pop {
+            static let botSlotToBody: CGFloat = 2  // x measured; .o-pop-botslot → .o-pop-talk-body
+            static let cardToTalk: CGFloat = 16  // y set by margins 0/16; .o-pop-card → .o-pop-talk
+            static let sayToMenu: CGFloat = 12  // y set by margins 0/12; .o-pop .o-say → .o-pop .o-menu
+        }
+        enum Row {
+            static let bodyToMain: CGFloat = 12  // inset-y set by padding; .o-today>.o-small:not(.is-quiet) .o-thing-body → .o-today>.o-small:not(.is-quiet) .o-thing-main
+            static let hourToLeaf: CGFloat = 8  // x set by parent column-gap 8; .o-today .o-due:not(.is-small) .o-due-hr → .o-today .o-due:not(.is-small) .o-leaf
+            static let leafToEnd: CGFloat = 14  // inset-r measured; .o-today>.o-small:not(.is-quiet) → .o-today>.o-small:not(.is-quiet) .o-leaf
+            static let markToBody: CGFloat = 0  // x set by parent column-gap 0; .o-today>.o-small:not(.is-quiet) .o-mark → .o-today>.o-small:not(.is-quiet) .o-thing-body
+            static let titleToMeta: CGFloat = 1  // y set by parent row-gap 1; .o-today>.o-small:not(.is-quiet) .o-thing-title → .o-today>.o-small:not(.is-quiet) .o-thing-meta
+        }
+        enum Strip {
+            static let barToBoxEnd: CGFloat = 12  // inset-b set by padding; .o-dl-box → .o-dl-bar
+            static let boxToTrack: CGFloat = 12  // inset-x measured; .o-dl-box → .o-dl-track
+            static let boxToView: CGFloat = 12  // inset-y set by padding; .o-dl-box → .o-dl-view
+            static let cardToCard: CGFloat = 10  // x set by parent column-gap 10; .o-dl-card:nth-child(1) → .o-dl-card:nth-child(2)
+            static let labelToBox: CGFloat = 0  // y set by margins 0/0; .o-dl-label → .o-dl-box
+            static let viewToBar: CGFloat = 8  // y set by margins 0/8; .o-dl-view → .o-dl-bar
+        }
+        enum Today {
+            static let labelToFirst: CGFloat = 4  // y set by parent row-gap 8 + margins -4/0; .o-today>.o-label → .o-today>.o-label+*
+            static let rowToRow: CGFloat = 8  // y set by parent row-gap 8; .o-today>[data-k="share:fizik"] → .o-today>[data-k="share:fizik"]+*
+            static let workToRow: CGFloat = 8  // y set by parent row-gap 8; .o-today>.o-pinned → .o-today>.o-pinned+*
+        }
+        enum Work {
+            static let backToShare: CGFloat = -14  // y set by parent row-gap 0 + margins -14/0; .o-work-back → .o-pinned>.o-share
+            static let backToTitle: CGFloat = 14  // inset-x measured; .o-work-back → .o-work-title
+            static let dayToDay: CGFloat = 3  // x set by parent column-gap 3; .o-wd:nth-child(1) → .o-wd:nth-child(2)
+            static let openBackToShare: CGFloat = 3  // y set by parent row-gap 0 + margins 3/0; .o-work.is-open .o-work-back → .o-work.is-open>.o-thing
+            static let titleToDays: CGFloat = 6  // y measured; .o-work-title → .o-work-days
+            static let titleToLeaf: CGFloat = 12  // x measured; .o-work-title → .o-work-back .o-due.is-small
+        }
+    }
     enum Blur {
         static let scrim: CGFloat = 16
         static let stageVeil: CGFloat = 9.6
