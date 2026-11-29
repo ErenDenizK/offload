@@ -1,0 +1,59 @@
+import SwiftUI
+
+/// The one place a view gets a state colour (design_spec §3): views ask `style(for: state, area:)` and never hold a
+/// colour of their own. Every value comes from `Tokens.Palette` and the OKLab recipes in `Tokens.Derive`.
+enum ThingState: String, CaseIterable, Sendable {
+    case open, done, undated, dropped, share, passed, soon, quiet, placed
+}
+
+struct ThingStyle: Sendable {
+    /// The plate's ground (nil: no ground, as the quiet and well forms).
+    let ground: RGBA?
+    /// The warm spot behind the mark.
+    let tint: RGBA?
+    let markFill: RGBA
+    /// The done tick's stroke (done only).
+    let markCheck: RGBA?
+    let title: RGBA
+    let detail: RGBA
+    let areaWord: RGBA
+    let leafBand: RGBA
+}
+
+func style(for state: ThingState, area: Tokens.AreaKey) -> ThingStyle {
+    let a = Tokens.areaColor(area)
+    let P = Tokens.Palette.self, D = Tokens.Derive.self
+    switch state {
+    case .open, .share, .passed, .soon, .placed:
+        return ThingStyle(ground: D.plateGround(a), tint: D.plateTint(a), markFill: D.markOpenFill(a), markCheck: nil,
+                          title: P.fg, detail: P.fg2, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+    case .undated, .quiet:
+        return ThingStyle(ground: nil, tint: nil, markFill: D.markUndatedFill(a), markCheck: nil,
+                          title: P.fg2, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+    case .done:
+        // The quiet well's own colour is not in Tokens yet (asked of the lead); ground stays nil until then.
+        return ThingStyle(ground: nil, tint: nil, markFill: D.markDoneFill(a), markCheck: D.markDoneCheck(a),
+                          title: P.fg3, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+    case .dropped:
+        return ThingStyle(ground: nil, tint: nil, markFill: D.markDoneFill(a), markCheck: nil,
+                          title: P.fg4, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+    }
+}
+
+/// Other derived grounds that are not a row's state.
+enum Grounds {
+    static func stripCard(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.stripCardGround(Tokens.areaColor(area)) }
+    static func piece(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.pieceGround(Tokens.areaColor(area)) }
+    static func workDayDone(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.workDayDone(Tokens.areaColor(area)) }
+    static func highlight(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.highlightGround(Tokens.areaColor(area)) }
+}
+
+extension Tokens.TextRole {
+    /// Applies size, weight, tracking and the CSS line box (lineSpacing = lineHeight − the font's own line height).
+    func apply<V: View>(_ v: V) -> some View {
+        let ui = UIFont.systemFont(ofSize: size, weight: UIFont.Weight(uiWeight))
+        let rounded = ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui
+        let spacing = max(0, (lineHeight ?? rounded.lineHeight) - rounded.lineHeight)
+        return v.font(Font(rounded)).tracking(tracking).lineSpacing(spacing)
+    }
+}

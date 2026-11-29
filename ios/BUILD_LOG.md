@@ -80,3 +80,21 @@ Nothing fails to build. First error text: none.
   (date question, proposal card) compiles as written; no source changes.
 - Prompt resources are bundled: `Offload.app/OffloadKit_OffloadKit.bundle/Prompts/` holds `fast_system.txt`,
   `assistant_system.txt`, `assistant_tools.json`.
+
+# Port, step 1 — partial (blocked on tokens)
+
+Done (builds, 0 errors): `Theme/Style.swift` (`ThingState`, `style(for:area:)` from `Tokens.Derive` only;
+`TextRole.apply` for the CSS line box), `Theme/SVGPath.swift` (SVG path data → `Path`: M L H V C Q A Z,
+absolute and relative; `SVGShape` scales a viewBox into a frame). No literal colour, size or duration added.
+
+Blocked: `Plate`, `Marks`, `Leaf` need values that are in `design/tokens.json` but not in the generated
+`Tokens.swift`, and the brief forbids typing them. Asked the lead to generate:
+1. `marks`: `shapePath` per area, the 5 states' element lists (paths, rects, circles, stroke widths, opacities),
+   `viewBox`, `drawnSize`.
+2. The mark gradients `mk-lo`, `mk-hi`, `mk-rim`, `mk-press` (stops, centre, radius / direction): they live only in
+   the prototype's SVG defs, not in tokens.json.
+3. The mark drop shadows (`.kil-mk-r`: 0 1 1 .55 + 0 3 3 .3; `.kil-mk-q`: 0 1 1 .35) and the press squash
+   (1.08 × .84, +1 y, 110 ms).
+4. `leaf`: size, radius, band height, `path`, `bandPath`, small variant, and its three shadow layers.
+5. Plate layers per form: tint radial (90 × 70 at 26, 50 %), sheen linear (.035 → 0 at 60 %), the quiet row's
+   1.25 inset hairline, and the done/dropped well ground `rgba(8,4,14,.17)`.
