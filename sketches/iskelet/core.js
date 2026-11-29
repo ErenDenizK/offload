@@ -1574,8 +1574,16 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (d.kind === 'done' || d.kind === 'share' || d.kind === 'work' || d.kind === 'held') I.rig.gesture('settled');
       else if (d.kind === 'dropped') I.rig.gesture('nod');
     }
+    // (pass 10b, QA3 B) the bot's layer follows from the scene in one place, never from handlers that set and clear
+    // it: it travels under the pop's layer while a pop is open or closing and it is not yet at its slot; on the
+    // stage, in reduced motion, at home and at its slot it is on top. Called with every bot update and scene step.
+    function botLayer() {
+      const behind = !ctx.reduced && R.dataset.scene !== 'stage' && S.scene !== 'stage' && (S.scene === 'pop' || S.closing) && !S.botInPop;
+      if (behind) R.dataset.botBehind = ''; else delete R.dataset.botBehind;
+    }
     // the bot's place and velocity for the background: every frame while it moves, else on change
     function emitBot() {
+      botLayer();
       const r = botCur(), z = BOT();
       I.u.bot = {x: r.x + r.w / 2, y: r.y + r.h / 2, vx: FX.vel(botEl, 'x'), vy: FX.vel(botEl, 'y'), mood: I.botMood || I.botState};
       if (I.rig) I.rig.velocity(I.u.bot.vx, I.u.bot.vy);
@@ -2552,14 +2560,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (!ctx.reduced) or.animate([{opacity: 0}, {opacity: 1}], {duration: ctx.dur('quick'), delay: 120, fill: 'backwards'});
       };
       if (ctx.reduced) showMenu(); else setTimeout(showMenu, dPop * .45);
-      R.dataset.botBehind = '';
       botSet('speak');
       say(pop.querySelector('.o-pop-talk .o-say'), talkOf(e)).then(() => { if (g === S.gen && S.scene === 'pop') botSet('attend'); });
       await botTo(slotPt(pop.querySelector('.o-pop-botslot')));
-      if (g === S.gen) delete R.dataset.botBehind;
+      botLayer();
       showMenu();
       if (g !== S.gen) return;
-      S.botInPop = true;
+      S.botInPop = true; botLayer();
       followSlot(); // the pop may have scrolled while the bot was on its way
     }
     // the pop sits at the touched thing's height, lifted a little, when card, sentence and choices fit; else it
@@ -2583,7 +2590,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const cd = sc.querySelector('.o-pop-card'); if (cd) FX.to(cd, {o: 0}, springFor('quick')).then(() => sc.remove()); else sc.remove(); }
       pop.innerHTML = ''; pop.hidden = true;
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
-      S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false; MENU = null;
+      S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false; MENU = null; botLayer();
     }
     async function closePop() {
       if ((S.scene !== 'pop' && S.scene !== 'past') || S.closing) return;
@@ -2601,15 +2608,15 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : kind === 'due' ? ($k('dl:box') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? relR(src) : null;
       emit('pop', {open: false});
-      if (S.scene === 'pop') { botSet('idle'); if (!ctx.reduced) R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
+      if (S.scene === 'pop') { botSet('idle'); botHome(); }
       const scroller = pop.querySelector('.o-pop-scroll');
       await popDrive(false, src && visible(src) ? src : null);
       // detached by a new tap while it closed: the new intent already owns the state
       if (scroller && scroller.parentNode === ghosts) return; // its own fade removes it
       if (!S.closing) return;
-      pop.hidden = true; pop.innerHTML = ''; pop._d = null; delete R.dataset.botBehind;
+      pop.hidden = true; pop.innerHTML = ''; pop._d = null;
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
-      S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false;
+      S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false; botLayer();
     }
     function followSlot() { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); } }
     pop.addEventListener('scroll', () => { if (S.scene === 'pop' && !S.closing && S.botInPop) { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); } }, {passive: true});
@@ -2790,7 +2797,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const from = S.scene === 'pop' ? 'pop' : 'home';
       if (S.scene === 'past') return;
       ++S.gen;
-      ST.under = from; ST.ctx = ctxEntry || null; S.botInPop = false;
+      ST.under = from; ST.ctx = ctxEntry || null; S.botInPop = false; botLayer();
       resetStage(); hushFloat();
       S.scene = 'stage'; R.dataset.scene = 'stage';
       emit('scene', {from, to: 'stage'}); emit('stage', {open: true});
@@ -3127,7 +3134,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const p = hook('sceneChange', 'stage', to, layers());
       if (to === 'pop') {
         const sl = pop.querySelector('.o-pop-botslot');
-        if (sl) botTo(slotPt(sl)).then(() => { if (S.scene === 'pop') S.botInPop = true; });
+        if (sl) botTo(slotPt(sl)).then(() => { if (S.scene === 'pop') S.botInPop = true; botLayer(); });
         await p;
         if (res && res.ctxAction) { await W(120); await perform(res.ctxAction); }
         return;
@@ -3421,8 +3428,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       MENU = null;
       S = fresh(load || (S && S.load) || opts.load || 'light');
       R.dataset.load = S.load;
-      delete R.dataset.botBehind;
       R.dataset.scene = 'home'; delete R.dataset.pop;
+      if (typeof botLayer === 'function' && S) botLayer();
       pop.hidden = true; pop.innerHTML = ''; ghosts.innerHTML = ''; resetStage(); phase('off'); aid(null); hushFloat();
       [home, pop, scrim, stage].forEach(e => stop([e]));
       home.scrollTop = 0;
