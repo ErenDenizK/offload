@@ -34,7 +34,7 @@ work_system.md "Budget review 11-29".
 Object studies are DONE and published: groups + work with shares
 (https://claude.ai/artifact/C8zP5Z233JLo9CiuxJQZnU; lead's pick G3+G4, W3
 with W8's line) and deadlines
-(https://claude.ai/artifact/XS4JgEgW8xJS5VsjuiaWXg; maker's picks Oluk,
+(https://claude.ai/artifact/Wp2cq3Lv8UvHMCZvBzosEv; maker's picks Oluk,
 Takvim, Mercek). No agent is running.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
