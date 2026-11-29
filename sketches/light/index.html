@@ -1,0 +1,622 @@
+<title>Offload · Işık çalışması</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* ===== study page chrome: flat, grey, monospace; never the app's language ===== */
+:root{
+  --page:#17161a; --page-2:#1f1e23; --tool:#d9d6d0; --tool-ink:#1d1c20; --tool-line:#3a3940;
+  --tool-text:#c9c6c0; --tool-dim:#8d8a86; --tool-pick:#e9e1c8;
+  --mono:ui-monospace,"SF Mono",Menlo,"JetBrains Mono",monospace;
+  /* the fixed palette: Erik ve kayısı */
+  --top:#5c3651; --mid:#2b1e2c; --deep:#0f0a11; --light:#ffbf9e; --glow:#b58ad6;
+  --surface:#2e2531; --plate:rgba(46,37,49,.8); --ink:#1b151d;
+  --fg:#f7eee4; --fg2:#ddd0d4; --fg3:#ad9fae; --fg4:#857889;
+  --c-lilac:#c8acef; --c-apricot:#f4b08e; --c-butter:#efd28d; --c-rose:#eba2ad; --c-sand:#e3c8a3;
+  --bot:#f4b08e; --bot-hi:#f8d0b5; --bot-lo:#cc8a6d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tool-text)}
+body{font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;background:rgba(23,22,26,.95);border-bottom:1px solid var(--tool-line)}
+.bar b{color:#e8e5df;font-weight:600}
+.bar .sp{flex:1}
+.tbtn{background:#2a292f;color:var(--tool-text);border:1px solid var(--tool-line);border-radius:4px;padding:4px 10px;cursor:pointer}
+.tbtn[aria-pressed="true"]{background:var(--tool);color:var(--tool-ink);border-color:var(--tool)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.combo{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-bottom:36px}
+.panel{flex:1 1 300px;max-width:420px;background:var(--page-2);border:1px solid var(--tool-line);border-radius:6px;padding:14px}
+.panel h4{margin:0 0 8px;font-size:11px;font-weight:600;color:var(--tool-dim);text-transform:uppercase;letter-spacing:.06em}
+.panel .grp{margin-bottom:14px}
+.vlist{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vlist button{text-align:left}
+.sl{display:grid;grid-template-columns:86px 1fr 42px;align-items:center;gap:8px;margin:6px 0}
+.sl input{width:100%;accent-color:#bdb9b2}
+.sl output{text-align:right;color:var(--tool-dim)}
+.rows{display:flex;flex-wrap:wrap;gap:6px}
+.read{color:var(--tool-dim);font-size:12px;line-height:1.55;border-top:1px solid var(--tool-line);padding-top:10px}
+.read em{font-style:normal;color:var(--tool-text)}
+.grid{display:grid;gap:16px}
+.card{min-width:0}
+.card h3{margin:8px 0 2px;font-size:13px;font-weight:600;color:#e8e5df}
+.card h3 .pick{background:var(--tool-pick);color:var(--tool-ink);padding:0 6px;border-radius:3px;font-size:11px;margin-left:6px}
+.card p{margin:2px 0;color:var(--tool-dim);font-size:12px}
+.card p.plus::before{content:"+ ";color:var(--tool-text)}
+.card p.minus::before{content:"− ";color:var(--tool-text)}
+.card p.cost{color:#6f6c68;font-size:11px}
+h2{font-size:12px;font-weight:600;color:var(--tool-dim);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+
+/* notes */
+.notes{display:none;max-width:860px;margin:0 auto;padding:24px 16px 80px;font:15px/1.6 -apple-system,Inter,system-ui,sans-serif;color:#dcd8d2}
+.notes h3{font:600 13px var(--mono);color:#e8e5df;margin:28px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.notes li{margin:4px 0}
+.notes .q{background:var(--tool);color:var(--tool-ink);padding:14px 16px;border-radius:6px;margin-top:24px}
+.notes small{color:var(--tool-dim);font-family:var(--mono);font-size:12px}
+body.show-notes .notes{display:block}
+body.show-notes main{display:none}
+
+/* ===== the phone frame: the app's language lives only inside ===== */
+.fw{position:relative;overflow:hidden;flex:none;background:#000;border-radius:calc(46px * var(--s));box-shadow:0 0 0 1px #34323a,0 0 0 calc(5px * var(--s)) #0b0a0d,0 0 0 calc(5px * var(--s) + 1px) #34323a}
+.ph{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;
+  font:500 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;color:var(--fg);letter-spacing:-.003em;background:var(--deep)}
+.ph canvas.bg{position:absolute;left:0;top:0;width:390px;height:844px;display:block}
+.ph .grain{position:absolute;inset:0;mix-blend-mode:overlay;opacity:.075;pointer-events:none}
+.ph .ui{position:absolute;inset:0}
+.st{position:absolute;top:16px;left:34px;right:28px;display:flex;justify-content:space-between;font:600 15.5px/1 -apple-system,Inter,system-ui;color:var(--fg)}
+.st-r{display:flex;gap:5px;align-items:center}
+.st-r i{display:block;width:17px;height:10px;border-radius:3px;background:var(--fg);opacity:.85}
+.st-r i:first-child{width:16px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.st-r i:last-child{width:24px;height:11px;background:none;box-shadow:inset 0 0 0 1.2px var(--fg);position:relative}
+.st-r i:last-child::after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:15px;border-radius:1.5px;background:var(--fg)}
+.isl{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+.hd{position:absolute;left:20px;right:20px;top:290px}
+.hd-date{font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--fg3)}
+.hd h1{margin:9px 0 0;font:700 31px/1.12 ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;letter-spacing:-.022em;color:var(--fg);text-shadow:0 2px 22px rgba(10,6,12,.35)}
+.hd p{margin:7px 0 0;font-size:16px;color:var(--fg2)}
+.day{position:absolute;left:20px;right:20px;top:416px;height:40px;display:flex;align-items:center;font-size:13.5px;color:var(--fg2);white-space:nowrap}
+.day span{flex:none;padding:0 8px}
+.day em{font-style:normal;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+.day .sg{flex:1;height:5px;border-radius:3px;background:color-mix(in oklab,var(--c-sand) 40%,var(--surface));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.4)}
+.day .sg.b{background:color-mix(in oklab,var(--c-lilac) 26%,var(--ink))}
+.now{flex:none;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.65),rgba(255,250,242,0) 60%),var(--c-apricot);box-shadow:0 1px 2px rgba(8,4,14,.6)}
+.list{position:absolute;left:16px;right:16px;top:476px;display:flex;flex-direction:column;gap:10px}
+.slab{display:flex;align-items:center;min-height:60px;padding:0 16px 0 0;border-radius:18px;background:var(--plate);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.mkh{flex:none;width:52px;display:flex;justify-content:center}
+.mk{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 60%),var(--c);box-shadow:0 1px 2px rgba(8,4,14,.55)}
+.tx{flex:1;min-width:0;padding:10px 0}
+.tt{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:13.5px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the bot: the material study's apricot clay */
+.bot{position:absolute;left:316px;top:350px;width:56px;height:56px}
+.bot i{position:absolute;display:block}
+.b-shadow{left:11px;right:11px;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(8,4,14,.7),rgba(8,4,14,0));animation:b-shadow 5.2s ease-in-out infinite}
+.b-bob{left:0;right:0;top:0;bottom:4px;animation:b-bob 5.2s ease-in-out infinite}
+.b-clay{left:3px;right:3px;bottom:2px;height:46px;transform-origin:50% 100%;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;
+  background:radial-gradient(circle at 32% 22%,rgba(255,250,242,.46),rgba(255,250,242,0) 48%),radial-gradient(ellipse 70% 50% at 50% 104%,rgba(255,214,190,.3),transparent 70%),
+  radial-gradient(circle at 70% 78%,rgba(140,66,44,.4),rgba(140,66,44,0) 60%),radial-gradient(circle at 46% 40%,var(--bot-hi),var(--bot) 52%,var(--bot-lo) 100%);
+  box-shadow:inset -4px -6px 10px rgba(130,60,40,.28),inset 3px 4px 8px rgba(255,236,222,.4),0 1px 2px rgba(8,4,14,.3);animation:b-breathe 4.4s ease-in-out infinite}
+.b-face{left:0;right:0;top:20px;height:16px}
+.b-eye{top:0;width:6.5px;height:11px;border-radius:50%;background:radial-gradient(circle at 62% 26%,rgba(255,246,236,.9) 0 1.1px,transparent 1.6px),#3b2431;box-shadow:inset 0 1.5px 1px rgba(0,0,0,.45),0 1px 0 rgba(255,232,216,.5);animation:b-blink 6.5s infinite}
+.b-eye.l{left:16px}.b-eye.r{right:16px}
+.b-blush{top:14px;width:8px;height:4px;border-radius:50%;background:rgba(236,140,138,.22);filter:blur(1px)}
+.b-blush.l{left:8px}.b-blush.r{right:8px}
+@keyframes b-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-4px)}}
+@keyframes b-shadow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(.86);opacity:.6}}
+@keyframes b-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+@keyframes b-blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+.fw.off .ph *{animation-play-state:paused}
+body.still .ph *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important}}
+/* solo: one frame at 1x for the contact sheet */
+body.solo .bar,body.solo main>:not(#solo),body.solo .notes{display:none}
+body.solo main{padding:0;margin:0}
+body.solo #solo .fw{border-radius:0;box-shadow:none}
+</style>
+
+<div class="bar">
+  <b>Işık çalışması</b><span>ev arka planı · deniz tabanı ışığı · Erik ve kayısı</span>
+  <span class="sp"></span>
+  <button class="tbtn" id="tabS" aria-pressed="true">Taslaklar</button>
+  <button class="tbtn" id="tabN" aria-pressed="false">Notlar</button>
+</div>
+
+<main>
+  <div id="solo"></div>
+  <section class="combo">
+    <div id="big"></div>
+    <div class="panel" aria-label="test denetimleri">
+      <div class="grp"><h4>varyant</h4><div class="vlist" id="vlist"></div></div>
+      <div class="grp"><h4>ayar</h4>
+        <label class="sl"><span>kabarma</span><input id="kSw" type="range" min="0" max="2" step=".01" value="1"><output id="oSw">1.00</output></label>
+        <label class="sl"><span>ölçek</span><input id="kSc" type="range" min=".5" max="2" step=".01" value="1"><output id="oSc">1.00</output></label>
+        <label class="sl"><span>hız</span><input id="kSp" type="range" min="0" max="3" step=".01" value="1"><output id="oSp">1.00</output></label>
+      </div>
+      <div class="grp"><h4>durum</h4><div class="rows">
+        <button class="tbtn" id="bStill" aria-pressed="false">durgun kare</button>
+        <button class="tbtn" id="bListen" aria-pressed="false">dinliyor</button>
+        <button class="tbtn" id="bSettle">bir şey yerleşti</button>
+        <button class="tbtn" id="bReset">sıfırla</button>
+      </div></div>
+      <div class="read" id="read"></div>
+    </div>
+  </section>
+  <h2>Altı varyant · tek fikir: dalgalı yüzeyin altında, tabana düşen ışık</h2>
+  <section class="grid" id="grid"></section>
+</main>
+
+<article class="notes" lang="tr">
+  <h3>Bu ışık hangi duyguya hizmet ediyor</h3>
+  <p>Rahatlama. Kafandakini bıraktın; artık bir şey senin yerine tutuyor. Arka plan bunu söylemeden göstermeli: üstünde sakin bir su var, ışık oradan süzülüp sana kadar iniyor, hiç acele etmiyor. Bakınca nefesin yavaşlamalı. Göz bir şey yakalamamalı, takip edecek bir çizgi bulmamalı; sadece "orada canlı bir şey var" demeli. Alt üçte iki ise derin ve durgun: liste orada, okumak kolay.</p>
+
+  <h3>Ne araştırdım, ne öğrendim</h3>
+  <ul>
+    <li><b>Işığın parlaklığı alanın sıkışmasıdır.</b> Evan Wallace, "Rendering Realtime Caustics in WebGL": dalgalı yüzeyden kırılan ışık demetinin tabanda kapladığı alan küçülünce ışık o kadar parlaklaşır; parlaklık = önceki alan / sonraki alan. Olano ve arkadaşlarının caustic volume makalesi aynı oranı kullanıyor. Matematikte bu, yüzey yüksekliğinin ikinci türevinden kurulan Jacobian'ın determinantı. Ben bunu analitik yazdım: birkaç dalga, her pikselde 1/det(J).</li>
+    <li><b>Çizgiler nereden geliyor.</b> Bu çalışmanın asıl bulgusu. Taban, dalgaların odak mesafesinden daha uzaktaysa ışınlar kesişir, determinant sıfıra iner ve parlaklık sonsuza gider: işte o ince parlak ağ (havuz tabanındaki tanıdık desen). Taban odaktan daha yakınsa ışınlar hiç kesişmez; sadece yumuşak, geniş aydınlanmalar ve gölgeler olur. Yani "hafif dalga" fiziksel olarak tam da "çizgi yok" demek. Kabarma kaydırıcısını 2'ye yaklaştırırsan çizgilerin nasıl doğduğunu görürsün; 1'de hiç oluşamazlar.</li>
+    <li><b>Gerçek tabanda ışık neden yumuşak.</b> Güneş bir nokta değil, gökte yarım derecelik bir disk; derinlik arttıkça her desen bu diskle bulanıklaşır. Su da saçar. Bu yüzden derin taban hep daha yumuşak. Bunu birkaç kaydırılmış örneğin ortalamasıyla taklit ettim (güneş diski).</li>
+    <li><b>Su önce kırmızıyı yutar.</b> Derinleştikçe ışık soğur. Palette bu karşılık buluyor: yukarıda kayısı, aşağıda erik ve lila. Derinlik varyantında bu var.</li>
+    <li><b>Dalgaların hızı boylarına bağlı.</b> Derin su dağılımı: açısal hız, dalga sayısının karekökü. Uzun dalga daha hızlı gider; bu yüzden hareket mekanik değil, doğal kayıyor. Yakın boylu iki dalga ise çok yavaş bir zarf yaratır (vuru): ışık bir süre toplanır, bir süre dinlenir.</li>
+    <li><b>Yinelenen sinüs "water turbulence" desen</b> (Shadertoy'daki tileable water caustic ailesi) ve iki katmanlı min-karışımlı doku yöntemi (Godot örnekleri, Alan Zucconi'nin "Believable Caustics Reflections" yazısı, GPU Gems 1 bölüm 2: Guardado ve Sánchez-Crespo) ucuz ama yapısı gereği ağ üretir: 1/uzunluk terimi ince lifler çizer. Bu yüzden kullanmadım. Zucconi'nin RGB kanallarını hafif kaydırma fikrini aldım ama kanalları değil, kırılma derecesini kaydırdım (sıcak ve soğuk ışık biraz farklı yere düşer).</li>
+    <li><b>Işık sütunları.</b> Klasik yol ekran uzayında radyal bulanıklık (GPU Gems 3, Mitchell). Pahalı ve parlak bir kaynağa ihtiyaç duyar. Ucuz yol: aynı kırılmayı tek eksende, ışık yönüne dik hesaplamak; sütun aslında suyun içinde görünen kaustiktir.</li>
+    <li><b>Maliyet.</b> En büyük kazanç düşük çözünürlük: ışığı noktanın yarısı kadar (390×844 yerine 195×422) çizip büyütmek hem alçak geçiren filtredir hem de piksel sayısını 3x ekranda 36'da bire indirir. 30 kare sınırı, doku dosyası yok, gürültü fonksiyonu yerine birkaç sinüs. Kil dokusu ayrı, sabit bir katman: cihaz pikselinde, hiç yeniden çizilmiyor.</li>
+    <li><small>Not: maximeheckel.com ve alanzucconi.com bu oturumun ağında kapalıydı; o kaynakları arama özetlerinden ve kendi bilgimden aktardım, kod kopyalamadım. NVIDIA Ray Tracing Gems II bölüm 30 (ray-guided caustics) bize göre aşırı pahalı, sadece "alan oranı" fikrini doğruluyor.</small></li>
+  </ul>
+
+  <h3>Ne denedim</h3>
+  <p>Altı varyantın hepsi aynı fizikten: yukarıda hafif kabaran bir yüzey, aşağıda taban. Farkları ışığın tabana nasıl vardığı. A geniş kabarmanın yumuşak aydınlanması. B suyun içinde süzülen sütunlar. C neredeyse yapısız, sürüklenen havuzlar (WebGL yoksa bu varyant 2D tuvalde çalışır). D daha ince bir desen ama sadece en üstte ve çok soluk. E derinlik: yukarısı sığ ve canlı, aşağısı derin, bulanık ve soğuk. F benim seçimim: A'nın kırılması, güneş diskiyle yumuşatılmış, sıcak ve soğuk ışık biraz ayrık, vuru zarfıyla nefes alıp veren.</p>
+
+  <h3>Ne işe yarıyor</h3>
+  <ul>
+    <li>Odak mesafesinin altında kalmak: çizgisiz ama yine de "su altı" okunuyor, çünkü aydınlık bölgeler dar, karanlıklar geniş; bu asimetri gözün su ışığını tanıdığı şey.</li>
+    <li>Yavaş zaman: en hızlı dalga bile bir döngüyü 15 saniyede tamamlıyor. Göz hareketi fark ediyor ama izlemiyor.</li>
+    <li>Plakaların hafif saydamlığı ışığın satırların arkasından geçtiğini gösteriyor; yazı yine net.</li>
+    <li>Düşük çözünürlük artı cihaz pikselindeki kil tanesi: ışık yumuşak, malzeme yine ince.</li>
+  </ul>
+
+  <h3>Ne işe yaramıyor</h3>
+  <ul>
+    <li>B'nin sütunları geniş ve yumuşak olsa da yine bir yön söylüyor; uzun bakınca çapraz bant gibi okunabilir. Senin "dikey çizgiler" rahatsızlığına en yakın varyant bu.</li>
+    <li>D ince deseni ne kadar soluk olsa da en üstte "doku" gibi duruyor; yakından bakınca izlenebilir. Sınır varyant olarak bıraktım.</li>
+    <li>C fazla yapısız; "su altı" demiyor, sadece "bulut" diyor. Akşam göğüne en yakın, güvenli ama anlamı zayıf.</li>
+    <li>Bu kapta grafik yazılımla çiziliyor; ölçtüğüm kare süreleri telefonu temsil etmiyor, sadece varyantları birbiriyle kıyaslıyor.</li>
+  </ul>
+
+  <h3>Kendi fikirlerim</h3>
+  <ul>
+    <li><b>Dinlerken</b> (uygulandı, "dinliyor" düğmesi): yüzey biraz daha kabarır, ışık biraz daha hızlı ve parlak oynar; sanki sesin suyu hafifçe kıpırdatıyor. Bırakınca iki saniyede eski sakinliğine döner. Odak sınırının altında kalıyor, çizgi doğmuyor.</li>
+    <li><b>Bir şey yerine oturunca</b> (uygulandı, "bir şey yerleşti"): halka yok. Başlığın üstünde ışık bir an toplanır, yerel kabarma artar, sonra üç saniyede dağılır; sanki bir şey suya bırakıldı ve dibe indi.</li>
+    <li><b>Düşünürken</b> (sadece fikir): dalgalar neredeyse durur, ışık tek, geniş bir havuzda yavaşça toplanır; cevap gelince yeniden açılır.</li>
+    <li><b>Gün ilerledikçe</b> (fikir): güneşin açısı değişir; sabah ışık daha sıcak ve yukarıda, akşam daha soğuk ve derin. Gün çizgisindeki "şimdi" ile aynı kaynaktan.</li>
+    <li><b>Tema kaydırıcısı</b> (fikir, senin "mood slider" sözünden): Erik ve kayısıdan Akşam kızıllığına geçerken ışığın sıcaklığı ve kabarması birlikte artabilir.</li>
+  </ul>
+
+  <h3>Maliyet</h3>
+  <p id="costNote">Ölçümler sayfa açıkken sağdaki panelde canlı görünür.</p>
+
+  <div class="q"><b>Tek soru:</b> F'yi büyük karede birkaç saniye izle ve sonra kabarmayı 1'den 0.5'e indir: 1'deki gibi ışığın toplanıp dağıldığını görmek mi sana "deniz tabanı" hissini veriyor, yoksa 0.5'teki gibi neredeyse fark edilmeyen bir kıpırtı mı daha rahatlatıcı? Soruyorum çünkü bu, ışığın ne kadar "canlı" olacağının tek ayarı; gerisi buna göre kurulacak.</div>
+</article>
+
+<script>
+'use strict';
+/* ====================================================================
+   variants: the idea, the plus, the minus (Turkish copy), and cost notes
+   ==================================================================== */
+const VARS = [
+  {id: 'a', name: 'Hafif kabarma', idea: 'Dört geniş dalganın kırdığı ışık; taban odaktan yakın, ışınlar hiç kesişmez.',
+    plus: 'En sade fizik; çizgi doğamaz, sadece yumuşak aydınlıklar gezinir.', minus: 'Uzun bakınca biraz düzenli; dalga kümesi tekrar ediyor gibi.', cost: '4 dalga × 2 geçiş, 8 sin/cos'},
+  {id: 'b', name: 'Işık sütunları', idea: 'Suyun içinde süzülen geniş, eğik sütunlar; tabanda soluk bir kabarma.',
+    plus: 'Derinlik hissi en güçlü olan; ışığın yukarıdan geldiği belli.', minus: 'Sütunlar bir yön söylüyor; çapraz bant gibi okunabilir.', cost: '1D kırılma + A yarı ağırlıkta, ~12 sin/cos'},
+  {id: 'c', name: 'Işık havuzları', idea: 'Neredeyse yapısız, büyük ve çok yavaş sürüklenen ışık havuzları.',
+    plus: 'Göz hiçbir şeye takılmaz; WebGL olmadan 2D tuvalde de çalışır.', minus: 'Su altı demiyor, bulut diyor; anlamı en zayıf olan.', cost: 'bükülmüş gürültü, 6 değer gürültüsü'},
+  {id: 'd', name: 'Yüzey pırıltısı', idea: 'Daha ince kırılma ama sadece en üstte, çok soluk; aşağı indikçe çözülür.',
+    plus: 'En çok "su" diyen; tepe gerçekten canlı.', minus: 'Yakından desen izlenebilir; çizgi sınırında.', cost: 'iki dalga kümesi, 16 sin/cos'},
+  {id: 'e', name: 'Derinlik', idea: 'Yukarısı sığ ve canlı; aşağı indikçe güneş diski büyür, ışık soğur ve durulur.',
+    plus: 'Üst canlı, alt durgun ayrımı fizikten geliyor; renk derinlikle eriğe döner.', minus: 'Ortada geçiş biraz bulanık; netlik farkı bir an fark ediliyor.', cost: '4 örnek × 8, 32 sin/cos'},
+  {id: 'f', name: 'Dip ışığı', idea: 'A\'nın kırılması, güneş diskiyle yumuşamış; sıcak ve soğuk ışık biraz ayrık, yavaş bir vuru ile toplanıp dinlenir.',
+    plus: 'En doğal; bir süre toplanıyor, bir süre dinleniyor, hep aynı değil.', minus: 'En pahalısı; farkı A\'dan küçük, dikkatli bakmak gerekiyor.', cost: '4 örnek × 3 geçiş × 5 dalga, 60 sin/cos', pick: true},
+];
+const VIDX = Object.fromEntries(VARS.map((v, i) => [v.id, i]));
+
+/* ====================================================================
+   the shader: one lit floor under a gently swelling surface
+   p is in phone points (390 × 844), y grows downward
+   ==================================================================== */
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;
+uniform float uT, uSw, uSc, uV0, uV1, uMix, uListen;
+uniform vec3 uSet;
+uniform vec3 cTop, cMid, cDeep, cLight, cGlow;
+const float W = 390., H = 844., TAU = 6.2831853;
+
+/* one surface wave: adds its refraction shift (g) and its curvature (j = xx, xy, yy) */
+void wv(vec2 p, float t, float ang, float lam, float m, float ph, inout vec2 g, inout vec3 j) {
+  vec2 d = vec2(cos(ang), sin(ang));
+  float k = TAU / lam, w = sqrt(k) * 2.1;          // deep-water dispersion: long waves travel faster
+  float a = k * dot(d, p) - w * t + ph, s = sin(a), c = cos(a);
+  g += (m / k) * c * d;
+  j += m * s * vec3(d.x * d.x, d.x * d.y, d.y * d.y);
+}
+void swell(vec2 p, float t, float sc, float m, float beat, inout vec2 g, inout vec3 j) {
+  wv(p, t, .35, 310. * sc, m * .34, 0., g, j);
+  wv(p, t, 2.04, 240. * sc, m * .28, 1.7, g, j);
+  wv(p, t, 4.36, 410. * sc, m * .22, 4.1, g, j);
+  wv(p, t, 1.13, 175. * sc, m * .16, 2.6, g, j);
+  if (beat > 0.) wv(p, t, .43, 283. * sc, m * beat, .9, g, j);   // near twin of wave 1: a slow beat
+}
+float det1(vec3 j) { return (1. - j.x) * (1. - j.z) - j.y * j.y; }
+/* light on the floor = area before / area after (1 / det of the ray map's Jacobian).
+   m is the focus fraction: below 1 the rays never cross, so no line can form. */
+float caus(vec2 p, float t, float sc, float m, float beat) {
+  vec2 g = vec2(0.); vec3 j = vec3(0.);
+  swell(p, t, sc, m, beat, g, j);
+  vec2 q = p - g; g = vec2(0.); j = vec3(0.);
+  swell(q, t, sc, m, beat, g, j);
+  return 1. / max(det1(j), .15);
+}
+/* the same, with warm and cool light refracted a little differently (dispersion) */
+vec2 caus2(vec2 p, float t, float sc, float m, float beat) {
+  vec2 g = vec2(0.); vec3 j = vec3(0.);
+  swell(p, t, sc, m, beat, g, j);
+  vec2 g0 = g, gw = vec2(0.), gc = vec2(0.); vec3 jw = vec3(0.), jc = vec3(0.);
+  swell(p - g0, t, sc, m, beat, gw, jw);
+  swell(p - g0 * .9, t, sc * 1.03, m * .9, beat, gc, jc);
+  return vec2(1. / max(det1(jw), .15), 1. / max(det1(jc), .15));
+}
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  float a = hash(i), b = hash(i + vec2(1, 0)), c = hash(i + vec2(0, 1)), d = hash(i + vec2(1, 1));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float local(vec2 p) {   // a thing settling: the water above stirs a little, here, then calms
+  if (uSet.z < 0.) return 1.;
+  float age = uSet.z, env = smoothstep(0., .9, age) * exp(-max(age - .9, 0.) / 1.3);
+  float r = 150. + age * 22.;
+  vec2 d = (p - uSet.xy) / r;
+  return 1. + .9 * env * exp(-dot(d, d));
+}
+/* each variant returns the light that reaches the floor (rgb, added over the plum) */
+vec3 light(float v, vec2 p, float t) {
+  float ty = p.y / H, sw = uSw * (1. + .3 * uListen) * local(p);
+  if (v < .5) {                                       // a: gentle swell
+    float I = caus(p, t, uSc, min(.42 * sw, .9), 0.);
+    float mask = mix(.16, 1., exp(-ty / .2));
+    return cLight * (.85 * (I - 1.)) * mask;
+  } else if (v < 1.5) {                               // b: shafts in the water, faint floor
+    vec2 dir = normalize(vec2(.24, 1.)), pr = vec2(dir.y, -dir.x);
+    float u = dot(p - vec2(200., -120.), pr) / (1. + ty * .55);
+    float k1 = TAU / (190. * uSc), k2 = TAU / (300. * uSc), m = min(.5 * sw, .9);
+    float u1 = u - (m * .55 / k1) * cos(k1 * u - .3 * t) - (m * .45 / k2) * cos(k2 * u + .23 * t + 1.);
+    float I = 1. / max(1. - m * .55 * sin(k1 * u1 - .3 * t) - m * .45 * sin(k2 * u1 + .23 * t + 1.), .15);
+    float shaft = (I - 1.) * exp(-ty / .3) * smoothstep(-.02, .1, ty + .05);
+    float fl = caus(p, t, uSc, min(.3 * sw, .9), 0.) - 1.;
+    return cLight * (.6 * shaft + .35 * fl * exp(-ty / .16)) + cGlow * .14 * shaft;
+  } else if (v < 2.5) {                               // c: drifting pools
+    vec2 q = p / (330. * uSc);
+    float tt = t * .045;
+    vec2 wp = vec2(vnoise(q * .7 + vec2(tt, 3.)), vnoise(q * .7 + vec2(7., -tt))) * 1.6;
+    float n = vnoise(q + wp + vec2(tt * .6, 0.)) * .65 + vnoise(q * 2.1 - wp + vec2(0., tt)) * .35;
+    float pool = smoothstep(.42, .9, n) * min(sw, 2.);
+    float hue = vnoise(q * .5 + 11. + tt * .3);
+    float mask = mix(.15, 1., exp(-ty / .22));
+    return mix(cLight, cGlow, smoothstep(.3, .8, hue)) * (pool * .62 - .08) * mask;
+  } else if (v < 3.5) {                               // d: fine shimmer near the top, dissolving
+    float fine = caus(p, t * 1.2, uSc * .45, min(.62 * sw, .9), 0.) - 1.;
+    float broad = caus(p, t, uSc * 1.4, min(.3 * sw, .9), 0.) - 1.;
+    return cLight * (.42 * fine * exp(-ty / .11) + .5 * broad * mix(.15, 1., exp(-ty / .25)));
+  } else if (v < 4.5) {                               // e: depth: shallow and lively above, deep and still below
+    float z = smoothstep(0., .62, ty), r = 3. + 60. * z * z, m = min(.55 * sw, .9);
+    float I = .25 * (caus(p + vec2(r, 0.), t, uSc, m, 0.) + caus(p + vec2(-r, 0.), t, uSc, m, 0.)
+                   + caus(p + vec2(0., r), t, uSc, m, 0.) + caus(p + vec2(0., -r), t, uSc, m, 0.));
+    float gain = .95 * exp(-2.4 * z);
+    vec3 col = mix(cLight, cGlow, smoothstep(.12, .55, ty));    // water drinks the warm light first
+    return col * gain * (I - 1.);
+  } else {                                            // f: floor light: sun-disc softened, dispersed, beating
+    float m = min(.44 * sw, .9), r = 9. + 16. * smoothstep(.1, .6, ty);
+    vec2 o = vec2(r, r * .4);
+    vec2 I = .25 * (caus2(p + o, t, uSc, m, .2) + caus2(p - o, t, uSc, m, .2)
+                  + caus2(p + vec2(-o.y, o.x), t, uSc, m, .2) + caus2(p - vec2(-o.y, o.x), t, uSc, m, .2));
+    float mask = mix(.14, 1., exp(-ty / .2));
+    return (cLight * .9 * (I.x - 1.) + cGlow * .45 * (I.y - 1.)) * mask * (1. + .12 * uListen);
+  }
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 p = vec2(uv.x * W, (1. - uv.y) * H);
+  float ty = p.y / H;
+  /* plum depth: top -> mid -> deep */
+  vec3 b = mix(cTop, mix(cMid, cTop, .35), smoothstep(0., .3, ty));
+  b = mix(b, cMid, smoothstep(.3, .6, ty));
+  b = mix(b, cDeep, smoothstep(.6, 1., ty));
+  /* the sky glow above the water: broad and still, the part that never bothered the eye */
+  vec2 s1 = (p - vec2(270., -40.)) / vec2(330., 250.), s2 = (p - vec2(40., 240.)) / vec2(280., 230.);
+  b += cLight * .13 * exp(-dot(s1, s1)) + cGlow * .07 * exp(-dot(s2, s2));
+  vec3 L = light(uV0, p, uT);
+  if (uMix > 0.) L = mix(L, light(uV1, p, uT), uMix);
+  vec3 col = b + L * (1. - b * .6);                 // light adds softly, never clips
+  float e = smoothstep(.26, 1., ty);
+  col = mix(col, cDeep, .62 * e * e * (3. - 2. * e));  // darkening downward, smooth
+  col += (hash(gl_FragCoord.xy + fract(uT)) - .5) / 255.;
+  gl_FragColor = vec4(max(col, 0.), 1.);
+}`;
+
+const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const CSSV = getComputedStyle(document.documentElement);
+const PCOL = Object.fromEntries(['top', 'mid', 'deep', 'light', 'glow'].map(k => [k, hex3(CSSV.getPropertyValue('--' + k).trim())]));
+
+/* ====================================================================
+   the clay's tooth: one static tile at device pixels (from the material study)
+   ==================================================================== */
+function toothURL() {
+  const P = 64, rnd = new Float32Array(P * P); let s = 11;
+  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < rnd.length; i++) rnd[i] = rand();
+  const sm = t => t * t * (3 - 2 * t);
+  const vn = (x, y, m) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, w = q => ((q % m) + m) % m;
+    const a = rnd[w(yi) * P + w(xi)], b = rnd[w(yi) * P + w(xi + 1)], c = rnd[w(yi + 1) * P + w(xi)], d = rnd[w(yi + 1) * P + w(xi + 1)];
+    const u = sm(xf), v = sm(yf);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const N = 256, Hh = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N, v = y / N, w = vn(u * 8, v * 8, 8);
+    Hh[y * N + x] = vn(u * 128, v * 128, 64) * .5 + vn(u * 64 + w * 1.5, v * 48, 64) * .35 + vn(u * 32 + w * 2, v * 32, 32) * .15;
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), img = g.createImageData(N, N), L = [.48, -.58, .66];
+  let r2 = 7;
+  const rand2 = () => (r2 = (r2 * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (Hh[y * N + (x + 1) % N] - Hh[y * N + (x + N - 1) % N]) * 3.2, dy = (Hh[((y + 1) % N) * N + x] - Hh[((y + N - 1) % N) * N + x]) * 3.2;
+    const il = 1 / Math.hypot(dx, dy, 1), d = (-dx * L[0] - dy * L[1] + L[2]) * il;
+    const v = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (rand2() - .5) * 26)), i = (y * N + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return cv.toDataURL();
+}
+const TOOTH = toothURL();
+
+/* ====================================================================
+   renderers: WebGL, and a 2D fallback that draws variant c
+   ==================================================================== */
+const Q = new URLSearchParams(location.search);
+const PX = new Uint8Array(4);
+const FORCE2D = Q.has('nogl');
+function makeGL(canvas) {
+  if (FORCE2D) return null;
+  const gl = canvas.getContext('webgl', {antialias: false, alpha: false, preserveDrawingBuffer: true});
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return null;
+  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; for (const n of ['uRes', 'uT', 'uSw', 'uSc', 'uV0', 'uV1', 'uMix', 'uListen', 'uSet', 'cTop', 'cMid', 'cDeep', 'cLight', 'cGlow']) U[n] = gl.getUniformLocation(pr, n);
+  for (const k of ['top', 'mid', 'deep', 'light', 'glow']) gl.uniform3fv(U['c' + k[0].toUpperCase() + k.slice(1)], PCOL[k]);
+  return {
+    draw(st) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(U.uRes, canvas.width, canvas.height);
+      gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uSw, st.sw); gl.uniform1f(U.uSc, st.sc);
+      gl.uniform1f(U.uV0, st.v0); gl.uniform1f(U.uV1, st.v1); gl.uniform1f(U.uMix, st.mix);
+      gl.uniform1f(U.uListen, st.listen); gl.uniform3f(U.uSet, st.set[0], st.set[1], st.set[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    finish() { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, PX); }
+  };
+}
+function make2D(canvas) {
+  const g = canvas.getContext('2d'), rgb = (c, a) => `rgba(${c.map(x => Math.round(x * 255)).join(',')},${a})`;
+  const C = PCOL;
+  return {
+    draw(st) {
+      const W = canvas.width, Hc = canvas.height, k = W / 390, t = st.t * .045;
+      g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over';
+      const gr = g.createLinearGradient(0, 0, 0, 844);
+      gr.addColorStop(0, rgb(C.top, 1)); gr.addColorStop(.3, rgb(C.mid.map((v, i) => v + (C.top[i] - v) * .35), 1)); gr.addColorStop(.6, rgb(C.mid, 1)); gr.addColorStop(1, rgb(C.deep, 1));
+      g.fillStyle = gr; g.fillRect(0, 0, 390, 844);
+      g.globalCompositeOperation = 'lighter';
+      const pools = [[.3, .08, .7, 1.1, 0], [.75, .14, .55, .8, 1], [.5, .26, .6, 1.4, 0], [.15, .3, .5, .9, 1], [.85, .03, .45, 1.2, 0]];
+      pools.forEach(([x, y, r, sp, cool], i) => {
+        const cx = 390 * (x + .12 * Math.sin(t * sp + i * 2.1)), cy = 844 * (y + .04 * Math.cos(t * sp * .8 + i)), R = 390 * r * st.sc;
+        const a = (.1 + .05 * Math.sin(t * sp * 1.3 + i * 4)) * Math.min(st.sw, 2) * (1 - y * 1.6);
+        const pg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+        pg.addColorStop(0, rgb(cool ? C.glow : C.light, a)); pg.addColorStop(1, rgb(C.light, 0));
+        g.fillStyle = pg; g.fillRect(0, 0, 390, 844);
+      });
+      g.globalCompositeOperation = 'source-over';
+      const dk = g.createLinearGradient(0, 844 * .26, 0, 844);
+      for (let i = 0; i <= 10; i++) { const u = i / 10, e = u * u * (3 - 2 * u); dk.addColorStop(u, rgb(C.deep, .62 * e)); }
+      g.fillStyle = dk; g.fillRect(0, 844 * .26, 390, 844 * .74);
+    },
+    finish() {}
+  };
+}
+
+/* ====================================================================
+   frames
+   ==================================================================== */
+const HOME = `
+  <div class="st"><span>14:20</span><span class="st-r"><i></i><i></i><i></i></span></div><div class="isl"></div>
+  <header class="hd"><div class="hd-date">Pazar, 29 Kasım</div><h1>Bugün beş şey sende.</h1><p>Yedi şey daha bende.</p></header>
+  <div class="day"><i class="now"></i><span><em>17:00</em> Grup toplantısı</span><i class="sg"></i><span><em>19:00</em> Kahve</span><i class="sg b"></i></div>
+  <div class="list">
+    <div class="slab" style="--c:var(--c-apricot)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Sonuç bölümünü yaz</div><div class="mt">Fizik lab raporu · bugün</div></div></div>
+    <div class="slab" style="--c:var(--c-lilac)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Literatür özeti</div><div class="mt">Dönem projesi · bugün 3 saat</div></div></div>
+    <div class="slab" style="--c:var(--c-butter)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Burs formu</div><div class="mt">Yarına kadar</div></div></div>
+    <div class="slab" style="--c:var(--c-rose)"><span class="mkh"><i class="mk"></i></span><div class="tx"><div class="tt">Ev · 3</div><div class="mt">Duş, Masayı topla, Çamaşır</div></div></div>
+  </div>
+  <div class="bot"><i class="b-shadow"></i><i class="b-bob"><i class="b-clay"></i><i class="b-face"><i class="b-blush l"></i><i class="b-blush r"></i><i class="b-eye l"></i><i class="b-eye r"></i></i></i></div>`;
+
+const FRAMES = [];
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+function makeFrame(host, variant, opts) {
+  const fw = document.createElement('div'); fw.className = 'fw';
+  const ph = document.createElement('div'); ph.className = 'ph';
+  const cv = document.createElement('canvas'); cv.className = 'bg';
+  const gr = document.createElement('div'); gr.className = 'grain';
+  const ui = document.createElement('div'); ui.className = 'ui'; ui.innerHTML = HOME;
+  ph.append(cv, gr, ui); fw.append(ph); host.append(fw);
+  const st = {fw, ph, cv, gr, big: !!opts.big, res: opts.res, visible: true, dirty: true, n: 0, ms: 0,
+    t: opts.t0 ?? 6 + Math.random() * 30, v0: VIDX[variant], v1: VIDX[variant], mix: 0, sw: 1, sc: 1, sp: 1, listen: 0, set: [195, 210, -1],
+    tgt: {sw: 1, sc: 1, sp: 1, listen: 0}};
+  st.r = makeGL(cv); st.gl = !!st.r;
+  if (!st.r) { st.r = make2D(cv); }
+  st.setScale = s => {
+    fw.style.setProperty('--s', s); fw.style.width = 390 * s + 'px'; fw.style.height = 844 * s + 'px';
+    ph.style.transform = `scale(${s})`;
+    cv.width = Math.round(390 * st.res); cv.height = Math.round(844 * st.res);
+    const tile = 256 / (s * DPR); gr.style.background = `url(${TOOTH}) 0 0/${tile}px ${tile}px repeat`;
+    st.r.draw(st); st.dirty = false;   // a resized canvas is cleared: paint it at once, even off screen
+  };
+  FRAMES.push(st);
+  return st;
+}
+
+/* ====================================================================
+   page build
+   ==================================================================== */
+const big = makeFrame(document.getElementById('big'), 'f', {big: true, res: .5, t0: 14});
+const grid = document.getElementById('grid');
+const small = VARS.map(v => {
+  const card = document.createElement('div'); card.className = 'card';
+  const host = document.createElement('div'); card.append(host);
+  card.insertAdjacentHTML('beforeend', `<h3>${v.id.toUpperCase()} · ${v.name}${v.pick ? '<span class="pick">seçimim</span>' : ''}</h3>
+    <p>${v.idea}</p><p class="plus">${v.plus}</p><p class="minus">${v.minus}</p><p class="cost">${v.cost}</p>`);
+  grid.append(card);
+  const st = makeFrame(host, v.id, {res: .36});
+  st.card = card;
+  return st;
+});
+const vlist = document.getElementById('vlist');
+VARS.forEach(v => {
+  const b = document.createElement('button'); b.className = 'tbtn'; b.textContent = `${v.id.toUpperCase()} · ${v.name}`;
+  b.setAttribute('aria-pressed', String(v.id === 'f'));
+  b.onclick = () => { pickVariant(v.id); [...vlist.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
+  vlist.append(b);
+});
+function pickVariant(id) {
+  const i = VIDX[id];
+  if (i === big.v1 && big.mix === 0 && big.v0 === i) return;
+  if (big.mix > 0) { big.v0 = big.mix > .5 ? big.v1 : big.v0; }
+  big.v1 = i; big.mix = 0.0001; big.dirty = true;
+  if (REDUCED()) { big.v0 = i; big.mix = 0; }
+}
+
+function layout() {
+  const mainW = Math.min(1180, document.documentElement.clientWidth) - 32;
+  const sBig = Math.min(.92, mainW / 390, Math.max(.6, (innerHeight - 90) / 844));
+  big.setScale(Math.min(sBig, mainW / 390));
+  const cols = Math.max(2, Math.floor((mainW + 16) / 276));
+  grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  const sSm = Math.min(.62, ((mainW - 16 * (cols - 1)) / cols) / 390);
+  small.forEach(st => st.setScale(sSm));
+}
+layout();
+addEventListener('resize', layout);
+
+/* pause frames off screen */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const st = FRAMES.find(f => f.fw === e.target); if (!st) return;
+  st.visible = e.isIntersecting; st.fw.classList.toggle('off', !st.visible); if (st.visible) st.dirty = true;
+}), {rootMargin: '80px'});
+FRAMES.forEach(st => io.observe(st.fw));
+
+/* controls */
+let STILL = false;
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const REDUCED = () => STILL || mq.matches;
+const bind = (id, out, key) => {
+  const el = document.getElementById(id), o = document.getElementById(out);
+  el.oninput = () => { big.tgt[key] = +el.value; o.textContent = (+el.value).toFixed(2); big.dirty = true; };
+  return el;
+};
+const kSw = bind('kSw', 'oSw', 'sw'), kSc = bind('kSc', 'oSc', 'sc'), kSp = bind('kSp', 'oSp', 'sp');
+const bStill = document.getElementById('bStill'), bListen = document.getElementById('bListen');
+bStill.onclick = () => { STILL = !STILL; bStill.setAttribute('aria-pressed', String(STILL)); document.body.classList.toggle('still', STILL); FRAMES.forEach(f => f.dirty = true); };
+bListen.onclick = () => { const on = big.tgt.listen < .5; big.tgt.listen = on ? 1 : 0; bListen.setAttribute('aria-pressed', String(on)); big.dirty = true; };
+document.getElementById('bSettle').onclick = () => { big.set = [200 + (Math.random() - .5) * 80, 200, 0]; big.dirty = true; };
+document.getElementById('bReset').onclick = () => {
+  for (const [el, k] of [[kSw, 'sw'], [kSc, 'sc'], [kSp, 'sp']]) { el.value = 1; el.oninput(); }
+  if (big.tgt.listen) bListen.onclick();
+};
+const tabS = document.getElementById('tabS'), tabN = document.getElementById('tabN');
+const tab = n => { document.body.classList.toggle('show-notes', n); tabS.setAttribute('aria-pressed', String(!n)); tabN.setAttribute('aria-pressed', String(n)); FRAMES.forEach(f => f.dirty = true); scrollTo(0, 0); };
+tabS.onclick = () => tab(false); tabN.onclick = () => tab(true);
+
+/* ====================================================================
+   loop: 30 fps cap; params ease toward their targets, so nothing jumps
+   ==================================================================== */
+const FPS = 30;
+let prev = performance.now(), acc = 0;
+const read = document.getElementById('read');
+function loop(now) {
+  const dt = Math.min(.1, (now - prev) / 1000); prev = now; acc += dt;
+  if (acc >= 1 / FPS - .002 && !BENCH && !document.body.classList.contains('show-notes')) {
+    const step = acc; acc = 0;
+    for (const st of FRAMES) {
+      if (!st.visible) continue;
+      const still = REDUCED();
+      const e = still ? 1 : 1 - Math.exp(-step * 2.2);
+      let moving = false;
+      for (const k of ['sw', 'sc', 'sp', 'listen']) {
+        const d = st.tgt[k] - st[k]; if (Math.abs(d) > 1e-4) { st[k] += d * (k === 'listen' ? 1 - Math.exp(-step * 1.4) : e); moving = true; } else st[k] = st.tgt[k];
+      }
+      if (st.mix > 0) { st.mix = still ? 1 : Math.min(1, st.mix + step / .9); moving = true; if (st.mix >= 1) { st.v0 = st.v1; st.mix = 0; } }
+      if (st.set[2] >= 0) { st.set[2] += still ? 0 : step; moving = true; if (st.set[2] > 6 || still) st.set[2] = -1; }
+      if (!still) st.t += step * st.sp * (1 + .25 * st.listen);
+      if (still && !st.dirty && !moving) continue;
+      const t0 = performance.now();
+      st.r.draw(st);
+      if (st.big && (++st.n % 15 === 0)) { st.r.finish(); const ms = performance.now() - t0; st.ms = st.ms ? st.ms * .7 + ms * .3 : ms; }
+      st.dirty = false;
+    }
+    if ((now | 0) % 6 < 2 || !read.textContent) {
+      const c = big.cv;
+      read.innerHTML = `çizim: <em>${big.gl ? 'WebGL' : '2D yedek (C)'}</em>, ışık katmanı <em>${c.width}×${c.height}</em> (0.5 × nokta; 3x telefonda her eksende 1/6, piksellerin 1/36'sı), yukarı ölçekleme ücretsiz yumuşatma<br>
+        kil tanesi: sabit karo, cihaz pikselinde, hiç yeniden çizilmiyor<br>
+        sınır: <em>${FPS} kare/sn</em>; ekran dışındaki kareler duruyor<br>
+        büyük kare süresi: <em>${big.ms.toFixed(1)} ms</em> (bu kapta yazılım GL, telefon değil; sadece varyantları kıyaslamak için)`;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* bench hook for the study: average ms per frame of one variant at the big frame's resolution */
+let BENCH = false;
+window.__bench = (id, n = 30, res = .5) => {
+  BENCH = true;
+  const c = big.cv, w = c.width, h = c.height;
+  c.width = Math.round(390 * res); c.height = Math.round(844 * res);
+  const st = {...big, v0: VIDX[id], v1: VIDX[id], mix: 0, sw: 1, sc: 1, listen: 0, set: [0, 0, -1]};
+  big.r.draw(st); big.r.finish();
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) { st.t += 1 / 30; big.r.draw(st); big.r.finish(); }
+  const ms = (performance.now() - t0) / n;
+  c.width = w; c.height = h; big.dirty = true; BENCH = false;
+  return ms;
+};
+
+/* solo mode: ?solo=f&t=12 renders one still frame at 1x for the contact sheet */
+if (Q.has('solo')) {
+  document.body.classList.add('solo', 'still'); STILL = true;
+  const st = makeFrame(document.getElementById('solo'), Q.get('solo'), {res: .5, t0: +(Q.get('t') || 12)});
+  st.setScale(1);
+  if (Q.has('sw')) { st.sw = st.tgt.sw = +Q.get('sw'); st.dirty = true; }
+  FRAMES.length = 0; FRAMES.push(st);
+}
+requestAnimationFrame(loop);
+</script>
