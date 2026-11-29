@@ -13,17 +13,19 @@ struct StripView: View {
     var position: Double = 0
     var onOpen: (String) -> Void = { _ in }
 
-    @State private var channel: SpringChannel
+    @State private var driver: SpringDriver
+    /// The card width for this strip's track (cardLayout), set by the cards' geometry.
+    @State private var card: CGFloat = Tokens.Hit.stripCard.width
     @State private var dragStart: Double?
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in }) {
         self.items = items; self.barDays = barDays; self.today = today; self.position = position; self.onOpen = onOpen
-        _channel = State(initialValue: SpringChannel(Tokens.Motion.stack, value: position))
+        _driver = State(initialValue: SpringDriver(Tokens.Motion.stack, value: position))
     }
 
     private var maxPos: Double { Double(max(0, items.count - 1)) }
-    private var pitch: CGFloat { Tokens.Motion.Strip.cardPitch }
+    private var pitch: CGFloat { card + Tokens.Gap.Strip.cardToCard }
 
     var body: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self, T = Tokens.Text.self
@@ -62,8 +64,7 @@ struct StripView: View {
         .background(Plate(surface: S.stripBox))
         .contentShape(Rectangle())
         .gesture(drag)
-        .task(id: channel.target) { await run() }
-        .onChange(of: position) { slide(to: position, velocity: channel.velocity) }
+        .onChange(of: position) { slide(to: position, velocity: StripView.nextVelocity.map { $0 / Double(pitch) }); StripView.nextVelocity = nil }
     }
 
     // MARK: Cards
@@ -71,25 +72,26 @@ struct StripView: View {
     private var cards: some View {
         GeometryReader { geo in
             let w = geo.size.width - 2 * Tokens.Gap.Strip.boxToTrack   // the track
+            let _ = DispatchQueue.main.async { let c = StripView.cardWidth(track: w); if abs(c - card) > 0.01 { card = c } }
             ZStack(alignment: .topLeading) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
-                    let x = (CGFloat(i) - CGFloat(channel.value)) * pitch
-                    let over = max(0, x + Tokens.Hit.stripCard.width - w)
+                    let x = (CGFloat(i) - CGFloat(driver.value)) * pitch
+                    let over = max(0, x + card - w)
                     let o = min(1, over / (0.6 * pitch))
-                    card(it)
+                    cardView(it)
                         .motionProbe("[data-k=\"dl:\(it.id)\"]")
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
                         .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()
                         .offset(x: x)
                         .onTapGesture { onOpen(it.id) }
                 }
-                endCard.offset(x: (CGFloat(items.count) - CGFloat(channel.value)) * pitch)
+                endCard.offset(x: (CGFloat(items.count) - CGFloat(driver.value)) * pitch)
             }
             .offset(x: Tokens.Gap.Strip.boxToTrack)
         }
     }
 
-    private func card(_ it: StripItem) -> some View {
+    private func cardView(_ it: StripItem) -> some View {
         let S = Tokens.Surfaces.self, T = Tokens.Text.self, a = Tokens.areaColor(it.area)
         return VStack(alignment: .leading, spacing: S.stripCard.gap) {
             HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
@@ -106,7 +108,7 @@ struct StripView: View {
                 .lineLimit(2)
         }
         .padding(EdgeInsets(top: S.stripCard.padding[0], leading: S.stripCard.padding[3], bottom: S.stripCard.padding[2], trailing: S.stripCard.padding[1]))
-        .frame(width: Tokens.Hit.stripCard.width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
+        .frame(width: card, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
         .background(Plate(surface: S.stripCard, area: a))
     }
 
@@ -120,7 +122,7 @@ struct StripView: View {
                 .foregroundStyle(S.stripMoreArea.text!.resolve(Tokens.Palette.fg).color)
         }
             .padding(EdgeInsets(top: S.stripMore.padding[0], leading: S.stripMore.padding[3], bottom: S.stripMore.padding[2], trailing: S.stripMore.padding[1]))
-            .frame(width: Tokens.Hit.stripCard.width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
+            .frame(width: card, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
             .background(Plate(surface: S.stripMore))
     }
 
@@ -134,7 +136,7 @@ struct StripView: View {
             let a = CGFloat(today.days(until: items[lo].day)), b = CGFloat(today.days(until: items[hi].day))
             return a + (b - a) * f
         }
-        let first = dayIndex(channel.value), last = dayIndex(channel.value + 1)
+        let first = dayIndex(driver.value), last = dayIndex(driver.value + 1)
         return (first * dayW, (last - first + 1) * dayW)
     }
 
@@ -162,7 +164,7 @@ struct StripView: View {
                         .padding(.top, S.stripDay.padding[0])
                         .frame(width: dayW, height: geo.size.height, alignment: .top)
                         .contentShape(Rectangle())
-                        .onTapGesture { if let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: channel.velocity) } }
+                        .onTapGesture { if let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: driver.velocity) } }
                     }
                 }
                 .offset(x: -shift)
@@ -176,10 +178,10 @@ struct StripView: View {
     private var drag: some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { g in
-                if dragStart == nil { dragStart = channel.value; samples = [] }
+                if dragStart == nil { dragStart = driver.value; samples = [] }
                 var p = dragStart! - Double(g.translation.width / pitch)
                 if p < 0 { p *= Tokens.Motion.Strip.rubberBand } else if p > maxPos { p = maxPos + (p - maxPos) * Tokens.Motion.Strip.rubberBand }
-                channel.value = p; channel.target = p; channel.velocity = 0
+                driver.hold(at: p)
                 let now = Date.timeIntervalSinceReferenceDate
                 samples.append((now, p)); samples.removeAll { now - $0.t > 0.09 }
             }
@@ -187,21 +189,26 @@ struct StripView: View {
                 var v = 0.0
                 if let a = samples.first, let b = samples.last, b.t > a.t { v = (b.pos - a.pos) / (b.t - a.t) }
                 dragStart = nil
-                slide(to: (channel.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
+                slide(to: (driver.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
             }
     }
 
-    private func slide(to target: Double, velocity: Double) {
-        channel.target = max(0, min(maxPos, target)); channel.velocity = velocity
+    private func slide(to target: Double, velocity: Double?) {
+        driver.go(to: max(0, min(maxPos, target)), velocity: velocity)
     }
 
-    /// Steps the channel once per display frame until it rests.
-    private func run() async {
-        var last = Date.timeIntervalSinceReferenceDate
-        while !channel.isResting() && dragStart == nil {
-            try? await Task.sleep(for: .milliseconds(8))
-            let now = Date.timeIntervalSinceReferenceDate
-            channel.step(now - last); last = now
-        }
+    /// Two cards and the prototype's peek on any width: the peek is what the 390 frame leaves of the track after two
+    /// cards and their gaps; the card width flexes so the same peek shows (the day bar's window follows the cards).
+    /// Debug motion runs only: the initial velocity (pt/s, along x) of the next programmatic slide, to reproduce a
+    /// recording's start conditions (strip.slide: +140 pt/s, fitted from frames 0–2 with k and c fixed).
+    nonisolated(unsafe) static var nextVelocity: Double?
+
+    static func cardWidth(track: CGFloat) -> CGFloat {
+        let G = Tokens.Gap.Strip.self, w = Tokens.Hit.stripCard.width
+        let track390 = Tokens.Layout.frame.width - 2 * Tokens.Space.gutter - 2 * G.boxToTrack
+        let peek = track390 - 2 * (w + G.cardToCard)
+        return (track - 2 * G.cardToCard - peek) / 2
     }
+
+
 }

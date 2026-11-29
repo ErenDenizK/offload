@@ -27,12 +27,15 @@ def main():
             return s[-1][1]
         # onset: the first time each curve leaves its start by > 0.5 pt. The native curve is shifted so both start
         # moving together (shape); the shift is reported as the onset latency (responsiveness, judged separately).
-        ref_on = next((i * dt for i, v in enumerate(r) if abs(v - r[0]) > .5), 0)
-        nat_on = next((t for t, v in s if abs(v - s[0][1]) > .5), s[0][0])
-        prev = max((t for t, v in s if t < nat_on), default=nat_on)
-        lat = prev - max(0, ref_on - dt)
-        n = [at(i * dt + lat) for i in range(len(r))]
-        dn, dr = [v - n[0] for v in n], [v - r[0] for v in r]
+        # The probe logs on change only (its first sample may already be moving) and starts at an unknown frame
+        # phase. Put the native curve in the reference's frame by the resting end (both end at rest), then find the
+        # time shift that aligns the curves best: that shift is reported as latency; the shape is judged at it.
+        off = s[-1][1] - r[-1]
+        s = [(t, v - off) for t, v in s]
+        def curve(lat): return [at(i * dt + lat) if i * dt + lat >= s[0][0] else r[0] for i in range(len(r))]
+        lat = min(range(-60, 121), key=lambda L: max(abs(a - b) for a, b in zip(curve(L), r)))
+        n = curve(lat)
+        dn, dr = [v - r[0] for v in n], [v - r[0] for v in r]
         span = max(abs(v) for v in dr) or 1
         worst = max(abs(a - b) for a, b in zip(dn, dr))
         def settle(c):

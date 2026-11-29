@@ -211,3 +211,21 @@ Open items:
   trigger at 1 s and writes `Documents/motion_<id>.json`. `ios/scripts/compare_motion.py` compares against the
   prototype's frame JSON (onset-aligned shape, latency reported separately).
 - Report: `ios/reports/parity_step5.md` + `parity_step5.jpg` + `devices_step5.jpg`.
+
+# Review 2 items (before step 6)
+
+1. Strip spring vs the recording. With k and c fixed, the recording fits the documented `stack` spring within
+   2.3 % of travel once its start conditions are matched: initial x velocity +140 pt/s (the prototype's channel was
+   still moving away when `go(1)` came) and a 6 ms frame-phase delay. The Gallery motion run now starts with that
+   velocity. The strip is driven by `Motion/SpringDriver.swift` (CADisplayLink, up to 120 Hz) instead of a sleep
+   loop. Result: worst 5.0 pt (3.1 % of 162), no overshoot, settle 30 vs 32 frames. Native settles 2 frames
+   earlier: analytic stepping at the display rate vs the browser's 60 Hz frames. compare_motion.py now aligns by the
+   resting end and by the best time shift (reported as latency).
+2. Strip peek on every width: card width = (track − 2 gaps − peek) / 2, peek = what the 390 frame leaves of the
+   track after two cards (10 pt in the track, plus the box inset where the card runs on to the box edge). At 390 the
+   card stays 152. No clamp yet: 375–440 pt widths give 144–177 pt cards.
+3. Grain: the RGBA tile's alpha is speck-hue data (mean 4.6 / 255), and Apple's loaders premultiply, so the clay
+   tooth (red) was zeroed and the surface looked smooth. The default floor (düz kil) reads only red, so the opaque
+   tooth export `surface_tile_512_tooth.png` is used (red identical). Grain (high-pass std at the golden's ×2):
+   native 2.7, golden 1.7. The browser blurs its 1.5 px/pt canvas onto ×2 while native goes onto ×3; judge in hand.
+   Sand and velvet floors need g/b/a, so they will need an unpremultiplied decode.

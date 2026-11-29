@@ -1,5 +1,6 @@
 import SwiftUI
 import MetalKit
+import ImageIO
 
 /// The light's inputs that the prototype sets per frame (core.js: light uniforms) and the fixed values from
 /// tokens.json → background.uniforms. `LightConfig` is the one place those fixed values live until Tokens.swift
@@ -82,10 +83,16 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         }
         lightPipe = pipe("lightPass", .rgba8Unorm)
         compPipe = pipe("compositePass", .bgra8Unorm)
-        if let url = Bundle.main.url(forResource: "surface_tile_512", withExtension: "png") {
-            // Raw data, not colour: no sRGB decode.
-            tile = try? MTKTextureLoader(device: device).newTexture(URL: url, options: [.SRGB: false, .generateMipmaps: false])
-        }
+        tile = Self.rawTile(device)
+    }
+
+    /// The surface tile. Its alpha is data (speck hue), and every Apple loader premultiplies colour by alpha, which
+    /// would flatten the clay tooth (alpha averages 4.6 / 255). The default floor (düz kil, uMat 1) reads only the red
+    /// channel, so the opaque tooth export (`surface_tile_512_tooth.png`, red = the tile's red) is loaded instead.
+    /// Sand and velvet floors need g, b, a: they need a raw (unpremultiplied) decode first.
+    static func rawTile(_ device: MTLDevice) -> MTLTexture? {
+        guard let url = Bundle.main.url(forResource: "surface_tile_512_tooth", withExtension: "png") else { return nil }
+        return try? MTKTextureLoader(device: device).newTexture(URL: url, options: [.SRGB: false, .generateMipmaps: false])
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { lightTex = nil }
