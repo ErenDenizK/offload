@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The one place a view gets a state colour (design_spec §3): views ask `style(for: state, area:)` and never hold a
 /// colour of their own. Every value comes from `Tokens.Palette` and the OKLab recipes in `Tokens.Derive`.
-enum ThingState: String, CaseIterable, Sendable {
+enum LookState: String, CaseIterable, Sendable {
     case open, done, undated, dropped, share, passed, soon, quiet, placed
 }
 
@@ -20,7 +20,7 @@ struct ThingStyle: Sendable {
     let leafBand: RGBA
 }
 
-func style(for state: ThingState, area: Tokens.AreaKey) -> ThingStyle {
+func style(for state: LookState, area: Tokens.AreaKey) -> ThingStyle {
     let a = Tokens.areaColor(area)
     let P = Tokens.Palette.self, D = Tokens.Derive.self
     switch state {

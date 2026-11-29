@@ -147,3 +147,20 @@ Open items:
 - Compare: `ios/reports/parity_step3a.md` + `.jpg`. Layout within 0.5 pt; the opaque row passes on colour except
   for text edges; see-through parts wait for the light (step 4).
 - Not built: day line, strip + day bar (need the fixtures).
+
+# Port, step 3 — home from the fixtures
+
+- Gallery data now comes from `design/fixtures/` through OffloadCore (`Debug/Fixtures.swift`: decode `OffloadState`,
+  `Reducer.reduce` the state's ops at `clock.json`'s now, view state from `states.json`). TempDay removed. The fixture
+  files, `prototype.json` and `state_driver.js` are bundled in debug builds by the "Bundle reference (debug)" phase.
+- `Home/HomeData.swift` composes the home from the core's views (`Views.deadlines/groups/waiting`,
+  `DayView.things`, `Home.header/dayLine`); `HomeScreen`, `DayLineView` (closed), `StripView` (one shared position
+  in a `SpringChannel`: drag with slop, rubber band, momentum, snap on `stack`; window piecewise-linear; bar
+  scrolls; day taps slide), `WorkView` (closed), `GroupView` (closed pile).
+- Gallery-only display samples, marked in code: the prototype's header sentence and sub (`prototype.json`; the app's
+  own come from `Home.header`, whose voice differs: "Fizik lab raporu bu gece teslim." — header voice is an open
+  taste question), and the picks (`picked`, until the core's `pickedFor`) with their "since" words (`display.json`).
+- New catalog keys (tr + en): strip.label, strip.all, strip.none, strip.bar.today, due.days, due.passed,
+  stack.waiting, section.ahead, date.header.format ("EEEE, d MMMM": the prototype's "Cumartesi, 28 Kasım").
+- Captures are in Turkish (`-AppleLanguages (tr)` in capture_sim.sh).
+- Report: `ios/reports/parity_step3.md` + `.jpg`. Layout matches by eye; the numbers wait for step 4 (see report).

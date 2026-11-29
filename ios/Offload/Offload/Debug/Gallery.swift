@@ -10,7 +10,7 @@ import SwiftUI
 ///     xcrun simctl launch booted <bundle id> -gallery index          the list, with the Referans screen
 enum Gallery {
     /// The frame the goldens were taken in (tokens.json → frame).
-    static let canvas = PrototypeFrame.size
+    static let canvas = Tokens.Layout.frame
 
     /// The state id passed with `-gallery`, if any.
     static var requested: String? {
@@ -101,7 +101,7 @@ struct PartsMarks: View {
         VStack(alignment: .leading, spacing: Tokens.Space.gutter) {
             ForEach(Tokens.AreaKey.allCases, id: \.self) { area in
                 HStack(spacing: Tokens.Space.gutter) {
-                    ForEach(MarkState.allCases, id: \.self) { st in
+                    ForEach(MarkLook.allCases, id: \.self) { st in
                         MarkView(area: area, state: st).frame(width: Tokens.Hit.mark.width, height: Tokens.Hit.mark.height)
                     }
                 }

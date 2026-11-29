@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// The mark states as `Tokens.Marks` names them.
-enum MarkState: String, CaseIterable, Sendable { case open, done, undated, dropped, share }
+enum MarkLook: String, CaseIterable, Sendable { case open, done, undated, dropped, share }
 
 /// A thing's mark: the area's shape in one of five states, drawn from `Tokens.Marks` path data in its 24 viewBox
 /// at the 25 pt drawn size, with the state's drop-shadow recipe (Surfaces.markRaised / markQuiet).
 struct MarkView: View {
     let area: Tokens.AreaKey
-    let state: MarkState
+    let state: MarkLook
     /// True while the finger is down: the mark squashes (Tokens.Marks.press*).
     var pressed = false
 
@@ -28,7 +28,7 @@ struct MarkView: View {
 }
 
 enum MarkDrawing {
-    static func filters(_ state: MarkState) -> [FilterOp] {
+    static func filters(_ state: MarkLook) -> [FilterOp] {
         switch Tokens.Marks.shadowClass[state.rawValue] ?? "" {
         case "kil-mk-r": return Tokens.Surfaces.markRaised.filters
         case "kil-mk-q": return Tokens.Surfaces.markQuiet.filters
@@ -37,7 +37,7 @@ enum MarkDrawing {
     }
 
     /// Draws the state's elements back to front, in viewBox units.
-    static func draw(area: Tokens.AreaKey, state: MarkState, in ctx: inout GraphicsContext) {
+    static func draw(area: Tokens.AreaKey, state: MarkLook, in ctx: inout GraphicsContext) {
         let areaColor = Tokens.areaColor(area)
         let shape = SVGPath.path(Tokens.Marks.shape[area] ?? "")
         for e in Tokens.Marks.states[state.rawValue] ?? [] {

@@ -140,6 +140,14 @@
 			inputPaths = (
 				"$(SRCROOT)/../../design/reference/prototype_v13.html",
 				"$(SRCROOT)/../../design/reference/manifest.json",
+				"$(SRCROOT)/../../design/reference/state_driver.js",
+				"$(SRCROOT)/../../design/fixtures/day_light.json",
+				"$(SRCROOT)/../../design/fixtures/day_full.json",
+				"$(SRCROOT)/../../design/fixtures/day_empty.json",
+				"$(SRCROOT)/../../design/fixtures/clock.json",
+				"$(SRCROOT)/../../design/fixtures/states.json",
+				"$(SRCROOT)/../../design/fixtures/display.json",
+				"$(SRCROOT)/../../design/fixtures/prototype.json",
 			);
 			name = "Bundle reference (debug)";
 			outputFileListPaths = (
@@ -147,10 +155,18 @@
 			outputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/prototype_v13.html",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/reference_manifest.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/state_driver.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_day_light.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_day_full.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_day_empty.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_clock.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_states.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_display.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_prototype.json",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Debug builds only: the frozen prototype for the Referans screen (docs/native_parity.md §4.3).\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then\n  cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\n  cp \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_1\"\nelse\n  rm -f \"$SCRIPT_OUTPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_1\"\nfi\n";
+			shellScript = "# Debug builds only: the frozen prototype, its manifest and state driver, and the fixtures for the Gallery and the Referans screen (docs/native_parity.md §4).\ni=0\nwhile [ $i -lt $SCRIPT_INPUT_FILE_COUNT ]; do\n  eval src=\\\"\\$SCRIPT_INPUT_FILE_$i\\\"; eval dst=\\\"\\$SCRIPT_OUTPUT_FILE_$i\\\"\n  if [ \"$CONFIGURATION\" = \"Debug\" ]; then cp \"$src\" \"$dst\"; else rm -f \"$dst\"; fi\n  i=$((i + 1))\ndone\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

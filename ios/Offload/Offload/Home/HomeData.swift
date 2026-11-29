@@ -1,0 +1,180 @@
+import Foundation
+import OffloadCore
+import OffloadKit
+
+extension Tokens.AreaKey {
+    /// The core's area → the design's area key (shape and colour).
+    init(_ a: Area) {
+        switch a {
+        case .school: self = .okul
+        case .official: self = .resmi
+        case .home: self = .ev
+        case .work: self = .is
+        case .myself: self = .kendim
+        case .social: self = .sosyal
+        }
+    }
+}
+
+/// One deadline card in the strip.
+struct StripItem: Identifiable, Sendable {
+    let id: String
+    let area: Tokens.AreaKey
+    let title: String
+    let day: Day
+    /// "23:59" on the day itself, else "n gün".
+    let due: String
+    let weekday: String
+    let dayNumber: String
+}
+
+/// A work with today's share, pinned at the top of today (closed form).
+struct PinnedWork: Sendable {
+    let id: String
+    let area: Tokens.AreaKey
+    let title: String
+    let due: String
+    let leaf: (weekday: String, day: String)?
+    /// Day segments by hours: done before today, today, later.
+    let segments: [(kind: Kind, amount: Double)]
+    let share: RowModel
+    enum Kind: Sendable { case done, today, later }
+}
+
+/// What the home shows, composed from the core's views (OffloadCore `Views`, `DayView`; OffloadKit `Home`).
+/// Display only: every decision about the things is the core's.
+struct HomeData: Sendable {
+    let date: String
+    let sentence: String
+    let sub: String
+    let dayEntries: [DayEntry]
+    let deadlines: [StripItem]
+    let barDays: [Day]
+    let pinned: PinnedWork?
+    let today: [RowModel]
+    /// Today's stacks (groups), the undated things kept in today, the waiting stack, and later days as stacks.
+    let groups: [GroupModel]
+    let picks: [RowModel]
+    let waiting: GroupModel?
+    let ahead: [GroupModel]
+    let now: Now
+
+    /// Display overrides the core does not hold yet (the Gallery's prototype samples): the header words, and the
+    /// undated things picked for today (until the core's `pickedFor`).
+    struct Display: Sendable { var sentence: String?; var sub: String?; var picked: [String] = []; var since: [String: String] = [:] }
+
+    init(_ state: OffloadState, now: Now, display: Display = Display(sentence: nil, sub: nil)) {
+        self.now = now
+        date = Words.dateLine(now)
+        sentence = display.sentence ?? Words.header(Home.header(state, now: now))
+        sub = display.sub ?? Words.dayLine(Home.dayLine(state, now: now), on: now.day)
+        dayEntries = Home.dayLine(state, now: now)
+
+        let upcoming = Views.deadlines(state).filter {
+            if case .daysLeft = Views.deadlineFact($0.deadline!, now: now) { return true } else { return false }
+        }
+        deadlines = upcoming.map { t in
+            let d = t.deadline!
+            return StripItem(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, day: d.day,
+                             due: HomeData.dueWord(d, now: now), weekday: Words.weekdayShort(d.day), dayNumber: Words.dayNumber(d.day))
+        }
+        let lastDue = upcoming.map(\.deadline!.day).max() ?? now.day
+        let span = max(Tokens.Motion.Strip.barDays, now.day.days(until: lastDue) + 1)
+        barDays = (0..<span).map { now.day.adding(days: $0) }
+
+        // The pinned work: the core's work with an open share today and a deadline later.
+        let todays = DayView.things(state, on: now.day)
+        let work = todays.first { t in t.work != nil && t.deadline.map { $0.day > now.day } == true }
+        pinned = work.map { HomeData.pinned($0, now: now) }
+
+        var rows: [RowModel] = []
+        for t in todays where t.id != work?.id {
+            if let w = t.work, let s = w.shares.first(where: { $0.day == now.day }) {
+                let step = w.stepNames.indices.contains(Int(w.done)) ? w.stepNames[Int(w.done)] : t.title
+                rows.append(RowModel(id: "share:" + t.id.rawValue, area: Tokens.AreaKey(t.area), title: step,
+                                     facts: [t.title, String(localized: "detail.shareToday \(Words.amount(s.amount - s.done, w.unit))")].joined(separator: " · "),
+                                     form: .open, hour: t.deadline?.time.map { Words.time($0, on: now.day) },
+                                     leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }))
+            } else if t.group == nil {
+                rows.append(HomeData.row(t, now: now))
+            }
+        }
+        // A passed deadline shows in today as a fact (lead ruling 2).
+        for t in Views.deadlines(state) where t.work == nil {
+            if case .passed = Views.deadlineFact(t.deadline!, now: now), !rows.contains(where: { $0.id == t.id.rawValue }) {
+                rows.append(HomeData.row(t, now: now))
+            }
+        }
+        today = rows
+
+        let byID = Dictionary(state.things.map { ($0.id.rawValue, $0) }, uniquingKeysWith: { a, _ in a })
+        groups = Views.groups(state).compactMap { g in
+            let ts = g.ids.compactMap { byID[$0.rawValue] }.filter { t in todays.contains { $0.id == t.id } }
+            guard ts.count > 1 else { return nil }   // ruling 7: a stack of one is a row
+            return GroupModel(id: "g:" + g.name, name: g.name, areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count)
+        }
+        let waitingThings = Views.waiting(state)
+        picks = display.picked.compactMap { byID[$0] }.map { t in
+            var r = HomeData.row(t, now: now)
+            r = RowModel(id: r.id, area: r.area, title: r.title, facts: display.since[t.id.rawValue] ?? "", form: .quiet)
+            return r
+        }
+        let rest = waitingThings.filter { !display.picked.contains($0.id.rawValue) }
+        waiting = rest.isEmpty ? nil : GroupModel(id: "waiting", name: String(localized: "stack.waiting"),
+                                                    areas: rest.map { Tokens.AreaKey($0.area) }, count: rest.count)
+        let tomorrow = now.day.adding(days: 1)
+        let tom = DayView.things(state, on: tomorrow).filter { $0.kind != .fixed && $0.work == nil }
+        ahead = tom.isEmpty ? [] : [GroupModel(id: "day:" + tomorrow.iso, name: String(localized: "day.tomorrow"),
+                                                areas: tom.map { Tokens.AreaKey($0.area) }, count: tom.count)]
+    }
+
+    static func dueWord(_ d: Deadline, now: Now) -> String {
+        switch Views.deadlineFact(d, now: now) {
+        case .daysLeft(0): return d.time.map { Words.time($0, on: d.day) } ?? String(localized: "day.today")
+        case .daysLeft(let n): return String(localized: "due.days \(Words.number(Double(n)))")
+        case .passed: return String(localized: "due.passed")
+        }
+    }
+
+    static func row(_ t: Thing, now: Now) -> RowModel {
+        let area = Tokens.AreaKey(t.area)
+        var form: RowModel.Form = .open
+        if let d = t.deadline, case .passed = Views.deadlineFact(d, now: now) { form = .passed }
+        if t.deadline == nil && t.when == .none { form = .quiet }
+        switch t.state {
+        case .done: form = .done
+        case .dropped: form = .dropped
+        default: break
+        }
+        return RowModel(id: t.id.rawValue, area: area, title: t.title, facts: "", form: form,
+                        hour: t.deadline.map { dueWord($0, now: now) },
+                        leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) })
+    }
+
+    static func pinned(_ t: Thing, now: Now) -> PinnedWork {
+        let w = t.work!, area = Tokens.AreaKey(t.area)
+        let segs: [(PinnedWork.Kind, Double)] = w.shares.sorted { $0.day < $1.day }.map { s in
+            (s.day < now.day ? .done : s.day == now.day ? .today : .later, s.amount)
+        }
+        let todayShare = w.shares.first { $0.day == now.day }
+        let step = w.stepNames.first ?? t.title
+        let share = RowModel(id: "share:" + t.id.rawValue, area: area, title: step,
+                             facts: [t.title, todayShare.map { String(localized: "detail.shareToday \(Words.amount($0.amount - $0.done, w.unit))") } ?? ""]
+                                .filter { !$0.isEmpty }.joined(separator: " · "),
+                             form: .open)
+        return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.map { dueWord($0, now: now) } ?? "",
+                          leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) },
+                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share)
+    }
+}
+
+extension Words {
+    static func weekdayShort(_ day: Day) -> String {
+        guard let d = calendar.date(day) else { return day.iso }
+        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.abbreviated))
+    }
+    static func dayNumber(_ day: Day) -> String {
+        guard let d = calendar.date(day) else { return day.iso }
+        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).day())
+    }
+}

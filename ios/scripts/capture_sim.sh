@@ -37,7 +37,7 @@ fi
 FIRST=1
 for id in "$@"; do
   xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
-  xcrun simctl launch "$UDID" "$BID" -gallery "$id" >/dev/null
+  xcrun simctl launch "$UDID" "$BID" -gallery "$id" -AppleLanguages "(tr)" -AppleLocale tr_TR >/dev/null
   # the Gallery marks itself settled after 1 s; the first launch after an install takes longer
   if [ "$FIRST" = 1 ]; then sleep 6; FIRST=0; else sleep 2.5; fi
   xcrun simctl io "$UDID" screenshot --type=png "$OUT/$id.png" >/dev/null 2>&1
