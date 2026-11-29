@@ -7,6 +7,7 @@ was just compacted, read this file first, then `CLAUDE.md`,
 `docs/eren/LEDGER.md` (first three sections).
 
 ## READ FIRST AFTER COMPACTION
+NOW (12:05 UTC): İskelet v8 published (pass 6a). Running: pass 6b (bot into the rig; iskelet maker a3be4f89ea2608ab7 → reports/core_pass6b.md) and QA2 (sonnet a9b29c686e593af0e on .qa2/snapshot.html → sketches/iskelet/QA2.md). Then: publish 6b; pass 7 = QA2 fixes (same maker); swap hub SKELETON_THUMB and republish hub; final short report to Eren with token total (docs/runs.csv).
 HUB (the single link for Eren): https://claude.ai/artifact/SoBG7eKEqnQTG9Muo5VX8g — source sketches/review/index.html (SKELETON_THUMB constant to swap after pass 6/7; hub maker a727fae691b91aea4 can be resumed). PLAN 8a+8 done.
 PROGRESS (11-29 11:10 UTC): PLAN step 1 done (core pass 5 verified, İskelet
 v7 published). Running: core pass 6 part A (iskelet maker a3be4f89ea2608ab7:
