@@ -313,6 +313,7 @@ function copyStrings() {
       easings: Object.fromEntries(['e-move', 'e-enter', 'e-exit', 'e-spring'].map(k => [k, T[k]]))},
     bot: {src: 'runtime', design: runtime.BOT, parked: 'decision log §43: no new bot work; port as is', sleepAfterS: source.sleepAfterS},
     tour: {src: 'source', perThingS: source.tourPerThingS, maxThings: source.tourMaxThings, totalNearS: 5},
+    themeTokens: {src: 'theme', values: T},
     cssTokens: {src: 'runtime', note: 'every --o-* property named anywhere in the build, as the Kil root resolves it ("" = set per element at run time, or unused by Kil)', values: cssTokens},
     sites: motionSites(),
     copy: copyStrings(),

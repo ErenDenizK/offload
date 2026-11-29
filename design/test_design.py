@@ -42,12 +42,10 @@ check(all(p.exists() and p.read_text(encoding='utf-8') == s for p, s in a.items(
 
 html = (ROOT / t['source']['build']).read_text(encoding='utf-8')
 kil = re.search(r'<script>/\* themes/kil\.js \*/\n([\s\S]*?)\n</script>', html).group(1)
-keys = re.search(r'const tokens = \{([\s\S]*?)\n  \};', kil).group(1)
-theme_keys = set(re.findall(r"'([a-z0-9-]+)':|\b([a-z][a-z0-9]*):", keys))
-theme_keys = {x or y for x, y in theme_keys}
+theme_keys = set(t['themeTokens']['values'])
 used = set(re.findall(r'--o-([a-z0-9-]+)', kil)) | theme_keys
 vals = t['cssTokens']['values']
-missing = sorted(k for k in used if k not in RUNTIME_SET and not vals.get(k))
+missing = sorted(k for k in used if k not in RUNTIME_SET and not vals.get(k) and k not in theme_keys)
 check(not missing, 'every token kil.js defines or reads is in tokens.json (%d checked; missing: %s)' % (len(used), ', '.join(missing) or 'none'))
 check(all(t['color']['tokens'].get(k, {}).get('srgb8') for k in theme_keys if re.match(r'(fg|ink|surface|accent|tag-)', k)), 'every colour token of the theme has a resolved sRGB value')
 

@@ -5,7 +5,7 @@ Three parts, from most to least verified:
 | Part | What it is | Verified how |
 |---|---|---|
 | `OffloadCore/` | Model (versioned), operations, strict JSON parser, validator, reducer with undo and idempotent batches, tr/en/mixed dates, planner, day summary | `swift build` + `swift test` on Linux (81 tests, 424 cases incl. seeded fuzzing), zero warnings |
-| `OffloadKit/` | Claude client (`Interpreter`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (67 tests, 137 cases), zero warnings; it also checks the app's String Catalogs |
+| `OffloadKit/` | Claude client (`Interpreter`), the assistant's tool loop (`Assistant`, `Conversation`, `Simulator`, `Offers`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (96 tests, 169 cases), zero warnings; it also checks the app's String Catalogs |
 | `Offload/` | The SwiftUI app (iOS 26, dark only, Swift 6 strict concurrency) | **Not compiled here** (no Xcode on Linux). `Words.swift` and `AppModel.swift` were type-checked on Linux with stubs for the Apple-only parts; every Apple API used was looked up in Apple's documentation |
 
 Run the tests:
@@ -23,6 +23,16 @@ offline queue before any call** → `Interpreter` sends one Messages API request
 `output_config.format` = the operations schema, effort `low`, the fixed system prompt cached) → the
 answer is decoded strictly into OffloadCore operations → the reducer applies them (bad ops are skipped)
 → the things appear on home, the bot says one line, "Geri al" undoes the whole placing.
+
+The assistant (stage 1, `docs/research/assistant.md`, DL §47): the fast answer also carries `route`. On
+`assistant` its ops are dropped and the same held words go to the tool loop (`Assistant` +
+`Conversation`, same model by default: Haiku 5.5 for both paths, `ModelConfig`). Two code rules decide
+by state, not words: inside a conversation (an open card, 2 minutes after the assistant's turn or an
+undo) his words go straight to the assistant; a capture whose dry run changes things he did not name
+becomes a proposal card. A card's "Evet" applies the draft as one undoable, idempotent utterance; on
+opening, `Offers` may show one quiet offer (code only). Costs are estimates until `UsageLog` measures
+them: with Haiku 5.5 on both paths a capture is about $0.0003 and an assistant exchange (1–2 requests,
+cached tools and system) about $0.001–0.002, so a heavy day stays around a few cents.
 
 Every failure is a typed state with one calm line (`InterpretFailure` → `Words.failure`):
 offline, timeout, no key, key rejected, spend limit, busy (429 / 529 / 5xx) keep the words in the queue
@@ -61,7 +71,7 @@ AVAudioConverter, AVAudioSession, AVAudioApplication, SFSpeechRecognizer, Keycha
 NWPathMonitor, the SwiftUI and Foundation APIs used, privacy manifest keys and the UserDefaults reason
 code `CA92.1`.
 
-### UNVERIFIED (3 in code, 4 outside code)
+### UNVERIFIED (4 in code, 8 outside code)
 
 1. `Offload/Offload/Platform/AppleSpeechEngine.swift:67` — whether the Speech module types are Sendable, which Swift 6 needs to pass them from the actor to `AssetInventory` / `SpeechAnalyzer` async calls.
 2. `Offload/Offload/Platform/AppleSpeechEngine.swift:164` — the audio tap closure under Swift 6 (nonisolated on purpose) and the mutable `consumed` captured by the converter's input block.
@@ -70,6 +80,11 @@ code `CA92.1`.
 5. The `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption` and `INFOPLIST_KEY_UIUserInterfaceStyle` build settings (that Xcode turns them into Info.plist keys).
 6. That Xcode's String Catalog uses the same keys as the test assumes (`String(localized: "a \(x)")` → key `a %@`).
 7. Whether the API accepts the flat operations schema as is (`["string","null"]` unions with `format: date`, the descriptions); it is within the documented limits (20 optional, 5 unions) but no call was made from here.
+8. `OffloadKit/Package.swift` resources: that Xcode bundles `Sources/OffloadKit/Prompts/` for `Bundle.module` in the app as SwiftPM does on Linux (if not, both prompts come back empty; `RequestTests` would catch it on the Mac).
+9. **Needs a real API key:** that the assistant request is accepted as built (`tools` with strict tools plus the non-strict `simulate`, `tool_choice: {type: auto, disable_parallel_tool_use: true}`, `output_config.effort` with tools, top-level and system `cache_control`); the shapes follow the docs read 2026-11-29 (cited in `Assistant.swift`), no call was made from here.
+10. **Needs a real API key:** routing accuracy (`route`) on his real utterances: the 24 capture cases plus about 20 question and planning lines; and whether Haiku 5.5 at effort `low` makes usable proposals (the owner chose Haiku for both paths; `ModelConfig` switches the assistant to Sonnet 5.5 for a comparison).
+11. **Needs a real API key:** cache hits (`cache_read_input_tokens` > 0 from the second assistant request), latency p50/p90, and the real cost per day from `UsageLog`.
+12. `Offload/Offload/Views/StageView.swift` — the proposal card, the assistant turn and the conversation lines: not compiled here (SwiftUI); `AppModel.swift` and `Words.swift` type-check on Linux with stubs.
 
 Known limit: the system keyboard's own mic key stays visible in the text field (iOS gives no way to hide
 it); the app never uses it.

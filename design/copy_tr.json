@@ -1,0 +1,952 @@
+{
+ "note": "Readable Turkish strings in the prototype core.js (heuristic). inCatalog: same text already in Localizable.xcstrings. testData: fake data for the Gallery, not localised.",
+ "copy": [
+  {
+   "tr": "%@ %@ teslim",
+   "inCatalog": true
+  },
+  {
+   "tr": "%@ daha yazdım. %@ düştü.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ gün",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ için tutuyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ kapatıyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ koydum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ koyuyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ sa boş",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ saati bitti",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ yerleştiriyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ · bugün %@",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ · bugünkü pay",
+   "inCatalog": false
+  },
+  {
+   "tr": "%@ şey daha bende.",
+   "inCatalog": false
+  },
+  {
+   "tr": "1 saat",
+   "inCatalog": false
+  },
+  {
+   "tr": "2 saat",
+   "inCatalog": false
+  },
+  {
+   "tr": "Acelesi yok",
+   "inCatalog": false
+  },
+  {
+   "tr": "Acelesi yok.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Algoritma ödevi",
+   "inCatalog": false
+  },
+  {
+   "tr": "Algoritmalar dersinin haftalık ödevi.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Annemi ara",
+   "inCatalog": false
+  },
+  {
+   "tr": "Annemi bugün aramam lazım, akşam olmadan.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Ayrık matematik",
+   "inCatalog": false
+  },
+  {
+   "tr": "Ayrıntılar",
+   "inCatalog": false
+  },
+  {
+   "tr": "Az önce “akşam olmadan” dedin.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Az önce “bir ara” dedin.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Az önce “bu gece bitirmem lazım” dedin. Ne kadar süreceğini söylemedin, o yüzden bölmedim.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Az önce “kokmaya başladı” dedin.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Az önce “kumandanın pili bitmiş” dedin.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Başka bir şey yok.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Berbere gitmek.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bir de saç kestirmem lazım bir ara.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bir gün seç",
+   "inCatalog": false
+  },
+  {
+   "tr": "Biraz daha yaptım…",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bisiklet tamiri pazartesiye kalsın, o gün boşum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bitince kapatayım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Boncuktan sarkma",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bot söyler",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bu hafta",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bu kapanmıştı, dokunmadım. İstersen geri açarım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün",
+   "inCatalog": true
+  },
+  {
+   "tr": "Bugün %@ şey sende.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün araya sığar gibi.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün bunun payı yok, dokunmadım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün bunun payı yok.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün değil",
+   "inCatalog": true
+  },
+  {
+   "tr": "Bugün değil → Geri aç",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugün için bir şey kalmadı.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugüne al",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugüne aldım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugüne bir pay koydum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugüne pay koy",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugünkü %@ %@ koydum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugünkü kısım kapandı.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugünkü payı sonraki günlere dağıtıyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bugünü kapattım. Kalan %@ %@ koydum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bunlar zaten öyleydi, dokunmadım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bunu bir şeye çeviremedim. Bir daha söyler misin?",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bunu pazartesiye bırakalım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bütün iş…",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bırak",
+   "inCatalog": true
+  },
+  {
+   "tr": "Bırakmıştın.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bıraktım",
+   "inCatalog": true
+  },
+  {
+   "tr": "Bıraktım. Dokunursan geri açabilirsin.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Bırakıyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Calculus I",
+   "inCatalog": false
+  },
+  {
+   "tr": "Cumartesi, 28 Kasım",
+   "inCatalog": false
+  },
+  {
+   "tr": "Daha az yaptım…",
+   "inCatalog": false
+  },
+  {
+   "tr": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Dün %@ şey kapandı",
+   "inCatalog": false
+  },
+  {
+   "tr": "Fizik I",
+   "inCatalog": false
+  },
+  {
+   "tr": "Fizik lab",
+   "inCatalog": false
+  },
+  {
+   "tr": "Geri aç",
+   "inCatalog": false
+  },
+  {
+   "tr": "Geçen hafta",
+   "inCatalog": false
+  },
+  {
+   "tr": "Grup toplantısı",
+   "inCatalog": false
+  },
+  {
+   "tr": "Ha bir de kumandanın pili bitmiş, pil alayım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Hepsi bitti",
+   "inCatalog": false
+  },
+  {
+   "tr": "Hepsi mi bitti?",
+   "inCatalog": false
+  },
+  {
+   "tr": "Kapanmıştı.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Kapattım",
+   "inCatalog": true
+  },
+  {
+   "tr": "Kapatıyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Konuş",
+   "inCatalog": true
+  },
+  {
+   "tr": "Konuşma",
+   "inCatalog": false
+  },
+  {
+   "tr": "Kulüp tanışması",
+   "inCatalog": false
+  },
+  {
+   "tr": "Kumandanın pili.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Kısa bir arama.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Lineer cebir",
+   "inCatalog": false
+  },
+  {
+   "tr": "Mikrofon açık: dinlemeyi durdur",
+   "inCatalog": false
+  },
+  {
+   "tr": "Mikrofon kapalı: konuş",
+   "inCatalog": false
+  },
+  {
+   "tr": "Mutfağın çöpü.",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI bot skin failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI bus listener failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI paint2d failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme background event failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme background failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme background failed to start",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme bot failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme bot failed to start",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme marks failed",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI theme motion \"%@\" failed, using the default",
+   "inCatalog": false
+  },
+  {
+   "tr": "OLI.theme: a theme needs an id",
+   "inCatalog": false
+  },
+  {
+   "tr": "Perşembe",
+   "inCatalog": false
+  },
+  {
+   "tr": "Pil al",
+   "inCatalog": false
+  },
+  {
+   "tr": "Programlama lab",
+   "inCatalog": false
+  },
+  {
+   "tr": "Programlamaya giriş",
+   "inCatalog": false
+  },
+  {
+   "tr": "Resmi işler",
+   "inCatalog": true
+  },
+  {
+   "tr": "Salı",
+   "inCatalog": false
+  },
+  {
+   "tr": "Saç kestir",
+   "inCatalog": false
+  },
+  {
+   "tr": "Saç kestirmek için bir gün koyayım mı?",
+   "inCatalog": false
+  },
+  {
+   "tr": "Son adım da bitti. Kapatıyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Son saat %@.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Sıra",
+   "inCatalog": false
+  },
+  {
+   "tr": "Sırada %@.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Tamam, duşumu aldım, masayı da topladım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Tarihi yok, ben tutuyorum.",
+   "inCatalog": true
+  },
+  {
+   "tr": "Tarihsiz kalsın",
+   "inCatalog": false
+  },
+  {
+   "tr": "Tarihsiz tutuyorum, bekleyenlerde.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Tarihsiz tutuyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Teslim %@.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Teslim tarihi geçti.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Teslim yok",
+   "inCatalog": false
+  },
+  {
+   "tr": "Teslimler · %@",
+   "inCatalog": false
+  },
+  {
+   "tr": "Teslimlerde tutuyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Türk dili",
+   "inCatalog": false
+  },
+  {
+   "tr": "Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yaklaştığı için bugünde sessizce tutuyorum.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yaptıysan kapatayım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yarım saat",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yarın",
+   "inCatalog": true
+  },
+  {
+   "tr": "Yarına",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yeni bir tarih koyalım mı?",
+   "inCatalog": false
+  },
+  {
+   "tr": "Yeni tarih",
+   "inCatalog": false
+  },
+  {
+   "tr": "akşam",
+   "inCatalog": true
+  },
+  {
+   "tr": "altı",
+   "inCatalog": false
+  },
+  {
+   "tr": "altısını",
+   "inCatalog": false
+  },
+  {
+   "tr": "beş",
+   "inCatalog": false
+  },
+  {
+   "tr": "beşini",
+   "inCatalog": false
+  },
+  {
+   "tr": "bugün",
+   "inCatalog": true
+  },
+  {
+   "tr": "bugün son kısım",
+   "inCatalog": false
+  },
+  {
+   "tr": "bugünde",
+   "inCatalog": false
+  },
+  {
+   "tr": "bugüne",
+   "inCatalog": false
+  },
+  {
+   "tr": "bugünkü adım",
+   "inCatalog": false
+  },
+  {
+   "tr": "bırak",
+   "inCatalog": true
+  },
+  {
+   "tr": "bıraktın",
+   "inCatalog": true
+  },
+  {
+   "tr": "bırakıldı",
+   "inCatalog": false
+  },
+  {
+   "tr": "dağıttım",
+   "inCatalog": false
+  },
+  {
+   "tr": "değişmedi",
+   "inCatalog": false
+  },
+  {
+   "tr": "duş",
+   "inCatalog": false
+  },
+  {
+   "tr": "dördünü",
+   "inCatalog": false
+  },
+  {
+   "tr": "dört",
+   "inCatalog": false
+  },
+  {
+   "tr": "geçti",
+   "inCatalog": false
+  },
+  {
+   "tr": "gün",
+   "inCatalog": false
+  },
+  {
+   "tr": "hiçbirini",
+   "inCatalog": false
+  },
+  {
+   "tr": "kapalı",
+   "inCatalog": false
+  },
+  {
+   "tr": "kapattım",
+   "inCatalog": true
+  },
+  {
+   "tr": "perşembe",
+   "inCatalog": false
+  },
+  {
+   "tr": "perşembeden",
+   "inCatalog": false
+  },
+  {
+   "tr": "perşembeye",
+   "inCatalog": false
+  },
+  {
+   "tr": "prova · cevabı söyle",
+   "inCatalog": false
+  },
+  {
+   "tr": "prova · konuşmuş gibi yap",
+   "inCatalog": false
+  },
+  {
+   "tr": "prova · yazmış gibi yap",
+   "inCatalog": false
+  },
+  {
+   "tr": "s 16, a piece",
+   "inCatalog": false
+  },
+  {
+   "tr": "s computed ground fading into the card",
+   "inCatalog": false
+  },
+  {
+   "tr": "s corners are the element",
+   "inCatalog": false
+  },
+  {
+   "tr": "s css so the rest can be nested under the theme",
+   "inCatalog": false
+  },
+  {
+   "tr": "s measured rects with it, so a child got the parent",
+   "inCatalog": false
+  },
+  {
+   "tr": "s name, in the area",
+   "inCatalog": false
+  },
+  {
+   "tr": "s own content fades out and the card",
+   "inCatalog": false
+  },
+  {
+   "tr": "s shape and colour, and its name is written in the row",
+   "inCatalog": false
+  },
+  {
+   "tr": "s share of a work: its days as the work",
+   "inCatalog": false
+  },
+  {
+   "tr": "salı",
+   "inCatalog": false
+  },
+  {
+   "tr": "salıdan",
+   "inCatalog": false
+  },
+  {
+   "tr": "salıya",
+   "inCatalog": false
+  },
+  {
+   "tr": "saç",
+   "inCatalog": false
+  },
+  {
+   "tr": "sonraki günler",
+   "inCatalog": false
+  },
+  {
+   "tr": "sıfır",
+   "inCatalog": false
+  },
+  {
+   "tr": "sırada %@",
+   "inCatalog": false
+  },
+  {
+   "tr": "tık",
+   "inCatalog": false
+  },
+  {
+   "tr": "use strict",
+   "inCatalog": false
+  },
+  {
+   "tr": "vazgeç",
+   "inCatalog": true
+  },
+  {
+   "tr": "ya da söyle",
+   "inCatalog": false
+  },
+  {
+   "tr": "yaptım",
+   "inCatalog": false
+  },
+  {
+   "tr": "yarım saat",
+   "inCatalog": false
+  },
+  {
+   "tr": "yarım saati",
+   "inCatalog": false
+  },
+  {
+   "tr": "yarın",
+   "inCatalog": true
+  },
+  {
+   "tr": "yarın 4 saat",
+   "inCatalog": false
+  },
+  {
+   "tr": "yarına",
+   "inCatalog": false
+  },
+  {
+   "tr": "yarından",
+   "inCatalog": false
+  },
+  {
+   "tr": "yerleştirdim",
+   "inCatalog": false
+  },
+  {
+   "tr": "zaten bende",
+   "inCatalog": false
+  },
+  {
+   "tr": "zaten kapalı",
+   "inCatalog": false
+  },
+  {
+   "tr": "zaten pazartesi",
+   "inCatalog": false
+  },
+  {
+   "tr": "ÇAR",
+   "inCatalog": false
+  },
+  {
+   "tr": "Çakıl",
+   "inCatalog": false
+  },
+  {
+   "tr": "Çar",
+   "inCatalog": false
+  },
+  {
+   "tr": "Çarşamba",
+   "inCatalog": false
+  },
+  {
+   "tr": "Çöpü de çıkarmam lazım, kokmaya başladı.",
+   "inCatalog": false
+  },
+  {
+   "tr": "Çöpü çıkar",
+   "inCatalog": false
+  },
+  {
+   "tr": "Önümüzde",
+   "inCatalog": false
+  },
+  {
+   "tr": "çarşamba",
+   "inCatalog": false
+  },
+  {
+   "tr": "çarşambadan",
+   "inCatalog": false
+  },
+  {
+   "tr": "çarşambaya",
+   "inCatalog": false
+  },
+  {
+   "tr": "çöp",
+   "inCatalog": false
+  },
+  {
+   "tr": "önce",
+   "inCatalog": false
+  },
+  {
+   "tr": "üç",
+   "inCatalog": false
+  },
+  {
+   "tr": "üçünü",
+   "inCatalog": false
+  },
+  {
+   "tr": "İkisi bugünde, biri Ev'de, ikisi Teslimlerde.",
+   "inCatalog": false
+  },
+  {
+   "tr": "İstersen bugüne alayım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "İstersen geri açarım.",
+   "inCatalog": false
+  },
+  {
+   "tr": "İş",
+   "inCatalog": true
+  },
+  {
+   "tr": "Şimdi ile %@ arası boş.",
+   "inCatalog": false
+  }
+ ],
+ "testData": [
+  "16–22 Kasım",
+  "23–27 Kasım",
+  "Altı aylık kontrol.",
+  "Alışveriş",
+  "Annemi ara",
+  "Aralık kirası, ev arkadaşınla yarı yarıya.",
+  "Arka fren ve zincir.",
+  "Bahar dönemi seçmeli dersleri.",
+  "Bir makine çamaşır, sonra asmak.",
+  "Biri teslimlerde, biri yarında.",
+  "Bisiklet lastiği",
+  "Bisiklet tamiri",
+  "Bu gece, saat 23:59. 19:00'da Coffs'tasın, orada biter.",
+  "Bu hafta",
+  "Bugün",
+  "Bugün akşama kadar boşsun.",
+  "Bugünün akışında tutuyorum.",
+  "Burs başvurusunun imzalı formu.",
+  "Burs belgelerinin fotokopisi",
+  "Burs formu",
+  "Calculus quiz hazırlığı",
+  "Calculus ödev seti",
+  "Calculus ödevi pazartesi sabah teslim, bir de kitapları iade edeyim.",
+  "Danışman görüşmesi notları",
+  "Deney 4'ün raporu. Şablon dersin sayfasında.",
+  "Ders kaydını kontrol et",
+  "Ders kitabı al",
+  "Diş randevusu al",
+  "Dosyaları diske almak.",
+  "Duş",
+  "Dönem projesi",
+  "Dördüncü hafta quizi, online.",
+  "Dün",
+  "Dün akşam “masayı toplarım” dedin.",
+  "Dün akşam “yarın duş alayım” dedin.",
+  "Ekran koruyucu",
+  "Faturayı öde",
+  "Fizik lab raporu",
+  "Fizik ödevi 2",
+  "Fizik ödevi 3",
+  "Geçen hafta",
+  "Grafikleri çiz",
+  "Haftalık plan",
+  "Haftalık problem seti, on soru.",
+  "Haftaya on dakikalık bir bakış.",
+  "Her pazar yapıyorsun.",
+  "Hâlâ gerekiyor mu bilmiyorum, sana sormak istedim.",
+  "Kargo iadesi",
+  "Kargoyu al",
+  "Kargoyu aldım, faturayı da ödedim.",
+  "Kayıt salı açılıyor.",
+  "Kitap iade",
+  "Kulüp başvurusu",
+  "Kütüphane kartı",
+  "Kütüphaneden aldığın iki kitap.",
+  "Kırtasiyenin önünden geçeceksin.",
+  "Kısa bir duş.",
+  "Kısa bir mail. Bugün olur gibi.",
+  "Lab föyü",
+  "Laptop için sticker.",
+  "Laptop yedeği",
+  "Lineer cebir quiz",
+  "Literatür özeti",
+  "Masayı topla",
+  "Oda temizliği",
+  "Pasaport işini bir ara halletmem lazım, acelesi yok.",
+  "Pasaport yenile",
+  "Pazar geçti. Hâlâ lazımsa yeni bir tarih koyalım.",
+  "Pazartesi son gün, yarın uğrarsın.",
+  "Perşembe",
+  "Perşembe'den beri",
+  "Perşembeden beri bekliyor. Bugün araya sığar diye öne aldım.",
+  "Programlamaya giriş dersinin dönem projesi.",
+  "Projenin veri adımından önce iyi olur.",
+  "Randevu almak ve fotoğraf çektirmek.",
+  "Robotik kulübü formu.",
+  "Salı",
+  "Sepet doldu, perşembe söylemiştin.",
+  "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+  "Sonuç bölümünü yaz",
+  "Spor salonu kaydı",
+  "Staj maili",
+  "Staj maili hâlâ duruyor, bir ara atarım.",
+  "Sticker ile aynı yerde satılıyor.",
+  "Sunum taslağı",
+  "Tarihsiz tutuyorum, bekleyenlerde.",
+  "Telefon için ekran koruyucu.",
+  "Teslimi bugün.",
+  "Teslimi geçen pazardı. Geçti.",
+  "Teslimine üç günden az kaldı, sessizce bugünde tutuyorum.",
+  "Teslimler · Pazartesi",
+  "Veri temizliği",
+  "Verileri gir",
+  "Yarın",
+  "Yarın duş alayım, bir de masayı toplarım.",
+  "Yarın kırtasiyenin önünden geçeceksin.",
+  "Yaz stajı için başvuru maili. Taslağı notlarında.",
+  "bugün",
+  "iki haftadır",
+  "Çalışma masası, kâğıtlar ve bardaklar.",
+  "Çamaşır",
+  "Çarşamba",
+  "üç haftadır",
+  "İkisini bugüne koydum.",
+  "İkisini kapattım."
+ ]
+}

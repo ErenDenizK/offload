@@ -30,6 +30,8 @@ final class AppModel {
 
     private let store: SnapshotStore?
     private let interpreter: Interpreter
+    /// The tool loop for questions and plans (same transport and models config as the fast path).
+    private let assistant: Assistant
     private let keychain = Keychain()
     private let typedEngine = TypedEngine()
     private var activeEngine: (any SpeechEngine)?
@@ -45,12 +47,15 @@ final class AppModel {
         if case .loaded(let s)? = store?.load() { snapshot = s }
         session = Session(snapshot)
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
-        interpreter = Interpreter(transport: URLSessionTransport(), config: InterpreterConfig(language: language))
+        let config = InterpreterConfig(language: language)
+        interpreter = Interpreter(transport: URLSessionTransport(), config: config)
+        assistant = Assistant(transport: URLSessionTransport(), config: config)
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         hasKey = Keychain().read() != nil
         watcher = NetworkWatcher { [weak self] in
             Task { @MainActor in self?.send(.retryHeld) }
         }
+        session.assistantPricing = config.models.assistant.pricing
     }
 
     var now: Now { Now(Date(), calendar: .offload) }
@@ -124,6 +129,13 @@ final class AppModel {
             Task {
                 let result = await interpreter.interpret(call.transcript, state: call.state, now: call.now, key: key)
                 self.send(.interpreted(token: call.token, result))
+            }
+        case .assist(let call):
+            let key = keychain.read()
+            let assistant = assistant
+            Task {
+                let result = await assistant.turn(call.conversation, words: call.words, state: call.state, now: call.now, key: key)
+                self.send(.assisted(token: call.token, result))
             }
         case .persist:
             try? store?.save(session.snapshot)

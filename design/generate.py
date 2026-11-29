@@ -55,7 +55,11 @@ def ident(s):
             up = False
         else:
             up = True
-    return out if not out[0].isdigit() else '_' + out
+    out = out if not out[0].isdigit() else '_' + out
+    return '`%s`' % out if out in SWIFT_KEYWORDS else out
+
+
+SWIFT_KEYWORDS = {'is', 'in', 'as', 'do', 'if', 'for', 'var', 'let', 'case', 'default', 'func', 'init', 'self', 'Type', 'repeat', 'return', 'where', 'while', 'switch', 'struct', 'enum', 'class', 'protocol', 'static', 'import', 'operator', 'true', 'false', 'nil', 'try', 'throw', 'super', 'extension', 'subscript', 'deinit', 'break', 'continue', 'fallthrough', 'guard', 'defer', 'else', 'catch', 'rethrows', 'throws', 'inout', 'internal', 'private', 'public', 'fileprivate', 'open', 'any', 'some'}
 
 
 def f(x, nd=4):
@@ -125,7 +129,7 @@ def swift(t):
     w('    }')
     w('')
     w('    /// An area gives a thing its mark shape and colour (OLI.AREAS → kil.js tag-*).')
-    w('    enum AreaKey: String, CaseIterable, Sendable { %s }' % ', '.join('case %s' % ident(a) for a in sorted(t['color']['areaSlot'])))
+    w('    enum AreaKey: String, CaseIterable, Sendable { %s }' % '; '.join('case %s' % ident(a) for a in sorted(t['color']['areaSlot'])))
     w('    static func areaColor(_ a: AreaKey) -> RGBA {')
     w('        switch a {')
     for a, slot in sorted(t['color']['areaSlot'].items()):

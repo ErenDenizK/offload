@@ -90,18 +90,18 @@ enum Tokens {
     }
 
     /// An area gives a thing its mark shape and colour (OLI.AREAS → kil.js tag-*).
-    enum AreaKey: String, CaseIterable, Sendable { case ev, case is, case kendim, case okul, case resmi, case sosyal }
+    enum AreaKey: String, CaseIterable, Sendable { case ev; case `is`; case kendim; case okul; case resmi; case sosyal }
     static func areaColor(_ a: AreaKey) -> RGBA {
         switch a {
         case .ev: return Palette.tagRose
-        case .is: return Palette.tagSky
+        case .`is`: return Palette.tagSky
         case .kendim: return Palette.tagSand
         case .okul: return Palette.tagLilac
         case .resmi: return Palette.tagButter
         case .sosyal: return Palette.tagApricot
         }
     }
-    static let areaName: [AreaKey: String] = [.ev: "Ev", .is: "İş", .kendim: "Kendim", .okul: "Okul", .resmi: "Resmi işler", .sosyal: "Sosyal"]
+    static let areaName: [AreaKey: String] = [.ev: "Ev", .`is`: "İş", .kendim: "Kendim", .okul: "Okul", .resmi: "Resmi işler", .sosyal: "Sosyal"]
 
     /// State → colour. One recipe per role; the area (or a palette token) goes in, the colour comes out.
     /// Mixing is CSS color-mix in OKLab, the same maths the prototype uses (RGBA.mix). The table in DerivedCheck
@@ -430,7 +430,7 @@ enum Tokens {
         static let tick: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0)]
         static let whole: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0), Tap(intensity: 0.3, sharpness: 0.25, at: 0.09)]
     }
-    enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -39.7; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -36; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -31.4; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
+    enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.4; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -31.8; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
 }
 
 /// An sRGB colour with straight alpha, as the prototype resolves it, plus CSS color-mix in OKLab.
