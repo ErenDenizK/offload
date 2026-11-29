@@ -469,6 +469,7 @@ function copyStrings() {
   tokens.color.resolved = Object.fromEntries(Object.entries(resolved).map(([k, v]) => [k, {srgb8: v, p3: p3(v)}]));
   for (const v of Object.values(tokColor)) { const r = resolved[v.css]; if (r) { v.srgb8 = r; v.p3 = p3(r); } else if (/^#[0-9a-f]{6}$/i.test(v.css)) { const h = v.css; v.srgb8 = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); v.p3 = p3(v.srgb8); } }
   for (const v of Object.values(tokens.color.derived)) if (v.srgb8) v.p3 = p3(v.srgb8);
+  tokens.stage = await require('./extract_stage').run(browser); // the stage's ring, text roles, hint breath and sound rules (own file: also runnable alone)
   const sortKeys = o => Array.isArray(o) ? o.map(sortKeys) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sortKeys(o[k])])) : o;
   fs.writeFileSync(path.join(HERE, 'tokens.json'), JSON.stringify(sortKeys(tokens), null, 1) + '\n');
   const count = o => o && typeof o === 'object' ? Object.values(o).reduce((n, v) => n + count(v), 0) : 1;

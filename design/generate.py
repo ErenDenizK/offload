@@ -353,7 +353,18 @@ def swift(t):
         else:
             w('        static let %s: [Tap] = [%s]' % (ident(k), ', '.join('Tap(intensity: %s, sharpness: %s, at: %s)' % (f(x['i']), f(x['s']), f(x.get('at', 0) / 1000)) for x in taps)))
     w('    }')
-    w('    enum Sound { %s }' % ' '.join('static let %s = "sound_%s"; static let %sPeakDbfs: Double = %s;' % (k, k, k, f(v)) for k, v in sorted(t['sound']['peakDbfs'].items())))
+    import gen_stage
+    types, sound_body = gen_stage.sound_lines(t, sys.modules[__name__])
+    for line in types:
+        w(line)
+    w('    /// Sounds: the prototype\'s own WAVs (peak levels), their synthesis graphs, when each plays and when it must not (design/extract_stage.js).')
+    w('    enum Sound {')
+    w('        %s' % ' '.join('static let %s = "sound_%s"; static let %sPeakDbfs: Double = %s;' % (k, k, k, f(v)) for k, v in sorted(t['sound']['peakDbfs'].items())))
+    for line in sound_body:
+        w(line)
+    w('    }')
+    for line in gen_stage.stage_lines(t, sys.modules[__name__]):
+        w(line)
     background(t, w)
     w('}')
     w('')

@@ -396,3 +396,75 @@ if NP.exists():
         new = s[:s.index(a) + len(a)] + '\n' + '\n'.join(st) + '\n' + s[s.index(b):]
         if new != s:
             NP.write_text(new, encoding='utf-8')
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 9. The stage's data: the fixtures per stage.* id (design/fixtures/stage.json, design/stage.js), the heard rows' ring, the
+#    stage's text roles and the sound rules (tokens.json → stage, design/extract_stage.js), and whether Tokens.swift carries them.
+stage_rows, stage_gaps = [], []
+FX_P = ROOT / 'design/fixtures/stage.json'
+FX = json.loads(FX_P.read_text(encoding='utf-8')) if FX_P.exists() else {'states': {}}
+MAN = json.loads((ROOT / 'design/reference/manifest.json').read_text(encoding='utf-8'))
+stage_ids = sorted(k for k in MAN['states'] if k.startswith('stage.'))
+# what each phase must carry (from the stage's code: which parts it draws)
+NEEDS = {'listen': ['hint'], 'wait': ['hint', 'say', 'history'], 'speak': ['lyric'], 'type': ['lyric', 'typedChars'], 'think': ['lyric'], 'ask': ['lyric', 'ask'], 'heard': ['lyric', 'heard'], 'off': ['heard', 'history', 'closed']}
+def fx_ok(i):
+    e = FX['states'].get(i)
+    if not e or any(k not in e for k in NEEDS.get(e.get('phase'), ['?'])):
+        return False
+    if 'lyric' in e and not all(l['words'] and 'blocks' in l and 'opacity' in l for l in e['lyric']['lines']):
+        return False
+    if 'ask' in e and not (e['ask']['question'] and e['ask']['choices']):
+        return False
+    if 'heard' in e and not all(r['title'] and r['where'] and r['colour'] for r in e['heard']['rows']):
+        return False
+    return True
+cov = [i for i in stage_ids if fx_ok(i)]
+stage_rows.append(('Stage fixtures per stage.* id (lines, caught ranges, bot line, heard rows, ask, history)', stage_ids, cov, 'design/fixtures/stage.json has the id with the parts its phase draws (design/stage.js; the DOM is compared by --verify)'))
+stage_gaps += ['fixture ' + i for i in stage_ids if i not in cov]
+S_ = T.get('stage', {})
+RING = SWIFT[SWIFT.find('enum Ring {'):]
+RING = RING[:RING.find('\n        }') + 1] if RING else ''
+ring_found = ['diameter', 'stroke', 'column', 'rowHeight', 'historyRowHeight'] + ['colour ' + a for a in sorted(T['color']['areaSlot'])] + ['colour slot ' + s_ for s_ in sorted(S_.get('ring', {}).get('colours', {}))]
+ring_cov = [k for k in ring_found if (re.search(r'static let %s: CGFloat' % k, RING) if k in ('diameter', 'stroke', 'column', 'rowHeight', 'historyRowHeight') else re.search(r'\.`?%s`?: slotColor' % re.escape(k.split()[1]), RING) if k.startswith('colour ') and not k.startswith('colour slot') else re.search(r'"%s": RGBA' % k.split()[2], RING))]
+stage_rows.append(('Ring mark of the heard rows (Tokens.Marks.Ring: geometry, colour per area and slot)', ring_found, ring_cov, 'computed style of .o-heard-row .o-mark-dot, per tag slot'))
+stage_gaps += ['ring ' + k for k in ring_found if k not in ring_cov]
+STG = SWIFT[SWIFT.find('enum Stage {'):]
+STG = STG[:STG.find('\n    }\n') + 6] if STG else ''
+text_found = ['lyricCurrent', 'lyricPrevious', 'lyricOlder', 'lyricOpacity', 'lyricOpacityFloor', 'lyricGap', 'caughtNewest', 'caughtEarlier', 'Hint.text', 'Hint.color', 'Hint.minOpacity', 'Hint.maxOpacity', 'Hint.period', 'Hint.easing', 'Hint.fadeIn', 'botLine', 'botWordDelay']
+def stage_has(k):
+    n = k.split('.')[-1]
+    return bool(re.search(r'static (?:let|func) %s\b' % n, STG)) and (not k.startswith('Hint.') or 'enum Hint' in STG)
+text_cov = [k for k in text_found if stage_has(k)]
+# the measured values the Swift carries must be the section's: steps, breath range, period
+if S_ and 'static let minOpacity: Double = %g' % min(k['opacity'] for k in S_['hint']['animation']['keyframes'] if k['opacity'] is not None) not in STG:
+    text_cov = [k for k in text_cov if k != 'Hint.minOpacity']
+if S_ and 'static let period: Double = %g' % S_['hint']['animation']['duration'] not in STG:
+    text_cov = [k for k in text_cov if k != 'Hint.period']
+stage_rows.append(('Stage text (Tokens.Stage: lyric steps and opacity, caught word, hint and breath, bot line)', text_found, text_cov, 'computed styles of the lyric lines, the hint (CSSOM keyframes) and the bot line'))
+stage_gaps += ['text ' + k for k in text_found if k not in text_cov]
+SND = SWIFT[SWIFT.find('enum Sound {'):]
+SND = SND[:SND.find('\n    }\n') + 6] if SND else ''
+HAP = SWIFT[SWIFT.find('enum Haptic {'):]
+HAP = HAP[:HAP.find('\n    }\n')]
+sounds = sorted(T['sound']['peakDbfs'])
+snd_found = ['voice ' + s_ for s_ in sounds] + ['moment ' + s_ for s_ in sounds] + ['haptic of ' + s_ for s_ in sounds] + ['rule ' + r for r in ('neverWhileMic', 'oneAtATime', 'duckDb', 'minRepeat', 'jitterPitch', 'jitterDb', 'nightGainDb', 'nightHeld', 'gate', 'hapticRule')]
+mom = S_.get('sound', {}).get('rules', {}).get('moments', [])
+def snd_has(k):
+    kind, name = k.split(' ', 1) if not k.startswith('haptic of') else ('haptic', k.split()[-1])
+    if kind == 'voice':
+        return ('"%s": SoundVoice(' % name) in SND
+    if kind == 'moment':
+        return any(m['sound'] == name for m in mom) and bool(re.search(r'SoundMoment\(event: "[^"]*", sound: "%s"' % name, SND))
+    if kind == 'haptic':
+        return any(m['sound'] == name and re.search(r'static let %s: \[Tap\]' % m['haptic'], HAP) for m in mom)
+    return bool(re.search(r'static (?:let|func) %s\b' % name, SND))
+snd_cov = [k for k in snd_found if snd_has(k)]
+# a sound with a haptic moment must fire the haptic next to it, and no rule may let a sound play while the mic is on
+if S_ and not S_['sound']['rules']['mic']['phases']:
+    snd_cov = [k for k in snd_cov if k != 'rule neverWhileMic']
+stage_rows.append(('Sound rules (Tokens.Sound: synthesis graph, moments with their haptic, never during speech, repeat, duck, night)', snd_found, snd_cov, 'the prototype\'s synth recorded against a recording AudioContext; the rules parsed from core.js'))
+stage_gaps += ['sound ' + k for k in snd_found if k not in snd_cov]
+sg = ['| What | Found | Covered | Covered means |', '|---|---|---|---|'] + ['| %s | %d | %d | %s |' % (a, len(b), len(c), d) for a, b, c, d in stage_rows]
+print('\n' + '\n'.join(sg))
+if '--list' in sys.argv or '--gaps' in sys.argv:
+    print('\n## stage gaps (%d)\n' % len(stage_gaps) + '\n'.join('- ' + g for g in stage_gaps))
