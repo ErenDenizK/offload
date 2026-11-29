@@ -950,3 +950,15 @@ Verbatim: "bence biraz daha iletişime geçen dinamik bir bot olmalı, eski siri
 |---|---|---|---|
 | T38-01 | The bot should communicate more and be dynamic: a real assistant, not like old Siri | Open | DL §47 (direction proposed, his choice pending) |
 | T38-02 | Evaluate the possible directions on the app, user and technical axes | Answered | chat 11-29; DL §47 |
+
+## T39 — typed message 39 (2026-11-29)
+Verbatim: "Doğru organizasyon okuma context talimat yönetimiyle önerini baya beğendim, şey de olabilir program değişti, ya da kaçırdın akıllı önerilerle bildirim sorar kullanıcıya c şıkkına ek olarak / pull dedim ama az sonra mola verdirtip sonra devam edebilirim / bahsettiğim tüm sorunlar düzeltildi mi bu da önemli, her şey akıllı yani renk köşe animasyon tepkileri sisteme bağlanacak hardcode değil, böylece farklı tamamlandı gibi durumlarda da problem olmaz bir ekleme zaten güncelde öyle olabilir / ben çok karışmayayım sen yönü bul"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T39-01 | Likes the recommendation (B core, A fast path, a little C), given right organisation, reading, context and instruction management | Decided | DL §47 decided |
+| T39-02 | In addition to C: notifications that ask the user with smart suggestions ("the programme changed", "you missed…") | Decided | DL §47; docs/research/assistant.md (no-guilt wording: an offer, never a reproach) |
+| T39-03 | Told the Mac session to pull; may pause it and continue later | Noted | waiting for ios/BUILD_LOG.md |
+| T39-04 | Are all the problems he named fixed | Answered | chat: list with status; pass 10 running |
+| T39-05 | Everything smart: colour, corner, motion, reactions bound to the system, not hard-coded, so other states (e.g. done) work too | In progress | pass 10 brief; design_spec; native: tokens + state-driven styles |
+| T39-06 | He will not interfere much; the lead finds the direction | Noted | lead decides direction; taste still shown as samples |
