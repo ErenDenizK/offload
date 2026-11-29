@@ -41,7 +41,7 @@ Tolerances: docs/native_parity.md. ΔE = CIEDE2000; offsets in pt (candidate →
 - Independent review (a fresh Sonnet agent shown only the sheet and spec §5.1–5.7) found: strip cards 12 pt right
   of the track, no third card peeking, the strip plate 4 pt short, the plates behind a closed group missing. Causes
   and fixes: the cards are laid out across the whole box and clipped at it (the track at the box inset); the
-  strip view's bottom padding (Surfaces.stripView, 4) was missing;  clipped every outer shadow at its own
+  strip view's bottom padding (Surfaces.stripView, 4) was missing; `Plate` clipped every outer shadow at its own
   frame (Canvas bounds), which also cut the rows' lift shadows: the Canvas now extends by the shadows' reach.
 - home.light: frame mean 3.6 / p95 15.0 (6.2 / 29.3 before the review-1 fixes, 4.85 / 18.7 before this review). The opaque
   row (row.open burs) is at 2.5 / 10.4 with 0 offset; row.done burs 3.8 / 7.8, 0 offset.
