@@ -752,3 +752,15 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
 - **Waiting for Eren (one page, one question):** which of three
   highlights brings the caught words forward most without shouting
   (https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1).
+
+### 39. Nothing hidden; batched decisions; bot work starts (2026-11-29, dictation 19)
+
+- **Corrected (Eren):** options are never hidden from him. All are
+  shown; the lead sorts them into "look here" (highlighted), "similar
+  to the above" and "probably not" so he can skip without losing
+  anything. Light round 2 is therefore published too.
+- **Decided (Eren):** he reviews in batches, together, from one tidy
+  page; the lead keeps working in between.
+- **Started (lead):** the bot study (base = Kil's bot; body animations,
+  reactions, activities, customization), which had been recorded since
+  dictation 13 but not begun. A pool rebuild with a gap audit.

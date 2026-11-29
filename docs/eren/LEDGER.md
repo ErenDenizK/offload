@@ -672,3 +672,15 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | D18-20 | Lead to judge its own questions and outputs: which really need him; some of his feedback was empty, some fruitful; separate and present better | Built | WS "Review load"; chat 11-29 |
 | D18-21 | The trail: staged prototypes, ideas and decisions kept so he can later present "how this was made", level 1 to the end | Built | `docs/JOURNEY.md`; DL §37 |
 | D18-22 | Use the data to improve the workflow: where his time and the lead's time go, what paid off, what was wasted; make it sustainable and efficient | Built | WS "Review load"; chat 11-29 |
+
+### D19 do not hide; one tidy review; bot and pool (2026-11-29)
+
+| id | item | status | trace |
+|---|---|---|---|
+| D19-01 | Do not hide options: Sıra was not the lead's pick and he loved it; prototypes always help | Decided | WS "Review load" (corrected); DL §39 |
+| D19-02 | Show everything, but separate and bring forward the important ones with clear highlights; merge or mark those that barely differ; he should not study useless ones | Decided | WS "Review load" (corrected) |
+| D19-03 | Wants to look at everything together, tidily, at his next look | In progress | review hub page (`sketches/review/`) |
+| D19-04 | He asked much about the animation system: bot movements; things that open, take different forms, grow; the bot comes, speaks, reacts | In progress | core pass 5 (one animation language); bot study (`sketches/bot/`) |
+| D19-05 | Check the pool for things he asked that slipped, especially about the bot; were they wasted or is someone working on them? | In progress | POOL.md rebuild + gap audit (Sonnet); chat 11-29 |
+| D19-06 | A bot that adapts to every situation; sound effects are enough for now | In progress | bot study |
+| D19-07 | Leave the work to the lead; he will decide in batches; back in about an hour | Decided | DL §39 |

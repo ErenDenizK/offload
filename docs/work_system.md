@@ -403,14 +403,17 @@ squares, five group blends where two answered it) and options the lead
 could have cut by EYE.md alone.
 
 Rules:
-1. The maker may draw many; the lead cuts before Eren sees. A page shows
-   at most THREE options per part, the lead's order of preference
-   stated; the rest sit folded under "diğerleri (bakmana gerek yok)".
+1. (Corrected by dictation 19.) Nothing is hidden. Every option is
+   shown, sorted by the lead into three visible tiers: "önce buna bak"
+   (highlighted, at most three), "benzeri" (differs little from one
+   above; says from which) and "muhtemelen değil" (with the reason in
+   one line). He may promote anything.
 2. Anything EYE.md or the pool already answers is decided by the lead
    and only reported, never asked.
 3. A question goes to Eren only if its answer changes what is built
-   next. At most one question per page, and at most two pages waiting
-   for him at any time; a third waits unpublished.
+   next; at most one per page. He reviews in batches: everything
+   waiting is listed on ONE hub page (`sketches/review/`), newest
+   first, each with what to look at and its question.
 4. Once a part is decided it leaves the study track and is built into
    the skeleton. He then judges it in context, in one artifact.
 5. A settled idea is deepened, not surrounded with alternatives.
