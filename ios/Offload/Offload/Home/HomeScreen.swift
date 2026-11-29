@@ -32,9 +32,8 @@ struct HomeScreen: View {
     private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
     private var workOpen: Bool { openWork ?? initialOpenWork }
     private var groupsOpen: Set<String> { openGroups ?? initialOpenGroups }
-    private func toggleWork() { Feedback.shared.play(.selection); withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) { openWork = !workOpen } }
+    private func toggleWork() { withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) { openWork = !workOpen } }
     private func toggle(_ g: String) {
-        Feedback.shared.play(.selection)
         withAnimation(Tokens.Motion.animation(Tokens.Motion.stack)) {
             var s = groupsOpen; if s.contains(g) { s.remove(g) } else { s.insert(g) }; openGroups = s
         }
@@ -57,8 +56,7 @@ struct HomeScreen: View {
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
             BotView()
                 .contentShape(Circle())
-                .onTapGesture { onBot?() }
-                .onLongPressGesture { onBotLong?() }
+                .pressTap(hold: { onBotLong?() }) { onBot?() }
                 .allowsHitTesting(onBot != nil)
                 .accessibilityElement()
                 .accessibilityLabel(String(localized: "home.speak"))
@@ -94,13 +92,15 @@ struct HomeScreen: View {
                 WorkView(work: w, shareSkin: skin(w.share.id), open: workOpen, onBack: toggleWork, onShare: { onOpen(w.share.id, w.id) })
             }
             ForEach(data.today) { r in
-                RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
             ForEach(data.groups) { g in
                 GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
             }
             ForEach(data.picks) { r in
-                RowView(row: r).popSource(r.id).opacity(skin(r.id)).onTapGesture { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
             if let w = data.waiting {
                 GroupView(group: w, open: groupsOpen.contains(w.id), onTitle: { toggle(w.id) }, onPiece: { onOpen($0, $0) })

@@ -31,7 +31,9 @@ struct SettingsView: View {
                         Spacer()
                         if model.isChecking { ProgressView() }
                         else if let check = model.keyCheck {
-                            Text(Words.check(check) + (RecordingTransport.lastLine.map { "\n" + $0 } ?? "")).foregroundStyle(Theme.fg3)
+                            // The words first; the HTTP line only when it failed (what to read to the lead).
+                            let failed: Bool = { if case .valid = check { return false } else { return true } }()
+                            Text(Words.check(check) + (failed ? RecordingTransport.lastLine.map { "\n" + $0 } ?? "" : "")).foregroundStyle(Theme.fg3)
                         }
                     }
                     if model.hasKey {

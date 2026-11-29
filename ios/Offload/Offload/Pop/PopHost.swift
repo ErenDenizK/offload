@@ -66,6 +66,8 @@ struct MenuItem: Identifiable {
     let label: String
     var action: Action? = nil
     var sub: [MenuItem] = []
+    /// A choice that is not a core outcome (the stage's answers): run instead of `choose`.
+    var tap: (() -> Void)? = nil
 }
 
 /// What the pop says about its thing.
@@ -172,6 +174,8 @@ struct PopLayer: View {
 struct MenuView: View {
     let items: [MenuItem]
     var initialPath: [String] = []
+    /// The parts' text inset: the pop's (past the bot) by default; the stage's menu starts at the lyric x.
+    var textInset: CGFloat = Tokens.Surfaces.popTalk.padding[3]
     let choose: (Action?) -> Void
     @State private var path: [Int] = []
     @State private var appeared = false
@@ -203,11 +207,11 @@ struct MenuView: View {
                                       corners: Corners(first ? R.menu : R.join, first ? R.menu : R.join, last ? R.menu : R.join, last ? R.menu : R.join))
                 Button {
                     if !item.sub.isEmpty { withAnimation(Tokens.Motion.animation(Tokens.Motion.menu)) { path.append(i) } }
-                    else { choose(item.action) }
+                    else if let tap = item.tap { tap() } else { choose(item.action) }
                 } label: {
                     Text(verbatim: item.label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
                         .foregroundStyle((S.menuPart.text ?? .fixed(Tokens.Palette.ink)).resolve(Tokens.Palette.fg).color)
-                        .padding(.leading, S.popTalk.padding[3])
+                        .padding(.leading, textInset)
                         .frame(maxWidth: .infinity, minHeight: Tokens.Hit.menuPart, alignment: .leading)
                         .background(Plate(surface: surface))
                         .contentShape(Rectangle())

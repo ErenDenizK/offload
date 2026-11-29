@@ -148,6 +148,7 @@
 				"$(SRCROOT)/../../design/fixtures/states.json",
 				"$(SRCROOT)/../../design/fixtures/display.json",
 				"$(SRCROOT)/../../design/fixtures/prototype.json",
+				"$(SRCROOT)/../../design/fixtures/stage.json",
 			);
 			name = "Bundle reference (debug)";
 			outputFileListPaths = (
@@ -163,6 +164,7 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_states.json",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_display.json",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_prototype.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fixture_stage.json",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

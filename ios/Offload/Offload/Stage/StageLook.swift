@@ -2,23 +2,29 @@ import SwiftUI
 import OffloadCore
 
 /// What the stage shows (design_spec §5.10). The app's StageView fills it from the Session; the Gallery from
-/// samples. Pure: no state of its own besides the hint's breath.
+/// design/fixtures/stage.json. Pure: no state of its own besides the hint's breath.
 struct StageModel {
     enum Phase { case listen, speak, think, ask, heard, typing }
     var phase: Phase
-    /// Earlier lines (20 pt) and the current one (30 pt); `caught` are the words understood (drawn on the ground).
+    /// Earlier lines (oldest first, 20 pt) and the current one (30 pt); `caught` are the words understood (drawn on
+    /// the ground). `opacity` overrides the step by distance (the fixtures carry the page's own value).
     var earlier: [Lyric] = []
     var current: Lyric? = nil
     var botLine: String? = nil
     var heard: [(area: Tokens.AreaKey, title: String, place: String)] = []
     var ask: [MenuItem] = []
+    /// A quiet line under the block (a speech problem, the Turkish model downloading).
+    var note: String? = nil
     var talkLit = false
     var keyLit = false
+    /// The lyric dimmed while the bot thinks and asks (Surfaces.lyricDim).
+    var dim = false
 }
 
 struct Lyric {
     var text: String
     var caught: [Range<String.Index>] = []
+    var opacity: Double? = nil
 }
 
 /// Marks the caught runs for the highlight renderer.
@@ -44,134 +50,182 @@ struct StageLook: View {
     let model: StageModel
     let size: CGSize
     var choose: (Action?) -> Void = { _ in }
+    /// The line being typed, drawn in the current line's place (the app's text field).
+    var editor: AnyView? = nil
+    var onKey: () -> Void = {}
+    var onTalk: () -> Void = {}
+    var onBot: () -> Void = {}
     @State private var breathe = false
+    @State private var hintIn = false
     @State private var blockHeight: CGFloat = 0
+
+    private var hasCurrent: Bool { model.current != nil || editor != nil }
 
     /// With a current line, the bot drops to it (the current line is last in the block).
     private var botDrop: CGFloat {
-        guard model.current != nil, model.botLine == nil else { return 0 }
-        return max(0, blockHeight - Tokens.Surfaces.bot.size[1].pt)
+        guard hasCurrent, model.phase == .speak || model.phase == .typing else { return 0 }
+        return max(0, blockHeight - (Tokens.Stage.lyricCurrent.role.lineHeight ?? Tokens.Stage.lyricCurrent.role.size))
     }
+
+    /// The prototype's stage bot (stageX / lineMid): scale .8, centred gutter + size·.8/2 across, line-mid down.
+    private var botOrigin: CGPoint {
+        let b = Tokens.Surfaces.bot.size[0].pt, k = StageLayout.botScale
+        return CGPoint(x: Tokens.Space.gutter + b * k / 2 - b / 2,
+                       y: size.height * StageLayout.lyricTop + StageLayout.lineMid - b / 2 + botDrop)
+    }
+    private var controlsOn: Bool { model.phase == .listen || model.phase == .speak || model.phase == .typing }
 
     private var x: CGFloat { Tokens.Surfaces.stageSay.origin?.x ?? 0 }
 
     var body: some View {
-        let S = Tokens.Surfaces.self
+        let St = Tokens.Stage.self
         ZStack(alignment: .topLeading) {
-            VStack(alignment: .leading, spacing: Tokens.Gap.Header.sentenceToSub) {
-                ForEach(Array(model.earlier.enumerated()), id: \.offset) { _, l in lyric(l, current: false) }
-                if let c = model.current { lyric(c, current: true) }
+            VStack(alignment: .leading, spacing: St.lyricGap) {
+                let n = model.earlier.count + (hasCurrent ? 1 : 0)
+                ForEach(Array(model.earlier.enumerated()), id: \.offset) { i, l in
+                    lyric(l, line: St.lyricPrevious, distance: n - 1 - i)
+                        .transition(.opacity)
+                }
+                if let editor { editor }
+                else if let c = model.current { lyric(c, line: St.lyricCurrent, distance: 0) }
                 if let line = model.botLine {
-                    Text(verbatim: line).modifier(TextRoleModifier(role: Tokens.Text.stageSay))
-                        .foregroundStyle(S.stageSay.text!.resolve(Tokens.Palette.fg).color)
+                    Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
+                        .foregroundStyle(St.botLine.color.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)))
                 }
                 if !model.heard.isEmpty {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
                         ForEach(Array(model.heard.enumerated()), id: \.offset) { _, h in heardRow(h) }
                     }
                     .padding(.leading, Tokens.Space.gutter - x)
-                    .padding(.top, Tokens.Gap.Pop.sayToMenu)
+                    .transition(.opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)))
                 }
                 if !model.ask.isEmpty {
-                    MenuView(items: model.ask, choose: choose)
-                        .padding(.top, Tokens.Gap.Pop.sayToMenu)
+                    MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)
                     Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: Tokens.Text.menuOr))
-                        .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
-                        .frame(minHeight: S.menuOr.size[2].pt)
+                        .foregroundStyle(Tokens.Surfaces.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                        .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
+                }
+                if let note = model.note {
+                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                        .foregroundStyle(St.Hint.color.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(width: size.width - x - Tokens.Space.gutter, alignment: .leading)
+            .opacity(model.dim ? Tokens.Surfaces.lyricDim.opacity : 1)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { blockHeight = $0 }
             .offset(x: x, y: size.height * StageLayout.lyricTop)
 
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
-            BotView().offset(x: Tokens.Space.gutter, y: size.height * StageLayout.lyricTop + botDrop)
+            BotView()
+                .scaleEffect(StageLayout.botScale)
+                .pressTap(onBot)
+                .accessibilityLabel(String(localized: "stage.done"))
+                .offset(x: botOrigin.x, y: botOrigin.y)
+                .animation(Tokens.Motion.animation(Tokens.Motion.travel), value: botDrop)
 
             if model.phase == .listen {
-                Text(String(localized: "stage.listen")).modifier(TextRoleModifier(role: StageLayout.lyricRole))
-                    .foregroundStyle(S.stageListenHint.text!.resolve(Tokens.Palette.fg).color)
-                    .opacity(breathe ? 1 : StageLayout.breathLow)
-                    .offset(x: x, y: S.stageListenHint.origin?.y ?? 0)
-                    .onAppear { withAnimation(.easeInOut(duration: StageLayout.breath).repeatForever()) { breathe = true } }
+                let H = St.Hint.self
+                Text(verbatim: H.text).modifier(TextRoleModifier(role: H.role))
+                    .foregroundStyle(H.color.color)
+                    .opacity(hintIn ? (breathe ? H.minOpacity : H.maxOpacity) : 0)
+                    .offset(x: x, y: size.height * StageLayout.lyricTop)
+                    .onAppear {
+                        withAnimation(.easeOut(duration: H.fadeIn)) { hintIn = true }
+                        withAnimation(.timingCurve(H.easing.0, H.easing.1, H.easing.2, H.easing.3, duration: H.period / 2)
+                            .delay(H.fadeIn).repeatForever(autoreverses: true)) { breathe = true }
+                    }
+                    .accessibilityHidden(true)
             }
 
             controls
+                .opacity(controlsOn ? 1 : 0)
+                .offset(y: controlsOn ? 0 : Tokens.Surfaces.controls.offset.height)
+                .allowsHitTesting(controlsOn)
+                .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: controlsOn)
                 .frame(width: size.width, height: size.height, alignment: .bottomTrailing)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .animation(Tokens.Motion.animation(Tokens.Motion.settle), value: model.earlier.count)
+        .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: model.botLine)
+        .animation(Tokens.Motion.animation(Tokens.Motion.settle), value: model.heard.count)
     }
 
-    private func lyric(_ l: Lyric, current: Bool) -> some View {
-        let S = Tokens.Surfaces.self
-        let role = current ? StageLayout.lyricRole : StageLayout.earlierRole
-        var a = AttributedString(l.text)
-        for r in l.caught {
-            if let lo = AttributedString.Index(r.lowerBound, within: a), let hi = AttributedString.Index(r.upperBound, within: a) {
-                a[lo..<hi].foregroundColor = S.highlightWord.text!.resolve(Tokens.Palette.fg).color
-            }
-        }
+    private func lyric(_ l: Lyric, line: Tokens.Stage.Line, distance: Int) -> some View {
+        let caught = distance == 0 ? Tokens.Stage.caughtNewest : Tokens.Stage.caughtEarlier
         var t = Text(verbatim: "")
         var cursor = l.text.startIndex
-        for r in l.caught.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+        for r in l.caught.sorted(by: { $0.lowerBound < $1.lowerBound }) where r.lowerBound >= cursor {
             t = t + Text(verbatim: String(l.text[cursor..<r.lowerBound]))
-            t = t + Text(verbatim: String(l.text[r])).customAttribute(Caught())
-                .foregroundStyle(S.highlightWord.text!.resolve(Tokens.Palette.fg).color)
+            t = t + Text(verbatim: String(l.text[r])).customAttribute(Caught()).foregroundStyle(caught.color.color)
             cursor = r.upperBound
         }
         t = t + Text(verbatim: String(l.text[cursor...]))
+        let shadow = caught.shadow
         return t
-            .modifier(TextRoleModifier(role: role))
-            .foregroundStyle((current ? S.lyricCurrent : S.lyricEarlier).text!.resolve(Tokens.Palette.fg).color)
+            .modifier(TextRoleModifier(role: line.role))
+            .foregroundStyle(line.color.color)
             // The highlight ground as emitted: the prototype's apricot for every area (lead ruling).
-            .textRenderer(HighlightRenderer(ground: Tokens.Derive.highlightGround(Tokens.Palette.accent).color, size: role.size))
+            .textRenderer(HighlightRenderer(ground: Tokens.Derive.highlightGround(Tokens.Palette.accent).color, size: line.role.size))
+            .shadow(color: l.caught.isEmpty ? .clear : (shadow?.color.color ?? .clear), radius: (shadow?.blur ?? 0) / 2,
+                    x: shadow?.x ?? 0, y: shadow?.y ?? 0)
+            .opacity(l.opacity ?? Tokens.Stage.lyricOpacity(distance: distance))
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func heardRow(_ h: (area: Tokens.AreaKey, title: String, place: String)) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(h.area)
-        return HStack(spacing: S.heardRow.gap) {
-            MarkView(area: h.area, state: .undated)
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(h.area), R = Tokens.Marks.Ring.self
+        return HStack(spacing: 0) {
+            // Before placing, the heard thing wears the outline ring, not a filled mark.
+            Circle().strokeBorder((R.color[h.area] ?? a).color, lineWidth: R.stroke)
+                .frame(width: R.diameter, height: R.diameter)
+                .frame(width: R.column)
             Text(verbatim: h.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
                 .foregroundStyle(S.heardTitle.text!.resolve(a).color)
+                .padding(.leading, S.heardRow.gap)
             Spacer(minLength: 0)
             Text(verbatim: h.place).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                 .foregroundStyle(S.heardWhere.text!.resolve(a).color)
         }
-        .padding(.horizontal, S.heardRow.padding[1])
-        .frame(height: S.heardRow.size[1].pt)
+        .padding(.leading, R.rowPaddingLeft)
+        .padding(.trailing, S.heardRow.padding[1])
+        .frame(height: R.rowHeight)
         .background(Plate(surface: S.heardRow, area: a))
     }
 
     private var controls: some View {
         let S = Tokens.Surfaces.self
         return HStack(spacing: S.controls.gap) {
-            control("keyboard", lit: model.keyLit)
-            control("mic.fill", lit: model.talkLit)
+            control("keyboard", lit: model.keyLit, label: "home.type", action: onKey)
+            control("mic.fill", lit: model.talkLit, label: "home.speak", action: onTalk)
         }
         .padding(.trailing, Tokens.Space.gutter)
         .padding(.bottom, -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
     }
 
-    private func control(_ symbol: String, lit: Bool) -> some View {
+    private func control(_ symbol: String, lit: Bool, label: String.LocalizationValue, action: @escaping () -> Void) -> some View {
         let S = Tokens.Surfaces.self
         return Image(systemName: symbol)
             .font(Tokens.Text.rowMeta.font)
             .foregroundStyle((lit ? S.ctlKeyOn : S.ctl).text!.resolve(Tokens.Palette.fg).color)
             .frame(width: S.ctl.size[0].pt, height: S.ctl.size[1].pt)
-            .background { ZStack { Plate(surface: S.ctl); if lit { Plate(surface: S.ctlKeyOn) } } }
+            .background { ZStack { Plate(surface: S.ctl); Plate(surface: S.ctlKeyOn).opacity(lit ? 1 : 0) } }
+            .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: lit)
+            .pressTap(action)
+            .accessibilityLabel(String(localized: label))
     }
 }
 
-/// Stage layout from the spec (§2, §5.10) and tokens; the lyric's own role is not a TextRole token yet (asked).
+/// Stage layout from the spec (§2, §5.10).
 enum StageLayout {
     /// The stage's first line: the listen hint's measured y as a share of the frame (the goldens: bot, hint, first
     /// line and the heard list all start there).
     static let lyricTop: CGFloat = (Tokens.Surfaces.stageListenHint.origin?.y ?? 0) / Tokens.Layout.frame.height
-    static let lyricRole = Tokens.TextRole(size: Tokens.TypeScale.lyric, cssWeight: Tokens.Text.headerSentence.cssWeight,
-                                           lineHeight: Tokens.Surfaces.lyricWord.size[1].pt, tracking: 0)
-    static let earlierRole = Tokens.TextRole(size: Tokens.TypeScale.lyricOld, cssWeight: Tokens.Text.headerSentence.cssWeight,
-                                             lineHeight: Tokens.Surfaces.lyricEarlier.size[1].pt, tracking: 0)
-    /// The listen hint breathes over 2.4 s (spec §7), down to this opacity (TEMP, asked).
-    static let breath: Double = 2.4 / 2
-    static let breathLow: Double = 0.55
+    /// TEMP (prototype stageX / lineMid, not tokens yet; asked): the stage bot's scale and its line-mid drop.
+    static let botScale: CGFloat = 0.8
+    /// TEMP (measured on golden stage.ask: text at 97, menu at 75; asked): the stage menu's text inset.
+    static let askTextInset: CGFloat = 22
+    static let lineMid: CGFloat = Tokens.Stage.lyricCurrent.role.size * 0.6
 }

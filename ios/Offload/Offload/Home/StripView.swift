@@ -89,7 +89,7 @@ struct StripView: View {
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
                         .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()
                         .offset(x: x)
-                        .onTapGesture { onOpen(it.id) }
+                        .pressTap { onOpen(it.id) }
                 }
                 endCard.offset(x: (CGFloat(items.count) - CGFloat(driver.value)) * pitch)
             }

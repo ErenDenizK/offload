@@ -14,9 +14,16 @@ struct RecordingTransport: Transport {
         var errorMessage: String?
         var transportError: String?
         var duration: TimeInterval
+        var stopReason: String?
+        var tokensIn: Int?
+        var tokensOut: Int?
+        /// A real call (POST to the Messages API), not the key check.
+        var real: Bool { route.hasPrefix("POST") }
     }
 
-    nonisolated(unsafe) static var last: Facts?
+    nonisolated(unsafe) static var last: Facts? { didSet { if let f = last, f.real { recent = Array(([f] + recent).prefix(5)) } } }
+    /// The last five real requests, newest first.
+    nonisolated(unsafe) static var recent: [Facts] = []
     static let margin: TimeInterval = 5
 
     let base: any Transport
@@ -44,11 +51,16 @@ struct RecordingTransport: Transport {
         switch result {
         case .success(let r):
             facts.status = r.status
-            if !(200..<300).contains(r.status),
-               let o = try? JSONSerialization.jsonObject(with: r.body) as? [String: Any],
-               let e = o["error"] as? [String: Any] {
-                facts.errorType = e["type"] as? String
-                facts.errorMessage = e["message"] as? String
+            if let o = try? JSONSerialization.jsonObject(with: r.body) as? [String: Any] {
+                if let e = o["error"] as? [String: Any] {
+                    facts.errorType = e["type"] as? String
+                    facts.errorMessage = e["message"] as? String
+                }
+                facts.stopReason = o["stop_reason"] as? String
+                if let u = o["usage"] as? [String: Any] {
+                    facts.tokensIn = u["input_tokens"] as? Int
+                    facts.tokensOut = u["output_tokens"] as? Int
+                }
             }
             return r
         case .failure(let e):
@@ -77,12 +89,15 @@ struct RecordingTransport: Transport {
     }
 
     static func report() -> [(String, String)] {
-        guard let f = last else { return [("Last request", "none yet")] }
-        let t = DateFormatter.localizedString(from: f.at, dateStyle: .none, timeStyle: .medium)
-        return [("Last request", "\(t) · \(f.route)"), ("Model", f.model),
-                ("HTTP status", f.status.map(String.init) ?? "none"),
-                ("Error", [f.errorType, f.errorMessage, f.transportError].compactMap { $0 }.joined(separator: " · ").ifEmpty("none")),
-                ("Duration", String(format: "%.1f s", f.duration))]
+        guard !recent.isEmpty else { return [("Requests", "no real request yet")] }
+        return recent.enumerated().map { i, f in
+            let t = DateFormatter.localizedString(from: f.at, dateStyle: .none, timeStyle: .medium)
+            let err = [f.errorType, f.errorMessage, f.transportError].compactMap { $0 }.joined(separator: " · ")
+            let tokens = "\(f.tokensIn.map(String.init) ?? "–") in / \(f.tokensOut.map(String.init) ?? "–") out"
+            return ("Request \(i + 1) · \(t)", [String(format: "%.1f s", f.duration), "HTTP \(f.status.map(String.init) ?? "none")",
+                                                 "stop: \(f.stopReason ?? "–")", f.model, tokens, err.isEmpty ? nil : err]
+                .compactMap { $0 }.joined(separator: " · "))
+        }
     }
 }
 

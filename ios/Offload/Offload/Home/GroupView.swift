@@ -19,7 +19,7 @@ struct GroupView: View {
     var body: some View {
         let S = Tokens.Surfaces.self
         VStack(spacing: Tokens.Gap.Group.titleToInner) {
-            title.contentShape(Rectangle()).onTapGesture(perform: onTitle)
+            title.contentShape(Rectangle()).pressTap(onTitle)
             if open {
                 GroupPieces(items: group.items, onPiece: onPiece)
                     .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
@@ -135,6 +135,6 @@ struct GroupPieces: View {
             .foregroundStyle(S.piece.text!.resolve(a).color)
             .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
             .popSource(it.id)
-            .onTapGesture { onPiece(it.id) }
+            .pressTap { onPiece(it.id) }
     }
 }

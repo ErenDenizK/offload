@@ -18,10 +18,10 @@ struct WorkView: View {
         let back = S.workBack
         VStack(spacing: 0) {
             Group { if open { openBack(a) } else { closedBack(a, back) } }
-                .contentShape(Rectangle()).onTapGesture(perform: onBack)
+                .contentShape(Rectangle()).pressTap(onBack)
             RowView(row: work.share, platedWith: open ? S.shareAttached : nil)
                 .popSource(work.share.id)
-                .onTapGesture(perform: onShare)
+                .pressTap(onShare)
                 .opacity(shareSkin)
                 .padding(.top, open ? Tokens.Gap.Work.openBackToShare : Tokens.Gap.Work.backToShare)
         }

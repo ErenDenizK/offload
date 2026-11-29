@@ -27,7 +27,10 @@ struct HomeView: View {
                 // Outcomes go through the kit's Session (the core applies them; Geri al undoes). No dock on the home
                 // (the goldens): the bot at rest is the way in; the stage carries the keyboard and mic controls.
                 HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
-                            choose: { id, action in model.send(.choose(id, action)) },
+                            choose: { id, action in
+                                // The outcome re-lays the list on the settle spring (rows move, appear, leave).
+                                withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
+                            },
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true })
             }
@@ -117,13 +120,14 @@ struct BotLineView: View {
                     .foregroundStyle(s.text!.resolve(Tokens.Palette.fg).color)
                     .fixedSize(horizontal: false, vertical: true)
                 if model.session.canUndo {
-                    Button(String(localized: "bot.undo")) { model.send(.undo) }
+                    Button(String(localized: "bot.undo")) { withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(Tokens.Palette.accent.color)
                 }
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
             .background(Plate(surface: s))
+            .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .bottomTrailing)))
         }
     }
 }

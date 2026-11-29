@@ -44,37 +44,63 @@ struct StageState: View {
                     .cssFilters(S.backdrop)
                 S.ground!.resolve(Tokens.Palette.fg).color
             }
-            StageLook(model: TempStage.model(id), size: Gallery.canvas)
+            StageLook(model: StageFixture.model(id), size: Gallery.canvas)
         }
         .frame(width: Gallery.canvas.width, height: Gallery.canvas.height)
     }
 }
 
-/// TEMP: the stage goldens' words by hand, until the fixtures carry stage samples (asked of the lead).
-enum TempStage {
-    static func lyric(_ text: String, caught: [String]) -> Lyric {
-        Lyric(text: text, caught: caught.compactMap { text.range(of: $0) })
-    }
-    static func model(_ id: String) -> StageModel {
-        let a = lyric("Ya şimdi, algoritma ödevini bu gece bitirmem lazım, unutmayayım.", caught: ["algoritma ödevini bu gece bitirmem lazım"])
-        let b = lyric("Annemi bugün aramam lazım, akşam olmadan.", caught: ["Annemi bugün aramam lazım,"])
-        switch id {
-        case "stage.listening": return StageModel(phase: .listen, talkLit: true)
-        case "stage.speaking": return StageModel(phase: .speak, earlier: [a], current: b, talkLit: true)
-        case "stage.thinking":
-            return StageModel(phase: .think, earlier: [a, b, lyric("Ha bir de kumandanın pili bitmiş, pil alayım.", caught: ["pili", "bitmiş, pil alayım."]),
-                                                     lyric("Çöpü de çıkarmam lazım, kokmaya başladı.", caught: ["Çöpü de çıkarmam lazım,"])],
-                              current: lyric("Bir de saç kestirmem lazım bir ara.", caught: ["saç", "kestirmem lazım bir", "ara."]))
-        case "stage.ask":
-            return StageModel(phase: .ask, botLine: "Saç kestirmek için bir gün koyayım mı?",
-                              ask: ["Yarına", "Bir gün seç", "Acelesi yok"].map { MenuItem(label: $0) })
-        case "stage.heard":
-            return StageModel(phase: .heard, botLine: "Beşini yerleştiriyorum.",
-                              heard: [(.okul, "Algoritma ödevi", "bugün"), (.sosyal, "Annemi ara", "bugün"), (.ev, "Pil al", "Ev"),
-                                      (.ev, "Çöpü çıkar", "Ev"), (.kendim, "Saç kestir", "Yarın")])
-        default:
-            return StageModel(phase: .typing, earlier: [a, b], current: Lyric(text: "Ha bir de"), keyLit: true)
+/// The stage goldens' words from design/fixtures/stage.json (states keyed by manifest id): lyric lines with word
+/// boundaries and caught blocks (word indices a…b, inclusive), the hint, the bot's line, the ask, the heard rows.
+enum StageFixture {
+    struct Block: Decodable { var a: Int; var b: Int; var area: String? }
+    struct Line: Decodable { var text: String; var words: [String]; var shownWords: Int?; var blocks: [Block]; var caught: [Bool]; var current: Bool; var opacity: Double? }
+    struct LyricBox: Decodable { var lines: [Line]; var gone: Bool?; var dim: Bool? }
+    struct Choice: Decodable { var label: String; var next: [Choice]? }
+    struct Ask: Decodable { var question: String; var choices: [Choice] }
+    struct Row: Decodable { var area: String; var title: String; var `where`: String }
+    struct Heard: Decodable { var line: String?; var rows: [Row] }
+    struct State: Decodable { var phase: String?; var lyric: LyricBox?; var ask: Ask?; var heard: Heard? }
+    struct File: Decodable { var states: [String: State] }
+
+    static let states: [String: State] = {
+        guard let d = Fixtures.data("stage"), let f = try? JSONDecoder().decode(File.self, from: d) else { return [:] }
+        return f.states
+    }()
+
+    /// A line as the page showed it: the words arrived so far, the caught blocks drawn.
+    static func lyric(_ l: Line) -> Lyric {
+        let shown = Array(l.words.prefix(l.shownWords ?? l.words.count))
+        let text = shown.joined(separator: " ")
+        var starts: [String.Index] = [], i = text.startIndex
+        for w in shown { starts.append(i); i = text.index(i, offsetBy: w.count); if i < text.endIndex { i = text.index(after: i) } }
+        var caught: [Range<String.Index>] = []
+        for (k, bl) in l.blocks.enumerated() where k < l.caught.count && l.caught[k] && bl.a < shown.count {
+            let last = min(bl.b, shown.count - 1)
+            caught.append(starts[bl.a]..<text.index(starts[last], offsetBy: shown[last].count))
         }
+        return Lyric(text: text, caught: caught, opacity: l.opacity)
+    }
+
+    static func model(_ id: String) -> StageModel {
+        guard let st = states[id] else { return StageModel(phase: .listen) }
+        let lines = st.lyric.flatMap { $0.gone == true ? nil : $0.lines } ?? []
+        let earlier = lines.filter { !$0.current }.map(lyric), current = lines.first(where: \.current).map(lyric)
+        func item(_ c: Choice) -> MenuItem { MenuItem(label: c.label, sub: (c.next ?? []).map(item)) }
+        let area = { (s: String) in Tokens.AreaKey(rawValue: s) ?? .kendim }
+        switch st.phase ?? "" {
+        case "listen": return StageModel(phase: .listen, talkLit: true)
+        case "speak": return StageModel(phase: .speak, earlier: earlier, current: current, talkLit: true)
+        case "type": return StageModel(phase: .typing, earlier: earlier, current: current, keyLit: true)
+        default: break
+        }
+        if let ask = st.ask {
+            return StageModel(phase: .ask, botLine: ask.question, ask: ask.choices.map(item))
+        }
+        if let h = st.heard {
+            return StageModel(phase: .heard, botLine: h.line, heard: h.rows.map { (area($0.area), $0.title, $0.where) })
+        }
+        return StageModel(phase: .think, earlier: earlier, current: current, dim: st.lyric?.dim == true)
     }
 }
 

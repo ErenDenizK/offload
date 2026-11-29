@@ -2,33 +2,22 @@ import SwiftUI
 import OffloadKit
 import OffloadCore
 
-/// Feeling: being listened to. The stage comes over the blurred home; the words appear as he says
-/// them; nothing he said is lost, whatever happens next.
+/// Feeling: being listened to. The stage comes over the blurred home in the prototype's look (StageLook); the words
+/// appear as he says them; nothing he said is lost, whatever happens next. This view only maps the Session's phase
+/// onto StageModel and the stage's touches onto AppModel.
 struct StageView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var fieldFocused: Bool
     @State private var draft = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            conversationLines
-            status
-            words
-            if model.speechDownloading {
-                Text(String(localized: "speech.downloading")).font(Theme.small).foregroundStyle(Theme.fg3)
+        GeometryReader { geo in
+            ZStack {
+                Tokens.Surfaces.stageVeil.ground!.resolve(Tokens.Palette.fg).color.ignoresSafeArea()
+                StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
+                          onKey: key, onTalk: talk, onBot: bot)
             }
-            if let problem = model.speechProblem {
-                Text(Words.speech(problem))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.fg3)
-            }
-            Spacer(minLength: 0)
-            actions
         }
-        .padding(Theme.gutter)
-        .padding(.top, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.scrim.ignoresSafeArea())
         .onChange(of: model.typing, initial: true) { fieldFocused = model.typing }
         .onChange(of: phaseWords, initial: true) {
             // While he types, the field is the source; the stream only echoes it back.
@@ -55,66 +44,93 @@ struct StageView: View {
         }
     }
 
-    @ViewBuilder private var status: some View {
+    /// The Session's phase as the stage shows it.
+    private var look: StageModel {
+        let w = Lyric(text: phaseWords)
+        let line = model.session.line.map(Words.bot)
+        func ask(_ items: [(String, () -> Void)]) -> [MenuItem] { items.map { MenuItem(label: $0.0, tap: $0.1) } }
+        let close = (String(localized: "stage.close"), { model.send(.dismiss) })
+        let again = (String(localized: "stage.again"), { model.resend(draft) })
+        var m: StageModel
         switch model.session.phase {
-        case .listening:
-            Text(model.typing ? String(localized: "stage.typing") : String(localized: "stage.listening"))
-                .font(Theme.small).foregroundStyle(Theme.fg3)
+        case .listening(let words):
+            if model.typing { m = StageModel(phase: .typing, keyLit: true) }
+            else if words.isEmpty { m = StageModel(phase: .listen, talkLit: true) }
+            else { m = StageModel(phase: .speak, current: w, talkLit: true) }
         case .thinking:
-            HStack(spacing: 8) {
-                ProgressView().tint(Theme.fg3)
-                Text(String(localized: "stage.thinking")).font(Theme.small).foregroundStyle(Theme.fg3)
-            }
-        case .held, .notPlaced, .unclear:
-            if let line = model.session.line {
-                Text(Words.bot(line)).font(Theme.body).foregroundStyle(Theme.fg2)
-            }
-        case .dateQuestion(_, let ask):
-            Text(Words.dateQuestion(ask)).font(Theme.body).foregroundStyle(Theme.fg2)
+            m = StageModel(phase: .think, current: w, dim: true)
+        case .held:
+            m = StageModel(phase: .ask, earlier: [w], botLine: line, ask: ask([close]))
+        case .notPlaced:
+            m = StageModel(phase: .ask, botLine: line, ask: ask([again, close]))
+        case .unclear(_, let question, let choices):
+            m = StageModel(phase: .ask, botLine: question ?? line,
+                           ask: ask(choices.map { c in (c, { model.send(.answer(c)) }) } + [again, close]))
+        case .dateQuestion(_, let q):
+            m = StageModel(phase: .ask, earlier: [w], botLine: Words.dateQuestion(q),
+                           ask: ask(q.candidates.map { c in (Words.moment(c, now: model.now), { model.send(.pickDate(c)) }) }
+                                    + [(String(localized: "ask.leave"), { model.send(.dismiss) })]))
         case .proposal(let p):
-            // The card: the one line, then what changes, each in one plain row.
-            VStack(alignment: .leading, spacing: 8) {
-                Text(proposalLine(p)).font(Theme.body).foregroundStyle(Theme.fg2)
-                ForEach(Array((p.draft?.effect.rows ?? []).prefix(5).enumerated()), id: \.offset) { _, row in
-                    Text(effectRow(row)).font(Theme.small).foregroundStyle(Theme.fg3)
-                }
-            }
+            let rows = (p.draft?.effect.rows ?? []).prefix(5).map(effectRow).joined(separator: "\n")
+            let choices: [(String, () -> Void)] = p.draft != nil
+                ? [(String(localized: "proposal.yes"), { model.send(.accept) }), (String(localized: "proposal.no"), { model.send(.decline) })]
+                : [(String(localized: "ask.leave"), { model.send(.decline) })]
+            m = StageModel(phase: .ask, botLine: proposalLine(p) + (rows.isEmpty ? "" : "\n" + rows), ask: ask(choices))
         case .assistant(let t):
-            Text(t.text ?? String(localized: "assistant.fallback")).font(Theme.body).foregroundStyle(Theme.fg2)
+            m = StageModel(phase: .ask, botLine: t.text ?? String(localized: "assistant.fallback"),
+                           ask: ask(t.answers.map { a in (a, { model.send(.answer(a)) }) } + [close]))
         case .idle, .placing:
-            EmptyView()
+            m = StageModel(phase: .heard)
         }
+        if model.speechDownloading { m.note = String(localized: "speech.downloading") }
+        else if let p = model.speechProblem { m.note = Words.speech(p) }
+        return m
     }
 
-    /// The last two lines of the short conversation, above the current turn.
-    @ViewBuilder private var conversationLines: some View {
-        let lines = Array(model.session.log.dropLast(currentTurnLines).suffix(2))
-        if showsConversation && !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(verbatim: line.text ?? String(localized: "assistant.fallback"))
-                        .font(Theme.small)
-                        .foregroundStyle(line.fromUser ? Theme.fg3 : Theme.fg2)
-                }
+    /// The typed line, in the current line's place and type.
+    private var field: some View {
+        let L = Tokens.Stage.lyricCurrent
+        return TextField(String(localized: "stage.typePrompt"), text: $draft, axis: .vertical)
+            .modifier(TextRoleModifier(role: L.role))
+            .foregroundStyle(L.color.color)
+            .tint(Tokens.Palette.accent.color)
+            .focused($fieldFocused)
+            .submitLabel(.done)
+            .onChange(of: draft) {
+                // Return sends (a vertical field turns it into a line break).
+                if draft.hasSuffix("\n") { draft.removeLast(); finishTyped(); return }
+                if case .listening = model.session.phase { model.type(draft) }
             }
+    }
+
+    private func finishTyped() {
+        switch model.session.phase {
+        case .listening: model.finishListening()
+        case .notPlaced, .unclear: model.resend(draft)
+        default: break
         }
     }
 
-    private var showsConversation: Bool {
-        switch model.session.phase {
-        case .proposal, .assistant, .listening, .thinking: return true
-        default: return false
-        }
+    // MARK: Touches (the prototype's onBot / ctl-key / ctl-talk)
+
+    private func key() {
+        if case .listening = model.session.phase, !model.typing { model.switchToTyping() }
+        else if case .listening = model.session.phase { fieldFocused = true }
+        else { model.beginListening(voice: false) }
     }
 
-    /// The current turn's own words and line are shown below; the log above shows what came before.
-    private var currentTurnLines: Int {
+    private func talk() {
+        if case .listening = model.session.phase, !model.typing { model.finishListening() }
+        else { model.beginListening(voice: true) }
+    }
+
+    private func bot() {
         switch model.session.phase {
-        case .proposal(let p):
-            if case .assistant = p.source { return 2 }
-            return 0
-        case .assistant: return 2
-        default: return 0
+        case .listening(let words):
+            if model.typing { draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? model.cancelListening() : finishTyped() }
+            else if words.isEmpty { model.cancelListening() } else { model.finishListening() }
+        case .thinking: break
+        default: model.send(.dismiss)
         }
     }
 
@@ -149,126 +165,4 @@ struct StageView: View {
         }
     }
 
-    @ViewBuilder private var words: some View {
-        if editable {
-            TextField(String(localized: "stage.typePrompt"), text: $draft, axis: .vertical)
-                .font(Theme.lyric)
-                .foregroundStyle(Theme.fg)
-                .focused($fieldFocused)
-                .onChange(of: draft) {
-                    if case .listening = model.session.phase { model.type(draft) }
-                }
-        } else {
-            Text(verbatim: phaseWords.isEmpty ? "…" : phaseWords)
-                .font(Theme.lyric)
-                .foregroundStyle(Theme.fg)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(Theme.quick, value: phaseWords)
-        }
-    }
-
-    @ViewBuilder private var actions: some View {
-        switch model.session.phase {
-        case .listening:
-            HStack(spacing: 12) {
-                button(String(localized: "stage.cancel"), primary: false) { model.cancelListening() }
-                if !model.typing {
-                    Button { model.switchToTyping() } label: {
-                        Image(systemName: "keyboard").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
-                    }
-                    .accessibilityLabel(String(localized: "home.type"))
-                }
-                button(String(localized: "stage.done"), primary: true) { model.finishListening() }
-            }
-        case .thinking:
-            button(String(localized: "stage.close"), primary: false) { model.send(.cancel) }
-        case .unclear(_, _, let choices):
-            VStack(spacing: 8) {
-                ForEach(choices, id: \.self) { c in
-                    button(c, primary: true) { model.send(.answer(c)) }
-                }
-                HStack(spacing: 12) {
-                    button(String(localized: "stage.close"), primary: false) { model.send(.dismiss) }
-                    button(String(localized: "stage.again"), primary: true) { model.resend(draft) }
-                }
-            }
-        case .notPlaced:
-            HStack(spacing: 12) {
-                button(String(localized: "stage.close"), primary: false) { model.send(.dismiss) }
-                button(String(localized: "stage.again"), primary: true) { model.resend(draft) }
-            }
-        case .held:
-            button(String(localized: "stage.close"), primary: true) { model.send(.dismiss) }
-        case .dateQuestion(_, let ask):
-            // The candidates as choices; or he says or types the answer, read by the same date resolver.
-            VStack(spacing: 8) {
-                ForEach(ask.candidates, id: \.self) { c in
-                    button(Words.moment(c, now: model.now), primary: true) { model.send(.pickDate(c)) }
-                }
-                HStack(spacing: 12) {
-                    button(String(localized: "ask.leave"), primary: false) { model.send(.dismiss) }
-                    Button { model.beginListening(voice: false) } label: {
-                        Image(systemName: "keyboard").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
-                    }
-                    .accessibilityLabel(String(localized: "home.type"))
-                    Button { model.beginListening(voice: true) } label: {
-                        Image(systemName: "mic.fill").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
-                    }
-                    .accessibilityLabel(String(localized: "home.speak"))
-                }
-            }
-        case .proposal(let p):
-            VStack(spacing: 8) {
-                if p.draft != nil {
-                    HStack(spacing: 12) {
-                        button(String(localized: "proposal.no"), primary: false) { model.send(.decline) }
-                        button(String(localized: "proposal.yes"), primary: true) { model.send(.accept) }
-                    }
-                }
-                HStack(spacing: 12) {
-                    if p.draft == nil {
-                        button(String(localized: "ask.leave"), primary: false) { model.send(.decline) }
-                    }
-                    talkButtons
-                }
-            }
-        case .assistant(let t):
-            VStack(spacing: 8) {
-                ForEach(t.answers, id: \.self) { a in
-                    button(a, primary: true) { model.send(.answer(a)) }
-                }
-                HStack(spacing: 12) {
-                    button(String(localized: "stage.close"), primary: false) { model.send(.dismiss) }
-                    talkButtons
-                }
-            }
-        case .idle, .placing:
-            EmptyView()
-        }
-    }
-
-    /// Say or type something else: the words go to the assistant (the open card keeps the conversation).
-    private var talkButtons: some View {
-        HStack(spacing: 12) {
-            Button { model.beginListening(voice: false) } label: {
-                Image(systemName: "keyboard").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
-            }
-            .accessibilityLabel(String(localized: "home.type"))
-            Button { model.beginListening(voice: true) } label: {
-                Image(systemName: "mic.fill").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
-            }
-            .accessibilityLabel(String(localized: "home.speak"))
-        }
-    }
-
-    private func button(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(verbatim: title)
-                .font(Theme.strong)
-                .foregroundStyle(primary ? Theme.on : Theme.fg2)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(primary ? Theme.cream : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
 }
