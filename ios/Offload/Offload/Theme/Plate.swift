@@ -8,9 +8,16 @@ struct Plate: View {
     var area: RGBA = Tokens.areaColor(.okul)
     var fontSize: Double = Tokens.TypeScale.body
 
+    /// How far the outer shadows reach past the box: the Canvas is that much larger, or it would clip them.
+    private var margin: CGFloat {
+        surface.shadows.filter { !$0.inset }.map { abs($0.x) + abs($0.y) + $0.blur + max(0, $0.spread) }.max() ?? 0
+    }
+
     var body: some View {
-        let s = surface
-        Canvas { ctx, size in
+        let s = surface, m = margin
+        Canvas { ctx, full in
+            let size = CGSize(width: full.width - 2 * m, height: full.height - 2 * m)
+            ctx.translateBy(x: m, y: m)
             let rect = CGRect(origin: .zero, size: size)
             let shape = PlateGeometry.path(rect, s.corners)
             // 1. outer shadows, clipped to outside the box (CSS box-shadow never shows under the box)
@@ -45,6 +52,7 @@ struct Plate: View {
                 ctx.stroke(inner, with: .color(b.paint.resolve(area).color), lineWidth: b.width)
             }
         }
+        .padding(-m)
         .opacity(s.opacity)
         .allowsHitTesting(false)
     }

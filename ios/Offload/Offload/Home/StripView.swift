@@ -50,12 +50,13 @@ struct StripView: View {
     private var box: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self
         return VStack(alignment: .leading, spacing: G.viewToBar) {
-            // The cards run under the box's side padding to its edge (the next card peeks there), clipped at the box.
-            cards.frame(height: Tokens.Hit.stripCard.height)
-                .padding(.horizontal, -G.boxToTrack).clipped().padding(.horizontal, G.boxToTrack)
+            // The cards span the whole box (the next card peeks at its edge) and are clipped there; the track starts
+            // at the box's side inset.
+            cards.frame(height: Tokens.Hit.stripCard.height).clipped()
+                .padding(.bottom, S.stripView.padding[2])
             bar.frame(height: S.stripBar.size[1].pt)
+                .padding(.horizontal, G.boxToTrack)
         }
-        .padding(.horizontal, G.boxToTrack)
         .padding(.top, G.boxToView)
         .padding(.bottom, G.barToBoxEnd)
         .background(Plate(surface: S.stripBox))

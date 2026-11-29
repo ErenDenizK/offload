@@ -4,29 +4,29 @@ Contact sheets: `parity_step5.jpg` (top native, bottom golden: home.light, home.
 
 Frame mapping: the Gallery centres its 390 × 780 pt canvas horizontally at the screen top; the crop is written by capture_sim.sh to `crop.txt` (iPhone 18 Pro: 18,0,1170,2340 px at ×3). Centring changed no number: the frame was already cropped exactly; the black strip Eren saw was outside the crop.
 
-## Still states (compare.py)
+## Still states (compare.py), after the independent review's fixes
 
 
 Tolerances: docs/native_parity.md. ΔE = CIEDE2000; offsets in pt (candidate → golden).
 
 | state | pass | global offset | frame mean / p95 ΔE | worst region (p95 ΔE, offset) |
 |---|---|---|---|---|
-| home.closedDay | no | [3, -2] | 7.74 / 31.77 | over (66.19, [1.0, 3.0]) |
-| home.full | no | [3, -2] | 5.42 / 21.44 | over (67.52, [2.5, -2.0]) |
-| home.full.mid | no | [2, -6] | 6.28 / 41.31 | pin:donem (61.75, [1.0, 1.5]) |
-| home.light | no | [3, -2] | 4.85 / 18.65 | over (66.8, [3.0, 1.0]) |
-| home.light.scrolled | no | [0, 3] | 5.41 / 26.82 | burs (52.08, [0.5, 3.0]) |
-| row.done | no | [1, 7] | 5.85 / 26.36 | burs (7.81, [0.0, 0.0]) |
-| row.dropped | no | [6, 13] | 8.08 / 41.78 | staj (31.53, [3.0, 3.0]) |
-| row.open | no | [1, 7] | 5.37 / 27.25 | burs (10.39, [0.0, 0.5]) |
-| row.waiting | no | [1, 7] | 4.9 / 19.48 | pasaport (47.86, [1.0, 2.0]) |
-| share.closed | no | [3, -2] | 6.5 / 25.19 | pin:donem (30.76, [-0.5, 0.0]) |
-| strip.end | no | [3, -2] | 6.02 / 24.22 | dl:bar (34.67, [2.5, -0.5]) |
-| strip.many | no | [3, -2] | 6.58 / 26.22 | dl:bar (56.62, [-2.5, 2.5]) |
-| strip.none | no | [3, -2] | 4.87 / 17.81 | dl (30.75, [0.0, 2.0]) |
-| strip.one | no | [3, -2] | 5.38 / 20.37 | dl:box (50.15, [2.0, 1.5]) |
-| strip.pos1 | no | [3, -2] | 6.57 / 26.92 | dl:bar (56.05, [-3.0, 0.5]) |
-| strip.pos2 | no | [3, -2] | 6.44 / 26.16 | dl:box (49.43, [0.5, 2.0]) |
+| home.closedDay | no | [3, -2] | 7.33 / 30.89 | over (66.19, [1.0, 3.0]) |
+| home.full | no | [3, -2] | 4.93 / 18.65 | over (67.52, [2.5, -2.0]) |
+| home.full.mid | no | [2, -9] | 6.14 / 40.74 | pin:donem (60.18, [-2.0, 3.0]) |
+| home.light | no | [3, -2] | 3.6 / 15.0 | over (66.79, [3.0, 1.0]) |
+| home.light.scrolled | no | [0, -1] | 4.81 / 18.49 | burs (55.39, [-1.5, -1.5]) |
+| row.done | no | [0, 4] | 5.84 / 26.41 | burs (8.59, [1.0, 0.5]) |
+| row.dropped | no | [6, 12] | 8.21 / 42.7 | staj (31.27, [-2.5, 2.5]) |
+| row.open | no | [0, 4] | 5.26 / 25.55 | burs (10.6, [1.0, 0.5]) |
+| row.waiting | no | [0, 4] | 4.85 / 18.41 | pasaport (46.11, [2.5, 3.0]) |
+| share.closed | no | [3, -2] | 6.0 / 23.6 | pin:donem (30.69, [-2.0, 1.5]) |
+| strip.end | no | [3, -2] | 5.69 / 22.91 | dl:bar (32.16, [-3.0, 1.5]) |
+| strip.many | no | [3, -2] | 6.04 / 24.03 | dl:bar (56.33, [-2.0, 1.5]) |
+| strip.none | no | [3, -2] | 4.51 / 15.94 | dl (21.48, [-1.5, 2.0]) |
+| strip.one | no | [3, -2] | 4.85 / 17.99 | dl:box (44.67, [-3.0, 2.0]) |
+| strip.pos1 | no | [3, -2] | 6.06 / 25.05 | dl:box (46.37, [-3.0, 2.0]) |
+| strip.pos2 | no | [3, -2] | 5.91 / 23.99 | dl:box (33.92, [-2.5, 2.0]) |
 
 ## Motion (ios/scripts/compare_motion.py against design/reference/motion/)
 
@@ -38,7 +38,12 @@ Tolerances: docs/native_parity.md. ΔE = CIEDE2000; offsets in pt (candidate →
 ```
 
 ## Reading
-- home.light: frame mean 4.85 / p95 18.7 (was 6.2 / 29.3 before the fixes: fade, bot, strip bleed). The opaque
+- Independent review (a fresh Sonnet agent shown only the sheet and spec §5.1–5.7) found: strip cards 12 pt right
+  of the track, no third card peeking, the strip plate 4 pt short, the plates behind a closed group missing. Causes
+  and fixes: the cards are laid out across the whole box and clipped at it (the track at the box inset); the
+  strip view's bottom padding (Surfaces.stripView, 4) was missing;  clipped every outer shadow at its own
+  frame (Canvas bounds), which also cut the rows' lift shadows: the Canvas now extends by the shadows' reach.
+- home.light: frame mean 3.6 / p95 15.0 (6.2 / 29.3 before the review-1 fixes, 4.85 / 18.7 before this review). The opaque
   row (row.open burs) is at 2.5 / 10.4 with 0 offset; row.done burs 3.8 / 7.8, 0 offset.
 - Global offset [3, −2] on states with the lit header in view: unchanged by centring the frame, and absent from the
   text-only regions (day line `shape` [0.5, 0]). It is the light's caustics at another time; re-check with the
