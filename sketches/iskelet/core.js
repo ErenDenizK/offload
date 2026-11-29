@@ -353,7 +353,7 @@
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, rt: .1, rb: .1, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, rt: .1, rb: .1, pl: .002, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -361,6 +361,7 @@
       if (p === 'o') return +getComputedStyle(el).opacity;
       if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
       if (p === 'clip') return el.offsetHeight;
+      if (p === 'pl') { const v = parseFloat(getComputedStyle(el).getPropertyValue('--o-pl')); return isFinite(v) ? v : 1; }
       if (p === 'rt') return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
       if (p === 'rb') return parseFloat(getComputedStyle(el).borderBottomLeftRadius) || 0;
       if (p === 'w') return el.offsetWidth;
@@ -464,6 +465,8 @@
       if (C.clip) { const t = C.rt ? Math.max(0, C.rt.x).toFixed(2) + 'px' : getComputedStyle(el).borderTopLeftRadius, b = C.rb ? Math.max(0, C.rb.x).toFixed(2) + 'px' : getComputedStyle(el).borderBottomLeftRadius;
         el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${t} ${t} ${b} ${b})`; }
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
+      // pl (pass 9): how far a group's back plates stand out from under it, 0 tucked … 1 out (a skin reads --o-pl)
+      if (C.pl) el.style.setProperty('--o-pl', Math.max(0, C.pl.x).toFixed(4));
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
     },
@@ -480,6 +483,7 @@
       if (!C.rt) el.style.borderTopLeftRadius = el.style.borderTopRightRadius = '';
       if (!C.rb) el.style.borderBottomLeftRadius = el.style.borderBottomRightRadius = '';
       if (!C.ps) el.style.scale = '';
+      if (!C.pl) el.style.removeProperty('--o-pl');
       if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
     },
@@ -2222,9 +2226,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (open) {
         emit('spread', Object.assign(center(el), {el, colors}));
         el.classList.add('is-open'); el.classList.remove('is-gathering');
+        plates(el, 0);
         return hook('spread', el, kidsOf(el)).then(() => { if (el._tok !== t) return; body.style.height = ''; body.style.overflow = ''; FX.clear(body); stop(kidsOf(el)); });
       }
       el.classList.add('is-gathering');
+      plates(el, 1);
       return withContact(el, 'gather', Object.assign(center(el), {el, colors}), hook('gather', el, kidsOf(el))).then(() => {
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
@@ -2232,6 +2238,15 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         [body, ...kidsOf(el)].forEach(x => x && FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
+    }
+    // the back plates of a group ride the stack's spring: they tuck under the front plate as it opens and come
+    // back out as it closes (pass 9: no CSS transition, so a reversal keeps their velocity)
+    function plates(el, to) {
+      if (ctx.reduced) { FX.clear(el, ['pl']); return; }
+      FX.chans(el); const from = FX.val(el, 'pl') == null ? {pl: to ? 0 : 1} : null;
+      const C = el._oc; if (!C.pl) C.pl = {x: from ? from.pl : 1, v: 0, t: to, rest: true};
+      const ch = C.pl; ch.t = to; const sp = springFor('stack'); ch.k = sp.k; ch.c = sp.c; ch.x0 = ch.x; if (ch.rest) ch.fresh = true; ch.rest = false;
+      FX.els.add(el); if (!FX.raf) { FX.last = performance.now(); FX.raf = requestAnimationFrame(FX.tick); } FX.write(el);
     }
     const toggleStack = el => setStack(el, !(el.closest('.o-past-card') ? el.classList.contains('is-open') && !el.classList.contains('is-gathering') : S.open[el.dataset.stack]));
 
