@@ -80,9 +80,7 @@ struct Animation { static func spring(_ s: Spring) -> Animation { Animation() } 
         (d / 'main.swift').write_text('''import Foundation
 var bad = 0, n = 0
 let areas: [String: RGBA] = Dictionary(uniqueKeysWithValues: Tokens.AreaKey.allCases.map { ($0.rawValue, Tokens.areaColor($0)) })
-let fns: [String: (RGBA) -> RGBA] = ["plate.ground": Tokens.Derive.plateGround, "stripCard.ground": Tokens.Derive.stripCardGround, "piece.ground": Tokens.Derive.pieceGround,
-  "areaName.text": Tokens.Derive.areaNameText, "mark.done.fill": Tokens.Derive.markDoneFill, "mark.done.check": Tokens.Derive.markDoneCheck, "mark.undated.fill": Tokens.Derive.markUndatedFill,
-  "work.dayDone": Tokens.Derive.workDayDone, "highlight.ground": Tokens.Derive.highlightGround, "mark.open.fill": Tokens.Derive.markOpenFill, "leaf.band": Tokens.Derive.leafBand]
+let fns: [String: (RGBA) -> RGBA] = Dictionary(uniqueKeysWithValues: Tokens.Role.allCases.map { r in (r.key, { (a: RGBA) in r.apply(a) }) })
 for (key, want) in Tokens.derivedCheck {
   let parts = key.split(separator: "."), area = String(parts.last!), role = parts.dropLast().joined(separator: ".")
   guard let f = fns[role], let a = areas[area] else { continue }
@@ -95,8 +93,9 @@ let pop = Spring(duration: 0.38, bounce: 0.06)
 let same = abs(pop.stiffness - Tokens.Motion.pop.stiffness) < 0.001 && abs(pop.damping - Tokens.Motion.pop.damping) < 0.001
 var ch = SpringChannel(Tokens.Motion.pop, value: 0); ch.target = 1
 var t = 0.0; while !ch.isResting() && t < 3 { ch.step(1.0 / 60); t += 1.0 / 60 }
-print("derived \\(n) checked, \\(bad) off; apple example \\(doc); pop spring = Spring(duration:bounce:) \\(same); pop settles in \\(Int(t * 1000)) ms")
-exit(bad == 0 && n > 40 && doc && same ? 0 : 1)
+let rowOK = Tokens.Surfaces.row.ground == .role(.plateGround) && Tokens.Surfaces.rowQuiet.shadows.first?.spread == 1.25 && Tokens.Marks.states["done"]?.isEmpty == false && Tokens.Surfaces.leaf.shadows.count == 3
+print("surfaces \\(rowOK); derived \\(n) checked, \\(bad) off; apple example \\(doc); pop spring = Spring(duration:bounce:) \\(same); pop settles in \\(Int(t * 1000)) ms")
+exit(bad == 0 && n > 40 && doc && same && rowOK ? 0 : 1)
 ''')
         r = subprocess.run([swiftc, '-swift-version', '6', str(d / 'Stub.swift'), str(d / 'Tokens.swift'), str(d / 'main.swift'), '-o', str(d / 'chk')], capture_output=True, text=True)
         check(r.returncode == 0, 'Tokens.swift compiles with Swift 6 (strict concurrency) against the stand-in' + ('' if r.returncode == 0 else ':\n' + r.stderr[-2000:]))

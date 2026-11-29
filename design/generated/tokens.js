@@ -72,6 +72,7 @@ export const TOKENS = {
  },
  "derivedRecipes": {
   "areaName.text": "color-mix(in oklab, {area} 75%, {fg})",
+  "heardRow.ground": "color-mix(in oklab, {surface} 94%, {area})",
   "highlight.ground": "color-mix(in oklab, color-mix(in oklab, {area} 72%, {fg}) 40%, #2a1f2c)",
   "leaf.band": "{area}",
   "mark.done.check": "color-mix(in oklab, {area} 62%, #ffffff)",
@@ -79,9 +80,11 @@ export const TOKENS = {
   "mark.open.fill": "{area}",
   "mark.undated.fill": "color-mix(in oklab, color-mix(in oklab, {area} 58%, {fg3}) 62%, {surface})",
   "piece.ground": "color-mix(in oklab, {surface} 92%, {area})",
+  "placed.glow": "color-mix(in srgb, {area} 26%, transparent)",
   "plate.ground": "color-mix(in oklab, {surface} 88%, {area})",
   "plate.tint": "color-mix(in oklab, {area} 13%, transparent)",
   "stripCard.ground": "color-mix(in oklab, {surface} 80%, {area})",
+  "stripDay.dot": "{area}",
   "work.dayDone": "color-mix(in oklab, {area} 50%, {surface})"
  },
  "haptics": {

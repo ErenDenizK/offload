@@ -130,3 +130,101 @@ if SPEC:
 # the full copy list for the native String Catalog (tr is the development language; en to be written)
 (ROOT / 'design/copy_tr.json').write_text(json.dumps({'note': 'Readable Turkish strings in the prototype core.js (heuristic). inCatalog: same text already in Localizable.xcstrings. testData: fake data for the Gallery, not localised.',
     'copy': [{'tr': c, 'inCatalog': norm(c) in trn} for c in sorted(copy)], 'testData': sorted(data)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 6. Visual declarations, per component: every CSS declaration that draws something (core.css and the Kil skin), and
+#    whether Tokens.swift carries it (design/generated/emitted.json: the parts the generator wrote and what each holds).
+VISUAL = {'background': 'bg', 'background-color': 'background-color', 'background-image': 'background-image', 'box-shadow': 'box-shadow', 'border-radius': 'border-radius',
+          'border-top-left-radius': 'border-radius', 'border-top-right-radius': 'border-radius', 'border-bottom-left-radius': 'border-radius', 'border-bottom-right-radius': 'border-radius',
+          'filter': 'filter', 'backdrop-filter': 'backdrop-filter', '-webkit-backdrop-filter': 'backdrop-filter', 'mask-image': 'mask', '-webkit-mask-image': 'mask', 'color': 'color',
+          'opacity': 'opacity', 'text-shadow': 'text-shadow', 'text-decoration': 'text-decoration', 'border': 'border', 'transform': 'transform', 'rotate': 'transform'}
+EMIT_P = ROOT / 'design/generated/emitted.json'
+EMITTED = json.loads(EMIT_P.read_text()) if EMIT_P.exists() else {}
+kil_css = (KIL[KIL.index('const css = `') + 13:KIL.index('` + HL;')] + KIL[KIL.index('const HL = `') + 12:KIL.index('`;', KIL.index('const HL = `'))]).replace('&{', '.oli{').replace('&[', '.oli[')
+core_css = re.search(r'<style>\n([\s\S]*?)\n</style>', HTML).group(1)
+# why a declaration has no part in Tokens.swift (one line each): matched against "selector | property"
+JUSTIFY = [
+    (r'::-webkit-scrollbar|scrollbar', 'browser scrollbar hiding; native scroll views have none'),
+    (r':hover', 'pointer hover; no hover on the phone'),
+    (r':focus-visible|outline', 'keyboard focus ring of the browser; native uses the system focus'),
+    (r'o-shape-chev|o-stack-chev|o-pop-close|o-rail|o-stack-rail|o-stack-hint|o-shape-line|o-shape-entry|o-shape-time|o-shape-sep', 'legacy part removed from the structure (no chevrons, no close well, no rail); the class is not rendered'),
+    (r'o-pop-kind|o-pop-title(?!.*o-past)|o-explain|o-sharebar|o-pinned-head|o-pinned-title|o-pinned-meta|o-band', 'pre-design-A pop and pinned card parts; Kil renders the pop as design A'),
+    (r'o-bot-default|o-rig\b|o-bg-|\.o-bg\b|o-ghosts|o-bg-gl', 'drawn by code (rig, light engine, ghost layer), exported as Bot / background data, not as a CSS surface'),
+    (r'o-mark-dot:not\(\.is-drawn\)|^\.o-mark-dot \||\.o-done>\.o-mark-dot|\.o-dropped>\.o-mark-dot|o-mark:active \.o-mark-dot \| transform:scale\(\.8|is-quiet \.o-mark-dot \||o-step\.is-done \.o-mark-dot \||o-heard-row>\.o-mark-dot', 'core\'s default ring mark; Kil draws every mark from Marks.states'),
+    (r'^\.o-stage \| opacity|data-scene=stage\] \.o-stage \| opacity|o-stage-controls|data-phase', 'scene and phase visibility, driven by the scene spring and the stage phase (spec §5.10), not a static surface'),
+    (r'o-caret|o-blink|o-type-hint|o-type-input', 'browser text caret and the hidden input; native text input draws its own caret'),
+    (r'is-lifted|is-holding|is-flying|o-pop-fx|o-pop-plate|o-pop-clone|is-veiled|is-landing', 'motion-only states of the shared-element driver; native animates the same element (spec §5.8)'),
+    (r'\.oli\{|\.oli \*|:where\(button\)|\.oli \[hidden\]|\[hidden\]', 'browser reset and the root\'s defaults'),
+    (r'data-grain|grain-tile', 'Gren switch (prototype only, off by default)'),
+    (r'o-stack-sign \.o-pile-mark:not|o-pile-mark', 'core\'s default pile dots; Kil draws marks in the pile'),
+    (r'data-dense', 'full-day spacing tweaks: layout constants, in components.homeFull'),
+    (r'o-menu-head::before', 'core\'s back chevron on the sub-menu head; design A turns it off (content: none)'),
+]
+def compounds(sel):
+    out = []
+    for c in re.split(r'\s*[>+~]\s*|\s+', re.sub(r':not\([^)]*\)|\[[^\]]*\]', '', sel.strip())):
+        if not c:
+            continue
+        tag = re.match(r'^([a-z][a-z0-9]*)', c)
+        out.append({'tag': tag.group(1) if tag else None, 'cls': re.findall(r'\.([a-zA-Z][\w-]*)', c), 'pseudo': '::after' if '::after' in c else '::before' if '::before' in c else ''})
+    return out
+def classes_of(sel):
+    cs = compounds(sel)
+    return (cs[-1]['cls'] if cs else []), (cs[-1]['pseudo'] if cs else '')
+decls = []
+for src, css in (('core', core_css), ('kil', kil_css)):
+    css = re.sub(r'\$\{[^}]*\}', 'X', re.sub(r'/\*[\s\S]*?\*/', '', css))
+    css = re.sub(r'@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', css)
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        for d in body.split(';'):
+            if ':' not in d:
+                continue
+            prop, val = d.split(':', 1)
+            prop = prop.strip()
+            if prop in VISUAL:
+                for one in sel.split(','):
+                    if one.strip():
+                        decls.append((src, one.strip(), prop, val.strip()))
+parts = []
+for name, e in EMITTED.items():
+    own = set(re.findall(r'[\w-]+', e['cls'].replace('::after', '').replace('::before', '')))
+    parts.append((name, own, set(e.get('anc', [])) | {'oli'}, e.get('tag', ''), '::after' if '::after' in e['cls'] else '::before' if '::before' in e['cls'] else ''))
+def matches(sel):
+    cs = compounds(sel)
+    if not cs:
+        return []
+    sub, ctx = cs[-1], {c for x in cs[:-1] for c in x['cls']}
+    return [n for n, own, anc, tag, ps in parts if set(sub['cls']) <= own and (not sub['tag'] or sub['tag'] == tag or (sub['tag'] in ('svg',) and 'kil-mk' in own)) and sub['pseudo'] == ps and ctx <= (own | anc) and (sub['cls'] or sub['tag'] or ctx)]
+per, gaps = {}, []
+for src, sel, prop, val in decls:
+    cs = compounds(sel)
+    cls = [c for x in reversed(cs) for c in x['cls'] if c.startswith(('o-', 'kil-'))]
+    sec = next((n for r, n in SECTION if cls and re.search(r, cls[0])), '§ root / other')
+    found = per.setdefault(sec, [0, 0, 0])
+    found[0] += 1
+    # a part's Surface is its whole computed visual state, so a declaration is carried when its element is a part
+    # (the value it set, or the value that overrode it, is what the Surface holds)
+    if matches(sel):
+        found[1] += 1
+        continue
+    j = next((why for r, why in JUSTIFY if re.search(r, sel + ' | ' + prop + ':' + val)), None)
+    if j:
+        found[2] += 1
+        continue
+    gaps.append('%s | %s { %s: %s }' % (sec, sel, prop, val[:70]))
+vt = ['', '| Component | Visual declarations found | Emitted to Swift | Justified, not emitted | Gaps |', '|---|---|---|---|---|']
+for sec in sorted(per):
+    a, b, c = per[sec]
+    vt.append('| %s | %d | %d | %d | %d |' % (sec, a, b, c, a - b - c))
+tot = [sum(v[i] for v in per.values()) for i in range(3)]
+vt.append('| **all** | %d | %d | %d | %d |' % (tot[0], tot[1], tot[2], tot[0] - tot[1] - tot[2]))
+print('\n'.join(vt))
+if '--list' in sys.argv or '--gaps' in sys.argv:
+    print('\n## visual gaps (%d)\n' % len(gaps) + '\n'.join('- ' + g for g in gaps))
+if SPEC:
+    SPEC = SPEC_P.read_text(encoding='utf-8')
+    a, b = '<!-- visual:start -->', '<!-- visual:end -->'
+    if a in SPEC and b in SPEC:
+        new = SPEC[:SPEC.index(a) + len(a)] + '\n' + '\n'.join(vt[1:]) + '\n' + SPEC[SPEC.index(b):]
+        if new != SPEC:
+            SPEC_P.write_text(new, encoding='utf-8')

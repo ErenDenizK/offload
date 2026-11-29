@@ -21,6 +21,7 @@ Stdlib only. Deterministic: same tokens.json → byte-identical output.
 """
 import json
 import math
+import re
 import pathlib
 import sys
 
@@ -29,6 +30,7 @@ TOKENS = ROOT / 'design' / 'tokens.json'
 SWIFT = ROOT / 'ios' / 'Offload' / 'Offload' / 'Generated' / 'Tokens.swift'
 CSS = ROOT / 'design' / 'generated' / 'tokens.css'
 JS = ROOT / 'design' / 'generated' / 'tokens.js'
+EMIT = ROOT / 'design' / 'generated' / 'emitted.json'  # what Tokens.swift carries per part (for completeness.py)
 
 # CSS font weight → (nearest SwiftUI Font.Weight, UIFont.Weight raw value by piecewise-linear interpolation between
 # Apple's named weights). SF Pro is a variable font, so the raw value is honoured; the named one is the fallback.
@@ -151,7 +153,7 @@ def swift(t):
 
         def conv(s):
             s = s.strip()
-            m = re.match(r'color-mix\(in oklab, (.*)\)$', s)
+            m = re.match(r'color-mix\(in (oklab|srgb), (.*)\)$', s)
             if not m:
                 if s == '{area}':
                     return 'area'
@@ -159,7 +161,8 @@ def swift(t):
                     return 'RGBA(0, 0, 0, 0)'
                 k = s.strip('{}')
                 return base.get(k, base.get(s, s))
-            inner, depth, parts, cur = m.group(1), 0, [], ''
+            space, inner, depth, parts, cur = m.group(1), m.group(2), 0, [], ''
+            fn = 'mix' if space == 'oklab' else 'mixSRGB'
             for ch in inner:
                 depth += ch == '('
                 depth -= ch == ')'
@@ -173,8 +176,8 @@ def swift(t):
             am = re.match(r'(.*) (\d+)%$', a)
             bm = re.match(r'(.*) (\d+)%$', b)
             if am:
-                return '%s.mix(%s, %s)' % (conv(am.group(1)), conv(b), f(int(am.group(2)) / 100))
-            return '%s.mix(%s, %s)' % (conv(b if not bm else bm.group(1)), conv(a), f(int(bm.group(2)) / 100))
+                return '%s.%s(%s, %s)' % (conv(am.group(1)), fn, conv(b), f(int(am.group(2)) / 100))
+            return '%s.%s(%s, %s)' % (conv(b if not bm else bm.group(1)), fn, conv(a), f(int(bm.group(2)) / 100))
         w('        /// %s' % expr)
         w('        static func %s(_ area: RGBA) -> RGBA { %s }' % (ident(role), conv(expr)))
     w('    }')
@@ -314,6 +317,12 @@ def swift(t):
     w('        let L = (x.0 * a1 + y.0 * a2) / a, A = (x.1 * a1 + y.1 * a2) / a, B = (x.2 * a1 + y.2 * a2) / a')
     w('        return RGBA.fromOklab(L, A, B, a)')
     w('    }')
+    w('    /// color-mix(in srgb, self p, other) (premultiplied by alpha, as CSS does).')
+    w('    func mixSRGB(_ other: RGBA, _ p: Double) -> RGBA {')
+    w('        let a1 = a * p, a2 = other.a * (1 - p), a = a1 + a2')
+    w('        guard a > 0 else { return RGBA(unit: 0, 0, 0, 0) }')
+    w('        return RGBA(unit: (r * a1 + other.r * a2) / a, (g * a1 + other.g * a2) / a, (b * a1 + other.b * a2) / a, a)')
+    w('    }')
     w('    var oklab: (Double, Double, Double) {')
     w('        func lin(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }')
     w('        let R = lin(r), G = lin(g), B = lin(b)')
@@ -344,7 +353,15 @@ def swift(t):
     w('    }')
     w('    func isResting(_ eps: Double = 0.0015) -> Bool { abs(value - target) < eps && abs(velocity) < 0.01 }')
     w('}')
-    return '\n'.join(L) + '\n'
+    import gen_surfaces
+    text, emitted, gaps = gen_surfaces.emit(t, sys.modules[__name__])
+    if gaps:
+        sys.exit('generate: cannot express as tokens:\n  ' + '\n  '.join(gaps))
+    EMITTED.update(emitted)
+    return '\n'.join(L) + '\n' + text
+
+
+EMITTED = {}
 
 
 def css_js(t):
@@ -364,7 +381,8 @@ def css_js(t):
 def outputs():
     t = load()
     c, j = css_js(t)
-    return {SWIFT: swift(t), CSS: c, JS: j}
+    sw = swift(t)
+    return {SWIFT: sw, CSS: c, JS: j, EMIT: json.dumps(EMITTED, sort_keys=True, indent=1) + '\n'}
 
 
 def main():

@@ -1,0 +1,4197 @@
+{
+ "bot": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-bot",
+  "kinds": [
+   "border-radius",
+   "color",
+   "transform"
+  ],
+  "tag": "button"
+ },
+ "bot.say": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-say is-float is-on",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "p"
+ },
+ "bot.sayOff": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-say is-float",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color",
+   "opacity",
+   "transform"
+  ],
+  "tag": "p"
+ },
+ "botDrawing": {
+  "anc": [
+   "o-bot-body",
+   "o-bot"
+  ],
+  "cls": "o-rig",
+  "kinds": [
+   "gradients",
+   "elements"
+  ],
+  "tag": "svg"
+ },
+ "controls": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage-controls",
+  "kinds": [
+   "color",
+   "opacity",
+   "transform"
+  ],
+  "tag": "div"
+ },
+ "ctl": {
+  "anc": [
+   "o-stage",
+   "o-stage-controls",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ctl o-ctl-key",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "ctl.keyOn": {
+  "anc": [
+   "o-stage",
+   "o-stage-controls",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ctl o-ctl-key is-on",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "ctl.talkOn": {
+  "anc": [
+   "o-stage",
+   "o-stage-controls",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ctl o-ctl-talk is-on",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "day": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.em": {
+  "anc": [
+   "o-day",
+   "o-day-tx",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "em"
+ },
+ "day.emEnd": {
+  "anc": [
+   "o-day",
+   "o-day-tx",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "is-end",
+  "kinds": [
+   "color"
+  ],
+  "tag": "em"
+ },
+ "day.end": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.free": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx o-day-fr",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.length": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx o-day-dt",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.name": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx o-day-nm",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.sep": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx o-day-sep",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "day.time": {
+  "anc": [
+   "o-day",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-day-tx",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "dayStack": {
+  "anc": [
+   "o-coming",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack o-stack-day is-open",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "dayStack.shape": {
+  "anc": [
+   "is-open",
+   "o-coming",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-day",
+   "o-stack-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-shape",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "dayStack.shapeSep": {
+  "anc": [
+   "is-open",
+   "o-coming",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-day",
+   "o-stack-inner",
+   "o-stack-shape",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "dayStack.shapeTime": {
+  "anc": [
+   "is-open",
+   "o-coming",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-day",
+   "o-stack-inner",
+   "o-stack-shape",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "b"
+ },
+ "done": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "done.markDot": {
+  "anc": [
+   "o-done",
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "done.note": {
+  "anc": [
+   "o-done",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done-note",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "done.title": {
+  "anc": [
+   "o-done",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "dropped": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dropped",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "dropped.note": {
+  "anc": [
+   "o-dropped",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done-note",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "dropped.title": {
+  "anc": [
+   "o-dropped",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done-title",
+  "kinds": [
+   "color",
+   "text-decoration"
+  ],
+  "tag": "span"
+ },
+ "ex.block": {
+  "anc": [
+   "is-on",
+   "o-ex",
+   "o-ex-said",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-block is-caught",
+  "kinds": [
+   "background-image",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "ex.day": {
+  "anc": [
+   "is-on",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ex-day",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "ex.line": {
+  "anc": [
+   "is-on",
+   "o-ex",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ex-line",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "ex.lineTime": {
+  "anc": [
+   "is-on",
+   "o-ex",
+   "o-ex-line",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "b"
+ },
+ "ex.row": {
+  "anc": [
+   "is-on",
+   "o-ex",
+   "o-ex-rows",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-heard-row",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "ex.said": {
+  "anc": [
+   "is-on",
+   "o-ex",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-ex-said",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "ex.word": {
+  "anc": [
+   "is-caught",
+   "is-on",
+   "o-block",
+   "o-ex",
+   "o-ex-said",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-word",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "flow": {
+  "anc": [
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-flow",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "group": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack o-stack-group",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "group.body": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "group.count": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-count",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "group.inner": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-group",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-inner",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "group.name": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-head",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-name",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "group.open": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack o-stack-group is-open",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "group.pile0": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-sign",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pile-0",
+  "kinds": [
+   "color",
+   "filter"
+  ],
+  "tag": "i"
+ },
+ "group.pile1": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-sign",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pile-1",
+  "kinds": [
+   "color",
+   "filter",
+   "transform"
+  ],
+  "tag": "i"
+ },
+ "group.pile2": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-sign",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pile-2",
+  "kinds": [
+   "color",
+   "filter",
+   "transform"
+  ],
+  "tag": "i"
+ },
+ "group.pileMark": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pile-0",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-sign",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "kil-mk kil-mk-r",
+  "kinds": [
+   "color"
+  ],
+  "tag": "svg"
+ },
+ "group.sign": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-stack-title",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-sign",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "group.title": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-group",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack-title",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "header.date": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-overview",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-date",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "header.sentence": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-overview",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-sentence",
+  "kinds": [
+   "color"
+  ],
+  "tag": "h1"
+ },
+ "header.sub": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-overview",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-sub",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "header.top": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-top",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "heard.row": {
+  "anc": [
+   "o-heard",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-heard-row",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "heard.title": {
+  "anc": [
+   "o-heard",
+   "o-heard-row",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-heard-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "heard.where": {
+  "anc": [
+   "o-heard",
+   "o-heard-row",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-heard-where",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "highlight": {
+  "anc": [
+   "is-current",
+   "o-lyric",
+   "o-lyric-flow",
+   "o-lyric-line",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-block is-caught",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "highlight.word": {
+  "anc": [
+   "is-caught",
+   "is-current",
+   "o-block",
+   "o-lyric",
+   "o-lyric-flow",
+   "o-lyric-line",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-word",
+  "kinds": [
+   "color",
+   "text-shadow"
+  ],
+  "tag": "span"
+ },
+ "home.fade": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-home",
+  "kinds": [
+   "color",
+   "mask"
+  ],
+  "tag": "div"
+ },
+ "leaf": {
+  "anc": [
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-leaf",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "leaf.band": {
+  "anc": [
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "color"
+  ],
+  "tag": "b"
+ },
+ "leaf.day": {
+  "anc": [
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "leaf.hour": {
+  "anc": [
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-hr",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "leaf.small": {
+  "anc": [
+   "is-small",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-leaf",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "leaf.small.band": {
+  "anc": [
+   "is-small",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "color"
+  ],
+  "tag": "b"
+ },
+ "leaf.small.day": {
+  "anc": [
+   "is-small",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "leaf.small.hour": {
+  "anc": [
+   "is-small",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-hr",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "lyric.current": {
+  "anc": [
+   "o-lyric",
+   "o-lyric-flow",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-lyric-line is-current",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "lyric.dim": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-lyric is-dim",
+  "kinds": [
+   "color",
+   "opacity"
+  ],
+  "tag": "div"
+ },
+ "lyric.earlier": {
+  "anc": [
+   "o-lyric",
+   "o-lyric-flow",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-lyric-line",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "lyric.earlierBlock": {
+  "anc": [
+   "o-lyric",
+   "o-lyric-flow",
+   "o-lyric-line",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-block is-caught",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "lyric.earlierWord": {
+  "anc": [
+   "is-caught",
+   "o-block",
+   "o-lyric",
+   "o-lyric-flow",
+   "o-lyric-line",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-word",
+  "kinds": [
+   "color",
+   "text-shadow"
+  ],
+  "tag": "span"
+ },
+ "lyric.gone": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-lyric is-gone",
+  "kinds": [
+   "color",
+   "opacity",
+   "transform"
+  ],
+  "tag": "div"
+ },
+ "lyric.shifted": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-lyric is-shifted",
+  "kinds": [
+   "color",
+   "mask"
+  ],
+  "tag": "div"
+ },
+ "lyric.word": {
+  "anc": [
+   "is-current",
+   "o-lyric",
+   "o-lyric-flow",
+   "o-lyric-line",
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-word",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "mark.quiet": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "kil-mk kil-mk-q",
+  "kinds": [
+   "color",
+   "filter"
+  ],
+  "tag": "svg"
+ },
+ "mark.raised": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "kil-mk kil-mk-r",
+  "kinds": [
+   "color",
+   "filter"
+  ],
+  "tag": "svg"
+ },
+ "marks": {
+  "anc": [],
+  "cls": "kil-mk",
+  "kinds": [
+   "fill",
+   "stroke",
+   "gradients",
+   "press"
+  ],
+  "tag": "svg"
+ },
+ "menu": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu",
+  "kinds": [
+   "border-radius",
+   "color",
+   "filter"
+  ],
+  "tag": "div"
+ },
+ "menu.chosen": {
+  "anc": [
+   "has-body",
+   "o-menu",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu-part is-chosen",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "menu.disabled": {
+  "anc": [
+   "has-body",
+   "o-menu",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu-part",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color",
+   "opacity"
+  ],
+  "tag": "button"
+ },
+ "menu.head": {
+  "anc": [
+   "has-body",
+   "o-menu",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu-head",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "menu.or": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu-or",
+  "kinds": [
+   "color"
+  ],
+  "tag": "button"
+ },
+ "menu.part": {
+  "anc": [
+   "has-body",
+   "o-menu",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-menu-part",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "overview.card": {
+  "anc": [
+   "o-pop",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-card o-due-card",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "overview.dayhead": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-days",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-dayhead",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "overview.dayname": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-dayhead",
+   "o-due-days",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-dayname",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "overview.left": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-dayhead",
+   "o-due-days",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-left",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "overview.row": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-days",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-row",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "overview.rowHour": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-days",
+   "o-due-row",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-rowh",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "overview.rowTitle": {
+  "anc": [
+   "o-due-card",
+   "o-due-day",
+   "o-due-days",
+   "o-due-row",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-rowt",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "past.card": {
+  "anc": [
+   "o-pop",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-card o-past-card",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "past.line": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-past-line",
+  "kinds": [
+   "color"
+  ],
+  "tag": "button"
+ },
+ "past.more": {
+  "anc": [
+   "o-past-card",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-past-more",
+  "kinds": [
+   "color"
+  ],
+  "tag": "button"
+ },
+ "past.range": {
+  "anc": [
+   "o-past-card",
+   "o-past-week",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-past-range",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "past.stack": {
+  "anc": [
+   "o-past-card",
+   "o-past-days",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stack o-stack-past",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "past.title": {
+  "anc": [
+   "o-past-card",
+   "o-past-week",
+   "o-pop",
+   "o-pop-card",
+   "o-pop-rev",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "h2"
+ },
+ "piece": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-group",
+   "o-stack-inner",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small o-pc is-full",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "piece.square": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-group",
+   "o-stack-inner",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small o-pc is-sq",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "piece.square.title": {
+  "anc": [
+   "is-open",
+   "is-sq",
+   "o-flow",
+   "o-home",
+   "o-pc",
+   "o-section",
+   "o-small",
+   "o-stack",
+   "o-stack-body",
+   "o-stack-group",
+   "o-stack-inner",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.ask": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "o-say",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-say-ask",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.band": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-bd",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.bandLine": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-card",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-bandl",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.bandToday": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bandl",
+   "o-pop-bd",
+   "o-pop-card",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "is-today",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.botslot": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-botslot",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.card": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-card has-body",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.head": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small ",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.head.area": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.head.body": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.head.mark": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "pop.head.markDot": {
+  "anc": [
+   "has-body",
+   "o-mark",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "pop.head.meta": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.head.title": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-head",
+   "o-pop-scroll",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "pop.headBox": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-head",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "pop.say": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "o-pop-talk",
+   "o-pop-talk-body",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-say",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "pop.talk": {
+  "anc": [
+   "has-body",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-card",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pop-talk",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "room": {
+  "anc": [
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "oli",
+  "kinds": [
+   "background-color",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small ",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.area": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.body": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.mark": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "row.markDot": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "row.meta": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.passed": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small is-passed",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.passed.area": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.passed.body": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.passed.mark": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "row.passed.markDot": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "row.passed.meta": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.passed.title": {
+  "anc": [
+   "is-passed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.placed": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small is-placed",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.placed.area": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.placed.body": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.placed.mark": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "row.placed.markDot": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "row.placed.meta": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.placed.title": {
+  "anc": [
+   "is-placed",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.placed::after": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small is-placed::after",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.quiet": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small is-quiet",
+  "kinds": [
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.quiet.area": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.quiet.body": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "row.quiet.mark": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "row.quiet.markDot": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "row.quiet.meta": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.quiet.title": {
+  "anc": [
+   "is-quiet",
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "row.title": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "scrim": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-scrim",
+  "kinds": [
+   "backdrop-filter",
+   "background-color",
+   "color",
+   "opacity"
+  ],
+  "tag": "div"
+ },
+ "section.label": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-label",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "share": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small o-share",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.area": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "share.attached": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing o-small o-share",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.attached.area": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-thing-meta",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "share.attached.body": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.attached.mark": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "share.attached.markDot": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "share.attached.meta": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "share.attached.title": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "share.body": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-body",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.doneAttached": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-done is-share",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.droppedPinned": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dropped",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "share.mark": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "share.markDot": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-mark",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "share.meta": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-meta",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "share.title": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-share",
+   "o-small",
+   "o-thing",
+   "o-thing-body",
+   "o-thing-main",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-thing-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "stage": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage",
+  "kinds": [
+   "color",
+   "opacity"
+  ],
+  "tag": "div"
+ },
+ "stage.hint": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage-hint is-on",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "stage.listenHint": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-listen-hint",
+  "kinds": [
+   "color",
+   "opacity"
+  ],
+  "tag": "p"
+ },
+ "stage.past": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage-past is-on",
+  "kinds": [
+   "color",
+   "mask"
+  ],
+  "tag": "div"
+ },
+ "stage.pastOff": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage-past",
+  "kinds": [
+   "color",
+   "mask",
+   "opacity"
+  ],
+  "tag": "div"
+ },
+ "stage.say": {
+  "anc": [
+   "o-stage",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-say o-stage-say is-on",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "stage.veil": {
+  "anc": [
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-stage::before",
+  "kinds": [
+   "backdrop-filter",
+   "background-color",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "step": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-step",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "step.done": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-step is-done",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "step.doneDot": {
+  "anc": [
+   "is-done",
+   "o-mark",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-step",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-mark-dot is-drawn",
+  "kinds": [
+   "color"
+  ],
+  "tag": "i"
+ },
+ "step.doneTitle": {
+  "anc": [
+   "is-done",
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-step",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-step-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "step.title": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-step",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-step-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "steps": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-steps",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "steps.count": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-steps",
+   "o-steps-label",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-steps-count",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "steps.label": {
+  "anc": [
+   "o-pop",
+   "o-pop-a",
+   "o-pop-bd",
+   "o-pop-scroll",
+   "o-steps",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-steps-label",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "strip": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl",
+  "kinds": [
+   "color"
+  ],
+  "tag": "section"
+ },
+ "strip.bar": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-bar",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "strip.box": {
+  "anc": [
+   "o-dl",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-box",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "strip.card": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-track",
+   "o-dl-view",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-card",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "strip.day": {
+  "anc": [
+   "o-dl",
+   "o-dl-bar",
+   "o-dl-box",
+   "o-dl-days",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-day",
+  "kinds": [
+   "color"
+  ],
+  "tag": "button"
+ },
+ "strip.dayIn": {
+  "anc": [
+   "o-dl",
+   "o-dl-bar",
+   "o-dl-box",
+   "o-dl-days",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-day has in",
+  "kinds": [
+   "color"
+  ],
+  "tag": "button"
+ },
+ "strip.dot": {
+  "anc": [
+   "has",
+   "in",
+   "o-dl",
+   "o-dl-bar",
+   "o-dl-box",
+   "o-dl-day",
+   "o-dl-days",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "strip.label": {
+  "anc": [
+   "o-dl",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-label o-dl-label",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "strip.labelCount": {
+  "anc": [
+   "o-dl",
+   "o-dl-label",
+   "o-flow",
+   "o-home",
+   "o-label",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "strip.leaf": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-top",
+   "o-dl-track",
+   "o-dl-view",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-leaf",
+  "kinds": [
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "strip.leaf.band": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-top",
+   "o-dl-track",
+   "o-dl-view",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "color"
+  ],
+  "tag": "b"
+ },
+ "strip.leaf.day": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-top",
+   "o-dl-track",
+   "o-dl-view",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "o-leaf",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "strip.leaf.hour": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-top",
+   "o-dl-track",
+   "o-dl-view",
+   "o-due",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-due-hr",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "strip.more": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-track",
+   "o-dl-view",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-card o-dl-more",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "button"
+ },
+ "strip.moreArea": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-more",
+   "o-dl-track",
+   "o-dl-view",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-area",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "strip.name": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-dl-card",
+   "o-dl-track",
+   "o-dl-view",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-name",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "strip.none": {
+  "anc": [
+   "o-dl",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-none",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "strip.view": {
+  "anc": [
+   "o-dl",
+   "o-dl-box",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-view",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "strip.window": {
+  "anc": [
+   "o-dl",
+   "o-dl-bar",
+   "o-dl-box",
+   "o-flow",
+   "o-home",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-dl-win",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "span"
+ },
+ "wait.hint": {
+  "anc": [
+   "is-on",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "o-wait-tail",
+   "o-wait-text",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wait-hint",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "wait.say": {
+  "anc": [
+   "is-on",
+   "o-stage",
+   "o-stage-past",
+   "o-stage-past-inner",
+   "o-wait-tail",
+   "o-wait-text",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wait-say",
+  "kinds": [
+   "color"
+  ],
+  "tag": "p"
+ },
+ "work": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pinned o-work",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.back": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-back",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.day.done": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-done",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.day.later": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-later",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.day.today": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-today",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.days": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-days",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.labels": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-labels",
+  "kinds": [
+   "color",
+   "opacity"
+  ],
+  "tag": "div"
+ },
+ "work.open": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-section",
+   "o-today",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-pinned o-work is-open",
+  "kinds": [
+   "border-radius",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.open.back": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-back",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.open.day.done": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-done",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.open.day.later": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-later",
+  "kinds": [
+   "background-color",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.open.day.today": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-days",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-wd is-today",
+  "kinds": [
+   "background-color",
+   "background-image",
+   "border-radius",
+   "box-shadow",
+   "color"
+  ],
+  "tag": "i"
+ },
+ "work.open.days": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-days",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.open.label": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-labels",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "u"
+ },
+ "work.open.labelNum": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-labels",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "b"
+ },
+ "work.open.labelToday": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-labels",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "is-today",
+  "kinds": [
+   "color"
+  ],
+  "tag": "u"
+ },
+ "work.open.labelTodayNum": {
+  "anc": [
+   "is-open",
+   "is-today",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-labels",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "",
+  "kinds": [
+   "color"
+  ],
+  "tag": "b"
+ },
+ "work.open.labels": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-labels",
+  "kinds": [
+   "color"
+  ],
+  "tag": "div"
+ },
+ "work.open.title": {
+  "anc": [
+   "is-open",
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-head",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ },
+ "work.title": {
+  "anc": [
+   "o-flow",
+   "o-home",
+   "o-pinned",
+   "o-section",
+   "o-today",
+   "o-work",
+   "o-work-back",
+   "o-work-head",
+   "oli",
+   "sh",
+   "sh-phone"
+  ],
+  "cls": "o-work-title",
+  "kinds": [
+   "color"
+  ],
+  "tag": "span"
+ }
+}

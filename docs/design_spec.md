@@ -341,8 +341,34 @@ UISelectionFeedbackGenerator. Map intensity/sharpness to `CHHapticEvent` transie
 | 7 | Stack of one: group stacks dissolve, Bekleyenler / day stacks stay "· 1"; menus for later-day rows invented | `sketches/iskelet/QA.md` "Inconsistencies in the rules" |
 | 8 | The tile is sampled in composite pixels, so the clay tooth gets finer at Q3 than at Q2 | §6 (pin native to Q2's 1.5 px/pt) |
 | 9 | A truly empty day has no data seam; the empty home was never designed | golden `home.closedDay` is the nearest |
+| 10 | The highlight ground is meant to follow the area but resolves once at the root (`--kil-hl-ground` uses `var(--o-c)` where none is set): every caught block is apricot-based | `surfaces.parts.highlight` (not in `areaDependent`) |
 
 ## 11. Extraction completeness (generated: `python3 design/completeness.py`)
+
+Visual layers: every part is read from the build (`design/surfaces.js`, live element or a probe of the build's own
+markup) as its whole computed visual state and emitted as `Tokens.Surfaces.<part>` (ground, fills, shadows, corners,
+filters, backdrop, mask, text, strike, border, origin, gap, padding, size, rotation). Area colours are `Paint.role`,
+checked against the recipes. Marks: `Tokens.Marks` (shape per area, five state element lists, gradients, press);
+leaf `Tokens.Leaf`; bot at rest `Tokens.Bot`; highlight `Tokens.Highlight`; day line `Tokens.DayLine`. Not a token:
+the bot rig's per-frame motion (port the rig), the light (Metal, §6), the shared-element choreography (§5.8).
+
+<!-- visual:start -->
+| Component | Visual declarations found | Emitted to Swift | Justified, not emitted | Gaps |
+|---|---|---|---|---|
+| § root / other | 10 | 9 | 1 | 0 |
+| §2 / §5.1 layers and header | 12 | 12 | 0 | 0 |
+| §5.10 stage | 78 | 72 | 6 | 0 |
+| §5.11 bot | 3 | 1 | 2 | 0 |
+| §5.2 day line | 8 | 7 | 1 | 0 |
+| §5.3 strip and bar | 28 | 28 | 0 | 0 |
+| §5.4 rows and marks | 76 | 70 | 6 | 0 |
+| §5.5 leaf | 13 | 13 | 0 | 0 |
+| §5.6 groups | 28 | 24 | 4 | 0 |
+| §5.7 work | 41 | 41 | 0 | 0 |
+| §5.8 pop and menu | 68 | 61 | 7 | 0 |
+| §5.9 overview, past | 9 | 9 | 0 | 0 |
+| **all** | 374 | 347 | 27 | 0 |
+<!-- visual:end -->
 
 <!-- completeness:start -->
 | What | Found | Covered | Covered means |

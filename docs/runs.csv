@@ -59,3 +59,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,core pass 10 A+B (shared-element pops; stage springs; bot layer; sleep rule; day bar slider) LAST skeleton motion pass,831,25,verified; published v13,
 2026-11-29,builder,opus,assistant stage 1 in OffloadKit (route; tool loop; proposals; opening line; Haiku both paths),,,kit 96 tests / core 81 pass; StageView uncompiled; needs real key to verify API,
 2026-11-29,builder,opus,native parity system (tokens.json 8341 leaves; 50 goldens; 12 motions; design_spec; native_parity; port_dossier; Tokens.swift),434,34,test_design passes; 8 prototype inconsistencies listed,
+2026-11-29,builder,opus,tokens coverage pass (Surfaces 217 parts; Marks; Leaf; Bot; Highlight; DayLine),,,completeness 0→347 of 374 emitted; 27 justified; 0 gaps,

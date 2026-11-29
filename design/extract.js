@@ -92,9 +92,12 @@ async function resolveColors(page, list) {
     const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', {willReadFrequently: true}), out = {};
     const probe = document.createElement('div'); document.body.appendChild(probe);
     for (const s of list) {
-      probe.style.color = ''; probe.style.color = s; const cs = getComputedStyle(probe).color;
+      // alpha from the string, colour drawn opaque (a canvas is premultiplied 8-bit: faint colours would lose their rgb)
+      probe.style.color = ''; probe.style.color = s; let cs = getComputedStyle(probe).color, al = 1;
+      const m4 = cs.match(/^rgba\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)$/); if (m4) { out[s] = [+m4[1], +m4[2], +m4[3], Math.round(+m4[4] * 1000) / 1000]; continue; }
+      const ma = cs.match(/\s\/\s*([\d.]+)\)$/); if (ma) { al = +ma[1]; cs = cs.replace(/\s\/\s*[\d.]+\)$/, ')'); }
       g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = cs; g.fillRect(0, 0, 1, 1);
-      const d = g.getImageData(0, 0, 1, 1).data; out[s] = [d[0], d[1], d[2], Math.round(d[3] / 255 * 1000) / 1000];
+      const d = g.getImageData(0, 0, 1, 1).data; out[s] = [d[0], d[1], d[2], Math.round(al * d[3] / 255 * 1000) / 1000];
     }
     probe.remove(); return out;
   }, list);
@@ -139,6 +142,28 @@ function shadowLayers(s) {
   if (cur.trim()) parts.push(cur.trim());
   return parts.map(p => { const color = (p.match(COLOR_RE) || [null])[0], rest = p.replace(color || '', '').trim(), inset = /\binset\b/.test(rest), n = rest.replace('inset', '').trim().split(/\s+/).map(parseFloat);
     return {inset, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0, color}; });
+}
+
+// the gradients the Kil marks share (they exist only in the theme's SVG defs string)
+function markDefs() {
+  const src = (KIL.match(/d\.innerHTML = '([\s\S]*?)';\n/) || [])[1] || '';
+  const html = src.replace(/'\s*\+\s*'/g, '');
+  return [...html.matchAll(/<(radialGradient|linearGradient) id="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g)].map(m => ({kind: m[1] === 'radialGradient' ? 'radial' : 'linear', id: m[2],
+    attrs: Object.fromEntries([...m[3].matchAll(/([\w-]+)="([^"]*)"/g)].map(a => [a[1], +a[2]])),
+    stops: [...m[4].matchAll(/<stop ([^>]*)\/>/g)].map(st => { const a = Object.fromEntries([...st[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x => [x[1], x[2]])); return {offset: +a.offset, color: a['stop-color'], opacity: a['stop-opacity'] != null ? +a['stop-opacity'] : 1}; })}));
+}
+// the mark's press squash (Kil css): scale, shift, duration, easing
+function pressRule() {
+  const m = KIL.match(/\.o-mark:active \.o-mark-dot\{transform:scale\(([\d.]+),([\d.]+)\) translateY\(([\d.]+)px\);transition:transform (\d+)ms (\w+)\}/);
+  const c = (CORE.match(/\.o-mark:active \.o-mark-dot\{transform:scale\(([\d.]+)\)\}/) || []);
+  return {src: 'theme', mark: m ? {sx: +m[1], sy: +m[2], dy: +m[3], ms: +m[4], easing: m[5], anchor: 'centre'} : null, tappable: {scale: 0.97, spring: 'press', note: 'every tappable on pointer-down (THEME_API §6, ps channel)'}, at: `themes/kil.js:${lineOf(KIL, '.o-mark:active .o-mark-dot{transform:scale(1.08')}`};
+}
+// the "Aydınlık zemin" highlight: round ends and body widths in em, as the theme writes them
+function highlightGeometry() {
+  const hl = KIL.slice(KIL.indexOf('const HL = `'), KIL.indexOf('`;', KIL.indexOf('const HL = `')));
+  const em = re => { const m = hl.match(re); return m ? +m[1] : null; };
+  return {src: 'theme', endCapEm: em(/calc\(\.(\d+)em \* var\(--kil-p\)\)/) / 100, bodyInsetEm: em(/left \.(\d+)em top 0/) / 100, radiusEm: em(/border-radius:\.(\d+)em/) / 100, padXEm: em(/padding:0 \.(\d+)em/) / 100, marginXEm: em(/margin:0 \.(\d+)em/) / 100,
+    growS: em(/transition:--kil-p \.(\d+)s/) / 10, easing: (hl.match(/--kil-p \.\ds (cubic-bezier\([^)]*\))/) || [])[1], word: '#fffaf4', wordShadow: '0 1px 2px rgba(20,10,24,.35)', rest: 'fg-3', breakClone: true, at: `themes/kil.js:${lineOf(KIL, 'const HL = `')}`};
 }
 
 // every place core.js starts a motion: the spring (or fade) it uses and the line, so nothing is ported by guess
@@ -200,6 +225,16 @@ function copyStrings() {
   const popped = await measure(page, POP_PARTS);
   await page.keyboard.press('Escape'); await sleep(900);
   const sounds = await renderSounds(page);
+  // every visual layer, on a page with a fixed clock (the bot at rest is then the same on every run)
+  const sp = await openPage(browser, {dpr: 1, clock: true});
+  await sp.page.clock.runFor(1500);
+  const surf = await require('./surfaces').run(sp.page);
+  await sp.ctx.close();
+  // the bot's drawing from a reduced-motion page: the rig holds one still pose there, the same on every run
+  const rp = await openPage(browser, {dpr: 1, clock: true, reduced: true});
+  await rp.page.clock.runFor(1500);
+  surf.bot = (await require('./surfaces').run(rp.page)).bot;
+  await rp.ctx.close();
 
   // all colours seen, resolved by the browser; plus each state's derived colour for every area (the recipes below)
   const recipes = {
@@ -214,7 +249,10 @@ function copyStrings() {
     'mark.undated.fill': 'color-mix(in oklab, color-mix(in oklab, {area} 58%, {fg3}) 62%, {surface})',
     'work.dayDone': 'color-mix(in oklab, {area} 50%, {surface})',
     'leaf.band': '{area}',
-    'highlight.ground': 'color-mix(in oklab, color-mix(in oklab, {area} 72%, {fg}) 40%, #2a1f2c)'
+    'highlight.ground': 'color-mix(in oklab, color-mix(in oklab, {area} 72%, {fg}) 40%, #2a1f2c)',
+    'heardRow.ground': 'color-mix(in oklab, {surface} 94%, {area})',
+    'placed.glow': 'color-mix(in srgb, {area} 26%, transparent)',
+    'stripDay.dot': '{area}'
   };
   const T = THEME.tokens, base = {surface: T.surface, fg: T.fg, fg3: T['fg-3'], ink: T.ink};
   const AREA_SLOT = {okul: 'lilac', resmi: 'butter', ev: 'rose', is: 'sky', kendim: 'sand', sosyal: 'apricot'};
@@ -241,7 +279,10 @@ function copyStrings() {
   const marks = {viewBox: [0, 0, 24, 24], drawnSize: 25, states: ['open', 'done', 'undated', 'dropped', 'share'], areas: {}};
   for (const [area, slot] of Object.entries(AREA_SLOT)) {
     marks.areas[area] = {slot, states: {}};
-    for (const st of marks.states) { const svg = THEME.marks.render(slot, st); marks.areas[area].states[st] = {paths: [...svg.matchAll(/<(path|rect|circle)\b([^>]*)\/>/g)].map(m => ({el: m[1], attrs: Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(a => [a[1], a[2]]))})), cls: (svg.match(/class="kil-mk ?([^"]*)"/) || [])[1] || ''}; }
+    for (const st of marks.states) { const svg = THEME.marks.render(slot, st), g = svg.match(/<g transform="([^"]*)">([\s\S]*?)<\/g>/);
+      const els = (s, tf) => [...s.matchAll(/<(path|rect|circle)\b([^>]*)\/>/g)].map(m => Object.assign({el: m[1], attrs: Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(a => [a[1], a[2]]))}, tf ? {transform: tf} : {}));
+      const paths = g ? els(svg.slice(0, svg.indexOf('<g ')), null).concat(els(g[2], g[1]), els(svg.slice(svg.indexOf('</g>')), null)) : els(svg, null);
+      marks.areas[area].states[st] = {paths, cls: (svg.match(/class="kil-mk ?([^"]*)"/) || [])[1] || ''}; }
   }
   marks.shapePath = Object.fromEntries(Object.entries(marks.areas).map(([a, v]) => [a, v.states.open.paths[0].attrs.d]));
 
@@ -316,6 +357,9 @@ function copyStrings() {
     tour: {src: 'source', perThingS: source.tourPerThingS, maxThings: source.tourMaxThings, totalNearS: 5},
     themeTokens: {src: 'theme', values: T},
     cssTokens: {src: 'runtime', note: 'every --o-* property named anywhere in the build, as the Kil root resolves it ("" = set per element at run time, or unused by Kil)', values: cssTokens},
+    surfaces: {src: 'runtime', note: 'every visual layer per part (design/surfaces.js): ground, fills (gradients with stops, size, position), shadows, corners, filters, mask, text colour and shadow; colours sRGB 8-bit + alpha; areaDependent lists the leaves that change with the area (read with lilac, then sky)', area: surf.areas[0], parts: surf.a, areaDependent: surf.areaDependent},
+    botDrawing: {src: 'runtime', note: 'the rig at rest (fixed clock): gradients and shapes in a 100 × 100 viewBox; the rig moves them per frame from its channels', drawing: surf.bot},
+    markDefs: markDefs(), press: pressRule(), highlightGeometry: highlightGeometry(),
     sites: motionSites(),
     copy: copyStrings(),
     pageErrors: errors
