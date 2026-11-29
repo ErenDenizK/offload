@@ -5,8 +5,8 @@ import OffloadCore
 /// message with now, the date table, the compact list of current things and the transcript.
 public enum Prompt {
     /// The fixed part, the same bytes on every call in one language (so it can be cached).
-    public static func system(_ language: AppLanguage) -> String {
-        base + "\n\nLANGUAGE: write say, the unclear question and its choices in \(language.promptName)." +
+    public static func system(_ language: AppLanguage, schemaInPrompt: Bool = false) -> String {
+        base + (schemaInPrompt ? "\n\nANSWER FORMAT: one JSON object and nothing else: no code fence, no text before or after. It must fit this JSON Schema; leave out every field that does not apply.\n" + String(decoding: Interpreter.encode(FastSchema.wire), as: UTF8.self) : "") + "\n\nLANGUAGE: write say, the unclear question and its choices in \(language.promptName)." +
             (language == .turkish ? "" : " The examples above are Turkish; answer in \(language.promptName) with the same calm, plain voice.")
     }
 
