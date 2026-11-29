@@ -33,7 +33,7 @@ function flags(F,o={}){
  return out;
 }
 async function state(p){return p.evaluate(()=>{const R=document.querySelector('.oli');const inl=[...R.querySelectorAll('[style]')].filter(e=>!e.closest('.o-bot')&&!e.closest('.o-bg')).map(e=>e);
- return {scene:R.dataset.scene,pop:R.dataset.pop||'',behind:R.dataset.botBehind==null?null:R.dataset.botBehind,mood:R.dataset.botMood,busy:oli.state.busy,phase:oli.state.phase,
+ return {scene:R.dataset.scene,pop:R.dataset.pop||'',behind:R.hasAttribute('data-bot-behind')?'SET':null,mood:R.dataset.botMood,busy:oli.state.busy,phase:oli.state.phase,
   stage:getComputedStyle(R.querySelector('.o-stage')).opacity+'/'+getComputedStyle(R.querySelector('.o-stage')).visibility,popHidden:R.querySelector('.o-pop').hidden,scrim:getComputedStyle(R.querySelector('.o-scrim')).opacity,
   homeScroll:R.querySelector('.o-home').scrollTop,botT:R.querySelector('.o-bot').getAttribute('style'),ghosts:R.querySelector('.o-ghosts').children.length,
   lifted:R.querySelectorAll('.is-lifted').length,placed:R.querySelectorAll('.is-placed').length,holding:R.querySelectorAll('.is-holding').length,rootCls:R.className,rootAttrs:[...R.attributes].filter(a=>/^data-(pop|bot-behind|scene|mic|load)/.test(a.name)).map(a=>a.name+'='+a.value).join(' ')}})}

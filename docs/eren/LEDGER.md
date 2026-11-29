@@ -916,3 +916,13 @@ Verbatim: "niye gün gün uzatıyorsun abi böyle planlar no, mantıklı bir sı
 |---|---|---|---|
 | T34-01 | No plans stretched over days; go in a sensible order, serial or parallel as fits, finishing piece by piece; when the bugs are done it goes on the phone | Decided | work_system rule below; PLAN has no dates |
 | T34-02 | The lead may set up tests on Linux, or he runs the lead on his local machine for the Simulator; just ask | Answered | chat: asked him to open a local Claude Code session in the repo on his Mac |
+
+## T35 — typed message 35 (2026-11-29)
+Verbatim: "Diğer ajanları bekleyelim mi, bir de performans için önemli olan texture shader grafik animasyon bunların native yazılmasıdır herhalde yoksa liquid glass konseptinden uzağız ve o kadar da gerek yok gibi hissettim deneriz prototiplerken / ne zaman istiyorsan oturuma mesaj at, şu an sadece simulator istediğinde de telefonu da bağlarım / bir de şu kodla kontrol işi beni geriyor her durumda çalışan bir sistem olsun hardcodeded bir sıkıntı olmasın dikkat et fable"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T35-01 | Should we wait for the other agents | Answered | chat: no; the Mac build starts now |
+| T35-02 | For performance the texture, shader, graphics, animation must be native; we are far from Liquid Glass and he feels it is not much needed; try while prototyping | Noted | port plan: light as a native shader, native springs; Liquid Glass only as a trial |
+| T35-03 | Message the Mac session whenever; Simulator now, phone when asked | Noted | lead cannot see that session from here (ListAgents shows none); instructions go through him |
+| T35-04 | Control by code worries him: must work in every case; nothing hard-coded | In progress | core hardening: tables are data, logic generic, three general outcomes, fallback to the model's absolute value, fuzz tests |

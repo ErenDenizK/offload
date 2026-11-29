@@ -41,7 +41,7 @@ const SAMPLER=`(()=>{
   const cx=br0.left+br0.width/2,cy=br0.top+br0.height/2;const top=document.elementFromPoint(cx,cy);const topc=top?(top.closest('[data-bot]')?'BOT':(top.className&&top.className.baseVal==null?top.className:top.tagName)).toString().slice(0,40):null;
   const sl=R.querySelector('.o-pop-botslot')||R.querySelector('.o-wait-botslot');const slr=sl&&sl.getBoundingClientRect();
   S.F.push({slot:slr&&slr.width?[slr.left+slr.width/2,slr.top+slr.height/2]:null,popK:R.dataset.pop||'',px:br0.left,py:br0.top,ov,top:topc,hs:home.scrollTop,rw:R.clientWidth,rh:R.clientHeight,x:br.left,y:br.top,w:br.width,h:br.height,t,
-   mood:R.dataset.botMood,scene:R.dataset.scene,behind:R.dataset.botBehind||'',
+   mood:R.dataset.botMood,scene:R.dataset.scene,behind:R.hasAttribute('data-bot-behind')?'1':'',
    bo:+body.style.getPropertyValue('--b-open')||0,sx:+body.style.getPropertyValue('--b-sx'),sy:+body.style.getPropertyValue('--b-sy'),
    ely:el?+el.getAttribute('ry'):null,ery:er?+er.getAttribute('ry'):null,
    bz:cs(bot,'zIndex'),bop:+cs(bot,'opacity'),
