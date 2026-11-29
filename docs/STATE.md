@@ -6,6 +6,11 @@ was just compacted, read this file first, then `CLAUDE.md`,
 `docs/decision_log.md` (§20–29), `docs/OPEN_FOR_EREN.md` and
 `docs/eren/LEDGER.md` (first three sections).
 
+## READ FIRST AFTER COMPACTION
+`docs/PLAN.md` is the plan for the next hours (dictation 20): follow it
+step by step without asking Eren. Then `docs/eren/POOL.md`, `EYE.md`,
+`docs/work_system.md` ("Review load", "Budget review").
+
 ## Who and how
 Eren (designer, Turkish; talk to him in Turkish, plainly, one question at a
 time; docs and code in English). He is asleep; work continues overnight

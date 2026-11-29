@@ -36,8 +36,13 @@
   const TODAY_LABEL = 'Cumartesi, 28 Kasım';
   const NOW = '14:20';
   const step = (t, done = false) => ({t, done});
-  const T = (id, t, o = {}) => Object.assign({id, t, kind: 'small', c: 'sand', group: null, plan: null, due: null, pick: false,
-    since: '', steps: [], spread: null, state: 'open', shareDone: false, info: {}, line: ''}, o);
+  // the area of a thing gives its mark's shape and colour, and its name is written in the row's detail
+  const AREAS = {okul: {n: 'Okul', c: 'lilac'}, resmi: {n: 'Resmi işler', c: 'butter'}, ev: {n: 'Ev', c: 'rose'}, is: {n: 'İş', c: 'sky'}, kendim: {n: 'Kendim', c: 'sand'}, sosyal: {n: 'Sosyal', c: 'apricot'}};
+  OLI.AREAS = AREAS;
+  const AREA_OF = {fizik: 'okul', donem: 'okul', calc: 'okul', quiz: 'okul', alg: 'okul', kulup: 'okul', kayit: 'okul', kitap: 'okul', burs: 'resmi', pasaport: 'resmi', kira: 'resmi',
+    dus: 'ev', masa: 'ev', camasir: 'ev', cop: 'ev', pil: 'ev', staj: 'is', yedek: 'is', sticker: 'kendim', ekran: 'kendim', sac: 'kendim', bisiklet: 'kendim', dis: 'kendim', haftalik: 'kendim', anne: 'sosyal'};
+  const T = (id, t, o = {}) => { const a = AREA_OF[id]; return Object.assign({id, t, kind: 'small', c: 'sand', group: null, plan: null, due: null, pick: false,
+    since: '', steps: [], spread: null, state: 'open', shareDone: false, info: {}, line: ''}, o, a ? {area: a, c: AREAS[a].c} : {}); };
 
   function things(load) {
     const P = load === 'packed', L = [];
@@ -346,7 +351,7 @@
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {rot: .3, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -354,6 +359,7 @@
       if (p === 'o') return +getComputedStyle(el).opacity;
       if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
       if (p === 'clip') return el.offsetHeight;
+      if (p === 'w') return el.offsetWidth;
       if (p === 'st') return el.scrollTop;
       if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
       if (p === 'rot') return parseFloat(getComputedStyle(el).rotate) || 0;
@@ -443,6 +449,7 @@
       if (C.x || C.y || C.sx || C.sy) el.style.transform = `translate(${(v('x') || 0).toFixed(2)}px,${(v('y') || 0).toFixed(2)}px) scale(${(v('sx') ?? 1).toFixed(4)},${(v('sy') ?? v('sx') ?? 1).toFixed(4)})`;
       if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
+      if (C.w) el.style.width = Math.max(0, C.w.x).toFixed(2) + 'px';
       if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
@@ -456,10 +463,17 @@
       if (!C.x && !C.y && !C.sx && !C.sy) el.style.transform = '';
       if (!C.o) el.style.opacity = '';
       if (!C.h) el.style.height = '';
+      if (!C.w) el.style.width = '';
       if (!C.clip) el.style.clipPath = '';
       if (!C.ps) el.style.scale = '';
       if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
+    },
+    // move a channel's value by d without touching its velocity (a layout change under a moving element)
+    shift(el, d) {
+      const C = FX.chans(el);
+      for (const [p, v] of Object.entries(d)) { if (!v) continue; const ch = C[p]; if (ch) { ch.x += v; ch.x0 = ch.x; } else C[p] = {x: v, v: 0, t: 0, rest: true, k: 0, c: 0}; }
+      FX.write(el);
     },
     moving: el => !!(el && el._oc && Object.values(el._oc).some(c => !c.rest)),
     vel: (el, p) => (el && el._oc && el._oc[p]) ? el._oc[p].v : 0,
@@ -1564,7 +1578,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     // static grain at 1 device px (SYSTEMS §4: grain at css px turns into blocks on a 3× screen)
     function paintGrain(dpr) {
       if (I.grainDpr === dpr) return; I.grainDpr = dpr;
-      const amt = Math.min(.06, Math.max(0, parseFloat(tok('grain')) || .025)), tint = rgbOf(tok('grain-tint') || '#fff');
+      const gv = parseFloat(tok('grain')), amt = Math.min(.06, Math.max(0, isFinite(gv) ? gv : .025)), tint = rgbOf(tok('grain-tint') || '#fff');
+      if (!amt) { grainEl.style.cssText = ''; return; }
       const z = 64, n = document.createElement('canvas'); n.width = n.height = z;
       const c = n.getContext('2d'), img = c.createImageData(z, z);
       // blue-ish noise: white noise minus its local mean, so the grain has no clumps
@@ -1599,54 +1614,82 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     /* ---------------- rendering the home ---------------- */
     const tagVar = c => `--o-c:var(--o-tag-${c})`;
     const tagColor = c => tok('tag-' + c) || '';
+    // a deadline's date: day offset → weekday and day of month (fake calendar: today is Cumartesi 28 Kasım)
+    const DAY3 = ['CMT', 'PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM'];
+    const dateOf = d => { const n = 28 + d; return n > 30 ? n - 30 : n < 1 ? n + 31 : n; };
+    const wday = d => ((d % 7) + 7) % 7;
+    // the calendar leaf: only where a thing has a deadline (pass 5). Beside it, the time (or "geçti").
+    function leafHTML(t, small) {
+      if (!t.due) return '';
+      const passed = t.due.d < 0, d = t.due.d;
+      const hr = passed ? 'geçti' : d === 0 ? t.due.at : d === 1 ? 'yarın' : `${d} gün`;
+      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
+    }
+    // the area's name, in the area's colour, opens the row's detail line
+    const areaHTML = t => t.area ? `<span class="o-area">${esc(AREAS[t.area].n)}</span>` : '';
     function metaOf(e) {
       const t = e.t;
       if (e.as === 'share') {
         if (t.spread) return `${t.t} · bugün ${hrsTxt(t.spread.plan[0] || 0)}`;
         const last = t.steps.filter(s => !s.done).length === 1;
-        return `${t.t} · ` + (last ? 'bugün son kısım' : 'bugünkü adım') + (t.due && t.due.d === 0 ? ` · ${t.due.at}` : '');
+        return `${t.t} · ` + (last ? 'bugün son kısım' : 'bugünkü adım');
       }
-      if (e.as === 'passed') return `${t.due.at} geçti`;
+      if (e.as === 'passed') return '';
       if (e.as === 'quiet' || e.as === 'wait') return t.since || '';
-      if (e.as === 'due' || e.as === 'soon') return t.due.d === 1 ? 'Pazar · yarın' : `${DAYS[t.due.d]} · ${t.due.d} gün`;
       return '';
+    }
+    const metaHTML = e => { const a = areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
+    // marks: a theme may draw them (marks.render(slot, state) → markup); core's default is the ring
+    const MARK_STATES = ['open', 'done', 'undated', 'dropped', 'share'];
+    function markInner(t, state) {
+      const r = I.theme && I.theme.marks && I.theme.marks.render;
+      if (r) { try { return `<i class="o-mark-dot is-drawn" data-state="${state}">${r(t.c, state, {area: t.area})}</i>`; } catch (e) { console.warn('OLI theme marks failed', e); } }
+      return '<i class="o-mark-dot"></i>';
     }
     function barCells(t) {
       const sp = t.spread, prior = sp.done - sp.logged, out = [];
-      if (prior > 0) out.push({id: 'prior', cls: 'is-done', h: prior, n: prior, f: 0, label: 'bitti'});
+      if (prior > 0) out.push({id: 'prior', cls: 'is-done', h: prior, n: prior, f: 0, label: 'önce'});
       const t0 = sp.logged + (sp.plan[0] || 0);
-      if (t0 > 0) out.push({id: 'd0', cls: 'is-today', h: t0, n: t0, f: Math.round(sp.logged / t0 * 100), label: 'bugün'});
+      if (t0 > 0) out.push({id: 'd0', cls: t.shareDone ? 'is-done' : 'is-today', h: t0, n: t0, f: Math.round(sp.logged / t0 * 100), label: 'bugün'});
       for (let d = 1; d <= 5; d++) if (sp.plan[d]) out.push({id: 'd' + d, cls: 'is-later', h: sp.plan[d], n: sp.plan[d], f: 0, label: SHORT[d]});
       return out;
     }
-    function thingHTML(e) {
+    // a piece of a group (pass 5): sq = a square (mark above, title on a fixed bottom line), half / full = a row
+    const pcAttr = pc => pc ? {cls: ` o-pc is-${pc.k}`, style: `;order:${pc.o}`} : {cls: '', style: ''};
+    function thingHTML(e, pc) {
       const t = e.t, k = esc(e.key), extra = (S.popKey === e.key ? ' is-lifted' : '') + (S.hold === e.key ? ' is-holding' : '');
-      if (!entryOpen(e)) return doneHTML(e, extra);
-      const label = titleOf(e), meta = metaOf(e);
-      let cls = 'o-thing', more = '';
+      if (!entryOpen(e)) return doneHTML(e, extra, pc);
+      const label = titleOf(e), meta = metaHTML(e), P = pcAttr(pc);
+      let cls = 'o-thing';
       if (e.as === 'share') cls += ' o-share';
       else cls += ' o-small';
       cls += {quiet: ' is-quiet', wait: ' is-quiet is-waiting', soon: ' is-quiet is-soon', passed: ' is-passed', due: ' is-due', later: ' is-later'}[e.as] || '';
-      return `<div class="${cls}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}"><button class="o-mark" data-act="mark" aria-label="${esc(label)}: bitti"><i class="o-mark-dot"></i></button>`
-        + `<button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title">${esc(label)}</span>${meta ? `<span class="o-thing-meta">${esc(meta)}</span>` : ''}</span>${more}</button></div>`;
+      const st = e.as === 'quiet' || e.as === 'wait' ? 'undated' : 'open';
+      const due = pc && pc.k === 'sq' ? '' : leafHTML(t);
+      return `<div class="${cls}${P.cls}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}${P.style}"><button class="o-mark" data-k="${k}#m" data-act="mark" aria-label="${esc(label)}: bitti">${markInner(t, st)}</button>`
+        + `<button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="${k}#t">${esc(label)}</span>${meta ? `<span class="o-thing-meta">${meta}</span>` : ''}</span>${due}</button></div>`;
     }
-    function doneHTML(e, extra = '') {
-      const t = e.t, dropped = t.state === 'dropped', label = titleOf(e);
+    function doneHTML(e, extra = '', pc) {
+      const t = e.t, dropped = t.state === 'dropped', label = titleOf(e), P = pcAttr(pc), k = esc(e.key);
+      const share = e.as === 'share' && t.state === 'open';
       // a closed share says only what comes next; a closed thing says it is closed
-      const note = dropped ? 'bıraktın' : (e.as === 'share' && t.state === 'open') ? nextShareText(t) : 'bitti';
-      return `<button class="${dropped ? 'o-dropped' : 'o-done'}${e.as === 'share' ? ' is-share' : ''}${extra}" data-k="${esc(e.key)}" data-form="${dropped ? 'dropped' : 'done'}" data-act="open" style="${tagVar(t.c)}" aria-label="${esc(label)}: kapandı, aç">`
-        + `<i class="o-mark-dot"></i><span class="o-done-title">${esc(label)}</span>${note ? `<span class="o-done-note">${esc(note)}</span>` : ''}</button>`;
+      const note = dropped ? 'bıraktın' : share ? nextShareText(t) : 'bitti';
+      return `<button class="${dropped ? 'o-dropped' : 'o-done'}${e.as === 'share' ? ' is-share' : ''}${P.cls}${extra}" data-k="${k}" data-form="${dropped ? 'dropped' : 'done'}" data-act="open" style="${tagVar(t.c)}${P.style}" aria-label="${esc(label)}: kapandı, aç">`
+        + `<span class="o-mark" data-k="${k}#m">${markInner(t, dropped ? 'dropped' : share ? 'share' : 'done')}</span><span class="o-done-title" data-k="${k}#t">${esc(label)}</span>${note && !(pc && pc.k === 'sq') ? `<span class="o-done-note">${esc(note)}</span>` : ''}</button>`;
     }
-    // the pinned work: title, a thin band of its days, and today's share inside (the mark is on the share)
+    // the work with today's share (pass 5): the share is the object in front; the whole work is a narrower,
+    // darker backing above it with a thin segmented line and the leaf. A tap on the backing grows it into the
+    // week graph: the same pieces of the line become the columns (one element each, morphing).
     function pinHTML(e) {
-      const t = e.t, extra = S.popKey === e.key ? ' is-lifted' : '';
+      const t = e.t, k = esc(e.key), extra = S.popKey === e.key ? ' is-lifted' : '', open = !!S.workOpen[e.key];
       if (t.state !== 'open') return doneHTML(e, extra);
-      return `<div class="o-pinned${e.share ? '' : ' is-quiet'}${extra}" data-k="${esc(e.key)}" data-form="open" style="${tagVar(t.c)}">`
-        + `<button class="o-pinned-head" data-act="open"><span class="o-pinned-title">${esc(t.t)}</span><span class="o-pinned-meta">${DAYS[t.due.d]} ${t.due.at} teslim</span></button>`
-        + bandHTML(t) + (e.share ? thingHTML(e.share) : '') + `</div>`;
-    }
-    function bandHTML(t) {
-      return `<span class="o-band" aria-hidden="true">${barCells(t).map(c => `<i class="o-band-cell ${c.cls}${c.f >= 100 ? ' is-full' : ''}" style="flex-grow:${c.h}">${c.f ? `<b style="width:${c.f}%"></b>` : ''}</i>`).join('')}</span>`;
+      const cells = barCells(t), mx = Math.max(...cells.map(c => c.h), 1);
+      return `<div class="o-pinned o-work${open ? ' is-open' : ''}${e.share ? '' : ' is-quiet'}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}">`
+        + `<div class="o-work-back" data-k="${k}#b" data-act="work" role="button" tabindex="0" aria-expanded="${open}" aria-label="${esc(t.t)}: hafta">`
+        + `<span class="o-work-head"><span class="o-work-title" data-k="${k}#ti"${open ? ' data-act="open"' : ''}>${esc(t.t)}</span>${leafHTML(t, true)}</span>`
+        + `<span class="o-work-days" data-k="${k}#days">${cells.map(c => `<i class="o-wd ${c.cls}" data-k="${k}#${c.id}" style="--h:${c.h};--hh:${(c.h / mx).toFixed(3)}"></i>`).join('')}</span>`
+        + `<span class="o-work-labels" data-k="${k}#lb">${cells.map(c => `<u class="${c.cls}" style="--h:${c.h}">${esc(c.label)} <b>${String(c.n).replace('.', ',')}</b></u>`).join('')}</span>`
+        + `</div>` + (e.share ? thingHTML(e.share) : '') + `</div>`;
     }
     // a stack carries the colours of what is inside: data-colors, --o-c0…--o-c3, --o-c (the first) and --o-cs (a gradient top to bottom)
     function stackColors(cs) {
@@ -1654,14 +1697,40 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const grad = v.length > 1 ? `linear-gradient(180deg,${v.join(',')})` : (v[0] || 'var(--o-line-2)');
       return `data-colors="${esc(cs.join(' '))}" style="--o-c:${v[0] || 'var(--o-fg-3)'};${v.map((x, i) => `--o-c${i}:${x};`).join('')}--o-cs:${grad}"`;
     }
-    function stackHTML(st, kidsHTML = st.items.map(thingHTML).join('')) {
-      const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e)), gone = st.items.length - live.length;
-      const hint = live.length ? live.map(titleOf).join(', ') + (gone ? ` · ${gone} kapandı` : '') : 'hepsi kapandı';
+    // the measured rule (pass 5, work_group2): a name that fits one line in a square is a square; one that
+    // fits half a row is a half row; else a full row. Density: ≤3 things full rows; 4–8 half rows where they
+    // fit; 9+ squares where they fit. Fitting pieces come first (CSS order, so the DOM order never changes).
+    let measureCv = null;
+    function textW(s) {
+      measureCv = measureCv || document.createElement('canvas').getContext('2d');
+      const f = `${tok('fw-strong') || 600} ${tok('fs-body') || '15px'} ${tok('font-ui') || 'system-ui'}`;
+      if (measureCv.font !== f) measureCv.font = f;
+      return measureCv.measureText(s).width + 2;
+    }
+    function piecesOf(items) {
+      const n = items.length, inner = I.w - gutter() * 2 - 16, gap = 6;
+      const sqW = (inner - gap * 3) / 4 - 18, halfW = (inner - gap) / 2 - 44 - 12;
+      return items.map((e, i) => {
+        const w = textW(titleOf(e)), sub = entryOpen(e) && !!metaOf(e);
+        let k = 'full';
+        if (n >= 9 && w <= sqW) k = 'sq'; else if (n >= 4 && !sub && w <= halfW) k = 'half';
+        return {k, o: (k === 'full' ? 100 : 0) + i};
+      });
+    }
+    // a group, closed: one header row (a pile of marks, the name, the count). No chevron, no preview.
+    function pileHTML(st) {
+      const cs = [...new Set(st.items.map(e => e.t.c))].slice(0, 3);
+      while (cs.length < Math.min(3, st.items.length)) cs.push(cs[0]);
+      return `<span class="o-stack-sign" data-n="${cs.length}">${cs.map((c, i) => `<i class="o-pile-${i}" style="${tagVar(c)}">${markInner({c}, 'open').replace('o-mark-dot', 'o-pile-mark')}</i>`).join('')}</span>`;
+    }
+    function stackHTML(st) {
+      const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e));
+      const pcs = piecesOf(st.items);
       const shape = st.shape && st.shape.length ? `<p class="o-stack-shape">${st.shape.map(x => `<span><b>${x.h}</b>${esc(x.t)}</span>`).join('<i>·</i>')}</p>` : '';
-      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" ${stackColors(st.items.map(e => e.t.c))}>`
-        + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}"><span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span>`
-        + `<span class="o-stack-count">${live.length || st.items.length}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
-        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
+      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" data-count="${st.items.length}" ${stackColors(st.items.map(e => e.t.c))}>`
+        + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}">${pileHTML(st)}<span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span></span>`
+        + `<span class="o-stack-count">${live.length || st.items.length}</span></button>`
+        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${st.items.map((e, i) => thingHTML(e, pcs[i])).join('')}</div></div></div>`;
     }
     function railRows(E) {
       const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
@@ -1681,38 +1750,119 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!E.length) return '';
       return `<div class="o-shape${S.railOpen ? ' is-open' : ''}" data-k="shape" data-stack="shape"><button class="o-shape-line" data-title data-act="shape" aria-expanded="${S.railOpen}" aria-label="Günün şekli">`
         + E.map(x => `<span class="o-shape-entry"><b class="o-shape-time">${x.h}</b>${esc(x.t)}</span>`).join('<span class="o-shape-sep">·</span>')
-        + `<i class="o-shape-chev" aria-hidden="true"></i></button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+        + `</button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+    }
+    // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
+    // the strip's end open the overview. No deadlines: one quiet line.
+    function deadlines(list) {
+      return list.filter(t => t.due && t.due.d >= 0 && t.state === 'open').sort((a, b) => a.due.d - b.due.d || toMin(a.due.at.includes(':') ? a.due.at : '23:59') - toMin(b.due.at.includes(':') ? b.due.at : '23:59'));
+    }
+    function stripHTML(m) {
+      const xs = m.dls;
+      if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
+      return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
+        + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
+        + `</div></div></section>`;
     }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
-        + shapeHTML()
-        + `<section class="o-section o-today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
-        + (m.coming.length ? `<section class="o-section o-coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
+        + shapeHTML() + stripHTML(m)
+        + `<section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
+        + (m.coming.length ? `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
 
-    // render with FLIP: every keyed element travels from where it was to where it is now
+    /* keyed patching (pass 5): the flow is never rebuilt. New markup is matched to the elements already there by
+       data-k (anywhere in the flow, so a thing can change parent and stay the same element); unkeyed nodes by
+       position. Attributes and markup styles are updated, script-owned inline styles (springs, heights) kept,
+       runtime classes kept. So every change of form is a morph of the same element. */
+    const RUNTIME_CLS = ['is-gathering', 'is-placed'];
+    function patchFlow(root, html) {
+      const tpl = document.createElement('template'); tpl.innerHTML = html;
+      const pool = new Map();
+      root.querySelectorAll('[data-k]').forEach(el => pool.set(el.dataset.k, el));
+      const used = new Set();
+      patchKids(root, tpl.content, pool, used);
+    }
+    function styleProps(cssText) { const d = document.createElement('i').style; d.cssText = cssText || ''; const o = {}; for (let i = 0; i < d.length; i++) o[d[i]] = d.getPropertyValue(d[i]); return o; }
+    function patchAttrs(o, n) {
+      for (const a of [...o.attributes]) if (a.name !== 'style' && a.name !== 'class' && !n.hasAttribute(a.name)) o.removeAttribute(a.name);
+      for (const a of [...n.attributes]) {
+        if (a.name === 'style' || a.name === 'class') continue;
+        if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+      }
+      // classes: the markup's, plus the runtime ones the element carries (a gather in flight keeps is-open)
+      const keep = RUNTIME_CLS.filter(c => o.classList.contains(c));
+      if (o.classList.contains('is-gathering')) keep.push('is-open');
+      const want = (n.getAttribute('class') || '').split(/\s+/).filter(Boolean).concat(keep);
+      const cur = (o.getAttribute('class') || '').split(/\s+/).filter(Boolean);
+      if (want.join(' ') !== cur.join(' ')) o.setAttribute('class', [...new Set(want)].join(' '));
+      // styles: only the properties the markup owns change; inline ones written by code stay
+      const was = o._ms || {}, now = styleProps(n.getAttribute('style'));
+      for (const k in was) if (!(k in now)) o.style.removeProperty(k);
+      for (const k in now) if (o.style.getPropertyValue(k) !== now[k]) o.style.setProperty(k, now[k]);
+      o._ms = now;
+    }
+    function patchKids(o, n, pool, used) {
+      const oldKids = [...o.childNodes], out = [];
+      let i = 0;
+      for (const nn of [...n.childNodes]) {
+        let m = null;
+        if (nn.nodeType === 1 && nn.dataset.k) {
+          const c = pool.get(nn.dataset.k);
+          if (c && !used.has(c) && c.tagName === nn.tagName && !c.contains(o)) m = c;
+        } else {
+          while (i < oldKids.length && (used.has(oldKids[i]) || (oldKids[i].nodeType === 1 && oldKids[i].dataset.k))) i++;
+          const c = oldKids[i];
+          if (c && c.nodeType === nn.nodeType && (c.nodeType !== 1 || c.tagName === nn.tagName)) { m = c; i++; }
+        }
+        if (m) {
+          used.add(m);
+          if (m.nodeType === 1) { patchAttrs(m, nn); patchKids(m, nn, pool, used); }
+          else if (m.nodeValue !== nn.nodeValue) m.nodeValue = nn.nodeValue;
+          out.push(m);
+        } else { out.push(nn); if (nn.nodeType === 1) { nn._ms = styleProps(nn.getAttribute('style')); nn.querySelectorAll('[style]').forEach(x => { x._ms = styleProps(x.getAttribute('style')); }); } }
+      }
+      oldKids.forEach(c => { if (!used.has(c) && c.parentNode === o && !out.includes(c)) c.remove(); });
+      out.forEach((c, j) => { if (o.childNodes[j] !== c) o.insertBefore(c, o.childNodes[j] || null); });
+      while (o.childNodes.length > out.length) o.lastChild.remove();
+    }
+
+    // render: patch the flow, then FLIP every keyed element from where it was drawn to where it is now. The
+    // element is the same one, so its springs keep their value and velocity; a piece that changes form also
+    // morphs its size (w, h). Things that change parent are the same element too.
     function render(o = {}) {
       const k = scale(), before = new Map();
-      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', vx: FX.vel(el, 'x'), vy: FX.vel(el, 'y')}));
+      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', tag: el.tagName, cls: el.className}));
       const oldText = [q('.o-sentence'), q('.o-sub')].map(e => e && e.textContent);
       if (o.hold !== undefined) S.hold = o.hold;
       const m = model(S.things, S.shape);
       S.where = m.where; S.byKey = m.byKey;
       if (m.dense) R.dataset.dense = ''; else delete R.dataset.dense;
-      flow.innerHTML = homeHTML(m);
+      const gone = [];
+      // elements that will vanish are captured before the patch removes them (for the ghost into a stack)
+      if (S.first) flow.innerHTML = homeHTML(m); else { patchFlow(flow, homeHTML(m)); }
       S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
+      attachStrip();
       if (S.first) { S.first = false; return; }
       const deltas = new Map(), seen = new Set();
       for (const el of flow.querySelectorAll('[data-k]')) {
         const key = el.dataset.k, b = before.get(key), vis = visible(el);
         seen.add(key);
-        if (!b) { if (vis && S.hold !== key) appear(el); continue; }
-        if (b.vis && !vis) { ghostInto(b, el.closest('.o-stack')); continue; }
-        if (!b.vis) { if (vis) appear(el); continue; }
+        const part = key.includes('#');
+        if (!b) { if (vis && S.hold !== key && !part) appear(el); continue; }
+        if (b.vis && !vis) { if (!part) ghostInto(b, el.closest('.o-stack')); continue; }
+        if (!b.vis) { if (vis && !part) appear(el); continue; }
+        // a piece or a work column that changes form also morphs its size: measure its natural new size
+        const morph = !ctx.reduced && b.el === el && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back')) && b.cls !== el.className;
+        const morphing = b.el === el && FX.val(el, 'w') != null;
+        if (morph || morphing) { el.style.width = ''; el.style.height = ''; }
         const a = el.getBoundingClientRect(), dx = (b.r.left - a.left) / k, dy = (b.r.top - a.top) / k;
+        if (morph || morphing) FX.write(el);
         deltas.set(el, {dx, dy});
         const par = el.parentElement && el.parentElement.closest('[data-k]'), pd = (par && deltas.get(par)) || {dx: 0, dy: 0};
         const form = el.dataset.form || '';
@@ -1722,14 +1872,20 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           withContact(el, 'settle', Object.assign(center(el), {el, color: e ? tagColor(e.t.c) : '', kind}), hook('settle', el, relOf(b.r)));
           continue;
         }
-        if (form !== b.form && form === 'open') { hook('unsettle', el, relOf(b.r)); continue; }
-        const rx = dx - pd.dx, ry = dy - pd.dy;
-        if (Math.abs(rx) < .5 && Math.abs(ry) < .5) continue;
+        if (form !== b.form && form === 'open' && b.el !== el) { hook('unsettle', el, relOf(b.r)); continue; }
         if (ctx.reduced) continue;
-        // the element is new (innerHTML), so it starts where the old one was drawn, with the old one's velocity
-        FX.to(el, {x: 0, y: 0}, springFor('stack'), {from: {x: rx, y: ry}, vel: {x: b.vx, y: b.vy}, clear: true});
+        const rx = dx - pd.dx, ry = dy - pd.dy;
+        const nw = a.width / k, nh = a.height / k, ow = FX.val(el, 'w') != null ? FX.val(el, 'w') : b.r.width / k, oh = FX.val(el, 'h') != null ? FX.val(el, 'h') : b.r.height / k;
+        const sized = (morph || morphing) && (Math.abs(ow - nw) >= .5 || Math.abs(oh - nh) >= .5);
+        if (Math.abs(rx) < .5 && Math.abs(ry) < .5 && !sized) continue;
+        // the same element: shift its springs by the layout change (velocity kept), then home to zero
+        // (a size morph moves from its box's centre change; the translation covers the corner)
+        FX.shift(el, {x: rx, y: ry});
+        const props = {x: 0, y: 0}, from = {};
+        if (sized) { props.w = nw; props.h = nh; if (FX.val(el, 'w') == null) { from.w = ow; from.h = oh; } }
+        FX.to(el, props, springFor('stack'), {clear: true, from});
       }
-      for (const [key, b] of before) if (!seen.has(key) && b.vis) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
+      for (const [key, b] of before) if (!seen.has(key) && b.vis && !key.includes('#')) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
       [q('.o-sentence'), q('.o-sub')].forEach((e, i) => { if (e && oldText[i] && e.textContent !== oldText[i] && !ctx.reduced) e.animate([{opacity: .35, transform: 'translateY(.18em)', filter: 'blur(2px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: ctx.dur('quick') * 1.4, easing: ctx.ease('enter')}); });
     }
     const appear = el => ctx.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true});
@@ -1737,7 +1893,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     const emitAt = (type, el) => emit(type, center(el));
     // an element that left the view travels into a gathered stack's title (or fades where it was)
     function ghostInto(b, stackEl) {
-      const g = b.el, from = relOf(b.r);
+      // the element may still be in the flow (patched, now hidden in a gathered stack): the ghost is a copy
+      const g = b.el.isConnected ? b.el.cloneNode(true) : b.el, from = relOf(b.r);
+      g.removeAttribute('data-k'); g.querySelectorAll('[data-k]').forEach(x => x.removeAttribute('data-k'));
       g.classList.remove('is-lifted', 'is-holding');
       g.style.width = from.w + 'px';
       ghosts.appendChild(g);

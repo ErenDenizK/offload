@@ -684,3 +684,13 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | D19-05 | Check the pool for things he asked that slipped, especially about the bot; were they wasted or is someone working on them? | In progress | POOL.md rebuild + gap audit (Sonnet); chat 11-29 |
 | D19-06 | A bot that adapts to every situation; sound effects are enough for now | In progress | bot study |
 | D19-07 | Leave the work to the lead; he will decide in batches; back in about an hour | Decided | DL §39 |
+
+### D20 miss nothing; a plan for hours (2026-11-29)
+
+| id | item | status | trace |
+|---|---|---|---|
+| D20-01 | Miss nothing he said; he does not want to repeat himself; search and find | In progress | POOL.md + GAPS.md; `docs/PLAN.md` step 2 |
+| D20-02 | When idle: look in the pool, optimize the workflow, assess what was made, improve sensibly | Decided | `docs/PLAN.md` "When idle" |
+| D20-03 | Animation, transitions and menus in the skeleton always hide edge cases; filing them down for fluidity is standing work | In progress | `docs/PLAN.md` steps 5–6 |
+| D20-04 | He is away for a while; on return he reviews everything together | In progress | `docs/PLAN.md` step 8 (review hub) |
+| D20-05 | Prepare a plan for several hours, executed automatically; write it down before he compacts the context | Built | `docs/PLAN.md`; STATE.md |
