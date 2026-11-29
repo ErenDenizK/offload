@@ -299,3 +299,23 @@ Open items:
   highlight ground as emitted (apricot for every area, lead ruling); Gallery stage.* states with TEMP texts from
   the goldens until fixtures carry stage samples. Then step 9: measure (pop with blur, strip fling, light at
   rest, memory, the two home copies), fix the worst, numbers here. Then the report with signing clicks.
+
+# Step 8 — stage, highlight, haptics, sounds
+
+- `Stage/StageLook.swift`: pure stage view (listen hint breathing, earlier 20 pt and current 30 pt lyric lines,
+  caught words on the "Aydınlık zemin" via a `TextRenderer` (round ends, Tokens.Highlight em values; the ground as
+  emitted, apricot for every area), bot line + heard rows, the ask with MenuView, keyboard/talk controls lit per
+  phase). Over the home blurred 9.6 / saturate .9 and veiled (Surfaces.stageVeil). Content starts at the listen hint's
+  measured y (234 of 780); the bot sits level with the current line.
+- Gallery stage.listening / speaking / thinking / ask / heard / typing on TEMP words from the goldens (`TempStage`).
+  Frame mean ΔE: listening 2.6, heard 2.9, typing 4.2, speaking 4.9, ask 6.2, thinking 7.2.
+- The app's StageView still draws the slice's stage; moving it onto StageLook (the Session's phases → StageModel)
+  is the next piece of step 8 once the stage fixtures exist.
+- `Feedback/Feedback.swift`: Core Haptics transients from Tokens.Haptic, selection generator, the five bundled WAVs
+  (AVAudioPlayer) with ≥ 250 ms between, ducking 9 dB, ±1.5 dB / ±3 % jitter, 23–05 −6 dB and held → tick, never while
+  the mic listens (`micListening`). Wired: Bitti/Daha az → tick, Bırak → drop, Hepsi bitti → whole, moves → selection,
+  group/work open → selection. Sound rules are a TEMP block (`SoundRules`) until emitted to Tokens.
+- Kit menus and sentence parts are in (TEMP menus removed); new catalog keys for every ChoiceKind and Say (tr, en).
+- Asks for the lead: stage fixtures (per stage.* id: lines, caught ranges, bot line, heard rows with place, ask
+  choices, history), the heard rows' ring mark (not one of the five mark states), lyric text roles, the hint's
+  breath range, sound rules as tokens.

@@ -2994,6 +2994,23 @@
         }
       }
     },
+    "stage.listen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "listening"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dinliyorum"
+          }
+        }
+      }
+    },
     "stage.listening": {
       "extractionState": "manual",
       "localizations": {
