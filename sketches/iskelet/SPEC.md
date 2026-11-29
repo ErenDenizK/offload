@@ -243,9 +243,8 @@ the three endings; the stack primitive; the stage sequence; the copy.
 
 ## Core pass 6a/6b: the day line, the first screen, the week ahead
 
-- **Header.** One fixed y for every load: the top room is 23 % of the screen (6b; 14 % slid too high),
-  light or full. Prototype: "Başlık" in the tool strip steps 18 / 23 / 28 %. A full home is about
-  1.7 screens.
+- **Header.** One fixed y for every load: the top room is 29 % of the screen (6b 23 %; pass 9: still too
+  high), light or full. Prototype: "Başlık" in the tool strip steps 23 / 29 / 35 %.
 - **Day line** (6b, D22-08/14). Closed: the plain sentence of the first skeleton, "17:00 Grup
   toplantısı · 19:00 Coffs": bold time, name, a middle dot between things; no beads, no string, nothing
   trailing. A tap sends each piece from its place in the sentence to its row (time at the left edge, name
@@ -263,6 +262,10 @@ the three endings; the stack primitive; the stage sequence; the copy.
 - **An opened work** whose share would sit in the lower fade is carried up by the scroll spring; a finger
   or a wheel takes the scroll back at once.
 - **Strip cards** are 100 px: leaf, time and area in the top row, the name (up to two lines) below.
+- **The day bar** (pass 9, message 28; deadlines2 "Sıra"): the strip and its bar share one plate. Under the
+  cards, nine days (Bgn, Paz, Pzt …), a dot in its colour under each day with a deadline, and one window
+  around the days the two visible cards cover; the window slides and resizes with the strip's own spring. A
+  day with a deadline is a button: it slides the strip to that deadline.
 - **Overview close** fades back over the strip.
 - **A pop closing under a new tap** fades where it is instead of travelling on to a place the home no
   longer has (6b, D22-09: the dark slab).
@@ -281,8 +284,15 @@ the three endings; the stack primitive; the stage sequence; the copy.
   a tap on it goes back.
 - No close well: a tap on the blurred home or on the thing closes. Closing is the exact reverse of opening
   on the same spring, from any point: the card returns into its row and hands over to it at rest.
+- The head is the touched element in the shape it has (pass 9): a share attached under an open work
+  detaches as it lifts (its squared top corners morph to the card's on the pop spring, the work stays) and
+  re-attaches on the way back. The sentence and choices travel with the card.
+- Corners: every shape that comes forward or changes form morphs its corners on its own spring (rows 18, strip
+  cards 16, pieces 12, attached share top 8, pop cards 18 / 26, the strip plate 26); a clip always uses the
+  element's corners of that frame.
 - Outcomes show on the row: Bitti → the done form (tick, quiet title, "bitti"); Bırak → the dropped form
-  (a dash, "bıraktın"). The overview and the past keep their own form (with ✕) for now.
+  (a dash, "bıraktın"). The overview and the past (pass 9) have no ✕ either: a tap outside closes, and they
+  return into the strip's plate / the past line on the same spring, fading only in the last part.
 
 ## One animation language (pass 5)
 

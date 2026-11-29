@@ -493,6 +493,19 @@ travels into or out of a pop (it sits under the pop's layer). The pop hook for a
 **Bot**: the eye's openness is fixed (moods are posture and blink); sleep closes it fully. No mood or one-shot
 changes the eye's shape.
 
+## 14. Core pass 9: corners, plates, the day bar
+
+**Spring channels** gain `rt` / `rb` (top / bottom corner radius, px) and `pl` (a group's back plates, 0
+tucked … 1 out, written as `--o-pl`). Render morphs corners of any keyed shape whose radius changes; the pop
+hook morphs the card from the touched thing's corners. A skin draws the plates from `--o-pl` (Kil: shadow
+offsets and the margin below a closed group).
+
+**Day bar** classes: `.o-dl-box` (the plate around strip and bar) · `.o-dl-bar` · `.o-dl-win` (the window;
+core writes its transform and width) · `.o-dl-day` (`.has` with `--o-c`, `.in` inside the window, `i` the dot).
+
+**Pops**: `.o-pop-rev` marks the overview and the past (reverse on the pop spring, fade in the last part).
+No pop has `.o-pop-close` any more.
+
 ## 9. Sound and haptics
 
 Core synthesises five material sounds with WebAudio (no files) and fires them

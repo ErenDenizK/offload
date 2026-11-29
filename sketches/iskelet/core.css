@@ -438,7 +438,8 @@
 .oli .o-pop-scroll.o-pop-a .o-pop-talk-body{display:block;padding:0}
 .oli .o-pop-scroll.o-pop-a .o-say{font-size:var(--o-fs-body);line-height:22px;font-weight:var(--o-fw-body);color:var(--o-fg-2);min-height:44px;text-wrap:pretty}
 .oli .o-pop-scroll.o-pop-a .o-say-ask{display:block;font-weight:var(--o-fw-strong);color:var(--o-fg)}
-.oli .o-pop-scroll.o-pop-a .o-menu{width:calc(100% + 60px);max-width:none;margin:12px 0 0 -44px}
+.oli .o-pop-scroll.o-pop-a .o-menu{width:calc(100% + 60px);max-width:none;margin:12px 0 0 -44px;border-radius:var(--o-r-menu)}
+/* the bubble keeps its own corners while its height unfolds (pass 9): the reveal never cuts a corner flat */
 .oli .o-pop-scroll.o-pop-a .o-menu-part{min-height:48px;padding:0 16px 0 44px;font-size:var(--o-fs-body);font-weight:var(--o-fw-strong)}
 .oli .o-pop-scroll.o-pop-a .o-menu-head{min-height:40px;padding:0 16px 0 44px;font-size:var(--o-fs-small)}
 .oli .o-pop-scroll.o-pop-a .o-menu-head::before{content:none}
