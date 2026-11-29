@@ -1,60 +1,47 @@
 # OffloadCore
 
-The pure-Swift core of Offload (step 3 of `docs/research/tech_ai_dictation.md`). Foundation only,
-no UI, no Apple-only frameworks: it builds and tests on Linux and later on iOS unchanged.
+The pure-Swift core of Offload. Foundation only, no UI and no Apple-only frameworks, so it builds and tests on Linux and on iOS unchanged.
 
 ## What is in
 
-- `Model.swift`: `Thing` (open / done / dropped; never "overdue"), `Work` with one counter
-  (hours or steps) and daily `Share`s, areas, fixed entries (`kind: fixed`, they pass).
-- `Op.swift`, `JSONValue.swift`: the closed operation set (`add`, `edit`, `close`, `close_part`,
-  `not_today`, `move`, `drop`, `restore`, `close_work`, `say`, `unclear`) and a strict, total
-  decoder: unknown fields, wrong types and bad values become a `DecodeError`, never a crash.
-  Schema for the model: `Schema/operations.schema.json` (flat, since structured outputs take no `oneOf`).
-- `Reducer.swift`: `(state, [op], now) → Outcome` with typed `OpError`s; bad ops are skipped,
-  the rest apply; every applied op returns an `Undo`; `settle` re-plans all works.
-- `TurkishDates.swift`: Turkish date and time words against an injected `Now`
-  (`Calendar.offload` = Europe/Istanbul, week from Monday); ambiguity returns candidates.
-  Also the 14-day table for the prompt.
-- `Planner.swift`: spreads a work over days to its deadline within capacity; keeps the old plan
-  where it fits, missing hours to the lightest day, extra hours off the farthest; deterministic.
-- `DaySummary.swift`: day line entries in clock order, free gaps, light/full weight.
-- `Views.swift`: derived groups, Bekleyenler, deadline strip, history, mark state, deadline facts.
+- `Model.swift`: things (open / done / dropped, never "overdue"), works with one counter and daily shares, fixed entries, and a versioned stored state with a migration hook (`migrate`, v1 → v1 is the identity; a newer version is refused, never guessed).
+- `Op.swift`, `JSONValue.swift`: the closed op set and a strict, total decoder. It uses its own JSON parser (Foundation's traps on some bad bytes on Linux), which refuses invalid UTF-8, nesting deeper than 32, input over 1 MB and duplicate keys. Every failure is a typed `DecodeError`. The schema is `Schema/operations.schema.json`.
+- `Reducer.swift`: `(state, [op], now) → Outcome`. It returns typed `OpError`s, an `Undo` for each applied op and `questions` about dates. Every change re-plans all works. A batch with an `utterance` id is applied only once, so a retried offline answer changes nothing.
+- `DateWords.swift` + `Dates.swift`: one date table per language (`tr`, `en` and `mixed`, Turkish with English words in one phrase), read by one generic `TableDateResolver` behind the `DateResolver` protocol. Words are folded to ASCII, so "carsamba" equals "çarşamba". Ambiguous phrases return candidates.
+- `Planner.swift`, `DaySummary.swift`, `Views.swift`: share spreading within capacity, the day line, the header's 22:00–04:00 window (`DayView.headerDay`), and derived groups, waiting, deadlines and history.
+
+## Date fields: words, a value, or both
+
+`add` and `move` take `when_said`, and `add` and `edit` take `deadline_said`, next to the absolute `day` / `time` / `deadline`.
+1. **Resolved by the table:** the code's result is used, even when the model sent a different date.
+2. **Ambiguous** ("haftaya salı" on a Saturday): a `DateQuestion` with the candidates. The field is left out, and the rest of the batch applies.
+3. **Words in no table** (including a repetition such as "her salı"): the model's value is used if it is plausible (today to one year ahead). Otherwise there is a question with no candidates for that field only.
+An op that means nothing without its date (a move, a fixed entry) is skipped and asked about, never guessed.
+**When words and value disagree, code wins.** The model copies dates well but does calendar arithmetic poorly (week starts, "haftaya", month ends, leap days). The table is deterministic and tested, and the model's value is the fallback for words the table does not know.
 
 ## Deliberately out
 
-UI, speech, network (the Claude call), persistence (SwiftData), notifications, sound and haptics.
+UI, speech, network, persistence (SwiftData), notifications, sound and haptics.
 
 ## Run
 
     export PATH=/opt/swift/usr/bin:$PATH
     swift build && swift test
 
-The capture tests read `docs/research/capture_test/*.jsonl` from the repo. The saved Haiku answers use
-the older op format, so `Tests/OffloadCoreTests/HaikuAdapter.swift` translates them (create→add,
-complete→close, move null→not_today, progress→close_part, ask→unclear; `place` goes into the note).
+The capture tests read `docs/research/capture_test/*.jsonl`; `HaikuAdapter.swift` translates the older answer format. The fuzz tests (`FuzzTests.swift`) use a seeded generator: up to 200 random ops on random states, checking every invariant and an exact undo after each step, plus random and mutated JSON.
 
 ## Open questions answered by assumption
 
-- ASSUMED: "haftaya salı" said on a Saturday returns both Dec 1 and Dec 8 (Eren's question, c04).
-- ASSUMED: a bare hour 1–6 is afternoon ("dörtte" = 16:00); 7–11 with no part of day returns both.
-- ASSUMED: a part of day already over today ("sabah" at 12:40) means tomorrow.
-- ASSUMED: the day for work runs 08:00–23:00, at most 6 work hours a day, timed entries without a
-  length take 60 min, gaps under 30 min are not named.
-- ASSUMED: hours move in half hours; quarter hours are rejected.
-- ASSUMED: any effort said for today ("bir saat baktım", "daha az yaptım") closes today's share and
-  adds to what was done; the rest is re-planned.
-- ASSUMED: "Geri aç" on a share keeps effort beyond the share logged; "Hepsi bitti" logs nothing extra.
-- ASSUMED: doing the whole amount closes the work by itself.
-- ASSUMED: "bugün değil" on a small thing moves it to tomorrow, keeping its time or part of day.
-- ASSUMED: a work with no deadline is not spread; a work never gets a day, only a deadline.
-- ASSUMED: steps have no hour capacity; one step a day, earliest days first.
-- ASSUMED: a thing with no area gets `myself`; capture group hints equal to an area name set the area.
-- ASSUMED: "waiting" is Bekleyenler (no day, deadline or measure), not "waiting on a person".
-- ASSUMED: appointments, classes and weekly routines are things with `kind: fixed`; skipping one
-  occurrence ("yarınki fizik iptal", c19) has no op yet, because routines in V1 are Eren's call.
-- ASSUMED: a full day is more than six things on you, or today's shares above the free hours.
-- ASSUMED: a group exists only while it has two or more open things.
-- ASSUMED: untouched past shares stay as a record; `settle` re-plans from today and the app says
-  the move in one line (the core does not word it).
-- ASSUMED: new ids are "n1", "n2", ... from a counter in the state, so runs are reproducible.
+- ASSUMED: "haftaya salı" or "next Tuesday" on a Saturday gives both Dec 1 and Dec 8, so the session asks (c04).
+- ASSUMED: a bare hour 1–6 is p.m. ("dörtte" = 16:00); 7–11 with no part of day or am/pm gives both. A two-digit "10:30" is 24-hour time.
+- ASSUMED: a part of day already over today means tomorrow. "tonight" is the evening; "midnight" and "gece yarısı" are 23:59.
+- ASSUMED: "next week" as a deadline is that Sunday; as a day it needs the model's value inside that week.
+- ASSUMED: the English abbreviations "sat" and "sun" are left out (in Turkish, "sat" means sell).
+- ASSUMED: work runs 08:00–23:00, at most 6 hours a day. A timed entry is 60 min unless said. Gaps under 30 min are not named.
+- ASSUMED: limits are 1,000 hours, 50 steps, 500 characters per text, dates within ten years, and a plan window of 120 days.
+- ASSUMED: shares move in half hours. Any effort said for today closes today's share. "Geri aç" keeps effort beyond the share. "Hepsi bitti" logs nothing extra. Doing the whole amount closes the work.
+- ASSUMED: "bugün değil" on a small thing moves it to tomorrow. A work with no deadline is not spread, and a work never gets a day.
+- ASSUMED: when a plan does not fit, nothing goes over a day's capacity. The rest is `Work.unplaced` (a plain amount, never a "behind" state). Time passing alone does not re-plan; the app settles on open.
+- ASSUMED: undoing an utterance also forgets its id, so the state is exactly as before. Utterance ids are kept without limit for now.
+- ASSUMED: steps have no hour capacity. A missing area becomes `myself`. "Waiting" means Bekleyenler. Fixed entries cover appointments, classes and weekly routines; skipping one occurrence (c19) has no op yet.
+- ASSUMED: a full day is more than six things, or shares above the free hours. A group needs two open things. Ids are "n1", "n2", ...

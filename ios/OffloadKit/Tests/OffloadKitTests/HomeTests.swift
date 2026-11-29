@@ -119,3 +119,10 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
     #expect(Home.header(s, now: now("2026-11-29", "00:30")).tomorrow)
     #expect(!Home.header(s, now: now("2026-11-29", "04:00")).tomorrow)
 }
+
+@Test func dateTablesForEveryDateLanguage() {
+    #expect(DateTables.table(for: DateLanguage.turkish).dayTable(saturday) == TurkishDateTable().dayTable(saturday))
+    #expect(DateTables.table(for: DateLanguage.english).nowLine(saturday) == "Saturday 28 November 2026, 12:40")
+    #expect(DateTables.table(for: DateLanguage.english).dayTable(saturday)[0] == "2026-11-28 Sat 28 Nov (today)")
+    #expect(DateTables.table(for: DateLanguage.mixed).dayTable(saturday)[1] == "2026-11-29 Paz/Sun 29 Kas/Nov (yarın/tomorrow)")
+}

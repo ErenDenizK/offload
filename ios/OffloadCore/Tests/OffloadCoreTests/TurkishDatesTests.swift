@@ -82,6 +82,8 @@ private let cases: [DateCase] = [
 @Test(arguments: cases)
 func resolvesTurkishDate(_ c: DateCase) {
     let r = TurkishDates.resolve(c.text, now: c.now)
+    // The mixed table (the reducer's default) reads every Turkish phrase the same way.
+    #expect(TableDateResolver(.mixed).resolve(c.text, now: c.now) == r)
     guard let expect = c.expect else {
         #expect(r == nil)
         return

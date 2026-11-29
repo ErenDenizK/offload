@@ -2943,7 +2943,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
          the card is home. */
     const lerpN = (a, b, t) => a + (b - a) * t, ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
     function srcLook(el) {
-      const r = relR(el), cs = getComputedStyle(el);
+      // where the source is going to be, not where its own motion happens to be (a row that is settling into its
+      // done form after Bitti is met in that form, QA3 E): running translations and sizes are read at their targets
+      const r = relR(el), cs = getComputedStyle(el), C = el._oc || {};
+      if (C.x) r.x -= C.x.x - C.x.t; if (C.y) r.y -= C.y.x - C.y.t; if (C.h) r.h = C.h.t; if (C.w) r.w = C.w.t;
       r.bg = cs.backgroundColor; r.bgi = cs.backgroundImage; r.sh = cs.boxShadow; return r;
     }
     function popDrive(open, src) {
@@ -2974,6 +2977,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       card.classList.add('is-flying');
       scrim.style.visibility = 'visible';
       d.target = open ? 1 : 0;
+      apply(d); // frame 0 is the source itself (or wherever an interrupted motion is)
       if (ctx.reduced) { d.p = d.target; d.v = 0; apply(d); return Promise.resolve(done(d)); }
       if (d.raf) return d.wait;
       d.wait = new Promise(res => { d.resolve = res; });

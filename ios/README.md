@@ -4,8 +4,8 @@ Three parts, from most to least verified:
 
 | Part | What it is | Verified how |
 |---|---|---|
-| `OffloadCore/` | Model, operations, validator, reducer with undo, Turkish dates, planner, day summary | `swift build` + `swift test` on Linux (41 tests) |
-| `OffloadKit/` | Claude client (`Interpreter`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (58 tests, 128 cases), zero warnings; it also checks the app's String Catalogs |
+| `OffloadCore/` | Model (versioned), operations, strict JSON parser, validator, reducer with undo and idempotent batches, tr/en/mixed dates, planner, day summary | `swift build` + `swift test` on Linux (81 tests, 424 cases incl. seeded fuzzing), zero warnings |
+| `OffloadKit/` | Claude client (`Interpreter`), the slice's `Session` state machine, offline queue, usage log, snapshot store, home/pop derivations, speech protocol + `TypedEngine` | `swift build` + `swift test` on Linux (61 tests, 131 cases), zero warnings; it also checks the app's String Catalogs |
 | `Offload/` | The SwiftUI app (iOS 26, dark only, Swift 6 strict concurrency) | **Not compiled here** (no Xcode on Linux). `Words.swift` and `AppModel.swift` were type-checked on Linux with stubs for the Apple-only parts; every Apple API used was looked up in Apple's documentation |
 
 Run the tests:
@@ -32,9 +32,11 @@ a bad request keep the words on the stage to say again, and set them aside (neve
 Language: Turkish is the development language, English the second. All UI strings are in
 `Offload/Offload/Localizable.xcstrings`, the usage descriptions in `InfoPlist.xcstrings`; dates, times,
 numbers, hours and money go through Foundation formatters with the current locale. The bot's line comes
-from the model in the app's language (`InterpreterConfig.language`). **Not yet done:** the date table the
-model copies from stays Turkish for every language (`DateTables.table(for:)`, behind the `DateTable`
-protocol); an English table is the next step if English speech is ever needed.
+from the model in the app's language (`InterpreterConfig.language`). The date table the model copies from is
+keyed by `DateLanguage` (`DateTables.table(for:)`: tr, en, mixed, from the core's tables); both app
+languages still send the Turkish table, since he speaks Turkish with English words. Date words the model
+sends as `when_said` / `deadline_said` are resolved by the core (mixed table by default). **Not yet done:**
+the Session does not yet ask `Outcome.questions` (ambiguous or unknown dates); those fields are left empty.
 
 Persistence is a single JSON file (`SnapshotStore`, atomic writes, complete file protection on iOS),
 not SwiftData: the core's types are already Codable and this way it is tested here (decision log §45).

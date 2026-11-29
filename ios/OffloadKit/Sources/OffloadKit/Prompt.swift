@@ -119,8 +119,8 @@ public enum Prompt {
     }
 }
 
-/// The date words the model copies from. Keyed by language so English can be added; today only the
-/// Turkish table exists and every language uses it (the transcript is Turkish speech).
+/// The date words the model copies from, keyed by language (`DateTables`): Turkish, English and mixed
+/// tables come from the core's `DateWords`.
 public protocol DateTable: Sendable {
     /// "Cumartesi 28 Kasım 2026, 12:40"
     func nowLine(_ now: Now) -> String
@@ -141,11 +141,35 @@ public struct TurkishDateTable: DateTable {
     public func dayTable(_ now: Now) -> [String] { TurkishDates.promptTable(now: now) }
 }
 
+/// The table for any date language the core reads (tr, en, mixed), from the core's own tables.
+public struct LanguageDateTable: DateTable {
+    public let language: DateLanguage
+    static let englishWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    static let englishMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+    public init(_ language: DateLanguage) { self.language = language }
+
+    public func nowLine(_ now: Now) -> String {
+        let en = "\(Self.englishWeekdays[now.day.weekday.index]) \(now.day.day) \(Self.englishMonths[now.day.month - 1]) \(now.day.year), \(now.time.hhmm)"
+        switch language {
+        case .turkish: return TurkishDateTable().nowLine(now)
+        case .english: return en
+        case .mixed: return TurkishDateTable().nowLine(now) + " / " + en
+        }
+    }
+
+    public func dayTable(_ now: Now) -> [String] { TableDateResolver(language).promptTable(now: now, days: 14) }
+}
+
 public enum DateTables {
-    /// NOT YET DONE: an English table. English falls back to the Turkish one.
+    /// The app's language picks the words of `say`, not the speech: he speaks Turkish (with English words)
+    /// in either app language, so both use the Turkish table the prompt was tuned with.
     public static func table(for language: AppLanguage) -> any DateTable {
         switch language {
         case .turkish, .english: return TurkishDateTable()
         }
     }
+
+    /// Keyed by the date language itself: tr, en, or mixed.
+    public static func table(for language: DateLanguage) -> any DateTable { LanguageDateTable(language) }
 }

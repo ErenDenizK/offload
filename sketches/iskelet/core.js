@@ -653,6 +653,17 @@
   /* the five main motions on the spring runtime (the default for any theme that defines no motion hook).
      Same contract as the legacy hooks above: real elements, root-px rects, a promise that never rejects. */
   const SDEF = Object.assign({}, DEF, {
+    // the stage comes forward and leaves on a spring from wherever it is (pass 10b, QA3 A): a reversing tap keeps
+    // the opacity it has, so the veil (blur and dim over the home) never cuts
+    sceneChange(from, to, L) {
+      const c = this, st = L.stage, target = to === 'stage' ? 1 : 0;
+      st.getAnimations().forEach(a => a.cancel());
+      if (c.reduced) { c.clear(st, ['o']); st.style.visibility = ''; return Promise.resolve({done: true}); }
+      // at rest the stage is where it was before the scene changed (fully off or fully on)
+      const cur = c.val(st, 'o') != null ? null : {o: 1 - target};
+      st.style.visibility = 'visible';
+      return c.to(st, {o: target}, 'scene', {from: cur}).then(r => { if (r.done) { c.clear(st, ['o']); st.style.visibility = ''; } return r; });
+    },
     // row → done/dropped form: the height travels from the old row's, the dot fills with weight; contact at the fill
     settle(el, from) {
       const c = this, to = c.rel(el), dot = el.querySelector('.o-mark-dot');
@@ -2416,7 +2427,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
          the card is home. */
     const lerpN = (a, b, t) => a + (b - a) * t, ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
     function srcLook(el) {
-      const r = relR(el), cs = getComputedStyle(el);
+      // where the source is going to be, not where its own motion happens to be (a row that is settling into its
+      // done form after Bitti is met in that form, QA3 E): running translations and sizes are read at their targets
+      const r = relR(el), cs = getComputedStyle(el), C = el._oc || {};
+      if (C.x) r.x -= C.x.x - C.x.t; if (C.y) r.y -= C.y.x - C.y.t; if (C.h) r.h = C.h.t; if (C.w) r.w = C.w.t;
       r.bg = cs.backgroundColor; r.bgi = cs.backgroundImage; r.sh = cs.boxShadow; return r;
     }
     function popDrive(open, src) {
@@ -2447,6 +2461,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       card.classList.add('is-flying');
       scrim.style.visibility = 'visible';
       d.target = open ? 1 : 0;
+      apply(d); // frame 0 is the source itself (or wherever an interrupted motion is)
       if (ctx.reduced) { d.p = d.target; d.v = 0; apply(d); return Promise.resolve(done(d)); }
       if (d.raf) return d.wait;
       d.wait = new Promise(res => { d.resolve = res; });
