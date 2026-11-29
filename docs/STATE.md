@@ -36,14 +36,17 @@ Object studies are DONE and published: groups + work with shares
 with W8's line) and deadlines
 (https://claude.ai/artifact/Wp2cq3Lv8UvHMCZvBzosEv; maker's picks Oluk,
 Takvim, Mercek). No agent is running.
-Dictation 15 is archived (ledger D15, DL §34). Published and waiting for
-Eren's review: material round 2
+READ `docs/eren/POOL.md` FIRST for what Eren wants now (22 topics,
+merged through dictation 16; its last section lists ten questions and
+the stale ledger rows). Dictation 16 is archived (ledger D16, DL §35).
+Running: deadlines round 2 (`sketches/objects/deadlines2/`, maker
+a6064d68ef31c12fe) and group + work round 2
+(`sketches/objects/work_group2/`, maker a3f25452d58e9add9). New study
+page format: question on top; "Neye bak / Mantık / Ne zaman" on each
+card. Eren still owes reviews of material round 2
 (https://claude.ai/artifact/LZ5cp3c5uH3rYcbBLt1byK) and the light study
-(https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a; pick F "Dip ışığı",
-light = 1/det of the refraction Jacobian, below focal depth so no line
-can form). He also owes reviews of the two object studies. No agent is
-running. Makers with context: core a3be4f89ea2608ab7, material
-a10aac2fe6e6484ba, light a7bba3d499f95822a.
+(https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a). The artifact
+webhook limit (10) is reached: new artifacts are not watched.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
 has not understood them yet; explain with a picture).
