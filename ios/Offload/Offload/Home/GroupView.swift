@@ -31,7 +31,12 @@ struct GroupView: View {
         .modifier(AnimatedHeight(height: S.groupTitle.size[1].pt + (open ? GroupPieces.height(group.items) + S.groupInner.padding[0] + S.groupInner.padding[2] : 0),
                                  key: "[data-k=\"stack:\(group.id)\"]"))
         .background(Plate(surface: open ? S.groupOpen : S.group))
+        // A closed stack keeps the depth of its deepest back plate below it (the plates read as a stack); open, the
+        // plates slide under and the room goes.
+        .padding(.bottom, open ? 0 : GroupView.plateDepth)
     }
+
+    static var plateDepth: CGFloat { Tokens.Surfaces.group.shadows.filter { !$0.inset }.map { $0.y }.max() ?? 0 }
 
     @ViewBuilder private var title: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Group.self, T = Tokens.Text.self

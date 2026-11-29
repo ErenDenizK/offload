@@ -286,3 +286,16 @@ Open items:
 - `TextRole.uiFont`: weight changes inside a text use another role's font.
 - To ask the lead: `Surfaces.work` / `workOpen` heights vs goldens; the closed group's plate gap below
   (~18 pt in the golden vs 8 natively); `GroupPieces.spreadScale` 0.94 and `menuPartDelay` 20 + 26 i as tokens.
+
+## State for the next context (step 8 start)
+- Done since step 7: closed groups keep the deepest back plate's depth below (`GroupView.plateDepth`, from
+  Surfaces.group shadows); work opens with the label row's space at once and the rest on `stack` (the recording's
+  first-frame step of 17.9 pt = labels 13.8 + gap 4): open 6.4 % / settle 26 = 26 frames, close 9.9 %.
+- Step 8 plan: Feedback/Haptics.swift (Tokens.Haptic → CHHapticEngine transients, selection generator),
+  Feedback/Sounds.swift (bundled design/reference/assets/sound_*.wav, AVAudioPlayer, ≥ 250 ms apart, never while the
+  mic listens, −6 dB 23–05), wired to Bitti (tick), Bırak (drop), whole work (whole), bot tap (listen), end of
+  placing (held). Stage: a pure `StageLook` view (phase, earlier lines, current words with caught ranges, bot line,
+  heard rows, ask + menu, controls) over the blurred (9.6, saturate .9) and veiled home on the `scene` spring; the
+  highlight ground as emitted (apricot for every area, lead ruling); Gallery stage.* states with TEMP texts from
+  the goldens until fixtures carry stage samples. Then step 9: measure (pop with blur, strip fling, light at
+  rest, memory, the two home copies), fix the worst, numbers here. Then the report with signing clicks.

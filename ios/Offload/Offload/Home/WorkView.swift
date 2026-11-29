@@ -10,6 +10,8 @@ struct WorkView: View {
     var onShare: () -> Void = {}
     /// The content's natural height; the frame follows it on `stack` frame by frame (rows below follow).
     @State private var natural: CGFloat?
+    /// Whether the last measurement was of the open form (the instant part belongs to the measurement, not the tap).
+    @State private var measuredOpen = false
 
     var body: some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
@@ -24,9 +26,11 @@ struct WorkView: View {
                 .padding(.top, open ? Tokens.Gap.Work.openBackToShare : Tokens.Gap.Work.backToShare)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { natural = $0 }
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { natural = $0; measuredOpen = open }
         .frame(maxHeight: .infinity, alignment: .top)
-        .modifier(AnimatedHeight(height: natural ?? S.work.size[1].pt, key: "[data-k=\"pin:\(work.id)\"]"))
+        // The label row's space comes and goes at once (the recording's first-frame step); the rest springs.
+        .modifier(AnimatedHeight(height: (natural ?? S.work.size[1].pt) - (measuredOpen ? WorkView.labelRow : 0),
+                                 key: "[data-k=\"pin:\(work.id)\"]", instant: measuredOpen ? WorkView.labelRow : 0))
         .animation(Tokens.Motion.animation(Tokens.Motion.stack), value: natural)
     }
 
@@ -46,6 +50,8 @@ struct WorkView: View {
             .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
             .background(Plate(surface: back, area: a))
     }
+
+    static var labelRow: CGFloat { Tokens.Surfaces.workOpenLabels.size[1].pt + Tokens.Surfaces.workOpenLabels.gap }
 
     /// Open (design_spec §5.7): full width, r 20 20 8 8, columns 6 + 16 × share-of-largest tall, labels under them.
     private func openBack(_ a: RGBA) -> some View {
