@@ -155,7 +155,7 @@ svg{display:block;overflow:visible}
 .des .front{position:relative;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 
 /* 12 · Şafak */
-.sky.saf{background:radial-gradient(70% 55% at 50% 118%,rgba(231,188,139,.10),rgba(0,0,0,0) 70%)}
+.sky.saf{background:radial-gradient(75% 38% at 50% 66%,rgba(231,188,139,.08),rgba(231,188,139,0) 100%)}
 .saf .hl2{position:absolute;left:16px;right:16px;top:150px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14),rgba(255,255,255,0))}
 .saf .lt{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
 .saf .lb{position:absolute;white-space:nowrap;transform:translateX(-50%)}
@@ -190,6 +190,7 @@ svg{display:block;overflow:visible}
     <li>Yol biçimleri (Taşlar, Nehir, Yay) güzel ama etiketler biçimle kavga ediyor: dört-beş teslimde sığıyor, sekizde üst üste biniyor. Uygulamada seçilmez.</li>
     <li>Cümle beş teslimde bile uzun bir paragraf; sekizde okunmaz. Tek başına değil, başka bir nesnenin yanında bir sesi olabilir.</li>
     <li>Şafak, teslimleri arka planın ışığına koyuyor; çok güzel bir his ama "üst üçte bir yazısız kalır" kuralını çiğniyor ve ışık bir uyarı lambası gibi okunabilir.</li>
+    <li>Yaklaşan sekiz teslimde bir yığın oluyor: ufukta kartlar üst üste biniyor. Derinlik güzel ama yük artınca okunmuyor. Mercek'te telefon genişliği farkı sınırlıyor: en yakın ile en uzak arasında sadece iki kat var, adlar kısalmak zorunda.</li>
     <li>Deste en derin olan ama sadece öndekini söylüyor; arkadakiler bir şerit. "Bir bakışta hepsi" ihtiyacını karşılamıyor.</li>
   </ul>
   <h2>Benim fikirlerim</h2>
@@ -432,15 +433,15 @@ svg{display:block;overflow:visible}
 
   /* 10 · Mercek: nearness as size */
   V.push({id: 'mercek', name: 'Mercek', pick: 1, best: 1,
-    idea: 'Teslimler yan yana plakalar; genişlikleri yakınlık. Bu gecenin plakası yerin yarısını alıyor, uzak olanlar daralıp sadece gününü söylüyor.',
+    idea: 'Teslimler yan yana plakalar; genişlikleri yakınlık. Bu gecenin plakası en geniş ve iki satıra yayılıyor; üç günden uzak olanlar dar bir plakaya iniyor, sekizde fazlası tek bir "+4" olur.',
     plus: 'Yakınlık hiç okumadan geçiyor ve tek bir satır kadar yer tutuyor.',
-    minus: 'Uzak olanların adı kesiliyor; Cuma\'nın ne olduğunu görmek için bakmak gerek.',
+    minus: 'Telefon genişliği farkı sınırlıyor: en yakın ile en uzak arasında sadece iki kat var, adlar kısalmak zorunda, saat kayboluyor.',
     html: D => {
       const S = D.length > 5 ? D.slice(0, 4) : D, more = D.length - S.length;
       // width is nearness: the nearest takes the most, things past three days shrink to a narrow plate
-      const wd = x => x.d === S[0].d ? 'flex:0 0 116px' : x.d <= 3 ? `flex:${near(x).toFixed(2)} 1 0;padding:9px 8px` : `flex:0 0 ${Math.round(44 + 10 * near(x))}px;padding:9px 7px`;
+      const wd = x => S.length === 1 ? 'flex:1 1 0' : x.d === S[0].d ? 'flex:0 0 104px' : x.d <= 3 ? `flex:${(near(x) * 2).toFixed(2)} 1 0;padding:9px 8px` : `flex:0 0 50px;padding:9px 6px`;
       const c = S.map(x => `<div class="c raised" style="${wd(x)};${x.d === 0 ? 'box-shadow:inset 0 0 0 1.5px var(--warm-b),0 6px 14px rgba(0,0,0,.28)' : ''}">
-          <div class="n">${x.k}</div><div class="t ${x.d === 0 ? 'w' : 'q3'}">${x.d === S[0].d ? when(x) : whenS(x)}</div></div>`).join('') + (more ? `<div class="c sunk" style="flex:0 0 46px;padding:9px 7px"><div class="q3">+${more}</div><div class="q3">sonra</div></div>` : '');
+          <div class="n"${x.d === S[0].d ? ' style="white-space:normal"' : ''}>${x.k}</div><div class="t ${x.d === 0 ? 'w' : 'q3'}">${whenS(x)}</div></div>`).join('') + (more ? `<div class="c sunk" style="flex:0 0 50px;padding:9px 6px"><div class="q3">+${more}</div><div class="q3">sonra</div></div>` : '');
       return `<div class="mer">${c}</div>`;
     }});
 

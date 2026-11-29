@@ -31,9 +31,11 @@ Done and published: core pass 4 (İskelet v6), form study
 (https://claude.ai/artifact/2YzMQBKFfVQ3eYCtNqanWs), material study
 (https://claude.ai/artifact/BkWRCpj6swvb24h6v3F3wm). Budget rules:
 work_system.md "Budget review 11-29".
-Running: two object studies in `sketches/objects/` (deadlines; work with
-shares + group container). When they return: read the file, review the
-sheet, publish with ONE question, commit, tell Eren in Turkish.
+Object studies are DONE and published: groups + work with shares
+(https://claude.ai/artifact/C8zP5Z233JLo9CiuxJQZnU; lead's pick G3+G4, W3
+with W8's line) and deadlines
+(https://claude.ai/artifact/XS4JgEgW8xJS5VsjuiaWXg; maker's picks Oluk,
+Takvim, Mercek). No agent is running.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
 has not understood them yet; explain with a picture).
