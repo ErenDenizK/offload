@@ -1,7 +1,7 @@
 # Ledger of what Eren said
 
 Date: 2026-11-28; refreshed 2026-11-29 (bookkeeping pass, through dictation 21). Items: 502 rows in the full ledger (kickoff, M1–M12, D1–D21, T12; D7, D8, D9 itemized 11-29).
-Counts (11-29): Decided 248, In progress 90, Built 56, Rejected 24, Superseded 19, Answered 18, Open 15, Noted 12, Answered in chat only 9, Planned 6, Deferred 3, LOST 2 (D1-09, D1-37). "Superseded" is new: a later word of his replaced the row; the trace names the replacement. "Built ... His check pending" means a report proves it and he has not looked yet. The sections below (1 to 3) are older than this pass: read them with the rows, which are current.
+Counts (11-29): Decided 248, In progress 90, Built 56, Rejected 24, Superseded 19, Answered 18, Open 15, Noted 12, Answered in chat only 9, Planned 6, Deferred 3, LOST 0 (D1-09, D1-37 recovered 11-29). "Superseded" is new: a later word of his replaced the row; the trace names the replacement. "Built ... His check pending" means a report proves it and he has not looked yet. The sections below (1 to 3) are older than this pass: read them with the rows, which are current.
 Update 11-29: M1-04, M3-08, M3-16 and D5-07 were recovered by DL §27 (rows now Decided or Open); D4-03, D5-01..04, D6-15 in the at-risk table below are answered by D13-22, D13-03 and DL §28.
 
 Sources not itemized: the planning briefs. Trace abbreviations: DL = docs/decision_log.md (§ = section number), PL = docs/product_logic.md (P = principle, sc. = scenario number), SWM = docs/spread_work_model.md, WS = docs/work_system.md, SPEC = sketches/iskelet/SPEC.md, DIRECTIONS BRIEF = sketches/directions/BRIEF.md, CONTRACT = sketches/workbench/CONTRACT.md, DAY_SHAPE = docs/research/day_shape/proposal.md, PAST = docs/research/past/proposal.md.
@@ -285,7 +285,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | D1-06 | Prefers the full, dense home of GA1, one flow | Decided | DL §20; SPEC › Home |
 | D1-07 | GA3: horizontal lines mean nothing, colorless, not a sensible calendar | Rejected | DL §20; board GA3 note |
 | D1-08 | GA4: did not understand the logic, but it looks clean | Decided | DL §21 (cleanliness of the opened thing valued) |
-| D1-09 | GA5: cannot say he understood it | LOST | No record that GA5 was unclear or explained |
+| D1-09 | GA5: cannot say he understood it | Superseded | Recorded here 11-29. The whiteboard is no longer a review surface (hub page replaces it, work_system "Review load"); frame GA5 is not reused |
 | D1-10 | GB1 and GB3 look sweet | Decided | board GB1, GB3 notes; DAY_SHAPE (rail opens from the line) |
 | D1-11 | "Saat olmayanların tepsi": tray for no-time items is bad | Rejected | DL §20, §22; SPEC "no trays" |
 | D1-12 | Timeline as a page: disliked; against the app's purpose | Rejected | DL §20 |
@@ -313,7 +313,7 @@ Questions already put to him and unanswered, or decisions that are his.
 | D1-34 | Choice menu is one bubble split in parts: outer corners round, inner joins flat or barely rounded (his own sketch) | Built | DL §20; SPEC › Choice menu; DIRECTIONS scene `soru` |
 | D1-35 | Asks the lead to explain what he may have misread; update the board if he adds more | Answered in chat only | No repo trace |
 | D1-36 | Single grey design system now hurts: hierarchy hard to see; is it the theme or our structure? | Answered | DL §20 "start the visual language now. The single grey look hides hierarchy" |
-| D1-37 | Maybe it feels heavy because he looks at 50 images at once | LOST | No trace (only M9 "too big" was recorded, DL §19) |
+| D1-37 | Maybe it feels heavy because he looks at 50 images at once | Noted | Recorded 11-29 in docs/presentation_system.md and work_system "Review load": few items per screen, tiers, one hub |
 | D1-38 | Visual language is the whole atmosphere, not a palette: feeling, texture (fog, sand, water), light, shaders, type sizes, alignment, every component (follow-up) | Decided | DL §21 Rule; same text as M12-03 |
 | D1-39 | Solve shared problems first so agents do not repeat the same fix (follow-up) | Decided | DL §21 Rule; same text as M12-04 |
 
