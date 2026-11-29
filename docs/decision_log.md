@@ -796,3 +796,6 @@ Eren liked the pop study and chose A ("Bot söyler: bir cümle, sonra seçenekle
 ## §46 — Port order: the home's feeling first (2026-11-29)
 On the phone the home screen's feeling comes first (header, day sentence, strip with day bar, rows, the light and surface, springs), before deeper AI work. The slice's plumbing stays as is.
 Open design point on the AI side, to settle with real API calls, not by argument: when the code's date table and the model's own absolute date disagree, today the said words win; the alternative is "agree → apply, disagree → one short question". Measure on real utterances first.
+
+## §47 — The bot as an assistant: directions (2026-11-29, open)
+Asked in message 38. Four directions laid out for Eren: A command taker (today's slice: one call, closed ops, one line); B conversational assistant that uses the core's operations as tools, asks, proposes, and applies after a yes; C proactive companion (speaks first: only when the app is opened, never by nagging notifications); D voice-to-voice. Lead's recommendation: B as the core, with a quiet C on opening the app, A kept as the fast path for plain captures (small model), a stronger model only for questions and planning; D later. The safety layer (validator, planner, undo) is unchanged and becomes the assistant's tool set. Not decided; waits for his choice.

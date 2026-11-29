@@ -942,3 +942,11 @@ Verbatim: "önce ana ekran hissini halledelim, teknik tarafı öyle ya da böyle
 |---|---|---|---|
 | T37-01 | First get the home screen's feeling right on the phone; the feeling of two days' work carrying over matters most; the technical side will get solved either way | Decided | DL §46; PLAN part B order |
 | T37-02 | The deciding-by-code part frightens him; explain the system; are these extra instructions for Haiku; evaluate the AI system | Answered | chat 11-29; open design point: who wins when phrase table and model disagree (DL §46) |
+
+## T38 — typed message 38 (2026-11-29)
+Verbatim: "bence biraz daha iletişime geçen dinamik bir bot olmalı, eski siri gibi değil gerçekten asistan bir bot istemez miyiz, gidilebilecek farklı yönleri değerlendirir misin, uygulama kullanıcı ve teknik ekseninde"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T38-01 | The bot should communicate more and be dynamic: a real assistant, not like old Siri | Open | DL §47 (direction proposed, his choice pending) |
+| T38-02 | Evaluate the possible directions on the app, user and technical axes | Answered | chat 11-29; DL §47 |

@@ -31,6 +31,25 @@ public struct Session: Sendable {
         case held(words: String, reason: InterpretFailure)
         /// Could not be placed as said; the words stay on the stage to say again or edit.
         case notPlaced(words: String, reason: InterpretFailure)
+        /// One date the code could not settle, asked after the rest of the utterance was placed.
+        /// The candidates are choices (`.pickDate`); he may also say or type an answer (`.startListening`
+        /// then `.finish`), which goes through the same date resolver; `.dismiss` leaves the field empty.
+        case dateQuestion(words: String, ask: DateAsk)
+    }
+
+    /// A date field to ask about: its words, the readings to choose from (empty when the words were
+    /// not understood: "when?"), and what the answer changes.
+    public struct DateAsk: Hashable, Sendable {
+        public enum Target: Hashable, Sendable {
+            /// A thing that is placed (or a move or edit that waits): the answer sets its day or deadline.
+            case thing(ThingID)
+            /// A fixed entry that cannot exist without its time: the answer adds it.
+            case add(NewThing)
+        }
+        public var field: DateField
+        public var phrase: String
+        public var candidates: [Moment]
+        public var target: Target
     }
 
     public struct Placing: Hashable, Sendable {
@@ -65,6 +84,8 @@ public struct Session: Sendable {
         case choose(ThingID, Action)
         /// A choice under an "unclear" question.
         case answer(String)
+        /// A candidate chosen under a date question.
+        case pickDate(Moment)
         case dismiss
         case eraseAll
     }
@@ -89,7 +110,16 @@ public struct Session: Sendable {
     /// The bot's one line.
     public private(set) var line: BotLine?
     public private(set) var inFlight: Call?
-    private var lastUndo: Outcome?
+    /// Everything one utterance changed (its batch and the answers to its date questions), undone together.
+    private var lastUndo: [Outcome]?
+    /// Date questions still to ask, the current one first, with the words they came from.
+    private var asks: [(words: String, ask: DateAsk)] = []
+    /// The placing tour of an utterance whose date questions come first.
+    private var placingAfterAsks: Placing?
+    /// Listening was started to answer the current date question.
+    private var answering = false
+    /// Reads spoken answers to date questions (Turkish with English words).
+    public var dates: any DateResolver = TableDateResolver(.mixed)
     /// The held transcript the stage is waiting for.
     private var stageHeldID: Int?
     private var token = 0
@@ -119,6 +149,7 @@ public struct Session: Sendable {
             switch phase {
             case .listening, .thinking: return []
             default:
+                if case .dateQuestion = phase { answering = true }
                 phase = .listening(words: "")
                 return voice ? [.startSpeech] : []
             }
@@ -133,12 +164,25 @@ public struct Session: Sendable {
             case .listening, .notPlaced, .unclear: break
             default: return []
             }
+            if answering {
+                answering = false
+                return [.stopSpeech] + answerDate(text, now: now)
+            }
             return [.stopSpeech] + submit(text, at: date)
+
+        case .pickDate(let m):
+            guard case .dateQuestion = phase else { return [] }
+            return settleAsk(with: m, now: now)
 
         case .cancel:
             switch phase {
             case .listening:
                 phase = .idle
+                if answering {
+                    // Back to the question he was answering.
+                    answering = false
+                    return [.stopSpeech] + nextAsk()
+                }
                 return [.stopSpeech]
             case .thinking:
                 // The words are already held; the answer will still be placed, quietly.
@@ -154,13 +198,16 @@ public struct Session: Sendable {
             return receive(call, result, now: now, at: date)
 
         case .settled(let t):
-            if case .placing(let p) = phase, p.token == t { phase = .idle }
+            if case .placing(let p) = phase, p.token == t { phase = .idle; return nextAsk() }
             return []
 
         case .undo:
-            guard let last = lastUndo else { return [] }
-            state = Reducer.undo(last, in: state)
+            guard let outcomes = lastUndo else { return [] }
+            state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
+            asks = []
+            placingAfterAsks = nil
+            answering = false
             line = .undone
             if case .placing = phase { phase = .idle }
             return [.persist]
@@ -170,7 +217,7 @@ public struct Session: Sendable {
             let out = Reducer.reduce(state, [Op(action)], now: now)
             guard !out.applied.isEmpty else { return [] }
             state = out.state
-            lastUndo = out
+            lastUndo = [out]
             line = .placed(PlacedSummary(out.applied))
             return [.persist]
 
@@ -181,10 +228,15 @@ public struct Session: Sendable {
 
         case .dismiss:
             switch phase {
-            case .held, .notPlaced, .unclear: phase = .idle
-            default: break
+            case .held, .notPlaced, .unclear:
+                phase = .idle
+                return nextAsk()
+            case .dateQuestion:
+                // The field stays empty; the thing is already held without it.
+                asks.removeFirst()
+                return nextAsk()
+            default: return []
             }
-            return []
 
         case .eraseAll:
             self = Session()
@@ -217,6 +269,88 @@ public struct Session: Sendable {
         return [.interpret(call)]
     }
 
+    // MARK: - Date questions
+
+    /// One ask per date question of a batch, pointing at what its answer changes.
+    static func asks(for out: Outcome, ops: [Op]) -> [DateAsk] {
+        out.questions.compactMap { q in
+            guard q.op < ops.count else { return nil }
+            let target: DateAsk.Target
+            if let j = out.appliedAt.firstIndex(of: q.op) {
+                // Applied without the field: an added thing, or an edit's target.
+                guard let id = out.undos[j].added.first ?? out.applied[j].action.target else { return nil }
+                target = .thing(id)
+            } else {
+                // Skipped because it means nothing without the date: a move, or a fixed entry.
+                switch ops[q.op].action {
+                case .move(let id, _): target = .thing(id)
+                case .add(let n): target = .add(n)
+                default: return nil
+                }
+            }
+            return DateAsk(field: q.field, phrase: q.phrase, candidates: q.candidates, target: target)
+        }
+    }
+
+    /// Shows the next date question, or the placing tour that waited for them, or idle.
+    private mutating func nextAsk() -> [Effect] {
+        if let next = asks.first {
+            phase = .dateQuestion(words: next.words, ask: next.ask)
+            return []
+        }
+        if let p = placingAfterAsks {
+            placingAfterAsks = nil
+            phase = .placing(p)
+            return [.settle(token: p.token, after: Self.placingSeconds)]
+        }
+        if case .dateQuestion = phase { phase = .idle }
+        return []
+    }
+
+    /// A spoken or typed answer, read by the same date resolver as the model's words.
+    private mutating func answerDate(_ text: String, now: Now) -> [Effect] {
+        guard var current = asks.first else { phase = .idle; return [] }
+        let back = { (s: inout Session, ask: DateAsk) in s.phase = .dateQuestion(words: current.words, ask: ask) }
+        guard let reading = dates.resolve(text, now: now), !reading.isRepeating else { back(&self, current.ask); return [] }
+        if reading.isUndated {
+            asks.removeFirst()
+            return nextAsk()
+        }
+        if reading.candidates.count == 1 { return settleAsk(with: reading.candidates[0], now: now) }
+        // Still more than one reading: keep those that were already offered, if that settles it.
+        let offered = reading.candidates.filter { c in current.ask.candidates.contains { $0.day == c.day } }
+        if offered.count == 1 { return settleAsk(with: offered[0], now: now) }
+        current.ask.candidates = reading.candidates
+        asks[0] = current
+        back(&self, current.ask)
+        return []
+    }
+
+    private mutating func settleAsk(with m: Moment, now: Now) -> [Effect] {
+        guard let current = asks.first else { return [] }
+        let when: When = m.time.map { .time(m.day, $0) } ?? .day(m.day, part: m.part)
+        let action: Action
+        switch (current.ask.field, current.ask.target) {
+        case (.deadline, .thing(let id)): action = .edit(id, ThingPatch(deadline: .set(Deadline(day: m.day, time: m.time))))
+        case (.deadline, .add(var n)): n.deadline = Deadline(day: m.day, time: m.time); action = .add(n)
+        case (.when, .thing(let id)): action = .move(id, when)
+        case (.when, .add(var n)): n.when = when; action = .add(n)
+        }
+        let out = Reducer.reduce(state, [Op(action)], now: now)
+        guard !out.applied.isEmpty else {
+            // Not usable for this thing (a fixed entry needs a clock time): ask again.
+            phase = .dateQuestion(words: current.words, ask: current.ask)
+            return []
+        }
+        state = out.state
+        lastUndo = (lastUndo ?? []) + [out]
+        if case .add = current.ask.target, let id = out.undos.first?.added.first {
+            placingAfterAsks?.added.append(id)
+        }
+        asks.removeFirst()
+        return [.persist] + nextAsk()
+    }
+
     private mutating func receive(_ call: Call, _ result: InterpretResult, now: Now, at date: Date) -> [Effect] {
         if let u = result.usage { usage.record(u, at: date) }
         let onStage = call.heldID == stageHeldID
@@ -226,7 +360,14 @@ public struct Session: Sendable {
             // Applied against the state as it is now, not as it was when the call left.
             // The held id makes the batch idempotent: a retried answer is never applied twice.
             let out = Reducer.reduce(state, understanding.ops, now: now, source: call.transcript, utterance: "held-\(call.heldID)")
-            if out.applied.isEmpty, case .unclear(let q, let choices)? = out.unclear {
+            if out.replayed {
+                // Already placed before (an offline retry): nothing changes, the words leave the queue.
+                queue.remove(call.heldID)
+                if onStage { phase = .idle; stageHeldID = nil }
+                return [.persist] + startNextCall()
+            }
+            let newAsks = Self.asks(for: out, ops: understanding.ops).map { (words: call.transcript, ask: $0) }
+            if out.applied.isEmpty, newAsks.isEmpty, case .unclear(let q, let choices)? = out.unclear {
                 if onStage {
                     queue.remove(call.heldID)
                     phase = .unclear(words: call.transcript, question: q, choices: choices)
@@ -238,15 +379,24 @@ public struct Session: Sendable {
             } else {
                 queue.remove(call.heldID)
                 state = out.state
-                if !out.applied.isEmpty { lastUndo = out }
+                if !out.applied.isEmpty || !newAsks.isEmpty { lastUndo = [out] }
                 line = out.say.map(BotLine.said) ?? .placed(PlacedSummary(out.applied))
+                asks += newAsks
                 if onStage {
                     let before = Set(call.state.things.map(\.id))
                     let added = out.state.things.map(\.id).filter { !before.contains($0) }
                     let changed = out.applied.compactMap(\.action.target)
-                    phase = .placing(Placing(token: call.token, added: added, changed: changed))
+                    let placing = Placing(token: call.token, added: added, changed: changed)
                     stageHeldID = nil
-                    effects.append(.settle(token: call.token, after: Self.placingSeconds))
+                    if newAsks.isEmpty {
+                        phase = .placing(placing)
+                        effects.append(.settle(token: call.token, after: Self.placingSeconds))
+                    } else {
+                        placingAfterAsks = placing
+                        effects += nextAsk()
+                    }
+                } else if phase == .idle {
+                    effects += nextAsk()
                 }
             }
             effects.append(.persist)

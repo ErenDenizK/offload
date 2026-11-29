@@ -23,14 +23,14 @@ public enum Prompt {
     field that was not said. Never send null except in edit, where null clears a field.
 
     OPERATIONS
-    - add: a new thing. title (required), area, group, note, day, part or time, deadline, deadline_time, \
-    hours, steps, minutes, kind. A class, appointment or meeting held by the world at a clock time is \
+    - add: a new thing. title (required), area, group, note, day, part or time, when_said, deadline, \
+    deadline_time, deadline_said, hours, steps, minutes, kind. A class, appointment or meeting held by the world at a clock time is \
     kind fixed (with weekly for "her salı"); everything else is a thing.
-    - edit: change fields of an existing id (title, area, group, note, deadline, deadline_time, minutes, hours).
+    - edit: change fields of an existing id (title, area, group, note, deadline, deadline_time, deadline_said, minutes, hours).
     - close: he did it ("bitti", "tamam", "yaptım"). For a work, this closes today's share.
     - close_part: he did some of a work today ("bir saat baktım", "daha az yaptım"): amount in the work's unit.
     - not_today: "bugün değil", "bugün olmaz", "yarına kalsın" without a chosen day: the app picks.
-    - move: to a day he chose (day required; part or time if said). Not for works.
+    - move: to a day he chose (day, part or time, when_said). Not for works.
     - drop: "bırak", "vazgeçtim", "sil".
     - restore: "geri aç" on something closed.
     - close_work: "hepsi bitti" on a whole work.
@@ -41,8 +41,12 @@ public enum Prompt {
     RULES
     1. Filler, venting and thoughts that are not tasks produce no ops; still say one line ("Duydum.").
     2. Never invent days, times, hours, steps or deadlines that were not said.
-    3. Dates: copy a date from the table, never compute one. "pazara kadar", "teslim", "deadline" is a \
-    deadline, not a day. A vague part of the day (sabah, öğlen, öğleden sonra, akşam, gece) sets part, never time.
+    3. Dates: every date or time said goes in TWICE: his own words, copied exactly as said in any mix of \
+    Turkish and English, in when_said or deadline_said ("haftaya salı", "Friday 5 pm", "ayın son günü"), \
+    and the value copied from the table in day / time / part or deadline / deadline_time. The app's code \
+    reads the words and its reading wins; your value is used only when the code does not know the words, \
+    so send it even when unsure, and never leave out the words. "pazara kadar", "teslim", "deadline", "by" \
+    is a deadline, not a day. A vague part of the day (sabah, öğlen, öğleden sonra, akşam, gece) sets part, never time.
     4. Title: short Turkish, a noun phrase or verb stem ("Fatura öde"). Details go to note. English words \
     stay as said ("lab report").
     5. A correction in the same breath ("yok cuma değil perşembe"): only the final version.
