@@ -47,8 +47,8 @@ public enum JSONValue: Hashable, Sendable, Codable {
 
     /// Strict JSON (RFC 8259) read by our own parser. Foundation's decoder is not used on untrusted
     /// input: on Linux it traps (a `try!` inside it) on some malformed strings.
-    public static func read(_ data: Data) -> Result<JSONValue, Problem> {
-        guard data.count <= maxBytes else { return .failure(.tooLarge) }
+    public static func read(_ data: Data, maxBytes limit: Int = maxBytes) -> Result<JSONValue, Problem> {
+        guard data.count <= limit else { return .failure(.tooLarge) }
         let bytes = [UInt8](data)
         guard String(decoding: bytes, as: UTF8.self).utf8.elementsEqual(bytes) else { return .failure(.invalidUTF8) }
         var p = JSONParser(b: bytes)

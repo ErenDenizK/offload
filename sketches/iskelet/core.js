@@ -2515,6 +2515,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       hushFloat();
       S.scene = 'pop'; S.popKey = key; S.popEntry = e;
       R.dataset.pop = 'thing';
+      S.popHead = head;
       pop.innerHTML = popHTML(e, head); pop.hidden = false; pop.scrollTop = 0;
       const card = pop.querySelector('.o-pop-card'), from = relR(src);
       placePop(e, from);
@@ -2655,7 +2656,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     // after a choice the head is the row as it now is, and the band shows the new split (pass 8)
     function refreshKind(e) {
-      const h = pop.querySelector('.o-pop-scroll.o-pop-a .o-pop-head'); if (h) h.outerHTML = headHTML(e);
+      const h = pop.querySelector('.o-pop-scroll.o-pop-a .o-pop-head'); if (h) h.outerHTML = headHTML(S.popHead && S.popHead.t === e.t && S.popHead.as === 'due' && e.as === 'share' ? S.popHead : e);
       const bd = pop.querySelector('.o-pop-a .o-pop-bd'); if (bd && e.t.spread && e.t.state === 'open') bd.outerHTML = popBandHTML(e.t);
     }
     async function tickStep(i) {

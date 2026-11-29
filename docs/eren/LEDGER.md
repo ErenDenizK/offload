@@ -926,3 +926,11 @@ Verbatim: "Diğer ajanları bekleyelim mi, bir de performans için önemli olan 
 | T35-02 | For performance the texture, shader, graphics, animation must be native; we are far from Liquid Glass and he feels it is not much needed; try while prototyping | Noted | port plan: light as a native shader, native springs; Liquid Glass only as a trial |
 | T35-03 | Message the Mac session whenever; Simulator now, phone when asked | Noted | lead cannot see that session from here (ListAgents shows none); instructions go through him |
 | T35-04 | Control by code worries him: must work in every case; nothing hard-coded | In progress | core hardening: tables are data, logic generic, three general outcomes, fallback to the model's absolute value, fuzz tests |
+
+## T36 — typed message 36 (2026-11-29)
+Verbatim: "bunlar mantıklı mı gereksiz sonsuz maliyetli döngü olmadığından makul aktif iyileştirme sağlayan doğru belirlenmiş işler olduğundan emin ol. sonrasında ios tarafı üzerine biraz sohbet edelim neyi nasıl yaparız tarzında"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T36-01 | Make sure the running jobs are sensible, not endless costly loops, and give real improvement | Answered | chat: bot sweep told to wrap up; pass 10a trimmed and declared the last browser motion pass; core hardening kept |
+| T36-02 | Then talk about the iOS side: what and how | Answered | chat 11-29 |

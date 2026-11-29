@@ -466,3 +466,10 @@ Never give Eren a plan in days or weeks. Work continuously in a sensible
 order, parallel where it fits, and finish piece by piece. Say what is
 running and what comes next, not when. If something needs his machine,
 ask for it at once.
+
+### The skeleton is frozen after pass 10 (2026-11-29, message 36)
+The browser skeleton is the design reference, not the product. Motion
+polish in JS does not port. After pass 10: no more skeleton passes for
+motion; changes there only to show Eren a design decision he must see.
+Motion and fine craft continue natively in SwiftUI. QA sweeps get a time
+cap in the brief (45 minutes) and report what they have.

@@ -1,4 +1,5 @@
 import Foundation
+import OffloadCore
 
 /// The core's state, the offline queue and the usage log in one JSON file, written atomically.
 /// Chosen over SwiftData for the slice: plain Foundation, so it is tested here on Linux, and the
@@ -26,6 +27,8 @@ public struct SnapshotStore: Sendable {
     public func load() -> LoadResult {
         guard let data = try? Data(contentsOf: url) else { return .empty }
         do {
+            // Checked by the core's strict parser first: Foundation's decoder traps on some damaged bytes on Linux.
+            if case .failure(let problem) = JSONValue.read(data, maxBytes: .max) { throw problem }
             return .loaded(try JSONDecoder.offload.decode(Snapshot.self, from: data))
         } catch {
             let aside = url.deletingLastPathComponent().appendingPathComponent("snapshot-unreadable-\(Int(Date().timeIntervalSince1970)).json")

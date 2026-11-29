@@ -446,3 +446,11 @@
 .oli .o-pop-scroll.o-pop-a .o-menu-or{display:block;margin:4px 0 0;min-height:40px;padding:0;text-align:left;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 /* the bot on its way into or out of a pop passes under the pop's layer (choices, card), over the blurred home */
 .oli[data-bot-behind] .o-bot{z-index:20}
+
+/* the pop's shared-element motion (pass 10a): the plate carries shape, corners and ground (two skins: the
+   source's, fading, over the card's); the card itself is transparent and clipped to the plate while it flies */
+.o-pop-fx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.o-pop-plate{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+.o-pop-plate>i{position:absolute;inset:0;border-radius:inherit}
+.o-pop-clone{z-index:0}
+.oli .o-pop-card.is-flying{background:none!important;box-shadow:none!important}

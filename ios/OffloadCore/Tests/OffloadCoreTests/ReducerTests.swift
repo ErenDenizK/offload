@@ -152,6 +152,13 @@ private let errorCases: [ErrorCase] = [
     .init(name: "fixed entry with a measure", action: .add(NewThing(title: "X", kind: .fixed, when: .time(saturday.day, time("20:00")), hours: 2)),
           error: .notForFixedEntry("measure")),
     .init(name: "fixed entry without a time", action: .add(NewThing(title: "X", kind: .fixed)), error: .notForFixedEntry("no time")),
+    // Found by the fuzz run against the first core:
+    .init(name: "weekly on a small thing", action: .add(NewThing(title: "X", when: .weekly(.tue, time("10:00")))), error: .notForFixedEntry("weekly")),
+    .init(name: "a fixed entry moved to a day without a time", action: .move("grup", .day(day("2026-11-30"), part: nil)), error: .notForFixedEntry("no time")),
+    .init(name: "negative minutes", action: .edit("dus", ThingPatch(minutes: .set(-5))), error: .badAmount(-5)),
+    .init(name: "huge hours (trapped the planner)", action: .add(NewThing(title: "X", deadline: fri, hours: 1e300)), error: .badAmount(1e300)),
+    .init(name: "a deadline in year 9999 (froze the planner)", action: .add(NewThing(title: "X", deadline: Deadline(day: day("9999-12-31")), hours: 2)),
+          error: .dayTooFar(day("9999-12-31"))),
 ]
 
 @Test(arguments: errorCases)
@@ -223,4 +230,26 @@ func undoRoundTrips(_ a: Action) throws {
     let s = run(base(), .closePart("proje", amount: 1)).state
     let data = try JSONEncoder().encode(s)
     #expect(try JSONDecoder().decode(OffloadState.self, from: data) == s)
+}
+
+@Test func clearingADeadlineRemovesThePlan() {
+    let out = run(base(), .edit("proje", ThingPatch(deadline: .clear)))
+    #expect(out.state["proje"]!.work!.shares.filter { $0.status == .open }.isEmpty)
+    #expect(out.state["proje"]!.work!.unplaced(from: saturday.day) == 20)
+}
+
+@Test func aNewTimedEntryRePlansTheWorksAroundIt() {
+    let s = base()
+    let before = s["proje"]!.work!.share(on: saturday.day)!.amount
+    let out = run(s, .add(NewThing(title: "Sinema", kind: .fixed, when: .time(saturday.day, time("13:00")), minutes: 600)))
+    let after = out.state["proje"]!.work!.share(on: saturday.day)?.amount ?? 0
+    #expect(after < before)
+    #expect(out.state["proje"]!.work!.shares.filter { $0.status == .open }.reduce(0) { $0 + $1.amount } == 20)
+}
+
+@Test func aFarDeadlineIsPlannedOverAWindowQuickly() {
+    let out = run(base(), .add(NewThing(title: "Tez", deadline: Deadline(day: day("2030-06-01")), hours: 300)))
+    let w = out.state.things.last!.work!
+    #expect(w.shares.last!.day < saturday.day.adding(days: Reducer.planningDays))
+    #expect(w.shares.reduce(0) { $0 + $1.amount } + w.unplaced(from: saturday.day) == 300)
 }

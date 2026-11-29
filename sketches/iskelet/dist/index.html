@@ -450,6 +450,14 @@
 /* the bot on its way into or out of a pop passes under the pop's layer (choices, card), over the blurred home */
 .oli[data-bot-behind] .o-bot{z-index:20}
 
+/* the pop's shared-element motion (pass 10a): the plate carries shape, corners and ground (two skins: the
+   source's, fading, over the card's); the card itself is transparent and clipped to the plate while it flies */
+.o-pop-fx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.o-pop-plate{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+.o-pop-plate>i{position:absolute;inset:0;border-radius:inherit}
+.o-pop-clone{z-index:0}
+.oli .o-pop-card.is-flying{background:none!important;box-shadow:none!important}
+
 </style>
 <style>
 html,body{margin:0;height:100%;background:#050506;overflow:hidden}
@@ -2691,7 +2699,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       pop.innerHTML = dueHTML(); pop.hidden = false; pop.scrollTop = 0;
       const src = $k('dl:box') || $k('dl'), from = src ? relR(src) : null;
       emit('pop', {open: true, x: from ? from.x + from.w / 2 : I.w / 2, y: from ? from.y + from.h / 2 : I.h / 3});
-      await hook('pop', pop.querySelector('.o-pop-card'), from, true);
+      await popDrive(true, src);
     }
     // the work's backing: tap grows it into the week graph, tap again folds it back (from wherever it is)
     function toggleWork(key) {
@@ -2840,9 +2848,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return `<div class="o-pop-bd"><span class="o-work-days">${segs}</span><p class="o-pop-bandl"><span>${done}</span>`
         + (todayX != null ? `<span class="is-today" style="left:${(todayX * 100).toFixed(1)}%">bugün</span>` : '') + `<span>${DAYS[t.due.d]} ${t.due.at} teslim</span></p></div>`;
     }
-    function popHTML(e) {
+    function popHTML(e, head = e) {
       const t = e.t, body = e.as === 'share' && t.spread && t.state === 'open' ? popBandHTML(t) : t.steps.length && e.as === 'share' ? `<div class="o-pop-bd">${stepsHTML(t)}</div>` : '';
-      return `<div class="o-pop-scroll o-pop-a"><article class="o-pop-card${body ? ' has-body' : ''}" style="${tagVar(t.c)}" aria-label="${esc(titleOf(e))}">${headHTML(e)}${body}</article>`
+      return `<div class="o-pop-scroll o-pop-a"><article class="o-pop-card${body ? ' has-body' : ''}" style="${tagVar(t.c)}" aria-label="${esc(titleOf(e))}">${headHTML(head)}${body}</article>`
         + `<div class="o-pop-talk"><span class="o-pop-botslot" aria-hidden="true"></span><div class="o-pop-talk-body"><p class="o-say" aria-live="polite"></p>`
         + `<div class="o-menu" role="menu"></div><button class="o-menu-or" data-act="say">ya da söyle</button></div></div></div>`;
     }
@@ -2923,6 +2931,94 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     function menuBack() { if (!MENU || !MENU.path.length) return; MENU.path.pop(); menuDraw('back'); }
 
+    /* ---------------- the pop's one shared-element motion (pass 10a, QA3 A–G) ----------------
+       Every pop comes from what was touched and goes back to it with one driver, a progress p on the pop spring
+       (0 = the source, 1 = the card), from any point, both ways:
+       · a plate carries the shape: its rect, corners and ground run from the source's (measured at the tap, and
+         again at the close, so a moved or changed source is met where it is now) to the card's; the ground is
+         the source's computed ground fading into the card's (two skins), so no fixed colour;
+       · inside the moving shape the source's own content fades out and the card's content fades in (a work's
+         card shows the work); the card's content is clipped to the plate, never beyond its own corners;
+       · the scrim (blur) and the sentence take their opacity from the same p, so the home never sharpens before
+         the card is home. */
+    const lerpN = (a, b, t) => a + (b - a) * t, ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    function srcLook(el) {
+      const r = relR(el), cs = getComputedStyle(el);
+      r.bg = cs.backgroundColor; r.bgi = cs.backgroundImage; r.sh = cs.boxShadow; return r;
+    }
+    function popDrive(open, src) {
+      const card = pop.querySelector('.o-pop-card'); if (!card) return Promise.resolve();
+      const talk = pop.querySelector('.o-pop-talk'), d = pop._d || (pop._d = {p: 0, v: 0, raf: 0});
+      // the card's own place and look, with nothing of the motion on it
+      card.style.transform = ''; card.style.clipPath = ''; card.classList.remove('is-flying');
+      const F = relR(card); F.y += pop.scrollTop; const ccs = getComputedStyle(card); F.bg = ccs.backgroundColor; F.bgi = ccs.backgroundImage; F.sh = ccs.boxShadow;
+      if (src) { d.S = srcLook(src); d.S.y += pop.scrollTop; d.src = src; } else if (!d.S) d.S = Object.assign({}, F, {y: F.y + 12, h: F.h * .6});
+      d.F = F; d.card = card; d.talk = talk;
+      if (!d.fx) {
+        const fx = d.fx = document.createElement('div'); fx.className = 'o-pop-fx'; fx.setAttribute('aria-hidden', 'true');
+        fx.innerHTML = '<div class="o-pop-plate"><i class="is-dest"></i><i class="is-src"></i></div>';
+        pop.prepend(fx);
+      }
+      const [dest, skin] = d.fx.querySelectorAll('.o-pop-plate>i');
+      Object.assign(dest.style, {backgroundColor: F.bg, backgroundImage: F.bgi, boxShadow: F.sh});
+      Object.assign(skin.style, {backgroundColor: d.S.bg, backgroundImage: d.S.bgi, boxShadow: d.S.sh});
+      // the source's own content, as it looks now, without keys, actions or its ground
+      if (src && (!d.clone || d.cloneOf !== src || open === false)) {
+        if (d.clone) d.clone.remove();
+        const c = d.clone = src.cloneNode(true); d.cloneOf = src;
+        [c, ...c.querySelectorAll('*')].forEach(x => { x.removeAttribute('data-k'); x.removeAttribute('data-act'); x.removeAttribute('id'); });
+        c.classList.remove('is-lifted'); c.classList.add('o-pop-clone');
+        Object.assign(c.style, {position: 'absolute', left: '0', top: '0', margin: '0', width: d.S.w + 'px', height: d.S.h + 'px', transform: 'none', opacity: '1', background: 'none', boxShadow: 'none', visibility: 'visible', pointerEvents: 'none'});
+        d.fx.querySelector('.o-pop-plate').after(c);
+      }
+      card.classList.add('is-flying');
+      scrim.style.visibility = 'visible';
+      d.target = open ? 1 : 0;
+      if (ctx.reduced) { d.p = d.target; d.v = 0; apply(d); return Promise.resolve(done(d)); }
+      if (d.raf) return d.wait;
+      d.wait = new Promise(res => { d.resolve = res; });
+      const sp = springFor('pop'); let last = 0;
+      const tick = now => {
+        const dt = Math.min(.034, last ? (now - last) / 1000 : 1 / 60); last = now;
+        for (let t = dt; t > 1e-6; t -= 1 / 240) { const h = Math.min(1 / 240, t), a = -sp.k * (d.p - d.target) - sp.c * d.v; d.v += a * h; d.p += d.v * h; }
+        const rest = Math.abs(d.p - d.target) < .0015 && Math.abs(d.v) < .01;
+        if (rest) { d.p = d.target; d.v = 0; }
+        apply(d);
+        if (rest) { d.raf = 0; done(d); return; }
+        d.raf = requestAnimationFrame(tick);
+      };
+      d.raf = requestAnimationFrame(tick);
+      return d.wait;
+    }
+    function apply(d) {
+      const p = d.p, S = d.S, F = d.F, plate = d.fx.querySelector('.o-pop-plate'), skin = plate.lastElementChild;
+      const x = lerpN(S.x, F.x, p), y = lerpN(S.y, F.y, p), w = Math.max(1, lerpN(S.w, F.w, p)), h = Math.max(1, lerpN(S.h, F.h, p));
+      const rt = Math.max(0, lerpN(S.rt, F.rt, Math.max(0, Math.min(1, p)))), rb = Math.max(0, lerpN(S.rb, F.rb, Math.max(0, Math.min(1, p))));
+      const rad = `${rt.toFixed(2)}px ${rt.toFixed(2)}px ${rb.toFixed(2)}px ${rb.toFixed(2)}px`;
+      Object.assign(plate.style, {transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`, width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px', borderRadius: rad});
+      skin.style.opacity = (1 - ramp(p, .05, .7)).toFixed(3);
+      if (d.clone) { d.clone.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`; d.clone.style.opacity = (1 - ramp(p, 0, .45)).toFixed(3);
+        d.clone.style.clipPath = `inset(0 ${Math.max(0, S.w - w).toFixed(2)}px ${Math.max(0, S.h - h).toFixed(2)}px 0 round ${rad})`; }
+      const tx = x - F.x, ty = y - F.y, co = ramp(p, .25, .75);
+      d.card.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px)`;
+      d.card.style.clipPath = `inset(0 ${Math.max(0, F.w - w).toFixed(2)}px ${Math.max(0, F.h - h).toFixed(2)}px 0 round ${rad})`;
+      d.card.style.opacity = co.toFixed(3);
+      if (d.talk) { d.talk.style.transform = `translate(0,${ty.toFixed(2)}px)`; d.talk.style.opacity = ramp(p, .35, .85).toFixed(3); }
+      scrim.style.opacity = Math.max(0, Math.min(1, p)).toFixed(3);
+    }
+    function done(d) {
+      const card = d.card;
+      if (d.target === 1) {
+        // home: the card is itself again, the motion's layer goes
+        card.classList.remove('is-flying'); card.style.transform = card.style.clipPath = card.style.opacity = '';
+        if (d.talk) { d.talk.style.transform = d.talk.style.opacity = ''; }
+        if (d.fx) d.fx.remove(); if (d.clone) d.clone.remove(); d.fx = d.clone = null;
+        scrim.style.opacity = scrim.style.visibility = '';
+      } else { scrim.style.opacity = scrim.style.visibility = ''; }
+      const r = d.resolve; d.resolve = null; if (r) r({done: true});
+    }
+    // a pop that a new tap replaces mid-way stops where it is and fades there (it never travels on, QA3 F)
+    function popFreeze() { const d = pop._d; if (!d) return; cancelAnimationFrame(d.raf); d.raf = 0; const r = d.resolve; d.resolve = null; if (r) r({done: false}); pop._d = null; scrim.style.opacity = scrim.style.visibility = ''; }
     // a rect with the element's own corners (top, bottom), for a shape that morphs from it or back into it
     const relR = el => { const r = rel(el), cs = getComputedStyle(el); r.rt = parseFloat(cs.borderTopLeftRadius) || 0; r.rb = parseFloat(cs.borderBottomLeftRadius) || 0; return r; };
     const slotPt = sl => { const r = rel(sl); return {x: r.x + r.w / 2, y: r.y + r.h / 2, s: .72}; };
@@ -2940,22 +3036,22 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
       const e = e0.type === 'pin' && e0.share ? e0.share : e0;
+      // the head is what was touched: a work (its pinned card, or its strip card) shows the work, not its share
+      const head = e0.type === 'pin' || (key.startsWith('dl:') && e0.t.spread) ? {type: 'thing', key: 'pop-head', t: e0.t, as: 'due'} : e;
       const g = ++S.gen;
       hushFloat();
       S.scene = 'pop'; S.popKey = key; S.popEntry = e;
       R.dataset.pop = 'thing';
-      pop.innerHTML = popHTML(e); pop.hidden = false; pop.scrollTop = 0;
+      S.popHead = head;
+      pop.innerHTML = popHTML(e, head); pop.hidden = false; pop.scrollTop = 0;
       const card = pop.querySelector('.o-pop-card'), from = relR(src);
       placePop(e, from);
       src.classList.add('is-lifted');
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2, rect: from, color: tagColor(e.t.c)});
       S.botInPop = false;
       const dPop = ctx.dur('pop');
-      hook('pop', card, from, true);
-      // (pass 9) the sentence and the choices travel with the card, on its spring, so nothing of the pop shows
-      // where the card is not yet (a card that rises to fit used to leave its sentence waiting above it)
-      const talkEl = pop.querySelector('.o-pop-a .o-pop-talk'), cy = FX.val(card, 'y');
-      if (talkEl && !ctx.reduced && cy) FX.to(talkEl, {y: 0, o: 1}, springFor('pop'), {from: {y: cy, o: 0}, clear: true});
+      popDrive(true, src);
+
       const menuEl = pop.querySelector('.o-pop-talk .o-menu'), or = pop.querySelector('.o-pop-talk .o-menu-or');
       or.style.visibility = 'hidden';
       // the choices unfold with the card; the bot travels behind the pop's layer (under the choices, over the
@@ -2991,6 +3087,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     // a pop that is still closing when a new one opens leaves with its own motion, in the ghost layer
     function detachClosing() {
+      popFreeze();
       const sc = pop.querySelector('.o-pop-scroll');
       if (sc) { const r = rel(pop); sc.style.cssText += `;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;overflow:hidden;pointer-events:none`; sc.scrollTop = pop.scrollTop; ghosts.appendChild(sc);
         // the home under it is about to change (D22-09): the detached card must not keep travelling to a place
@@ -3006,7 +3103,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       ++S.gen;
       MENU = null;
       const card = pop.querySelector('.o-pop-card'), key = S.popKey, talk = pop.querySelector('.o-pop-talk');
-      if (talk) talk.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick') * .7, fill: 'forwards'});
       // the choices fold back on their spring, as they unfolded
       const mnu = talk && talk.querySelector('.o-menu');
       if (mnu && !ctx.reduced && card && card.closest('.o-pop-a')) { mnu.style.overflow = 'hidden'; FX.to(mnu, {h: 0}, springFor('menu'), {from: FX.val(mnu, 'h') == null ? {h: mnu.offsetHeight} : null}); }
@@ -3017,13 +3113,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : kind === 'due' ? ($k('dl:box') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? relR(src) : null;
       emit('pop', {open: false});
-      if (S.scene === 'pop') { botSet('idle'); R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
+      if (S.scene === 'pop') { botSet('idle'); if (!ctx.reduced) R.dataset.botBehind = ''; Promise.resolve(botHome()).then(() => { if (!S.botInPop && S.scene !== 'pop') delete R.dataset.botBehind; }); }
       const scroller = pop.querySelector('.o-pop-scroll');
-      await hook('pop', card, to, false);
+      await popDrive(false, src && visible(src) ? src : null);
       // detached by a new tap while it closed: the new intent already owns the state
       if (scroller && scroller.parentNode === ghosts) return; // its own fade removes it
       if (!S.closing) return;
-      pop.hidden = true; pop.innerHTML = '';
+      pop.hidden = true; pop.innerHTML = ''; pop._d = null; delete R.dataset.botBehind;
       flow.querySelectorAll('.is-lifted').forEach(x => x.classList.remove('is-lifted'));
       S.popKey = null; S.popEntry = null; S.scene = 'home'; S.closing = false;
     }
@@ -3036,7 +3132,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!e) return;
       if (/^(plan:|later|share-not|due:|undated)/.test(id)) SOUND.feel('selection');
       const t = e.t, talkSay = pop.querySelector('.o-pop-talk .o-say'), sp = t.spread;
-      const after = async (fn, line, o) => { await closePop(); fn(); render(o); const l = typeof line === 'function' ? line() : line; if (l) floatSay(l); };
+      // the outcome first, then the close: the card goes back to the row in its new form, measured after the
+      // re-layout (QA3 E)
+      const after = async (fn, line, o) => { fn(); render(o); await closePop(); const l = typeof line === 'function' ? line() : line; if (l) floatSay(l); };
       // a change that stays inside the opened work: the band shows it and the bot says one line
       const inPlace = async (line, items) => {
         render(); refreshKind(e);
@@ -3085,7 +3183,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     }
     // after a choice the head is the row as it now is, and the band shows the new split (pass 8)
     function refreshKind(e) {
-      const h = pop.querySelector('.o-pop-scroll.o-pop-a .o-pop-head'); if (h) h.outerHTML = headHTML(e);
+      const h = pop.querySelector('.o-pop-scroll.o-pop-a .o-pop-head'); if (h) h.outerHTML = headHTML(S.popHead && S.popHead.t === e.t && S.popHead.as === 'due' && e.as === 'share' ? S.popHead : e);
       const bd = pop.querySelector('.o-pop-a .o-pop-bd'); if (bd && e.t.spread && e.t.state === 'open') bd.outerHTML = popBandHTML(e.t);
     }
     async function tickStep(i) {
@@ -3135,7 +3233,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       pop.innerHTML = pastHTML(); pop.hidden = false; pop.scrollTop = 0;
       const src = q('.o-past-line'), from = relR(src);
       emit('pop', {open: true, x: from.x + from.w / 2, y: from.y + from.h / 2});
-      await hook('pop', pop.querySelector('.o-pop-card'), from, true);
+      await popDrive(true, src);
     }
     // another week: the content changes at once and arrives from the side it comes from; the card's height
     // follows on a spring, so a second tap mid-motion simply retargets it (no busy flag)
