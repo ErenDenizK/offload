@@ -4,7 +4,12 @@ R='/home/user/offload/sketches/'
 S=sys.argv[1]
 # name: (file, x0, y0, w) as fractions of the source; height follows aspect
 C={
- 'iskelet': (R+'iskelet/.shots/core_pass5.jpg', 0.0, 0.017, 0.5, 480, 1.0),
+ 'iskelet': (R+'iskelet/.shots/core_pass6b.jpg', .0036, .012, .395, 480, 1.0),
+ 'week': (R+'iskelet/.shots/core_pass6b.jpg', .203, .394, .196, 320, .37),
+ 'pops': (R+'pops/sheet.jpg', .005, .27, .492, 320, .75),
+ 'pop_a': (R+'pops/sheet.jpg', .005, .27, .243, 200, 1.5),
+ 'pop_b': (R+'pops/sheet.jpg', .254, .27, .243, 200, 1.5),
+ 'hub': (R+'review/sheet.jpg', .008, .012, .19, 320, .75),
  'iskelet_early': (R+'iskelet/.shots/core_pass1.jpg', 0.0, 0.0, 0.5, 320, .75),
  'bot': (R+'bot/sheet.jpg', .014, .535, .488, 320, .75),
  'light2': (R+'light2/sheet.jpg', .005, .089, .332, 320, .75),
@@ -21,10 +26,6 @@ C={
  'workbench': (R+'whiteboard/frames/GA1.jpg', 0, 0, 1, 320, .75),
  'sketch01': (S+'/early01.png', .333, .0625, .333, 320, .75),
  'directions': (S+'/early03.png', 0, 0, .833, 320, .75),
- 'bots_row': (R+'bot/sheet.jpg', .014, .537, .975, 320, .135),
- 'hl_a': (R+'material3/sheet.jpg', .015, .061, .31, 200, .8),
- 'hl_b': (R+'material3/sheet.jpg', .335, .061, .31, 200, .8),
- 'hl_e': (R+'material3/sheet.jpg', .65, .061, .31, 200, .8),
 }
 out={}
 for k,(f,x0,y0,w,ow,asp) in C.items():

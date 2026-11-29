@@ -43,3 +43,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,thinker,opus,header voice system,110,3,docs/research/header_voice.md; question sent to Eren,
 2026-11-29,qa,sonnet,QA2 motion sweep (473 trials),,,0 blocker 3 major 2 minor → pass 7,
 2026-11-29,maker,opus,core pass 7 (QA2 fixes + technical round),540,13,verified; published v10; build 331 KB; old skins out,
+2026-11-29,maker,opus,hub update after D22-T26,260,5,published v2,

@@ -311,9 +311,8 @@ const SKEL = A('Hc1JUGeA1jcatubMCWCfQb');
 
 /* tier: look | sim | no ; status: done | ask | lead | wait */
 const STUDIES = [
-  {n:'19', d:'29 Kas', name:'Pop çalışması', img:'pops', href:POPS, tier:'look', st:'ask',
-   line:'İki pop: A cümle, B sabit kart.',
-   q:'Hangisini okuyunca elindekini bırakmak daha hafif geliyor: A mı B mi?',
+  {n:'19', d:'29 Kas', name:'Pop çalışması', img:'pops', href:POPS, tier:'look', st:'done',
+   line:'A seçildi; iskelete taşınıyor.',
    plus:'A konuşur gibi; B bakınca bulunur', minus:'A’da göz geziniyor; B biraz form gibi',
    why:['<b>Ne var:</b> şimdiki pop’ların denetimi; iki bitmiş tasarım, aynı dört durumda, çizgiler görünür. A: bot tek cümle söyler. B: gerçekler küçük kartta hep aynı yerde.','<b>Neden soru:</b> cevabın iskeletteki pop’un hangisi olacağını belirliyor. Benim tercihim A.']},
   {n:'17', d:'29 Kas', name:'Bot çalışması', img:'bot', href:BOT, tier:'no', st:'done',
@@ -396,9 +395,6 @@ const HEADER = [
 ];
 
 const QBIG = [
-  {tag:'Pop çalışması', t:'Hangisini okuyunca elindekini bırakmak daha hafif geliyor: A mı B mi?',
-   pics:[['pop_a','A · cümle'],['pop_b','B · kart']], href:POPS, go:'Pop çalışmasını aç',
-   why:'Cevabın iskeletteki pop’un hangisi olacağını belirliyor. Benim tercihim A; B de görünür duruyor.'},
   {tag:'Başlık cümleleri', t:'Bu cümleler doğal mı; gece botun başlıkta konuşması fazla mı?', header:true,
    why:'“Sende / bende” yerine yeni sistem: başlık günün sayıyla değil saatle nasıl hissettirdiğini tek cümleyle söyler. Bot yalnızca tutmak haberin kendisiyse konuşur (gece ve uzun aradan sonra). İskelette henüz yok; önce senin onayın.'},
   {tag:'İskelet · Önümüzde', t:'En alttaki hafta şeridi istediğin şey miydi?', img:'week', href:SKEL, go:'İskelet’i aç',

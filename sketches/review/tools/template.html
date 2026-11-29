@@ -1,0 +1,546 @@
+<title>Offload · İnceleme</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#121212; --card:#1b1b1b; --card2:#222; --line:#2e2e2e;
+  --text:#e8e8e8; --dim:#a3a3a3; --faint:#6e6e6e;
+  --look:#86d0a0; --look-bg:#1d3326;
+  --ask:#ebbb5e; --ask-bg:#33291a; --ask-card:#2a2317;
+  --lead:#86b4ea; --lead-bg:#1a2838;
+  --done:#d9d9d9; --done-bg:#2a2a2a;
+  --wait:#8c8c8c;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:15px;font-weight:600;margin:0 0 4px;letter-spacing:.01em}
+h2{font-size:15px;font-weight:600;margin:0 0 12px;display:flex;gap:8px;align-items:baseline}
+h2 .n{color:var(--faint);font-weight:400}
+.sub{color:var(--dim);margin:0 0 4px}
+section{margin-top:36px}
+.top{border-bottom:1px solid var(--line);padding-bottom:16px}
+.legend{display:grid;grid-template-columns:62px 1fr;gap:6px;margin:12px 0 0;align-items:start}
+.legend .lab{color:var(--faint);font-size:13px;line-height:22px}
+.legend .cs{display:flex;flex-wrap:wrap;gap:6px}
+.jump{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--dim)}
+.jump a{text-decoration:none;border-bottom:1px solid var(--line)}
+.jump a:hover{color:var(--text)}
+.jump b{color:var(--ask);font-weight:600}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1}
+.t-look{background:var(--look-bg);color:var(--look)}
+.t-sim{background:#262626;color:#bdbdbd}
+.t-no{background:transparent;color:var(--faint);border:1px solid #2f2f2f}
+.s-done{background:var(--done-bg);color:var(--done)}
+.s-ask{background:var(--ask-bg);color:var(--ask)}
+.s-lead{background:var(--lead-bg);color:var(--lead)}
+.s-wait{background:transparent;color:var(--wait);border:1px dashed #4a4a4a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* main card */
+.main{display:grid;grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid #3b5c47;border-radius:12px;overflow:hidden}
+.main img{width:100%;display:block;aspect-ratio:480/470;object-fit:cover;object-position:top}
+.main .body{padding:16px}
+.main .name{font-size:19px;font-weight:600;margin:0 0 4px}
+@media(min-width:760px){.main{grid-template-columns:minmax(0,420px) 1fr}.main .body{padding:22px 24px}}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.look{border-color:#3b5c47}
+.card.dim{opacity:.8}
+@media(max-width:619px){.card.dim{flex-direction:row}.card.dim .thumb{width:112px;flex:none;align-self:flex-start;margin:12px 0 12px 12px;border-radius:6px}.card.dim .body{padding:10px 12px 12px;gap:6px}.card.dim .name{flex-direction:column;gap:0}}
+.card .thumb{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#000}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .name{font-size:15px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card .meta,.meta{color:var(--faint);font-size:12.5px;font-weight:400;white-space:nowrap;font-family:var(--mono)}
+.line{color:var(--dim);margin:0}
+.q{background:var(--ask-card);border-left:3px solid var(--ask);border-radius:6px;padding:9px 11px;color:#f1e2c2;font-size:14px}
+.q b{color:var(--ask);font-weight:600;margin-right:4px}
+.pm{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--dim);margin:0;padding:0;list-style:none}
+.pm li{display:flex;gap:8px;align-items:center}
+.pm .d{width:8px;height:8px;border-radius:50%;flex:none}
+.pm .plus .d{background:var(--done)}
+.pm .minus .d{border:1.5px solid var(--dim)}
+.row-end{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:2px}
+.open{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;background:#2b2b2b;color:var(--text);text-decoration:none;font-size:13.5px;font-weight:600}
+.open:hover{background:#353535}
+.open.nolink{background:transparent;color:var(--faint);border:1px dashed #3a3a3a;font-weight:400}
+
+/* neden toggle */
+.why{appearance:none;background:none;border:0;color:var(--dim);font:inherit;font-size:13px;padding:4px 0;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.why:hover{color:var(--text)}
+.why .pl{display:inline-block;width:14px;height:14px;border:1px solid #4a4a4a;border-radius:4px;position:relative;flex:none}
+.why .pl::before,.why .pl::after{content:"";position:absolute;left:3px;right:3px;top:6px;height:1px;background:currentColor;transition:transform .22s ease}
+.why .pl::after{transform:rotate(90deg)}
+.why[aria-expanded="true"] .pl::after{transform:rotate(0)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.whybox{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease,opacity .26s ease;opacity:0}
+.whybox.on{grid-template-rows:1fr;opacity:1}
+.whybox>div{overflow:hidden;min-height:0}
+.whybox p{margin:6px 0 2px;color:var(--dim);font-size:13.5px}
+.whybox p b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:reduce){.whybox,.why .pl::after{transition:none}}
+
+/* lists */
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list>li{border-bottom:1px solid var(--line);padding:10px 0}
+.li{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.li>.qn,.li>.dot,.li>.st{margin-top:5px}
+.li .side{margin-top:1px}
+.li .txt{flex:1;min-width:0}
+.li .txt .t{margin:0}
+.li .side{display:flex;gap:8px;align-items:center;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dot.lead{background:var(--lead)}
+.small-link{color:var(--dim);font-size:13px;text-decoration:none;border-bottom:1px solid #3a3a3a;white-space:nowrap}
+.small-link:hover{color:var(--text)}
+.note{color:var(--faint);font-size:13px;margin:0 0 10px}
+
+/* questions */
+.qbig{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+@media(min-width:900px){.qbig{grid-template-columns:1.4fr 1fr 1fr}}
+.qcard{background:var(--ask-card);border:1px solid #5a4824;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.qcard .t{margin:0;font-size:15.5px;font-weight:600;color:#f6ead0}
+.qcard .tag{color:var(--ask);font-size:12.5px;font-weight:600}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pics figure{margin:0}
+.pics img{width:100%;display:block;border-radius:6px}
+.pics figcaption{text-align:center;font-weight:700;color:var(--ask);font-size:13px;margin-top:3px}
+.pic{flex:none;width:76px;height:48px;border-radius:6px;background:#1f1f1f;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#cfcfcf}
+.pic svg{width:72px;height:44px;display:block}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic.pl{padding:2px}
+.pill{display:inline-block;white-space:nowrap;padding:1px 5px;border-radius:6px;background:#2c2c2c;font-size:10px;font-weight:600;color:#ddd}
+.pills{display:flex;flex-direction:column;gap:4px;align-items:center}
+.qn{font-family:var(--mono);color:var(--faint);font-size:12px;width:22px;flex:none}
+.closed .t{color:var(--faint)}
+
+/* gaps */
+.st{display:inline-block;width:12px;height:12px;flex:none;position:relative}
+.st.done{border-radius:50%;background:var(--done)}
+.st.road{border-radius:50%;border:1.5px solid var(--lead);background:linear-gradient(90deg,var(--lead) 50%,transparent 50%)}
+.st.you{background:var(--ask);transform:rotate(45deg) scale(.82);border-radius:2px}
+.st.not{border-radius:50%;border:1.5px solid var(--faint)}
+@media(max-width:619px){#gaps .li{flex-wrap:wrap;row-gap:2px}#gaps .side{width:100%;padding-left:56px;margin-top:0}#gaps .stw{white-space:normal}}
+.stw{font-size:12.5px;color:var(--faint);white-space:nowrap}
+.stlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:13px;color:var(--dim)}
+.stlegend span{display:inline-flex;gap:6px;align-items:center}
+
+/* journey */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{height:8px}.strip::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+.stage{flex:none;width:150px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.stage:hover{border-color:#444}
+.stage img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block}
+.stage .b{padding:7px 9px 9px;display:flex;flex-direction:column;gap:2px}
+.stage .nm{font-size:13px;font-weight:600;line-height:1.25}
+.stage .dc{font-size:12px;color:var(--dim);line-height:1.3}
+.track{position:relative;height:2px;background:var(--line);margin:0 0 10px}
+.hint{color:var(--faint);font-size:12.5px;margin:0 0 6px}
+
+/* v2: compact decided list, header strings, tech dots */
+.h3{font-size:14px;font-weight:600;margin:22px 0 8px;color:var(--dim);display:flex;gap:8px;align-items:baseline}
+.h3 .n{color:var(--faint);font-weight:400}
+.clist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0 24px;border-top:1px solid var(--line)}
+@media(min-width:760px){.clist{grid-template-columns:1fr 1fr}}
+.crow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.crow>img{width:88px;height:66px;object-fit:cover;object-position:top;border-radius:6px;flex:none;opacity:.85}
+.crow .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.crow .cn{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:600;font-size:14.5px}
+.crow .line{font-size:13.5px}
+.crow .why{padding:2px 0}
+.pics.two{grid-template-columns:1fr 1fr}
+.hv{list-style:none;margin:0;padding:8px 10px;border-radius:8px;background:#1f1a12;display:flex;flex-direction:column;gap:5px}
+.hv li{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:baseline}
+.hv .hw{font-size:12.5px;color:#b59a6a}
+.hv .hs{font-size:14.5px;font-weight:600;color:#f6ead0}
+.tk{display:inline-block;width:12px;height:12px;flex:none;border-radius:50%}
+.tk.ok{background:var(--done)}
+.tk.frag{border:1.5px solid var(--dim);background:linear-gradient(90deg,var(--dim) 50%,transparent 50%)}
+.tk.risk{border-radius:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--dim);background:none}
+#tech .li>.tk{margin-top:5px}
+@media(min-width:760px){.grid.one{grid-template-columns:1fr}.grid.one .card{flex-direction:row}.grid.one .card .thumb{width:420px;flex:none;aspect-ratio:4/3}.grid.one .card .body{padding:20px 24px}}
+</style>
+<script>
+/* SKELETON_THUMB: picture of the skeleton (İskelet). Swap this one string when the second pass is in. */
+const SKELETON_THUMB = "%%iskelet%%";
+</script>
+
+<div class="wrap">
+  <header class="top">
+    <h1>İnceleme sayfası</h1>
+    <p class="sub">Sana bekleyen her şey tek sayfada. Hiçbir şey gizli değil; önemli olan önde.</p>
+    <div class="legend" aria-label="Çiplerin anlamı">
+      <span class="lab">Öncelik</span><span class="cs">
+      <span class="chip t-look">önce buna bak</span>
+      <span class="chip t-sim">benzeri: X</span>
+      <span class="chip t-no">muhtemelen değil</span></span>
+    </div>
+    <div class="legend">
+      <span class="lab">Durum</span><span class="cs">
+      <span class="chip s-done">✓ karar verildi</span>
+      <span class="chip s-ask">? sana soru</span>
+      <span class="chip s-lead">● ben karar verdim</span>
+      <span class="chip s-wait">◌ bekliyor</span></span>
+    </div>
+    <nav class="jump" id="jump"></nav>
+  </header>
+
+  <section id="once">
+    <h2>Önce buna bak</h2>
+    <article class="main">
+      <img id="skeleton-img" alt="İskelet, Kil teması, hafif ve dolu ana ekran">
+      <div class="body">
+        <p class="name">İskelet · tek sürüm</p>
+        <p class="line">Bugün senin notlarınla düzeltildi.</p>
+        <div class="chips" style="margin:10px 0">
+          <span class="chip t-look">önce buna bak</span>
+          <span class="chip s-wait">◌ bekliyor</span>
+          <span class="meta">#16 · 29 Kas</span>
+        </div>
+        <ul class="pm">
+          <li class="plus"><span class="d"></span>Kararmanın sebebi bulundu, düzeldi</li>
+          <li class="plus"><span class="d"></span>Gün çizgisi düz bir cümle</li>
+          <li class="plus"><span class="d"></span>Açılan iş küçük</li>
+          <li class="plus"><span class="d"></span>Başlığın yeri düğmeyle değişir</li>
+          <li class="minus"><span class="d"></span>Telefonda henüz denenmedi</li>
+        </ul>
+        <div class="wy" style="margin-top:8px">
+          <button class="why" aria-expanded="false"><span class="pl"></span>neden</button>
+          <div class="whybox"><div>
+            <p><b>Bugün değişen:</b></p>
+            <p>1. Her dokunuşta arka plan kalitesi değişip tuval siliniyordu; artık silinmiyor.</p>
+            <p>2. Gün çizgisi ilk iskeletteki düz cümle; dokununca parçalar yerlerine uçar.</p>
+            <p>3. Açılan iş kısa ve küçük, hafta grafiği sıkı.</p>
+            <p>4. Başlık orta yerde (yüzde 23); "Başlık" düğmesi 18 / 23 / 28 arasında geçer.</p>
+            <p>5. Önümüzde altı günlük hafta şeridi geri geldi; zemin düz kil, vurgu yalnız A.</p>
+          </div></div>
+        </div>
+        <div class="row-end" style="margin-top:12px">
+          <a class="open" href="https://claude.ai/artifact/Hc1JUGeA1jcatubMCWCfQb" target="_blank" rel="noopener">İskelet'i aç</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="calismalar">
+    <h2>Çalışmalar <span class="n" id="n-studies"></span></h2>
+    <p class="note">Yeniden eskiye. Bekleyen üstte; karar verilenler altta, kısa satırlar hâlinde.</p>
+    <div class="grid" id="studies"></div>
+    <h3 class="h3">Karar verilenler <span class="n" id="n-done"></span></h3>
+    <ul class="clist" id="decided"></ul>
+  </section>
+
+  <section id="kararlar">
+    <h2>Ben karar verdim <span class="n" id="n-lead"></span></h2>
+    <p class="note">Sana sormadan seçtiklerim. Birini beğenmezsen söylemen yeter, geri alırım.</p>
+    <ul class="list" id="lead"></ul>
+  </section>
+
+  <section id="sorular">
+    <h2>Sana sorular <span class="n" id="n-q"></span></h2>
+    <p class="note">Üstteki üçü en önemlileri. Diğerleri bekleyebilir; her biri tek satır, gerekirse küçük bir resimle.</p>
+    <div class="qbig" id="qbig"></div>
+    <ul class="list" id="qlist"></ul>
+  </section>
+
+  <section id="eksikler">
+    <h2>Eksikler <span class="n">en büyük on</span></h2>
+    <div class="stlegend">
+      <span><i class="st done"></i>yapıldı</span>
+      <span><i class="st road"></i>yolda</span>
+      <span><i class="st you"></i>sana bağlı</span>
+      <span><i class="st not"></i>başlanmadı</span>
+    </div>
+    <ul class="list" id="gaps"></ul>
+  </section>
+
+  <section id="teknik">
+    <h2>Teknik durum <span class="n">çekirdek geçiş 7</span></h2>
+    <div class="stlegend">
+      <span><i class="tk ok"></i>sağlam</span>
+      <span><i class="tk frag"></i>kırılgan</span>
+      <span><i class="tk risk"></i>riskli</span>
+    </div>
+    <ul class="list" id="tech"></ul>
+  </section>
+
+  <section id="yolculuk">
+    <h2>Yolculuk <span class="n" id="n-j"></span></h2>
+    <p class="hint">Yana kaydır. Soldan sağa baştan bugüne; her aşama bir kare.</p>
+    <div class="strip" id="strip"></div>
+  </section>
+</div>
+
+<script>
+const T = %%thumbs%%;
+const A = id => 'https://claude.ai/artifact/' + id;
+const BOT = A('YV6uA96xaXCfQQsSvtq436');
+const POPS = A('QQwQ2TjzcdXLkKfRdrsmmB');
+const SKEL = A('Hc1JUGeA1jcatubMCWCfQb');
+
+/* tier: look | sim | no ; status: done | ask | lead | wait */
+const STUDIES = [
+  {n:'19', d:'29 Kas', name:'Pop çalışması', img:'pops', href:POPS, tier:'look', st:'ask',
+   line:'İki pop: A cümle, B sabit kart.',
+   q:'Hangisini okuyunca elindekini bırakmak daha hafif geliyor: A mı B mi?',
+   plus:'A konuşur gibi; B bakınca bulunur', minus:'A’da göz geziniyor; B biraz form gibi',
+   why:['<b>Ne var:</b> şimdiki pop’ların denetimi; iki bitmiş tasarım, aynı dört durumda, çizgiler görünür. A: bot tek cümle söyler. B: gerçekler küçük kartta hep aynı yerde.','<b>Neden soru:</b> cevabın iskeletteki pop’un hangisi olacağını belirliyor. Benim tercihim A.']},
+  {n:'17', d:'29 Kas', name:'Bot çalışması', img:'bot', href:BOT, tier:'no', st:'done',
+   line:'Sade topçuk kaldı; çeşit, giysi, el yok.',
+   why:['<b>Senin kararın:</b> ana karakter kalır; yan kavramlar, eller, yüz değişimleri ve eşyalar yok. Özelleştirme yalnızca renk, temayla değişir.','<b>İskelette:</b> çömelme, iniş, baş sallama, rahatlama nefesi ve uyanma. Üç küçük etkinlik ayrı bir örnek bekliyor.']},
+  {n:'15', d:'29 Kas', name:'Işık ve zemin', img:'light2', href:A('MuGE76JRwYw5MNiVSmrVdD'), tier:'no', st:'done',
+   line:'Düz kil; kum ve kadife seçenek.',
+   why:['<b>Senin kararın:</b> düz kil; deniz kumu ve kadife seçenek olarak duruyor. “Işıkla beliren kil” çıktı (ışıksız yerler kötü duruyordu).']},
+  {n:'14', d:'29 Kas', name:'Malzeme 3', img:'material3', href:A('3KJeHccENPnU17tNYtqtK1'), tier:'no', st:'done',
+   line:'Vurgu A kaldı; gün çizgileri olmadı.',
+   why:['<b>Senin kararın:</b> “Aydınlık zemin” (A) kesin; alt çizgi tamamen bırakıldı. Gün çizgisi tasarımları (boncuktan sarkma, kurdele) olmadı.']},
+  {n:'13', d:'29 Kas', name:'Grup ve iş 2', img:'work_group2', href:A('2GEybTWmgVF49bVZc2BBc6'), tier:'no', st:'done',
+   line:'Önce kare, sonra satır; dönüşümler.',
+   why:['<b>Senin kararın:</b> yoğunluğa göre önce kare sonra satır, her biçim değişiminde dönüşüm (§37).']},
+  {n:'12', d:'29 Kas', name:'Teslimler 2', img:'deadlines2', href:A('98BgSM4C5VCQKyKUH14gc7'), tier:'no', st:'done',
+   line:'Sıra; dokununca genel bakış.',
+   why:['<b>Senin kararın:</b> Sıra; şeride dokununca bulanık arka planın önünde genel bakış (§37).']},
+  {n:'11', d:'29 Kas', name:'Işık', img:'light', href:A('E3rbof2MD4fzEAjX7Eg46a'), tier:'no', st:'done',
+   line:'Deniz tabanı ışığı, altı çeşit.',
+   why:['<b>Senin kararın:</b> hafif dalga, ayarlanmış hâliyle (§36).']},
+  {n:'10', d:'29 Kas', name:'Malzeme 2', img:'material2', href:A('LZ5cp3c5uH3rYcbBLt1byK'), tier:'no', st:'done',
+   line:'Vurgu, gün çizgisi, işaretler, ruh hâli.',
+   why:['<b>Senin kararın:</b> rafine işaretler; biçim = alan; tik boncuğu (§36).']},
+  {n:'9', d:'29 Kas', name:'Teslimler', img:'deadlines', href:A('Wp2cq3Lv8UvHMCZvBzosEv'), tier:'no', st:'done',
+   line:'On iki fikir; senin kaydırıcın kazandı.',
+   why:['<b>Senin kararın:</b> çizildiği gibi hiçbiri; senin kaydırıcı fikrin (§35).']},
+  {n:'8', d:'29 Kas', name:'Grup ve iş', img:'work_group', href:A('C8zP5Z233JLo9CiuxJQZnU'), tier:'no', st:'done',
+   line:'Başlıklı kutu, hafta grafiği, öndeki pay.',
+   why:['<b>Senin kararın:</b> başlıklı kutu; hafta grafiği ve öne çıkan pay (§35).']},
+  {n:'7', d:'29 Kas', name:'Malzeme', img:'material', href:A('BkWRCpj6swvb24h6v3F3wm'), tier:'no', st:'done',
+   line:'Altı eksen, dörder seçenek.',
+   why:['<b>Senin kararın:</b> Erik ve kayısı; takvim yaprağı; Yıldız işaretleri (§34).']},
+  {n:'6', d:'29 Kas', name:'Biçim çalışması', img:'forms', href:A('2YzMQBKFfVQ3eYCtNqanWs'), tier:'no', st:'done',
+   line:'Tam bir günün yedi gri biçimi.',
+   why:['<b>Senin kararın:</b> teslimler erken görünmeli; her nesneye ayrı çalışma (§33).']},
+  {n:'4', d:'28 Kas', name:'Beyaz tahta', img:'whiteboard', href:A('GBRedk6DVNwKo3puD55MYA'), tier:'no', st:'done',
+   line:'Her şey yan yana; yöntem oldu.',
+   why:['<b>Senin kararın:</b> sesle inceleme yöntemi bu oldu.']},
+  {n:'3', d:'28 Kas', name:'Yönler, 1. tur', img:'directions', href:A('UXd545jiUSbryf3EbPzNks'), tier:'no', st:'done',
+   line:'İlk dört görsel yön.',
+   why:['<b>Senin kararın:</b> önce yapı, sonra görsel dil.']},
+  {n:'2', d:'28 Kas', name:'Tezgâh', img:'workbench', href:A('MYnLGYDsUZRsbn7yQVTeqm'), tier:'no', st:'done',
+   line:'Gruplama, dokunma, konuşma prototipleri.',
+   why:['<b>Senin kararın:</b> parçalar kaldı; yüzey bırakıldı.']},
+  {n:'1', d:'28 Kas', name:'Taslak 01', img:'sketch01', href:A('9PeysaXFinZd14yo1uYtm6'), tier:'no', st:'done',
+   line:'Üç ana ekran, ödünç bir görünümle.',
+   why:['<b>Senin kararın:</b> görünüm reddedildi; hiçbir referans başlangıç noktası değil.']},
+];
+
+const LEAD = [
+  {t:'Kapalı grubun işaret yığını: “Dengeli üçlü”.', href:A('3KJeHccENPnU17tNYtqtK1'), where:'Malzeme 3'},
+  {t:'“2 sa boş” yalnızca sığınca yazar.', href:SKEL, where:'İskelet'},
+  {t:'Sığmayan gün cümlesi sonrakileri “+2” diye katlar.', href:SKEL, where:'İskelet'},
+  {t:'Eski üç tema yapıdan çıkarıldı (dosyaları duruyor).', href:SKEL, where:'İskelet'},
+  {t:'Başlık orta konuma alındı; düğmeyle değiştirilebilir.', href:SKEL, where:'İskelet'},
+];
+
+/* tiny diagrams, drawn in currentColor */
+const S = {
+  main:'<svg viewBox="0 0 72 44"><path d="M8 30H64" stroke="currentColor" stroke-width="2" opacity=".5"/><path d="M14 30C22 30 22 14 32 14H64" stroke="#ebbb5e" stroke-width="2" fill="none"/><g fill="currentColor"><circle cx="14" cy="30" r="3.5"/><circle cx="34" cy="30" r="3"/><circle cx="52" cy="30" r="3"/></g><circle cx="48" cy="14" r="3" fill="#ebbb5e"/><text x="54" y="10" font-size="7" fill="#ebbb5e" font-family="sans-serif">main</text></svg>',
+  flick:'<svg viewBox="0 0 72 44"><rect x="22" y="3" width="28" height="38" rx="5" fill="none" stroke="currentColor" opacity=".6"/><rect x="25" y="8" width="22" height="28" rx="2" fill="currentColor" opacity=".18"/><path d="M30 22h12" stroke="currentColor" opacity=".6"/><text x="56" y="25" font-size="9" fill="currentColor" font-family="sans-serif">?</text></svg>',
+  q3:'<div class="pills"><span class="pill">Önceki günler</span><span class="pill">Dün</span></div>',
+  q4:'<svg viewBox="0 0 72 44"><g fill="none" stroke="currentColor" opacity=".55"><rect x="4" y="14" width="8" height="16" rx="2"/><rect x="22" y="14" width="8" height="16" rx="2"/><rect x="31" y="14" width="8" height="16" rx="2"/><rect x="40" y="14" width="8" height="16" rx="2"/><rect x="49" y="14" width="8" height="16" rx="2"/><rect x="58" y="14" width="8" height="16" rx="2"/></g><rect x="13" y="14" width="8" height="16" rx="2" fill="#86b4ea"/><text x="10" y="40" font-size="7" fill="currentColor" font-family="sans-serif">her salı</text></svg>',
+  q7:'<svg viewBox="0 0 72 44"><rect x="4" y="8" width="64" height="11" rx="4" fill="currentColor" opacity=".6"/><text x="33" y="30" font-size="7" fill="currentColor" font-family="sans-serif" text-anchor="middle">ya da</text><rect x="4" y="33" width="24" height="9" rx="4" fill="currentColor" opacity=".6"/><rect x="30" y="33" width="20" height="9" rx="4" fill="currentColor" opacity=".35"/></svg>',
+  q12:'<svg viewBox="0 0 72 44"><g fill="currentColor" opacity=".65"><rect x="3" y="6" width="7" height="10" rx="1.5"/><rect x="12" y="6" width="7" height="10" rx="1.5"/><rect x="21" y="6" width="7" height="10" rx="1.5"/><rect x="30" y="6" width="7" height="10" rx="1.5"/></g><text x="44" y="14" font-size="7.5" fill="currentColor" font-family="sans-serif">aynı anda</text><g fill="#ebbb5e"><rect x="3" y="27" width="7" height="10" rx="1.5"/><rect x="12" y="27" width="7" height="10" rx="1.5"/></g><path d="M23 32h9m-3-3 3 3-3 3" stroke="currentColor" fill="none"/><g fill="#ebbb5e" opacity=".55"><rect x="36" y="27" width="7" height="10" rx="1.5"/><rect x="45" y="27" width="7" height="10" rx="1.5"/></g><text x="56" y="35" font-size="7.5" fill="currentColor" font-family="sans-serif">2+2</text></svg>',
+  q13:'<svg viewBox="0 0 72 44"><rect x="6" y="3" width="24" height="38" rx="5" fill="none" stroke="currentColor" opacity=".6"/><rect x="15" y="27" width="6" height="9" rx="3" fill="#ebbb5e"/><path d="M13 31a5 5 0 0 0 10 0" stroke="#ebbb5e" fill="none"/><path d="M38 10v20m-5-5 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.6"/><text x="48" y="16" font-size="7" fill="currentColor" font-family="sans-serif">aşağı</text><text x="48" y="26" font-size="7" fill="currentColor" font-family="sans-serif">çek,</text><text x="48" y="36" font-size="7" fill="currentColor" font-family="sans-serif">kapan</text></svg>',
+  q14:'<svg viewBox="0 0 72 44"><g fill="currentColor"><rect x="4" y="8" width="14" height="5" rx="2"/><rect x="20" y="8" width="14" height="5" rx="2"/><rect x="36" y="8" width="14" height="5" rx="2" opacity=".35"/></g><text x="54" y="13" font-size="7" fill="currentColor" font-family="sans-serif">6 sa</text><text x="30" y="26" font-size="6.5" fill="currentColor" font-family="sans-serif" text-anchor="middle" opacity=".6">ya da</text><g fill="currentColor"><circle cx="9" cy="36" r="3"/><circle cx="21" cy="36" r="3"/><circle cx="33" cy="36" r="3" opacity=".35"/></g><text x="42" y="39" font-size="7" fill="currentColor" font-family="sans-serif">2/3 adım</text></svg>',
+  q15:'<svg viewBox="0 0 72 44"><g fill="currentColor" opacity=".6"><rect x="3" y="8" width="9" height="3" rx="1"/><rect x="15" y="8" width="14" height="3" rx="1"/><rect x="3" y="16" width="9" height="3" rx="1"/><rect x="15" y="16" width="12" height="3" rx="1"/><rect x="3" y="24" width="9" height="3" rx="1"/><rect x="15" y="24" width="15" height="3" rx="1"/><rect x="3" y="32" width="9" height="3" rx="1"/><rect x="15" y="32" width="10" height="3" rx="1"/></g><path d="M34 22h6m-2-2 2 2-2 2" stroke="currentColor" fill="none"/><g fill="#ebbb5e"><rect x="44" y="15" width="25" height="3" rx="1"/><rect x="44" y="21" width="20" height="3" rx="1"/><rect x="44" y="27" width="23" height="3" rx="1"/></g></svg>',
+  q16:'<div class="pills"><span class="pill">Bırak</span><span class="pill">Vazgeç</span></div>',
+  q18:'<svg viewBox="0 0 72 44"><g fill="#86b4ea"><path d="M8 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/><path d="M20 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/><path d="M32 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/></g><g fill="none" stroke="currentColor" opacity=".55"><path d="M44 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/><path d="M56 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/><path d="M68 12c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/></g><text x="36" y="38" font-size="7" fill="currentColor" font-family="sans-serif" text-anchor="middle">saatte bir · seri yok</text></svg>',
+};
+
+const HEADER = [
+  ['Hafif gün','Bugün hafif.'],
+  ['Dolu gün','Dolu bir gün, ama sığıyor.'],
+  ['Boş gün','Bugün açık.'],
+  ['Gece, iş kaldıysa','Kalanı yarına tuttum.'],
+  ['Günler sonra açınca','Yokken her şeyi tuttum.'],
+  ['Teslim bu akşam','Rapor bu akşam teslim.'],
+];
+
+const QBIG = [
+  {tag:'Pop çalışması', t:'Hangisini okuyunca elindekini bırakmak daha hafif geliyor: A mı B mi?',
+   pics:[['pop_a','A · cümle'],['pop_b','B · kart']], href:POPS, go:'Pop çalışmasını aç',
+   why:'Cevabın iskeletteki pop’un hangisi olacağını belirliyor. Benim tercihim A; B de görünür duruyor.'},
+  {tag:'Başlık cümleleri', t:'Bu cümleler doğal mı; gece botun başlıkta konuşması fazla mı?', header:true,
+   why:'“Sende / bende” yerine yeni sistem: başlık günün sayıyla değil saatle nasıl hissettirdiğini tek cümleyle söyler. Bot yalnızca tutmak haberin kendisiyse konuşur (gece ve uzun aradan sonra). İskelette henüz yok; önce senin onayın.'},
+  {tag:'İskelet · Önümüzde', t:'En alttaki hafta şeridi istediğin şey miydi?', img:'week', href:SKEL, go:'İskelet’i aç',
+   why:'Geri istediğin geniş hafta bakışını ben çizdim, sana örnek göstermeden. Her gün: dolu saatler için kısa bir çubuk, tuttuğum şeyler için noktalar, teslim varsa sıcak tarih. Dokununca o günün grubu açılır.'},
+];
+
+const QLIST = [
+  {n:'–', t:'Telefonunda kararma hâlâ var mı?', svg:'flick', href:SKEL, go:'İskelet', why:'Sebebini bulup düzelttim ama ben yalnızca bilgisayardaki tarayıcıda deneyebiliyorum. Telefonda bir iki dokunuş yeter.'},
+  {n:1, t:'Bir “main” dalı açabilir miyim?', svg:'main', why:'Yedek bir ana kopya açmak gibi; işi değiştirmez. Değişiklikleri sana toplu göstermek (pull request) için gerekiyor.'},
+  {n:2, t:'Commit’lerde adın ve adresin nasıl görünsün?', why:'Senin hesabın, senin emeğin. Şimdilik GitHub adınla ortak yazar olarak ekleniyorsun.'},
+  {n:3, t:'Ana ekranın son satırı: hep “Önceki günler” mi, yoksa “Dün” mü?', svg:'q3', why:'Bir his tercihi. Arka plan: research/past/proposal.md.'},
+  {n:4, t:'Tekrarlayan işler (her salı spor): ilk sürümde mi, sonra mı?', svg:'q4', why:'İlk sürümün kapsamını değiştiriyor. 18 ile bağlantılı.'},
+  {n:5, t:'Yayılan iş modeli elinde doğru hissettiriyor mu?', href:SKEL, go:'İskelet', why:'Bunu yalnızca senin elin söyleyebilir. İskelette bir işe dokunup payları dene.'},
+  {n:6, t:'Hangi görünümler sürsün?', closed:true, note:'§32 ile cevaplandı gibi: tek sürüm, Kil.', why:'§32’de Minimal’i çıkardın ve Kil’den tek sürüm dedin. Kapatmamı istemezsen söyle.'},
+  {n:7, t:'Seçim parçaları tam genişlik mi, küçük mü?', svg:'q7', why:'Bir zevk tercihi; eski temalar ikisini de gösteriyor.'},
+  {n:8, t:'Bir şey hakkında konuşmak: basılı tutarak mı, dokunarak mı?', why:'Eldeki his. Botta dokun-konuş, basılı tut-yaz da bu soruya dahil.'},
+  {n:9, t:'Biçim çizgisinin ötesinde takvim tarafı gerekli mi?', why:'Kapsam. Haftalık program ilk sürüme girsin mi sorusu da bu; brief rutinleri dışarıda bırakmıştı.'},
+  {n:10, t:'Konuşma-yazı testi için on gerçek cümle kaydı.', why:'Bunu yalnızca sen kaydedebilirsin. Ses örnekleri depoya girmez.'},
+  {n:11, t:'Dikte 5’te okunamayan cümle: “ikisi videolar artık gelecek sürümde”.', why:'Anlamını çıkaramadım; ne demek istediğini bir cümleyle söylemen yeter.'},
+  {n:12, t:'Görsel yön turlarında kaç yapıcı: dördü birden mi, ikişer mi?', svg:'q12', why:'Dikte 10’da dördün aynı anda mantıklı olmadığını söyledin. Önerim: ikisini gör, sonra diğer ikisi.'},
+  {n:13, t:'Sahne beklerken mikrofon açık kalsın mı; aşağı çekince mi kapansın?', svg:'q13', why:'Şu an: bota dokun, yaklaşık 2 saniye dinler, sonra bekler; bota dokununca kapanır. Eleştirmen boş yere dokunmayı ya da aşağı çekmeyi önerdi.'},
+  {n:14, t:'Her işte tek sayaç: ya saat ya adım.', svg:'q14', why:'Yayılan iş yalnızca saat gösterir, adımları günlerin paylarına ad olur. Saati olmayan adımlı iş yalnızca adım gösterir.'},
+  {n:15, t:'Açılan şey her bilgiyi bir kez söylesin: tablo yerine iki cümle.', svg:'q15', why:'Etiket/değer tablosu yerine iki düz cümle. Pop çalışmasının A’sı bu fikri deniyor.'},
+  {n:16, t:'Düğmede “Bırak” mı, “Vazgeç” mi?', svg:'q16', why:'Eleştirmene göre “Bırak” “şimdi değil” diye de okunabilir.'},
+  {n:18, t:'Tekrarlayan ve saatlik şeyler (saatte bir su) kendi biçimini alsın mı?', svg:'q18', why:'Önerim: işin bölünmüş çizgisinin bir biçimi olabilir, ama asla seri ya da kaçırılanların kaydı olmamalı. Kurmadan önce senin kararın gerekiyor.'},
+];
+
+const GAPS = [
+  {s:'road', t:'Bot etkinlikleri ve beden hareketleri', w:'küçük hareketler iskelette; üç etkinlik örnek bekliyor'},
+  {s:'done', t:'Botu özelleştirme', w:'kararın: yalnız renk'},
+  {s:'done', t:'Tüm açılış-kapanışlarda tek animasyon dili', w:'iskelette; bir küçük kesişme'},
+  {s:'done', t:'Karara bağlanan parçalar iskelette', w:'iskelette'},
+  {s:'road', t:'Her dokunuşta kısa kararma', w:'düzeldi; telefonda bakılmadı'},
+  {s:'done', t:'Yakalanan sözlerin vurgusu', w:'A kaldı'},
+  {s:'done', t:'Gün çizgisinin açılıp kapanması', w:'düz cümle, uçan parçalar'},
+  {s:'not', t:'Botun hâlleri gerçek boyda okunuyor mu', w:'telefonda bakılmadı'},
+  {s:'not', t:'Gerçek telefonda bot takılması ölçülmedi', w:'cihaz gerek'},
+  {s:'you', t:'Tekrarlayan ve saatlik şeyler ilk sürümde mi', w:'soru 4 ve 18'},
+];
+const STW = {done:'yapıldı', road:'yolda', you:'sana bağlı', not:'başlanmadı'};
+
+const TECH = [
+  {s:'ok', t:'Tek yay hareket sistemi; her hareket yarıda kesilebilir (22 denetim).'},
+  {s:'ok', t:'Tek tema (Kil) ve bir düz örnek; yapı 331 KB.'},
+  {s:'ok', t:'Hiçbir şey kıpırdamazken çizim yok; yalnız ışık ve botun nefesi.'},
+  {s:'frag', t:'core.js tek dosya, 3.358 satır; bir yer değişince başka yer bozulabilir.'},
+  {s:'frag', t:'Eski tema sözleşmesi kodda duruyor, kullanan tema yok.'},
+  {s:'risk', t:'Kararma düzeltmesi ve arka planın gerçek yükü iPhone’da denenmedi.'},
+  {s:'risk', t:'Bot dururken de saniyede 60 kez çiziliyor; 30 yeterli.'},
+  {s:'risk', t:'Ana ekranın alttaki solması Safari’de ağır gelebilir.'},
+];
+const TKW = {ok:'sağlam', frag:'kırılgan', risk:'riskli'};
+
+const JOURNEY = [
+  {n:1, d:'28 Kas', name:'Taslak 01', dc:'Görünüm reddedildi', img:'sketch01', id:'9PeysaXFinZd14yo1uYtm6'},
+  {n:2, d:'28 Kas', name:'Tezgâh', dc:'Parçalar kaldı', img:'workbench', id:'MYnLGYDsUZRsbn7yQVTeqm'},
+  {n:3, d:'28 Kas', name:'Yönler, 1. tur', dc:'Önce yapı', img:'directions', id:'UXd545jiUSbryf3EbPzNks'},
+  {n:4, d:'28 Kas', name:'Beyaz tahta', dc:'İnceleme yöntemi', img:'whiteboard', id:'GBRedk6DVNwKo3puD55MYA'},
+  {n:5, d:'28–29 Kas', name:'İskelet', dc:'Tek sürüm, Kil’den', img:'iskelet_early', id:'Hc1JUGeA1jcatubMCWCfQb'},
+  {n:6, d:'29 Kas', name:'Biçim', dc:'Teslimler erken', img:'forms', id:'2YzMQBKFfVQ3eYCtNqanWs'},
+  {n:7, d:'29 Kas', name:'Malzeme', dc:'Erik ve kayısı', img:'material', id:'BkWRCpj6swvb24h6v3F3wm'},
+  {n:8, d:'29 Kas', name:'Grup ve iş', dc:'Başlıklı kutu', img:'work_group', id:'C8zP5Z233JLo9CiuxJQZnU'},
+  {n:9, d:'29 Kas', name:'Teslimler', dc:'Senin kaydırıcın', img:'deadlines', id:'Wp2cq3Lv8UvHMCZvBzosEv'},
+  {n:10, d:'29 Kas', name:'Malzeme 2', dc:'Biçim = alan', img:'material2', id:'LZ5cp3c5uH3rYcbBLt1byK'},
+  {n:11, d:'29 Kas', name:'Işık', dc:'Hafif dalga', img:'light', id:'E3rbof2MD4fzEAjX7Eg46a'},
+  {n:12, d:'29 Kas', name:'Teslimler 2', dc:'Sıra', img:'deadlines2', id:'98BgSM4C5VCQKyKUH14gc7'},
+  {n:13, d:'29 Kas', name:'Grup ve iş 2', dc:'Kare, sonra satır', img:'work_group2', id:'2GEybTWmgVF49bVZc2BBc6'},
+  {n:14, d:'29 Kas', name:'Malzeme 3', dc:'Vurgu A', img:'material3', id:'3KJeHccENPnU17tNYtqtK1'},
+  {n:15, d:'29 Kas', name:'Işık ve zemin', dc:'Düz kil', img:'light2', id:'MuGE76JRwYw5MNiVSmrVdD'},
+  {n:16, d:'29 Kas', name:'İskelet, tek sürüm', dc:'Bekliyor', img:'SKELETON', id:'Hc1JUGeA1jcatubMCWCfQb'},
+  {n:17, d:'29 Kas', name:'Bot çalışması', dc:'Sade topçuk', img:'bot', id:'YV6uA96xaXCfQQsSvtq436'},
+  {n:18, d:'29 Kas', name:'İnceleme sayfası', dc:'Tek sayfa', img:'hub', id:'SoBG7eKEqnQTG9Muo5VX8g'},
+  {n:19, d:'29 Kas', name:'Pop çalışması', dc:'Bekliyor', img:'pops', id:'QQwQ2TjzcdXLkKfRdrsmmB'},
+];
+
+/* ---------- render ---------- */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const img = k => k === 'SKELETON' ? SKELETON_THUMB : T[k];
+const TIER = {look:'<span class="chip t-look">önce buna bak</span>', no:'<span class="chip t-no">muhtemelen değil</span>'};
+const tierChip = s => s.tier === 'sim' ? `<span class="chip t-sim">benzeri: ${esc(s.sim)}</span>` : TIER[s.tier];
+const ST = {done:'<span class="chip s-done">✓ karar verildi</span>', ask:'<span class="chip s-ask">? sana soru</span>', lead:'<span class="chip s-lead">● ben karar verdim</span>', wait:'<span class="chip s-wait">◌ bekliyor</span>'};
+const whyBlock = (parts, right='') => `<div class="wy"><div class="foot"><button class="why" aria-expanded="false"><span class="pl"></span>neden</button>${right}</div><div class="whybox"><div>${parts.map(p=>`<p>${p}</p>`).join('')}</div></div></div>`;
+const link = (href, label) => `<a class="open" href="${href}" target="_blank" rel="noopener">${esc(label)}</a>`;
+const $ = id => document.getElementById(id);
+
+$('skeleton-img').src = SKELETON_THUMB;
+
+const open = STUDIES.filter(s => s.st !== 'done'), decided = STUDIES.filter(s => s.st === 'done');
+$('studies').classList.toggle('one', open.length === 1);
+$('studies').innerHTML = open.map(s => `
+  <article class="card ${s.tier==='look'?'look':''}">
+    <img class="thumb" src="${img(s.img)}" alt="${esc(s.name)}" loading="lazy">
+    <div class="body">
+      <p class="name"><span>${esc(s.name)}</span><span class="meta">#${s.n} · ${s.d}</span></p>
+      <p class="line">${esc(s.line)}</p>
+      <div class="chips">${tierChip(s)}${ST[s.st]}</div>
+      ${s.q ? `<div class="q"><b>Soru</b>${esc(s.q)}</div>` : ''}
+      ${s.plus ? `<ul class="pm"><li class="plus"><span class="d"></span>${esc(s.plus)}</li><li class="minus"><span class="d"></span>${esc(s.minus)}</li></ul>` : ''}
+      <div style="margin-top:auto">${whyBlock(s.why, link(s.href,'Aç'))}</div>
+    </div>
+  </article>`).join('');
+$('decided').innerHTML = decided.map(s => `
+  <li class="crow">
+    <img src="${img(s.img)}" alt="${esc(s.name)}" loading="lazy">
+    <div class="cb">
+      <p class="cn"><span>${esc(s.name)}</span><span class="meta">#${s.n} · ${s.d}</span></p>
+      <p class="line">${esc(s.line)}</p>
+      ${whyBlock(s.why, `<a class="small-link" href="${s.href}" target="_blank" rel="noopener">Aç</a>`)}
+    </div>
+  </li>`).join('');
+$('n-studies').textContent = STUDIES.length;
+$('n-done').textContent = decided.length + ' · ✓ karar verildi';
+
+$('lead').innerHTML = LEAD.map(l => `
+  <li><div class="li"><span class="dot lead"></span><div class="txt"><p class="t">${esc(l.t)}</p></div>
+  <div class="side"><a class="small-link" href="${l.href}" target="_blank" rel="noopener">${esc(l.where)}</a></div></div></li>`).join('');
+$('n-lead').textContent = LEAD.length;
+
+$('qbig').innerHTML = QBIG.map(q => `
+  <article class="qcard">
+    <span class="tag">${esc(q.tag)}</span>
+    <p class="t">${esc(q.t)}</p>
+    ${q.pics ? `<div class="pics two">${q.pics.map(([p,c])=>`<figure><img src="${T[p]}" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>` : ''}
+    ${q.header ? `<ul class="hv">${HEADER.map(([w,s])=>`<li><span class="hw">${esc(w)}</span><span class="hs">${esc(s)}</span></li>`).join('')}</ul>` : ''}
+    ${q.img ? `<img src="${T[q.img]}" alt="Önümüzde, altı günlük hafta şeridi" style="width:100%;border-radius:8px;display:block">` : ''}
+    ${whyBlock([q.why])}
+    ${q.href ? `<div>${link(q.href,q.go)}</div>` : '<p class="note" style="margin:0">Cevabı sohbette verebilirsin.</p>'}
+  </article>`).join('');
+
+$('qlist').innerHTML = QLIST.map(q => {
+  const pic = q.svg ? `<div class="pic ${S[q.svg].startsWith('<div')?'pl':''}">${S[q.svg]}</div>` : '';
+  return `<li class="${q.closed?'closed':''}"><div class="li"><span class="qn">${q.n}</span>${pic}
+    <div class="txt"><p class="t">${esc(q.t)}</p>${q.note?`<p class="note" style="margin:2px 0 0">${esc(q.note)}</p>`:''}
+    ${whyBlock([q.why])}</div>
+    ${q.href ? `<div class="side"><a class="small-link" href="${q.href}" target="_blank" rel="noopener">${esc(q.go)}</a></div>` : ''}</div></li>`;
+}).join('');
+$('n-q').textContent = (QBIG.length + QLIST.length);
+
+$('gaps').innerHTML = GAPS.map((g,i) => `
+  <li><div class="li"><span class="qn">${i+1}</span><i class="st ${g.s}" title="${STW[g.s]}"></i>
+  <div class="txt"><p class="t">${esc(g.t)}</p></div>
+  <div class="side"><span class="stw">${STW[g.s]} · ${esc(g.w)}</span></div></div></li>`).join('');
+
+$('tech').innerHTML = TECH.map(k => `
+  <li><div class="li"><i class="tk ${k.s}" title="${TKW[k.s]}"></i>
+  <div class="txt"><p class="t">${esc(k.t)}</p></div>
+  <div class="side"><span class="stw">${TKW[k.s]}</span></div></div></li>`).join('');
+
+$('strip').innerHTML = JOURNEY.map(j => `
+  <a class="stage" href="${A(j.id)}" target="_blank" rel="noopener">
+    <img src="${img(j.img)}" alt="${esc(j.name)}" loading="lazy">
+    <div class="b"><span class="meta">#${j.n} · ${j.d}</span><span class="nm">${esc(j.name)}</span><span class="dc">${esc(j.dc)}</span></div>
+  </a>`).join('');
+$('n-j').textContent = JOURNEY.length + ' aşama';
+
+$('jump').innerHTML = [
+  ['#once','İskelet'], ['#calismalar', `${open.length} bekleyen çalışma`], ['#kararlar', LEAD.length+' kararım'],
+  ['#sorular', `<b>${QBIG.length} önemli soru</b> · ${QBIG.length+QLIST.length} toplam`], ['#eksikler','10 eksik'], ['#teknik','teknik durum'], ['#yolculuk','yolculuk']
+].map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
+
+/* neden toggles: open in place, can be closed mid-way */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.why'); if (!b) return;
+  const box = b.closest('.wy').querySelector(':scope > .whybox'), on = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', on); box.classList.toggle('on', on);
+});
+</script>
