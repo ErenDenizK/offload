@@ -7,13 +7,13 @@ the recorded shape. **missing** = not there.
 | Motion | Spring / token | Status | Notes |
 |---|---|---|---|
 | Press squash + release on every tappable | `press`, Press.scale .97 | built | `PressTap`: rows, strip cards, share, work back, group titles, pieces, bot, day line, strip label, Hepsi, past-day stacks, stage controls; menu parts via `PressStyle`. The haptic at touch-down is TEMP (selection): the spec's contact moments have none for a plain press. |
-| Mark dot squash (1.08 × .84, +1 y, 110 ms) | Marks.pressScale | missing | The whole row squashes; the dot does not squash on its own yet. |
+| Mark dot squash (1.08 × .84, +1 y, 110 ms) | Marks.pressScale | built | The mark squashes with its pressable (environment `pressing` from PressTap). |
 | Row settle (row → done / dropped) | `settle` | built | AnimatedHeight on settle; matches the row.settle recording. |
 | Outcome transitions (Bitti / Bırak → list re-lays) | `settle` | built | The choice and Geri al run inside `withAnimation(settle)`; rows fade/scale in and out; the bot line bubble transitions. |
 | Mark state change (open → done fill) | `settle` | partial | Follows the row's settle; no separate fill morph. |
 | Strip momentum / snap, day-bar window | `stack`, Strip.momentum | built | SpringDriver; 3.1 % against strip.slide. |
 | Group open / close with plates | `stack`, StackPieces | built | 3.6–4.9 % against group.open/close; the plates sliding under is approximated by the bottom room. |
-| Work open / close (segment → column, corner morph) | `stack` | partial | Height and label row match (6.4 % open, 9.9 % close); the segment → column morph and corner morph are cross-fades. |
+| Work open / close (segment → column, corner morph) | `stack` | partial | The segments become the columns, and the title, hour, leaf and backing plate each move as one element (matched geometry). The corners still cross-fade (Plate has no animatable radius). Height 9.2 % open / 6.1 % close. |
 | Pop open / close from every source | `pop` / `popClose`, Pop ramps | built | Rows, strip cards, shares, pieces. Blur in the tree from the first frame; the bot beside the sentence, never behind the choices. |
 | Menu ↔ sub-menu with stagger | `menu`, MenuStep | built | |
 | Deadline overview open / close | `pop` / `popClose` | built (new) | From the strip label or Hepsi; tap outside closes; card spreads from spreadScale. Parity 4.58. |
@@ -21,10 +21,10 @@ the recorded shape. **missing** = not there.
 | Day line open / close with pieces coming down | `stack`, MenuStep.delay | built (new) | Rows come down from the line in turn; height on stack. Parity 2.85. Not yet compared frame by frame with dayline.open.json. |
 | Stage open / close | `scene` + `travel` | built (new) | Stage fades on scene; the one bot travels rest ↔ stage on travel at scale .8 (stage.open / stage.close shape). |
 | Words appearing on the stage | `quick` | partial | Each new part fades in (text interpolation); the prototype's 0.24 s per word is not paced. |
-| Caught-word ground drawing in | Highlight.grow | missing | The ground appears with the word, it does not grow. |
+| Caught-word ground drawing in | Highlight.grow | missing | The Session gives no caught ranges while listening, so the app has none to draw (the Gallery's come from stage.json). |
 | Lyric dim while thinking | Surfaces.lyricDim | built | |
-| Placing travel (heard rows fly to their rows) | `travel` | missing | |
-| Bot rest / attend / travel / nod / settle | `travel`, `settle` | partial | The rig is ported: a blink every 3–7 s (a double one time in seven, never held shut), breath from value noise, gaze drift, and the moods idle, attend, listen, think, speak (openness, gaze, size). Travel rest ↔ stage and the drop to the current line are built. Nod, travel to the touched thing and settle are missing. While a pop or a sheet is up the rig holds still (TEMP): any change over the blur doubled the frame time on the simulator; measure on the phone. |
+| Placing travel (heard rows fly to their rows) | `travel` | partial | While placing, the stage shows what it heard (ring rows with their place) for half the placing time, then closes with the land haptic, and the bot nods. The rows flying to their places on the home are missing. Not tried end to end: it needs a key. |
+| Bot rest / attend / travel / nod / settle | `travel`, `settle` | partial | The rig is ported: a blink every 3–7 s (a double one time in seven, never held shut), breath from value noise, gaze drift, and the moods idle, attend, listen, think, speak (openness, gaze, size). Travel rest ↔ stage and the drop to the current line are built. The nod is built: two soft dips with the eyes down, after an outcome and after placing. Travel to the touched thing and settle are missing. While a pop or a sheet is up the rig holds still (TEMP): any change over the blur doubled the frame time on the simulator; measure on the phone. |
 | List re-layout when things appear or leave | `settle` | built | Today rows; groups re-lay on stack. |
 | Scroll physics and the bottom fade | native, Surfaces.homeFade | built | |
 | Keyboard on the stage | `scene` | built (new) | The lyric holds still; the controls ride above the keyboard; the home behind does not move. |
