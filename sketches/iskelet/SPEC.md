@@ -238,7 +238,30 @@ the three endings; the stack primitive; the stage sequence; the copy.
   heights), the numbers on one line under the columns beside the day labels;
   done, today and remaining in different colours. Tap again folds it back from
   wherever it is. No "behind plan" display, no step-task form.
-- **No chevron or arrow on anything that opens** (groups, the day line).
+- **No chevron or arrow on anything that opens** (groups, the day line, a
+  pop's "Ayrıntılar", the overview).
+
+## Core pass 6a: the day line, the first screen
+
+- **Header.** One fixed y for every load: the top room is 14 % of the screen,
+  light or full. A full day's first screen holds the header, the day line,
+  the strip, the work with its share and two more rows; the full home is
+  about 1.5 screens.
+- **Day line** (material3 design A, "Boncuktan sarkma"). Closed: the sentence
+  line (now bead, the timed things, the evening moon). A tap swings the same
+  elements around the now bead into the vertical schedule: hours, the timed
+  things with their length, free gaps said plainly ("2 sa boş", "sonrası
+  boş"). A second tap reverses from wherever it is; one spring drives it, so
+  taps never jump. The room it takes is its elements' room, and the swing's
+  depth grows evenly, so what sits below moves calmly and is never overlapped.
+  A full day whose sentence does not fit folds the later things into "+k"
+  (material3's answer); never dots.
+- **An opened work** whose share would sit in the lower fade is carried up by
+  the scroll spring; a finger or a wheel takes the scroll back at once.
+- **Strip cards** are 100 px: leaf, time and area in the top row, the name
+  (up to two lines) below.
+- **Overview close** fades back over the strip; the overview's rows are not
+  the strip's elements, so they do not travel back to their cards.
 
 ## One animation language (pass 5)
 

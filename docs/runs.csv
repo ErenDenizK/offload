@@ -37,3 +37,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,bot study (behaviour + wardrobe),290,32,page + sheet; published,
 2026-11-29,auditor,sonnet,bookkeeping: pool D21 + ledger D7-D9 + 51 stale rows,177,4,done; 2 minor rows still lost,
 2026-11-29,maker,opus,presentation system + review hub,198,11,docs/presentation_system.md; hub published,
+2026-11-29,maker,opus,core pass 6a (day line morph; header raised; highlight switch),155,21,verified; published v8; full home 1.52 screens,

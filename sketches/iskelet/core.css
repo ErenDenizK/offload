@@ -448,7 +448,7 @@
 /* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
 
 /* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
-.o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
+.o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;overflow-x:clip;overflow-clip-margin:14px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
 .o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;will-change:transform}
 .o-day-tx{line-height:18px;height:18px}
 .o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums}

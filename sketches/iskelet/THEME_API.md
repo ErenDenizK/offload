@@ -436,6 +436,28 @@ everything interruptible.
 Test seams (probes only): `app._add(group, titles)`, `app._open(key, on)`,
 `app._emit(type, data)`.
 
+## 11. Core pass 6a: the day line, highlights, own children
+
+**Day line** classes: `.o-day` (`.is-open`, `role=button`, `aria-expanded`)
+with absolutely placed children core moves every frame: `.o-day-now` (bead),
+`.o-day-dot` (a timed thing), `.o-day-seg` (`data-c` one of `apricot sand rose
+lilac`), `.o-day-tx` (`.o-day-nm` name, `.o-day-dt` length, `.o-day-fr` free
+gap, `.is-end`, `em` for the hour), `.o-day-moon`. A theme colours and sizes
+them; it must not set `transform`, `width`, `height`, `clip-path` on them
+(core owns those). `.o-day` clips sideways (`overflow-x: clip`).
+
+**`data-own`.** An element with `data-own` keeps its children through a
+render: core patches its attributes only. For runtime-built parts (the day
+line).
+
+**Stage highlight variants.** `app.setHighlight(v)` sets `.oli[data-hl=v]`
+(none = the skin's default); `app.highlight` reads it. A skin offers its
+variants as `&[data-hl=…]` rules over its own token set; Kil: `a` (default,
+Aydınlık zemin), `b` (Zemin ve uzak çubuk), `e` (Uzak çubuk). The rule for
+every variant: the words come forward, never the bar; nothing touches or
+cuts the letters (a bar keeps a clear gap below the descenders,
+`padding-bottom: .3em`). The shell's "Vurgu" button cycles them (prototype).
+
 ## 9. Sound and haptics
 
 Core synthesises five material sounds with WebAudio (no files) and fires them
