@@ -694,3 +694,15 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | D20-03 | Animation, transitions and menus in the skeleton always hide edge cases; filing them down for fluidity is standing work | In progress | `docs/PLAN.md` steps 5–6 |
 | D20-04 | He is away for a while; on return he reviews everything together | In progress | `docs/PLAN.md` step 8 (review hub) |
 | D20-05 | Prepare a plan for several hours, executed automatically; write it down before he compacts the context | Built | `docs/PLAN.md`; STATE.md |
+
+### D21 two hours of work; presentation; dress the bot (2026-11-29)
+
+| id | item | status | trace |
+|---|---|---|---|
+| D21-01 | Do everything that needs doing; he is not a good prompter: understand his goals; work the best two hours | In progress | `docs/PLAN.md` |
+| D21-02 | Do not present explanations as boxes of text; with ADHD he cannot read "Neye bak / Mantık / Ne zaman" for six or seven items; much text makes him stop reading | Decided | `docs/presentation_system.md`; WS; EYE Presentation |
+| D21-03 | Use colour codes, highlights, different boxes so nothing escapes the eye; research how to present to him; design a system for it | In progress | `docs/PLAN.md` step 8a; `docs/presentation_system.md` |
+| D21-04 | Tell him only what will be done and when to come back | Answered | chat 11-29 |
+| D21-05 | Take past experience into account: what system work was wasted and what was not; do only steps that truly pay | Decided | WS "Budget review", "Review load"; PLAN |
+| D21-06 | Bot: not only reactions; customization including dressing it: glasses, hats, wearing things; different bots, accessories, reactions, tried in prototypes | In progress | bot study (`sketches/bot/`), message to its maker |
+| D21-07 | Confirm he can leave with peace of mind; he will compact and go | Answered | chat 11-29 |

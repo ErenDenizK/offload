@@ -23,10 +23,13 @@ A. Core pass 5 (iskelet maker): the one skin "Kil" (Erik ve kayısı,
    rule 1+4 with morphs and keyed patching, work = share in front
    opening to the week graph, deadlines = Sıra strip + blurred overview,
    one animation language. → `reports/core_pass5.md`, `.shots/core_pass5.jpg`.
-B. Bot study (maker a2b03f2d6ea8fc5b3) → `sketches/bot/`.
-C. Sonnet auditor (a77889dec0a51e7c6) → POOL.md through dictation 19 and
-   `docs/eren/GAPS.md` (what he asked that is built / in study / not
-   started / lost).
+B. Bot study (maker a2b03f2d6ea8fc5b3) → `sketches/bot/`; widened by
+   dictation 21 to a wardrobe (hats, glasses, things to wear), different
+   bots and reactions, and a glanceable page.
+C. DONE: POOL.md through dictation 19 and `docs/eren/GAPS.md` (116
+   wishes: 26 built, 46 in a study, 44 not started, 0 lost; its top ten
+   gaps are covered by steps 1, 3, 4, 8 below; gaps 8–9 need a real
+   phone; gap 10 waits for Eren).
 
 ## Steps
 1. **Core pass 5 returns.** Read the report and the sheet; run
@@ -56,13 +59,21 @@ C. Sonnet auditor (a77889dec0a51e7c6) → POOL.md through dictation 19 and
 7. **Bookkeeping (Sonnet):** rebuild POOL.md through the newest
    dictation; fix the stale ledger rows it lists; add ledger rows for
    dictations 7–9 (they exist only in the archive and DL §28–§30).
-8. **The review hub** (the lead writes it): `sketches/review/index.html`,
+8a. **Presentation system** (dictation 21): before building the hub,
+   one maker researches (web allowed) how to present options to a
+   reviewer with ADHD and turns `docs/presentation_system.md` from a
+   draft into the system; the hub and all later study pages follow it:
+   chips and colour codes, one line per item, detail behind a toggle,
+   show instead of tell. Rework the faces of the pages still waiting
+   for him (material 3) to match if it is cheap.
+8. **The review hub** (built to that system; a maker may build it): `sketches/review/index.html`,
    one page for Eren's batch review: for each item what it is, the link,
    "neye bak" in one line, and its question if it has one; newest first;
    the skeleton on top; then GAPS in ten lines; then what the lead
    decided without asking (DL §38) so he can overrule. Publish it and
    give him that single link.
-9. **Report to Eren** in Turkish, short: what was done, what is weak,
+9. **Report to Eren** in Turkish, short (he was told: come back in
+   about two hours; he may ask for status in between): what was done, what is weak,
    the hub link, token total for the day.
 
 ## When idle (from dictation 20)

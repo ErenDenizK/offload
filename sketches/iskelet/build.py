@@ -29,7 +29,8 @@ def main():
     themes = sorted(HERE.glob('theme-*.js'))
     # the base theme first, so it is the default
     themes.sort(key=lambda p: (p.name != 'theme-base.js', p.name))
-    themes += sorted((HERE / 'themes').glob('*.js')) if (HERE / 'themes').is_dir() else []
+    # *_old.js files are kept for reference only, out of the build (pass 5: the old Kil)
+    themes += sorted(p for p in (HERE / 'themes').glob('*.js') if not p.stem.endswith('_old')) if (HERE / 'themes').is_dir() else []
     only = os.environ.get('OLI_ONLY')  # build with the base theme plus this one theme
     if only:
         themes = [p for p in themes if p.name == 'theme-base.js' or p.stem == only]

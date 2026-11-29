@@ -83,3 +83,8 @@ when he contradicts a line, change the line and note the date.
   questions ("how does X feel"), not "what do you think". (2026-11-29)
 - Variants are directions of ONE version, not separate prototypes.
   (2026-11-29)
+- Nothing is hidden from him; options are sorted into visible tiers.
+  (2026-11-29)
+- No boxes of sentences: show the thing, one short line, colour-coded
+  chips, detail behind a toggle (`docs/presentation_system.md`).
+  (2026-11-29)

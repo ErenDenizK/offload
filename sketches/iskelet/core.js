@@ -762,6 +762,8 @@
     damla: {name: 'Damla', form: 'drop', aspect: .9, round: 2, material: 'soft', light: 'rim', glow: .3, eyes: {spacing: .26, height: .56, slant: 2, length: .13}, color: 'sky', size: 52, weight: .8},
     fener: {name: 'Fener', form: 'lantern', aspect: 1, round: 3.4, material: 'glow', light: 'inner', glow: .6, eyes: {spacing: .24, height: .42, slant: 0, length: .14}, color: 'butter', size: 54, weight: 1},
     bulut: {name: 'Bulut', form: 'puff', aspect: 1.2, round: 2, material: 'soft', light: 'top', glow: .25, eyes: {spacing: .36, height: .5, slant: 8, length: .12}, color: 'lilac', size: 58, weight: .9},
+    // pass 5: the Kil skin's bot, from the material study: soft apricot clay, bead eyes with a catchlight, blush
+    kil: {name: 'Kil', form: 'clay', aspect: 1.1, round: 2.3, material: 'clay', light: 'top', glow: .18, eyes: {spacing: .31, height: .47, slant: 0, length: .2, style: 'bead'}, color: 'apricot', size: 56, weight: 1.1},
     kor: {name: 'Kor', form: 'ember', aspect: 1, round: 2, material: 'glow', light: 'inner', glow: .8, eyes: {spacing: .28, height: .5, slant: 3, length: .1, open: .8}, color: 'peach', size: 46, weight: .85}
   };
   OLI.BOT_DESIGNS = BOT_DESIGNS;
@@ -797,6 +799,13 @@
       pts.push([50 + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / round), 52 + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / round)]); }
     return 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z';
   }
+  // the clay body: rounder above, fuller below (the study's 50/50/46/46 · 58/58/42/42 radii)
+  function clayPath() {
+    const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523;
+    const mx = (x0 + x1) / 2, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}`
+      + `C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`;
+  }
   function dropPath(aspect, tip) {
     // a round body with a soft tip upward; tip = horizontal offset of the tip (secondary motion)
     const w = 38 * aspect, cy = 58, r = w;
@@ -819,22 +828,30 @@
       const grad = D.material === 'matte' ? `<linearGradient id="${id}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], D.light === 'top' ? .16 : .06))}"/><stop offset="1" stop-color="${css(lo)}"/></linearGradient>`
         : D.material === 'soft' ? `<radialGradient id="${id}-f" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="${css(hi)}"/><stop offset=".55" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(lo)}"/></radialGradient>`
         : `<radialGradient id="${id}-f" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .55))}"/><stop offset=".6" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(body)}" stop-opacity="${D.form === 'ember' ? 0 : 1}"/></radialGradient>`;
-      const bodyEl = D.form === 'puff'
+      const clayDefs = D.material === 'clay' ? `<radialGradient id="${id}-c" cx="46%" cy="40%" r="62%"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .28))}"/><stop offset=".52" stop-color="${css(body)}"/><stop offset="1" stop-color="${css(mixRGB(body, [120, 50, 40], .28))}"/></radialGradient>`
+        + `<radialGradient id="${id}-h" cx="32%" cy="22%" r="48%"><stop offset="0" stop-color="#fffaf2" stop-opacity=".46"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>`
+        + `<radialGradient id="${id}-s" cx="70%" cy="78%" r="60%"><stop offset="0" stop-color="#8c422c" stop-opacity=".4"/><stop offset="1" stop-color="#8c422c" stop-opacity="0"/></radialGradient>` : '';
+      const bodyEl = D.form === 'clay'
+        ? `<g class="o-rig-clay"><path class="o-rig-shape" fill="url(#${id}-c)" d=""/><path class="o-rig-shape2" fill="url(#${id}-s)" d=""/><path class="o-rig-shape3" fill="url(#${id}-h)" d=""/>`
+          + `<ellipse cx="22" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="rgba(236,140,138,.24)" filter="url(#${id}-fz)"/></g>`
+        : D.form === 'puff'
         ? `<g class="o-rig-puff" fill="url(#${id}-f)" ${D.material === 'soft' ? `filter="url(#${id}-fz)"` : ''}><circle class="l0" cx="32" cy="58" r="24"/><circle class="l1" cx="54" cy="44" r="27"/><circle class="l2" cx="70" cy="60" r="21"/><rect x="22" y="56" width="56" height="26" rx="13"/></g>`
         : D.form === 'ember' ? `<circle class="o-rig-shape" cx="50" cy="52" r="42" fill="url(#${id}-f)"/>`
         : `<path class="o-rig-shape" fill="url(#${id}-f)" d=""/>`;
-      svg.innerHTML = `<defs>${grad}<radialGradient id="${id}-g"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${css(body)}" stop-opacity="0"/></radialGradient>`
+      svg.innerHTML = `<defs>${grad}${clayDefs}<radialGradient id="${id}-g"><stop offset="0" stop-color="${css(mixRGB(body, [255, 255, 255], .3))}" stop-opacity=".7"/><stop offset="1" stop-color="${css(body)}" stop-opacity="0"/></radialGradient>`
         + `<filter id="${id}-fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>`
         + `<ellipse class="o-rig-shadow" cx="50" cy="96" rx="26" ry="3.2" fill="rgba(0,0,0,.35)"/>`
         + `<circle class="o-rig-glow" cx="50" cy="52" r="50" fill="url(#${id}-g)"/>`
         + (D.form === 'ember' ? `<circle class="o-rig-after" cx="50" cy="52" r="30" fill="url(#${id}-f)" opacity="0"/>` : '')
         + `<g class="o-rig-body">${bodyEl}`
         + (D.light === 'rim' ? `<path class="o-rig-rim" d="" fill="none" stroke="${css(hi)}" stroke-width="1.4" opacity=".55"/>` : '')
-        + (D.material !== 'glow' ? `<ellipse class="o-rig-hi" cx="38" cy="${D.form === 'drop' ? 44 : 30}" rx="10" ry="4.5" fill="#fff" opacity="${D.material === 'matte' ? .1 : .32}"/>` : '')
-        + `<g class="o-rig-eyes" stroke="${css(deep)}" stroke-linecap="round" fill="none"><line class="el"/><line class="er"/></g></g>`;
+        + (D.material !== 'glow' && D.material !== 'clay' ? `<ellipse class="o-rig-hi" cx="38" cy="${D.form === 'drop' ? 44 : 30}" rx="10" ry="4.5" fill="#fff" opacity="${D.material === 'matte' ? .1 : .32}"/>` : '')
+        + (e.style === 'bead'
+          ? `<g class="o-rig-eyes"><ellipse class="el" fill="#3b2431"/><ellipse class="er" fill="#3b2431"/><circle class="cl" r="1.7" fill="rgba(255,246,236,.9)"/><circle class="cr" r="1.7" fill="rgba(255,246,236,.9)"/></g></g>`
+          : `<g class="o-rig-eyes" stroke="${css(deep)}" stroke-linecap="round" fill="none"><line class="el"/><line class="er"/></g></g>`);
       parts = {body: svg.querySelector('.o-rig-body'), shape: svg.querySelector('.o-rig-shape'), rim: svg.querySelector('.o-rig-rim'), glow: svg.querySelector('.o-rig-glow'),
-        el: svg.querySelector('.el'), er: svg.querySelector('.er'), eyes: svg.querySelector('.o-rig-eyes'), lobes: [...svg.querySelectorAll('.o-rig-puff circle')], after: svg.querySelector('.o-rig-after'), shadow: svg.querySelector('.o-rig-shadow')};
-      parts.eyes.setAttribute('stroke-width', (D.form === 'ember' ? 5.2 : 6.4).toFixed(1));
+        el: svg.querySelector('.el'), er: svg.querySelector('.er'), cl: svg.querySelector('.cl'), cr: svg.querySelector('.cr'), shape2: svg.querySelector('.o-rig-shape2'), shape3: svg.querySelector('.o-rig-shape3'), eyes: svg.querySelector('.o-rig-eyes'), lobes: [...svg.querySelectorAll('.o-rig-puff circle')], after: svg.querySelector('.o-rig-after'), shadow: svg.querySelector('.o-rig-shadow')};
+      if (e.style !== 'bead') parts.eyes.setAttribute('stroke-width', (D.form === 'ember' ? 5.2 : 6.4).toFixed(1));
       host.dataset.botForm = D.form; host.dataset.botDesign = Object.keys(BOT_DESIGNS).find(k => BOT_DESIGNS[k] === D) || '';
     }
     build();
@@ -894,6 +911,7 @@
       const shape = parts.shape;
       if (shape && D.form === 'pebble') shape.setAttribute('d', R0.p || (R0.p = superPath(D.aspect, D.round)));
       if (shape && D.form === 'lantern') shape.setAttribute('d', R0.l || (R0.l = superPath(D.aspect, D.round, .98)));
+      if (shape && D.form === 'clay') { const d = R0.c || (R0.c = clayPath()); shape.setAttribute('d', d); parts.shape2.setAttribute('d', d); parts.shape3.setAttribute('d', d); }
       if (shape && D.form === 'drop') shape.setAttribute('d', dropPath(D.aspect, ch.tip));
       if (parts.rim) parts.rim.setAttribute('d', D.form === 'drop' ? dropPath(D.aspect * .97, ch.tip) : (R0.p || superPath(D.aspect, D.round)));
       if (parts.lobes.length) parts.lobes.forEach((c, i) => c.setAttribute('r', ([24, 27, 21][i] * (1 + .035 * vnoise(t * 1.1 + i * 2.5))).toFixed(2)));
@@ -906,6 +924,15 @@
       if (parts.after) { parts.after.setAttribute('opacity', (ch.after * .45).toFixed(2)); parts.after.setAttribute('cx', (50 - Math.cos(ch.dir) * 14 * ch.after).toFixed(1)); parts.after.setAttribute('cy', (52 - Math.sin(ch.dir) * 14 * ch.after).toFixed(1)); }
       // the eyes: two short strokes; open stretches them, gaze moves them, slant and tilt lean them inward
       const ey = (D.form === 'drop' ? 58 : 52) - 40 + e.height * 80 + ch.gazeY * 6, len = e.length * 100 * o, sl = (e.slant + ch.tilt) * Math.PI / 180;
+      if (e.style === 'bead') {
+        // bead eyes: dark ovals with a catchlight; openness is their height, gaze moves them
+        [[parts.el, parts.cl, -1], [parts.er, parts.cr, 1]].forEach(([el, cl, side]) => {
+          const cx = 50 + side * e.spacing * 50 + ch.gazeX * 5, cy = e.height * 100 + ch.gazeY * 4.5, ry = 9.6 * o, rx = 5.6;
+          el.setAttribute('cx', cx.toFixed(2)); el.setAttribute('cy', cy.toFixed(2)); el.setAttribute('rx', rx); el.setAttribute('ry', Math.max(.6, ry).toFixed(2));
+          el.setAttribute('transform', `rotate(${(ch.tilt * -side * .5).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+          cl.setAttribute('cx', (cx + 1.4).toFixed(2)); cl.setAttribute('cy', (cy - ry * .45).toFixed(2)); cl.setAttribute('opacity', o > .35 ? 1 : 0);
+        });
+      } else
       [[parts.el, -1], [parts.er, 1]].forEach(([ln, side]) => {
         const cx = 50 + side * e.spacing * 50 + ch.gazeX * 6.5, dx = Math.sin(sl) * len / 2 * -side, dy = Math.cos(sl) * len / 2;
         ln.setAttribute('x1', (cx - dx).toFixed(2)); ln.setAttribute('y1', (ey - dy).toFixed(2)); ln.setAttribute('x2', (cx + dx).toFixed(2)); ln.setAttribute('y2', (ey + dy).toFixed(2));
