@@ -34,6 +34,7 @@ public struct Conversation: Hashable, Sendable {
     public var lastActivity: Date?
     /// Results still owed to the turn-ending tool calls; sent first in his next message.
     private var pending: [(id: String, text: String)] = []
+    private var endingID: String?
     private var nextDraft = 1
     private var viewHash: UInt64?
     /// A prefix for draft ids, unique per conversation, so drafts are distinct utterances.
@@ -89,7 +90,7 @@ public struct Conversation: Hashable, Sendable {
 
     /// What happened to the turn-ending tool call, told to the model at his next words.
     public mutating func note(_ text: String) {
-        pending = pending.map { ($0.id, text) }
+        pending = pending.map { $0.id == endingID ? ($0.id, text) : $0 }
     }
 
     public mutating func markApplied(_ draftID: String) {
@@ -138,6 +139,7 @@ public struct Conversation: Hashable, Sendable {
             let r = execute(name, input, state: state, now: now)
             if let e = r.end, end == nil {
                 end = e
+                endingID = id
                 pending.append((id, "shown"))
             } else {
                 results.append(toolResult(id, r.text, isError: r.isError))
