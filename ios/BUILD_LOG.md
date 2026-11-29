@@ -68,3 +68,15 @@ Screenshots are in `ios/.shots/` (git-ignored).
 ## Still failing
 
 Nothing fails to build. First error text: none.
+
+---
+
+# Port, step 0 (PORT_BRIEF.md) — 2026-11-29
+
+- `git pull --no-rebase` to 3671b9c. Packages on the Mac: OffloadCore 81/81 tests pass, OffloadKit 96/96 pass.
+- `Generated/Tokens.swift` is already in the target: the project uses a file-system-synchronized group for
+  `Offload/`, so every file under it compiles without a pbxproj change. Confirmed: Tokens.swift compiles.
+- App builds for iPhone 18 Pro / iOS 27.2: `BUILD SUCCEEDED`, 0 errors, 0 Swift warnings. The new `StageView`
+  (date question, proposal card) compiles as written; no source changes.
+- Prompt resources are bundled: `Offload.app/OffloadKit_OffloadKit.bundle/Prompts/` holds `fast_system.txt`,
+  `assistant_system.txt`, `assistant_tools.json`.
