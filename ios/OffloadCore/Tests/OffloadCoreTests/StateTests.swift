@@ -51,13 +51,13 @@ private let batch = [Op(.add(NewThing(title: "Süt al"))), Op(.add(NewThing(titl
 }
 
 @Test func aNewerVersionIsRefusedNotGuessed() {
-    let newer = #"{"version":2,"things":[],"nextNumber":1}"#
-    #expect(throws: StateDecodingError.newerVersion(2)) { try JSONDecoder().decode(OffloadState.self, from: Data(newer.utf8)) }
+    let newer = #"{"version":3,"things":[],"nextNumber":1}"#
+    #expect(throws: StateDecodingError.newerVersion(3)) { try JSONDecoder().decode(OffloadState.self, from: Data(newer.utf8)) }
 }
 
 @Test func migrationHook() throws {
     let raw = json(#"{"things":[],"nextNumber":3}"#)
-    #expect(try OffloadState.migrate(raw, from: 1) == raw)  // v1 → v1 is the identity
+    #expect(try OffloadState.migrate(raw, from: OffloadState.currentVersion) == raw)  // current → current is the identity
     // A future step runs on the raw JSON; a missing step is an error, never a silent pass.
     let rename: OffloadState.Migration = { v in
         guard case .object(var o) = v else { return v }
@@ -68,6 +68,26 @@ private let batch = [Op(.add(NewThing(title: "Süt al"))), Op(.add(NewThing(titl
     let v1 = json(#"{"things":[],"counter":9}"#)
     #expect(try OffloadState.migrate(v1, from: 1, to: 2, steps: [1: rename]) == json(#"{"things":[],"nextNumber":9}"#))
     #expect(throws: StateDecodingError.noMigration(from: 1)) { try OffloadState.migrate(v1, from: 1, to: 2, steps: [:]) }
+}
+
+@Test func versionOneLoadsAndItsBareDaysBecomePickedDays() throws {
+    // v1 had no `pickedFor`: a thing's bare day was its chosen day. Nothing else changes; nothing else is picked.
+    let v1 = #"""
+    {"version":1,"nextNumber":5,"things":[
+     {"id":"t1","title":"Duş","area":"home","kind":"thing","state":"open","when":{"day":{"_0":"2026-11-27"}}},
+     {"id":"t2","title":"Masa","area":"home","kind":"thing","state":"open","when":{"day":{"_0":"2026-11-28","part":"evening"}}},
+     {"id":"t3","title":"Staj maili","area":"work","kind":"thing","state":"open","when":{"none":{}},"deadline":{"day":"2026-11-30"}},
+     {"id":"t4","title":"Ders","area":"school","kind":"fixed","state":"open","when":{"time":{"_0":"2026-11-28","_1":"10:00"}}}]}
+    """#
+    let s = try JSONDecoder().decode(OffloadState.self, from: Data(v1.utf8))
+    #expect(s["t1"]!.pickedFor == day("2026-11-27") && s["t1"]!.when == .none)
+    #expect(s["t2"]!.pickedFor == nil && s["t2"]!.when == .day(day("2026-11-28"), part: .evening))
+    #expect(s.things.dropFirst().allSatisfy { $0.pickedFor == nil })
+    #expect(s["t3"]!.deadline == Deadline(day: day("2026-11-30")) && s["t4"]!.when == .time(day("2026-11-28"), time("10:00")))
+    // A picked day that passed is in today as a fact.
+    #expect(DayView.things(s, on: saturday.day, today: saturday.day).map(\.id) == ["t1", "t2"])
+    let back = try JSONDecoder().decode(OffloadState.self, from: try JSONEncoder().encode(s))
+    #expect(back == s)
 }
 
 // MARK: - Clock edges

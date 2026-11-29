@@ -6,7 +6,7 @@ public enum OpError: Error, Hashable, Sendable {
     case alreadyClosed(ThingID)
     case notClosed(ThingID)
     case notAWork(ThingID)
-    /// Moving a work happens through its deadline or "bugün değil", not by day.
+    /// A work is moved by its deadline, "bugün değil" or a picked day, never to a time or part of day.
     case isAWork(ThingID)
     /// Fixed entries pass; they are not ticked, skipped or measured.
     case fixedEntry(ThingID)
@@ -221,9 +221,11 @@ public enum Reducer {
         guard var t = state[id], t.state == .open, var w = t.work else { return state }
         let today = now.day
         let start = (w.share(on: today).map { $0.status == .open } ?? true) ? today : today.adding(days: 1)
-        // No deadline: nothing is planned. A far deadline is planned over the next `planningDays` only.
-        let last = t.deadline.map { min($0.day, start.adding(days: planningDays - 1)) }
-        let window = last.map { start <= $0 ? (0...start.days(until: $0)).map { start.adding(days: $0) } : [] } ?? []
+        // A day picked ahead starts the plan there; a picked day that passed is today.
+        let from = max(start, t.pickedFor ?? start)
+        // No deadline: only a picked day is planned, as one share. A far deadline is planned over the next `planningDays` only.
+        let last = t.deadline.map { min($0.day, from.adding(days: planningDays - 1)) } ?? (t.pickedFor != nil ? from : nil)
+        let window = last.map { from <= $0 ? (0...from.days(until: $0)).map { from.adding(days: $0) } : [] } ?? []
         let deadline = t.deadline
         let inWindow = { (sh: Share) in sh.status == .open && sh.day >= start }
         let others = state.things.filter { $0.id != id && $0.state == .open }.compactMap(\.work)
@@ -290,7 +292,8 @@ public enum Reducer {
                 if n.deadline != nil { throw OpError.notForFixedEntry("deadline") }
                 if n.when == .none || n.when.day != nil && n.when.start(on: n.when.day!) == nil { throw OpError.notForFixedEntry("no time") }
             }
-            if measured, n.when != .none { throw OpError.workHasNoDay }
+            let (when, picked) = n.kind == .fixed ? (n.when, nil) : split(n.when)
+            if measured, when != .none { throw OpError.workHasNoDay }
             if let h = n.hours, !validHours(h) { throw OpError.badAmount(h) }
             if n.kind != .fixed, case .weekly = n.when { throw OpError.notForFixedEntry("weekly") }
             if n.steps.count > Limits.maxSteps { throw OpError.badAmount(Double(n.steps.count)) }
@@ -302,8 +305,8 @@ public enum Reducer {
                 s.nextNumber += 1
             } while s[id] != nil
             let w = measured ? Work(unit: n.hours != nil ? .hours : .steps, total: n.hours ?? Double(n.steps.count), stepNames: n.steps) : nil
-            s.things.append(Thing(id: id, title: n.title, area: n.area ?? .myself, group: n.group, kind: n.kind, when: n.when,
-                                  deadline: n.deadline, minutes: n.minutes, note: n.note, source: source, work: w))
+            s.things.append(Thing(id: id, title: n.title, area: n.area ?? .myself, group: n.group, kind: n.kind, when: when,
+                                  deadline: n.deadline, pickedFor: picked, minutes: n.minutes, note: n.note, source: source, work: w))
             s = replan(id, in: s, now: now, settings: settings)
 
         case .edit(let id, let p):
@@ -372,7 +375,12 @@ public enum Reducer {
                 w.shares[i].status = .skipped
                 w.shares[i].amount = 0
                 t.work = w
+                if let p = t.pickedFor, p <= today { t.pickedFor = today.adding(days: 1) }
                 return store(t, replan: true)
+            }
+            if let p = t.pickedFor, p <= today {
+                t.pickedFor = today.adding(days: 1)
+                return store(t, replan: false)
             }
             switch t.when {
             case .day(let d, let part) where d == today: t.when = .day(today.adding(days: 1), part: part)
@@ -383,13 +391,16 @@ public enum Reducer {
 
         case .move(let id, let when):
             var t = try open(id)
-            if t.work != nil { throw OpError.isAWork(id) }
             if t.kind == .fixed, case .day = when { throw OpError.notForFixedEntry("no time") }
             if t.kind == .fixed, when == .none { throw OpError.notForFixedEntry("no time") }
             if t.kind != .fixed, case .weekly = when { throw OpError.notForFixedEntry("weekly") }
+            let (moved, picked) = t.kind == .fixed ? (when, nil) : split(when)
+            // A work can be picked for a day, never given a time.
+            if t.work != nil, moved != .none { throw OpError.isAWork(id) }
             try checkDay(when)
-            t.when = when
-            store(t, replan: false)
+            t.when = moved
+            t.pickedFor = picked
+            store(t, replan: t.work != nil)
 
         case .drop(let id):
             var t = try open(id)
@@ -427,6 +438,12 @@ public enum Reducer {
     public static let horizonDays = 3660
     /// Days a work is planned over at most (a far deadline is planned again as days pass).
     public static let planningDays = 120
+
+    /// A thing's bare day (no time, no part) is the day it is picked for; `when` keeps the rest.
+    private static func split(_ w: When) -> (When, Day?) {
+        if case .day(let d, nil) = w { return (.none, d) }
+        return (w, nil)
+    }
 
     private static func validHours(_ h: Double) -> Bool { h > 0 && h <= Limits.maxHours && isMultiple(h, of: 0.5) }
 

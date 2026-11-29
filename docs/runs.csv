@@ -62,3 +62,4 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,builder,opus,tokens coverage pass (Surfaces 217 parts; Marks; Leaf; Bot; Highlight; DayLine),,,completeness 0→347 of 374 emitted; 27 justified; 0 gaps,
 2026-11-29,builder,opus,kit stage 2: on-device trace log + eval harness (44 cases),,,kit 110 tests pass (verified by lead after container restart),
 2026-11-29,builder,opus,fixtures + layout tokens + reference state driver,331,31,core 87 tests; design checks pass; driver 50/50; 7 model gaps ruled,
+2026-11-29,builder,opus,core: pickedFor day (state v2 + migration),241,13,core 91 / kit 110 pass; evals 45/46 canned; fixtures generator updated by lead,

@@ -74,6 +74,7 @@ func violations(_ s: OffloadState, now: Now, settings: DaySettings = .init()) ->
     var v: [String] = []
     let today = now.day
     if Set(s.things.map(\.id)).count != s.things.count { v.append("duplicate ids") }
+    let onToday = Set(DayView.things(s, on: today, today: today).map(\.id))
     for t in s.things {
         let tag = "\(t.id)"
         if t.id.rawValue.hasPrefix("n"), let k = Int(t.id.rawValue.dropFirst()), k >= s.nextNumber { v.append("\(tag) id ahead of counter") }
@@ -82,7 +83,16 @@ func violations(_ s: OffloadState, now: Now, settings: DaySettings = .init()) ->
         if let m = t.minutes, !(1...1440).contains(m) { v.append("\(tag) minutes \(m)") }
         switch t.when {
         case .weekly: if t.kind != .fixed { v.append("\(tag) weekly but not fixed") }
+        case .day(_, nil): v.append("\(tag) a bare day not held as pickedFor")
         case .time, .day, .none: break
+        }
+        if t.pickedFor != nil, t.kind != .thing || t.when != .none { v.append("\(tag) picked day beside a time or on a fixed entry") }
+        // A picked day or a deadline that passed rolls into today as a fact (never an overdue state).
+        if t.state == .open, t.kind == .thing, t.work == nil, t.pickedFor.map({ $0 <= today }) ?? false, !onToday.contains(t.id) {
+            v.append("\(tag) picked for \(t.pickedFor!) but not in today")
+        }
+        if t.state == .open, t.kind == .thing, t.deadline.map({ $0.day <= today }) ?? false, !onToday.contains(t.id) {
+            v.append("\(tag) deadline \(t.deadline!.day) but not in today")
         }
         if t.kind == .fixed {
             if t.work != nil || t.deadline != nil { v.append("\(tag) fixed with work or deadline") }
@@ -112,7 +122,10 @@ func violations(_ s: OffloadState, now: Now, settings: DaySettings = .init()) ->
             if future.contains(where: { $0.amount < g }) { v.append("\(tag) open share below one granule") }
             if let d = t.deadline {
                 if future.contains(where: { $0.day > d.day }) { v.append("\(tag) share after deadline") }
-            } else if !future.isEmpty { v.append("\(tag) shares without a deadline") }
+            } else if t.pickedFor == nil ? !future.isEmpty : future.count > 1 {
+                v.append("\(tag) shares without a deadline beyond one picked day")
+            }
+            if let p = t.pickedFor, future.contains(where: { $0.day < p }) { v.append("\(tag) share before its picked day") }
         } else if let c = t.closedOn, w.shares.contains(where: { $0.status == .open && $0.day >= c }) {
             v.append("\(tag) closed work still planned")
         }

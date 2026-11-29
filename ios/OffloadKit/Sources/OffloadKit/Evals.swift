@@ -106,8 +106,9 @@ public enum EvalRunner {
             if s("kind") == "fixed" { t.kind = .fixed }
             let time = s("time").flatMap(ClockTime.init(hhmm:))
             if let w = s("weekly").flatMap(Weekday.init(rawValue:)), let time { t.when = .weekly(w, time) }
-            else if let d = s("day").flatMap(Day.init(iso:)) { t.when = time.map { .time(d, $0) } ?? .day(d, part: nil) }
-            else if s("day") == "today" { t.when = time.map { .time(now.day, $0) } ?? .day(now.day, part: nil) }
+            else if let d = s("day") == "today" ? now.day : s("day").flatMap(Day.init(iso:)) {
+                if let time { t.when = .time(d, time) } else { t.pickedFor = d }
+            }
             if let d = s("deadline").flatMap(Day.init(iso:)) { t.deadline = Deadline(day: d) }
             if case .number(let h)? = o["hours"] { t.work = Work(unit: .hours, total: h) }
             if case .number(let m)? = o["minutes"] { t.minutes = Int(m) }
@@ -194,14 +195,14 @@ public enum EvalRunner {
         let old = Set(before.things.map(\.id))
         var f = out.state.things.compactMap { t -> String? in
             if !old.contains(t.id) {
-                var s = "add \(t.kind.rawValue) \(when(t.when))"
+                var s = "add \(t.kind.rawValue) \(when(t.schedule))"
                 if let d = t.deadline { s += " due \(d.day.iso)" + (d.time.map { " \($0.hhmm)" } ?? "") }
                 if let w = t.work { s += " \(w.unit.rawValue) \(Int(w.total))" }
                 return s
             }
             guard let o = before[t.id], o != t else { return nil }
             if o.state != t.state { return "\(t.id) \(t.state.rawValue)" }
-            if o.when != t.when { return "\(t.id) \(when(t.when))" }
+            if o.schedule != t.schedule { return "\(t.id) \(when(t.schedule))" }
             if o.deadline != t.deadline { return "\(t.id) due \(t.deadline?.day.iso ?? "none")" }
             if let s = t.work?.share(on: today), o.work?.share(on: today) != s { return "\(t.id) today \(s.status.rawValue) \(s.done)" }
             return nil

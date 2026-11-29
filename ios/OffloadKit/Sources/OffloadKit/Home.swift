@@ -33,13 +33,14 @@ public enum Home {
         if let first = due.first {
             return line(.deadline(title: first.title.count <= 18 ? first.title : nil, part: first.deadline!.time.map(part(of:))))
         }
-        let s = DayView.summary(state, on: day, now: night ? Now(day: day, time: settings.dayStart) : now, settings: settings)
+        let viewNow = night ? Now(day: day, time: settings.dayStart) : now
+        let s = DayView.summary(state, on: day, now: viewNow, settings: settings)
         if let overlap = firstOverlap(s.entries) { return line(.overlap(part(of: overlap))) }
         if s.thingCount == 0 && s.entries.isEmpty { return line(.open) }
-        let small = DayView.things(state, on: day).filter { $0.work == nil }.count
+        let small = DayView.things(state, on: day, today: viewNow.day).filter { $0.work == nil }.count
         let load = s.shareHours + 0.25 * Double(small)
         // A work on that day whose shares cannot hold what is left before its deadline also does not fit.
-        let short = DayView.things(state, on: day).contains { t in
+        let short = DayView.things(state, on: day, today: viewNow.day).contains { t in
             guard let w = t.work else { return false }
             let planned = w.shares.filter { $0.status == .open && $0.day >= day }.reduce(0) { $0 + $1.amount }
             return planned + w.done < w.total
@@ -84,7 +85,7 @@ public enum Home {
     }
 
     public static func sections(_ state: OffloadState, now: Now) -> Sections {
-        let onToday = DayView.things(state, on: now.day)
+        let onToday = DayView.things(state, on: now.day, today: now.day)
         let todayIDs = Set(onToday.map(\.id))
         let closedToday = state.things.filter { t in
             guard t.kind == .thing, !todayIDs.contains(t.id) else { return false }
@@ -144,7 +145,7 @@ public enum Home {
         if let d = t.deadline {
             out.append(.deadline(d, Views.deadlineFact(d, now: now)))
         } else if t.work == nil {
-            switch t.when {
+            switch t.schedule {
             case .none: out.append(.undated)
             case .day(let d, let p): out.append(.on(d, offset: now.day.days(until: d), part: p))
             case .time(let d, let time): out.append(.at(d, offset: now.day.days(until: d), time))
@@ -171,7 +172,7 @@ public enum Home {
             onToday = w.share(on: now.day)?.status == .open
             if onToday { out.append(Choice(kind: .done, action: .close(t.id))) }
         } else {
-            onToday = t.when.day == now.day
+            onToday = t.when.day == now.day || t.pickedFor.map { $0 <= now.day } == true
             out.append(Choice(kind: .done, action: .close(t.id)))
         }
         if onToday { out.append(Choice(kind: .notToday, action: .notToday(t.id))) }

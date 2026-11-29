@@ -46,10 +46,10 @@ public enum Offers {
     /// The thing to move off a full day: the latest small thing planned that day (not due that day),
     /// else the work with the largest open share that day.
     static func movable(_ state: OffloadState, on day: Day, now: Now) -> (Thing, Action)? {
-        let onDay = DayView.things(state, on: day)
-        if let t = onDay.last(where: { $0.work == nil && $0.when.day == day && $0.deadline?.day != day }) {
+        let onDay = DayView.things(state, on: day, today: now.day)
+        if let t = onDay.last(where: { $0.work == nil && $0.schedule.day.map { $0 <= day } == true && $0.deadline.map { $0.day > day } ?? true }) {
             if day == now.day { return (t, .notToday(t.id)) }
-            switch t.when {
+            switch t.schedule {
             case .time(_, let time): return (t, .move(t.id, .time(day.adding(days: 1), time)))
             case .day(_, let p): return (t, .move(t.id, .day(day.adding(days: 1), part: p)))
             case .none, .weekly: return nil

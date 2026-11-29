@@ -1,4 +1,4 @@
-Offload evals · canned · prompts fast-2026-11-29.2, assistant-2026-11-29.1+tools-2026-11-29.1
+Offload evals · canned · prompts fast-2026-11-29.3, assistant-2026-11-29.1+tools-2026-11-29.1
 
 pass  c01   route place  0 ms  in 1500 out 200 cached 1500
 pass  c02   route place  0 ms  in 1500 out 200 cached 1500
@@ -45,6 +45,8 @@ pass  a05   route assistant  end reply  0 ms  in 3000 out 400 cached 3000
 pass  a06   route assistant  end ask  0 ms  in 3000 out 400 cached 3000
 pass  a07   route assistant  end reply  0 ms  in 4500 out 600 cached 4500
 pass  a08   route assistant  end proposal  0 ms  in 6000 out 800 cached 6000
+pass  p01   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
+pass  p02   route place  dates 1/1  0 ms  in 1500 out 200 cached 1500
 
-passed 43/44 · route 98% · dates 100% · latency p50 0 ms p95 0 ms
-tokens in 85500 out 11400 cached 85500 · cost about $0.0151 (estimate, Haiku 5.5 prices)
+passed 45/46 · route 98% · dates 100% · latency p50 0 ms p95 0 ms
+tokens in 88500 out 11800 cached 88500 · cost about $0.0156 (estimate, Haiku 5.5 prices)

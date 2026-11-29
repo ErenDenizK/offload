@@ -82,12 +82,14 @@ public enum DayView {
         return Double(gaps(entries(state, on: day, settings: settings), from: from, to: to, minMinutes: 0).reduce(0) { $0 + $1.minutes }) / 60
     }
 
-    /// Open things that are on you on `day`.
-    public static func things(_ state: OffloadState, on day: Day) -> [Thing] {
-        state.things.filter { t in
+    /// Open things that are on you on `day`: a work's open share that day, a thing picked for that day,
+    /// a deadline that day. On `today`, a picked day or a deadline that passed rolls in as a fact, never as overdue.
+    public static func things(_ state: OffloadState, on day: Day, today: Day) -> [Thing] {
+        let on = { (d: Day?) in d.map { day == today ? $0 <= day : $0 == day } ?? false }
+        return state.things.filter { t in
             guard t.state == .open, t.kind == .thing else { return false }
-            if let w = t.work { return w.share(on: day)?.status == .open }
-            return t.when.day == day || t.deadline?.day == day
+            if t.work?.share(on: day)?.status == .open || on(t.deadline?.day) { return true }
+            return t.work == nil && (on(t.pickedFor) || t.when.day == day)
         }
     }
 
@@ -95,7 +97,7 @@ public enum DayView {
         let entries = entries(state, on: day, settings: settings)
         let (from, to) = window(day, now: now, settings: settings)
         let gaps = gaps(entries, from: from, to: to, minMinutes: settings.minGapMinutes)
-        let onYou = things(state, on: day)
+        let onYou = things(state, on: day, today: now.day)
         let shareHours = onYou.compactMap { t in t.work.flatMap { $0.unit == .hours ? $0.share(on: day)?.amount : nil } }.reduce(0, +)
         let entryHours = Double(entries.reduce(0) { $0 + ($1.end - $1.start.minutes) }) / 60
         let free = freeHours(state, on: day, now: now, settings: settings)

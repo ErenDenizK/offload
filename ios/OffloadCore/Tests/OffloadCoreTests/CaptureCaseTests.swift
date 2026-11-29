@@ -119,9 +119,9 @@ func captureCase(_ id: String) throws {
     #expect(try run("c08").things.last?.when == .weekly(.tue, time("10:00")))
     #expect(try run("c10").things.map(\.state) == [.done, .done, .open])
     #expect(try run("c11")["p1"]!.work!.share(on: saturday.day) == Share(day: saturday.day, amount: 1, done: 1, status: .closed))
-    #expect(try run("c12")["r1"]!.when == .day(day("2026-11-29"), part: nil))
+    #expect(try run("c12")["r1"]!.schedule == .day(day("2026-11-29"), part: nil))
     #expect(try run("c13").things.map(\.state) == [.dropped, .open])
-    #expect(try run("c14").things.last?.when == .day(day("2026-12-03"), part: nil))
+    #expect(try run("c14").things.last?.schedule == .day(day("2026-12-03"), part: nil))
     #expect(try run("c15").things.isEmpty)
     #expect(try run("c18").things.count == 1)
 }

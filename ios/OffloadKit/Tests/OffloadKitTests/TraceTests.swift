@@ -186,10 +186,10 @@ private func record(_ i: Int, day d: String, route: String, rejections: [String]
 @Test func theCannedEvalRunReproducesTheKnownScorecard() async throws {
     let text = try String(contentsOf: testDir.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Evals/cases.jsonl"), encoding: .utf8)
     let cases = EvalRunner.load(text)
-    #expect(cases.count == 44)
+    #expect(cases.count == 46)
     #expect(cases.filter { $0.route == "assistant" }.count == 9)
     let card = await EvalRunner.run(cases)
-    #expect(card.passed == 43)
+    #expect(card.passed == 45)
     #expect(card.cases.first { !$0.pass }?.id == "c22", "the saved Haiku answer adds a thing where a plan question was meant")
     let file = fixtures.appendingPathComponent("eval_scorecard.txt")
     if ProcessInfo.processInfo.environment["OFFLOAD_RECORD"] == "1" { try card.text.write(to: file, atomically: true, encoding: .utf8) }

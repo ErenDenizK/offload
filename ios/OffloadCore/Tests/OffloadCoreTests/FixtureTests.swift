@@ -51,14 +51,13 @@ private struct CoreSays: Equatable, CustomStringConvertible {
     var description: String { "today \(thingsToday) groups \(groups) deadlines \(deadlines) passed \(passed) undated \(undated)" }
 
     init(_ s: OffloadState, now: Now) {
-        let today = DayView.things(s, on: now.day)
-        // A small thing whose deadline passed, with no day of its own: the prototype counts it as today's ("passed").
+        // A thing whose deadline passed is in today as a fact (ruling 2); the prototype names a small one "passed".
         let passedThings = s.things.filter { t in
-            guard t.state == .open, t.kind == .thing, t.work == nil, t.when == .none, let d = t.deadline else { return false }
+            guard t.state == .open, t.kind == .thing, t.work == nil, t.schedule == .none, let d = t.deadline else { return false }
             if case .passed = Views.deadlineFact(d, now: now) { return true }
             return false
         }
-        thingsToday = today.count + passedThings.filter { p in !today.contains { $0.id == p.id } }.count
+        thingsToday = DayView.things(s, on: now.day, today: now.day).count
         groups = Views.groups(s).map { "\($0.name)·\($0.ids.count)" }
         deadlines = Views.deadlines(s).filter { if case .daysLeft = Views.deadlineFact($0.deadline!, now: now) { true } else { false } }
             .map { "\($0.deadline!.day.iso) \($0.title)" }.sorted()
@@ -133,11 +132,8 @@ func theWorkHasThePrototypesHours(_ name: String) throws {
 }
 
 /// Where the core and the prototype differ by design (docs/native_parity.md §9); every other state must agree exactly.
-private let knownDifferences: [String: String] = [
-    // _deadlines(0) clears the steps work's deadline. The prototype keeps it on today (plan 0); in the core a work
-    // has no day, so a work without a deadline is not planned and today's share goes.
-    "strip.none": "a steps work without a deadline has no share today",
-]
+/// (Empty since `pickedFor`: the steps work cleared of its deadline stays on today, its picked day.)
+private let knownDifferences: [String: String] = [:]
 
 @Test func everyManifestStateAppliesThroughTheCore() throws {
     let file = try JSONDecoder().decode(StatesFile.self, from: try fixtureData("states.json"))

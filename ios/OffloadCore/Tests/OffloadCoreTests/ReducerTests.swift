@@ -142,13 +142,13 @@ private let errorCases: [ErrorCase] = [
     .init(name: "not today on a fixed entry", action: .notToday("fizik"), error: .fixedEntry("fizik")),
     .init(name: "part on a small thing", action: .closePart("dus", amount: 1), error: .notAWork("dus")),
     .init(name: "close work on a small thing", action: .closeWork("dus"), error: .notAWork("dus")),
-    .init(name: "move a work by day", action: .move("proje", .day(day("2026-12-01"), part: nil)), error: .isAWork("proje")),
+    .init(name: "move a work to a part of day", action: .move("proje", .day(day("2026-12-01"), part: .evening)), error: .isAWork("proje")),
     .init(name: "move into the past", action: .move("dus", .day(day("2026-11-27"), part: nil)), error: .dayInPast(day("2026-11-27"))),
     .init(name: "not today on an undated thing", action: .notToday("pasaport"), error: .notOnToday("pasaport")),
     .init(name: "restore an open thing", action: .restore("dus"), error: .notClosed("dus")),
     .init(name: "quarter hours", action: .closePart("proje", amount: 0.25), error: .badAmount(0.25)),
     .init(name: "empty title", action: .add(NewThing(title: "  ")), error: .emptyTitle),
-    .init(name: "a work gets no day", action: .add(NewThing(title: "X", when: .day(saturday.day, part: nil), hours: 2)), error: .workHasNoDay),
+    .init(name: "a work gets no time", action: .add(NewThing(title: "X", when: .time(saturday.day, time("20:00")), hours: 2)), error: .workHasNoDay),
     .init(name: "fixed entry with a measure", action: .add(NewThing(title: "X", kind: .fixed, when: .time(saturday.day, time("20:00")), hours: 2)),
           error: .notForFixedEntry("measure")),
     .init(name: "fixed entry without a time", action: .add(NewThing(title: "X", kind: .fixed)), error: .notForFixedEntry("no time")),
@@ -252,4 +252,51 @@ func undoRoundTrips(_ a: Action) throws {
     let w = out.state.things.last!.work!
     #expect(w.shares.last!.day < saturday.day.adding(days: Reducer.planningDays))
     #expect(w.shares.reduce(0) { $0 + $1.amount } + w.unplaced(from: saturday.day) == 300)
+}
+
+// MARK: - A picked day (no deadline, no time)
+
+@Test func bugunPicksADayThatRollsIntoTodayAsAFact() {
+    let picked = run(OffloadState(), .add(NewThing(title: "Staj maili", when: .day(saturday.day, part: nil)))).state
+    let t = picked.things[0]
+    #expect(t.pickedFor == saturday.day && t.when == .none && t.schedule == .day(saturday.day, part: nil))
+    #expect(Views.waiting(picked).isEmpty)
+    // Two days later it is still on today, open, with no state of its own: the passed day is only a fact.
+    let monday = now("2026-11-30", "09:00")
+    #expect(DayView.things(picked, on: monday.day, today: monday.day).map(\.id) == [t.id])
+    #expect(DayView.things(picked, on: day("2026-12-01"), today: monday.day).isEmpty)
+    #expect(Views.mark(picked[t.id]!, today: monday.day) == .open)
+    // "Bugün değil" moves the picked day on; undo is exact.
+    let out = Reducer.reduce(picked, [Op(.notToday(t.id))], now: monday)
+    #expect(out.state[t.id]!.pickedFor == day("2026-12-01"))
+    #expect(Reducer.undo(out) == picked)
+    // A time replaces the picked day.
+    #expect(run(picked, .move(t.id, .time(day("2026-11-29"), time("10:00")))).state[t.id]!.pickedFor == nil)
+}
+
+@Test func aPassedDeadlineIsInToday() {
+    let s = OffloadState(things: [Thing(id: "burs", title: "Burs formu", deadline: Deadline(day: day("2026-11-22")))])
+    #expect(DayView.things(s, on: saturday.day, today: saturday.day).map(\.id) == ["burs"])
+    #expect(DayView.summary(s, on: saturday.day, now: saturday).thingCount == 1)
+}
+
+@Test func aStepsWorkWithoutADeadlineHasAShareOnlyOnItsPickedDay() {
+    let add = Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Lab raporu", steps: ["Veri", "Grafik"])))], now: saturday)
+    let id = add.state.things[0].id
+    #expect(add.state[id]!.work!.shares.isEmpty)
+    let picked = Reducer.reduce(add.state, [Op(.move(id, .day(saturday.day, part: nil)))], now: saturday, utterance: "u1")
+    #expect(picked.state[id]!.work!.share(on: saturday.day) == Share(day: saturday.day, amount: 2))
+    #expect(DayView.things(picked.state, on: saturday.day, today: saturday.day).map(\.id) == [id])
+    // Replayed, nothing changes; undone, exactly as before.
+    #expect(Reducer.reduce(picked.state, [Op(.move(id, .day(saturday.day, part: nil)))], now: saturday, utterance: "u1").state == picked.state)
+    #expect(Reducer.undo(picked) == add.state)
+    // Not today: the share and the picked day move to tomorrow.
+    let skipped = run(picked.state, .notToday(id)).state
+    #expect(skipped[id]!.pickedFor == day("2026-11-29"))
+    #expect(skipped[id]!.work!.shares.filter { $0.status == .open }.map(\.day) == [day("2026-11-29")])
+    // Picked for a day that passed, it is today's share once the app settles.
+    let later = now("2026-12-01", "09:00")
+    #expect(Reducer.settle(skipped, now: later)[id]!.work!.share(on: later.day)?.amount == 2)
+    // A work still gets no time or part of day.
+    #expect(run(picked.state, .move(id, .time(saturday.day, time("20:00")))).rejected == [0: .isAWork(id)])
 }

@@ -73,8 +73,8 @@ latency, cost) with a share button for `traceReport.json`, and a debug toggle th
 
 ## Evals
 
-`Evals/cases.jsonl`: the 24 capture cases (c01–c24) plus 20 new ones (n01–n12 mixed TR/EN dates,
-a01–a08 the assistant path; fake content only). Each case: words, now, starting things, the expected
+`Evals/cases.jsonl`: the 24 capture cases (c01–c24) plus 22 new ones (n01–n12 mixed TR/EN dates,
+a01–a08 the assistant path, p01–p02 a picked day on a work; fake content only). Each case: words, now, starting things, the expected
 route, a reference answer (placed cases) or the expected end (assistant cases), and canned answers.
 The scorecard lists per case pass/fail on the facts, route, dates matched, latency and tokens, then the
 totals and the prompt versions. From `ios/OffloadKit`:
@@ -84,11 +84,11 @@ totals and the prompt versions. From `ios/OffloadKit`:
     swift run Evals --json card.json                 # also write the scorecard as JSON
 
 The key is never printed, logged or written. The canned scorecard is pinned in
-`Tests/OffloadKitTests/Fixtures/eval_scorecard.txt` (43/44: c22 is the known Haiku miss).
+`Tests/OffloadKitTests/Fixtures/eval_scorecard.txt` (45/46: c22 is the known Haiku miss).
 
 ## Prompt versions
 
-Each prompt file starts with its version id (`version: fast-2026-11-29.2`, the `version` key of
+Each prompt file starts with its version id (`version: fast-2026-11-29.3`, the `version` key of
 `assistant_tools.json`); it is not sent to the model, and it goes into every trace record and scorecard
 (`PromptVersions`). Bump it with every prompt change, so before and after can be compared.
 

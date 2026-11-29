@@ -108,7 +108,7 @@ private func proposeNotToday(_ id: String = "n2") -> [HTTPResponse] {
     // Tap Evet: one utterance, undone by one undo to the exact state.
     let e = s.handle(.accept, at: t0)
     #expect(e.contains(.persist))
-    #expect(s.state["n2"]!.when == .day(day("2026-11-29"), part: nil))
+    #expect(s.state["n2"]!.schedule == .day(day("2026-11-29"), part: nil))
     #expect(s.state.appliedUtterances.contains(draft.id))
     guard case .placing = s.phase else { Issue.record("\(s.phase)"); return }
     _ = s.handle(.undo, at: t0)
@@ -125,7 +125,7 @@ private func proposeNotToday(_ id: String = "n2") -> [HTTPResponse] {
     let yes = try #require(next)
     // A spoken yes: the model calls apply on the shown draft.
     let (r, _) = await runAssist(&s, yes, [turnResponse([toolUse("tu3", "apply", #"{"draft_id":"a1-d1"}"#)])])
-    #expect(s.state["n2"]!.when == .day(day("2026-11-29"), part: nil))
+    #expect(s.state["n2"]!.schedule == .day(day("2026-11-29"), part: nil))
     // The pending propose got its result first in his next message (tool_result before text).
     let users = r.conversation.messages.filter { if case .object(let o) = $0 { return o["role"] == .string("user") } else { return false } }
     guard case .object(let last)? = users.last, case .array(let content)? = last["content"], case .object(let first)? = content.first else {
@@ -249,7 +249,7 @@ private func proposeNotToday(_ id: String = "n2") -> [HTTPResponse] {
 
 @Test func validatorErrorsAreFedBackAndNeverMakeACard() async throws {
     let t = FakeTransport([
-        .response(turnResponse([toolUse("tu1", "simulate", #"{"ops":[{"op":"move","id":"n1","day":"2026-11-30"},{"op":"close","id":"n2"}]}"#)])),
+        .response(turnResponse([toolUse("tu1", "simulate", #"{"ops":[{"op":"move","id":"n1","day":"2026-11-30","time":"09:00"},{"op":"close","id":"n2"}]}"#)])),
         .response(turnResponse([toolUse("tu2", "propose", #"{"draft_id":"a1-d1","line":"Böyle mi?","answers":["Evet","Hayır"]}"#)])),
         .response(turnResponse([toolUse("tu3", "reply", #"{"text":"Raporu güne taşıyamıyorum; teslim tarihini değiştirebilirim."}"#)])),
     ])

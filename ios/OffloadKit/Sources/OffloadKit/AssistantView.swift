@@ -33,7 +33,7 @@ public enum AssistantView {
                 })
                 ids.formUnion(s.entries.map(\.id))
             }
-            let things = DayView.things(state, on: d)
+            let things = DayView.things(state, on: d, today: now.day)
             if !things.isEmpty && shown < maxThings {
                 let take = things.prefix(maxThings - shown)
                 o["things"] = .array(take.map { Prompt.compact($0, today: now.day) })

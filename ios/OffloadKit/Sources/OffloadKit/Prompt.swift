@@ -23,7 +23,7 @@ public enum Prompt {
         var o: [String: JSONValue] = ["id": .string(t.id.rawValue), "title": .string(t.title), "area": .string(t.area.rawValue)]
         if t.kind == .fixed { o["kind"] = .string("fixed") }
         if t.state != .open { o["state"] = .string(t.state.rawValue) }
-        switch t.when {
+        switch t.schedule {
         case .none: break
         case .day(let d, let p): o["day"] = .string(d.iso); if let p { o["part"] = .string(p.rawValue) }
         case .time(let d, let time): o["day"] = .string(d.iso); o["time"] = .string(time.hhmm)

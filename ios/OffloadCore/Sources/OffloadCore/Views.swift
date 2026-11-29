@@ -30,7 +30,7 @@ public enum Views {
 
     /// "Bekleyenler": open things with no day, no deadline and no measure, in capture order.
     public static func waiting(_ state: OffloadState) -> [Thing] {
-        state.things.filter { $0.state == .open && $0.kind == .thing && $0.when == .none && $0.deadline == nil && $0.work == nil }
+        state.things.filter { $0.state == .open && $0.kind == .thing && $0.schedule == .none && $0.deadline == nil && $0.work == nil }
     }
 
     /// Open things with a deadline, nearest first (the strip).
@@ -51,7 +51,7 @@ public enum Views {
         case .dropped: return .dropped
         case .open:
             if t.work?.share(on: today)?.status == .closed { return .shareClosed }
-            return t.when == .none && t.deadline == nil && t.work == nil ? .undated : .open
+            return t.schedule == .none && t.deadline == nil && t.work == nil ? .undated : .open
         }
     }
 

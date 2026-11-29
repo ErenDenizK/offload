@@ -124,7 +124,7 @@ private func currentAsk(_ s: Session) -> Session.DateAsk? {
     #expect(s.state.things.map(\.title) == ["Duş al"])  // nothing guessed yet
     #expect(currentAsk(s)?.target == .thing("n1"))
     _ = s.handle(.pickDate(Moment(day("2026-12-08"))), at: t0)
-    #expect(s.state["n1"]!.when == .day(day("2026-12-08"), part: nil))
+    #expect(s.state["n1"]!.schedule == .day(day("2026-12-08"), part: nil))
     guard case .add? = currentAsk(s)?.target else { Issue.record("expected the fixed entry"); return }
     #expect(currentAsk(s)?.candidates.count == 4)
     // A day without a clock time cannot make a fixed entry: the question stays.
@@ -136,7 +136,7 @@ private func currentAsk(_ s: Session) -> Session.DateAsk? {
     #expect(s.phase == .placing(.init(token: c.token, added: ["n2"], changed: ["n1"])))
     _ = s.handle(.undo, at: t0)
     #expect(s.state.things.map(\.title) == ["Duş al"])
-    #expect(s.state["n1"]!.when == .day(day("2026-11-28"), part: nil))
+    #expect(s.state["n1"]!.schedule == .day(day("2026-11-28"), part: nil))
 }
 
 @Test func anOfflineReplayOfTheSameUtteranceChangesNothing() throws {

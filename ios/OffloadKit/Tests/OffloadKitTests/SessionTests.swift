@@ -80,7 +80,7 @@ private func speak(_ s: inout Session, _ words: String, at: Date = t0) -> Sessio
     let ok = #"{"ops":[{"op":"add","title":"Bankaya git","area":"official","day":"2026-11-29"},{"op":"say","text":"Bankayı yarına yazdım."}]}"#
     _ = s.handle(.interpreted(token: retry.token, Interpreter.parse(message(ok))), at: next)
     #expect(s.queue.isEmpty)
-    #expect(s.state.things.first?.when == .day(day("2026-11-29"), part: nil))
+    #expect(s.state.things.first?.schedule == .day(day("2026-11-29"), part: nil))
     #expect(s.phase == .idle, "a background placing does not take over the screen")
     #expect(s.line == .said("Bankayı yarına yazdım."))
 }

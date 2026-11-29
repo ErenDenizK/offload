@@ -89,7 +89,7 @@ func unknownWordsWithAnImplausibleValueAskForThatFieldOnly(_ given: String) {
 @Test func weekWords() {
     // A deadline "next week" is the end of that week; a day "next week" needs the model's day inside it.
     #expect(reduce([add(NewThing(title: "A"), deadline: "next week")]).state.things[0].deadline == Deadline(day: day("2026-12-06")))
-    #expect(reduce([add(NewThing(title: "B", when: .day(day("2026-12-02"), part: nil)), when: "haftaya")]).state.things[0].when
+    #expect(reduce([add(NewThing(title: "B", when: .day(day("2026-12-02"), part: nil)), when: "haftaya")]).state.things[0].schedule
         == .day(day("2026-12-02"), part: nil))
     #expect(reduce([add(NewThing(title: "C", when: .day(day("2026-12-20"), part: nil)), when: "haftaya")]).questions.count == 1)
 }
@@ -98,7 +98,7 @@ func unknownWordsWithAnImplausibleValueAskForThatFieldOnly(_ given: String) {
     let english = Reducer.reduce(OffloadState(), [add(NewThing(title: "A"), when: "yarın")], now: saturday, dates: TableDateResolver(.english))
     #expect(english.questions.count == 1)
     let turkish = Reducer.reduce(OffloadState(), [add(NewThing(title: "A"), when: "yarın")], now: saturday, dates: TableDateResolver(.turkish))
-    #expect(turkish.state.things[0].when == .day(day("2026-11-29"), part: nil))
+    #expect(turkish.state.things[0].schedule == .day(day("2026-11-29"), part: nil))
 }
 
 @Test func wordsTravelOnTheWire() throws {

@@ -50,7 +50,7 @@ const isStepsWork = t => t.kind === 'work' && t.steps.length > 0;
 function coreThing(t) {
   const o = {id: t.id, title: t.t, area: t.area ? AREA[t.area] : 'myself', group: t.group || undefined, kind: 'thing',
     state: t.state === 'open' ? 'open' : t.state, when: {none: {}}};
-  if (t.plan != null && !t.spread && !isStepsWork(t)) o.when = {day: {_0: day(t.plan)}};
+  if (t.plan != null && !t.spread) o.pickedFor = day(t.plan);
   if (t.due) o.deadline = {day: day(t.due.d), time: HHMM.test(t.due.at) ? t.due.at : undefined};
   if (t.info && t.info.what) o.note = t.info.what;
   if (isStepsWork(t)) {
@@ -95,7 +95,7 @@ function past() {
   });
   return out;
 }
-const stateOf = (list, shape, withPast = true) => ({version: 1, things: list.map(coreThing).concat(fixed(shape), withPast ? past() : []), nextNumber: 1, appliedUtterances: []});
+const stateOf = (list, shape, withPast = true) => ({version: 2, things: list.map(coreThing).concat(fixed(shape), withPast ? past() : []), nextNumber: 1, appliedUtterances: []});
 
 /* ---------- 4. what the prototype's model says ---------- */
 const NUM = Object.fromEntries(Array.from({length: 50}, (_, n) => [P.num(n), n]));

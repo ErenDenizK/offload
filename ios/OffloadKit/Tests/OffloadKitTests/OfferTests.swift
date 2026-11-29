@@ -67,7 +67,7 @@ private func fullDay() -> OffloadState {
     var t = Session(Snapshot(state: fullDay()))
     _ = t.handle(.appeared, at: at)
     _ = t.handle(.accept, at: at)
-    #expect(t.state["n5"]!.when == .day(day("2026-11-29"), part: nil))
+    #expect(t.state["n5"]!.schedule == .day(day("2026-11-29"), part: nil))
     _ = t.handle(.undo, at: at)
     #expect(t.state == fullDay())
     // Remembered across launches.

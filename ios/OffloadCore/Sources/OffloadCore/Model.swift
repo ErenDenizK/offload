@@ -146,8 +146,12 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
     public var group: String?
     public var kind: Kind
     public var state: ThingState
+    /// Times, parts of day and repeats. A bare day is `pickedFor`.
     public var when: When
     public var deadline: Deadline?
+    /// The day he chose for it without a time ("bugün", or "bugün değil" moving it on); not a deadline.
+    /// A picked day that passed rolls into today as a fact, never an overdue state.
+    public var pickedFor: Day?
     /// Length of a timed entry; nil means `DaySettings.defaultEntryMinutes`.
     public var minutes: Int?
     public var note: String?
@@ -159,7 +163,7 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
     public var closedOn: Day?
 
     public init(id: ThingID, title: String, area: Area = .myself, group: String? = nil, kind: Kind = .thing,
-                state: ThingState = .open, when: When = .none, deadline: Deadline? = nil, minutes: Int? = nil,
+                state: ThingState = .open, when: When = .none, deadline: Deadline? = nil, pickedFor: Day? = nil, minutes: Int? = nil,
                 note: String? = nil, source: String? = nil, work: Work? = nil, closedOn: Day? = nil) {
         self.id = id
         self.title = title
@@ -169,18 +173,22 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
         self.state = state
         self.when = when
         self.deadline = deadline
+        self.pickedFor = pickedFor
         self.minutes = minutes
         self.note = note
         self.source = source
         self.work = work
         self.closedOn = closedOn
     }
+
+    /// The day or time as operations write it: a picked day reads as a day without a part.
+    public var schedule: When { pickedFor.map { .day($0, part: nil) } ?? when }
 }
 
 /// Everything the app holds. Things keep their capture order.
 public struct OffloadState: Hashable, Sendable {
     /// The stored format's version. Bump it and add a step to `migrations` when the format changes.
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public var things: [Thing]
     /// Counter for new ids ("n1", "n2", ...), so ids are deterministic.
@@ -211,9 +219,22 @@ public enum StateDecodingError: Error, Hashable, Sendable {
 
 extension OffloadState: Codable {
     /// Step `n` turns stored version `n` into version `n + 1`, on the raw JSON. Version 1 is the first
-    /// format (also data written before the version field existed), so there are no steps yet.
+    /// format (also data written before the version field existed).
     public typealias Migration = @Sendable (JSONValue) throws -> JSONValue
-    public static let migrations: [Int: Migration] = [:]
+    public static let migrations: [Int: Migration] = [1: pickDays]
+
+    /// 1 → 2: a thing's bare day (no time, no part) becomes `pickedFor`; everything else is kept as it was.
+    static let pickDays: Migration = { raw in
+        guard case .object(var o) = raw, case .array(let things)? = o["things"] else { return raw }
+        o["things"] = .array(things.map { item in
+            guard case .object(var t) = item, t["kind"] != .string("fixed"), case .object(let w)? = t["when"],
+                  case .object(let d)? = w["day"], d.keys.sorted() == ["_0"], let day = d["_0"] else { return item }
+            t["when"] = .object(["none": .object([:])])
+            t["pickedFor"] = day
+            return .object(t)
+        })
+        return .object(o)
+    }
 
     /// Runs the migration steps from `version` up to `target` (the hook the app runs on every load).
     public static func migrate(_ raw: JSONValue, from version: Int, to target: Int = currentVersion,

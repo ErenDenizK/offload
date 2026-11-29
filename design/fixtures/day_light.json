@@ -11,6 +11,7 @@
    "id": "fizik",
    "kind": "thing",
    "note": "Deney 4'ün raporu. Şablon dersin sayfasında.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Fizik lab raporu",
    "when": {
@@ -108,12 +109,11 @@
    "id": "dus",
    "kind": "thing",
    "note": "Kısa bir duş.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Duş",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -122,12 +122,11 @@
    "id": "masa",
    "kind": "thing",
    "note": "Çalışma masası, kâğıtlar ve bardaklar.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Masayı topla",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -136,12 +135,11 @@
    "id": "sticker",
    "kind": "thing",
    "note": "Laptop için sticker.",
+   "pickedFor": "2026-11-29",
    "state": "open",
    "title": "Sticker",
    "when": {
-    "day": {
-     "_0": "2026-11-29"
-    }
+    "none": {}
    }
   },
   {
@@ -222,12 +220,11 @@
    "id": "haftalik",
    "kind": "thing",
    "note": "Haftaya on dakikalık bir bakış.",
+   "pickedFor": "2026-11-29",
    "state": "open",
    "title": "Haftalık plan",
    "when": {
-    "day": {
-     "_0": "2026-11-29"
-    }
+    "none": {}
    }
   },
   {
@@ -644,5 +641,5 @@
    }
   }
  ],
- "version": 1
+ "version": 2
 }

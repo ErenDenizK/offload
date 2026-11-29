@@ -98,7 +98,7 @@ public enum Simulator {
             case .open: return .reopened
             }
         }
-        if o.when != t.when { return .when(from: o.when, to: t.when) }
+        if o.schedule != t.schedule { return .when(from: o.schedule, to: t.schedule) }
         if o.deadline != t.deadline { return .deadline(from: o.deadline, to: t.deadline) }
         let shares = { (w: Work?) in
             Dictionary(uniqueKeysWithValues: (w?.shares ?? []).filter { $0.status == .open && $0.day >= today }.map { ($0.day, $0.amount) })

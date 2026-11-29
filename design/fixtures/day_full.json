@@ -11,6 +11,7 @@
    "id": "fizik",
    "kind": "thing",
    "note": "Deney 4'ün raporu. Şablon dersin sayfasında.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Fizik lab raporu",
    "when": {
@@ -108,12 +109,11 @@
    "id": "dus",
    "kind": "thing",
    "note": "Kısa bir duş.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Duş",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -122,12 +122,11 @@
    "id": "masa",
    "kind": "thing",
    "note": "Çalışma masası, kâğıtlar ve bardaklar.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Masayı topla",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -136,12 +135,11 @@
    "id": "camasir",
    "kind": "thing",
    "note": "Bir makine çamaşır, sonra asmak.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Çamaşır",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -150,12 +148,11 @@
    "id": "sticker",
    "kind": "thing",
    "note": "Laptop için sticker.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Sticker",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -164,12 +161,11 @@
    "id": "ekran",
    "kind": "thing",
    "note": "Telefon için ekran koruyucu.",
+   "pickedFor": "2026-11-28",
    "state": "open",
    "title": "Ekran koruyucu",
    "when": {
-    "day": {
-     "_0": "2026-11-28"
-    }
+    "none": {}
    }
   },
   {
@@ -280,12 +276,11 @@
    "id": "haftalik",
    "kind": "thing",
    "note": "Haftaya on dakikalık bir bakış.",
+   "pickedFor": "2026-11-29",
    "state": "open",
    "title": "Haftalık plan",
    "when": {
-    "day": {
-     "_0": "2026-11-29"
-    }
+    "none": {}
    }
   },
   {
@@ -293,12 +288,11 @@
    "id": "kitap",
    "kind": "thing",
    "note": "Kütüphaneden aldığın iki kitap.",
+   "pickedFor": "2026-11-29",
    "state": "open",
    "title": "Kitap iade",
    "when": {
-    "day": {
-     "_0": "2026-11-29"
-    }
+    "none": {}
    }
   },
   {
@@ -306,12 +300,11 @@
    "id": "kulup",
    "kind": "thing",
    "note": "Robotik kulübü formu.",
+   "pickedFor": "2026-11-30",
    "state": "open",
    "title": "Kulüp başvurusu",
    "when": {
-    "day": {
-     "_0": "2026-11-30"
-    }
+    "none": {}
    }
   },
   {
@@ -319,12 +312,11 @@
    "id": "yedek",
    "kind": "thing",
    "note": "Dosyaları diske almak.",
+   "pickedFor": "2026-11-30",
    "state": "open",
    "title": "Laptop yedeği",
    "when": {
-    "day": {
-     "_0": "2026-11-30"
-    }
+    "none": {}
    }
   },
   {
@@ -332,12 +324,11 @@
    "id": "kayit",
    "kind": "thing",
    "note": "Bahar dönemi seçmeli dersleri.",
+   "pickedFor": "2026-12-01",
    "state": "open",
    "title": "Ders kaydını kontrol et",
    "when": {
-    "day": {
-     "_0": "2026-12-01"
-    }
+    "none": {}
    }
   },
   {
@@ -768,5 +759,5 @@
    }
   }
  ],
- "version": 1
+ "version": 2
 }
