@@ -1,0 +1,135 @@
+import SwiftUI
+import OffloadKit
+
+/// Feeling: being listened to. The stage comes over the blurred home; the words appear as he says
+/// them; nothing he said is lost, whatever happens next.
+struct StageView: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var fieldFocused: Bool
+    @State private var draft = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            status
+            words
+            if let problem = model.speechProblem {
+                Text(Words.speech(problem))
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.fg3)
+            }
+            Spacer(minLength: 0)
+            actions
+        }
+        .padding(Theme.gutter)
+        .padding(.top, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Theme.scrim.ignoresSafeArea())
+        .onChange(of: model.typing, initial: true) { fieldFocused = model.typing }
+        .onChange(of: phaseWords, initial: true) {
+            // While he types, the field is the source; the stream only echoes it back.
+            if case .listening = model.session.phase, model.typing { return }
+            draft = phaseWords
+        }
+    }
+
+    private var phaseWords: String {
+        switch model.session.phase {
+        case .listening(let w), .thinking(let w), .notPlaced(let w, _), .held(let w, _): return w
+        case .unclear(let w, _, _): return w
+        case .idle, .placing: return ""
+        }
+    }
+
+    private var editable: Bool {
+        switch model.session.phase {
+        case .listening: return model.typing
+        case .notPlaced, .unclear: return true
+        default: return false
+        }
+    }
+
+    @ViewBuilder private var status: some View {
+        switch model.session.phase {
+        case .listening:
+            Text(model.typing ? String(localized: "stage.typing") : String(localized: "stage.listening"))
+                .font(Theme.small).foregroundStyle(Theme.fg3)
+        case .thinking:
+            HStack(spacing: 8) {
+                ProgressView().tint(Theme.fg3)
+                Text(String(localized: "stage.thinking")).font(Theme.small).foregroundStyle(Theme.fg3)
+            }
+        case .held, .notPlaced, .unclear:
+            if let line = model.session.line {
+                Text(Words.bot(line)).font(Theme.body).foregroundStyle(Theme.fg2)
+            }
+        case .idle, .placing:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder private var words: some View {
+        if editable {
+            TextField(String(localized: "stage.typePrompt"), text: $draft, axis: .vertical)
+                .font(Theme.lyric)
+                .foregroundStyle(Theme.fg)
+                .focused($fieldFocused)
+                .onChange(of: draft) {
+                    if case .listening = model.session.phase { model.type(draft) }
+                }
+        } else {
+            Text(verbatim: phaseWords.isEmpty ? "…" : phaseWords)
+                .font(Theme.lyric)
+                .foregroundStyle(Theme.fg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(Theme.quick, value: phaseWords)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch model.session.phase {
+        case .listening:
+            HStack(spacing: 12) {
+                button(String(localized: "stage.cancel"), primary: false) { model.cancelListening() }
+                if !model.typing {
+                    Button { model.switchToTyping() } label: {
+                        Image(systemName: "keyboard").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
+                    }
+                    .accessibilityLabel(String(localized: "home.type"))
+                }
+                button(String(localized: "stage.done"), primary: true) { model.finishListening() }
+            }
+        case .thinking:
+            button(String(localized: "stage.close"), primary: false) { model.send(.cancel) }
+        case .unclear(_, _, let choices):
+            VStack(spacing: 8) {
+                ForEach(choices, id: \.self) { c in
+                    button(c, primary: true) { model.send(.answer(c)) }
+                }
+                HStack(spacing: 12) {
+                    button(String(localized: "stage.close"), primary: false) { model.send(.dismiss) }
+                    button(String(localized: "stage.again"), primary: true) { model.resend(draft) }
+                }
+            }
+        case .notPlaced:
+            HStack(spacing: 12) {
+                button(String(localized: "stage.close"), primary: false) { model.send(.dismiss) }
+                button(String(localized: "stage.again"), primary: true) { model.resend(draft) }
+            }
+        case .held:
+            button(String(localized: "stage.close"), primary: true) { model.send(.dismiss) }
+        case .idle, .placing:
+            EmptyView()
+        }
+    }
+
+    private func button(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: title)
+                .font(Theme.strong)
+                .foregroundStyle(primary ? Theme.on : Theme.fg2)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(primary ? Theme.cream : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}

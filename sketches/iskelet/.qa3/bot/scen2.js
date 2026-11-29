@@ -32,12 +32,12 @@ SEQ['tour: interrupted by scroll']=async p=>{await A.tapBot(p);await L.sleep(130
 SEQ['tour: interrupted by bot tap']=async p=>{await A.tapBot(p);await L.sleep(1300);await p.evaluate(()=>oli.aid());await L.sleep(11500);await A.tapBot(p);await L.sleep(3500)};
 SEQ['tour: typed (key)']=async p=>{await A.tapBot(p);await L.sleep(3200);await p.click('.oli .o-ctl-key');await L.sleep(600);await p.evaluate(()=>oli.aid());await L.sleep(4500);await A.tapBot(p);await L.sleep(16000)};
 (async()=>{const res={};
- for(const [load,scroll] of [['light',0],['packed',0]])for(const [name,fn] of Object.entries(SEQ)){
+ for(const [load,scroll] of (process.env.CFGS?JSON.parse(process.env.CFGS):[['light',0]]))for(const [name,fn] of Object.entries(SEQ)){
   if(only&&!name.includes(only))continue;
-  const {b,p,errs}=await setup(load,scroll);
+  const {b,p,errs}=await setup(load,scroll);await p.evaluate(()=>{window.__lt.length=0});
   const rest=await p.evaluate(()=>{const r=document.querySelector('.oli [data-bot]').getBoundingClientRect(),o=document.querySelector('.oli').getBoundingClientRect();return [r.left-o.left,r.top-o.top]});
   await L.start(p);let ex='';try{await fn(p)}catch(e){ex=String(e).slice(0,120)}const F=await L.stop(p);await L.sleep(400);const st=await A.state(p);
-  const fl=A.flags(F);const last=F[F.length-1];const dr=Math.hypot(last.x-rest[0],last.y-rest[1]);if(dr>3)fl.push(`BOT not at rest at end: ${last.x.toFixed(0)},${last.y.toFixed(0)} vs rest ${rest.map(Math.round)}`);
+  const lt=await p.evaluate(()=>window.__lt);const fl=A.flags(F);if(lt.filter(x=>x[1]>=80).length)fl.push('LONGTASKS>=80ms (start,dur): '+JSON.stringify(lt.filter(x=>x[1]>=80).slice(0,8)));const last=F[F.length-1];const dr=Math.hypot(last.x-rest[0],last.y-rest[1]);if(dr>3)fl.push(`BOT not at rest at end: ${last.x.toFixed(0)},${last.y.toFixed(0)} vs rest ${rest.map(Math.round)}`);
   // pop settle: bot vs slot
   const ps=F.filter(f=>f.slot&&f.popK);if(ps.length){const f=ps[ps.length-1];const d=Math.hypot(f.px+f.w/2-f.slot[0],f.py+f.h/2-f.slot[1]);if(d>6)fl.push(`bot not on slot at last pop frame (dist ${d.toFixed(1)}px)`)}
   if(st.scene!=='home'&&!/open>talk/.test(name)||st.lifted||st.ghosts||!st.popHidden)fl.push('LEFTOVER '+JSON.stringify({scene:st.scene,lifted:st.lifted,ghosts:st.ghosts,popHidden:st.popHidden,behind:st.behind,scrim:st.scrim}));
