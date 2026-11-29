@@ -866,3 +866,16 @@ Verbatim: "gözü değişmeden değil, gözü kısılı kalmadan, daha basit, ç
 | T29-03 | Bot: let it pass for now; he will focus on it for taste when he can | Deferred | bot activity sample stopped; no bot work until he returns to it |
 | T29-04 | We did not understand each other here; it saddened him | Noted | lead's error: over-reading; rule below |
 | T29-05 | Will buy the paid Apple Developer Program when convenient | Decided | DL §43; tech decision 3 closed |
+
+## T30 — typed message 30 (2026-11-29)
+Verbatim: "iki hata arama çalışması başlasın sonnet ile, birisi pop-up ların özellikle dönem projesi baksın, renk uyumsuzluğu bozuyor, tüm pop-upp dönüşümleri denetlensin / bir de bot hareketleri bozulmuş gibi takılıyor, dikte açılırken arka plan kesiliyor, bazen hareketleri takılıyor sohbet kutusunun arkasına sıkışıyor full akıcı değil tüm temizlik / bu ikisi de ucuz full tarama hata görme turları her şeyin mükemmel olması için, geçici ya da fixed çözüm değil her duruma adapte olan akıllı kod ve tasarım plan çözümleri istiyorum teknik borcumuz da olmasın temiz bir şekilde çalıştıralım / bir de bu bot hala gözleri kapalı bekliyor bazen ne alaka, bir de acaba blur'la beraber çok ufak bir gren iş yapar mı acaba daha iyi hissettirmek için / yapay zeka modelini nasıl yapıcaz bana teknik tarafı anlatır mısın artık tasarımı baya yaptık teknik tarafa çalışalım anlayalım konuşup tartışalım durum nedir / artık toparlayalım her şeyi kod tasarım teknik problemler, asıl uygulamanın kendisi"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T30-01 | Sonnet bug hunt 1: pops, especially Dönem projesi; colour mismatch spoils it; audit every pop transformation | In progress | sketches/iskelet/QA3_pops.md |
+| T30-02 | Sonnet bug hunt 2: bot motion stutters; background cuts when dictation opens; bot gets stuck behind the speech box; not fully fluid; full clean-up | In progress | sketches/iskelet/QA3_bot_stage.md |
+| T30-03 | Fixes must be adaptive, general solutions in code and design, not temporary or hard-coded; no technical debt | Decided | brief of core pass 10; quality_gate |
+| T30-04 | The bot still sometimes waits with its eyes closed | In progress | QA3 bot sweep; pass 10 |
+| T30-05 | Would a very fine grain with the blur feel better | In progress | pass 10: a switch in the tool strip, off by default, for him to judge |
+| T30-06 | Explain how the AI model will be done; discuss the technical side | Answered | chat 11-29 |
+| T30-07 | Pull everything together: code, design, technical problems, the real app | In progress | docs/PLAN.md rewritten as the port plan |
