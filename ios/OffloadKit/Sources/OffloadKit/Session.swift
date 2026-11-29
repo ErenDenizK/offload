@@ -115,6 +115,9 @@ public struct Session: Sendable {
         public var token: Int
         public var added: [ThingID]
         public var changed: [ThingID]
+        /// The words each applied operation came from, as said (the model's `span`), in order. The
+        /// stage lights these in the transcript while it places; known only after the answer.
+        public var caught: [String] = []
     }
 
     /// One call to the interpreter. `now` is when the words were said.
@@ -635,7 +638,7 @@ public struct Session: Sendable {
         if let id = traceID { lastPlacedTrace = (id, eventDate) }
         token += 1
         let added = out.state.things.map(\.id).filter { !before.contains($0) }
-        phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target)))
+        phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target), caught: out.applied.compactMap(\.span)))
         line = .placed(PlacedSummary(out.applied))
         return [.persist, .settle(token: token, after: Self.placingSeconds)]
     }
@@ -714,7 +717,7 @@ public struct Session: Sendable {
                     let before = Set(call.state.things.map(\.id))
                     let added = out.state.things.map(\.id).filter { !before.contains($0) }
                     let changed = out.applied.compactMap(\.action.target)
-                    let placing = Placing(token: call.token, added: added, changed: changed)
+                    let placing = Placing(token: call.token, added: added, changed: changed, caught: out.applied.compactMap(\.span))
                     stageHeldID = nil
                     if newAsks.isEmpty {
                         phase = .placing(placing)
