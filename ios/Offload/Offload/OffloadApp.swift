@@ -58,6 +58,8 @@ struct OffloadApp: App {
             if isGallery { return }
             // Back in front: re-plan works for today and retry held words.
             if scenePhase == .active { model.send(.appeared) }
+            // Backgrounded mid-dictation: the words heard so far finish the utterance (nothing said is lost).
+            if scenePhase == .background { model.finishIfListening() }
         }
     }
 }

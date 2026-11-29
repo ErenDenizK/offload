@@ -23,6 +23,11 @@ struct HomeView: View {
     }
 
     var body: some View {
+        // Re-read the clock each minute: the day turns over while the app stays open (midnight rollover).
+        TimelineView(.everyMinute) { _ in content }
+    }
+
+    @ViewBuilder private var content: some View {
         let now = model.now
         let state = model.session.state
         ZStack {
@@ -100,44 +105,6 @@ struct HomeView: View {
                 .position(atStage ? stage : rest)
                 .allowsHitTesting(false)
         }
-    }
-}
-
-/// One thing: its area colour, its title, a quiet detail line (area · time · deadline).
-struct ThingRow: View {
-    let thing: Thing
-    let now: Now
-
-    private var closed: Bool {
-        thing.state != .open || thing.work?.share(on: now.day)?.status == .closed
-    }
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Circle()
-                .fill(closed ? Theme.color(thing.area).opacity(0.35) : Theme.color(thing.area))
-                .frame(width: 18, height: 18)
-                .overlay {
-                    if closed {
-                        Image(systemName: "checkmark").font(Theme.micro).foregroundStyle(Theme.on)
-                    }
-                }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: thing.title)
-                    .font(Theme.body)
-                    .foregroundStyle(closed ? Theme.fg3 : Theme.fg)
-                    .multilineTextAlignment(.leading)
-                Text(Words.detail(Home.detail(thing, now: now), now: now))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.fg3)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(minHeight: 60)
-        .background(closed ? Theme.ink.opacity(0.4) : Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rThing, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: Theme.rThing, style: .continuous))
     }
 }
 

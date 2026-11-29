@@ -132,6 +132,11 @@ final class AppModel {
         startEngine(typedEngine, initial: words)
     }
 
+    /// The app leaves the screen while the stage listens: stop the engine; its final text finishes the utterance.
+    func finishIfListening() {
+        if case .listening = session.phase { finishListening() }
+    }
+
     func cancelListening() {
         stopEngine()
         send(.cancel)
