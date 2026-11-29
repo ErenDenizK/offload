@@ -1,0 +1,70 @@
+# Build log — Mac build session
+
+Date: 2026-11-29. Machine: macOS 27.2.1, Xcode 27.2 (27B52), Swift 6.4.2.
+Simulator: iPhone 18 Pro, iOS 27.2 (newest runtime installed; an iOS 26.5 runtime is also present).
+
+## Packages
+
+| Package | `swift build` | `swift test` |
+|---|---|---|
+| OffloadCore | ok | 41 tests passed, 0 failed |
+| OffloadKit | ok | 58 tests passed, 0 failed |
+
+(Counts are Swift Testing "tests"; parameterized cases are counted once.)
+
+## App (`ios/Offload/Offload.xcodeproj`, scheme `Offload`)
+
+    xcodebuild -project ios/Offload/Offload.xcodeproj -scheme Offload \
+      -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' build
+
+- The hand-written project opened and built on the **first try**: `BUILD SUCCEEDED`,
+  0 errors, 0 Swift warnings (only the usual "no AppIntents.framework dependency" note).
+- No fallback project was needed. **No source changes were made.**
+- README "UNVERIFIED" items 1, 2, 4, 5, 6 are resolved by this build: the Speech module types and
+  the audio tap compile under Swift 6, the pbxproj opens, the Info.plist keys took effect
+  (dark appearance, permission strings shown), and the String Catalog keys resolve in both languages.
+- Bundle id is still `com.example.offload`; it must change for a real device (see below).
+
+## What was tried in the simulator
+
+Screenshots are in `ios/.shots/` (git-ignored).
+
+| Shot | Screen | Result |
+|---|---|---|
+| 01_home_en | Home, empty, English | ok |
+| 02_stage_typing | Stage, typing | ok, keyboard opens focused |
+| 03_stage_held_nokey | "Tamam" with no key | ok: words held, "I need a key… I'll place it once you add one" |
+| 04_settings_en | Settings | ok: key field, Save/Test disabled with no key, engine picker, usage "0 calls", "1 waiting to be placed", erase |
+| 05_home_tr | Home, Turkish (`-AppleLanguages (tr)`) | ok: "29 Kasım Pazar", "Bugün açık.", held line survived a relaunch |
+| 06_mic_permission | Mic permission prompt | ok, app's purpose string shown |
+| 07_speech_permission | Speech recognition prompt | shown; see note 2 |
+| 08_stage_listening_tr | Stage, listening ("Dinliyorum") | ok, no crash |
+
+## Notes for the lead
+
+1. **Speech in the simulator**: after both permissions were allowed, the stage later showed
+   "Konuşma tanıma şu an açılamadı. Şimdilik yazabilirsin." and fell back to typing, as designed.
+   The simulator has no microphone input or on-device Turkish model here, so this is expected and says
+   nothing about the phone.
+2. **Speech permission text** (README UNVERIFIED 3): because the app asks for speech-recognition
+   authorization, iOS shows its own generic text "Speech data from this app will be sent to Apple…"
+   above the app's line "…with on-device speech recognition on this phone." This reads against the
+   promise that audio stays on the phone. Whether SpeechAnalyzer needs that authorization at all is
+   still open; worth deciding before Eren sees it.
+3. Usage line shows "$0,00" with a comma in the English UI because the simulator region is Turkish;
+   probably fine (locale formatting), mentioned only in case it was meant to follow the app language.
+4. Test-tool artefact, not an app bug: when the simulator's text injection and the "Done" tap are sent
+   back to back, the tap lands before all keystrokes arrive ("Cumaya ka" instead of the full sentence).
+   With a normal pause the whole sentence is kept. No change made.
+
+## Not tested here
+
+- Real microphone and on-device Turkish speech (SpeechAnalyzer / dictation model): needs the phone.
+- Any Claude call (no key on this Mac, by rule): placing, the bot line, undo, the date question,
+  pops and thing rows on home, key "Test", offline queue retry after a key is saved.
+- README UNVERIFIED 7 (the API accepting the schema) needs a real call with Eren's key.
+- Haptics, sound, performance on device.
+
+## Still failing
+
+Nothing fails to build. First error text: none.
