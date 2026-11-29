@@ -98,3 +98,19 @@ Blocked: `Plate`, `Marks`, `Leaf` need values that are in `design/tokens.json` b
 4. `leaf`: size, radius, band height, `path`, `bandPath`, small variant, and its three shadow layers.
 5. Plate layers per form: tint radial (90 × 70 at 26, 50 %), sheen linear (.035 → 0 at 60 %), the quiet row's
    1.25 inset hairline, and the done/dropped well ground `rgba(8,4,14,.17)`.
+
+# Port, step 1 — done (after the lead's tokens, cff9545)
+
+- `Theme/Plate.swift`: draws any `Tokens.Surfaces` part in CSS paint order (outer shadows clipped outside the box,
+  ground, background layers bottom-first, inset shadows, border). Linear angles, radial size/extent/centre and CSS
+  colour-stop fix-up follow the CSS rules; `cssFilters` maps drop-shadow / brightness / saturate / blur.
+- `Theme/Marks.swift`: `MarkView(area:state:pressed:)` from `Tokens.Marks` (shape, state elements, gradients in
+  objectBoundingBox units, drop-shadow recipe, press squash).
+- `Theme/Leaf.swift`: `LeafView` from `Tokens.Leaf` + `Surfaces.leaf*` + `Text.leaf*`.
+- Builds: 0 errors. No literal style values in these files.
+
+Open items:
+- The small leaf's type sizes (tokens.json `leaf.small.bandFont` 7.5, `dayFont` 14) are not in Tokens.swift
+  (`Text.leafSmall` is the inherited 16): the small leaf uses the big leaf's roles until they are emitted.
+- Mark radial gradients on a non-square bounding box: SVG draws an ellipse; native uses the mean side. Check in
+  compare (marks are near square).
