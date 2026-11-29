@@ -124,11 +124,14 @@ private func proposeNotToday(_ id: String = "n2") -> [HTTPResponse] {
     #expect(fast == nil)
     let yes = try #require(next)
     // A spoken yes: the model calls apply on the shown draft.
-    await runAssist(&s, yes, [turnResponse([toolUse("tu3", "apply", #"{"draft_id":"a1-d1"}"#)])])
+    let (r, _) = await runAssist(&s, yes, [turnResponse([toolUse("tu3", "apply", #"{"draft_id":"a1-d1"}"#)])])
     #expect(s.state["n2"]!.when == .day(day("2026-11-29"), part: nil))
-    // The pending propose got its result first in the user message (tool_result before text).
-    guard case .object(let last)? = yes.conversation.messages.last, case .array(let content)? = last["content"] else { Issue.record(); return }
-    _ = content
+    // The pending propose got its result first in his next message (tool_result before text).
+    let users = r.conversation.messages.filter { if case .object(let o) = $0 { return o["role"] == .string("user") } else { return false } }
+    guard case .object(let last)? = users.last, case .array(let content)? = last["content"], case .object(let first)? = content.first else {
+        Issue.record(); return
+    }
+    #expect(first["type"] == .string("tool_result") && first["tool_use_id"] == .string("tu2"))
 }
 
 @Test func continuityByTimeAndAfterAnUndo() throws {
