@@ -196,7 +196,96 @@
 .o-stack-body{position:relative;height:0;overflow:hidden}
 .o-stack.is-open>.o-stack-body{height:auto}
 .o-stack:not(.is-open) .o-stack-inner{visibility:hidden}
-.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
+.o-stack-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
+.o-stack-inner>*{grid-column:1/-1;min-width:0}
+/* pieces (pass 5): the measured rule decides square, half row or full row; the same element morphs between them */
+.o-pc.is-sq{grid-column:span 1}
+.o-pc.is-half{grid-column:span 2}
+.o-pc.is-full{grid-column:1/-1}
+.o-thing.is-sq,.o-done.is-sq,.o-dropped.is-sq{display:block;position:relative;height:84px;min-height:84px;padding:0}
+.o-thing.is-sq>.o-mark,.o-done.is-sq>.o-mark,.o-dropped.is-sq>.o-mark{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;z-index:1}
+.o-thing.is-sq>.o-thing-body{position:absolute;inset:0;padding:0}
+.o-thing.is-sq .o-thing-main{position:absolute;left:10px;right:8px;bottom:11px}
+.o-thing.is-sq .o-thing-title,.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{text-overflow:clip}
+.o-thing.is-sq .o-thing-meta{display:none}
+.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{position:absolute;left:10px;right:8px;bottom:11px}
+.o-done>.o-mark,.o-dropped>.o-mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;margin-left:0}
+.o-done>.o-mark .o-mark-dot,.o-dropped>.o-mark .o-mark-dot{margin:0}
+.o-done>.o-mark .o-mark-dot:not(.is-drawn){background:var(--o-c);box-shadow:none;width:13px;height:13px}
+.o-dropped>.o-mark .o-mark-dot:not(.is-drawn){height:2px;width:13px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
+.o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+.o-mark-dot.is-drawn svg{display:block}
+/* a closed group: a pile of three marks, the name, the count; no chevron (EYE 2026-11-29) */
+.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);padding:8px 16px 8px 10px}
+.o-stack-sign{position:relative;flex:none;width:36px;height:30px}
+.o-stack-sign>i{position:absolute;display:block}
+.o-stack-sign .o-pile-mark:not(.is-drawn){display:block;width:12px;height:12px;border-radius:50%;background:var(--o-c)}
+.o-stack-sign>.o-pile-0{left:12px;top:12px;z-index:3}
+.o-stack-sign>.o-pile-1{left:22px;top:2px;z-index:2;filter:brightness(.9)}
+.o-stack-sign>.o-pile-2{left:2px;top:4px;z-index:1;filter:brightness(.78)}
+.o-stack-sign[data-n="1"]>.o-pile-0{left:9px;top:7px}
+.o-stack-head{flex:1;min-width:0}
+.o-stack-count{flex:none;margin-left:auto;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-stack-count::before{content:none}
+.o-stack-hint,.o-stack-chev,.o-shape-chev{display:none}
+/* the deadline's calendar leaf (only where a thing has a deadline) */
+.o-due{flex:none;display:flex;align-items:center;gap:8px;margin-left:10px}
+.o-due-hr{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-leaf{flex:none;width:34px;height:38px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;background:var(--o-fg);color:var(--o-ink)}
+.o-leaf>b{display:block;height:12px;font-size:8.5px;line-height:12px;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--o-c)}
+.o-leaf>span{flex:1;display:grid;place-items:center;font-size:17px;font-weight:750;line-height:1}
+.o-due.is-small .o-leaf{width:28px;height:31px;border-radius:7px}
+.o-due.is-small .o-leaf>b{height:10px;line-height:10px;font-size:7.5px}
+.o-due.is-small .o-leaf>span{font-size:14px}
+.o-thing-body{align-items:center;flex-direction:row}
+.o-thing-body>.o-thing-main{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:1px}
+.o-thing-title{flex:none}
+.o-thing-meta{max-width:none}
+.o-area{font-weight:var(--o-fw-strong);color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg))}
+/* the work with today's share: the share in front; the whole behind, narrower and darker; tap grows the week */
+.o-pinned.o-work{background:transparent!important;box-shadow:none!important;padding:0;gap:0}
+.o-work-back{position:relative;display:block;margin:0 10px -14px;padding:10px 14px 22px;border-radius:18px 18px 0 0;cursor:pointer;
+  background:color-mix(in oklab,var(--o-surface-2) 80%,var(--o-ink));box-shadow:0 1px 1px rgba(0,0,0,.35);transition:margin var(--o-d-stack) var(--o-e-move)}
+.o-work.is-open .o-work-back{margin:0 0 3px;padding:12px 16px 12px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
+.o-work-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.o-work-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work.is-open .o-work-title{font-size:var(--o-fs-body);color:var(--o-fg)}
+.o-work-days{display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:8px}
+.o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(0,0,0,.3)}
+.o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface-2))}
+.o-wd.is-today{background:var(--o-work-today,var(--o-accent))}
+.o-work.is-open .o-work-days{height:56px;gap:6px;margin-top:12px}
+.o-work.is-open .o-wd{flex:1 1 0;height:calc(10px + 44px * var(--hh));border-radius:8px}
+.o-work-labels{display:none;gap:6px;margin-top:6px}
+.o-work.is-open .o-work-labels{display:flex}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
+.o-work-labels>u.is-today b{color:inherit}
+.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
+.oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
+/* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
+.o-dl{margin-top:calc(var(--o-u) * 2)}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:32px;padding:0 2px}
+.o-dl-label span{color:var(--o-fg-2)}
+.o-dl-view{position:relative;overflow:visible;touch-action:pan-y;outline:none}
+.o-dl-track{display:flex;gap:10px;will-change:transform}
+.o-dl-card{flex:none;width:152px;height:112px;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+  background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
+.o-dl-top{display:flex;justify-content:flex-end}
+.o-dl-top .o-due{margin:0;flex-direction:row-reverse;width:100%;justify-content:space-between}
+.o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.o-dl-area{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
+.o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
+.o-due-dayhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.o-due-dayname{flex:1;font-weight:var(--o-fw-strong)}
+.o-due-left{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-row{display:flex;align-items:center;width:100%;min-height:48px;border-radius:var(--o-r-thing);background:var(--o-surface);margin-top:4px}
+.o-due-row .o-mark{display:grid;place-items:center;width:44px;align-self:stretch}
+.o-due-rowt{flex:1;min-width:0;font-weight:var(--o-fw-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-due-rowh{flex:none;padding-right:14px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape{display:flex;flex-wrap:wrap;gap:2px calc(var(--o-u) * 2);padding:2px 16px 4px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape b{font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;margin-right:.2em}
 .o-stack-shape i{font-style:normal;color:var(--o-fg-4)}
@@ -344,9 +433,12 @@
   transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move);pointer-events:none}
 .o-say.is-float.is-on{opacity:1;transform:none}
 
-/* a thing the bot just placed: a soft glow in its own colour that fades over about four seconds */
-.is-placed{animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
-@keyframes o-placed{0%,35%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o-c) 70%,transparent),0 0 26px -4px color-mix(in srgb,var(--o-c) 55%,transparent)}100%{box-shadow:0 0 0 1.5px transparent,0 0 26px -4px transparent}}
+/* a thing the bot just placed: a soft light in its own colour inside the plate, at its mark, fading over about
+   four seconds. Never an edge glow (EYE 2026-11-29). */
+.is-placed{position:relative}
+.is-placed::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120px 70px at 26px 50%,color-mix(in srgb,var(--o-c) 26%,transparent),transparent);animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
+@keyframes o-placed{0%,35%{opacity:1}100%{opacity:0}}
 /* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
 .o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
 .o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}
@@ -453,8 +545,13 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   const TODAY_LABEL = 'Cumartesi, 28 Kasım';
   const NOW = '14:20';
   const step = (t, done = false) => ({t, done});
-  const T = (id, t, o = {}) => Object.assign({id, t, kind: 'small', c: 'sand', group: null, plan: null, due: null, pick: false,
-    since: '', steps: [], spread: null, state: 'open', shareDone: false, info: {}, line: ''}, o);
+  // the area of a thing gives its mark's shape and colour, and its name is written in the row's detail
+  const AREAS = {okul: {n: 'Okul', c: 'lilac'}, resmi: {n: 'Resmi işler', c: 'butter'}, ev: {n: 'Ev', c: 'rose'}, is: {n: 'İş', c: 'sky'}, kendim: {n: 'Kendim', c: 'sand'}, sosyal: {n: 'Sosyal', c: 'apricot'}};
+  OLI.AREAS = AREAS;
+  const AREA_OF = {fizik: 'okul', donem: 'okul', calc: 'okul', quiz: 'okul', alg: 'okul', kulup: 'okul', kayit: 'okul', kitap: 'okul', burs: 'resmi', pasaport: 'resmi', kira: 'resmi',
+    dus: 'ev', masa: 'ev', camasir: 'ev', cop: 'ev', pil: 'ev', staj: 'is', yedek: 'is', sticker: 'kendim', ekran: 'kendim', sac: 'kendim', bisiklet: 'kendim', dis: 'kendim', haftalik: 'kendim', anne: 'sosyal'};
+  const T = (id, t, o = {}) => { const a = AREA_OF[id]; return Object.assign({id, t, kind: 'small', c: 'sand', group: null, plan: null, due: null, pick: false,
+    since: '', steps: [], spread: null, state: 'open', shareDone: false, info: {}, line: ''}, o, a ? {area: a, c: AREAS[a].c} : {}); };
 
   function things(load) {
     const P = load === 'packed', L = [];
@@ -668,7 +765,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     if (waiting.length) today.push(stack('stack:wait', 'wait', 'Bekleyenler', waiting.map(t => th(t, 'wait'))));
 
     const dues = list.filter(t => t !== pinned && t.plan == null && t.due && (t.spread ? t.spread.today === 0 : t.due.d > (dense ? 0 : 3))).sort((a, b) => a.due.d - b.due.d);
-    if (dues.length) coming.push(stack('stack:due', 'due', 'Teslimler', dues.map(t => th(t, 'due'))));
+    // deadlines no longer stack at the bottom (pass 5): they live in the strip near the top
+    dues.forEach(t => { if (!byKey.has(t.id)) { const e = th(t, 'due'); where.set(e.key, 'strip'); } });
     for (let d = 1; d <= 6; d++) {
       const items = list.filter(t => t.plan === d && !t.spread);
       if (items.length) coming.push(stack('stack:day:' + d, 'day', dayName(d), items.map(t => th(t, 'later')), {day: d, shape: (shape && shape[d]) || []}));
@@ -688,7 +786,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
     const held = list.filter(t => t.state === 'open' && !counted.has(t.id)).length;
     const sentence = mine ? `Bugün ${num(mine)} şey sende.` : 'Bugün için bir şey kalmadı.';
     const sub = held ? `${cap(num(held))} şey daha bende.` : 'Başka bir şey yok.';
-    return {today, coming, where, byKey, sentence, sub, dense};
+    const dls = list.filter(t => t.due && t.due.d >= 0 && t.state === 'open' && !(t.spread && t.state !== 'open')).sort((a, b) => a.due.d - b.due.d || (a.due.at > b.due.at ? 1 : -1));
+    return {today, coming, where, byKey, sentence, sub, dense, dls};
   }
 
   /* =====================================================================
@@ -763,7 +862,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {rot: .3, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, w: .5, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -771,6 +870,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (p === 'o') return +getComputedStyle(el).opacity;
       if (p === 'h') return el.getBoundingClientRect().height / ((el.getBoundingClientRect().width / (el.offsetWidth || 1)) || 1);
       if (p === 'clip') return el.offsetHeight;
+      if (p === 'w') return el.offsetWidth;
       if (p === 'st') return el.scrollTop;
       if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
       if (p === 'rot') return parseFloat(getComputedStyle(el).rotate) || 0;
@@ -860,6 +960,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (C.x || C.y || C.sx || C.sy) el.style.transform = `translate(${(v('x') || 0).toFixed(2)}px,${(v('y') || 0).toFixed(2)}px) scale(${(v('sx') ?? 1).toFixed(4)},${(v('sy') ?? v('sx') ?? 1).toFixed(4)})`;
       if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
+      if (C.w) el.style.width = Math.max(0, C.w.x).toFixed(2) + 'px';
       if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
@@ -873,10 +974,17 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (!C.x && !C.y && !C.sx && !C.sy) el.style.transform = '';
       if (!C.o) el.style.opacity = '';
       if (!C.h) el.style.height = '';
+      if (!C.w) el.style.width = '';
       if (!C.clip) el.style.clipPath = '';
       if (!C.ps) el.style.scale = '';
       if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
+    },
+    // move a channel's value by d without touching its velocity (a layout change under a moving element)
+    shift(el, d) {
+      const C = FX.chans(el);
+      for (const [p, v] of Object.entries(d)) { if (!v) continue; const ch = C[p]; if (ch) { ch.x += v; ch.x0 = ch.x; } else C[p] = {x: v, v: 0, t: 0, rest: true, k: 0, c: 0}; }
+      FX.write(el);
     },
     moving: el => !!(el && el._oc && Object.values(el._oc).some(c => !c.rest)),
     vel: (el, p) => (el && el._oc && el._oc[p]) ? el._oc[p].v : 0,
@@ -1492,10 +1600,53 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
   const IMP_KIND = {done: 1, share: 1, dropped: 2, work: 3, land: 4, spread: 5, gather: 6, pop: 7, highlight: 8, held: 9};
   OLI.IMP_KIND = IMP_KIND;
   const QUALITY = [{scale: 0, fps: 0, imp: 0}, {scale: .5, fps: 30, imp: 4}, {scale: .5, fps: 60, imp: 8}, {scale: .75, fps: 60, imp: 8}];
+  /* two-pass form (pass 5): background = {passes: {light, composite, tile: {data, n}, lightRes, fps, uniforms(st, u)}}.
+     Pass 1 (the light) renders at lightRes css scale into a texture; pass 2 composites at device pixels with a
+     static material tile (so a texture can show only where the light falls). The theme writes both shaders in
+     full (with main); core binds uL (pass 1 output) and uTile, sets uRes/uOrig/uSpan, and the rest comes from
+     uniforms(st, u) → {name: number | [..]} per pass ({light: {...}, composite: {...}}). */
+  function makeTwoPass(cv, def, opts) {
+    const P = def.passes, gl = cv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power'});
+    if (!gl) return null;
+    const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
+    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return {p, U: {}}; };
+    const PL = prog(P.light), PC = prog(P.composite);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tex = (w, h, data, filt, wrap) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t; };
+    const tileTex = P.tile ? tex(P.tile.n, P.tile.n, P.tile.data, gl.NEAREST, gl.REPEAT) : null;
+    let lt = null, fb = null, lw = 0, lh = 0;
+    const ensure = (w, h) => { if (w === lw && h === lh) return; if (lt) gl.deleteTexture(lt); if (fb) gl.deleteFramebuffer(fb);
+      lt = tex(w, h, null, gl.LINEAR, gl.CLAMP_TO_EDGE); fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lt, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); lw = w; lh = h; };
+    const set = (pr, vals) => { for (const [n, v] of Object.entries(vals)) { if (!(n in pr.U)) pr.U[n] = gl.getUniformLocation(pr.p, n); const l = pr.U[n]; if (!l) continue;
+      if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); } };
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (opts.lost) opts.lost(); });
+    return {
+      draw(st, u, W, H, span) {
+        const lr = Math.min(P.lightRes || .5, opts.scale()), w = Math.max(2, Math.round(W * lr)), h = Math.max(2, Math.round(H * lr));
+        ensure(w, h);
+        const vals = P.uniforms(st, u) || {};
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.useProgram(PL.p);
+        set(PL, Object.assign({uRes: [w, h], uOrig: [0, 0], uSpan: span}, vals.light || {}));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(PC.p);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lt);
+        if (tileTex) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tileTex); }
+        if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
+        gl.uniform1i(PC.U.uL, 0); if (PC.U.uTile) gl.uniform1i(PC.U.uTile, 1);
+        set(PC, Object.assign({uRes: [cv.width, cv.height], uOrig: [0, 0], uSpan: span}, vals.composite || {}));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      finish() { gl.finish(); },
+      destroy() { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+    };
+  }
   function makeEngine(layer, def, opts) {
     const glCv = document.createElement('canvas'); glCv.className = 'o-bg-gl';
     layer.root.querySelector('.o-bg').insertBefore(glCv, layer.dom);
-    let gl = null, prog = null, loc = {}, W = 390, H = 780, D = 1, fallback = !def.fragment || opts.force2d, g2 = null;
+    let gl = null, prog = null, loc = {}, W = 390, H = 780, D = 1, fallback = !(def.fragment || def.passes) || opts.force2d, g2 = null, two = null;
     const imps = []; // {x, y, age, kind, color:[r,g,b]}
     const st = {listen: 0, listenT: 0, think: 0, thinkT: 0, scene: [1, 0, 0], sceneT: [1, 0, 0], pop: 0, time: 0, timeK: 1, seed: Math.random() * 100};
     function compile() {
@@ -1517,11 +1668,17 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       } catch (e) { console.info('OLI background: WebGL unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); gl = null; return false; }
     }
     function toFallback() { fallback = true; gl = null; glCv.width = glCv.height = 1; size(); }
-    if (!fallback && !compile()) fallback = true;
+    if (!fallback && def.passes) {
+      try { two = makeTwoPass(glCv, def, {scale: () => (QUALITY[opts.quality()] || QUALITY[3]).scale || .5, lost: () => toFallback()}); }
+      catch (e) { console.info('OLI background: WebGL two-pass unavailable, using the 2D fallback (' + String(e.message || e).split('\n')[0] + ')'); two = null; }
+      if (!two) fallback = true;
+    } else if (!fallback && !compile()) fallback = true;
     function size() {
       const q = QUALITY[opts.quality()] || QUALITY[3], k = (q.scale || .5) * Math.min(2, D);
       if (fallback) { const k2 = .5 * Math.min(2, D); layer.canvas.width = Math.max(1, Math.round(W * k2)); layer.canvas.height = Math.max(1, Math.round(H * k2)); g2 = layer.canvas.getContext('2d'); layer.canvas.style.display = ''; glCv.style.display = 'none'; return; }
-      glCv.width = Math.max(1, Math.round(W * k)); glCv.height = Math.max(1, Math.round(H * k)); layer.canvas.style.display = 'none'; glCv.style.display = '';
+      // two-pass: the composite runs at device pixels (cap 2), the light pass at its own resolution
+      const kk = two ? Math.min(2, D) * (opts.quality() >= 3 ? 1 : .75) : k;
+      glCv.width = Math.max(1, Math.round(W * kk)); glCv.height = Math.max(1, Math.round(H * kk)); layer.canvas.style.display = 'none'; glCv.style.display = '';
       if (gl) gl.viewport(0, 0, glCv.width, glCv.height);
     }
     const pal = () => ['sand', 'peach', 'sage', 'butter', 'sky', 'lilac'].map(t => rgbOf(opts.tok('tag-' + t)).map(v => v / 255));
@@ -1534,6 +1691,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         const uu = Object.assign({}, u, {imps, time: st.time, listen: st.listen, think: st.think, scene: st.scene, pop: st.pop, w: W, h: H});
         if (def.paint2d) { try { def.paint2d(g2, uu); } catch (e) { console.warn('OLI paint2d failed', e); def.paint2d = null; } }
         else { g2.fillStyle = opts.tok('ink') || '#111'; g2.fillRect(0, 0, W, H); const rg = g2.createRadialGradient(W * .6, H * .12, 0, W * .6, H * .12, H * .6); rg.addColorStop(0, 'rgba(240,232,220,.1)'); rg.addColorStop(1, 'rgba(240,232,220,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, W, H); }
+        return;
+      }
+      if (two) {
+        const set = imps.filter(m => m.kind >= 1 && m.kind <= 4).pop();
+        two.draw({time: st.time, listen: st.listen, think: st.think, scene: st.scene, settle: set ? [set.x * 390 / W, set.y * 390 / W, set.age] : [0, 0, -1], w: W, h: H}, u, W, H, [390, 390 * H / W]);
         return;
       }
       if (!gl) return;
@@ -1584,13 +1746,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         st.timeK += (tk - st.timeK) * Math.min(1, dt / .6); st.time += dt * st.timeK;
         for (let i = imps.length - 1; i >= 0; i--) { imps[i].age += dt; if (imps[i].age > 4) imps.splice(i, 1); }
         // Q1 and calm: 30 fps for the background; the UI keeps 60
-        const q = QUALITY[opts.quality()] || QUALITY[3], fps = u.calm ? Math.min(30, q.fps || 30) : q.fps;
+        const q = QUALITY[opts.quality()] || QUALITY[3], cap = (def.passes && def.passes.fps) || def.fps || 60, fps = Math.min(cap, u.calm ? Math.min(30, q.fps || 30) : q.fps);
         acc += dt; if (fps && fps < 60 && acc < 1 / fps - .004 && !u.force) return; acc = 0;
         // probes may set OLI.perf = [] to time each draw, GPU included (gl.finish)
-        if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); OLI.perf.push(performance.now() - t0); }
+        if (OLI.perf) { const t0 = performance.now(); draw(Object.assign({pointer}, u)); if (gl) gl.finish(); if (two) two.finish(); OLI.perf.push(performance.now() - t0); }
         else draw(Object.assign({pointer}, u));
       },
-      destroy() { if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext(); glCv.remove(); layer.canvas.style.display = ''; }
+      destroy() { if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext(); if (two) two.destroy(); glCv.remove(); layer.canvas.style.display = ''; }
     };
   }
 
@@ -1642,7 +1804,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
         scene: 'home', busy: false, rush: false, gen: S ? S.gen + 1 : 0, turn: 0, first: true, hold: null, popKey: null, popEntry: null, closing: false,
-        where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map()};
+        where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map(), workOpen: {}, dlPos: 0};
       // every new intent bumps gen; ctx.signal is aborted at that moment
       let gen = o.gen; delete o.gen;
       Object.defineProperty(o, 'gen', {get: () => gen, set: v => { gen = v; if (I.abort) I.abort.abort(); I.abort = null; }, enumerable: true});
@@ -1888,7 +2050,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       // a fresh canvas each switch: core never takes a context on it, so a legacy theme may use 2D or WebGL (gap 8)
       const fresh = document.createElement('canvas'); fresh.className = 'o-bg-canvas'; canvas.replaceWith(fresh); canvas = fresh;
       const bgDef = th.background || {};
-      const engine = !!(bgDef.fragment || bgDef.paint2d) && typeof bgDef.create !== 'function';
+      const engine = !!(bgDef.fragment || bgDef.paint2d || bgDef.passes) && typeof bgDef.create !== 'function';
       R.dataset.bg = engine ? 'engine' : bgDef.create ? 'legacy' : 'none';
       grainEl.style.cssText = ''; I.grainDpr = 0;
       try {
@@ -1927,7 +2089,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     // static grain at 1 device px (SYSTEMS §4: grain at css px turns into blocks on a 3× screen)
     function paintGrain(dpr) {
       if (I.grainDpr === dpr) return; I.grainDpr = dpr;
-      const amt = Math.min(.06, Math.max(0, parseFloat(tok('grain')) || .025)), tint = rgbOf(tok('grain-tint') || '#fff');
+      const gv = parseFloat(tok('grain')), amt = Math.min(.06, Math.max(0, isFinite(gv) ? gv : .025)), tint = rgbOf(tok('grain-tint') || '#fff');
+      if (!amt) { grainEl.style.cssText = ''; return; }
       const z = 64, n = document.createElement('canvas'); n.width = n.height = z;
       const c = n.getContext('2d'), img = c.createImageData(z, z);
       // blue-ish noise: white noise minus its local mean, so the grain has no clumps
@@ -1962,54 +2125,82 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     /* ---------------- rendering the home ---------------- */
     const tagVar = c => `--o-c:var(--o-tag-${c})`;
     const tagColor = c => tok('tag-' + c) || '';
+    // a deadline's date: day offset → weekday and day of month (fake calendar: today is Cumartesi 28 Kasım)
+    const DAY3 = ['CMT', 'PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM'];
+    const dateOf = d => { const n = 28 + d; return n > 30 ? n - 30 : n < 1 ? n + 31 : n; };
+    const wday = d => ((d % 7) + 7) % 7;
+    // the calendar leaf: only where a thing has a deadline (pass 5). Beside it, the time (or "geçti").
+    function leafHTML(t, small) {
+      if (!t.due) return '';
+      const passed = t.due.d < 0, d = t.due.d;
+      const hr = passed ? 'geçti' : d === 0 ? t.due.at : d === 1 ? 'yarın' : `${d} gün`;
+      return `<span class="o-due${small ? ' is-small' : ''}"><span class="o-due-hr">${esc(hr)}</span><span class="o-leaf" style="${tagVar(t.c)}"><b>${DAY3[wday(d)]}</b><span>${dateOf(d)}</span></span></span>`;
+    }
+    // the area's name, in the area's colour, opens the row's detail line
+    const areaHTML = t => t.area ? `<span class="o-area">${esc(AREAS[t.area].n)}</span>` : '';
     function metaOf(e) {
       const t = e.t;
       if (e.as === 'share') {
         if (t.spread) return `${t.t} · bugün ${hrsTxt(t.spread.plan[0] || 0)}`;
         const last = t.steps.filter(s => !s.done).length === 1;
-        return `${t.t} · ` + (last ? 'bugün son kısım' : 'bugünkü adım') + (t.due && t.due.d === 0 ? ` · ${t.due.at}` : '');
+        return `${t.t} · ` + (last ? 'bugün son kısım' : 'bugünkü adım');
       }
-      if (e.as === 'passed') return `${t.due.at} geçti`;
+      if (e.as === 'passed') return '';
       if (e.as === 'quiet' || e.as === 'wait') return t.since || '';
-      if (e.as === 'due' || e.as === 'soon') return t.due.d === 1 ? 'Pazar · yarın' : `${DAYS[t.due.d]} · ${t.due.d} gün`;
       return '';
+    }
+    const metaHTML = e => { const a = areaHTML(e.t), m = metaOf(e); return a + (a && m ? ' · ' : '') + esc(m); };
+    // marks: a theme may draw them (marks.render(slot, state) → markup); core's default is the ring
+    const MARK_STATES = ['open', 'done', 'undated', 'dropped', 'share'];
+    function markInner(t, state) {
+      const r = I.theme && I.theme.marks && I.theme.marks.render;
+      if (r) { try { return `<i class="o-mark-dot is-drawn" data-state="${state}">${r(t.c, state, {area: t.area})}</i>`; } catch (e) { console.warn('OLI theme marks failed', e); } }
+      return '<i class="o-mark-dot"></i>';
     }
     function barCells(t) {
       const sp = t.spread, prior = sp.done - sp.logged, out = [];
-      if (prior > 0) out.push({id: 'prior', cls: 'is-done', h: prior, n: prior, f: 0, label: 'bitti'});
+      if (prior > 0) out.push({id: 'prior', cls: 'is-done', h: prior, n: prior, f: 0, label: 'önce'});
       const t0 = sp.logged + (sp.plan[0] || 0);
-      if (t0 > 0) out.push({id: 'd0', cls: 'is-today', h: t0, n: t0, f: Math.round(sp.logged / t0 * 100), label: 'bugün'});
+      if (t0 > 0) out.push({id: 'd0', cls: t.shareDone ? 'is-done' : 'is-today', h: t0, n: t0, f: Math.round(sp.logged / t0 * 100), label: 'bugün'});
       for (let d = 1; d <= 5; d++) if (sp.plan[d]) out.push({id: 'd' + d, cls: 'is-later', h: sp.plan[d], n: sp.plan[d], f: 0, label: SHORT[d]});
       return out;
     }
-    function thingHTML(e) {
+    // a piece of a group (pass 5): sq = a square (mark above, title on a fixed bottom line), half / full = a row
+    const pcAttr = pc => pc ? {cls: ` o-pc is-${pc.k}`, style: `;order:${pc.o}`} : {cls: '', style: ''};
+    function thingHTML(e, pc) {
       const t = e.t, k = esc(e.key), extra = (S.popKey === e.key ? ' is-lifted' : '') + (S.hold === e.key ? ' is-holding' : '');
-      if (!entryOpen(e)) return doneHTML(e, extra);
-      const label = titleOf(e), meta = metaOf(e);
-      let cls = 'o-thing', more = '';
+      if (!entryOpen(e)) return doneHTML(e, extra, pc);
+      const label = titleOf(e), meta = metaHTML(e), P = pcAttr(pc);
+      let cls = 'o-thing';
       if (e.as === 'share') cls += ' o-share';
       else cls += ' o-small';
       cls += {quiet: ' is-quiet', wait: ' is-quiet is-waiting', soon: ' is-quiet is-soon', passed: ' is-passed', due: ' is-due', later: ' is-later'}[e.as] || '';
-      return `<div class="${cls}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}"><button class="o-mark" data-act="mark" aria-label="${esc(label)}: bitti"><i class="o-mark-dot"></i></button>`
-        + `<button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title">${esc(label)}</span>${meta ? `<span class="o-thing-meta">${esc(meta)}</span>` : ''}</span>${more}</button></div>`;
+      const st = e.as === 'quiet' || e.as === 'wait' ? 'undated' : 'open';
+      const due = pc && pc.k === 'sq' ? '' : leafHTML(t);
+      return `<div class="${cls}${P.cls}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}${P.style}"><button class="o-mark" data-k="${k}#m" data-act="mark" aria-label="${esc(label)}: bitti">${markInner(t, st)}</button>`
+        + `<button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="${k}#t">${esc(label)}</span>${meta ? `<span class="o-thing-meta">${meta}</span>` : ''}</span>${due}</button></div>`;
     }
-    function doneHTML(e, extra = '') {
-      const t = e.t, dropped = t.state === 'dropped', label = titleOf(e);
+    function doneHTML(e, extra = '', pc) {
+      const t = e.t, dropped = t.state === 'dropped', label = titleOf(e), P = pcAttr(pc), k = esc(e.key);
+      const share = e.as === 'share' && t.state === 'open';
       // a closed share says only what comes next; a closed thing says it is closed
-      const note = dropped ? 'bıraktın' : (e.as === 'share' && t.state === 'open') ? nextShareText(t) : 'bitti';
-      return `<button class="${dropped ? 'o-dropped' : 'o-done'}${e.as === 'share' ? ' is-share' : ''}${extra}" data-k="${esc(e.key)}" data-form="${dropped ? 'dropped' : 'done'}" data-act="open" style="${tagVar(t.c)}" aria-label="${esc(label)}: kapandı, aç">`
-        + `<i class="o-mark-dot"></i><span class="o-done-title">${esc(label)}</span>${note ? `<span class="o-done-note">${esc(note)}</span>` : ''}</button>`;
+      const note = dropped ? 'bıraktın' : share ? nextShareText(t) : 'bitti';
+      return `<button class="${dropped ? 'o-dropped' : 'o-done'}${e.as === 'share' ? ' is-share' : ''}${P.cls}${extra}" data-k="${k}" data-form="${dropped ? 'dropped' : 'done'}" data-act="open" style="${tagVar(t.c)}${P.style}" aria-label="${esc(label)}: kapandı, aç">`
+        + `<span class="o-mark" data-k="${k}#m">${markInner(t, dropped ? 'dropped' : share ? 'share' : 'done')}</span><span class="o-done-title" data-k="${k}#t">${esc(label)}</span>${note && !(pc && pc.k === 'sq') ? `<span class="o-done-note">${esc(note)}</span>` : ''}</button>`;
     }
-    // the pinned work: title, a thin band of its days, and today's share inside (the mark is on the share)
+    // the work with today's share (pass 5): the share is the object in front; the whole work is a narrower,
+    // darker backing above it with a thin segmented line and the leaf. A tap on the backing grows it into the
+    // week graph: the same pieces of the line become the columns (one element each, morphing).
     function pinHTML(e) {
-      const t = e.t, extra = S.popKey === e.key ? ' is-lifted' : '';
+      const t = e.t, k = esc(e.key), extra = S.popKey === e.key ? ' is-lifted' : '', open = !!S.workOpen[e.key];
       if (t.state !== 'open') return doneHTML(e, extra);
-      return `<div class="o-pinned${e.share ? '' : ' is-quiet'}${extra}" data-k="${esc(e.key)}" data-form="open" style="${tagVar(t.c)}">`
-        + `<button class="o-pinned-head" data-act="open"><span class="o-pinned-title">${esc(t.t)}</span><span class="o-pinned-meta">${DAYS[t.due.d]} ${t.due.at} teslim</span></button>`
-        + bandHTML(t) + (e.share ? thingHTML(e.share) : '') + `</div>`;
-    }
-    function bandHTML(t) {
-      return `<span class="o-band" aria-hidden="true">${barCells(t).map(c => `<i class="o-band-cell ${c.cls}${c.f >= 100 ? ' is-full' : ''}" style="flex-grow:${c.h}">${c.f ? `<b style="width:${c.f}%"></b>` : ''}</i>`).join('')}</span>`;
+      const cells = barCells(t), mx = Math.max(...cells.map(c => c.h), 1);
+      return `<div class="o-pinned o-work${open ? ' is-open' : ''}${e.share ? '' : ' is-quiet'}${extra}" data-k="${k}" data-form="open" style="${tagVar(t.c)}">`
+        + `<div class="o-work-back" data-k="${k}#b" data-act="work" role="button" tabindex="0" aria-expanded="${open}" aria-label="${esc(t.t)}: hafta">`
+        + `<span class="o-work-head"><span class="o-work-title" data-k="${k}#ti"${open ? ' data-act="open"' : ''}>${esc(t.t)}</span>${leafHTML(t, true)}</span>`
+        + `<span class="o-work-days" data-k="${k}#days">${cells.map(c => `<i class="o-wd ${c.cls}" data-k="${k}#${c.id}" style="--h:${c.h};--hh:${(c.h / mx).toFixed(3)}"></i>`).join('')}</span>`
+        + `<span class="o-work-labels" data-k="${k}#lb">${cells.map(c => `<u class="${c.cls}" style="--h:${c.h}">${esc(c.label)} <b>${String(c.n).replace('.', ',')}</b></u>`).join('')}</span>`
+        + `</div>` + (e.share ? thingHTML(e.share) : '') + `</div>`;
     }
     // a stack carries the colours of what is inside: data-colors, --o-c0…--o-c3, --o-c (the first) and --o-cs (a gradient top to bottom)
     function stackColors(cs) {
@@ -2017,14 +2208,40 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       const grad = v.length > 1 ? `linear-gradient(180deg,${v.join(',')})` : (v[0] || 'var(--o-line-2)');
       return `data-colors="${esc(cs.join(' '))}" style="--o-c:${v[0] || 'var(--o-fg-3)'};${v.map((x, i) => `--o-c${i}:${x};`).join('')}--o-cs:${grad}"`;
     }
-    function stackHTML(st, kidsHTML = st.items.map(thingHTML).join('')) {
-      const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e)), gone = st.items.length - live.length;
-      const hint = live.length ? live.map(titleOf).join(', ') + (gone ? ` · ${gone} kapandı` : '') : 'hepsi kapandı';
+    // the measured rule (pass 5, work_group2): a name that fits one line in a square is a square; one that
+    // fits half a row is a half row; else a full row. Density: ≤3 things full rows; 4–8 half rows where they
+    // fit; 9+ squares where they fit. Fitting pieces come first (CSS order, so the DOM order never changes).
+    let measureCv = null;
+    function textW(s) {
+      measureCv = measureCv || document.createElement('canvas').getContext('2d');
+      const f = `${tok('fw-strong') || 600} ${tok('fs-body') || '15px'} ${tok('font-ui') || 'system-ui'}`;
+      if (measureCv.font !== f) measureCv.font = f;
+      return measureCv.measureText(s).width + 2;
+    }
+    function piecesOf(items) {
+      const n = items.length, inner = I.w - gutter() * 2 - 16, gap = 6;
+      const sqW = (inner - gap * 3) / 4 - 18, halfW = (inner - gap) / 2 - 44 - 12;
+      return items.map((e, i) => {
+        const w = textW(titleOf(e)), sub = entryOpen(e) && !!metaOf(e);
+        let k = 'full';
+        if (n >= 9 && w <= sqW) k = 'sq'; else if (n >= 4 && !sub && w <= halfW) k = 'half';
+        return {k, o: (k === 'full' ? 100 : 0) + i};
+      });
+    }
+    // a group, closed: one header row (a pile of marks, the name, the count). No chevron, no preview.
+    function pileHTML(st) {
+      const cs = [...new Set(st.items.map(e => e.t.c))].slice(0, 3);
+      while (cs.length < Math.min(3, st.items.length)) cs.push(cs[0]);
+      return `<span class="o-stack-sign" data-n="${cs.length}">${cs.map((c, i) => `<i class="o-pile-${i}" style="${tagVar(c)}">${markInner({c}, 'open').replace('o-mark-dot', 'o-pile-mark')}</i>`).join('')}</span>`;
+    }
+    function stackHTML(st) {
+      const open = !!S.open[st.key], live = st.items.filter(e => e.type !== 'thing' || entryOpen(e));
+      const pcs = piecesOf(st.items);
       const shape = st.shape && st.shape.length ? `<p class="o-stack-shape">${st.shape.map(x => `<span><b>${x.h}</b>${esc(x.t)}</span>`).join('<i>·</i>')}</p>` : '';
-      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" ${stackColors(st.items.map(e => e.t.c))}>`
-        + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}"><span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span>`
-        + `<span class="o-stack-count">${live.length || st.items.length}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
-        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
+      return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" data-count="${st.items.length}" ${stackColors(st.items.map(e => e.t.c))}>`
+        + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}">${pileHTML(st)}<span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span></span>`
+        + `<span class="o-stack-count">${live.length || st.items.length}</span></button>`
+        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${st.items.map((e, i) => thingHTML(e, pcs[i])).join('')}</div></div></div>`;
     }
     function railRows(E) {
       const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
@@ -2044,38 +2261,119 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (!E.length) return '';
       return `<div class="o-shape${S.railOpen ? ' is-open' : ''}" data-k="shape" data-stack="shape"><button class="o-shape-line" data-title data-act="shape" aria-expanded="${S.railOpen}" aria-label="Günün şekli">`
         + E.map(x => `<span class="o-shape-entry"><b class="o-shape-time">${x.h}</b>${esc(x.t)}</span>`).join('<span class="o-shape-sep">·</span>')
-        + `<i class="o-shape-chev" aria-hidden="true"></i></button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+        + `</button><div class="o-rail" data-body><div class="o-rail-inner">${railRows(E)}</div></div></div>`;
+    }
+    // deadlines (pass 5, Sıra): equal cards in one strip near the top, the next one peeking; the label and
+    // the strip's end open the overview. No deadlines: one quiet line.
+    function deadlines(list) {
+      return list.filter(t => t.due && t.due.d >= 0 && t.state === 'open').sort((a, b) => a.due.d - b.due.d || toMin(a.due.at.includes(':') ? a.due.at : '23:59') - toMin(b.due.at.includes(':') ? b.due.at : '23:59'));
+    }
+    function stripHTML(m) {
+      const xs = m.dls;
+      if (!xs.length) return `<section class="o-dl is-empty" data-k="dl" aria-label="Teslimler"><p class="o-dl-none">Bu hafta teslim yok.</p></section>`;
+      return `<section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>${xs.length}</span></button>`
+        + `<div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track">`
+        + xs.map(t => `<button class="o-dl-card${S.popKey === 'dl:' + t.id ? ' is-lifted' : ''}" data-k="dl:${esc(t.id)}" data-act="dl-open" style="${tagVar(t.c)}"><span class="o-dl-top">${leafHTML(t)}</span><span class="o-dl-name">${esc(t.t)}</span><span class="o-dl-area">${areaHTML(t)}</span></button>`).join('')
+        + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
+        + `</div></div></section>`;
     }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
-        + shapeHTML()
-        + `<section class="o-section o-today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
-        + (m.coming.length ? `<section class="o-section o-coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
+        + shapeHTML() + stripHTML(m)
+        + `<section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
+        + (m.coming.length ? `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
 
-    // render with FLIP: every keyed element travels from where it was to where it is now
+    /* keyed patching (pass 5): the flow is never rebuilt. New markup is matched to the elements already there by
+       data-k (anywhere in the flow, so a thing can change parent and stay the same element); unkeyed nodes by
+       position. Attributes and markup styles are updated, script-owned inline styles (springs, heights) kept,
+       runtime classes kept. So every change of form is a morph of the same element. */
+    const RUNTIME_CLS = ['is-gathering', 'is-placed'];
+    function patchFlow(root, html) {
+      const tpl = document.createElement('template'); tpl.innerHTML = html;
+      const pool = new Map();
+      root.querySelectorAll('[data-k]').forEach(el => pool.set(el.dataset.k, el));
+      const used = new Set();
+      patchKids(root, tpl.content, pool, used);
+    }
+    function styleProps(cssText) { const d = document.createElement('i').style; d.cssText = cssText || ''; const o = {}; for (let i = 0; i < d.length; i++) o[d[i]] = d.getPropertyValue(d[i]); return o; }
+    function patchAttrs(o, n) {
+      for (const a of [...o.attributes]) if (a.name !== 'style' && a.name !== 'class' && !n.hasAttribute(a.name)) o.removeAttribute(a.name);
+      for (const a of [...n.attributes]) {
+        if (a.name === 'style' || a.name === 'class') continue;
+        if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+      }
+      // classes: the markup's, plus the runtime ones the element carries (a gather in flight keeps is-open)
+      const keep = RUNTIME_CLS.filter(c => o.classList.contains(c));
+      if (o.classList.contains('is-gathering')) keep.push('is-open');
+      const want = (n.getAttribute('class') || '').split(/\s+/).filter(Boolean).concat(keep);
+      const cur = (o.getAttribute('class') || '').split(/\s+/).filter(Boolean);
+      if (want.join(' ') !== cur.join(' ')) o.setAttribute('class', [...new Set(want)].join(' '));
+      // styles: only the properties the markup owns change; inline ones written by code stay
+      const was = o._ms || {}, now = styleProps(n.getAttribute('style'));
+      for (const k in was) if (!(k in now)) o.style.removeProperty(k);
+      for (const k in now) if (o.style.getPropertyValue(k) !== now[k]) o.style.setProperty(k, now[k]);
+      o._ms = now;
+    }
+    function patchKids(o, n, pool, used) {
+      const oldKids = [...o.childNodes], out = [];
+      let i = 0;
+      for (const nn of [...n.childNodes]) {
+        let m = null;
+        if (nn.nodeType === 1 && nn.dataset.k) {
+          const c = pool.get(nn.dataset.k);
+          if (c && !used.has(c) && c.tagName === nn.tagName && !c.contains(o)) m = c;
+        } else {
+          while (i < oldKids.length && (used.has(oldKids[i]) || (oldKids[i].nodeType === 1 && oldKids[i].dataset.k))) i++;
+          const c = oldKids[i];
+          if (c && c.nodeType === nn.nodeType && (c.nodeType !== 1 || c.tagName === nn.tagName)) { m = c; i++; }
+        }
+        if (m) {
+          used.add(m);
+          if (m.nodeType === 1) { patchAttrs(m, nn); patchKids(m, nn, pool, used); }
+          else if (m.nodeValue !== nn.nodeValue) m.nodeValue = nn.nodeValue;
+          out.push(m);
+        } else { out.push(nn); if (nn.nodeType === 1) { nn._ms = styleProps(nn.getAttribute('style')); nn.querySelectorAll('[style]').forEach(x => { x._ms = styleProps(x.getAttribute('style')); }); } }
+      }
+      oldKids.forEach(c => { if (!used.has(c) && c.parentNode === o && !out.includes(c)) c.remove(); });
+      out.forEach((c, j) => { if (o.childNodes[j] !== c) o.insertBefore(c, o.childNodes[j] || null); });
+      while (o.childNodes.length > out.length) o.lastChild.remove();
+    }
+
+    // render: patch the flow, then FLIP every keyed element from where it was drawn to where it is now. The
+    // element is the same one, so its springs keep their value and velocity; a piece that changes form also
+    // morphs its size (w, h). Things that change parent are the same element too.
     function render(o = {}) {
       const k = scale(), before = new Map();
-      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', vx: FX.vel(el, 'x'), vy: FX.vel(el, 'y')}));
+      if (!S.first) flow.querySelectorAll('[data-k]').forEach(el => before.set(el.dataset.k, {el, r: el.getBoundingClientRect(), vis: visible(el), form: el.dataset.form || '', tag: el.tagName, cls: el.className}));
       const oldText = [q('.o-sentence'), q('.o-sub')].map(e => e && e.textContent);
       if (o.hold !== undefined) S.hold = o.hold;
       const m = model(S.things, S.shape);
       S.where = m.where; S.byKey = m.byKey;
       if (m.dense) R.dataset.dense = ''; else delete R.dataset.dense;
-      flow.innerHTML = homeHTML(m);
+      const gone = [];
+      // elements that will vanish are captured before the patch removes them (for the ghost into a stack)
+      if (S.first) flow.innerHTML = homeHTML(m); else { patchFlow(flow, homeHTML(m)); }
       S.glow.forEach((t0, key) => { const el = $k(key); if (el) applyGlow(el, key); });
+      attachStrip();
       if (S.first) { S.first = false; return; }
       const deltas = new Map(), seen = new Set();
       for (const el of flow.querySelectorAll('[data-k]')) {
         const key = el.dataset.k, b = before.get(key), vis = visible(el);
         seen.add(key);
-        if (!b) { if (vis && S.hold !== key) appear(el); continue; }
-        if (b.vis && !vis) { ghostInto(b, el.closest('.o-stack')); continue; }
-        if (!b.vis) { if (vis) appear(el); continue; }
+        const part = key.includes('#');
+        if (!b) { if (vis && S.hold !== key && !part) appear(el); continue; }
+        if (b.vis && !vis) { if (!part) ghostInto(b, el.closest('.o-stack')); continue; }
+        if (!b.vis) { if (vis && !part) appear(el); continue; }
+        // a piece or a work column that changes form also morphs its size: measure its natural new size
+        const morph = !ctx.reduced && b.el === el && (el.classList.contains('o-pc') || el.classList.contains('o-wd') || el.classList.contains('o-work-back')) && b.cls !== el.className;
+        const morphing = b.el === el && FX.val(el, 'w') != null;
+        if (morph || morphing) { el.style.width = ''; el.style.height = ''; }
         const a = el.getBoundingClientRect(), dx = (b.r.left - a.left) / k, dy = (b.r.top - a.top) / k;
+        if (morph || morphing) FX.write(el);
         deltas.set(el, {dx, dy});
         const par = el.parentElement && el.parentElement.closest('[data-k]'), pd = (par && deltas.get(par)) || {dx: 0, dy: 0};
         const form = el.dataset.form || '';
@@ -2085,22 +2383,110 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           withContact(el, 'settle', Object.assign(center(el), {el, color: e ? tagColor(e.t.c) : '', kind}), hook('settle', el, relOf(b.r)));
           continue;
         }
-        if (form !== b.form && form === 'open') { hook('unsettle', el, relOf(b.r)); continue; }
-        const rx = dx - pd.dx, ry = dy - pd.dy;
-        if (Math.abs(rx) < .5 && Math.abs(ry) < .5) continue;
+        if (form !== b.form && form === 'open' && b.el !== el) { hook('unsettle', el, relOf(b.r)); continue; }
         if (ctx.reduced) continue;
-        // the element is new (innerHTML), so it starts where the old one was drawn, with the old one's velocity
-        FX.to(el, {x: 0, y: 0}, springFor('stack'), {from: {x: rx, y: ry}, vel: {x: b.vx, y: b.vy}, clear: true});
+        const rx = dx - pd.dx, ry = dy - pd.dy;
+        const nw = a.width / k, nh = a.height / k, ow = FX.val(el, 'w') != null ? FX.val(el, 'w') : b.r.width / k, oh = FX.val(el, 'h') != null ? FX.val(el, 'h') : b.r.height / k;
+        const sized = (morph || morphing) && (Math.abs(ow - nw) >= .5 || Math.abs(oh - nh) >= .5);
+        if (Math.abs(rx) < .5 && Math.abs(ry) < .5 && !sized) continue;
+        // the same element: shift its springs by the layout change (velocity kept), then home to zero
+        // (a size morph moves from its box's centre change; the translation covers the corner)
+        FX.shift(el, {x: rx, y: ry});
+        const props = {x: 0, y: 0}, from = {};
+        if (sized) { props.w = nw; props.h = nh; if (FX.val(el, 'w') == null) { from.w = ow; from.h = oh; } }
+        FX.to(el, props, springFor('stack'), {clear: true, from});
       }
-      for (const [key, b] of before) if (!seen.has(key) && b.vis) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
+      for (const [key, b] of before) if (!seen.has(key) && b.vis && !key.includes('#')) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
       [q('.o-sentence'), q('.o-sub')].forEach((e, i) => { if (e && oldText[i] && e.textContent !== oldText[i] && !ctx.reduced) e.animate([{opacity: .35, transform: 'translateY(.18em)', filter: 'blur(2px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: ctx.dur('quick') * 1.4, easing: ctx.ease('enter')}); });
     }
+    /* the deadline strip's slide (pass 5, from deadlines2 "Sıra"): drag with momentum, snap card by card on a
+       spring (velocity kept), wheel and arrow keys; the card that peeks at the right edge sits a little back
+       (scale, brightness). A tap opens that thing's pop; a drag never does. */
+    const CARD = 162;
+    function attachStrip() {
+      const view = flow.querySelector('.o-dl-view'); if (!view) return;
+      const track = view.querySelector('.o-dl-track'), n = () => track.children.length;
+      if (view._sc) { view._sc.n = n; view._sc.draw(); return; }
+      const sp = springFor('stack');
+      const sc = view._sc = {pos: S.dlPos || 0, v: 0, target: S.dlPos || 0, raf: 0, last: 0, n, dragged: false};
+      const max = () => Math.max(0, n() - 2);
+      const draw = () => {
+        track.style.transform = `translateX(${(-sc.pos * CARD).toFixed(2)}px)`;
+        const vw = view.clientWidth;
+        [...track.children].forEach((c, i) => {
+          const x = i * CARD - sc.pos * CARD, right = x + CARD - 10, over = Math.max(0, Math.min(1, (right - vw) / (CARD * .6)));
+          c.style.scale = (1 - .035 * over).toFixed(4); c.style.filter = over > .01 ? `brightness(${(1 - .16 * over).toFixed(3)})` : '';
+        });
+        S.dlPos = sc.pos;
+      };
+      sc.draw = draw;
+      const tick = now => {
+        sc.raf = 0;
+        const dt = Math.min(.034, sc.last ? (now - sc.last) / 1000 : 1 / 60); sc.last = now;
+        for (let s2 = dt; s2 > 1e-6; s2 -= 1 / 240) { const h = Math.min(1 / 240, s2), a = -sp.k * (sc.pos - sc.target) - sp.c * sc.v; sc.v += a * h; sc.pos += sc.v * h; }
+        if (Math.abs(sc.pos - sc.target) < .002 && Math.abs(sc.v) < .01) { sc.pos = sc.target; sc.v = 0; draw(); sc.last = 0; return; }
+        draw(); sc.raf = requestAnimationFrame(tick);
+      };
+      const go = (i, v) => {
+        sc.target = Math.max(0, Math.min(max(), Math.round(i)));
+        if (v != null) sc.v = v;
+        if (ctx.reduced) { sc.pos = sc.target; sc.v = 0; draw(); return; }
+        if (!sc.raf) { sc.last = 0; sc.raf = requestAnimationFrame(tick); }
+      };
+      sc.go = go;
+      let drag = null;
+      view.addEventListener('pointerdown', e => { if (e.button > 0) return; cancelAnimationFrame(sc.raf); sc.raf = 0; drag = {x: e.clientX, y: e.clientY, p0: sc.pos, moved: false, id: e.pointerId, h: [[e.timeStamp, sc.pos]]}; sc.dragged = false; });
+      view.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved) { if (Math.abs(dx) < 6 || Math.abs(e.clientY - drag.y) > Math.abs(dx)) return; drag.moved = true; sc.dragged = true; try { view.setPointerCapture(drag.id); } catch (_) { /* ignore */ } }
+        const m = max(), p = drag.p0 - dx / CARD / scale();
+        sc.pos = sc.target = p < 0 ? p * .3 : p > m ? m + (p - m) * .3 : p;
+        drag.h.push([e.timeStamp, sc.pos]); while (drag.h.length > 2 && e.timeStamp - drag.h[0][0] > 90) drag.h.shift();
+        draw();
+      });
+      const end = () => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (!d.moved) { go(sc.pos); return; }
+        const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0;
+        go(sc.pos + v * .18, v);
+      };
+      view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+      view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); sc.wheel = (sc.wheel || 0) + e.deltaX; if (Math.abs(sc.wheel) > 40 && e.timeStamp - (sc.wt || 0) > 160) { go(sc.target + Math.sign(sc.wheel)); sc.wheel = 0; sc.wt = e.timeStamp; } }, {passive: false});
+      view.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(sc.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(sc.target - 1); e.preventDefault(); } });
+      draw();
+    }
+    // the overview of all deadlines: the home blurs, the deadlines come forward as a calendar list by day
+    function dueHTML() {
+      const xs = model(S.things, S.shape).dls, days = [];
+      xs.forEach(t => { let d = days.find(x => x.d === t.due.d); if (!d) days.push(d = {d: t.due.d, items: []}); d.items.push(t); });
+      return `<div class="o-pop-scroll"><article class="o-pop-card o-due-card" aria-label="Teslimler"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+        + `<p class="o-pop-kind">Teslimler</p><h2 class="o-pop-title">${xs.length ? cap(num(xs.length)) + ' teslim' : 'Teslim yok'}</h2>`
+        + `<div class="o-due-days">${days.map(day => `<div class="o-due-day"><div class="o-due-dayhead"><span class="o-leaf" style="${tagVar(day.items[0].c)}"><b>${DAY3[wday(day.d)]}</b><span>${dateOf(day.d)}</span></span><span class="o-due-dayname">${esc(dayName(day.d))}</span><span class="o-due-left">${day.d === 0 ? 'bugün' : day.d === 1 ? 'yarın' : day.d + ' gün'}</span></div>`
+          + day.items.map(t => `<button class="o-due-row" data-act="dl-open" data-id="${esc(t.id)}" style="${tagVar(t.c)}"><span class="o-mark">${markInner(t, 'open')}</span><span class="o-due-rowt">${esc(t.t)}</span><span class="o-due-rowh">${esc(t.due.at)}</span></button>`).join('') + `</div>`).join('')}</div></article></div>`;
+    }
+    async function openDue() {
+      if (S.tour) finishTour();
+      if (S.closing) detachClosing();
+      if (S.scene !== 'home') return;
+      ++S.gen; hushFloat();
+      S.scene = 'past'; R.dataset.pop = 'due';
+      pop.innerHTML = dueHTML(); pop.hidden = false; pop.scrollTop = 0;
+      const src = $k('dl:view') || $k('dl'), from = src ? rel(src) : null;
+      emit('pop', {open: true, x: from ? from.x + from.w / 2 : I.w / 2, y: from ? from.y + from.h / 2 : I.h / 3});
+      await hook('pop', pop.querySelector('.o-pop-card'), from, true);
+    }
+    // the work's backing: tap grows it into the week graph, tap again folds it back (from wherever it is)
+    function toggleWork(key) { S.workOpen[key] = !S.workOpen[key]; render(); }
     const appear = el => ctx.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true});
     const center = el => { const r = rel(el); return {x: r.x + r.w / 2, y: r.y + r.h / 2}; };
     const emitAt = (type, el) => emit(type, center(el));
     // an element that left the view travels into a gathered stack's title (or fades where it was)
     function ghostInto(b, stackEl) {
-      const g = b.el, from = relOf(b.r);
+      // the element may still be in the flow (patched, now hidden in a gathered stack): the ghost is a copy
+      const g = b.el.isConnected ? b.el.cloneNode(true) : b.el, from = relOf(b.r);
+      g.removeAttribute('data-k'); g.querySelectorAll('[data-k]').forEach(x => x.removeAttribute('data-k'));
       g.classList.remove('is-lifted', 'is-holding');
       g.style.width = from.w + 'px';
       ghosts.appendChild(g);
@@ -2335,7 +2721,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (S.tour) finishTour();
       if (S.scene === 'pop' || S.scene === 'past') { if (!S.closing) return; detachClosing(); }
       if (S.scene !== 'home') return;
-      const e0 = S.byKey.get(key), src = $k(key);
+      let e0 = S.byKey.get(key);
+      const src = $k(key);
+      if (key.startsWith('dl:')) { const t = find(key.slice(3)); if (t) e0 = {type: 'thing', key, t, as: 'due'}; }
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
       const e = e0.type === 'pin' && e0.share ? e0.share : e0;
@@ -2407,7 +2795,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (talk) talk.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick') * .7, fill: 'forwards'});
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
-      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : q('.o-past-line');
+      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? rel(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); botHome(); }
@@ -2847,7 +3235,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function whereLabel(op) {
       const sk = whereAfter(op);
       if (!sk) return 'bugün';
-      if (sk === 'stack:due') return `Teslimler · ${dayName(op.t.due.d)}`;
+      if (sk === 'stack:due' || sk === 'strip') return `Teslimler · ${dayName(op.t.due.d)}`;
       if (sk === 'stack:wait') return 'Bekleyenler';
       if (sk.startsWith('stack:g:')) return sk.slice(8);
       if (sk.startsWith('stack:day:')) return dayName(+sk.slice(10));
@@ -3106,7 +3494,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function placeName(k) {
       const sk = S.where.get(k);
       if (!sk) return 'bugünde';
-      if (sk === 'stack:due') return 'Teslimlerde';
+      if (sk === 'stack:due' || sk === 'strip') return 'Teslimlerde';
       if (sk === 'stack:wait') return 'Bekleyenlerde';
       if (sk.startsWith('stack:g:')) return locative(sk.slice(8), true);
       if (sk.startsWith('stack:day:')) return low(dayName(+sk.slice(10)));
@@ -3166,6 +3554,14 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
         case 'pop-more': popMore(); break;
+        case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
+        case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
+        case 'dl-open': {
+          const view = flow.querySelector('.o-dl-view');
+          if (view && view._sc && view._sc.dragged && view.contains(a)) { view._sc.dragged = false; break; }
+          if (S.scene === 'past' && a.dataset.id) { const id = a.dataset.id; closePop().then(() => openPop('dl:' + id)); break; }
+          openPop(a.dataset.k); break;
+        }
         case 'menu': menuChoose(+a.dataset.i); break;
         case 'menu-back': menuBack(); break;
         case 'say': if (S.scene === 'pop' && !S.closing) stageOpen(S.popEntry); break;

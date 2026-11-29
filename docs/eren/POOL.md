@@ -1,14 +1,14 @@
 # POOL: what Eren wants for Offload, merged
 
-Date: 2026-11-29. Current through dictation 16 (2026-11-29, 10:06).
-Built by a Sonnet pass from the archives, LEDGER, decision log, EYE and OPEN_FOR_EREN.
+Date: 2026-11-29. Current through dictation 19 (2026-11-29).
+Built by a Sonnet pass from the archives, LEDGER, decision log (through §39), EYE and OPEN_FOR_EREN.
 The ledger stays the per-dictation trace. This file is the merged picture.
 
 How to read it
 - Authority: his words (archives) beat the ledger, the ledger beats the decision log.
-- Ids: `K-`, `M1`..`M12`, `D1`..`D16`, `T12` are ledger ids. `D7`, `D8`, `D9` have no ledger rows
+- Ids: `K-`, `M1`..`M12`, `D1`..`D19`, `T12` are ledger ids. `D7`, `D8`, `D9` have no ledger rows
   (see last section); they are cited from the archive and `DL §28`..`§30`.
-- `DL §n` = docs/decision_log.md. `EYE` = docs/eren/EYE.md. `OFE n` = OPEN_FOR_EREN.md item n.
+- `DL §n` = docs/decision_log.md (through §39). `CP5` = core pass 5 (running). `EYE` = docs/eren/EYE.md. `OFE n` = OPEN_FOR_EREN.md item n.
 - Names: Sakin = "Su". Neşeli = "Kil" (clay). Sıcak = the warm Tolan-like theme.
 - Each topic: Stands, Replaced, Conflicts or unclear, Open / waiting.
 
@@ -36,6 +36,7 @@ How to read it
 - It is his first app using an AI API. D6-11
 - Finishable vision: design and prototype first, then finish. K-18
 - He wants every dictated word to end in an item that is not forgotten. D14-17 (reason given), M12-01
+- Sound effects are enough for now; a bot that adapts to every situation matters more. D19-06
 - A reference is a single hint, never a start. M3-12, K-24, K-25
 
 **Replaced**
@@ -63,6 +64,14 @@ How to read it
 - One question at a time, with the reason. K-28
 - His own items: one pool, merged; later words may outdate earlier; a Sonnet agent may rebuild it when the lead feels the need. D16-01, DL §35
 - Study pages: show on the face of each option what to judge, its logic, and when it is used; use colour or highlight. D16-29, DL §35
+- NOTHING IS HIDDEN from him: show all options, sorted into "look here" (highlighted), "similar to the above", "probably not"; the lead separates, never filters. D19-01, D19-02, DL §39
+- He reviews in batches, together, from one tidy page; the lead keeps working in between and decides batches of questions. D19-03, D19-07, DL §39
+- He gives likes and dislikes with reasons ("why I like it, why not"), by feeling; many situations, one system that answers all. D18-18, DL §35, §37
+- When what he wants is clear, do not pad a round with unrelated variants. D17-09, DL §36
+- Questions go to him only when the answer changes what is built; the lead judges which of its own questions and outputs really need him. D18-20, DL §37
+- The trail of stages, prototypes and decisions is kept for a later "how this was made" talk. D18-21, `docs/JOURNEY.md`
+- The lead uses the logs to improve the workflow (where his time and the lead's time go, what paid off). D18-22, WS "Review load"
+- He asked for a pool check: things he asked that slipped, especially about the bot. D19-05 (answered in `GAPS.md`)
 - A critic and an independent maker loop in big steps before he looks is good. D9, DL §30
 - Quality first; redoing work is the real cost. D8, DL §29
 - Test controls sit outside the component. D4-12, EYE
@@ -77,13 +86,14 @@ How to read it
 - Spreading one prototype per theme is replaced by variants of one version. D13-32 replaces M3-14, D3-35.
 - Notes page for him to read is replaced by judgment info on the face. D16-29 replaces M3-17 (CLAUDE.md rule still says a notes view).
 - Verbatim for everything is relaxed: kept if cheap. D14-17 relaxes D2-01.
+- "At most three options per part, the rest folded away" (D18-01, D18-10, DL §37) is replaced by "show all, tier them". D19-01, D19-02 over D18-10 (DL §39).
 
 **Conflicts or unclear**
 - CLAUDE.md still demands a Turkish notes view in every sketch. D16-29 says he never reads it. Ask: drop the rule or keep a short one?
 - He wants many variants, and also fewer tokens. D14-18, D14-19. The lead balances; not a contradiction, but he said "follow your view".
 
 **Open / waiting**
-- Whether to run a Sonnet pool rebuild on a schedule or only on demand. D16-01 (left to the lead).
+- Whether to run a Sonnet pool rebuild on a schedule or only on demand. D16-01 (left to the lead). Rebuilt through D19 now.
 
 ---
 
@@ -97,6 +107,7 @@ How to read it
 - Scrolling below the overview is allowed. M3-05
 - The header text must sit as in the light state, never move with load. D13-31, EYE
 - Deadlines must be seen early, not after scrolling. D14-03, DL §33
+- The next card peeks at the edge, so nothing feels missed and the scroll is not anxious. D18-16
 - Raf, day axis, long shelf page, two-floor page, counters map: out as page forms. D14-02, D14-03, D14-05, D14-10, DL §33
 - Scrolling must not feel endless, monotone, anxious; one can predict where things are; not too tight. D13-35, D14-02, EYE
 - Bottom menu floats, no bar, maybe slight blur. D2-22, D2-23, M6-09
@@ -121,7 +132,7 @@ How to read it
 
 **Open / waiting**
 - Navbar only if a real use appears. M5-08
-- Header fix and spacing: skeleton round 4 track A. D13-31
+- Header fix and spacing: built in core pass 4 (header y fixed, packed home 1.67 screens); his check pending. D13-31
 
 ---
 
@@ -137,6 +148,7 @@ How to read it
 - Editing on the thing itself is allowed, no manual "Elle" mode. M5-04, D2-19
 - Ertele offers sample dates stepwise. M7-03, DL §27 (step menu, not dial)
 - Opened thing says little; a menu that opens step by step. D1-20
+- More can be done with pop-ups. D18-19
 
 **Replaced**
 - Direct action row (today, later, done, drop) replaced by the bot menu. D1-19 replaces PL P5.
@@ -158,10 +170,13 @@ How to read it
 - Loves C's Ev foldering and showing a thing small in square pieces ("indexing"); not everywhere; wide or small. D14-04
 - Prefers a box with a header (C, F) and no breaking vertical/horizontal lines. D14-09, D16-21
 - Closed groups: nearly all the same; no miniature preview; just open on tap. D16-16, DL §35
+- Pile on a closed group: likes none of the four; fan worst, then D, then B; A most readable. Wants a loose cluster of three like B but not tiny: one in front, one up-right, one back-left; variety must not be hidden. D17-15, DL §36 (lead chose "Dengeli üçlü", DL §38)
+- Pieces are squares when the name fits, rows when not; the form steps with the count (few = rows, many = squares). D18-02, DL §37
+- Every change of form is a morph; nothing is erased and redrawn; one physics-based system. D18-03, DL §37
 - G1, G2, G3 very good; G2's vertical rows not loved but expandable; G3's mix good but its alignment rule not. D16-17
 - Square tiles: text balance, wraps and alignment must be consistent; how many fit side by side. D16-18
-- Wants to see G4 and G7 motion; several squares for several things can work. D16-19
 - Tabs (G5) against our style; reaching the top item without opening (G6) is not needed. D16-20, DL §35
+- Sliding squares out: you cannot tell how much is hidden. D18-02
 - Box over outline (G8), but see it in the real UI. D16-21
 - Group opens and closes as one smooth whole; stack back layers must read behind. D13-26, D14-12, EYE
 - No left rail. D13-27, EYE
@@ -171,15 +186,16 @@ How to read it
 
 **Replaced**
 - Life-area folders as the home: rejected. D1-15. Group stacks replace them.
-- Miniature preview inside a closed group (earlier idea in D14-04 "small square pieces") is replaced by "open on tap". D16-16 over D14-04.
+- Miniature preview inside a closed group (earlier idea in D14-04 "small square pieces") is replaced by "open on tap". D16-16 over D14-04. Small squares are now read as the pieces of an OPENED group. D18-02
+- G4 and G7 motion wish (D16-19): settled by D18-02 (rules 1 and 4 picked after he saw them).
 - Left rail replaced by no rail. D13-27.
 
 **Conflicts or unclear**
-- D14-04 loves "show a thing small in square pieces"; D16-16 says miniature of closed group feels wrong. Ask: are the small squares only for members after opening, never for the closed state?
+- D14-04 vs D16-16 (small squares vs no miniature): read as settled by D18-02 and D17-15 (squares inside an opened group; closed = title, count and a three-mark cluster). Lead's reading, not stated by him in those words.
 - D1-16 life-area page "later": parked in idea pool; D14-04 "folder logic" liked: not the same thing, yet confusable.
 
 **Open / waiting**
-- Round 2 group study to blend G1, G2, G3: `sketches/objects/work_group2/`. D16-17, D16-18, D16-19
+- Round 2 group study reviewed (`sketches/objects/work_group2/`); picks go into core pass 5 (running). D16-17, D18-02
 
 ---
 
@@ -197,6 +213,13 @@ How to read it
 - W4 sentence, W5 shadow plan, W6 grains, W7 filling header: not good; no "behind plan" display. D16-26, DL §35
 - No status sentences, no counters, no praise in the app copy. D4-11
 - Likes the lead's picks W3 and W8. D16-27
+- Unsure about works with shares; does not trust his own read; wants an assessment with pros and cons of each. D18-04
+- Hours as numbers only is not good; size is needed; card 2 is hard to read; 1 and 3 make more sense. D18-05, DL §37
+- Always open may serve the user better, yet he loved the shrink/grow motion; improve the closed form: what is in closed, what in open; lines, gaps, balance, alignment between both. D18-06
+- Numbers: top of each column, one bottom line, or hierarchy by height? Left to the lead (lead: one common baseline at the bottom). D18-07
+- Different colours for states, as in cards 1 and 2, over one colour. D18-09, DL §37
+- Step task (card 5) is pretty but says nothing; a bad design; not built. D18-08, DL §37
+- Lead's build rule for the skeleton: the share in front, the whole behind; a tap grows it into the week graph. DL §37
 
 **Replaced**
 - "Bugünkü pay bitti, şu kadar yaptım" lines: rejected (D4-11); then the half-filled "closed share" mark also disliked. D15-13.
@@ -204,12 +227,13 @@ How to read it
 
 **Conflicts or unclear**
 - D14-08 (liked E graphic and F line, unsure) is now mostly settled by D16-22/D16-27. Ledger still lists it in progress.
+- D18-04 (he is unsure) vs DL §37 (lead decided the build): fine, it is to be judged in the skeleton; OFE 5 stays.
 - Works look like stacked notifications (D13-09) were caused by z-order (D14-12, built).
 
 **Open / waiting**
 - Does the spread-work model feel right once tried? OFE 5, M8-01
 - One counter per work (hours only, or steps only). OFE 14 (lead's critic, his taste)
-- Study: `sketches/objects/work_group2/`. D16-23, D16-24, D16-27
+- Study reviewed: `sketches/objects/work_group2/`; build in CP5 (running); judge in the skeleton. D18-04, D16-23, D16-24, D16-27
 
 ---
 
@@ -222,6 +246,7 @@ How to read it
 - Subtask bubble/underlay looks buggy; fixed by z-order. D13-09, D14-12
 - Past growing downward forever is disliked; a smarter past; past done things by dates or something smarter. D2-08, D1-24, D1-23
 - A conversation log of about a week; four weeks of past. M7-06, PAST
+- The step-task form (card 5) is not built. D18-08
 
 **Replaced**
 - "Bitti / Bugün değil / Bırak" wording: critic questions "Bırak"; not his decision yet. OFE 16
@@ -240,28 +265,34 @@ How to read it
 **Stands**
 - Deadline must be noticeable as a deadline, without red or guilt. D13-38, EYE
 - Must be visible early. D14-03
-- Takvim yaprağı (calendar leaf): loved, solves everything; the days left are written below. D15-19, DL §34
+- Takvim yaprağı (calendar leaf): loved, solves everything; the days left are written below. D15-19, DL §34. (Lead's reading: the leaf is the card face inside Sıra; he never said so.)
+- SIRA is the form: loved it, the best and most practical; equal cards, several visible at once, block by block, the next peeks; maybe more spice in scroll and motion. D18-16, DL §37
+- Tap the strip: the home blurs, all deadlines come forward in a proper calendar list; make such components openable. D18-15, DL §37
+- Deste: hard to read, bad. Takvim şeridi: liked at first, then rejected (thin, tall day cells useless, tap needed). Pencere: disliked (cards stuck together). The day strip under Kaydır: meaningless. D18-12, D18-14, D18-17, DL §37
+- Kaydır: fine, but the scroll feel must improve and there is too much sliding when many. D18-14
+- Mercek: liked; text runs together; the calendar number under it is sweet; repeated day labels doubtful; kept as a widget candidate. D18-13, DL §37
 - Bitiş direği, Gün boncukları: out (looks like a bug; forces learning). D15-19
 - Edge glow rejected anywhere in the UI. D15-19, EYE
 - Oluk, Işık, Taşlar, Nehir, Yay, Şafak, Aralık, Cümle: out. D16-03, D16-05, D16-06, D16-07, D16-08, D16-10, D16-13
 - Linear, ordered deadlines are a good idea (Yaklaşan, Taşlar, Nehir). D16-04, D16-06
 - Mercek: his personal pick, short and simple, but soulless; needs light and transitions. D16-11
-- Deste: liked a lot, not vertical; reconsider; Deste and Mercek could be widgets. D16-12
 - His own idea: horizontal widget-like strip slid by finger (Dynamic Island timer picker feel); as you slide, light, thing and values change. D16-14
 - E Ufuk logic good, drawing meaningless; needs spice. D14-06
 - Sentence as UI answer betrays the app. D16-07
-- Takvim: try one horizontal block instead of two rows; empty state must not look pointless. D16-09
 
 **Replaced**
 - Day-bead, pole, ruler forms replaced by the leaf. D15-19 replaces D14-06 hopes.
+- Deste "liked a lot" (D16-12) is replaced by "hard to read, bad" (D18-12). Takvim one-block layout (D16-09) is replaced by Takvim şeridi rejected (D18-12).
 - "Deadline strikes the eye in Kil" (D13-38, open) is answered in form by the leaf (D15-19).
 
 **Conflicts or unclear**
-- Takvim yaprağı is "loved, solves everything" (D15-19) but D16-09 says it is unclear what is where. Likely different studies, but ask: is the leaf still the base, with a horizontal block layout?
+- Leaf (D15-19) vs Sıra (D18-16): not a conflict if the leaf is the card face; CP5 builds it that way (lead's reading).
+- His own strip idea (D16-14, Dynamic Island feel) is not named in D18; unconfirmed whether Sıra/Kaydır absorbs it.
 - Yaklaşan could encourage last-minute habit (D16-04); he asked, not decided.
 
 **Open / waiting**
-- Round 2 study: `sketches/objects/deadlines2/`. D16-09, D16-11, D16-12, D16-14
+- Round 2 study reviewed (`sketches/objects/deadlines2/`); Sıra plus the blurred overview go into CP5 (running). D18-15, D18-16
+- Scroll feel and spice for Sıra. D18-16
 - Widgetizing: see topic 19.
 
 ---
@@ -272,21 +303,26 @@ How to read it
 - Gün rayı / shape of the day is the best piece; not the Günler rows of horizontal lines. D2-05, D1-03
 - Timeline as a page: rejected; not a calendar app. D1-12, D1-13, D2-02
 - A: good, minimal, could explain more. B: endless, empty, too tall. D: thick and ugly. D15-16
-- Liked: version where entries drop downward on tap (a vertical line). D15-17
+- Liked: version where entries drop downward on tap (a vertical line). D15-17; now carried as the vertical detail form of D17-11.
 - C: pretty but meaningless (sunset? sun's path?); usable only with a meaning. D15-18
 - Kil's day line does not read as a line; it did in Sıcak and the original. D13-21
 - Tray for no-time items rejected. D1-11
-- Sentence line out. DL §34 (open list), D16-26
+- Sun path, dial: unnecessary; what he wants was clear. D17-09
+- Collapsed default is A or B (sentence line); find the better text: "Şimdi" / "2 sa boş", removed, or an icon; lead's call. D17-10, DL §36
+- No chevron on things that open: a tap turns the line, with one beautiful motion, into a vertical day schedule with detail; both forms are one UI; transition is the lead's call. D17-11, DL §36
+- Lead's call: no "Şimdi" word (the glowing bead is now); "2 sa boş" only when it fits; a full day folds its tail into "+3". DL §38
 
 **Replaced**
 - "Where the day line lives" (above tasks? other menu?) is still open; DAY_SHAPE proposal puts it in the overview. D1-04
+- C (sun's path) idea D15-18 replaced by D17-09 (out).
 
 **Conflicts or unclear**
 - D6-17..D6-20: what is a routine, what is "when I am busy", what is a thing I chose (sport). Ask once, plainly.
 - Calendar side at all? D7, OFE 9. He is doubtful. Answer decides V1 scope.
+- Sentence as UI answer "betrays the app" for deadlines (D16-07) vs the sentence line as the collapsed day line (D17-10). Probably different objects; no chevron on the day line (D17-11) vs chevrons aligned on all rows (D13-25, core pass 4).
 
 **Open / waiting**
-- Round 2: `sketches/material2/` day line (iterating). D15-16..18
+- Round 3: `sketches/material3/` day line morph (published, waiting for him). D17-10, D17-11
 - Repeating / hourly things: OFE 4, OFE 18, D16-25
 
 ---
@@ -296,20 +332,24 @@ How to read it
 **Stands**
 - Everything as a clay ball is wrong; try other shapes. D13-23
 - Yıldız (star) family: definitely. Çakıl indistinct; Mühür unreadable and all round. D15-10, DL §34
+- B Rafine (the thinned star) liked: clean, small parts more readable; flat clay not good. D17-12, DL §36
+- Meaning: B (the shape = the area, the area's name written beside it) is simplest and right for now; A not good; D icon tiles dropped; C is still a control. D17-13, DL §36
+- Today's share closed = the small cream tick bead (B): most readable and sweetest. Engraved tick and arrow look cheap; coloured trace unreadable. D17-14, DL §36
 - The star adds a step of readability; Çakıl is plain, no better than colour. D15-10
-- Worry: the user must learn what each star means. Maybe keep C (icons) larger or try other. D15-11
 - Three marks side by side on a closed group: arrangement left to the lead. D15-12
-- "Today's share closed" half-filled mark means little; empty half looks dead; something else. D15-13
 - Do not repeat a flag/badge on every thing. M3 / EYE (DL §23 D3-04)
 
 **Replaced**
 - Clay ball marks replaced by star family. D15-10 replaces D13-23 (open).
+- Worry about learning the stars (D15-11) replaced by the written area name beside the shape. D17-13
+- Half-filled share mark (D15-13) replaced by the tick bead. D17-14
 
 **Conflicts or unclear**
-- Who assigns a mark's meaning (bot or user)? D15-11, DL §34 open. Ask.
+- Who assigns a thing's area (bot or user) is still unsaid; the shape only shows it. Not worth asking now.
 
 **Open / waiting**
-- Round 2: `sketches/material2/` marks. D15-11..D15-13
+- Rafine marks and the tick bead go into CP5 (running). D17-12, D17-14
+- Pile on a closed group: see topic 5. D17-15
 
 ---
 
@@ -318,18 +358,21 @@ How to read it
 **Stands**
 - One block of meaning, one continuous line, never cut; rounded ends on each line. D2-18, D3-27, EYE
 - Highlight system looked broken; improve. M6-07
-- Underline was liked; lead dropped it, he wants it back in the running. D15-14, D13-33
-- Likes A, B, C; hates Halka; C's "important part lights up" concept good but glows bleed and blocks not distinct; B loved before but too much for calm UI; A colourless. D15-15
-- Try soft ground plus light. D15-15
+- The TEXT must come forward, always; the bar must not cut the text and must not dominate; a gap between text and bar. D17-08, D17-06, DL §36
+- Dislikes: drawn underline as it was (C), glowing words (E), half-height pen (F). All underlines sit too close and cut the text; D disliked as it is. D17-05, D17-06, DL §36
+- Soft ground plus light (A) is at a good point but does not highlight the text enough. D17-07
+- Calm clay strip (B) liked but dropped (old). D17-07
+- Go between ground+light and bar+soft ground; brighter text, lighter ground or other means: the lead's call. D17-08
 
 **Replaced**
-- Kil's underline dislike (D13-33) is replaced by "underline fine, both are good" (D15-14).
+- "Underline fine, bring it back" (D15-14) is replaced by "drawn underline as it was is disliked; a bar only with a gap and never dominant". D17-05, D17-06 over D15-14.
+- Round 2 likes of A, B, C and hate of Halka (D15-15) are replaced by the round 3 notes above (letters differ per round).
 
 **Conflicts or unclear**
-- D13-33 dislikes Kil's underline; D15-14 says he liked underlines. Likely he disliked Kil's version, not the idea. Ask: which underline did he dislike?
+- None open. The underline question is answered by D17-06 (any underline too close).
 
 **Open / waiting**
-- Round 2: `sketches/material2/` highlight. D15-14, D15-15
+- Round 3: `sketches/material3/` highlight; one question (which of three) is waiting for him. D17-08, DL §38
 
 ---
 
@@ -350,6 +393,7 @@ How to read it
 - Dark only. CLAUDE.md, EYE
 - The owner may choose a palette; the texture system may stay fixed. D13-19
 - The theme is fixed; parts chosen piece by piece. D13-43, DL §32
+- Work a bit more on textures and materials, on colour. D17-04 (LS2: `sketches/light2/`)
 
 **Replaced**
 - Four themes → three looks (D5) → one version (D13). D5-05 replaced by D13-05.
@@ -393,6 +437,10 @@ How to read it
 - Texture is real, mostly in the background, GPU shader, fine; zoomed out ("the closer, the more fake"). D3-32, D3-33, D8
 - Home needs a moving, meaningful background; a blur is not a background. D3-29, EYE
 - Original idea best seen in Sakin: alive, darkening gently downward; the bottom must feel natural. D13-15
+- Light study liked very much ("it understood me"). D17-01, DL §36
+- His light: A (gentle swell) turned up, which is nearly F (Dip ışığı); tune swell and speed about +0.10 to 0.15, scale about 0.95. D17-03, DL §36
+- Background texture plain: liked; something could still be done inside the texture. D17-02
+- Surface under the light (lead's call): "Işıkla beliren kil" (`sketches/light2/` variant 6): smooth in the dark, grain only where light falls; plates carry no texture. DL §38
 - Background is NOT lines. It is soft natural light, as on a sea floor under a slight swell; light through the water falls on the background; soft, light, alive. D15-06, D15-07, DL §34
 - If a line can be traced, it fails. D15-06, EYE
 - Rings (Halka), filament nets, crossing strokes, thick moving lines: out; Katmanlar feels empty; Su ışığı's crossing lines disturb; Akşam göğü the least bad. D15-09
@@ -406,15 +454,15 @@ How to read it
 
 **Replaced**
 - "Far fewer lines" (D13-16) replaced by "no lines, only light" (D15-06).
-- "Light that reacts to speech" belonged to the Minimal theme (D5-03) and stays unowned after Minimal is out. D13-03.
+- "Light that reacts to speech" belonged to the Minimal theme (D5-03); the engine hook exists (see Conflicts). D13-03.
 - Water refraction caustics: replaced by sea-floor light. D15-07 over D13-16.
 
 **Conflicts or unclear**
-- Texture stays clay (D15-02) vs background is sea-floor light (D15-07). Ask: clay for the surfaces of things, sea-floor light only in the background?
-- A light that reacts to speech (D5-03) is not mentioned again; still wanted for the stage?
+- Texture stays clay (D15-02) vs background is sea-floor light (D15-07): answered by the lead (DL §38): clay surfaces with grain revealed by the light; he will see it in the skeleton.
+- Light that reacts to speech (D5-03): the background engine already takes `listen` and `level` (core pass 3). Whether it survives the sea-floor light is unchecked.
 
 **Open / waiting**
-- Study: `sketches/light/`. D15-01, D15-07, D15-08
+- Study `sketches/light/` done and chosen; `sketches/light2/` (surfaces) published. D15-01, D17-01, D17-04
 - Shader research notes. D15-08
 
 ---
@@ -434,6 +482,9 @@ How to read it
 - Bot never parks in a corner; top side or level with the first line during dictation. M5-01, D2-16
 - Opening the bot: comes forward over blurred home, no page change. D13-37
 - "Bot names the places" line is provisional. DL §31
+- A bot that adapts to every situation. D19-06
+- He asked much about the bot's movements and reactions: it comes, speaks, reacts differently. D19-04
+- Bot study started (`sketches/bot/`): body animations, reactions, activities, customization; recorded since D13 and begun only now. DL §39
 
 **Replaced**
 - Deferred customization (D6-07, M4-15, M4-16) is replaced by planned customization. D13-19, D13-40.
@@ -444,7 +495,9 @@ How to read it
 - He did not understand "bot names the places" or OFE 12–17 (D13-01). Needs plain explanation.
 
 **Open / waiting**
-- Bot rig and designs: `sketches/iskelet/` SYSTEMS, track D. T12-05, D13-40
+- Bot rig and designs built in the skeleton (core pass 2, 3: five designs, moods by posture). T12-05
+- Body animations, activities (laptop, coffee), reactions, customization UI: bot study `sketches/bot/` (running). D13-40, D13-19, D19-04
+- Customization amount: OFE 17 (unanswered).
 
 ---
 
@@ -486,16 +539,22 @@ How to read it
 - Bot motion: no stutters. D13-39
 - Pop-up growth with a light blur is good. M6-03
 - Animation consistency; nothing may feel interrupted. M5-14
-- Wants to see G4 and G7 motion before judging. D16-19
+- Every form change has a fitting motion: morph, transition; nothing is deleted and redrawn; one physics-based system. D18-03
+- One animation language: everything that opens and closes follows, nothing detached. D18-11
+- Closed to open: lines, gaps, balance and alignment must agree. D18-06
+- A tap turns the day line into the day schedule in one beautiful motion. D17-11
+- Sıra: a bit more spice in scroll and motion. D18-16
+- The bot's movements, things that open, grow and change shape: all asked as one animation system. D19-04
 
 **Replaced**
-- Nothing.
+- Wish to see G4 and G7 motion before judging (D16-19): settled by D18-02.
 
 **Conflicts or unclear**
 - None.
 
 **Open / waiting**
 - Timing of motion polish: after forms are chosen. D13-28
+- One animation language: CP5 (running) and the bot study. D18-11, D19-04
 
 ---
 
@@ -504,6 +563,7 @@ How to read it
 **Stands**
 - Sound effects are wanted; think about them as part of the shared system. T12-02, T12-04, M3-10
 - Sound and haptics are first-class. DL §7
+- Sound effects are enough for now. D19-06
 
 **Replaced**
 - Nothing.
@@ -512,7 +572,7 @@ How to read it
 - He has never said what sound he wants. Ask only when the system has samples.
 
 **Open / waiting**
-- Sound rig: core pass 2, SYSTEMS.md. T12-04
+- Sound rig built: core pass 2, SYSTEMS.md. T12-04. No new sound work until he asks. D19-06
 
 ---
 
@@ -520,10 +580,11 @@ How to read it
 
 **Stands**
 - Later: widgets (deadline horizon, a project's progress, counters, small or priority things); a widget evaluation at some point. D14-11, DL §33
-- Deste and Mercek could be widgets. D16-12
+- Mercek stays a widget candidate; Deste is out. D18-13, D18-12 (replaces D16-12)
 - Later: mood slider theme system. D15-04
 - Later: bot customization (see topic 15).
 - Parked: Kil as its own concept; mist and sand; life-area page; Bas konuş panel; hold-to-talk on things. idea_pool, D3-28, D1-16, D2-17, D1-28
+- Make components openable: tap, blur, the items come forward in a proper list. D18-15
 - Hourly / recurring system: lead's view given; his decision pending. D16-25, OFE 18
 
 **Replaced**
@@ -577,7 +638,9 @@ How to read it
 - We spent a bit too many tokens; evaluate losses, needed vs needless, worth. D14-19, WS Budget review 11-29
 - Who builds many prototypes: Opus, or Opus then Fable pass; he follows the lead. D14-18
 - Does his heavy dictating harm the lead's context? He asks and hopes not. D16
-- A pool-rebuilding Sonnet agent is welcome when needed. D16-01
+- A pool-rebuilding Sonnet agent is welcome when needed. D16-01 (done through D19)
+- Leave the work to the lead; he decides in batches and looks again in about an hour. D19-07, DL §39
+- He is tired of reviewing too much; this is a cost to him, not only tokens. D18-01
 
 **Replaced**
 - Eight agents as a ceiling (D6-01, D6-02) replaced by Opus max four, five hard. D7 over D6-02.
@@ -613,13 +676,15 @@ How to read it
 
 ## Questions worth asking him
 
-1. Texture: is clay the material of the things, with sea-floor light only as the background? (D15-02 vs D15-07)
-2. Closed group: title and count only, small squares only after opening? (D14-04 vs D16-16)
-3. Is Takvim yaprağı the in-app deadline form, with Mercek and Deste only as widgets? (D15-19, D16-11, D16-12)
-4. Day line: horizontal A that drops entries downward on tap, yes or no? (D15-16, D15-17)
-5. Should the app have its own form for hourly and repeating things in V1? (D16-25, OFE 18, OFE 4)
-6. Who gives a star its meaning, the bot or you? (D15-11)
-7. Which underline did you dislike in Kil, and should the underline return? (D13-33 vs D15-14)
+(Asked only when the answer changes what is built. Dropped as answered: clay vs sea-floor light, small squares vs closed group, leaf vs widgets, day line form, star meaning, which underline.)
+
+1. Should the app have its own form for hourly and repeating things in V1? (D16-25, OFE 18, OFE 4)
+2. Bot customization: form and colour only, or more? (D13-19, OFE 17)
+3. After trying works in the skeleton: does the share-in-front feel right? (D18-04, OFE 5)
+4. Is a calendar side needed beyond the day line? (D7, OFE 9)
+5. Should the mic stay live while the stage waits, and how does the stage close? (OFE 13)
+6. Home last line: "Önceki günler" or yesterday named? (OFE 3)
+7. Hold or tap to talk about a thing? (D1-22, D1-28, OFE 8)
 8. Drop the Turkish notes view in sketches, and keep judgment info on the face? (D16-29 vs M3-17)
 9. May the lead make a `main` branch, and is the co-author line right? (OFE 1, OFE 2)
 10. Is Kil's purple still wanted inside Erik ve kayısı? (D13-36 vs D15-03)
@@ -628,7 +693,7 @@ How to read it
 
 ## Ledger rows that look stale
 
-Count: 29 rows plus the header.
+Count: 25 entries (some cover several rows), plus the header.
 
 - Header of LEDGER: says 273 items from D1–D6 and "19 messages". Rows for D7, D8, D9 do not exist; D10–D16 are missing from the header counts. See DL §28–§30.
 - D3-02, D3-35: ranking and "Su and Kil are the two to keep"; replaced by D13-05, D13-07.
@@ -647,3 +712,11 @@ Count: 29 rows plus the header.
 - D13-23: clay-ball marks; settled by D15-10.
 - D13-38: Kil deadlines do not strike; answered by D15-19.
 - D14-08: liked E graphic and F line; mostly settled by D16-22, D16-27.
+- D14-04: small square pieces; read as settled by D18-02.
+- D15-11, D15-13: star learning worry and half-filled share mark; settled by D17-13, D17-14.
+- D15-14, D15-15: underline back in the running; replaced by D17-05, D17-06, D17-08.
+- D15-17, D15-18: day line drop and sun path; settled by D17-09, D17-11.
+- D16-12 (Deste liked), D16-09 (Takvim block), D16-19 (G4, G7 motion): replaced by D18-12, D18-02.
+- D13-31, D13-10, D13-18, D13-24, D13-25, D13-26, D13-27, D13-39: "In progress" in the ledger; built in core pass 4 (his check pending).
+- D5-03 (light reacts to speech) is not unowned: the engine takes `listen` and `level` (core pass 3).
+- Ledger header counts still end at D6; D17..D19 are in ledger only (see sections).

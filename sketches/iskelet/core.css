@@ -193,7 +193,96 @@
 .o-stack-body{position:relative;height:0;overflow:hidden}
 .o-stack.is-open>.o-stack-body{height:auto}
 .o-stack:not(.is-open) .o-stack-inner{visibility:hidden}
-.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
+.o-stack-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
+.o-stack-inner>*{grid-column:1/-1;min-width:0}
+/* pieces (pass 5): the measured rule decides square, half row or full row; the same element morphs between them */
+.o-pc.is-sq{grid-column:span 1}
+.o-pc.is-half{grid-column:span 2}
+.o-pc.is-full{grid-column:1/-1}
+.o-thing.is-sq,.o-done.is-sq,.o-dropped.is-sq{display:block;position:relative;height:84px;min-height:84px;padding:0}
+.o-thing.is-sq>.o-mark,.o-done.is-sq>.o-mark,.o-dropped.is-sq>.o-mark{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;z-index:1}
+.o-thing.is-sq>.o-thing-body{position:absolute;inset:0;padding:0}
+.o-thing.is-sq .o-thing-main{position:absolute;left:10px;right:8px;bottom:11px}
+.o-thing.is-sq .o-thing-title,.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{text-overflow:clip}
+.o-thing.is-sq .o-thing-meta{display:none}
+.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{position:absolute;left:10px;right:8px;bottom:11px}
+.o-done>.o-mark,.o-dropped>.o-mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;margin-left:0}
+.o-done>.o-mark .o-mark-dot,.o-dropped>.o-mark .o-mark-dot{margin:0}
+.o-done>.o-mark .o-mark-dot:not(.is-drawn){background:var(--o-c);box-shadow:none;width:13px;height:13px}
+.o-dropped>.o-mark .o-mark-dot:not(.is-drawn){height:2px;width:13px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
+.o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+.o-mark-dot.is-drawn svg{display:block}
+/* a closed group: a pile of three marks, the name, the count; no chevron (EYE 2026-11-29) */
+.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);padding:8px 16px 8px 10px}
+.o-stack-sign{position:relative;flex:none;width:36px;height:30px}
+.o-stack-sign>i{position:absolute;display:block}
+.o-stack-sign .o-pile-mark:not(.is-drawn){display:block;width:12px;height:12px;border-radius:50%;background:var(--o-c)}
+.o-stack-sign>.o-pile-0{left:12px;top:12px;z-index:3}
+.o-stack-sign>.o-pile-1{left:22px;top:2px;z-index:2;filter:brightness(.9)}
+.o-stack-sign>.o-pile-2{left:2px;top:4px;z-index:1;filter:brightness(.78)}
+.o-stack-sign[data-n="1"]>.o-pile-0{left:9px;top:7px}
+.o-stack-head{flex:1;min-width:0}
+.o-stack-count{flex:none;margin-left:auto;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-stack-count::before{content:none}
+.o-stack-hint,.o-stack-chev,.o-shape-chev{display:none}
+/* the deadline's calendar leaf (only where a thing has a deadline) */
+.o-due{flex:none;display:flex;align-items:center;gap:8px;margin-left:10px}
+.o-due-hr{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-leaf{flex:none;width:34px;height:38px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;background:var(--o-fg);color:var(--o-ink)}
+.o-leaf>b{display:block;height:12px;font-size:8.5px;line-height:12px;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--o-c)}
+.o-leaf>span{flex:1;display:grid;place-items:center;font-size:17px;font-weight:750;line-height:1}
+.o-due.is-small .o-leaf{width:28px;height:31px;border-radius:7px}
+.o-due.is-small .o-leaf>b{height:10px;line-height:10px;font-size:7.5px}
+.o-due.is-small .o-leaf>span{font-size:14px}
+.o-thing-body{align-items:center;flex-direction:row}
+.o-thing-body>.o-thing-main{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:1px}
+.o-thing-title{flex:none}
+.o-thing-meta{max-width:none}
+.o-area{font-weight:var(--o-fw-strong);color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg))}
+/* the work with today's share: the share in front; the whole behind, narrower and darker; tap grows the week */
+.o-pinned.o-work{background:transparent!important;box-shadow:none!important;padding:0;gap:0}
+.o-work-back{position:relative;display:block;margin:0 10px -14px;padding:10px 14px 22px;border-radius:18px 18px 0 0;cursor:pointer;
+  background:color-mix(in oklab,var(--o-surface-2) 80%,var(--o-ink));box-shadow:0 1px 1px rgba(0,0,0,.35);transition:margin var(--o-d-stack) var(--o-e-move)}
+.o-work.is-open .o-work-back{margin:0 0 3px;padding:12px 16px 12px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
+.o-work-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.o-work-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work.is-open .o-work-title{font-size:var(--o-fs-body);color:var(--o-fg)}
+.o-work-days{display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:8px}
+.o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(0,0,0,.3)}
+.o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface-2))}
+.o-wd.is-today{background:var(--o-work-today,var(--o-accent))}
+.o-work.is-open .o-work-days{height:56px;gap:6px;margin-top:12px}
+.o-work.is-open .o-wd{flex:1 1 0;height:calc(10px + 44px * var(--hh));border-radius:8px}
+.o-work-labels{display:none;gap:6px;margin-top:6px}
+.o-work.is-open .o-work-labels{display:flex}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
+.o-work-labels>u.is-today b{color:inherit}
+.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
+.oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
+/* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
+.o-dl{margin-top:calc(var(--o-u) * 2)}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:32px;padding:0 2px}
+.o-dl-label span{color:var(--o-fg-2)}
+.o-dl-view{position:relative;overflow:visible;touch-action:pan-y;outline:none}
+.o-dl-track{display:flex;gap:10px;will-change:transform}
+.o-dl-card{flex:none;width:152px;height:112px;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+  background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
+.o-dl-top{display:flex;justify-content:flex-end}
+.o-dl-top .o-due{margin:0;flex-direction:row-reverse;width:100%;justify-content:space-between}
+.o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.o-dl-area{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
+.o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
+.o-due-dayhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.o-due-dayname{flex:1;font-weight:var(--o-fw-strong)}
+.o-due-left{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-row{display:flex;align-items:center;width:100%;min-height:48px;border-radius:var(--o-r-thing);background:var(--o-surface);margin-top:4px}
+.o-due-row .o-mark{display:grid;place-items:center;width:44px;align-self:stretch}
+.o-due-rowt{flex:1;min-width:0;font-weight:var(--o-fw-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-due-rowh{flex:none;padding-right:14px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape{display:flex;flex-wrap:wrap;gap:2px calc(var(--o-u) * 2);padding:2px 16px 4px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape b{font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;margin-right:.2em}
 .o-stack-shape i{font-style:normal;color:var(--o-fg-4)}
@@ -341,9 +430,12 @@
   transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move);pointer-events:none}
 .o-say.is-float.is-on{opacity:1;transform:none}
 
-/* a thing the bot just placed: a soft glow in its own colour that fades over about four seconds */
-.is-placed{animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
-@keyframes o-placed{0%,35%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o-c) 70%,transparent),0 0 26px -4px color-mix(in srgb,var(--o-c) 55%,transparent)}100%{box-shadow:0 0 0 1.5px transparent,0 0 26px -4px transparent}}
+/* a thing the bot just placed: a soft light in its own colour inside the plate, at its mark, fading over about
+   four seconds. Never an edge glow (EYE 2026-11-29). */
+.is-placed{position:relative}
+.is-placed::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120px 70px at 26px 50%,color-mix(in srgb,var(--o-c) 26%,transparent),transparent);animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
+@keyframes o-placed{0%,35%{opacity:1}100%{opacity:0}}
 /* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
 .o-pop-card.is-short .o-explain-row:nth-child(n+3),.o-pop-card.is-short .o-step{display:none}
 .o-pop-card.is-shorter .o-explain-row:nth-child(n+2){display:none}

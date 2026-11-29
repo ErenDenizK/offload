@@ -256,7 +256,8 @@
     if (waiting.length) today.push(stack('stack:wait', 'wait', 'Bekleyenler', waiting.map(t => th(t, 'wait'))));
 
     const dues = list.filter(t => t !== pinned && t.plan == null && t.due && (t.spread ? t.spread.today === 0 : t.due.d > (dense ? 0 : 3))).sort((a, b) => a.due.d - b.due.d);
-    if (dues.length) coming.push(stack('stack:due', 'due', 'Teslimler', dues.map(t => th(t, 'due'))));
+    // deadlines no longer stack at the bottom (pass 5): they live in the strip near the top
+    dues.forEach(t => { if (!byKey.has(t.id)) { const e = th(t, 'due'); where.set(e.key, 'strip'); } });
     for (let d = 1; d <= 6; d++) {
       const items = list.filter(t => t.plan === d && !t.spread);
       if (items.length) coming.push(stack('stack:day:' + d, 'day', dayName(d), items.map(t => th(t, 'later')), {day: d, shape: (shape && shape[d]) || []}));
@@ -276,7 +277,8 @@
     const held = list.filter(t => t.state === 'open' && !counted.has(t.id)).length;
     const sentence = mine ? `Bugün ${num(mine)} şey sende.` : 'Bugün için bir şey kalmadı.';
     const sub = held ? `${cap(num(held))} şey daha bende.` : 'Başka bir şey yok.';
-    return {today, coming, where, byKey, sentence, sub, dense};
+    const dls = list.filter(t => t.due && t.due.d >= 0 && t.state === 'open' && !(t.spread && t.state !== 'open')).sort((a, b) => a.due.d - b.due.d || (a.due.at > b.due.at ? 1 : -1));
+    return {today, coming, where, byKey, sentence, sub, dense, dls};
   }
 
   /* =====================================================================
@@ -1293,7 +1295,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function fresh(load) {
       const o = {load, things: things(load), shape: shapeOf(load), exchanges: EXCHANGES(), open: {}, railOpen: false,
         scene: 'home', busy: false, rush: false, gen: S ? S.gen + 1 : 0, turn: 0, first: true, hold: null, popKey: null, popEntry: null, closing: false,
-        where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map()};
+        where: new Map(), byKey: new Map(), pastWeek: 0, tour: null, glow: new Map(), workOpen: {}, dlPos: 0};
       // every new intent bumps gen; ctx.signal is aborted at that moment
       let gen = o.gen; delete o.gen;
       Object.defineProperty(o, 'gen', {get: () => gen, set: v => { gen = v; if (I.abort) I.abort.abort(); I.abort = null; }, enumerable: true});
@@ -1888,6 +1890,86 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       for (const [key, b] of before) if (!seen.has(key) && b.vis && !key.includes('#')) { const into = o.into && o.into[key]; ghostInto(b, into ? $k(into) : null); }
       [q('.o-sentence'), q('.o-sub')].forEach((e, i) => { if (e && oldText[i] && e.textContent !== oldText[i] && !ctx.reduced) e.animate([{opacity: .35, transform: 'translateY(.18em)', filter: 'blur(2px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: ctx.dur('quick') * 1.4, easing: ctx.ease('enter')}); });
     }
+    /* the deadline strip's slide (pass 5, from deadlines2 "Sıra"): drag with momentum, snap card by card on a
+       spring (velocity kept), wheel and arrow keys; the card that peeks at the right edge sits a little back
+       (scale, brightness). A tap opens that thing's pop; a drag never does. */
+    const CARD = 162;
+    function attachStrip() {
+      const view = flow.querySelector('.o-dl-view'); if (!view) return;
+      const track = view.querySelector('.o-dl-track'), n = () => track.children.length;
+      if (view._sc) { view._sc.n = n; view._sc.draw(); return; }
+      const sp = springFor('stack');
+      const sc = view._sc = {pos: S.dlPos || 0, v: 0, target: S.dlPos || 0, raf: 0, last: 0, n, dragged: false};
+      const max = () => Math.max(0, n() - 2);
+      const draw = () => {
+        track.style.transform = `translateX(${(-sc.pos * CARD).toFixed(2)}px)`;
+        const vw = view.clientWidth;
+        [...track.children].forEach((c, i) => {
+          const x = i * CARD - sc.pos * CARD, right = x + CARD - 10, over = Math.max(0, Math.min(1, (right - vw) / (CARD * .6)));
+          c.style.scale = (1 - .035 * over).toFixed(4); c.style.filter = over > .01 ? `brightness(${(1 - .16 * over).toFixed(3)})` : '';
+        });
+        S.dlPos = sc.pos;
+      };
+      sc.draw = draw;
+      const tick = now => {
+        sc.raf = 0;
+        const dt = Math.min(.034, sc.last ? (now - sc.last) / 1000 : 1 / 60); sc.last = now;
+        for (let s2 = dt; s2 > 1e-6; s2 -= 1 / 240) { const h = Math.min(1 / 240, s2), a = -sp.k * (sc.pos - sc.target) - sp.c * sc.v; sc.v += a * h; sc.pos += sc.v * h; }
+        if (Math.abs(sc.pos - sc.target) < .002 && Math.abs(sc.v) < .01) { sc.pos = sc.target; sc.v = 0; draw(); sc.last = 0; return; }
+        draw(); sc.raf = requestAnimationFrame(tick);
+      };
+      const go = (i, v) => {
+        sc.target = Math.max(0, Math.min(max(), Math.round(i)));
+        if (v != null) sc.v = v;
+        if (ctx.reduced) { sc.pos = sc.target; sc.v = 0; draw(); return; }
+        if (!sc.raf) { sc.last = 0; sc.raf = requestAnimationFrame(tick); }
+      };
+      sc.go = go;
+      let drag = null;
+      view.addEventListener('pointerdown', e => { if (e.button > 0) return; cancelAnimationFrame(sc.raf); sc.raf = 0; drag = {x: e.clientX, y: e.clientY, p0: sc.pos, moved: false, id: e.pointerId, h: [[e.timeStamp, sc.pos]]}; sc.dragged = false; });
+      view.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved) { if (Math.abs(dx) < 6 || Math.abs(e.clientY - drag.y) > Math.abs(dx)) return; drag.moved = true; sc.dragged = true; try { view.setPointerCapture(drag.id); } catch (_) { /* ignore */ } }
+        const m = max(), p = drag.p0 - dx / CARD / scale();
+        sc.pos = sc.target = p < 0 ? p * .3 : p > m ? m + (p - m) * .3 : p;
+        drag.h.push([e.timeStamp, sc.pos]); while (drag.h.length > 2 && e.timeStamp - drag.h[0][0] > 90) drag.h.shift();
+        draw();
+      });
+      const end = () => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (!d.moved) { go(sc.pos); return; }
+        const a = d.h[0], b = d.h[d.h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0;
+        go(sc.pos + v * .18, v);
+      };
+      view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+      view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); sc.wheel = (sc.wheel || 0) + e.deltaX; if (Math.abs(sc.wheel) > 40 && e.timeStamp - (sc.wt || 0) > 160) { go(sc.target + Math.sign(sc.wheel)); sc.wheel = 0; sc.wt = e.timeStamp; } }, {passive: false});
+      view.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(sc.target + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(sc.target - 1); e.preventDefault(); } });
+      draw();
+    }
+    // the overview of all deadlines: the home blurs, the deadlines come forward as a calendar list by day
+    function dueHTML() {
+      const xs = model(S.things, S.shape).dls, days = [];
+      xs.forEach(t => { let d = days.find(x => x.d === t.due.d); if (!d) days.push(d = {d: t.due.d, items: []}); d.items.push(t); });
+      return `<div class="o-pop-scroll"><article class="o-pop-card o-due-card" aria-label="Teslimler"><button class="o-pop-close" data-act="pop-close" aria-label="Kapat"></button>`
+        + `<p class="o-pop-kind">Teslimler</p><h2 class="o-pop-title">${xs.length ? cap(num(xs.length)) + ' teslim' : 'Teslim yok'}</h2>`
+        + `<div class="o-due-days">${days.map(day => `<div class="o-due-day"><div class="o-due-dayhead"><span class="o-leaf" style="${tagVar(day.items[0].c)}"><b>${DAY3[wday(day.d)]}</b><span>${dateOf(day.d)}</span></span><span class="o-due-dayname">${esc(dayName(day.d))}</span><span class="o-due-left">${day.d === 0 ? 'bugün' : day.d === 1 ? 'yarın' : day.d + ' gün'}</span></div>`
+          + day.items.map(t => `<button class="o-due-row" data-act="dl-open" data-id="${esc(t.id)}" style="${tagVar(t.c)}"><span class="o-mark">${markInner(t, 'open')}</span><span class="o-due-rowt">${esc(t.t)}</span><span class="o-due-rowh">${esc(t.due.at)}</span></button>`).join('') + `</div>`).join('')}</div></article></div>`;
+    }
+    async function openDue() {
+      if (S.tour) finishTour();
+      if (S.closing) detachClosing();
+      if (S.scene !== 'home') return;
+      ++S.gen; hushFloat();
+      S.scene = 'past'; R.dataset.pop = 'due';
+      pop.innerHTML = dueHTML(); pop.hidden = false; pop.scrollTop = 0;
+      const src = $k('dl:view') || $k('dl'), from = src ? rel(src) : null;
+      emit('pop', {open: true, x: from ? from.x + from.w / 2 : I.w / 2, y: from ? from.y + from.h / 2 : I.h / 3});
+      await hook('pop', pop.querySelector('.o-pop-card'), from, true);
+    }
+    // the work's backing: tap grows it into the week graph, tap again folds it back (from wherever it is)
+    function toggleWork(key) { S.workOpen[key] = !S.workOpen[key]; render(); }
     const appear = el => ctx.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true});
     const center = el => { const r = rel(el); return {x: r.x + r.w / 2, y: r.y + r.h / 2}; };
     const emitAt = (type, el) => emit(type, center(el));
@@ -2130,7 +2212,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (S.tour) finishTour();
       if (S.scene === 'pop' || S.scene === 'past') { if (!S.closing) return; detachClosing(); }
       if (S.scene !== 'home') return;
-      const e0 = S.byKey.get(key), src = $k(key);
+      let e0 = S.byKey.get(key);
+      const src = $k(key);
+      if (key.startsWith('dl:')) { const t = find(key.slice(3)); if (t) e0 = {type: 'thing', key, t, as: 'due'}; }
       if (!e0 || (e0.type !== 'thing' && e0.type !== 'pin') || !src) return;
       // the pinned card opens the same work; while today has a share, the menu is the share's
       const e = e0.type === 'pin' && e0.share ? e0.share : e0;
@@ -2202,7 +2286,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (talk) talk.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick') * .7, fill: 'forwards'});
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
-      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : q('.o-past-line');
+      const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
       const to = src && visible(src) ? rel(src) : null;
       emit('pop', {open: false});
       if (S.scene === 'pop') { botSet('idle'); botHome(); }
@@ -2642,7 +2726,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function whereLabel(op) {
       const sk = whereAfter(op);
       if (!sk) return 'bugün';
-      if (sk === 'stack:due') return `Teslimler · ${dayName(op.t.due.d)}`;
+      if (sk === 'stack:due' || sk === 'strip') return `Teslimler · ${dayName(op.t.due.d)}`;
       if (sk === 'stack:wait') return 'Bekleyenler';
       if (sk.startsWith('stack:g:')) return sk.slice(8);
       if (sk.startsWith('stack:day:')) return dayName(+sk.slice(10));
@@ -2901,7 +2985,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     function placeName(k) {
       const sk = S.where.get(k);
       if (!sk) return 'bugünde';
-      if (sk === 'stack:due') return 'Teslimlerde';
+      if (sk === 'stack:due' || sk === 'strip') return 'Teslimlerde';
       if (sk === 'stack:wait') return 'Bekleyenlerde';
       if (sk.startsWith('stack:g:')) return locative(sk.slice(8), true);
       if (sk.startsWith('stack:day:')) return low(dayName(+sk.slice(10)));
@@ -2961,6 +3045,14 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
         case 'pop-more': popMore(); break;
+        case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
+        case 'dl-all': if (!(flow.querySelector('.o-dl-view') || {})._sc || !flow.querySelector('.o-dl-view')._sc.dragged) openDue(); break;
+        case 'dl-open': {
+          const view = flow.querySelector('.o-dl-view');
+          if (view && view._sc && view._sc.dragged && view.contains(a)) { view._sc.dragged = false; break; }
+          if (S.scene === 'past' && a.dataset.id) { const id = a.dataset.id; closePop().then(() => openPop('dl:' + id)); break; }
+          openPop(a.dataset.k); break;
+        }
         case 'menu': menuChoose(+a.dataset.i); break;
         case 'menu-back': menuBack(); break;
         case 'say': if (S.scene === 'pop' && !S.closing) stageOpen(S.popEntry); break;
