@@ -35,7 +35,7 @@ struct PastView: View {
                         Text(String(localized: "past.kicker")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                             .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
                         HStack(alignment: .firstTextBaseline) {
-                            Text(String(localized: weeksBack == 0 ? "past.thisWeek" : "past.lastWeek"))
+                            Text(verbatim: weeksBack == 0 ? String(localized: "past.thisWeek") : String(localized: "past.lastWeek"))
                                 .modifier(TextRoleModifier(role: OverviewView.title))
                                 .foregroundStyle(S.pastTitle.text!.resolve(Tokens.Palette.fg).color)
                             Spacer(minLength: 0)
@@ -58,7 +58,7 @@ struct PastView: View {
                         Text(String(localized: "past.none")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                             .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
                     }
-                    Text(String(localized: weeksBack == 0 ? "past.lastWeek" : "past.thisWeek"))
+                    Text(verbatim: weeksBack == 0 ? String(localized: "past.lastWeek") : String(localized: "past.thisWeek"))
                         .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                         .foregroundStyle(S.pastMore.text!.resolve(Tokens.Palette.fg).color)
                         .frame(minHeight: S.pastMore.size[2].pt)

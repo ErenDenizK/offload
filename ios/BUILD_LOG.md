@@ -392,3 +392,30 @@ the key comes first, then the sample days and Tanılama (Debug).
 
 Open questions:
 - Settings entry. TEMP: gear top-right plus long press on the bot. The prototype has none; Eren decides.
+
+## Overnight motion batch (2026-11-30)
+
+The table is in ios/reports/motion_coverage.md (built / partial / missing, as on the device build). Built tonight:
+- Press squash and a touch-down haptic on every tappable.
+- Outcomes and Geri al re-lay the list on `settle`.
+- The stage on StageLook: one bot travels rest ↔ stage; the lyric holds under the keyboard and the controls ride above it.
+- Day line open form (parity 2.85), deadline overview (4.58), past days (passes, 1.64).
+- The bot rig: blink, value-noise breath, gaze drift, moods.
+- Reduce Motion (springs become fades) and Low Power Mode (the light holds still).
+- Midnight rollover, finishing dictation when the app goes to the background, the slice's old pop view removed.
+- Kit tests: 118/118.
+
+Phone: this build is not on the phone. Wireless install failed (kAMDRemoteConnectError). A signed build with
+`-allowProvisioningUpdates` hangs at signing while the Mac is unattended (probably a keychain or Apple ID prompt).
+Unsigned, it compiles clean for iOS. Morning: Eren plugs the phone in by cable, at the Mac, and I install.
+
+Perf (simulator): pop p50 16.7 ms. The pre-motion build measures the same tonight, so the simulator is simply busier
+than at step 9. A live bot rig under or over the blur doubled the frame time on the simulator, so the rig holds still
+while a pop or sheet is up (TEMP, measure on the phone).
+
+Open questions (TEMP, asked of the lead):
+- Stage bot scale .8 and line-mid, from the prototype's code.
+- Stage menu text inset 22 and sheet top 78, measured on the goldens.
+- Overview day-head gap 10, and the overview/past title role (display × .8).
+- The touch-down haptic (selection).
+- Settings entry: gear plus long press, for Eren to decide.

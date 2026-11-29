@@ -28,8 +28,8 @@ the recorded shape. **missing** = not there.
 | List re-layout when things appear or leave | `settle` | built | Today rows; groups re-lay on stack. |
 | Scroll physics and the bottom fade | native, Surfaces.homeFade | built | |
 | Keyboard on the stage | `scene` | built (new) | The lyric holds still; the controls ride above the keyboard; the home behind does not move. |
-| Reduce Motion | reducedMotionFade | partial | Press squash off; stage and travel become a short fade. The other springs still run. |
-| Low Power Mode (light quality) | QualityRules | missing | |
+| Reduce Motion | reducedMotionFade | built | Every app spring goes through `Anim.spring`: with Reduce Motion on, a short fade. The press squash is off, the light holds still, and the bot rig neither breathes nor drifts (it still blinks). |
+| Low Power Mode (light quality) | QualityRules | partial | The light holds still in Low Power Mode. The adaptive quality steps (QualityRules down/up by frame time) are not ported. |
 
 ## Needs the phone
 - 120 Hz frame times, Metal GPU time, energy, launch time.

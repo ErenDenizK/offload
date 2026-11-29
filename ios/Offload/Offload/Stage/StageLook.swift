@@ -228,15 +228,15 @@ struct StageLook: View {
     private var controls: some View {
         let S = Tokens.Surfaces.self
         return HStack(spacing: S.controls.gap) {
-            control("keyboard", lit: model.keyLit, label: "home.type", action: onKey)
-            control("mic.fill", lit: model.talkLit, label: "home.speak", action: onTalk)
+            control("keyboard", lit: model.keyLit, label: String(localized: "home.type"), action: onKey)
+            control("mic.fill", lit: model.talkLit, label: String(localized: "home.speak"), action: onTalk)
         }
         .padding(.trailing, Tokens.Space.gutter)
         .padding(.bottom, keyboard > 0 ? keyboard + Tokens.Space.gutter : -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
         .animation(Anim.spring(Tokens.Motion.scene), value: keyboard)
     }
 
-    private func control(_ symbol: String, lit: Bool, label: String.LocalizationValue, action: @escaping () -> Void) -> some View {
+    private func control(_ symbol: String, lit: Bool, label: String, action: @escaping () -> Void) -> some View {
         let S = Tokens.Surfaces.self
         return Image(systemName: symbol)
             .font(Tokens.Text.rowMeta.font)
@@ -245,7 +245,7 @@ struct StageLook: View {
             .background { ZStack { Plate(surface: S.ctl); Plate(surface: S.ctlKeyOn).opacity(lit ? 1 : 0) } }
             .animation(Anim.spring(Tokens.Motion.quick), value: lit)
             .pressTap(action)
-            .accessibilityLabel(String(localized: label))
+            .accessibilityLabel(label)
     }
 }
 

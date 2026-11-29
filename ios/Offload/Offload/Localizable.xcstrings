@@ -3164,23 +3164,6 @@
         }
       }
     },
-    "stage.cancel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vazgeç"
-          }
-        }
-      }
-    },
     "stage.close": {
       "extractionState": "manual",
       "localizations": {
@@ -3215,57 +3198,6 @@
         }
       }
     },
-    "stage.listen": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "listening"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "dinliyorum"
-          }
-        }
-      }
-    },
-    "stage.listening": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Listening"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dinliyorum"
-          }
-        }
-      }
-    },
-    "stage.thinking": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Placing"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yerleştiriyorum"
-          }
-        }
-      }
-    },
     "stage.typePrompt": {
       "extractionState": "manual",
       "localizations": {
@@ -3279,23 +3211,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yaz"
-          }
-        }
-      }
-    },
-    "stage.typing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Typing"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yazıyorsun"
           }
         }
       }
