@@ -479,6 +479,136 @@
      ]
     }
    ]
+  },
+  {
+   "key": "T",
+   "proto": "themes",
+   "variants": [
+    {
+     "key": "M",
+     "id": "minimal",
+     "label": "",
+     "frames": [
+      {
+       "code": "TM1",
+       "caption": "hafif gün"
+      },
+      {
+       "code": "TM2",
+       "caption": "dolu gün, kaydırılmış"
+      },
+      {
+       "code": "TM3",
+       "caption": "yığın açık"
+      },
+      {
+       "code": "TM4",
+       "caption": "iş açık, menü"
+      },
+      {
+       "code": "TM5",
+       "caption": "dinliyor"
+      },
+      {
+       "code": "TM6",
+       "caption": "anlaşılanlar"
+      }
+     ]
+    },
+    {
+     "key": "S",
+     "id": "sicak",
+     "label": "",
+     "frames": [
+      {
+       "code": "TS1",
+       "caption": "hafif gün"
+      },
+      {
+       "code": "TS2",
+       "caption": "dolu gün, kaydırılmış"
+      },
+      {
+       "code": "TS3",
+       "caption": "yığın açık"
+      },
+      {
+       "code": "TS4",
+       "caption": "iş açık, menü"
+      },
+      {
+       "code": "TS5",
+       "caption": "dinliyor"
+      },
+      {
+       "code": "TS6",
+       "caption": "anlaşılanlar"
+      }
+     ]
+    },
+    {
+     "key": "N",
+     "id": "sakin",
+     "label": "",
+     "frames": [
+      {
+       "code": "TN1",
+       "caption": "hafif gün"
+      },
+      {
+       "code": "TN2",
+       "caption": "dolu gün, kaydırılmış"
+      },
+      {
+       "code": "TN3",
+       "caption": "yığın açık"
+      },
+      {
+       "code": "TN4",
+       "caption": "menü, küçük parçalar"
+      },
+      {
+       "code": "TN5",
+       "caption": "dinliyor"
+      },
+      {
+       "code": "TN6",
+       "caption": "konuşma, vurgu"
+      }
+     ]
+    },
+    {
+     "key": "K",
+     "id": "kil",
+     "label": "",
+     "frames": [
+      {
+       "code": "TK1",
+       "caption": "hafif gün"
+      },
+      {
+       "code": "TK2",
+       "caption": "dolu gün (eski arka plan)"
+      },
+      {
+       "code": "TK3",
+       "caption": "yığın açık, tepsi"
+      },
+      {
+       "code": "TK4",
+       "caption": "iş açık, menü"
+      },
+      {
+       "code": "TK5",
+       "caption": "dinliyor (eski arka plan)"
+      },
+      {
+       "code": "TK6",
+       "caption": "anlaşılanlar"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

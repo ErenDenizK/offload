@@ -245,5 +245,67 @@
     ]
    }
   }
+ },
+ "themes": {
+  "title": "İskelet üstünde dört görsel dil (donduruldu)",
+  "question": "Bunların hepsi kullanılmak için değil: neyi sevdiğini, neyi sevmediğini konuşmak için. Yapı hepsinde aynı; değişen yalnız atmosfer.",
+  "variants": {
+   "minimal": {
+    "name": "Minimal",
+    "bet": "Tek renk tonu; tek ifade aracı dinleyen bir ışık.",
+    "plus": [
+     "En temiz ve en sakin olan.",
+     "Işık dinlerken bota toplanıyor, her kelimede kabarıyor.",
+     "Dört sessiz biçim birbirinden ayrılıyor."
+    ],
+    "minus": [
+     "Işığın tepkisi hareketsiz karede okunmuyor.",
+     "Satırların rengi yalnız küçük halkalardan geliyor.",
+     "\"dinliyorum\" yazısı fazla soluk."
+    ]
+   },
+   "sicak": {
+    "name": "Sıcak",
+    "bet": "Akşam ışığı düşen sıcak bir oda; pastel renkler, yuvarlak yazı.",
+    "plus": [
+     "Yığınlar içlerindeki renkleri küçük bir öbekle gösteriyor.",
+     "Menü tek baloncuk gibi okunuyor.",
+     "Kapanan şeyin olduğu yerde sıcak bir parıltı."
+    ],
+    "minus": [
+     "Pencere şekli fazla düz anlamlı ve bulanık.",
+     "Açılan kart sahnesi tekdüze kahverengi.",
+     "Bot sevimlilik sınırında."
+    ]
+   },
+   "sakin": {
+    "name": "Sakin",
+    "bet": "Arka plan malzemenin kendisi: koyu yeşil su ve üstünde ince ışık ağı.",
+    "plus": [
+     "Kapanan şey kendi renginde bir halka bırakıyor.",
+     "Vurgu her satırda yuvarlak uçla kapanıyor.",
+     "Menü küçük parçalı: tek farklı karar bu."
+    ],
+    "minus": [
+     "Işık ağı 1x ekranda çatlak gibi okunabiliyor.",
+     "En pahalı tema; akıcılığı burada kanıtlanamadı.",
+     "Bot yeterince geliştirilmedi."
+    ]
+   },
+   "kil": {
+    "name": "Kil",
+    "bet": "Kil yalnız canlı olanda: bot, işaret, menü. Masa bastırılmış kil.",
+    "plus": [
+     "Krem menü ve dolgun işaretler en dokunulası parçalar.",
+     "Kapanan şey masada iz bırakıyor.",
+     "Açık yığın sığ bir tepside duruyor."
+    ],
+    "minus": [
+     "Üstteki çukurun gölgesi tarihin arkasından geçiyor.",
+     "Bazı karelerde eski pencereli arka plan görünüyor (yeniden çekilmedi).",
+     "Dolu gün yükseklik sınırında."
+    ]
+   }
+  }
  }
 }

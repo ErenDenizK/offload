@@ -30,7 +30,7 @@ every one verbatim in `docs/eren/` and trace its items before planning.
 Pack: `sketches/iskelet/ROUND3.md`. Themes are FROZEN (all four built,
 switch live, zero errors; sheets were made with `node sheet.js`; reports
 in `sketches/iskelet/reports/themes_round2.md`). Not yet published.
-Running:
+Running: ONE maker (a3be4f89ea2608ab7) on core pass 1 (fixes + motion runtime), report → reports/core_pass1.md; resume the SAME maker for SYSTEMS.md steps 2 (bot rig + sound) and 3 (background engine). Critique and SYSTEMS are done; decisions at the end of ROUND3.md. İskelet with four frozen themes is published. Older lines below are history:
 - critic (aaf602e7961c3932a) → `reports/critique_core.md` (track A)
 - thinker (a2d72e679da993f54) → `SYSTEMS.md` (track B)
 - Sonnet QA (a28bc505d568ad1a9) → `QA.md`
