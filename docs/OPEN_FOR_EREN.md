@@ -23,3 +23,17 @@ stretch.
     discuss: two directions at a time, the second pair only after he has
     seen the first; or one maker producing light "first look" frames of
     all directions before any full theme is built.
+
+13. **Stage, waiting:** should the microphone stay live the whole time the
+    stage waits (so "söyle ya da yaz" is always true), and should the stage
+    close by pulling down / tapping empty space instead of tapping the bot?
+    (critic; your design says tap the bot, listen ~2 s, then wait.)
+14. **One counter per work:** a spread work shows hours only and its steps
+    become the names of the days' shares; a stepped work without hours
+    shows steps only. (critic, taste)
+15. **The opened thing says each fact once:** two plain sentences instead
+    of the label/value table. (critic, taste)
+16. **"Bırak" or "Vazgeç"?** The critic says "Bırak" can be read as "not
+    now". (taste)
+17. **Bot customization:** the systems proposal lets you change the bot's
+    form and colour, eyes and character fixed. Enough, or more?

@@ -37,3 +37,16 @@ D. **Core pass 2** (one maker, after B is merged by the lead): build the
   (`python3 build.py`) and switch live with zero errors.
 - Test controls sit outside the phone.
 - Reports: full text to the file named in your brief; hand back ≤150 words.
+
+## Lead's decisions after tracks A and B (2026-11-29)
+Critique (`reports/critique_core.md` §6): items 1, 2, 3, 5, 6, 7, 8, 9 are
+accepted as written. Item 4: only the wording and the truthfulness are
+fixed now (the screen never says something the app is not doing; a
+stopped microphone is shown as stopped); how the stage closes and whether
+the microphone stays live while waiting are Eren's own design and wait
+for him. Items 10, 11, 12 are taste and wait for him
+(`docs/OPEN_FOR_EREN.md` 13–16). The "also" list below the twelve is
+accepted except tappable heard rows (later).
+Systems (`SYSTEMS.md`): accepted as the plan. Build order as in its §6.
+The bot: owner customizes form and colour; eyes stay fixed (flagged to
+Eren). Grain stays static.
