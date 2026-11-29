@@ -84,7 +84,9 @@
     let body, cls = 'kil-mk-r';
     if (state === 'open') body = raised;
     else if (state === 'done') { body = `<path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK_D}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/>`; cls = ''; }
-    else if (state === 'undated') { body = `<path d="${d}" fill="none" stroke-width="3.4" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 52%,var(--o-fg-3))"/><path d="${d}" style="fill:color-mix(in oklab,${PA.surface} 55%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)" opacity=".7"/>`; cls = ''; }
+    // waiting (pass 8, message 27): the same filled mark at the same optical size, only quieter: its colour
+    // drawn toward the plate, a softer light, no lift; never an outline (an outline read odd and too big)
+    else if (state === 'undated') { body = `<path d="${d}" style="fill:color-mix(in oklab,color-mix(in oklab,${c} 58%,var(--o-fg-3)) 62%,${PA.surface})"/><path d="${d}" fill="url(#mk-lo)" opacity=".7"/><path d="${d}" fill="url(#mk-hi)" opacity=".45"/>`; cls = 'kil-mk-q'; }
     else if (state === 'dropped') { body = '<rect x="6" y="11.2" width="12" height="3.4" rx="1.7" style="fill:rgba(8,4,14,.55)"/><rect x="6.5" y="14.4" width="11" height="1" rx=".5" style="fill:rgba(255,240,228,.09)"/>'; cls = ''; }
     else body = `<g transform="translate(12 12) scale(.88) translate(-12 -12) translate(-1 -1)">${raised}</g><circle cx="18.6" cy="18.4" r="5" fill="#f4ead9" stroke="rgba(8,4,14,.35)" stroke-width=".6"/><circle cx="18.6" cy="18.4" r="5" fill="url(#mk-hi)"/><path d="M16.4 18.5l1.5 1.5 2.9-3.1" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:${PA.on}"/>`;
     return `<svg class="kil-mk ${cls}" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -268,6 +270,7 @@ void main() {
 .o-mark .kil-mk,.o-mark-dot.is-drawn{display:block}
 .kil-mk{display:block;overflow:visible}
 .kil-mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.kil-mk-q{filter:drop-shadow(0 1px 1px rgba(8,4,14,.35))}
 .o-mark:active .o-mark-dot{transform:scale(1.08,.84) translateY(1px);transition:transform 110ms ease}
 .o-area{color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg));font-weight:650}
 /* the calendar leaf */
@@ -277,7 +280,12 @@ void main() {
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack:not(.is-open){margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack:not(.is-open),.o-stack.is-gathering{margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+/* the plates behind take part in the motion (pass 8, message 27): opening, they slide up under the front plate
+   as the body grows (they ride its bottom edge); closing, they come back out from under it while the pieces tuck
+   in. Same layers in both states, so the shadow list interpolates; no fade, no swap */
+.o-stack{transition:box-shadow var(--o-d-stack) var(--o-e-move),margin-bottom var(--o-d-stack) var(--o-e-move)}
+.o-stack.is-open:not(.is-gathering){box-shadow:0 0 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 0 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
 .o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
@@ -293,7 +301,7 @@ void main() {
 /* pieces of an open group */
 .o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
 .o-stack-inner{gap:4px}
-&[data-dense] .o-stack:not(.is-open){margin-bottom:9px}
+&[data-dense] .o-stack:not(.is-open),&[data-dense] .o-stack.is-gathering{margin-bottom:9px}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
 .o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
 .o-work-title{font-weight:620}
@@ -308,6 +316,10 @@ void main() {
 .o-due-row{background:${SLAB()};box-shadow:${LIFT}}
 /* the opened thing and the menu: the old Kil's buttons (cream clay parts) */
 .o-pop-card{background:linear-gradient(180deg,rgba(255,240,228,.04),rgba(255,240,228,0) 30%),#2a2130;box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85)}
+/* pop design A: the card has the row's own ground, so the head is the row; only its depth changes as it lifts
+   forward (is-landing = the row's lift) and settles back */
+.o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,${PA.surface}) 13%,transparent),transparent),${SLAB()};box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85),inset 0 1px 0 rgba(255,240,228,.065);transition:box-shadow var(--o-d-pop) var(--o-e-move)}
+.o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8),inset 0 1px 0 rgba(255,240,228,.065)}
 .o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};color:var(--o-fg-3)}
 .o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
 .o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:${CREAM};box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55)}

@@ -204,26 +204,33 @@
 .o-area{font-weight:var(--o-fw-strong);color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg))}
 /* the work with today's share: the share in front; the whole behind, narrower and darker; tap grows the week */
 .o-pinned.o-work{background:transparent!important;box-shadow:none!important;padding:0;gap:0}
-.o-work-back{position:relative;display:block;overflow:hidden;margin:0 10px -14px;padding:10px 14px 22px;border-radius:18px 18px 0 0;cursor:pointer;
+/* closed, compact (pass 8, message 27): the title over a short progress line on the left, the leaf beside
+   both on the right, so the backing is one low plate */
+.o-work-back{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;overflow:hidden;margin:0 10px -14px;padding:8px 14px 20px;border-radius:18px 18px 0 0;cursor:pointer;
   background:color-mix(in oklab,var(--o-surface-2) 80%,var(--o-ink));box-shadow:0 1px 1px rgba(0,0,0,.35)}
 .o-work.is-open .o-work-back{margin:0 0 3px;padding:10px 14px 10px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
-.o-work-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.o-work-head{display:contents}
+.o-work-head>.o-work-title{grid-column:1;grid-row:1;align-self:end;line-height:18px}
+.o-work-head>.o-due{grid-column:2;grid-row:1/span 2;align-self:center;margin:0}
 .o-work-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
 .o-work.is-open .o-work-title{color:var(--o-fg)}
-.o-work-days{display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:8px}
+.o-work-days{grid-column:1;grid-row:2;display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:6px}
 .o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(0,0,0,.3)}
 .o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface-2))}
 .o-wd.is-today{background:var(--o-work-today,var(--o-accent))}
 /* open: compact (D22-10), short columns and one tight label line; the small form was the beauty */
-.o-work.is-open .o-work-days{height:22px;gap:4px;margin-top:8px}
+.o-work.is-open .o-work-days{grid-column:1 / -1;height:22px;gap:4px;margin-top:8px}
+.o-work.is-open .o-work-head>.o-due{grid-row:1}
 .o-work.is-open .o-wd{flex:1 1 0;height:calc(6px + 16px * var(--hh));border-radius:4px}
-.o-work-labels{display:flex;gap:4px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
+.o-work-labels{grid-column:1 / span 2;grid-row:3;display:flex;gap:4px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
 .o-work.is-open .o-work-labels{height:auto;margin-top:4px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
 .o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-micro);line-height:1.2;color:var(--o-fg-2)}
 .o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
 .o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
 .o-work-labels>u.is-today b{color:inherit}
-.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
+.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1;transition:border-radius var(--o-d-stack) var(--o-e-move)}
+/* open, today's share sits attached under the work: its top corners turn squarer (back to round on close) */
+.o-work.is-open>.o-thing,.o-work.is-open>.o-done{border-top-left-radius:8px;border-top-right-radius:8px}
 .oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
 /* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
 .o-dl{margin-top:calc(var(--o-u) * 2)}
@@ -430,20 +437,6 @@
 .oli[data-dense] .o-work .o-share .o-thing-body{padding-top:9px;padding-bottom:9px}
 .oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
 .oli[data-dense] .o-section{gap:5px}
-
-/* the week ahead (pass 6b): six days side by side under "Önümüzde" */
-.o-week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
-.o-wk-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;padding:7px 2px 8px;border:0;border-radius:14px;background:var(--o-card,rgba(255,255,255,.05));color:var(--o-fg-2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.o-wk-day.is-quiet{cursor:default;opacity:.62}
-.o-wk-name{font-size:var(--o-fs-micro,11px);font-weight:var(--o-fw-strong);letter-spacing:.02em;color:var(--o-fg-3);white-space:nowrap}
-.o-wk-num{font-size:var(--o-fs-body);font-weight:var(--o-fw-strong);color:var(--o-fg);line-height:1.1}
-/* a day with a deadline: its date is warm (no underline, no red) */
-.o-wk-day.is-due .o-wk-num{color:color-mix(in oklab,var(--o-tag-apricot,#f4b08e) 85%,var(--o-fg))}
-.o-wk-bar{position:relative;width:18px;height:22px;border-radius:5px;background:color-mix(in oklab,var(--o-fg) 8%,transparent);overflow:hidden}
-.o-wk-bar>span{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) * 100%);border-radius:5px;background:color-mix(in oklab,var(--o-fg) 34%,transparent)}
-.o-wk-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:7px;max-width:40px}
-.o-wk-dots>i{width:7px;height:7px;border-radius:50%;background:var(--o-c)}
-.o-wk-dots>em{font-style:normal;font-size:10px;line-height:7px;color:var(--o-fg-3)}
 
 /* the pop, design A (pass 8, sketches/pops): the row comes forward as the head; the bot's sentence, then the
    choices, then "ya da söyle", all on one text line (x 60) beside the mark axis (x 38). Spacing 4 · 8 · 12 · 16,
@@ -995,7 +988,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
       if (C.w) el.style.width = Math.max(0, C.w.x).toFixed(2) + 'px';
-      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
+      // the clip's corner is the element's own radius (pass 8: a pop card that is a row keeps the row's corner)
+      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${el._clipR || (el._clipR = getComputedStyle(el).borderTopLeftRadius || 'var(--o-r-pop)')})`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
@@ -1204,6 +1198,15 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       const c = this, to = c.rel(el), live = c.moving(el);
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
+      if (el.closest('.o-pop-a')) {
+        // design A (pass 8, message 27): the head is the row. Opening, the row lifts forward (it starts with the
+        // row's look and place; its depth grows). Closing is the exact reverse on the same spring, from wherever it
+        // is: the card returns into its row and hands over to it at rest, no fade
+        if (open) { el.classList.add('is-landing'); requestAnimationFrame(() => el.classList.remove('is-landing'));
+          return c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: 1}, at), clear: true}); }
+        el.classList.add('is-landing');
+        return c.to(el, {x: at.x, y: at.y, clip: at.clip}, 'pop');
+      }
       if (open) {
         el.classList.add('is-veiled');
         const p = c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: .6}, at), clear: true});
@@ -1429,8 +1432,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       ch.turn = ease(ch.turn || 0, M.turn ? Math.sin(t * Math.PI * 2 / 2.8) * M.turn : 0, Math.min(1, dt * 3));
       const pulse = M.pulse ? (Math.sin(t * Math.PI * 2 / 1.6) * .1) : 0;
       ch.glow = ease(ch.glow, M.glow + .45 * ch.level + pulse + (D.glow - .35) * .5, k);
-      // listening opens the eyes with the voice; speaking narrows them a little on each of its own words
-      ch.open = ease(ch.open, M.open * (D.eyes.open || 1) + (M.talk ? -.22 : .25) * ch.level, Math.min(1, dt * (M.talk ? 14 : 7)));
+      // (pass 8, message 27) the eye never squints or reshapes: its tall narrow form is the character. Moods are
+      // posture and blink only; sleep closes the eyes fully
+      ch.open = ease(ch.open, mood === 'sleep' ? .05 : (D.eyes.open || 1), Math.min(1, dt * 7));
       ch.tilt = ease(ch.tilt, (M.tilt || 0) + (M.sway ? vnoise(t * .7 + 40) * 3 : 0), k);
       // locomotion: lean into the velocity, stretch along the speed (heavier designs lean slower)
       const cha = opts.character(), vx = loc.vx, vy = loc.vy, sp = Math.hypot(vx, vy);
@@ -1452,9 +1456,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
         if (tt * 1000 >= gest.dur) gest = null;
         else if (gest.name === 'nod') { sq = .06 * hump(tt, 0, .4) + .04 * hump(tt, .38, .78); gyo = 3 * hump(tt, 0, .4) + 2 * hump(tt, .38, .78); gyA = .9 * hump(tt, 0, .4) + .6 * hump(tt, .38, .78); }
         else if (gest.name === 'settle') { sq = .07 * hump(tt, 0, .42); gyo = 2 * hump(tt, 0, .42); }
-        else if (gest.name === 'settled') { gyo = -4 * hump(tt, 0, .6) + 3 * plat(tt, .5, 1.9, .3, .5); sq = -.05 * hump(tt, 0, .6) + .1 * plat(tt, .45, 1.9, .35, .6); oAdd = -.7 * plat(tt, .5, 1.75, .3, .45); gyA = .3 * plat(tt, .5, 1.8, .25, .35); }
-        else if (gest.name === 'wake') { sq = -.12 * hump(tt, 0, .5); gyo = -6 * hump(tt, 0, .7); shake = 4 * Math.sin(tt * 2 * Math.PI * 3) * hump(tt, .7, 1.3); oAdd = .25 * hump(tt, .1, .6); }
-        else if (gest.name === 'notice') { const w = Math.sin(tt * 1000 / gest.dur * Math.PI); oAdd = .1 * w; gyo = -2 * w; } }
+        else if (gest.name === 'settled') { gyo = -4 * hump(tt, 0, .6) + 3 * plat(tt, .5, 1.9, .3, .5); sq = -.05 * hump(tt, 0, .6) + .1 * plat(tt, .45, 1.9, .35, .6); gyA = .3 * plat(tt, .5, 1.8, .25, .35); }
+        else if (gest.name === 'wake') { sq = -.12 * hump(tt, 0, .5); gyo = -6 * hump(tt, 0, .7); shake = 4 * Math.sin(tt * 2 * Math.PI * 3) * hump(tt, .7, 1.3); }
+        else if (gest.name === 'notice') { const w = Math.sin(tt * 1000 / gest.dur * Math.PI); gyo = -2 * w; } }
       ch.sx = 1 + sq * .7; ch.sy = 1 - sq; ch.gy = gyo; ch.shake = shake; ch.oAdd = oAdd; ch.gyA = gyA * .5;
     }
     function draw(t) {
@@ -1512,7 +1516,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       on = on && !opts.reduced() && qual > 0;
       if (on && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
       else if (!on && running) { running = false; cancelAnimationFrame(raf); raf = 0; }
-      if (!on) { const M = MOODS[mood]; ch.open = M.open * (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = M.leanTo || 0; ch.bob = M.sink || 0; ch.grow = M.grow || 1; ch.turn = M.turn ? M.turn * .6 : 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
+      if (!on) { const M = MOODS[mood]; ch.open = mood === 'sleep' ? .05 : (D.eyes.open || 1); ch.glow = M.glow; ch.gazeX = M.gx || 0; ch.gazeY = M.gy || 0; ch.tilt = M.tilt || 0; ch.lean = M.leanTo || 0; ch.bob = M.sink || 0; ch.grow = M.grow || 1; ch.turn = M.turn ? M.turn * .6 : 0; ch.blink = 1; ch.sx = ch.sy = 1; ch.stretch = 0; ch.gy = 0; draw(0); }
     }
     function setDesign(d, c) { D = BOT_DESIGNS[d] || D; if (c) col = c; for (const k in R0) delete R0[k]; build(); draw(last || 0); }
     draw(0);
@@ -2434,32 +2438,13 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         + `<button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">${num(xs.length)} teslim</span></button>`
         + `</div></div></section>`;
     }
-    // the week ahead at a glance (D22-12, back from the first version): six days side by side; each says how
-    // full its fixed hours are (a short bar), what you hold for it (one dot per thing, in its area's colour) and
-    // whether something is due (a leaf edge). A tap opens that day's group below; a day with nothing is quiet.
-    const WD = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
-    function weekHTML(m) {
-      const days = [];
-      for (let d = 1; d <= 6; d++) {
-        const hrs = ((S.shape && S.shape[d]) || []).reduce((n, x) => n + (toMin(x.end) - toMin(x.h)) / 60, 0)
-          + S.things.filter(t => t.state === 'open' && t.spread && t.spread.plan && t.spread.plan[d]).reduce((n, t) => n + t.spread.plan[d], 0);
-        const things = S.things.filter(t => t.state === 'open' && t.plan === d && !t.spread), due = S.things.some(t => t.state === 'open' && t.due && t.due.d === d);
-        const st = m.coming.find(e => e.day === d), num = ((28 + d - 1) % 30) + 1;
-        const dots = things.slice(0, 4).map(t => `<i style="${tagVar(t.c)}"></i>`).join('') + (things.length > 4 ? `<em>+${things.length - 4}</em>` : '');
-        const label = `${dayName(d)} ${num}: ${hrs ? Math.round(hrs) + ' saat dolu' : 'saatler boş'}` + (things.length ? `, ${things.length} şey` : '') + (due ? ', teslim var' : '');
-        days.push(`<button class="o-wk-day${st ? '' : ' is-quiet'}${due ? ' is-due' : ''}" data-k="wk:${d}" ${st ? `data-act="wk" data-day="${d}"` : 'disabled'} aria-label="${esc(label)}">`
-          + `<span class="o-wk-name">${d === 1 ? 'Yarın' : WD[d % 7]}</span><b class="o-wk-num">${num}</b>`
-          + `<span class="o-wk-bar" style="--h:${Math.min(1, hrs / 8).toFixed(2)}"><span></span></span><span class="o-wk-dots">${dots}</span></button>`);
-      }
-      return `<div class="o-week" data-k="week">${days.join('')}</div>`;
-    }
     function pastLine() { const n = PAST[0].days[0].items.length; return `Dün ${num(n)} şey kapandı`; }
     function homeHTML(m) {
       return `<div class="o-top" aria-hidden="true"></div>`
         + `<header class="o-overview" data-k="over"><p class="o-date">${TODAY_LABEL}</p><h1 class="o-sentence">${esc(m.sentence)}</h1><p class="o-sub">${esc(m.sub)}</p></header>`
         + shapeHTML() + stripHTML(m)
         + `<section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p>${m.today.map(e => e.type === 'stack' ? stackHTML(e) : e.type === 'pin' ? pinHTML(e) : thingHTML(e)).join('')}</section>`
-        + `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${weekHTML(m)}${m.coming.map(e => stackHTML(e)).join('')}</section>`
+        + (m.coming.length ? `<section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p>${m.coming.map(e => stackHTML(e)).join('')}</section>` : '')
         + `<button class="o-past-line" data-k="past" data-act="past">${pastLine()}</button><div class="o-end" aria-hidden="true"></div>`;
     }
 
@@ -2964,6 +2949,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       MENU = null;
       const card = pop.querySelector('.o-pop-card'), key = S.popKey, talk = pop.querySelector('.o-pop-talk');
       if (talk) talk.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick') * .7, fill: 'forwards'});
+      // the choices fold back on their spring, as they unfolded
+      const mnu = talk && talk.querySelector('.o-menu');
+      if (mnu && !ctx.reduced && card && card.closest('.o-pop-a')) { mnu.style.overflow = 'hidden'; FX.to(mnu, {h: 0}, springFor('menu'), {from: FX.val(mnu, 'h') == null ? {h: mnu.offsetHeight} : null}); }
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
@@ -3711,7 +3699,6 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         case 'mark': if (S.scene === 'home') markThing(key); break;
         case 'open': openPop(key); break;
         case 'stack': toggleStack(a.closest('[data-stack]')); break;
-        case 'wk': { const st = flow.querySelector(`[data-stack="stack:day:${a.dataset.day}"]`); if (st) { if (!st.classList.contains('is-open')) toggleStack(st); const h = home, k = scale(); FX.to(h, {st: Math.min(h.scrollHeight - h.clientHeight, h.scrollTop + (st.getBoundingClientRect().top - h.getBoundingClientRect().top) / k - 120)}, springFor('travel'), {from: {st: h.scrollTop}, clear: true}); } break; }
         case 'past': openPast(); break;
         case 'pop-close': closePop(); break;
         case 'work': if (S.scene === 'home') toggleWork(a.closest('.o-pinned').dataset.k); break;
@@ -4082,7 +4069,9 @@ Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine d�
     let body, cls = 'kil-mk-r';
     if (state === 'open') body = raised;
     else if (state === 'done') { body = `<path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK_D}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/>`; cls = ''; }
-    else if (state === 'undated') { body = `<path d="${d}" fill="none" stroke-width="3.4" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 52%,var(--o-fg-3))"/><path d="${d}" style="fill:color-mix(in oklab,${PA.surface} 55%,var(--o-ink))"/><path d="${d}" fill="url(#mk-press)" opacity=".7"/>`; cls = ''; }
+    // waiting (pass 8, message 27): the same filled mark at the same optical size, only quieter: its colour
+    // drawn toward the plate, a softer light, no lift; never an outline (an outline read odd and too big)
+    else if (state === 'undated') { body = `<path d="${d}" style="fill:color-mix(in oklab,color-mix(in oklab,${c} 58%,var(--o-fg-3)) 62%,${PA.surface})"/><path d="${d}" fill="url(#mk-lo)" opacity=".7"/><path d="${d}" fill="url(#mk-hi)" opacity=".45"/>`; cls = 'kil-mk-q'; }
     else if (state === 'dropped') { body = '<rect x="6" y="11.2" width="12" height="3.4" rx="1.7" style="fill:rgba(8,4,14,.55)"/><rect x="6.5" y="14.4" width="11" height="1" rx=".5" style="fill:rgba(255,240,228,.09)"/>'; cls = ''; }
     else body = `<g transform="translate(12 12) scale(.88) translate(-12 -12) translate(-1 -1)">${raised}</g><circle cx="18.6" cy="18.4" r="5" fill="#f4ead9" stroke="rgba(8,4,14,.35)" stroke-width=".6"/><circle cx="18.6" cy="18.4" r="5" fill="url(#mk-hi)"/><path d="M16.4 18.5l1.5 1.5 2.9-3.1" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:${PA.on}"/>`;
     return `<svg class="kil-mk ${cls}" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -4266,6 +4255,7 @@ void main() {
 .o-mark .kil-mk,.o-mark-dot.is-drawn{display:block}
 .kil-mk{display:block;overflow:visible}
 .kil-mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.kil-mk-q{filter:drop-shadow(0 1px 1px rgba(8,4,14,.35))}
 .o-mark:active .o-mark-dot{transform:scale(1.08,.84) translateY(1px);transition:transform 110ms ease}
 .o-area{color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg));font-weight:650}
 /* the calendar leaf */
@@ -4275,7 +4265,12 @@ void main() {
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack:not(.is-open){margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+.o-stack:not(.is-open),.o-stack.is-gathering{margin-bottom:11px;box-shadow:0 7px 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 13px 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
+/* the plates behind take part in the motion (pass 8, message 27): opening, they slide up under the front plate
+   as the body grows (they ride its bottom edge); closing, they come back out from under it while the pieces tuck
+   in. Same layers in both states, so the shadow list interpolates; no fade, no swap */
+.o-stack{transition:box-shadow var(--o-d-stack) var(--o-e-move),margin-bottom var(--o-d-stack) var(--o-e-move)}
+.o-stack.is-open:not(.is-gathering){box-shadow:0 0 0 -4px color-mix(in oklab,${PA.surface} 54%,${PA.deep}),0 0 0 -8px color-mix(in oklab,${PA.surface} 40%,${PA.deep}),${LIFT}}
 .o-stack{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,${PA.surface} 74%,${PA.deep})}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
@@ -4291,7 +4286,7 @@ void main() {
 /* pieces of an open group */
 .o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} 92%,var(--o-c));box-shadow:0 1px 1px rgba(8,4,14,.4),0 6px 10px -8px rgba(8,4,14,.8)}
 .o-stack-inner{gap:4px}
-&[data-dense] .o-stack:not(.is-open){margin-bottom:9px}
+&[data-dense] .o-stack:not(.is-open),&[data-dense] .o-stack.is-gathering{margin-bottom:9px}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
 .o-work-back{background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,${PA.surface} 70%,${PA.deep});box-shadow:0 1px 1px rgba(8,4,14,.4)}
 .o-work-title{font-weight:620}
@@ -4301,13 +4296,15 @@ void main() {
 .o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(8,4,14,.26);box-shadow:inset 0 1.5px 3px rgba(8,4,14,.55)}
 .o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),${SLAB()};box-shadow:${LIFT}}
 /* the deadline strip */
-.o-wk-day{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 86%,transparent);box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 2px 3px rgba(8,4,14,.4)}
-.o-wk-bar>span{background:color-mix(in oklab,${PA.c.apricot} 55%,var(--o-fg-3))}
 .o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(255,240,228,.06),rgba(255,240,228,0)),color-mix(in oklab,${PA.surface} 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(255,240,228,.07),0 2px 3px rgba(8,4,14,.45)}
 .o-dl-more{background:rgba(8,4,14,.18);box-shadow:${WELL}}
 .o-due-row{background:${SLAB()};box-shadow:${LIFT}}
 /* the opened thing and the menu: the old Kil's buttons (cream clay parts) */
 .o-pop-card{background:linear-gradient(180deg,rgba(255,240,228,.04),rgba(255,240,228,0) 30%),#2a2130;box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85)}
+/* pop design A: the card has the row's own ground, so the head is the row; only its depth changes as it lifts
+   forward (is-landing = the row's lift) and settles back */
+.o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,${PA.surface}) 13%,transparent),transparent),${SLAB()};box-shadow:0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85),inset 0 1px 0 rgba(255,240,228,.065);transition:box-shadow var(--o-d-pop) var(--o-e-move)}
+.o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8),inset 0 1px 0 rgba(255,240,228,.065)}
 .o-pop-close{background:rgba(8,4,14,.2);box-shadow:${WELL};color:var(--o-fg-3)}
 .o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,4,14,.45))}
 .o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:${CREAM};box-shadow:inset 0 -2px 3px rgba(80,50,60,.15),inset 0 1px 0 rgba(255,255,255,.55)}

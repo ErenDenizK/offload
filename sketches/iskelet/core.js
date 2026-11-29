@@ -454,7 +454,8 @@
       if (C.o) el.style.opacity = Math.max(0, Math.min(1, C.o.x)).toFixed(3);
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
       if (C.w) el.style.width = Math.max(0, C.w.x).toFixed(2) + 'px';
-      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
+      // the clip's corner is the element's own radius (pass 8: a pop card that is a row keeps the row's corner)
+      if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round ${el._clipR || (el._clipR = getComputedStyle(el).borderTopLeftRadius || 'var(--o-r-pop)')})`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
       if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
@@ -663,6 +664,15 @@
       const c = this, to = c.rel(el), live = c.moving(el);
       const at = from ? {x: from.x - to.x, y: from.y - to.y, clip: Math.max(24, from.h)} : {x: 0, y: 12, clip: to.h * .6};
       if (c.reduced) return c.to(el, {o: open ? 1 : 0}, 'quick', {from: live ? null : {o: open ? 0 : 1}});
+      if (el.closest('.o-pop-a')) {
+        // design A (pass 8, message 27): the head is the row. Opening, the row lifts forward (it starts with the
+        // row's look and place; its depth grows). Closing is the exact reverse on the same spring, from wherever it
+        // is: the card returns into its row and hands over to it at rest, no fade
+        if (open) { el.classList.add('is-landing'); requestAnimationFrame(() => el.classList.remove('is-landing'));
+          return c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: 1}, at), clear: true}); }
+        el.classList.add('is-landing');
+        return c.to(el, {x: at.x, y: at.y, clip: at.clip}, 'pop');
+      }
       if (open) {
         el.classList.add('is-veiled');
         const p = c.to(el, {x: 0, y: 0, clip: to.h, o: 1}, 'pop', {from: live ? null : Object.assign({o: .6}, at), clear: true});
@@ -2405,6 +2415,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       MENU = null;
       const card = pop.querySelector('.o-pop-card'), key = S.popKey, talk = pop.querySelector('.o-pop-talk');
       if (talk) talk.animate([{opacity: 1}, {opacity: 0}], {duration: ctx.dur('quick') * .7, fill: 'forwards'});
+      // the choices fold back on their spring, as they unfolded
+      const mnu = talk && talk.querySelector('.o-menu');
+      if (mnu && !ctx.reduced && card && card.closest('.o-pop-a')) { mnu.style.overflow = 'hidden'; FX.to(mnu, {h: 0}, springFor('menu'), {from: FX.val(mnu, 'h') == null ? {h: mnu.offsetHeight} : null}); }
       delete R.dataset.pop;
       // a share that left today shrinks back into its pinned card
       const src = key ? ($k(key) || (key.startsWith('share:') && $k('pin:' + key.slice(6)))) : R.dataset.pop === 'due' ? ($k('dl:view') || $k('dl')) : q('.o-past-line');
