@@ -36,12 +36,14 @@ Object studies are DONE and published: groups + work with shares
 with W8's line) and deadlines
 (https://claude.ai/artifact/Wp2cq3Lv8UvHMCZvBzosEv; maker's picks Oluk,
 Takvim, Mercek). No agent is running.
-Dictation 15 (material review) is archived and itemized (ledger D15, DL
-§34). Running: light study (`sketches/light/`, fresh maker, with web
-research) and material round 2 (`sketches/material2/`, resumed maker
-a10aac2fe6e6484ba). On return: read file, review sheet, publish with ONE
-question, commit, tell Eren. Eren will review the two object studies in
-his next dictation.
+Dictation 15 is archived (ledger D15, DL §34). Published and waiting for
+Eren's review: material round 2
+(https://claude.ai/artifact/LZ5cp3c5uH3rYcbBLt1byK) and the light study
+(https://claude.ai/artifact/E8LZX3T4zRcwEgUwZPunVj; pick F "Dip ışığı",
+light = 1/det of the refraction Jacobian, below focal depth so no line
+can form). He also owes reviews of the two object studies. No agent is
+running. Makers with context: core a3be4f89ea2608ab7, material
+a10aac2fe6e6484ba, light a7bba3d499f95822a.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
 has not understood them yet; explain with a picture).
