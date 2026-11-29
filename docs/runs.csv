@@ -39,3 +39,5 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-29,maker,opus,presentation system + review hub,198,11,docs/presentation_system.md; hub published,
 2026-11-29,maker,opus,core pass 6a (day line morph; header raised; highlight switch),155,21,verified; published v8; full home 1.52 screens,
 2026-11-29,maker,opus,core pass 6b (flicker root cause; dictation 22 corrections),484,45,verified; published v9; full home 1.76 screens with week row,
+2026-11-29,maker,opus,pop study (audit + two designs),309,22,published; first piece made under quality gate + exemplars,
+2026-11-29,thinker,opus,header voice system,110,3,docs/research/header_voice.md; question sent to Eren,
