@@ -430,7 +430,7 @@ enum Tokens {
         static let tick: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0)]
         static let whole: [Tap] = [Tap(intensity: 0.55, sharpness: 0.25, at: 0), Tap(intensity: 0.3, sharpness: 0.25, at: 0.09)]
     }
-    enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.4; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -31.8; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
+    enum Sound { static let drop = "sound_drop"; static let dropPeakDbfs: Double = -37.9; static let held = "sound_held"; static let heldPeakDbfs: Double = -32; static let listen = "sound_listen"; static let listenPeakDbfs: Double = -35.8; static let tick = "sound_tick"; static let tickPeakDbfs: Double = -30.4; static let whole = "sound_whole"; static let wholePeakDbfs: Double = -34; }
 }
 
 /// An sRGB colour with straight alpha, as the prototype resolves it, plus CSS color-mix in OKLab.

@@ -4,15 +4,16 @@
      NODE_PATH=$(npm root -g) node design/capture.js states     still states only
      NODE_PATH=$(npm root -g) node design/capture.js motions    motions only
      NODE_PATH=$(npm root -g) node design/capture.js <id>…      the named states / motions
-   Writes design/reference/golden/<state>.png (the phone area only, 390 × 780 CSS px × deviceScaleFactor 3),
+   Writes design/reference/golden/<state>.webp (via design/pack.py: lossless WebP) (the phone area only, 390 × 780 CSS px × deviceScaleFactor 2 by default, GOLDEN_DPR=3 for ×3),
    design/reference/motion/<motion>.json (animated properties per frame) and, for each motion, raw frames in
-   design/reference/frames/<motion>/ (1x, not for git) that design/strips.py tiles into motion/<motion>.jpg.
+   design/reference/frames/<motion>/ (1x, not for git) that design/pack.py samples into motion/<motion>.jpg.
    design/reference/manifest.json lists every reference with the data state that produced it.
    Time is Playwright's fake clock (page.clock): the page sees exactly the time we give it, so every capture is the
    same on every run (the light, the bot's blink, the springs). The default shell settings are kept (header 35 %,
    Gren off, Zemin düz kil, Işık oto). The light is pinned at Q2, the level the prototype starts at.
    Clicks are dispatched in the page (el.click()), never Playwright's actionability wait, which needs real frames. */
 const {chromium} = require('playwright');
+const DPR = +(process.env.GOLDEN_DPR || 2); // goldens at ×2 (repo size; see docs/native_parity.md §4)
 const fs = require('fs'), path = require('path');
 const {HERE, BUILD, APP, openPage} = require('./lib');
 const REF = path.join(HERE, 'reference'), GOLD = path.join(REF, 'golden'), MOT = path.join(REF, 'motion'), FRAMES = path.join(REF, 'frames');
@@ -145,7 +146,7 @@ const DATA = R => { const root = document.querySelector(R), RB = root.getBoundin
     popCard: (() => { const c = root.querySelector('.o-pop-card'); if (!c || !root.dataset.pop) return null; const b = c.getBoundingClientRect(); return [f(b.x - RB.x), f(b.y - RB.y), f(b.width), f(b.height)]; })()}; };
 
 async function fresh(browser, load) {
-  const {ctx, page, errors} = await openPage(browser, {dpr: 3, clock: true});
+  const {ctx, page, errors} = await openPage(browser, {dpr: DPR, clock: true});
   const A = driver(page);
   await page.evaluate(() => window.oli.setQuality(2));
   if (load !== 'light') await A.load(load);
@@ -157,8 +158,9 @@ async function captureState(browser, id, def, manifest) {
   const {ctx, page, errors, A} = await fresh(browser, def.load);
   await def.steps(A);
   await A.run(200);
-  const file = `golden/${id}.png`;
-  await page.screenshot({path: path.join(REF, file), clip: APP});
+  const file = `golden/${id}.webp`;
+  fs.mkdirSync(path.join(FRAMES, '_golden'), {recursive: true});
+  await page.screenshot({path: path.join(FRAMES, '_golden', `${id}.png`), clip: APP}); // packed to lossless WebP by design/pack.py
   const data = await page.evaluate(DATA, R);
   manifest.states[id] = {file, load: def.load, steps: def.steps.toString().replace(/\s+/g, ' ').replace(/^async A => /, ''), note: def.note || null, regions: def.regions || [], data, pageErrors: errors.slice()};
   await ctx.close();
@@ -192,7 +194,7 @@ async function captureMotion(browser, id, def, manifest) {
   const mfPath = path.join(REF, 'manifest.json');
   const manifest = fs.existsSync(mfPath) ? JSON.parse(fs.readFileSync(mfPath, 'utf8')) : {};
   Object.assign(manifest, {build: 'design/reference/' + path.basename(BUILD), stamp: (fs.readFileSync(BUILD, 'utf8').match(/sürüm ([0-9a-f]{7} · [0-9. :]+)/) || [])[1] || null,
-    viewport: 'phone area 390 × 780 CSS px (= pt), deviceScaleFactor 3 → 1170 × 2340 px', clock: 'Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kasım 14:20', light: 'quality forced Q2', theme: 'kil', shell: 'defaults (header 35 %, Gren off, Zemin düz kil)'});
+    viewport: `phone area 390 × 780 CSS px (= pt), deviceScaleFactor ${DPR} → ${390 * DPR} × ${780 * DPR} px`, clock: 'Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kasım 14:20', light: 'quality forced Q2', theme: 'kil', shell: 'defaults (header 35 %, Gren off, Zemin düz kil)'});
   manifest.states = manifest.states || {}; manifest.motions = manifest.motions || {};
   const browser = await chromium.launch();
   const fails = [];
@@ -202,5 +204,6 @@ async function captureMotion(browser, id, def, manifest) {
   const sortKeys = o => Array.isArray(o) ? o.map(sortKeys) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sortKeys(o[k])])) : o;
   fs.writeFileSync(mfPath, JSON.stringify(sortKeys(manifest), null, 1) + '\n');
   console.log(`manifest: ${Object.keys(manifest.states).length} states, ${Object.keys(manifest.motions).length} motions${fails.length ? '; failed: ' + fails.join('; ') : ''}`);
+  require('child_process').execFileSync('python3', [path.join(HERE, 'pack.py')], {stdio: 'inherit'});
   if (fails.length) process.exit(1);
 })();

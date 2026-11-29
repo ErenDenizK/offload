@@ -1,0 +1,8775 @@
+{
+ "build": "design/reference/prototype_v13.html",
+ "clock": "Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kas\u0131m 14:20",
+ "light": "quality forced Q2",
+ "motions": {
+  "dayline.close": {
+   "file": "motion/dayline.close.json",
+   "frameMs": 16.666666666666668,
+   "frames": 56,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => { await A.click('.o-day'); await A.run(1400); }",
+   "spring": "stack",
+   "strip": "motion/dayline.close.jpg",
+   "track": [
+    ".o-day",
+    ".o-day>:nth-child(1)",
+    ".o-day>:nth-child(2)",
+    ".o-day>:nth-child(3)",
+    ".o-day>:nth-child(5)",
+    ".o-day>:nth-child(6)",
+    ".o-day>:nth-child(7)",
+    ".o-day>:nth-child(10)",
+    ".o-day>:nth-child(11)",
+    ".o-day>:nth-child(12)",
+    "[data-k=\"dl\"]"
+   ],
+   "trigger": "A => A.click('.o-day')"
+  },
+  "dayline.open": {
+   "file": "motion/dayline.open.json",
+   "frameMs": 16.666666666666668,
+   "frames": 56,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => {}",
+   "spring": "stack",
+   "strip": "motion/dayline.open.jpg",
+   "track": [
+    ".o-day",
+    ".o-day>:nth-child(1)",
+    ".o-day>:nth-child(2)",
+    ".o-day>:nth-child(3)",
+    ".o-day>:nth-child(5)",
+    ".o-day>:nth-child(6)",
+    ".o-day>:nth-child(7)",
+    ".o-day>:nth-child(10)",
+    ".o-day>:nth-child(11)",
+    ".o-day>:nth-child(12)",
+    "[data-k=\"dl\"]"
+   ],
+   "trigger": "A => A.click('.o-day')"
+  },
+  "group.close": {
+   "file": "motion/group.close.json",
+   "frameMs": 16.666666666666668,
+   "frames": 56,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => { await A.add('Ev', FILL4); await A.scrollTo('[data-k=\"stack:g:Ev\"]', 120); await A.click('[data-k=\"stack:g:Ev\"] .o-stack-title'); await A.run(1200); }",
+   "spring": "stack",
+   "strip": "motion/group.close.jpg",
+   "track": [
+    "[data-k=\"stack:g:Ev\"]",
+    "[data-k=\"stack:g:Ev\"] .o-stack-body",
+    "[data-k=\"dus\"]",
+    "[data-k=\"masa\"]",
+    "[data-k=\"stack:g:Ev\"] .o-stack-inner>:nth-child(3)",
+    "[data-k=\"stack:g:Ev\"] .o-stack-inner>:nth-child(4)",
+    "[data-k=\"staj\"]"
+   ],
+   "trigger": "A => A.click('[data-k=\"stack:g:Ev\"] .o-stack-title')"
+  },
+  "group.open": {
+   "file": "motion/group.open.json",
+   "frameMs": 16.666666666666668,
+   "frames": 56,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => { await A.add('Ev', FILL4); await A.scrollTo('[data-k=\"stack:g:Ev\"]', 120); }",
+   "spring": "stack",
+   "strip": "motion/group.open.jpg",
+   "track": [
+    "[data-k=\"stack:g:Ev\"]",
+    "[data-k=\"stack:g:Ev\"] .o-stack-body",
+    "[data-k=\"dus\"]",
+    "[data-k=\"masa\"]",
+    "[data-k=\"stack:g:Ev\"] .o-stack-inner>:nth-child(3)",
+    "[data-k=\"stack:g:Ev\"] .o-stack-inner>:nth-child(4)",
+    "[data-k=\"staj\"]"
+   ],
+   "trigger": "A => A.click('[data-k=\"stack:g:Ev\"] .o-stack-title')"
+  },
+  "pop.close": {
+   "file": "motion/pop.close.json",
+   "frameMs": 16.666666666666668,
+   "frames": 51,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => { await A.scrollTo('[data-k=\"burs\"]'); await A.pop('[data-k=\"burs\"] .o-thing-body'); }",
+   "spring": "pop",
+   "strip": "motion/pop.close.jpg",
+   "track": [
+    "[data-k=\"burs\"]",
+    ".o-pop-plate",
+    ".o-pop-card",
+    ".o-pop-talk",
+    ".o-pop-clone",
+    ".o-scrim",
+    ".o-pop .o-menu"
+   ],
+   "trigger": "A => A.key('Escape')"
+  },
+  "pop.open": {
+   "file": "motion/pop.open.json",
+   "frameMs": 16.666666666666668,
+   "frames": 51,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => A.scrollTo('[data-k=\"burs\"]')",
+   "spring": "pop",
+   "strip": "motion/pop.open.jpg",
+   "track": [
+    "[data-k=\"burs\"]",
+    ".o-pop-plate",
+    ".o-pop-card",
+    ".o-pop-talk",
+    ".o-pop-clone",
+    ".o-scrim",
+    ".o-pop .o-menu"
+   ],
+   "trigger": "A => A.click('[data-k=\"burs\"] .o-thing-body')"
+  },
+  "row.settle": {
+   "file": "motion/row.settle.json",
+   "frameMs": 16.666666666666668,
+   "frames": 46,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => A.scrollTo('[data-k=\"burs\"]')",
+   "spring": "settle",
+   "strip": "motion/row.settle.jpg",
+   "track": [
+    "[data-k=\"burs\"]",
+    "[data-k=\"burs\"] .o-mark-dot",
+    "[data-k=\"stack:g:Ev\"]"
+   ],
+   "trigger": "A => A.click('[data-k=\"burs\"] .o-mark')"
+  },
+  "stage.close": {
+   "file": "motion/stage.close.json",
+   "frameMs": 16.666666666666668,
+   "frames": 61,
+   "load": "packed",
+   "pageErrors": [],
+   "setup": "async A => { await A.click('.o-bot'); await A.phase('wait'); await A.run(1000); }",
+   "spring": "scene / travel",
+   "strip": "motion/stage.close.jpg",
+   "track": [
+    ".o-stage",
+    ".o-bot",
+    ".o-stage-past",
+    ".o-stage-controls"
+   ],
+   "trigger": "A => A.click('.o-bot')"
+  },
+  "stage.open": {
+   "file": "motion/stage.open.json",
+   "frameMs": 16.666666666666668,
+   "frames": 61,
+   "load": "packed",
+   "pageErrors": [],
+   "setup": "async A => {}",
+   "spring": "scene / travel",
+   "strip": "motion/stage.open.jpg",
+   "track": [
+    ".o-stage",
+    ".o-bot",
+    ".o-listen-hint",
+    ".o-stage-controls"
+   ],
+   "trigger": "A => A.click('.o-bot')"
+  },
+  "strip.slide": {
+   "file": "motion/strip.slide.json",
+   "frameMs": 16.666666666666668,
+   "frames": 46,
+   "load": "packed",
+   "pageErrors": [],
+   "setup": "async A => {}",
+   "spring": "stack",
+   "strip": "motion/strip.slide.jpg",
+   "track": [
+    ".o-dl-track",
+    "[data-k=\"dl:fizik\"]",
+    "[data-k=\"dl:calc\"]",
+    "[data-k=\"dl:quiz\"]",
+    ".o-dl-win",
+    ".o-dl-days"
+   ],
+   "trigger": "A => A.js(() => document.querySelector('.oli .o-dl-view')._sc.go(1))"
+  },
+  "work.close": {
+   "file": "motion/work.close.json",
+   "frameMs": 16.666666666666668,
+   "frames": 51,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => { await A.scrollTo('[data-k=\"pin:donem\"]'); await A.click('[data-k=\"pin:donem#b\"]'); await A.run(1400); }",
+   "spring": "stack",
+   "strip": "motion/work.close.jpg",
+   "track": [
+    "[data-k=\"pin:donem\"]",
+    "[data-k=\"pin:donem#b\"]",
+    "[data-k=\"pin:donem#days\"]",
+    "[data-k=\"pin:donem#d0\"]",
+    "[data-k=\"pin:donem#d1\"]",
+    "[data-k=\"pin:donem#lb\"]",
+    "[data-k=\"share:donem\"]",
+    "[data-k=\"share:fizik\"]"
+   ],
+   "trigger": "A => A.click('[data-k=\"pin:donem#b\"]')"
+  },
+  "work.open": {
+   "file": "motion/work.open.json",
+   "frameMs": 16.666666666666668,
+   "frames": 51,
+   "load": "light",
+   "pageErrors": [],
+   "setup": "async A => A.scrollTo('[data-k=\"pin:donem\"]')",
+   "spring": "stack",
+   "strip": "motion/work.open.jpg",
+   "track": [
+    "[data-k=\"pin:donem\"]",
+    "[data-k=\"pin:donem#b\"]",
+    "[data-k=\"pin:donem#days\"]",
+    "[data-k=\"pin:donem#d0\"]",
+    "[data-k=\"pin:donem#d1\"]",
+    "[data-k=\"pin:donem#lb\"]",
+    "[data-k=\"share:donem\"]",
+    "[data-k=\"share:fizik\"]"
+   ],
+   "trigger": "A => A.click('[data-k=\"pin:donem#b\"]')"
+  }
+ },
+ "shell": "defaults (header 35 %, Gren off, Zemin d\u00fcz kil)",
+ "stamp": "decaf31 \u00b7 29.11 15:40",
+ "states": {
+  "dayline.open": {
+   "data": {
+    "dayOpen": true,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      555.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      705.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      581.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      595.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      593.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      593.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      555.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      595.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      593.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      593.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      767.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      169
+     ],
+     "today": [
+      16,
+      767.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/dayline.open.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "shape"
+   ],
+   "steps": "{ await A.click('.o-day'); await A.run(1400); }"
+  },
+  "group.closed.2": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      499.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      145.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      538.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      569.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      275.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      673,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      538.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      327.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      368.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      656,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -52.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -7.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      67,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      565,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      219.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      443.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      294.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      621,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -75.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 718,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/group.closed.2.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:g:Ev"
+   ],
+   "steps": "A.scrollTo('[data-k=\"stack:g:Ev\"]')"
+  },
+  "group.closed.4": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      717,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      391.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      599.5,
+      358,
+      76.9
+     ],
+     "dl": [
+      16,
+      -26.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      123.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -0.3,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      11.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      11.7,
+      152,
+      100
+     ],
+     "dl:more": [
+      514,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      11.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      11.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      512.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      719.5,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      599.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      185.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      197,
+      512.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      24,
+      646.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      680.5,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      205.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      250.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      316,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      623.5,
+      358,
+      44
+     ],
+     "stack:g:Ev": [
+      16,
+      462.5,
+      358,
+      50
+     ],
+     "stack:wait": [
+      16,
+      526.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      576.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      667.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      185.7,
+      358,
+      399.8
+     ],
+     "x12_0": [
+      24,
+      564.5,
+      169,
+      48
+     ],
+     "x13_1": [
+      197,
+      564.5,
+      169,
+      48
+     ]
+    },
+    "scene": "home",
+    "scroll": 457,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "x12_0": "open",
+     "x13_1": "open"
+    }
+   },
+   "file": "golden/group.closed.4.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:g:Ev"
+   ],
+   "steps": "{ await A.add('Ev', FILL4); await A.scrollTo('[data-k=\"stack:g:Ev\"]'); }"
+  },
+  "group.closed.9": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      717,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      391.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      599.5,
+      358,
+      76.9
+     ],
+     "dl": [
+      16,
+      -26.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      123.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -0.3,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      11.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      11.7,
+      152,
+      100
+     ],
+     "dl:more": [
+      514,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      11.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      11.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      512.5,
+      342,
+      84
+     ],
+     "haftalik": [
+      24,
+      719.5,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      599.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      185.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      600.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      24,
+      646.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      680.5,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      205.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      250.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      316,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      623.5,
+      358,
+      44
+     ],
+     "stack:g:Ev": [
+      16,
+      462.5,
+      358,
+      50
+     ],
+     "stack:wait": [
+      16,
+      526.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      576.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      667.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      185.7,
+      358,
+      399.8
+     ],
+     "x12_0": [
+      24,
+      652.5,
+      342,
+      48
+     ],
+     "x13_1": [
+      24,
+      704.5,
+      342,
+      48
+     ],
+     "x14_2": [
+      110.5,
+      512.5,
+      82.5,
+      84
+     ],
+     "x15_3": [
+      24,
+      756.5,
+      342,
+      48
+     ],
+     "x16_4": [
+      197,
+      512.5,
+      82.5,
+      84
+     ],
+     "x18_6": [
+      283.5,
+      512.5,
+      82.5,
+      84
+     ]
+    },
+    "scene": "home",
+    "scroll": 457,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "x12_0": "open",
+     "x13_1": "open",
+     "x14_2": "open",
+     "x15_3": "open",
+     "x16_4": "open",
+     "x17_5": "open",
+     "x18_6": "open"
+    }
+   },
+   "file": "golden/group.closed.9.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:g:Ev"
+   ],
+   "steps": "{ await A.add('Ev', FILL9); await A.scrollTo('[data-k=\"stack:g:Ev\"]'); }"
+  },
+  "group.open.4": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "burs": [
+      16,
+      391.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      698.5,
+      358,
+      76.9
+     ],
+     "dl": [
+      16,
+      -26.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      123.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -0.3,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      11.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      11.7,
+      152,
+      100
+     ],
+     "dl:more": [
+      514,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      11.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      11.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      512.5,
+      169,
+      48
+     ],
+     "label:coming": [
+      16,
+      698.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      185.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      197,
+      512.5,
+      169,
+      48
+     ],
+     "pasaport": [
+      24,
+      745.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      779.5,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      205.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      250.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      316,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      722.5,
+      358,
+      44
+     ],
+     "stack:g:Ev": [
+      16,
+      462.5,
+      358,
+      158
+     ],
+     "stack:wait": [
+      16,
+      625.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      675.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      766.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      185.7,
+      358,
+      498.8
+     ],
+     "x12_0": [
+      24,
+      564.5,
+      169,
+      48
+     ],
+     "x13_1": [
+      197,
+      564.5,
+      169,
+      48
+     ]
+    },
+    "scene": "home",
+    "scroll": 457,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "x12_0": "open",
+     "x13_1": "open"
+    }
+   },
+   "file": "golden/group.open.4.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:g:Ev"
+   ],
+   "steps": "{ await A.add('Ev', FILL4); await A.scrollTo('[data-k=\"stack:g:Ev\"]', 120); await A.click('[data-k=\"stack:g:Ev\"] .o-stack-title'); await A.run(1200); }"
+  },
+  "group.open.9": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "burs": [
+      16,
+      391.2,
+      358,
+      66.3
+     ],
+     "dl": [
+      16,
+      -26.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      123.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -0.3,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      11.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      11.7,
+      152,
+      100
+     ],
+     "dl:more": [
+      514,
+      13.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      11.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      11.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      512.5,
+      82.5,
+      84
+     ],
+     "label:today": [
+      16,
+      185.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      600.5,
+      342,
+      48
+     ],
+     "pin:donem": [
+      16,
+      205.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      250.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      316,
+      358,
+      70.3
+     ],
+     "stack:g:Ev": [
+      16,
+      462.5,
+      358,
+      402
+     ],
+     "today": [
+      16,
+      185.7,
+      358,
+      742.8
+     ],
+     "x12_0": [
+      24,
+      652.5,
+      342,
+      48
+     ],
+     "x13_1": [
+      24,
+      704.5,
+      342,
+      48
+     ],
+     "x14_2": [
+      110.5,
+      512.5,
+      82.5,
+      84
+     ],
+     "x15_3": [
+      24,
+      756.5,
+      342,
+      48
+     ],
+     "x16_4": [
+      197,
+      512.5,
+      82.5,
+      84
+     ],
+     "x18_6": [
+      283.5,
+      512.5,
+      82.5,
+      84
+     ]
+    },
+    "scene": "home",
+    "scroll": 457,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "x12_0": "open",
+     "x13_1": "open",
+     "x14_2": "open",
+     "x15_3": "open",
+     "x16_4": "open",
+     "x17_5": "open",
+     "x18_6": "open"
+    }
+   },
+   "file": "golden/group.open.9.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:g:Ev"
+   ],
+   "steps": "{ await A.add('Ev', FILL9); await A.scrollTo('[data-k=\"stack:g:Ev\"]', 80); await A.click('[data-k=\"stack:g:Ev\"] .o-stack-title'); await A.run(1200); }"
+  },
+  "home.closedDay": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.6,
+      26
+     ],
+     "dl:more": [
+      352,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      95
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      50
+     ],
+     "share:fizik": [
+      16,
+      768.7,
+      358,
+      48
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      528.5
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "done",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "done",
+     "share:fizik": "done",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/home.closedDay.webp",
+   "load": "light",
+   "note": "the nearest the prototype has to an empty day: every dated thing of today closed (a truly empty day has no data seam)",
+   "pageErrors": [],
+   "regions": [
+    "over",
+    "pin:donem"
+   ],
+   "steps": "{ for (const k of ['share:fizik', 'share:donem', 'burs']) { await A.click(`[data-k=\"${k}\"] .o-mark`); await A.run(900); } await A.run(800); }"
+  },
+  "home.full": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/home.full.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "over",
+    "shape",
+    "dl:box"
+   ],
+   "steps": "{}"
+  },
+  "home.full.end": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      601.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      211.2,
+      358,
+      66.3
+     ],
+     "camasir": [
+      24,
+      436.5,
+      342,
+      48
+     ],
+     "coming": [
+      16,
+      483.5,
+      358,
+      192.9
+     ],
+     "dis": [
+      24,
+      671.4,
+      342,
+      66.3
+     ],
+     "dus": [
+      24,
+      332.5,
+      342,
+      48
+     ],
+     "ekran": [
+      24,
+      448.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      551.5,
+      342,
+      66.3
+     ],
+     "kayit": [
+      24,
+      696.3,
+      342,
+      48
+     ],
+     "kitap": [
+      24,
+      621.7,
+      342,
+      66.3
+     ],
+     "kulup": [
+      24,
+      659.2,
+      342,
+      66.3
+     ],
+     "label:coming": [
+      16,
+      483.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      5.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      384.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      24,
+      530.8,
+      342,
+      66.3
+     ],
+     "past": [
+      16,
+      680.5,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      25.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      70.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      136,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      507.5,
+      358,
+      44
+     ],
+     "stack:day:2": [
+      16,
+      565.5,
+      358,
+      44
+     ],
+     "stack:day:3": [
+      16,
+      623.5,
+      358,
+      44
+     ],
+     "stack:g:Al\u0131\u015fveri\u015f": [
+      16,
+      346.5,
+      358,
+      50
+     ],
+     "stack:g:Ev": [
+      16,
+      282.5,
+      358,
+      50
+     ],
+     "stack:wait": [
+      16,
+      410.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      460.5,
+      342,
+      66.3
+     ],
+     "sticker": [
+      24,
+      396.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      5.7,
+      358,
+      463.8
+     ],
+     "yedek": [
+      24,
+      729.5,
+      342,
+      66.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 637,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/home.full.end.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:day:1",
+    "stack:day:2",
+    "past"
+   ],
+   "steps": "A.scroll(2000)"
+  },
+  "home.full.mid": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      778.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      388.2,
+      358,
+      66.3
+     ],
+     "camasir": [
+      24,
+      613.5,
+      342,
+      48
+     ],
+     "coming": [
+      16,
+      660.5,
+      358,
+      192.9
+     ],
+     "dl": [
+      16,
+      -29.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      120.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -3.3,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      8.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      10.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      8.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      10.5,
+      146.7,
+      96.5
+     ],
+     "dl:more": [
+      838,
+      10.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      10.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      8.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      8.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      509.5,
+      342,
+      48
+     ],
+     "ekran": [
+      24,
+      625.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      728.5,
+      342,
+      66.3
+     ],
+     "label:coming": [
+      16,
+      660.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      182.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      561.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      24,
+      707.8,
+      342,
+      66.3
+     ],
+     "pin:donem": [
+      16,
+      202.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      247.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      313,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      684.5,
+      358,
+      44
+     ],
+     "stack:day:2": [
+      16,
+      742.5,
+      358,
+      44
+     ],
+     "stack:g:Al\u0131\u015fveri\u015f": [
+      16,
+      523.5,
+      358,
+      50
+     ],
+     "stack:g:Ev": [
+      16,
+      459.5,
+      358,
+      50
+     ],
+     "stack:wait": [
+      16,
+      587.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      637.5,
+      342,
+      66.3
+     ],
+     "sticker": [
+      24,
+      573.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      182.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 460,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/home.full.mid.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "pin:donem",
+    "burs",
+    "stack:g:Ev"
+   ],
+   "steps": "A.scroll(460)"
+  },
+  "home.light": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/home.light.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "over",
+    "shape",
+    "dl:box",
+    "pin:donem",
+    "share:donem"
+   ],
+   "steps": "{}"
+  },
+  "home.light.end": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/home.light.end.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "stack:day:1",
+    "past"
+   ],
+   "steps": "A.scroll(2000)"
+  },
+  "home.light.scrolled": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "burs": [
+      16,
+      443.2,
+      358,
+      66.3
+     ],
+     "dl": [
+      16,
+      10.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      160.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      36.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      50.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      48.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      48.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      10.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      50.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      48.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      48.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      573.5,
+      342,
+      48
+     ],
+     "label:today": [
+      16,
+      222.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      625.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      666.8,
+      358,
+      66.3
+     ],
+     "pin:donem": [
+      16,
+      245.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      -41.7,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      290.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      365,
+      358,
+      70.3
+     ],
+     "stack:g:Ev": [
+      16,
+      517.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      741.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      592.5,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      222.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 420,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/home.light.scrolled.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "burs",
+    "stack:g:Ev",
+    "staj"
+   ],
+   "steps": "A.scroll(420)"
+  },
+  "menu.less": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     307,
+     358,
+     118.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/menu.less.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.pop('[data-k=\"share:donem\"] .o-thing-body'); await A.menu('Daha az', 1); }"
+  },
+  "menu.notToday": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     275,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/menu.notToday.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bug\u00fcn de\u011fil', 1); }"
+  },
+  "menu.pickDay": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     275,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/menu.pickDay.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bug\u00fcn de\u011fil', 1); await A.menu('Bir g\u00fcn se\u00e7', 1); }"
+  },
+  "menu.whole": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     307,
+     358,
+     118.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/menu.whole.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.pop('[data-k=\"share:donem\"] .o-thing-body'); await A.menu('B\u00fct\u00fcn i\u015f', 3); }"
+  },
+  "overview": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "due",
+    "popCard": [
+     16,
+     78,
+     358,
+     645.4
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "past",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/overview.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-dl-label'); await A.run(1600); }"
+  },
+  "past": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "past",
+    "popCard": [
+     16,
+     78,
+     358,
+     542.8
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "past",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/past.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scroll(2000); await A.click('.o-past-line'); await A.run(1600); }"
+  },
+  "pop.closedShare": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     359,
+     358,
+     96
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      95
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      50
+     ],
+     "share:fizik": [
+      16,
+      768.7,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      569.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "done",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.closedShare.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('[data-k=\"share:donem\"] .o-mark'); await A.run(1400); await A.pop('[data-k=\"share:donem\"]'); }"
+  },
+  "pop.done": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     216,
+     358,
+     48
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      555.8,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      220.2,
+      358,
+      48
+     ],
+     "coming": [
+      16,
+      594.8,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      626.1,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      332.2,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      729.7,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      594.8,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      -0.3,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      384.2,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      425.5,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      712.7,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      22.7,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      67.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      142,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      621.7,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      276.2,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      499.8,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      351.2,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      677.7,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -0.3,
+      358,
+      567.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 643,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "done",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.done.webp",
+   "load": "light",
+   "note": "a closed thing: Geri a\u00e7",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"burs\"]'); await A.click('[data-k=\"burs\"] .o-mark'); await A.run(1400); await A.pop('[data-k=\"burs\"]'); }"
+  },
+  "pop.piece": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     256,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      580.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      619.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      650.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      754,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      619.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      449.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      737,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      646,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      164
+     ],
+     "stack:wait": [
+      16,
+      524.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      375.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      702,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      682.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.piece.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"stack:g:Ev\"]', 120); await A.click('[data-k=\"stack:g:Ev\"] .o-stack-title'); await A.run(1000); await A.pop('[data-k=\"dus\"] .o-thing-body'); }"
+  },
+  "pop.share": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     307,
+     358,
+     118.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.share.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "A.pop('[data-k=\"share:donem\"] .o-thing-body')"
+  },
+  "pop.steps": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     143,
+     358,
+     239.2
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.steps.webp",
+   "load": "light",
+   "note": "a work with steps, due tonight",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "A.pop('[data-k=\"share:fizik\"] .o-thing-body')"
+  },
+  "pop.strip": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     410,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.strip.webp",
+   "load": "light",
+   "note": "a strip card opens its thing; the card becomes the row form",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "A.pop('[data-k=\"dl:kira\"]')"
+  },
+  "pop.thing": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     216,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      574.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      220.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      613.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      644.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      350.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      748,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      613.1,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      -0.3,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      402.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      443.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      731,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      22.7,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      67.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      142,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      640,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      294.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      518.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      369.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      696,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -0.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 643,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.thing.webp",
+   "load": "light",
+   "note": "a passed deadline: Bitti / Yeni tarih / Tarihsiz kals\u0131n / B\u0131rak",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"burs\"]'); await A.pop('[data-k=\"burs\"] .o-thing-body'); }"
+  },
+  "pop.waiting": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popCard": [
+     16,
+     275,
+     358,
+     66.3
+    ],
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "pop",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.waiting.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); }"
+  },
+  "pop.work": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [
+     "pin:donem"
+    ],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "burs": [
+      16,
+      698,
+      358,
+      66.3
+     ],
+     "dl": [
+      16,
+      208.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      358.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      234.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      248.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      246.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      246.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      208.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      248.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      246.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      246.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      420.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      51,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      443.7,
+      358,
+      168.1
+     ],
+     "shape": [
+      16,
+      156.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      545.5,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      619.8,
+      358,
+      70.3
+     ],
+     "stack:g:Ev": [
+      16,
+      772.3,
+      358,
+      56
+     ],
+     "today": [
+      16,
+      420.7,
+      358,
+      642.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 222,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/pop.work.webp",
+   "load": "light",
+   "note": "unused when the backing toggles the week; kept if it opens",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "A.pop('[data-k=\"pin:donem#b\"]')"
+  },
+  "row.done": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      555.8,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      220.2,
+      358,
+      48
+     ],
+     "coming": [
+      16,
+      594.8,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      626.1,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      332.2,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      729.7,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      594.8,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      -0.3,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      384.2,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      425.5,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      712.7,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      22.7,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      67.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      142,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      621.7,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      276.2,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      499.8,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      351.2,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      677.7,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -0.3,
+      358,
+      567.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 643,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "done",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/row.done.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "burs"
+   ],
+   "steps": "{ await A.scrollTo('[data-k=\"burs\"]'); await A.click('[data-k=\"burs\"] .o-mark'); await A.run(1400); }"
+  },
+  "row.dropped": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      482.8,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      147.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      521.8,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.1,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      277.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      656.7,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      521.8,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      329.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.5,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      639.7,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -50.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -5.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      69,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      548.7,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      221.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      426.8,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      296.5,
+      358,
+      48
+     ],
+     "sticker": [
+      24,
+      604.7,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -73.3,
+      358,
+      567.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 716,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "dropped",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/row.dropped.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "staj"
+   ],
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('B\u0131rak', 2); await A.idle(); await A.run(800); }"
+  },
+  "row.open": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      574.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      220.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      613.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      644.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      350.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      748,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      613.1,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      -0.3,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      402.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      443.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      731,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      22.7,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      67.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      142,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      640,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      294.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      518.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      369.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      696,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -0.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 643,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/row.open.webp",
+   "load": "light",
+   "note": "a small thing whose deadline passed (leaf, \"Pazar\")",
+   "pageErrors": [],
+   "regions": [
+    "burs"
+   ],
+   "steps": "A.scrollTo('[data-k=\"burs\"]')"
+  },
+  "row.waiting": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      483.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      129.2,
+      358,
+      66.3
+     ],
+     "coming": [
+      16,
+      522.1,
+      358,
+      93.9
+     ],
+     "dis": [
+      24,
+      553.4,
+      342,
+      48
+     ],
+     "dus": [
+      24,
+      259.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      657,
+      342,
+      48
+     ],
+     "label:coming": [
+      16,
+      522.1,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      311.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      352.8,
+      358,
+      66.3
+     ],
+     "past": [
+      16,
+      640,
+      141.3,
+      44
+     ],
+     "pin:donem": [
+      16,
+      -68.3,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      -23.3,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      51,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      549,
+      358,
+      56
+     ],
+     "stack:g:Ev": [
+      16,
+      203.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      427.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      278.5,
+      358,
+      66.3
+     ],
+     "sticker": [
+      24,
+      605,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      -91.3,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 734,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/row.waiting.webp",
+   "load": "light",
+   "note": "undated things kept in today: quiet plate, quieter mark",
+   "pageErrors": [],
+   "regions": [
+    "staj",
+    "pasaport"
+   ],
+   "steps": "A.scrollTo('[data-k=\"staj\"]')"
+  },
+  "share.closed": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      95
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      50
+     ],
+     "share:fizik": [
+      16,
+      768.7,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      569.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "done",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/share.closed.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "pin:donem"
+   ],
+   "steps": "{ await A.click('[data-k=\"share:donem\"] .o-mark'); await A.run(1400); }"
+  },
+  "stage.ask": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "ask",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.ask.webp",
+   "load": "packed",
+   "note": "the bot asks (the choice menu on the stage); the date question uses this same form",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(9000); await A.key('Enter'); await A.phase('ask'); await A.run(1100); }"
+  },
+  "stage.heard": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "heard",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.heard.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(9000); await A.key('Enter'); await A.phase('ask'); await A.run(1100); await A.menu('', 2); await A.phase('heard'); await A.run(900); }"
+  },
+  "stage.listening": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "listen",
+     "busy": false,
+     "phase": "listen",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.listening.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.run(700); }"
+  },
+  "stage.placed": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      652,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      262.2,
+      358,
+      66.3
+     ],
+     "camasir": [
+      24,
+      435.5,
+      342,
+      48
+     ],
+     "coming": [
+      16,
+      534.5,
+      358,
+      192.9
+     ],
+     "dis": [
+      24,
+      722.3,
+      342,
+      66.3
+     ],
+     "dl": [
+      16,
+      -155.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      -5.3,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      -129.3,
+      358,
+      174
+     ],
+     "dus": [
+      24,
+      383.5,
+      342,
+      48
+     ],
+     "ekran": [
+      24,
+      499.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      602.5,
+      342,
+      66.3
+     ],
+     "kayit": [
+      24,
+      747.3,
+      342,
+      48
+     ],
+     "kitap": [
+      24,
+      672.7,
+      342,
+      66.3
+     ],
+     "kulup": [
+      24,
+      710.2,
+      342,
+      66.3
+     ],
+     "label:coming": [
+      16,
+      534.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      56.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      197,
+      383.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      24,
+      581.8,
+      342,
+      66.3
+     ],
+     "past": [
+      16,
+      731.5,
+      141.3,
+      44
+     ],
+     "pil": [
+      197,
+      435.5,
+      169,
+      48
+     ],
+     "pin:donem": [
+      16,
+      76.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      121.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      187,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      558.5,
+      358,
+      44
+     ],
+     "stack:day:2": [
+      16,
+      616.5,
+      358,
+      44
+     ],
+     "stack:day:3": [
+      16,
+      674.5,
+      358,
+      44
+     ],
+     "stack:g:Al\u0131\u015fveri\u015f": [
+      16,
+      397.5,
+      358,
+      50
+     ],
+     "stack:g:Ev": [
+      16,
+      333.5,
+      358,
+      50
+     ],
+     "stack:wait": [
+      16,
+      461.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      511.5,
+      342,
+      66.3
+     ],
+     "sticker": [
+      24,
+      447.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      56.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 586,
+    "state": {
+     "bot": "idle",
+     "busy": true,
+     "phase": "off",
+     "scene": "home",
+     "turn": 1
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pil": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.placed.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(9000); await A.key('Enter'); await A.phase('ask'); await A.run(1100); await A.menu('', 2); await A.phase('heard'); await A.phase('off', 8000); await A.idle(); await A.run(500); }"
+  },
+  "stage.placing": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      752,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      211.2,
+      358,
+      66.3
+     ],
+     "camasir": [
+      24,
+      384.5,
+      169,
+      48
+     ],
+     "coming": [
+      16,
+      634.5,
+      358,
+      192.9
+     ],
+     "cop": [
+      57.6,
+      440.6,
+      140.4,
+      39.9
+     ],
+     "dus": [
+      24,
+      332.5,
+      169,
+      48
+     ],
+     "ekran": [
+      24,
+      599.5,
+      342,
+      48
+     ],
+     "haftalik": [
+      24,
+      702.5,
+      342,
+      66.3
+     ],
+     "kitap": [
+      24,
+      772.7,
+      342,
+      66.3
+     ],
+     "label:coming": [
+      16,
+      634.5,
+      358,
+      18.9
+     ],
+     "label:today": [
+      16,
+      5.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      197,
+      332.5,
+      169,
+      48
+     ],
+     "pasaport": [
+      24,
+      681.8,
+      342,
+      66.3
+     ],
+     "pil": [
+      197,
+      384.5,
+      169,
+      48
+     ],
+     "pin:donem": [
+      16,
+      25.7,
+      358,
+      105.3
+     ],
+     "share:donem": [
+      16,
+      70.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      136,
+      358,
+      70.3
+     ],
+     "stack:day:1": [
+      16,
+      658.5,
+      358,
+      44
+     ],
+     "stack:day:2": [
+      16,
+      716.5,
+      358,
+      44
+     ],
+     "stack:day:3": [
+      16,
+      774.5,
+      358,
+      44
+     ],
+     "stack:g:Al\u0131\u015fveri\u015f": [
+      16,
+      497.5,
+      358,
+      50
+     ],
+     "stack:g:Ev": [
+      16,
+      282.5,
+      358,
+      210
+     ],
+     "stack:wait": [
+      16,
+      561.5,
+      358,
+      50
+     ],
+     "staj": [
+      24,
+      611.5,
+      342,
+      66.3
+     ],
+     "sticker": [
+      24,
+      547.5,
+      342,
+      48
+     ],
+     "today": [
+      16,
+      5.7,
+      358,
+      614.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 637,
+    "state": {
+     "bot": "idle",
+     "busy": true,
+     "phase": "off",
+     "scene": "home",
+     "turn": 1
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "cop": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pil": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.placing.webp",
+   "load": "packed",
+   "note": "the tour: the bot carries the understood things to their places",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(9000); await A.key('Enter'); await A.phase('ask'); await A.run(1100); await A.menu('', 2); await A.phase('heard'); await A.phase('off', 8000); await A.run(2200); }"
+  },
+  "stage.speaking": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "listen",
+     "busy": false,
+     "phase": "speak",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/stage.speaking.webp",
+   "load": "light",
+   "note": "the prova aid stands in for the voice",
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.run(500); await A.aid(); await A.run(4000); }"
+  },
+  "stage.thinking": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "think",
+     "busy": false,
+     "phase": "think",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.thinking.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(9000); await A.key('Enter'); await A.run(600); }"
+  },
+  "stage.typing": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "listen",
+     "busy": false,
+     "phase": "type",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.typing.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(900); await A.click('.o-ctl-key'); await A.run(500); await A.aid(); await A.run(2600); }"
+  },
+  "stage.waiting": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "stage",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "wait",
+     "scene": "stage",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/stage.waiting.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [],
+   "steps": "{ await A.click('.o-bot'); await A.phase('wait'); await A.run(1000); }"
+  },
+  "strip.end": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 4,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      -458,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:fizik": [
+      -620,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      -134,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:quiz": [
+      -296,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      -620,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/strip.end.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "dl:box",
+    "dl:bar"
+   ],
+   "steps": "A.strip('end')"
+  },
+  "strip.many": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 3,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:bisiklet": [
+      838,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:burs": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:donem": [
+      -134,
+      468.7,
+      152,
+      100
+     ],
+     "dl:dus": [
+      -296,
+      468.7,
+      152,
+      100
+     ],
+     "dl:fizik": [
+      -458,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.8,
+      26
+     ],
+     "dl:masa": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:more": [
+      1000,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:pasaport": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:staj": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:sticker": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      -458,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      362.5
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "kira": "open",
+     "masa": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/strip.many.webp",
+   "load": "light",
+   "note": "bar slider: 8 deadlines over 20 days, strip at card 3",
+   "pageErrors": [],
+   "regions": [
+    "dl:box",
+    "dl:bar"
+   ],
+   "steps": "{ await A.deadlines(8, 20); await A.strip(3); }"
+  },
+  "strip.none": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      88.3,
+      26
+     ],
+     "dl:more": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      511.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "kira": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/strip.none.webp",
+   "load": "light",
+   "note": "no deadlines: one quiet line",
+   "pageErrors": [],
+   "regions": [
+    "dl"
+   ],
+   "steps": "A.deadlines(0)"
+  },
+  "strip.one": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:fizik": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.6,
+      26
+     ],
+     "dl:more": [
+      352,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      28,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      665.7,
+      358,
+      111.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      710.7,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      511.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "kira": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/strip.one.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "dl:box"
+   ],
+   "steps": "A.deadlines(1, 0)"
+  },
+  "strip.pos1": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 1,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      -134,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      676,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      -134,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/strip.pos1.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "dl:box",
+    "dl:bar"
+   ],
+   "steps": "A.strip(1)"
+  },
+  "strip.pos2": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 2,
+    "headerY": 0.35,
+    "load": "packed",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "dl": [
+      16,
+      430.3,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      580.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      456.7,
+      358,
+      174
+     ],
+     "dl:calc": [
+      -134,
+      468.7,
+      152,
+      100
+     ],
+     "dl:donem": [
+      352,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      -296,
+      468.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      468.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      430.7,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      470.5,
+      146.7,
+      96.5
+     ],
+     "dl:quiz": [
+      28,
+      468.7,
+      152,
+      100
+     ],
+     "dl:track": [
+      -296,
+      468.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      468.7,
+      358,
+      104
+     ],
+     "label:today": [
+      16,
+      642.7,
+      358,
+      18.9
+     ],
+     "over": [
+      16,
+      273,
+      358,
+      93.3
+     ],
+     "pin:donem": [
+      16,
+      662.7,
+      358,
+      105.3
+     ],
+     "shape": [
+      16,
+      378.3,
+      358,
+      44
+     ],
+     "share:donem": [
+      16,
+      707.7,
+      358,
+      60.3
+     ],
+     "share:fizik": [
+      16,
+      773,
+      358,
+      70.3
+     ],
+     "today": [
+      16,
+      642.7,
+      358,
+      463.8
+     ]
+    },
+    "scene": "home",
+    "scroll": 0,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "camasir": "open",
+     "dis": "open",
+     "dus": "open",
+     "ekran": "open",
+     "haftalik": "open",
+     "kayit": "open",
+     "kitap": "open",
+     "kulup": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open",
+     "yedek": "open"
+    }
+   },
+   "file": "golden/strip.pos2.webp",
+   "load": "packed",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "dl:box",
+    "dl:bar"
+   ],
+   "steps": "A.strip(2)"
+  },
+  "work.closed": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "bisiklet": [
+      24,
+      771.1,
+      342,
+      66.3
+     ],
+     "burs": [
+      16,
+      417.2,
+      358,
+      66.3
+     ],
+     "dl": [
+      16,
+      -15.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      134.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      10.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      24.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      22.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      22.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      -15.3,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      24.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      22.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      22.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      547.5,
+      342,
+      48
+     ],
+     "label:today": [
+      16,
+      196.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      599.5,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      640.8,
+      358,
+      66.3
+     ],
+     "pin:donem": [
+      16,
+      219.7,
+      358,
+      111.3
+     ],
+     "share:donem": [
+      16,
+      264.7,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      339,
+      358,
+      70.3
+     ],
+     "stack:g:Ev": [
+      16,
+      491.5,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      715.1,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      566.5,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      196.7,
+      358,
+      585.3
+     ]
+    },
+    "scene": "home",
+    "scroll": 446,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/work.closed.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "pin:donem"
+   ],
+   "steps": "A.scrollTo('[data-k=\"pin:donem\"]')"
+  },
+  "work.open": {
+   "data": {
+    "dayOpen": false,
+    "dlPos": 0,
+    "headerY": 0.35,
+    "load": "light",
+    "openGroups": [],
+    "openWork": [
+     "pin:donem"
+    ],
+    "pop": null,
+    "popCard": null,
+    "quality": "q2",
+    "regionsAll": {
+     "burs": [
+      16,
+      474,
+      358,
+      66.3
+     ],
+     "dl": [
+      16,
+      -15.7,
+      358,
+      200.5
+     ],
+     "dl:bar": [
+      28,
+      134.7,
+      334,
+      38
+     ],
+     "dl:box": [
+      16,
+      10.7,
+      358,
+      174
+     ],
+     "dl:donem": [
+      352,
+      24.5,
+      146.7,
+      96.5
+     ],
+     "dl:fizik": [
+      28,
+      22.7,
+      152,
+      100
+     ],
+     "dl:kira": [
+      190,
+      22.7,
+      152,
+      100
+     ],
+     "dl:label": [
+      16,
+      -15.3,
+      90.7,
+      26
+     ],
+     "dl:more": [
+      514,
+      24.5,
+      146.7,
+      96.5
+     ],
+     "dl:track": [
+      28,
+      22.7,
+      334,
+      100
+     ],
+     "dl:view": [
+      16,
+      22.7,
+      358,
+      104
+     ],
+     "dus": [
+      24,
+      604.3,
+      342,
+      48
+     ],
+     "label:today": [
+      16,
+      196.7,
+      358,
+      18.9
+     ],
+     "masa": [
+      24,
+      656.3,
+      342,
+      48
+     ],
+     "pasaport": [
+      16,
+      697.6,
+      358,
+      66.3
+     ],
+     "pin:donem": [
+      16,
+      219.7,
+      358,
+      168.1
+     ],
+     "share:donem": [
+      16,
+      321.5,
+      358,
+      66.3
+     ],
+     "share:fizik": [
+      16,
+      395.8,
+      358,
+      70.3
+     ],
+     "stack:g:Ev": [
+      16,
+      548.3,
+      358,
+      56
+     ],
+     "stack:wait": [
+      16,
+      771.9,
+      358,
+      56
+     ],
+     "staj": [
+      16,
+      623.3,
+      358,
+      66.3
+     ],
+     "today": [
+      16,
+      196.7,
+      358,
+      642.1
+     ]
+    },
+    "scene": "home",
+    "scroll": 446,
+    "state": {
+     "bot": "idle",
+     "busy": false,
+     "phase": "off",
+     "scene": "home",
+     "turn": 0
+    },
+    "things": {
+     "bisiklet": "open",
+     "burs": "open",
+     "dis": "open",
+     "dus": "open",
+     "haftalik": "open",
+     "masa": "open",
+     "pasaport": "open",
+     "pin:donem": "open",
+     "share:donem": "open",
+     "share:fizik": "open",
+     "staj": "open",
+     "sticker": "open"
+    }
+   },
+   "file": "golden/work.open.webp",
+   "load": "light",
+   "note": null,
+   "pageErrors": [],
+   "regions": [
+    "pin:donem"
+   ],
+   "steps": "{ await A.scrollTo('[data-k=\"pin:donem\"]'); await A.click('[data-k=\"pin:donem#b\"]'); await A.run(1400); }"
+  }
+ },
+ "theme": "kil",
+ "viewport": "phone area 390 \u00d7 780 CSS px (= pt), deviceScaleFactor 2 \u2192 780 \u00d7 1560 px"
+}

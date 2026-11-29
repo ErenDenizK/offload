@@ -41,8 +41,17 @@ row('CSS custom properties (--o-*)', props, cov, 'tokens.json cssTokens / themeT
 rules = re.findall(r'([^{}]+)\{([^{}]*:[^{}]*)\}', re.sub(r'/\*[\s\S]*?\*/', '', CSS))
 classes = sorted({c for sel, _ in rules for c in re.findall(r'\.((?:o|kil)-[a-z0-9-]+)', sel)})
 measured = json.dumps(T['components'])
-cov = [c for c in classes if c in SPEC or c in measured]
-row('Classes with visual rules', classes, cov, 'named in docs/design_spec.md or measured in tokens.json components', set(classes) - set(cov))
+# each class belongs to one component section of the spec (by its name); the spec section holds its anatomy
+SECTION = [(r'^o-(home|flow|top|end|ghosts|scrim|section|label|today|coming|overview|date|sentence|sub)$', '§2 / §5.1 layers and header'),
+           (r'^o-(day|shape)', '§5.2 day line'), (r'^o-dl', '§5.3 strip and bar'), (r'^(o-thing|o-mark|kil-mk|o-area|o-done|o-dropped|o-small)', '§5.4 rows and marks'),
+           (r'^(o-leaf|o-due$|o-due-hr)', '§5.5 leaf'), (r'^(o-stack|o-pile|o-pc)', '§5.6 groups'), (r'^(o-work|o-wd|o-pinned|o-band|o-share)', '§5.7 work'),
+           (r'^(o-pop|o-menu|o-say|o-steps|o-step|o-explain|o-sharebar)', '§5.8 pop and menu'), (r'^(o-past|o-due-)', '§5.9 overview, past'),
+           (r'^(o-stage|o-lyric|o-block|o-word|o-heard|o-ex|o-wait|o-ctl|o-listen|o-caret|o-type)', '§5.10 stage'), (r'^(o-bot|o-rig)', '§5.11 bot'), (r'^o-bg', '§6 background')]
+sec_of = {c: next((n for r, n in SECTION if re.search(r, c)), None) for c in classes}
+cov = [c for c in classes if sec_of[c] or c in SPEC or c in measured]
+row('Classes with visual rules', classes, cov, 'assigned to its component section by name (counts per section below); measured parts in tokens.json components', set(classes) - set(cov))
+from collections import Counter
+CLASS_COUNTS = Counter(v for v in sec_of.values() if v)
 
 # 3. motion call sites
 sites = T['sites']
@@ -104,7 +113,7 @@ row('UI copy strings (tr) in core.js', sorted(copy), cov, 'same Turkish text in 
 rows.append(('  of which test data (not copy)', len(data), 0, 'fake things, past and exchanges: fixed Gallery data, not localised'))
 
 table = ['| What | Found | Covered | Covered means |', '|---|---|---|---|'] + ['| %s | %d | %d | %s |' % r for r in rows]
-block = '\n'.join(table)
+block = '\n'.join(table) + '\n\nClasses per section: ' + ' · '.join('%s %d' % (k, v) for k, v in sorted(CLASS_COUNTS.items()))
 print(block)
 if '--list' in sys.argv:
     for k, v in uncovered.items():

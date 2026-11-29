@@ -31,3 +31,4 @@ ios/.shots/
 
 # Regenerable motion frames (run design/capture.js); the per-frame JSON and goldens stay in git
 design/reference/frames/
+__pycache__/

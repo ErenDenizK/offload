@@ -9,7 +9,7 @@ state ids; the Mac script saves simulator screenshots under those names). Each c
 at any pixel scale; --crop (in candidate pixels) cuts it out of a full-screen screenshot first.
 
 For each state:
-  1. both images go to the golden's size (1170 × 2340); the candidate is shifted by the global offset found by phase
+  1. both images go to the golden's size (780 × 1560 at ×2); the candidate is shifted by the global offset found by phase
      correlation (±24 pt), which is reported, not hidden;
   2. per region (manifest regions: the data-k rects the capture measured, in pt, plus the whole frame and the pop card):
      mean and 95th-percentile CIEDE2000, share of pixels over the tolerance, and the region's own residual offset
@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover
     sys.exit('compare.py needs Pillow and NumPy: python3 -m pip install pillow numpy')
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCALE = 3  # golden pixels per pt
+SCALE = 2  # golden pixels per pt (set from the golden's width at run time: width / 390)
 # tolerances (docs/native_parity.md, "Accepted differences"): background regions are judged loosely (the light moves
 # and the web dithers), text regions by layout offset first (rasterisers differ), solid shapes by colour
 TOL = {'frame': {'p95': 6.0, 'mean': 3.0}, 'region': {'p95': 5.0, 'mean': 2.0, 'offset_pt': 1.0}, 'over_share': 0.05, 'de_over': 8.0}
@@ -106,8 +106,10 @@ def load(p, size, crop=None):
 
 
 def compare_one(sid, entry, gold_p, cand_p, out, crop):
+    global SCALE
     g = np.asarray(Image.open(gold_p).convert('RGB'))
     H, W = g.shape[:2]
+    SCALE = max(1, round(W / 390))
     c = load(cand_p, (W, H), crop)
     # global offset on a 1/3 scale copy (1 px = 1 pt), then refined at full scale
     small = lambda a: np.asarray(Image.fromarray(a).resize((W // SCALE, H // SCALE), Image.BILINEAR)).astype(np.float64)
@@ -151,7 +153,8 @@ def selftest(out):
     tmp.mkdir(parents=True, exist_ok=True)
     g = np.asarray(Image.open(gp).convert('RGB'))
     Image.fromarray(g).save(tmp / 'same.png')
-    moved = shift(g, 3, 6).astype(np.int16)
+    sc = max(1, round(g.shape[1] / 390))
+    moved = shift(g, 1 * sc, 2 * sc).astype(np.int16)
     moved[..., 0] = np.clip(moved[..., 0] + 6, 0, 255)
     Image.fromarray(moved.astype(np.uint8)).save(tmp / 'moved.png')
     a = compare_one(sid, mf['states'][sid], gp, tmp / 'same.png', tmp, None)

@@ -121,6 +121,7 @@ async function renderSounds(page) {
   return page.evaluate(async () => {
     const out = {};
     for (const n of ['tick', 'whole', 'drop', 'listen', 'held']) {
+      { let sd = 0x9E3779B9; Math.random = () => { sd ^= sd << 13; sd >>>= 0; sd ^= sd >>> 17; sd ^= sd << 5; sd >>>= 0; return sd / 4294967296; }; } // the same noise every run
       const b = await OLI.sound.render(n), d = b.getChannelData(0); let last = 0, peak = 0;
       for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; if (a > 1e-4) last = i; }
       out[n] = {sr: b.sampleRate, peakDbfs: +(20 * Math.log10(peak || 1e-9)).toFixed(1), samples: Array.from(d.slice(0, Math.min(d.length, last + 441)))};
