@@ -962,3 +962,11 @@ Verbatim: "Doğru organizasyon okuma context talimat yönetimiyle önerini baya 
 | T39-04 | Are all the problems he named fixed | Answered | chat: list with status; pass 10 running |
 | T39-05 | Everything smart: colour, corner, motion, reactions bound to the system, not hard-coded, so other states (e.g. done) work too | In progress | pass 10 brief; design_spec; native: tokens + state-driven styles |
 | T39-06 | He will not interfere much; the lead finds the direction | Noted | lead decides direction; taste still shown as samples |
+
+## T40 — typed message 40 (2026-11-29)
+Verbatim: "çok önemli bir soru çalışıyor ama bizim tasarımla alakasız şu anda bizim yaptığımız çalıştığımız iskeletin her bir his her bir detayının sorunsuz entegre edilebilmesi için hem görsel hem hissiyat hem de performans aklına gelecek her aspect'i düşünerek kusursuz eksiksiz ve en doğru mükemmel şekilde aktarılması için tüm gereklilikleri saptayalım, bunun üzerine çalışalım, ya sen yap ya orkestre et, önemli bir teknik problem, bunu yap diyorum nasıl yapacağın sana kalmış en profesyonel şekilde hallet"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T40-01 | The app runs on the Mac but looks unrelated to our design | Noted | expected for the plain slice; closed by the parity system |
+| T40-02 | Determine every requirement to carry each feeling and detail of the skeleton into native flawlessly: visual, feel, performance, every aspect; do it or orchestrate it, professionally | In progress | DL §48; design/tokens.json, design/reference/, docs/design_spec.md, docs/native_parity.md (opus a70efe88fb746e849); then native foundations |
