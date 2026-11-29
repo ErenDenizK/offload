@@ -59,7 +59,11 @@
 .o-pop::-webkit-scrollbar{display:none}
 .o-stage{position:absolute;inset:0;z-index:30;opacity:0;visibility:hidden}
 .oli[data-scene=stage] .o-stage{opacity:1;visibility:visible}
-.oli[data-scene=stage] .o-home,.oli[data-scene=stage] .o-pop,.oli[data-scene=stage] .o-scrim{opacity:0;pointer-events:none}
+.oli[data-scene=stage] .o-home,.oli[data-scene=stage] .o-pop,.oli[data-scene=stage] .o-scrim{pointer-events:none}
+/* the stage is not another page: it comes forward over the home, which stays visibly there, blurred and
+   dimmed, in every phase (Eren, dictation 13). The veil is part of the stage, so it fades with it. */
+.o-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--o-stage-veil,rgba(10,10,11,.34));
+  -webkit-backdrop-filter:blur(calc(var(--o-blur) * .6)) saturate(.9);backdrop-filter:blur(calc(var(--o-blur) * .6)) saturate(.9)}
 .o-bot{position:absolute;left:0;top:0;z-index:40;width:var(--o-bot-size);height:var(--o-bot-size);transform-origin:0 0;border-radius:50%;touch-action:manipulation}
 .o-bot-body{position:absolute;inset:0;display:block;pointer-events:none}
 .o-rig{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
@@ -69,7 +73,6 @@
 .o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
 .o-top{flex:none;height:calc(var(--o-h) * .29);transition:height var(--o-d-stack) var(--o-e-move)}
 /* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
-.oli[data-dense] .o-top{height:calc(var(--o-h) * .21)}
 .oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
 .oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 5)}
 .oli[data-dense] .o-shape{margin-top:calc(var(--o-u) * 3)}
@@ -97,9 +100,12 @@
 .o-shape-entry{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .o-shape-time{font-weight:var(--o-fw-strong);color:var(--o-fg);font-variant-numeric:tabular-nums;margin-right:.25em}
 .o-shape-sep{flex:none;color:var(--o-fg-4)}
-.o-shape-chev,.o-stack-chev{position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
-  color:var(--o-fg-3);transform:translateY(-70%) rotate(45deg);transition:transform var(--o-d-stack) var(--o-e-move)}
-.o-shape.is-open:not(.is-gathering) .o-shape-chev,.o-stack.is-open:not(.is-gathering) .o-stack-chev{transform:translateY(-25%) rotate(-135deg)}
+.o-shape-chev,.o-stack-chev{position:absolute;right:16px;top:50%;width:12px;height:12px;margin-top:-6px;color:var(--o-fg-3);background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat}
+.o-shape.is-open .o-shape-chev,.o-stack.is-open .o-stack-chev{rotate:180deg}
+.oli[data-motion=legacy] .o-shape-chev,.oli[data-motion=legacy] .o-stack-chev{transition:rotate var(--o-d-stack) var(--o-e-move)}
+.oli[data-motion=legacy] .o-shape.is-gathering .o-shape-chev,.oli[data-motion=legacy] .o-stack.is-gathering .o-stack-chev{rotate:0deg}
 .o-rail{height:0;overflow:hidden}
 .o-shape.is-open .o-rail{height:auto}
 .o-shape:not(.is-open) .o-rail-inner{visibility:hidden}
@@ -128,8 +134,8 @@
 .o-thing-meta{flex:0 1 auto;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-work,.o-share{border-radius:var(--o-r-work)}
 .o-work .o-thing-main,.o-share .o-thing-main{flex-direction:column;align-items:stretch;gap:2px}
-.o-work .o-thing-meta,.o-share .o-thing-meta{max-width:none;color:var(--o-fg-2)}
-.o-work .o-thing-title,.o-share .o-thing-title{font-size:var(--o-fs-title);line-height:1.25}
+.o-work .o-thing-meta,.o-share .o-thing-meta{max-width:none}
+/* every row title is fs-body, every detail fs-small: two sizes on the home's rows, no more */
 .o-work .o-mark,.o-share .o-mark{align-self:flex-start;height:50px}
 .o-work .o-thing-body,.o-share .o-thing-body{padding:14px 16px 14px 0}
 .o-thing-steps{display:flex;align-items:baseline;gap:calc(var(--o-u) * 2);min-width:0;margin-top:calc(var(--o-u) * 1.5);font-size:var(--o-fs-small)}
@@ -173,9 +179,14 @@
 .o-done-note{flex:none;margin-left:calc(var(--o-u) * 2);font-size:var(--o-fs-small);color:var(--o-fg-4)}
 
 /* ---------- the stack: several things gathered into one line ---------- */
-.o-stack{position:relative;display:flex;flex-direction:column}
-.o-stack-title{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;min-height:56px;padding:9px 40px 9px 16px;
-  border-radius:var(--o-r-thing);background:var(--o-surface);box-shadow:var(--o-depth-1)}
+/* One plate for the whole stack: the title and, when open, its children sit on it; it grows with the body's
+   spring, so open and close are one motion. isolation keeps a skin's z-index:-1 "plates behind" behind the
+   container, and the title is NOT a stacking context any more: before, its z-index:1 made every ::before/
+   ::after with z-index:-1 paint over the title's own background, so the plate meant to be behind read as
+   brighter and in front (dictation 13, "feels like a bug"). */
+.o-stack{position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:var(--o-r-thing);background:var(--o-surface);box-shadow:var(--o-depth-1)}
+.o-stack-title{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;min-height:56px;padding:9px 40px 9px 16px;
+  border-radius:var(--o-r-thing);background:transparent}
 .o-stack-head{display:flex;align-items:baseline;gap:.4em;min-width:0}
 .o-stack-name{font-weight:var(--o-fw-strong);white-space:nowrap}
 .o-stack-count{font-variant-numeric:tabular-nums;color:var(--o-fg-3);white-space:nowrap}
@@ -183,11 +194,9 @@
 .o-stack-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3);transition:opacity var(--o-d-stack)}
 .o-stack.is-open:not(.is-gathering) .o-stack-hint{opacity:.45}
 .o-stack-body{position:relative;height:0;overflow:hidden}
-.o-stack-rail{position:absolute;left:3px;top:calc(var(--o-u) * 2);bottom:6px;width:2px;border-radius:1px;background:var(--o-cs,var(--o-line-2));opacity:.55;pointer-events:none}
-.o-stack-past .o-stack-rail,.o-stack-day .o-stack-rail{background:var(--o-line-2)}
 .o-stack.is-open>.o-stack-body{height:auto}
 .o-stack:not(.is-open) .o-stack-inner{visibility:hidden}
-.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2);padding:calc(var(--o-u) * 2) 0 0 14px}
+.o-stack-inner{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
 .o-stack-shape{display:flex;flex-wrap:wrap;gap:2px calc(var(--o-u) * 2);padding:2px 16px 4px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
 .o-stack-shape b{font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;margin-right:.2em}
 .o-stack-shape i{font-style:normal;color:var(--o-fg-4)}
@@ -236,9 +245,9 @@
 .o-pop-botslot{display:block;width:calc(var(--o-bot-size) * .72);height:calc(var(--o-bot-size) * .72)}
 .o-pop-talk-body{display:flex;flex-direction:column;gap:calc(var(--o-u) * 3);min-width:0;padding-top:4px}
 .o-say{font-size:var(--o-fs-title);line-height:1.32;font-weight:var(--o-fw-strong);color:var(--o-fg);min-height:1.32em;text-wrap:pretty}
-.o-menu{display:flex;flex-direction:column;gap:2px;max-width:300px;width:100%}
+.o-menu{display:flex;flex-direction:column;gap:3px;max-width:320px;width:100%}
 .o-menu:empty{display:none}
-.o-menu-part,.o-menu-head{display:flex;align-items:center;width:100%;min-height:48px;padding:0 18px;background:var(--o-surface-3);border-radius:var(--o-r-join);
+.o-menu-part,.o-menu-head{display:flex;align-items:center;width:100%;min-height:52px;padding:0 20px;font-size:calc(var(--o-fs-body) + 1px);color:var(--o-fg);background:var(--o-surface-3);border-radius:var(--o-r-join);
   font-weight:var(--o-fw-strong);transition:background-color var(--o-d-quick),opacity var(--o-d-quick)}
 .o-menu>:first-child{border-top-left-radius:var(--o-r-menu);border-top-right-radius:var(--o-r-menu)}
 .o-menu>:last-child{border-bottom-left-radius:var(--o-r-menu);border-bottom-right-radius:var(--o-r-menu)}
@@ -246,7 +255,7 @@
 .o-menu-head::before{content:"";width:6px;height:6px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
 .o-menu-part.is-chosen{background:var(--o-fg);color:var(--o-ink)}
 .o-menu-part:disabled:not(.is-chosen){opacity:.45}
-.o-menu-or{align-self:flex-start;min-height:44px;padding:0 18px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-menu-or{align-self:flex-start;min-height:44px;padding:0 20px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
 
 /* the past pop */
 .o-past-week{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:-6px}
@@ -254,7 +263,7 @@
 .o-past-range{font-size:var(--o-fs-small);color:var(--o-fg-3);white-space:nowrap}
 .o-past-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2)}
 .o-past-more{align-self:flex-start;min-height:44px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
-.o-past-card .o-stack-title{background:var(--o-surface)}
+.o-past-card .o-stack{background:var(--o-surface)}
 
 /* ---------- the stage ---------- */
 .o-lyric{position:absolute;left:var(--o-lyric-x);right:var(--o-gutter);top:calc(var(--o-h) * .1);bottom:calc(var(--o-h) * .25);overflow:hidden;
@@ -311,13 +320,15 @@
 .o-stage-past::-webkit-scrollbar{display:none}
 .o-stage-past.is-on{opacity:1;visibility:visible;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s}
 .o-stage-past-inner{margin-top:auto;display:flex;flex-direction:column;padding-top:28px}
-.o-ex-day{margin-top:calc(var(--o-u) * 5);font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3)}
-.o-ex{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);margin-top:calc(var(--o-u) * 3)}
+.o-ex-day{margin-top:calc(var(--o-u) * 9);font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3)}
+.o-ex{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2.5);margin-top:calc(var(--o-u) * 7)}
+.o-ex-day+.o-ex{margin-top:calc(var(--o-u) * 3)}
+.o-ex-rows{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);margin-top:calc(var(--o-u) * .5)}
 .o-ex-said{font-family:var(--o-font-lyric);font-size:var(--o-fs-lead);line-height:1.25;font-weight:var(--o-fw-display);color:var(--o-fg-2)}
 .o-ex-said .o-block{transition:none}
 .o-ex-line{font-size:var(--o-fs-body);color:var(--o-fg-2)}
 .o-ex-line b{font-weight:var(--o-fw-body);color:var(--o-fg-4);font-variant-numeric:tabular-nums;margin-right:.5em}
-.o-ex .o-heard-row{min-height:36px;padding:0;background:none;font-size:var(--o-fs-small)}
+.o-ex .o-heard-row{min-height:40px;padding:0 14px;background:color-mix(in srgb,var(--o-surface) 60%,transparent);font-size:var(--o-fs-small)}
 .o-stage-controls{position:absolute;right:var(--o-gutter);bottom:calc(26px + var(--o-safe-b));display:flex;gap:calc(var(--o-u) * 2.5);
   opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s linear var(--o-d-quick)}
 .o-stage[data-phase=wait] .o-stage-controls,.o-stage[data-phase=type] .o-stage-controls,.o-stage[data-phase=listen] .o-stage-controls,.o-stage[data-phase=speak] .o-stage-controls{opacity:1;visibility:visible;transform:none;transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s}
@@ -752,7 +763,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -762,6 +773,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (p === 'clip') return el.offsetHeight;
       if (p === 'st') return el.scrollTop;
       if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
+      if (p === 'rot') return parseFloat(getComputedStyle(el).rotate) || 0;
       return 0;
     },
     // set values at once (no motion); keeps channels in sync so the next motion starts from here
@@ -847,6 +859,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
       if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
+      if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
     },
     // a motion that ended: drop the channels and the inline styles they wrote
@@ -859,6 +872,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (!C.h) el.style.height = '';
       if (!C.clip) el.style.clipPath = '';
       if (!C.ps) el.style.scale = '';
+      if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
     },
     moving: el => !!(el && el._oc && Object.values(el._oc).some(c => !c.rest)),
@@ -1011,11 +1025,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       const c = this, d = c.dur('pop') * 1.25, e = c.ease('move');
       const under = [L.home].concat(from === 'pop' || to === 'pop' ? [L.pop, L.scrim] : []);
       if (c.reduced) return done(L.stage.animate([{opacity: to === 'stage' ? 0 : 1, visibility: 'visible'}, {opacity: to === 'stage' ? 1 : 0, visibility: 'visible'}], {duration: d}));
-      if (to === 'stage') {
-        under.forEach(x => x.animate([{opacity: 1, filter: 'blur(0px)', transform: 'none'}, {opacity: 0, filter: 'blur(10px)', transform: 'scale(.985)'}], {duration: d, easing: e}));
-        return done(L.stage.animate([{opacity: 0, visibility: 'visible', transform: 'translateY(14px)'}, {opacity: 1, visibility: 'visible', transform: 'none'}], {duration: d, easing: e}));
-      }
-      under.forEach(x => x.animate([{opacity: 0, filter: 'blur(10px)', transform: 'scale(.985)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: d, easing: e}));
+      // the home stays where it is; the stage (with its blurring veil) comes forward over it and leaves again
+      if (to === 'stage') return done(L.stage.animate([{opacity: 0, visibility: 'visible'}, {opacity: 1, visibility: 'visible'}], {duration: d, easing: e}));
       return done(L.stage.animate([{opacity: 1, visibility: 'visible'}, {opacity: 0, visibility: 'visible'}], {duration: d * .8, easing: e}));
     }
   };
@@ -1070,6 +1081,9 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
       if (c.reduced) { body.style.height = ''; c.clear(body); kids.forEach(k => c.to(k, {o: 1}, 'quick', {from: {o: 0}, clear: true})); return Promise.resolve({done: true}); }
       body.style.overflow = 'hidden';
       const a = c.to(body, {h: h1}, 'stack', {from: {h: h0}});
+      // container, children and chevron on the same spring: one motion, nothing snapping
+      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
+      if (chev) c.to(chev, {rot: 180}, 'stack', {from: c.moving(chev) ? null : {rot: c.val(chev, 'rot') != null ? c.val(chev, 'rot') : 0}, clear: true});
       kids.forEach((k, i) => {
         // the rail's rows are lines of one timeline: they unroll a short way instead of leaving the title
         const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
@@ -1087,6 +1101,8 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
         const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
         c.to(k, {y: dy, sx: rail ? 1 : .92, o: 0}, 'stack', {delay: c.stagger(n - 1 - i) * .6});
       });
+      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
+      if (chev) c.to(chev, {rot: 0}, 'stack', {from: c.moving(chev) ? null : {rot: 180}});
       return c.to(body, {h: 0}, 'stack', {from: {h: h0}, contact: () => c.contact(stack)});
     },
     // a thing leaves the bot and lands in its slot; contact at the first crossing
@@ -1919,7 +1935,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       grainEl.style.cssText = `background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
     }
     function resize() {
+      const w0 = I.w, h0 = I.h;
       I.w = R.offsetWidth || 390; I.h = R.offsetHeight || 780;
+      const changed = !I.sized || w0 !== I.w || h0 !== I.h, first = !I.sized; I.sized = true;
       R.style.setProperty('--o-h', I.h + 'px');
       R.style.setProperty('--o-w', I.w + 'px');
       R.style.setProperty('--o-lyric-x', Math.round(gutter() + BOT() * .8 + 14) + 'px');
@@ -1931,8 +1949,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       else paintGrain(window.devicePixelRatio || 1);
       if (I.bg && I.bg.resize) { try { I.bg.resize(I.w, I.h, dpr); } catch (e) { console.warn(e); } }
       if (!S) return;
-      if (S.scene === 'home' && !S.busy) botHome({instant: true});
-      else if (S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); }
+      // a no-op resize (an observer firing without a size change) never moves the bot; a real one (rotation,
+      // the keyboard) lets it glide to its new place instead of jumping (pass 4, bot travel probe)
+      if (changed && S.scene === 'home' && !S.busy) botHome({instant: first});
+      else if (changed && S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); }
       if (I.bg && !I.running) emit('resize', {w: I.w, h: I.h});
     }
 
@@ -2001,7 +2021,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" ${stackColors(st.items.map(e => e.t.c))}>`
         + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}"><span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span>`
         + `<span class="o-stack-count">${live.length || st.items.length}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
-        + `<div class="o-stack-body" data-body><i class="o-stack-rail" aria-hidden="true"></i><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
+        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
     }
     function railRows(E) {
       const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
@@ -2117,7 +2137,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
         stop([body, ...kidsOf(el)]);
-        [body, ...kidsOf(el)].forEach(x => FX.clear(x));
+        [body, ...kidsOf(el), el.querySelector('.o-stack-chev, .o-shape-chev')].forEach(x => x && FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
     }
@@ -3289,29 +3309,29 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 .o-sentence{font-weight:700}
 .o-date{letter-spacing:.02em}
 .o-shape-line{color:var(--o-fg-2)}
-.o-share .o-thing-title{font-weight:620}
-:not(.o-pinned)>.o-thing:not(.is-quiet),.o-stack-title{background:linear-gradient(180deg,rgba(255,252,246,.064),rgba(255,252,246,.042))}
-.o-pinned{background:linear-gradient(180deg,rgba(255,252,246,.075),rgba(255,252,246,.045))}
-/* the stack: two quiet plates under the title say "more inside" */
-.o-stack-title::before,.o-stack-title::after{content:"";position:absolute;left:10px;right:10px;bottom:-4px;height:8px;border-radius:0 0 12px 12px;background:rgba(255,252,246,.04);z-index:-1;
-  transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
-.o-stack-title::after{left:20px;right:20px;bottom:-8px;background:rgba(255,252,246,.025)}
-.o-stack[data-n="1"] .o-stack-title::before,.o-stack[data-n="1"] .o-stack-title::after,.o-stack[data-n="2"] .o-stack-title::after,.o-stack[data-n="0"] .o-stack-title::before,.o-stack[data-n="0"] .o-stack-title::after{display:none}
+/* one surface for every plate; a container is never brighter than what it holds (dictation 13) */
+:not(.o-pinned)>.o-thing:not(.is-quiet),.o-stack,.o-pinned{background:linear-gradient(180deg,rgba(255,252,246,.064),rgba(255,252,246,.042))}
+.o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){background:linear-gradient(180deg,rgba(255,252,246,.06),rgba(255,252,246,.045))}
+/* the stack: two quiet plates under it say "more inside". They hang below the container and never overlap
+   it, so no translucent layer adds up into a brighter band. */
+.o-stack:not(.o-stack-past)::before,.o-stack:not(.o-stack-past)::after{content:"";position:absolute;left:10px;right:10px;top:100%;height:4px;border-radius:0 0 10px 10px;background:rgba(255,252,246,.035);z-index:-1;
+  transition:opacity var(--o-d-stack) var(--o-e-move)}
+.o-stack::after{left:20px;right:20px;top:calc(100% + 4px);height:3px;background:rgba(255,252,246,.02)}
+.o-stack[data-n="1"]::before,.o-stack[data-n="1"]::after,.o-stack[data-n="2"]::after,.o-stack[data-n="0"]::before,.o-stack[data-n="0"]::after{display:none}
 .o-stack{margin-bottom:6px}
 &[data-dense] .o-stack{margin-bottom:3px}
-.o-stack.is-open:not(.is-gathering) .o-stack-title::before,.o-stack.is-open:not(.is-gathering) .o-stack-title::after{opacity:0;transform:translateY(-6px)}
+.o-stack.is-open::before,.o-stack.is-open::after{opacity:0}
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
-.o-stack-inner{padding-left:8px}
 .o-mark .o-mark-dot{width:15px;height:15px}
 @media (hover:hover){.o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px rgba(255,255,255,.05)}
   .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
-  .o-menu-part:hover:not(:disabled){background:#323337}}
+  .o-menu-part:hover:not(:disabled){background:#38393e}}
 .o-pop-card{border:1px solid rgba(255,252,246,.06)}
 .o-pop-kind{color:var(--o-fg-3)}
 .o-menu{filter:drop-shadow(0 10px 22px rgba(0,0,0,.35))}
 .o-menu>:first-child{border-top-left-radius:6px}
-.o-menu-part{font-size:15px}
+.o-menu-part{background:#2f3034}
 .o-heard-row{background:rgba(255,252,246,.06)}
 .o-ctl{background:rgba(255,252,246,.06)}
 .o-lyric-line.is-current{letter-spacing:-.015em}

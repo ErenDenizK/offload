@@ -346,7 +346,7 @@
   const TOKEN_BASE = {quick: 240, pop: 340, stack: 380, travel: 620};
   OLI.SPRINGS = SPRINGS; OLI.SPRING_RANGE = SPRING_RANGE;
   const springOf = (dur, bounce) => ({k: Math.pow(2 * Math.PI / dur, 2), c: 4 * Math.PI * (1 - bounce) / dur, dur});
-  const REST = {x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
+  const REST = {rot: .3, x: .5, y: .5, h: .5, clip: .5, st: .5, sx: .002, sy: .002, o: .002, ps: .002};
   const FX = {
     els: new Set(), raf: 0, last: 0,
     chans(el) { return el._oc || (el._oc = {}); },
@@ -356,6 +356,7 @@
       if (p === 'clip') return el.offsetHeight;
       if (p === 'st') return el.scrollTop;
       if (p === 'sx' || p === 'sy' || p === 'ps') return 1;
+      if (p === 'rot') return parseFloat(getComputedStyle(el).rotate) || 0;
       return 0;
     },
     // set values at once (no motion); keeps channels in sync so the next motion starts from here
@@ -441,6 +442,7 @@
       if (C.h) el.style.height = Math.max(0, C.h.x).toFixed(2) + 'px';
       if (C.clip) el.style.clipPath = `inset(0 0 ${Math.max(0, el.offsetHeight - C.clip.x).toFixed(1)}px 0 round var(--o-r-pop))`;
       if (C.ps) el.style.scale = C.ps.x.toFixed(4);
+      if (C.rot) el.style.rotate = C.rot.x.toFixed(2) + 'deg';
       if (C.st) el.scrollTop = C.st.x;
     },
     // a motion that ended: drop the channels and the inline styles they wrote
@@ -453,6 +455,7 @@
       if (!C.h) el.style.height = '';
       if (!C.clip) el.style.clipPath = '';
       if (!C.ps) el.style.scale = '';
+      if (!C.rot) el.style.rotate = '';
       if (!Object.keys(C).length) el._oc = null;
     },
     moving: el => !!(el && el._oc && Object.values(el._oc).some(c => !c.rest)),
@@ -605,11 +608,8 @@
       const c = this, d = c.dur('pop') * 1.25, e = c.ease('move');
       const under = [L.home].concat(from === 'pop' || to === 'pop' ? [L.pop, L.scrim] : []);
       if (c.reduced) return done(L.stage.animate([{opacity: to === 'stage' ? 0 : 1, visibility: 'visible'}, {opacity: to === 'stage' ? 1 : 0, visibility: 'visible'}], {duration: d}));
-      if (to === 'stage') {
-        under.forEach(x => x.animate([{opacity: 1, filter: 'blur(0px)', transform: 'none'}, {opacity: 0, filter: 'blur(10px)', transform: 'scale(.985)'}], {duration: d, easing: e}));
-        return done(L.stage.animate([{opacity: 0, visibility: 'visible', transform: 'translateY(14px)'}, {opacity: 1, visibility: 'visible', transform: 'none'}], {duration: d, easing: e}));
-      }
-      under.forEach(x => x.animate([{opacity: 0, filter: 'blur(10px)', transform: 'scale(.985)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: d, easing: e}));
+      // the home stays where it is; the stage (with its blurring veil) comes forward over it and leaves again
+      if (to === 'stage') return done(L.stage.animate([{opacity: 0, visibility: 'visible'}, {opacity: 1, visibility: 'visible'}], {duration: d, easing: e}));
       return done(L.stage.animate([{opacity: 1, visibility: 'visible'}, {opacity: 0, visibility: 'visible'}], {duration: d * .8, easing: e}));
     }
   };
@@ -664,6 +664,9 @@
       if (c.reduced) { body.style.height = ''; c.clear(body); kids.forEach(k => c.to(k, {o: 1}, 'quick', {from: {o: 0}, clear: true})); return Promise.resolve({done: true}); }
       body.style.overflow = 'hidden';
       const a = c.to(body, {h: h1}, 'stack', {from: {h: h0}});
+      // container, children and chevron on the same spring: one motion, nothing snapping
+      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
+      if (chev) c.to(chev, {rot: 180}, 'stack', {from: c.moving(chev) ? null : {rot: c.val(chev, 'rot') != null ? c.val(chev, 'rot') : 0}, clear: true});
       kids.forEach((k, i) => {
         // the rail's rows are lines of one timeline: they unroll a short way instead of leaving the title
         const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
@@ -681,6 +684,8 @@
         const r = c.rel(k), rail = stack.dataset.stack === 'shape', dy = rail ? -10 : tr.y + 6 - (r.y - (c.val(k, 'y') || 0));
         c.to(k, {y: dy, sx: rail ? 1 : .92, o: 0}, 'stack', {delay: c.stagger(n - 1 - i) * .6});
       });
+      const chev = title.querySelector('.o-stack-chev, .o-shape-chev');
+      if (chev) c.to(chev, {rot: 0}, 'stack', {from: c.moving(chev) ? null : {rot: 180}});
       return c.to(body, {h: 0}, 'stack', {from: {h: h0}, contact: () => c.contact(stack)});
     },
     // a thing leaves the bot and lands in its slot; contact at the first crossing
@@ -1513,7 +1518,9 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       grainEl.style.cssText = `background-image:url(${n.toDataURL()});background-size:${z / dpr}px ${z / dpr}px;image-rendering:pixelated`;
     }
     function resize() {
+      const w0 = I.w, h0 = I.h;
       I.w = R.offsetWidth || 390; I.h = R.offsetHeight || 780;
+      const changed = !I.sized || w0 !== I.w || h0 !== I.h, first = !I.sized; I.sized = true;
       R.style.setProperty('--o-h', I.h + 'px');
       R.style.setProperty('--o-w', I.w + 'px');
       R.style.setProperty('--o-lyric-x', Math.round(gutter() + BOT() * .8 + 14) + 'px');
@@ -1525,8 +1532,10 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       else paintGrain(window.devicePixelRatio || 1);
       if (I.bg && I.bg.resize) { try { I.bg.resize(I.w, I.h, dpr); } catch (e) { console.warn(e); } }
       if (!S) return;
-      if (S.scene === 'home' && !S.busy) botHome({instant: true});
-      else if (S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl), {instant: true}); }
+      // a no-op resize (an observer firing without a size change) never moves the bot; a real one (rotation,
+      // the keyboard) lets it glide to its new place instead of jumping (pass 4, bot travel probe)
+      if (changed && S.scene === 'home' && !S.busy) botHome({instant: first});
+      else if (changed && S.scene === 'pop') { const sl = pop.querySelector('.o-pop-botslot'); if (sl) botTo(slotPt(sl)); }
       if (I.bg && !I.running) emit('resize', {w: I.w, h: I.h});
     }
 
@@ -1595,7 +1604,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       return `<div class="o-stack o-stack-${st.kind}${open ? ' is-open' : ''}" data-k="${esc(st.key)}" data-stack="${esc(st.key)}" data-n="${Math.min(3, live.length)}" ${stackColors(st.items.map(e => e.t.c))}>`
         + `<button class="o-stack-title" data-title data-act="stack" aria-expanded="${open}"><span class="o-stack-head"><span class="o-stack-name">${esc(st.name)}</span>`
         + `<span class="o-stack-count">${live.length || st.items.length}</span></span><span class="o-stack-hint">${esc(hint)}</span><i class="o-stack-chev" aria-hidden="true"></i></button>`
-        + `<div class="o-stack-body" data-body><i class="o-stack-rail" aria-hidden="true"></i><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
+        + `<div class="o-stack-body" data-body><div class="o-stack-inner">${shape}${kidsHTML}</div></div></div>`;
     }
     function railRows(E) {
       const out = [`<div class="o-rail-row is-now"><span class="o-rail-time">${NOW}</span><span class="o-rail-text">şimdi</span></div>`];
@@ -1711,7 +1720,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         if (el._tok !== t) return;
         el.classList.remove('is-open', 'is-gathering');
         stop([body, ...kidsOf(el)]);
-        [body, ...kidsOf(el)].forEach(x => FX.clear(x));
+        [body, ...kidsOf(el), el.querySelector('.o-stack-chev, .o-shape-chev')].forEach(x => x && FX.clear(x));
         body.style.height = ''; body.style.overflow = '';
       });
     }

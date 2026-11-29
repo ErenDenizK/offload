@@ -33,29 +33,29 @@
 .o-sentence{font-weight:700}
 .o-date{letter-spacing:.02em}
 .o-shape-line{color:var(--o-fg-2)}
-.o-share .o-thing-title{font-weight:620}
-:not(.o-pinned)>.o-thing:not(.is-quiet),.o-stack-title{background:linear-gradient(180deg,rgba(255,252,246,.064),rgba(255,252,246,.042))}
-.o-pinned{background:linear-gradient(180deg,rgba(255,252,246,.075),rgba(255,252,246,.045))}
-/* the stack: two quiet plates under the title say "more inside" */
-.o-stack-title::before,.o-stack-title::after{content:"";position:absolute;left:10px;right:10px;bottom:-4px;height:8px;border-radius:0 0 12px 12px;background:rgba(255,252,246,.04);z-index:-1;
-  transition:opacity var(--o-d-stack) var(--o-e-move),transform var(--o-d-stack) var(--o-e-move)}
-.o-stack-title::after{left:20px;right:20px;bottom:-8px;background:rgba(255,252,246,.025)}
-.o-stack[data-n="1"] .o-stack-title::before,.o-stack[data-n="1"] .o-stack-title::after,.o-stack[data-n="2"] .o-stack-title::after,.o-stack[data-n="0"] .o-stack-title::before,.o-stack[data-n="0"] .o-stack-title::after{display:none}
+/* one surface for every plate; a container is never brighter than what it holds (dictation 13) */
+:not(.o-pinned)>.o-thing:not(.is-quiet),.o-stack,.o-pinned{background:linear-gradient(180deg,rgba(255,252,246,.064),rgba(255,252,246,.042))}
+.o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){background:linear-gradient(180deg,rgba(255,252,246,.06),rgba(255,252,246,.045))}
+/* the stack: two quiet plates under it say "more inside". They hang below the container and never overlap
+   it, so no translucent layer adds up into a brighter band. */
+.o-stack:not(.o-stack-past)::before,.o-stack:not(.o-stack-past)::after{content:"";position:absolute;left:10px;right:10px;top:100%;height:4px;border-radius:0 0 10px 10px;background:rgba(255,252,246,.035);z-index:-1;
+  transition:opacity var(--o-d-stack) var(--o-e-move)}
+.o-stack::after{left:20px;right:20px;top:calc(100% + 4px);height:3px;background:rgba(255,252,246,.02)}
+.o-stack[data-n="1"]::before,.o-stack[data-n="1"]::after,.o-stack[data-n="2"]::after,.o-stack[data-n="0"]::before,.o-stack[data-n="0"]::after{display:none}
 .o-stack{margin-bottom:6px}
 &[data-dense] .o-stack{margin-bottom:3px}
-.o-stack.is-open:not(.is-gathering) .o-stack-title::before,.o-stack.is-open:not(.is-gathering) .o-stack-title::after{opacity:0;transform:translateY(-6px)}
+.o-stack.is-open::before,.o-stack.is-open::after{opacity:0}
 .o-stack-name{font-weight:620}
 .o-stack-count{color:var(--o-fg-2)}
-.o-stack-inner{padding-left:8px}
 .o-mark .o-mark-dot{width:15px;height:15px}
 @media (hover:hover){.o-mark:hover .o-mark-dot{box-shadow:inset 0 0 0 1.75px var(--o-c),0 0 0 6px rgba(255,255,255,.05)}
   .o-thing-body:hover .o-thing-title,.o-stack-title:hover .o-stack-name{color:#fff}
-  .o-menu-part:hover:not(:disabled){background:#323337}}
+  .o-menu-part:hover:not(:disabled){background:#38393e}}
 .o-pop-card{border:1px solid rgba(255,252,246,.06)}
 .o-pop-kind{color:var(--o-fg-3)}
 .o-menu{filter:drop-shadow(0 10px 22px rgba(0,0,0,.35))}
 .o-menu>:first-child{border-top-left-radius:6px}
-.o-menu-part{font-size:15px}
+.o-menu-part{background:#2f3034}
 .o-heard-row{background:rgba(255,252,246,.06)}
 .o-ctl{background:rgba(255,252,246,.06)}
 .o-lyric-line.is-current{letter-spacing:-.015em}
