@@ -1009,3 +1009,11 @@ Verbatim: "ayrıca port işleminde her şey kusursuz ilerlemeli bence her türl�
 |---|---|---|---|
 | T44-01 | The port must use every kind of information (feeling, vibe, experience, logs); find all the headings, including ones he would not think of; do everything the port needs | In progress | docs/port_dossier.md + design_spec + native_parity (parity agent) |
 | T44-02 | He is a little unsure about the git use; the lead may message directly with his permission, or do as said; make sure there is no problem | Answered | chat: files travel by git with ownership rules (below); instructions by message; work_system "Two sessions, one branch" |
+
+## D45 — dictated message 45 (2026-11-29)
+Verbatim: "Cloud anahtarı hiçbir yerde durmayacak tabii ki de public repo'dayız. Onu manuel bir şekilde hallederiz. İleride daha iyi bir çözüm buluruz. Yani tek söyleyeceğim şey bu. Sen çalışmaya devam et. Keep awake dedim bilgisayarıma. Öyle keep awake deyip hani kullandığım bir programla ekran parlaklığını kapatıp gideceğim. Arada yoklarım. İyi çalışmalar. Umarım problemle karşılaşmazsın. Otomatik modunda bıraktım. Çünkü daha önce accept edit modunda sürekli bana soru sormaya başlamıştı. Ben de otonun daha stabil olduğuna inandım ve o yüzden otodan devam ediyorum. Herhalde bir sıkıntı olmaz. İyi çalışmalar."
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| D45-01 | The Claude ("Cloud") key stays nowhere in the repo; the repo is public; handled manually for now; a better solution later | Decided | DL §50; key entered by him in the app's Settings (Keychain); never in files, logs, or messages |
+| D45-02 | Keep working; the Mac is kept awake, screen dimmed; he will check in now and then | Noted | lead continues; Mac session in Auto mode |

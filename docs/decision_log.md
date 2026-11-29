@@ -809,3 +809,6 @@ The skeleton is carried into SwiftUI by a system, not by eye: one token source (
 Eren trusts Haiku 5.5: the assistant path also runs on it by default; the model per path stays in one config so others can be compared on real cases. Voice replies are not wanted (direction D of §47 is dropped, not deferred). Cost is not a constraint (he has unused monthly API credit). Fine-tuning: not checked whether it is available; revisit only after measuring prompts on his real utterances.
 
 Correction (message 43): by "fine-tune" Eren meant tuning the system prompt and personality, not model training. Optional, not firm: a background measure of how the model handled inputs. Lead's plan: an on-device trace log with no extra model calls (transcript hash, route, ops, validator rejections, date questions, undo within a short window as a wrong-intent signal, latency, tokens) and a replayable eval set; kit stage 2.
+
+## §50 — The API key (2026-11-29)
+The Claude API key is never stored in the repository (which is public), in logs, in build settings or in messages between sessions. For now Eren enters it by hand in the app's Settings; it lives in the device Keychain. A better arrangement (e.g. a small proxy) is a later decision. Anything that needs a real call stays "unverified" until he does that on his device.
