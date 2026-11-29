@@ -154,6 +154,9 @@ struct MotionRun: View {
             if id == "row.settle" {
                 withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { stateID = "row.done" }
             } else {
+                // The recording's start conditions (ios/reports/parity_step6.md): x velocity +140 pt/s means the
+                // position moves −140 / pitch cards/s; the 6 ms start delay is the browser's frame phase.
+                StripView.nextVelocity = -140
                 stripPos = 1
             }
             try? await Task.sleep(for: .seconds(1.4))
