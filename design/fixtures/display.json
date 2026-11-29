@@ -1,0 +1,237 @@
+{
+ "light": {
+  "bisiklet": {
+   "colour": "sand",
+   "kind": "small",
+   "since": "üç haftadır"
+  },
+  "burs": {
+   "colour": "butter",
+   "dueWord": "Pazar",
+   "kind": "small",
+   "line": "Pazar geçti. Hâlâ lazımsa yeni bir tarih koyalım.",
+   "when": "Teslimi geçen pazardı. Geçti.",
+   "why": "Hâlâ gerekiyor mu bilmiyorum, sana sormak istedim."
+  },
+  "dis": {
+   "colour": "sand",
+   "kind": "small"
+  },
+  "donem": {
+   "colour": "lilac",
+   "kind": "spread",
+   "pinned": true,
+   "steps": [
+    {
+     "done": false,
+     "title": "Literatür özeti"
+    },
+    {
+     "done": false,
+     "title": "Veri temizliği"
+    },
+    {
+     "done": false,
+     "title": "Sunum taslağı"
+    }
+   ],
+   "why": "Bugün akşama kadar boşsun."
+  },
+  "dus": {
+   "colour": "rose",
+   "kind": "small",
+   "why": "Dün akşam “yarın duş alayım” dedin."
+  },
+  "fizik": {
+   "colour": "lilac",
+   "kind": "work",
+   "line": "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+   "steps": [
+    {
+     "done": true,
+     "title": "Verileri gir"
+    },
+    {
+     "done": true,
+     "title": "Grafikleri çiz"
+    },
+    {
+     "done": false,
+     "title": "Sonuç bölümünü yaz"
+    }
+   ],
+   "when": "Bu gece, saat 23:59. 19:00'da Coffs'tasın, orada biter.",
+   "why": "Teslimi bugün."
+  },
+  "haftalik": {
+   "colour": "sand",
+   "kind": "small",
+   "why": "Her pazar yapıyorsun."
+  },
+  "kira": {
+   "colour": "butter",
+   "kind": "small"
+  },
+  "masa": {
+   "colour": "rose",
+   "kind": "small",
+   "why": "Dün akşam “masayı toplarım” dedin."
+  },
+  "pasaport": {
+   "colour": "butter",
+   "kind": "small",
+   "pick": true,
+   "since": "iki haftadır"
+  },
+  "staj": {
+   "colour": "sky",
+   "kind": "small",
+   "line": "Kısa bir mail. Bugün olur gibi.",
+   "pick": true,
+   "since": "Perşembe'den beri",
+   "why": "Perşembeden beri bekliyor. Bugün araya sığar diye öne aldım."
+  },
+  "sticker": {
+   "colour": "sand",
+   "kind": "small",
+   "why": "Yarın kırtasiyenin önünden geçeceksin."
+  }
+ },
+ "note": "What the prototype shows that OffloadCore does not hold, per thing id (light / packed): the bot's words (why, when, line), \"since\", the day pick of an undated thing, a deadline written as a word, the pinned flag, per-step done flags, the legacy colour. Gallery data, not localised.",
+ "packed": {
+  "bisiklet": {
+   "colour": "sand",
+   "kind": "small",
+   "since": "üç haftadır"
+  },
+  "burs": {
+   "colour": "butter",
+   "dueWord": "Pazar",
+   "kind": "small",
+   "line": "Pazar geçti. Hâlâ lazımsa yeni bir tarih koyalım.",
+   "when": "Teslimi geçen pazardı. Geçti.",
+   "why": "Hâlâ gerekiyor mu bilmiyorum, sana sormak istedim."
+  },
+  "calc": {
+   "colour": "lilac",
+   "kind": "small",
+   "why": "Teslimine üç günden az kaldı, sessizce bugünde tutuyorum."
+  },
+  "camasir": {
+   "colour": "rose",
+   "kind": "small",
+   "why": "Sepet doldu, perşembe söylemiştin."
+  },
+  "dis": {
+   "colour": "sand",
+   "kind": "small"
+  },
+  "donem": {
+   "colour": "lilac",
+   "kind": "spread",
+   "pinned": true,
+   "steps": [
+    {
+     "done": false,
+     "title": "Literatür özeti"
+    },
+    {
+     "done": false,
+     "title": "Veri temizliği"
+    },
+    {
+     "done": false,
+     "title": "Sunum taslağı"
+    }
+   ],
+   "why": "Bugün akşama kadar boşsun."
+  },
+  "dus": {
+   "colour": "rose",
+   "kind": "small",
+   "why": "Dün akşam “yarın duş alayım” dedin."
+  },
+  "ekran": {
+   "colour": "sand",
+   "kind": "small",
+   "why": "Sticker ile aynı yerde satılıyor."
+  },
+  "fizik": {
+   "colour": "lilac",
+   "kind": "work",
+   "line": "Sonuç bölümü kaldı. Coffs'ta bir saat yeter gibi.",
+   "steps": [
+    {
+     "done": true,
+     "title": "Verileri gir"
+    },
+    {
+     "done": true,
+     "title": "Grafikleri çiz"
+    },
+    {
+     "done": false,
+     "title": "Sonuç bölümünü yaz"
+    }
+   ],
+   "when": "Bu gece, saat 23:59. 19:00'da Coffs'tasın, orada biter.",
+   "why": "Teslimi bugün."
+  },
+  "haftalik": {
+   "colour": "sand",
+   "kind": "small",
+   "why": "Her pazar yapıyorsun."
+  },
+  "kayit": {
+   "colour": "lilac",
+   "kind": "small",
+   "why": "Kayıt salı açılıyor."
+  },
+  "kira": {
+   "colour": "butter",
+   "kind": "small"
+  },
+  "kitap": {
+   "colour": "lilac",
+   "kind": "small",
+   "why": "Pazartesi son gün, yarın uğrarsın."
+  },
+  "kulup": {
+   "colour": "lilac",
+   "kind": "small",
+   "why": "Pazartesi dersler arasında boşluk var."
+  },
+  "masa": {
+   "colour": "rose",
+   "kind": "small",
+   "why": "Dün akşam “masayı toplarım” dedin."
+  },
+  "pasaport": {
+   "colour": "butter",
+   "kind": "small",
+   "since": "iki haftadır"
+  },
+  "quiz": {
+   "colour": "lilac",
+   "kind": "small"
+  },
+  "staj": {
+   "colour": "sky",
+   "kind": "small",
+   "line": "Kısa bir mail. Bugün olur gibi.",
+   "pick": true,
+   "since": "Perşembe'den beri",
+   "why": "Perşembeden beri bekliyor. Bugün araya sığar diye öne aldım."
+  },
+  "sticker": {
+   "colour": "sand",
+   "kind": "small",
+   "why": "Kırtasiyenin önünden geçeceksin."
+  },
+  "yedek": {
+   "colour": "sky",
+   "kind": "small",
+   "why": "Projenin veri adımından önce iyi olur."
+  }
+ }
+}

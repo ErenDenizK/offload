@@ -52,7 +52,7 @@ const PARTS = {
   'strip.bar': '.o-dl-bar', 'strip.day': '.o-dl-day', 'strip.dayDot': '.o-dl-day.has>i', 'strip.window': '.o-dl-win',
   'row': '.o-today>.o-thing.o-small:not(.is-quiet)', 'row.quiet': '.o-thing.is-quiet', 'row.title': '.o-today>.o-thing.o-small .o-thing-title', 'row.meta': '.o-today>.o-thing.o-small .o-thing-meta',
   'row.area': '.o-thing .o-area', 'row.mark': '.o-today>.o-thing.o-small .o-mark', 'row.markSvg': '.o-today>.o-thing.o-small .kil-mk', 'row.body': '.o-today>.o-thing.o-small .o-thing-body',
-  'leaf': '.o-thing .o-leaf', 'leaf.band': '.o-thing .o-leaf>b', 'leaf.day': '.o-thing .o-leaf>span', 'leaf.small': '.o-due.is-small .o-leaf', 'leaf.smallBand': '.o-due.is-small .o-leaf>b', 'leaf.smallDay': '.o-due.is-small .o-leaf>span', 'due.hour': '.o-thing .o-due-hr',
+  'leaf': '.o-thing .o-leaf', 'leaf.band': '.o-thing .o-leaf>b', 'leaf.day': '.o-thing .o-leaf>span', 'leaf.small': '.o-due.is-small .o-leaf', 'leaf.smallBand': '.o-due.is-small .o-leaf>b', 'leaf.smallDay': '.o-due.is-small .o-leaf>span', 'strip.hour': '.o-dl-top .o-due-hr', 'strip.hourArea': '.o-dl-top .o-due-hr .o-area', 'dayline.free': '.o-day .o-day-fr', 'say.float': '.o-say.is-float', 'due.hour': '.o-thing .o-due-hr',
   'work': '.o-pinned.o-work', 'work.back': '.o-work-back', 'work.title': '.o-work-title', 'work.days': '.o-work-days', 'work.day': '.o-wd', 'work.dayToday': '.o-wd.is-today', 'work.dayDone': '.o-wd.is-done',
   'share': '.o-pinned.o-work .o-share', 'share.title': '.o-pinned.o-work .o-share .o-thing-title',
   'group': '.o-today>.o-stack', 'group.title': '.o-today>.o-stack .o-stack-title', 'group.sign': '.o-today>.o-stack .o-stack-sign', 'group.name': '.o-today>.o-stack .o-stack-name', 'group.count': '.o-today>.o-stack .o-stack-count',
@@ -62,11 +62,24 @@ const PARTS = {
 };
 const OPEN_PARTS = {
   'group.open': '.o-stack.is-open', 'piece.square': '.o-stack.is-open .o-thing.is-sq', 'piece.half': '.o-stack.is-open .o-thing.is-half', 'piece.full': '.o-stack.is-open .o-thing.is-full', 'group.inner': '.o-stack.is-open .o-stack-inner',
-  'work.open': '.o-work.is-open', 'work.backOpen': '.o-work.is-open .o-work-back', 'work.dayOpen': '.o-work.is-open .o-wd', 'work.labels': '.o-work.is-open .o-work-labels>u', 'share.attached': '.o-work.is-open>.o-thing'
+  'work.open': '.o-work.is-open', 'work.backOpen': '.o-work.is-open .o-work-back', 'work.dayOpen': '.o-work.is-open .o-wd', 'work.labels': '.o-work.is-open .o-work-labels>u', 'work.labelStrong': '.o-work.is-open .o-work-labels>u b', 'share.attached': '.o-work.is-open>.o-thing'
 };
 const POP_PARTS = {
   'pop.scroll': '.o-pop-scroll', 'pop.card': '.o-pop-card', 'pop.head': '.o-pop-head', 'pop.talk': '.o-pop-talk', 'pop.botslot': '.o-pop-botslot', 'pop.say': '.o-pop .o-say', 'pop.sayAsk': '.o-pop .o-say-ask',
   'menu': '.o-pop .o-menu', 'menu.part': '.o-pop .o-menu-part', 'menu.partFirst': '.o-pop .o-menu-part:first-child', 'menu.or': '.o-pop .o-menu-or', 'scrim.open': '.o-scrim'
+};
+// text parts that exist only in one manifest state (measured in that state, reached by capture.js's steps)
+const STATE_PARTS = {
+  'home.full': {'group.shapeTime': '.o-stack-shape b'},
+  'row.done': {'row.doneTitle': '.o-done .o-done-title'},
+  'overview': {'overview.dayName': '.o-due-dayname', 'overview.rowTitle': '.o-due-rowt'},
+  'pop.steps': {'pop.stepTitle': '.o-step:not(.is-done) .o-step-title', 'pop.stepDoneTitle': '.o-step.is-done .o-step-title'},
+  'menu.notToday': {'menu.head': '.o-menu-head'},
+  'pop.share': {'pop.bandLabel': '.o-pop-bandl'},
+  'stage.listening': {'stage.listenHint': '.o-listen-hint'},
+  'stage.speaking': {'stage.lyricLine': '.o-lyric-line:not(.is-current)', 'stage.lyricCurrent': '.o-lyric-line.is-current'},
+  'stage.waiting': {'stage.waitSay': '.o-wait-say', 'stage.waitHint': '.o-wait-hint', 'stage.exDay': '.o-ex-day', 'stage.exSaid': '.o-ex-said', 'stage.exLineStrong': '.o-ex-line b', 'stage.exRow': '.o-ex .o-heard-row', 'stage.hint': '.o-stage-hint'},
+  'stage.heard': {'stage.heardRow': '.o-heard>.o-heard-row', 'stage.heardWhere': '.o-heard .o-heard-where', 'stage.heardTitle': '.o-heard .o-heard-title', 'stage.say': '.o-stage .o-stage-say'}
 };
 const PROPS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'color', 'backgroundColor', 'backgroundImage', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius',
   'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'marginTop', 'marginBottom', 'gap', 'rowGap', 'columnGap', 'opacity', 'backdropFilter', 'filter', 'zIndex', 'textTransform', 'minHeight', 'maskImage'];
@@ -78,6 +91,8 @@ async function measure(page, parts) {
       const e = [...root.querySelectorAll(sel)].find(x => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0; }) || root.querySelector(sel);
       if (!e) { out[name] = null; continue; }
       const cs = getComputedStyle(e), b = e.getBoundingClientRect(), o = {sel, rect: [b.x - R.x, b.y - R.y, b.width, b.height].map(v => Math.round(v * 100) / 100)};
+      // the element itself (tag, classes) and its ancestors' classes up to the root, so a CSS rule can be matched to it
+      o.el = {tag: e.tagName.toLowerCase(), cls: [...e.classList].sort(), anc: [...new Set((() => { const a = []; for (let p = e.parentElement; p && p !== root.parentElement; p = p.parentElement) a.push(...p.classList); return a; })())].sort()};
       PROPS.forEach(p => { o[p] = cs[p]; });
       out[name] = o;
     }
@@ -229,6 +244,13 @@ function copyStrings() {
   Object.assign(gaps, await LAYOUT.measure(page, 'pop'));
   await page.keyboard.press('Escape'); await sleep(900);
   const sounds = await renderSounds(page);
+  // text roles that exist only in a state (a closed row, the overview, a pop's steps, the sub-menu, the stage):
+  // the states and their steps are capture.js's own, on its fake clock
+  const C = require('./capture'), states = {};
+  for (const [id, parts] of Object.entries(STATE_PARTS)) {
+    const f = await C.fresh(browser, C.STATES[id].load); await C.STATES[id].steps(f.A); await f.A.run(200);
+    Object.assign(states, await measure(f.page, parts)); await f.ctx.close();
+  }
   // every visual layer, on a page with a fixed clock (the bot at rest is then the same on every run)
   const sp = await openPage(browser, {dpr: 1, clock: true});
   await sp.page.clock.runFor(1500);
@@ -318,7 +340,7 @@ function copyStrings() {
   const pick = (o, keys) => o ? Object.fromEntries(keys.map(k => [k, o[k]])) : null;
   const typeRole = (name, o) => o && {px: parseFloat(o.fontSize), weight: +o.fontWeight, lineHeightPx: o.lineHeight === 'normal' ? null : parseFloat(o.lineHeight), trackingPx: o.letterSpacing === 'normal' ? 0 : parseFloat(o.letterSpacing), trackingEm: o.letterSpacing === 'normal' ? 0 : +(parseFloat(o.letterSpacing) / parseFloat(o.fontSize)).toFixed(4), color: o.color, transform: o.textTransform, from: name};
   const comp = o => { const r = {}; for (const [k, v] of Object.entries(o)) { if (!v) { r[k] = null; continue; }
-    r[k] = {sel: v.sel, rect: v.rect, radius: [v.borderTopLeftRadius, v.borderTopRightRadius, v.borderBottomRightRadius, v.borderBottomLeftRadius].map(parseFloat), padding: [v.paddingTop, v.paddingRight, v.paddingBottom, v.paddingLeft].map(parseFloat),
+    r[k] = {sel: v.sel, el: v.el, rect: v.rect, radius: [v.borderTopLeftRadius, v.borderTopRightRadius, v.borderBottomRightRadius, v.borderBottomLeftRadius].map(parseFloat), padding: [v.paddingTop, v.paddingRight, v.paddingBottom, v.paddingLeft].map(parseFloat),
       background: v.backgroundColor, backgroundImage: v.backgroundImage === 'none' ? null : v.backgroundImage, shadow: shadowLayers(v.boxShadow), font: typeRole(k, v), opacity: +v.opacity, backdrop: v.backdropFilter === 'none' ? null : v.backdropFilter, filter: v.filter === 'none' ? null : v.filter, gap: v.gap === 'normal' ? null : v.gap, z: v.zIndex}; } return r; };
 
   const tokens = {
@@ -331,7 +353,7 @@ function copyStrings() {
       derived: Object.fromEntries(Object.entries(derivedStr).map(([k, s]) => [k, {css: s, srgb8: resolved[s]}])), areaSlot: AREA_SLOT, areaName: Object.fromEntries(Object.entries(runtime.AREAS).map(([k, v]) => [k, v.n])), src: 'theme+runtime'},
     type: {src: 'theme+runtime', family: {css: T['font-ui'], role: 'one rounded sans for UI, display and lyric', native: 'Font.system(size:weight:design: .rounded) (SF Pro Rounded)', renderedHere: fonts.rendered, metricsHere: fonts.weights},
       sizes: Object.fromEntries(Object.entries(sizeMap).map(([k, t]) => [k, parseFloat(T[t])])), weights: {body: +T['fw-body'], strong: +T['fw-strong'], display: +T['fw-display']}, trackDisplayEm: parseFloat(T['track-display']), rootTrackingEm: -0.003,
-      roles: Object.fromEntries(Object.entries(Object.assign({}, light, popped, opened)).filter(([, v]) => v && v.fontSize).map(([k, v]) => [k, typeRole(k, v)]))},
+      roles: Object.fromEntries(Object.entries(Object.assign({}, states, light, popped, opened)).filter(([, v]) => v && v.fontSize).map(([k, v]) => [k, typeRole(k, v)]))},
     space: {src: 'theme', u: parseFloat(T.u), gutter: parseFloat(T.gutter), scale: [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28], popScale: [4, 8, 12, 16], note: 'multiples of u = 4; the pop uses 4 · 8 · 12 · 16 (SPEC "Pops: design A")'},
     radius: {src: 'theme+runtime', thing: 18, work: 20, pop: 26, menu: 22, join: 5, stripCard: 16, stripBox: 26, stripBar: 10, piece: 12, attachedShareTop: 8, done: 16, leaf: 9, leafSmall: 7, workDay: 3, workDayOpen: 4, control: 22, note: 'shapes that change form morph their corners on their own spring (SPEC pass 9); rt/rb channels'},
     shadow: {src: 'theme', lift: shadowLayers(THEME.css.match(/box-shadow:(inset 0 1px 0 rgba\(255,240,228,\.065\)[^;}]*)/)[1]), popDepth: shadowLayers(T['depth-2']), menuDepth: shadowLayers(T['depth-3']), well: shadowLayers('inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06)'),
@@ -340,7 +362,7 @@ function copyStrings() {
     opacity: {src: 'theme', scrim: {color: T.scrim}, stageVeil: {color: T['stage-veil']}, homeFadeMask: 'linear-gradient(to bottom, #000 calc(100% - 150px), rgba(0,0,0,.4) calc(100% - 74px), transparent calc(100% - 14px))', groupOpenHint: 0.45, menuDisabled: 0.45},
     z: {src: 'source', background: 0, home: 1, ghosts: 16, scrim: 20, pop: 21, botBehindPop: 20, stage: 30, floatSay: 39, bot: 40},
     hit: {src: 'source', min: 44, mark: [44, 44], row: 48, menuPart: 48, menuHead: 40, control: 44, stripCard: [152, 100], dayLine: 44},
-    components: {home: comp(light), homeFull: comp(packed), opened: comp(opened), pop: comp(popped)},
+    components: {home: comp(light), homeFull: comp(packed), opened: comp(opened), pop: comp(popped), states: comp(states)},
     layout: {src: 'runtime', note: 'named gaps between two things, measured on the rendered page (design/layout.js): measured = box distance, set = what the CSS sets (use it where present); the phone frame and the header share',
       frame: [APP.width, APP.height], headerTopShare, gaps},
     marks, leaf: {src: 'theme+source+runtime', size: [36, 40], radius: 9, band: 12, bandFont: [8.5, 800, 0.08], dayFont: [17, 750],

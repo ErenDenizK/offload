@@ -9,6 +9,8 @@
 3. The OKLab colour mix in generate.py reproduces the browser's own resolution of every derived state colour (±1/255).
 4. Tokens.swift type-checks and its RGBA.mix reproduces the same table, compiled with Swift 6 against a minimal
    stand-in for the few SwiftUI types it names (SwiftUI does not exist on Linux; Xcode compiles the real thing).
+5. The Gallery fixtures (design/fixtures.js) and the Referans state driver (design/build_driver.js) are current;
+   the layout tokens (frame, named gaps, small leaf type) are present.
 """
 import json
 import pathlib
@@ -60,6 +62,24 @@ for k, v in t['color']['derived'].items():
     worst = max(worst, max(abs(x - y) for x, y in zip(got, v['srgb8'][:3])))
     n += 1
 check(n > 30 and worst <= 1, 'OKLab mix matches the browser for %d single-step derived colours (worst %d/255)' % (n, worst))
+
+# 5. The Gallery fixtures and the Referans state driver are current with the prototype and capture.js (Node, no browser)
+node = shutil.which('node')
+if node:
+    import os
+    env = dict(os.environ)
+    try:
+        env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        pass
+    for script, what in (('fixtures.js', 'design/fixtures/*.json are current (node design/fixtures.js)'), ('build_driver.js', 'design/reference/state_driver.js is current (node design/build_driver.js)')):
+        r = subprocess.run([node, str(ROOT / 'design' / script), '--check'], capture_output=True, text=True, env=env)
+        check(r.returncode == 0, what + ('' if r.returncode == 0 else ': ' + (r.stdout + r.stderr).strip()[-400:]))
+else:
+    print('skip  fixtures / driver: node not found')
+lay = t.get('layout', {})
+check(lay.get('frame') == [390, 780] and all(v and v['measured'] is not None for v in lay.get('gaps', {}).values()) and t['leaf']['small'].get('bandFont') == 7.5 and t['leaf']['small'].get('dayFont') == 14,
+      'layout tokens: frame 390 × 780, every named gap measured, small leaf type 7.5 / 14 pt')
 
 swiftc = shutil.which('swiftc') or '/opt/swift/usr/bin/swiftc'
 if pathlib.Path(swiftc).exists():

@@ -228,3 +228,114 @@ if SPEC:
         new = SPEC[:SPEC.index(a) + len(a)] + '\n' + '\n'.join(vt[1:]) + '\n' + SPEC[SPEC.index(b):]
         if new != SPEC:
             SPEC_P.write_text(new, encoding='utf-8')
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 7. Type, per component: every font-size / font-weight / line-height / letter-spacing (and `font` shorthand) the CSS
+#    declares, and whether Tokens.Text carries it: the declaring element is a measured text role (its computed size,
+#    weight, line height and tracking are one TextRole), or the role of the same component holds the same value.
+#    Plus the layout: the phone frame and every named gap (design/layout.js) emitted in Tokens.Layout / Tokens.Gap.
+TYPE_PROPS = {'font-size', 'font-weight', 'line-height', 'letter-spacing', 'font'}
+FS = {k: float(v[:-2]) for k, v in T['cssTokens']['values'].items() if re.fullmatch(r'[\d.]+px', v or '')}
+roles = T['type']['roles']
+role_sel, role_el = {}, {}
+for comp in T['components'].values():
+    for k, v in comp.items():
+        if v and k in roles and roles[k]:
+            role_sel.setdefault(k, v['sel'])
+            if v.get('el'):
+                role_el.setdefault(k, v['el'])
+emitted_roles = {k for k in roles if roles[k] and re.search(r'static let %s = TextRole\(' % re.escape(re.sub(r'\.(\w)', lambda m: m.group(1).upper(), k)), SWIFT)}
+def px_of(prop, val):
+    v = val.strip().replace('!important', '').strip()
+    m = re.fullmatch(r'var\(--o-([a-z0-9-]+)\)', v)
+    if m:
+        return FS.get(m.group(1))
+    m = re.fullmatch(r'(-?[\d.]+)(px)?', v)
+    if m and (m.group(2) or prop == 'font-weight'):
+        return float(m.group(1))
+    return None
+ROLE_KEY = {'font-size': 'px', 'font-weight': 'weight', 'line-height': 'lineHeightPx', 'letter-spacing': 'trackingPx'}
+def role_matches(sel):
+    """The measured roles whose element the rule selects: its last compound's classes and tag are the element's own,
+    and every class it names before that is on an ancestor (or the element)."""
+    cs = compounds(sel)
+    if not cs:
+        return []
+    sub, ctx = cs[-1], {c for x in cs[:-1] for c in x['cls']}
+    out = []
+    for k, el in role_el.items():
+        if k not in emitted_roles:
+            continue
+        own, anc = set(el['cls']), set(el['anc']) | {'oli'}
+        if (sub['cls'] or sub['tag']) and set(sub['cls']) <= own and (not sub['tag'] or sub['tag'] == el['tag']) and ctx <= anc | own:
+            out.append(k)
+    return out
+TYPE_JUSTIFY = JUSTIFY + [
+    (r'\.sh-|\.sh\b', 'the prototype shell (tool strip), not the app'),
+    (r':where\(button\)|^\.oli \||\.oli\{', 'browser reset: inherit the root font'),
+]
+tdecls = []
+for src, css in (('core', core_css), ('kil', kil_css)):
+    css = re.sub(r'\$\{[^}]*\}', 'X', re.sub(r'/\*[\s\S]*?\*/', '', css))
+    css = re.sub(r'@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', css)
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        for d in body.split(';'):
+            if ':' not in d:
+                continue
+            prop, val = d.split(':', 1)
+            if prop.strip() in TYPE_PROPS:
+                for one in sel.split(','):
+                    if one.strip():
+                        tdecls.append((one.strip(), prop.strip(), val.strip()))
+role_sec = {}
+for k, s_ in role_sel.items():
+    cls = [c for x in reversed(compounds(s_.split(',')[0])) for c in x['cls'] if c.startswith(('o-', 'kil-'))]
+    role_sec[k] = next((n for r, n in SECTION if cls and re.search(r, cls[0])), '§ root / other')
+tper, tgaps = {}, []
+for sel, prop, val in tdecls:
+    cls = [c for x in reversed(compounds(sel)) for c in x['cls'] if c.startswith(('o-', 'kil-'))]
+    sec = next((n for r, n in SECTION if cls and re.search(r, cls[0])), '§ root / other')
+    row_ = tper.setdefault(sec, [0, 0, 0])
+    row_[0] += 1
+    if role_matches(sel):
+        row_[1] += 1
+        continue
+    v = px_of(prop, val) if prop in ROLE_KEY else None
+    if v is not None and any(role_sec.get(k) == sec and roles[k].get(ROLE_KEY[prop]) == v for k in emitted_roles):
+        row_[1] += 1
+        continue
+    j = next((why for r, why in TYPE_JUSTIFY if re.search(r, sel + ' | ' + prop + ':' + val)), None)
+    if j:
+        row_[2] += 1
+        continue
+    tgaps.append('%s | %s { %s: %s }' % (sec, sel, prop, val[:60]))
+tt = ['| Component | Type declarations found (size, weight, line height, tracking) | Emitted (Tokens.Text) | Justified, not emitted | Gaps |', '|---|---|---|---|---|']
+for sec in sorted(tper):
+    a, b, c = tper[sec]
+    tt.append('| %s | %d | %d | %d | %d |' % (sec, a, b, c, a - b - c))
+tot = [sum(v[i] for v in tper.values()) for i in range(3)]
+tt.append('| **all** | %d | %d | %d | %d |' % (tot[0], tot[1], tot[2], tot[0] - tot[1] - tot[2]))
+lay = T.get('layout', {})
+gap_found = sorted(k for k, v in lay.get('gaps', {}).items() if v)
+def gap_emitted(k):
+    c, n = k.split('.', 1)
+    m = re.search(r'enum %s \{([\s\S]*?)\n        \}' % (c[0].upper() + c[1:]), SWIFT[SWIFT.find('enum Gap {'):])
+    return bool(m and re.search(r'static let %s: CGFloat' % re.escape(n), m.group(1)))
+gap_cov = [k for k in gap_found if gap_emitted(k)]
+frame_ok = bool(lay.get('frame')) and 'static let frame = CGSize(width: %d, height: %d)' % tuple(lay['frame']) in SWIFT
+tt += ['', '| Layout | Found | Emitted | |', '|---|---|---|---|',
+       '| Phone frame (Tokens.Layout.frame) | 1 | %d | %s |' % (int(frame_ok), 'x'.join(str(x) for x in lay.get('frame', []))),
+       '| Named gaps (Tokens.Gap.<component>) | %d | %d | measured on the rendered page, CSS value where set (design/layout.js) |' % (len(gap_found), len(gap_cov)),
+       '| Small leaf type (Tokens.Leaf.smallBandText / smallDayText) | 2 | %d | 7.5 / 14 pt |' % sum(('static let %s = Text.' % k) in SWIFT for k in ('smallBandText', 'smallDayText'))]
+print('\n' + '\n'.join(tt))
+if '--list' in sys.argv or '--gaps' in sys.argv:
+    print('\n## type gaps (%d)\n' % len(tgaps) + '\n'.join('- ' + g for g in tgaps))
+    print('\n## layout gaps not emitted: ' + (', '.join(sorted(set(gap_found) - set(gap_cov))) or 'none'))
+NP = ROOT / 'docs/native_parity.md'
+if NP.exists():
+    s = NP.read_text(encoding='utf-8')
+    a, b = '<!-- type:start -->', '<!-- type:end -->'
+    if a in s and b in s:
+        new = s[:s.index(a) + len(a)] + '\n' + '\n'.join(tt) + '\n' + s[s.index(b):]
+        if new != s:
+            NP.write_text(new, encoding='utf-8')

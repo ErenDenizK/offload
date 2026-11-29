@@ -1,0 +1,189 @@
+{
+ "appliedUtterances": [],
+ "nextNumber": 1,
+ "things": [
+  {
+   "area": "myself",
+   "id": "fx-0-1700",
+   "kind": "fixed",
+   "minutes": 60,
+   "state": "open",
+   "title": "Grup toplantısı",
+   "when": {
+    "time": {
+     "_0": "2026-11-28",
+     "_1": "17:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-0-1900",
+   "kind": "fixed",
+   "minutes": 180,
+   "state": "open",
+   "title": "Coffs",
+   "when": {
+    "time": {
+     "_0": "2026-11-28",
+     "_1": "19:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Calculus I",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-1100",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Fizik I",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "11:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-1400",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Programlamaya giriş",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "14:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-3-1000",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Lineer cebir",
+   "when": {
+    "time": {
+     "_0": "2026-12-01",
+     "_1": "10:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-3-1300",
+   "kind": "fixed",
+   "minutes": 170,
+   "state": "open",
+   "title": "Fizik lab",
+   "when": {
+    "time": {
+     "_0": "2026-12-01",
+     "_1": "13:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-4-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Calculus I",
+   "when": {
+    "time": {
+     "_0": "2026-12-02",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-4-1300",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Programlama lab",
+   "when": {
+    "time": {
+     "_0": "2026-12-02",
+     "_1": "13:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-5-1000",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Fizik I",
+   "when": {
+    "time": {
+     "_0": "2026-12-03",
+     "_1": "10:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-5-1400",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Ayrık matematik",
+   "when": {
+    "time": {
+     "_0": "2026-12-03",
+     "_1": "14:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-6-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Lineer cebir",
+   "when": {
+    "time": {
+     "_0": "2026-12-04",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-6-1100",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Türk dili",
+   "when": {
+    "time": {
+     "_0": "2026-12-04",
+     "_1": "11:00"
+    }
+   }
+  }
+ ],
+ "version": 1
+}

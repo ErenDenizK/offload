@@ -171,3 +171,13 @@ Native follows these, not the prototype:
 6. Surface grain scale is constant; quality levels change only the light pass.
 7. A stack of one thing is shown as a row, not a stack. No invented menu items: menus come from the operations the core allows for that thing's state.
 8. Empty day: has its own state in the Gallery (header line "Bugün açık." until Eren decides the header voice).
+
+## Lead rulings on model gaps found by the fixtures (2026-11-29)
+The prototype's fake day needed things the core did not model. Rulings (core changes are the cloud side's job; native reads fixtures as they are):
+1. An undated thing the user keeps in today: the core gains `pickedFor: Day?` (a thing can be chosen for a day without a deadline). To do in OffloadCore.
+2. A thing whose deadline has passed is shown in today, as a fact ("geçti"), never as overdue or red.
+3. Deadline words ("5 gün", "23:59", "geçti") are derived from the date by code, never stored.
+4. Earlier effort on a work = closed shares on past days.
+5. A steps-only work without a deadline has no "today's share" unless picked for today (ruling 1).
+6. Areas: fixed entries carry no area colour of their own (neutral); past-day rows use the thing's own area. The prototype's extra tints (sage, peach) are not areas.
+7. The bot's lines in fixtures are display samples only; real lines come from the assistant.

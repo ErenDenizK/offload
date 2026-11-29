@@ -188,7 +188,10 @@ async function captureMotion(browser, id, def, manifest) {
   console.log('motion', id, frames.length, 'frames', errors.length ? 'errors: ' + errors.join(' | ') : '');
 }
 
-(async () => {
+// design/extract.js (text roles in states), design/build_driver.js (the Referans state driver) and design/fixtures.js
+// reuse the very same states and driver; the capture runs only when this file is the program
+module.exports = {STATES, MOTIONS, driver, fresh, FILL4, FILL9};
+if (require.main === module) (async () => {
   [GOLD, MOT, FRAMES].forEach(d => fs.mkdirSync(d, {recursive: true}));
   const args = process.argv.slice(2), wantS = !args.length || args.includes('states'), wantM = !args.length || args.includes('motions');
   const mfPath = path.join(REF, 'manifest.json');

@@ -1,0 +1,1417 @@
+{
+ "note": "Per manifest id: the fixture, the OffloadCore ops (operations.schema.json) that turn it into the data of that golden (apply with Reducer.reduce at clock.json's now), and the view state the golden shows. popTarget, openGroups, openWork and scrollTo.key are the prototype's data-k keys (share:<id>, pin:<id>, dl:<id>, stack:g:<group>); scroll is the prototype's scrollTop in pt; stripPos the strip's shared position (card index).",
+ "states": {
+  "dayline.open": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": true,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "group.closed.2": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 718,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "group.closed.4": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Çiçekleri sula"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Faturaları ayır"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 457,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "group.closed.9": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Çiçekleri sula"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Faturaları ayır"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Bulaşık"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Perdeleri yıka"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Lamba"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Kapı kolu"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Toz al"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 457,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "group.open.4": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Çiçekleri sula"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Faturaları ayır"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 457,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 120
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "group.open.9": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Çiçekleri sula"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Faturaları ayır"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Bulaşık"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Perdeleri yıka"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Lamba"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Kapı kolu"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "op": "add",
+     "title": "Toz al"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 457,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 80
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.closedDay": {
+   "fixture": "day_light",
+   "note": "the nearest the prototype has to an empty day: every dated thing of today closed (a truly empty day has no data seam)",
+   "ops": [
+    {
+     "id": "fizik",
+     "op": "close"
+    },
+    {
+     "id": "donem",
+     "op": "close"
+    },
+    {
+     "id": "burs",
+     "op": "close"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.full": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.full.end": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 637,
+    "scrollTo": [
+     {
+      "y": 2000
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.full.mid": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 460,
+    "scrollTo": [
+     {
+      "y": 460
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.light": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.light.end": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "y": 2000
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "home.light.scrolled": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 420,
+    "scrollTo": [
+     {
+      "y": 420
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "menu.less": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     "Daha az"
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "share:donem",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "menu.notToday": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     "Bugün değil"
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "staj",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "key": "staj",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "menu.pickDay": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     "Bugün değil",
+     "Bir gün seç"
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "staj",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "key": "staj",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "menu.whole": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     "Bütün iş"
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "share:donem",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "overview": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "due",
+    "quality": 2,
+    "scene": "past",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "past": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "past",
+    "quality": 2,
+    "scene": "past",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "y": 2000
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.closedShare": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "id": "donem",
+     "op": "close"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "share:donem",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.done": {
+   "fixture": "day_light",
+   "note": "a closed thing: Geri aç",
+   "ops": [
+    {
+     "id": "burs",
+     "op": "close"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "burs",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 643,
+    "scrollTo": [
+     {
+      "key": "burs",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.piece": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "dus",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "key": "stack:g:Ev",
+      "top": 120
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.share": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "share:donem",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.steps": {
+   "fixture": "day_light",
+   "note": "a work with steps, due tonight",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "share:fizik",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.strip": {
+   "fixture": "day_light",
+   "note": "a strip card opens its thing; the card becomes the row form",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "dl:kira",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.thing": {
+   "fixture": "day_light",
+   "note": "a passed deadline: Bitti / Yeni tarih / Tarihsiz kalsın / Bırak",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "burs",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 643,
+    "scrollTo": [
+     {
+      "key": "burs",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.waiting": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": "thing",
+    "popTarget": "staj",
+    "quality": 2,
+    "scene": "pop",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "key": "staj",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "pop.work": {
+   "fixture": "day_light",
+   "note": "unused when the backing toggles the week; kept if it opens",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [
+     "pin:donem"
+    ],
+    "pop": null,
+    "popTarget": "pin:donem#b",
+    "quality": 2,
+    "scene": "home",
+    "scroll": 222,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "row.done": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "id": "burs",
+     "op": "close"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 643,
+    "scrollTo": [
+     {
+      "key": "burs",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "row.dropped": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "id": "staj",
+     "op": "drop"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     "Bırak"
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "popTarget": "staj",
+    "quality": 2,
+    "scene": "home",
+    "scroll": 716,
+    "scrollTo": [
+     {
+      "key": "staj",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "row.open": {
+   "fixture": "day_light",
+   "note": "a small thing whose deadline passed (leaf, \"Pazar\")",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 643,
+    "scrollTo": [
+     {
+      "key": "burs",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "row.waiting": {
+   "fixture": "day_light",
+   "note": "undated things kept in today: quiet plate, quieter mark",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 734,
+    "scrollTo": [
+     {
+      "key": "staj",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "share.closed": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "id": "donem",
+     "op": "close"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.ask": {
+   "fixture": "day_full",
+   "note": "the bot asks (the choice menu on the stage); the date question uses this same form",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "ask",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.heard": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "menuPath": [
+     ""
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "heard",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.listening": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "listen",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "listen",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.placed": {
+   "approx": "the dump turn adds the five NEW things; the ask phase's answer (choice 3) is not modelled here: check on Referans",
+   "fixture": "day_full",
+   "ops": [
+    {
+     "area": "school",
+     "deadline": "2026-11-28",
+     "deadline_time": "23:59",
+     "note": "Algoritmalar dersinin haftalık ödevi.",
+     "op": "add",
+     "title": "Algoritma ödevi"
+    },
+    {
+     "area": "social",
+     "day": "2026-11-28",
+     "note": "Kısa bir arama.",
+     "op": "add",
+     "title": "Annemi ara"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "note": "Kumandanın pili.",
+     "op": "add",
+     "title": "Pil al"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "note": "Mutfağın çöpü.",
+     "op": "add",
+     "title": "Çöpü çıkar"
+    },
+    {
+     "area": "myself",
+     "note": "Berbere gitmek.",
+     "op": "add",
+     "title": "Saç kestir"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": true,
+    "dayOpen": false,
+    "menuPath": [
+     ""
+    ],
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 586,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 1
+   }
+  },
+  "stage.placing": {
+   "approx": "the dump turn adds the five NEW things; the ask phase's answer (choice 3) is not modelled here: check on Referans",
+   "fixture": "day_full",
+   "note": "the tour: the bot carries the understood things to their places",
+   "ops": [
+    {
+     "area": "school",
+     "deadline": "2026-11-28",
+     "deadline_time": "23:59",
+     "note": "Algoritmalar dersinin haftalık ödevi.",
+     "op": "add",
+     "title": "Algoritma ödevi"
+    },
+    {
+     "area": "social",
+     "day": "2026-11-28",
+     "note": "Kısa bir arama.",
+     "op": "add",
+     "title": "Annemi ara"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "note": "Kumandanın pili.",
+     "op": "add",
+     "title": "Pil al"
+    },
+    {
+     "area": "home",
+     "day": "2026-11-28",
+     "group": "Ev",
+     "note": "Mutfağın çöpü.",
+     "op": "add",
+     "title": "Çöpü çıkar"
+    },
+    {
+     "area": "myself",
+     "note": "Berbere gitmek.",
+     "op": "add",
+     "title": "Saç kestir"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": true,
+    "dayOpen": false,
+    "menuPath": [
+     ""
+    ],
+    "openGroups": [
+     "stack:g:Ev"
+    ],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 637,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 1
+   }
+  },
+  "stage.speaking": {
+   "fixture": "day_light",
+   "note": "the prova aid stands in for the voice",
+   "ops": [],
+   "view": {
+    "bot": "listen",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "speak",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.thinking": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "think",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "think",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.typing": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "listen",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "type",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "stage.waiting": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "stage",
+    "scroll": 0,
+    "stagePhase": "wait",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "strip.end": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 4,
+    "turn": 0
+   }
+  },
+  "strip.many": {
+   "fixture": "day_light",
+   "note": "bar slider: 8 deadlines over 20 days, strip at card 3",
+   "ops": [
+    {
+     "deadline": "2026-12-01",
+     "deadline_time": "23:59",
+     "id": "dus",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-04",
+     "deadline_time": "23:59",
+     "id": "masa",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-07",
+     "deadline_time": "23:59",
+     "id": "sticker",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-09",
+     "deadline_time": "23:59",
+     "id": "burs",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-12",
+     "deadline_time": "23:59",
+     "id": "staj",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-15",
+     "deadline_time": "23:59",
+     "id": "pasaport",
+     "op": "edit"
+    },
+    {
+     "deadline": "2026-12-18",
+     "deadline_time": "23:59",
+     "id": "bisiklet",
+     "op": "edit"
+    },
+    {
+     "deadline": null,
+     "id": "kira",
+     "op": "edit"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 3,
+    "turn": 0
+   }
+  },
+  "strip.none": {
+   "fixture": "day_light",
+   "note": "no deadlines: one quiet line",
+   "ops": [
+    {
+     "deadline": null,
+     "id": "fizik",
+     "op": "edit"
+    },
+    {
+     "deadline": null,
+     "id": "burs",
+     "op": "edit"
+    },
+    {
+     "deadline": null,
+     "id": "kira",
+     "op": "edit"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "strip.one": {
+   "fixture": "day_light",
+   "ops": [
+    {
+     "deadline": null,
+     "id": "burs",
+     "op": "edit"
+    },
+    {
+     "deadline": null,
+     "id": "kira",
+     "op": "edit"
+    }
+   ],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "strip.pos1": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 1,
+    "turn": 0
+   }
+  },
+  "strip.pos2": {
+   "fixture": "day_full",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 0,
+    "stagePhase": "off",
+    "stripPos": 2,
+    "turn": 0
+   }
+  },
+  "work.closed": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 446,
+    "scrollTo": [
+     {
+      "key": "pin:donem",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  },
+  "work.open": {
+   "fixture": "day_light",
+   "ops": [],
+   "view": {
+    "bot": "idle",
+    "busy": false,
+    "dayOpen": false,
+    "openGroups": [],
+    "openWork": [
+     "pin:donem"
+    ],
+    "pop": null,
+    "quality": 2,
+    "scene": "home",
+    "scroll": 446,
+    "scrollTo": [
+     {
+      "key": "pin:donem",
+      "top": 220
+     }
+    ],
+    "stagePhase": "off",
+    "stripPos": 0,
+    "turn": 0
+   }
+  }
+ }
+}

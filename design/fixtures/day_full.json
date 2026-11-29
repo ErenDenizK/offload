@@ -1,0 +1,772 @@
+{
+ "appliedUtterances": [],
+ "nextNumber": 1,
+ "things": [
+  {
+   "area": "school",
+   "deadline": {
+    "day": "2026-11-28",
+    "time": "23:59"
+   },
+   "id": "fizik",
+   "kind": "thing",
+   "note": "Deney 4'ün raporu. Şablon dersin sayfasında.",
+   "state": "open",
+   "title": "Fizik lab raporu",
+   "when": {
+    "none": {}
+   },
+   "work": {
+    "shares": [
+     {
+      "amount": 2,
+      "day": "2026-11-27",
+      "done": 2,
+      "status": "closed"
+     },
+     {
+      "amount": 1,
+      "day": "2026-11-28",
+      "done": 0,
+      "status": "open"
+     }
+    ],
+    "stepNames": [
+     "Verileri gir",
+     "Grafikleri çiz",
+     "Sonuç bölümünü yaz"
+    ],
+    "total": 3,
+    "unit": "steps"
+   }
+  },
+  {
+   "area": "school",
+   "deadline": {
+    "day": "2026-12-04",
+    "time": "17:00"
+   },
+   "id": "donem",
+   "kind": "thing",
+   "note": "Programlamaya giriş dersinin dönem projesi.",
+   "state": "open",
+   "title": "Dönem projesi",
+   "when": {
+    "none": {}
+   },
+   "work": {
+    "shares": [
+     {
+      "amount": 6,
+      "day": "2026-11-27",
+      "done": 6,
+      "status": "closed"
+     },
+     {
+      "amount": 3,
+      "day": "2026-11-28",
+      "done": 0,
+      "status": "open"
+     },
+     {
+      "amount": 4,
+      "day": "2026-11-29",
+      "done": 0,
+      "status": "open"
+     },
+     {
+      "amount": 2,
+      "day": "2026-11-30",
+      "done": 0,
+      "status": "open"
+     },
+     {
+      "amount": 2,
+      "day": "2026-12-01",
+      "done": 0,
+      "status": "open"
+     },
+     {
+      "amount": 3,
+      "day": "2026-12-02",
+      "done": 0,
+      "status": "open"
+     }
+    ],
+    "stepNames": [
+     "Literatür özeti",
+     "Veri temizliği",
+     "Sunum taslağı"
+    ],
+    "total": 20,
+    "unit": "hours"
+   }
+  },
+  {
+   "area": "home",
+   "group": "Ev",
+   "id": "dus",
+   "kind": "thing",
+   "note": "Kısa bir duş.",
+   "state": "open",
+   "title": "Duş",
+   "when": {
+    "day": {
+     "_0": "2026-11-28"
+    }
+   }
+  },
+  {
+   "area": "home",
+   "group": "Ev",
+   "id": "masa",
+   "kind": "thing",
+   "note": "Çalışma masası, kâğıtlar ve bardaklar.",
+   "state": "open",
+   "title": "Masayı topla",
+   "when": {
+    "day": {
+     "_0": "2026-11-28"
+    }
+   }
+  },
+  {
+   "area": "home",
+   "group": "Ev",
+   "id": "camasir",
+   "kind": "thing",
+   "note": "Bir makine çamaşır, sonra asmak.",
+   "state": "open",
+   "title": "Çamaşır",
+   "when": {
+    "day": {
+     "_0": "2026-11-28"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "group": "Alışveriş",
+   "id": "sticker",
+   "kind": "thing",
+   "note": "Laptop için sticker.",
+   "state": "open",
+   "title": "Sticker",
+   "when": {
+    "day": {
+     "_0": "2026-11-28"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "group": "Alışveriş",
+   "id": "ekran",
+   "kind": "thing",
+   "note": "Telefon için ekran koruyucu.",
+   "state": "open",
+   "title": "Ekran koruyucu",
+   "when": {
+    "day": {
+     "_0": "2026-11-28"
+    }
+   }
+  },
+  {
+   "area": "official",
+   "deadline": {
+    "day": "2026-11-22"
+   },
+   "id": "burs",
+   "kind": "thing",
+   "note": "Burs başvurusunun imzalı formu.",
+   "state": "open",
+   "title": "Burs formu",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "work",
+   "id": "staj",
+   "kind": "thing",
+   "note": "Yaz stajı için başvuru maili. Taslağı notlarında.",
+   "state": "open",
+   "title": "Staj maili",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "official",
+   "id": "pasaport",
+   "kind": "thing",
+   "note": "Randevu almak ve fotoğraf çektirmek.",
+   "state": "open",
+   "title": "Pasaport yenile",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "id": "bisiklet",
+   "kind": "thing",
+   "note": "Arka fren ve zincir.",
+   "state": "open",
+   "title": "Bisiklet tamiri",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "id": "dis",
+   "kind": "thing",
+   "note": "Altı aylık kontrol.",
+   "state": "open",
+   "title": "Diş randevusu al",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "official",
+   "deadline": {
+    "day": "2026-12-03",
+    "time": "23:59"
+   },
+   "id": "kira",
+   "kind": "thing",
+   "note": "Aralık kirası, ev arkadaşınla yarı yarıya.",
+   "state": "open",
+   "title": "Kira",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "deadline": {
+    "day": "2026-11-30",
+    "time": "09:00"
+   },
+   "id": "calc",
+   "kind": "thing",
+   "note": "Haftalık problem seti, on soru.",
+   "state": "open",
+   "title": "Calculus ödev seti",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "deadline": {
+    "day": "2026-12-02",
+    "time": "23:59"
+   },
+   "id": "quiz",
+   "kind": "thing",
+   "note": "Dördüncü hafta quizi, online.",
+   "state": "open",
+   "title": "Lineer cebir quiz",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "id": "haftalik",
+   "kind": "thing",
+   "note": "Haftaya on dakikalık bir bakış.",
+   "state": "open",
+   "title": "Haftalık plan",
+   "when": {
+    "day": {
+     "_0": "2026-11-29"
+    }
+   }
+  },
+  {
+   "area": "school",
+   "id": "kitap",
+   "kind": "thing",
+   "note": "Kütüphaneden aldığın iki kitap.",
+   "state": "open",
+   "title": "Kitap iade",
+   "when": {
+    "day": {
+     "_0": "2026-11-29"
+    }
+   }
+  },
+  {
+   "area": "school",
+   "id": "kulup",
+   "kind": "thing",
+   "note": "Robotik kulübü formu.",
+   "state": "open",
+   "title": "Kulüp başvurusu",
+   "when": {
+    "day": {
+     "_0": "2026-11-30"
+    }
+   }
+  },
+  {
+   "area": "work",
+   "id": "yedek",
+   "kind": "thing",
+   "note": "Dosyaları diske almak.",
+   "state": "open",
+   "title": "Laptop yedeği",
+   "when": {
+    "day": {
+     "_0": "2026-11-30"
+    }
+   }
+  },
+  {
+   "area": "school",
+   "id": "kayit",
+   "kind": "thing",
+   "note": "Bahar dönemi seçmeli dersleri.",
+   "state": "open",
+   "title": "Ders kaydını kontrol et",
+   "when": {
+    "day": {
+     "_0": "2026-12-01"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-0-1700",
+   "kind": "fixed",
+   "minutes": 60,
+   "state": "open",
+   "title": "Grup toplantısı",
+   "when": {
+    "time": {
+     "_0": "2026-11-28",
+     "_1": "17:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-0-1900",
+   "kind": "fixed",
+   "minutes": 180,
+   "state": "open",
+   "title": "Coffs",
+   "when": {
+    "time": {
+     "_0": "2026-11-28",
+     "_1": "19:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Calculus I",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-1100",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Fizik I",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "11:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-2-1400",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Programlamaya giriş",
+   "when": {
+    "time": {
+     "_0": "2026-11-30",
+     "_1": "14:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-3-1000",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Lineer cebir",
+   "when": {
+    "time": {
+     "_0": "2026-12-01",
+     "_1": "10:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-3-1300",
+   "kind": "fixed",
+   "minutes": 170,
+   "state": "open",
+   "title": "Fizik lab",
+   "when": {
+    "time": {
+     "_0": "2026-12-01",
+     "_1": "13:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-4-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Calculus I",
+   "when": {
+    "time": {
+     "_0": "2026-12-02",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-4-1300",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Programlama lab",
+   "when": {
+    "time": {
+     "_0": "2026-12-02",
+     "_1": "13:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-4-1600",
+   "kind": "fixed",
+   "minutes": 60,
+   "state": "open",
+   "title": "Kulüp tanışması",
+   "when": {
+    "time": {
+     "_0": "2026-12-02",
+     "_1": "16:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-5-1000",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Fizik I",
+   "when": {
+    "time": {
+     "_0": "2026-12-03",
+     "_1": "10:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-5-1400",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Ayrık matematik",
+   "when": {
+    "time": {
+     "_0": "2026-12-03",
+     "_1": "14:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-6-0900",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Lineer cebir",
+   "when": {
+    "time": {
+     "_0": "2026-12-04",
+     "_1": "09:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "id": "fx-6-1100",
+   "kind": "fixed",
+   "minutes": 110,
+   "state": "open",
+   "title": "Türk dili",
+   "when": {
+    "time": {
+     "_0": "2026-12-04",
+     "_1": "11:00"
+    }
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-27",
+   "id": "past-2026-11-27-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Kargoyu al",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "official",
+   "closedOn": "2026-11-27",
+   "id": "past-2026-11-27-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Faturayı öde",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-27",
+   "id": "past-2026-11-27-2",
+   "kind": "thing",
+   "state": "done",
+   "title": "Market",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "closedOn": "2026-11-27",
+   "id": "past-2026-11-27-3",
+   "kind": "thing",
+   "state": "dropped",
+   "title": "Spor salonu kaydı",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "closedOn": "2026-11-26",
+   "id": "past-2026-11-26-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Fizik ödevi 3",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-26",
+   "id": "past-2026-11-26-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Çamaşır",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "official",
+   "closedOn": "2026-11-26",
+   "id": "past-2026-11-26-2",
+   "kind": "thing",
+   "state": "done",
+   "title": "Annemi ara",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "closedOn": "2026-11-25",
+   "id": "past-2026-11-25-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Calculus quiz hazırlığı",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-25",
+   "id": "past-2026-11-25-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Oda temizliği",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "work",
+   "closedOn": "2026-11-24",
+   "id": "past-2026-11-24-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Kütüphane kartı",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-24",
+   "id": "past-2026-11-24-1",
+   "kind": "thing",
+   "state": "dropped",
+   "title": "Bisiklet lastiği",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "work",
+   "closedOn": "2026-11-23",
+   "id": "past-2026-11-23-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Haftalık plan",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "official",
+   "closedOn": "2026-11-22",
+   "id": "past-2026-11-22-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Burs belgelerinin fotokopisi",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "work",
+   "closedOn": "2026-11-22",
+   "id": "past-2026-11-22-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Haftalık plan",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-21",
+   "id": "past-2026-11-21-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Market",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-21",
+   "id": "past-2026-11-21-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Çamaşır",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "closedOn": "2026-11-20",
+   "id": "past-2026-11-20-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Lab föyü",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-20",
+   "id": "past-2026-11-20-1",
+   "kind": "thing",
+   "state": "dropped",
+   "title": "Kargo iadesi",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "school",
+   "closedOn": "2026-11-18",
+   "id": "past-2026-11-18-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Fizik ödevi 2",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "myself",
+   "closedOn": "2026-11-16",
+   "id": "past-2026-11-16-0",
+   "kind": "thing",
+   "state": "done",
+   "title": "Ders kitabı al",
+   "when": {
+    "none": {}
+   }
+  },
+  {
+   "area": "work",
+   "closedOn": "2026-11-16",
+   "id": "past-2026-11-16-1",
+   "kind": "thing",
+   "state": "done",
+   "title": "Danışman görüşmesi notları",
+   "when": {
+    "none": {}
+   }
+  }
+ ],
+ "version": 1
+}

@@ -9,7 +9,8 @@ feel or performance. Data: `design/tokens.json`. Spec: `docs/design_spec.md`. Wh
 3. Reused as data, unchanged: colours, type, spacing, radii, shadows (`tokens.json` → `Tokens.swift`).
 4. Reused as data: the mark and leaf path data, the surface tile, the five sounds (`design/reference/assets/`).
 5. Reused as maths: the light's shader (GLSL → Metal, line by line, design_spec §6) and every spring's parameters.
-6. Reused as test data: the prototype's fake day (things, deadlines, the past) for the debug Gallery.
+6. Reused as test data: the prototype's fake day (things, deadlines, the past) for the debug Gallery, generated as
+   OffloadCore state by `design/fixtures.js` (§9).
 7. Rewritten: every view, layout, gesture, motion driver, the stage, the bot rig, sound and haptic playback.
 8. The goldens and frame data are the yardstick: a native surface is compared to them, not "looked at".
 9. Where web and native must differ (text rasterising, blur maths, safe areas), §7 sets the tolerance.
@@ -59,16 +60,28 @@ shipped), or a surface that keeps changing weekly (keep it in the prototype unti
 
 ## 4. The parity loop, per surface
 1. Build the surface from `Tokens` only (no literal colour, size or duration in a view; lint: grep for `Color(red:`,
-   `.padding(<number>)`, `duration:` outside `Generated/`).
+   `.padding(<number>)`, `duration:` outside `Generated/`). Spacing comes from `Tokens.Gap.<component>.<aToB>` (named
+   by the two things it separates, measured on the rendered prototype, §10), the canvas from `Tokens.Layout.frame`.
 2. The debug **Gallery** (debug builds only) renders the fixed data states of `design/reference/manifest.json` by
-   id, in a 390 × 780 pt canvas with no safe area, light pinned to Q2 and a fixed time `uT` (the manifest's clock).
+   id, in a 390 × 780 pt canvas with no safe area, light pinned to Q2 and the fixed "now" of `design/fixtures/clock.json`.
+   Its data is loaded **through OffloadCore**: decode `design/fixtures/<fixture>.json` as `OffloadState`, apply the
+   state's `ops` from `design/fixtures/states.json` with `Reducer.reduce(state, ops, now:)`, then set the view state
+   the same entry names (open group, open work, pop target and menu path, strip position, scroll, stage phase, §9).
 3. **Referans** screen in the Gallery: `prototype_v13.html` bundled in debug builds only, in a WKWebView at the same
    390 × 780 size beside or over the native surface; a switch for side by side / overlay and an opacity slider, and the
-   same state picker. Parity is judged in the hand, not only from screenshots.
-4. Mac: `scripts/capture_sim.sh` (to write) boots each simulator, opens `offload://gallery/<id>` per state, waits
-   for the Gallery's "settled" signal, saves `xcrun simctl io booted screenshot <id>.png`.
-5. `python3 design/compare.py <dir> --crop <x,y,w,h of the canvas>` aligns, diffs and writes
-   `design/reports/parity/report.md|json` and a heat map per state.
+   same state picker. After load, evaluate `design/reference/state_driver.js` and call
+   `await window.__offloadSetState(id)`: it runs capture.js's own steps for that id in the page (real time, same waits),
+   hides the shell's tool strip so the phone area fills the view, and resolves with `{id, scene, pop, phase, quirks,
+   scrollPinned}` once settled. Load the page in **standards mode** as `design/lib.js` `wrap()` does
+   (`"<!doctype html>…<body>" + file + "</body></html>"` via `loadHTMLString(_:baseURL:)` with the bundle folder): the
+   file has no doctype, so `loadFileURL` renders it in quirks mode, where line boxes move rows by ~9 pt (`quirks: true`).
+   Parity is judged in the hand, not only from screenshots.
+4. Mac: `ios/scripts/capture_sim.sh` boots the simulator, launches `-gallery <id>` per state, waits for the Gallery's
+   "settled" marker, saves `xcrun simctl io booted screenshot`. Captures stay **untracked** (`ios/.shots/`).
+5. The Mac compares with its own dependency-free Swift port of compare.py, `ios/scripts/compare.swift` (no Pillow or
+   NumPy on that machine; same alignment, ΔE00 per region and thresholds as `design/compare.py`, which stays the
+   reference on Linux). Per port step, **one text report and one contact sheet are committed**
+   (`design/reports/parity/<step>.md` and `<step>.jpg`); heat maps and raw shots are not.
 6. Fix, repeat until every state of the surface passes; then Eren holds it.
 Motion: in debug builds a `MotionProbe` logs, per display frame, the same properties as the frame JSON
 (frame, corner radii, opacity, ground colour, pop progress p) for the tracked views; `design/compare_motion.py` (to
@@ -131,7 +144,85 @@ Native builder, in order (all under `ios/Offload/Offload/`):
 3. `Background/LightView.swift` + `Background/Light.metal` (two passes, §6 of the spec) + `Assets.xcassets/SurfaceTile`.
 4. `Motion/SpringChannel` use for pop p and strip position; `Motion/MotionProbe.swift` (debug).
 5. `Home/` Header, DayLine, Strip (+ DayBar), Row, Group, Work; `Pop/` PopHost (shared element), Menu.
-6. `Debug/Gallery.swift` (manifest states) and `Debug/ReferenceView.swift` (WKWebView, overlay slider; debug only).
+6. `Debug/Gallery.swift` (manifest states from `design/fixtures/` through OffloadCore) and `Debug/ReferenceView.swift`
+   (WKWebView in standards mode + `state_driver.js`, overlay slider; debug only).
 7. `Feedback/Haptics.swift`, `Feedback/Sounds.swift` (bundled WAVs). Then Stage, Bot.
-Mac session runs: `xcodebuild` the app; `scripts/capture_sim.sh` on iPhone 16 / 16 Pro Max / SE; `design/compare.py`;
+Mac session runs: `xcodebuild` the app; `scripts/capture_sim.sh` on iPhone 16 / 16 Pro Max / SE; `scripts/compare.swift`;
 the xctrace steps of §6; optionally `NODE_PATH=$(npm root -g) node design/capture.js` to re-make frames.
+
+## 9. Fixtures: the fake day through the core
+`NODE_PATH=$(npm root -g) node design/fixtures.js` evaluates the prototype's own data and model (core.js "fake data" and
+"the model", in a sandbox; nothing retyped) and writes `design/fixtures/`:
+
+| File | What |
+|---|---|
+| `day_light.json`, `day_full.json` | `OffloadState` v1 (the persisted format, `Model.swift`) of the light and full ("Dolu") day: things in the prototype's order and ids, the work with its shares, groups, waiting things, deadlines, fixed entries (`kind: fixed`, `.time`), the past as closed things (`closedOn`) |
+| `day_empty.json` | the light day's fixed entries only: no thing (the prototype never had an empty day; `model([])` says "Bugün için bir şey kalmadı.") |
+| `clock.json` | the "now": 2026-11-28 14:20, Saturday, Europe/Istanbul (the prototype's `NOW`, capture's fake clock) |
+| `states.json` | per manifest id: `fixture`, `ops` (OffloadCore ops, `operations.schema.json`) that make that golden's data (a mark → `close`, Bırak → `drop`, the group fill → `add`, the deadline seam → `edit`), and `view`: scene, pop kind, `popTarget` (data-k), `menuPath`, `openGroups`, `openWork`, `dayOpen`, `stripPos`, `scroll` / `scrollTo`, `stagePhase`, bot, busy, quality |
+| `display.json` | what the prototype shows that the core does not hold, per thing (below) |
+| `prototype.json` | what the prototype's model says per fixture and state: things today, groups, deadlines, passed, undated, picks, the work's hours, fixed entries per day, the past |
+
+`ios/OffloadCore/Tests/OffloadCoreTests/FixtureTests.swift` decodes every fixture with the core (round trip, and
+`Reducer.settle` keeps it: the shares are a fixed point of the planner), checks things today, groups, the strip,
+Bekleyenler, the work's hours and plan, fixed entries per day and the history against `prototype.json`, and applies
+every state's ops (none rejected) and compares again. One state differs by design (`strip.none`, gap 5).
+`design/test_design.py` fails when the fixtures or the driver are stale.
+
+**Model gaps** (the core is not bent; each with the mapping used and a proposal):
+1. *Undated thing kept in today* (`pick`: Staj maili, Pasaport): no field. Mapped: `when: none` (it is in
+   `Views.waiting`), `pick` in display.json. Proposal: an optional `Thing.pickedFor: Day?` (a stored bot choice), or an
+   app rule; the prototype shows picks quietly in today only on a light day.
+2. *Passed deadline with no day* (Burs formu, due "geçen pazar"): stored as `Deadline(2026-11-22)`, no time. The
+   prototype counts it as today's ("Bugün beş şey sende"); `DayView.things` does not (4). The test adds it. Proposal:
+   `DayView.things` includes open small things whose deadline passed and that have no day.
+3. *Deadline written as a word* (`at: 'Pazar'`): no time; the word is in display.json `dueWord`. Native derives it
+   from the date (weekday name), no core change.
+4. *Effort done before today* (Dönem projesi 6 of 20 h; Fizik raporu 2 of 3 steps, per-step flags): the prototype has
+   no days for it. Mapped: one closed share on 2026-11-27 (amount = done). Then `stepName(on: today)` is "Sonuç bölümünü
+   yaz" as in the prototype. Per-step done flags are in display.json `steps`.
+5. *A steps work with a day of its own* (Fizik raporu, `plan: 0`): in the core a work never gets a day; its share
+   today comes from the deadline. When the deadline is cleared (`strip.none`), the core drops today's share, the
+   prototype keeps it (3 vs 4 things today). Proposal: keep the core; the native `strip.none` golden differs by that row,
+   or the Gallery keeps Fizik's deadline for that state.
+6. *Areas*: the prototype's areas map 1:1 (okul school, resmi official, ev home, iş work, kendim myself, sosyal
+   social). Fixed entries have no area: mapped to the core default `myself` (only the day line shows them, no mark).
+   Past items carry only a colour; two are no area's slot (core.js's older palette): mapped sage → school,
+   peach → myself (proposal; Eren may prefer otherwise).
+7. *The bot's words* (`info.why`, `info.when`, `line`), "since" ("Perşembe'den beri"): display.json, not the core
+   (OffloadKit produces them at run time). `info.what` → `Thing.note`.
+8. *Pinned work* (`pin: true`): not stored; derive it as the prototype does (one hours work planned over three or more
+   days, nearest deadline first).
+9. *Ids of added things*: the group fill and the stage's turn add things; the prototype names them `x12_0` / `alg`, the
+   core `n1…`. View keys for those (e.g. a pop on an added piece) go by title.
+10. *Stage turn* (`stage.placing`, `stage.placed`): ops add the five things of the first scripted turn; the ask's
+    answer is not modelled (`approx` in states.json); counts still agree.
+
+## 10. Type and layout completeness (generated: `python3 design/completeness.py`)
+Text roles are measured per element (`components.*.el`: tag, classes, ancestors), including the ones that exist only
+in a state (closed row, overview, steps, sub-menu, stage: `extract.js STATE_PARTS`, reached by capture.js's steps).
+Gaps between two things are measured on the rendered layout by `design/layout.js` and emitted as `Tokens.Gap`.
+
+<!-- type:start -->
+| Component | Type declarations found (size, weight, line height, tracking) | Emitted (Tokens.Text) | Justified, not emitted | Gaps |
+|---|---|---|---|---|
+| § root / other | 3 | 0 | 3 | 0 |
+| §2 / §5.1 layers and header | 17 | 17 | 0 | 0 |
+| §5.10 stage | 27 | 27 | 0 | 0 |
+| §5.2 day line | 4 | 4 | 0 | 0 |
+| §5.3 strip and bar | 7 | 7 | 0 | 0 |
+| §5.4 rows and marks | 11 | 11 | 0 | 0 |
+| §5.5 leaf | 15 | 15 | 0 | 0 |
+| §5.6 groups | 8 | 8 | 0 | 0 |
+| §5.7 work | 7 | 7 | 0 | 0 |
+| §5.8 pop and menu | 33 | 28 | 5 | 0 |
+| §5.9 overview, past | 7 | 7 | 0 | 0 |
+| **all** | 139 | 131 | 8 | 0 |
+
+| Layout | Found | Emitted | |
+|---|---|---|---|
+| Phone frame (Tokens.Layout.frame) | 1 | 1 | 390x780 |
+| Named gaps (Tokens.Gap.<component>) | 36 | 36 | measured on the rendered page, CSS value where set (design/layout.js) |
+| Small leaf type (Tokens.Leaf.smallBandText / smallDayText) | 2 | 2 | 7.5 / 14 pt |
+<!-- type:end -->
+
