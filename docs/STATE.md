@@ -39,15 +39,23 @@ Takvim, Mercek). No agent is running.
 READ `docs/eren/POOL.md` FIRST for what Eren wants now (22 topics,
 merged through dictation 16; its last section lists ten questions and
 the stale ledger rows). Dictation 16 is archived (ledger D16, DL §35).
-Dictation 17 archived (ledger D17, DL §36): light chosen and tuned,
-marks settled. Published, waiting for his review: deadlines round 2
-(https://claude.ai/artifact/98BgSM4C5VCQKyKUH14gc7), group + work round 2
-(https://claude.ai/artifact/2GEybTWmgVF49bVZc2BBc6).
-Running: material round 3 (`sketches/material3/`, maker
-a10aac2fe6e6484ba: highlight, day line morph, pile) and light round 2
-(`sketches/light2/`, maker a7bba3d499f95822a: tuned light + texture and
-material colour). POOL.md is current through dictation 16 only; rebuild
-it after the next dictation. The artifact webhook limit (10) is reached.
+Dictation 18 archived (ledger D18, DL §37, §38). REVIEW-LOAD RULE is in
+force (work_system.md "Review load"): at most three options per part,
+one question per page, at most two pages waiting; decide by EYE/POOL
+where possible; decided parts go into the skeleton.
+Running: core pass 5 (maker a3be4f89ea2608ab7): the one skin "Kil" with
+Erik ve kayısı, Rafine marks, leaf, sea-floor light on surface 6, groups
+by rule 1+4 with morphs, work = share in front opening to week graph,
+deadlines = Sıra strip + blurred overview; report
+reports/core_pass5.md, sheet .shots/core_pass5.jpg. When it returns:
+verify build + shoot, publish İskelet (same path), add to JOURNEY.md,
+tell Eren ONE thing to look at.
+Waiting for Eren: material round 3
+(https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1), one question
+(highlight A/B/E). Light round 2 is committed, not published (lead
+decided). POOL.md is current through dictation 16: rebuild with Sonnet
+once core pass 5 is in (dictations 17 and 18 are in ledger only).
+The artifact webhook limit (10) is reached; new artifacts are not watched.
 Waiting for Eren: his picks on the material study (question: star marks
 vs pebbles); the `main` branch; OPEN 12-17 explained one at a time (he
 has not understood them yet; explain with a picture).

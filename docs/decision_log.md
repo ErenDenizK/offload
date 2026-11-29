@@ -737,3 +737,18 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
   material for a later presentation: `docs/JOURNEY.md`.
 - **Next (lead):** stop separate studies for decided parts; build them
   into the skeleton as one skin (core pass 5) so he reviews one thing.
+
+### 38. Decided by the lead without asking (2026-11-29, under the review-load rule)
+
+- **Surface under the light:** "Işıkla beliren kil" (`sketches/light2/`,
+  variant 6): the clay is smooth in the dark and shows its grain only
+  where the light falls. The six surfaces differed only subtly, so this
+  was not sent to Eren as a question; he will see it in the skeleton.
+  Plates carry no texture.
+- **Pile of marks on a closed group:** "Dengeli üçlü"
+  (`sketches/material3/`): front 21 px, up-right 18, back-left 17.
+- **Day line text:** no "Şimdi" word (the glowing bead is now); "2 sa
+  boş" only when it fits; a full day folds its tail into "+3".
+- **Waiting for Eren (one page, one question):** which of three
+  highlights brings the caught words forward most without shouting
+  (https://claude.ai/artifact/3KJeHccENPnU17tNYtqtK1).
