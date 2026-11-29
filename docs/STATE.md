@@ -39,7 +39,7 @@ Takvim, Mercek). No agent is running.
 Dictation 15 is archived (ledger D15, DL §34). Published and waiting for
 Eren's review: material round 2
 (https://claude.ai/artifact/LZ5cp3c5uH3rYcbBLt1byK) and the light study
-(https://claude.ai/artifact/E8LZX3T4zRcwEgUwZPunVj; pick F "Dip ışığı",
+(https://claude.ai/artifact/E3rbof2MD4fzEAjX7Eg46a; pick F "Dip ışığı",
 light = 1/det of the refraction Jacobian, below focal depth so no line
 can form). He also owes reviews of the two object studies. No agent is
 running. Makers with context: core a3be4f89ea2608ab7, material
