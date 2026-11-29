@@ -2,6 +2,7 @@
 /* The stage's tokens: the heard rows' ring, the lyric / hint / bot-line text roles with their opacity steps and breath,
    and the sound rules (synthesis graph per sound, when it plays and when it must not, the haptic paired with it).
      NODE_PATH=$(npm root -g) node design/extract_stage.js     merges the `stage` section into design/tokens.json
+     node design/extract_stage.js --source                      refreshes only stage.layout (parsed from the prototype text; no browser)
    design/extract.js calls run() too, so a full re-extraction carries the section; this entry point refreshes only it
    (a full run re-renders every font and shader, which this section does not need).
    Sources: runtime (computed styles, the CSSOM's keyframes, the prototype's own synth run against a recording
@@ -162,12 +163,39 @@ async function run(browser) {
   out.sound = {synth: soundTokens(await synth(l.page)), rules: soundRules()};
   await l.ctx.close();
   out.wordStaggerMs = +need(/ws\.forEach\(\(w, i\) => setTimeout\(\(\) => \{ w\.style\.opacity = ''; hook\('word', w\)[\s\S]*?i \* (\d+)\)\);/, 'the bot line\'s word stagger')[1];
+  out.layout = sourceLayout();
   out.src = {ring: 'runtime', text: 'runtime', hint: 'runtime (computed style, CSSOM keyframes)', sound: 'runtime (recorded graph) + source (rules)'};
   return out;
 }
+
+/* ---------- 3. layout and timing the stage and the sheets read from the prototype's source (CSS and core.js text) ---------- */
+function sourceLayout() {
+  const lineOf = re => { const m = html.match(re); if (!m) throw new Error('build changed: ' + re); return {m, line: html.slice(0, m.index + m[0].search(/[^\n]/)).split('\n').length}; };
+  const bot = lineOf(/const stageX = \(\) => gutter\(\) \+ BOT\(\) \* ([\d.]+) \/ 2;/), mid = lineOf(/const lineMid = \(\) => pxTok\('fs-lyric', \d+\) \* ([\d.]+);/);
+  const inset = lineOf(/\n\.o-menu-part\{min-height:\d+px;padding:0 (\d+)px;font-size:17px/);        // the theme's menu part (the stage's ask menu has no override)
+  const sheet = lineOf(/\.o-pop-scroll\{[^}]*?padding:max\((\d+)px,calc\(var\(--o-h\) \* ([\d.]+)\)\)/);
+  const head = lineOf(/\.o-due-dayhead\{[^}]*margin-bottom:(\d+)px\}/), row = lineOf(/\.o-due-row\{[^}]*margin-top:(\d+)px\}/);
+  const title = lineOf(/\.o-pop-title\{[^}]*font-size:calc\(var\(--o-fs-display\) \* ([\d.]+)\);line-height:([\d.]+);/);
+  const hold = lineOf(/stTimer\(\(\) => \{ if \(ST\.phase === 'heard' && g === S\.gen\) stageClose\(res\); \}, (\d+) \+ res\.rows\.length \* (\d+)\);/);
+  const last = lineOf(/'Son adım da bitti\. Kapatıyorum\.'\);\s*await W\((\d+)\);\s*await closePop/);
+  const n = x => +x;
+  return {
+    bot: {scale: n(bot.m[1]), lineMidShare: n(mid.m[1]), at: {scale: 'prototype_v13.html:' + bot.line, lineMidShare: 'prototype_v13.html:' + mid.line}},
+    askTextInset: {value: n(inset.m[1]), at: 'prototype_v13.html:' + inset.line},
+    sheet: {topMin: n(sheet.m[1]), topShare: n(sheet.m[2]), dayheadToRow: n(head.m[1]) + n(row.m[1]), titleSizeShare: n(title.m[1]), titleLineHeight: n(title.m[2]),
+      at: {top: 'prototype_v13.html:' + sheet.line, dayheadToRow: `prototype_v13.html:${head.line} (margin-bottom ${head.m[1]}) + :${row.line} (margin-top ${row.m[1]})`, title: 'prototype_v13.html:' + title.line}},
+    timing: {heardHoldMs: n(hold.m[1]), heardHoldPerRowMs: n(hold.m[2]), lastStepCloseHoldMs: n(last.m[1]),
+      at: {heardHold: 'prototype_v13.html:' + hold.line, lastStepCloseHold: 'prototype_v13.html:' + last.line}},
+  };
+}
 const sortKeys = o => Array.isArray(o) ? o.map(sortKeys) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sortKeys(o[k])])) : o;
-module.exports = {run, sortKeys};
-if (require.main === module) (async () => {
+module.exports = {run, sortKeys, sourceLayout};
+if (require.main === module && process.argv.includes('--source')) {   // source-only refresh: no browser needed
+  const file = path.join(HERE, 'tokens.json'), t = JSON.parse(fs.readFileSync(file, 'utf8'));
+  t.stage.layout = sourceLayout();
+  fs.writeFileSync(file, JSON.stringify(sortKeys(t), null, 1) + '\n');
+  console.log('tokens.json: stage.layout written from the prototype source');
+} else if (require.main === module) (async () => {
   const {chromium} = require('playwright'), browser = await chromium.launch();
   try {
     const stage = await run(browser), file = path.join(HERE, 'tokens.json'), t = JSON.parse(fs.readFileSync(file, 'utf8'));

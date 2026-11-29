@@ -727,6 +727,35 @@ enum Tokens {
         /// The bot's line on the stage (the question, the placed line): its role, colour and the delay between two words arriving.
         static let botLine = Line(role: Text.stageSay, color: RGBA(247, 238, 228, 1), opacity: 1)
         static let botWordDelay: Double = 0.03
+        /// Where the bot stands on the stage (prototype stageX / lineMid, prototype_v13.html:2155): `scale` of its resting size; its centre sits
+        /// `lineMidShare` of the lyric's current size below the line top.
+        enum Bot {
+            static let scale: CGFloat = 0.8
+            static let lineMidShare: CGFloat = 0.6
+            static var lineMid: CGFloat { lyricCurrent.role.size * lineMidShare }
+        }
+        /// The ask menu's text inset (the theme's .o-menu-part padding, prototype_v13.html:4545).
+        static let askTextInset: CGFloat = 22
+        /// Holds in the stage, from the prototype's source (prototype_v13.html:3688). The heard rows stay `heardHold` + `heardHoldPerRow` per row
+        /// before placing starts. `lastStepCloseHold` is the pause before a finished work closes (prototype_v13.html:3258); the prototype
+        /// has no delay between an outcome and the bot's nod (the nod fires with the outcome).
+        enum Hold {
+            static let heardHold: Double = 1.3
+            static let heardHoldPerRow: Double = 0.09
+            static let lastStepCloseHold: Double = 0.45
+        }
+    }
+
+    /// The overview and past sheets (prototype CSS: .o-pop-scroll prototype_v13.html:277, .o-due-dayhead / .o-due-row prototype_v13.html:265 (margin-bottom 6) + :268 (margin-top 4), .o-pop-title prototype_v13.html:284).
+    /// The card starts at max(`topMin`, `topShare` of the frame height). `titleSizeShare` is the .o-pop-title size as a share of the
+    /// display size, `titleLineHeight` its line height as a multiple of that size.
+    enum Sheet {
+        static let topMin: CGFloat = 64
+        static let topShare: CGFloat = 0.1
+        static var top: CGFloat { max(topMin, Layout.frame.height * topShare) }
+        static let dayheadToRow: CGFloat = 10
+        static let titleSizeShare: CGFloat = 0.8
+        static let titleLineHeight: CGFloat = 1.15
     }
 
     /// The background light (design_spec §6): the fixed numbers of the two passes (light_pass / composite_pass .frag.glsl,
