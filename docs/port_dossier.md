@@ -160,3 +160,14 @@ surfaces · light warmth · the empty day · the leaf's third size · mic live w
 `sketches/iskelet/reports/core_pass1..10a.md` (each "Weakest part"), `QA.md`, `QA2.md`, `QA3_pops.md`,
 `QA3_bot_stage.md`, `critique_core.md`; `docs/eren/LEDGER.md` (every request traced), `POOL.md` (merged wants),
 `docs/decision_log.md` §31–§49, `docs/JOURNEY.md`.
+
+## Lead rulings on the prototype's own inconsistencies (2026-11-29)
+Native follows these, not the prototype:
+1. Scrim: tied to the pop's progress exactly (the prototype's lag is a leftover CSS transition).
+2. A share inside a work keeps its area tint (the prototype loses it through a CSS conflict).
+3. Font weights: three (regular, medium/semibold for titles, bold for the header). Map the six found to these; list any that does not fit for the lead.
+4. Type sizes: rows keep two (16 / 13.5). Elsewhere on the home use the token scale only; where the prototype has an off-scale size, take the nearest token and note it. The calendar leaf's tiny day label is the one accepted exception.
+5. `popClose` is legacy: one pop spring both ways.
+6. Surface grain scale is constant; quality levels change only the light pass.
+7. A stack of one thing is shown as a row, not a stack. No invented menu items: menus come from the operations the core allows for that thing's state.
+8. Empty day: has its own state in the Gallery (header line "Bugün açık." until Eren decides the header voice).
