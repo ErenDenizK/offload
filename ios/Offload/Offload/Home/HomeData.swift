@@ -57,6 +57,8 @@ struct HomeData: Sendable {
     let picks: [RowModel]
     let waiting: GroupModel?
     let ahead: [GroupModel]
+    /// "Dün n şey kapandı": what was closed yesterday (the core's history), nil when nothing.
+    let closedYesterday: String?
     let now: Now
 
     /// Display samples the core does not hold (the Gallery's, from the prototype): the header words and the
@@ -120,6 +122,9 @@ struct HomeData: Sendable {
         let rest = waitingThings.filter { $0.pickedFor == nil }
         waiting = rest.isEmpty ? nil : GroupModel(id: "waiting", name: String(localized: "stack.waiting"),
                                                     areas: rest.map { Tokens.AreaKey($0.area) }, count: rest.count)
+        let yesterday = now.day.adding(days: -1)
+        let closed = Views.history(state).first { $0.day == yesterday }?.things.count ?? 0
+        closedYesterday = closed == 0 ? nil : String(localized: "home.closedYesterday \(Words.spelled(closed))")
         let tomorrow = now.day.adding(days: 1)
         let tom = DayView.things(state, on: tomorrow, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
         ahead = tom.isEmpty ? [] : [GroupModel(id: "day:" + tomorrow.iso, name: String(localized: "day.tomorrow"),
@@ -168,6 +173,11 @@ struct HomeData: Sendable {
 }
 
 extension Words {
+    /// A count in words, as the prototype says it ("dört", "üç").
+    static func spelled(_ n: Int) -> String {
+        let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Locale.current
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
     static func weekdayShort(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
         return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.abbreviated))

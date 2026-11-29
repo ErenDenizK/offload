@@ -54,8 +54,8 @@ extension Tokens.TextRole {
     func apply<V: View>(_ v: V) -> some View {
         let ui = UIFont.systemFont(ofSize: size, weight: UIFont.Weight(uiWeight))
         let rounded = ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui
-        let leading = max(0, (lineHeight ?? rounded.lineHeight) - rounded.lineHeight)
-        return v.font(Font(rounded)).tracking(tracking).lineSpacing(leading)
-            .padding(.vertical, leading / 2)
+        let leading = (lineHeight ?? rounded.lineHeight) - rounded.lineHeight
+        return v.font(Font(rounded)).tracking(tracking).lineSpacing(max(0, leading))
+            .padding(.vertical, leading / 2)   // negative when the measured box is tighter than the font
     }
 }

@@ -38,8 +38,10 @@ struct LeafView: View {
 struct TextRoleModifier: ViewModifier {
     let role: Tokens.TextRole
     var size: CGFloat? = nil
+    /// A part whose measured box is shorter than the role's line box (Surfaces.<part>.size height).
+    var lineHeight: CGFloat? = nil
     func body(content: Content) -> some View {
-        let r = size.map { Tokens.TextRole(size: $0, cssWeight: role.cssWeight, lineHeight: role.lineHeight, tracking: role.tracking) } ?? role
+        let r = Tokens.TextRole(size: size ?? role.size, cssWeight: role.cssWeight, lineHeight: lineHeight ?? role.lineHeight, tracking: role.tracking)
         r.apply(content)
     }
 }

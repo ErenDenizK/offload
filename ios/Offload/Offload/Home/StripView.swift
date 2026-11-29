@@ -48,7 +48,9 @@ struct StripView: View {
     private var box: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self
         return VStack(alignment: .leading, spacing: G.viewToBar) {
+            // The cards run under the box's side padding to its edge (the next card peeks there), clipped at the box.
             cards.frame(height: Tokens.Hit.stripCard.height)
+                .padding(.horizontal, -G.boxToTrack).clipped().padding(.horizontal, G.boxToTrack)
             bar.frame(height: S.stripBar.size[1].pt)
         }
         .padding(.horizontal, G.boxToTrack)
@@ -64,7 +66,7 @@ struct StripView: View {
 
     private var cards: some View {
         GeometryReader { geo in
-            let w = geo.size.width
+            let w = geo.size.width - 2 * Tokens.Gap.Strip.boxToTrack   // the track
             ZStack(alignment: .topLeading) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
                     let x = (CGFloat(i) - CGFloat(channel.value)) * pitch
@@ -72,14 +74,14 @@ struct StripView: View {
                     let o = min(1, over / (0.6 * pitch))
                     card(it)
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
-                        .brightness(-Tokens.Motion.Strip.peekDim * o)
+                        .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()
                         .offset(x: x)
                         .onTapGesture { onOpen(it.id) }
                 }
                 endCard.offset(x: (CGFloat(items.count) - CGFloat(channel.value)) * pitch)
             }
+            .offset(x: Tokens.Gap.Strip.boxToTrack)
         }
-        .clipped()
     }
 
     private func card(_ it: StripItem) -> some View {
@@ -88,9 +90,9 @@ struct StripView: View {
             HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
                 LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour))
+                    Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
-                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea))
+                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
                 }
             }
@@ -105,8 +107,13 @@ struct StripView: View {
 
     private var endCard: some View {
         let S = Tokens.Surfaces.self
-        return Text(String(localized: "strip.all")).modifier(TextRoleModifier(role: Tokens.Text.stripName))
-            .foregroundStyle(S.stripMoreArea.text!.resolve(Tokens.Palette.fg).color)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(String(localized: "strip.all")).modifier(TextRoleModifier(role: Tokens.Text.stripName))
+                .foregroundStyle(S.stripName.text!.resolve(Tokens.Palette.fg).color)
+            Spacer(minLength: 0)
+            Text(String(localized: "strip.all.count \(Words.spelled(items.count))")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                .foregroundStyle(S.stripMoreArea.text!.resolve(Tokens.Palette.fg).color)
+        }
             .padding(EdgeInsets(top: S.stripMore.padding[0], leading: S.stripMore.padding[3], bottom: S.stripMore.padding[2], trailing: S.stripMore.padding[1]))
             .frame(width: Tokens.Hit.stripCard.width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
             .background(Plate(surface: S.stripMore))
