@@ -1,0 +1,488 @@
+<title>Teslimler, nesne çalışması</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --shell:#0e0e0f; --shell-ink:#adadaa; --shell-dim:#706f6c; --ctl:#8fa0a8; --ctl-line:#4a5357;
+  --bg:#1b1b1d; --bg-hi:#262629; --plate:#28282b; --plate2:#303034; --plate3:#3a3a3e;
+  --well:#131315; --well2:#18181a; --line:#3a3a3e;
+  --ink:#ebeae6; --ink2:#a4a39f; --ink3:#6e6d6a;
+  --warm:#e7bc8b; --warm-a:rgba(231,188,139,.18); --warm-b:rgba(231,188,139,.42);
+  --s:15px; --S:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--shell);color:var(--shell-ink)}
+body{font:var(--s)/20px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:hidden}
+
+/* ---------- shell: tools outside the frames ---------- */
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;
+  background:rgba(14,14,15,.94);border-bottom:1px dashed #333;font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim)}
+.bar b{color:var(--shell-ink);font-weight:500;margin-right:8px}
+.ctl{font:12px/16px ui-monospace,Menlo,monospace;color:var(--ctl);background:transparent;border:1px dashed var(--ctl-line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.ctl[aria-pressed=true]{background:#1d2427;color:#cfe0e6;border-style:solid}
+.intro{max-width:780px;padding:18px 16px 0;font-size:14px;line-height:21px}
+.intro p{margin:0 0 8px}
+.grid{display:flex;flex-wrap:wrap;gap:44px 28px;padding:24px 16px 80px;align-items:flex-start}
+.card{width:390px;max-width:100%}
+.card.wide{width:auto}
+.cardrow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.cap{font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;width:390px;max-width:100%}
+.cap .nm{color:var(--shell-ink)}
+.pick{color:#cfe0e6;border:1px solid var(--ctl-line);border-radius:4px;padding:0 6px;white-space:nowrap}
+.below{width:390px;max-width:100%}
+.idea{font-size:13px;line-height:18px;color:var(--shell-dim);margin:10px 2px 0}
+.pm{font-size:13px;line-height:18px;margin:8px 2px 0;padding:0;list-style:none}
+.pm li{padding-left:16px;position:relative;margin-bottom:3px}
+.pm li::before{position:absolute;left:0;color:var(--shell-dim);font-family:ui-monospace,Menlo,monospace}
+.pm li.p::before{content:"+"} .pm li.n::before{content:"−"}
+.minis{display:flex;flex-direction:column;gap:14px}
+.mini .ml{font:11px/14px ui-monospace,Menlo,monospace;color:var(--shell-dim);margin:0 0 5px}
+.mini .mf{zoom:.52;width:390px;background:var(--bg);border-radius:28px;padding:18px 16px;box-shadow:0 0 0 1px #2a2a2c}
+.notes{display:none;max-width:720px;padding:24px 16px 96px;font-size:15px;line-height:23px}
+.notes h2{font-size:15px;line-height:20px;font-weight:600;color:#fff;margin:28px 0 8px}
+.notes ul{margin:0;padding-left:18px} .notes li{margin-bottom:6px}
+.notes .q{border:1px solid var(--ctl-line);border-radius:10px;padding:14px 16px;color:#e6eef1}
+@media (max-width:440px){.cardrow>div:first-child{zoom:.918}.grid{padding-left:16px;padding-right:16px}}
+body.show-notes .grid,body.show-notes .intro{display:none} body.show-notes .notes{display:block}
+
+/* ---------- the phone top ---------- */
+.ph{position:relative;width:390px;height:780px;border-radius:44px 44px 0 0;overflow:hidden;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg-hi) 0,#202023 200px,var(--bg) 420px);box-shadow:0 0 0 1px #2a2a2c}
+.ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(27,27,29,0),var(--bg) 85%);pointer-events:none}
+.sky{height:230px;position:relative}
+.pg{padding:0 16px}
+.ov .d{color:var(--ink2)}
+.ov .h{font-size:var(--S);line-height:28px;font-weight:600;margin:6px 0 2px}
+.ov .u{color:var(--ink2)}
+.dl{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--ink2)}
+.dl i{flex:1;height:1px;background:var(--line)}
+.dl b{color:var(--ink);font-weight:600}
+.obj{margin-top:20px;position:relative}
+.lbl{display:flex;justify-content:space-between;color:var(--ink3);margin:30px 2px 10px}
+.col{display:flex;flex-direction:column;gap:8px}
+.r{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--plate);border-radius:14px}
+.mk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;margin-top:1px}
+.tx{flex:1;min-width:0}
+.m{color:var(--ink2)} .q3{color:var(--ink3)} .i2{color:var(--ink2)}
+.rt{color:var(--ink2);white-space:nowrap}
+.w{color:var(--warm)}
+.b6{font-weight:600}
+.nw{white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg{display:block;overflow:visible}
+
+/* a raised plate with real edge light */
+.raised{background:linear-gradient(180deg,#323236,#2a2a2d);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.28)}
+.sunk{background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04)}
+
+/* 1 · Oluk */
+.oluk{border-radius:20px;padding:14px 14px 8px}
+.oluk .hd{display:flex;justify-content:space-between;color:var(--ink2);margin-bottom:12px}
+.oluk .days{display:grid;grid-template-columns:repeat(8,1fr);color:var(--ink3);margin:0 2px 8px}
+.oluk .days span{text-align:center}
+.oluk .days .now{color:var(--ink)}
+.groove{position:relative;height:18px;border-radius:9px;margin:0 2px}
+.groove .lit{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,rgba(231,188,139,.0),rgba(231,188,139,.10))}
+.bead{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#8a8a8f,#4a4a4e 70%);box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 -1px 1px rgba(0,0,0,.4)}
+.bead.w{background:radial-gradient(circle at 35% 30%,#fbe2c2,#c9935c 75%)}
+.oluk .rows{margin-top:10px}
+.oluk .ro{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.045)}
+.oluk .ro:first-child{border-top:0}
+.oluk .ro .dot{width:10px;height:10px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#8a8a8f,#4a4a4e 70%)}
+.oluk .ro .dot.w{background:radial-gradient(circle at 35% 30%,#fbe2c2,#c9935c 75%)}
+.oluk .ro .n{flex:1;min-width:0}
+.share{display:inline-block;vertical-align:middle;width:44px;height:8px;border-radius:4px;margin:0 8px 2px 0;position:relative;overflow:hidden}
+.share i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(180deg,#bdbdb8,#86868a)}
+
+/* 2 · Yaklaşan */
+.yak{height:250px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(180deg,#141416 0,#1d1d20 30%,#242428 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.yak svg{position:absolute;inset:0}
+.yak .cd{position:absolute;transform-origin:50% 100%;width:160px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.yak .cd .n{overflow:hidden;text-overflow:ellipsis}
+.yak .hz{position:absolute;left:14px;top:12px;color:var(--ink3)}
+
+/* 3 · Işık */
+.isk{border-radius:20px;padding:14px 12px 12px;background:var(--plate)}
+.isk .strip{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:74px;border-radius:12px;overflow:hidden}
+.isk .strip span{position:relative;background:#18181a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:var(--ink3)}
+.isk .strip span.now{color:var(--ink)}
+.isk .strip span b{position:absolute;inset:0;font-weight:400}
+.isk .labs{position:relative;height:66px;margin-top:8px}
+.isk .labs div{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.isk .hd{display:flex;justify-content:space-between;color:var(--ink2);margin:0 2px 10px}
+
+/* 4 · Taşlar */
+.tas{height:210px;position:relative;border-radius:20px;background:radial-gradient(120% 90% at 20% 100%,#26262a,#18181b 70%);overflow:hidden}
+.tas .lb{position:absolute;white-space:nowrap}
+
+/* 5 · Cümle */
+.cum{padding:14px 16px;border-radius:18px;background:var(--plate);line-height:28px;color:var(--ink2)}
+.hl{color:var(--ink);background:var(--plate3);border-radius:8px;padding:2px 7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl.w{background:var(--warm-a);color:var(--warm)}
+
+/* 6 · Aralık */
+.ara{border-radius:18px;padding:6px 14px 6px 14px;position:relative}
+.ara .it{display:flex;gap:12px;align-items:baseline;padding:8px 0}
+.ara .it .k{width:58px;flex:none;color:var(--ink3)}
+.ara .it .n{flex:1;min-width:0}
+.ara .gap{height:14px;position:relative}.ara .gap i{position:absolute;left:8px;top:5px;width:4px;height:4px;border-radius:50%;background:#3a3a3e}
+
+/* 7 · Takvim */
+.tak{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tak .c{position:relative;height:68px;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.tak .c .dn{color:var(--ink3)}
+.tak .c.f .dn{color:var(--ink2)}
+.tak .c .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tak .c.now{box-shadow:inset 0 0 0 1.5px var(--warm-b),0 6px 14px rgba(0,0,0,.28)}
+
+/* 8 · Yay */
+.yay{position:relative;height:190px}
+.yay .lb{position:absolute;white-space:nowrap}
+.yay .ctr{position:absolute;left:0;right:0;top:98px;text-align:center}
+
+/* 9 · Nehir */
+.neh{height:220px;position:relative;border-radius:20px;overflow:hidden;background:#17171a}
+.neh .lb{position:absolute;white-space:nowrap}
+
+/* 10 · Mercek */
+.mer{display:flex;gap:5px;height:78px}
+.mer .c{border-radius:14px;padding:9px 11px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.mer .c .n,.mer .c .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 11 · Deste */
+.des{position:relative;padding-top:0}
+.des .back{height:30px;border-radius:14px 14px 0 0;margin:0 auto -6px;padding:5px 14px 0;display:flex;justify-content:space-between;color:var(--ink3);position:relative}
+.des .front{position:relative;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+
+/* 12 · Şafak */
+.sky.saf{background:radial-gradient(70% 55% at 50% 118%,rgba(231,188,139,.10),rgba(0,0,0,0) 70%)}
+.saf .hl2{position:absolute;left:16px;right:16px;top:150px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14),rgba(255,255,255,0))}
+.saf .lt{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.saf .lb{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+</style>
+
+<div class="bar"><b>Teslimler · 12 nesne</b>
+  <button class="ctl" id="tg-notes" aria-pressed="false">notlar</button>
+  <span>· kartlar telefonun üst kısmı (üstteki boşluk 290 yerine 230 px)</span></div>
+<div class="intro">
+  <p>Teslimler, evin üstünde. Tek soru: "beni hiçbir şey şaşırtmasın". Her kart başka bir fikirden: ne, ne zaman, ne kadar yakın; paylı işte bütün yolunda mı. Veri sahte: bugün Cumartesi 28 Kasım, saat 14:00.</p>
+  <p>Seçtiğim üçü işaretli; en iyi dördün yanında 1 teslimli ve 8 teslimli halleri küçük duruyor.</p>
+</div>
+<div class="grid" id="grid"></div>
+
+<div class="notes" id="notes">
+  <h2>Ne denendi</h2>
+  <ul>
+    <li>Aynı nesne on iki ayrı düşünceden: derinlikte yaklaşan kartlar (Yaklaşan), mesafe olarak gerçek boşluk (Aralık, Taşlar), ağırlık ve genişlik olarak yakınlık (Mercek), ışık olarak hafta (Işık, Şafak), yol ve akış (Taşlar, Nehir), anlamına indirgenmiş takvim (Takvim), bir yay (Yay), yığın (Deste), botun tek cümlesi (Cümle) ve E'nin mantığını malzemeyle yeniden kuran bir melez (Oluk).</li>
+    <li>Hepsi aynı ev üstünde: başlık, gün çizgisi, nesne, altında ilk satırlar. Nesne her zaman ilk ekranda, kaydırmadan.</li>
+    <li>Tek sıcak renk yakınlığı taşır: bu gece olan teslim sıcak, gerisi nötr. Hiçbir yerde geri sayım yok; "2 gün kaldı" yerine "Pzt 09:00" yazıyor. Yakınlık bilgidir, alarm değil.</li>
+    <li>Paylı iş (Dönem projesi) her biçimde bir dolum taşıyor: 20 saatin 6'sı. "Yolunda" sözü yok, övgü olur; bütünün yeri gözle okunuyor.</li>
+  </ul>
+  <h2>İşe yarayan</h2>
+  <ul>
+    <li>E'nin çizgisini oluğa çevirmek (Oluk) ağırlık sorununu çözüyor: çizgi yerine içe gömük bir kanal, kesik yerine kabarık boncuklar. Mantık aynı, ama artık bir şey gibi duruyor; altındaki satırlar da okumayı garanti ediyor. F'nin kutusu da burada.</li>
+    <li>Yakınlığı boyutla söylemek (Yaklaşan, Mercek) ilk bakışta en hızlı okunan: büyük olan yakın. Sayı okumaya gerek kalmıyor.</li>
+    <li>Takvim'in sekiz karesi "boş gün" bilgisini de veriyor: Pazar ve Salı boş, nefes alınacak yer belli. Bu, diğerlerinin hiçbirinde yok ve rahatlatıcı.</li>
+    <li>Aralık en sade ama dürüst: boşluk zamanın kendisi. Sekiz teslimde de bozulmuyor.</li>
+  </ul>
+  <h2>İşe yaramayan</h2>
+  <ul>
+    <li>Yol biçimleri (Taşlar, Nehir, Yay) güzel ama etiketler biçimle kavga ediyor: dört-beş teslimde sığıyor, sekizde üst üste biniyor. Uygulamada seçilmez.</li>
+    <li>Cümle beş teslimde bile uzun bir paragraf; sekizde okunmaz. Tek başına değil, başka bir nesnenin yanında bir sesi olabilir.</li>
+    <li>Şafak, teslimleri arka planın ışığına koyuyor; çok güzel bir his ama "üst üçte bir yazısız kalır" kuralını çiğniyor ve ışık bir uyarı lambası gibi okunabilir.</li>
+    <li>Deste en derin olan ama sadece öndekini söylüyor; arkadakiler bir şerit. "Bir bakışta hepsi" ihtiyacını karşılamıyor.</li>
+  </ul>
+  <h2>Benim fikirlerim</h2>
+  <ul>
+    <li>Seçimim Oluk, Takvim ve Mercek. Oluk dağılımı ve listeyi birlikte veriyor; Takvim boş günleri; Mercek yakınlığı. Bir sonraki tur Oluk'un içine Takvim'in boş gün bilgisini koymayı deneyebilir: oluğun boş günleri daha derin, dolu günleri kabarık.</li>
+    <li>Çerçeveyle tartışmam: "ne zaman" ve "ne kadar yakın" iki ayrı soru değil, ama "haftada nerede nefes var" üçüncü bir soru ve çerçevede eksik. Şaşırmamak sadece yaklaşanı değil, boşluğu görmekle de ilgili.</li>
+    <li>Sıfır teslimde nesne kaybolmamalı, küçülmeli: Oluk'ta boş bir kanal ve "Bu hafta teslim yok." Yer aynı kalır, sayfa zıplamaz.</li>
+    <li>Hareket için: bir gün geçtiğinde boncuklar oluk içinde bir sütun sola kayar; gece yarısı yavaşça, sanki su çekiliyor gibi. Teslim kapanınca boncuk oluğa gömülür, sönmez.</li>
+  </ul>
+  <h2>Sana tek soru</h2>
+  <p class="q">Oluk'ta Pazartesi sabahki Calculus boncuğuna baktığında, kabarık ve ağır duran o küçük şey sana "orada, yerinde, tutuluyor" mu diyor, yoksa hâlâ "bir çizgi üstünde nokta" mı? Bunu soruyorum çünkü E'yi bıraktığın yer tam bu ağırlıktı; burada geçerse mantık tamam demektir.</p>
+</div>
+
+<script>
+(() => {
+  // fake data only. Today: Saturday 28 November, 14:00. d = days from today; f = fraction of day.
+  const D5 = [
+    {n: 'Sonuç bölümünü yaz', k: 'Sonuç bölümü', d: 0, f: .99, t: '23:59'},
+    {n: 'Calculus ödev seti', k: 'Calculus', d: 2, f: .375, t: '09:00'},
+    {n: 'Lineer cebir quiz', k: 'Quiz', d: 4, f: .99, t: '23:59'},
+    {n: 'Kira', k: 'Kira', d: 5, f: .99, t: '23:59'},
+    {n: 'Dönem projesi', k: 'Proje', d: 6, f: .71, t: '17:00', sh: [6, 20]},
+  ];
+  const D1 = [D5[1]];
+  const D8 = [D5[0], D5[1], {n: 'Staj formu', k: 'Staj', d: 2, f: .71, t: '17:00'},
+    {n: 'Kitap iadesi', k: 'Kitap', d: 3, f: .5, t: '12:00'}, D5[2], D5[3], D5[4],
+    {n: 'Burs belgesi', k: 'Burs', d: 8, f: .99, t: '23:59'}];
+  const DAYS = ['Cmt', 'Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const LONG = ['Cumartesi', 'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const NOW = .58;
+  const when = x => x.d === 0 ? 'bu gece' : x.d === 1 ? 'yarın' : DAYS[x.d] + ' ' + x.t;
+  const whenS = x => x.d === 0 ? 'bu gece' : DAYS[x.d];
+  const near = x => 1 / (1 + x.d * .35);              // 1 tonight → ~.3 in a week
+  const shr = x => x.sh ? `<span class="share sunk"><i style="width:${x.sh[0] / x.sh[1] * 100}%"></i></span>` : '';
+
+  /* ---------- the home context ---------- */
+  const ov = '<div class="ov"><div class="d">Cumartesi, 28 Kasım</div><div class="h">Bugün yedi şey sende.</div><div class="u">On iki şey daha bende.</div></div>';
+  const dl = '<div class="dl"><span><b>17:00</b> Grup toplantısı</span><i></i><span><b>19:00</b> Coffs</span></div>';
+  const row = (t, m, rt) => `<div class="r"><i class="mk"></i><div class="tx"><div>${t}</div>${m ? `<div class="m">${m}</div>` : ''}</div>${rt ? `<div class="rt">${rt}</div>` : ''}</div>`;
+  const rows = `<div class="lbl"><span>Bugün</span><span>7</span></div><div class="col">
+    ${row('Literatür özeti', 'Dönem projesi · bugünkü payı 3 saat')}
+    ${row('Sonuç bölümünü yaz', 'Fizik lab raporu', '<span class="w">bu gece</span>')}
+    ${row('Burs formu', null, 'Pazar geçti')}${row('Duş')}</div>`;
+  const phone = (v) => `<div class="ph"><div class="sky ${v.sky || ''}">${v.skyHtml ? v.skyHtml(D5) : ''}</div><div class="pg">${ov}${dl}<div class="obj">${v.html(D5)}</div>${rows}</div></div>`;
+
+  const V = [];
+
+  /* 1 · Oluk: E's logic, rebuilt in material, inside F's box */
+  V.push({id: 'oluk', name: 'Oluk', pick: 1, best: 1,
+    idea: 'E\'nin ufku, ama çizgi yerine içe gömük bir kanal, kesik yerine kabarık boncuklar; altında sıralı satırlar, hepsi F gibi kendi kutusunda.',
+    plus: 'Mantık E ile aynı, ağırlık yeni: boncuklar bir şey gibi duruyor, satırlar okumayı garanti ediyor.',
+    minus: 'İki kez söylüyor (oluk ve satırlar); sekiz teslimde kutu uzuyor.',
+    html: D => {
+      const cols = 8, pos = x => ((x.d + .5) / cols * 100);
+      const seen = {};
+      const beads = D.map(x => {
+        if (x.d >= cols) return `<i class="bead" style="left:calc(100% - 4px);opacity:.5"></i>`;
+        const k = x.d; seen[k] = (seen[k] || 0) + 1;
+        return `<i class="bead ${x.d === 0 ? 'w' : ''}" style="left:calc(${pos(x)}% + ${(seen[k] - 1) * 10 - (D.filter(y => y.d === k).length - 1) * 5}px)"></i>`;
+      }).join('');
+      const list = D.map(x => `<div class="ro"><i class="dot ${x.d === 0 ? 'w' : ''}"></i><span class="n ell">${x.n}</span>${shr(x)}<span class="${x.d === 0 ? 'w' : 'i2'} nw">${when(x)}</span></div>`).join('');
+      return `<div class="oluk raised"><div class="hd"><span>Teslimler</span><span class="q3">${D.length} · bu hafta</span></div>
+        <div class="days">${DAYS.slice(0, 8).map((d, i) => `<span class="${i ? '' : 'now'}">${i ? d : 'Bu'}</span>`).join('')}</div>
+        <div class="groove sunk"><i class="lit" style="width:${(NOW + .4) / cols * 100}%"></i>${beads}</div>
+        <div class="rows">${list}</div></div>`;
+    }});
+
+  /* 2 · Yaklaşan: things approach from a horizon in depth */
+  V.push({id: 'yaklasan', name: 'Yaklaşan', pick: 0, best: 1,
+    idea: 'Bir zemin ufka doğru uzanıyor; teslimler ayakta duran kartlar, yaklaştıkça büyüyüp öne geliyor. Uzaklık gerçek derinlik.',
+    plus: 'Yakınlık ilk bakışta, okumadan: büyük olan önde ve yakın.',
+    minus: 'Uzaktakiler küçülünce yazı da küçülüyor; iki boyut kuralını esnetiyor.',
+    html: D => {
+      const W = 358, H = 250, vy = 26, vx = 179, base = H - 10;
+      const T = x => Math.min(1, (x.d + x.f) / 9);
+      const y = x => vy + (base - vy) * Math.pow(1 - T(x), 1.35);     // where the card stands on the floor
+      const sc = x => .74 + .26 * Math.pow(1 - T(x), 1.6);
+      const yd = d => vy + (base - vy) * Math.pow(1 - Math.min(1, d / 9), 1.35);
+      let floor = '';
+      for (let i = -6; i <= 6; i++) floor += `<line x1="${vx}" y1="${vy}" x2="${vx + i * 64}" y2="${H}" stroke="rgba(255,255,255,${(.055 - Math.abs(i) * .006).toFixed(3)})"/>`;
+      for (let d = 1; d <= 9; d++) floor += `<line x1="0" x2="${W}" y1="${yd(d).toFixed(1)}" y2="${yd(d).toFixed(1)}" stroke="rgba(255,255,255,${(.015 + .05 * (1 - d / 9)).toFixed(3)})"/>`;
+      const lanes = [0, 1, -1, 0, 1, -1, 0, 1];
+      const cards = D.map((x, i) => ({x, i})).reverse().map(({x, i}) => {
+        const s = sc(x), lane = D.length === 1 ? 0 : lanes[i] * 110, br = .62 + .38 * (1 - T(x));
+        return `<div class="cd raised" style="left:${(vx + lane - (i ? 80 : 93)).toFixed(1)}px;top:${(y(x) - 56).toFixed(1)}px;width:${i ? 160 : 186}px;transform:scale(${s.toFixed(3)});z-index:${20 - i};filter:brightness(${br.toFixed(2)})${x.d === 0 ? ';box-shadow:inset 0 0 0 1.5px var(--warm-b),0 10px 20px rgba(0,0,0,.4)' : ';box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 16px rgba(0,0,0,.4)'}">
+          <div class="n">${x.n}</div><div class="${x.d === 0 ? 'w' : 'i2'}">${x.sh ? shr(x) : ''}${when(x)}</div></div>`;
+      }).join('');
+      return `<div class="yak"><svg width="${W}" height="${H}"><defs><radialGradient id="hzg" cx="50%" cy="0%" r="60%"><stop offset="0" stop-color="rgba(231,188,139,.16)"/><stop offset="1" stop-color="rgba(231,188,139,0)"/></radialGradient></defs>
+        <rect x="0" y="${vy - 30}" width="${W}" height="120" fill="url(#hzg)"/>${floor}<line x1="0" x2="${W}" y1="${vy}" y2="${vy}" stroke="rgba(255,255,255,.12)"/></svg>
+        ${cards}</div>`;
+    }});
+
+  /* 3 · Işık: the week as a strip of light */
+  V.push({id: 'isik', name: 'Işık', pick: 0,
+    idea: 'Haftanın sekiz günü karanlık sütunlar; teslim olan gün içeriden aydınlanıyor, yakın olan daha parlak. Işık aşağıya, adına düşüyor.',
+    plus: 'Bakınca haftanın nerede yoğun nerede boş olduğu bir ışık deseni gibi okunuyor.',
+    minus: 'Adlar hâlâ E gibi sütunların altında sıkışıyor; sekizde üst üste.',
+    html: D => {
+      const by = {}; D.forEach(x => { (by[x.d] = by[x.d] || []).push(x); });
+      const cells = DAYS.slice(0, 8).map((d, i) => {
+        const xs = by[i]; let glow = '';
+        if (xs) { const a = Math.min(1, .25 + .75 * near(xs[0])); const c = i === 0 ? '231,188,139' : '225,225,220';
+          glow = `<b style="background:radial-gradient(90% 75% at 50% 100%,rgba(${c},${(a * .5).toFixed(2)}),rgba(${c},${(a * .08).toFixed(2)}) 70%,rgba(${c},0));box-shadow:inset 0 -2px 0 rgba(${c},${(a * .7).toFixed(2)})"></b>`; }
+        return `<span class="${i ? '' : 'now'}" style="${xs ? 'color:var(--ink)' : ''}">${glow}<em style="position:relative;font-style:normal">${i ? d : 'Bu'}</em></span>`;
+      }).join('');
+      const cw = 100 / 8; let k = 0;
+      const labs = D.filter(x => x.d < 8).map(x => { const top = (k++ % 2) * 30;
+        const pos = x.d === 0 ? `left:0;transform:none` : x.d === 7 ? `right:0;left:auto;transform:none` : `left:${(x.d + .5) * cw}%`;
+        return `<div style="${pos};top:${top}px" class="${x.d === 0 ? 'w' : ''}">${x.k}${x.sh ? ' ' + x.sh[0] + '/' + x.sh[1] : ''}</div>`; }).join('');
+      return `<div class="isk raised"><div class="hd"><span>Teslimler</span><span class="q3">${D.length}</span></div><div class="strip">${cells}</div><div class="labs">${labs}</div></div>`;
+    }});
+
+  /* 4 · Taşlar: stepping stones toward each deadline */
+  V.push({id: 'taslar', name: 'Taşlar', pick: 0,
+    idea: 'Önündeki yol basamak taşları: yakın taş büyük ve ayağının dibinde, uzaktakiler küçülerek yukarı uzaklaşıyor. Aradaki boşluk günler.',
+    plus: 'En sıcak, en "nesne" olanı: taşların gölgesi ve dokusu var, çizgi değil.',
+    minus: 'Etiketler taşların yanına sığmak zorunda; aynı güne iki teslim düşünce karışıyor.',
+    html: D => {
+      const W = 358, H = 210;
+      const P = x => { const t = (x.d + x.f) / 8.6; return {x: 30 + Math.min(1, (x.d + x.f) / 7.6) * 300, y: 122 - t * 40, s: .36 + .64 * near(x)}; };
+      let svg = `<defs><radialGradient id="st" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#6c6c70"/><stop offset=".6" stop-color="#3c3c40"/><stop offset="1" stop-color="#2a2a2d"/></radialGradient>
+        <radialGradient id="stw" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#f6d6af"/><stop offset=".65" stop-color="#b98a5c"/><stop offset="1" stop-color="#7d5c3e"/></radialGradient>
+        <filter id="bl"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+      // you are here
+      svg += ``;
+      const seen = {}; let lab = '', ord = 0; const side = {}; D.forEach((x, i) => side[x.n] = i % 2);
+      [...D].sort((a, b) => b.d - a.d).forEach(x => {
+        const p = P(x); seen[x.d] = (seen[x.d] || 0) + 1; const dx = (seen[x.d] - 1) * 26 * p.s;
+        const rx = 30 * p.s, ry = 15 * p.s, cx = p.x + dx;
+        svg += `<ellipse cx="${cx}" cy="${p.y + ry * .7}" rx="${rx * 1.05}" ry="${ry * .7}" fill="rgba(0,0,0,.55)" filter="url(#bl)"/>
+          <ellipse cx="${cx}" cy="${p.y}" rx="${rx}" ry="${ry}" fill="url(#${x.d === 0 ? 'stw' : 'st'})"/>`;
+        if (x.sh) svg += `<path d="M${cx - rx} ${p.y} A${rx} ${ry} 0 0 1 ${cx - rx + 2 * rx * x.sh[0] / x.sh[1]} ${p.y - ry * .55}" stroke="rgba(255,255,255,.55)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+        const up = side[x.n];
+        lab += `<div class="lb" style="left:${cx}px;transform:translateX(-50%);text-align:center;${up ? `bottom:${H - p.y + ry + 10}px` : `top:${p.y + ry + 8}px`}"><div>${x.k}</div><div class="${x.d === 0 ? 'w' : 'q3'}">${whenS(x)}</div></div>`;
+      });
+      return `<div class="tas"><svg width="${W}" height="${H}">${svg}</svg>${lab}</div>`;
+    }});
+
+  /* 5 · Cümle: one sentence from the bot */
+  V.push({id: 'cumle', name: 'Cümle', pick: 0, plain: 1,
+    idea: 'Hiç çizim yok; bot haftayı bir cümleyle söylüyor. Teslimler cümlenin içinde vurgulu, bu geceki sıcak.',
+    plus: 'En insanca; "tutuyorum" sözünü tam olarak söylüyor, tablo havası sıfır.',
+    minus: 'Yakınlık okunmak zorunda, görülmüyor; sekiz teslimde bir paragraf olur.',
+    html: D => {
+      const hl = x => `<span class="hl ${x.d === 0 ? 'w' : ''}">${x.n.toLocaleLowerCase('tr')}</span>`;
+      const tn = D.filter(x => x.d === 0), rest = D.filter(x => x.d > 0);
+      const part = x => `${LONG[x.d]} ${x.f < .5 ? 'sabah' : x.f > .9 ? 'gece' : 'akşamüstü'} ${hl(x)}${x.sh ? ` (20 saatin 6'sı bitti)` : ''}`;
+      let s = '';
+      if (tn.length) s += `Bu gece ${tn.map(hl).join(', ')} var. `;
+      if (rest.length) s += (tn.length ? 'Sonra ' : '') + rest.map(part).join(', ') + '.';
+      return `<div class="cum">${s}</div>`;
+    }});
+
+  /* 6 · Aralık: a list that orders itself, the gaps are time */
+  V.push({id: 'aralik', name: 'Aralık', pick: 0, plain: 1,
+    idea: 'Düz bir liste, yakından uzağa. Satırlar arasındaki boşluk aradaki gün kadar: Pazartesi ile Çarşamba arası gerçekten açık.',
+    plus: 'En sade ve en dürüst; sekiz teslimde de aynen işliyor, hiçbir şey sığmamazlık yapmıyor.',
+    minus: 'Az "baharat"; boşluk bilgisi ince, ilk bakışta liste gibi duruyor.',
+    html: D => {
+      let h = '', prev = null;
+      D.forEach(x => {
+        if (prev !== null) for (let e = prev + 1; e < x.d; e++) h += `<div class="gap"><i></i></div>`;
+        h += `<div class="it"><span class="k ${x.d === 0 ? 'w' : ''}">${x.d === 0 ? 'Bu gece' : (prev === x.d ? '' : DAYS[x.d])}</span><span class="n ell">${x.n}</span>${shr(x)}<span class="q3 nw">${x.t}</span></div>`;
+        prev = x.d;
+      });
+      return `<div class="ara sunk">${h}</div>`;
+    }});
+
+  /* 7 · Takvim: the calendar reduced to its meaning */
+  V.push({id: 'takvim', name: 'Takvim', pick: 1, best: 1,
+    idea: 'Önümüzdeki sekiz gün sekiz kare. Teslimi olan gün kabarık bir plaka ve adını taşır; boş gün içe gömük ve sessiz.',
+    plus: 'Boş günleri de gösteriyor: nerede nefes olduğu belli. Hiçbir şey çizgi üstünde nokta değil.',
+    minus: 'Saat kayboluyor; aynı güne iki teslim düşünce kare "+1" der, ikincisi görünmez.',
+    html: D => {
+      const by = {}; D.forEach(x => { (by[x.d] = by[x.d] || []).push(x); });
+      const c = DAYS.slice(0, 8).map((d, i) => {
+        const xs = by[i];
+        if (!xs) return `<div class="c sunk"><span class="dn">${i ? d : 'Bugün'}</span></div>`;
+        const x = xs[0];
+        return `<div class="c raised f ${i === 0 ? 'now' : ''}"><span class="dn">${i ? d : 'Bu gece'}${xs.length > 1 ? ` <span class="q3">+${xs.length - 1}</span>` : ''}</span><span class="n ${i === 0 ? 'w' : ''}">${i === 0 ? 'Sonuç' : x.k}</span>${x.sh ? `<span class="share sunk" style="position:absolute;left:9px;right:9px;bottom:5px;width:auto;height:4px;margin:0"><i style="width:${x.sh[0] / x.sh[1] * 100}%"></i></span>` : ''}</div>`;
+      }).join('');
+      const over = D.filter(x => x.d >= 8).length;
+      return `<div class="tak">${c}</div>${over ? `<div class="q3" style="margin:8px 2px 0">ve sonrasında ${over}</div>` : ''}`;
+    }});
+
+  /* 8 · Yay: a dial of the week */
+  V.push({id: 'yay', name: 'Yay', pick: 0,
+    idea: 'Hafta, güneşin yolu gibi bir yay: soldan bugün doğuyor, sağda gelecek hafta batıyor. Teslimler yayın üstünde boncuk; ortada en yakını yazıyor.',
+    plus: 'Tek bir şey var ve ortası en yakını söylüyor; yuvarlak, yumuşak, tablo değil.',
+    minus: 'Yarım daire çok yer kaplıyor ve bir saat kadranı gibi geri sayıma benzeyebilir.',
+    html: D => {
+      const W = 358, cx = 179, cy = 172, r = 124;
+      const ang = x => Math.PI * (1 - Math.min(8.6, x.d + x.f) / 8.6);
+      const pt = (a, rr) => [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+      const [ax, ay] = pt(Math.PI, r), [bx, by] = pt(0, r);
+      let svg = `<defs><linearGradient id="arc" x1="0" x2="1"><stop offset="0" stop-color="#3a342d"/><stop offset=".25" stop-color="#2a2a2d"/><stop offset="1" stop-color="#1e1e21"/></linearGradient></defs>
+        <path d="M${ax} ${ay} A${r} ${r} 0 0 1 ${bx} ${by}" stroke="#101012" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path d="M${ax} ${ay} A${r} ${r} 0 0 1 ${bx} ${by}" stroke="url(#arc)" stroke-width="15" fill="none" stroke-linecap="round" transform="translate(0,1)"/>`;
+      let lab = ''; const seen = {};
+      D.forEach(x => {
+        seen[x.d] = (seen[x.d] || 0) + 1; const a = ang(x) - (seen[x.d] - 1) * .07, [px, py] = pt(a, r), s = 5 + 5 * near(x);
+        svg += `<circle cx="${px}" cy="${py + 2}" r="${s}" fill="rgba(0,0,0,.5)"/><circle cx="${px}" cy="${py}" r="${s}" fill="${x.d === 0 ? '#e7bc8b' : '#8d8d91'}"/><circle cx="${px - s * .3}" cy="${py - s * .35}" r="${s * .35}" fill="rgba(255,255,255,.35)"/>`;
+        if (x.d === 0) return;
+        const [lx, ly] = pt(a, r + 18), right = Math.cos(a) > .15, left = Math.cos(a) < -.15, hi = Math.sin(a) > .55;
+        lab += `<div class="lb" style="top:${ly - (left || right ? (hi ? 40 : 20) : 40)}px;${left ? `right:${W - lx}px;text-align:right` : right ? `left:${lx}px` : `left:${lx}px;transform:translateX(-50%);text-align:center`}"><div>${x.k}</div><div class="q3">${DAYS[x.d]}</div></div>`;
+      });
+      const n0 = D[0], n1 = D[1];
+      return `<div class="yay"><svg width="${W}" height="190">${svg}</svg>${lab}
+        <div class="ctr"><div class="${n0.d === 0 ? 'w' : ''}">${n0.d === 0 ? 'bu gece' : LONG[n0.d] + ' ' + n0.t}</div><div>${n0.n}</div>${n1 ? `<div class="q3">sonra ${DAYS[n1.d]} · ${n1.k}</div>` : ''}</div></div>`;
+    }});
+
+  /* 9 · Nehir: deadlines flow toward you */
+  V.push({id: 'nehir', name: 'Nehir', pick: 0,
+    idea: 'Taşlarda sen yürüyorsun, burada şeyler sana akıyor: uzaktan ince gelen bir nehir, üstünde yüzen yapraklar. Yakın olan geniş suyun önünde.',
+    plus: 'Arka planla aynı dilden konuşuyor; zaman hareket olarak hissediliyor.',
+    minus: 'Su bir "gelip çarpacak" hissi de verebilir; etiketler kıyıya sıkışıyor.',
+    html: D => {
+      const W = 358, H = 220;
+      const C = t => { const x = 300 - 250 * t + Math.sin(t * 5.2) * 40 * (1 - t * .5), y = 12 + t * 200; return [x, y]; };
+      const wd = t => 6 + 70 * t * t;
+      let L = [], R = [];
+      for (let i = 0; i <= 40; i++) { const t = i / 40, [x, y] = C(t), [x2, y2] = C(t + .01), dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+        L.push([x + nx * wd(t) / 2, y + ny * wd(t) / 2]); R.push([x - nx * wd(t) / 2, y - ny * wd(t) / 2]); }
+      const poly = [...L, ...R.reverse()].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+      let svg = `<defs><linearGradient id="rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232327"/><stop offset="1" stop-color="#2f2f34"/></linearGradient>
+        <pattern id="rp" width="10" height="5" patternUnits="userSpaceOnUse"><path d="M0 3 Q2.5 1 5 3 T10 3" stroke="rgba(255,255,255,.045)" fill="none"/></pattern></defs>
+        <polygon points="${poly}" fill="url(#rv)"/><polygon points="${poly}" fill="url(#rp)"/>`;
+      let lab = ''; const seen = {};
+      [...D].sort((a, b) => b.d - a.d).forEach(x => {
+        const t = Math.max(.04, 1 - (x.d + x.f) / 9); seen[x.d] = (seen[x.d] || 0) + 1;
+        const [cx, cy] = C(t), s = .45 + .55 * near(x), off = (seen[x.d] - 1) * 18 * s;
+        svg += `<ellipse cx="${cx + off}" cy="${cy + 3}" rx="${16 * s}" ry="${6 * s}" fill="rgba(0,0,0,.45)"/>
+          <ellipse cx="${cx + off}" cy="${cy}" rx="${16 * s}" ry="${7 * s}" fill="${x.d === 0 ? '#d9ae80' : '#7e7e83'}"/>
+          <ellipse cx="${cx + off - 4 * s}" cy="${cy - 2 * s}" rx="${8 * s}" ry="${2.5 * s}" fill="rgba(255,255,255,.25)"/>`;
+        const side = cx > 179;
+        lab += `<div class="lb" style="top:${cy - 10}px;${side ? `right:${W - (cx + off) + 22 * s + 6}px` : `left:${cx + off + 22 * s + 6}px`}">${x.k} <span class="${x.d === 0 ? 'w' : 'q3'}">${whenS(x)}</span></div>`;
+      });
+      return `<div class="neh"><svg width="${W}" height="${H}">${svg}</svg>${lab}</div>`;
+    }});
+
+  /* 10 · Mercek: nearness as size */
+  V.push({id: 'mercek', name: 'Mercek', pick: 1, best: 1,
+    idea: 'Teslimler yan yana plakalar; genişlikleri yakınlık. Bu gecenin plakası yerin yarısını alıyor, uzak olanlar daralıp sadece gününü söylüyor.',
+    plus: 'Yakınlık hiç okumadan geçiyor ve tek bir satır kadar yer tutuyor.',
+    minus: 'Uzak olanların adı kesiliyor; Cuma\'nın ne olduğunu görmek için bakmak gerek.',
+    html: D => {
+      const S = D.length > 5 ? D.slice(0, 4) : D, more = D.length - S.length;
+      // width is nearness: the nearest takes the most, things past three days shrink to a narrow plate
+      const wd = x => x.d === S[0].d ? 'flex:0 0 132px' : x.d <= 3 ? `flex:${near(x).toFixed(2)} 1 0` : `flex:0 0 ${Math.round(44 + 14 * near(x))}px;padding:9px 7px`;
+      const c = S.map(x => `<div class="c raised" style="${wd(x)};${x.d === 0 ? 'box-shadow:inset 0 0 0 1.5px var(--warm-b),0 6px 14px rgba(0,0,0,.28)' : ''}">
+          <div class="n">${x.k}</div><div class="t ${x.d === 0 ? 'w' : 'q3'}">${x.d === S[0].d ? when(x) : whenS(x)}</div></div>`).join('') + (more ? `<div class="c sunk" style="flex:0 0 46px;padding:9px 7px"><div class="q3">+${more}</div><div class="q3">sonra</div></div>` : '');
+      return `<div class="mer">${c}</div>`;
+    }});
+
+  /* 11 · Deste: a stack, the nearest on top */
+  V.push({id: 'deste', name: 'Deste', pick: 0, best: 0,
+    idea: 'Teslimler bir deste: en yakını önde ve tam, arkadakiler daralıp koyulaşarak sırtını gösteriyor. Grup ilkelinin (yığın) teslime uygulanması.',
+    plus: 'En derin ve en sakin: bir şey önde, gerisi tutuluyor. Uygulamanın yığın diliyle aynı.',
+    minus: 'Arkadakiler sadece bir şerit; bir bakışta hepsini görme ihtiyacını yarım karşılıyor.',
+    html: D => {
+      const [f, ...b] = D; const back = b.slice(0, 5).reverse();
+      const bk = back.map((x, j) => { const depth = back.length - j, inset = depth * 9, sh = 36 - depth * 4;
+        return `<div class="back" style="width:calc(100% - ${inset * 2}px);background:hsl(240 3% ${16 - depth * 1.2}%);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)"><span class="ell">${x.n}${x.sh ? ' ' + x.sh[0] + '/' + x.sh[1] : ''}</span><span class="nw">${when(x)}</span></div>`; }).join('');
+      return `<div class="des">${bk}<div class="front raised" style="box-shadow:inset 0 0 0 1.5px ${f.d === 0 ? 'var(--warm-b)' : 'transparent'},0 -4px 10px rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.3)">
+        <div style="display:flex;justify-content:space-between"><span>${f.n}</span><span class="${f.d === 0 ? 'w' : 'i2'}">${when(f)}</span></div>
+        <div class="q3">${f.d === 0 ? 'Fizik lab raporu' : 'teslim'}${b.length ? ` · arkada ${b.length} daha` : ''}</div></div></div>`;
+    }});
+
+  /* 12 · Şafak: the deadlines live in the background's light */
+  V.push({id: 'safak', name: 'Şafak', pick: 0, sky: 'saf',
+    idea: 'Teslimler arka planın ufkunda ışıklar: başlığın hemen üstünde bir ufuk çizgisi, her teslim kendi gününde bir ışık. Yakın olan büyük ve sıcak.',
+    plus: 'En atmosferik: teslimler arka planın anlamı oluyor, ev sayfası hiç uzamıyor.',
+    minus: 'Üst üçte birin yazısız kalması kuralını çiğniyor; ışıklar uyarı lambası gibi okunabilir.',
+    skyHtml: D => {
+      const x0 = 40, x1 = 340, X = x => x0 + (x.d + x.f) / 8 * (x1 - x0), cy = 150;
+      let h = '<i class="hl2"></i>', k = 0;
+      D.forEach(x => { const s = 10 + 26 * near(x), c = x.d === 0 ? '231,188,139' : '220,220,214';
+        h += `<i class="lt" style="left:${X(x)}px;top:${cy}px;width:${s * 3}px;height:${s * 3}px;background:radial-gradient(circle,rgba(${c},.55) 0,rgba(${c},.18) 22%,rgba(${c},0) 60%)"></i>
+          <i class="lt" style="left:${X(x)}px;top:${cy}px;width:${s * .32}px;height:${s * .32}px;background:rgb(${c});box-shadow:0 0 8px rgba(${c},.8)"></i>`;
+        h += `<span class="lb ${x.d === 0 ? 'w' : 'i2'}" style="left:${X(x)}px;top:${k++ % 2 ? 186 : 164}px">${x.k}</span>`; });
+      return h;
+    },
+    html: D => `<div class="q3">${D.filter(x => x.d).map(x => `${x.k} ${DAYS[x.d]}`).join(' · ')}</div>`});
+
+  /* ---------- render ---------- */
+  const grid = document.getElementById('grid');
+  const mini = (v, D, l) => `<div class="mini"><div class="ml">${l}</div><div class="mf">${v.skyHtml ? '' : v.html(D)}</div></div>`;
+  grid.innerHTML = V.map((v, i) => `<div class="card ${v.best ? 'wide' : ''}">
+      <div class="cap"><span><span class="nm">${i + 1} · ${v.name}</span>${v.plain ? ' · sade' : ''}</span>${v.pick ? '<span class="pick">seçimim</span>' : ''}</div>
+      <div class="cardrow"><div id="f-${v.id}">${phone(v)}</div>${v.best ? `<div class="minis">${mini(v, D1, '1 teslim')}${mini(v, D8, '8 teslim')}</div>` : ''}</div>
+      <div class="below"><p class="idea">${v.idea}</p><ul class="pm"><li class="p">${v.plus}</li><li class="n">${v.minus}</li></ul></div></div>`).join('');
+
+  const nb = document.getElementById('tg-notes');
+  nb.addEventListener('click', () => { const on = document.body.classList.toggle('show-notes'); nb.setAttribute('aria-pressed', on); });
+})();
+</script>

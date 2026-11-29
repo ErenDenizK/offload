@@ -1,0 +1,288 @@
+<title>Grup ve paylı iş</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --shell:#0e0e0f; --shell-ink:#b4b4ae; --shell-dim:#7a7a74; --tool:#8ea3ab; --tool-bg:#1a2226;
+  --bg:#141416; --box:#212124; --plate:#2e2e31; --plate2:#37373b; --plate3:#46464a;
+  --back1:#1c1c1f; --back2:#19191b;
+  --ink:#ecebe6; --ink2:#a7a6a0; --ink3:#73726e; --onfill:#1a1a1b;
+  --acc:#e2bb8c; --acc-soft:rgba(226,187,140,.20);
+  --s1:15px; --s2:13px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--shell);color:var(--shell-ink)}
+body{font:var(--s1)/20px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:hidden}
+
+/* ---------- shell: tools, captions, notes (outside the frames) ---------- */
+.bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
+  background:rgba(14,14,15,.94);border-bottom:1px dashed #33393c;font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim)}
+.bar b{color:var(--shell-ink);font-weight:500;margin-right:6px}
+.ctl{font:12px/16px ui-monospace,Menlo,monospace;color:var(--tool);background:transparent;border:1px dashed #4a565b;border-radius:6px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.ctl[aria-pressed=true]{background:var(--tool-bg);color:#d3e4ea;border-style:solid}
+.sec-h{font:600 15px/20px -apple-system,system-ui,sans-serif;color:#f2f2ee;padding:28px 16px 4px;margin:0}
+.sec-p{max-width:780px;margin:0;padding:4px 16px 0;font-size:13px;line-height:19px;color:var(--shell-dim)}
+.grid{display:flex;flex-wrap:wrap;gap:44px 28px;padding:24px 16px 32px;align-items:flex-start}
+.card{width:390px;max-width:100%}
+.cap{font:12px/16px ui-monospace,Menlo,monospace;color:var(--shell-dim);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.cap .nm{color:var(--shell-ink)}
+.pick{color:#d3e4ea;border:1px solid #4a565b;border-radius:4px;padding:0 6px}
+.st{font:11px/14px ui-monospace,Menlo,monospace;color:var(--tool);margin:12px 2px 6px}
+.st:first-of-type{margin-top:0}
+.idea{font-size:13px;line-height:18px;color:var(--shell-ink);margin:12px 2px 0}
+.pm{font-size:13px;line-height:18px;margin:6px 2px 0;padding:0;list-style:none;color:var(--shell-dim)}
+.pm li{padding-left:16px;position:relative;margin-bottom:3px}
+.pm li::before{position:absolute;left:0;font-family:ui-monospace,Menlo,monospace}
+.pm li.p::before{content:"+"} .pm li.mi::before{content:"\2212"}
+.notes{display:none;max-width:720px;padding:20px 16px 96px;color:var(--shell-ink);font-size:15px;line-height:23px}
+.notes h2{font-size:15px;line-height:20px;font-weight:600;color:#fff;margin:26px 0 8px}
+.notes ul{margin:0;padding-left:18px} .notes li{margin-bottom:6px}
+.notes .q{border:1px solid #4a565b;border-radius:10px;padding:14px 16px;color:#e6eef1}
+body.show-notes .studies{display:none} body.show-notes .notes{display:block}
+@media (max-width:430px){.grid{padding:20px 0 28px}.cap,.st,.idea,.pm{padding-left:14px;padding-right:14px}}
+
+/* ---------- frame: a slice of the home, 390 wide, 16 px gutters ---------- */
+.fr{position:relative;width:390px;max-width:100%;background:var(--bg);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:hidden;color:var(--ink)}
+.mini{width:281px;max-width:100%;border-radius:20px}
+.mini>.zoom{zoom:.72}
+/* alignment guides (tool): page edge, mark column, text column, right text edge, page edge */
+body.guides .fr::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.55;background:
+  linear-gradient(var(--tool),var(--tool)) 16px 0/1px 100% no-repeat,
+  linear-gradient(var(--tool),var(--tool)) 30px 0/1px 100% no-repeat,
+  linear-gradient(var(--tool),var(--tool)) 62px 0/1px 100% no-repeat,
+  linear-gradient(var(--tool),var(--tool)) calc(100% - 30px) 0/1px 100% no-repeat,
+  linear-gradient(var(--tool),var(--tool)) calc(100% - 16px) 0/1px 100% no-repeat}
+body.guides .mini::after{display:none}
+
+/* ---------- primitives ---------- */
+.r{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--plate);border-radius:14px;min-width:0}
+.mk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;position:relative}
+.mk.dn{background:var(--plate3);border-color:var(--plate3)}
+.mk.dn::after{content:"";position:absolute;left:5.5px;top:2.5px;width:5px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tx{flex:1;min-width:0}
+.t{font-size:var(--s1);line-height:20px;color:var(--ink)}
+.t.b{font-weight:600}
+.t.dim{color:var(--ink3)}
+.m{font-size:var(--s2);line-height:18px;color:var(--ink2)}
+.m.q{color:var(--ink3)}
+.rt,.n{font-size:var(--s2);line-height:20px;color:var(--ink2);white-space:nowrap;flex:none}
+.acc{color:var(--acc)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* group glyph: four small squares in the mark column */
+.gg{width:20px;height:20px;flex:none;display:grid;grid-template-columns:8px 8px;grid-auto-rows:8px;gap:3px;place-content:center}
+.gg i{border-radius:2.5px;background:var(--ink3)}
+/* work glyph: three hour bars in the mark column */
+.wg{width:20px;height:20px;flex:none;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:3px}
+.wg i{width:4px;border-radius:2px;background:var(--ink3)}
+.wg i:nth-child(1){height:7px}.wg i:nth-child(2){height:12px;background:var(--acc)}.wg i:nth-child(3){height:9px}
+
+.hd{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
+
+/* closed stack: back layers sit BELOW the front in paint order, darker and narrower */
+.dk{position:relative;isolation:isolate;margin-bottom:12px}
+.dk::before,.dk::after{content:"";position:absolute;z-index:-1;height:30px;border-radius:0 0 16px 16px}
+.dk::before{left:10px;right:10px;bottom:-6px;background:var(--back1)}
+.dk::after{left:20px;right:20px;bottom:-12px;background:var(--back2)}
+.dk>*{box-shadow:0 1px 0 rgba(0,0,0,.45)}
+
+/* group box: header + inner pieces, inner padding keeps marks on the 14 px column */
+.box{background:var(--box);border-radius:18px;padding:0 4px 4px}
+.box>.hd{padding:12px 10px 10px}
+.in{display:flex;flex-direction:column;gap:2px}
+.in .r{padding:12px 10px;border-radius:6px}
+.in>.r:last-child{border-radius:6px 6px 14px 14px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tile{background:var(--plate);border-radius:6px;aspect-ratio:1/1;padding:10px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.tile .t{hyphens:auto}
+.tl.end>.tile:first-child,.tl.end>:first-child{border-bottom-left-radius:14px}
+.tl.end>:last-child{border-bottom-right-radius:14px}
+.mp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.mp span{background:var(--plate);border-radius:6px;height:30px;padding:0 10px;font-size:var(--s2);line-height:30px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp span:first-child{border-bottom-left-radius:14px}.mp span:last-child{border-bottom-right-radius:14px}
+.mx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.mx .wide{grid-column:span 2;background:var(--plate);border-radius:6px;padding:10px;display:flex;gap:12px;align-items:flex-start}
+.mx .full{grid-column:1/-1;border-radius:6px 6px 14px 14px;padding:12px 10px}
+/* tab folder */
+.tab{position:relative;display:inline-flex;align-self:flex-start;gap:12px;align-items:center;background:var(--box);border-radius:14px 14px 0 0;padding:10px 16px 4px 14px}
+.tab::after{content:"";position:absolute;right:-14px;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--box) 14px)}
+.tabw{display:flex;flex-direction:column}
+.tabb{background:var(--box);border-radius:0 18px 18px 18px;padding:4px}
+.tabb .line{padding:6px 10px 6px 42px}
+/* pair of half squares */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sq{background:var(--box);border-radius:18px;padding:12px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.sq .top{display:flex;justify-content:space-between}
+.sq .tx2{min-height:56px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* outline box */
+.frm{border:1.5px solid var(--plate3);border-radius:18px;padding:0 2.5px 2.5px}
+.frm>.hd{padding:12px 10px 10px}
+.frm .in>.r:last-child{border-radius:6px 6px 15px 15px}
+
+/* ---------- work: one object made of flush parts, no surround ---------- */
+.wk{display:flex;flex-direction:column;gap:2px}
+.wk>*{background:var(--plate)}
+.wk>:first-child{border-radius:18px 18px 6px 6px}
+.wk>:last-child{border-radius:6px 6px 18px 18px}
+.wk>:only-child{border-radius:18px}
+.wk .hd{padding:12px 14px 0}
+.viz{padding:10px 14px 12px 46px}
+.wk .r{border-radius:6px 6px 18px 18px}
+/* W1 week graph */
+.wkg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:38px}
+.wkg b{display:flex;align-items:center;justify-content:center;border-radius:5px;font:500 var(--s2)/18px inherit;font-weight:500;text-align:center;color:var(--onfill)}
+.wkg b.d{background:var(--ink3)} .wkg b.t{background:var(--acc)} .wkg b.f{background:var(--plate2);box-shadow:inset 0 0 0 1.5px var(--plate3);color:var(--ink2)}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.wkl span{font-size:var(--s2);line-height:18px;color:var(--ink3);text-align:center;white-space:nowrap}
+.wkl span.t{color:var(--acc)}
+/* W2 segmented line */
+.seg{display:flex;gap:3px}
+.seg i{height:8px;border-radius:4px;background:var(--plate3)}
+.seg i.d{background:var(--ink2)} .seg i.t{background:var(--acc)}
+.segl{display:flex;gap:3px;margin-top:6px}
+.segl span{font-size:var(--s2);line-height:18px;color:var(--ink3);white-space:nowrap;position:relative;min-height:18px}
+.segl span.t{color:var(--acc)}
+.segl span.e{text-align:right}
+.segl span.e em{position:absolute;right:0;font-style:normal}
+/* W3 share in front, whole as backing above */
+.po{position:relative;padding-top:32px}
+.po .bk{position:absolute;left:10px;right:10px;top:0;height:60px;background:var(--box);border-radius:14px 14px 0 0;
+  padding:7px 14px 0 36px;display:flex;gap:10px;align-items:flex-start}
+.po .bk .m{flex:none}
+.po .bk .seg{flex:1;margin-top:5px}
+.po .bk .seg i{height:6px;border-radius:3px}
+.po>.r{position:relative;border-radius:14px;box-shadow:0 -1px 0 rgba(255,255,255,.03),0 8px 18px rgba(0,0,0,.35)}
+/* W5 plan shadow */
+.trk{position:relative;height:10px;border-radius:5px;background:var(--plate2);overflow:hidden}
+.trk i{position:absolute;top:0;bottom:0;left:0;border-radius:5px}
+.trk .pl{background:repeating-linear-gradient(135deg,rgba(14,14,16,.7) 0 3px,transparent 3px 6px);border-radius:0}
+.trk .dn{background:var(--ink2)}
+.trk .td{background:var(--acc)}
+.say{font-size:var(--s2);line-height:18px;color:var(--ink2);margin-top:8px}
+/* W6 hour grains */
+.grn{display:flex;gap:6px}
+.grn .g{display:flex;flex-direction:column;gap:6px;position:relative}
+.grn .sq3{display:flex;gap:2px}
+.grn .sq3 i{width:11px;height:11px;border-radius:3px;background:var(--plate3)}
+.grn .d i{background:var(--ink2)} .grn .t i{background:var(--acc)}
+.grn .lab{font-size:var(--s2);line-height:18px;color:var(--ink3);white-space:nowrap;min-height:18px}
+.grn .t .lab{color:var(--acc)}
+.grn .e .lab{position:absolute;right:0;bottom:0}
+/* W7 filling header */
+.fill{position:relative;overflow:hidden}
+.fill::before{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(255,255,255,.045) 0 var(--dn),transparent var(--dn))}
+.fill::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(to right,var(--ink2) 0 var(--dn),var(--acc) var(--dn) var(--to),transparent var(--to))}
+.fill .hd{position:relative;padding:12px 14px 13px}
+/* W8 column line: week columns whose bar grows with hours */
+.cl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:20px}
+.cl i{display:block;border-radius:3px;background:var(--plate3)}
+.cl i.d{background:var(--ink2)} .cl i.t{background:var(--acc)}
+</style>
+<nav class="bar"><b>Nesne çalışması · Grup ve paylı iş</b>
+<a class="ctl" href="#grup">Grup</a><a class="ctl" href="#is">Paylı iş</a>
+<button class="ctl" id="tg" aria-pressed="false">Hizalar</button>
+<button class="ctl" id="tn" aria-pressed="false">Notlar</button></nav>
+<div class="studies">
+<h2 class="sec-h" id="grup">Grup</h2>
+<p class="sec-p">İhtiyaç: "bunlar birlikte; kaç tane olduğunu göreyim, birine hızla ulaşayım, sayfa uzamasın." Her biri kapalı ve açık, iki sıradan satırın arasında.</p>
+<div class="grid"><section class="card" id="g1"><div class="cap"><span class="nm">G1 · Kare kutu</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="dk"><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div><div class="m ell">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div><span class="n">4</span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="tl end"><div class="tile"><i class="mk"></i><div class="t">Duş</div></div><div class="tile"><i class="mk"></i><div class="t">Masayı topla</div></div><div class="tile"><i class="mk"></i><div class="t">Çamaşır</div></div><div class="tile"><i class="mk"></i><div class="t">Çöpü çıkar</div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Başlıklı kutu, içi dört küçük kare parça: indeksleme, C'nin klasörü.</p><ul class="pm"><li class="p">Dört şey tek bakışta, sayfa uzamıyor; kareler sayıyı kendisi söylüyor.</li><li class="mi">Kare küçük; uzun bir ad iki satıra kırılıp dar kalıyor.</li></ul></section><section class="card" id="g2"><div class="cap"><span class="nm">G2 · Satır kutu</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="dk"><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div><div class="m ell">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div><span class="n">4</span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="in"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Duş</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Masayı topla</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çamaşır</div><div class="m">makine 18:30'da biter</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çöpü çıkar</div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Başlıklı kutu, içi tam genişlik satırlar; iç birleşimler düz ve ince.</p><ul class="pm"><li class="p">Her şey satır gibi okunuyor; uzun ad ve ikinci satır rahat sığıyor.</li><li class="mi">Açıkken sayfayı en çok uzatan bu; dört şey dört satır.</li></ul></section><section class="card" id="g3"><div class="cap"><span class="nm">G3 · Karışık</span><span class="pick">seçimim</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="dk"><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div><div class="m ell">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div><span class="n">4</span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="mx"><div class="tile"><i class="mk"></i><div class="t">Duş</div></div><div class="tile"><i class="mk"></i><div class="t">Çöpü çıkar</div></div><div class="wide"><i class="mk"></i><div class="tx"><div class="t">Masayı topla</div><div class="m">bulaşık da</div></div></div><div class="r full"><i class="mk"></i><div class="tx"><div class="t">Çamaşırı as, kuruyanları katla</div><div class="m">makine 18:30'da biter</div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Kısa şey kare, orta şey yarım, uzun şey tam satır; hepsi aynı dört sütuna oturuyor.</p><ul class="pm"><li class="p">Sahibinin istediği: küçük de geniş de olabiliyor, ızgara bozulmadan.</li><li class="mi">Boyu kimin seçtiği belirsiz; bot karar verirse bir gün kare, ertesi gün satır olabilir.</li></ul></section><section class="card" id="g4"><div class="cap"><span class="nm">G4 · Minyatür</span><span class="pick">seçimim</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="mp"><span>Duş</span><span>Masayı topla</span><span>Çamaşır</span><span>Çöpü çıkar</span></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="tl end"><div class="tile"><i class="mk"></i><div class="t">Duş</div></div><div class="tile"><i class="mk"></i><div class="t">Masayı topla</div></div><div class="tile"><i class="mk"></i><div class="t">Çamaşır</div></div><div class="tile"><i class="mk"></i><div class="t">Çöpü çıkar</div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Kapalıyken içindekiler minyatür parçalar; açılınca aynı parçalar kareye büyüyor.</p><ul class="pm"><li class="p">Açmadan 'neler var' cevaplanıyor; açılış aynı parçaların büyümesi, bir bütün.</li><li class="mi">Minyatürde ad kesiliyor (Masayı t…); beşten fazla şeyde sığmaz.</li></ul></section><section class="card" id="g5"><div class="cap"><span class="nm">G5 · Sekme</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="tabw"><div class="tab"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="t b">Ev</span><span class="n">4</span></div><div class="tabb"><div class="m ell line">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="tabw"><div class="tab"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="t b">Ev</span><span class="n">4</span></div><div class="tabb"><div class="in"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Duş</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Masayı topla</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çamaşır</div><div class="m">makine 18:30'da biter</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çöpü çıkar</div></div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Kendi fikrim: gerçek bir klasör; başlık kutunun üstünde bir sekme.</p><ul class="pm"><li class="p">'Bu bir klasör' anlamı hiç açıklama istemeden geliyor.</li><li class="mi">Sekme sayfaya yeni bir üst çizgi ekliyor; ritim biraz kırılıyor.</li></ul></section><section class="card" id="g6"><div class="cap"><span class="nm">G6 · Deste</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="dk"><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="in"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Duş</div></div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="in"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Duş</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Masayı topla</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çamaşır</div><div class="m">makine 18:30'da biter</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çöpü çıkar</div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Kendi fikrim: kapalıyken en üstteki şey gerçek bir satır, işaretlenebilir; gerisi arkada.</p><ul class="pm"><li class="p">Bir şeye açmadan ulaşılıyor; arka katmanlar koyu ve dar, arkada okunuyor.</li><li class="mi">Hangi şeyin önde durduğu keyfi; 'Duş' neden önde, sorulur.</li></ul></section><section class="card" id="g7"><div class="cap"><span class="nm">G7 · Çift kare</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="pair"><div class="sq"><div class="top"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="n">4</span></div><div class="tx2"><div class="t b">Ev</div><div class="m clamp">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div></div><div class="sq"><div class="top"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="n">2</span></div><div class="tx2"><div class="t b">Alışveriş</div><div class="m clamp">Sticker, Ekran koruyucu</div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="box"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="tl end"><div class="tile"><i class="mk"></i><div class="t">Duş</div></div><div class="tile"><i class="mk"></i><div class="t">Masayı topla</div></div><div class="tile"><i class="mk"></i><div class="t">Çamaşır</div></div><div class="tile"><i class="mk"></i><div class="t">Çöpü çıkar</div></div></div></div><div class="pair"><div class="sq"><div class="top"><span class="gg"><i></i><i></i><i></i><i></i></span><span class="n">2</span></div><div class="tx2"><div class="t b">Alışveriş</div><div class="m clamp">Sticker, Ekran koruyucu</div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Kendi fikrim: kapalı gruplar yarım genişlik kare; iki grup bir satıra sığıyor.</p><ul class="pm"><li class="p">Gruplar satırlardan bakışta ayrılıyor; sayfa kısalıyor.</li><li class="mi">Açılınca yanındaki yarım kare yalnız kalıyor; sağda boşluk.</li></ul></section><section class="card" id="g8"><div class="cap"><span class="nm">G8 · Çerçeve</span></div>
+<div class="st">kapalı</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="frm"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div><div class="m ell">Duş, Masayı topla, Çamaşır, Çöpü çıkar</div></div><span class="n">4</span></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="frm"><div class="hd"><span class="gg"><i></i><i></i><i></i><i></i></span><div class="tx"><div class="t b">Ev</div></div><span class="n">4</span></div><div class="in"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Duş</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Masayı topla</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çamaşır</div><div class="m">makine 18:30'da biter</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Çöpü çıkar</div></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<p class="idea">Dolgu yerine kenar: grup bir çerçeve, içindekiler sayfadaki satırlarla aynı plaka.</p><ul class="pm"><li class="p">En hafif kutu; içindekiler dışarıdakilerle birebir aynı, hiçbir şey değişmiyor.</li><li class="mi">Kapalıyken boş bir çerçeve gibi, madde yok; kenar çizgisi biraz form gibi.</li></ul></section></div>
+<h2 class="sec-h" id="is">Paylı iş</h2>
+<p class="sec-p">İhtiyaç: "bu zamana yayılan tek bir şey; bana yalnız bugünkü payı göster, bütünün yolunda olduğuna hesap yapmadan güveneyim." Dönem projesi: 20 saat, 6'sı bitti, bugün 3 saat, teslim Cuma 17:00. Bugün Pazartesi.</p>
+<div class="grid"><section class="card" id="w1"><div class="cap"><span class="nm">W1 · Hafta grafiği</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="wkg"><b class="d" style="height:29px">3</b><b class="d" style="height:29px">3</b><b class="t" style="height:29px">3</b><b class="f" style="height:38px">4</b><b class="f" style="height:20px">2</b><b class="f" style="height:20px">2</b><b class="f" style="height:29px">3</b></div><div class="wkl"><span class="">Cmt</span><span class="">Paz</span><span class="t">bugün</span><span class="">Sal</span><span class="">Çar</span><span class="">Per</span><span class="">Cum</span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="wkg"><b class="d" style="height:29px">3</b><b class="d" style="height:29px">3</b><b class="d" style="height:29px">3</b><b class="f" style="height:38px">4</b><b class="f" style="height:20px">2</b><b class="f" style="height:20px">2</b><b class="f" style="height:29px">3</b></div><div class="wkl"><span class="">Cmt</span><span class="">Paz</span><span class="">bugün</span><span class="">Sal</span><span class="">Çar</span><span class="">Per</span><span class="">Cum</span></div></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">Günlük saatler haftanın sütunlarında; bitenler gri, bugün sıcak, gelecek boş çerçeve.</p><ul class="pm"><li class="p">Hangi gün ne kadar, Cuma'ya kadar ne kaldığı tek bakışta; E'nin grafiği.</li><li class="mi">Her gün okunacak bir sayı; bugünü yapacak kişiye fazla bilgi, hesap davet ediyor.</li></ul></section><section class="card" id="w2"><div class="cap"><span class="nm">W2 · Parçalı çizgi</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="seg"><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="t" style="flex:3"></i><i class="f" style="flex:4"></i><i class="f" style="flex:2"></i><i class="f" style="flex:2"></i><i class="f" style="flex:3"></i></div><div class="segl"><span class="" style="flex:3"></span><span class="" style="flex:3"></span><span class="t" style="flex:3">bugün</span><span class="" style="flex:4"></span><span class="" style="flex:2"></span><span class="" style="flex:2"></span><span class="e" style="flex:3"><em>teslim</em></span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="seg"><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="f" style="flex:4"></i><i class="f" style="flex:2"></i><i class="f" style="flex:2"></i><i class="f" style="flex:3"></i></div><div class="segl"><span class="" style="flex:3"></span><span class="" style="flex:3"></span><span class="" style="flex:3">bugün</span><span class="" style="flex:4"></span><span class="" style="flex:2"></span><span class="" style="flex:2"></span><span class="e" style="flex:3"><em>teslim</em></span></div></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">Bir çizgi, gün başına bir parça; parça boyu o günün saati; F'nin çizgisi.</p><ul class="pm"><li class="p">Bütünün ne kadarının bittiği sayı okumadan görülüyor; sakin, ince değil.</li><li class="mi">Günler adsız; 'teslim' ucun ne zaman olduğunu başlık söylüyor, çizgi değil.</li></ul></section><section class="card" id="w3"><div class="cap"><span class="nm">W3 · Pay önde</span><span class="pick">seçimim</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="po"><div class="bk"><span class="m">Dönem projesi</span><div class="seg"><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="t" style="flex:3"></i><i class="f" style="flex:4"></i><i class="f" style="flex:2"></i><i class="f" style="flex:2"></i><i class="f" style="flex:3"></i></div><span class="m">Cuma 17:00</span></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="po"><div class="bk"><span class="m">Dönem projesi</span><div class="seg"><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="d" style="flex:3"></i><i class="f" style="flex:4"></i><i class="f" style="flex:2"></i><i class="f" style="flex:2"></i><i class="f" style="flex:3"></i></div><span class="m">Cuma 17:00</span></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">Bugünkü pay asıl nesne, önde; bütün iş arkasında, üstten dar ve koyu bir sırt.</p><ul class="pm"><li class="p">Yapılacak tek şey öne çıkıyor; bütün sadece güven veren bir zemin. Arka gerçekten arkada.</li><li class="mi">Sırt küçük; çizgi ve tarih 13 px'te sığışıyor, yakından bakmak gerekiyor.</li></ul></section><section class="card" id="w4"><div class="cap"><span class="nm">W4 · Tek cümle</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m">Dönem projesinden <span class="acc">bugün 3 saat</span>. Bütünü Cuma 17:00'ye sığıyor.</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">Dönem projesinin bugünkü kısmı kapandı · yarın 4 saat</div></div></div></div></div>
+<p class="idea">Hiç resim yok: pay satırı ve bütünü bir cümle.</p><ul class="pm"><li class="p">En kısa yol; bot'un sesine en yakın, bilgi tam.</li><li class="mi">Okumak gerekiyor; 'iş' olduğu bakışta değil, satırlarla karışıyor.</li></ul></section><section class="card" id="w5"><div class="cap"><span class="nm">W5 · Gölge plan</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="trk"><i class="dn" style="width:30%"></i><i class="td" style="left:30%;width:15%"></i></div><div class="say">Plana göre yerinde.</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="trk"><i class="dn" style="width:45%"></i></div><div class="say">Plana göre yerinde.</div></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div><div class="st">geride kalınca (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="trk"><i class="dn" style="width:20%"></i><i class="td" style="left:20%;width:15%"></i><i class="pl" style="left:20%;width:10%"></i></div><div class="say">Plandan 2 saat geride. Salı ile Çarşamba'ya ekledim, Cuma'ya sığıyor.</div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div></div></div>
+<p class="idea">Çizgi biteni gösteriyor; planın olması gereken yeri altında taralı bir gölge. Yolundaysa gölge görünmüyor.</p><ul class="pm"><li class="p">Geride kalmak alarm değil: yalnızca taralı bir boşluk ve bot'un ne yaptığını söyleyen bir cümle.</li><li class="mi">Yolundayken 'Plana göre yerinde' cümlesi her gün aynı; zamanla gürültü olur.</li></ul></section><section class="card" id="w6"><div class="cap"><span class="nm">W6 · Saat taneleri</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz" style="padding-bottom:10px"><div class="grn"><div class="g d"><div class="sq3"><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g d"><div class="sq3"><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g t"><div class="sq3"><i></i><i></i><i></i></div><span class="lab">bugün</span></div><div class="g f"><div class="sq3"><i></i><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g f"><div class="sq3"><i></i><i></i></div><span class="lab"></span></div><div class="g f"><div class="sq3"><i></i><i></i></div><span class="lab"></span></div><div class="g f e"><div class="sq3"><i></i><i></i><i></i></div><span class="lab">teslim</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz" style="padding-bottom:10px"><div class="grn"><div class="g d"><div class="sq3"><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g d"><div class="sq3"><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g d"><div class="sq3"><i></i><i></i><i></i></div><span class="lab">bugün</span></div><div class="g f"><div class="sq3"><i></i><i></i><i></i><i></i></div><span class="lab"></span></div><div class="g f"><div class="sq3"><i></i><i></i></div><span class="lab"></span></div><div class="g f"><div class="sq3"><i></i><i></i></div><span class="lab"></span></div><div class="g f e"><div class="sq3"><i></i><i></i><i></i></div><span class="lab">teslim</span></div></div></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">Kendi fikrim: her saat bir küçük kare, günlere göre kümelenmiş. C'nin indekslemesi saate uygulanmış.</p><ul class="pm"><li class="p">20 saatin dokusu sayılmadan hissediliyor; bugünkü üç tane sıcak.</li><li class="mi">Taneler küçük (11 px); 40 saatlik bir iş için sığmaz, ölçek değişmeli.</li></ul></section><section class="card" id="w7"><div class="cap"><span class="nm">W7 · Dolan başlık</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div class="fill" style="--dn:30%;--to:45%"><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div class="fill" style="--dn:45%;--to:45%"><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">Kendi fikrim: ayrı bir çizgi yok; başlığın zemini bitmiş kadar doluyor, bugünkü pay sıcak.</p><ul class="pm"><li class="p">Sıfır ek yükseklik; nesnenin kendisi ölçek. En sakin hali.</li><li class="mi">Dolgu ince bir ton farkı; parlak ekranda kaybolabilir, ne kadar kaldığı belirsiz.</li></ul></section><section class="card" id="w8"><div class="cap"><span class="nm">W8 · Sütunlu çizgi</span><span class="pick">seçimim</span></div>
+<div class="st">bugünkü pay açık</div><div class="fr"><div class="r"><i class="mk"></i><div class="tx"><div class="t">Sonuç bölümünü yaz</div><div class="m">Fizik lab raporu</div></div><span class="rt">23:59</span></div><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="cl"><i class="d" style="height:16px"></i><i class="d" style="height:16px"></i><i class="t" style="height:16px"></i><i class="f" style="height:20px"></i><i class="f" style="height:12px"></i><i class="f" style="height:12px"></i><i class="f" style="height:16px"></i></div><div class="wkl"><span class="">Cmt</span><span class="">Paz</span><span class="t">bugün</span><span class="">Sal</span><span class="">Çar</span><span class="">Per</span><span class="">Cum</span></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Literatür özeti</div><div class="m"><span class="acc">bugün 3 saat</span></div></div></div></div><div class="r"><i class="mk"></i><div class="tx"><div class="t">Kitap iade</div></div><span class="rt">Salı</span></div></div>
+<div class="st">bugünkü pay kapandı (küçük)</div><div class="fr mini"><div class="zoom"><div class="wk"><div><div class="hd"><span class="wg"><i></i><i></i><i></i></span><div class="tx"><div class="t b">Dönem projesi</div></div><span class="n">Cuma 17:00</span></div><div class="viz"><div class="cl"><i class="d" style="height:16px"></i><i class="d" style="height:16px"></i><i class="d" style="height:16px"></i><i class="f" style="height:20px"></i><i class="f" style="height:12px"></i><i class="f" style="height:12px"></i><i class="f" style="height:16px"></i></div><div class="wkl"><span class="">Cmt</span><span class="">Paz</span><span class="">bugün</span><span class="">Sal</span><span class="">Çar</span><span class="">Per</span><span class="">Cum</span></div></div></div><div class="r"><i class="mk dn"></i><div class="tx"><div class="t dim">Literatür özeti</div><div class="m q">yarın 4 saat</div></div></div></div></div></div>
+<p class="idea">E ile F'nin birleşimi: haftanın sütunlarına oturan bir çizgi; her parça o günün saati kadar kalın.</p><ul class="pm"><li class="p">Çizgi kadar sakin, grafik kadar 'ne zaman' söylüyor; sayı yok.</li><li class="mi">Kalınlık farkları (12-20 px) küçük; 2 saat ile 3 saat neredeyse aynı.</li></ul></section></div>
+</div>
+
+<section class="notes" id="notlar">
+<h2>Ne denendi</h2>
+<ul>
+<li>Grup için sekiz yol (G1-G8), iş için sekiz yol (W1-W8). Her biri iki sıradan satırın arasında, komşularıyla birlikte; grup hem kapalı hem açık, iş hem bugünkü pay açıkken hem kapandıktan sonra (küçük).</li>
+<li>Ortak ızgara, hepsinde aynı: sayfa kenarı 16, işaret sütunu 30, metin sütunu 62, sağ metin kenarı 360. Üst çubuktaki "Hizalar" düğmesi bu çizgileri her karede gösteriyor. Grup kutusunun iç boşluğu bu yüzden 4 px: içindeki işaretler dışarıdaki satırların işaretleriyle aynı çizgide kalıyor. Kutu sayfanın dikey çizgisini bölmüyor.</li>
+<li>Grubun ve işin işareti başlık satırında, işaret sütununda: grup dört küçük kare (indeksleme), iş üç saat çubuğu. Başlık metni satır metinleriyle aynı çizgide.</li>
+<li>İş ile grup hiç karışmasın diye malzeme ayrı: grup bir <b>kutu</b> (koyu zemin, içinde ayrı plakalar, çevresinde 4 px kenar); iş <b>tek nesne</b>, düz birleşimlerle bölünmüş parçalar, çevresinde kutu yok. W3'te bütün iş payın <b>üstünde</b> dar bir sırt; kapalı grubun katmanları ise <b>altında</b>. Üst = ait olduğu bütün, alt = aynı türden daha fazlası.</li>
+<li>Kapalı destenin hatası düzeltildi: arka katmanlar boyama sırasında ön yüzün altında, daha koyu ve daha dar. Eski taslakta katman, ön yüzle aynı öğenin içinde negatif z ile çizildiği için önün üstüne boyanıyordu.</li>
+<li>İki yazı boyu (15 ve 13), tek sıcak vurgu (bugün). Kırmızı yok, övgü yok, ünlem yok.</li>
+</ul>
+<h2>Çerçeveye itirazım</h2>
+<ul>
+<li>Grup ihtiyacına bir şey eklerdim: "bir tanesini <b>açmadan</b> kapatayım". Duş'u yapınca grubu açmak bir adım fazla. G6 Deste bunu deniyor; G4 Minyatür'de minyatür parçaya dokunmak da doğrudan o şeyi açabilir.</li>
+<li>İş için "bütün yolunda mı" sorusu her gün sorulmuyor; yalnızca yolunda değilse sorulmalı. Yani bütünün resmi çoğu gün sessiz bir zemin olmalı, sadece plan kayınca konuşmalı (W5'in mantığı, W3'ün yerleşimi). Haftanın tüm günlerini her gün göstermek (W1) bugünü yapacak kişiye fazla.</li>
+</ul>
+<h2>Ne işe yarıyor</h2>
+<ul>
+<li>G3 Karışık: sahibinin "geniş de küçük de olabilmeli" dediği şey ızgara bozulmadan oluyor. Kısa şey kare, uzun şey satır, ikisi aynı dört sütunda.</li>
+<li>G4 Minyatür: kapalı grup içini söylüyor, açılış aynı parçaların büyümesi; "bir bütün olarak açılır" kuralına en uygun olanı.</li>
+<li>W3 Pay önde: yapılacak tek şey önde, bütün arkada. Arka katman gerçekten arkada okunuyor.</li>
+<li>W8 Sütunlu çizgi: E'nin "hangi gün" bilgisi ile F'nin sakin çizgisi tek parçada. W3'ün sırtındaki çizgi olarak da kullanılabilir.</li>
+</ul>
+<h2>Ne işe yaramıyor</h2>
+<ul>
+<li>W1 Hafta grafiği: en zengini ama her çubuğun bir sayısı var; göz hesap yapmaya başlıyor.</li>
+<li>W4 Tek cümle: bilgi tam ama iş bakışta iş gibi görünmüyor, sıradan satırlarla karışıyor.</li>
+<li>W7 Dolan başlık: güzel fikir, ama ton farkı telefonda kaybolabilir; cihazda denenmeli.</li>
+<li>G2 Satır kutu ve G8 Çerçeve: düzgün ama açıkken sayfayı en çok uzatanlar; indeksleme yok.</li>
+<li>G7 Çift kare: kapalıyken güçlü, açılınca yanındaki yarım kare yalnız kalıyor.</li>
+</ul>
+<h2>Kendi fikirlerim</h2>
+<ul>
+<li>W3 ile W8'i birleştirmek: bugünkü pay önde, arkasındaki sırtta W8'in sütunlu çizgisi. Plan kayınca sırt W5 gibi taralı gölgeyi gösterir ve bot bir cümle söyler.</li>
+<li>Grubun boyutunu bot değil içerik seçsin: ad kısa ve ikinci satırı yoksa kare, aksi halde satır (G3). Kural sabit olunca yarın da aynı görünür.</li>
+<li>G4'ün minyatürleri açmadan dokunulabilir olabilir: dokunma o şeyi kendi yerinden açar.</li>
+</ul>
+<h2>Sana tek soru</h2>
+<p class="q">Kapalı "Ev" grubunda içindekileri G4'teki gibi minyatür parçalar olarak (Duş, Masayı t…, Çamaşır, Çöpü çıkar) görmek sana "açmama gerek yok, neler var biliyorum" rahatlığını veriyor mu, yoksa G1'deki gibi yalnızca başlık, sayı ve tek satır isim mi daha hafif geliyor? Soruyorum çünkü bu cevap, kapalı grubun sayfada ne kadar yer kaplayacağını ve indekslemenin kapalı halde de sürüp sürmeyeceğini belirliyor.</p>
+</section>
+
+<script>
+(function(){
+  function tog(id, cls){var b=document.getElementById(id);b.addEventListener('click',function(){var on=document.body.classList.toggle(cls);b.setAttribute('aria-pressed',on);if(cls==='show-notes')window.scrollTo(0,0);});}
+  tog('tg','guides'); tog('tn','show-notes');
+  document.querySelectorAll('.bar a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('show-notes');document.getElementById('tn').setAttribute('aria-pressed','false');});});
+})();
+</script>
