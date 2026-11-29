@@ -8,6 +8,10 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSettings = false
+    /// The one bot flies between its rest and the stage on `travel` (recorded stage.open / stage.close).
+    @State private var travelling = false
+    @State private var atStage = false
+    @State private var stageBot: CGPoint?
 
     private var stageOpen: Bool {
         switch model.session.phase {
@@ -32,8 +36,10 @@ struct HomeView: View {
                                 withAnimation(Tokens.Motion.animation(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                             },
                             onBot: { model.beginListening(voice: true) },
-                            onBotLong: { showSettings = true })
+                            onBotLong: { showSettings = true },
+                            restingBot: !stageOpen && !travelling)
             }
+            .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
                 // The bot's one line floats above the resting bot (Surfaces.botSay: its right edge and its bottom at
                 // the frame's distances from the screen edges).
@@ -59,14 +65,37 @@ struct HomeView: View {
             .allowsHitTesting(!stageOpen)
 
             if stageOpen {
-                StageView()
-                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))
+                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 })
+                    .transition(.opacity)
             }
+            // Above the blur and the stage: the one bot in flight.
+            GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
         }
-        .animation(Theme.motion(Theme.scene, reduce: reduceMotion), value: stageOpen)
+        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Tokens.Motion.animation(Tokens.Motion.scene), value: stageOpen)
+        .onChange(of: stageOpen) {
+            guard !reduceMotion else { atStage = stageOpen; return }
+            travelling = true
+            withAnimation(Tokens.Motion.animation(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
+                atStage = stageOpen
+            } completion: { travelling = false }
+        }
         .sheet(isPresented: $showSettings) { SettingsView() }
     }
 
+    /// The bot in flight: from its rest (HomeScreen's place) to the stage's bot (StageLook reports it) and back.
+    @ViewBuilder private func travellingBot(_ geo: GeometryProxy) -> some View {
+        if travelling {
+            let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
+            let rest = CGPoint(x: geo.size.width - (f.width - o.width - d) - d / 2, y: geo.size.height - (f.height - o.height - d) - d / 2)
+            let g = geo.frame(in: .global)
+            let stage = stageBot.map { CGPoint(x: $0.x - g.minX, y: $0.y - g.minY) }
+                ?? CGPoint(x: Tokens.Space.gutter + d * StageLayout.botScale / 2, y: geo.size.height * StageLayout.lyricTop + StageLayout.lineMid)
+            BotView()
+                .scaleEffect(atStage ? StageLayout.botScale : 1)
+                .position(atStage ? stage : rest)
+                .allowsHitTesting(false)
+        }
+    }
 }
 
 /// One thing: its area colour, its title, a quiet detail line (area · time · deadline).

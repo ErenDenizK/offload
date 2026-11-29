@@ -7,16 +7,23 @@ import OffloadCore
 /// onto StageModel and the stage's touches onto AppModel.
 struct StageView: View {
     @Environment(AppModel.self) private var model
+    var drawsBot = true
+    var onBotCenter: (CGPoint) -> Void = { _ in }
     @FocusState private var fieldFocused: Bool
     @State private var draft = ""
+    /// The height left above the keyboard (the stage itself ignores the keyboard).
+    @State private var available: CGFloat = 0
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Tokens.Surfaces.stageVeil.ground!.resolve(Tokens.Palette.fg).color.ignoresSafeArea()
+        ZStack {
+            Tokens.Surfaces.stageVeil.ground!.resolve(Tokens.Palette.fg).color.ignoresSafeArea()
+            GeometryReader { g in Color.clear.onGeometryChange(for: CGFloat.self, of: { _ in g.size.height }) { available = $0 } }
+            GeometryReader { geo in
                 StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
-                          onKey: key, onTalk: talk, onBot: bot)
+                          onKey: key, onTalk: talk, onBot: bot, drawsBot: drawsBot, onBotCenter: onBotCenter,
+                          keyboard: available > 0 ? max(0, geo.size.height - available) : 0)
             }
+            .ignoresSafeArea(.keyboard)
         }
         .onChange(of: model.typing, initial: true) { fieldFocused = model.typing }
         .onChange(of: phaseWords, initial: true) {

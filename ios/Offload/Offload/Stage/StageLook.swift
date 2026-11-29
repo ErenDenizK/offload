@@ -55,16 +55,24 @@ struct StageLook: View {
     var onKey: () -> Void = {}
     var onTalk: () -> Void = {}
     var onBot: () -> Void = {}
+    /// False while the home's travelling bot flies in or out (HomeView): one bot on screen, never two.
+    var drawsBot = true
+    /// The stage bot's centre in global space, for the travelling bot to fly to and from.
+    var onBotCenter: (CGPoint) -> Void = { _ in }
     @State private var breathe = false
     @State private var hintIn = false
     @State private var blockHeight: CGFloat = 0
+    /// The current line's top inside the block (the bot drops to it, not to the block's end).
+    @State private var currentTop: CGFloat = 0
+    /// The keyboard's height over the stage: the controls ride above it; the lyric stays where it is.
+    var keyboard: CGFloat = 0
 
     private var hasCurrent: Bool { model.current != nil || editor != nil }
 
     /// With a current line, the bot drops to it (the current line is last in the block).
     private var botDrop: CGFloat {
         guard hasCurrent, model.phase == .speak || model.phase == .typing else { return 0 }
-        return max(0, blockHeight - (Tokens.Stage.lyricCurrent.role.lineHeight ?? Tokens.Stage.lyricCurrent.role.size))
+        return max(0, currentTop)
     }
 
     /// The prototype's stage bot (stageX / lineMid): scale .8, centred gutter + size·.8/2 across, line-mid down.
@@ -86,8 +94,16 @@ struct StageLook: View {
                     lyric(l, line: St.lyricPrevious, distance: n - 1 - i)
                         .transition(.opacity)
                 }
-                if let editor { editor }
-                else if let c = model.current { lyric(c, line: St.lyricCurrent, distance: 0) }
+                Group {
+                    if let editor { editor }
+                    else if let c = model.current {
+                        // Words arrive as he says them: each new part fades in (the text interpolates on `quick`).
+                        lyric(c, line: St.lyricCurrent, distance: 0)
+                            .contentTransition(.interpolate)
+                            .animation(Tokens.Motion.animation(Tokens.Motion.quick), value: c.text)
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("stageBlock")).minY }) { currentTop = $0 }
                 if let line = model.botLine {
                     Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
                         .foregroundStyle(St.botLine.color.color)
@@ -108,12 +124,15 @@ struct StageLook: View {
                         .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
                 }
                 if let note = model.note {
+                    // Under the listen hint when it shows (the hint takes the first line's place).
+                    if model.phase == .listen { Color.clear.frame(height: Tokens.Stage.Hint.role.lineHeight ?? Tokens.Stage.Hint.role.size) }
                     Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                         .foregroundStyle(St.Hint.color.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(width: size.width - x - Tokens.Space.gutter, alignment: .leading)
+            .coordinateSpace(.named("stageBlock"))
             .opacity(model.dim ? Tokens.Surfaces.lyricDim.opacity : 1)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { blockHeight = $0 }
             .offset(x: x, y: size.height * StageLayout.lyricTop)
@@ -121,6 +140,8 @@ struct StageLook: View {
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
             BotView()
                 .scaleEffect(StageLayout.botScale)
+                .opacity(drawsBot ? 1 : 0)
+                .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
                 .pressTap(onBot)
                 .accessibilityLabel(String(localized: "stage.done"))
                 .offset(x: botOrigin.x, y: botOrigin.y)
@@ -202,7 +223,8 @@ struct StageLook: View {
             control("mic.fill", lit: model.talkLit, label: "home.speak", action: onTalk)
         }
         .padding(.trailing, Tokens.Space.gutter)
-        .padding(.bottom, -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
+        .padding(.bottom, keyboard > 0 ? keyboard + Tokens.Space.gutter : -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
+        .animation(Tokens.Motion.animation(Tokens.Motion.scene), value: keyboard)
     }
 
     private func control(_ symbol: String, lit: Bool, label: String.LocalizationValue, action: @escaping () -> Void) -> some View {
