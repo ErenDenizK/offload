@@ -377,3 +377,19 @@ Rules from this:
    items and where they went are the thing that matters.
 7. Every run is logged with tokens; the lead reports the total at each
    big step.
+
+## The pool and study pages (from dictation 16, 2026-11-29)
+
+- `docs/eren/POOL.md` is the single current picture of what Eren wants,
+  by topic, merged across all dictations: what stands, what a later word
+  replaced, what conflicts, what is open. The ledger remains the trace
+  per dictation; the archive remains the words. A Sonnet auditor
+  rebuilds the pool after every two or three dictations or when the
+  lead sees conflict. Briefs point makers at the pool's topic, not at
+  five dictations.
+- Study page format: no reliance on a Notes view. On each option's face,
+  in a consistent coloured block: "Neye bak" (what to judge), "Mantık"
+  (the logic), "Ne zaman" (which situation it is for), then plus/minus.
+  The lead's question sits at the top of the page. Notes keep only
+  research and leftovers.
+

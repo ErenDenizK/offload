@@ -669,3 +669,26 @@ From dictations 10 and 11 and typed message 12 (`docs/eren/`).
   only if it means something); what a mark's shape means and who assigns
   it; the "today's share closed" mark; the pile of marks on a group.
 - **Later:** a mood slider between palettes as part of a theme system.
+
+### 35. Object studies reviewed; the pool; study pages change (2026-11-29, dictation 16)
+
+- **Decided (Eren):** his items live in one consolidated pool, merged
+  across dictations, with outdated and conflicting items marked. The
+  lead owns the system; a Sonnet agent rebuilds it when needed
+  (`docs/eren/POOL.md`; the ledger stays as the per-dictation trace).
+- **Deadlines, out:** Oluk (meaningless beads), Işık, Taşlar, Nehir, Yay,
+  Şafak, Aralık, Cümle (plain text as the UI answer betrays the idea).
+- **Deadlines, kept as ideas:** Mercek (his pick, needs soul), Deste
+  (not vertical), Takvim (as one horizontal block, with a good empty
+  state), Yaklaşan's ordered logic; his own idea of a horizontal strip
+  slid with a finger, where light, thing and values change.
+- **Groups:** opens on tap, no miniature preview, no reaching inside a
+  closed group. Blend G1, G2, G3; fix tile text balance and alignment.
+- **Works:** W1 (week graph) is the clear one; W8 liked, maybe with
+  numbers; W3 liked, should expand to the weekly view; W2 may suit step
+  tasks. No "behind plan" display, no sentence as UI.
+- **Principle (Eren):** prototypes cover every situation; the system
+  takes the strongest of each and adapts to all.
+- **Study pages (Eren):** he does not read a Notes view. Each option
+  must show on its face what to judge, its logic, and when it is used.
+- **Open:** a system for hourly or recurring things (OPEN_FOR_EREN 18).

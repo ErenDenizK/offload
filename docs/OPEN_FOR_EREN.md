@@ -37,3 +37,9 @@ stretch.
     now". (taste)
 17. **Bot customization:** the systems proposal lets you change the bot's
     form and colour, eyes and character fixed. Enough, or more?
+
+## 18. Recurring and hourly things (from dictation 16)
+Should the app have its own form for things that repeat (one unit a day,
+"drink water every hour")? Lead's view: possible as one more shape of a
+"work" (the segmented line), but it must never turn into streaks or a
+record of misses; needs his decision before any build.

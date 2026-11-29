@@ -584,3 +584,40 @@ MS = `sketches/material/`. M2 = `sketches/material2/` (round 2). LS = `sketches/
 | D15-18 | Day line C: pretty but meaningless (sunset? sun's path? noon on top?); usable only with a meaning | In progress | M2 day line |
 | D15-19 | Deadline: Bitiş direği looked like a CSS bug; Takvim yaprağı: loved, solves everything; Gün boncukları force learning; edge glow disliked anywhere ("AI-made, soulless") | Decided | DL §34; EYE |
 | D15-20 | Q: review the object studies in the next dictation separately, or all together? | Answered | chat 11-29: separately is fine |
+
+### D16 review of the object studies; one pool (2026-11-29)
+
+DS = deadlines study (`sketches/objects/deadlines/`), WG = group/work study (`sketches/objects/work_group/`). R2 = their round 2 pages (`…/deadlines2/`, `…/work_group2/`).
+
+| id | item | status | trace |
+|---|---|---|---|
+| D16-01 | Items must not stay cut up per dictation: one shared pool; later words may conflict with or outdate earlier ones; a Sonnet agent may merge them when the lead feels the need; lead designs the system | In progress | `docs/eren/POOL.md`; WS; DL §35 |
+| D16-02 | Deadlines: liked none as drawn; liked the lead's reading | Noted | DL §35 |
+| D16-03 | Oluk: stacks everything in one place; the beads mean nothing | Decided | DL §35 |
+| D16-04 | Yaklaşan: logic and philosophy good (deadlines in a logical order); visual bad (empty here, piled there); could it encourage leaving things to the last minute? | In progress | DS R2 |
+| D16-05 | Işık: too tall; labels detached beneath; rejected again | Decided | DL §35 |
+| D16-06 | Taşlar, Nehir: linear order is a good idea; stones/river meaningless; needless empty space; fullness balance wrong | Decided | DL §35 |
+| D16-07 | Cümle: works, but giving the UI answer as plain text betrays the app's idea | Decided | DL §35; EYE |
+| D16-08 | Aralık: stacks too much vertically; tiring to digest; day-by-day division is better | Decided | DL §35 |
+| D16-09 | Takvim: liked, but unclear what is where; try one horizontal block instead of two rows; looks pointless when empty | In progress | DS R2 |
+| D16-10 | Yay: takes much space; an arc for a week is illogical (maybe for a single day) | Decided | DL §35 |
+| D16-11 | Mercek: his personal pick, most sensible, short and simple, but soulless; needs soul, light, transitions | In progress | DS R2 |
+| D16-12 | Deste: liked a lot, but not vertical; reconsider; Deste and Mercek could be widgets | In progress | DS R2; DL §33 Later (widgets) |
+| D16-13 | Şafak: light idea nice, but lights are cut off and mean nothing | Decided | DL §35 |
+| D16-14 | His own idea: a horizontal, widget-like strip you slide with a finger (like the timer picker in the Dynamic Island); as you slide, the light shifts with the day, the thing and its values change; dynamic, interactive | In progress | DS R2 (lead: mechanism hint only, not a look to copy) |
+| D16-15 | Blocks are getting soulless (maybe because greybox); some parts should be spicier, some calmer: balances of excitement/calm, colour, fullness/emptiness, sizes, vertical/horizontal lines; the lead is to weigh all of it | In progress | EYE; R2 briefs |
+| D16-16 | Group, closed: nearly all the same; miniature preview feels wrong; just open on tap | Decided | DL §35 |
+| D16-17 | Group: G1, G2, G3 are very good; G2's vertical rows not loved but expandable; G3's mix is good but its alignment rule is not; run a round to blend the strongest | In progress | WG R2 |
+| D16-18 | Square tiles: how many can sit side by side? Text is unbalanced (one word low, a long name wraps, a sub-line in a small font); size and alignment inconsistent | In progress | WG R2 |
+| D16-19 | Wants to see G4's and G7's motion; cannot judge without animation; several squares for several things can work | In progress | WG R2 |
+| D16-20 | G5 Sekme: nice but against our style. G6 (reach the top item without opening): not needed, adds fatigue; this is where we go minimal | Decided | DL §35; EYE |
+| D16-21 | Box over outline (G8), but wants to see it in the real UI; trusts the lead's choice | In progress | WG R2; later in skin |
+| D16-22 | Work: W1 week graph explains day by day what to do until when; the share row with tick is well arranged | Decided | DL §35 |
+| D16-23 | W2 segmented line: unclear for weekly work, but could fit step tasks (one unit a day, "drink water every hour") | In progress | WG R2 |
+| D16-24 | W3 Pay önde: sweet, but no weekly view; maybe expands on tap into W1 or W2 | In progress | WG R2 |
+| D16-25 | Q: could the app have a system for hourly things and recurring to-dos? complex or good? | Open | OPEN_FOR_EREN 18; lead's view given in chat |
+| D16-26 | W4 sentence: we do not like sentences as UI. W5 shadow plan: little logic; "behind" may cause anxiety; aim is to express clearly, not to strain. W6 grains, W7 filling header: not good | Decided | DL §35; EYE |
+| D16-27 | W8 column line: liked a lot; could numbers be added as in W1? Likes the lead's picks W3 and W8 | In progress | WG R2 |
+| D16-28 | Principle: we prototype for every situation, take the strongest of each, and design one system that adapts to all; he gives likes and dislikes, not single picks | Decided | DL §35; WS |
+| D16-29 | He never reads the Notes view; use it better; in drafts bring forward, with colour or highlight, what is to be judged, the logic, the reason, and in which situation this UI is used | In progress | R2 briefs; WS "Study page format" |
+| D16-30 | Prototyping pace is very good; he is happy | Noted | - |
