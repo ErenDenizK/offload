@@ -934,3 +934,11 @@ Verbatim: "bunlar mantıklı mı gereksiz sonsuz maliyetli döngü olmadığınd
 |---|---|---|---|
 | T36-01 | Make sure the running jobs are sensible, not endless costly loops, and give real improvement | Answered | chat: bot sweep told to wrap up; pass 10a trimmed and declared the last browser motion pass; core hardening kept |
 | T36-02 | Then talk about the iOS side: what and how | Answered | chat 11-29 |
+
+## T37 — typed message 37 (2026-11-29)
+Verbatim: "önce ana ekran hissini halledelim, teknik tarafı öyle ya da böyle hallederiz, tüm iki gündür uğraştığımız hissin geçmesi en önemlisi, bu kodla belirleme kısmı beni korkutuyor bu sistemi biraz anlatır mısın, bunlar haiku için ek talimatlar mı ya da nasıl oluyor ai sistemini değerlendir lütfen"
+
+| id | what he said | status | trace |
+|---|---|---|---|
+| T37-01 | First get the home screen's feeling right on the phone; the feeling of two days' work carrying over matters most; the technical side will get solved either way | Decided | DL §46; PLAN part B order |
+| T37-02 | The deciding-by-code part frightens him; explain the system; are these extra instructions for Haiku; evaluate the AI system | Answered | chat 11-29; open design point: who wins when phrase table and model disagree (DL §46) |

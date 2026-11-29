@@ -44,6 +44,8 @@ public struct Outcome: Hashable, Sendable {
     public var state: OffloadState
     /// Applied operations in order, each with its inverse.
     public var applied: [Op]
+    /// The batch index of each applied operation (to match `questions` to what they belong to).
+    public var appliedAt: [Int] = []
     public var undos: [Undo]
     /// Op index → why it was not applied. The other operations still apply.
     public var rejected: [Int: OpError]
@@ -88,6 +90,7 @@ public enum Reducer {
                     let (next, undo) = try apply(op.action, to: out.state, now: now, source: source, settings: settings)
                     out.state = next
                     out.applied.append(op)
+                    out.appliedAt.append(i)
                     out.undos.append(undo)
                 }
             } catch let e as OpError {

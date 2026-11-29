@@ -1608,7 +1608,8 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (I.botTok !== t) return;
       botPlace(to);
       botSet('settle');
-      botSet(I.botState);
+      // the mood it had before the travel, not its legacy name (attend and wait used to collapse into idle, QA3 C)
+      botSet(I.botMood || I.botState);
     }
     const botHomePt = () => ({x: I.w - gutter() - BOT() / 2, y: I.h - safeB - 24 - BOT() / 2, s: 1});
     const botHome = o => botTo(botHomePt(), o);
@@ -1669,7 +1670,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
         R.style.removeProperty('--o-bot-rig');
       } else startRig(th);
       resize();
-      botSet(I.botState);
+      botSet(I.botMood || I.botState);
       loop();
       emit('scene', {from: S.scene, to: S.scene});
     }
@@ -2848,7 +2849,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       if (Math.abs(y - B.y) > 4) botTo({x: stageX(), y, s: .8});
     }
     // the sketch has no microphone: a voice level is synthesised from the words (rise per word, fall in gaps)
-    function voiceLevel(v) { if (I.rig) I.rig.voice(v); I.levelT = Math.max(I.levelT || 0, v); }
+    function voiceLevel(v) { if (I.rig) I.rig.voice(v); I.levelT = Math.max(I.levelT || 0, v); I.lastActive = performance.now(); }
     async function speakScript(lines) {
       if (!['listen', 'wait', 'speak'].includes(ST.phase)) return;
       stClear(); phase('speak'); aid(null);
@@ -3130,7 +3131,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       stClear(); phase('off'); aid(null); typeIn.blur();
       const g = ++S.gen, to = ST.under;
       emit('stage', {open: false}); emit('listening', {on: false}); emit('scene', {from: 'stage', to});
-      S.scene = to; R.dataset.scene = to === 'pop' ? 'pop' : 'home';
+      S.scene = to; R.dataset.scene = to === 'pop' ? 'pop' : 'home'; botLayer();
       const p = hook('sceneChange', 'stage', to, layers());
       if (to === 'pop') {
         const sl = pop.querySelector('.o-pop-botslot');
@@ -3413,7 +3414,21 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
     document.addEventListener('keydown', onKey);
     const onVis = () => loop();
     I.lastTouch = performance.now();
-    const sleepI = setInterval(() => { if (I.botMood === 'idle' && S.scene === 'home' && !S.tour && performance.now() - I.lastTouch > 60000) botSet('sleep'); }, 5000);
+    // (pass 10b, QA3 D) the bot sleeps only after real quiet: any input counts (pointer, wheel, scroll, key, your
+    // voice), an open pop or stage keeps it awake, and the quiet must last five minutes on a visible page; any
+    // input wakes it at once
+    I.lastActive = performance.now();
+    const active = () => { I.lastActive = performance.now(); if (I.botMood === 'sleep') { botSet('wake'); botSet('idle'); } };
+    ['pointerdown', 'wheel', 'keydown'].forEach(t => R.addEventListener(t, active, {passive: true, capture: true}));
+    home.addEventListener('scroll', active, {passive: true});
+    // (pass 10a) every mood other than idle and sleep has an owner; when its owner is gone the mood ends, so no
+    // mood can stick: attend and speak belong to an open pop or the stage, listen/wait/think to the stage
+    const OWNER = {attend: () => S.scene === 'pop' || S.scene === 'stage', speak: () => S.scene === 'pop' || S.scene === 'stage', listen: () => S.scene === 'stage', wait: () => S.scene === 'stage', think: () => S.scene === 'stage'};
+    const moodI = setInterval(() => { const own = OWNER[I.botMood]; if (own && !own() && !S.closing && !S.tour) botSet('idle'); }, 1000);
+    const sleepI = setInterval(() => {
+      if (document.hidden || S.scene !== 'home' || S.tour || R.dataset.mic === 'on') { I.lastActive = performance.now(); return; }
+      if (I.botMood === 'idle' && performance.now() - I.lastActive > 300000) botSet('sleep');
+    }, 5000);
 
     document.addEventListener('visibilitychange', onVis);
     reducedMQ.addEventListener && reducedMQ.addEventListener('change', onVis);
@@ -3453,7 +3468,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       setLoad(load) { reset(load === 'packed' ? 'packed' : 'light'); return api; },
       reset() { reset(); return api; },
       destroy() {
-        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect(); clearInterval(sleepI); clearInterval(I.levelI);
+        S.gen++; stClear(); ro.disconnect(); if (io) io.disconnect(); clearInterval(sleepI); clearInterval(moodI); clearInterval(I.levelI);
         cancelAnimationFrame(I.raf); I.running = false;
         document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
         if (I.bg && I.bg.destroy) try { I.bg.destroy(); } catch (e) { /* ignore */ }

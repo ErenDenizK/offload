@@ -30,6 +30,9 @@ Bot is parked (DL §43) except bugs.
 9. Follow-up commands, undo, offline queue; then the SwiftUI surfaces
    from the design spec, one by one.
 
+## Order on the phone (message 37, DL §46)
+Home feeling first: tokens → header + day sentence → strip + day bar → rows → light shader + surface → springs; then pop, work, groups, stage, bot. Each surface: build, Mac session screenshots, Eren's hand.
+
 ## Waiting for Eren
 Header sentences; "haftaya salı"; planning limits (OPEN 19–22); where the
 Claude key lives; main branch; Apple Developer Program (he will buy);
