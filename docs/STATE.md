@@ -7,6 +7,13 @@ was just compacted, read this file first, then `CLAUDE.md`,
 `docs/eren/LEDGER.md` (first three sections).
 
 ## READ FIRST AFTER COMPACTION
+PROGRESS (11-29 11:10 UTC): PLAN step 1 done (core pass 5 verified, İskelet
+v7 published). Running: core pass 6 part A (iskelet maker a3be4f89ea2608ab7:
+day line morph, highlight switch, raise header, no chevrons →
+reports/core_pass6a.md), bot study (a2b03f2d6ea8fc5b3), bookkeeping
+(sonnet afefb0ed0f7a4d5dd, PLAN step 7). Next: bot study publish → pass 6
+part B (bot into skeleton) → 8a presentation system → QA2 → pass 7 → hub.
+
 `docs/PLAN.md` is the plan for the next hours (dictation 20): follow it
 step by step without asking Eren. Then `docs/eren/POOL.md`, `EYE.md`,
 `docs/work_system.md` ("Review load", "Budget review").

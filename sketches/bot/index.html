@@ -442,7 +442,7 @@ const ACT = {
     draw(P) { const s = sortState(P.t, P.g), cs = ['lilac', 'butter', 'sky']; return s.beads.map((b, i) => { const p = i === s.carry ? [P.hand[1][0], P.hand[1][1] + 5] : b, c = P.own(COLORS[cs[i]]);
       return `<circle cx="${f2(p[0])}" cy="${f2(p[1] + .9)}" r="4.3" fill="#1a0f18" opacity=".35"/><circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="4.3" fill="${c}"/><circle cx="${f2(p[0] - 1.4)}" cy="${f2(p[1] - 1.5)}" r="1.3" fill="#fffaf2" opacity=".55"/>`; }).join(''); }},
   read: {n: 'Okuma', loop: 5.6, key: 1.2, prop: 1,
-    pose(t, g) { const u = t % 1.4 / 1.4; return {lean: 1.5, tilt: -2, squash: .02, gy: .7, gx: -.35 + .7 * sm(u * 1.15), open: -.06, hands: {L: [-.3 * g.hw, -.33 * g.H, .8], R: [.3 * g.hw, -.33 * g.H, .8]}}; },
+    pose(t, g) { const u = t % 1.4 / 1.4; return {lean: 1.5, tilt: -2, squash: .02, gy: .7, gx: -.35 + .7 * sm(u * 1.15), open: -.06, hands: {L: [-.34 * g.hw, -.2 * g.H, .8], R: [.34 * g.hw, -.2 * g.H, .8]}}; },
     draw(P) { const m = [(P.hand[0][0] + P.hand[1][0]) / 2, (P.hand[0][1] + P.hand[1][1]) / 2 - 1], x = m[0], y = m[1], cov = P.own(COLORS.sky), pg = P.own('#f5ece0'), ln = '#b5a6b0';
       const page = (dx) => `M${f2(x)} ${f2(y - 7)}L${f2(x + dx)} ${f2(y - 8.6)}L${f2(x + dx)} ${f2(y + 5.6)}L${f2(x)} ${f2(y + 7)}Z`;
       const u = P.t % 2.8; let flip = '';
@@ -486,11 +486,11 @@ const ACT = {
         <path d="M${f2(x - 4.5)} ${f2(y - 2.5)}q2 -3 5 -3.2" stroke="#fffaf2" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/>`; }},
   laptop: {n: 'Dizüstü', loop: 6, key: 1.4, prop: 1,
     pose(t, g) { const u = t % 6, typing = !(u > 3 && u < 3.7), tL = typing ? 2.2 * Math.max(0, Math.sin(u * 15)) : 0, tR = typing ? 2.2 * Math.max(0, Math.sin(u * 15 + Math.PI)) : 0, pause = plat(u, 3, 3.8, .15, .25);
-      return {gy: .6 - .4 * pause + .4 * hump(u, 4.9, 5.4), gx: .1 * Math.sin(u * 1.3), squint: .25 * (1 - pause), lean: 1.5 - 3.5 * pause, glow: .2, open: -.05, hands: {L: [-16, -7 - tL, .7], R: [16, -7 - tR, .7]}}; },
-    draw(P) { const o = sm(P.e * 1.3 - .2), lh = 21 * o, b = P.own('#d9ccb9'), lid = P.own('#cbbca7');
+      return {gy: .6 - .4 * pause + .4 * hump(u, 4.9, 5.4), gx: .1 * Math.sin(u * 1.3), squint: .25 * (1 - pause), lean: 1.5 - 3.5 * pause, glow: .2, open: -.05, hands: {L: [-20, -7 - tL, .7], R: [20, -7 - tR, .7]}}; },
+    draw(P) { const o = sm(P.e * 1.3 - .2), lh = 25 * o, b = P.own('#d9ccb9'), lid = P.own('#cbbca7');
       return `<ellipse cx="0" cy="${f2(P.faceY + 6)}" rx="26" ry="19" fill="url(#${P.id}l)" opacity="${f2(o)}"/>
-        <rect x="-17" y="-3.2" width="34" height="5" rx="2" fill="#1a0f18" opacity=".3"/><rect x="-17" y="-4.5" width="34" height="4.5" rx="1.8" fill="${b}"/>
-        <rect x="-15" y="${f2(-4.5 - lh)}" width="30" height="${f2(lh + .5)}" rx="2.2" fill="${lid}"/><rect x="-12" y="${f2(-3.5 - lh)}" width="24" height="1" rx=".5" fill="#fffaf2" opacity="${f2(.35 * o)}"/>`; }},
+        <rect x="-21" y="-3.2" width="42" height="5" rx="2" fill="#1a0f18" opacity=".3"/><rect x="-21" y="-4.5" width="42" height="4.5" rx="1.8" fill="${b}"/>
+        <rect x="-19" y="${f2(-4.5 - lh)}" width="38" height="${f2(lh + .5)}" rx="2.6" fill="${lid}"/><rect x="-15" y="${f2(-3.5 - lh)}" width="30" height="1.2" rx=".6" fill="#fffaf2" opacity="${f2(.35 * o)}"/><circle cx="0" cy="${f2(-4.5 - lh / 2)}" r="${f2(2 * o)}" fill="${mix(lid, '#fffaf2', .4)}"/>`; }},
   stretch: {n: 'Gerinme', loop: 3.4, key: 1.0, once: 1,
     pose(t, g) { const up = plat(t, 0, 2.0, .9, .6), rel = hump(t, 1.8, 3.3);
       return {squash: -.15 * up + .09 * rel, lift: 4 * up, open: -.85 * up, squint: .7 * up, tilt: 3 * Math.sin(t * 2.2) * up, blush: .2 * rel, gy: -.3 * up + .3 * rel,
@@ -732,7 +732,7 @@ class Bot {
       if (fc === 'round') { const y = my + slide * 2.2, rr = 8.5 * k;
         s = sh(`<circle cx="${f2(mx - half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="1.8"/><circle cx="${f2(mx + half)}" cy="${f2(y)}" r="${f2(rr)}" fill="none" stroke="${rim}" stroke-width="1.8"/><path d="M${f2(mx - half + rr)} ${f2(y - 1)}q${f2(half - rr)} -3 ${f2(2 * (half - rr))} 0" fill="none" stroke="${rim}" stroke-width="1.6"/>`, 1.3)
           + `<circle cx="${f2(mx - half)}" cy="${f2(y)}" r="${f2(rr - 1)}" fill="#fffaf2" opacity=".08"/><circle cx="${f2(mx + half)}" cy="${f2(y)}" r="${f2(rr - 1)}" fill="#fffaf2" opacity=".08"/><path d="M${f2(mx + half - 4)} ${f2(y - 4)}q2 -2 4.5 -1.6" stroke="#fffaf2" stroke-width=".9" fill="none" opacity=".55"/>`; }
-      else if (fc === 'reading') { const y = my + 5.5 * k + slide * 3.2, w = 8 * k;
+      else if (fc === 'reading') { const y = my + 2.5 * k + slide * 3.2, w = 8 * k;
         s = sh(`<path d="M${f2(mx - half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="1.7"/><path d="M${f2(mx + half - w)} ${f2(y - 2)}h${f2(2 * w)}q0 6 -${f2(w)} 6t-${f2(w)} -6z" fill="#fffaf2" fill-opacity=".1" stroke="${rim}" stroke-width="1.7"/><path d="M${f2(mx - half + w)} ${f2(y - 2)}h${f2(2 * (half - w))}" stroke="${rim}" stroke-width="1.5"/>`, 1.2); }
       else if (fc === 'shades') { const y = my + slide * 2.2, w = 8.5 * k;
         s = sh(`<rect x="${f2(mx - half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="${f2(11)}" rx="5" fill="#2a1a28"/><rect x="${f2(mx + half - w)}" y="${f2(y - 6)}" width="${f2(2 * w)}" height="11" rx="5" fill="#2a1a28"/><path d="M${f2(mx - half + w)} ${f2(y - 3)}h${f2(2 * (half - w))}" stroke="#2a1a28" stroke-width="1.8"/>`, 1.3); }
@@ -752,10 +752,11 @@ class Bot {
       else if (bd === 'bag') { const [AX, AY] = Tp(-g.hw * .55, g.top + g.H * .2), [BX, BY] = Tp(g.hw * .7, -g.hb * .35);
         out.clip += pop('wBody', 0, AY, `<path d="M${f2(AX)} ${f2(AY + 1.6)}L${f2(BX)} ${f2(BY + 1.6)}" stroke="#1a0f18" stroke-width="3.2" opacity=".3"/><path d="M${f2(AX)} ${f2(AY)}L${f2(BX)} ${f2(BY)}" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>`);
         out.front += pop('wBody', BX, BY, `<g transform="translate(${f2(BX + 2)} ${f2(BY)}) rotate(${f2(lag * 5)})">${sh(`<path d="M-7 0h14v8q0 3 -3 3h-8q-3 0 -3 -3z" fill="${bc}"/>`)}<path d="M-7 0h14v3.5q-7 3 -14 0z" fill="${dk}"/><circle cx="0" cy="3" r="1.1" fill="#f3e9dc"/></g>`); }
-      else if (bd === 'collar') { const [CX, CY] = Tp(0, -g.hb * .5), w = g.sp * .8;
-        out.front += pop('wBody', CX, CY, sh(`<path d="M${f2(CX)} ${f2(CY)}L${f2(CX - w)} ${f2(CY - 3)}Q${f2(CX - w - 2)} ${f2(CY + 6)} ${f2(CX - 3)} ${f2(CY + 7)}Z" fill="#f3e9dc"/><path d="M${f2(CX)} ${f2(CY)}L${f2(CX + w)} ${f2(CY - 3)}Q${f2(CX + w + 2)} ${f2(CY + 6)} ${f2(CX + 3)} ${f2(CY + 7)}Z" fill="#f3e9dc"/>`, 1.2) + `<circle cx="${f2(CX)}" cy="${f2(CY + 2.5)}" r="1.6" fill="${bc}"/>`); }
+      else if (bd === 'collar') { const [, y] = Tp(0, -g.hb * .62), [CX, CY] = Tp(0, -g.hb * .5), w = g.sp * .9;
+        out.clip += pop('wBody', 0, y, `<rect x="-90" y="${f2(y - 2 + 1.4)}" width="180" height="4" fill="#1a0f18" opacity=".3"/><rect x="-90" y="${f2(y - 2)}" width="180" height="4" fill="${bc}"/>`);
+        out.front += pop('wBody', CX, CY, sh(`<path d="M${f2(CX - 1)} ${f2(y)}Q${f2(CX - w)} ${f2(y - 1)} ${f2(CX - w - 1)} ${f2(y + 2)}Q${f2(CX - w * .5)} ${f2(y + 9)} ${f2(CX - 1)} ${f2(y + 2)}Z" fill="${bc}"/><path d="M${f2(CX + 1)} ${f2(y)}Q${f2(CX + w)} ${f2(y - 1)} ${f2(CX + w + 1)} ${f2(y + 2)}Q${f2(CX + w * .5)} ${f2(y + 9)} ${f2(CX + 1)} ${f2(y + 2)}Z" fill="${bc}"/>`, 1.2) + `<circle cx="${f2(CX)}" cy="${f2(y + 1.5)}" r="1.8" fill="${dk}"/>`); }
       else if (bd === 'apron') { const [, y] = Tp(0, -g.hb * .5), [, y2] = Tp(0, 0);
-        out.clip += pop('wBody', 0, y, `<path d="M-20 ${f2(y + 1.6)}h40v${f2(y2 - y)}h-40z" fill="#1a0f18" opacity=".28"/><path d="M-20 ${f2(y)}h40v${f2(y2 - y + 2)}h-40z" fill="#f3e9dc"/><path d="M-20 ${f2(y)}h40" stroke="${bc}" stroke-width="2.2"/>`); }
+        out.clip += pop('wBody', 0, y, `<path d="M-20 ${f2(y + 1.6)}h40v${f2(y2 - y)}h-40z" fill="#1a0f18" opacity=".28"/><path d="M-20 ${f2(y)}h40v${f2(y2 - y + 2)}h-40z" fill="${bc}"/><path d="M-20 ${f2(y + 2.5)}h40" stroke="${dk}" stroke-width="1" opacity=".5"/>`); }
     }
     return out;
   }
