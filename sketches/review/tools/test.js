@@ -1,0 +1,30 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const S=process.argv[2];
+const src=fs.readFileSync('/home/user/offload/sketches/review/index.html','utf8');
+fs.writeFileSync(S+'/wrapped.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+src);
+const docs=fs.readFileSync('/home/user/offload/docs/JOURNEY.md','utf8')+fs.readFileSync('/home/user/offload/docs/STATE.md','utf8');
+const allowed=new Set((docs.match(/https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+/g)||[]));
+allowed.add('https://claude.ai/artifact/YV6uA96xaXCfQQsSvtq436');
+(async()=>{const b=await chromium.launch();
+for(const [w,h,name] of [[390,844,'phone'],[1280,900,'desk']]){
+ const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:name=='phone'?2:1});
+ const errs=[];p.on('console',m=>{if(m.type()=='error'||m.type()=='warning')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+ p.on('request',r=>{if(!r.url().startsWith('file:')&&!r.url().startsWith('data:'))errs.push('REQ '+r.url())});
+ await p.goto('file://'+S+'/wrapped.html');await p.waitForTimeout(500);
+ const sw=await p.evaluate(()=>[document.documentElement.scrollWidth,document.body.scrollWidth,innerWidth]);
+ const hrefs=await p.$$eval('a[href]',a=>a.map(x=>x.getAttribute('href')));
+ const bad=hrefs.filter(h=>!h.startsWith('#')&&!allowed.has(h));
+ const n=await p.$$eval('.why',x=>x.length);
+ const whys=await p.$$('.why');
+ const hb=()=>p.evaluate(()=>document.querySelector('.whybox').getBoundingClientRect().height);
+ await whys[0].click();await p.waitForTimeout(400);const h1=await hb();
+ await whys[0].click();await p.waitForTimeout(100);await whys[0].click();await p.waitForTimeout(400);const h2=await hb();
+ await whys[0].click();await p.waitForTimeout(400);const h3=await hb();
+ const over=await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1&&!e.closest('.strip')}).slice(0,5).map(e=>e.className||e.tagName));
+ const stripScroll=await p.evaluate(()=>{const s=document.getElementById('strip');return [s.scrollWidth,s.clientWidth]});
+ console.log(name,JSON.stringify({sw,links:hrefs.length,bad,toggles:n,h1,h2,h3,over,stripScroll,errs}));
+ await whys[1].click();
+ const qwhy=await p.$('#qlist .why'); await qwhy.click(); await p.waitForTimeout(400);
+ await p.screenshot({path:S+'/full_'+name+'.png',fullPage:true});
+ await p.close();}
+await b.close();})();

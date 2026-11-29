@@ -2414,8 +2414,11 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           let px, py;
           if (!par) { // design A: the bead stays; everything swings around it, from the line down into the day
             const pa = [a.x - bead.x, a.y - bead.y], pb = [b.x - bead.x, b.y - bead.y], ra = Math.hypot(pa[0], pa[1]), rb = Math.hypot(pb[0], pb[1]);
-            const rr = dLerp(ra, rb, k), th = dLerp(Math.atan2(pa[1], pa[0]), Math.atan2(pb[1], pb[0]), k);
-            px = bead.x + rr * Math.cos(th); py = bead.y + rr * Math.sin(th); anchor.set(e, [px, py]);
+            // still a swing on a circle around the bead, but the depth grows evenly with k and the angle follows
+            // from it (a plain angle lerp reaches its depth in the first third and pushes what sits below too fast)
+            const rr = dLerp(ra, rb, k), dy = dLerp(pa[1], pb[1], k), s1 = rr > 1e-3 ? Math.max(-1, Math.min(1, dy / rr)) : 0;
+            const sx = Math.sign(dLerp(pa[0], pb[0], k) || 1);
+            px = bead.x + sx * rr * Math.sqrt(1 - s1 * s1); py = bead.y + dy; anchor.set(e, [px, py]);
           } else { const pa = H.get(par), pb = V.get(par), ap = anchor.get(par); px = ap[0] + dLerp(a.x - pa.x, b.x - pb.x, k); py = ap[1] + dLerp(a.y - pa.y, b.y - pb.y, k); }
           let tr = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)`;
           if (a.s != null) { const sc = dLerp(a.s, b.s, k); if (e.classList.contains('o-day-dot')) { e.style.width = e.style.height = sc + 'px'; e.style.margin = (-sc / 2) + 'px 0 0 ' + (-sc / 2) + 'px'; } }
@@ -2423,6 +2426,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
           e.style.transform = tr;
           maxY = Math.max(maxY, py + (e.classList.contains('o-day-tx') ? 18 : 6));
         }
+        // the room the day takes is the room its elements take, so nothing overlaps what sits below
         host.style.height = Math.max(44, Math.min(HV, maxY + 10)) + 'px';
       }
       return {place, sig: W + '|' + S.load};
@@ -2670,7 +2674,24 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
       await hook('pop', pop.querySelector('.o-pop-card'), from, true);
     }
     // the work's backing: tap grows it into the week graph, tap again folds it back (from wherever it is)
-    function toggleWork(key) { S.workOpen[key] = !S.workOpen[key]; render(); }
+    function toggleWork(key) {
+      S.workOpen[key] = !S.workOpen[key]; render();
+      if (S.workOpen[key]) requestAnimationFrame(() => bringIntoView(flow.querySelector(`[data-k="${key}"]`)));
+    }
+    // an opened piece whose bottom would sit in the home's lower fade is carried up by the spring;
+    // a finger or a wheel on the home takes the scroll back at once
+    const FADE = 168;
+    function bringIntoView(el) {
+      if (!el || S.scene !== 'home') return;
+      const back = el.querySelector('.o-work-back'), grow = back && back._oc && back._oc.h ? back._oc.h.t - back._oc.h.x : 0;
+      const k = scale(), hb = home.getBoundingClientRect(), eb = el.getBoundingClientRect();
+      const bottom = (eb.bottom - hb.top) / k + grow, over = bottom - (home.clientHeight - FADE);
+      if (over <= 0) return;
+      const top = (eb.top - hb.top) / k, to = Math.min(home.scrollTop + over, home.scrollTop + Math.max(0, top - 24), home.scrollHeight - home.clientHeight + grow);
+      if (ctx.reduced) { home.scrollTop = to; return; }
+      FX.to(home, {st: to}, springFor('travel'), {from: {st: home.scrollTop}, clear: true});
+    }
+    ['wheel', 'touchstart', 'pointerdown'].forEach(ev => home.addEventListener(ev, () => { if (home._oc && home._oc.st) FX.clear(home, ['st']); }, {passive: true}));
     const appear = el => ctx.to(el, {o: 1}, 'quick', {from: {o: 0}, clear: true});
     const center = el => { const r = rel(el); return {x: r.x + r.w / 2, y: r.y + r.h / 2}; };
     const emitAt = (type, el) => emit(type, center(el));

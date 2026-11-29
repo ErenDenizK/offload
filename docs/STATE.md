@@ -7,6 +7,7 @@ was just compacted, read this file first, then `CLAUDE.md`,
 `docs/eren/LEDGER.md` (first three sections).
 
 ## READ FIRST AFTER COMPACTION
+HUB (the single link for Eren): https://claude.ai/artifact/SoBG7eKEqnQTG9Muo5VX8g — source sketches/review/index.html (SKELETON_THUMB constant to swap after pass 6/7; hub maker a727fae691b91aea4 can be resumed). PLAN 8a+8 done.
 PROGRESS (11-29 11:10 UTC): PLAN step 1 done (core pass 5 verified, İskelet
 v7 published). Running: core pass 6 part A (iskelet maker a3be4f89ea2608ab7:
 day line morph, highlight switch, raise header, no chevrons →

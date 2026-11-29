@@ -64,6 +64,21 @@ async function rowRules(page, label) {
   await sleep(800);
 }
 // the stage comes forward over the home: the home is still there (not faded out), the veil blurs it
+// no chevron on anything that opens, anywhere it can appear: the home, a pop, the overview
+async function noChevrons(page, label) {
+  const n = await page.evaluate(() => {
+    const roots = [...document.querySelectorAll('.oli .o-flow, .oli .o-pop, .oli .o-due, .oli [data-pop]')];
+    let bad = [];
+    for (const r of roots) for (const e of [r, ...r.querySelectorAll('*')]) {
+      const b = e.getBoundingClientRect(); if (!b.width || !b.height) continue;
+      if (e.matches('.o-stack-chev,.o-shape-chev,[class*=chev]')) bad.push(e.className);
+      for (const ps of ['::before', '::after']) { const c = getComputedStyle(e, ps).content; if (/[⌄⌃›‹▾▴▸▼▲→↓]/.test(c)) bad.push(e.className + ps); }
+      for (const t of e.childNodes) if (t.nodeType === 3 && /[⌄⌃›▾▴▸▼▲]/.test(t.textContent)) bad.push(e.className + ' text');
+    }
+    return [...new Set(bad)];
+  });
+  check(n.length === 0, `${label}: no chevron glyphs (${n.join(', ') || 'none'})`);
+}
 async function overHome(page, label) {
   const o = await page.evaluate(() => { const h = document.querySelector('.oli .o-home'), v = getComputedStyle(document.querySelector('.oli .o-stage'), '::before'); return {home: +getComputedStyle(h).opacity, vis: getComputedStyle(h).visibility, veil: v.backdropFilter || v.webkitBackdropFilter || ''}; });
   check(o.home > .95 && o.vis === 'visible' && /blur/.test(o.veil), `${label}: stage over the home (home opacity ${o.home}, veil ${o.veil})`);
@@ -108,9 +123,9 @@ async function phoneFlows(browser) {
   await layoutCheck(page, 'light 390');
   await scrollHome(page, 0);
   // the shape line opens into the rail
-  await click(page, '.o-shape-line'); await sleep(140); await shot('03-rail-mid');
-  await sleep(500); await shot('04-rail-open');
-  await click(page, '.o-shape-line'); await sleep(600);
+  await click(page, '.o-day'); await sleep(260); await shot('03-rail-mid');
+  await sleep(900); await shot('04-rail-open');
+  await click(page, '.o-day'); await sleep(1200);
   const headLight = await page.evaluate(() => document.querySelector('.oli .o-date').getBoundingClientRect().top);
   await rowRules(page, 'light');
   // packed week
@@ -118,6 +133,11 @@ async function phoneFlows(browser) {
   const headPacked = await page.evaluate(() => document.querySelector('.oli .o-date').getBoundingClientRect().top);
   check(Math.abs(headLight - headPacked) < .5, `header sits in the same place light and full (${headLight.toFixed(1)} / ${headPacked.toFixed(1)})`);
   await rowRules(page, 'packed');
+  await noChevrons(page, 'home');
+  // the overview: open, glyph check, close
+  await click(page, '.o-dl-label'); await sleep(1400); await shot('05b-overview');
+  await noChevrons(page, 'overview');
+  await click(page, '.o-pop-close'); await sleep(900);
   await shot('05-home-packed');
   await scrollHome(page, 460); await sleep(200); await shot('06-home-packed-scrolled');
   await scrollHome(page, 900); await sleep(200); await shot('07-home-packed-end');
@@ -141,6 +161,7 @@ async function phoneFlows(browser) {
   await click(page, '[data-k="dus"] .o-mark'); await sleep(120); await shot('13-mark-mid');
   await sleep(500); await shot('14-done');
   await click(page, '[data-k="dus"]'); await phase(page, 'off'); await sleep(1300); await shot('15-done-opened');
+  await noChevrons(page, 'pop');
   await click(page, '.o-pop .o-menu-part'); await idle(page); await sleep(600); await shot('16-reopened');
   check(await page.evaluate(() => document.querySelector('[data-k="dus"]').dataset.form === 'open'), 'Geri aç brings the thing back');
   await click(page, '[data-k="stack:g:Ev"] .o-stack-title'); await sleep(600);
@@ -285,7 +306,7 @@ async function widths(browser) {
     const shot = shotter(page, 'x' + w);
     for (const load of ['light', 'packed']) {
       await page.click(`.sh-ctl [data-load=${load}]`); await sleep(400);
-      await page.evaluate(() => document.querySelectorAll('.oli .o-stack:not(.is-open) .o-stack-title, .oli .o-shape-line').forEach(b => b.click()));
+      await page.evaluate(() => document.querySelectorAll('.oli .o-stack:not(.is-open) .o-stack-title, .oli .o-day:not(.is-open)').forEach(b => b.click()));
       await sleep(700);
       await layoutCheck(page, `${load} ${w} all open`);
       await shot(`${load}-top`);
