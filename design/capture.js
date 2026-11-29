@@ -11,6 +11,10 @@
    Time is Playwright's fake clock (page.clock): the page sees exactly the time we give it, so every capture is the
    same on every run (the light, the bot's blink, the springs). The default shell settings are kept (header 35 %,
    Gren off, Zemin düz kil, Işık oto). The light is pinned at Q2, the level the prototype starts at.
+   The light's time is pinned too: before each still is taken, the light is drawn at LIGHT_TIME (or the state's own
+   lightTime) through the theme's own uniforms seam (OLI._themes → kil background.passes.uniforms(st, u), which every
+   draw calls); the manifest records it per state as `lightTime` with the exact uniforms drawn (`light`), so native
+   renders the same instant. Motions keep the moving light.
    Clicks are dispatched in the page (el.click()), never Playwright's actionability wait, which needs real frames. */
 const {chromium} = require('playwright');
 const DPR = +(process.env.GOLDEN_DPR || 2); // goldens at ×2 (repo size; see docs/native_parity.md §4)
@@ -19,6 +23,23 @@ const {HERE, BUILD, APP, openPage} = require('./lib');
 const REF = path.join(HERE, 'reference'), GOLD = path.join(REF, 'golden'), MOT = path.join(REF, 'motion'), FRAMES = path.join(REF, 'frames');
 const FRAME_MS = 1000 / 60;
 const R = '.sh-phone .oli';
+const LIGHT_TIME = 0; // s of the light's clock (core.js engine st.time) every golden is drawn at: uT = 0 × 1.12 + 14 = 14
+
+/* ---------- the light's clock, pinned (runs in the page; state_driver.js embeds the same two functions) ----------
+   core.js's engine advances st.time by dt × timeK each frame (timeK eases to 1 − 0.92 × think, × 0.8 at night,
+   × 0.6 when calm) and calls the theme's passes.uniforms(st, u) at every draw: uT (light) = st.time × 1.12 + 14,
+   uT (composite) = st.time. Wrapping that seam draws the light at time t (null: the live clock again) while
+   listen, think and the settle impulse stay live; the last uniforms drawn are kept for the manifest. */
+const PIN_LIGHT = t => {
+  const th = ((window.OLI && window.OLI._themes) || []).find(x => x.id === window.oli.theme), P = th && th.background && th.background.passes;
+  if (!P || !P.uniforms) return false;
+  if (!P.__live) P.__live = P.uniforms;
+  P.uniforms = function (st, u) { const s = t == null ? st : Object.assign({}, st, {time: t}), v = P.__live.call(this, s, u);
+    P.__drawn = {time: s.time, uT: v.light.uT, uTComposite: v.composite.uT, uTf32: Math.fround(v.light.uT), listen: s.listen, think: s.think, settle: Array.from(s.settle || [])}; return v; };
+  P.__drawn = null;
+  return true;
+};
+const LIGHT_DRAWN = () => { const th = ((window.OLI && window.OLI._themes) || []).find(x => x.id === window.oli.theme), P = th && th.background && th.background.passes; return P ? P.__drawn : null; };
 
 /* ---------- the driver ---------- */
 function driver(page) {
@@ -157,12 +178,16 @@ async function fresh(browser, load) {
 async function captureState(browser, id, def, manifest) {
   const {ctx, page, errors, A} = await fresh(browser, def.load);
   await def.steps(A);
-  await A.run(200);
+  const lightTime = def.lightTime != null ? def.lightTime : LIGHT_TIME;
+  if (!await page.evaluate(PIN_LIGHT, lightTime)) throw new Error('no light uniforms seam');
+  await A.run(200); // ≥ 5 background frames at the 30 fps cap: the frame on screen is drawn at lightTime
+  const light = await page.evaluate(LIGHT_DRAWN);
+  if (!light || light.time !== lightTime) throw new Error('light not drawn at ' + lightTime + ': ' + JSON.stringify(light));
   const file = `golden/${id}.webp`;
   fs.mkdirSync(path.join(FRAMES, '_golden'), {recursive: true});
   await page.screenshot({path: path.join(FRAMES, '_golden', `${id}.png`), clip: APP}); // packed to lossless WebP by design/pack.py
   const data = await page.evaluate(DATA, R);
-  manifest.states[id] = {file, load: def.load, steps: def.steps.toString().replace(/\s+/g, ' ').replace(/^async A => /, ''), note: def.note || null, regions: def.regions || [], data, pageErrors: errors.slice()};
+  manifest.states[id] = {file, load: def.load, lightTime, light, steps: def.steps.toString().replace(/\s+/g, ' ').replace(/^async A => /, ''), note: def.note || null, regions: def.regions || [], data, pageErrors: errors.slice()};
   await ctx.close();
   console.log('state ', id, errors.length ? 'errors: ' + errors.join(' | ') : '');
 }
@@ -190,14 +215,14 @@ async function captureMotion(browser, id, def, manifest) {
 
 // design/extract.js (text roles in states), design/build_driver.js (the Referans state driver) and design/fixtures.js
 // reuse the very same states and driver; the capture runs only when this file is the program
-module.exports = {STATES, MOTIONS, driver, fresh, FILL4, FILL9};
+module.exports = {STATES, MOTIONS, driver, fresh, FILL4, FILL9, LIGHT_TIME, PIN_LIGHT, LIGHT_DRAWN};
 if (require.main === module) (async () => {
   [GOLD, MOT, FRAMES].forEach(d => fs.mkdirSync(d, {recursive: true}));
   const args = process.argv.slice(2), wantS = !args.length || args.includes('states'), wantM = !args.length || args.includes('motions');
   const mfPath = path.join(REF, 'manifest.json');
   const manifest = fs.existsSync(mfPath) ? JSON.parse(fs.readFileSync(mfPath, 'utf8')) : {};
   Object.assign(manifest, {build: 'design/reference/' + path.basename(BUILD), stamp: (fs.readFileSync(BUILD, 'utf8').match(/sürüm ([0-9a-f]{7} · [0-9. :]+)/) || [])[1] || null,
-    viewport: `phone area 390 × 780 CSS px (= pt), deviceScaleFactor ${DPR} → ${390 * DPR} × ${780 * DPR} px`, clock: 'Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kasım 14:20', light: 'quality forced Q2', theme: 'kil', shell: 'defaults (header 35 %, Gren off, Zemin düz kil)'});
+    viewport: `phone area 390 × 780 CSS px (= pt), deviceScaleFactor ${DPR} → ${390 * DPR} × ${780 * DPR} px`, clock: 'Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kasım 14:20', light: `quality forced Q2; stills drawn at light time ${LIGHT_TIME} s unless a state says otherwise (states.<id>.lightTime, uniforms drawn in states.<id>.light); motions with the live light`, theme: 'kil', shell: 'defaults (header 35 %, Gren off, Zemin düz kil)'});
   manifest.states = manifest.states || {}; manifest.motions = manifest.motions || {};
   const browser = await chromium.launch();
   const fails = [];
