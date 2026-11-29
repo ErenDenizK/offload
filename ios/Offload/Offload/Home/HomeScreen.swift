@@ -13,7 +13,7 @@ struct HomeScreen: View {
 
     var body: some View {
         if let y = fixedScroll {
-            column.offset(y: -y).frame(maxHeight: .infinity, alignment: .top).clipped()
+            column.fixedSize(horizontal: false, vertical: true).offset(y: -y).frame(maxHeight: .infinity, alignment: .top).clipped()
         } else {
             ScrollView { column }.scrollIndicators(.hidden)
         }

@@ -45,7 +45,7 @@ enum Fixtures {
            let day = o[spec.fixture.replacingOccurrences(of: "day_", with: "")] as? [String: [String: Any]] {
             for (k, v) in day { if let w = v["since"] as? String { since[k] = w } }
         }
-        return HomeData.Display(sentence: s?.sentence, sub: s?.sub, picked: s?.picked ?? [], since: since)
+        return HomeData.Display(sentence: s?.sentence, sub: s?.sub, since: since)
     }
 
     /// The state of one manifest id, through the core. Nil when the id or its fixture is missing.

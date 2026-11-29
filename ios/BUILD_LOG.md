@@ -164,3 +164,21 @@ Open items:
   stack.waiting, section.ahead, date.header.format ("EEEE, d MMMM": the prototype's "Cumartesi, 28 Kasım").
 - Captures are in Turkish (`-AppleLanguages (tr)` in capture_sim.sh).
 - Report: `ios/reports/parity_step3.md` + `.jpg`. Layout matches by eye; the numbers wait for step 4 (see report).
+
+# Port, step 4 — the light and the surface
+
+- `Background/Light.metal`: Kil's light and composite passes ported line by line (top-left coordinates: ptOf
+  uses uv as is; the textures are top-left too). `Background/LightView.swift`: MTKView, two render passes: light at
+  0.5 × pt into RGBA8 (the 8-bit encode kept), composite at 1.5 px/pt (Q2 pinned, spec §10 #8) into bgra8Unorm
+  on an sRGB layer; ≤ 30 fps; `still` draws one frame. Tile `Background/surface_tile_512.png` (copied from
+  design/reference/assets) is loaded as raw data (no sRGB decode), sampled nearest/repeat.
+- `LightConfig` holds uSw 1.12, uSc 0.95, uT = t × 1.12 + 14, uMat 1, light res 0.5, fps 30 from tokens.json
+  `background`. They are not yet emitted to Tokens.swift (asked of the lead).
+- Gallery: the light sits behind every state, still, at `-lightTime` (default 0).
+- Layout fixes found with the light in: CSS half-leading (one line is now exactly `lineHeight` tall,
+  `TextRole.apply`), the small leaf clipped twice, the Gallery column compressed into 780 pt (`fixedSize`), done /
+  dropped things stay in today where they were (with "bitti" / "bıraktın"), capture script failures now reported
+  (and zsh word splitting: pass ids as an array).
+- Core v2 (`pickedFor`): picks = open, ungrouped, undated things with `pickedFor == today`; `DayView.things` takes
+  `today:`. The Gallery's prototype-pick stand-in is removed.
+- Report: `ios/reports/parity_step4.md` + `.jpg`.

@@ -28,7 +28,7 @@ struct LeafView: View {
                 .frame(width: size.width, height: size.height - band)
         }
         .frame(width: size.width, height: size.height)
-        .clipShape(SVGShape(d: L.path, viewBox: L.size).scale(x: size.width / L.size.width, y: size.height / L.size.height, anchor: .topLeading))
+        .clipShape(SVGShape(d: L.path, viewBox: L.size))   // the path scales to the frame (small leaf too)
         .background(Plate(surface: small ? S.leafSmall : S.leaf, area: a))
         .accessibilityHidden(true)
     }

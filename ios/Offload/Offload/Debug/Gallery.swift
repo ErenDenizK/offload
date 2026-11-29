@@ -12,6 +12,13 @@ enum Gallery {
     /// The frame the goldens were taken in (tokens.json → frame).
     static let canvas = Tokens.Layout.frame
 
+    /// The light's clock for still Gallery frames (s). The goldens' own light time is not recorded yet; 0 until it is.
+    static var lightTime: Double {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-lightTime"), i + 1 < a.count, let t = Double(a[i + 1]) { return t }
+        return 0
+    }
+
     /// The state id passed with `-gallery`, if any.
     static var requested: String? {
         let args = ProcessInfo.processInfo.arguments
@@ -52,6 +59,7 @@ struct GalleryCanvas: View {
                 if let v = Gallery.view(for: id) { v } else { MissingState(id: id) }
             }
             .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .topLeading)
+            .background(LightView(state: LightState(time: Gallery.lightTime), still: true))
             .clipped()
             .accessibilityIdentifier(settled ? "gallery.settled" : "gallery.loading")
         }

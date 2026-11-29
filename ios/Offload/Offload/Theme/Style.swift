@@ -49,11 +49,13 @@ enum Grounds {
 }
 
 extension Tokens.TextRole {
-    /// Applies size, weight, tracking and the CSS line box (lineSpacing = lineHeight − the font's own line height).
+    /// Applies size, weight, tracking and the CSS line box: lines are `lineHeight` apart (lineSpacing) and the
+    /// half-leading sits above the first and below the last line, so one line is exactly `lineHeight` tall.
     func apply<V: View>(_ v: V) -> some View {
         let ui = UIFont.systemFont(ofSize: size, weight: UIFont.Weight(uiWeight))
         let rounded = ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui
-        let spacing = max(0, (lineHeight ?? rounded.lineHeight) - rounded.lineHeight)
-        return v.font(Font(rounded)).tracking(tracking).lineSpacing(spacing)
+        let leading = max(0, (lineHeight ?? rounded.lineHeight) - rounded.lineHeight)
+        return v.font(Font(rounded)).tracking(tracking).lineSpacing(leading)
+            .padding(.vertical, leading / 2)
     }
 }

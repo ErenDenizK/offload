@@ -59,9 +59,9 @@ struct HomeData: Sendable {
     let ahead: [GroupModel]
     let now: Now
 
-    /// Display overrides the core does not hold yet (the Gallery's prototype samples): the header words, and the
-    /// undated things picked for today (until the core's `pickedFor`).
-    struct Display: Sendable { var sentence: String?; var sub: String?; var picked: [String] = []; var since: [String: String] = [:] }
+    /// Display samples the core does not hold (the Gallery's, from the prototype): the header words and the
+    /// "since" words of waiting things.
+    struct Display: Sendable { var sentence: String?; var sub: String?; var since: [String: String] = [:] }
 
     init(_ state: OffloadState, now: Now, display: Display = Display(sentence: nil, sub: nil)) {
         self.now = now
@@ -83,25 +83,24 @@ struct HomeData: Sendable {
         barDays = (0..<span).map { now.day.adding(days: $0) }
 
         // The pinned work: the core's work with an open share today and a deadline later.
-        let todays = DayView.things(state, on: now.day)
+        let todays = DayView.things(state, on: now.day, today: now.day)
         let work = todays.first { t in t.work != nil && t.deadline.map { $0.day > now.day } == true }
         pinned = work.map { HomeData.pinned($0, now: now) }
 
+        // Today's rows in the things' own order: today's things (works not pinned show their share), a passed
+        // deadline as a fact (lead ruling 2), and what was closed today stays where it was, in its done form.
         var rows: [RowModel] = []
-        for t in todays where t.id != work?.id {
-            if let w = t.work, let s = w.shares.first(where: { $0.day == now.day }) {
+        for t in state.things where t.id != work?.id && t.group == nil && t.kind != .fixed {
+            let isToday = todays.contains { $0.id == t.id }
+            let passed = t.work == nil && t.state == .open && t.deadline.map { if case .passed = Views.deadlineFact($0, now: now) { true } else { false } } == true
+            let closedToday = t.state != .open && t.closedOn == now.day
+            if let w = t.work, isToday, let s = w.shares.first(where: { $0.day == now.day }) {
                 let step = w.stepNames.indices.contains(Int(w.done)) ? w.stepNames[Int(w.done)] : t.title
                 rows.append(RowModel(id: "share:" + t.id.rawValue, area: Tokens.AreaKey(t.area), title: step,
                                      facts: [t.title, String(localized: "detail.shareToday \(Words.amount(s.amount - s.done, w.unit))")].joined(separator: " · "),
                                      form: .open, hour: t.deadline?.time.map { Words.time($0, on: now.day) },
                                      leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }))
-            } else if t.group == nil {
-                rows.append(HomeData.row(t, now: now))
-            }
-        }
-        // A passed deadline shows in today as a fact (lead ruling 2).
-        for t in Views.deadlines(state) where t.work == nil {
-            if case .passed = Views.deadlineFact(t.deadline!, now: now), !rows.contains(where: { $0.id == t.id.rawValue }) {
+            } else if t.work == nil && t.pickedFor == nil && (isToday || passed || closedToday) {
                 rows.append(HomeData.row(t, now: now))
             }
         }
@@ -114,16 +113,15 @@ struct HomeData: Sendable {
             return GroupModel(id: "g:" + g.name, name: g.name, areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count)
         }
         let waitingThings = Views.waiting(state)
-        picks = display.picked.compactMap { byID[$0] }.map { t in
-            var r = HomeData.row(t, now: now)
-            r = RowModel(id: r.id, area: r.area, title: r.title, facts: display.since[t.id.rawValue] ?? "", form: .quiet)
-            return r
+        // Undated things picked for today (the core's pickedFor), quiet, after the stacks.
+        picks = state.things.filter { $0.pickedFor == now.day && $0.state == .open && $0.work == nil && $0.group == nil && $0.deadline == nil }.map { t in
+            RowModel(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, facts: display.since[t.id.rawValue] ?? "", form: .quiet)
         }
-        let rest = waitingThings.filter { !display.picked.contains($0.id.rawValue) }
+        let rest = waitingThings.filter { $0.pickedFor == nil }
         waiting = rest.isEmpty ? nil : GroupModel(id: "waiting", name: String(localized: "stack.waiting"),
                                                     areas: rest.map { Tokens.AreaKey($0.area) }, count: rest.count)
         let tomorrow = now.day.adding(days: 1)
-        let tom = DayView.things(state, on: tomorrow).filter { $0.kind != .fixed && $0.work == nil }
+        let tom = DayView.things(state, on: tomorrow, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
         ahead = tom.isEmpty ? [] : [GroupModel(id: "day:" + tomorrow.iso, name: String(localized: "day.tomorrow"),
                                                 areas: tom.map { Tokens.AreaKey($0.area) }, count: tom.count)]
     }
@@ -141,14 +139,15 @@ struct HomeData: Sendable {
         var form: RowModel.Form = .open
         if let d = t.deadline, case .passed = Views.deadlineFact(d, now: now) { form = .passed }
         if t.deadline == nil && t.when == .none { form = .quiet }
+        var note: String? = nil
         switch t.state {
-        case .done: form = .done
-        case .dropped: form = .dropped
+        case .done: form = .done; note = String(localized: "row.note.done")
+        case .dropped: form = .dropped; note = String(localized: "row.note.dropped")
         default: break
         }
         return RowModel(id: t.id.rawValue, area: area, title: t.title, facts: "", form: form,
                         hour: t.deadline.map { dueWord($0, now: now) },
-                        leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) })
+                        leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }, note: note)
     }
 
     static func pinned(_ t: Thing, now: Now) -> PinnedWork {

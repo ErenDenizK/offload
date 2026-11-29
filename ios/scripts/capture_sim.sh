@@ -40,8 +40,12 @@ for id in "$@"; do
   xcrun simctl launch "$UDID" "$BID" -gallery "$id" -AppleLanguages "(tr)" -AppleLocale tr_TR >/dev/null
   # the Gallery marks itself settled after 1 s; the first launch after an install takes longer
   if [ "$FIRST" = 1 ]; then sleep 6; FIRST=0; else sleep 2.5; fi
-  xcrun simctl io "$UDID" screenshot --type=png "$OUT/$id.png" >/dev/null 2>&1
-  echo "captured $id"
+  rm -f "$OUT/$id.png"
+  if xcrun simctl io "$UDID" screenshot --type=png "$OUT/$id.png" >/dev/null 2>&1 && [ -s "$OUT/$id.png" ]; then
+    echo "captured $id"
+  else
+    echo "FAILED $id" >&2
+  fi
 done
 xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
 SCALE=3   # every current iPhone simulator renders at ×3

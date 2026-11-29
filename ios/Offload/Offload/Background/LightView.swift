@@ -1,0 +1,146 @@
+import SwiftUI
+import MetalKit
+
+/// The light's inputs that the prototype sets per frame (core.js: light uniforms) and the fixed values from
+/// tokens.json → background.uniforms. `LightConfig` is the one place those fixed values live until Tokens.swift
+/// emits a Background block (asked of the lead).
+struct LightState: Equatable, Sendable {
+    /// The light's clock in seconds (st.time); uT = time × 1.12 + 14 in the light pass, time in the composite.
+    var time: Double = 0
+    var listen: Double = 0
+    var think: Double = 0
+    /// The last settle impulse: position in design units and age in s (age < 0: none).
+    var settle: SIMD3<Float> = [0, 0, -1]
+    var warm: Double = 0
+}
+
+enum LightConfig {
+    static let swell: Float = 1.12          // background.uniforms.uSw
+    static let scale: Float = 0.95          // background.uniforms.uSc
+    static let timeScale = 1.12, timeOffset = 14.0   // uT = time × 1.12 + 14
+    static let material: Float = 1          // uMat: kil (düz kil)
+    static let lightRes: CGFloat = 0.5      // passes.lightRes (pt → light pixels)
+    static let q2CompositeScale: CGFloat = 1.5   // min(2, dpr) × 0.75 at Q2, pinned (spec §10 #8)
+    static let fpsCap = 30                  // passes.fpsCap
+}
+
+/// The background: Kil's two passes in an MTKView. Pass 1 renders the caustic light at half the point size into an
+/// RGBA8 texture; pass 2 composites room, light, clay tooth and the downward darkening at 1.5 px/pt. Runs at ≤ 30 fps;
+/// `still` draws one frame and stops (Gallery, reduced motion, Q0).
+struct LightView: UIViewRepresentable {
+    var state = LightState()
+    var still = false
+
+    func makeCoordinator() -> LightRenderer { LightRenderer() }
+
+    func makeUIView(context: Context) -> MTKView {
+        let v = MTKView(frame: .zero, device: context.coordinator.device)
+        v.colorPixelFormat = .bgra8Unorm
+        v.framebufferOnly = true
+        v.isOpaque = true
+        v.contentScaleFactor = LightConfig.q2CompositeScale
+        (v.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+        v.preferredFramesPerSecond = LightConfig.fpsCap
+        v.delegate = context.coordinator
+        v.isUserInteractionEnabled = false
+        apply(v, context.coordinator)
+        return v
+    }
+
+    func updateUIView(_ v: MTKView, context: Context) { apply(v, context.coordinator) }
+
+    private func apply(_ v: MTKView, _ r: LightRenderer) {
+        r.state = state
+        r.still = still
+        v.isPaused = still
+        v.enableSetNeedsDisplay = still
+        if still { v.setNeedsDisplay() }
+    }
+}
+
+final class LightRenderer: NSObject, MTKViewDelegate {
+    let device = MTLCreateSystemDefaultDevice()
+    private var queue: MTLCommandQueue?
+    private var lightPipe: MTLRenderPipelineState?
+    private var compPipe: MTLRenderPipelineState?
+    private var lightTex: MTLTexture?
+    private var tile: MTLTexture?
+    var state = LightState()
+    var still = false
+    private var start = CACurrentMediaTime()
+
+    override init() {
+        super.init()
+        guard let device, let lib = device.makeDefaultLibrary() else { return }
+        queue = device.makeCommandQueue()
+        func pipe(_ frag: String, _ fmt: MTLPixelFormat) -> MTLRenderPipelineState? {
+            let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = lib.makeFunction(name: "lightVertex")
+            d.fragmentFunction = lib.makeFunction(name: frag)
+            d.colorAttachments[0].pixelFormat = fmt
+            return try? device.makeRenderPipelineState(descriptor: d)
+        }
+        lightPipe = pipe("lightPass", .rgba8Unorm)
+        compPipe = pipe("compositePass", .bgra8Unorm)
+        if let url = Bundle.main.url(forResource: "surface_tile_512", withExtension: "png") {
+            // Raw data, not colour: no sRGB decode.
+            tile = try? MTKTextureLoader(device: device).newTexture(URL: url, options: [.SRGB: false, .generateMipmaps: false])
+        }
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { lightTex = nil }
+
+    func draw(in view: MTKView) {
+        guard let device, let queue, let lightPipe, let compPipe, let tile,
+              let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor,
+              let cmd = queue.makeCommandBuffer() else { return }
+        let pt = view.bounds.size
+        guard pt.width > 0, pt.height > 0 else { return }
+        // Design units: 390 wide, H = 390 × h / w.
+        let span = SIMD2<Float>(390, Float(390 * pt.height / pt.width))
+        let lw = max(1, Int(pt.width * LightConfig.lightRes)), lh = max(1, Int(pt.height * LightConfig.lightRes))
+        if lightTex?.width != lw || lightTex?.height != lh {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: lw, height: lh, mipmapped: false)
+            d.usage = [.renderTarget, .shaderRead]; d.storageMode = .private
+            lightTex = device.makeTexture(descriptor: d)
+        }
+        guard let lightTex else { return }
+        let time = still ? state.time : state.time + (CACurrentMediaTime() - start)
+
+        var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
+                        uT: Float(time * LightConfig.timeScale + LightConfig.timeOffset), uSw: LightConfig.swell, uSc: LightConfig.scale,
+                        uListen: Float(state.listen), uThink: Float(state.think), uSet: state.settle)
+        let lp = MTLRenderPassDescriptor()
+        lp.colorAttachments[0].texture = lightTex
+        lp.colorAttachments[0].loadAction = .dontCare
+        lp.colorAttachments[0].storeAction = .store
+        if let e = cmd.makeRenderCommandEncoder(descriptor: lp) {
+            e.setRenderPipelineState(lightPipe)
+            e.setFragmentBytes(&lu, length: MemoryLayout<LightU>.stride, index: 0)
+            e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            e.endEncoding()
+        }
+
+        let ds = view.drawableSize
+        func c(_ x: RGBA) -> SIMD3<Float> { [Float(x.r), Float(x.g), Float(x.b)] }
+        let P = Tokens.Palette.self
+        var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Float(time),
+                       uMat: LightConfig.material, uWarm: Float(state.warm),
+                       cTop: c(P.kilTop), cMid: c(P.kilMid), cDeep: c(P.kilDeep), cLight0: c(P.kilLight), cGlow: c(P.kilGlow))
+        pass.colorAttachments[0].loadAction = .dontCare
+        if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {
+            e.setRenderPipelineState(compPipe)
+            e.setFragmentBytes(&cu, length: MemoryLayout<CompU>.stride, index: 0)
+            e.setFragmentTexture(lightTex, index: 0)
+            e.setFragmentTexture(tile, index: 1)
+            e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            e.endEncoding()
+        }
+        cmd.present(drawable)
+        cmd.commit()
+    }
+}
+
+/// Mirrors of the Metal uniform structs (float2 = 8, float = 4, float3 = 16 with 16-byte alignment).
+struct LightU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uSw, uSc, uListen, uThink: Float; var uSet: SIMD3<Float> }
+struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow: SIMD3<Float> }
