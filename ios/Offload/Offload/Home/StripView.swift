@@ -1,0 +1,195 @@
+import SwiftUI
+import OffloadCore
+
+/// The deadline strip and its day bar, one plate (design_spec §5.3). One shared position (in cards) drives the
+/// cards, the bar's window and the bar's offset. Drag either: 6 pt slop, rubber band past the ends, release →
+/// round(pos + v × momentum) on the `stack` spring with the velocity kept. A day with a deadline slides the strip
+/// to it; a tap on a card opens it; a drag never opens.
+struct StripView: View {
+    let items: [StripItem]
+    let barDays: [Day]
+    let today: Day
+    var onOpen: (String) -> Void = { _ in }
+
+    @State private var channel: SpringChannel
+    @State private var dragStart: Double?
+    @State private var samples: [(t: TimeInterval, pos: Double)] = []
+
+    init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in }) {
+        self.items = items; self.barDays = barDays; self.today = today; self.onOpen = onOpen
+        _channel = State(initialValue: SpringChannel(Tokens.Motion.stack, value: position))
+    }
+
+    private var maxPos: Double { Double(max(0, items.count - 1)) }
+    private var pitch: CGFloat { Tokens.Motion.Strip.cardPitch }
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self, T = Tokens.Text.self
+        VStack(alignment: .leading, spacing: G.labelToBox) {
+            HStack(spacing: S.stripLabel.gap) {
+                Text(String(localized: "strip.label")).modifier(TextRoleModifier(role: T.stripLabel))
+                    .foregroundStyle(S.stripLabel.text!.resolve(Tokens.Palette.fg).color)
+                Text(verbatim: "\(items.count)").modifier(TextRoleModifier(role: T.stripLabel))
+                    .foregroundStyle(S.stripLabelCount.text!.resolve(Tokens.Palette.fg).color)
+            }
+            .padding(.horizontal, S.stripLabel.padding[1])
+            .frame(height: S.stripLabel.size[1].pt)
+            if items.isEmpty {
+                Text(String(localized: "strip.none")).modifier(TextRoleModifier(role: T.rowMeta))
+                    .foregroundStyle(S.stripNone.text!.resolve(Tokens.Palette.fg).color)
+                    .frame(height: S.stripNone.size[1].pt)
+            } else {
+                box
+            }
+        }
+        .padding(.horizontal, Tokens.Space.gutter)
+    }
+
+    private var box: some View {
+        let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self
+        return VStack(alignment: .leading, spacing: G.viewToBar) {
+            cards.frame(height: Tokens.Hit.stripCard.height)
+            bar.frame(height: S.stripBar.size[1].pt)
+        }
+        .padding(.horizontal, G.boxToTrack)
+        .padding(.top, G.boxToView)
+        .padding(.bottom, G.barToBoxEnd)
+        .background(Plate(surface: S.stripBox))
+        .contentShape(Rectangle())
+        .gesture(drag)
+        .task(id: channel.target) { await run() }
+    }
+
+    // MARK: Cards
+
+    private var cards: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
+                    let x = (CGFloat(i) - CGFloat(channel.value)) * pitch
+                    let over = max(0, x + Tokens.Hit.stripCard.width - w)
+                    let o = min(1, over / (0.6 * pitch))
+                    card(it)
+                        .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
+                        .brightness(-Tokens.Motion.Strip.peekDim * o)
+                        .offset(x: x)
+                        .onTapGesture { onOpen(it.id) }
+                }
+                endCard.offset(x: (CGFloat(items.count) - CGFloat(channel.value)) * pitch)
+            }
+        }
+        .clipped()
+    }
+
+    private func card(_ it: StripItem) -> some View {
+        let S = Tokens.Surfaces.self, T = Tokens.Text.self, a = Tokens.areaColor(it.area)
+        return VStack(alignment: .leading, spacing: S.stripCard.gap) {
+            HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
+                LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour))
+                        .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
+                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea))
+                        .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
+                }
+            }
+            Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
+                .foregroundStyle(S.stripName.text!.resolve(a).color)
+                .lineLimit(2)
+        }
+        .padding(EdgeInsets(top: S.stripCard.padding[0], leading: S.stripCard.padding[3], bottom: S.stripCard.padding[2], trailing: S.stripCard.padding[1]))
+        .frame(width: Tokens.Hit.stripCard.width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
+        .background(Plate(surface: S.stripCard, area: a))
+    }
+
+    private var endCard: some View {
+        let S = Tokens.Surfaces.self
+        return Text(String(localized: "strip.all")).modifier(TextRoleModifier(role: Tokens.Text.stripName))
+            .foregroundStyle(S.stripMoreArea.text!.resolve(Tokens.Palette.fg).color)
+            .padding(EdgeInsets(top: S.stripMore.padding[0], leading: S.stripMore.padding[3], bottom: S.stripMore.padding[2], trailing: S.stripMore.padding[1]))
+            .frame(width: Tokens.Hit.stripCard.width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
+            .background(Plate(surface: S.stripMore))
+    }
+
+    // MARK: Day bar
+
+    /// The window spans the days of the two visible cards, piecewise-linear in the position.
+    private func windowSpan(_ dayW: CGFloat) -> (x: CGFloat, w: CGFloat) {
+        func dayIndex(_ k: Double) -> CGFloat {
+            let i = max(0, min(Double(items.count - 1), k))
+            let lo = Int(i.rounded(.down)), hi = min(items.count - 1, lo + 1), f = CGFloat(i - Double(lo))
+            let a = CGFloat(today.days(until: items[lo].day)), b = CGFloat(today.days(until: items[hi].day))
+            return a + (b - a) * f
+        }
+        let first = dayIndex(channel.value), last = dayIndex(channel.value + 1)
+        return (first * dayW, (last - first + 1) * dayW)
+    }
+
+    private var bar: some View {
+        let S = Tokens.Surfaces.self, T = Tokens.Text.self
+        return GeometryReader { geo in
+            let dayW = geo.size.width / CGFloat(Tokens.Motion.Strip.barDays)
+            let span = windowSpan(dayW)
+            // The bar scrolls when the window passes the visible days.
+            let shift = max(0, span.x + span.w - geo.size.width)
+            ZStack(alignment: .topLeading) {
+                Plate(surface: S.stripWindow).frame(width: span.w, height: geo.size.height).offset(x: span.x - shift)
+                HStack(spacing: 0) {
+                    ForEach(Array(barDays.enumerated()), id: \.offset) { i, d in
+                        let inWindow = CGFloat(i) * dayW >= span.x - 0.5 && CGFloat(i + 1) * dayW <= span.x + span.w + 0.5
+                        let due = items.first { $0.day == d }
+                        VStack(spacing: S.stripDay.gap) {
+                            Text(verbatim: i == 0 ? String(localized: "strip.bar.today") : Words.weekdayShort(d))
+                                .modifier(TextRoleModifier(role: T.stripDay))
+                                .foregroundStyle((inWindow ? S.stripDayIn : S.stripDay).text!.resolve(Tokens.Palette.fg).color)
+                            Plate(surface: S.stripDot, area: Tokens.areaColor(due?.area ?? .okul))
+                                .frame(width: S.stripDot.size[0].pt, height: S.stripDot.size[1].pt)
+                                .opacity(due == nil ? 0 : 1)
+                        }
+                        .padding(.top, S.stripDay.padding[0])
+                        .frame(width: dayW, height: geo.size.height, alignment: .top)
+                        .contentShape(Rectangle())
+                        .onTapGesture { if let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: channel.velocity) } }
+                    }
+                }
+                .offset(x: -shift)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.stripBar))
+    }
+
+    // MARK: Motion
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { g in
+                if dragStart == nil { dragStart = channel.value; samples = [] }
+                var p = dragStart! - Double(g.translation.width / pitch)
+                if p < 0 { p *= Tokens.Motion.Strip.rubberBand } else if p > maxPos { p = maxPos + (p - maxPos) * Tokens.Motion.Strip.rubberBand }
+                channel.value = p; channel.target = p; channel.velocity = 0
+                let now = Date.timeIntervalSinceReferenceDate
+                samples.append((now, p)); samples.removeAll { now - $0.t > 0.09 }
+            }
+            .onEnded { _ in
+                var v = 0.0
+                if let a = samples.first, let b = samples.last, b.t > a.t { v = (b.pos - a.pos) / (b.t - a.t) }
+                dragStart = nil
+                slide(to: (channel.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
+            }
+    }
+
+    private func slide(to target: Double, velocity: Double) {
+        channel.target = max(0, min(maxPos, target)); channel.velocity = velocity
+    }
+
+    /// Steps the channel once per display frame until it rests.
+    private func run() async {
+        var last = Date.timeIntervalSinceReferenceDate
+        while !channel.isResting() && dragStart == nil {
+            try? await Task.sleep(for: .milliseconds(8))
+            let now = Date.timeIntervalSinceReferenceDate
+            channel.step(now - last); last = now
+        }
+    }
+}

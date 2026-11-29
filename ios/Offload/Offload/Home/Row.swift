@@ -15,6 +15,8 @@ struct RowModel: Identifiable, Sendable {
     var leaf: (weekday: String, day: String)? = nil
     /// "bitti" / "bıraktın" for the well forms.
     var note: String? = nil
+    /// A mark other than the form's own (a share shows the share mark).
+    var mark: MarkLook? = nil
 }
 
 /// A thing on the home (design_spec §5.4): the plate of its form, the mark column, title, detail, and the leaf.
@@ -23,7 +25,7 @@ struct RowView: View {
     let row: RowModel
     @State private var pressed = false
 
-    private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkState) {
+    private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
         let S = Tokens.Surfaces.self
         switch row.form {
         case .open: return (S.row, S.rowTitle, S.rowMeta, S.rowArea, .open)
@@ -39,10 +41,10 @@ struct RowView: View {
         let p = parts, a = Tokens.areaColor(row.area), T = Tokens.Text.self, S = Tokens.Surfaces.self
         let well = row.form == .done || row.form == .dropped
         HStack(spacing: 0) {
-            MarkView(area: row.area, state: p.mark, pressed: pressed)
+            MarkView(area: row.area, state: row.mark ?? p.mark, pressed: pressed)
                 .frame(width: S.rowMark.size[0].pt)
                 .frame(maxHeight: .infinity)
-            VStack(alignment: .leading, spacing: S.rowBody.gap) {
+            VStack(alignment: .leading, spacing: Tokens.Gap.Row.titleToMeta) {
                 title(p.title, a)
                 if !well { detail(p, a) }
             }
@@ -54,7 +56,7 @@ struct RowView: View {
             if !well, let hour = row.hour {
                 Text(verbatim: hour).modifier(TextRoleModifier(role: T.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
-                    .padding(.trailing, row.leaf == nil ? 0 : HomeSpace.hourToLeaf)
+                    .padding(.trailing, row.leaf == nil ? 0 : Tokens.Gap.Row.hourToLeaf)
             }
             if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day) }
         }
@@ -74,7 +76,7 @@ struct RowView: View {
             .lineLimit(1)
     }
 
-    private func detail(_ p: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkState), _ a: RGBA) -> some View {
+    private func detail(_ p: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook), _ a: RGBA) -> some View {
         let areaWord = Text(verbatim: Tokens.areaName[row.area] ?? "")
             .font(Tokens.Text.rowArea.font)
             .foregroundStyle(p.area.text!.resolve(a).color)

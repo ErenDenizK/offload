@@ -13,18 +13,17 @@ struct LeafView: View {
         let size = small ? L.smallSize : L.size
         let band = small ? L.smallBand : L.band
         let a = Tokens.areaColor(area)
-        // The small leaf's own type sizes are not in Tokens yet (asked of the lead): it uses the leaf's roles.
-        let bandText = Tokens.Text.leafBand
-        let dayText = Tokens.Text.leafDay
+        let bandText = small ? L.smallBandText : Tokens.Text.leafBand
+        let dayText = small ? L.smallDayText : Tokens.Text.leafDay
         let daySurface = small ? S.leafSmallDay : S.leafDay
         VStack(spacing: 0) {
             Text(verbatim: weekday.uppercased(with: Locale(identifier: "tr_TR")))
-                .modifier(TextRoleModifier(role: bandText))
+                .font(bandText.font).tracking(bandText.tracking)
                 .foregroundStyle((S.leafBand.text ?? .fixed(Tokens.Palette.ink)).resolve(a).color)
                 .frame(width: size.width, height: band)
                 .background(Plate(surface: S.leafBand, area: a))
             Text(verbatim: day)
-                .modifier(TextRoleModifier(role: dayText))
+                .font(dayText.font).tracking(dayText.tracking)   // one line: no CSS line box inside the leaf
                 .foregroundStyle((daySurface.text ?? .fixed(Tokens.Palette.ink)).resolve(a).color)
                 .frame(width: size.width, height: size.height - band)
         }

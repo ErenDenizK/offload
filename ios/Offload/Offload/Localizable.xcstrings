@@ -358,6 +358,24 @@
         }
       }
     },
+    "date.header.format": {
+      "comment": "Date format template (Unicode) for the home header date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EEEE, MMMM d"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EEEE, d MMMM"
+          }
+        }
+      }
+    },
     "day.today": {
       "extractionState": "manual",
       "localizations": {
@@ -541,6 +559,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "bugün %@"
+          }
+        }
+      }
+    },
+    "due.days %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gün"
+          }
+        }
+      }
+    },
+    "due.passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geçti"
           }
         }
       }
@@ -1786,6 +1838,23 @@
         }
       }
     },
+    "section.ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahead"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önümüzde"
+          }
+        }
+      }
+    },
     "section.later": {
       "extractionState": "manual",
       "localizations": {
@@ -2211,6 +2280,23 @@
         }
       }
     },
+    "stack.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleyenler"
+          }
+        }
+      }
+    },
     "stage.again": {
       "extractionState": "manual",
       "localizations": {
@@ -2343,6 +2429,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yazıyorsun"
+          }
+        }
+      }
+    },
+    "strip.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsi"
+          }
+        }
+      }
+    },
+    "strip.bar.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tdy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bgn"
+          }
+        }
+      }
+    },
+    "strip.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEADLINES"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TESLİMLER"
+          }
+        }
+      }
+    },
+    "strip.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No deadlines this week."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta teslim yok."
           }
         }
       }

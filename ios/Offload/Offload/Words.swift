@@ -21,9 +21,11 @@ enum Words {
 
     static func dateLine(_ now: Now) -> String {
         guard let d = calendar.date(now.day) else { return now.day.iso }
-        var style = Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide).day().month(.wide)
-        style.calendar = calendar
-        return d.formatted(style)
+        // The header's own order ("Cumartesi, 28 Kasım"), not the locale's default date order.
+        let f = DateFormatter()
+        f.calendar = calendar; f.timeZone = calendar.timeZone; f.locale = Locale.current
+        f.dateFormat = String(localized: "date.header.format")
+        return f.string(from: d)
     }
 
     static func dayMonth(_ day: Day) -> String {
