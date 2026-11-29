@@ -184,6 +184,21 @@ enum Words {
         }
     }
 
+    // MARK: Date questions
+
+    /// The bot's short question about one date: "Hangisi?" with choices, "Ne zaman?" without.
+    static func dateQuestion(_ ask: Session.DateAsk) -> String {
+        ask.candidates.isEmpty ? String(localized: "ask.when") : String(localized: "ask.which")
+    }
+
+    /// One candidate as a choice: "Salı 1 Aralık", "yarın, 19:00", "bugün akşam".
+    static func moment(_ m: Moment, now: Now) -> String {
+        let day = relativeDay(m.day, offset: now.day.days(until: m.day))
+        if let t = m.time { return day + ", " + time(t, on: m.day) }
+        if let p = m.part { return day + " " + part(p) }
+        return day
+    }
+
     // MARK: The bot's line
 
     static func bot(_ line: BotLine) -> String {

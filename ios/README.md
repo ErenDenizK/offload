@@ -39,7 +39,8 @@ sends as `when_said` / `deadline_said` are resolved by the core (mixed table by 
 its value for every date. The Session places the rest of the utterance at once, then asks each unsettled
 date in `Phase.dateQuestion` (candidates as choices via `.pickDate`, or a spoken or typed answer read by
 the same resolver; `.dismiss` leaves the field empty), then runs the placing tour. Undo covers all of it.
-**Views still to add (Mac side):** rendering `Phase.dateQuestion`.
+The stage renders it (`StageView`: "Hangisi?" with the candidates as choices, "Ne zaman?" without, the
+keyboard and mic for an answer, "Kalsın"); like every view, not compiled here.
 
 Persistence is a single JSON file (`SnapshotStore`, atomic writes, complete file protection on iOS),
 not SwiftData: the core's types are already Codable and this way it is tested here (decision log §45).

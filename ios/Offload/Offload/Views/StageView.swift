@@ -35,7 +35,7 @@ struct StageView: View {
     private var phaseWords: String {
         switch model.session.phase {
         case .listening(let w), .thinking(let w), .notPlaced(let w, _), .held(let w, _): return w
-        case .unclear(let w, _, _): return w
+        case .unclear(let w, _, _), .dateQuestion(let w, _): return w
         case .idle, .placing: return ""
         }
     }
@@ -62,6 +62,8 @@ struct StageView: View {
             if let line = model.session.line {
                 Text(Words.bot(line)).font(Theme.body).foregroundStyle(Theme.fg2)
             }
+        case .dateQuestion(_, let ask):
+            Text(Words.dateQuestion(ask)).font(Theme.body).foregroundStyle(Theme.fg2)
         case .idle, .placing:
             EmptyView()
         }
@@ -117,6 +119,24 @@ struct StageView: View {
             }
         case .held:
             button(String(localized: "stage.close"), primary: true) { model.send(.dismiss) }
+        case .dateQuestion(_, let ask):
+            // The candidates as choices; or he says or types the answer, read by the same date resolver.
+            VStack(spacing: 8) {
+                ForEach(ask.candidates, id: \.self) { c in
+                    button(Words.moment(c, now: model.now), primary: true) { model.send(.pickDate(c)) }
+                }
+                HStack(spacing: 12) {
+                    button(String(localized: "ask.leave"), primary: false) { model.send(.dismiss) }
+                    Button { model.beginListening(voice: false) } label: {
+                        Image(systemName: "keyboard").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
+                    }
+                    .accessibilityLabel(String(localized: "home.type"))
+                    Button { model.beginListening(voice: true) } label: {
+                        Image(systemName: "mic.fill").font(Theme.lead).foregroundStyle(Theme.fg2).frame(width: 48, height: 48)
+                    }
+                    .accessibilityLabel(String(localized: "home.speak"))
+                }
+            }
         case .idle, .placing:
             EmptyView()
         }
