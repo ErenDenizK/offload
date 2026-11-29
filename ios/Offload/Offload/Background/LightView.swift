@@ -32,6 +32,8 @@ enum LightConfig {
 struct LightView: UIViewRepresentable {
     var state = LightState()
     var still = false
+    /// The quality level (Tokens.Background.quality): fps and composite scale follow it; 0 is still.
+    var quality = Tokens.Background.QualityRules.start
 
     func makeCoordinator() -> LightRenderer { LightRenderer() }
 
@@ -52,8 +54,13 @@ struct LightView: UIViewRepresentable {
     func updateUIView(_ v: MTKView, context: Context) { apply(v, context.coordinator) }
 
     private func apply(_ v: MTKView, _ r: LightRenderer) {
+        let q = Tokens.Background.quality[max(0, min(Tokens.Background.quality.count - 1, quality))]
+        let still = still || q.fps == 0
         r.state = state
         r.still = still
+        v.preferredFramesPerSecond = min(LightConfig.fpsCap, max(1, q.fps))
+        let scale = Tokens.Background.Passes.compositeScale(dpr: 3, quality: quality)
+        if v.contentScaleFactor != scale { v.contentScaleFactor = scale }
         v.isPaused = still
         v.enableSetNeedsDisplay = still
         if still { v.setNeedsDisplay() }

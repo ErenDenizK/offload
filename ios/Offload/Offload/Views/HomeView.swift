@@ -42,7 +42,8 @@ struct HomeView: View {
         let now = model.now
         let state = model.session.state
         ZStack {
-            LightView(still: reduceMotion || lowPower).ignoresSafeArea()
+            LightView(still: reduceMotion || lowPower, quality: QualityGovernor.shared.level).ignoresSafeArea()
+                .onAppear { QualityGovernor.shared.start() }
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
                 }
