@@ -14,6 +14,8 @@ struct StripView: View {
     var onOpen: (String) -> Void = { _ in }
     var popSource: String? = nil
     var popSkin: Double = 1
+    /// The label or the "Hepsi" card: the deadline overview.
+    var onAll: () -> Void = {}
 
     @State private var driver: SpringDriver
     /// The card width for this strip's track (cardLayout), set by the cards' geometry.
@@ -22,9 +24,9 @@ struct StripView: View {
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
-         popSource: String? = nil, popSkin: Double = 1) {
+         popSource: String? = nil, popSkin: Double = 1, onAll: @escaping () -> Void = {}) {
         self.items = items; self.barDays = barDays; self.today = today; self.position = position; self.onOpen = onOpen
-        self.popSource = popSource; self.popSkin = popSkin
+        self.popSource = popSource; self.popSkin = popSkin; self.onAll = onAll
         _driver = State(initialValue: SpringDriver(Tokens.Motion.stack, value: position))
     }
 
@@ -42,6 +44,8 @@ struct StripView: View {
             }
             .padding(.horizontal, S.stripLabel.padding[1])
             .frame(height: S.stripLabel.size[1].pt)
+            .contentShape(Rectangle())
+            .pressTap { if !items.isEmpty { onAll() } }
             if items.isEmpty {
                 Text(String(localized: "strip.none")).modifier(TextRoleModifier(role: T.rowMeta))
                     .foregroundStyle(S.stripNone.text!.resolve(Tokens.Palette.fg).color)
@@ -91,7 +95,7 @@ struct StripView: View {
                         .offset(x: x)
                         .pressTap { onOpen(it.id) }
                 }
-                endCard.offset(x: (CGFloat(items.count) - CGFloat(driver.value)) * pitch)
+                endCard.offset(x: (CGFloat(items.count) - CGFloat(driver.value)) * pitch).pressTap(onAll)
             }
             .offset(x: Tokens.Gap.Strip.boxToTrack)
         }

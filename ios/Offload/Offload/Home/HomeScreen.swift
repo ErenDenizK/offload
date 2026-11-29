@@ -22,6 +22,7 @@ struct HomeScreen: View {
     /// The bot is the way in (prototype: a tap opens the stage); a long press opens Settings (TEMP, asked).
     var onBot: (() -> Void)? = nil
     var onBotLong: (() -> Void)? = nil
+    var onOverview: () -> Void = {}
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -77,7 +78,7 @@ struct HomeScreen: View {
                 DayLineView(entries: data.dayEntries, day: data.now.day, now: data.now.time, open: dayOpen ?? initialDayOpen,
                             onTap: { dayOpen = !(dayOpen ?? initialDayOpen) })
                     .padding(.top, G.Header.subToDayLine)
-                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin)
+                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview)
                     .padding(.top, G.Home.dayLineToStrip)
                 today.padding(.top, G.Home.stripToToday)
         }

@@ -1,0 +1,70 @@
+import SwiftUI
+import OffloadCore
+
+/// The deadline overview (design_spec §5.9): over the blurred home, from the strip's label or its "Hepsi" card; a tap
+/// outside closes it. One card: the kicker, the count as a title, then each deadline day (leaf, day name, days left)
+/// with its rows (mark, title, the deadline's time).
+struct OverviewView: View {
+    let items: [StripItem]
+    let today: Day
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, c = S.overviewCard
+        let days = Dictionary(grouping: items, by: \.day).sorted { $0.key < $1.key }
+        GeometryReader { geo in
+        ScrollView {
+            VStack(alignment: .leading, spacing: c.gap) {
+                VStack(alignment: .leading, spacing: Tokens.Gap.Header.dateToSentence) {
+                    Text(verbatim: Words.capitalized(String(localized: "strip.label").lowercased(with: Locale.current))).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                        .foregroundStyle(S.overviewLeft.text!.resolve(Tokens.Palette.fg).color)
+                    Text(verbatim: Words.capitalized(String(localized: "overview.title \(Words.spelled(items.count))")))
+                        .modifier(TextRoleModifier(role: Self.title))
+                        .foregroundStyle(S.overviewDayname.text!.resolve(Tokens.Palette.fg).color)
+                }
+                ForEach(days, id: \.key) { day, its in
+                    // .o-due-dayhead margin-bottom 6 + .o-due-row margin-top 4 (TEMP: not tokens yet, asked).
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: S.overviewDayhead.gap) {
+                            LeafView(area: its[0].area, weekday: its[0].weekday, day: its[0].dayNumber)
+                            Text(verbatim: day == today ? String(localized: "day.today") : Words.weekdayLong(day))
+                                .modifier(TextRoleModifier(role: Tokens.Text.overviewDayName))
+                                .foregroundStyle(S.overviewDayname.text!.resolve(Tokens.Palette.fg).color)
+                            Spacer(minLength: 0)
+                            Text(verbatim: day == today ? String(localized: "day.today").lowercased(with: Locale.current) : its[0].due)
+                                .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                                .foregroundStyle(S.overviewLeft.text!.resolve(Tokens.Palette.fg).color)
+                        }
+                        ForEach(its) { it in row(it) }
+                    }
+                }
+            }
+            .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
+            .background(Plate(surface: c))
+            .padding(.horizontal, Tokens.Space.gutter)
+            .padding(.vertical, Tokens.Motion.PopPlace.topMin)
+            .frame(minHeight: geo.size.height)   // centred when it fits, scrolls when it does not
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// TEMP (prototype .o-pop-title: display × .8, line-height 1.15; not a TextRole token yet; asked).
+    static let title = Tokens.TextRole(size: Tokens.Text.headerSentence.size * 0.8, cssWeight: Tokens.Text.headerSentence.cssWeight,
+                                       lineHeight: Tokens.Text.headerSentence.size * 0.8 * 1.15, tracking: Tokens.Text.headerSentence.tracking)
+
+    private func row(_ it: StripItem) -> some View {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)
+        return HStack(spacing: 0) {
+            MarkView(area: it.area, state: .open).frame(width: S.rowMark.size[0].pt)
+            Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.overviewRowTitle)).lineLimit(1)
+                .foregroundStyle(S.overviewRowTitle.text!.resolve(a).color)
+            Spacer(minLength: 0)
+            Text(verbatim: it.hour).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                .foregroundStyle(S.overviewRowHour.text!.resolve(a).color)
+                .padding(.trailing, S.overviewRowHour.padding[1])
+        }
+        .frame(minHeight: Tokens.Surfaces.piece.size[1].pt)
+        .background(Plate(surface: S.overviewRow, area: a))
+    }
+}

@@ -1634,6 +1634,23 @@
         }
       }
     },
+    "overview.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ deadlines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ teslim"
+          }
+        }
+      }
+    },
     "part.afternoon": {
       "extractionState": "manual",
       "localizations": {

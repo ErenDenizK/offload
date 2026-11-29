@@ -26,6 +26,8 @@ struct StripItem: Identifiable, Sendable {
     let due: String
     let weekday: String
     let dayNumber: String
+    /// The deadline's own time ("23:59"), for the overview's rows.
+    var hour: String = ""
 }
 
 /// A work with today's share, pinned at the top of today (closed form).
@@ -84,7 +86,8 @@ struct HomeData: Sendable {
         deadlines = upcoming.map { t in
             let d = t.deadline!
             return StripItem(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, day: d.day,
-                             due: HomeData.dueWord(d, now: now), weekday: Words.weekdayShort(d.day), dayNumber: Words.dayNumber(d.day))
+                             due: HomeData.dueWord(d, now: now), weekday: Words.weekdayShort(d.day), dayNumber: Words.dayNumber(d.day),
+                             hour: (d.time ?? ClockTime(hour: 23, minute: 59)!).hhmm)
         }
         let lastDue = upcoming.map(\.deadline!.day).max() ?? now.day
         let span = max(Tokens.Motion.Strip.barDays, now.day.days(until: lastDue) + 1)
@@ -200,6 +203,15 @@ extension Words {
     static func weekdayShort(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
         return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.abbreviated))
+    }
+    static func weekdayLong(_ day: Day) -> String {
+        guard let d = calendar.date(day) else { return day.iso }
+        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide))
+    }
+    /// The first letter upper-cased in the app's locale ("beş teslim" → "Beş teslim").
+    static func capitalized(_ s: String) -> String {
+        guard let f = s.first else { return s }
+        return String(f).uppercased(with: Locale.current) + s.dropFirst()
     }
     static func dayNumber(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
