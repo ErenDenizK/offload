@@ -40,6 +40,14 @@ struct BotMood: Equatable, Sendable {
     static let speak = BotMood(open: 1, gx: 0.6, gy: 0.15, drift: 0, grow: 1.02, breath: 3.2, bobK: 0.5)
 }
 
+/// Gestures asked of the resting bot from outside (prototype botGesture): the nod after a thing closes or lands.
+@MainActor enum BotCue {
+    /// When the last nod started (seconds, the rig's clock); two soft dips with the eyes down over `nodDuration`.
+    static var nodAt: Double = -10
+    static let nodDuration: Double = 0.8
+    static func nod(after delay: Double = 0) { nodAt = Date.timeIntervalSinceReferenceDate + delay }
+}
+
 /// One frame of the rig: eye openness (mood × blink), gaze, breath bob (viewBox units) and size.
 struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
     static let rest = BotPose() }
@@ -83,8 +91,14 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         }
         open = ease(open, m.open, dt * 6)
         grow = ease(grow, m.grow, dt * 4)
-        let bob = calm ? 0 : vnoise(t / m.breath * 1.6) * 1.4 * m.bobK
-        return BotPose(open: open * blink, gazeX: gaze.x, gazeY: gaze.y, bob: bob, grow: grow)
+        var bob = calm ? 0 : vnoise(t / m.breath * 1.6) * 1.4 * m.bobK
+        var gy = gaze.y, o = open * blink
+        let q = (t - BotCue.nodAt) / BotCue.nodDuration
+        if q >= 0 && q < 1 {
+            // The nod: two soft dips (viewBox units), the eyes looking down and softening.
+            let dip = sin(.pi * 2 * q); bob += dip * dip * 3; gy += 0.6 * sin(.pi * q); o *= 1 - 0.15 * sin(.pi * q)
+        }
+        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow)
     }
 }
 

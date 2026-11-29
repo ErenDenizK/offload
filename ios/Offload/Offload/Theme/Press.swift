@@ -16,6 +16,7 @@ struct PressTap: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .environment(\.pressing, pressed && !reduceMotion)
             .scaleEffect(pressed && !reduceMotion ? scale : 1)
             .animation(Anim.spring(Tokens.Motion.press), value: pressed)
             .onTapGesture(perform: action)
@@ -34,4 +35,10 @@ extension View {
     func pressTap(scale: Double = Tokens.Press.scale, hold: (() -> Void)? = nil, _ action: @escaping () -> Void) -> some View {
         modifier(PressTap(action: action, scale: scale, hold: hold))
     }
+}
+
+private struct PressingKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// True inside a PressTap while the finger is down (a mark squashes with it).
+    var pressing: Bool { get { self[PressingKey.self] } set { self[PressingKey.self] = newValue } }
 }

@@ -86,7 +86,14 @@ struct StageView: View {
         case .assistant(let t):
             m = StageModel(phase: .ask, botLine: t.text ?? String(localized: "assistant.fallback"),
                            ask: ask(t.answers.map { a in (a, { model.send(.answer(a)) }) } + [close]))
-        case .idle, .placing:
+        case .placing(let p):
+            // What it heard, each with its place, under the bot's line; the outline ring until it lands.
+            let now = model.now, things = model.session.state.things
+            let heard = (p.added + p.changed).compactMap { id in things.first { $0.id == id } }.map { t in
+                (area: Tokens.AreaKey(t.area), title: t.title, place: Words.detail(Home.detail(t, now: now), now: now))
+            }
+            m = StageModel(phase: .heard, botLine: line, heard: heard)
+        case .idle:
             m = StageModel(phase: .heard)
         }
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }

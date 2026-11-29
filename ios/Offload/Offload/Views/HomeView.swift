@@ -15,9 +15,16 @@ struct HomeView: View {
     /// Low Power Mode holds the light still (as Reduce Motion does); the adaptive quality steps are not ported yet.
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
+    /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
+    @State private var showingHeard = false
+    /// TEMP: the pop's close (popClose) is done by then.
+    static let nodDelay: Double = 0.45
+    static let heardHold: Double = Session.placingSeconds / 2   // TEMP share of the placing time (prototype heard → placed)
+
     private var stageOpen: Bool {
         switch model.session.phase {
-        case .idle, .placing: return false
+        case .idle: return false
+        case .placing: return showingHeard
         default: return true
         }
     }
@@ -44,6 +51,7 @@ struct HomeView: View {
                             choose: { id, action in
                                 // The outcome re-lays the list on the settle spring (rows move, appear, leave).
                                 withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
+                                BotCue.nod(after: Self.nodDelay)   // once the pop has gone, the resting bot nods
                             },
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
@@ -82,6 +90,12 @@ struct HomeView: View {
             GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
+        .onChange(of: isPlacing) {
+            guard isPlacing else { return }
+            showingHeard = true
+            Feedback.shared.play(.land)
+            Task { try? await Task.sleep(for: .seconds(Self.heardHold)); showingHeard = false; BotCue.nod(after: Self.nodDelay) }
+        }
         .onChange(of: stageOpen) {
             guard !reduceMotion else { atStage = stageOpen; return }
             travelling = true
@@ -91,6 +105,8 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
     }
+
+    private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }
 
     /// The bot in flight: from its rest (HomeScreen's place) to the stage's bot (StageLook reports it) and back.
     @ViewBuilder private func travellingBot(_ geo: GeometryProxy) -> some View {

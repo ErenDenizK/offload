@@ -10,6 +10,8 @@ struct MarkView: View {
     let state: MarkLook
     /// True while the finger is down: the mark squashes (Tokens.Marks.press*).
     var pressed = false
+    /// The pressable it sits in is held down (PressTap): the mark answers with its own squash.
+    @Environment(\.pressing) private var pressing
 
     var body: some View {
         let size = Tokens.Marks.drawnSize
@@ -20,9 +22,9 @@ struct MarkView: View {
         }
         .frame(width: size, height: size)
         .cssFilters(MarkDrawing.filters(state))
-        .scaleEffect(pressed ? Tokens.Marks.pressScale : CGSize(width: 1, height: 1))
-        .offset(y: pressed ? Tokens.Marks.pressShift : 0)
-        .animation(.easeOut(duration: Tokens.Marks.pressDuration), value: pressed)
+        .scaleEffect(pressed || pressing ? Tokens.Marks.pressScale : CGSize(width: 1, height: 1))
+        .offset(y: pressed || pressing ? Tokens.Marks.pressShift : 0)
+        .animation(.easeOut(duration: Tokens.Marks.pressDuration), value: pressed || pressing)
         .accessibilityHidden(true)
     }
 }
