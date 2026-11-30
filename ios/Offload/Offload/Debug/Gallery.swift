@@ -154,6 +154,7 @@ struct MotionRun: View {
     @State private var pop = PopController()
     @State private var open = false
     @State private var sheetOpen: Bool?
+    @State private var sheet = SpringDriver(Tokens.Motion.pop, value: 0)
     init(id: String) {
         self.id = id
         let start = ["work.open": "work.closed", "work.close": "work.open", "group.open": "group.open.4", "group.close": "group.open.4",
@@ -169,7 +170,7 @@ struct MotionRun: View {
                 if let f = Fixtures.state(stateID) {
                     if Self.sheets.contains(id) {
                         HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
-                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), overviewCommand: sheetOpen)
+                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), overviewCommand: sheetOpen, sheetDriver: sheet)
                     } else if popRun != nil {
                         HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
                                     height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0),
@@ -226,7 +227,8 @@ struct MotionRun: View {
             try? await Task.sleep(for: .seconds(1.4 * Anim.timeScale))   // a slowed run (-slowMotion k) takes k times longer
             // A pop over a heavy home (an open group, the open work) may draw fewer frames in 1.4 s than its flight
             // needs on a loaded simulator: wait until its spring rests (at most 6 s more).
-            for _ in 0..<60 where popRun != nil && (pop.p.value != pop.p.target || pop.p.velocity != 0) {
+            for _ in 0..<60 where (popRun != nil && (pop.p.value != pop.p.target || pop.p.velocity != 0))
+                || (Self.sheets.contains(id) && (sheet.value != sheet.target || sheet.velocity != 0)) {
                 try? await Task.sleep(for: .seconds(0.1))
             }
             MotionProbe.shared.finish()

@@ -69,7 +69,10 @@ struct HomeWithPop: View {
     @State private var overview = false
     @State private var past = false
     /// The overview's (or the past's) progress on `pop`, both ways (design_spec §5.9).
-    @State private var sheet = SpringDriver(Tokens.Motion.pop, value: 0)
+    @State private var ownSheet = SpringDriver(Tokens.Motion.pop, value: 0)
+    /// An owner-held sheet driver (motion runs wait for it to rest); otherwise the view keeps its own.
+    var sheetDriver: SpringDriver? = nil
+    private var sheet: SpringDriver { sheetDriver ?? ownSheet }
     private var pop: PopController { controller ?? own }
 
     var body: some View {
@@ -99,7 +102,13 @@ struct HomeWithPop: View {
                     .onTapGesture(perform: closeSheet)
                     // The card grows out of the strip's plate (or the past line) and returns into it on `pop`
                     // (design_spec §5.9; core.js openDue → popDrive from dl:box).
-                    SheetLayer(sheet: sheet, pop: pop, source: past ? "past" : "dl:box", past: past, size: geo.size) {
+                    SheetLayer(sheet: sheet, pop: pop, source: past ? "past" : "dl:box", past: past, size: geo.size, clone: { w in
+                        if past { if let c = data.closedYesterday { HomeScreen.pastLine(c) } }
+                        else {
+                            StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day,
+                                      position: shared.stripAt ?? stripPosition, cloneWidth: w)
+                        }
+                    }) {
                         if past { PastView(state: state, today: data.now.day, onClose: closeSheet, plated: false, onCard: $0) }
                         else { OverviewView(items: data.deadlines, today: data.now.day, onClose: closeSheet, plated: false, onCard: $0) }
                     }
@@ -201,43 +210,59 @@ struct DriverFade<Content: View>: View {
     }
 }
 
-/// The overview or the past coming forward: one plate from the source's rect (the strip's plate, the past line) to
-/// the card's, frame and corners and ground on p; the card's content rides the plate, clipped to it, fading in
-/// with the pop's card ramp. The plate itself is there only from p 0 to `appear` up (design_spec §5.9 "fading only
-/// in the last 30 %"): the strip under it stays itself as the plate leaves and lands.
-struct SheetLayer<Content: View>: View {
+/// The overview or the past coming forward: an ordinary pop (core.js openDue / openPast → popDrive from `dl:box` or
+/// the past line, `apply` core.js:2516–2526). One plate from the source's rect to the card's, frame and corners on p;
+/// on it two skins, the card's opaque from p 0 and the source's over it at 1 − ramp(p, plateSkinFade); a copy of the
+/// source's content (the strip's cards and bar, or the past line) rides the plate at 1 − ramp(p, cloneFade), so the
+/// strip stays itself while the plate covers it; the card's content rides it at ramp(p, cardContentIn). Both contents
+/// are clipped to the plate. Feeling: the strip itself opens into the whole picture, and folds back into it.
+struct SheetLayer<Clone: View, Content: View>: View {
     let sheet: SpringDriver
     let pop: PopController
     let source: String
     let past: Bool
     let size: CGSize
+    /// The source's content at the given width, without its ground (core.js `d.clone`).
+    @ViewBuilder let clone: (CGFloat) -> Clone
     @ViewBuilder let content: (@escaping (CGRect) -> Void) -> Content
     @State private var card: CGRect?
-
-    /// TEMP: not a prototype number. The prototype's overview is a popDrive pop (core.js:2212 openDue → popDrive): its
-    /// plate is never faded (core.js:2516–2526 apply; core.css:453), only its source skin, 1 − ramp(p, .05, .7)
-    /// (core.js:2522). 0…0.3 reads design_spec.md:206–207 ("fading only in the last 30 % (from p .7)"); open with the lead.
-    static var appear: ClosedRange<Double> { 0...0.3 }
 
     var body: some View {
         let p = sheet.value, R = Tokens.Motion.Pop.self, S = Tokens.Surfaces.self, from = pop.sources[source] ?? .zero
         let to = card ?? CGRect(x: Tokens.Space.gutter, y: OverviewView.sheetTop, width: size.width - 2 * Tokens.Space.gutter, height: size.height / 2)
-        let plate = MorphPlate(from: MorphLook(rect: from == .zero ? to : from, surface: past ? S.pastCard : S.stripBox, area: Tokens.Palette.fg),
+        let start = from == .zero ? to : from
+        // The past line has no ground or corners of its own (core.js relR on `.o-past-line`): its skin is empty, the
+        // card's skin is there from p 0, and the corners grow from square.
+        let plate = MorphPlate(from: MorphLook(rect: start, surface: past ? Surface() : S.stripBox, area: Tokens.Palette.fg),
                                to: MorphLook(rect: to, surface: past ? S.pastCard : S.overviewCard, area: Tokens.Palette.fg),
-                               progress: p, probe: ".o-pop-plate")
-        let r = plate.rect, corners = plate.surface.corners ?? .square
+                               progress: p, probe: ".o-pop-plate", skin: R.plateSkinFade)
+        let r = plate.rect, corners = plate.corners
+        let cloneOpacity = 1 - R.ramp(p, R.cloneFade), contentOpacity = R.ramp(p, R.cardContentIn)
+        let _ = MotionProbe.shared.log(".o-pop-clone", CGRect(x: p, y: 0, width: 0, height: 0), opacity: cloneOpacity)
+        let _ = MotionProbe.shared.log(".o-pop-card-content", CGRect(x: p, y: 0, width: 0, height: 0), opacity: contentOpacity)
         ZStack(alignment: .topLeading) {
-            plate.opacity(Morph.ramp(p, Self.appear))
-            // Sub-point changes are ignored: the content rides the plate, and its own frame wobbles by fractions of a
-            // point while it does (writing those back re-laid the sheet without end).
-            content { r in if card.map({ abs($0.minX - r.minX) + abs($0.minY - r.minY) + abs($0.width - r.width) + abs($0.height - r.height) > 1 }) ?? true { card = r } }
-                .frame(width: size.width, height: size.height)
-                .offset(x: r.minX - to.minX, y: r.minY - to.minY)
-                .opacity(R.ramp(p, R.cardContentIn))
-                .mask(alignment: .topLeading) {
-                    corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
+            plate
+            ZStack(alignment: .topLeading) {
+                // Drawn only while it shows (it is a whole strip; from p .45 on it is gone).
+                if cloneOpacity > 0 {
+                    clone(start.width)
+                        .frame(width: start.width, height: start.height, alignment: .topLeading)
+                        .offset(x: r.minX, y: r.minY)
+                        .opacity(cloneOpacity)
+                        .allowsHitTesting(false)
                 }
-                .allowsHitTesting(sheet.target == 1)
+                // Sub-point changes are ignored: the content rides the plate, and its own frame wobbles by fractions of a
+                // point while it does (writing those back re-laid the sheet without end).
+                content { r in if card.map({ abs($0.minX - r.minX) + abs($0.minY - r.minY) + abs($0.width - r.width) + abs($0.height - r.height) > 1 }) ?? true { card = r } }
+                    .frame(width: size.width, height: size.height)
+                    .offset(x: r.minX - to.minX, y: r.minY - to.minY)
+                    .opacity(contentOpacity)
+                    .allowsHitTesting(sheet.target == 1)
+            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .mask(alignment: .topLeading) {
+                corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
+            }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
