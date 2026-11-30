@@ -1140,3 +1140,38 @@ Thinking, not building ("ekleyelim değil"; "direkt prototiplemeye geçelim demi
 | 12 | Examples should come from what themes make people feel and from how people choose app looks | gallery brief |
 | 13 | The area mark palette was tuned for purple and clashes in other worlds; it should change with the world | gallery brief (supersedes "area hues never change") |
 | 14 | No user-facing settings or profile yet; add in time | noted, not scheduled |
+
+## A55 (audit of D49–D54) (2026-11-30)
+
+Audit of his six most recent long messages (D49, T50, D51, D52, D53, D54) against the archives, this ledger, `docs/decision_log.md` (ends at §51), `ios/BUILD_LOG.md`, `ios/reports/motion_coverage.md`, `docs/research/character_worlds.md`, `docs/STATE.md` and `git log`. His D54 #8 asked for exactly this. 61 points were already in the ledger; 11 rows below were missing. Merged open list: `docs/POOL.md`.
+
+### Missing from the ledger, added now
+
+| # | What he said | Class | Where it went |
+|---|---|---|---|
+| A55-01 | D49: the Mac session is tinkering with a lot in the local build, so he is unsure how much of what he saw he is entitled to judge; he can feed back only on dictation | Done (noted) | no action; STATE "Who does what": the Mac session must not drive the phone while he tests |
+| A55-02 | D49 closing line: things are still missing, not added (the animation errors come later) | Open (Eren) | same as T50 #2: his animation list is awaited; STATE "Waiting for Eren" |
+| A55-03 | D52: "Mantıklı mı? Üzerine bakarız" (does this make sense; we look at it) | Done | research doc `docs/research/character_worlds.md` is the lead's answer; his reaction came in D53/D54 |
+| A55-04 | D53: the work ("Dönem projesi") is the best morph test, the most complex prop | Done | used as the reference: work.open/close recordings, bf9df09 (height 3–10 % against them) |
+| A55-05 | D53: his own part, the planning and the Mac session's "surgery" jobs are added to the same list | Done (noted) | STATE "Who does what" and "Open technical problems" 3 |
+| A55-06 | D53: he has not seen the results of the earlier bot-liveliness study | Open, lead | study exists (`sketches/bot_activity/`, published artifact in STATE); never shown to him again; also in D54 #9 ("what happened with the bot?") |
+| A55-07 | D54: "Apple'ın morph'u mu kötü bilmiyorum": a doubt whether the system's own morph (matched geometry) is the problem | Open, Mac | decide with D54 #3: if matched geometry cannot hold a shape change, build the one engine |
+| A55-08 | D54: no improvement in any animated transformation, not only the work morph | In progress, Mac | bf9df09 fixed the work backing only; list of open ones in BUILD_LOG "Not yet" |
+| A55-09 | D54: building these palettes should be cheap | Done (noted) | consistent with D53 #3; the worlds sketch is one HTML file |
+| A55-10 | Records gap: no decision-log entry for D52 to D54 (worlds stay under clay, cheap palette tests first, area marks change with the world, scrub gesture on the day line, top fade as a native choice) | Open, lead | DL ends at §51; DL §52 to write; "area hues never change" is only superseded in this ledger (D54 #13) |
+| A55-11 | D54: "yıldız paletimiz" is read as the area-mark palette; his words also name the general purple/yellow palette | Open (to confirm) | reading is the lead's; confirm with the gallery |
+
+### Class of every point in D49 to D54 (72 points: 61 ledger rows + 11 above)
+
+Done 28, in progress 17, open 27 (4 of these have no owner or working-list entry).
+
+| Message | Done | In progress (who) | Open |
+|---|---|---|---|
+| D49 (9) | #1 live (a2a77bb), #2, #3 placing tour (b8f376a, 6b17e83; his check pending), #5 fast prompt (da7d9aa, aa99389; BUILD_LOG "Say-only answer: checked"), #6 STATE rule, #7, A55-01 | none | #4 blurred bottom swallows taps (Mac named, no hit-testing fix in BUILD_LOG or git), A55-02 |
+| T50 (3) | #1 (0807074), #3 (prompt fast-2026-11-30.1) | none | #2 his list (Eren) |
+| D51 (16) | #2, #3 silence end (66cd1a7), #5 (aa99389, DL §51), #6 (DL §51), #9 tour from a pop (66cd1a7), #14 gear (66cd1a7), #15, #16 | #1 anlamadım (lead: evidence.json not read yet), #7 bot speed (Mac), #8 pops and strip pops (Mac), #10 morph (Mac), #11 Geri al (Mac) | #4 pop sentences (no owner item), #12 Thursday icon off-centre (no owner item), #13 colours (parked) |
+| D52 (8) | #6, #7, A55-03 | #1 character (lead: research only), #3 worlds (maker: c156c37) | #2, #4, #5 (Eren's taste; research §5 questions) |
+| D53 (17) | #2, #9 glow (bf9df09, he likes it), A55-04, A55-05 | #1, #3 worlds (maker), #4 work morph (Mac, bf9df09), #5 work colour (Mac, bf9df09), #7 Geri al/boxes (Mac), #10 top fade (Mac, bf9df09; D54 says still cut) | #6 share-row corners, #8 carry, #11 group close, #14 fixed entries (all Mac, "Not yet" in BUILD_LOG), #12 choices above or below the bot (no owner item), #13 liveliness (parked), A55-06 |
+| D54 (19) | #1, #4, #8 (this audit), A55-09 | #2 top cut (Mac), #3 morph (Mac), #5 overview lock (Mac; possibly helped by the scrim fix in 66cd1a7, unverified), A55-08 | #6 strip card shape, #7 scrub gesture, A55-07 (all Mac, no commit yet); #9 bot, #10 to #13 worlds gallery round 2 (lead, maker); #14 parked; A55-10 (no owner), A55-11 |
+
+Unverified live (built, he has not reported): silence end of dictation, placing tour, assistant reply and repair turn, "... lazım" prompt, gear removal, top fade, placed glow, work morph.
