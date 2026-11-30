@@ -1,0 +1,43 @@
+<h2>Ne deneniyor</h2>
+<ul>
+  <li>Üç malzeme, iki ayar (§57). En üstte canlı telefon: yanında ortam seçici (Taş, Su, Orman) ve dolgunluk kaydırıcısı. Ayarlar telefonun dışında, prova aracı gibi.</li>
+  <li>Kaydırıcı ortamın içinde sürekli ilerler: renkler (OKLab), plakalar, işaretler, ışık ayarları ve bot birlikte. Ortam değişince oda dönüşür: renkler birlikte kayar, eski ışık ile yeni ışık üst üste geçer. Her şey yay ile; yarıda başka ortama geçilebilir.</li>
+  <li>Altta her durağın satırı, şerit kartlarıyla. Kartlarda Bekleyenler açık: dinlenen, sessiz, grup, iş, şerit hepsi görünür.</li>
+</ul>
+<div id="rank" data-order=""></div>
+
+<h2>Kaydırıcı durakları</h2>
+<ul>
+  <li><b>Taş</b>: Erik ve kayısı (0) → Lamba (50) → Mücevher (100).</li>
+  <li><b>Su</b>: Lagün (0) → Derin deniz (100). İkisi de kıvrık ışık, ıslak cam, mercan.</li>
+  <li><b>Orman</b>: Zeytinlik (0) → Çam gölgesi (50) → Yosunlu orman (100).</li>
+</ul>
+
+<h2>Ne değişti, nereye bakmalı</h2>
+<ul>
+  <li><b>Mücevher</b>: oda rengi aynı. Plakalar gri-kahve yerine garnet kil, kenarları ılık altın, krem bal rengi, sessiz satır koyu garnet. Bak: Ev, Alışveriş, Bekleyenler kutuları.</li>
+  <li><b>Su</b>: 4. turun ıslak camı iki uçta da; diğer kaplar çıkarıldı. Not: 4. turdaki kenar rengi kodda bozuktu, kenarlar hiç görünmüyordu; şimdi düzeldi.</li>
+  <li><b>Orman (yeni)</b>: yeni ışık "yaprak gölgesi": iki katman yaprak arasından düşen küçük, yumuşak lekeler; geniş açık alanlarda toplanıyor, yavaş sallanıyor. 2. turdaki Orman'ın leke gibi ışığı yok.</li>
+  <li><b>Zeytinlik</b>: gümüş-zeytin yeşili, ılık akşam altını; plakalar zeytin kabuğu. İşaretler: lavanta, limon, kiremit, gök, zakkum pembesi, gümüş liken.</li>
+  <li><b>Çam gölgesi</b>: mavi-yeşil gölge, gövdeler arasından alçak kehribar; plakalar koyu çam, kenar kehribar. İşaretler: funda, reçine, tilki turuncusu, alacakaranlık mavisi, yaban mersini kırmızısı, liken.</li>
+  <li><b>Yosunlu orman</b>: derin yosun yeşili, yeşil-altın ışık; plakalar keçe yosun. İşaretler: menekşe, mantar sarısı, turuncu mantar, çan çiçeği mavisi, böğürtlen, huş kreması.</li>
+  <li>Orman zemini düz kil: kadife denendi, ışık düşen her yer pırıl pırıl leke oldu.</li>
+  <li><b>İkili yığın</b>: iki parçalı grubun işaretleri artık ikiye göre ortalı (Alışveriş). Uygulamada bunun bir token'ı var (Pile.pairSecondShift); orada da kontrol edilmeli.</li>
+</ul>
+
+<h2>Orman için seçimim</h2>
+<ul>
+  <li><b>Çam gölgesi</b> ortada iyi duruyor: yeşil ama ağır değil, kehribar ışık soğukluğu dengeliyor. Zeytinlik biraz soluk, yosun biraz koyu; kaydırıcının uçları olarak doğru yerdeler.</li>
+</ul>
+
+<h2>Kontrast: kaydırıcının uçları ve ortası</h2>
+<ul class="sm">
+  <li>Taş 0 / 50 / 100: yazı 8,2 / 8,0 / 7,5 · işaret 4,6 / 4,2 / 3,5 · en yakın iki işaret <span class="lo">0,047</span> / 0,075 / 0,100 (Erik'in kendi paleti hâlâ eşiğin altında).</li>
+  <li>Su 0 / 50 / 100: yazı 7,0 / 6,9 / 6,8 · işaret 3,3 / 3,3 / 3,3 · ΔE 0,120.</li>
+  <li>Orman 0 / 50 / 100: yazı 6,7 / 7,7 / 7,4 · işaret 3,4 / 3,5 / 3,4 · ΔE 0,092 / 0,099 / 0,075.</li>
+  <li>Yazı tüm plaka durumlarında (dinlenen, sessiz, grup, şerit, iş arkası) ölçüldü; eşik yazı 4,5, işaret 3, ΔE 0,07. Canlı telefonun yanında anlık değer de yazıyor.</li>
+</ul>
+<div id="nc"></div>
+
+<h2>Sana bir soru</h2>
+<div class="q">Orman'ın kaydırıcısı açıktan koyuya mı (zeytinlik → yosun) gitsin, yoksa sıcaktan soğuğa mı (zeytinlik → çam)? Soruyorum çünkü Taş'ta dolgunluk "daha sıcak, daha zengin" demek; üç ortamda kaydırıcının aynı şeyi söylemesi kullanıcının onu bir kere öğrenmesini sağlar.</div>

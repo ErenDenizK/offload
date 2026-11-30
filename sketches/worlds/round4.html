@@ -577,6 +577,10 @@
 </style>
 <style>
 /* ---------- per-world material fixes on top of the theme (no plum literal left in the home) ---------- */
+/* a pile of two is placed as a pair, centred in the sign (dictation 70); the app has a token for this,
+   Pile.pairSecondShift, to be checked there */
+.oli[data-theme="kil"] .o-stack-sign[data-n="2"]>.o-pile-0{left:8px;top:9px}
+.oli[data-theme="kil"] .o-stack-sign[data-n="2"]>.o-pile-1{left:22px;top:3px}
 /* container knobs (round 4); these defaults reproduce the theme */
 .oli{--w-box:var(--w-deep);--w-rimc:var(--w-hi);--w-rim-a:.065;--w-quiet-bg:transparent;--w-quiet-rim:rgba(var(--w-hi),.11)}
 .oli[data-theme="kil"] .o-dl-win{background:rgba(var(--w-hi),.08);box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07)}
@@ -684,6 +688,27 @@ body.rows .sec{margin:22px 0 -6px}
   .swd{gap:3px}.swd u{width:15px;height:15px}
   .swc{gap:4px}.swc b{width:26px;height:12px}.swc i{font-size:7.5px}
   .hold{margin:8px auto 0}
+}
+
+/* round 5: the live phone with the two controls beside it (outside the phone) */
+.live{max-width:1240px;margin:0 auto 40px;display:flex;gap:32px;align-items:center;justify-content:center}
+.live-ph{position:relative;flex:none;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 40px 120px rgba(0,0,0,.7)}
+.live-ph .o-home{overflow-y:auto}
+.live-ctl{width:300px;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:#121417;border:1px dashed rgba(160,175,190,.26);font:12px/1.35 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.75)}
+.live-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(160,175,190,.55)}
+.live-l{margin-top:6px;color:#e6ebf0}
+.live-l span{color:rgba(160,175,190,.7);margin-left:6px}
+.live-seg{display:flex;gap:4px}
+.live-seg button{flex:1;font:inherit;color:rgba(215,222,230,.8);background:rgba(255,255,255,.05);border:0;border-radius:8px;min-height:40px;cursor:pointer}
+.live-seg button[aria-pressed=true]{color:#f1f5f9;background:rgba(150,180,210,.26)}
+.live-seg button:focus-visible,.live-ctl input:focus-visible{outline:1px solid rgba(190,210,230,.7);outline-offset:2px}
+.live-ctl input[type=range]{width:100%;height:32px;accent-color:#9fb4c8;cursor:pointer}
+.live-stops{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(160,175,190,.65)}
+.live-c{margin-top:4px;font-size:11px;color:rgba(200,210,220,.7)}
+.live-k{margin-top:8px;font-size:11px;color:rgba(160,175,190,.55)}
+@media (max-width:760px){
+  .live{flex-direction:column-reverse;gap:14px}
+  .live-ctl{width:auto;align-self:stretch}
 }
 
 </style>
@@ -1038,7 +1063,7 @@ void main() {
     // broad, slow patches: the net is bright in some places and nearly gone in others, as on a real floor
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (n2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
-  } else {
+  } else if (uMode < 3.5) {
     // curved net (round 3): the filaments are level lines of smooth noise, so they meander and close into
     // round, uneven cells with no straight piece; two rotated fields cross, and where they meet it brightens
     float t = uT * .3;
@@ -1052,6 +1077,15 @@ void main() {
     float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (r2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else {
+    // leaf shade (round 5): many small soft openings in a drifting canopy, gathered in broad soft patches
+    // of open sky; no single gap is bright or sharp enough to read as a stain; a slow sway
+    float t = uT * .2;
+    vec2 q = mat2(.8, -.6, .6, .8) * p / (30. * uSc) + vec2(sin(t * .7) * .12, cos(t * .53) * .1);
+    float c1 = vnoise(q + vec2(t * .04, 0.)) * .6 + vnoise(q * 1.93 + vec2(3., -t * .05)) * .4;
+    float open = smoothstep(.25, .75, vnoise(p / 190. + vec2(t * .025, -t * .018)) * .65 + vnoise(p / 110. - vec2(t * .02, 4.)) * .35);
+    float gap = smoothstep(.52, .82, c1) * open;
+    L = vec2(.85 * (gap - .08) + .28 * (open - .5), .3 * (open - .5)) * uSw * mix(.55, 1., exp(-ty / .6));
   }
   // thinking: the waves settle and the light gathers into one broad pool (a Gaussian: no edge to trace)
   vec2 dd = (p - vec2(205., 175.)) / vec2(200., 150.);
@@ -1127,7 +1161,7 @@ function makeTile() {
 
 /* ---------- the gallery: one tile per world, one shared WebGL context paints every tile ---------- */
 const TILE_H = 1150, FULL_H = 844, FW = 390;
-const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ'};
+const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ', 4: 'yeni ışık: yaprak gölgesi'};
 const FLOOR = {1: 'düz kil', 2: 'kum', 5: 'kadife'};
 const SECTIONS = window.SECTIONS || {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
   'sıcak': ['Sıcak yön', 'dört ayrı fikir'], 'diğer': ['Diğerleri', 'inandıklarım ve şüphelerim']};
@@ -1165,7 +1199,7 @@ function dress(oli, w) {
   set('--w-bot-blush', `rgba(${trip(c.botBlush)},.24)`);
   // container knobs (round 4), only when a world sets them
   if (c.box) set('--w-box', c.box);
-  if (c.rimc) { set('--w-rimc', trip(c.rimc)); set('--w-rim-a', c.rimA); }
+  if (c.rimc) { set('--w-rimc', trip(OKC.toHex(c.rimc))); set('--w-rim-a', c.rimA); }
   if (c.quietBg) set('--w-quiet-bg', c.quietBg);
   if (c.quietRim) set('--w-quiet-rim', c.quietRim);
   // before the light is painted (and if WebGL is missing) the room is its own gradient: no black flash
@@ -1219,22 +1253,31 @@ const R = (function () {
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
     return {
       // paint world w at time t into the 2D canvas `dst` whose drawing buffer is pw x ph, scene span 390 x H
-      paint(w, t, dst, H) {
+      // paint world w; with w2 and f, w2 is drawn over it at weight f (a world change: each keeps its own
+      // light and floor, the picture cross-fades while the tokens move)
+      paint(w, t, dst, H, w2, f) {
         if (lost) return false;
         const pw = dst.width, ph = dst.height;
         if (cv.width < pw || cv.height < ph) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
-        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5)), fb = fbOf(lw, lh), u = w.u, c = w.col;
-        const lt = t * u.speed + 14;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
-        set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph); gl.useProgram(PC.p);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tile);
-        if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
-        gl.uniform1i(PC.U.uL, 0); gl.uniform1i(PC.U.uTile, 1);
-        set(PC, {uRes: [pw, ph], uOrig: [0, 0], uSpan: [FW, H], uT: t, uMat: w.mat, uWarm: u.warm, uBelow: u.below,
-          cTop: hex3(c.top), cMid: hex3(c.mid), cDeep: hex3(c.deep), cLight0: hex3(c.light), cGlow: hex3(c.glow), cSpkA: w.spk3[0], cSpkB: w.spk3[1]});
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5));
+        const one = (w, fb, alpha) => {
+          const u = w.u, c = w.col, lt = t * u.speed + 14;
+          gl.disable(gl.BLEND);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
+          set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph); gl.useProgram(PC.p);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tile);
+          if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
+          gl.uniform1i(PC.U.uL, 0); gl.uniform1i(PC.U.uTile, 1);
+          set(PC, {uRes: [pw, ph], uOrig: [0, 0], uSpan: [FW, H], uT: t, uMat: w.mat, uWarm: u.warm, uBelow: u.below,
+            cTop: hex3(c.top), cMid: hex3(c.mid), cDeep: hex3(c.deep), cLight0: hex3(c.light), cGlow: hex3(c.glow), cSpkA: w.spk3[0], cSpkB: w.spk3[1]});
+          if (alpha < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, alpha); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.disable(gl.BLEND);
+        };
+        one(w, fbOf(lw, lh), 1);
+        if (w2 && f > .001) one(w2, fbOf(lw + 1, lh), f);   // its own light buffer (a different key, one pixel wider)
         const g = dst.getContext('2d');
         g.drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, pw, ph);
         if (!dst.classList.contains('is-on')) dst.classList.add('is-on');
