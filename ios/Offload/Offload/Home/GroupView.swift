@@ -28,6 +28,13 @@ struct GroupView: View {
             // them out of it and closing gathers them back into it, and a tap mid-way turns each one from where it is.
             GroupPieces(items: group.items, open: open, onPiece: onPiece, popSource: popSource)
                 .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
+                // D59 #19: gathering (and spreading), the pieces pass behind the header: nothing of them is drawn above
+                // the title's bottom edge, so they slide under it instead of over its name and count. Free sideways
+                // and below (their scale and the plate's shadow are not cut).
+                .mask(alignment: .top) {
+                    Rectangle().padding(EdgeInsets(top: -Tokens.Gap.Group.titleToInner, leading: -Self.maskSlack,
+                                                   bottom: -Self.maskSlack, trailing: -Self.maskSlack))
+                }
                 .allowsHitTesting(open)
                 .accessibilityHidden(!open)
         }
@@ -43,6 +50,9 @@ struct GroupView: View {
         // plates slide under and the room goes.
         .padding(.bottom, open ? 0 : Tokens.Gap.Today.groupToRow - Tokens.Gap.Today.rowToRow)
     }
+
+    /// How far the pieces' mask reaches past their frame sideways and below (only the top edge cuts).
+    static let maskSlack: CGFloat = 60
 
     @ViewBuilder private var title: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Group.self, T = Tokens.Text.self
