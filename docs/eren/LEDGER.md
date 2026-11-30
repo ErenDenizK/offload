@@ -1639,3 +1639,30 @@ Verbatim: "Sanki Yüklemiş ama hiçbir yenilik gelmemiş. Yani mesela şey yok.
 | 3 | A stack of two: its two marks still look made for three, shifted right. Wanted: one big in front, the other diagonal to it, clearly visible, the pair aligned vertically and horizontally in the sign | Mac (D70#5) with this design |
 | 4 | The worlds and many other things have not arrived; many details from his earlier prompt were not done; check | reply: worlds are design-stage only (no native work yet); queue listed |
 | 5 | NEW BUG: after entering and leaving dictation (the talk mode) the touch area is shifted: a tap lands a few points lower on the y-axis; it broke the app just now | Mac, first |
+
+## D81 (2026-11-30): settings skeleton approved, icon liked, square pieces missing, pop drag bug, prop exits
+
+Verbatim: "Değerler menüsünde tüm önerilerini beğendim. İskelette gördüm. Hani bir şey düşündüm sadece. Hani kartlar olabilir mi acaba diye. Ama ondan sonra en iyisi kısa liste ilk ekran olmasa. Sadece düşüncem şu. Basılı tutarak açma kalsın mı yoksa bu ekstra bir şey mi olur? Bunu düşündüm bir. İkinci şeyim de hani bunu zaten kendi UI'mızla yapacaksak buradaki UI'yi zaten güzel olur. Acaba burada bazılarını hani nasıl birden fazla şey isteklerken işte bazen kare bazen yatay olacak şekilde üretmesini istedik ya subtestlerin. Burada da hani bazı ayarları yatay bazı hani böyle kare bazılarının yatay ince çubuk şeklinde mi yapsak diye bir düşünce ama hepsi yatay da kalabilir. Benim burada söylemek isteyeceğim, bu arada onu ekledik mi lan biz uygulamaya? Onu çok merak ettim. Dur bir dolu bir şey açayım da örnek. Merak ettim. Bizde yok herhalde o sanki. Bakayım. Vallahi ben hiç büyük kare şeklinde subtest görmedim. İkili dörtlü gördüm ama kare şeklinde kutu görmedim ha. Şu an fark ettim. Neden böyle? Enteresan. Bir de teslim ekranı biraz bug'lı. Teslim pop-up'ı gelince onu aşağı yukarı kaydırmaya çalışınca böyle bug'lanıyor. Ama kaydırma mı sürükleme mi bir prop bug'a giriyor. Onu da fark etmiş bulundum. Tüm review'um böyle. Herhalde görmediğim bir şey kaldı mı? Ha, uygulama logoları varmış. O zaman bakayım. Görk. Alttan yükselen baya güzel. Hoşuma gitti. Yarısı aşağıda. Aa, köşeden bakan da baya tatlı. İki yandan kesik. Ya köşeden bakanın çok köşeden olması değil ama iki yandan kesik hafif köşeden çıkıyor gibi. Hani bir tık belki yukarılı olabilir. Ha, senin seçimin de güzel olmuş. Kendin güzel aynı mantıklardan gitmişsin. İyi olmuş ya, tatlı olmuş. Beğendim. Bayağı beğendim. Güzel yapmışsın yani. Güzel ya. Seçimlerini beğendim. Maalesef sıkıntı yok. Sadece o geride kaldı. Bizim botta normalde yuvarlağın dışına taşan gözler bir tık karakteristik bir şeydi. Hani gözlerin karakterin dışına çıkması. Şimdi biz hiç böyle bir tasarım izlemedik. O yüzden kullanmak da mantıklı olur mu bilmiyorum. Sadece aklıma geldi yani, onu da belirteyim dedim. Görmediğim bir şey varsa söyle. Aa, bot tepkilerinin yeni hali varsa onu kaçırmış olabilirim. Bakayım. Orada benim bilmediğim, bakmadığım bir şey var mı? Herhalde yok. Bir de kahvenin dökülme animasyonu çok hiçlikten falan dökülüyor ya. Bir tık daha iyi bir şey yapılabilir. Bir de bunu söyleyemedim promptu. Elindeki propların böyle o da sanki böyle Z ekseninde bükülürmüş gibi gelip kaybolma animasyonları var. Bu kötü. Yani böyle yok olma animasyonu istemiyorum. Daha doğal, daha iyi bir yok olma ya da ele gelme animasyonu istiyorum. Yani şey değil. Yine yatarak var olma yok olma değil. Çok ucuz duruyor. Kesinlikle hayır."
+
+Lead's reading: "Değerler menüsü" = the settings menu (mis-heard "ayarlar").
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Settings skeleton: he likes all three recommendations (entry on the stage's resting bar, the stage becomes settings, a short list with sub-pages) | DL §60 |
+| 2 | Keep the long press as well, or is it extra? | DL §60: kept as a quiet shortcut |
+| 3 | With our own UI: could some settings be squares and some thin horizontal bars, like the pieces of an open group? All horizontal is fine too | settings themed round: one variant with mixed shapes |
+| 4 | He has never seen a square piece in an open group in the app, only twos and fours. Why? | Mac: check the piece-shape rule against the prototype (squares at 9 or more) |
+| 5 | BUG: with a deadline pop open, trying to scroll or drag it up and down glitches | Mac |
+| 6 | Icon: the one rising from the bottom is very good; the corner one is sweet; the lead's pick is good; "I like it a lot" | DL §60: icon direction chosen |
+| 7 | A thought: the old bot's eyes reaching beyond the circle's edge were characteristic; we never followed that; unsure if it makes sense | icon round 3: one test, not adopted |
+| 8 | Coffee: the pour comes out of nothing; something better | bot round 6 |
+| 9 | Props appear and vanish as if bending on the z-axis (lying down to appear or leave): bad, cheap, "definitely no". He wants natural arrivals and exits | bot round 6; §58 rule covers entrances and exits |
+
+## T82 (2026-11-30): hand the design work to the build
+
+Verbatim: "Bunun dışında uygulama hata çözmeye çalışıyor zaten ana sohbette ama şeyleri de bir görmek isterim. Yani bu işte prototiplediğimiz iskelette hazırladığımız işte arka planlar, renkler. Hani böyle bir konuştuğumuz ana build'a girmeyen her türlü çalışma artık hazırlanıp ana build'a da girmek üzere teslim edilsin, gönderilsin yani."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The local session is fixing bugs; he also wants to see the designed things (backgrounds, colours) in the app | docs/handoff/README.md |
+| 2 | Every piece of work that has not entered the main build should be prepared and handed over for the main build | handoff table with a state per study; worlds (stone, water) first |
