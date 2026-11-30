@@ -1088,3 +1088,17 @@ Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin h
 | 14 | Remove the gear at top-right; long press on the bot is enough | Mac |
 | 15 | Everything bound to one system, nothing hard-coded: corners, colours, sizes, growth | standing rule, repeated |
 | 16 | "Ben her şeyi doğru söylüyorum diye bir şey yok": lead should use own judgment | noted |
+
+## D52 (2026-11-30): character, worlds, onboarding (`2026-11-30_dictation_52_character_worlds_onboarding.md`)
+
+Thinking, not building ("ekleyelim değil"; "direkt prototiplemeye geçelim demiyorum").
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The agent needs a character: someone he talks to and bonds with, who never drops the assistant's job | research: docs/research/character_worlds.md |
+| 2 | Colour or personality customisation (the earlier bot variants were dropped for quality) | same research; §40 stays until then |
+| 3 | Worlds ("ortam"): e.g. a light blue / aqua / turquoise one with sand and water waves; a few palettes; the world also colours the bot | same research |
+| 4 | Onboarding: full-screen scene as if inside the app; pages side by side, each swipe changes the world (light, colour, effects); he names the bot or enters his own name, picks a world | same research |
+| 5 | Each world should be a real effect, not a small tweak (lead's reading, to confirm) | same research |
+| 6 | Could be prototyped in the skeleton or natively, whichever is faster; no needless cost | lead decides after the research |
+| 7 | These are topics to look at together, alongside the technical work | not scheduled; port continues |
