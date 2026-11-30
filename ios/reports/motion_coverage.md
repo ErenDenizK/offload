@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 55c4a8b (installed 2026-11-30 18:25, stamp "55c4a8b · 2026-11-30 18:25").
+The phone has ed6dd74 (installed 2026-11-30 18:30, stamp "ed6dd74 · 2026-11-30 18:30").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -81,4 +81,4 @@ The phone has 55c4a8b (installed 2026-11-30 18:25, stamp "55c4a8b · 2026-11-30 
 | T67 #2 / A68-01 | The bot always on top (never behind choices, pop or plates, at rest and in flight) | on the phone since 3ddf0ea for the pop (drawn last); the tour bot was already above all |
 | D59 #19 | Group close: children pass behind the header (z-order) | on the phone since 55c4a8b (pieces masked at the title's bottom edge) |
 | D59 #21 | Bot roaming, less scripted (numbers and a two-line rule to the lead first) | open |
-| D64 #15 / A68-04 | Visible changes only after the talk ends | open |
+| D64 #15 / A68-04 | Visible changes only after the talk ends | on the phone since ed6dd74 (built 092de6d; home frozen while the stage is open; a talk ending in a question or proposal tours lastChanges as it closes) |
