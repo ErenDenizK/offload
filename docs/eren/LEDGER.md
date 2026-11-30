@@ -1102,3 +1102,22 @@ Thinking, not building ("ekleyelim değil"; "direkt prototiplemeye geçelim demi
 | 5 | Each world should be a real effect, not a small tweak (lead's reading, to confirm) | same research |
 | 6 | Could be prototyped in the skeleton or natively, whichever is faster; no needless cost | lead decides after the research |
 | 7 | These are topics to look at together, alongside the technical work | not scheduled; port continues |
+
+## D53 (2026-11-30): worlds under clay, cheap tests, motion details (`2026-11-30_dictation_53_worlds_cheap_tests_motion_details.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Worlds are not unrelated themes: all within clay; palette plus texture plus moving background change, materials adapt | sketches/worlds brief; research §2 agrees |
+| 2 | Lead's two readings of D52 were right; "anot" was a mis-heard word | closed |
+| 3 | First cheap palette tests here on the skeleton with the textures and lights we already have; decide directions by eye; only then the Mac | maker: sketches/worlds (skeleton stays frozen) |
+| 4 | Dönem projesi (work): bars move but the morph stutters and snaps; opening fine, closing has no return motion and no colour change back | Mac batch |
+| 5 | Work colour: compact light purple, expanded dark purple; pop from expanded comes light purple, closing snaps to dark. "Zaten mor çok." | Mac batch (state → style, one source); purple amount noted for palette tests |
+| 6 | Share row under the work ("Literatür özeti"): corners snap instead of morphing | Mac batch |
+| 7 | Message boxes' position needs tuning; "Geri al" never leaves | Mac batch (already in D51 #11) |
+| 8 | Carrying a thing: pick up, hold, carry, not just move | Mac batch (bot carry) |
+| 9 | Highlight on moved things is a crude yellow horizontal line for 1–2 s; a proper "I did this" highlight would be good | Mac batch: must be the prototype's placed glow |
+| 10 | Top of the screen cuts hard under the status bar; wants a soft blur/fade like Apple's | Mac batch |
+| 11 | Group open: children come out of the title; close is not the mirror: children fade backwards while the drawer shrinks, so they seem to float. Fine detail | Mac batch: close = reverse of open |
+| 12 | Do the choices come below or above the bot; do they stay open; could the bot arrive first and then ask; is the speed between needed | lead: study against the prototype, then propose |
+| 13 | Bot liveliness: step by step, quality first, not fifty at once; he has not seen the earlier study's results | parked topic; next after motion batch |
+| 14 | Fixed entries ("Grup toplantısı") have no morph or flow | Mac batch |
