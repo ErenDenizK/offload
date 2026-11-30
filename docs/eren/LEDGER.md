@@ -1462,3 +1462,47 @@ Verbatim: "Visual bug'ların hiçbirini fixlememişsin ki, ne yapıyorsun? Bir s
 | 4 | Bot not bigger (D64#4) | size set now, see decision |
 | 5 | Bottom blur/dark starts too high? (D64#3) | Mac measures and fixes |
 | 6 | Linking related things in the UI language (T66#2–4) | design study; lead starts it now |
+
+## D70 (2026-11-30): worlds as a system, day bar drag, bot reactions, relations, the stage (`2026-11-30_dictation_70_worlds_system_bot_relations.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| **Worlds** | | |
+| 1 | Erik: "mücevher" is too much; "lamba" is more balanced; mücevher's colour is good but the blocks' colours do not fit it; cannot choose: leaves it to the lead | DL §57: lamba is the fuller step; mücevher's plates retuned as the far end |
+| 2 | Idea: a theme plus a "colour fullness" slider; two aspects | DL §57; worlds round 5 |
+| 3 | Lagün: "ıslak cam" is the best, most balanced; "köpük" leans too green; the others pale or clashing; sub-thing edges too big in them | DL §57: ıslak cam chosen |
+| 4 | Derin deniz: ıslak cam is the best too | DL §57 |
+| 5 | A stack of two: the pile icons sit too far right, as if a third was erased; two should look made for two | worlds round 5 + Mac check in the app |
+| 6 | System: Erik = stone/earth (plum to orange); Lagün and Derin = water (blue to green, both on the curved light); a third is needed: wood/land: green, forest, leaf texture. Put the liked ones into one structure | DL §57; worlds round 5 |
+| **Day bar and leaf** | | |
+| 7 | Likes sliding the day bar, but it needs a hold first; it should slide directly under the finger; he struggled | Mac: direct drag |
+| 8 | Strip card ↔ pop: everything morphs well, except the leaf's weekday text has a different size in the two forms and ticks; fix one size or morph it | Mac |
+| **Bot reactions** | | |
+| 9 | Screen: good; is the screen too much beside it? Maybe in front | bot round 2 |
+| 10 | Thinking: fine; maybe a bubble above its head | bot round 2 |
+| 11 | Hands are not cancelled for good; could return (hand at the chin or mouth); try hands again | bot round 2 (reopens §40 for hands) |
+| 12 | Magnifier: nice, but the prop is unbalanced: shorter handle, bigger lens; try again. The question mark as it is: no | bot round 2 |
+| 13 | Listening: fine | kept |
+| 14 | Carrying: very funny; but what it carries should be better: props are small, not in view, not full quality | bot round 2 |
+| 15 | A small customisation of the bot: its colour? One single accessory that sets its identity: possible, or would it spoil it? | bot round 2: colour by world + one-accessory test |
+| 16 | The bot at rest: is it too still? Idle animations where it stands | Mac report on the rest rig; bot round 2 idle set |
+| **Relations** | | |
+| 17 | İp: not understood (did it line the whole app up?); Arka plaka: not enough; Dilim: no. Liked none | relations round 2 |
+| 18 | His idea: only ordered things are joined, as blocks next to each other whose touching corners lose their roundness (like chat bubbles); ordered things appear together; the UI stays uncluttered | relations round 2 |
+| **Stage** | | |
+| 19 | He sees no chat history: "it either listens or does not"; when it stops listening it does not go to a resting state at the bottom | Mac: why the past panel is not seen; the wait phase (prototype) is now wanted |
+| 20 | Should the bot always sit bottom-right or move at times? A greeting and a general status report could be useful, but then the button's place changes; unsure | design question; opening line exists in the kit (§47); bot round 2 notes |
+| **Other** | | |
+| 21 | Scenarios: he went through them | read his choices from the page |
+| 22 | Updates arrive without the cable: is that automatic? | answered in reply (install over the local network) |
+| 23 | He likes where the app is going, a lot | noted |
+
+## T71 (2026-11-30): the bot's presence
+
+Verbatim: "Bir de feedback'in ajan rengi. Hani customize edilebilir ayrı bir şey ama hani eskisi kadar göze çarpmıyor. İlk başta sorunun boyut olduğunu düşünmüştüm ama nereye kadar büyüteceğiz? Hani özellikle ilk prototip, ilk iskeletlerde bayağı ajanın varlığı kendini belli ediyordu. Ha, şu an bu yok gibi. Emin olamadım. Hani rengi mi artık çok uyuşuyor hani bir tema olduğu için. Hani boyutu gerçekten daha mı küçük? Ya da şekliyle ya da hareketleriyle mi alakalı gözlerinin hareketi? Gözlerini kısmayabilir ama gözlerini hareket ettirebilir. Sağa sola bakınabilir yani. Yukarı aşağı kayabilir. Bunu da belirteyim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The bot does not stand out as it did in the first prototypes and skeletons; size alone is not the answer ("how far will we enlarge it?") | bot round 2: presence study (colour vs ground, rim light, shadow, size, shape, motion) |
+| 2 | Is its colour blending in now that it is part of the theme? Is it really smaller? Shape? Motion? | same; Mac: numbers vs the earlier skeletons |
+| 3 | The eyes need not squint but can move: look left and right, drift up and down | bot round 2 idle set; Mac rest rig report |

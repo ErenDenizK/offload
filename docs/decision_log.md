@@ -874,3 +874,13 @@ From dictation 64.
 - **Coming back after days is a flowing conversation,** not a questionnaire: grouped suggestions, progress said lightly, wording varied.
 - **Visible changes happen after the talk, when the bot goes to work.**
 - **Models:** Sonnet 5.5 is for testing only. Production runs on Haiku 5.5; other providers are compared only if real users come, with a real price measurement then. Context size is a design constraint from the start.
+
+## §57 (2026-11-30): three materials, two controls; ordered things join
+
+From dictation 70.
+
+- **Worlds are three materials:** stone (Erik ve kayısı, plum to apricot), water (Lagün to Derin deniz, on the curved caustic light) and wood (a green forest world, to be found). Each is a room in the clay language (§52).
+- **Two controls for the user:** the world, and a fullness slider inside it. Stone: today's Erik at one end, "lamba" as the fuller step, "mücevher" as the far end once its plates are retuned. Water: Lagün to Derin deniz. "Kadife" is out.
+- **Water's containers are "ıslak cam"** (deep teal plates that sit in the water), in both Lagün and Derin deniz, with the coral mark palette.
+- **Ordered things join as blocks:** consecutive things said in order sit next to each other and their touching corners lose their roundness, like consecutive chat bubbles. Nothing else is linked visually. The three earlier candidates (thread, back plate, slats) are dropped. Model fields stay minimal (`after`).
+- **Hands on the bot are reopened for one more try** (§40 had removed them); the plain ball stays the default until he says otherwise. One identity accessory is tested, not adopted.
