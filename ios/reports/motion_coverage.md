@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 54e526b (installed 2026-11-30 18:39, stamp "54e526b · 2026-11-30 18:38").
+The phone has 15ca3a3 (installed 2026-11-30 18:45, stamp "15ca3a3 · 2026-11-30 18:44").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -82,6 +82,8 @@ The phone has 54e526b (installed 2026-11-30 18:39, stamp "54e526b · 2026-11-30 
 | D59 #19 | Group close: children pass behind the header (z-order) | on the phone since 55c4a8b (pieces masked at the title's bottom edge) |
 | D59 #21 | Bot roaming, less scripted (numbers and a two-line rule to the lead first) | on the phone since 54e526b (overlap, title stop at a closed stack, seeded variation; see the three versions below) |
 | D64 #15 / A68-04 | Visible changes only after the talk ends | on the phone since ed6dd74 (built 092de6d; home frozen while the stage is open; a talk ending in a question or proposal tours lastChanges as it closes) |
+| POOL | Developer "bu yanlıştı" mark on the last turn (Debug) | on the phone since 15ca3a3 (long press on the bot's line → `<utterance>.wrong.json` in the devlog) |
+| D61 #1 / POOL | The stage shows the talk's earlier exchanges (prototype .o-stage-past) | on the phone since 15ca3a3 |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
