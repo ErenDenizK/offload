@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 3ddf0ea (installed 2026-11-30 18:17, stamp "3ddf0ea · 2026-11-30 18:17").
+The phone has 55c4a8b (installed 2026-11-30 18:25, stamp "55c4a8b · 2026-11-30 18:25").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -76,9 +76,9 @@ The phone has 3ddf0ea (installed 2026-11-30 18:17, stamp "3ddf0ea · 2026-11-30 
 | D59 #18 | Marks tilt on press-and-hold | on the phone since 2bbf265 (built 2bbf265; the mark's own squash removed; only the plate presses) |
 | D59 #12 | Work open: text and calendar-leaf flash, dark flash | on the phone since 3ddf0ea (built 6b4c718; title, hour and leaf drawn once and moved) |
 | D59 #13 | Share line ("6 saati bitti bugün") vanishes on close instead of fading/moving | on the phone since 3ddf0ea (built 6b4c718; the band block fades on the card-content ramp) |
-| D59 #14 | Shared texts travel as one element between strip card ↔ pop, row ↔ pop, piece ↔ pop, work ↔ pop | on the phone since 3ddf0ea (built 8c92933; card: title, hour, leaf; piece: mark, title; row and share were one element already). Not yet: the card's area word (Okul) joins the row's meta line, so it still fades |
+| D59 #14 | Shared texts travel as one element between strip card ↔ pop, row ↔ pop, piece ↔ pop, work ↔ pop | on the phone since 3ddf0ea (built 8c92933; card: title, hour, leaf; piece: mark, title; row and share were one element already); the card's area word travels too since 55c4a8b (built e4a4fe8) |
 | D59 #20 | Tap: the bot arrives first, then its sentence, then the options, staggered | on the phone since 3ddf0ea (built 3ddf0ea) |
 | T67 #2 / A68-01 | The bot always on top (never behind choices, pop or plates, at rest and in flight) | on the phone since 3ddf0ea for the pop (drawn last); the tour bot was already above all |
-| D59 #19 | Group close: children pass behind the header (z-order) | open |
+| D59 #19 | Group close: children pass behind the header (z-order) | on the phone since 55c4a8b (pieces masked at the title's bottom edge) |
 | D59 #21 | Bot roaming, less scripted (numbers and a two-line rule to the lead first) | open |
 | D64 #15 / A68-04 | Visible changes only after the talk ends | open |
