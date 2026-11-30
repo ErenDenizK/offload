@@ -89,7 +89,9 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | D70 #2 | Strip card ↔ pop: the leaf's weekday and number change size with the leaf, nothing snaps | on the phone since 2ceb85d (built a2b8ae6) |
 | D49 #4 (VISUAL_ITEMS row 7) | Bottom faded zone swallows taps | checked: taps work 94 pt from the bottom (BottomZoneUITests); nothing to fix since 2a52c5a |
 | D70 #3 / T80 #2 | Stage history: when listening ends the talk fills the stage as one column, the bot last | on the phone since fdd1ed6 |
-| T80 #1 | Taps land a few points low after the stage | open: not reproduced on the simulator (StageRoundTripUITests passes); waiting for his steps |
+| T80 #1 | Taps land a few points low after the stage | open: not reproduced on the simulator (StageRoundTripUITests passes); diagnosis build (tap ring + devlog events) on the phone since 3d049c5; no taps logged yet |
+| T80 #3 | Two-pile sign: front mark large, the second diagonal behind, the pair centred | on the phone since d2cd445 (built bc482dc) |
+| D81 A | Deadline pop: a tap or drag on its card or talk no longer closes it; the home behind never scrolls | on the phone since d2cd445 |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
