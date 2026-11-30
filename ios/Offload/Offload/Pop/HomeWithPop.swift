@@ -66,10 +66,11 @@ struct HomeWithPop: View {
                     .opacity(overview || past ? 0 : 1)
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)   // a picture of the home, not a second home for VoiceOver
                 if overview || past {
                     // Over the blurred home (the blur copy shown while the overview is up); a tap outside closes it.
                     ZStack {
-                        home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false)
+                        home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false).accessibilityHidden(true)
                         Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
                     }
                     .contentShape(Rectangle())

@@ -40,6 +40,7 @@ struct StripView: View {
             HStack(spacing: S.stripLabel.gap) {
                 Text(String(localized: "strip.label")).modifier(TextRoleModifier(role: T.stripLabel))
                     .foregroundStyle(S.stripLabel.text!.resolve(Tokens.Palette.fg).color)
+                    .accessibilityIdentifier("strip.label")   // UI tests: opens the overview
                 Text(verbatim: "\(items.count)").modifier(TextRoleModifier(role: T.stripLabel))
                     .foregroundStyle(S.stripLabelCount.text!.resolve(Tokens.Palette.fg).color)
             }
