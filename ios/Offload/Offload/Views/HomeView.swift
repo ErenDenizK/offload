@@ -102,14 +102,15 @@ struct HomeView: View {
             }
             .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
-                // The bot's one line floats above the resting bot (Surfaces.botSay: its right edge and its bottom at
-                // the frame's distances from the screen edges).
-                let f = Tokens.Layout.frame, s = Tokens.Surfaces.botSay, o = s.origin ?? .zero
+                // The bot's one line floats above the resting bot (core.css:389 `.o-say.is-float`): right at the
+                // gutter, bottom at the bot's own bottom inset + the bot + `lineAboveBot`, so it sits over the bot
+                // on any device (the bot rests at the frame's bottom inset from the safe area, HomeScreen).
+                let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, d = b.size[1].pt
                 BotLineView(on: lineOn && !stageOpen && !pop.isOpen)
                     .animation(Anim.spring(Tokens.Motion.quick), value: lineOn && !stageOpen && !pop.isOpen)
                     .padding(.leading, Tokens.Space.gutter)
-                    .padding(.trailing, f.width - o.x - s.size[0].pt)
-                    .padding(.bottom, -o.y - s.size[1].pt)
+                    .padding(.trailing, Tokens.Space.gutter)
+                    .padding(.bottom, (f.height - b.offset.height - d) + d + BotLineView.lineAboveBot)
             }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
@@ -373,6 +374,9 @@ struct BotLineView: View {
         }
     }
 
+    /// TEMP (not in the tokens): the gap between the floating line and the resting bot's top, core.css:389
+    /// (bottom: 24px + safe-b + bot-size + 10px). The measured Surfaces.botSay origin gave 10.4.
+    static let lineAboveBot: CGFloat = 10
     /// Prototype `.o-say.is-float`: translateY(6px) while off.
     static let drop: CGFloat = 6
     /// Prototype pointerdown rule: a touch hushes the line once it has shown this long (s).
