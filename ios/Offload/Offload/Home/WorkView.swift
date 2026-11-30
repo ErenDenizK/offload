@@ -16,9 +16,8 @@ struct WorkView: View {
     /// column it becomes (WorkBand.columnID): each day is one plate that morphs between the two.
     @State private var bandAt: [String: CGRect] = [:]
     @State private var columnAt: [String: CGRect] = [:]
-    /// The title, hour and leaf move by matched geometry on the toggle's own `stack` transaction; the backing, the
-    /// days and the share are explicit morphs on the same spring (WorkFrame).
-    @Namespace private var morph
+    /// The title, hour and leaf are drawn once and moved (movingParts); the backing, the days and the share are
+    /// explicit morphs on the same spring (WorkFrame).
 
     var body: some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
@@ -87,6 +86,36 @@ struct WorkView: View {
     }
 
     fileprivate var originBox: OriginBox { origin }
+
+    /// D59 #12: the title, the hour and the leaf are one element each, drawn once and moved on the toggle's spring
+    /// from their closed place to their open one (q), the title's colour going with it. Swapping two copies by
+    /// matched geometry cross-faded them, so mid-way the texts dimmed and the leaf showed as a dark square.
+    @ViewBuilder fileprivate func movingParts(_ q: Double) -> some View {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        let place = { (k: String) -> CGRect? in
+            guard let c = bandAt[k], let o = columnAt[k] else { return nil }
+            return Morph.lerp(c, o, q)
+        }
+        if let r = place("title") {
+            Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
+                .foregroundStyle(Morph.lerp(S.workTitle.text!.resolve(a), S.workOpenTitle.text!.resolve(a), q).color)
+                .lineLimit(1).fixedSize()
+                .frame(width: r.width, height: r.height, alignment: .topLeading)
+                .offset(x: r.minX, y: r.minY).allowsHitTesting(false)
+        }
+        if let r = place("due") {
+            Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
+                .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                .lineLimit(1).fixedSize()
+                .frame(width: r.width, height: r.height, alignment: .topLeading)
+                .offset(x: r.minX, y: r.minY).allowsHitTesting(false)
+        }
+        if let l = work.leaf, let r = place("leaf") {
+            LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true)
+                .frame(width: r.width, height: r.height, alignment: .topLeading)
+                .offset(x: r.minX, y: r.minY).allowsHitTesting(false)
+        }
+    }
     /// The work's width (the home's row width) and its closed backing's: inset `closedInset` on each side.
     fileprivate var workWidth: CGFloat { width ?? Tokens.Surfaces.workBack.size[0].pt + 2 * WorkFrame.closedInset }
     fileprivate var closedWidth: CGFloat { workWidth - 2 * WorkFrame.closedInset }
@@ -99,13 +128,13 @@ struct WorkView: View {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
                         .foregroundStyle(S.workTitle.text!.resolve(a).color)
-                        .matched("title", morph, matched)
+                        .workPart("title", drawn: matched, measure: measure)
                     WorkBand(work: work, measure: measure, drawn: false).frame(height: S.workDays.size[1].pt)
                 }
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
-                    .matched("due", morph, matched)
-                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matched("leaf", morph, matched) }
+                    .workPart("due", drawn: matched, measure: measure)
+                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).workPart("leaf", drawn: matched, measure: measure) }
             }
             .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
             .frame(width: closedWidth, height: back.size[1].pt, alignment: .topLeading)
@@ -122,12 +151,12 @@ struct WorkView: View {
             HStack(alignment: .top, spacing: Tokens.Gap.Work.titleToLeaf) {
                 Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
                     .foregroundStyle(S.workOpenTitle.text!.resolve(a).color)
-                    .matched("title", morph, matched)
+                    .workPart("title", drawn: matched, measure: measure)
                 Spacer(minLength: 0)
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
-                    .matched("due", morph, matched)
-                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matched("leaf", morph, matched) }
+                    .workPart("due", drawn: matched, measure: measure)
+                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).workPart("leaf", drawn: matched, measure: measure) }
             }
             GeometryReader { geo in
                 let gaps = S.workOpenDays.gap * CGFloat(max(0, work.columns.count - 1))
@@ -205,6 +234,7 @@ private struct WorkFrame: View, @preconcurrency Animatable {
                 .frame(width: view.open ? w : closedW, alignment: .topLeading)
                 .contentShape(Rectangle()).pressTap(view.onBack)
                 .offset(x: view.open ? 0 : (w - closedW) / 2)
+            view.movingParts(q)
             RowView(row: view.work.share, plated: false)
                 .background(MorphSkin(from: shareFrom, to: S.shareAttached, area: a, progress: q))
                 .popSource(view.work.share.id)
@@ -217,9 +247,10 @@ private struct WorkFrame: View, @preconcurrency Animatable {
 }
 
 private extension View {
-    /// matchedGeometryEffect where `on` (the hidden measuring copy of a form must not claim the parts' ids).
-    @ViewBuilder func matched(_ id: String, _ ns: Namespace.ID, _ on: Bool) -> some View {
-        if on { matchedGeometryEffect(id: id, in: ns) } else { self }
+    /// The title, hour and leaf in a form: in the hidden measuring copies they report their place (WorkFrame draws
+    /// each once, moving between its closed and open places); in the drawn forms they only keep their room.
+    @ViewBuilder func workPart(_ key: String, drawn: Bool, measure: Bool) -> some View {
+        if measure { workPiece(key) } else if drawn { opacity(0) } else { self }
     }
 }
 

@@ -153,7 +153,7 @@ struct PopLayer: View {
                             .offset(x: r.minX, y: r.minY)
                             .opacity(Morph.fadeOut(p))
                     }
-                    PopHead(content: c, plated: false)
+                    PopHead(content: c, plated: false, bodyOpacity: R.ramp(p, R.cardContentIn))
                         .frame(width: card.width, height: card.height)
                         .offset(x: r.minX, y: r.minY)
                         .opacity(headOpacity(c, p))
@@ -326,6 +326,9 @@ struct PopHead: View {
     let content: PopContent
     /// False when the pop's morph plate draws the ground (the head is then only its content).
     var plated = true
+    /// The band block under the head (days and the "… saati bitti · bugün · teslim" line): it has no place in the
+    /// source row, so it fades on the pop's card-content ramp instead of being cut by the shrinking plate (D59 #13).
+    var bodyOpacity = 1.0
     /// The band block's height: segments, the line under them, the band's bottom padding.
     static var bandHeight: CGFloat {
         Tokens.Surfaces.workDays.size[1].pt + Tokens.Gap.Work.titleToDays + Tokens.Text.rowMeta.lineHeight! + Tokens.Surfaces.popBand.padding[2]
@@ -348,6 +351,7 @@ struct PopHead: View {
                     .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                 }
                 .padding(EdgeInsets(top: 0, leading: S.popBand.padding[3], bottom: S.popBand.padding[2], trailing: S.popBand.padding[1]))
+                .opacity(bodyOpacity)
             }
             .background(Plate(surface: S.popCard, area: a).opacity(plated ? 1 : 0))
         } else {
