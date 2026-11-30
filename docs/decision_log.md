@@ -898,3 +898,11 @@ From T73.
 From D79. A new screen or flow is first drawn in skeleton form: plain structure, blocks and lines, no theme, no clay, cheap and in several directions, until it feels right to the eye. Only then does the look go on top. Eren: "this app taught me that"; it is how the home was found. The themed settings concept was rejected for skipping this step. Applies to settings, onboarding and any new surface.
 
 Also from D79: settings are not added anywhere on the home (no button, no pebble). Candidates for the entry are compared in skeleton form (the long press on the bot stays as one). The app icon is the bot, large, readable from far, with alternates per world selectable in settings.
+
+## §60 (2026-11-30): settings structure and the icon direction
+
+From D81.
+
+- **Settings, structure approved in skeleton form:** entered from the stage's resting bar after dictation closes (settings on the left, keyboard and mic on the right); the stage itself becomes settings (full height); a short top list of rows, each opening a full sub-page. The long press on the bot stays as a quiet shortcut. Nothing is added to the home. Next: the look on top of this structure, in the app's own language.
+- **App icon:** the bot, large, rising from the bottom edge, on a plain ground, with a look of its own (glance, slightly taller eyes, a small in-plane tilt); alternates per world. To be refined, not re-explored.
+- **§58 extends to entrances and exits:** nothing appears or leaves by lying down or folding toward the viewer.
