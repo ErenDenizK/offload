@@ -5,6 +5,7 @@ import OffloadCore
 /// outside closes it. One card: the kicker, the count as a title, then each deadline day (leaf, day name, days left)
 /// with its rows (mark, title, the deadline's time).
 struct OverviewView: View {
+    @Environment(\.world) private var world
     let items: [StripItem]
     let today: Day
     /// Closes the sheet (a tap outside the card, or the escape gesture).
@@ -22,10 +23,10 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: c.gap) {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Header.dateToSentence) {
                     Text(verbatim: Words.capitalized(String(localized: "strip.label").lowercased(with: Locale.current))).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                        .foregroundStyle(S.overviewLeft.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.overviewLeft.text!, area: world.palette.fg).color)
                     Text(verbatim: Words.capitalized(String(localized: "overview.title \(Words.spelled(items.count))")))
                         .modifier(TextRoleModifier(role: Self.title))
-                        .foregroundStyle(S.overviewDayname.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.overviewDayname.text!, area: world.palette.fg).color)
                 }
                 ForEach(days, id: \.key) { day, its in
                     VStack(alignment: .leading, spacing: Tokens.Sheet.dayheadToRow) {
@@ -33,11 +34,11 @@ struct OverviewView: View {
                             LeafView(area: its[0].area, weekday: its[0].weekday, day: its[0].dayNumber)
                             Text(verbatim: day == today ? String(localized: "day.today") : Words.weekdayLong(day))
                                 .modifier(TextRoleModifier(role: Tokens.Text.overviewDayName))
-                                .foregroundStyle(S.overviewDayname.text!.resolve(Tokens.Palette.fg).color)
+                                .foregroundStyle(world.resolve(S.overviewDayname.text!, area: world.palette.fg).color)
                             Spacer(minLength: 0)
                             Text(verbatim: day == today ? String(localized: "day.today").lowercased(with: Locale.current) : its[0].due)
                                 .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                                .foregroundStyle(S.overviewLeft.text!.resolve(Tokens.Palette.fg).color)
+                                .foregroundStyle(world.resolve(S.overviewLeft.text!, area: world.palette.fg).color)
                         }
                         ForEach(its) { it in row(it) }
                     }
@@ -70,14 +71,14 @@ struct OverviewView: View {
                                        tracking: Tokens.Text.headerSentence.tracking)
 
     private func row(_ it: StripItem) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)
+        let S = Tokens.Surfaces.self, a = world.marks[it.area]
         return HStack(spacing: 0) {
             MarkView(area: it.area, state: .open).frame(width: S.rowMark.size[0].pt)
             Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.overviewRowTitle)).lineLimit(1)
-                .foregroundStyle(S.overviewRowTitle.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.overviewRowTitle.text!, area: a).color)
             Spacer(minLength: 0)
             Text(verbatim: it.hour).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                .foregroundStyle(S.overviewRowHour.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.overviewRowHour.text!, area: a).color)
                 .padding(.trailing, S.overviewRowHour.padding[1])
         }
         .frame(minHeight: Tokens.Surfaces.piece.size[1].pt)

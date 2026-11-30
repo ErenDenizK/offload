@@ -3,6 +3,7 @@ import SwiftUI
 /// A work with today's share, closed (design_spec §5.7): the backing (title, day band, leaf) behind, today's share
 /// in front as a row, overlapping the backing.
 struct WorkView: View {
+    @Environment(\.world) private var world
     let work: PinnedWork
     var shareSkin: Double = 1
     var open = false
@@ -20,7 +21,7 @@ struct WorkView: View {
     /// explicit morphs on the same spring (WorkFrame).
 
     var body: some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        let S = Tokens.Surfaces.self, a = world.marks[work.area]
         let w = workWidth
         WorkFrame(view: self, progress: open ? 1 : 0, openHeight: openHeight ?? S.workBack.size[1].pt, width: w,
                   bandAt: bandAt, columnAt: columnAt)
@@ -56,7 +57,7 @@ struct WorkView: View {
     }
 
     fileprivate func days(_ bandAt: [String: CGRect], _ columnAt: [String: CGRect]) -> [Day] {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        let S = Tokens.Surfaces.self, a = world.marks[work.area]
         func seg(_ k: PinnedWork.Kind) -> Surface { k == .done ? S.workDayDone : k == .today ? S.workDayToday : S.workDayLater }
         func col(_ k: PinnedWork.Kind) -> Surface { k == .done ? S.workOpenDayDone : k == .today ? S.workOpenDayToday : S.workOpenDayLater }
         var out: [Day] = [], covered: Set<String> = []
@@ -81,7 +82,7 @@ struct WorkView: View {
     }
 
     fileprivate func parts(_ open: Bool) -> some View {
-        let a = Tokens.areaColor(work.area)
+        let a = world.marks[work.area]
         return Group { if open { openBack(a, matched: true) } else { closedBack(a, Tokens.Surfaces.workBack, matched: true) } }
     }
 
@@ -91,21 +92,21 @@ struct WorkView: View {
     /// from their closed place to their open one (q), the title's colour going with it. Swapping two copies by
     /// matched geometry cross-faded them, so mid-way the texts dimmed and the leaf showed as a dark square.
     @ViewBuilder fileprivate func movingParts(_ q: Double) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        let S = Tokens.Surfaces.self, a = world.marks[work.area]
         let place = { (k: String) -> CGRect? in
             guard let c = bandAt[k], let o = columnAt[k] else { return nil }
             return Morph.lerp(c, o, q)
         }
         if let r = place("title") {
             Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
-                .foregroundStyle(Morph.lerp(S.workTitle.text!.resolve(a), S.workOpenTitle.text!.resolve(a), q).color)
+                .foregroundStyle(Morph.lerp(world.resolve(S.workTitle.text!, area: a), world.resolve(S.workOpenTitle.text!, area: a), q).color)
                 .lineLimit(1).fixedSize()
                 .frame(width: r.width, height: r.height, alignment: .topLeading)
                 .offset(x: r.minX, y: r.minY).allowsHitTesting(false)
         }
         if let r = place("due") {
             Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
-                .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.leafHour.text!, area: a).color)
                 .lineLimit(1).fixedSize()
                 .frame(width: r.width, height: r.height, alignment: .topLeading)
                 .offset(x: r.minX, y: r.minY).allowsHitTesting(false)
@@ -127,12 +128,12 @@ struct WorkView: View {
         return HStack(alignment: .top, spacing: Tokens.Gap.Work.titleToLeaf) {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
-                        .foregroundStyle(S.workTitle.text!.resolve(a).color)
+                        .foregroundStyle(world.resolve(S.workTitle.text!, area: a).color)
                         .workPart("title", drawn: matched, measure: measure)
                     WorkBand(work: work, measure: measure, drawn: false).frame(height: S.workDays.size[1].pt)
                 }
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
-                    .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.leafHour.text!, area: a).color)
                     .workPart("due", drawn: matched, measure: measure)
                 if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).workPart("leaf", drawn: matched, measure: measure) }
             }
@@ -150,11 +151,11 @@ struct WorkView: View {
         return VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
             HStack(alignment: .top, spacing: Tokens.Gap.Work.titleToLeaf) {
                 Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
-                    .foregroundStyle(S.workOpenTitle.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.workOpenTitle.text!, area: a).color)
                     .workPart("title", drawn: matched, measure: measure)
                 Spacer(minLength: 0)
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
-                    .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.leafHour.text!, area: a).color)
                     .workPart("due", drawn: matched, measure: measure)
                 if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).workPart("leaf", drawn: matched, measure: measure) }
             }
@@ -176,7 +177,7 @@ struct WorkView: View {
                                                       lineHeight: Tokens.Text.workLabels.lineHeight, tracking: Tokens.Text.workLabels.tracking)
                             (Text(verbatim: c.label + " ") + Text(verbatim: Words.number(c.amount)).font(Font(num.uiFont)))
                             .modifier(TextRoleModifier(role: Tokens.Text.workLabels))
-                            .foregroundStyle((c.kind == .today ? S.workOpenLabelToday : S.workOpenLabel).text!.resolve(a).color)
+                            .foregroundStyle(world.resolve((c.kind == .today ? S.workOpenLabelToday : S.workOpenLabel).text!, area: a).color)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .frame(width: w)
                         }
@@ -196,6 +197,7 @@ struct WorkView: View {
 /// corners (18 18 0 0 → 20 20 8 8) and colour morph by q; the share rides its bottom edge (overlap 14 → gap 3) and its
 /// top corners go 18 → 8 on the same q (row → shareAttached); the rows below follow the live height.
 private struct WorkFrame: View, @preconcurrency Animatable {
+    @Environment(\.world) private var world
     let view: WorkView
     var progress: Double
     let openHeight: CGFloat
@@ -208,12 +210,12 @@ private struct WorkFrame: View, @preconcurrency Animatable {
     static var closedInset: CGFloat { (Tokens.Layout.frame.width - 2 * Tokens.Space.gutter - Tokens.Surfaces.workBack.size[0].pt) / 2 }
 
     var body: some View {
-        let S = Tokens.Surfaces.self, G = Tokens.Gap.Work.self, q = progress, w = width, a = Tokens.areaColor(view.work.area)
+        let S = Tokens.Surfaces.self, G = Tokens.Gap.Work.self, q = progress, w = width, a = world.marks[view.work.area]
         let closedW = view.closedWidth, closedH = S.workBack.size[1].pt
         let back = Morph.lerp(CGRect(x: (w - closedW) / 2, y: 0, width: closedW, height: closedH),
                               CGRect(x: 0, y: 0, width: w, height: openHeight), q)
         let shareTop = Morph.lerp(closedH + G.backToShare, openHeight + G.openBackToShare, q)
-        let backSurface = Surface.morph(S.workBack, a, S.workOpenBack, a, q)
+        let backSurface = Surface.morph(S.workBack, a, S.workOpenBack, a, q, in: world)
         let shareFrom = RowView.plate(view.work.share.form)
         let shareCorners = Morph.lerp(shareFrom.corners ?? .square, S.shareAttached.corners ?? .square, q)
         let o = view.originBox.p, id = view.work.id
@@ -256,6 +258,7 @@ private extension View {
 
 /// The work's days as one band: a segment per day, widths by amount, done / today / later (design_spec §5.7).
 struct WorkBand: View {
+    @Environment(\.world) private var world
     let work: PinnedWork
     /// Reports each segment's place by the column it becomes (WorkView measures the closed form with it).
     var measure = false
@@ -271,7 +274,7 @@ struct WorkBand: View {
     }
 
     var body: some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        let S = Tokens.Surfaces.self, a = world.marks[work.area]
         GeometryReader { geo in
             let total = work.segments.reduce(0) { $0 + $1.amount }
             let gaps = Tokens.Gap.Work.dayToDay * CGFloat(max(0, work.segments.count - 1))

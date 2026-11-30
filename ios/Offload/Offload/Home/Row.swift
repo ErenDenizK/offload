@@ -22,6 +22,7 @@ struct RowModel: Identifiable, Sendable {
 /// A thing on the home (design_spec §5.4): the plate of its form, the mark column, title, detail, and the leaf.
 /// Every layer, colour and gap comes from `Tokens.Surfaces.row*` / `done*` / `dropped*`.
 struct RowView: View {
+    @Environment(\.world) private var world
     let row: RowModel
     /// False inside a pop card that draws the plate itself (a share with its band).
     var plated = true
@@ -50,24 +51,24 @@ struct RowView: View {
     }
 
     var body: some View {
-        let p = parts, a = Tokens.areaColor(row.area), T = Tokens.Text.self, S = Tokens.Surfaces.self
+        let p = parts, a = world.marks[row.area], T = Tokens.Text.self, S = Tokens.Surfaces.self
         let well = row.form == .done || row.form == .dropped
         HStack(spacing: 0) {
             MarkView(area: row.area, state: row.mark ?? p.mark).popPart("mark")
                 .frame(width: S.rowMark.size[0].pt)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: Tokens.Gap.Row.titleToMeta) {
-                Self.title(row, p.title, a).popPart("title")
+                Self.title(row, p.title, a, world).popPart("title")
                 if !well { detail(p, a) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let note = row.note, well {
                 Text(verbatim: note).modifier(TextRoleModifier(role: T.rowMeta))
-                    .foregroundStyle(p.meta.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(p.meta.text!, area: a).color)
             }
             if !well, let hour = row.hour {
                 Text(verbatim: hour).modifier(TextRoleModifier(role: T.dueHour))
-                    .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.leafHour.text!, area: a).color)
                     .popPart("hour")
                     .padding(.trailing, row.leaf == nil ? 0 : Tokens.Gap.Row.hourToLeaf)
             }
@@ -93,38 +94,38 @@ struct RowView: View {
     }
 
     /// One of the parts a pop carries as one element from its source (popPart): drawn in the row's own style.
-    @ViewBuilder static func sharedPart(_ key: String, _ row: RowModel, leafForm: Double? = nil) -> some View {
-        let p = parts(row.form), a = Tokens.areaColor(row.area)
+    @ViewBuilder static func sharedPart(_ key: String, _ row: RowModel, leafForm: Double? = nil, in world: World) -> some View {
+        let p = parts(row.form), a = world.marks[row.area]
         switch key {
         case "mark": MarkView(area: row.area, state: row.mark ?? p.mark)
-        case "title": title(row, p.title, a)
+        case "title": title(row, p.title, a, world)
         case "hour": if let h = row.hour {
             Text(verbatim: h).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
-                .foregroundStyle(Tokens.Surfaces.leafHour.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(Tokens.Surfaces.leafHour.text!, area: a).color)
         }
         case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day, form: leafForm) }
         case "area":
             Text(verbatim: Tokens.areaName[row.area] ?? "").font(Tokens.Text.rowArea.font)
-                .foregroundStyle(p.area.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(p.area.text!, area: a).color)
                 .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
         default: EmptyView()
         }
     }
 
-    private static func title(_ row: RowModel, _ s: Surface, _ a: RGBA) -> some View {
+    private static func title(_ row: RowModel, _ s: Surface, _ a: RGBA, _ world: World) -> some View {
         Text(verbatim: row.title)
             .modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
-            .foregroundStyle(s.text!.resolve(a).color)
-            .strikethrough(s.strike != nil, color: s.strike?.paint.resolve(a).color)
+            .foregroundStyle(world.resolve(s.text!, area: a).color)
+            .strikethrough(s.strike != nil, color: s.strike.map { world.resolve($0.paint, area: a).color })
             .lineLimit(1)
     }
 
     private func detail(_ p: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook), _ a: RGBA) -> some View {
         let areaWord = Text(verbatim: Tokens.areaName[row.area] ?? "")
             .font(Tokens.Text.rowArea.font)
-            .foregroundStyle(p.area.text!.resolve(a).color)
+            .foregroundStyle(world.resolve(p.area.text!, area: a).color)
         let rest = row.facts.isEmpty ? Text(verbatim: "") : Text(verbatim: " · " + row.facts)
-            .foregroundStyle(p.meta.text!.resolve(a).color)
+            .foregroundStyle(world.resolve(p.meta.text!, area: a).color)
         // The area word is its own element (a pop carries it from a strip card's "Okul", D59 #14); the facts after
         // it truncate, the area word does not.
         return HStack(alignment: .firstTextBaseline, spacing: 0) {

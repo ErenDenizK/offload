@@ -4,6 +4,7 @@ import OffloadCore
 /// The home column (design_spec §5): header, day line, deadline strip with its day bar, then today (the pinned work,
 /// rows). Laid out from `HomeData`; scrolls natively. Groups, the waiting stack and later days join in step 7.
 struct HomeScreen: View {
+    @Environment(\.world) private var world
     let data: HomeData
     /// The height the header's top room is a share of.
     let height: CGFloat
@@ -157,7 +158,7 @@ struct HomeScreen: View {
         return VStack(alignment: .leading, spacing: G.rowToRow) {
             Text(String(localized: "section.today").uppercased(with: Locale.current))
                 .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-                .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
+                .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
                 .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
                 .padding(.bottom, G.labelToFirst - G.rowToRow)
             if let w = data.pinned {
@@ -167,7 +168,7 @@ struct HomeScreen: View {
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)   // rows that follow a morph above them (work, groups)
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
-                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
+                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, world.marks[r.area])
                     .id(HomeScreen.thingID(r.id))
             }
             ForEach(data.groups) { g in
@@ -176,7 +177,7 @@ struct HomeScreen: View {
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)
-                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
+                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, world.marks[r.area])
                     .id(HomeScreen.thingID(r.id))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
@@ -191,7 +192,7 @@ struct HomeScreen: View {
                 }
             }
             if let c = data.closedYesterday {
-                Self.pastLine(c)
+                Self.pastLine(c, in: world)
                     .contentShape(Rectangle())
                     .popSource("past")   // the past grows out of this line
                     .pressTap(onPast)
@@ -203,10 +204,10 @@ struct HomeScreen: View {
     static let endRoom = Tokens.Stage.endRoom
 
     /// The line that opens the past (also the source copy the past's plate carries as it leaves).
-    static func pastLine(_ c: String) -> some View {
+    static func pastLine(_ c: String, in world: World) -> some View {
         let S = Tokens.Surfaces.pastLine
         return Text(verbatim: c).modifier(TextRoleModifier(role: Tokens.Text.pastLine))
-            .foregroundStyle(S.text!.resolve(Tokens.Palette.fg).color)
+            .foregroundStyle(world.resolve(S.text!, area: world.palette.fg).color)
             .padding(.horizontal, S.padding[1])
             .frame(height: S.size[1].pt)
     }
@@ -217,7 +218,7 @@ struct HomeScreen: View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
         return Text(verbatim: s.uppercased(with: Locale.current))
             .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-            .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
+            .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
             .padding(EdgeInsets(top: Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
             .padding(.bottom, G.labelToFirst - G.rowToRow)
     }

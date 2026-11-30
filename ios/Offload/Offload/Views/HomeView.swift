@@ -504,6 +504,7 @@ struct HomeView: View {
 /// the next touch or scroll of the home (after `hushAfter`), when a pop or the stage opens; it leaves as it came (quick:
 /// fade and 6 pt down), and nothing replaces it but the bot.
 struct BotLineView: View {
+    @Environment(\.world) private var world
     @Environment(AppModel.self) private var model
     var on = true
 
@@ -513,12 +514,12 @@ struct BotLineView: View {
             HStack(alignment: .firstTextBaseline, spacing: s.padding[1]) {
                 Text(Words.bot(line))
                     .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
-                    .foregroundStyle(s.text!.resolve(Tokens.Palette.fg).color)
+                    .foregroundStyle(world.resolve(s.text!, area: world.palette.fg).color)
                     .fixedSize(horizontal: false, vertical: true)
                 if model.session.canUndo {
                     Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
-                        .foregroundStyle(Tokens.Palette.accent.color)
+                        .foregroundStyle(world.palette.accent.color)
                 }
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))

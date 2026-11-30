@@ -11,6 +11,7 @@ struct GroupModel: Identifiable, Sendable {
 }
 
 struct GroupView: View {
+    @Environment(\.world) private var world
     let group: GroupModel
     var open = false
     /// The pile of marks before the name (the past's day stacks have none).
@@ -62,10 +63,10 @@ struct GroupView: View {
         HStack(spacing: G.signToHead) {
             if showsSign { sign(piles: piles, order: order) }
             Text(verbatim: group.name).modifier(TextRoleModifier(role: T.groupName))
-                .foregroundStyle(S.groupName.text!.resolve(Tokens.Palette.fg).color)
+                .foregroundStyle(world.resolve(S.groupName.text!, area: world.palette.fg).color)
             Spacer(minLength: 0)
             Text(verbatim: "\(group.count)").modifier(TextRoleModifier(role: T.groupCount))
-                .foregroundStyle(S.groupCount.text!.resolve(Tokens.Palette.fg).color)
+                .foregroundStyle(world.resolve(S.groupCount.text!, area: world.palette.fg).color)
         }
         .padding(EdgeInsets(top: S.groupTitle.padding[0], leading: G.titleToSign, bottom: S.groupTitle.padding[2], trailing: G.countToEnd))
         .frame(height: S.groupTitle.size[1].pt)
@@ -102,6 +103,7 @@ struct GroupView: View {
 /// An open group's pieces by the measured rule (design_spec §5.6): ≤ 3 things full rows, 4–8 half rows, ≥ 9 squares
 /// for names that fit a square (fitting pieces first), the rest full rows.
 struct GroupPieces: View {
+    @Environment(\.world) private var world
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
     var open = true
     var onPiece: (String) -> Void = { _ in }
@@ -212,7 +214,7 @@ struct GroupPieces: View {
 
     /// A piece's own content (its mark and name in its form), without its plate: drawn here and, as the pop's source
     /// content, fading out of the pop's plate.
-    @ViewBuilder static func content(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
+    @ViewBuilder static func content(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool, in world: World) -> some View {
         let S = Tokens.Surfaces.self
         Group {
             if square {
@@ -232,12 +234,12 @@ struct GroupPieces: View {
                 .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)
             }
         }
-        .foregroundStyle(S.piece.text!.resolve(Tokens.areaColor(it.area)).color)
+        .foregroundStyle(world.resolve(S.piece.text!, area: world.marks[it.area]).color)
     }
 
     private func piece(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)
-        let content = Self.content(it, square: square)
+        let S = Tokens.Surfaces.self, a = world.marks[it.area]
+        let content = Self.content(it, square: square, in: world)
         return content
             .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
             .popSource(it.id)

@@ -61,6 +61,7 @@ struct HighlightRenderer: TextRenderer, Animatable {
 }
 
 struct StageLook: View {
+    @Environment(\.world) private var world
     let model: StageModel
     let size: CGSize
     var choose: (Action?) -> Void = { _ in }
@@ -144,7 +145,7 @@ struct StageLook: View {
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("stageBlock")).minY }) { currentTop = $0 }
                 if let line = model.botLine {
                     Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
-                        .foregroundStyle(St.botLine.color.color)
+                        .foregroundStyle(world.repaint(St.botLine.color).color)
                         .fixedSize(horizontal: false, vertical: true)
                         .transition(.opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)))
                 }
@@ -158,14 +159,14 @@ struct StageLook: View {
                 if !model.ask.isEmpty {
                     MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)
                     Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: Tokens.Text.menuOr))
-                        .foregroundStyle(Tokens.Surfaces.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(Tokens.Surfaces.menuOr.text!, area: world.palette.fg).color)
                         .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
                 }
                 if let note = model.note {
                     // Under the listen hint when it shows (the hint takes the first line's place).
                     if model.phase == .listen { Color.clear.frame(height: Tokens.Stage.Hint.role.lineHeight ?? Tokens.Stage.Hint.role.size) }
                     Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                        .foregroundStyle(St.Hint.color.color)
+                        .foregroundStyle(world.repaint(St.Hint.color).color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -191,7 +192,7 @@ struct StageLook: View {
             if model.phase == .listen {
                 let H = St.Hint.self
                 Text(verbatim: H.text).modifier(TextRoleModifier(role: H.role))
-                    .foregroundStyle(H.color.color)
+                    .foregroundStyle(world.repaint(H.color).color)
                     .opacity(hintIn ? (breathe ? H.minOpacity : H.maxOpacity) : 0)
                     .offset(x: x, y: size.height * StageLayout.lyricTop)
                     .onAppear {
@@ -275,7 +276,7 @@ struct StageLook: View {
 
     private func saidText(_ t: String) -> some View {
         Text(verbatim: t).modifier(TextRoleModifier(role: Tokens.Stage.lyricPrevious.role))
-            .foregroundStyle(Tokens.Palette.fg2.color)
+            .foregroundStyle(world.palette.fg2.color)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -284,7 +285,7 @@ struct StageLook: View {
             saidText(e.said)
             ForEach(Array(e.answers.enumerated()), id: \.offset) { _, a in
                 Text(verbatim: a).modifier(TextRoleModifier(role: Tokens.Text.popSay))
-                    .foregroundStyle(Tokens.Palette.fg2.color)
+                    .foregroundStyle(world.palette.fg2.color)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -300,16 +301,16 @@ struct StageLook: View {
             VStack(alignment: .leading, spacing: St.lyricGap) {
                 if let line = model.botLine {
                     Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
-                        .foregroundStyle(St.botLine.color.color).fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(world.repaint(St.botLine.color).color).fixedSize(horizontal: false, vertical: true)
                 }
                 if !model.ask.isEmpty {
                     MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)
                     Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: Tokens.Text.menuOr))
-                        .foregroundStyle(Tokens.Surfaces.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(Tokens.Surfaces.menuOr.text!, area: world.palette.fg).color)
                         .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
                 }
                 if let note = model.note {
-                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(St.Hint.color.color)
+                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(world.repaint(St.Hint.color).color)
                 }
             }
             .padding(.top, max(0, d / 2 - lineH / 2))
@@ -325,7 +326,7 @@ struct StageLook: View {
     /// scrolls on its own, starts at its newest exchange, and dissolves at its top (64 pt) and bottom (12 pt) edges.
     /// Said: the lyric's earlier-line role in fg-2; the bot's answers: the pop's sentence role in fg-2.
     private var pastPanel: some View {
-        let St = Tokens.Stage.self, P = Tokens.Palette.self, U = Tokens.Space.u
+        let St = Tokens.Stage.self, P = world.palette, U = Tokens.Space.u
         let top = Self.pastTop, bottom = size.height * StageLayout.lyricTop - St.lyricGap
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -373,35 +374,36 @@ struct StageLook: View {
         var cursor = l.text.startIndex
         for r in l.caught.sorted(by: { $0.lowerBound < $1.lowerBound }) where r.lowerBound >= cursor {
             t = t + Text(verbatim: String(l.text[cursor..<r.lowerBound]))
-            t = t + Text(verbatim: String(l.text[r])).customAttribute(Caught()).foregroundStyle(caught.color.color)
+            t = t + Text(verbatim: String(l.text[r])).customAttribute(Caught()).foregroundStyle(world.repaint(caught.color).color)
             cursor = r.upperBound
         }
         t = t + Text(verbatim: String(l.text[cursor...]))
         let shadow = caught.shadow
         return t
             .modifier(TextRoleModifier(role: line.role))
-            .foregroundStyle(line.color.color)
+            .foregroundStyle(world.repaint(line.color).color)
             // The highlight ground as emitted: the prototype's apricot for every area (lead ruling).
-            .textRenderer(HighlightRenderer(ground: Tokens.Derive.highlightGround(Tokens.Palette.accent).color, size: line.role.size, grow: grow))
-            .shadow(color: l.caught.isEmpty ? .clear : (shadow?.color.color ?? .clear), radius: (shadow?.blur ?? 0) / 2,
+            .textRenderer(HighlightRenderer(ground: world.derive(.highlightGround, world.palette.accent).color, size: line.role.size, grow: grow))
+            .shadow(color: l.caught.isEmpty ? .clear : (shadow.map { world.repaint($0.color).color } ?? .clear), radius: (shadow?.blur ?? 0) / 2,
                     x: shadow?.x ?? 0, y: shadow?.y ?? 0)
             .opacity(l.opacity ?? Tokens.Stage.lyricOpacity(distance: distance))
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func heardRow(_ h: (area: Tokens.AreaKey, title: String, place: String)) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(h.area), R = Tokens.Marks.Ring.self
+        let S = Tokens.Surfaces.self, a = world.marks[h.area], R = Tokens.Marks.Ring.self
         return HStack(spacing: 0) {
-            // Before placing, the heard thing wears the outline ring, not a filled mark.
-            Circle().strokeBorder((R.color[h.area] ?? a).color, lineWidth: R.stroke)
+            // Before placing, the heard thing wears the outline ring, not a filled mark. The ring's slot colour is
+            // the area's mark in this world (Tokens.Marks.Ring.color, built from World.marks: WORLDS.md §3).
+            Circle().strokeBorder(a.color, lineWidth: R.stroke)
                 .frame(width: R.diameter, height: R.diameter)
                 .frame(width: R.column)
             Text(verbatim: h.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
-                .foregroundStyle(S.heardTitle.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.heardTitle.text!, area: a).color)
                 .padding(.leading, S.heardRow.gap)
             Spacer(minLength: 0)
             Text(verbatim: h.place).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                .foregroundStyle(S.heardWhere.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.heardWhere.text!, area: a).color)
         }
         .padding(.leading, R.rowPaddingLeft)
         .padding(.trailing, S.heardRow.padding[1])
@@ -424,7 +426,7 @@ struct StageLook: View {
         let S = Tokens.Surfaces.self
         return Image(systemName: symbol)
             .font(Tokens.Text.rowMeta.font)
-            .foregroundStyle((lit ? S.ctlKeyOn : S.ctl).text!.resolve(Tokens.Palette.fg).color)
+            .foregroundStyle(world.resolve((lit ? S.ctlKeyOn : S.ctl).text!, area: world.palette.fg).color)
             .frame(width: S.ctl.size[0].pt, height: S.ctl.size[1].pt)
             .background { ZStack { Plate(surface: S.ctl); Plate(surface: S.ctlKeyOn).opacity(lit ? 1 : 0) } }
             .animation(Anim.spring(Tokens.Motion.quick), value: lit)

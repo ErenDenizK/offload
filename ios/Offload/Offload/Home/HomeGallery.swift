@@ -36,6 +36,7 @@ struct HomeState: View {
 
 /// A stage state: the home behind (blurred 9.6, saturate .9, veiled .34), the stage look over it.
 struct StageState: View {
+    @Environment(\.world) private var world
     let id: String
     var body: some View {
         let S = Tokens.Surfaces.stageVeil
@@ -44,7 +45,7 @@ struct StageState: View {
                 HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(id)), height: Gallery.canvas.height,
                            fixedScroll: CGFloat(f.view.scroll ?? 0), botOpacity: 0)
                     .cssFilters(S.backdrop)
-                S.ground!.resolve(Tokens.Palette.fg).color
+                world.resolve(S.ground!, area: world.palette.fg).color
             }
             StageLook(model: StageFixture.model(id), size: Gallery.canvas)
         }

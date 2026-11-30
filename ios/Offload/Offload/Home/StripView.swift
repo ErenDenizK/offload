@@ -6,6 +6,7 @@ import OffloadCore
 /// round(pos + v × momentum) on the `stack` spring with the velocity kept. A day with a deadline slides the strip
 /// to it; a tap on a card opens it; a drag never opens.
 struct StripView: View {
+    @Environment(\.world) private var world
     let items: [StripItem]
     let barDays: [Day]
     let today: Day
@@ -57,10 +58,10 @@ struct StripView: View {
         return VStack(alignment: .leading, spacing: G.labelToBox) {
             HStack(spacing: S.stripLabel.gap) {
                 Text(String(localized: "strip.label")).modifier(TextRoleModifier(role: T.stripLabel))
-                    .foregroundStyle(S.stripLabel.text!.resolve(Tokens.Palette.fg).color)
+                    .foregroundStyle(world.resolve(S.stripLabel.text!, area: world.palette.fg).color)
                     .accessibilityIdentifier("strip.label")   // UI tests: opens the overview
                 Text(verbatim: "\(items.count)").modifier(TextRoleModifier(role: T.stripLabel))
-                    .foregroundStyle(S.stripLabelCount.text!.resolve(Tokens.Palette.fg).color)
+                    .foregroundStyle(world.resolve(S.stripLabelCount.text!, area: world.palette.fg).color)
             }
             .padding(.horizontal, S.stripLabel.padding[1])
             .frame(height: S.stripLabel.size[1].pt)
@@ -68,7 +69,7 @@ struct StripView: View {
             .pressTap { if !items.isEmpty { onAll() } }
             if items.isEmpty {
                 Text(String(localized: "strip.none")).modifier(TextRoleModifier(role: T.rowMeta))
-                    .foregroundStyle(S.stripNone.text!.resolve(Tokens.Palette.fg).color)
+                    .foregroundStyle(world.resolve(S.stripNone.text!, area: world.palette.fg).color)
                     .frame(height: S.stripNone.size[1].pt)
             } else {
                 box
@@ -119,7 +120,7 @@ struct StripView: View {
                                 .motionProbe("[data-k=\"dl:\(it.id)\"]")
                                 .popSource("dl:" + it.id)
                                 .accessibilityIdentifier("strip.card")   // UI tests: a deadline card
-                                .modifier(Landing(id: it.id, corners: Tokens.Surfaces.stripCard.corners ?? .square)).environment(\.placedArea, Tokens.areaColor(it.area))
+                                .modifier(Landing(id: it.id, corners: Tokens.Surfaces.stripCard.corners ?? .square)).environment(\.placedArea, world.marks[it.area])
                         }
                     }
                         .id("dl:" + it.id)
@@ -141,10 +142,10 @@ struct StripView: View {
         let S = Tokens.Surfaces.self
         return VStack(alignment: .leading, spacing: 0) {
             Text(String(localized: "strip.all")).modifier(TextRoleModifier(role: Tokens.Text.stripName))
-                .foregroundStyle(S.stripName.text!.resolve(Tokens.Palette.fg).color)
+                .foregroundStyle(world.resolve(S.stripName.text!, area: world.palette.fg).color)
             Spacer(minLength: 0)
             Text(String(localized: "strip.all.count \(Words.spelled(items.count))")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                .foregroundStyle(S.stripMoreArea.text!.resolve(Tokens.Palette.fg).color)
+                .foregroundStyle(world.resolve(S.stripMoreArea.text!, area: world.palette.fg).color)
         }
             .padding(EdgeInsets(top: S.stripMore.padding[0], leading: S.stripMore.padding[3], bottom: S.stripMore.padding[2], trailing: S.stripMore.padding[1]))
             .frame(width: card, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
@@ -181,8 +182,8 @@ struct StripView: View {
                         VStack(spacing: S.stripDay.gap) {
                             Text(verbatim: i == 0 ? String(localized: "strip.bar.today") : Words.weekdayShort(d))
                                 .modifier(TextRoleModifier(role: T.stripDay))
-                                .foregroundStyle((inWindow ? S.stripDayIn : S.stripDay).text!.resolve(Tokens.Palette.fg).color)
-                            Plate(surface: S.stripDot, area: Tokens.areaColor(due?.area ?? .okul))
+                                .foregroundStyle(world.resolve((inWindow ? S.stripDayIn : S.stripDay).text!, area: world.palette.fg).color)
+                            Plate(surface: S.stripDot, area: world.marks[due?.area ?? .okul])
                                 .frame(width: S.stripDot.size[0].pt, height: S.stripDot.size[1].pt)
                                 .opacity(due == nil ? 0 : 1)
                         }
@@ -303,26 +304,27 @@ struct StripView: View {
 
 /// One deadline card (design_spec §5.3); without its plate it is the content a pop carries out of the card.
 struct StripCard: View {
+    @Environment(\.world) private var world
     let item: StripItem
     let width: CGFloat
     var plated = true
 
     var body: some View {
-        let S = Tokens.Surfaces.self, T = Tokens.Text.self, it = item, a = Tokens.areaColor(it.area)
+        let S = Tokens.Surfaces.self, T = Tokens.Text.self, it = item, a = world.marks[it.area]
         VStack(alignment: .leading, spacing: S.stripCard.gap) {
             HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
                 LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true).popPart("leaf")
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
-                        .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
+                        .foregroundStyle(world.resolve(S.stripLeafHour.text!, area: a).color)
                         .popPart("hour")
                     Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
-                        .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
+                        .foregroundStyle(world.derive(.areaNameText, a).color)
                         .popPart("area")
                 }
             }
             Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
-                .foregroundStyle(S.stripName.text!.resolve(a).color)
+                .foregroundStyle(world.resolve(S.stripName.text!, area: a).color)
                 .lineLimit(2)
                 .popPart("title")
         }

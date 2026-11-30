@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The one place a view gets a state colour (design_spec §3): views ask `style(for: state, area:)` and never hold a
-/// colour of their own. Every value comes from `Tokens.Palette` and the OKLab recipes in `Tokens.Derive`.
+/// colour of their own. Every value comes from the current world (`World.palette`, `World.derive`: the OKLab recipes
+/// of `Tokens.Derive` read with that world; docs/handoff/WORLDS.md §4.2).
 enum LookState: String, CaseIterable, Sendable {
     case open, done, undated, dropped, share, passed, soon, quiet, placed
 }
@@ -20,32 +21,32 @@ struct ThingStyle: Sendable {
     let leafBand: RGBA
 }
 
-func style(for state: LookState, area: Tokens.AreaKey) -> ThingStyle {
-    let a = Tokens.areaColor(area)
-    let P = Tokens.Palette.self, D = Tokens.Derive.self
+func style(for state: LookState, area: Tokens.AreaKey, in w: World) -> ThingStyle {
+    let P = w.palette
+    func D(_ r: Tokens.Role) -> RGBA { w.derive(r, area: area) }
     switch state {
     case .open, .share, .passed, .soon, .placed:
-        return ThingStyle(ground: D.plateGround(a), tint: D.plateTint(a), markFill: D.markOpenFill(a), markCheck: nil,
-                          title: P.fg, detail: P.fg2, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+        return ThingStyle(ground: D(.plateGround), tint: D(.plateTint), markFill: D(.markOpenFill), markCheck: nil,
+                          title: P.fg, detail: P.fg2, areaWord: D(.areaNameText), leafBand: D(.leafBand))
     case .undated, .quiet:
-        return ThingStyle(ground: nil, tint: nil, markFill: D.markUndatedFill(a), markCheck: nil,
-                          title: P.fg2, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+        return ThingStyle(ground: nil, tint: nil, markFill: D(.markUndatedFill), markCheck: nil,
+                          title: P.fg2, detail: P.fg3, areaWord: D(.areaNameText), leafBand: D(.leafBand))
     case .done:
         // The quiet well's own colour is not in Tokens yet (asked of the lead); ground stays nil until then.
-        return ThingStyle(ground: nil, tint: nil, markFill: D.markDoneFill(a), markCheck: D.markDoneCheck(a),
-                          title: P.fg3, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+        return ThingStyle(ground: nil, tint: nil, markFill: D(.markDoneFill), markCheck: D(.markDoneCheck),
+                          title: P.fg3, detail: P.fg3, areaWord: D(.areaNameText), leafBand: D(.leafBand))
     case .dropped:
-        return ThingStyle(ground: nil, tint: nil, markFill: D.markDoneFill(a), markCheck: nil,
-                          title: P.fg4, detail: P.fg3, areaWord: D.areaNameText(a), leafBand: D.leafBand(a))
+        return ThingStyle(ground: nil, tint: nil, markFill: D(.markDoneFill), markCheck: nil,
+                          title: P.fg4, detail: P.fg3, areaWord: D(.areaNameText), leafBand: D(.leafBand))
     }
 }
 
 /// Other derived grounds that are not a row's state.
 enum Grounds {
-    static func stripCard(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.stripCardGround(Tokens.areaColor(area)) }
-    static func piece(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.pieceGround(Tokens.areaColor(area)) }
-    static func workDayDone(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.workDayDone(Tokens.areaColor(area)) }
-    static func highlight(_ area: Tokens.AreaKey) -> RGBA { Tokens.Derive.highlightGround(Tokens.areaColor(area)) }
+    static func stripCard(_ area: Tokens.AreaKey, in w: World) -> RGBA { w.derive(.stripCardGround, area: area) }
+    static func piece(_ area: Tokens.AreaKey, in w: World) -> RGBA { w.derive(.pieceGround, area: area) }
+    static func workDayDone(_ area: Tokens.AreaKey, in w: World) -> RGBA { w.derive(.workDayDone, area: area) }
+    static func highlight(_ area: Tokens.AreaKey, in w: World) -> RGBA { w.derive(.highlightGround, area: area) }
 }
 
 extension Tokens.TextRole {

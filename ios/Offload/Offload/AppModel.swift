@@ -30,6 +30,17 @@ final class AppModel {
         didSet { UserDefaults.standard.set(engine.rawValue, forKey: Self.engineKey) }
     }
 
+    /// The current world: which one and how full (docs/handoff/WORLDS.md §4.1). Kept next to the engine choice.
+    /// Stone at 0 (today's app) until the slider and the picker exist (§5 steps 2 and 5).
+    var worldID: WorldID = .stone {
+        didSet { UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey) }
+    }
+    var fullness: Double = 0 {
+        didSet { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) }
+    }
+    /// Every colour and light value the views read, through the environment (`\.world`).
+    var world: World { World.world(worldID, fullness: fullness) }
+
     private let store: SnapshotStore?
     #if DEBUG
     /// A sample day from design/fixtures, kept in its own file (never mixed with his data) with its own clock.
@@ -50,6 +61,8 @@ final class AppModel {
     private var listenTask: Task<Void, Never>?
     private var watcher: NetworkWatcher?
     private static let engineKey = "speechEngine"
+    private static let worldKey = "world"
+    private static let fullnessKey = "worldFullness"
 
     init() {
         let store = try? SnapshotStore.appDefault()
@@ -84,6 +97,8 @@ final class AppModel {
         agent.turnLog = { devlog.turn($0) }
         self.agent = agent
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
+        worldID = UserDefaults.standard.string(forKey: Self.worldKey).flatMap(WorldID.init(rawValue:)) ?? .stone
+        fullness = UserDefaults.standard.object(forKey: Self.fullnessKey) as? Double ?? 0
         hasKey = Keychain().read() != nil
         #if DEBUG
         if cannedKey != nil { hasKey = true }

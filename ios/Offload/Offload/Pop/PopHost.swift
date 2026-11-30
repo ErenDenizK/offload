@@ -117,6 +117,7 @@ struct PopContent {
 /// The pop layer: scrim over the (blurred) home, the plate carrying the thing from its source to the card, the bot
 /// slot and sentence, the menu and "ya da söyle". Everything reads one progress p (Tokens.Motion.Pop ramps).
 struct PopLayer: View {
+    @Environment(\.world) private var world
     let pop: PopController
     let content: PopContent?
     let size: CGSize
@@ -137,7 +138,7 @@ struct PopLayer: View {
         let p = pop.p.value, R = Tokens.Motion.Pop.self
         ZStack(alignment: .topLeading) {
             // The scrim is in the hierarchy from the first frame at opacity p (never inserted late).
-            Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
+            world.resolve(Tokens.Surfaces.scrim.ground!, area: world.palette.fg).color
                 .opacity(p)
                 .contentShape(Rectangle())
                 .onTapGesture { pop.close() }
@@ -148,8 +149,8 @@ struct PopLayer: View {
             if let c = content, pop.isOpen {
                 let card = target(c)
                 // One plate carries the thing from its source to the card: frame, corners, ground and shadow on p.
-                let plate = MorphPlate(from: MorphLook(rect: pop.at, surface: c.sourceSurface, area: Tokens.areaColor(c.sourceArea)),
-                                       to: MorphLook(rect: card, surface: c.cardSurface, area: Tokens.areaColor(c.head.area)),
+                let plate = MorphPlate(from: MorphLook(rect: pop.at, surface: c.sourceSurface, area: world.marks[c.sourceArea]),
+                                       to: MorphLook(rect: card, surface: c.cardSurface, area: world.marks[c.head.area]),
                                        progress: p, probe: ".o-pop-plate")
                 let r = plate.rect, corners = plate.surface.corners ?? .square
                 plate
@@ -166,7 +167,7 @@ struct PopLayer: View {
                             .opacity(1 - R.ramp(p, R.cloneFade))
                     }
                     if let piece = c.sourcePiece {
-                        GroupPieces.content(piece.item, square: piece.square)
+                        GroupPieces.content(piece.item, square: piece.square, in: world)
                             .frame(width: pop.at.width, height: pop.at.height)
                             .coordinateSpace(.named(PopPartKey.space))
                             .environment(\.popParts, PopParts(side: "src", shared: shared))
@@ -195,7 +196,7 @@ struct PopLayer: View {
                             let y = text ? Morph.lerp(a.minY, b.minY, p) : Morph.lerp(a.midY, b.midY, p) - h / 2
                             let w = Morph.lerp(a.width, b.width, p), L = Tokens.Leaf.self
                             let form = leaf ? Double((w - L.smallSize.width) / (L.size.width - L.smallSize.width)) : nil
-                            RowView.sharedPart(k, c.head, leafForm: form)
+                            RowView.sharedPart(k, c.head, leafForm: form, in: world)
                                 .fixedSize()
                                 .frame(width: b.width, height: b.height, alignment: .topLeading)
                                 .scaleEffect(k0, anchor: .topLeading)
@@ -296,10 +297,10 @@ struct PopLayer: View {
                     Text(verbatim: c.sentence).modifier(TextRoleModifier(role: T.popSay))
                         .opacity(arrived ? 1 : 0)
                         .animation(Anim.spring(Tokens.Motion.quick), value: arrived)
-                        .foregroundStyle(S.popSay.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.popSay.text!, area: world.palette.fg).color)
                     if let ask = c.ask {
                         Text(verbatim: ask).modifier(TextRoleModifier(role: T.popSayAsk))
-                            .foregroundStyle(S.popAsk.text!.resolve(Tokens.Palette.fg).color)
+                            .foregroundStyle(world.resolve(S.popAsk.text!, area: world.palette.fg).color)
                             .opacity(arrived ? 1 : 0)
                             .animation(Anim.spring(Tokens.Motion.quick), value: arrived)
                     }
@@ -311,7 +312,7 @@ struct PopLayer: View {
                 MenuView(items: c.menu, initialPath: c.openPath, shown: arrived, shownAfter: Self.menuAfterSay) { choose($0) }
                     .padding(.top, Tokens.Gap.Pop.sayToMenu)
                 Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: T.menuOr))
-                    .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                    .foregroundStyle(world.resolve(S.menuOr.text!, area: world.palette.fg).color)
                     .opacity(arrived ? 1 : 0)
                     .animation(Anim.spring(Tokens.Motion.quick, delay: Self.menuAfterSay + Tokens.Motion.MenuStep.delay(c.menu.count)), value: arrived)
                     .frame(minHeight: S.menuOr.size[2].pt)   // its 40 pt box, text centred in it
@@ -326,6 +327,7 @@ struct PopLayer: View {
 /// A part with a sub-menu becomes a quiet head (40 tall, Surfaces.menuHead; tap = back) and its options grow
 /// beneath on the `menu` spring, each fading in at 20 + 26 i ms.
 struct MenuView: View {
+    @Environment(\.world) private var world
     let items: [MenuItem]
     var initialPath: [String] = []
     /// The parts' text inset: the pop's (past the bot) by default; the stage's menu starts at the lyric x.
@@ -349,7 +351,7 @@ struct MenuView: View {
             if let head = l.head {
                 Button { withAnimation(Anim.spring(Tokens.Motion.menu)) { _ = path.popLast() } } label: {
                     Text(verbatim: head).modifier(TextRoleModifier(role: Tokens.Text.menuHead))
-                        .foregroundStyle(S.menuHead.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.menuHead.text!, area: world.palette.fg).color)
                         .padding(.leading, S.menuHead.padding[3])
                         .frame(maxWidth: .infinity, minHeight: S.menuHead.size[2].pt, alignment: .leading)
                         .background(Plate(surface: S.menuHead))
@@ -367,7 +369,7 @@ struct MenuView: View {
                     else if let tap = item.tap { tap() } else { choose(item.action) }
                 } label: {
                     Text(verbatim: item.label).modifier(TextRoleModifier(role: Tokens.Text.menuPart))
-                        .foregroundStyle((S.menuPart.text ?? .fixed(Tokens.Palette.ink)).resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.menuPart.text ?? .fixed(world.palette.ink), area: world.palette.fg).color)
                         .padding(.leading, textInset)
                         .frame(maxWidth: .infinity, minHeight: Tokens.Hit.menuPart, alignment: .leading)
                         .background(Plate(surface: surface))
@@ -396,6 +398,7 @@ struct MenuView: View {
 
 /// The pop's head: the row itself; a share also carries its work's band and line (design_spec §5.8).
 struct PopHead: View {
+    @Environment(\.world) private var world
     let content: PopContent
     /// False when the pop's morph plate draws the ground (the head is then only its content).
     var plated = true
@@ -408,18 +411,18 @@ struct PopHead: View {
     }
 
     var body: some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(content.head.area)
+        let S = Tokens.Surfaces.self, a = world.marks[content.head.area]
         if let w = content.band {
             VStack(alignment: .leading, spacing: 0) {
                 RowView(row: content.head, plated: false).frame(height: S.row.size[1].pt)
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     WorkBand(work: w).frame(height: S.workDays.size[1].pt)
                     HStack(spacing: 0) {
-                        Text(String(localized: "band.done \(Words.number(w.doneAmount))")).foregroundStyle(S.popBandLine.text!.resolve(a).color)
+                        Text(String(localized: "band.done \(Words.number(w.doneAmount))")).foregroundStyle(world.resolve(S.popBandLine.text!, area: a).color)
                         Spacer(minLength: 0)
-                        Text(String(localized: "band.today")).foregroundStyle(S.popBandToday.text!.resolve(a).color)
+                        Text(String(localized: "band.today")).foregroundStyle(world.resolve(S.popBandToday.text!, area: a).color)
                         Spacer(minLength: 0)
-                        Text(verbatim: w.dueLine).foregroundStyle(S.popBandLine.text!.resolve(a).color)
+                        Text(verbatim: w.dueLine).foregroundStyle(world.resolve(S.popBandLine.text!, area: a).color)
                     }
                     .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                 }

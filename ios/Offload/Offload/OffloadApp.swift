@@ -8,6 +8,7 @@ struct OffloadApp: App {
     private var app: some View {
         HomeView()
             .environment(model)
+            .environment(\.world, model.world)
             .preferredColorScheme(.dark)
             .tint(Theme.accent)
     }

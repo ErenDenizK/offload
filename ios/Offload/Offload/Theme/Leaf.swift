@@ -11,30 +11,31 @@ struct LeafView: View {
     /// carried from a strip card (small) to a pop's head (regular) grows as one element and nothing snaps (D70 #2).
     /// nil: the form `small` names.
     var form: Double? = nil
+    @Environment(\.world) private var world
 
     var body: some View {
         let L = Tokens.Leaf.self, S = Tokens.Surfaces.self, T = Tokens.Text.self
         let t = form ?? (small ? 0 : 1)
         let size = CGSize(width: Self.mix(L.smallSize.width, L.size.width, t), height: Self.mix(L.smallSize.height, L.size.height, t))
         let band = Self.mix(L.smallBand, L.band, t)
-        let a = Tokens.areaColor(area)
+        let w = world, a = w.marks[area]
         let bandText = Self.role(L.smallBandText, T.leafBand, t)
         let dayText = Self.role(L.smallDayText, T.leafDay, t)
-        let daySurface = Surface.morph(S.leafSmallDay, a, S.leafDay, a, t)
+        let daySurface = Surface.morph(S.leafSmallDay, a, S.leafDay, a, t, in: w)
         VStack(spacing: 0) {
             Text(verbatim: weekday.uppercased(with: Locale(identifier: "tr_TR")))
                 .font(bandText.font).tracking(bandText.tracking)
-                .foregroundStyle((S.leafBand.text ?? .fixed(Tokens.Palette.ink)).resolve(a).color)
+                .foregroundStyle(w.resolve(S.leafBand.text ?? .fixed(w.palette.ink), area: a).color)
                 .frame(width: size.width, height: band)
                 .background(Plate(surface: S.leafBand, area: a))
             Text(verbatim: day)
                 .font(dayText.font).tracking(dayText.tracking)   // one line: no CSS line box inside the leaf
-                .foregroundStyle((daySurface.text ?? .fixed(Tokens.Palette.ink)).resolve(a).color)
+                .foregroundStyle(w.resolve(daySurface.text ?? .fixed(w.palette.ink), area: a).color)
                 .frame(width: size.width, height: size.height - band)
         }
         .frame(width: size.width, height: size.height)
         .clipShape(SVGShape(d: L.path, viewBox: L.size))   // the path scales to the frame (small leaf too)
-        .background(Plate(surface: Surface.morph(S.leafSmall, a, S.leaf, a, t), area: a))
+        .background(Plate(surface: Surface.morph(S.leafSmall, a, S.leaf, a, t, in: w), area: a))
         .accessibilityHidden(true)
     }
 

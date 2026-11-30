@@ -10,13 +10,14 @@ struct MarkView: View {
     let state: MarkLook
     // No squash of its own on press (D59 #18, Eren): only the plate presses; the mark stays upright and rides it.
     // The prototype's Tokens.Marks.press* (1.08 × .84, 1 pt down) read as a tilt on the phone.
+    @Environment(\.world) private var world
 
     var body: some View {
-        let size = Tokens.Marks.drawnSize
+        let size = Tokens.Marks.drawnSize, w = world
         Canvas { ctx, sz in
             let k = sz.width / Tokens.Marks.viewBox
             ctx.scaleBy(x: k, y: k)
-            MarkDrawing.draw(area: area, state: state, in: &ctx)
+            MarkDrawing.draw(area: area, state: state, world: w, in: &ctx)
         }
         .frame(width: size, height: size)
         .cssFilters(MarkDrawing.filters(state))
@@ -33,9 +34,9 @@ enum MarkDrawing {
         }
     }
 
-    /// Draws the state's elements back to front, in viewBox units.
-    static func draw(area: Tokens.AreaKey, state: MarkLook, in ctx: inout GraphicsContext) {
-        let areaColor = Tokens.areaColor(area)
+    /// Draws the state's elements back to front, in viewBox units, in the world `w` (the area's colour is its mark).
+    static func draw(area: Tokens.AreaKey, state: MarkLook, world w: World, in ctx: inout GraphicsContext) {
+        let mark = w.marks[area]
         let shape = SVGPath.path(Tokens.Marks.shape[area] ?? "")
         for e in Tokens.Marks.states[state.rawValue] ?? [] {
             var path: Path
@@ -51,22 +52,25 @@ enum MarkDrawing {
             var l = ctx
             l.opacity = e.opacity
             let box = path.boundingRect
-            if let f = e.fill { l.fill(path, with: shading(f, box: box, area: areaColor)) }
+            if let f = e.fill { l.fill(path, with: shading(f, box: box, area: mark, world: w)) }
             if let s = e.stroke {
-                l.stroke(path, with: shading(s, box: box, area: areaColor),
+                l.stroke(path, with: shading(s, box: box, area: mark, world: w),
                          style: StrokeStyle(lineWidth: e.strokeWidth, lineCap: .round, lineJoin: .round))
             }
         }
     }
 
-    /// SVG paint → shading. Gradients are in objectBoundingBox units of the element they paint.
-    static func shading(_ p: MarkPaint, box: CGRect, area: RGBA) -> GraphicsContext.Shading {
+    /// SVG paint → shading. Gradients are in objectBoundingBox units of the element they paint. Colours are this
+    /// world's: a literal or a mark gradient repainted, a role derived, a bot gradient through `repaintBot`.
+    static func shading(_ p: MarkPaint, box: CGRect, area: RGBA, world w: World) -> GraphicsContext.Shading {
         switch p {
-        case .fixed(let c): return .color(c.color)
-        case .role(let r): return .color(r.apply(area).color)
+        case .fixed(let c): return .color(w.repaint(c).color)
+        case .role(let r): return .color(w.derive(r, area).color)
         case .gradient(let id):
-            guard let g = Tokens.Marks.gradients[id] ?? Tokens.Bot.gradients[id] else { return .color(.clear) }
-            let grad = Gradient(stops: g.stops.map { Gradient.Stop(color: $0.color.color, location: $0.offset) })
+            let mark = Tokens.Marks.gradients[id]
+            guard let g = mark ?? Tokens.Bot.gradients[id] else { return .color(.clear) }
+            func paint(_ c: RGBA) -> RGBA { mark != nil ? w.repaint(c) : w.repaintBot(c) }
+            let grad = Gradient(stops: g.stops.map { Gradient.Stop(color: paint($0.color).color, location: $0.offset) })
             func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: box.minX + x * box.width, y: box.minY + y * box.height) }
             switch g.kind {
             case .linear(let x1, let y1, let x2, let y2):

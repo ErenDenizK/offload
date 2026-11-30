@@ -59,11 +59,12 @@ struct GalleryRoot: View {
 /// centred horizontally, top at the screen's top (no safe area), so x = (screen width − 390) / 2, y = 0.
 /// The "settled" marker tells the capture script the first frames are done.
 struct GalleryCanvas: View {
+    @Environment(\.world) private var world
     let id: String
     @State private var settled = false
     var body: some View {
         ZStack(alignment: .top) {
-            Tokens.Palette.kilDeep.color.ignoresSafeArea()
+            world.room.deep.color.ignoresSafeArea()
             Group {
                 if let v = Gallery.view(for: id) { v } else { MissingState(id: id) }
             }
@@ -81,11 +82,12 @@ struct GalleryCanvas: View {
 }
 
 struct MissingState: View {
+    @Environment(\.world) private var world
     let id: String
     var body: some View {
         Text(verbatim: "\(id): not ported yet")
             .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-            .foregroundStyle(Tokens.Palette.fg3.color)
+            .foregroundStyle(world.palette.fg3.color)
             .padding(Tokens.Space.gutter)
     }
 }
@@ -131,6 +133,7 @@ struct AppHomePreview: View {
 /// A motion run (`-gallery motion.<id>`): the start state in the canvas, then at 1 s the trigger, probed for 1.4 s.
 /// strip.slide: the full day's strip from position 0 to 1. row.settle: Burs formu from row.open to row.done.
 struct MotionRun: View {
+    @Environment(\.world) private var world
     let id: String
     /// Pop runs: id → (fixture, source key, thing). pop.* is the recorded row pop; popdl.* opens a strip card.
     static let pops: [String: (state: String, source: String, thing: String)] = [
@@ -166,7 +169,7 @@ struct MotionRun: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Tokens.Palette.kilDeep.color.ignoresSafeArea()
+            world.room.deep.color.ignoresSafeArea()
             Group {
                 if let f = Fixtures.state(stateID) {
                     if Self.sheets.contains(id) {
@@ -255,13 +258,14 @@ struct PartsMarks: View {
 }
 
 struct PartsLeaves: View {
+    @Environment(\.world) private var world
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.gutter) {
             ForEach(Tokens.AreaKey.allCases, id: \.self) { area in
                 HStack(spacing: Tokens.Space.gutter) {
                     LeafView(area: area, weekday: "Cum", day: "4")
                     LeafView(area: area, weekday: "Cum", day: "4", small: true)
-                    Plate(surface: Tokens.Surfaces.stripCard, area: Tokens.areaColor(area))
+                    Plate(surface: Tokens.Surfaces.stripCard, area: world.marks[area])
                         .frame(width: Tokens.Hit.stripCard.width / 2, height: Tokens.Leaf.size.height)
                 }
             }

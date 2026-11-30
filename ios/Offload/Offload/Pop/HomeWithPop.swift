@@ -40,6 +40,7 @@ extension PopContent {
 /// The home with its pop: the sharp home, a blurred copy that is always in the hierarchy at opacity p (blur present
 /// from the first visible frame, never inserted on demand), and the pop layer above both.
 struct HomeWithPop: View {
+    @Environment(\.world) private var world
     let data: HomeData
     let state: OffloadState
     let height: CGFloat
@@ -95,7 +96,7 @@ struct HomeWithPop: View {
                     DriverFade(driver: sheet, rising: true) {
                         ZStack {
                             home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false).accessibilityHidden(true)
-                            Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
+                            world.resolve(Tokens.Surfaces.scrim.ground!, area: world.palette.fg).color
                                 .ignoresSafeArea()   // edge to edge, as the pop's scrim and the stage's veil (D64 #2)
                         }
                     }
@@ -104,7 +105,7 @@ struct HomeWithPop: View {
                     // The card grows out of the strip's plate (or the past line) and returns into it on `pop`
                     // (design_spec §5.9; core.js openDue → popDrive from dl:box).
                     SheetLayer(sheet: sheet, pop: pop, source: past ? "past" : "dl:box", past: past, size: geo.size, clone: { w in
-                        if past { if let c = data.closedYesterday { HomeScreen.pastLine(c) } }
+                        if past { if let c = data.closedYesterday { HomeScreen.pastLine(c, in: world) } }
                         else {
                             StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day,
                                       position: shared.stripAt ?? stripPosition, cloneWidth: w)
@@ -219,6 +220,7 @@ struct DriverFade<Content: View>: View {
 /// strip stays itself while the plate covers it; the card's content rides it at ramp(p, cardContentIn). Both contents
 /// are clipped to the plate. Feeling: the strip itself opens into the whole picture, and folds back into it.
 struct SheetLayer<Clone: View, Content: View>: View {
+    @Environment(\.world) private var world
     let sheet: SpringDriver
     let pop: PopController
     let source: String
@@ -235,8 +237,8 @@ struct SheetLayer<Clone: View, Content: View>: View {
         let start = from == .zero ? to : from
         // The past line has no ground or corners of its own (core.js relR on `.o-past-line`): its skin is empty, the
         // card's skin is there from p 0, and the corners grow from square.
-        let plate = MorphPlate(from: MorphLook(rect: start, surface: past ? Surface() : S.stripBox, area: Tokens.Palette.fg),
-                               to: MorphLook(rect: to, surface: past ? S.pastCard : S.overviewCard, area: Tokens.Palette.fg),
+        let plate = MorphPlate(from: MorphLook(rect: start, surface: past ? Surface() : S.stripBox, area: world.palette.fg),
+                               to: MorphLook(rect: to, surface: past ? S.pastCard : S.overviewCard, area: world.palette.fg),
                                progress: p, probe: ".o-pop-plate", skin: R.plateSkinFade)
         let r = plate.rect, corners = plate.corners
         let cloneOpacity = 1 - R.ramp(p, R.cloneFade), contentOpacity = R.ramp(p, R.cardContentIn)

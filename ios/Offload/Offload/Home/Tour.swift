@@ -81,14 +81,15 @@ struct PlacedGlow: View {
     let at: Date
     var corners: Corners = Tokens.Surfaces.row.corners ?? .square
     @Environment(\.placedArea) private var area
+    @Environment(\.world) private var world
     @State private var on = 1.0
     static let duration = Tokens.Stage.Placed.glow
 
     var body: some View {
         // A true ellipse 120 × 70 at the mark (prototype radial-gradient(120px 70px at 26px 50%)): the gradient is
         // drawn in a space squashed vertically, the box itself is not scaled.
+        let c = world.derive(.placedGlow, area ?? world.palette.fg).color
         Canvas { ctx, size in
-            let c = Tokens.Derive.placedGlow(area).color
             var g = ctx
             g.translateBy(x: 26, y: size.height / 2)
             g.scaleBy(x: 1, y: 70.0 / 120.0)
@@ -106,10 +107,10 @@ struct PlacedGlow: View {
     }
 }
 
-private struct PlacedAreaKey: EnvironmentKey { static let defaultValue = Tokens.Palette.fg }
+private struct PlacedAreaKey: EnvironmentKey { static let defaultValue: RGBA? = nil }
 extension EnvironmentValues {
-    /// The colour a placed glow takes (the row's area).
-    var placedArea: RGBA { get { self[PlacedAreaKey.self] } set { self[PlacedAreaKey.self] = newValue } }
+    /// The colour a placed glow takes (the row's area; nil: the world's text colour).
+    var placedArea: RGBA? { get { self[PlacedAreaKey.self] } set { self[PlacedAreaKey.self] = newValue } }
 }
 
 /// The bow of a bot flight from `a` to `b` (prototype motion.travel: min(40, d × .08) × arc .5, to the side away from

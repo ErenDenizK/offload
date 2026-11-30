@@ -4,6 +4,7 @@ import OffloadCore
 /// The past (design_spec §5.9): from "Dün n şey kapandı", over the blurred home, a tap outside closes it. This week
 /// (Monday … yesterday) as stacks, newest first, each day's closed things inside; "Geçen hafta" turns to the week before.
 struct PastView: View {
+    @Environment(\.world) private var world
     let state: OffloadState
     let today: Day
     /// Closes the sheet (a tap outside the card, or the escape gesture).
@@ -39,14 +40,14 @@ struct PastView: View {
                 VStack(alignment: .leading, spacing: c.gap) {
                     VStack(alignment: .leading, spacing: Tokens.Gap.Header.dateToSentence) {
                         Text(String(localized: "past.kicker")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                            .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                            .foregroundStyle(world.resolve(S.pastRange.text!, area: world.palette.fg).color)
                         HStack(alignment: .firstTextBaseline) {
                             Text(verbatim: weeksBack == 0 ? String(localized: "past.thisWeek") : String(localized: "past.lastWeek"))
                                 .modifier(TextRoleModifier(role: OverviewView.title))
-                                .foregroundStyle(S.pastTitle.text!.resolve(Tokens.Palette.fg).color)
+                                .foregroundStyle(world.resolve(S.pastTitle.text!, area: world.palette.fg).color)
                             Spacer(minLength: 0)
                             Text(verbatim: Words.range(range.from, range.to)).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                                .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                                .foregroundStyle(world.resolve(S.pastRange.text!, area: world.palette.fg).color)
                         }
                     }
                     // The stacks keep their own bottom room (groupToRow); between them only rowToRow.
@@ -62,11 +63,11 @@ struct PastView: View {
                     .padding(.bottom, -(Tokens.Gap.Today.groupToRow - Tokens.Gap.Today.rowToRow))
                     if days.isEmpty {
                         Text(String(localized: "past.none")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                            .foregroundStyle(S.pastRange.text!.resolve(Tokens.Palette.fg).color)
+                            .foregroundStyle(world.resolve(S.pastRange.text!, area: world.palette.fg).color)
                     }
                     Text(verbatim: weeksBack == 0 ? String(localized: "past.lastWeek") : String(localized: "past.thisWeek"))
                         .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                        .foregroundStyle(S.pastMore.text!.resolve(Tokens.Palette.fg).color)
+                        .foregroundStyle(world.resolve(S.pastMore.text!, area: world.palette.fg).color)
                         .frame(minHeight: S.pastMore.size[2].pt)
                         .contentShape(Rectangle())
                         .pressTap { withAnimation(Anim.spring(Tokens.Motion.menu)) { weeksBack = weeksBack == 0 ? 1 : 0; open = [] } }

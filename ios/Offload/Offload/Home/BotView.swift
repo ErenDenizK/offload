@@ -9,17 +9,19 @@ struct BotView: View {
     @Environment(\.botStill) private var still
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rig = BotRig()
+    @Environment(\.world) private var world
 
     var body: some View {
+        let w = world
         Group {
             if still {
-                Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: .rest) }
+                Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: .rest, world: w) }
             } else {
                 // The rig's life is slow (a 160 ms blink, breaths of seconds): 30 updates a second are enough, and a
                 // full-rate Canvas over the pop's blur cost ~30 ms a frame on the simulator.
                 TimelineView(.animation(minimumInterval: BotRig.interval)) { tl in
                     let pose = rig.pose(at: tl.date.timeIntervalSinceReferenceDate, mood: mood, calm: reduceMotion)
-                    Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: pose) }
+                    Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: pose, world: w) }
                 }
             }
         }
@@ -151,7 +153,8 @@ extension EnvironmentValues {
 
 enum BotDrawing {
     /// All elements with the pose applied: the body bobs and grows, the bead eyes open, close and look (rig `draw`).
-    static func drawAll(in ctx: inout GraphicsContext, size: CGSize, pose: BotPose) {
+    /// Every gradient stop and fill is the world's (`World.repaintBot`, docs/handoff/WORLDS.md §4.4).
+    static func drawAll(in ctx: inout GraphicsContext, size: CGSize, pose: BotPose, world w: World) {
         let k = size.width / 100
         ctx.translateBy(x: size.width / 2, y: size.height / 2)
         ctx.scaleBy(x: pose.grow, y: pose.grow)
@@ -172,13 +175,13 @@ enum BotDrawing {
                 e["opacity"] = pose.open > 0.35 ? "1" : "0"
             default: break
             }
-            draw(e, in: &ctx)
+            draw(e, world: w, in: &ctx)
         }
     }
 
     static func num(_ e: [String: String], _ k: String) -> CGFloat { CGFloat(Double(e[k] ?? "") ?? 0) }
 
-    static func draw(_ e: [String: String], in ctx: inout GraphicsContext) {
+    static func draw(_ e: [String: String], world w: World, in ctx: inout GraphicsContext) {
         let path: Path
         switch e["tag"] {
         case "ellipse":
@@ -198,9 +201,9 @@ enum BotDrawing {
         guard let fill = e["fill"] else { return }
         if fill.hasPrefix("url(#") {
             let id = String(fill.dropFirst(5).dropLast())
-            l.fill(path, with: MarkDrawing.shading(.gradient(id), box: path.boundingRect, area: Tokens.areaColor(.okul)))
+            l.fill(path, with: MarkDrawing.shading(.gradient(id), box: path.boundingRect, area: w.marks[.okul], world: w))
         } else if let c = cssColor(fill) {
-            l.fill(path, with: .color(c.color))
+            l.fill(path, with: .color(w.repaintBot(c).color))
         }
     }
 
@@ -220,10 +223,12 @@ enum BotDrawing {
 /// The home's bottom fade (Surfaces.homeFade): a mask over the scrolling column, so content thins out above the bot.
 /// The mask's one linear layer, its stops resolved against the height as CSS does.
 struct HomeFade: View {
+    @Environment(\.world) private var world
+
     var body: some View {
         GeometryReader { geo in
             let g = Tokens.Surfaces.homeFade.mask.first.map {
-                PlateGeometry.gradient($0.stops, ray: geo.size.height, area: Tokens.Palette.fg, fontSize: Tokens.TypeScale.body)
+                PlateGeometry.gradient($0.stops, ray: geo.size.height, area: world.palette.fg, world: world, fontSize: Tokens.TypeScale.body)
             } ?? Gradient(colors: [.black])
             LinearGradient(gradient: g, startPoint: .top, endPoint: .bottom)
         }

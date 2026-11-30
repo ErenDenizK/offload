@@ -12,14 +12,11 @@ struct LightState: Equatable, Sendable {
     var think: Double = 0
     /// The last settle impulse: position in design units and age in s (age < 0: none).
     var settle: SIMD3<Float> = [0, 0, -1]
-    var warm: Double = 0
 }
 
-/// The light's fixed values, from Tokens.Background (tokens.json → background).
+/// The light's fixed values, from Tokens.Background (tokens.json → background). The swell, scale, clock speed,
+/// warmth, floor and room colours are the current world's (`World.light`, `World.room`; docs/handoff/WORLDS.md §4.3).
 enum LightConfig {
-    static let swell = Tokens.Background.swell
-    static let scale = Tokens.Background.scale
-    static let material = Tokens.Background.Composite.defaultMaterial
     static let lightRes = Tokens.Background.Passes.lightRes
     /// Q2 pinned (spec §10 #8): min(2, dpr) × 0.75 on a ×3 screen.
     static let q2CompositeScale = Tokens.Background.Passes.compositeScale(dpr: 3, quality: Tokens.Background.QualityRules.start)
@@ -47,16 +44,17 @@ struct LightView: UIViewRepresentable {
         v.preferredFramesPerSecond = LightConfig.fpsCap
         v.delegate = context.coordinator
         v.isUserInteractionEnabled = false
-        apply(v, context.coordinator)
+        apply(v, context.coordinator, context)
         return v
     }
 
-    func updateUIView(_ v: MTKView, context: Context) { apply(v, context.coordinator) }
+    func updateUIView(_ v: MTKView, context: Context) { apply(v, context.coordinator, context) }
 
-    private func apply(_ v: MTKView, _ r: LightRenderer) {
+    private func apply(_ v: MTKView, _ r: LightRenderer, _ context: Context) {
         let q = Tokens.Background.quality[max(0, min(Tokens.Background.quality.count - 1, quality))]
         let still = still || q.fps == 0
         r.state = state
+        r.world = context.environment.world
         r.still = still
         v.preferredFramesPerSecond = min(LightConfig.fpsCap, max(1, q.fps))
         let scale = Tokens.Background.Passes.compositeScale(dpr: 3, quality: quality)
@@ -75,6 +73,8 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     private var lightTex: MTLTexture?
     private var tile: MTLTexture?
     var state = LightState()
+    /// The current world: its light numbers and room colours (set from the environment on every update).
+    var world = World.stone(0)
     var still = false
     private var start = CACurrentMediaTime()
     /// The eased inputs (LightInputs → these, per frame).
@@ -137,7 +137,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         }
 
         var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
-                        uT: Tokens.Background.lightT(time), uSw: LightConfig.swell, uSc: LightConfig.scale,
+                        uT: world.light.lightT(time), uSw: Float(world.light.swell), uSc: Float(world.light.scale),
                         uListen: Float(uListen), uThink: Float(uThink), uSetGain: setGain, uSet: uSet)
         let lp = MTLRenderPassDescriptor()
         lp.colorAttachments[0].texture = lightTex
@@ -152,9 +152,9 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 
         let ds = view.drawableSize
         func c(_ x: RGBA) -> SIMD3<Float> { [Float(x.r), Float(x.g), Float(x.b)] }
-        let P = Tokens.Background.Colors.self
+        let P = world.room
         var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Tokens.Background.compositeT(time),
-                       uMat: LightConfig.material, uWarm: Float(state.warm),
+                       uMat: world.light.floor.material, uWarm: Float(world.light.warm),
                        cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow))
         pass.colorAttachments[0].loadAction = .dontCare
         if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {

@@ -6,6 +6,7 @@ import WebKit
 /// "Bundle reference (debug)" build phase) in a web view at the Gallery's 390 × 780 size, over or beside the native
 /// state, with an opacity slider. Parity is judged in the hand, not only from screenshots.
 struct ReferenceView: View {
+    @Environment(\.world) private var world
     let id: String
     @State private var overlay = true
     @State private var opacity = 0.5
@@ -38,7 +39,7 @@ struct ReferenceView: View {
     private var native: some View {
         (Gallery.view(for: id) ?? AnyView(MissingState(id: id)))
             .frame(width: Gallery.canvas.width, height: Gallery.canvas.height, alignment: .topLeading)
-            .background(Tokens.Palette.kilDeep.color)
+            .background(world.room.deep.color)
             .clipped()
     }
 }

@@ -2,11 +2,14 @@ import SwiftUI
 
 /// Draws one `Tokens.Surfaces` part the way the browser paints its box (CSS order, bottom to top): outer shadows,
 /// ground colour, background layers (last listed = lowest), inset shadows, border. Content goes on top.
-/// Area colours (`Paint.role`) resolve with the thing's area. Nothing here holds a value of its own.
+/// Area colours (`Paint.role`) resolve with the thing's area, every paint in the current world (`World.resolve`,
+/// the part dressed by `World.dress`). Nothing here holds a value of its own.
 struct Plate: View {
     let surface: Surface
-    var area: RGBA = Tokens.areaColor(.okul)
+    /// The thing's area colour; nil: the world's Okul mark (the parts are read with "lilac").
+    var area: RGBA? = nil
     var fontSize: Double = Tokens.TypeScale.body
+    @Environment(\.world) private var world
 
     /// How far the outer shadows reach past the box: the Canvas is that much larger, or it would clip them.
     private var margin: CGFloat {
@@ -14,7 +17,7 @@ struct Plate: View {
     }
 
     var body: some View {
-        let s = surface, m = margin
+        let w = world, s = w.dress(surface), m = margin, area = area ?? w.marks[.okul], fontSize = fontSize
         Canvas { ctx, full in
             let size = CGSize(width: full.width - 2 * m, height: full.height - 2 * m)
             ctx.translateBy(x: m, y: m)
@@ -26,15 +29,15 @@ struct Plate: View {
                     l.clip(to: Path(rect.insetBy(dx: -400, dy: -400)).subtracting(shape), style: FillStyle())
                     l.addFilter(.blur(radius: sh.blur / 2))
                     let grown = PlateGeometry.path(rect.insetBy(dx: -sh.spread, dy: -sh.spread), s.corners, grow: sh.spread)
-                    l.fill(grown.offsetBy(dx: sh.x, dy: sh.y), with: .color(sh.paint.resolve(area).color))
+                    l.fill(grown.offsetBy(dx: sh.x, dy: sh.y), with: .color(w.resolve(sh.paint, area: area).color))
                 }
             }
             ctx.drawLayer { l in
                 l.clip(to: shape)
                 // 2. ground
-                if let g = s.ground { l.fill(shape, with: .color(g.resolve(area).color)) }
+                if let g = s.ground { l.fill(shape, with: .color(w.resolve(g, area: area).color)) }
                 // 3. background layers, bottom first
-                for f in s.fills.reversed() { PlateGeometry.paint(f, in: rect, area: area, fontSize: fontSize, ctx: &l) }
+                for f in s.fills.reversed() { PlateGeometry.paint(f, in: rect, area: area, world: w, fontSize: fontSize, ctx: &l) }
                 // 4. inset shadows: a box with a hole the shape's size, offset and blurred, clipped inside
                 for sh in s.shadows.reversed() where sh.inset {
                     l.drawLayer { k in
@@ -42,14 +45,14 @@ struct Plate: View {
                         let hole = PlateGeometry.path(rect.insetBy(dx: sh.spread, dy: sh.spread), s.corners, grow: -sh.spread)
                             .offsetBy(dx: sh.x, dy: sh.y)
                         let frame = Path(rect.insetBy(dx: -40, dy: -40)).subtracting(hole)
-                        k.fill(frame, with: .color(sh.paint.resolve(area).color))
+                        k.fill(frame, with: .color(w.resolve(sh.paint, area: area).color))
                     }
                 }
             }
             // 5. border, inside the box
             if let b = s.border, b.width > 0 {
                 let inner = PlateGeometry.path(rect.insetBy(dx: b.width / 2, dy: b.width / 2), s.corners, grow: -b.width / 2)
-                ctx.stroke(inner, with: .color(b.paint.resolve(area).color), lineWidth: b.width)
+                ctx.stroke(inner, with: .color(w.resolve(b.paint, area: area).color), lineWidth: b.width)
             }
         }
         .padding(-m)
@@ -60,15 +63,27 @@ struct Plate: View {
 
 extension View {
     /// Puts a surface behind the view, sized to it.
-    func plate(_ s: Surface, area: RGBA = Tokens.areaColor(.okul), fontSize: Double = Tokens.TypeScale.body) -> some View {
+    func plate(_ s: Surface, area: RGBA? = nil, fontSize: Double = Tokens.TypeScale.body) -> some View {
         background(Plate(surface: s, area: area, fontSize: fontSize))
     }
 
     /// CSS `filter` operations on a whole view, in order (drop shadows follow the drawn shape, as CSS does).
-    func cssFilters(_ ops: [FilterOp], area: RGBA = Tokens.areaColor(.okul)) -> some View {
-        ops.reduce(AnyView(self)) { v, op in
+    func cssFilters(_ ops: [FilterOp], area: RGBA? = nil) -> some View {
+        modifier(CSSFilters(ops: ops, area: area))
+    }
+}
+
+/// `cssFilters`: the drop shadows' paints in the current world (area nil: the world's Okul mark).
+struct CSSFilters: ViewModifier {
+    let ops: [FilterOp]
+    let area: RGBA?
+    @Environment(\.world) private var world
+
+    func body(content: Content) -> some View {
+        let w = world, area = area ?? w.marks[.okul]
+        return ops.reduce(AnyView(content)) { v, op in
             switch op {
-            case .dropShadow(let s): return AnyView(v.shadow(color: s.paint.resolve(area).color, radius: s.blur / 2, x: s.x, y: s.y))
+            case .dropShadow(let s): return AnyView(v.shadow(color: w.resolve(s.paint, area: area).color, radius: s.blur / 2, x: s.x, y: s.y))
             case .brightness(let b): return AnyView(v.colorMultiply(Color(.sRGB, white: b, opacity: 1)))
             case .saturate(let s): return AnyView(v.saturation(s))
             case .blur(let r): return AnyView(v.blur(radius: r))
@@ -89,7 +104,7 @@ enum PlateGeometry {
         return UnevenRoundedRectangle(cornerRadii: radii, style: .circular).path(in: r)
     }
 
-    static func paint(_ f: Fill, in rect: CGRect, area: RGBA, fontSize: Double, ctx: inout GraphicsContext) {
+    static func paint(_ f: Fill, in rect: CGRect, area: RGBA, world: World, fontSize: Double, ctx: inout GraphicsContext) {
         switch f.kind {
         case .linear(let angle):
             // CSS: 0deg points up, 180deg down; the gradient line spans the box corners projected on it.
@@ -99,7 +114,7 @@ enum PlateGeometry {
             let c = CGPoint(x: rect.midX, y: rect.midY)
             let start = CGPoint(x: c.x - dir.x * len / 2, y: c.y - dir.y * len / 2)
             let end = CGPoint(x: c.x + dir.x * len / 2, y: c.y + dir.y * len / 2)
-            let g = gradient(f.stops, ray: len, area: area, fontSize: fontSize)
+            let g = gradient(f.stops, ray: len, area: area, world: world, fontSize: fontSize)
             ctx.fill(Path(rect), with: .linearGradient(g, startPoint: start, endPoint: end))
         case .radial(let extent, let circle, let size, let center):
             let cx = center.count > 0 ? center[0].resolve(box: rect.width, fontSize: fontSize) : rect.width / 2
@@ -126,7 +141,7 @@ enum PlateGeometry {
                 }
             }
             guard rx > 0, ry > 0 else { return }
-            let g = gradient(f.stops, ray: rx, area: area, fontSize: fontSize)
+            let g = gradient(f.stops, ray: rx, area: area, world: world, fontSize: fontSize)
             var l = ctx
             l.translateBy(x: cx, y: cy)
             l.scaleBy(x: 1, y: ry / rx)
@@ -137,10 +152,10 @@ enum PlateGeometry {
 
     /// CSS colour-stop fix-up: missing positions spread evenly between known ones; first 0, last 100 %;
     /// positions never go backwards.
-    static func gradient(_ stops: [GradientStop], ray: Double, area: RGBA, fontSize: Double) -> Gradient {
+    static func gradient(_ stops: [GradientStop], ray: Double, area: RGBA, world: World, fontSize: Double) -> Gradient {
         var items: [(RGBA, Double?)] = []
         for s in stops {
-            let c = s.paint.resolve(area)
+            let c = world.resolve(s.paint, area: area)
             if s.at.isEmpty { items.append((c, nil)) }
             for l in s.at { items.append((c, ray > 0 ? l.resolve(box: ray, fontSize: fontSize) / ray : 0)) }
         }

@@ -6,6 +6,7 @@ import OffloadCore
 /// appear as he says them; nothing he said is lost, whatever happens next. This view only maps the Session's phase
 /// onto StageModel and the stage's touches onto AppModel.
 struct StageView: View {
+    @Environment(\.world) private var world
     @Environment(AppModel.self) private var model
     var drawsBot = true
     var onBotCenter: (CGPoint) -> Void = { _ in }
@@ -18,7 +19,7 @@ struct StageView: View {
 
     var body: some View {
         ZStack {
-            Tokens.Surfaces.stageVeil.ground!.resolve(Tokens.Palette.fg).color.ignoresSafeArea()
+            world.resolve(Tokens.Surfaces.stageVeil.ground!, area: world.palette.fg).color.ignoresSafeArea()
             GeometryReader { g in Color.clear.onGeometryChange(for: CGFloat.self, of: { _ in g.size.height }) { available = $0 } }
             GeometryReader { geo in
                 StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
@@ -138,8 +139,8 @@ struct StageView: View {
         let L = Tokens.Stage.lyricCurrent
         return TextField(String(localized: "stage.typePrompt"), text: $draft, axis: .vertical)
             .modifier(TextRoleModifier(role: L.role))
-            .foregroundStyle(L.color.color)
-            .tint(Tokens.Palette.accent.color)
+            .foregroundStyle(world.repaint(L.color).color)
+            .tint(world.palette.accent.color)
             .focused($fieldFocused)
             .submitLabel(.done)
             .onChange(of: draft) {

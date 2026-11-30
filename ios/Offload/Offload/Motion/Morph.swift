@@ -69,20 +69,21 @@ extension Surface {
     /// The surface between `a` (t = 0) and `b` (t = 1), every paint resolved with its own end's area: ground and
     /// shadows interpolated layer by layer (a layer one side lacks comes in from transparent), fill layers that match
     /// in kind interpolated stop by stop, the others weighed by the progress; corners, border and opacity
-    /// interpolated. The result is one surface: one plate, never two.
-    static func morph(_ a: Surface, _ aArea: RGBA, _ b: Surface, _ bArea: RGBA, _ t: Double) -> Surface {
-        let t = max(0, min(1, t))
+    /// interpolated. The result is one surface: one plate, never two. Every paint is resolved in the world `w`
+    /// (each end dressed first, `World.dress`).
+    static func morph(_ a: Surface, _ aArea: RGBA, _ b: Surface, _ bArea: RGBA, _ t: Double, in w: World) -> Surface {
+        let t = max(0, min(1, t)), a = w.dress(a), b = w.dress(b)
         var s = Surface()
         let clear = RGBA(unit: 0, 0, 0, 0)
-        let ga = a.ground?.resolve(aArea), gb = b.ground?.resolve(bArea)
+        let ga = a.ground.map { w.resolve($0, area: aArea) }, gb = b.ground.map { w.resolve($0, area: bArea) }
         if ga != nil || gb != nil { s.ground = .fixed(Morph.lerp(ga ?? clear, gb ?? clear, t)) }
-        s.fills = fills(a.fills, aArea, b.fills, bArea, t)
-        s.shadows = shadows(a.shadows.filter { !$0.inset }, aArea, b.shadows.filter { !$0.inset }, bArea, t)
-            + shadows(a.shadows.filter(\.inset), aArea, b.shadows.filter(\.inset), bArea, t)
+        s.fills = fills(a.fills, aArea, b.fills, bArea, t, w)
+        s.shadows = shadows(a.shadows.filter { !$0.inset }, aArea, b.shadows.filter { !$0.inset }, bArea, t, w)
+            + shadows(a.shadows.filter(\.inset), aArea, b.shadows.filter(\.inset), bArea, t, w)
         if a.corners != nil || b.corners != nil { s.corners = Morph.lerp(a.corners ?? .square, b.corners ?? .square, t) }
         if a.border != nil || b.border != nil {
             let wa = a.border?.width ?? 0, wb = b.border?.width ?? 0
-            let ca = a.border?.paint.resolve(aArea) ?? clear, cb = b.border?.paint.resolve(bArea) ?? clear
+            let ca = a.border.map { w.resolve($0.paint, area: aArea) } ?? clear, cb = b.border.map { w.resolve($0.paint, area: bArea) } ?? clear
             s.border = Border(width: Morph.lerp(wa, wb, t), paint: .fixed(Morph.lerp(a.border == nil ? RGBA(unit: cb.r, cb.g, cb.b, 0) : ca,
                                                                                        b.border == nil ? RGBA(unit: ca.r, ca.g, ca.b, 0) : cb, t)))
         }
@@ -90,26 +91,26 @@ extension Surface {
         return s
     }
 
-    private static func shadows(_ a: [LayerShadow], _ aArea: RGBA, _ b: [LayerShadow], _ bArea: RGBA, _ t: Double) -> [LayerShadow] {
+    private static func shadows(_ a: [LayerShadow], _ aArea: RGBA, _ b: [LayerShadow], _ bArea: RGBA, _ t: Double, _ w: World) -> [LayerShadow] {
         (0..<max(a.count, b.count)).map { i in
             let x = i < a.count ? a[i] : nil, y = i < b.count ? b[i] : nil
             let p = x ?? y!, q = y ?? x!
-            let cp = x.map { $0.paint.resolve(aArea) }, cq = y.map { $0.paint.resolve(bArea) }
+            let cp = x.map { w.resolve($0.paint, area: aArea) }, cq = y.map { w.resolve($0.paint, area: bArea) }
             let c0 = cp ?? RGBA(unit: cq!.r, cq!.g, cq!.b, 0), c1 = cq ?? RGBA(unit: cp!.r, cp!.g, cp!.b, 0)
             return LayerShadow(inset: p.inset, x: Morph.lerp(p.x, q.x, t), y: Morph.lerp(p.y, q.y, t), blur: Morph.lerp(p.blur, q.blur, t),
                                spread: Morph.lerp(p.spread, q.spread, t), paint: .fixed(Morph.lerp(c0, c1, t)))
         }
     }
 
-    private static func fills(_ a: [Fill], _ aArea: RGBA, _ b: [Fill], _ bArea: RGBA, _ t: Double) -> [Fill] {
+    private static func fills(_ a: [Fill], _ aArea: RGBA, _ b: [Fill], _ bArea: RGBA, _ t: Double, _ w: World) -> [Fill] {
         let same = a.count == b.count && zip(a, b).allSatisfy { x, y in x.kind == y.kind && x.stops.count == y.stops.count && x.stops.map(\.at) == y.stops.map(\.at) }
         if same {
             return zip(a, b).map { x, y in
-                x.with(stops: zip(x.stops, y.stops).map { GradientStop(paint: .fixed(Morph.lerp($0.paint.resolve(aArea), $1.paint.resolve(bArea), t)), at: $0.at) })
+                x.with(stops: zip(x.stops, y.stops).map { GradientStop(paint: .fixed(Morph.lerp(w.resolve($0.paint, area: aArea), w.resolve($1.paint, area: bArea), t)), at: $0.at) })
             }
         }
         // CSS order, first on top: the target's layers over the source's, each weighed by its end's share.
-        return b.map { $0.weighed(t, bArea) } + a.map { $0.weighed(1 - t, aArea) }
+        return b.map { $0.weighed(t, bArea, w) } + a.map { $0.weighed(1 - t, aArea, w) }
     }
 }
 
@@ -124,9 +125,9 @@ extension Fill {
         }
     }
 
-    /// The layer with every stop's alpha times `k`, its paints resolved with `area`.
-    func weighed(_ k: Double, _ area: RGBA) -> Fill {
-        with(stops: stops.map { s in let c = s.paint.resolve(area); return GradientStop(paint: .fixed(RGBA(unit: c.r, c.g, c.b, c.a * k)), at: s.at) })
+    /// The layer with every stop's alpha times `k`, its paints resolved with `area` in the world `w`.
+    func weighed(_ k: Double, _ area: RGBA, _ w: World) -> Fill {
+        with(stops: stops.map { s in let c = w.resolve(s.paint, area: area); return GradientStop(paint: .fixed(RGBA(unit: c.r, c.g, c.b, c.a * k)), at: s.at) })
     }
 }
 
@@ -145,11 +146,12 @@ struct MorphPlate: View, @preconcurrency Animatable {
     /// surface is there at full from p 0, the source's lies over it at 1 − ramp(p, skin); frame and corners still
     /// follow p. Nil: one surface interpolated on p (the default above).
     var skin: ClosedRange<Double>? = nil
+    @Environment(\.world) private var world
     var animatableData: Double { get { progress } set { progress = newValue } }
 
     var rect: CGRect { Morph.lerp(from.rect, to.rect, progress) }
     var surface: Surface {
-        guard skin != nil else { return Surface.morph(from.surface, from.area, to.surface, to.area, progress) }
+        guard skin != nil else { return Surface.morph(from.surface, from.area, to.surface, to.area, progress, in: world) }
         var s = to.surface; s.corners = corners; return s
     }
     private var sourceSkin: Surface { var s = from.surface; s.corners = corners; return s }
@@ -177,10 +179,11 @@ struct MorphSkin: View, @preconcurrency Animatable {
     let to: Surface
     var area: RGBA
     var progress: Double
+    @Environment(\.world) private var world
     var animatableData: Double { get { progress } set { progress = newValue } }
 
     var body: some View {
-        Plate(surface: Surface.morph(from, area, to, area, progress), area: area)
+        Plate(surface: Surface.morph(from, area, to, area, progress, in: world), area: area)
     }
 }
 

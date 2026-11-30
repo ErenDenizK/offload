@@ -6,6 +6,7 @@ import OffloadCore
 /// "Şimdi", the free stretch under a row, "sonrası boş" at the end; the height grows on `stack` and each row comes
 /// down from the line in turn (recorded dayline.open / dayline.close).
 struct DayLineView: View {
+    @Environment(\.world) private var world
     let entries: [DayEntry]
     let day: Day
     var now: ClockTime? = nil
@@ -66,7 +67,7 @@ struct DayLineView: View {
     }
 
     private var pieces: [Piece] {
-        let T = Tokens.Text.self, S = Tokens.Surfaces.self, a = Tokens.Palette.fg
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self, a = world.palette.fg
         var out: [Piece] = [], row = 0
         let n = entries.count
         // core.js mountDay adds per entry time, name, length, separator; then the fold, now, its name, the free
@@ -77,23 +78,23 @@ struct DayLineView: View {
             let child: (Int, Int, Int?) = k == "now" ? (4 * n + 2, 4 * n + 3, nil) : k == "end" ? (0, 0, nil)
                 : { let i = Int(k.dropFirst())!; return (4 * i + 1, 4 * i + 2, 4 * i + 3) }()
             out.append(Piece(key: k + ".t", text: Words.time(r.time, on: day), role: T.daylineTime, color: a.color, row: row, child: child.0))
-            out.append(Piece(key: k + ".n", text: r.title, role: T.daylineName, color: (r.end ? S.dayEnd : S.dayName).text!.resolve(a).color, row: row, child: child.1))
+            out.append(Piece(key: k + ".n", text: r.title, role: T.daylineName, color: world.resolve((r.end ? S.dayEnd : S.dayName).text!, area: a).color, row: row, child: child.1))
             if let l = r.length {
-                out.append(Piece(key: k + ".d", text: Words.length(minutes: l), role: T.daylineName, color: S.dayLength.text!.resolve(a).color, row: row, child: child.2 ?? 0))
+                out.append(Piece(key: k + ".d", text: Words.length(minutes: l), role: T.daylineName, color: world.resolve(S.dayLength.text!, area: a).color, row: row, child: child.2 ?? 0))
             }
             if let f = r.free {
                 row += 1; free += 1
                 out.append(Piece(key: k + ".f", text: String(localized: "dayline.free \(Words.length(minutes: f, short: true, whole: true))"),
-                                 role: T.daylineFree, color: S.dayFree.text!.resolve(a).color, row: row, child: 4 * n + 3 + free))
+                                 role: T.daylineFree, color: world.resolve(S.dayFree.text!, area: a).color, row: row, child: 4 * n + 3 + free))
             }
             row += 1
         }
         // The closed line's own pieces: the separators and "+k".
         for i in entries.indices {
-            out.append(Piece(key: "e\(i).s", text: "·", role: T.dayline, color: S.daySep.text!.resolve(a).color,
+            out.append(Piece(key: "e\(i).s", text: "·", role: T.dayline, color: world.resolve(S.daySep.text!, area: a).color,
                              row: out.first { $0.key == "e\(i).t" }?.row ?? 0, child: 4 * i + 4))
         }
-        out.append(Piece(key: "fold", text: "+\(entries.count - shownInLine)", role: T.daylineName, color: S.daySep.text!.resolve(a).color, row: 0, child: 4 * n + 1))
+        out.append(Piece(key: "fold", text: "+\(entries.count - shownInLine)", role: T.daylineName, color: world.resolve(S.daySep.text!, area: a).color, row: 0, child: 4 * n + 1))
         return out
     }
 
@@ -137,32 +138,32 @@ struct DayLineView: View {
     }
 
     private func line(shown: Int) -> some View {
-        let T = Tokens.Text.self, S = Tokens.Surfaces.self, a = Tokens.Palette.fg
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self, a = world.palette.fg
         return HStack(spacing: 0) {
             ForEach(Array(entries.prefix(shown).enumerated()), id: \.offset) { i, e in
                 if i > 0 {
                     Text(verbatim: "·").modifier(TextRoleModifier(role: T.dayline))
-                        .foregroundStyle(S.daySep.text!.resolve(a).color)
+                        .foregroundStyle(world.resolve(S.daySep.text!, area: a).color)
                         .dayPiece("e\(i - 1).s")
                         .frame(width: Tokens.DayLine.sepWidth)
                 }
                 Text(verbatim: Words.time(e.start, on: day)).modifier(TextRoleModifier(role: T.daylineTime))
-                    .foregroundStyle(Tokens.Palette.fg.color)
+                    .foregroundStyle(world.palette.fg.color)
                     .dayPiece("e\(i).t")
                 Text(verbatim: e.title).modifier(TextRoleModifier(role: T.daylineName))
-                    .foregroundStyle(S.dayName.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.dayName.text!, area: a).color)
                     .dayPiece("e\(i).n")
                     .padding(.leading, Tokens.DayLine.nameGap)
             }
             if shown < entries.count {
                 if shown > 0 {
                     Text(verbatim: "·").modifier(TextRoleModifier(role: T.dayline))
-                        .foregroundStyle(S.daySep.text!.resolve(a).color)
+                        .foregroundStyle(world.resolve(S.daySep.text!, area: a).color)
                         .dayPiece("e\(shown - 1).s")
                         .frame(width: Tokens.DayLine.sepWidth)
                 }
                 Text(verbatim: "+\(entries.count - shown)").modifier(TextRoleModifier(role: T.daylineName))
-                    .foregroundStyle(S.daySep.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.daySep.text!, area: a).color)
                     .dayPiece("fold")
             }
         }
@@ -209,19 +210,19 @@ struct DayLineView: View {
     }
 
     private func row(_ r: OpenRow) -> some View {
-        let T = Tokens.Text.self, S = Tokens.Surfaces.self, D = Tokens.DayLine.self, a = Tokens.Palette.fg
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self, D = Tokens.DayLine.self, a = world.palette.fg
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 Text(verbatim: Words.time(r.time, on: day)).modifier(TextRoleModifier(role: T.daylineTime))
-                    .foregroundStyle(Tokens.Palette.fg.color)
+                    .foregroundStyle(world.palette.fg.color)
                     .dayPiece(r.key + ".t")
                     .frame(width: D.nameX, alignment: .leading)
                 Text(verbatim: r.title).modifier(TextRoleModifier(role: T.daylineName))
-                    .foregroundStyle((r.end ? S.dayEnd : S.dayName).text!.resolve(a).color)
+                    .foregroundStyle(world.resolve((r.end ? S.dayEnd : S.dayName).text!, area: a).color)
                     .dayPiece(r.key + ".n")
                 if let l = r.length {
                     Text(verbatim: Words.length(minutes: l)).modifier(TextRoleModifier(role: T.daylineName))
-                        .foregroundStyle(S.dayLength.text!.resolve(a).color)
+                        .foregroundStyle(world.resolve(S.dayLength.text!, area: a).color)
                         .dayPiece(r.key + ".d")
                         .padding(.leading, D.lengthGap)
                 }
@@ -230,7 +231,7 @@ struct DayLineView: View {
             if let f = r.free {
                 Text(verbatim: String(localized: "dayline.free \(Words.length(minutes: f, short: true, whole: true))"))
                     .modifier(TextRoleModifier(role: T.daylineFree))
-                    .foregroundStyle(S.dayFree.text!.resolve(a).color)
+                    .foregroundStyle(world.resolve(S.dayFree.text!, area: a).color)
                     .dayPiece(r.key + ".f")
                     .padding(.leading, D.nameX)
                     .frame(height: D.gapRow, alignment: .topLeading)
