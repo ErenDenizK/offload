@@ -140,15 +140,31 @@ struct MorphPlate: View, @preconcurrency Animatable {
     var probe: String? = nil
     /// Where the parent's origin is in `motionSpace` (the probe logs there).
     var probeOrigin: CGPoint = .zero
+
+    /// Two skins on the one plate (core.js popDrive: `.o-pop-plate` with `i.is-dest` under `i.is-src`): the target's
+    /// surface is there at full from p 0, the source's lies over it at 1 − ramp(p, skin); frame and corners still
+    /// follow p. Nil: one surface interpolated on p (the default above).
+    var skin: ClosedRange<Double>? = nil
     var animatableData: Double { get { progress } set { progress = newValue } }
 
     var rect: CGRect { Morph.lerp(from.rect, to.rect, progress) }
-    var surface: Surface { Surface.morph(from.surface, from.area, to.surface, to.area, progress) }
+    var surface: Surface {
+        guard skin != nil else { return Surface.morph(from.surface, from.area, to.surface, to.area, progress) }
+        var s = to.surface; s.corners = corners; return s
+    }
+    private var sourceSkin: Surface { var s = from.surface; s.corners = corners; return s }
+    /// The corners on p (clamped), whichever way the surface is drawn.
+    var corners: Corners { Morph.lerp(from.surface.corners ?? .square, to.surface.corners ?? .square, progress) }
 
     var body: some View {
         let r = rect, s = surface
         if let probe { let o = probeOrigin; MainActor.assumeIsolated { MotionProbe.shared.log(probe, r.offsetBy(dx: o.x, dy: o.y), corners: s.corners) } }
-        return Plate(surface: s, area: to.area)
+        return ZStack(alignment: .topLeading) {
+            Plate(surface: s, area: to.area)
+            if let skin {
+                Plate(surface: sourceSkin, area: from.area).opacity(1 - Morph.ramp(progress, skin))
+            }
+        }
             .frame(width: max(0, r.width), height: max(0, r.height))
             .offset(x: r.minX, y: r.minY)
     }

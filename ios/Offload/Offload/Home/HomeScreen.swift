@@ -117,7 +117,8 @@ struct HomeScreen: View {
                 DayLineView(entries: data.dayEntries, day: data.now.day, now: data.now.time, open: lineOpen,
                             onTap: { setLine(!lineOpen) })
                     .padding(.top, G.Header.subToDayLine)
-                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview)
+                StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview,
+                          onPosition: reports ? { v in shared?.stripAt = v } : nil)
                     .padding(.top, G.Home.dayLineToStrip)
                     .motionProbe("[data-k=\"dl\"]")   // follows the day line as it opens
                 today.padding(.top, G.Home.stripToToday)
@@ -165,11 +166,7 @@ struct HomeScreen: View {
                 }
             }
             if let c = data.closedYesterday {
-                let S = Tokens.Surfaces.pastLine
-                Text(verbatim: c).modifier(TextRoleModifier(role: Tokens.Text.pastLine))
-                    .foregroundStyle(S.text!.resolve(Tokens.Palette.fg).color)
-                    .padding(.horizontal, S.padding[1])
-                    .frame(height: S.size[1].pt)
+                Self.pastLine(c)
                     .contentShape(Rectangle())
                     .popSource("past")   // the past grows out of this line
                     .pressTap(onPast)
@@ -179,6 +176,15 @@ struct HomeScreen: View {
     }
 
     static let endRoom = Tokens.Stage.endRoom
+
+    /// The line that opens the past (also the source copy the past's plate carries as it leaves).
+    static func pastLine(_ c: String) -> some View {
+        let S = Tokens.Surfaces.pastLine
+        return Text(verbatim: c).modifier(TextRoleModifier(role: Tokens.Text.pastLine))
+            .foregroundStyle(S.text!.resolve(Tokens.Palette.fg).color)
+            .padding(.horizontal, S.padding[1])
+            .frame(height: S.size[1].pt)
+    }
 
     static func thingID(_ rowID: String) -> String { rowID.split(separator: ":").last.map(String.init) ?? rowID }
 
@@ -200,6 +206,8 @@ final class HomeShared {
     var dayOpen: Bool?
     /// The sharp copy's scroll at rest; the blurred copy is drawn at it.
     var scrollY: CGFloat = 0
+    /// Where the sharp copy's strip rests (cards): the overview's copy of the strip box is drawn there.
+    var stripAt: Double?
 }
 
 /// A scroll offset kept outside observation (written every scroll frame without redrawing).

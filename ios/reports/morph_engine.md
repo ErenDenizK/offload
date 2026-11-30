@@ -134,14 +134,25 @@ open, the piece's content fades over p 0.04–0.33 and the head's over 0.68–1.
 frame shows both. That the hidden piece is gone from the home copies is by construction (opacity 0 while it is the
 pop's source), not measured.
 
-## Where `SheetLayer.appear` (0…0.3) comes from
+## The overview is an ordinary pop (lead's ruling, 2026-11-30: the code beats the prose)
 
-The prototype has no such number. The overview is an ordinary pop there: `openDue` (sketches/iskelet/core.js:2212)
-calls `popDrive(true, dl:box)` (core.js:2471), and `apply` (core.js:2516–2526) never sets the plate's opacity (nor does
-core.css:452–455): the plate is opaque from p 0. What fades is the source skin layer on it, `1 − ramp(p, .05, .7)`
-(core.js:2522), the source clone `1 − ramp(p, 0, .45)` (core.js:2523) and the card content `ramp(p, .25, .75)`
-(core.js:2525). The 30 % is only in docs/design_spec.md:206–207 ("back into it on `pop`, fading only in the last 30 %
-(from p .7)"), and that sentence reads two ways: its ".7" matches the skin ramp's upper end, and a "last 30 %" fade
-from .7 exists in the prototype only in `motion.travel` (core.js:638, a thing travelling into a stack, not the overview).
-`appear` = ramp(p, 0…0.3) on the plate's opacity is an interpretation of that prose, still TEMP; the code comment now
-says so. Matching the prototype would mean an opaque plate with the skin ramp .05–.7, the lead's call.
+`SheetLayer.appear` is gone. The overview (and the past) now follow core.js `openDue` / `openPast` → `popDrive`,
+`apply` (core.js:2516–2526): one plate from the source's rect (`dl:box`, the past line) to the card, frame and corners on
+p; on it two skins, the card's opaque from p 0 and the source's over it at 1 − ramp(p, `plateSkinFade` .05–.7)
+(`MorphPlate(skin:)`); a copy of the source's content (the strip's cards and day bar at the strip's resting position,
+`StripView(cloneWidth:)`, or the past line) rides the plate at 1 − ramp(p, `cloneFade` 0–.45); the card's content at
+ramp(p, `cardContentIn` .25–.75); both clipped to the plate. The past line has no ground or corners, so its skin is
+empty and its corners grow from square (core.js relR on `.o-past-line`). The overview motion run now waits for the
+sheet's spring to rest before it writes its log (the copy made the loaded simulator draw fewer frames in 1.4 s).
+
+| case | direction | run | max rect error (pt) | max radius error (pt) | settle native/ref (frames) | pass |
+|---|---|---|---|---|---|---|
+| 6 overview | open | 1 | 0.01 | 0.00 | 30/30 | pass |
+| 6 overview | open | 2 | 0.01 | 0.00 | 30/30 | pass |
+| 6 overview | close | 1 | 0.39 | 0.00 | 28/30 | pass |
+| 6 overview | close | 2 | 1.53 | 0.00 | 28/30 | pass |
+
+The strip's cards never vanish at once: logged `.o-pop-clone` (x = p, opacity) on open reads 1, 1, .908, .723, .496,
+.259, .031, 0 over the first seven frames (p 0 → .53); on close it is 0 until p .46 and rises to 1 at p 0, where the
+sheet leaves and the home's own strip (never hidden) is under it. A slowed screenshot (`-slowMotion 12`) shows the
+copy's cards and bar at the plate's top, half faded, with the card's day list fading in under them.

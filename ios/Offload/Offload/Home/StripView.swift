@@ -16,6 +16,12 @@ struct StripView: View {
     var popSkin: Double = 1
     /// The label or the "Hepsi" card: the deadline overview.
     var onAll: () -> Void = {}
+    /// Where the strip is going to rest (cards), each time it is sent there: the overview's copy of the box starts there.
+    var onPosition: ((Double) -> Void)? = nil
+    /// Non-nil: only the box's content at this width, without its plate, keys, probes or gestures (the source copy the
+    /// overview's plate carries as it leaves, core.js popDrive `d.clone`).
+    var cloneWidth: CGFloat? = nil
+    private var clone: Bool { cloneWidth != nil }
 
     @State private var driver: SpringDriver
     /// The card width for this strip's track (cardLayout), set by the cards' geometry.
@@ -25,18 +31,25 @@ struct StripView: View {
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
-         popSource: String? = nil, popSkin: Double = 1, onAll: @escaping () -> Void = {}) {
+         popSource: String? = nil, popSkin: Double = 1, onAll: @escaping () -> Void = {},
+         onPosition: ((Double) -> Void)? = nil, cloneWidth: CGFloat? = nil) {
         self.items = items; self.barDays = barDays; self.today = today; self.position = position; self.onOpen = onOpen
         self.popSource = popSource; self.popSkin = popSkin; self.onAll = onAll
+        self.onPosition = onPosition; self.cloneWidth = cloneWidth
         _driver = State(initialValue: SpringDriver(Tokens.Motion.stack, value: position))
+        if let w = cloneWidth { _card = State(initialValue: StripView.cardWidth(track: w - 2 * Tokens.Gap.Strip.boxToTrack)) }
     }
 
     private var maxPos: Double { Double(max(0, items.count - 1)) }
     private var pitch: CGFloat { card + Tokens.Gap.Strip.cardToCard }
 
     var body: some View {
+        if let w = cloneWidth { boxContent.frame(width: w, alignment: .topLeading) } else { strip }
+    }
+
+    private var strip: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self, T = Tokens.Text.self
-        VStack(alignment: .leading, spacing: G.labelToBox) {
+        return VStack(alignment: .leading, spacing: G.labelToBox) {
             HStack(spacing: S.stripLabel.gap) {
                 Text(String(localized: "strip.label")).modifier(TextRoleModifier(role: T.stripLabel))
                     .foregroundStyle(S.stripLabel.text!.resolve(Tokens.Palette.fg).color)
@@ -59,7 +72,7 @@ struct StripView: View {
         .padding(.horizontal, Tokens.Space.gutter)
     }
 
-    private var box: some View {
+    private var boxContent: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Strip.self
         return VStack(alignment: .leading, spacing: G.viewToBar) {
             // The cards span the whole box (the next card peeks at its edge) and are clipped there; the track starts
@@ -71,7 +84,11 @@ struct StripView: View {
         }
         .padding(.top, G.boxToView)
         .padding(.bottom, G.barToBoxEnd)
-        .background(Plate(surface: S.stripBox))
+    }
+
+    private var box: some View {
+        boxContent
+        .background(Plate(surface: Tokens.Surfaces.stripBox))
         .popSource("dl:box")   // the overview grows out of the strip's plate
         .contentShape(Rectangle())
         .gesture(drag)
@@ -90,10 +107,15 @@ struct StripView: View {
                     let x = (CGFloat(i) - CGFloat(driver.value)) * pitch
                     let over = max(0, x + card - w)
                     let o = min(1, over / (0.6 * pitch))
-                    cardView(it)
-                        .motionProbe("[data-k=\"dl:\(it.id)\"]")
-                        .popSource("dl:" + it.id)
-                        .modifier(Landing(id: it.id)).environment(\.placedArea, Tokens.areaColor(it.area))
+                    Group {
+                        if clone { cardView(it) }
+                        else {
+                            cardView(it)
+                                .motionProbe("[data-k=\"dl:\(it.id)\"]")
+                                .popSource("dl:" + it.id)
+                                .modifier(Landing(id: it.id)).environment(\.placedArea, Tokens.areaColor(it.area))
+                        }
+                    }
                         .id("dl:" + it.id)
                         .opacity("dl:" + it.id == popSource ? popSkin : 1)
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
@@ -199,7 +221,9 @@ struct StripView: View {
     }
 
     private func slide(to target: Double, velocity: Double?) {
-        driver.go(to: max(0, min(maxPos, target)), velocity: velocity)
+        let t = max(0, min(maxPos, target))
+        driver.go(to: t, velocity: velocity)
+        onPosition?(t)
     }
 
     /// Two cards and the prototype's peek on any width: the peek is what the 390 frame leaves of the track after two
