@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 2ceb85d (installed 2026-11-30 19:46 by cable, stamp "2ceb85d · 2026-11-30 19:46").
+The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 2026-11-30 20:08").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -88,6 +88,8 @@ The phone has 2ceb85d (installed 2026-11-30 19:46 by cable, stamp "2ceb85d · 20
 | D70 #1 | Day bar scrubs at once (no hold); vertical drags from the strip scroll the page | on the phone since 2ceb85d (built ac3b4b8) |
 | D70 #2 | Strip card ↔ pop: the leaf's weekday and number change size with the leaf, nothing snaps | on the phone since 2ceb85d (built a2b8ae6) |
 | D49 #4 (VISUAL_ITEMS row 7) | Bottom faded zone swallows taps | checked: taps work 94 pt from the bottom (BottomZoneUITests); nothing to fix since 2a52c5a |
+| D70 #3 / T80 #2 | Stage history: when listening ends the talk fills the stage as one column, the bot last | on the phone since fdd1ed6 |
+| T80 #1 | Taps land a few points low after the stage | open: not reproduced on the simulator (StageRoundTripUITests passes); waiting for his steps |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
