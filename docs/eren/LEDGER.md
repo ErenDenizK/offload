@@ -1059,3 +1059,11 @@ Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin h
 | 5 | Long utterance with fillers ("hmm, şey… kahvaltı yapıp babamı aramam lazım") → only "Duydum", nothing caught, felt stuck | lead: fast prompt rule 1 (fillers around real things); Mac: stage must not hang after a say-only answer |
 | 6 | The Mac session controlling the phone blocks his scrolling and sound at times | Mac: do not drive the phone while he tests |
 | 7 | UI looks clean | noted |
+
+## T50 (2026-11-30): clarifying the live test
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | "Ekledim" was said but there is no guarantee it was added | kit: when every operation is rejected the model's sentence is never shown; Mac: arrival must be visible |
+| 2 | Animation errors exist; he will list them last | waiting for his list |
+| 3 | The "Duydum" case was typed, not dictated: "X yapmam lazım. X'i yaptıktan sonra Y yapmam lazım" | fast prompt fast-2026-11-30.1 covers "… lazım"; to be re-tried live |

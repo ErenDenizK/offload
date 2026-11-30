@@ -707,6 +707,17 @@ public struct Session: Sendable {
                 } else {
                     queue.setAside(call.heldID)
                 }
+            } else if out.applied.isEmpty, newAsks.isEmpty, !out.rejected.isEmpty {
+                // Every operation was turned down by the checks: the model's own sentence may claim
+                // something was added, so it is never shown. The words stay to say again or edit.
+                if onStage {
+                    queue.remove(call.heldID)
+                    phase = .unclear(words: call.transcript, question: nil, choices: [])
+                    line = .unclear(question: nil)
+                    stageHeldID = nil
+                } else {
+                    queue.setAside(call.heldID)
+                }
             } else {
                 queue.remove(call.heldID)
                 state = out.state
