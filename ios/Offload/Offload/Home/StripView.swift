@@ -118,6 +118,7 @@ struct StripView: View {
                             cardView(it)
                                 .motionProbe("[data-k=\"dl:\(it.id)\"]")
                                 .popSource("dl:" + it.id)
+                                .accessibilityIdentifier("strip.card")   // UI tests: a deadline card
                                 .modifier(Landing(id: it.id, corners: Tokens.Surfaces.stripCard.corners ?? .square)).environment(\.placedArea, Tokens.areaColor(it.area))
                         }
                     }

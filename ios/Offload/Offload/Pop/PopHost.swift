@@ -209,7 +209,16 @@ struct PopLayer: View {
                     corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
                 }
                 .allowsHitTesting(false)
+                // D81 A: the card and the talk keep the touches that land on them (prototype_v13.html:3905: only a tap
+                // outside .o-pop-card and .o-pop-talk closes the pop): a tap or a short drag there does nothing, where
+                // the scrim behind took it as a tap and closed the pop under the finger.
+                Color.clear.contentShape(corners.shape)
+                    .frame(width: max(0, r.width), height: max(0, r.height))
+                    .offset(x: r.minX, y: r.minY)
+                    .onTapGesture {}
+                    .accessibilityHidden(true)
                 talk(c)
+                    .background(Color.clear.contentShape(Rectangle()).onTapGesture {})
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("pop.talk")   // UI tests: a pop is open
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
