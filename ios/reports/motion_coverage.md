@@ -92,6 +92,8 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | T80 #1 | Taps land a few points low after the stage | open: not reproduced on the simulator (StageRoundTripUITests passes); diagnosis build (tap ring + devlog events) on the phone since 3d049c5; no taps logged yet |
 | T80 #3 | Two-pile sign: front mark large, the second diagonal behind, the pair centred | on the phone since d2cd445 (built bc482dc) |
 | D81 A | Deadline pop: a tap or drag on its card or talk no longer closes it; the home behind never scrolls | on the phone since d2cd445 |
+| D81 B | Open stacks: squares with 9+ things, half rows only where names fit; sample "Dokuzluk yığın" (-resetSample stack9) | on the phone since 7c9cdd4 (built c0c753f) |
+| D81 stage bot | The bot on the stage at 1.5× its rest size; the text column moves with it | on the phone since 7c9cdd4 |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
