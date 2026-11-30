@@ -1397,3 +1397,13 @@ Not on any list yet and also not in `docs/STATE.md`: STATE still says "LEDGER th
 | 19 | The imagination list itself does no real work; his reactions to it may | noted |
 | 20 | Cost: is 0.1–0.2 cent five times the 0.02 we said? Keep it high for testing, trim later; fewer tokens in and out is cheaper. Cost matters if this becomes a product | answered in reply; context budget is a design constraint |
 | 21 | He still has had no feedback on the bot designs | bot reactions study |
+
+## T65 (2026-11-30): the method, in his words
+
+Verbatim: "O zaman doğru yola girdik. Biz hiç çalışmayı test etmeden ucuz yöntemle başladık. Şimdi bir tık pahalı yöntemle sıfırdan build edip bunu ucuzlaştırmaya ve maliyet düşürmeye çalışacağız. Modelin yükünü hafifletmeye ve hani modelin sürekli tekrar ettiği şeyleri optimize etmeye çalışacağız. Yine de model konuşmazsa çok fazla daha kolay olabilir her şey. Bakalım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Right path now: build it right with the costlier method first, then make it cheaper | DL §54–§56 (confirmed) |
+| 2 | Later: lighten the model's load, optimise what it repeats | POOL (AI): cost levers after the live baseline |
+| 3 | If the model did not talk, much would be easier; "bakalım" | POOL (AI): measure what the talking costs; routine confirmations could come from code |
