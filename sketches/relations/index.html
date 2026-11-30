@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bağlı işler</title>
+<style>
+/* Offload sketch: how related things are shown on the home. Throwaway design study, fake data.
+   Tokens copied from the frozen skeleton (Kil, "Erik ve kayısı"); see docs/design_spec.md §3–§5. */
+:root{
+  --ink:#1b151d;--surface:#2e2531;--surface-2:#2a2130;--surface-3:#3a3040;
+  --fg:#f7eee4;--fg-2:#ddd0d4;--fg-3:#ad9fae;--fg-4:#857889;--on:#2d2030;
+  --top:#5c3651;--mid:#2b1e2c;--deep:#0f0a11;--light:#ffbf9e;--glow:#b58ad6;
+  --lilac:#c8acef;--apricot:#f4b08e;--butter:#efd28d;--sky:#a9c4ec;--rose:#eba2ad;--sand:#e3c8a3;
+  --line:rgba(255,240,228,.08);--line-2:rgba(255,240,228,.15);
+  --cream:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(90,60,70,0) 66%,rgba(90,60,70,.13) 100%),radial-gradient(120% 140% at 15% 0%,#f8efe3,#efe4d5 60%,#e0d3c3);
+  --lift:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);
+  --well:inset 0 1.5px 3px rgba(8,4,14,.4),inset 0 -1px 0 rgba(255,240,228,.035);
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+  --page:#120c14;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* ---------- page ---------- */
+.page{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+.page h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0 0 6px}
+.page .lede{font-size:16px;color:var(--fg-2);line-height:1.4;max-width:62ch;margin:0 0 18px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.nav a{font-size:13.5px;font-weight:620;color:var(--fg-2);text-decoration:none;padding:8px 12px;border-radius:12px;background:rgba(255,240,228,.05);box-shadow:inset 0 0 0 1px var(--line)}
+.sec{margin:0 0 56px}
+.sec>h2{font-size:11.5px;font-weight:620;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.sec>.sh{font-size:20px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.sec>.sp{font-size:16px;color:var(--fg-2);line-height:1.45;margin:0 0 20px;max-width:66ch}
+.cand{margin:0 0 40px}
+.cand-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.cand-h b{font-size:20px;font-weight:700}
+.cand-h span{font-size:13.5px;color:var(--fg-3)}
+.cand p{font-size:16px;color:var(--fg-2);line-height:1.45;margin:0 0 14px;max-width:70ch}
+.tiles{display:flex;flex-wrap:wrap;gap:16px}
+.tile{display:flex;flex-direction:column;gap:8px;text-align:left}
+.tile .cap{font-size:13.5px;font-weight:620;color:var(--fg-2)}
+.tile .cap i{font-style:normal;font-weight:500;color:var(--fg-3)}
+.tile .frame{position:relative;overflow:hidden;border-radius:calc(40px * var(--s));box-shadow:0 0 0 1px var(--line),0 18px 30px -18px rgba(0,0,0,.8);transition:transform .2s cubic-bezier(.3,.75,.2,1)}
+.tile:active .frame{transform:scale(.985)}
+.tile .frame>.ph{transform-origin:0 0;transform:scale(var(--s));pointer-events:none}
+
+/* ---------- phone ---------- */
+.ph{position:relative;width:390px;height:780px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(60% 34% at 64% 6%,rgba(255,191,158,.16),transparent 70%),
+    radial-gradient(55% 30% at 18% 14%,rgba(181,138,214,.12),transparent 70%),
+    linear-gradient(180deg,var(--top) 0%,#3f2a3d 16%,var(--mid) 42%,#1a121c 72%,var(--deep) 100%)}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.5) calc(100% - 74px),transparent calc(100% - 14px));
+          mask-image:linear-gradient(180deg,#000 calc(100% - 150px),rgba(0,0,0,.5) calc(100% - 74px),transparent calc(100% - 14px))}
+.scr::-webkit-scrollbar{display:none}
+.cnt{position:relative;padding:56px 16px 150px}
+.ghosts,.threads{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.ghosts>*{position:absolute;margin:0!important}
+.date{font-size:13.5px;font-weight:620;letter-spacing:.04em;color:var(--fg-3);margin:0 0 10px}
+.sent{font-size:31px;font-weight:700;letter-spacing:-.022em;line-height:1.14;margin:0}
+.dline{display:flex;align-items:center;height:44px;margin:12px 0 18px;font-size:13.5px;color:var(--fg-2);white-space:nowrap}
+.dline b{color:var(--fg);font-weight:650;margin-right:5px}
+.dline .sep{width:18px;text-align:center;color:var(--fg-4)}
+.lbl{font-size:11.5px;font-weight:620;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);height:26px;padding-left:4px}
+.list{display:flex;flex-direction:column;gap:10px}
+
+/* row (§5.4): a skin carries ground and shadow so its size can move apart from the text */
+.row{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;min-height:48px;padding:12px 14px 12px 0;--c:var(--surface);z-index:1}
+.skin{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:18px;pointer-events:none;z-index:-1;
+  background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--c) 13%,transparent),transparent),linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,var(--surface) 88%,var(--c));
+  box-shadow:var(--lift)}
+.row.is-done>.skin{background:rgba(8,4,14,.17);box-shadow:var(--well);border-radius:16px}
+.row.is-wait>.skin{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(255,240,228,.11)}
+.row.is-done .tt{color:var(--fg-3);font-weight:560}
+.row.is-wait .tt{color:var(--fg-2)}
+.mk{display:flex;align-items:center;justify-content:center;width:44px;align-self:stretch;margin:-12px 0}
+.mkw{display:block;width:25px;height:25px}
+.mkw svg{display:block;width:100%;height:100%;overflow:visible}
+.mk-r{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3))}
+.mk-q{filter:drop-shadow(0 1px 1px rgba(8,4,14,.35))}
+.bd{min-width:0}
+.tt{font-size:16px;font-weight:620;line-height:22.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt{display:flex;align-items:center;gap:0;font-size:13.5px;font-weight:500;line-height:18.9px;color:var(--fg-2);white-space:nowrap;overflow:hidden}
+.ar{color:color-mix(in oklab,var(--c) 75%,var(--fg));font-weight:650}
+.dt .f::before{content:"·";margin:0 5px;color:var(--fg-3)}
+.rt{display:flex;align-items:center;gap:8px;padding-left:8px}
+.hr{font-size:13.5px;font-weight:620;color:var(--fg-2)}
+
+/* calendar leaf (§5.5), small leaf */
+.leaf{position:relative;display:flex;flex-direction:column;align-items:center;width:36px;height:40px;border-radius:9px;overflow:hidden;color:var(--on);
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,#f8efe3,#e6d9c8);
+  box-shadow:inset 0 -2px 3px rgba(80,50,60,.18),0 1.5px 1.5px rgba(8,4,14,.55),0 5px 8px -3px rgba(8,4,14,.5);font-size:17px;font-weight:750;line-height:1}
+.leaf>b{display:block;width:100%;height:12px;font-size:8.5px;font-weight:800;letter-spacing:.08em;text-align:center;line-height:12px;background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--c)}
+.leaf>span{flex:1;display:flex;align-items:center}
+.leaf.sm{width:28px;height:31px;border-radius:7px;font-size:14px}
+.leaf.sm>b{height:10px;line-height:10px;font-size:7.5px}
+
+/* group pile (§5.6) */
+.pile{position:relative;display:grid;grid-template-columns:62px 1fr auto;align-items:center;height:56px;padding:0 16px 0 6px;margin-bottom:11px;z-index:1}
+.pile>.skin{border-radius:18px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),color-mix(in oklab,var(--surface) 74%,var(--deep));
+  box-shadow:0 7px 0 -4px color-mix(in oklab,var(--surface) 54%,var(--deep)),0 13px 0 -8px color-mix(in oklab,var(--surface) 40%,var(--deep)),var(--lift)}
+.sign{position:relative;width:48px;height:34px}
+.sign>.mkw{position:absolute}
+.sign>.p0{left:12px;top:13px;width:21px;height:21px;filter:drop-shadow(0 1.5px 2.5px rgba(8,4,14,.5));z-index:2}
+.sign>.p1{left:26px;top:2px;width:18px;height:18px;transform:rotate(9deg);filter:brightness(.9) drop-shadow(0 1px 1.75px rgba(8,4,14,.35))}
+.sign>.p2{left:2px;top:4px;width:17px;height:17px;transform:rotate(-8deg);filter:brightness(.78) drop-shadow(0 .75px 1.25px rgba(8,4,14,.25))}
+.sign .mk-r{filter:none}
+.pname{font-size:16px;font-weight:620}
+.pcount{font-size:13.5px;font-weight:620;color:var(--fg-2)}
+
+/* bands (one segment per part) */
+.band{display:flex;gap:3px;height:6px;width:100%}
+.band>i{flex:1;border-radius:3px;background:rgba(8,4,14,.3);box-shadow:inset 0 1px 2px rgba(8,4,14,.5)}
+.band>i.done{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--c) 50%,var(--surface));box-shadow:0 1px 1.5px rgba(8,4,14,.5)}
+.band>i.now{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--apricot);box-shadow:0 1px 1.5px rgba(8,4,14,.55)}
+.band>i.gap{flex:0 0 4px;background:none;box-shadow:none}
+
+/* ===== candidate i: İp (thread) ===== */
+.th{position:absolute;width:2px;margin-left:-1px;border-radius:1px;background:color-mix(in oklab,var(--c) 42%,var(--fg-4));opacity:.62}
+.th.is-past{opacity:.24}
+.bead{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff3e6;box-shadow:0 0 8px 3px rgba(255,214,186,.55);pointer-events:none}
+.anc{position:relative;display:grid;grid-template-columns:44px 1fr;align-items:center;height:28px;margin-top:-2px;font-size:13.5px;color:var(--fg-2);white-space:nowrap}
+.anc b{color:var(--fg);font-weight:650;margin-right:5px}
+.anc.is-q{color:var(--fg-3)}
+.ring{justify-self:center;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.6px color-mix(in oklab,var(--c) 55%,var(--fg-3))}
+.ring.is-fill{background:color-mix(in oklab,var(--c) 40%,var(--ink));box-shadow:inset 0 0 0 1.6px color-mix(in oklab,var(--c) 40%,var(--fg-4))}
+.beads{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:0 1px}
+.beads::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:1px;background:color-mix(in oklab,var(--c) 30%,var(--fg-4));opacity:.6}
+.beads>i{position:relative;width:7px;height:7px;border-radius:50%;background:color-mix(in oklab,var(--c) 35%,var(--surface));box-shadow:inset 0 0 0 1.2px color-mix(in oklab,var(--c) 60%,var(--fg-3))}
+.beads>i.done{background:color-mix(in oklab,var(--c) 40%,var(--ink));box-shadow:inset 0 1px 1.5px rgba(8,4,14,.6)}
+.beads>i.now{width:9px;height:9px;background:var(--c);box-shadow:0 1px 1px rgba(8,4,14,.5),inset 0 1px 0 rgba(255,250,242,.45)}
+.beads>i.item{background:color-mix(in oklab,var(--c) 70%,var(--surface));box-shadow:0 1px 1px rgba(8,4,14,.45)}
+
+/* ===== candidate ii: Arka plaka (the whole behind, the now in front, what comes after tucked under) ===== */
+.whole{position:relative}
+.back{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:0 10px;padding:10px 14px 24px;z-index:0}
+.back>.skin{border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),color-mix(in oklab,var(--surface) 70%,var(--deep));box-shadow:0 1px 1px rgba(8,4,14,.4)}
+.back.is-alone{margin:0;padding:12px 14px}
+.back.is-alone>.skin{border-radius:18px}
+.back.is-open{margin:0}
+.back.is-open>.skin{border-radius:20px 20px 8px 8px}
+.btt{font-size:13.5px;font-weight:620;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}
+.btt b{color:var(--fg);font-weight:650;margin-right:5px}
+.back.no-band .btt{margin-bottom:0}
+.back+.row,.back+.pile{margin-top:-14px}
+.back.is-alone+.row{margin-top:10px}
+.parts{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.whole .parts .row{min-height:44px;padding-top:9px;padding-bottom:9px}
+.whole .parts .row>.skin{border-radius:12px}
+.lips{position:relative;height:16px;margin-top:-8px;z-index:0}
+.lip{position:absolute;left:6px;right:6px;top:-12px;height:28px;border-radius:0 0 16px 16px}
+.lip>.skin{border-radius:0 0 16px 16px;background:color-mix(in oklab,var(--surface) 62%,var(--deep));box-shadow:0 1px 1px rgba(8,4,14,.45)}
+.lip.l2{left:13px;right:13px;top:-8px;height:30px}
+.lip.l2>.skin{background:color-mix(in oklab,var(--surface) 46%,var(--deep))}
+.peek{position:absolute;left:15px;top:10px;width:13px;height:13px;z-index:1}
+.lips.n1{height:12px}
+
+/* ===== candidate iii: Dilim (joined column; done and later fold to slats) ===== */
+.col{position:relative;display:flex;flex-direction:column;gap:3px}
+.col>.brk{margin-top:6px}
+.list.is-sl{gap:20px}
+.slat{position:relative;height:12px;z-index:1}
+.slat>.skin{background:linear-gradient(90deg,color-mix(in oklab,var(--c) 70%,var(--surface)) 0 30px,color-mix(in oklab,var(--surface) 78%,var(--c)) 30px);box-shadow:0 1px 1px rgba(8,4,14,.45),inset 0 1px 0 rgba(255,240,228,.07)}
+.slat.is-done>.skin{background:linear-gradient(90deg,color-mix(in oklab,var(--c) 34%,var(--ink)) 0 30px,rgba(8,4,14,.26) 30px);box-shadow:inset 0 1.5px 2px rgba(8,4,14,.55),0 1px 0 rgba(255,240,228,.05)}
+.goal{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;height:32px;padding-right:12px;font-size:13.5px;color:var(--fg-2);white-space:nowrap;z-index:1}
+.goal>.skin{background:color-mix(in oklab,var(--surface) 66%,var(--deep));box-shadow:0 1px 1px rgba(8,4,14,.4)}
+.goal b{color:var(--fg);font-weight:650;margin-right:5px}
+.goal .gl{grid-column:2}
+.goal .tick{justify-self:center;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:color-mix(in oklab,var(--c) 55%,var(--fg-4))}
+
+/* ---------- full view ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:none}
+.ov.is-on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(12,8,14,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0}
+.ov-bar{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:10px 12px;opacity:0;z-index:2}
+.ov-bar .nm{font-size:13.5px;font-weight:650;color:var(--fg);margin-right:6px}
+.ctl{height:34px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:620;color:var(--fg-2);background:#2a2230;box-shadow:inset 0 0 0 1px var(--line-2)}
+.ctl.is-on{color:var(--on);background:var(--cream);box-shadow:none}
+.ov-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13.5px;color:var(--fg-3);opacity:0;padding:0 16px;z-index:2}
+.ov-ph{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 0 0 1px var(--line),0 40px 80px -30px rgba(0,0,0,.9);border-radius:40px}
+.ov-ph .mk,.ov-ph [data-act]{cursor:pointer}
+.ov-ph .mk:active .mkw{transform:scale(1.08,.84) translateY(1px);transition:transform 110ms ease}
+
+/* ---------- comparison ---------- */
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cc{border-radius:22px;padding:16px;background:rgba(255,240,228,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.cc h3{margin:0 0 10px;font-size:16px;font-weight:700}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.mini{display:flex;flex-direction:column;gap:5px}
+.mini .mf{position:relative;height:178px;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px var(--line);
+  -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.mini .mf>.ph{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(.3);border-radius:0;pointer-events:none}
+.mini span{font-size:11.5px;font-weight:620;letter-spacing:.06em;color:var(--fg-3);text-transform:uppercase}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;line-height:1.4;margin:0}
+.kv dt{color:var(--fg-3);font-weight:620}
+.kv dd{margin:0;color:var(--fg-2)}
+.meter{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}
+.meter i{width:12px;height:6px;border-radius:3px;background:rgba(255,240,228,.1)}
+.meter i.on{background:var(--sand)}
+
+/* ---------- recommendation, model, notes ---------- */
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:9px 0 9px 30px;font-size:16px;line-height:1.4;color:var(--fg-2);border-top:1px solid var(--line)}
+.rules li::before{content:counter(r);position:absolute;left:2px;top:10px;font-size:13.5px;font-weight:700;color:var(--fg-3)}
+.merge{margin:16px 0 0;font-size:16px;line-height:1.45;color:var(--fg-2)}
+.merge b{color:var(--fg)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.55;color:var(--fg-2);background:rgba(8,4,14,.4);border-radius:14px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px var(--line);margin:0 0 14px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nb{border-radius:22px;padding:16px 18px;background:rgba(255,240,228,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.nb h3{margin:0 0 8px;font-size:13.5px;font-weight:650;letter-spacing:.04em;color:var(--fg-3)}
+.nb ul{margin:0;padding:0 0 0 18px}
+.nb li{font-size:16px;line-height:1.45;color:var(--fg-2);margin:0 0 4px}
+.nb.q{grid-column:1/-1;background:color-mix(in oklab,var(--surface) 80%,var(--apricot));box-shadow:none}
+.nb.q p{margin:0;font-size:20px;font-weight:620;line-height:1.35;color:var(--fg)}
+.nb.q small{display:block;margin-top:8px;font-size:13.5px;color:var(--fg-2)}
+@media (max-width:860px){.cmp{grid-template-columns:1fr}.rec{grid-template-columns:1fr}.notes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tile .frame{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Bağlı işler</h1>
+  <p class="lede">“Şunu yapacağım, sonra şunu.” Bağ bir not olmasın, resmin kendisi olsun. Altı bağ türü, üç görsel dil, aynı ev ekranında. Sonunda bir öneri ve modelin ihtiyacı.</p>
+  <nav class="nav">
+    <a href="#a">A · Üç dil</a><a href="#b">B · Karşılaştırma</a><a href="#c">C · Öneri</a><a href="#d">D · Veri</a><a href="#n">Notlar</a>
+  </nav>
+
+  <section class="sec" id="a">
+    <h2>A · Sistem</h2>
+    <div class="sh">Aynı gün, aynı şeyler, üç dil</div>
+    <p class="sp">Ekranda altı bağ birlikte: toplantı için not (etkinliğe ait), fizik raporunun son adımı (teslimi besliyor), çamaşırdan sonra market (sıra, market de bir liste), CV’den sonra iki iş yarın (bağımlılık, başka gün), Türk dili sunumunun adımları. Bir de bağsız bir şey ve anlam grubu “Ev”, değişmediklerini görmek için. Bir kareye dokun: tam boy açılır. Orada işaretlere dokun: kapanır, bağlı olan tepki verir.</p>
+    <div id="cands"></div>
+  </section>
+
+  <section class="sec" id="b">
+    <h2>B · Karşılaştırma</h2>
+    <div class="sh">Ne kadar yer, ne kadar okunur, nasıl bozulur</div>
+    <p class="sp">Küçük kareler: aynı sıra (sırayla yapılacak şeyler) 2, 5 ve 12 parça olunca. Hepsi bugünde, ilki açık, gerisi sırasını bekliyor.</p>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <section class="sec" id="c">
+    <h2>C · Öneri</h2>
+    <div class="sh">Arka plaka: bütün arkada, şimdi önde, sonrası altında</div>
+    <p class="sp">Bugün olanı göster, gerisini “tutuluyor” diye göster (tasarım özeti §2). Bu dil ikisini birden yapıyor ve yeni bir biçim getirmiyor: iş formu (arka + bugünkü pay) ile grup yığını (alttaki plakalar) zaten uygulamada. İkisi tek bir biçimde buluşuyor.</p>
+    <div class="rec">
+      <ol class="rules">
+        <li>Her bağ iki şeyden biri: bir bütünün parçası, ya da bir şeyden sonra.</li>
+        <li>Bütün arkada ve üstte durur: adı, saati ya da yaprağı, parça başına bir dilimli bant.</li>
+        <li>Önde yalnız sırası gelen durur; bugünkü parçası yoksa bütün tek başına bir plaka olur.</li>
+        <li>Sonra gelenler önündekinin altında plaka olarak bekler, en çok iki plaka; ilkinin işareti kenardan görünür.</li>
+        <li>Bir şey kapanınca yerinde sakinleşir, sıradaki alttan öne çıkar. Kilit yok.</li>
+        <li>Sırası gelmemiş şey açıkken bekleyen işaretle durur; günü ayrıntı satırında yazar.</li>
+        <li>Etkinlik ve teslim de birer bütündür; liste, sırası olmayan parçaların bütünüdür ve yığın olarak durur.</li>
+        <li>Dokunmak açar: bütünün ya da sıranın her parçası sırayla aşağı serilir.</li>
+      </ol>
+      <div>
+        <p class="merge"><b>Birleşen:</b> iş + bugünkü pay, grup yığını ve yeni sıra tek biçim olur: önde şimdi, arkada bütün, altta sonrası. Liste (Market) bir yığındır, anlam grubu (Ev) da; ikisi aynı biçim, biri bir şeyin parçaları, öteki botun koyduğu ad.</p>
+        <p class="merge"><b>Kalkan:</b> “Fizik lab raporu” gibi bütünün adını ayrıntı satırında tekrar yazmak (bütün zaten arkada görünüyor), ve “X’ten sonra” notu.</p>
+        <p class="merge"><b>İpten alınan:</b> bekleyen işaret. İp çizgisi alınmıyor: günler arasında kopuyor ve ekranı en çok o dolduruyor.</p>
+        <p class="merge"><b>Dilimden alınan:</b> hiçbir şey; geçmişi dilim olarak göstermek hep bir “ne kadar kaldı” yükü taşıyor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="d">
+    <h2>D · Veri</h2>
+    <div class="sh">İki alan, iki araç çağrısı</div>
+    <p class="sp">Bugün modelde bağ için alan yok; tek taşıyıcı not. İki alan yeterli. Olay ve teslim de birer şey olduğu için “parçası” hepsini taşıyor.</p>
+    <pre class="code">Thing
+  partOf: ThingID?   // bir bütünün parçası: liste kalemi, adım, etkinliğe hazırlık, teslimi besleyen iş
+  after:  ThingID?   // bundan sonra: sıra ve bağımlılık aynı alan; uygulama hiçbir şeyi kilitlemez
+
+Araçlar (modelin not yerine kullandığı)
+  link(thing: "market", after: "camasir")            // "çamaşırı astıktan sonra markete gidicem"
+  link(thing: "notlar", partOf: "grup-toplantisi")   // "17'deki toplantı için notları çıkar"
+  unlink(thing: "market")                            // "sırası önemli değil"</pre>
+    <p class="sp">Dönüşen: <code>Work.stepNames</code> ve liste kalemleri birer şey olur (<code>partOf</code> ile), böylece bir adımın kendi günü olabilir. <code>group</code> anlam grubu için kalır. Sıra kardeşler arasında <code>after</code> ile tutulur; <code>after</code> taşımayan parçalar sırasızdır (liste).</p>
+  </section>
+
+  <section class="sec" id="n">
+    <h2>Notlar</h2>
+    <div class="sh">Kısa okuma</div>
+    <div class="notes">
+      <div class="nb"><h3>DENENEN</h3><ul>
+        <li>Altı bağ, üç dil, tek ev ekranı.</li>
+        <li>İp: işaretten işarete ince bağ, sonraki işaret bekler.</li>
+        <li>Arka plaka: bütün arkada, şimdi önde, sonrası altta.</li>
+        <li>Dilim: tek sütun, biten ve sonraki ince dilim.</li>
+        <li>Kapanınca: sıradaki alttan öne çıkar, yay hareketiyle.</li>
+      </ul></div>
+      <div class="nb"><h3>ÇALIŞAN</h3><ul>
+        <li>Arka plaka yeni biçim getirmiyor, iki biçimi birleştiriyor.</li>
+        <li>Altta görünen küçük işaret: “sırada ne var” tek bakışta.</li>
+        <li>Etkinlik ve teslim bütün olunca not gerekmiyor.</li>
+        <li>Bekleyen işaret üç dilde de iş görüyor.</li>
+      </ul></div>
+      <div class="nb"><h3>ÇALIŞMAYAN</h3><ul>
+        <li>İp 12 parçada ekranı dolduruyor, günler arasında kopuyor.</li>
+        <li>Dilim kaç şey kaldığını hep gösteriyor; yük hissi.</li>
+        <li>Dilimde ince şeritler 1x’te seçilmiyor.</li>
+        <li>Arka plakada 12 parçanın sayısı kapalıyken görünmüyor.</li>
+        <li>Sıra ile bağımlılık ayırt edilmiyor; bilerek.</li>
+      </ul></div>
+      <div class="nb"><h3>BENİM FİKRİM</h3><ul>
+        <li>Sıra ve bağımlılık tek alan: uygulama kilitlemiyor zaten.</li>
+        <li>Etkinlik ve teslim de bütün: tek “parçası” alanı yetiyor.</li>
+        <li>Adımlar birer şey olsun: bir adımın kendi günü olabilsin.</li>
+        <li>Bot, bağ kurarken parçayı bütüne uçarak götürebilir.</li>
+        <li>Burada ışık sabit, bot yok, ses yok: yalnız biçim denendi.</li>
+      </ul></div>
+      <div class="nb q"><p>Sırası gelmemiş bir şey (çamaşırdan sonraki market) kapalıyken yalnız alttaki plakada küçük işaretiyle mi dursun, yoksa kendi satırında bekleyen işaretle mi?</p>
+        <small>Neden soruyorum: biri ekranı sade tutar ama marketi bir dokunuş arkasına saklar; öteki her şeyi gösterir ama bugünü kalabalıklaştırır. Önerinin en zayıf yeri bu.</small></div>
+    </div>
+  </section>
+</div>
+
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="ov-bar" id="ovbar"></div>
+  <div class="ov-hint" id="ovhint">İşarete dokun: kapanır ya da geri açılır. Plakaya dokun: açılır.</div>
+</div>
+
+<script>
+'use strict';
+/* ---------------- marks: the refined Yıldız family, paths copied from design/tokens.json ---------------- */
+const SHAPE = {
+  okul: 'M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.950 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z',
+  resmi: 'M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z',
+  ev: 'M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z',
+  is: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z',
+  kendim: 'M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z',
+  sosyal: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z'
+};
+const AREA = {okul: ['--lilac', 'Okul'], resmi: ['--butter', 'Resmi işler'], ev: ['--rose', 'Ev'], is: ['--sky', 'İş'], kendim: ['--sand', 'Kendim'], sosyal: ['--apricot', 'Sosyal']};
+const col = a => `var(${AREA[a][0]})`;
+const CHECK = 'M8.1 12.5l2.7 2.7 5.1-5.6';
+(function defs() {
+  const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  d.setAttribute('width', '0'); d.setAttribute('height', '0'); d.style.cssText = 'position:absolute;width:0;height:0';
+  d.innerHTML = '<defs><radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="mk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"/><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"/><stop offset="1" stop-color="#3a1a36" stop-opacity=".35"/></linearGradient>'
+    + '<linearGradient id="mk-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".48" stop-color="#08040e" stop-opacity="0"/><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"/><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"/></linearGradient></defs>';
+  document.body.appendChild(d);
+})();
+function svgMark(area, st) {
+  const d = SHAPE[area], c = col(area);
+  if (st === 'done') return `<svg viewBox="0 0 24 24"><path d="${d}" style="fill:color-mix(in oklab,${c} 40%,var(--ink))"/><path d="${d}" fill="url(#mk-press)"/><path d="${CHECK}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in oklab,${c} 62%,#fff)"/></svg>`;
+  if (st === 'wait') return `<svg viewBox="0 0 24 24" class="mk-q"><path d="${d}" style="fill:color-mix(in oklab,color-mix(in oklab,${c} 58%,var(--fg-3)) 62%,var(--surface))"/><path d="${d}" fill="url(#mk-lo)" opacity=".7"/><path d="${d}" fill="url(#mk-hi)" opacity=".45"/></svg>`;
+  return `<svg viewBox="0 0 24 24" class="mk-r"><path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-lo)"/><path d="${d}" fill="url(#mk-hi)"/><path d="${d}" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/></svg>`;
+}
+const mkw = (k, area, st, cls = '') => `<span class="mkw ${cls}" data-k="${k}" data-st="${st}">${svgMark(area, st)}</span>`;
+
+/* ---------------- fake data: one Saturday, its Sunday ---------------- */
+const DAYS = ['tue', 'fri', 'sat', 'sun', 'mon', 'd11'];
+const DAYNAME = {tue: 'Salı', fri: 'Cuma', sat: 'Cumartesi', sun: 'Pazar', mon: 'Pazartesi', d11: '11 Aralık'};
+const HEAD = {sat: {date: 'Cumartesi, 28 Kasım', line: [['17:00', 'Grup toplantısı'], ['19:00', 'Coffs']]}, sun: {date: 'Pazar, 29 Kasım', line: [['11:00', 'Kahvaltı']]}};
+const BASE = [
+  {id: 'ev17', t: 'Grup toplantısı', a: 'is', kind: 'event', day: 'sat', time: '17:00'},
+  {id: 'notes', t: 'Toplantı notlarını çıkar', a: 'is', day: 'sat', partOf: 'ev17'},
+  {id: 'fizik', t: 'Fizik lab raporu', a: 'okul', kind: 'whole', dl: {day: 'sat', time: '23:59', wd: 'CMT', d: '28'}},
+  {id: 'f1', t: 'Ölçümleri dök', a: 'okul', day: 'fri', partOf: 'fizik', done: 1},
+  {id: 'f2', t: 'Grafikleri çiz', a: 'okul', day: 'fri', partOf: 'fizik', after: 'f1', done: 1},
+  {id: 'f3', t: 'Sonuç bölümünü yaz', a: 'okul', day: 'sat', partOf: 'fizik', after: 'f2'},
+  {id: 'cam', t: 'Çamaşırı as', a: 'ev', day: 'sat'},
+  {id: 'market', t: 'Market', a: 'ev', day: 'sat', after: 'cam', kind: 'list'},
+  {id: 'm1', t: 'Süt', a: 'ev', partOf: 'market'}, {id: 'm2', t: 'Yumurta', a: 'ev', partOf: 'market'},
+  {id: 'm3', t: 'Makarna', a: 'ev', partOf: 'market'}, {id: 'm4', t: 'Bulaşık süngeri', a: 'ev', partOf: 'market'},
+  {id: 'cv', t: 'CV’yi güncelle', a: 'is', day: 'sat'},
+  {id: 'staj', t: 'Staj maili', a: 'is', day: 'sun', after: 'cv'},
+  {id: 'hoca', t: 'Hocaya haber ver', a: 'okul', day: 'sun', after: 'staj'},
+  {id: 'td', t: 'Türk dili sunumu', a: 'okul', kind: 'whole', dl: {day: 'd11', wd: 'PER', d: '11', far: '11 Ara'}},
+  {id: 't1', t: 'Konu seç', a: 'okul', day: 'tue', partOf: 'td', done: 1},
+  {id: 't2', t: 'Kaynak bul', a: 'okul', day: 'fri', partOf: 'td', after: 't1', done: 1},
+  {id: 't3', t: 'Slaytları hazırla', a: 'okul', day: 'sat', partOf: 'td', after: 't2'},
+  {id: 't4', t: 'Prova', a: 'okul', day: 'mon', partOf: 'td', after: 't3'},
+  {id: 'anne', t: 'Annemi ara', a: 'sosyal', day: 'sat'},
+  {id: 'yuz', t: 'Yüzme', a: 'kendim', day: 'sun'},
+  {id: 'bul', t: 'Bulaşık', a: 'ev', day: 'sat', group: 'Ev'}, {id: 'cic', t: 'Çiçekleri sula', a: 'ev', day: 'sat', group: 'Ev'},
+  {id: 'cop', t: 'Çöpü çıkar', a: 'resmi', day: 'sun', group: 'Ev'}, {id: 'car', t: 'Çarşaf değiştir', a: 'ev', day: 'sun', group: 'Ev'}
+];
+// what the home lists, in order, per day
+const UNITS = {
+  sat: [['event', 'ev17'], ['whole', 'fizik'], ['chain', 'cam'], ['chain', 'cv'], ['whole', 'td'], ['one', 'anne'], ['group', 'Ev']],
+  sun: [['chain', 'cv'], ['one', 'yuz'], ['group', 'Ev']]
+};
+const NUM = ['Hiç', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'];
+const num = n => n <= 10 ? NUM[n].toLowerCase() : String(n);
+
+function makeState(o = {}) {
+  const s = {things: {}, today: o.today || 'sat', open: new Set(), hold: new Set(), order: o.order || null, head: o.head || null};
+  (o.base || BASE).forEach(t => s.things[t.id] = Object.assign({}, t));
+  (o.done || []).forEach(id => s.things[id].done = 1);
+  return s;
+}
+const T = (s, id) => s.things[id];
+const all = s => Object.values(s.things);
+const partsOf = (s, id) => { // ordered by after, unordered ones keep data order
+  const ps = all(s).filter(t => t.partOf === id), out = [], seen = new Set();
+  const first = ps.filter(p => !p.after || !ps.some(q => q.id === p.after));
+  first.forEach(p => { let c = p; while (c && !seen.has(c.id)) { out.push(c); seen.add(c.id); c = ps.find(q => q.after === c.id); } });
+  ps.forEach(p => { if (!seen.has(p.id)) out.push(p); });
+  return out;
+};
+const chainOf = (s, head) => { const out = []; let c = T(s, head); while (c) { out.push(c); c = all(s).find(q => q.after === c.id && !q.partOf); } return out; };
+const isWaiting = (s, t) => !t.done && (s.hold.has(t.id) || (t.after && !T(s, t.after).done));
+const dayIdx = d => DAYS.indexOf(d);
+function relDay(s, d) {
+  const k = dayIdx(d) - dayIdx(s.today);
+  if (k === 0) return 'bugün'; if (k === 1 && d !== 'd11') return 'yarın'; if (k === -1) return 'dün';
+  return DAYNAME[d];
+}
+const markSt = (s, t) => t.done ? 'done' : isWaiting(s, t) ? 'wait' : 'open';
+
+/* ---------------- shared pieces ---------------- */
+function leaf(dl, a, small) { return `<span class="leaf${small ? ' sm' : ''}" style="--c:${col(a)}"><b>${dl.wd}</b><span>${dl.d}</span></span>`; }
+function row(s, t, o = {}) {
+  const st = markSt(s, t), cls = t.done ? 'is-done' : st === 'wait' ? 'is-wait' : '';
+  const facts = (o.facts || []).filter(Boolean).map(f => `<span class="f">${f}</span>`).join('');
+  return `<div class="row ${cls} ${o.cls || ''}" data-k="${t.id}" style="--c:${col(t.a)}${o.style || ''}">${o.skin === false ? '' : `<div class="skin" style="${o.skinStyle || ''}"></div>`}`
+    + `<button class="mk" data-act="tog" data-id="${t.id}" aria-label="${t.t}">${mkw(t.id + '-m', t.a, st)}</button>`
+    + `<div class="bd"><div class="tt" data-k="${t.id}-t">${o.title || t.t}</div><div class="dt" data-k="${t.id}-d"><span class="ar">${AREA[t.a][1]}</span>${facts}${o.extra || ''}</div></div>`
+    + `<div class="rt">${o.right || ''}</div></div>`;
+}
+function pile(s, key, name, items, o = {}) {
+  const open = items.filter(t => !t.done), sh = (open.length ? open : items).slice(0, 3);
+  const marks = sh.map((t, i) => mkw(i === 0 && o.frontKey ? o.frontKey : `${key}-p${i}-${t.id}`, t.a, t.done ? 'done' : 'open', 'p' + i)).join('');
+  return `<div class="pile ${o.cls || ''}" data-k="${key}" data-act="${o.act || ''}" data-id="${o.id || ''}" style="--c:${col(items[0].a)}"><div class="skin"></div>`
+    + `<div class="sign" data-n="${sh.length}">${marks}</div><div class="pname" data-k="${key}-n">${name}</div><div class="pcount" data-k="${key}-c">${open.length}</div></div>`;
+}
+function groupUnit(s, name) {
+  const items = all(s).filter(t => t.group === name && t.day === s.today);
+  return items.length ? pile(s, 'g-' + name, name, items) : '';
+}
+function bandOf(s, parts, a) {
+  return `<div class="band" style="--c:${col(a)}">${parts.map(p => `<i class="${p.done ? 'done' : (!isWaiting(s, p) && p.day === s.today) ? 'now' : ''}"></i>`).join('')}</div>`;
+}
+function header(s) {
+  const h = HEAD[s.today];
+  const n = all(s).filter(t => t.day === s.today && !t.done && !t.partOf && t.kind !== 'event').length
+    + all(s).filter(t => t.day === s.today && !t.done && t.partOf && T(s, t.partOf).kind !== 'list').length;
+  const sent = n ? `Bugün ${num(n)} şey sende.` : 'Bugün sende bir şey yok.';
+  const line = h.line.map(([a, b], i) => `${i ? '<span class="sep">·</span>' : ''}<span><b>${a}</b>${b}</span>`).join('');
+  return `<div class="date">${h.date}</div><h3 class="sent" data-k="sent">${sent}</h3><div class="dline">${line}</div><div class="lbl">Bugün</div>`;
+}
+
+/* ================= candidate i: İp ================= */
+function renderIp(s) {
+  const out = [], threads = [];
+  const anc = (k, a, html, q, fill) => `<div class="anc ${q ? 'is-q' : ''}" data-k="${k}" style="--c:${col(a)}"><span class="ring ${fill ? 'is-fill' : ''}" data-k="${k}-r"></span><span>${html}</span></div>`;
+  UNITS[s.today].forEach(([type, id]) => {
+    if (type === 'one') { const t = T(s, id); if (t.day === s.today) out.push(row(s, t)); return; }
+    if (type === 'group') { out.push(groupUnit(s, id)); return; }
+    if (type === 'event' || type === 'whole') {
+      const w = T(s, id), parts = partsOf(s, id), today = parts.filter(p => p.day === s.today);
+      if (!today.length) return;
+      const html = [];
+      today.forEach((p, i) => {
+        const beads = parts.length > 1 ? `<span class="beads" style="--c:${col(w.a)}">${parts.map(q => `<i class="${q.done ? 'done' : q.id === p.id ? 'now' : ''}"></i>`).join('')}</span>` : '';
+        html.push(row(s, p, {extra: beads}));
+        if (i) threads.push([today[i - 1].id + '-m', p.id + '-m', w.a, today[i - 1].done]);
+      });
+      const last = today[today.length - 1];
+      const when = w.kind === 'event' ? w.time : (w.dl.day === s.today ? w.dl.time : w.dl.far);
+      html.push(anc('an-' + id, w.a, `<b>${when}</b>${w.t}`, false, parts.every(p => p.done)));
+      threads.push([last.id + '-m', 'an-' + id + '-r', w.a, last.done]);
+      out.push(`<div class="grp" data-k="u-${id}" style="display:flex;flex-direction:column;gap:10px">${html.join('')}</div>`);
+      return;
+    }
+    if (type === 'chain') {
+      const ch = chainOf(s, id), before = ch.filter(t => dayIdx(t.day) < dayIdx(s.today)), now = ch.filter(t => t.day === s.today), after = ch.filter(t => dayIdx(t.day) > dayIdx(s.today));
+      if (!now.length) return;
+      const html = [];
+      if (before.length) { const b = before[before.length - 1]; html.push(anc('ds-' + id, b.a, `<b>${relDay(s, b.day)}</b>${b.t}`, true, b.done)); threads.push(['ds-' + id + '-r', now[0].id + '-m', now[0].a, b.done]); }
+      now.forEach((t, i) => {
+        let extra = '';
+        if (t.kind === 'list') { const it = partsOf(s, t.id); extra = `<span class="beads" style="--c:${col(t.a)}">${it.map(q => `<i class="${q.done ? 'done' : 'item'}"></i>`).join('')}</span>`; }
+        html.push(row(s, t, {extra}));
+        if (i) threads.push([now[i - 1].id + '-m', t.id + '-m', t.a, now[i - 1].done]);
+      });
+      if (after.length) {
+        const d = relDay(s, after[0].day), n = after.length;
+        html.push(anc('dg-' + id, after[0].a, `<b>${d}</b>${n === 1 ? after[0].t : num(n) + ' şey: ' + after.map(t => t.t).join(', ')}`, true));
+        threads.push([now[now.length - 1].id + '-m', 'dg-' + id + '-r', after[0].a, now[now.length - 1].done]);
+      }
+      out.push(`<div class="grp" data-k="u-${id}" style="display:flex;flex-direction:column;gap:10px">${html.join('')}</div>`);
+    }
+  });
+  return {html: header(s) + `<div class="list">${out.join('')}</div>`, threads};
+}
+
+/* ================= candidate ii: Arka plaka ================= */
+function lips(s, k, rest) {
+  if (!rest.length) return '';
+  const n = Math.min(2, rest.length), nx = rest[0];
+  return `<div class="lips n${n}" data-k="${k}" data-act="open" data-id="${k}">`
+    + (n > 1 ? `<div class="lip l2" data-k="${k}-2"><div class="skin"></div></div>` : '')
+    + `<div class="lip" data-k="${k}-1"><div class="skin"></div><span class="peek">${mkw(nx.id + '-m', nx.a, 'wait')}</span></div></div>`;
+}
+function renderPlate(s) {
+  const out = [];
+  UNITS[s.today].forEach(([type, id]) => {
+    if (type === 'one') { const t = T(s, id); if (t.day === s.today) out.push(row(s, t)); return; }
+    if (type === 'group') { out.push(groupUnit(s, id)); return; }
+    if (type === 'event' || type === 'whole') {
+      const w = T(s, id), parts = partsOf(s, id), today = parts.filter(p => p.day === s.today), open = s.open.has(id);
+      if (!today.length && !open) return;
+      const isEv = w.kind === 'event', allDone = parts.every(p => p.done);
+      const title = isEv ? `<b>${w.time}</b>${w.t}` : w.t;
+      const right = isEv ? '' : (w.dl.day === s.today ? `<span class="hr">${w.dl.time}</span>` : '') + leaf(w.dl, w.a, true);
+      if (!isEv && allDone && !open) { // the whole is done: it settles into one quiet row
+        out.push(`<div class="whole" data-k="u-${id}">${row(s, Object.assign({}, w, {id, done: 1}), {right: leaf(w.dl, w.a)})}</div>`); return;
+      }
+      const shown = open ? parts : today;
+      const band = parts.length > 1 ? bandOf(s, parts, w.a) : '';
+      const back = `<div class="back ${band ? '' : 'no-band'} ${open ? 'is-open' : ''}" data-k="${id}" data-act="open" data-id="${id}" style="--c:${col(w.a)}"><div class="skin"></div><div style="min-width:0"><div class="btt" data-k="${id}-t">${title}</div>${band}</div><div class="rt" data-k="${id}-r" style="padding:0">${right}</div></div>`;
+      const rows = shown.map(p => row(s, p, {facts: open && p.day !== s.today ? [relDay(s, p.day)] : []})).join('');
+      out.push(`<div class="whole" data-k="u-${id}">${back}${open ? `<div class="parts">${rows}</div>` : rows}</div>`);
+      return;
+    }
+    if (type === 'chain') {
+      const ch = chainOf(s, id), open = s.open.has('c-' + id);
+      const vis = ch.filter(t => t.day === s.today || (open && dayIdx(t.day) > dayIdx(s.today)));
+      if (!vis.length) return;
+      const html = []; let i = 0;
+      // done today stay quiet in place; the first open one is in front; later ones tuck under it
+      const lead = vis.filter(t => t.day === s.today && t.done);
+      lead.forEach(t => html.push(row(s, t)));
+      const rest = ch.filter(t => !t.done && dayIdx(t.day) >= dayIdx(s.today));
+      if (open) {
+        rest.forEach(t => html.push(t.kind === 'list' ? pile(s, t.id, t.t, partsOf(s, t.id), {frontKey: t.id + '-m'}) : row(s, t, {facts: t.day !== s.today ? [relDay(s, t.day)] : []})));
+        html.push(`<div class="lips n0" data-k="l-${id}" data-act="open" data-id="c-${id}" style="height:0"></div>`);
+      } else {
+        const cur = rest[0];
+        if (cur && cur.day === s.today && !isWaiting(s, cur)) {
+          html.push(cur.kind === 'list' ? pile(s, cur.id, cur.t, partsOf(s, cur.id), {frontKey: cur.id + '-m', cls: 'front'}) : row(s, cur));
+          html.push(lips(s, 'l-' + id, rest.slice(1)));
+        } else html.push(lips(s, 'l-' + id, rest));
+      }
+      out.push(`<div class="whole" data-k="u-${id}" style="display:flex;flex-direction:column;gap:${open ? 4 : 10}px">${html.join('')}</div>`);
+    }
+  });
+  // a lip opens its chain
+  return {html: header(s) + `<div class="list">${out.join('')}</div>`, threads: []};
+}
+
+/* ================= candidate iii: Dilim ================= */
+function renderSlat(s) {
+  const out = [];
+  const column = (key, pieces) => { // pieces: {html-maker, day, h}
+    let prev = null;
+    const segs = [];
+    pieces.forEach(p => { if (!prev || p.day !== prev.day) segs.push([]); segs[segs.length - 1].push(p); prev = p; });
+    const html = [];
+    segs.forEach((seg, si) => seg.forEach((p, i) => {
+      const first = i === 0, last = i === seg.length - 1, rT = first ? Math.min(18, p.h / 2) : 5, rB = last ? Math.min(18, p.h / 2) : 5;
+      html.push(p.make(`border-radius:${rT}px ${rT}px ${rB}px ${rB}px`, si && first ? 'brk' : ''));
+    }));
+    return `<div class="col" data-k="${key}" data-act="open" data-id="${key}">${html.join('')}</div>`;
+  };
+  const piece = (t, isCur, open) => {
+    if (isCur || open) return {day: t.day, h: 48, make: (r, b) => row(s, t, {cls: b, skinStyle: r, facts: t.day !== s.today ? [relDay(s, t.day)] : [],
+      extra: t.kind === 'list' ? `<span class="f"></span><span style="display:inline-flex;width:74px">${bandOf(s, partsOf(s, t.id), t.a)}</span>` : ''})};
+    return {day: t.day, h: 12, make: (r, b) => `<div class="slat ${t.done ? 'is-done' : ''} ${b}" data-k="${t.id}" style="--c:${col(t.a)}"><div class="skin" style="${r}"></div></div>`};
+  };
+  const goal = (w, open) => ({day: w.kind === 'event' ? w.day : w.dl.day, h: 32, make: (r, b) =>
+    `<div class="goal ${b}" data-k="${w.id}" style="--c:${col(w.a)}"><div class="skin" style="${r}"></div><span class="tick"></span><span class="gl"><b>${w.kind === 'event' ? w.time : (w.dl.day === s.today ? w.dl.time : w.dl.far)}</b>${w.t}</span></div>`});
+  UNITS[s.today].forEach(([type, id]) => {
+    if (type === 'one') { const t = T(s, id); if (t.day === s.today) out.push(row(s, t)); return; }
+    if (type === 'group') { out.push(groupUnit(s, id)); return; }
+    const open = s.open.has('c-' + id);
+    let items, w = null;
+    if (type === 'chain') items = chainOf(s, id); else { w = T(s, id); items = partsOf(s, id); }
+    if (!items.some(t => t.day === s.today)) return;
+    const cur = items.find(t => !t.done && !isWaiting(s, t) && t.day === s.today);
+    const ps = items.filter(t => t.day === s.today || !t.done || type !== 'chain' || dayIdx(t.day) >= dayIdx(s.today) - 1).map(t => piece(t, t === cur, open));
+    if (w) ps.push(goal(w, open));
+    out.push(column('c-' + id, ps));
+  });
+  return {html: header(s) + `<div class="list is-sl">${out.join('')}</div>`, threads: []};
+}
+
+const CANDS = [
+  {id: 'ip', name: 'İp', sub: 'bağ çizgisi, sonraki işaret bekler', render: renderIp,
+    say: 'Her şey kendi satırında kalır. Sırayla yapılacak şeylerin işaretleri ince bir bağla birbirine, son parça da ait olduğu etkinliğe ya da teslime bağlanır. Sırası gelmemiş olanın işareti bekler. Liste ve adımlar satırın içinde boncuk olur.'},
+  {id: 'plate', name: 'Arka plaka', sub: 'bütün arkada, şimdi önde, sonrası altında', render: renderPlate,
+    say: 'Bugünkü işin formu her bağa yayılır: bütün (etkinlik, teslim, adımlı iş) arkada ve üstte durur, sırası gelen önde. Sonra gelenler altında plaka olarak bekler, ilkinin işareti kenardan görünür. Liste bir yığındır.'},
+  {id: 'slat', name: 'Dilim', sub: 'tek sütun, biten ve sonraki ince şerit', render: renderSlat,
+    say: 'Yalnız konum: bağlı şeyler birleşik tek sütun olur, yukarıdan aşağı sırayla. Şimdiki tam satır, bitenler üstte, sonrakiler altta ince şerit. Hedef (etkinlik, teslim) sütunun dibinde. Gün değişince sütunda küçük bir boşluk.'}
+];
+
+/* ---------------- spring, morph (the same element moves; interruptible) ---------------- */
+const springs = new Set();
+let ticking = false, lastT = 0;
+function spring(o) { // o: {from,to,k,c,v,set,done}
+  const sp = Object.assign({k: 210, c: 26, v: 0, x: o.from}, o); springs.add(sp);
+  if (!ticking) { ticking = true; lastT = performance.now(); requestAnimationFrame(tick); }
+  return sp;
+}
+function tick(now) {
+  let dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const steps = Math.ceil(dt / .004), h = dt / steps;
+  springs.forEach(sp => {
+    if (sp.dead) { springs.delete(sp); return; }
+    if (sp.delay > 0) { sp.delay -= dt; return; }
+    for (let i = 0; i < steps; i++) { const a = -sp.k * (sp.x - sp.to) - sp.c * sp.v; sp.v += a * h; sp.x += sp.v * h; }
+    if (Math.abs(sp.x - sp.to) < .001 && Math.abs(sp.v) < .01) { sp.x = sp.to; sp.set(sp.x); springs.delete(sp); sp.done && sp.done(); }
+    else sp.set(sp.x);
+  });
+  screens.forEach(sc => sc.threads && drawThreads(sc));
+  if (springs.size) requestAnimationFrame(tick); else ticking = false;
+}
+const screens = new Set();
+
+function makeScreen(cand, state, interactive) {
+  const ph = document.createElement('div'); ph.className = 'ph';
+  ph.innerHTML = '<div class="scr"><div class="cnt"></div></div>';
+  const sc = {ph, cand, state, cnt: ph.querySelector('.cnt'), anims: [], interactive, threads: null};
+  screens.add(sc);
+  paint(sc, true);
+  if (interactive) ph.addEventListener('click', e => onTap(sc, e));
+  return sc;
+}
+function scaleOf(sc) { const r = sc.cnt.getBoundingClientRect(); return r.width / sc.cnt.offsetWidth || 1; }
+function snapshot(sc) {
+  const base = sc.cnt.getBoundingClientRect(), k = scaleOf(sc), m = new Map();
+  sc.cnt.querySelectorAll('[data-k]').forEach(el => {
+    const r = el.getBoundingClientRect(), skin = el.querySelector(':scope>.skin'), cs = getComputedStyle(el);
+    m.set(el.dataset.k, {x: (r.left - base.left) / k, y: (r.top - base.top) / k, w: r.width / k, h: r.height / k,
+      sh: skin ? skin.getBoundingClientRect().height / k : 0, sw: skin ? skin.getBoundingClientRect().width / k : 0,
+      st: el.dataset.st, node: el, color: cs.color, font: cs.font, op: +cs.opacity});
+  });
+  return m;
+}
+function paint(sc, initial) {
+  const old = initial ? null : snapshot(sc);
+  sc.anims.forEach(a => a.dead = true); sc.anims = [];
+  const r = sc.cand.render(sc.state);
+  sc.cnt.innerHTML = r.html + '<div class="threads"></div><div class="ghosts"></div>';
+  sc.threads = r.threads.length ? r.threads : null;
+  if (sc.threads) drawThreads(sc);
+  if (!old) return;
+  const base = sc.cnt.getBoundingClientRect(), k = scaleOf(sc), now = new Map();
+  sc.cnt.querySelectorAll('[data-k]').forEach(el => { const q = el.getBoundingClientRect(); now.set(el.dataset.k, {el, x: (q.left - base.left) / k, y: (q.top - base.top) / k, w: q.width / k, h: q.height / k}); });
+  const keyedParent = el => { let p = el.parentElement; while (p && p !== sc.cnt) { if (p.dataset && p.dataset.k) return p.dataset.k; p = p.parentElement; } return null; };
+  // leaving: a ghost fades out where it was
+  const ghosts = sc.cnt.querySelector('.ghosts');
+  old.forEach((o, key) => {
+    if (now.has(key)) return;
+    let p = o.node.parentElement, covered = false;
+    while (p) { if (p.dataset && p.dataset.k && !now.has(p.dataset.k) && old.has(p.dataset.k)) { covered = true; break; } p = p.parentElement; }
+    if (covered) return;
+    const g = o.node.cloneNode(true); g.removeAttribute('data-k'); g.querySelectorAll('[data-k]').forEach(n => n.removeAttribute('data-k'));
+    Object.assign(g.style, {left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', color: o.color, font: o.font, opacity: o.op, transform: 'none', zIndex: 0});
+    ghosts.appendChild(g);
+    const a = spring({from: o.op, to: 0, k: 300, c: 34, set: v => g.style.opacity = Math.max(0, v), done: () => g.remove()}); sc.anims.push(a);
+  });
+  now.forEach((n, key) => {
+    const o = old.get(key), el = n.el;
+    if (!o) { // entering: rises in softly, after the others have started moving
+      const pk = keyedParent(el); if (pk && !old.has(pk)) return;
+      el.style.opacity = 0;
+      const a = spring({from: 0, to: 1, k: 170, c: 24, delay: .07, set: v => { el.style.opacity = Math.min(1, Math.max(0, v)); el.style.transform = `translateY(${(1 - v) * 6}px)`; },
+        done: () => { el.style.opacity = ''; el.style.transform = ''; }}); sc.anims.push(a); return;
+    }
+    const pk = keyedParent(el), po = pk && old.get(pk), pn = pk && now.get(pk);
+    let dx = o.x - n.x, dy = o.y - n.y;
+    if (po && pn) { dx -= po.x - pn.x; dy -= po.y - pn.y; }
+    const isMark = el.classList.contains('mkw');
+    const sx = isMark && n.w ? o.w / n.w : 1;
+    const skin = el.querySelector(':scope>.skin');
+    const dh = skin ? o.sh - n.h : 0, dw = skin ? o.sw - n.w : 0;
+    const moves = Math.abs(dx) > .5 || Math.abs(dy) > .5 || Math.abs(sx - 1) > .01 || Math.abs(dh) > .5 || Math.abs(dw) > .5;
+    const stCh = o.st !== el.dataset.st && isMark;
+    if (!moves && !stCh) return;
+    const svg = isMark ? el.querySelector('svg') : null;
+    const a = spring({from: 1, to: 0, k: 190, c: 25, set: p => {
+      if (moves) {
+        el.style.transform = `translate(${dx * p}px,${dy * p}px)` + (sx !== 1 ? ` scale(${1 + (sx - 1) * p})` : '');
+        if (isMark) el.style.transformOrigin = '0 0';
+        if (skin && (Math.abs(dh) > .5 || Math.abs(dw) > .5)) { skin.style.height = (n.h + dh * p) + 'px'; skin.style.width = (n.w + dw * p) + 'px'; }
+      }
+    }, done: () => { el.style.transform = ''; if (skin) { skin.style.height = ''; skin.style.width = ''; } }});
+    sc.anims.push(a);
+    if (stCh && svg) { // the mark itself answers: pressed when done, waking when its turn comes
+      const wake = o.st === 'wait' && el.dataset.st === 'open', press = el.dataset.st === 'done';
+      svg.style.transformOrigin = '50% 70%';
+      const b = spring({from: 1, to: 0, k: wake ? 160 : 260, c: wake ? 12 : 20, v: 0, set: p => {
+        if (press) svg.style.transform = `scale(${1 + .08 * p},${1 - .16 * p})`;
+        else if (wake) svg.style.transform = `scale(${1 - .22 * p}) translateY(${2 * p}px)`;
+        else svg.style.transform = `scale(${1 - .1 * p})`;
+      }, done: () => svg.style.transform = ''});
+      sc.anims.push(b);
+    }
+  });
+}
+function drawThreads(sc) {
+  const layer = sc.cnt.querySelector('.threads'); if (!layer || !sc.threads) return;
+  const base = sc.cnt.getBoundingClientRect(), k = scaleOf(sc);
+  const c = el => { const r = el.getBoundingClientRect(); return {x: (r.left + r.width / 2 - base.left) / k, y: (r.top + r.height / 2 - base.top) / k, h: r.height / k}; };
+  const have = new Map([...layer.children].map(n => [n.dataset.p, n]));
+  sc.threads.forEach(([fa, fb, a, past]) => {
+    const A = sc.cnt.querySelector(`[data-k="${fa}"]`), B = sc.cnt.querySelector(`[data-k="${fb}"]`); if (!A || !B) return;
+    const p = fa + '>' + fb; let d = have.get(p);
+    if (!d) { d = document.createElement('i'); d.className = 'th'; d.dataset.p = p; layer.appendChild(d); }
+    have.delete(p);
+    const ca = c(A), cb = c(B), y0 = ca.y + ca.h / 2 + 3, y1 = cb.y - cb.h / 2 - 3;
+    d.style.cssText = `left:${ca.x}px;top:${y0}px;height:${Math.max(0, y1 - y0)}px;--c:${col(a)}`;
+    d.classList.toggle('is-past', !!past);
+  });
+  have.forEach(n => n.remove());
+}
+function bead(sc, fromKey, toKey, ms, done) {
+  const A = sc.cnt.querySelector(`[data-k="${fromKey}"]`), B = sc.cnt.querySelector(`[data-k="${toKey}"]`);
+  if (!A || !B) { done(); return; }
+  const base = sc.cnt.getBoundingClientRect(), k = scaleOf(sc);
+  const c = el => { const r = el.getBoundingClientRect(); return {x: (r.left + r.width / 2 - base.left) / k, y: (r.top + r.height / 2 - base.top) / k}; };
+  const a = c(A), b = c(B), d = document.createElement('i'); d.className = 'bead';
+  sc.cnt.querySelector('.ghosts').appendChild(d);
+  const sp = spring({from: 0, to: 1, k: 60, c: 15.5, set: p => { const q = Math.min(1, p); d.style.left = a.x + 'px'; d.style.top = (a.y + (b.y - a.y) * q) + 'px'; d.style.opacity = q < .85 ? 1 : (1 - q) / .15 + .2; },
+    done: () => { d.remove(); done(); }});
+  sc.anims.push(sp);
+  setTimeout(() => { if (!sp.dead) { /* the next one wakes as the light arrives */ sp.wake && sp.wake(); } }, ms);
+}
+
+/* ---------------- interaction ---------------- */
+function onTap(sc, e) {
+  const t = e.target.closest('[data-act]'); if (!t || !t.dataset.act) return;
+  e.stopPropagation();
+  const s = sc.state, id = t.dataset.id;
+  if (t.dataset.act === 'open') {
+    let key = id;
+    if (sc.cand.id === 'plate' && id.startsWith('l-')) key = 'c-' + id.slice(2);
+    s.open.has(key) ? s.open.delete(key) : s.open.add(key); paint(sc); return;
+  }
+  const th = T(s, id); if (!th) return;
+  if (isWaiting(s, th)) { // not its turn yet: it can still be closed; nothing is locked
+    th.done = 1; paint(sc); return;
+  }
+  th.done = th.done ? 0 : 1;
+  if (th.done) {
+    // the next ones keep their waiting look for a moment, so the press reads first, then the link passes on
+    const next = all(s).filter(q => q.after === id && !q.done);
+    next.forEach(q => s.hold.add(q.id));
+    paint(sc);
+    const release = () => { next.forEach(q => s.hold.delete(q.id)); paint(sc); };
+    if (sc.cand.id === 'ip' && next.length) {
+      const to = next.find(q => q.day === s.today);
+      const toKey = to ? to.id + '-m' : null;
+      if (toKey && sc.cnt.querySelector(`[data-k="${toKey}"]`)) setTimeout(() => bead(sc, id + '-m', toKey, 0, release), 160);
+      else setTimeout(release, 300);
+    } else if (next.length) setTimeout(release, 300);
+  } else paint(sc);
+}
+
+/* ---------------- tiles ---------------- */
+const STATES = [
+  {cap: 'Dinlenirken', sub: 'Cumartesi', mk: () => makeState()},
+  {cap: 'İlki kapanınca', sub: 'çamaşır bitti', mk: () => makeState({done: ['cam']})},
+  {cap: 'Başka günde', sub: 'Pazar, CV dün bitti', mk: () => makeState({today: 'sun', done: ['cam', 'cv', 'f3', 'notes', 't3', 'anne']})}
+];
+function tileScale() { const w = Math.min(document.documentElement.clientWidth, 1180) - 32; const cols = w >= 760 ? 3 : 2; return Math.min(.64, (w - 16 * (cols - 1)) / cols / 390); }
+function buildTiles() {
+  const host = document.getElementById('cands'); host.innerHTML = '';
+  const s = tileScale();
+  CANDS.forEach((c, ci) => {
+    const box = document.createElement('div'); box.className = 'cand';
+    box.innerHTML = `<div class="cand-h"><b>${['i', 'ii', 'iii'][ci]} · ${c.name}</b><span>${c.sub}</span></div><p>${c.say}</p><div class="tiles"></div>`;
+    const tiles = box.querySelector('.tiles');
+    STATES.forEach((st, si) => {
+      const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--s', s);
+      b.innerHTML = `<span class="cap">${st.cap} <i>· ${st.sub}</i></span><span class="frame" style="width:${390 * s}px;height:${780 * s}px"></span>`;
+      const sc = makeScreen(c, st.mk(), false);
+      b.querySelector('.frame').appendChild(sc.ph);
+      b.addEventListener('click', () => openFull(c, si, b.querySelector('.frame')));
+      tiles.appendChild(b);
+    });
+    host.appendChild(box);
+  });
+}
+
+/* ---------------- full view ---------------- */
+let full = null;
+function openFull(cand, si, fromEl) {
+  const ov = document.getElementById('ov'), bar = document.getElementById('ovbar'), hint = document.getElementById('ovhint'), scrim = document.getElementById('scrim');
+  if (full) closeNow();
+  const sc = makeScreen(cand, STATES[si].mk(), true);
+  sc.ph.classList.add('ov-ph'); ov.appendChild(sc.ph);
+  full = {sc, cand, si, fromEl};
+  bar.innerHTML = `<span class="nm">${cand.name}</span>` + STATES.map((st, i) => `<button class="ctl ${i === si ? 'is-on' : ''}" data-si="${i}">${st.cap}</button>`).join('')
+    + `<button class="ctl" data-reset>Baştan</button><button class="ctl" data-close>Kapat</button>`;
+  ov.classList.add('is-on'); ov.setAttribute('aria-hidden', 'false');
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const top = bar.getBoundingClientRect().height + 8;
+  const k = Math.min(1, (vw - 24) / 390, (vh - top - 64) / 780);
+  const tx = (vw - 390 * k) / 2, ty = top;
+  const r = fromEl.getBoundingClientRect(), k0 = r.width / 390;
+  full.to = {tx, ty, k}; full.from = {tx: r.left, ty: r.top, k: k0};
+  const set = p => { const kk = k0 + (k - k0) * p; sc.ph.style.transform = `translate(${r.left + (tx - r.left) * p}px,${r.top + (ty - r.top) * p}px) scale(${kk})`;
+    scrim.style.opacity = Math.min(1, p); bar.style.opacity = Math.max(0, (p - .4) / .6); hint.style.opacity = Math.max(0, (p - .5) / .5); };
+  full.p = 0; set(0);
+  full.sp = spring({from: 0, to: 1, k: 200, c: 26, set: p => { full && (full.p = p); set(p); }});
+  full.set = set;
+}
+function closeFull() {
+  if (!full) return;
+  const f = full; f.sp.dead = true;
+  const r = f.fromEl.getBoundingClientRect(), k0 = r.width / 390, {tx, ty, k} = f.to;
+  const ph = f.sc.ph, scrim = document.getElementById('scrim'), bar = document.getElementById('ovbar'), hint = document.getElementById('ovhint');
+  const set = p => { const kk = k0 + (k - k0) * p; ph.style.transform = `translate(${r.left + (tx - r.left) * p}px,${r.top + (ty - r.top) * p}px) scale(${kk})`; scrim.style.opacity = p; bar.style.opacity = Math.max(0, (p - .4) / .6); hint.style.opacity = Math.max(0, (p - .5) / .5); };
+  f.closing = spring({from: f.p, to: 0, k: 240, c: 30, set, done: () => { if (full === f) closeNow(); }});
+}
+function closeNow() {
+  const ov = document.getElementById('ov'); if (!full) return;
+  full.sp.dead = true; full.closing && (full.closing.dead = true);
+  full.sc.ph.remove(); screens.delete(full.sc); full = null;
+  ov.classList.remove('is-on'); ov.setAttribute('aria-hidden', 'true');
+}
+document.getElementById('scrim').addEventListener('click', closeFull);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFull(); });
+document.getElementById('ovbar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !full) return;
+  if (b.hasAttribute('data-close')) { closeFull(); return; }
+  const si = b.hasAttribute('data-reset') ? full.si : +b.dataset.si;
+  if (si !== full.si && b.dataset.si !== undefined) {
+    // switching state keeps the phone where it is; the content morphs
+    full.si = si; full.sc.state = STATES[si].mk(); paint(full.sc);
+    [...document.querySelectorAll('#ovbar [data-si]')].forEach(x => x.classList.toggle('is-on', +x.dataset.si === si));
+  } else { full.sc.state = STATES[si].mk(); paint(full.sc); }
+});
+
+/* ---------------- comparison: the same plain sequence with 2, 5 and 12 parts ---------------- */
+const SEQ_T = ['Kutuları topla', 'Kitapları koy', 'Mutfağı sar', 'Kıyafetleri katla', 'Etiketle', 'Bant al', 'Nakliyeyi ara', 'Faturaları kapat', 'Adresi değiştir', 'Temizlik', 'Anahtarı bırak', 'Son bakış'];
+const AR = ['ev', 'ev', 'ev', 'kendim', 'ev', 'kendim', 'resmi', 'resmi', 'resmi', 'ev', 'resmi', 'ev'];
+function seqState(n) {
+  const base = SEQ_T.slice(0, n).map((t, i) => ({id: 'q' + i, t, a: AR[i], day: 'sat', after: i ? 'q' + (i - 1) : undefined}));
+  const s = makeState({base}); s.unitsOverride = true; return s;
+}
+function seqRender(cand) {
+  return s => { const keep = UNITS.sat; UNITS.sat = [['chain', 'q0']]; const r = cand.render(s); UNITS.sat = keep; r.html = r.html.replace(/^[\s\S]*?(?=<div class="list)/, ""); return r; };
+}
+const CMP = [
+  {add: 2, glance: 2, notes: [['Ekrana', 'Her parça bir satır ve bir anahtar satırı; en kalabalık olan.'], ['Bir bakışta', 'Sıra okunuyor, ama çizgiyi izlemek gerekiyor.'], ['2 · 5 · 12', '2 iyi, 5 ekranın yarısı, 12 ekranı dolduruyor.'], ['Bozulur', 'Günler arasında ip kopuyor; ucu bir yazıya dönüşüyor, yani yine not.']]},
+  {add: 1, glance: 3, notes: [['Ekrana', 'Sıra başına bir satır ve 6–10 pt plaka kenarı.'], ['Bir bakışta', 'Şimdi önde, sırada ne var işaretiyle görünüyor.'], ['2 · 5 · 12', 'Hepsinde aynı boy; en çok iki plaka.'], ['Bozulur', 'Kaç şey beklediği kapalıyken görünmüyor; açınca uzun liste.']]},
+  {add: 1, glance: 1, notes: [['Ekrana', 'Bir satır ve parça başına 15 pt şerit.'], ['Bir bakışta', 'Şeritler 1x’te seçilmiyor; hangisi ne bilinmiyor.'], ['2 · 5 · 12', '2 iyi, 5 kabul, 12 bir “yığın yük” gibi duruyor.'], ['Bozulur', 'Bitenler ve kalanlar hep görünür; sayaç gibi okunuyor.']]}
+];
+function buildCmp() {
+  const host = document.getElementById('cmp'); host.innerHTML = '';
+  CANDS.forEach((c, ci) => {
+    const d = document.createElement('div'); d.className = 'cc';
+    const m = (n, on) => `<span class="meter">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+    d.innerHTML = `<h3>${['i', 'ii', 'iii'][ci]} · ${c.name}</h3><div class="minis"></div><dl class="kv">`
+      + `<dt>Yer</dt><dd>${m(CMP[ci].add === 2 ? 3 : 1)}${CMP[ci].add === 2 ? 'çok' : 'az'}</dd>`
+      + `<dt>Okunur</dt><dd>${m(CMP[ci].glance)}${['zor', 'orta', 'kolay'][CMP[ci].glance - 1]}</dd>`
+      + CMP[ci].notes.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+    const minis = d.querySelector('.minis');
+    [2, 5, 12].forEach(n => {
+      const w = document.createElement('div'); w.className = 'mini';
+      w.innerHTML = `<div class="mf"></div><span>${n} parça</span>`;
+      const sc = makeScreen({id: c.id, render: seqRender(c)}, seqState(n), false);
+      sc.cnt.style.paddingTop = '16px';
+      w.querySelector('.mf').appendChild(sc.ph);
+      minis.appendChild(w);
+      requestAnimationFrame(() => { const k = w.querySelector('.mf').clientWidth / 390; sc.ph.style.transform = `scale(${k})`; sc.threads && drawThreads(sc); });
+    });
+    host.appendChild(d);
+  });
+}
+
+buildTiles(); buildCmp();
+requestAnimationFrame(() => screens.forEach(sc => sc.threads && drawThreads(sc)));
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  [...screens].forEach(sc => { if (!full || sc !== full.sc) screens.delete(sc); }); buildTiles(); buildCmp(); }, 200); });
+</script>
+</body>
+</html>
