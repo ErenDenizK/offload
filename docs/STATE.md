@@ -1,124 +1,106 @@
 # State — handoff for the lead after a context compaction
 
-## READ THIS FIRST (written 2026-11-29 night, before Eren compacted and went to sleep)
+## READ THIS FIRST (rewritten 2026-11-30, after Eren's second live test and dictations 49 to 53)
 
-Eren is asleep. DO NOT ask him anything. Work continues without him.
-Talk to him in Turkish, short, glanceable; no calendar plans; no simple
-questions (work_system: "Do not ask Eren what the sessions can decide").
+Eren tests on his phone and gives feedback in dictations. Short, glanceable
+Turkish; do not ask him simple questions (work_system: "Do not ask Eren what
+the sessions can decide"). Decisions that are his wait in OPEN_FOR_EREN.md.
 
 ### The one goal now
-PORT the frozen browser prototype to the native iOS app with no loss of
-look, feel or performance (DL §48). Everything else waits. Token
-discipline is in force (work_system "Token discipline"): only the port;
-Opus only for judgment code; Sonnet/Haiku for mechanical work; fresh
-pointed agents; few short lead turns; no side work.
+FUNCTION first, then MOTION, on the native app, to match the frozen browser
+prototype (DL §48) and his live feedback (LEDGER D49, D51, D53). Character,
+worlds and onboarding are thinking and cheap sketches only (D52, D53); no
+native work on them yet. Token discipline stays (work_system).
 
 ### Who does what
-- THIS cloud session = lead. Owns docs/, design/, sketches/ (frozen),
-  ios/OffloadCore, ios/OffloadKit. Swift 6.0.3 at /opt/swift/usr/bin
-  (may vanish if the container is replaced: reinstall from
-  download.swift.org; environment "offload" allows that host).
-- MAC session = native builder (Opus, Auto mode, Mac kept awake). Owns
-  ios/Offload/ (not Generated/), ios/scripts/, ios/reports/,
-  ios/BUILD_LOG.md. Reach it ONLY with
+- THIS cloud session = lead. Owns docs/, design/, sketches/ (frozen skeleton
+  stays frozen; sketches/worlds is a maker's work in progress), ios/OffloadCore,
+  ios/OffloadKit. Swift 6.0.3 at /opt/swift/usr/bin (may vanish if the
+  container is replaced: reinstall from download.swift.org).
+- MAC session = native builder (Opus). Owns ios/Offload/ (not Generated/),
+  ios/scripts/, ios/reports/, ios/BUILD_LOG.md. Reach it ONLY with
   mcp__claude-code-remote__send_message, session_id
-  session_01GwfTHT8RGDLS5ArApizmPP. It messages back as a
-  cross-session message. Its brief: ios/PORT_BRIEF.md.
+  session_01GwfTHT8RGDLS5ArApizmPP. Brief: ios/PORT_BRIEF.md. It must not
+  drive his phone while he tests (D49 #6). Install: ios/scripts/install_phone.sh.
 - Rules between the two: work_system "Two sessions, one branch"
-  (git pull --no-rebase before push; never force/rebase/reset; conflict
-  = stop and message). Branch: claude/affectionate-pasteur-sbr1kx only.
-  Commit trailer: both Co-Authored-By lines + Claude-Session line.
-  The stop hook demands commit+push of any change: before pushing
-  generated or kit code check `python3 design/test_design.py` and
-  `swift build` so the Mac build is not broken.
+  (git pull --no-rebase before push; never force/rebase/reset; conflict =
+  stop and message). Branch: claude/affectionate-pasteur-sbr1kx only.
+  Commit trailer: both Co-Authored-By lines + Claude-Session line. Before
+  pushing generated or kit code run `python3 design/test_design.py` and
+  `swift build`.
 
 ### Where the port stands
-- Skeleton FROZEN at v13 (design/reference/prototype_v13.html). No more
-  skeleton passes.
-- Parity system done: design/tokens.json → design/generate.py →
-  ios/Offload/Offload/Generated/Tokens.swift; goldens at fixed light
-  time 0 (design/reference/golden, manifest.json), motion JSON,
-  fixtures (design/fixtures/*.json incl. stage.json), state_driver.js,
-  compare.py; docs/design_spec.md, docs/native_parity.md,
-  docs/port_dossier.md (lead rulings at its end).
-- Native (Mac) built and compared: Style/Plate/Marks/Leaf, Gallery,
-  Referans, Home (header, day sentence, strip + day bar, rows, closed
-  groups/work), Metal light + surface, home springs, pops as shared
-  element with full menus and sentence parts, sub-menus, work and group
-  open/close, StageLook, haptics/sounds, simulator perf pass. Reports:
-  ios/reports/. Layout within a few points; colour means ~2–5 ΔE.
-- App is INSTALLED on Eren's iPhone (Debug, Personal Team, 7-day expiry,
-  bundle id com.erendenizk.offload). Settings via a gear top-right (and
-  long press on the bot): API key, "Örnek gün yükle" (Hafif/Dolu/Boş
-  from fixtures), Tanılama. His verdict: the look is solid; MOTION is
-  the big gap (animations, morphs, transitions, tap vs hold clarity).
+- Skeleton FROZEN at v13 (design/reference/prototype_v13.html).
+- Parity system done (tokens.json -> generate.py -> Generated/Tokens.swift;
+  goldens, motion JSON, fixtures, compare.py; docs/design_spec.md,
+  docs/native_parity.md, docs/port_dossier.md). Reports: ios/reports/.
+- Native: home, Metal light and surface, pops from every source with menus
+  and sentence parts, work and group open/close (one morphing work backing),
+  deadline overview, past days, day line, stage with placing tour, haptics,
+  sounds, Reduce Motion and adaptive light quality, bot rig with gestures.
+  Table: ios/reports/motion_coverage.md.
+- Installed on Eren's iPhone 17 by cable (Debug, Personal Team, 7-day
+  profile, com.erendenizk.offload; rebuild to renew). The gear is gone: long
+  press on the bot opens Settings (API key, Tanılama, debug sample days).
+- Live on his phone: Turkish dictation works (DictationTranscriber fallback);
+  the AI path answers; dictation ends after 1.8 s of silence (built, not
+  reported on by him yet); the placing tour is built and checked on the
+  simulator (he saw the first version missing in D49).
+- Assistant opened up (DL §51): up to four short sentences, talk routes to
+  it, Haiku 5.5, big first and cheaper later. Notifications and durable
+  memory are NOT built.
 
-### Running overnight (Mac session)
-Motion coverage, in this order, on the simulator: press squash + haptic
-on every tappable thing; pops/menus; outcomes and list re-layout; work;
-groups; strip; stage (typing, sending, words, back to home, placing);
-day line open form; overview; bot (plain ball: rest, attend, travel,
-nod, settle; eye never held shut). Then the remaining surfaces (overview,
-past days, empty day, Settings look) and the port-forgets checklist.
-It will send ONE report in the morning with
-ios/reports/motion_coverage.md (built/partial/missing ON DEVICE BUILD).
-A build with the 90 s timeout, Sına in words, Tanılama with the last
-five real requests is ready to install when his phone is plugged in.
-Cloud: NOTHING running.
+### Open technical problems
+1. SOLVED: AI slowness. Every call ended at ~26 s because of the
+   structured-output schema (likely grammar compilation, per commit 33ee4cd).
+   The schema now travels in the prompt and the core decoder checks it.
+   Calls on his phone then took 0.7 to 1.4 s (BUILD_LOG, second live test).
+2. UNVERIFIED LIVE (built or tested only offline; ask him to try, do not
+   claim they work):
+   - the repair turn: a turned-down fast answer goes back to the model once
+     with what was wrong (aa99389);
+   - the "... lazım" prompt rule (fast prompt fast-2026-11-30.1 and .2);
+   - the assistant's longer replies (needs a canned assistant to see the
+     four-sentence layout; BUILD_LOG);
+   - the cause of his "anlamadım": requests were HTTP 200, so it is a
+     refusal after parsing; read evidence.json (route, refusal codes) from
+     his phone. Not yet read.
+3. Motion list from D51 and D53 (BUILD_LOG "Open"): share-row corner morph,
+   group close as the reverse of open, fixed entries, carrying a thing,
+   message box positions, list re-lay jump after a pop outcome, "Staj maili"
+   pop, strip-card pops, "Geri al" line behaviour, bot speed.
+4. Real-device numbers: 120 Hz (key added, not yet measured; the phone
+   auto-locks), GPU time, energy, launch time.
 
-### Open technical problems (in priority order)
-1. AI path too slow: with a valid key (Sına → HTTP 200), the real fast
-   call did not return within 25 s (first four eval cases timed out at
-   ~26 s). Timeout raised to 90 s as a stopgap (kit InterpreterConfig).
-   Cause unknown: candidates are first-use schema preparation
-   (structured output with many optional fields) or long thinking
-   (thinking on, max_tokens 4096, effort low), and the call is
-   non-streaming. NEEDS A MEASUREMENT: Eren reruns, in the Mac repo
-   (ios/OffloadKit): `read -s ANTHROPIC_API_KEY && export
-   ANTHROPIC_API_KEY`, then `swift run Evals --live --json card.json`;
-   the Mac session summarises card.json to the lead (latency, tokens,
-   failures). Then: streaming for the fast path, lighter request. The
-   key cannot be stored in this cloud environment (Anthropic hosts are
-   refused); never put it in files/messages (DL §50; the repo is public).
-2. Speech: on his iPhone SpeechTranscriber has no Turkish;
-   DictationTranscriber supports tr_TR. Fallback chain implemented, not
-   yet seen working live on the device. Never the keyboard's dictation UI.
-3. Simulator: a few frames over 33 ms on pop open/close; real numbers
-   (120 Hz, GPU, energy) need his phone.
-
-### Decisions that must not drift (see decision_log §40–§50, EYE.md,
+### Decisions that must not drift (see decision_log §40 to §51, EYE.md,
 exemplars.md, quality_gate.md)
-- Feeling first: relief; no guilt, praise, red, streaks, exclamation
-  marks. Sample before taste enters. Few things, each finished.
-- Bot: the plain ball, not human; PARKED for taste; eye may blink, never
-  stays squinted; simpler system.
-- Pops: design A; no ✕; tap outside closes; grows from the touched thing.
-- Highlight: "Aydınlık zemin"; ground apricot on every area as built
-  (question open: apricot or the area's colour).
-- Surface: flat clay; sand/velvet options. Week: the Sıra day bar.
-- Assistant (§47, §49): conversational, Haiku 5.5 on both paths,
-  proposals applied only after yes, quiet opening line, asking
-  notifications later (off by default); no voice replies. Kit stage 1 +
-  trace log + evals are built (kit 117 tests, core 91); notifications
-  and durable memory are NOT built and wait for the port.
+- Feeling first: relief; no guilt, praise, red, streaks, exclamation marks.
+  Few things, each finished.
+- Bot: the plain ball, not human; one well-made character, not selectable
+  (research only, docs/research/character_worlds.md).
+- Pops: design A; no close mark; tap outside closes; grows from the touched
+  thing. Surface: flat clay. Week: the Sıra day bar.
+- Assistant (§47, §49, §51): conversational, Haiku 5.5 on both paths,
+  proposals applied only after yes, no voice replies; tone limits unchanged.
 - Dictation never through the iPhone keyboard (§42).
-- Menus come from core ops by state (kit Home.choices); nothing
-  hard-coded per case; state → style.
+- The API key is never in the repo, logs or messages (§50); he enters it in
+  Settings (Keychain).
+- Everything bound to one system, nothing hard-coded (his rule, repeated in
+  D51 #15): menus come from core ops by state; state -> style.
+- Worlds stay within clay and dark (D53 #1; research §2).
 
 ### Waiting for Eren (do not ask; mention only when relevant)
-Header sentences ("sende/bende" replacement: docs/research/header_voice.md);
-highlight ground colour; where Settings is entered; bot taste round;
-main branch; Apple Developer Program (he will buy); rerun of the live
-eval (above); OPEN_FOR_EREN.md 19–23.
+His list of animation errors (T50 #2); the character, worlds and onboarding
+questions (character_worlds.md §5); header sentences
+(docs/research/header_voice.md); where Settings is entered (now long press
+only); bot taste round; main branch; Apple Developer Program (he will buy);
+OPEN_FOR_EREN.md items.
 
 ### Records
-Every message of his is archived/traced: docs/eren/ (verbatim files +
-LEDGER.md through D47 and later notes), POOL.md (through dictation 21;
-rebuild when the port settles), runs in docs/runs.csv. Not yet in the
-ledger: his short messages after D47 (phone feedback: giant dock
-buttons, sample data wish, $20 workspace, key trouble = HTTP 200, "cevap
-gecikti", speech message, "do not ask me questions, compacting"): add
-rows T48+ when next writing the ledger.
+Every message of his is archived and traced: docs/eren/ (verbatim files,
+LEDGER.md through D53), docs/decision_log.md through §51, docs/JOURNEY.md
+through #32, runs in docs/runs.csv, ios/BUILD_LOG.md and ios/reports/ for the
+native side. POOL.md is through dictation 21 (rebuild when the port settles).
 
 ---
 (older handoff notes follow; the section above wins where they differ)
