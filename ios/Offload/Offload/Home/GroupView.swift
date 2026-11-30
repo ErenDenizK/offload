@@ -72,11 +72,12 @@ struct GroupView: View {
     }
 
     static let loneShift = Tokens.Pile.loneShift
-    /// The theme's pile rules: a lone mark moves (loneShift); in a pair the second one does (pairSecondShift).
-    static func shift(_ i: Int, of n: Int) -> CGSize {
-        if n == 1 { return Tokens.Pile.loneShift }
-        if n == 2, i == 1 { return Tokens.Pile.pairSecondShift }
-        return .zero
+    /// Where pile `i` of `n` sits in the sign: a lone mark moves by loneShift; a pair takes Eren's own places (front large,
+    /// the second diagonal behind, centred: NativeChoices.pairFront / pairBack); three keep the theme's places.
+    static func place(_ i: Int, of n: Int, origin: CGPoint) -> CGPoint {
+        if n == 2 { return i == 0 ? NativeChoices.pairFront : NativeChoices.pairBack }
+        let d = n == 1 ? Tokens.Pile.loneShift : .zero
+        return CGPoint(x: origin.x + d.width, y: origin.y + d.height)
     }
 
     private func sign(piles: [Surface], order: [Int]) -> some View {
@@ -89,8 +90,8 @@ struct GroupView: View {
                             .frame(width: p.size[0].pt, height: p.size[1].pt)
                             .rotationEffect(.degrees(p.rotation))
                             .cssFilters(p.filters)
-                            .offset(x: (p.origin?.x ?? 0) + Self.shift(i, of: group.areas.count).width,
-                                    y: (p.origin?.y ?? 0) + Self.shift(i, of: group.areas.count).height)
+                            .offset(x: Self.place(i, of: group.areas.count, origin: p.origin ?? .zero).x,
+                                    y: Self.place(i, of: group.areas.count, origin: p.origin ?? .zero).y)
                     }
                 }
             }
