@@ -103,6 +103,7 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | D51 #11 | The bot's line leaves by itself after 8 s in view (waits while touched or touring) | on the phone since d0c9fa0 (built 96b5aa6) |
 | Light settle | The light gathers where a thing is done, dropped, shared, worked or lands (gain 0.9) | on the phone since d0c9fa0 (built a21f90d) |
 | D51 #12 | Marks centred on their area centroid (the moon, the drop) | on the phone since d0c9fa0 |
+| Stage past | Day headings, the answer's time and the heard rows in the stage's past | on the phone since 79d64ac |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
