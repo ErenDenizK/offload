@@ -36,7 +36,12 @@ final class TourState {
 struct Carried {
     let id: String
     let row: RowModel
+    /// Measured at the home's scroll `scroll`: drawn in scroll-content coordinates (it moves with the home's scroll,
+    /// as the row it was would have).
     let from: CGRect
+    var scroll: CGFloat = 0
+    /// Where it is now on the home, at the home's live scroll.
+    func rect(at liveScroll: CGFloat) -> CGRect { from.offsetBy(dx: 0, dy: scroll - liveScroll) }
 }
 
 private struct TourKey: EnvironmentKey { static let defaultValue: TourState? = nil }

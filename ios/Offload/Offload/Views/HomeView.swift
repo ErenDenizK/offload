@@ -62,20 +62,27 @@ struct HomeView: View {
                             choose: { id, action in
                                 // A move: the thing waits unseen in its new place, the pop closes into its old place,
                                 // and the bot carries it over (runTour `carry`).
-                                let moves = Self.moves(action) && !reduceMotion, src = pop.from
+                                let moves = Self.moves(action) && !reduceMotion, src = pop.from, srcScroll = pop.fromScroll
                                 // The carried thing looks as it did where it was touched (its row before the change).
                                 let before = HomeData(model.session.state, now: model.now)
                                 let shown = (before.today + before.picks + (before.pinned.map { [$0.share] } ?? [])).first { $0.id == pop.sourceKey }
                                 if moves { pop.keepSource = true; tour.pending.insert(id.rawValue) }
-                                // The outcome re-lays the list on the settle spring (rows move, appear, leave).
-                                withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
+                                #if DEBUG
+                                MotionProbe.appRun()   // `-probeRun motion.<id>`: probes the outcome in the app itself
+                                #endif
+                                // The outcome re-lays the list (rows move, appear, leave). A thing that leaves for
+                                // another day re-lays it on `stack`, as the prototype's render FLIP moves every element
+                                // (core.js:2093–2101): the rows below and the scroll clamp of the shorter column
+                                // (HomeScreen ColumnFloor) then run on one spring, so nothing on screen jumps. A form
+                                // change in place (done, dropped) stays on `settle`.
+                                withAnimation(Anim.spring(Self.moves(action) ? Tokens.Motion.stack : Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                                 // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
                                 if let g = Self.gesture(action) { BotCue.play(g, after: Self.nodDelay) }
                                 // Moved to another day: the bot takes it there (the tour, one stop), once the pop is gone.
                                 if Self.moves(action) {
                                     Task {
                                         let thing = model.session.state.things.first { $0.id == id }
-                                        let carry = moves && src != .zero ? thing.map { Carried(id: id.rawValue, row: shown ?? HomeData.row($0, now: model.now), from: src) } : nil
+                                        let carry = moves && src != .zero ? thing.map { Carried(id: id.rawValue, row: shown ?? HomeData.row($0, now: model.now), from: src, scroll: srcScroll) } : nil
                                         if let carry {
                                             // The thing stays where the pop set it down (it is there when the plate lands).
                                             await Self.until { pop.p.target == 0 && pop.p.value < Self.landedAt }
@@ -179,7 +186,8 @@ struct HomeView: View {
             // on `carry`, and rides there to its new place (the visit below lands it from the bot).
             tour.carried = c
             let s: CGFloat = 0.62, z = d * s
-            fly(to: CGPoint(x: min(homeSize.width - z / 2 - 4, c.from.maxX - z * 0.3), y: c.from.minY + min(c.from.height / 2, 24)), scale: s)
+            let r = c.rect(at: pop.scroll)
+            fly(to: CGPoint(x: min(homeSize.width - z / 2 - 4, r.maxX - z * 0.3), y: r.minY + min(r.height / 2, 24)), scale: s)
             try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) * 0.8))
             if alive {
                 withAnimation(Anim.spring(Tokens.Motion.carry)) { tour.held = 1 }
@@ -309,11 +317,14 @@ struct HomeView: View {
     /// rides with the bot on the bot's own spring. Native choice: the prototype's `carry` is a follower spring
     /// (SYSTEMS.md: .20 s, targeting the bot); here the rise into the hold is on `carry` and the ride is rigid.
     private func carried(_ c: Carried, bot p: CGPoint) -> some View {
-        let h = tour.held, z = Tokens.Surfaces.bot.size[0].pt * tour.botScale
-        let hold = CGPoint(x: p.x + tour.bow.width, y: p.y + tour.bow.height + z / 2 + c.from.height * Self.heldScale / 2)
-        let at = CGPoint(x: c.from.midX + (hold.x - c.from.midX) * h, y: c.from.midY + (hold.y - c.from.midY) * h)
+        // In scroll-content coordinates: where it was set down moves with the home's scroll (the clamp of a column
+        // coming down, a tour scroll) until it rises into the hold.
+        let h = tour.held, z = Tokens.Surfaces.bot.size[0].pt * tour.botScale, r = c.rect(at: pop.scroll)
+        let hold = CGPoint(x: p.x + tour.bow.width, y: p.y + tour.bow.height + z / 2 + r.height * Self.heldScale / 2)
+        let at = CGPoint(x: r.midX + (hold.x - r.midX) * h, y: r.midY + (hold.y - r.midY) * h)
+        let _ = MotionProbe.shared.log(".o-carried", CGRect(x: at.x - r.width / 2, y: at.y - r.height / 2, width: r.width, height: r.height), opacity: 1)
         return RowView(row: c.row)
-            .frame(width: c.from.width, height: c.from.height)
+            .frame(width: r.width, height: r.height)
             .scaleEffect(1 + (Self.heldScale - 1) * h)
             .position(at)
             .allowsHitTesting(false)

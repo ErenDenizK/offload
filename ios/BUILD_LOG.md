@@ -520,3 +520,21 @@ Open questions (TEMP, asked of the lead):
 - Proof: `ios/scripts/meter_check.sh` (one canned call per step): his data 6 / 0.024 $, sample load 7, reinstall 8,
   reset 9, remove 10 / 0.040 $; his snapshot hash unchanged across load, reinstall and reset; evidence, requests,
   meter present at every step. The UI tests' -resetSample launches in between kept the count (5 → 6).
+
+## 2026-11-30 — 4d: the list re-lay after a moving outcome no longer jumps
+
+- The column keeps its old height and comes down on `stack` (`HomeScreen.ColumnFloor`, an animatable min height), so
+  the scroll clamp it causes follows the spring frame by frame instead of 74 pt at once. A thing that leaves for
+  another day re-lays the list on `stack` (was `settle`), as the prototype's render FLIP (core.js:2093–2101): rows
+  below and the clamp run on one spring and stay still on screen; rows above come down with the clamp.
+- The blurred copy follows every scroll change at rest (the clamp), not only the resting scroll.
+- The pop's landing rect and the carried copy are in scroll-content coordinates (`PopController.at`,
+  `Carried.rect(at:)`): they move with the home's scroll.
+- Probe: `ios/scripts/reflow_probe.sh [-s slow]` (UI test ReflowProbeUITests, skipped in plain runs; `-probeRun
+  motion.<id>` probes the next pop outcome in the app) then `reflow_check.py`. Burs formu → Yeni tarih → Yarın at
+  the home's end, scroll 815 → 740.7: largest scroll step per 60 Hz frame 6.39 pt (stack's own over 74.7 pt: 6.99);
+  slowed 4×: 2.00 vs 1.75 (frame timing). The blurred copy draws only values the sharp copy drew (gap 0.00 pt).
+  The rows' 38 pt steps the probe shows are layout jumps the presentation animates (the probe does not see
+  presentation). Video at 4× (60 fps frames, row-profile cross-correlation): the list shifts 1–6 px per frame through
+  the close, no single jump.
+- Meter check: legacy-layout step (sample back at the root, no meter.json) → sample moved, meter 15 / 0.06 kept.

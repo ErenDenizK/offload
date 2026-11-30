@@ -39,3 +39,15 @@ run "sample reset" -resetSample full
 H3=$(shasum "$(dir)/snapshot.json" | cut -c1-12)
 run "sample removed" -removeSample
 echo "his snapshot: before sample $H1, after load $H2, after reinstall+reset $H3 (equal = untouched)"
+
+# Legacy layout: the sample back at the Application Support root, no sample folder, no meter.json. One plain launch
+# must move the sample into Offload/sample/ and rebuild the meter from the larger snapshot meter.
+things() { python3 -c "import json,sys; print(sorted(t['title'] for t in json.load(open(sys.argv[1]))['state']['things']))" "$1" | shasum | cut -c1-12; }
+D="$(dir)"; BEFORE="$(meter)"; T1=$(things "$D/snapshot.json")
+mv "$D/sample/sample_snapshot.json" "$D/../sample_snapshot.json"; rm -rf "$D/sample" "$D/meter.json"
+xcrun simctl launch "$UDID" "$BID" -AppleLanguages "(tr)" -AppleLocale tr_TR >/dev/null; sleep 5
+xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+AFTER="$(meter)"; T2=$(things "$D/snapshot.json")
+[ -s "$D/sample/sample_snapshot.json" ] && [ ! -e "$D/../sample_snapshot.json" ] && S=moved || S="NOT moved"
+echo "legacy layout: sample $S; meter before $BEFORE, after $AFTER; files: $(files)his things $T1 → $T2"
+[ "$S" = moved ] && [ "$BEFORE" = "$AFTER" ] && [ "$T1" = "$T2" ] && echo "legacy layout: PASS" || { echo "legacy layout: FAIL"; exit 1; }
