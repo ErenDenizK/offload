@@ -84,6 +84,15 @@ final class DevLog: @unchecked Sendable {
 
     struct Wrong: Codable { var at: Date; var turnFile: String; var utterance: String }
 
+    /// A small diagnostic record (Debug): `<stamp>-<seq>-event-<name>.json` {at, name, values}.
+    func event(_ name: String, _ values: [String: Double]) {
+        guard Self.enabled else { return }
+        let at = Date()
+        queue.async { self.write(Event(at: at, name: name, values: values), name: "event-\(name)", at: at) }
+    }
+
+    struct Event: Codable { var at: Date; var name: String; var values: [String: Double] }
+
     /// "Bütün verileri sil": the whole folder.
     func erase() {
         queue.sync {

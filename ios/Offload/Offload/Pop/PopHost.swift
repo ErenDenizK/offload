@@ -48,6 +48,10 @@ final class PopController {
     func open(source: String, thing: String) {
         sourceKey = source; thingID = thing
         from = sources[source] ?? .zero; fromScroll = scroll
+        #if DEBUG
+        // T80 #1 diagnosis: which thing a tap opened, and where its source sits.
+        DevLog.shared.event("open-" + thing, ["x": from.minX, "y": from.minY, "w": from.width, "h": from.height, "scroll": scroll])
+        #endif
         p.onFrame = nil; bot.onFrame = nil
         p.go(to: 1); bot.go(to: 1)
     }

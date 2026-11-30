@@ -21,6 +21,9 @@ struct HomeView: View {
     /// turns changed shows only when the talk ends, through the tour (also after a turn that ended in a question or
     /// a proposal, answered or dismissed). `frozenAt` is the last change set already shown then.
     @State private var frozen: OffloadState?
+    #if DEBUG
+    @State private var tapDot: (CGPoint, Date)?
+    #endif
     @State private var frozenAt: String?
     /// Every change the turns of this talk made (in order, by thing), so a tour at its end visits the earlier
     /// turns' changes too, not only the last turn's (an ask answered by a turn that places).
@@ -161,9 +164,33 @@ struct HomeView: View {
         .onChange(of: lightPhase, initial: true) { LightInputs.shared.set(listening: lightPhase == 1, thinking: lightPhase == 2) }
         // A touch gathers the light softly where it lands (Tokens.Background.Settle), never taking the touch.
         .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { e in
+            #if DEBUG
+            // T80 #1 diagnosis: where the app saw the tap (a dot for a second) and the geometry at that moment.
+            tapDot = (e.location, Date())
+            DevLog.shared.event("tap", ["x": e.location.x, "y": e.location.y, "topInset": UnderStatusBar.topInset,
+                                        "bottomInset": UnderStatusBar.bottomInset, "screenH": Self.screenSize.height,
+                                        "homeH": homeSize.height, "homeOriginY": homeOrigin.y, "scroll": pop.scroll,
+                                        "stageOpen": stageOpen ? 1 : 0])
+            #endif
             guard !reduceMotion, !lowPower else { return }
             LightInputs.shared.touch(at: e.location, in: Self.screenSize, now: CACurrentMediaTime())
         })
+        #if DEBUG
+        .overlay {
+            // The dot: the tap's global point, drawn in the window's own space (ignores every safe area).
+            GeometryReader { g in
+                if let t = tapDot {
+                    let o = g.frame(in: .global).origin
+                    Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 14, height: 14)
+                        .position(x: t.0.x - o.x, y: t.0.y - o.y)
+                        .allowsHitTesting(false)
+                        .task(id: t.1) { try? await Task.sleep(for: .seconds(1.2)); if tapDot?.1 == t.1 { tapDot = nil } }
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
+        #endif
         .onChange(of: model.session.lastChanges?.utterance) {
             guard frozen != nil, let ch = model.session.lastChanges, ch.utterance != frozenAt else { return }
             for row in ch.rows where !talkRows.contains(where: { $0.id == row.id.rawValue }) {
