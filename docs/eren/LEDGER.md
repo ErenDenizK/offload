@@ -1537,3 +1537,20 @@ Verbatim: "Bence bir kere el no. Onun dışında büyüteç, ekrana bakma, taş�
 | 7 | How it holds things: lifting with its head? Holding by a kind of magic? To be explored | bot round 3 |
 | 8 | The single accessory: no, not worth the effort for now | closed |
 | 9 | The ideas are good; they need more concept work and more effort | bot round 3 |
+
+## T74 (2026-11-30): user flow: onboarding, empty screen, settings
+
+Verbatim: "Hiç mi istiyorum? Bir kullanıcıya uygun bir artık profil ayarlar menüsü. En azından konsept olarak, iskelet olarak çıkartılsın. Hani neler içerilecek kullanıcı onboarding'i yani bu temaların tanıtımı işte hızlıca bot selamlar taşır. İşte bota isim verilebilecek mi ya da kullanıcı ismi mi istenecek? Bot turlayarak app'i tanıtır. Ha dümdüz hani burada var, burada bu var, burada bu var tarzı yapamaz zaten. Hani onun yerine bir tık daha böyle hiçlikten önce, yokluktan doğarak selamlaması ama her bir ilk karşılama anı çok vurucu ve etkileyici hissettirmeli ve açık olmalı. Hani böyle tanıtır, tema seçtirir, işte tanışır kullanıcıyla ve hani genel çalışma mantığını anlatır. Onun dışında ufak widget konseptleri şu anlık yapılmayabilir gerçi widget konseptleri çünkü Apple üyeliği almadan herhalde widget konulmuyor ve ben henüz almadım. Bir şey daha isteyecektim şu an. Benim senden daha önce konseptini istediğim boş ekran konsepti getirdin mi sen bana? Onu kaçırdım ben getirdiysen. Hani ekran boşken nasıl gözükecek falan. Onun üzerine Onu da yapabiliriz. Bir de ilk 3 evde hani bizim bu bot işte konuşurken konuşurken ya da hareketleri esnasında daha fazla büyük küçülme yapıyor muydu? Çünkü benim aklımda bir daha büyük kalmış ama şu anki hali büyük zaten el altındayken. Yani farklı bir şey olabilir. Yani bu bir tık daha user flow, kullanıcı akışı, girişi bunlar üzerine çıkaralım. Teknik testlerde de çalışma yaparız. Bir tık daha bu menülerin çalışılması artık ne kadar custom yapacağız, ne kadar liquid glass hiç kullanmadık gerçi muhtemelen kullanmayız artık. Hani böylece elimizde artık tam bir sürüm olur. Bundan sonra da direkt user testlerle iyileştiririz her bir aspektini. Hem performansına, hem ajan sistemine, hem ekstra eklenebilecek özelliklerini falan. Bence güzeliz."
+
+Lead's reading: "ilk 3 evde" = in the first three home sketches (sketches/01_three_homes).
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | A profile/settings menu fit for a user, at least as a concept, a skeleton | sketch: sketches/flow (settings part) |
+| 2 | Onboarding: the worlds introduced; the bot greets, born out of nothing; each first-meeting moment striking and clear; he picks a world, gets acquainted; the bot explains how the app works by touring, not by "here is this, here is that" | sketch: sketches/flow (onboarding part) |
+| 3 | Name the bot, or ask the user's name? | shown as options in the sketch (research recommends: he may name the bot; his name is not asked) |
+| 4 | Widgets: not now (no Apple membership yet) | parked |
+| 5 | Did the lead ever bring the empty-screen concept he asked for? | no: it sat in the pool; now part of sketches/flow |
+| 6 | In the first three homes, did the bot grow and shrink more while talking or moving? He remembers it bigger | flow maker checks the early sketches and shows the numbers |
+| 7 | Work out the user flow and entry; the menus: how custom; Liquid Glass was never used and probably will not be | sketch; DL note |
+| 8 | Then there is a complete version; after that, improve every aspect by user tests | plan noted |
