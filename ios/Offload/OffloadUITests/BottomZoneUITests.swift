@@ -16,8 +16,9 @@ final class BottomZoneUITests: XCTestCase {
         let h = app.windows.firstMatch.frame.height
         // Scroll until some row's centre sits in the bottom zone, above the bot's column (left half).
         var target: XCUIElement?
-        // Slow drags of 6 % with a hold at the end: no fling, so each step moves the page by about the drag and a row
-        // cannot jump over the 110 pt band (fast drags flung past it on some runs).
+        // Slow drags of 6 % with a hold at the end: each step moves the page by about the drag. A fast 87 pt drag flings
+        // the page 200-320 pt and can jump the 110 pt band; it passed only while the first drag was stalled by
+        // Feedback's 235 ms lazy creation on the first touch (191 pt instead of 290 pt), which a37125b removed.
         for _ in 0..<14 {
             sleep(1)
             target = rows.allElementsBoundByIndex.first { $0.exists && $0.frame.midY > h - Self.band.0 && $0.frame.midY < h - Self.band.1 }

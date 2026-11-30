@@ -45,8 +45,11 @@ final class Feedback {
     /// silent switch. Speech takes the session for recording while it listens (AppleSpeechEngine) and gives it back
     /// here, so it is set again before every sound, and once more when the speech engine stops.
     static func ambientSession() {
+        // Only when it is not ambient already (7 ms on the simulator for category + activation); a player activates an
+        // inactive session itself.
         let s = AVAudioSession.sharedInstance()
-        if s.category != .ambient { try? s.setCategory(.ambient, mode: .default, options: [.mixWithOthers]) }
+        guard s.category != .ambient else { return }
+        try? s.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? s.setActive(true, options: [])
     }
 

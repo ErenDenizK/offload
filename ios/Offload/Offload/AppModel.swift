@@ -163,6 +163,10 @@ final class AppModel {
             Task { @MainActor in self?.send(.retryHeld) }
         }
         session.pricing = config.models.agent.pricing
+        // Feedback (the haptic engine and five audio players) costs ~235 ms on the main thread to create (simulator,
+        // 2026-12-01). Created lazily it landed on his first touch and stalled that gesture; it is made here, after the
+        // first frame, where nothing is being touched yet.
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); _ = Feedback.shared }
         #if DEBUG
         restoreSample()
         if ProcessInfo.processInfo.arguments.contains("-worldFlip") {   // a change of world on the home (step 5 checks)
