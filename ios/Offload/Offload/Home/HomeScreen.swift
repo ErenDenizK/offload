@@ -24,10 +24,6 @@ struct HomeScreen: View {
     var onBotLong: (() -> Void)? = nil
     var onOverview: () -> Void = {}
     var onPast: () -> Void = {}
-    /// Things just placed: their rows come down into place on `travel`, one after another (the stage's heard rows
-    /// landing home). `landed` flips to true to start the landing.
-    var landing: [String] = []
-    var landed = true
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -35,6 +31,7 @@ struct HomeScreen: View {
     var initialDayOpen = false
     @State private var dayOpen: Bool?
     @Environment(\.botStill) private var botStill
+    @Environment(\.tour) private var tour
     @State private var openWork: Bool?
     @State private var openGroups: Set<String>?
 
@@ -54,10 +51,25 @@ struct HomeScreen: View {
                 column.fixedSize(horizontal: false, vertical: true).offset(y: -y)
                     .frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()   // the screen's height, not the column's
             } else {
-                ScrollView { column }.scrollIndicators(.hidden)
+                ScrollViewReader { proxy in
+                    ScrollView { column }.scrollIndicators(.hidden)
+                        .onChange(of: tour?.scrollTick) {
+                            // The tour brings a thing to the middle of the comfortable band (prototype comfortDelta:
+                            // 0.2 H … H − 170) on `travel`.
+                            guard let id = tour?.scroll else { return }
+                            let y = (0.2 * height + height - 170) / 2 / max(1, height)
+                            withAnimation(Anim.spring(Tokens.Motion.travel)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: y)) }
+                        }
+                }
             }
         }
         .mask(HomeFade())
+        .onChange(of: tour?.focus) {
+            // The tour opens the stack a thing goes into, and leaves it open (prototype visit → setStack).
+            guard let id = tour?.focus else { return }
+            let stacks = data.groups + (data.waiting.map { [$0] } ?? []) + data.ahead
+            if let g = stacks.first(where: { $0.items.contains { $0.id == id } }), !groupsOpen.contains(g.id) { toggle(g.id) }
+        }
         .coordinateSpace(.named(popSpace))
         .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { onSources(v) } }
         .overlay(alignment: .bottomTrailing) {
@@ -89,6 +101,8 @@ struct HomeScreen: View {
                 StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview)
                     .padding(.top, G.Home.dayLineToStrip)
                 today.padding(.top, G.Home.stripToToday)
+                // The end room (prototype .o-end): the last entry scrolls clear of the bottom fade and the bot.
+                Color.clear.frame(height: Self.endRoom).allowsHitTesting(false)
         }
     }
 
@@ -106,14 +120,16 @@ struct HomeScreen: View {
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
-                    .modifier(Landing(index: landing.firstIndex(of: HomeScreen.thingID(r.id)), landed: landed))
+                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
+                    .id(HomeScreen.thingID(r.id))
             }
             ForEach(data.groups) { g in
                 GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
-                    .modifier(Landing(index: landing.firstIndex(of: HomeScreen.thingID(r.id)), landed: landed))
+                    .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
+                    .id(HomeScreen.thingID(r.id))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
             if let w = data.waiting {
@@ -121,7 +137,10 @@ struct HomeScreen: View {
             }
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))
-                ForEach(data.ahead) { GroupView(group: $0) }
+                // Önümüzde's day stacks open like the others (prototype stackHTML: data-act="stack").
+                ForEach(data.ahead) { g in
+                    GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
+                }
             }
             if let c = data.closedYesterday {
                 let S = Tokens.Surfaces.pastLine
@@ -136,6 +155,9 @@ struct HomeScreen: View {
         .padding(.horizontal, Tokens.Space.gutter)
     }
 
+    /// TEMP: prototype `.o-end{height:96px}`; no token yet.
+    static let endRoom: CGFloat = 96
+
     static func thingID(_ rowID: String) -> String { rowID.split(separator: ":").last.map(String.init) ?? rowID }
 
     private func label(_ s: String) -> some View {
@@ -145,22 +167,5 @@ struct HomeScreen: View {
             .foregroundStyle(S.sectionLabel.text!.resolve(Tokens.Palette.fg).color)
             .padding(EdgeInsets(top: Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
             .padding(.bottom, G.labelToFirst - G.rowToRow)
-    }
-}
-
-/// A placed thing's row landing: lifted toward the stage and clear until `landed`, then down on `travel`, the i-th
-/// after the stagger (Tokens.Motion.stagger).
-struct Landing: ViewModifier {
-    let index: Int?
-    let landed: Bool
-    func body(content: Content) -> some View {
-        if let i = index {
-            content
-                .offset(y: landed ? 0 : -Tokens.Gap.Pop.sayToMenu * 4)
-                .opacity(landed ? 1 : 0)
-                .animation(Anim.spring(Tokens.Motion.travel).delay(Tokens.Motion.stagger(i)), value: landed)
-        } else {
-            content
-        }
     }
 }

@@ -42,6 +42,10 @@ final class AppModel {
     /// The tool loop for questions and plans (same transport and models config as the fast path).
     private let assistant: Assistant
     private let keychain = Keychain()
+    #if DEBUG
+    /// A stand-in key while `-cannedAI` answers (never sent anywhere: the canned transport has no network).
+    private var cannedKey: String?
+    #endif
     private let typedEngine = TypedEngine()
     private var activeEngine: (any SpeechEngine)?
     private var listenTask: Task<Void, Never>?
@@ -57,16 +61,33 @@ final class AppModel {
         session = Session(snapshot)
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         let config = InterpreterConfig(language: language)
+        #if DEBUG
+        let canned = CannedTransport.fromArguments
+        cannedKey = canned == nil ? nil : "canned"
+        interpreter = Interpreter(transport: RecordingTransport(base: canned.map { $0 as any Transport } ?? URLSessionTransport()), config: config)
+        #else
         interpreter = Interpreter(transport: RecordingTransport(base: URLSessionTransport()), config: config)
+        #endif
         assistant = Assistant(transport: RecordingTransport(base: URLSessionTransport()), config: config)
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         hasKey = Keychain().read() != nil
+        #if DEBUG
+        if cannedKey != nil { hasKey = true }
+        #endif
         watcher = NetworkWatcher { [weak self] in
             Task { @MainActor in self?.send(.retryHeld) }
         }
         session.assistantPricing = config.models.assistant.pricing
         #if DEBUG
         restoreSample()
+        if let words = CannedTransport.autoSay {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                self?.beginListening(voice: false); self?.type(words)
+                try? await Task.sleep(for: .seconds(0.8))
+                self?.finishListening()
+            }
+        }
         #endif
     }
 
@@ -158,7 +179,10 @@ final class AppModel {
         case .stopSpeech:
             stopEngine()
         case .interpret(let call):
-            let key = keychain.read()
+            var key = keychain.read()
+            #if DEBUG
+            if let k = cannedKey { key = k }
+            #endif
             let interpreter = interpreter
             Task {
                 let result = await interpreter.interpret(call.transcript, state: call.state, now: call.now, key: key)

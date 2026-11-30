@@ -17,8 +17,11 @@ struct HomeView: View {
 
     /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
     @State private var showingHeard = false
-    @State private var landing: [String] = []
-    @State private var landed = true
+    /// The tour after placing (Home/Tour.swift) and the pop controller whose source frames it reads.
+    @State private var tour = TourState()
+    @State private var pop = PopController()
+    @State private var homeSize: CGSize = .zero
+    @State private var homeOrigin: CGPoint = .zero
     /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
     /// as the pop leaves.
     static let nodDelay: Double = 0
@@ -59,9 +62,13 @@ struct HomeView: View {
                                 // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
                                 if let g = Self.gesture(action) { BotCue.play(g, after: Self.nodDelay) }
                             },
+                            controller: pop,
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
-                            restingBot: !stageOpen && !travelling, landing: landing, landed: landed)
+                            restingBot: !stageOpen && !travelling && tour.bot == nil)
+                    .environment(\.tour, tour)
+                    // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
+                    .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
             }
             .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
@@ -97,20 +104,21 @@ struct HomeView: View {
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
         .onChange(of: isPlacing) {
-            guard isPlacing else { return }
+            guard isPlacing, case .placing(let p) = model.session.phase else { return }
             showingHeard = true
             Feedback.shared.play(.land)
-            let ids: [String] = { if case .placing(let p) = model.session.phase { return (p.added + p.changed).map(\.rawValue) } else { return [] } }()
-            landing = ids; landed = false
+            let added = p.added.map(\.rawValue), changed = p.changed.map(\.rawValue)
+            // The new things wait clear until the bot brings them (they are in the state already).
+            tour.pending = Set(added); tour.glowAt = [:]; tour.active = !(added + changed).isEmpty
             Task {
-                try? await Task.sleep(for: .seconds(Self.heardHold(rows: ids.count)))
-                showingHeard = false
-                landed = true          // the rows come down as the stage leaves
+                try? await Task.sleep(for: .seconds(Self.heardHold(rows: added.count + changed.count)))
+                if tour.active { await runTour(added: added, changed: changed) } else { showingHeard = false }
                 BotCue.play(.settled, after: Self.nodDelay)   // placing held (prototype endTour → settle "held")
             }
         }
         .onChange(of: stageOpen) {
-            guard !reduceMotion else { atStage = stageOpen; return }
+            // Leaving for a tour, the bot goes from the stage to the first thing, not home (runTour carries it).
+            guard !reduceMotion, !(tour.active && !stageOpen) else { atStage = stageOpen; return }
             travelling = true
             withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
                 atStage = stageOpen
@@ -128,11 +136,93 @@ struct HomeView: View {
         }
     }
 
+    /// The tour (prototype `place`): home order, up to five visits, the rest in one sweep, then the bot goes home.
+    private func runTour(added: [String], changed: [String]) async {
+        let cutAt = tour.cut
+        var alive: Bool { tour.cut == cutAt }
+        let d = Tokens.Surfaces.bot.size[0].pt
+        // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale.
+        tour.bot = stageBot.map { CGPoint(x: $0.x - homeOrigin.x, y: $0.y - homeOrigin.y) } ?? rest
+        tour.botScale = StageLayout.botScale
+        showingHeard = false
+        let order = homeOrder()
+        let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
+        for (i, id) in ids.enumerated() where alive {
+            if i == Self.visits { break }
+            let last = i == ids.count - 1 || i == Self.visits - 1
+            // Reveal: open its stack, wait for the stack spring, then scroll only if it is outside the band.
+            tour.focus = id
+            try? await Task.sleep(for: .seconds(0.12))
+            if let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
+                tour.scroll = id; tour.scrollTick += 1
+                try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel)))
+            } else if tour.focus != nil {
+                try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.stack) * 0.6))
+            }
+            guard alive, let r = frame(of: id) else { continue }
+            // Beside the thing (prototype besideRect, scale .62).
+            let s: CGFloat = 0.62, z = d * s
+            let target = CGPoint(x: min(homeSize.width - z / 2 - 4, r.maxX - z * 0.3), y: r.minY + min(r.height / 2, 24))
+            withAnimation(Anim.spring(Tokens.Motion.travel)) { tour.bot = target; tour.botScale = s }
+            try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) * 0.8))
+            guard alive else { break }
+            if tour.pending.contains(id) {
+                // Jump (unanimated) to the bot, then land from there on its own transaction.
+                tour.from[id] = CGSize(width: target.x - r.midX, height: target.y - r.midY)
+                try? await Task.sleep(for: .seconds(1.0 / 60))
+                withAnimation(Anim.spring(Tokens.Motion.land)) { _ = tour.pending.remove(id) }
+            }
+            tour.glowAt[id] = Date()
+            Feedback.shared.play(.land)
+            BotCue.play(.nod)
+            try? await Task.sleep(for: .seconds(last ? 0.24 : 0.17))
+        }
+        // The rest (and everything left on a touch) arrive together.
+        withAnimation(Anim.spring(Tokens.Motion.land)) {
+            for id in tour.pending { tour.glowAt[id] = Date() }
+            tour.pending = []
+        }
+        tour.focus = nil
+        // Home: the bot travels back to its rest, then the resting bot takes over.
+        withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
+            tour.bot = rest; tour.botScale = 1
+        } completion: {
+            tour.bot = nil; tour.active = false
+        }
+    }
+
+    /// Visits before the sweep (prototype visitN).
+    static let visits = 5
+    /// About when a spring has come to rest (its response × 1.4).
+    static func springSettle(_ s: Spring) -> Double { 2 * .pi / sqrt(s.stiffness) * 1.4 }
+
+    /// Thing ids in the order the home draws them (prototype place → walk).
+    private func homeOrder() -> [String] {
+        let data = HomeData(model.session.state, now: model.now)
+        return (data.today.map(\.id) + data.groups.flatMap { $0.items.map(\.id) } + data.picks.map(\.id)
+                + (data.waiting?.items.map(\.id) ?? []) + data.ahead.flatMap { $0.items.map(\.id) }).map(HomeScreen.thingID)
+    }
+
+    /// A thing's frame in home coordinates, from the pop's source frames (rows and pieces report theirs).
+    private func frame(of id: String) -> CGRect? {
+        pop.sources.first { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") }?.value
+    }
+
+    private var rest: CGPoint {
+        let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
+        return CGPoint(x: homeSize.width - (f.width - o.width - d) - d / 2, y: homeSize.height - (f.height - o.height - d) - d / 2)
+    }
+
     private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }
 
     /// The bot in flight: from its rest (HomeScreen's place) to the stage's bot (StageLook reports it) and back.
     @ViewBuilder private func travellingBot(_ geo: GeometryProxy) -> some View {
-        if travelling {
+        Color.clear
+            .onAppear { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
+            .onChange(of: geo.size) { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
+        if let p = tour.bot {
+            BotView().scaleEffect(tour.botScale).position(p).allowsHitTesting(false)
+        } else if travelling {
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
             let rest = CGPoint(x: geo.size.width - (f.width - o.width - d) - d / 2, y: geo.size.height - (f.height - o.height - d) - d / 2)
             let g = geo.frame(in: .global)

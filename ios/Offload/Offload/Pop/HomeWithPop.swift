@@ -50,8 +50,6 @@ struct HomeWithPop: View {
     var onBotLong: (() -> Void)? = nil
     /// False while the bot is away on the stage (or flying there): the home draws no resting bot.
     var restingBot = true
-    var landing: [String] = []
-    var landed = true
     @State private var own = PopController()
     @State private var overview = false
     @State private var past = false
@@ -124,7 +122,6 @@ struct HomeWithPop: View {
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    onOverview: { withAnimation(Anim.spring(Tokens.Motion.pop)) { overview = true } },
                    onPast: { withAnimation(Anim.spring(Tokens.Motion.pop)) { past = true } },
-                   landing: landing, landed: landed,
                    initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
     }
 }

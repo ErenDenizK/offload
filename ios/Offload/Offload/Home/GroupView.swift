@@ -142,6 +142,8 @@ struct GroupPieces: View {
             .foregroundStyle(S.piece.text!.resolve(a).color)
             .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
             .popSource(it.id)
+            .modifier(Landing(id: it.id)).environment(\.placedArea, a)
+            .id(it.id)
             .pressTap { onPiece(it.id) }
     }
 }

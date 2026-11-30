@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// Feeling: "I put it there, look". After the stage closes, the bot takes what it understood to its places
+/// (prototype `place` / `visit` / `endTour`, design_spec §5.10 "the tour"): up to five things, in home order, each
+/// one revealed (its stack opens, the home scrolls only if it sits outside the comfortable band), the bot goes
+/// beside it on `travel`, and a new thing leaves the bot and lands in its slot on `land` (from scale .35) and
+/// glows in its colour for 4.2 s. The rest arrive together. Any touch finishes the tour at once.
+@MainActor @Observable
+final class TourState {
+    /// New things not yet landed: drawn clear, at the bot, at scale .35.
+    var pending: Set<String> = []
+    /// Where each pending thing starts: the bot's centre minus the row's centre.
+    var from: [String: CGSize] = [:]
+    /// Things placed in this tour, with when their glow started.
+    var glowAt: [String: Date] = [:]
+    /// The thing being revealed: the home opens its stack and scrolls to it.
+    var focus: String?
+    /// The tour bot's centre and scale in home coordinates; nil while it is not out.
+    var bot: CGPoint?
+    /// A scroll the home makes to bring a thing into the comfortable band (bumped per request).
+    var scroll: String?
+    var scrollTick = 0
+    var botScale: CGFloat = 1
+    var active = false
+    /// Bumped to finish the tour early (a touch).
+    var cut = 0
+}
+
+private struct TourKey: EnvironmentKey { static let defaultValue: TourState? = nil }
+extension EnvironmentValues {
+    var tour: TourState? { get { self[TourKey.self] } set { self[TourKey.self] = newValue } }
+}
+
+/// The landing of one placed thing and its glow (prototype `land` + `.is-placed`).
+struct Landing: ViewModifier {
+    let id: String
+    @Environment(\.tour) private var tour
+
+    func body(content: Content) -> some View {
+        if let tour {
+            let waiting = tour.pending.contains(id), f = tour.from[id] ?? .zero
+            content
+                .overlay { if let at = tour.glowAt[id] { PlacedGlow(id: id, at: at) } }
+                .scaleEffect(waiting ? 0.35 : 1)
+                .offset(waiting ? f : .zero)
+                .opacity(waiting ? 0 : 1)
+        } else {
+            content
+        }
+    }
+}
+
+/// Radial 120 × 70 at the mark (x 26), 26 % of the area colour; full for 35 % of 4.2 s, then out (e-exit).
+struct PlacedGlow: View {
+    let id: String
+    let at: Date
+    @Environment(\.placedArea) private var area
+    @State private var on = 1.0
+    static let duration = 4.2   // TEMP: prototype GLOW_MS 4200 (no token yet)
+
+    var body: some View {
+        GeometryReader { geo in
+            let c = Tokens.Derive.placedGlow(area).color
+            RadialGradient(colors: [c, c.opacity(0)], center: UnitPoint(x: 26 / max(1, geo.size.width), y: 0.5),
+                           startRadius: 0, endRadius: 120)
+                .scaleEffect(x: 1, y: 70.0 / 120.0, anchor: UnitPoint(x: 26 / max(1, geo.size.width), y: 0.5))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Surfaces.row.corners?.topLeft ?? 0))
+        .opacity(on)
+        .allowsHitTesting(false)
+        .onAppear {
+            let age = Date().timeIntervalSince(at), hold = Self.duration * 0.35
+            withAnimation(.timingCurve(0.5, 0, 0.75, 0.3, duration: max(0.1, Self.duration - max(age, hold)))
+                .delay(max(0, hold - age))) { on = 0 }
+        }
+    }
+}
+
+private struct PlacedAreaKey: EnvironmentKey { static let defaultValue = Tokens.Palette.fg }
+extension EnvironmentValues {
+    /// The colour a placed glow takes (the row's area).
+    var placedArea: RGBA { get { self[PlacedAreaKey.self] } set { self[PlacedAreaKey.self] = newValue } }
+}

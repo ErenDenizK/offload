@@ -434,3 +434,12 @@ Open questions (TEMP, asked of the lead):
 - 120 Hz numbers wait: the phone auto-locks and `devicectl` cannot launch on a locked phone.
 - Perf: new scenario `perf.light` (the governed light, its steps in the json); `QualityGovernor.steps` records each
   step (time, level, mean frame ms).
+
+## 2026-11-30 — Eren's first live test: fixes
+
+- Placing tour (prototype place/visit/endTour): see motion_coverage "Placing tour". Things on tomorrow are shown in Önümüzde > Yarın, which opens.
+- "Yarın" could not be opened: the Önümüzde stacks had no tap action and no pieces (not the fade; the mask never takes hits). They open now; Waiting got its pieces too (it opened empty before).
+- End room 96 pt (prototype `.o-end`, TEMP: no token) so the last entry scrolls clear of the fade and the bot.
+- Say-only answer: checked with a canned "Duydum." — the stage shows the line, closes after the hold, the bot travels home, the line stays as the bot's line. No change needed.
+- Debug: `-cannedAI '<fast JSON>'` (+ `-cannedDelay s`) answers the interpreter with no network and no key; `-autoSay '<words>'` types and finishes on the stage 2 s after launch. Debug builds only.
+- Tanılama lives in memory: my perf relaunches cleared Eren's first calls. Lesson: hands off the phone during his tests.
