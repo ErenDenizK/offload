@@ -43,7 +43,7 @@ final class OverviewUITests: XCTestCase {
         assertClosedAndHomeLive()
     }
 
-    /// The day bar scrubs: a press-hold on the first day, then a slide across three days, moves the strip's
+    /// The day bar scrubs at once (D70 #1, no hold): a slide across three days moves the strip's
     /// selection (the bar's value is the strip position it rests on) away from today.
     func testDayBarScrubMovesSelection() {
         let bar = app.descendants(matching: .any)["strip.bar"].firstMatch
@@ -52,7 +52,7 @@ final class OverviewUITests: XCTestCase {
         let day = 1.0 / 9   // the bar shows nine days
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5 * day, dy: 0.5))
         let end = bar.coordinate(withNormalizedOffset: CGVector(dx: 3.5 * day, dy: 0.5))
-        start.press(forDuration: 0.8, thenDragTo: end)
+        start.press(forDuration: 0.05, thenDragTo: end)
         // Read the value from a full snapshot of the tree: the element query's value stayed at its first read
         // (seen on the iOS 26 simulator), while the tree showed the new one.
         var after = before
@@ -62,6 +62,31 @@ final class OverviewUITests: XCTestCase {
         }
         XCTAssertNotNil(before, "day bar has no value")
         XCTAssertNotEqual(after, before, "scrub did not move the selection")
+    }
+
+    /// A vertical drag that starts on the day bar scrolls the page (the scrub takes only sideways drags).
+    func testVerticalDragOnDayBarScrollsPage() {
+        let bar = app.descendants(matching: .any)["strip.bar"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "day bar not found")
+        sleep(1)
+        let y0 = bar.frame.minY
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
+        sleep(1)
+        XCTAssertLessThan(bar.frame.minY, y0 - 50, "the page did not scroll from a vertical drag on the day bar")
+    }
+
+    /// A sideways swipe on the cards still slides the strip (its drag is a HorizontalPan too).
+    func testSwipeOnCardsSlidesStrip() {
+        let bar = app.descendants(matching: .any)["strip.bar"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "day bar not found")
+        sleep(1)
+        let before = Self.barValue(app.debugDescription)
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: -2.5))   // on the cards above the bar
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -220, dy: 0)))
+        var after = before
+        for _ in 0..<30 where after == before { usleep(100_000); after = Self.barValue(app.debugDescription) }
+        XCTAssertNotEqual(after, before, "a swipe on the cards did not slide the strip")
     }
 
     /// The day bar's value (the strip position it rests on) in a tree dump.

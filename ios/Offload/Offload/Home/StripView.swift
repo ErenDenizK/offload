@@ -32,6 +32,8 @@ struct StripView: View {
     /// A scrub on the day bar: the bar's scroll when the hold began (the days under the finger stay put while the bar
     /// scrolls) and the day under the finger.
     @State private var scrub: (shift: CGFloat, day: Int?)?
+    /// A pan on the bar is running: the strip's own drag (whose area holds the bar) stands aside for it.
+    @State private var barPan = false
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
          popSource: String? = nil, popSkin: Double = 1, onAll: @escaping () -> Void = {},
@@ -202,35 +204,27 @@ struct StripView: View {
 
     // MARK: Day bar scrub
 
-    /// Native choice (lead's ruling, 2026-11-30): how long a finger rests on the bar before it scrubs. The prototype
-    /// has no scrub (its bar drags at once), so there is no number to port. Shorter than the bot's long press
-    /// (PressTap.holdDuration) so a scrub feels near at hand.
-    static let scrubHold: Double = 0.3
-
-    /// Feeling: "I can sweep through my week with one finger." Press and hold on the day bar, then slide across the
-    /// days: the window follows the day under the finger on the strip's `stack` spring (the cards follow with it), a
-    /// selection haptic marks each day crossed, and release settles on the day under the finger (its first deadline
-    /// from that day on, core.js `sc.dayTo`). Native choice: a hold before the scrub, so a quick swipe still slides the
-    /// strip card by card and a tap still picks a day; the prototype's bar drag carries the days at once (core.js
-    /// barEl pointermove).
-    private func scrubGesture(dayW: CGFloat, shift: CGFloat) -> some Gesture {
-        LongPressGesture(minimumDuration: Self.scrubHold, maximumDistance: PressTap.slop)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-            .onChanged { v in
-                guard case .second(true, let drag) = v else { return }
-                if scrub == nil { scrub = (shift, nil); Feedback.shared.play(.selection) }
-                guard let drag, let s = scrub else { return }
-                let d = max(0, min(barDays.count - 1, Int(((drag.location.x + s.shift) / dayW).rounded(.down))))
-                guard d != s.day else { return }
-                if s.day != nil { Feedback.shared.play(.selection) }
-                scrub = (s.shift, d)
-                driver.go(to: position(atDay: Double(d)))
-            }
-            .onEnded { _ in
-                guard let s = scrub else { return }
-                scrub = nil
-                if let d = s.day { slide(to: Double(card(fromDay: d)), velocity: nil) }
-            }
+    /// D70 #1 (Eren could not discover the hold): no hold. A drag on the bar that starts sideways scrubs at once,
+    /// under the finger (HorizontalPan); one that starts up or down is left to the page; a tap still picks a day.
+    /// Feeling: "I can sweep through my week with one finger." The window follows the day under the finger on the
+    /// strip's `stack` spring (the cards follow with it), a selection haptic marks each day crossed, and release
+    /// settles on the day under the finger (its first deadline from that day on, core.js `sc.dayTo`). The prototype's
+    /// bar drag carries the days at once too (core.js barEl pointermove).
+    private func scrubGesture(dayW: CGFloat, shift: CGFloat) -> HorizontalPan {
+        HorizontalPan(changed: { location, _ in
+            if scrub == nil { scrub = (shift, nil); barPan = true; dragStart = nil }
+            guard let s = scrub else { return }
+            let d = max(0, min(barDays.count - 1, Int(((location.x + s.shift) / dayW).rounded(.down))))
+            guard d != s.day else { return }
+            Feedback.shared.play(.selection)
+            scrub = (s.shift, d)
+            driver.go(to: position(atDay: Double(d)))
+        }, ended: {
+            barPan = false
+            guard let s = scrub else { return }
+            scrub = nil
+            if let d = s.day { slide(to: Double(card(fromDay: d)), velocity: nil) }
+        })
     }
 
     /// The days from today to card i's day (the last card for anything past the end).
@@ -257,22 +251,23 @@ struct StripView: View {
 
     // MARK: Motion
 
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 6)
-            .onChanged { g in
+    /// The strip slides card by card under a sideways drag; a vertical one is the page's (HorizontalPan).
+    private var drag: HorizontalPan {
+        HorizontalPan(changed: { _, translation in
+                guard !barPan else { return }
                 if dragStart == nil { dragStart = driver.value; samples = [] }
-                var p = dragStart! - Double(g.translation.width / pitch)
+                var p = dragStart! - Double(translation.width / pitch)
                 if p < 0 { p *= Tokens.Motion.Strip.rubberBand } else if p > maxPos { p = maxPos + (p - maxPos) * Tokens.Motion.Strip.rubberBand }
                 driver.hold(at: p)
                 let now = Date.timeIntervalSinceReferenceDate
                 samples.append((now, p)); samples.removeAll { now - $0.t > 0.09 }
-            }
-            .onEnded { _ in
+            }, ended: {
+                guard dragStart != nil else { return }
                 var v = 0.0
                 if let a = samples.first, let b = samples.last, b.t > a.t { v = (b.pos - a.pos) / (b.t - a.t) }
                 dragStart = nil
                 slide(to: (driver.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
-            }
+            })
     }
 
     /// The tour visits a deadline card: if it is not on the visible track (the first two cards), the strip slides
