@@ -77,6 +77,8 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     var state = LightState()
     var still = false
     private var start = CACurrentMediaTime()
+    /// The eased inputs (LightInputs → these, per frame).
+    private var listen = 0.0, think = 0.0, level = 0.0, lastFrame: CFTimeInterval?
 
     override init() {
         super.init()
@@ -121,10 +123,22 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         }
         guard let lightTex else { return }
         let time = still ? state.time : state.time + (CACurrentMediaTime() - start)
+        // Ease toward what LightInputs asks (prototype core.js:1328; the voice level calmer than the rig's).
+        let now = CACurrentMediaTime(), dt = min(0.1, now - (lastFrame ?? now)); lastFrame = now
+        let tg = LightInputs.shared.targets, L = NativeChoices.Light.self
+        listen += (tg.listen - listen) * min(1, dt / L.listenEase)
+        think += (tg.think - think) * min(1, dt / L.thinkEase)
+        level += (tg.level - level) * min(1, dt / (tg.level > level ? L.levelRise : L.levelFall))
+        let uListen = still ? state.listen : max(state.listen, listen * (L.listenFloor + (1 - L.listenFloor) * level))
+        let uThink = still ? state.think : max(state.think, think)
+        var uSet = state.settle, setGain = Tokens.Background.Settle.gain
+        if !still, let at = tg.settleAt, now - tg.settleStart < Tokens.Background.Settle.life {
+            uSet = [at.x, at.y, Float(now - tg.settleStart)]; setGain = NativeChoices.Light.touchGain
+        }
 
         var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
                         uT: Tokens.Background.lightT(time), uSw: LightConfig.swell, uSc: LightConfig.scale,
-                        uListen: Float(state.listen), uThink: Float(state.think), uSet: state.settle)
+                        uListen: Float(uListen), uThink: Float(uThink), uSetGain: setGain, uSet: uSet)
         let lp = MTLRenderPassDescriptor()
         lp.colorAttachments[0].texture = lightTex
         lp.colorAttachments[0].loadAction = .dontCare
@@ -157,5 +171,5 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 }
 
 /// Mirrors of the Metal uniform structs (float2 = 8, float = 4, float3 = 16 with 16-byte alignment).
-struct LightU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uSw, uSc, uListen, uThink: Float; var uSet: SIMD3<Float> }
+struct LightU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uSw, uSc, uListen, uThink, uSetGain: Float; var uSet: SIMD3<Float> }
 struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow: SIMD3<Float> }

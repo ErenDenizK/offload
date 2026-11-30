@@ -17,7 +17,7 @@ static float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p,
 static float vnoise(float2 p) { float2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
   float a = hash(i), b = hash(i + float2(1, 0)), c = hash(i + float2(0, 1)), d = hash(i + float2(1, 1)); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
 
-struct LightU { float2 uRes, uOrig, uSpan; float uT, uSw, uSc, uListen, uThink; float3 uSet; };
+struct LightU { float2 uRes, uOrig, uSpan; float uT, uSw, uSc, uListen, uThink, uSetGain; float3 uSet; };
 struct CompU { float2 uRes, uOrig, uSpan; float uT, uMat, uWarm; float3 cTop, cMid, cDeep, cLight0, cGlow; };
 
 static float2 ptOf(float2 frag, float2 uRes, float2 uOrig, float2 uSpan) { float2 uv = frag / uRes; return uOrig + uv * uSpan; }
@@ -35,15 +35,15 @@ static float2 caus2(float2 p, float t, float sc, float m, float beat) {
   float2 g0 = g, gw = float2(0.), gc = float2(0.); float3 jw = float3(0.), jc = float3(0.);
   swell(p - g0, t, sc, m, beat, gw, jw); swell(p - g0 * .9, t, sc * 1.03, m * .9, beat, gc, jc);
   return float2(1. / max(det1(jw), .15), 1. / max(det1(jc), .15)); }
-static float local(float2 p, float3 uSet) {
+static float local(float2 p, float3 uSet, float gain) {
   if (uSet.z < 0.) return 1.;
   float age = uSet.z, env = smoothstep(0., .9, age) * exp(-max(age - .9, 0.) / 1.3);
-  float2 d = (p - uSet.xy) / (150. + age * 22.); return 1. + .9 * env * exp(-dot(d, d)); }
+  float2 d = (p - uSet.xy) / (150. + age * 22.); return 1. + gain * env * exp(-dot(d, d)); }
 
 fragment float4 lightPass(VOut in [[stage_in]], constant LightU& u [[buffer(0)]]) {
   float H = u.uSpan.y;
   float2 p = ptOf(in.position.xy, u.uRes, u.uOrig, u.uSpan); float ty = p.y / H;
-  float sw = u.uSw * (1. + .3 * u.uListen) * (1. - .5 * u.uThink) * local(p, u.uSet), mask = mix(.15, 1., exp(-ty / .2));
+  float sw = u.uSw * (1. + .3 * u.uListen) * (1. - .5 * u.uThink) * local(p, u.uSet, u.uSetGain), mask = mix(.15, 1., exp(-ty / .2));
   float m = min(.44 * sw, .9), r = 9. + 16. * smoothstep(.1, .6, ty);
   float2 o = float2(r, r * .4), o2 = float2(-o.y, o.x);
   float2 I = .25 * (caus2(p + o, u.uT, u.uSc, m, .2) + caus2(p - o, u.uT, u.uSc, m, .2) + caus2(p + o2, u.uT, u.uSc, m, .2) + caus2(p - o2, u.uT, u.uSc, m, .2));

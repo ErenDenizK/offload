@@ -187,6 +187,12 @@ actor AppleSpeechEngine: SpeechEngine {
     private nonisolated static func tap(converter: AVAudioConverter, format: AVAudioFormat,
                                         builder: AsyncStream<AnalyzerInput>.Continuation) -> AVAudioNodeTapBlock {
         { buffer, _ in
+            // The input level for the light (LightInputs): RMS of the first channel.
+            if let ch = buffer.floatChannelData?[0], buffer.frameLength > 0 {
+                var sum: Float = 0
+                for i in 0..<Int(buffer.frameLength) { sum += ch[i] * ch[i] }
+                LightInputs.shared.voice(LightInputs.level(rms: (sum / Float(buffer.frameLength)).squareRoot()))
+            }
             let ratio = format.sampleRate / buffer.format.sampleRate
             let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
             guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return }

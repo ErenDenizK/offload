@@ -12,6 +12,25 @@ enum NativeChoices {
     /// D59 #19: how far a stack's pieces' mask reaches past their frame sideways and below (only its top edge cuts).
     static let groupMaskSlack: CGFloat = 60
 
+    /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
+    enum Light {
+        /// The input level: a buffer's RMS in dB, from this floor over this span to 0…1.
+        static let voiceFloorDB = -55.0
+        static let voiceSpanDB = 40.0
+        /// Smoothing of the level (s): slow both ways, slower down, so speech swells the light without flicker.
+        static let levelRise = 0.18
+        static let levelFall = 0.6
+        /// uListen while listening = listen × (floor + (1 − floor) × level): silence keeps the listening light,
+        /// his voice adds to it.
+        static let listenFloor = 0.6
+        /// The listen and think states ease as the prototype's (core.js: dt / .35, dt / .6).
+        static let listenEase = 0.35
+        static let thinkEase = 0.6
+        /// A touch gathers the light like a settle (Tokens.Background.Settle: same rise, decay, radius) but softly:
+        /// this gain instead of the settle's 0.9 (at 0.9 a tap tore a dark hole with a bright rim).
+        static let touchGain: Float = 0.3
+    }
+
     /// D59 #21, the placing tour (lead's rulings (a), (b) and the two-line variation rule).
     enum Tour {
         /// (b) At a closed stack the bot stops at its title and opens it itself: the beat before it goes on.

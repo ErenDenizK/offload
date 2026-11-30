@@ -156,6 +156,14 @@ struct HomeView: View {
             }
         }
         .onChange(of: stageOpen) { releaseOrFreeze() }
+        // The light answers him: it listens while he speaks (his level swells it), calms into one pool while the bot
+        // thinks (LightInputs → LightRenderer).
+        .onChange(of: lightPhase, initial: true) { LightInputs.shared.set(listening: lightPhase == 1, thinking: lightPhase == 2) }
+        // A touch gathers the light softly where it lands (Tokens.Background.Settle), never taking the touch.
+        .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { e in
+            guard !reduceMotion, !lowPower else { return }
+            LightInputs.shared.touch(at: e.location, in: Self.screenSize, now: CACurrentMediaTime())
+        })
         .onChange(of: model.session.lastChanges?.utterance) {
             guard frozen != nil, let ch = model.session.lastChanges, ch.utterance != frozenAt else { return }
             for row in ch.rows where !talkRows.contains(where: { $0.id == row.id.rawValue }) {
@@ -413,6 +421,20 @@ struct HomeView: View {
             .position(at)
             .allowsHitTesting(false)
             .transition(.opacity)
+    }
+
+    /// 0 at rest, 1 listening (not typing), 2 thinking.
+    private var lightPhase: Int {
+        switch model.session.phase {
+        case .listening: return model.typing ? 0 : 1
+        case .thinking: return 2
+        default: return 0
+        }
+    }
+
+    /// The window's size in points (the light spans the whole screen).
+    static var screenSize: CGSize {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { $0.isKeyWindow }?.bounds.size ?? .zero
     }
 
     private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }
