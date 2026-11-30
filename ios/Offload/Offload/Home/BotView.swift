@@ -40,16 +40,43 @@ struct BotMood: Equatable, Sendable {
     static let speak = BotMood(open: 1, gx: 0.6, gy: 0.15, drift: 0, grow: 1.02, breath: 3.2, bobK: 0.5)
 }
 
-/// Gestures asked of the resting bot from outside (prototype botGesture): the nod after a thing closes or lands.
+/// Gestures asked of the bot from outside (prototype rig `gesture`), one at a time, blended over the mood:
+/// the nod (two soft dips, eyes down: a dropped thing), the settle (a short sink on arrival after travel) and the
+/// settled breath (a breath in, then it sinks and its eyes soften: a thing closed, a share, a work, placing held).
 @MainActor enum BotCue {
-    /// When the last nod started (seconds, the rig's clock); two soft dips with the eyes down over `nodDuration`.
-    static var nodAt: Double = -10
-    static let nodDuration: Double = 0.8
-    static func nod(after delay: Double = 0) { nodAt = Date.timeIntervalSinceReferenceDate + delay }
+    enum Gesture: Sendable { case nod, settle, settled
+        /// Prototype durations (s): nod 800, settle 450, settled 1900 ms.
+        var duration: Double { switch self { case .nod: 0.8; case .settle: 0.45; case .settled: 1.9 } }
+    }
+    /// The last gesture and when it starts (the rig's clock, reference-date seconds).
+    static var current: (gesture: Gesture, at: Double) = (.nod, -10)
+    static func play(_ g: Gesture, after delay: Double = 0) { current = (g, Date.timeIntervalSinceReferenceDate + delay) }
+
+    /// The gesture's offsets at time t (prototype rig `step`): squash sq, body offset gy (viewBox units), eye-gaze
+    /// dip gyA. Authored to return to zero, so nothing jumps when one ends or another starts.
+    static func offsets(at t: Double) -> (sq: Double, gy: Double, gyA: Double) {
+        let (g, t0) = current, tt = t - t0
+        guard tt >= 0, tt < g.duration else { return (0, 0, 0) }
+        func hump(_ x: Double, _ a: Double, _ b: Double) -> Double { x <= a || x >= b ? 0 : 0.5 - 0.5 * cos(2 * .pi * (x - a) / (b - a)) }
+        func sm(_ x: Double) -> Double { let x = max(0, min(1, x)); return x * x * (3 - 2 * x) }
+        func plat(_ x: Double, _ a: Double, _ b: Double, _ r: Double, _ f: Double) -> Double { x <= a || x >= b ? 0 : min(sm((x - a) / r), sm((b - x) / f)) }
+        switch g {
+        case .nod:
+            let a = hump(tt, 0, 0.4), b = hump(tt, 0.38, 0.78)
+            return (0.06 * a + 0.04 * b, 3 * a + 2 * b, (0.9 * a + 0.6 * b) * 0.5)
+        case .settle:
+            let a = hump(tt, 0, 0.42)
+            return (0.07 * a, 2 * a, 0)
+        case .settled:
+            return (-0.05 * hump(tt, 0, 0.6) + 0.1 * plat(tt, 0.45, 1.9, 0.35, 0.6),
+                    -4 * hump(tt, 0, 0.6) + 3 * plat(tt, 0.5, 1.9, 0.3, 0.5),
+                    0.3 * plat(tt, 0.5, 1.8, 0.25, 0.35) * 0.5)
+        }
+    }
 }
 
 /// One frame of the rig: eye openness (mood × blink), gaze, breath bob (viewBox units) and size.
-struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
+struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0, sx = 1.0, sy = 1.0
     static let rest = BotPose() }
 
 /// The rig's clock-driven state (prototype bot rig `frame`): blink schedule, drift target, eased gaze and size.
@@ -92,13 +119,11 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         open = ease(open, m.open, dt * 6)
         grow = ease(grow, m.grow, dt * 4)
         var bob = calm ? 0 : vnoise(t / m.breath * 1.6) * 1.4 * m.bobK
-        var gy = gaze.y, o = open * blink
-        let q = (t - BotCue.nodAt) / BotCue.nodDuration
-        if q >= 0 && q < 1 {
-            // The nod: two soft dips (viewBox units), the eyes looking down and softening.
-            let dip = sin(.pi * 2 * q); bob += dip * dip * 3; gy += 0.6 * sin(.pi * q); o *= 1 - 0.15 * sin(.pi * q)
-        }
-        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow)
+        // The gesture on top (none under Reduce Motion: posture stays, the blink stays).
+        let g = calm ? (sq: 0.0, gy: 0.0, gyA: 0.0) : BotCue.offsets(at: t)
+        bob += g.gy
+        let gy = gaze.y + g.gyA, o = open * blink
+        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow, sx: 1 + g.sq * 0.7, sy: 1 - g.sq)
     }
 }
 
@@ -116,6 +141,8 @@ enum BotDrawing {
         ctx.scaleBy(x: pose.grow, y: pose.grow)
         ctx.translateBy(x: -size.width / 2, y: -size.height / 2 + pose.bob * k)
         ctx.scaleBy(x: k, y: k)
+        // The gesture's squash, from the bot's foot (viewBox 50, 92), as the prototype's body transform.
+        ctx.translateBy(x: 50, y: 92); ctx.scaleBy(x: pose.sx, y: pose.sy); ctx.translateBy(x: -50, y: -92)
         for var e in Tokens.Bot.elements {
             switch e["class"] {
             case "el", "er":

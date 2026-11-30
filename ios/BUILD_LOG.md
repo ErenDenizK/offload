@@ -419,3 +419,18 @@ Open questions (TEMP, asked of the lead):
 - Overview day-head gap 10, and the overview/past title role (display × .8).
 - The touch-down haptic (selection).
 - Settings entry: gear plus long press, for Eren to decide.
+
+## 2026-11-30 — phone install, bot gestures, 120 Hz
+
+- Installed on Eren's iPhone 17 by cable (`ios/scripts/install_phone.sh`, about 3 min clean).
+- Bot gestures from the prototype rig: nod (Bırak), settled (Bitti, share, whole work, placing held), settle (arrival
+  after travel). Under Reduce Motion no gesture. Nod delay 0 is a native choice (the prototype defines none).
+- 120 Hz: the first device runs measured 60 Hz everywhere (p50 16.67 ms). The generated Info.plist ignores
+  `INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone`, so `ios/Offload/Info.plist` now carries
+  `CADisableMinimumFrameDurationOnPhone` and is merged (`INFOPLIST_FILE`). Present in the built plist.
+- Device at 60 Hz (before the key): pop p50 16.67 / p95 16.67 / max 39.6–50 ms, 4–11 frames over 16.7 of ~420;
+  live pop bot (`-popBotLive`) 7 over 16.7, 5 over 33, max 50 ms (about the same as still); idle and home2 clean;
+  strip p95 25 ms (20 of 210 over); the governed light stayed at Q2 with no steps over 12 s.
+- 120 Hz numbers wait: the phone auto-locks and `devicectl` cannot launch on a locked phone.
+- Perf: new scenario `perf.light` (the governed light, its steps in the json); `QualityGovernor.steps` records each
+  step (time, level, mean frame ms).
