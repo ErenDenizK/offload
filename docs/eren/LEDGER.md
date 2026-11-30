@@ -1407,3 +1407,18 @@ Verbatim: "O zaman doğru yola girdik. Biz hiç çalışmayı test etmeden ucuz 
 | 1 | Right path now: build it right with the costlier method first, then make it cheaper | DL §54–§56 (confirmed) |
 | 2 | Later: lighten the model's load, optimise what it repeats | POOL (AI): cost levers after the live baseline |
 | 3 | If the model did not talk, much would be easier; "bakalım" | POOL (AI): measure what the talking costs; routine confirmations could come from code |
+
+## T66 (2026-11-30): scenario choices without copying, sequences as a design problem
+
+Verbatim: "İlerliyorum. Yarısını falan işaretledim şu an. Doldurmam gerekenleri. Ve bunları ben seçimleri kopyalamadan görebileceğim şekilde yapabilirsem. Burada genel olarak anladım ama yani sıralı testler için ayrı bir sistem olabilir. Yani şunu yapacağım sonra şunu yapacağım da. Yani ardı ardına dizilebilir ya da o ikisi böyle birbirine bağlanabilir hani sıralı olduğu zaman. Yani not bırakma sistemi yerine o notları güya ile ifade edebilme yöntemi bulmalıyız. Yani tasarım şey. İskelet problemi aslında. Yani bizim bu tarz her türlü işe karşı tüm olasılıkları değerlendirip bunlara uygun nihai çözümü hazırlayıp hepsini de minimalleştirmemiz ve tek bir sistem altında toplamamız lazım. Önce bunu feedbacklemek istedim. Birazını doldurdum. Kalanları da fırsat buldukça dolduracağım. Yani modelin konuşması bence iyi bir şey. Hani buradan kısmayız. Modelin okudukları, yani tüm bu kontekstinden kısarak ucuzlatmaya çalışırız. Bir de piyasa alternatiflerine bakarız. Mesela satışa zaten bireysel kullanımda sıkıntı değil aslında, maliyet kaç olursa olsun. Yani tamamen teknik bir istek olur. Ama satışa çıkarsak o zaman farklı modellerin bütçelerini değerlendirmek güzel olabilir."
+
+Lead's reading of "güya ile": "with the UI" (the picture itself), mis-heard.
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He has marked about half of his choices; wants the lead to see them without him copying | scenarios page now saves choices to its own store (republished); lead reads them |
+| 2 | Sequences ("I'll do this, then that"): things could be chained or linked; a system of its own | POOL (Design): relations between things |
+| 3 | Not a note system: such relations must be expressed in the picture itself; a skeleton (design) problem | same; needs a design study before the model gets a field |
+| 4 | For every kind of thing: weigh all possibilities, find the final solution, minimise, gather under one system | principle for that study |
+| 5 | The model talking is good; do not cut there; cut what it reads (context) | DL §56 cost lever order |
+| 6 | Other providers' prices matter only if it is sold; personal use is fine at any cost | DL §56 (confirmed) |

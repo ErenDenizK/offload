@@ -139,8 +139,25 @@ body.only section.empty{display:none}
   chips.forEach(function(c){c.addEventListener('click',function(){
     if(picks[c.dataset.id]===c.dataset.opt){delete picks[c.dataset.id]}else{picks[c.dataset.id]=c.dataset.opt}
     try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}
-    paint();
+    paint();save();
   })});
+  // Seçimler sayfanın kendi kaydına da yazılır; kopyalamaya gerek kalmaz.
+  var store=null,busy=false,again=false;
+  function save(){
+    if(!store){return}
+    if(busy){again=true;return}
+    busy=true;
+    store.set({picks:picks,count:Object.keys(picks).length,at:new Date().toISOString()}).then(function(){document.getElementById('copied').textContent='Seçimlerin kaydedildi'},function(){document.getElementById('copied').textContent='Kaydedilemedi; Kopyala ile gönderebilirsin'}).then(function(){busy=false;if(again){again=false;save()}});
+  }
+  if(window.claude&&window.claude.use){window.claude.use('db').then(function(db){
+    if(!db){return}
+    store=db.doc('choices/main');
+    store.get().then(function(d){
+      var saved=d&&((d.data&&typeof d.data==='function'?d.data():d.data)||d).picks;
+      if(saved&&!Object.keys(picks).length){picks=saved;try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}paint()}
+      else if(Object.keys(picks).length){save()}
+    },function(){if(Object.keys(picks).length){save()}});
+  },function(){})}
   var only=document.getElementById('only');
   [].forEach.call(document.querySelectorAll('main section[data-fam]'),function(s){if(s.querySelector('.is-decide')===null){s.classList.add('empty')}});
   [].forEach.call(document.querySelectorAll('.fams a'),function(a){var s=document.querySelector(a.getAttribute('href'));if(s&&s.classList.contains('empty')){a.dataset.empty='1'}});
