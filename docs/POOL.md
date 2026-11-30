@@ -1,95 +1,90 @@
 # POOL: what is still open from Eren's messages
 
-Rewritten 2026-11-30 after audit A62 (`docs/eren/LEDGER.md`), from D49 to D61; visual, motion, touch and bot rows extended to T67 by pool check A68 (`docs/VISUAL_ITEMS.md`, rows marked A68). Open items only; done items are removed.
+Rewritten 2026-11-30 after audit A62 (`docs/eren/LEDGER.md`), from D49 to D61; visual, motion, touch and bot rows extended to T67 by pool check A68; brought up to D70 to T83 on the evening of 2026-11-30: rows now on the phone per `ios/reports/motion_coverage.md` ("Eren's open visual items") are removed, rows from D70 to T83 that were missing are added. Open items only; done items are removed.
 Source ids: D59#18 = dictation 59, row 18; A62-04 = audit row. Owner: Mac (native session), lead (cloud), Eren's taste, Eren to try.
 Status: open = not started; IP = in progress; built = on the build, his hand or check pending; parked.
-"his check" means built and measured on the simulator, but he has not reported on the phone.
+"his check" means built and measured on the simulator, but he has not reported on the phone. The phone has a37125b (2026-11-30 23:46).
 
 ## AI system
 | Item | Source | Owner | Status |
 |---|---|---|---|
-| One agent with tools that act (§54); live on his phone, tested with his own free-tool idea | D60#2, D60#5, A62-09 | lead | IP (uncommitted `Agent.swift`, `Conversation.swift`) |
+| One agent with tools that act (§54): live on his phone; his own free-tool test over many days is not read yet | D60#2, D60#5, A62-09 | lead | built (df490f3, 2574585), his check |
 | His failed sentences as eval cases with fake things: "duşu dünden kaldır", burs formu shown as "geçti", mis-heard duplicate Duş, three actions in one breath ("arkadaşımla kahve") | D59#2, #3, #7, #8 | lead | IP |
 | Fixed list vs deadlines: where things go, explained in the reply | D59#9 | lead | IP (rules in §53, to carry into the one prompt) |
 | Model tiers: Sonnet while testing, Haiku after, supervisor idea; same cases on both | D61#7, D59#5 | lead | open (design doc) |
 | Design doc v2 of the AI system by independent agents; prompts: what goes where, how each thing is input | D61#3, A62-06 | lead | IP |
-| Questioner agent keeps asking (what can go wrong, gains and losses, what to measure, root causes) | D61#8, A62-12 | lead | IP (first chains in `docs/research/ai_questions.md`, 809b1b4; design doc v2 still to come) |
+| Questioner agent keeps asking (what can go wrong, gains and losses, what to measure, root causes) | D61#8, A62-12 | lead | IP (chains in `docs/research/ai_questions.md`; design doc v2 still to come) |
 | Processes after the architecture: testing, logging, improvement by evidence | D60#5 | lead | IP |
 | Re-test "anlamadım" and the talking assistant on the agent; evidence.json never read | D51#1, D51#5 | Eren to try | open |
+| The 23 scenario items marked EREN DECIDES: the lead reads his choices from the page | D70#21, T66#1 | lead | open |
 
 ## Dictation
 | Item | Source | Owner | Status |
 |---|---|---|---|
 | Silence ends dictation after 1.8 s: he has not reported | D51#3 | Eren to try | built |
 | Long utterance with fillers no longer gives a bare "Duydum" | D49#5, T50#3 | Eren to try | built |
+| Sounds mix with his music; the listen sound plays before the mic; the held sound | T75#1 | Eren to try | built (a37125b), his check: does his music keep playing |
+| Taps land a few points low after a spoken talk | T80#1 | Mac, Eren to answer | open: diagnosis build (tap ring, devlog events) on the phone since 3d049c5; waits for his answer whether the ring is under his finger |
 
 ## Motion and morph
 | Item | Source | Owner | Status |
 |---|---|---|---|
 | Morph engine: one plate per thing (fc130d9); work 1.2 to 1.8 pt, fixed entries 3 to 4 pt vs recordings | D54#3, D51#10, D53#4, D53#5, D53#6, D53#11, D53#14 | Mac | built, his check |
-| Inner elements move in every open and close; nothing vanishes (calendar, texts, repeated items) | D59#14 | Mac | open |
-| Work: calendar-leaf text flashes, black flash | D59#12 | Mac | open |
-| Text arrivals have no clear motion; the share line on close hides instead of fading | D59#13 | Mac | open |
-| Bekleyenler close passes behind the header | D59#19 | Mac | open |
-| Placed highlight misbehaves on rows inside Önümüzde and Yarın stacks | D59#17 | Mac | open |
 | Overview no longer locks the app | D54#5 | Mac | built (442817a, 4d486ae, 0e90729), his check |
 | Top of screen fades under the status bar | D54#2, D53#10 | Mac | built (ef759c8), his check |
 | Pops and strip pops tuned; carry; day bar slide with a finger | D51#8, D53#8, D59#16 | Mac | built (29dad13, b21cc8b, 83a1ed6), his check |
-| Bottom blurred zone swallows taps ("Yarın" unreachable when scrolled) | D49#4 | Mac | open, no fix traced |
-| "Geri al" fades and leaves; message box positions | D51#11, D53#7 | Mac | open |
-| Thursday's left icon off-centre | D51#12 | Mac | open |
 | Every other transformation: corners, colours, sizes, growth | A55-08, D51#15 | Mac | IP |
 | Colours maybe pale | D51#13 | Eren's taste | parked |
-| A68: dim and blur of pops and sheets cover the status bar too; one root rule | D64#2 | Mac | open, no commit |
-| A68: bottom dark zone: measure its height against the prototype | D64#3 | Mac | open, with D49#4 |
-| A68: share row "Literatür özeti" narrower than the other rows (new bug, first after the live check) | T67#1 | Mac | open |
-| A68: texts shared by a strip card and its pop travel between them (fixed entries only so far); said 3 times | D53#14, D59#14, T67#2 | Mac | open |
-| A68: living background reacts to gyro, touch and his voice | D64#5 | Mac, lead | open, was in no pool |
-| A68: empty state with its own layout or ghost props | D64#14 | lead | open, was in no pool |
-| A68: rule: things move and menus open only after the talk, when the bot starts work | D64#15 | Mac | open, was in no pool |
-| A68: relations between things (this, then that) shown in the picture, not as notes | T66#2 | lead | open, needs a design study; was in no pool |
+| The light's response to his voice is not yet heard on the phone; the tilt reaction is not built | D64#5, A68-02 | Mac, Eren to try | built (ea655ab), his check |
+| The light keeps one settle impulse at a time (the prototype keeps a ring of eight) | NEXT.md, a21f90d | Mac | open, small |
+| The stage past's rows still wear the before-landing ring (the prototype shows the plain mark dot) | D70#19, 79d64ac | Mac | open, small |
+| Device perf run: 120 Hz pop, strip, tour, stage, live rig; curved light GPU ms at Q2 against 2.0 ms; hitches over a 10 s scroll | NEXT.md, Worlds step 4 | Mac, Eren's yes | waiting for his yes (it drives his phone) |
+| Reduce Motion for a change of world (0.2 s dissolve) | a37125b | Mac, Eren to try | built, not run on a device |
+| BottomZoneUITests failed often under fast drags after a37125b's change (cause not found; the test now drags slowly) | NEXT.md | Mac | open, small |
+| Six TEMP values awaiting tokens (bot line gap, held scale, touch haptic, long-press hold, pop bot still, a stale row comment) | motion_coverage TEMP table | lead | open |
+| Relations between things (this, then that) shown in the picture: joined blocks, touching corners lose their roundness; variants a, b, c; model field `after` | T66#2, D70#18, T83#2 | lead; Eren's word on the variant | sketch (d9c9e1f), waits for his pick |
 
 ## Bot
 | Item | Source | Owner | Status |
 |---|---|---|---|
-| Bot moves first, arrives, speaks, then options appear below it; choices above or below | D59#20, D53#12 | Mac | open |
-| Bot roaming more like the skeleton and less scripted: not always the same route | D59#10, D59#21 | Mac, lead | open |
 | Bot too fast, less smooth | D51#7 | Mac | IP (66cd1a7) |
-| Gestures rebuilt in quality later (coffee, computer, thinking, magnifier), only the best | D56#2 | lead | open (after morph) |
-| Concept sketches for the bot's reactions, in the browser first; he has seen no feedback on them (said 5 times) | D57#8, A62-04, D64#7, D64#21 | lead | sketch exists (0f6cf7a, `sketches/bot_reactions`), not shown to him: show it |
-| "What happened to the bot?" liveliness step by step; show him the earlier study | D54#9, D53#13, A55-06, D52#1 | lead | open (parked) |
-| A68: bot looks small, make it bigger (said 2 times) | D64#4, T67#2 | Mac, lead | open; Mac reports size vs prototype, lead proposes |
-| A68: bot always on top (meaning unclear: above pops, or kept high) | T67#2 | Eren to answer | open, one question to Eren |
-| A68: bot first, then sentence, then options (said 3 times) | D53#12, D59#20, T67#2 | Mac | open, front of the queue |
+| Gestures rebuilt in quality (coffee, computer, thinking, magnifier), only the best; round 5 sketch done, round 6 owed: props appear and leave naturally, never by lying down; the coffee pour must not come out of nothing | D56#2, D79#1 to #5, D81#8, D81#9 | lead | sketch (7313934); round 6 brief held, unsent |
+| Presence: the bot does not stand out as in the first skeletons; rest rig proposal in numbers (float, squash, livelier gaze, rare idles, softer shadow) | T71#1 to #3, D70#16 | Mac, Eren's word | waits for his word on the sketch's "Varlık" section (`ios/reports/rest_rig.md`) |
+| "What happened to the bot?" liveliness step by step; show him the earlier study | D54#9, D53#13, A55-06, D52#1 | lead | parked, with the Varlık answer |
+| Bot greeting and general status on the stage; does the button always sit bottom right or move | D70#20 | lead; Eren | open, one question to Eren |
+| Bot's reactions play when: a reaction system in the rig; the trigger for each is not decided | handoff table | lead, Mac | open (after round 6) |
 
 ## Controls and copy
 | Item | Source | Owner | Status |
 |---|---|---|---|
-| Interaction map: what tap does, what press-and-hold does, across the app (he raised touch again in T67) | D59#15, T67#2 | lead | open, no file yet |
-| Press-and-hold on rows: no tilt or skew of the marks; press feedback on the plate | D59#18 | Mac | open |
+| Interaction map: what tap does, what press-and-hold does, across the app | D59#15, T67#2 | lead | open, no file yet |
 | Sentences in a thing's pop are not good: copy pass with the header voice | D51#4 | lead | open |
+| Settings: the look on the approved skeleton, in the app's own language; one variant with mixed squares and thin bars; build: entry on the stage's resting bar, the stage becomes settings, a short list with sub-pages (the long press stays) | D81#1 to #3, D79#10 to #13 | lead, then Mac | structure approved (§60, 2787792); look message held, unsent |
+| The real world picker and fullness slider live in Settings, Ortam, and in onboarding | T72#3, T83#6 | Mac | waits for the settings look |
 
 ## Worlds and onboarding
 | Item | Source | Owner | Status |
 |---|---|---|---|
-| Round 4 container and plate treatments for Lagün and Derin deniz: his verdict | D59#23, D59#25 | Eren's taste | waiting (`sketches/worlds/round4.html`) |
-| Curved light is the sea worlds' candidate; leave to user testing | D59#26, A62-07 | Eren's taste | open |
-| Purple and green worlds are half-done | A62-02 | lead (maker) | open |
+| Wood world: the olive end must go; a different third stop; the slider runs çam gölgesi to yosunlu orman | T72#2, T83#4 | lead (maker) | open, not handed over |
+| Mark calibration per world (the moon, the star…); today's Erik has three mark pairs under the distance measure (0.047, 0.059, 0.065 against 0.07) | T72#1, D54#13, A55-11, §61 | lead; Eren's taste | open |
+| The slider must read as a true continuous passage: check on the phone | T72#3 | Eren to try | built (Worlds step 2, 5), his check in the developer Settings |
+| Curved light is the sea worlds' candidate; leave to user testing | D59#26, A62-07 | Eren's taste | on the phone since bce1f4c (developer Settings → Ortam → Su), his check |
+| Purple and green worlds are half-done | A62-02 | lead (maker) | parked (superseded by the three materials) |
 | Greys; forest shade with leaf shadows; sky theme (probably not) | D57#6, D57#7, A62-05, A62-08 | Eren's taste | parked |
-| Area marks and the general palette change with the world: confirm the reading | D54#13, A55-11 | Eren's taste | open |
 | Character: personality, name, colour; never drops the assistant job | D52#1, D52#2 | Eren's taste | IP (sheet in prompt; five questions in research) |
-| Onboarding: full-screen scene, pages as worlds, name, pick a world; sideways swipe lives there | D52#4, D54#11 | lead | open (native later) |
+| Name the bot, or ask his name | T74#3 | Eren's taste | open (sketch has three variants) |
+| First-run flow: the bot is born, the room by swiping, naming, voice, first words; every animation crafted; a skeleton-form pass is owed | T74#2, T76#5, T83#3, T83#6, §59 | lead; Eren's word | sketch (cb547e4), he has not seen it |
+| Empty home: the page grows into the app (concepts at 0, 1, 3, 8 things) | D64#14, T74#5 | lead; Eren's word | sketch (cb547e4) |
+| Sound at the first run and at a world change (birth, settle) | T75#1 | lead; Eren's word | sketch, sound off by default; waits for his word |
+| The world picker shown to users in a video or in onboarding | T72#4 | lead | open |
+| App icon: the bot rising from the bottom edge on a plain ground; refinement (glance, taller eyes, a small in-plane tilt); the old eyes past the circle as one test; alternates per world in settings; asset catalog default, dark, tinted | D79#6 to #9, D81#6, D81#7, §60 | lead, then Mac | direction READY; refinement message held, unsent |
 | Each world a real wow, not a tweak: confirm | D52#5 | Eren's taste | open |
-| User-facing Settings or profile | D54#14 | lead | parked |
+| Widgets, and the Apple Developer Program | T74#4 | Eren | parked until he buys the membership |
 
 ## Logs, records and content
 | Item | Source | Owner | Status |
 |---|---|---|---|
-| Full developer log of requests and answers on the device (never in the repo) | D59#6 | Mac | open |
-| Is there a chat log in the app? The skeleton had one; report what exists | D61#1 | Mac | open |
-| Usage count and every log survive an app update; eval results too; prove it | D61#4, A62-11 | Mac, lead | open |
-| A screen recording per installed build, for content | D61#6 | Mac | open |
-| `docs/CONTENT_LOG.md` kept current at each milestone | D61#6 | lead | IP (created 2026-11-30) |
-| Phone plugged in: verify HEAD is what runs on it; keep the Mac task list current | T58#1, T58#3 | Mac | open |
-| STATE says ledger through D53, decisions through §51, pool through D21: refresh | A62 | lead | open |
+| A screen recording per installed build, for content: simulator flows exist from 79d64ac (`ios/reports/media_log.md`, Mac folder `~/OffloadMedia`); the phone itself is not recorded | D61#6 | Mac | built for the simulator; nothing for a37125b |
+| `docs/CONTENT_LOG.md` kept current at each milestone | D61#6, T75#2 | lead (cheap agent) | IP (updated 2026-11-30 evening) |
+| Tracking list of designed-and-not-built work kept current | T82#2, T83#5 | lead | IP (`docs/handoff/README.md`) |
 | His animation error list is awaited | T50#2 | Eren | waiting |
