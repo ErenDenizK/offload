@@ -1,106 +1,101 @@
 # State — handoff for the lead after a context compaction
 
-## READ THIS FIRST (rewritten 2026-11-30, after Eren's second live test and dictations 49 to 53)
+## READ THIS FIRST (rewritten 2026-11-30, evening, after dictations 59 to 70 and T75)
 
 Eren tests on his phone and gives feedback in dictations. Short, glanceable
 Turkish; do not ask him simple questions (work_system: "Do not ask Eren what
 the sessions can decide"). Decisions that are his wait in OPEN_FOR_EREN.md.
 
 ### The one goal now
-FUNCTION first, then MOTION, on the native app, to match the frozen browser
-prototype (DL §48) and his live feedback (LEDGER D49, D51, D53). Character,
-worlds and onboarding are thinking and cheap sketches only (D52, D53); no
-native work on them yet. Token discipline stays (work_system).
+A complete version of the app, then user tests (T74 #8); after that, improve
+every aspect from those tests. "Complete" means: the agent works on the phone,
+the motion matches the frozen prototype and his visual items, and the user
+flow (onboarding, empty screen, settings) exists. He likes where the app is
+going (D70 #23).
 
 ### Who does what
-- THIS cloud session = lead. Owns docs/, design/, sketches/ (frozen skeleton
-  stays frozen; sketches/worlds is a maker's work in progress), ios/OffloadCore,
-  ios/OffloadKit. Swift 6.0.3 at /opt/swift/usr/bin (may vanish if the
+- THIS cloud session = lead. Orchestrates; owns docs/, design/, sketches/
+  (the frozen skeleton stays frozen), ios/OffloadCore and ios/OffloadKit
+  (including the agent). Cheap agents keep the records (JOURNEY, CONTENT_LOG,
+  STATE, runs.csv). Swift 6.0.3 at /opt/swift/usr/bin (may vanish if the
   container is replaced: reinstall from download.swift.org).
 - MAC session = native builder (Opus). Owns ios/Offload/ (not Generated/),
-  ios/scripts/, ios/reports/, ios/BUILD_LOG.md. Reach it ONLY with
-  mcp__claude-code-remote__send_message, session_id
+  ios/scripts/, ios/reports/, ios/BUILD_LOG.md and every install on his phone
+  (ios/scripts/install_phone.sh; NO_LAUNCH=1 installs without opening the
+  app). Reach it ONLY with mcp__claude-code-remote__send_message, session_id
   session_01GwfTHT8RGDLS5ArApizmPP. Brief: ios/PORT_BRIEF.md. It must not
-  drive his phone while he tests (D49 #6). Install: ios/scripts/install_phone.sh.
-- Rules between the two: work_system "Two sessions, one branch"
-  (git pull --no-rebase before push; never force/rebase/reset; conflict =
-  stop and message). Branch: claude/affectionate-pasteur-sbr1kx only.
-  Commit trailer: both Co-Authored-By lines + Claude-Session line. Before
+  drive his phone while he tests (D49 #6).
+- Branch rules: claude/affectionate-pasteur-sbr1kx only; every agent works in
+  its own git worktree, never the main checkout; git pull --no-rebase before
+  push; never force, rebase or reset; a conflict means stop and message.
+  Commit trailers: both Co-Authored-By lines + Claude-Session line. Before
   pushing generated or kit code run `python3 design/test_design.py` and
   `swift build`.
 
-### Where the port stands
-- Skeleton FROZEN at v13 (design/reference/prototype_v13.html).
-- Parity system done (tokens.json -> generate.py -> Generated/Tokens.swift;
-  goldens, motion JSON, fixtures, compare.py; docs/design_spec.md,
-  docs/native_parity.md, docs/port_dossier.md). Reports: ios/reports/.
-- Native: home, Metal light and surface, pops from every source with menus
-  and sentence parts, work and group open/close (one morphing work backing),
-  deadline overview, past days, day line, stage with placing tour, haptics,
-  sounds, Reduce Motion and adaptive light quality, bot rig with gestures.
-  Table: ios/reports/motion_coverage.md.
-- Installed on Eren's iPhone 17 by cable (Debug, Personal Team, 7-day
-  profile, com.erendenizk.offload; rebuild to renew). The gear is gone: long
-  press on the bot opens Settings (API key, Tanılama, debug sample days).
-- Live on his phone: Turkish dictation works (DictationTranscriber fallback);
-  the AI path answers; dictation ends after 1.8 s of silence (built, not
-  reported on by him yet); the placing tour is built and checked on the
-  simulator (he saw the first version missing in D49).
-- Assistant opened up (DL §51): up to four short sentences, talk routes to
-  it, Haiku 5.5, big first and cheaper later. Notifications and durable
-  memory are NOT built.
+### Where things stand
+- AI (DL §54 to §56): ONE agent with tools that act (add, edit, move, close,
+  close_work, drop, restore, not_today), live on his phone, Sonnet 5.5 while
+  testing, Haiku 5.5 later, measured on the same cases. A developer log on the
+  phone keeps every request and turn (never in the repo). First live result as
+  reported: two turns, about 2.3 s and 3.3 s, no errors (the figures are not
+  in a file; the turn files are on the phone). Not yet read by anyone: his
+  free-tool test over many days; "anlamadım" is gone with the old path but was
+  never confirmed by him. The scenario book (90 cases, docs/ai_scenarios.md,
+  Turkish page for his choices) is expectations, not prompt rules; eval cases
+  and the questioner and imaginer research are in docs/research/.
+  Notifications and durable memory are NOT built.
+- Motion (DL §52): the morph engine is on the phone (ios/reports/morph_engine.md,
+  errors under 2 pt for pops, work and day plates). His visual items are on
+  the phone with per-item state in ios/reports/motion_coverage.md ("on the
+  phone since <commit>"), phone at ea655ab (installed 2026-11-30 18:51). The
+  light now listens, thinks and settles; its voice response is not yet heard
+  on the phone. The meter and logs survive installs and sample days.
+- Design studies in progress (sketches, no native work yet): worlds (round 5:
+  three materials, stone, water and wood, with a fullness slider, DL §57;
+  wood's third stop and the marks per world still to calibrate), bot
+  reactions (round 3 briefed: no hands, no tilt toward the viewer, DL §58),
+  relations (joined blocks, `after` only, DL §57), first-run flow and settings
+  (T74; sketches/flow and sketches/settings do not exist in the repo yet),
+  sound (T75).
 
-### Open technical problems
-1. SOLVED: AI slowness. Every call ended at ~26 s because of the
-   structured-output schema (likely grammar compilation, per commit 33ee4cd).
-   The schema now travels in the prompt and the core decoder checks it.
-   Calls on his phone then took 0.7 to 1.4 s (BUILD_LOG, second live test).
-2. UNVERIFIED LIVE (built or tested only offline; ask him to try, do not
-   claim they work):
-   - the repair turn: a turned-down fast answer goes back to the model once
-     with what was wrong (aa99389);
-   - the "... lazım" prompt rule (fast prompt fast-2026-11-30.1 and .2);
-   - the assistant's longer replies (needs a canned assistant to see the
-     four-sentence layout; BUILD_LOG);
-   - the cause of his "anlamadım": requests were HTTP 200, so it is a
-     refusal after parsing; read evidence.json (route, refusal codes) from
-     his phone. Not yet read.
-3. Motion list from D51 and D53 (BUILD_LOG "Open"): share-row corner morph,
-   group close as the reverse of open, fixed entries, carrying a thing,
-   message box positions, list re-lay jump after a pop outcome, "Staj maili"
-   pop, strip-card pops, "Geri al" line behaviour, bot speed.
-4. Real-device numbers: 120 Hz (key added, not yet measured; the phone
-   auto-locks), GPU time, energy, launch time.
-
-### Decisions that must not drift (see decision_log §40 to §51, EYE.md,
-exemplars.md, quality_gate.md)
+### Working rules that must not drift
+- Nothing he says is lost: every message archived verbatim in docs/eren/,
+  traced in docs/eren/LEDGER.md, open items in docs/POOL.md and
+  docs/VISUAL_ITEMS.md. Re-read against the decision log before each round.
+- Every install report lists his open visual items one by one with the state
+  "on the phone since <commit>" (T69). Repeating himself is a failure.
+- No z-axis tilt or bend of any element, ever; no hands on the bot; no
+  accessory (DL §58). Elements squash, stretch, slide, turn in the plane.
+- Expectations before prompt rules: write the behaviour as a scenario first;
+  principles in the prompt, never rules that quote one of his sentences (§55).
 - Feeling first: relief; no guilt, praise, red, streaks, exclamation marks.
-  Few things, each finished.
-- Bot: the plain ball, not human; one well-made character, not selectable
-  (research only, docs/research/character_worlds.md).
-- Pops: design A; no close mark; tap outside closes; grows from the touched
-  thing. Surface: flat clay. Week: the Sıra day bar.
-- Assistant (§47, §49, §51): conversational, Haiku 5.5 on both paths,
-  proposals applied only after yes, no voice replies; tone limits unchanged.
-- Dictation never through the iPhone keyboard (§42).
-- The API key is never in the repo, logs or messages (§50); he enters it in
-  Settings (Keychain).
-- Everything bound to one system, nothing hard-coded (his rule, repeated in
-  D51 #15): menus come from core ops by state; state -> style.
-- Worlds stay within clay and dark (D53 #1; research §2).
+- Everything bound to one system, nothing hard-coded (D51 #15); judge motion
+  by numbers against the prototype's recordings (§52).
+- Dark only, flat clay; worlds stay inside the clay language (§52, §57).
+- Dictation never through the iPhone keyboard (§42). The API key is never in
+  the repo, logs or messages (§50). Fake data only in the repo.
+- Pops: design A; no close mark; tap outside closes. Week: the Sıra day bar.
 
-### Waiting for Eren (do not ask; mention only when relevant)
-His list of animation errors (T50 #2); the character, worlds and onboarding
-questions (character_worlds.md §5); header sentences
-(docs/research/header_voice.md); where Settings is entered (now long press
-only); bot taste round; main branch; Apple Developer Program (he will buy);
-OPEN_FOR_EREN.md items.
+### Open questions for Eren (ask one at a time; do not nag)
+His taste calls wait in OPEN_FOR_EREN.md. Now: the 23 scenario items marked
+EREN DECIDES (he has been through the page; the lead reads his choices from
+it, T66 #1); wood's third stop (the olive end was rejected); naming the bot
+or asking his name (T74 #3); whether the bot always sits bottom right or moves
+(D70 #20); header sentences (docs/research/header_voice.md); where Settings
+is entered (now long press on the bot only); `main` branch; Apple Developer
+Program (he will buy; widgets wait for it).
 
-### Records
-Every message of his is archived and traced: docs/eren/ (verbatim files,
-LEDGER.md through D53), docs/decision_log.md through §51, docs/JOURNEY.md
-through #32, runs in docs/runs.csv, ios/BUILD_LOG.md and ios/reports/ for the
-native side. POOL.md is through dictation 21 (rebuild when the port settles).
+### Records map
+- His words: docs/eren/ (verbatim files), docs/eren/LEDGER.md (to T75).
+- Decisions: docs/decision_log.md (to §58). Open items: docs/POOL.md,
+  docs/VISUAL_ITEMS.md (A68, 35 items), docs/OPEN_FOR_EREN.md.
+- The story: docs/JOURNEY.md (#1 to #47), docs/CONTENT_LOG.md (dated
+  milestones, numbers, story beats, what is still to capture), docs/runs.csv.
+- Native side: ios/BUILD_LOG.md, ios/reports/ (morph_engine.md,
+  motion_coverage.md, parity steps, png evidence).
+- AI: docs/research/ai_architecture_review.md, ai_questions.md,
+  ai_imagination.md, docs/ai_scenarios.md.
+- Design studies: sketches/worlds, sketches/bot_reactions, sketches/relations.
 
 ---
 (older handoff notes follow; the section above wins where they differ)
