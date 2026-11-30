@@ -1,0 +1,7 @@
+# Dictation 56 (2026-11-30): real caustics, bot gestures later, produce and eliminate
+
+With one image: `img/2026-11-30_sea_floor_caustics_reference.png` (an underwater photo: light rays from above, a bright caustic net on the sand floor). His note: the photo is not exactly what he wants, but its sea floor shows what the light should imitate.
+
+Verbatim, as dictated:
+
+> Opus'u zaten sen ucuza burada build diyeceğin için bence sıkıntı olmaz. Bir iki tane hareket vardı işte, kahve içme ya da bilgisayara bakma gibi, böyle bir iki tane ya böyle düşünme, büyüteçle bakma. Hani onları tekrar kaliteli buildlayabiliriz ama daha sonra hani sadece bir olabilecek şeylerin en iyisi değerlendirilsin. Yani ortamları yapabilirsin. Bir de hani su tabanında bir tık hani bizim hep bu ışığımız aynı. Hani böyle biraz kare kare hissettiriyor. Yani daha karo gibi. Yani birbirine dik çizgilerin hareketi gibi. Kötü durmuyor bu arada. Güzel duruyor ama aslında imite etmeye çalıştığı şey deniz tabanına vuran sudan geçen ışığın böyle dalgaların bıraktığı izleri gibi olduğu için sana örnek bir fotoğraf attım. Örnek fotoğraf tam istediğim şeyi vermiyor ama fotoğrafın altında o deniz tabanını görünce hani bir tık daha imite etmesi gerektiği şeyi anlarsın bence. Hani renk tema önce elimizdekilerle yapalım. Hani ama böyle yeni bir şeyler tasarlamak çok maliyet istiyorsa o zaman tekrar konuşuruz. Hani bol bol üretelim, eleyelim, üretelim, eleyelim eğer ucuz yapabiliyorsak hani. Hani basit basit gidip derinleşebiliriz. Ya da sana bırakıyorum, tamam.
