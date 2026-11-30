@@ -47,8 +47,9 @@ final class SpringDriver {
     fileprivate func tick(_ l: CADisplayLink) {
         let now = l.targetTimestamp
         channel.step(now - last); last = now
-        onFrame?(channel.value)
+        // Snap first, then report: the last report is the resting value, so "done" checks always see it.
         if channel.isResting() { channel.value = channel.target; channel.velocity = 0; stopLink() }
+        onFrame?(channel.value)
     }
 
     @MainActor private final class Proxy: NSObject {

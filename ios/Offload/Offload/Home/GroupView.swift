@@ -54,6 +54,10 @@ struct GroupView: View {
         .frame(height: S.groupTitle.size[1].pt)
     }
 
+    /// A pile of one sits nearer the middle of the sign: prototype core.css:182 `[data-n="1"] > .o-pile-0` at 9, 7
+    /// against .o-pile-0 at 12, 12 (core.css:179). TEMP until it is a token.
+    static let loneShift = CGSize(width: 9 - 12, height: 7 - 12)
+
     private func sign(piles: [Surface], order: [Int]) -> some View {
         let S = Tokens.Surfaces.self
         return ZStack(alignment: .topLeading) {
@@ -64,7 +68,8 @@ struct GroupView: View {
                             .frame(width: p.size[0].pt, height: p.size[1].pt)
                             .rotationEffect(.degrees(p.rotation))
                             .cssFilters(p.filters)
-                            .offset(x: p.origin?.x ?? 0, y: p.origin?.y ?? 0)
+                            .offset(x: (p.origin?.x ?? 0) + (group.areas.count == 1 ? Self.loneShift.width : 0),
+                                    y: (p.origin?.y ?? 0) + (group.areas.count == 1 ? Self.loneShift.height : 0))
                     }
                 }
             }

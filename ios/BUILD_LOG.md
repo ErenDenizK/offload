@@ -465,3 +465,29 @@ Open questions (TEMP, asked of the lead):
 - The tour visiting a deadline card off the visible track slides the strip to it first (stack, as a manual slide),
   waits for the slide, then the bot goes beside it. Simulator: "Burs mülakatı" due Dec 9 → strip slides to its card,
   it lands from the bot and glows.
+
+## 2026-11-30 — Eren's second live test (D51): function first, then motion
+
+- Evidence: the last five requests were all HTTP 200, 0.7–1.4 s, so "anlamadım" is a refusal after parsing.
+  New: Application Support/Offload/evidence.json per utterance (route, op kinds, refusal codes, error, latencies,
+  prompt versions; no words), file protection complete-until-first-auth, so it can be pulled while locked.
+- Dictation ends on silence: `AppModel.silenceEnd` = 1.8 s without new words after at least one (native choice; the
+  prototype has no mic). The talk control still ends it at once.
+- The gear is gone; the bot's long press opens Settings (also its VoiceOver action "Ayarlar").
+- Bot flights as the prototype's motion.travel: the crouch as it pushes off (antic, .07 over .34 s), the move on
+  `travel`, the path bowed (min(40, d × .08) × .5) out on `land` and back on `travel`. The pop's bot has its own
+  `travel` spring (it rode the faster pop progress before); the pop leaves when both are home.
+- Moving a thing from a pop (Bugün değil, a day, a new date) runs the tour with one stop after the pop closes.
+- The bot's line follows floatSay/hushFloat: a touch or scroll on the home after 0.4 s hides it, a pop or the stage
+  hides it, it comes back with the stage's result; it leaves as it came (quick, 6 pt down).
+- A one-thing pile sits where the prototype puts it (core.css:182, 9/7 against 12/12): `GroupView.loneShift` TEMP.
+- Root cause of several pop symptoms: the home is drawn twice (sharp + blurred under the pop) and the copies did not
+  share open stacks or scroll, and the blurred copy also reported frames (last writer wins). Now `HomeShared` holds
+  open work/stacks/day line and the resting scroll; only the sharp copy reports frames; the blurred copy is drawn at
+  the sharp copy's resting scroll. Checked: the blurred home under a pop matches the sharp one when scrolled.
+- SpringDriver reported its last frame before snapping to rest, so a "done" check could miss it: after the pop's bot
+  got its own spring the pop could stay "open" with an invisible scrim that ate taps and scrolls. It now snaps, then
+  reports.
+- Open: the list re-lays with a jump after a pop outcome that moves a row; "1 days" (kit words); "Staj maili" (a
+  pick) does not open its pop; strip-card pops not tuned; work/group/corner morph cuts not yet diagnosed; the
+  four-sentence assistant reply layout needs a canned assistant (the fast path swaps long says for its template).

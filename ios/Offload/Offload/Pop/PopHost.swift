@@ -33,6 +33,8 @@ final class PopController {
     /// The source's frame at the tap (re-measured at close, so the card lands on the row's new form).
     private(set) var from: CGRect = .zero
     let p = SpringDriver(Tokens.Motion.pop, value: 0)
+    /// The bot's own way to its slot and back, on `travel` (prototype botTo → travel): slower than the card.
+    let bot = SpringDriver(Tokens.Motion.travel, value: 0)
     var sources: [String: CGRect] = [:]
 
     var isOpen: Bool { thingID != nil }
@@ -40,23 +42,26 @@ final class PopController {
     func open(source: String, thing: String) {
         sourceKey = source; thingID = thing
         from = sources[source] ?? .zero
-        p.go(to: 1)
+        p.onFrame = nil; bot.onFrame = nil
+        p.go(to: 1); bot.go(to: 1)
     }
 
     /// Close on the same spring from wherever it is; the pop leaves when p reaches 0.
     func close() {
         if let k = sourceKey, let r = sources[k] { from = r }
-        p.go(to: 0)
-        p.onFrame = { [weak self] v in
-            guard let self, v <= 0.001, self.p.target == 0 else { return }
-            self.sourceKey = nil; self.thingID = nil; self.p.onFrame = nil
+        p.go(to: 0); bot.go(to: 0)
+        // The pop leaves when both the card and the bot are back (the bot is home before the resting one shows).
+        let done: (Double) -> Void = { [weak self] _ in
+            guard let self, self.p.target == 0, self.bot.target == 0, self.p.value <= 0.001, self.bot.value <= 0.001 else { return }
+            self.sourceKey = nil; self.thingID = nil; self.p.onFrame = nil; self.bot.onFrame = nil
         }
+        p.onFrame = done; bot.onFrame = done
     }
 
     /// The Gallery's still pops: open at rest, no motion.
     func pin(source: String, thing: String) {
         sourceKey = source; thingID = thing; from = sources[source] ?? .zero
-        p.hold(at: 1)
+        p.hold(at: 1); bot.hold(at: 1)
     }
 }
 
@@ -107,7 +112,7 @@ struct PopLayer: View {
                     .frame(width: plate.width, height: plate.height)
                     .motionProbe(".o-pop-plate")
                     .offset(x: plate.minX, y: plate.minY)
-                travellingBot(card: card, p: p)
+                travellingBot(card: card, p: pop.bot.value)
                 talk(c)
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
@@ -120,8 +125,8 @@ struct PopLayer: View {
         .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
     }
 
-    /// The resting bot travels to its slot beside the sentence as the pop opens (and back as it closes), on the pop's
-    /// own progress: first left along the bottom, below the menu, then up the text-free column left of the marks
+    /// The resting bot travels to its slot beside the sentence as the pop opens (and back as it closes), on its own
+    /// `travel` spring (PopController.bot): first left along the bottom, below the menu, then up the text-free column left of the marks
     /// (design_spec §5.11 path rule). Still while it moves (TEMP: the rig over the blur doubled the frame time on the
     /// simulator; measure on the phone).
     @ViewBuilder private func travellingBot(card: CGRect, p: Double) -> some View {

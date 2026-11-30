@@ -38,7 +38,7 @@ struct RecordingTransport: Transport {
     private static func save() {
         guard let f = file, let d = try? JSONEncoder().encode(recent) else { return }
         try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? d.write(to: f, options: .atomic)
+        try? d.write(to: f, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
     static let margin: TimeInterval = 5
 

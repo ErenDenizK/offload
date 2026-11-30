@@ -44,9 +44,9 @@ struct BotMood: Equatable, Sendable {
 /// the nod (two soft dips, eyes down: a dropped thing), the settle (a short sink on arrival after travel) and the
 /// settled breath (a breath in, then it sinks and its eyes soften: a thing closed, a share, a work, placing held).
 @MainActor enum BotCue {
-    enum Gesture: Sendable { case nod, settle, settled
-        /// Prototype durations (s): nod 800, settle 450, settled 1900 ms.
-        var duration: Double { switch self { case .nod: 0.8; case .settle: 0.45; case .settled: 1.9 } }
+    enum Gesture: Sendable { case nod, settle, settled, antic
+        /// Prototype durations (s): nod 800, settle 450, settled 1900 ms; antic (the crouch as it pushes off) 400.
+        var duration: Double { switch self { case .nod: 0.8; case .settle: 0.45; case .settled: 1.9; case .antic: 0.4 } }
     }
     /// The last gesture and when it starts (the rig's clock, reference-date seconds).
     static var current: (gesture: Gesture, at: Double) = (.nod, -10)
@@ -64,6 +64,8 @@ struct BotMood: Equatable, Sendable {
         case .nod:
             let a = hump(tt, 0, 0.4), b = hump(tt, 0.38, 0.78)
             return (0.06 * a + 0.04 * b, 3 * a + 2 * b, (0.9 * a + 0.6 * b) * 0.5)
+        case .antic:
+            return (0.07 * hump(tt, 0, 0.34), 0, 0)
         case .settle:
             let a = hump(tt, 0, 0.42)
             return (0.07 * a, 2 * a, 0)

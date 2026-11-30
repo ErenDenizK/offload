@@ -21,6 +21,9 @@ struct HomeView: View {
     @State private var tour = TourState()
     @State private var pop = PopController()
     @State private var homeSize: CGSize = .zero
+    @State private var stageBow: CGSize = .zero
+    @State private var lineOn = true
+    @State private var lineAt = Date()
     @State private var homeOrigin: CGPoint = .zero
     /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
     /// as the pop leaves.
@@ -61,6 +64,15 @@ struct HomeView: View {
                                 withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                                 // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
                                 if let g = Self.gesture(action) { BotCue.play(g, after: Self.nodDelay) }
+                                // Moved to another day: the bot takes it there (the tour, one stop), once the pop is gone.
+                                if Self.moves(action) {
+                                    Task {
+                                        // The pop's bot is home when the pop has left (the travel spring settles).
+                                        try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel)))
+                                        tour.active = true
+                                        await runTour(added: [], changed: [id.rawValue], fromStage: false)
+                                    }
+                                }
                             },
                             controller: pop,
                             onBot: { model.beginListening(voice: true) },
@@ -69,28 +81,21 @@ struct HomeView: View {
                     .environment(\.tour, tour)
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
+                    // A touch or scroll on the home hushes the bot's line (prototype pointerdown / scroll → hushFloat).
+                    .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in
+                        if lineOn, !tour.active, Date().timeIntervalSince(lineAt) > BotLineView.hushAfter { lineOn = false }
+                    })
             }
             .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
                 // The bot's one line floats above the resting bot (Surfaces.botSay: its right edge and its bottom at
                 // the frame's distances from the screen edges).
                 let f = Tokens.Layout.frame, s = Tokens.Surfaces.botSay, o = s.origin ?? .zero
-                BotLineView()
+                BotLineView(on: lineOn && !stageOpen && !pop.isOpen)
+                    .animation(Anim.spring(Tokens.Motion.quick), value: lineOn && !stageOpen && !pop.isOpen)
                     .padding(.leading, Tokens.Space.gutter)
                     .padding(.trailing, f.width - o.x - s.size[0].pt)
                     .padding(.bottom, -o.y - s.size[1].pt)
-            }
-            .overlay(alignment: .topTrailing) {
-                // TEMP (until Eren picks the real entry, BUILD_LOG open questions): a quiet glyph at the top-right.
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape")
-                        .font(Tokens.Text.rowMeta.font)
-                        .foregroundStyle(Tokens.Surfaces.headerDate.text!.resolve(Tokens.Palette.fg3).color)
-                        .frame(width: Tokens.Surfaces.ctl.size[0].pt, height: Tokens.Surfaces.ctl.size[1].pt)
-                        .contentShape(Rectangle())
-                }
-                .padding(.trailing, Tokens.Space.gutter - (Tokens.Surfaces.ctl.size[0].pt - Tokens.TypeScale.body) / 2)
-                .accessibilityLabel(String(localized: "home.settings"))
             }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
@@ -120,10 +125,19 @@ struct HomeView: View {
             // Leaving for a tour, the bot goes from the stage to the first thing, not home (runTour carries it).
             guard !reduceMotion, !(tour.active && !stageOpen) else { atStage = stageOpen; return }
             travelling = true
+            BotCue.play(.antic)
+            let a = stageOpen ? restPoint : stagePoint, b = stageOpen ? stagePoint : restPoint, bow = botBow(from: a, to: b)
+            withAnimation(Anim.spring(Tokens.Motion.land)) { stageBow = bow }
+            Task { try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) / 1.4 * 0.3))
+                withAnimation(Anim.spring(Tokens.Motion.travel)) { stageBow = .zero } }
             withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
                 atStage = stageOpen
             } completion: { travelling = false; BotCue.play(.settle) }   // arrival (prototype botTravel → settle)
         }
+        .onChange(of: model.session.line) { lineOn = true; lineAt = Date() }
+        // The stage's result comes home as the line (prototype endTour → floatSay), even when its words repeat.
+        .onChange(of: stageOpen) { if stageOpen { lineOn = false } else { lineOn = true; lineAt = Date() } }
+        .onChange(of: pop.isOpen) { if pop.isOpen { lineOn = false } }
         .sheet(isPresented: $showSettings) { SettingsView() }
     }
 
@@ -137,13 +151,13 @@ struct HomeView: View {
     }
 
     /// The tour (prototype `place`): home order, up to five visits, the rest in one sweep, then the bot goes home.
-    private func runTour(added: [String], changed: [String]) async {
+    private func runTour(added: [String], changed: [String], fromStage: Bool = true) async {
         let cutAt = tour.cut
         var alive: Bool { tour.cut == cutAt }
         let d = Tokens.Surfaces.bot.size[0].pt
-        // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale.
-        tour.bot = stageBot.map { CGPoint(x: $0.x - homeOrigin.x, y: $0.y - homeOrigin.y) } ?? rest
-        tour.botScale = StageLayout.botScale
+        // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale (else from its rest).
+        tour.bot = fromStage ? stagePoint : rest
+        tour.botScale = fromStage ? StageLayout.botScale : 1
         showingHeard = false
         let order = homeOrder()
         let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
@@ -169,7 +183,7 @@ struct HomeView: View {
             // Beside the thing (prototype besideRect, scale .62).
             let s: CGFloat = 0.62, z = d * s
             let target = CGPoint(x: min(homeSize.width - z / 2 - 4, r.maxX - z * 0.3), y: r.minY + min(r.height / 2, 24))
-            withAnimation(Anim.spring(Tokens.Motion.travel)) { tour.bot = target; tour.botScale = s }
+            fly(to: target, scale: s)
             try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) * 0.8))
             guard alive else { break }
             if tour.pending.contains(id) {
@@ -190,11 +204,34 @@ struct HomeView: View {
         }
         tour.focus = nil
         // Home: the bot travels back to its rest, then the resting bot takes over.
+        let home = rest
+        fly(to: nil, scale: 1, from: tour.bot ?? home, toPoint: home)
         withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
-            tour.bot = rest; tour.botScale = 1
+            tour.bot = home; tour.botScale = 1
         } completion: {
             tour.bot = nil; tour.active = false
         }
+    }
+
+    /// One bot flight (prototype botTo → motion.travel): the crouch as it pushes off, the move on `travel`, the path
+    /// bowed out on `land` and straightened on `travel` from about 40 % of the way. With `to` nil only the bow and the
+    /// crouch are started (the caller moves the bot).
+    private func fly(to target: CGPoint?, scale: CGFloat, from: CGPoint? = nil, toPoint: CGPoint? = nil) {
+        guard !reduceMotion else { if let target { tour.bot = target; tour.botScale = scale }; return }
+        let a = from ?? tour.bot ?? rest, b = target ?? toPoint ?? rest
+        BotCue.play(.antic)
+        let bow = botBow(from: a, to: b)
+        if bow != .zero {
+            withAnimation(Anim.spring(Tokens.Motion.land)) { tour.bow = bow }
+            Task { try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) / 1.4 * 0.3))
+                withAnimation(Anim.spring(Tokens.Motion.travel)) { tour.bow = .zero } }
+        }
+        if let target { withAnimation(Anim.spring(Tokens.Motion.travel)) { tour.bot = target; tour.botScale = scale } }
+    }
+
+    /// Outcomes that send a thing elsewhere: the bot takes it there.
+    static func moves(_ a: Action) -> Bool {
+        switch a { case .move, .notToday, .edit: return true; default: return false }
     }
 
     /// Visits before the sweep (prototype visitN).
@@ -216,6 +253,12 @@ struct HomeView: View {
             ?? pop.sources["dl:" + id]
     }
 
+    private var restPoint: CGPoint { rest }
+    private var stagePoint: CGPoint {
+        stageBot.map { CGPoint(x: $0.x - homeOrigin.x, y: $0.y - homeOrigin.y) }
+            ?? CGPoint(x: Tokens.Space.gutter + Tokens.Surfaces.bot.size[0].pt * StageLayout.botScale / 2, y: homeSize.height * StageLayout.lyricTop + StageLayout.lineMid)
+    }
+
     private var rest: CGPoint {
         let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
         return CGPoint(x: homeSize.width - (f.width - o.width - d) - d / 2, y: homeSize.height - (f.height - o.height - d) - d / 2)
@@ -229,7 +272,7 @@ struct HomeView: View {
             .onAppear { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
             .onChange(of: geo.size) { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
         if let p = tour.bot {
-            BotView().scaleEffect(tour.botScale).position(p).allowsHitTesting(false)
+            BotView().scaleEffect(tour.botScale).position(p).offset(tour.bow).allowsHitTesting(false)
         } else if travelling {
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
             let rest = CGPoint(x: geo.size.width - (f.width - o.width - d) - d / 2, y: geo.size.height - (f.height - o.height - d) - d / 2)
@@ -239,17 +282,22 @@ struct HomeView: View {
             BotView()
                 .scaleEffect(atStage ? StageLayout.botScale : 1)
                 .position(atStage ? stage : rest)
+                .offset(stageBow)
                 .allowsHitTesting(false)
         }
     }
 }
 
 /// The bot's one line in its bubble (Surfaces.botSay), with "Geri al" while the last placing can be undone.
+/// It lives as the prototype's floating line does (floatSay / hushFloat): it comes with each new line and leaves on
+/// the next touch or scroll of the home (after `hushAfter`), when a pop or the stage opens; it leaves as it came (quick:
+/// fade and 6 pt down), and nothing replaces it but the bot.
 struct BotLineView: View {
     @Environment(AppModel.self) private var model
+    var on = true
 
     var body: some View {
-        if let line = model.session.line {
+        if let line = model.session.line, on {
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .firstTextBaseline, spacing: s.padding[1]) {
                 Text(Words.bot(line))
@@ -264,7 +312,12 @@ struct BotLineView: View {
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
             .background(Plate(surface: s))
-            .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .bottomTrailing)))
+            .transition(.opacity.combined(with: .offset(y: Self.drop)))
         }
     }
+
+    /// Prototype `.o-say.is-float`: translateY(6px) while off.
+    static let drop: CGFloat = 6
+    /// Prototype pointerdown rule: a touch hushes the line once it has shown this long (s).
+    static let hushAfter: Double = 0.4
 }

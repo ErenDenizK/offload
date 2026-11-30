@@ -83,7 +83,9 @@ final class AppModel {
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
-                self?.beginListening(voice: false); self?.type(words)
+                self?.beginListening(voice: false)
+                try? await Task.sleep(for: .seconds(0.3))   // the typed engine starts asynchronously
+                self?.type(words)
                 try? await Task.sleep(for: .seconds(0.8))
                 self?.finishListening()
             }
@@ -197,6 +199,7 @@ final class AppModel {
             }
         case .persist:
             try? activeStore?.save(session.snapshot)
+            Evidence.write(session.trace)
         case .settle(let token, let seconds):
             Task {
                 try? await Task.sleep(for: .seconds(seconds))
@@ -229,8 +232,10 @@ final class AppModel {
                 if !initial.isEmpty, let typed = engine as? TypedEngine { await typed.type(initial) }
                 for await update in stream {
                     switch update {
-                    case .partial(let w): self.send(.words(w))
-                    case .final(let w): self.activeEngine = nil; self.send(.finish(w))
+                    case .partial(let w):
+                        self.send(.words(w))
+                        if !(engine is TypedEngine) { self.armSilence(w) }
+                    case .final(let w): self.silenceTask?.cancel(); self.activeEngine = nil; self.send(.finish(w))
                     }
                 }
             } catch {
@@ -242,7 +247,23 @@ final class AppModel {
         }
     }
 
+    /// Native choice (the prototype has no mic): the utterance ends by itself after this long without new words,
+    /// once at least one word was heard. The talk control still ends it at once.
+    static let silenceEnd: Double = 1.8
+    private var silenceTask: Task<Void, Never>?
+
+    private func armSilence(_ words: String) {
+        silenceTask?.cancel()
+        guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        silenceTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.silenceEnd))
+            guard !Task.isCancelled, let self, case .listening = self.session.phase, !self.typing else { return }
+            self.finishListening()
+        }
+    }
+
     private func stopEngine() {
+        silenceTask?.cancel(); silenceTask = nil
         listenTask?.cancel()
         listenTask = nil
         if let engine = activeEngine {

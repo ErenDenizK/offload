@@ -51,6 +51,7 @@ struct HomeWithPop: View {
     /// False while the bot is away on the stage (or flying there): the home draws no resting bot.
     var restingBot = true
     @State private var own = PopController()
+    @State private var shared = HomeShared()
     @State private var overview = false
     @State private var past = false
     private var pop: PopController { controller ?? own }
@@ -61,7 +62,7 @@ struct HomeWithPop: View {
             // (step 9: reading p here rebuilt both copies every frame: p50 49 ms on the simulator).
             // The home copies never change for a pop: the plate covers the source, and the resting bot is drawn here.
             ZStack(alignment: .topLeading) {
-                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0).environment(\.botStill, pop.isOpen || overview || past) }
+                PFade(pop: pop, rising: false) { home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0, sharp: true).environment(\.botStill, pop.isOpen || overview || past) }
                     .opacity(overview || past ? 0 : 1)
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
@@ -111,8 +112,10 @@ struct HomeWithPop: View {
         return menuOverride?(c) ?? c
     }
 
-    private func home(skin: Double, bot: Double) -> some View {
-        HomeScreen(data: data, height: height, stripPosition: stripPosition, fixedScroll: fixedScroll, botOpacity: bot,
+    /// The sharp copy scrolls and reports its frames; the blurred copies are drawn at its resting scroll and share its
+    /// open stacks, so the home under a pop is the home that was there.
+    private func home(skin: Double, bot: Double, sharp: Bool = false) -> some View {
+        HomeScreen(data: data, height: height, stripPosition: stripPosition, fixedScroll: sharp ? fixedScroll : (fixedScroll ?? shared.scrollY), botOpacity: bot,
                    onOpen: { s, t in pop.open(source: s, thing: t) },
                    popSource: nil, popSkin: skin,
                    onSources: { v in
@@ -122,7 +125,8 @@ struct HomeWithPop: View {
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    onOverview: { withAnimation(Anim.spring(Tokens.Motion.pop)) { overview = true } },
                    onPast: { withAnimation(Anim.spring(Tokens.Motion.pop)) { past = true } },
-                   initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen)
+                   initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen,
+                   shared: shared, reports: sharp)
     }
 }
 

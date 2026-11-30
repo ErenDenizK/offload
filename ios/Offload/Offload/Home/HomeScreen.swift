@@ -29,19 +29,29 @@ struct HomeScreen: View {
     var initialOpenWork = false
     var initialOpenGroups: Set<String> = []
     var initialDayOpen = false
+    /// The view state both copies of the home share (HomeWithPop draws a sharp one and a blurred one): open stacks,
+    /// work and day line, and the sharp copy's resting scroll. Without it the blurred copy under a pop differs.
+    var shared: HomeShared? = nil
+    /// Only the copy the user touches reports its parts' frames (pops and the tour start from them).
+    var reports = true
     @State private var dayOpen: Bool?
     @Environment(\.botStill) private var botStill
     @Environment(\.tour) private var tour
+    @State private var liveScroll = ScrollBox()
     @State private var openWork: Bool?
     @State private var openGroups: Set<String>?
 
     private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
-    private var workOpen: Bool { openWork ?? initialOpenWork }
-    private var groupsOpen: Set<String> { openGroups ?? initialOpenGroups }
-    private func toggleWork() { withAnimation(Anim.spring(Tokens.Motion.stack)) { openWork = !workOpen } }
+    private var workOpen: Bool { shared?.openWork ?? openWork ?? initialOpenWork }
+    private var groupsOpen: Set<String> { shared?.openGroups ?? openGroups ?? initialOpenGroups }
+    private var lineOpen: Bool { shared?.dayOpen ?? dayOpen ?? initialDayOpen }
+    private func setWork(_ v: Bool) { if let shared { shared.openWork = v } else { openWork = v } }
+    private func setGroups(_ v: Set<String>) { if let shared { shared.openGroups = v } else { openGroups = v } }
+    private func setLine(_ v: Bool) { if let shared { shared.dayOpen = v } else { dayOpen = v } }
+    private func toggleWork() { withAnimation(Anim.spring(Tokens.Motion.stack)) { setWork(!workOpen) } }
     private func toggle(_ g: String) {
         withAnimation(Anim.spring(Tokens.Motion.stack)) {
-            var s = groupsOpen; if s.contains(g) { s.remove(g) } else { s.insert(g) }; openGroups = s
+            var s = groupsOpen; if s.contains(g) { s.remove(g) } else { s.insert(g) }; setGroups(s)
         }
     }
 
@@ -53,6 +63,9 @@ struct HomeScreen: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView { column }.scrollIndicators(.hidden)
+                        // The resting scroll, for the blurred copy (written when the scroll comes to rest only).
+                        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in liveScroll.y = y }
+                        .onScrollPhaseChange { _, phase in if phase == .idle, reports { shared?.scrollY = liveScroll.y } }
                         .onChange(of: tour?.scrollTick) {
                             // The tour brings a thing to the middle of the comfortable band (prototype comfortDelta:
                             // 0.2 H … H − 170) on `travel`.
@@ -71,7 +84,7 @@ struct HomeScreen: View {
             if let g = stacks.first(where: { $0.items.contains { $0.id == id } }), !groupsOpen.contains(g.id) { toggle(g.id) }
         }
         .coordinateSpace(.named(popSpace))
-        .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { onSources(v) } }
+        .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { if reports { onSources(v) } } }
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
@@ -84,6 +97,7 @@ struct HomeScreen: View {
                 .accessibilityElement()
                 .accessibilityLabel(String(localized: "home.speak"))
                 .accessibilityAddTraits(.isButton)
+                .accessibilityAction(named: Text(String(localized: "home.settings"))) { onBotLong?() }   // the long press
                 .accessibilityHidden(onBot == nil)
                 .opacity(botOpacity)
                 .padding(.trailing, f.width - o.width - b.size[0].pt)
@@ -95,8 +109,8 @@ struct HomeScreen: View {
         let G = Tokens.Gap.self
         return VStack(alignment: .leading, spacing: 0) {
                 HeaderView(date: data.date, sentence: data.sentence, sub: data.sub, height: height)
-                DayLineView(entries: data.dayEntries, day: data.now.day, now: data.now.time, open: dayOpen ?? initialDayOpen,
-                            onTap: { dayOpen = !(dayOpen ?? initialDayOpen) })
+                DayLineView(entries: data.dayEntries, day: data.now.day, now: data.now.time, open: lineOpen,
+                            onTap: { setLine(!lineOpen) })
                     .padding(.top, G.Header.subToDayLine)
                 StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview)
                     .padding(.top, G.Home.dayLineToStrip)
@@ -168,3 +182,16 @@ struct HomeScreen: View {
             .padding(.bottom, G.labelToFirst - G.rowToRow)
     }
 }
+
+/// The home's view state shared by its copies (see HomeScreen.shared).
+@MainActor @Observable
+final class HomeShared {
+    var openWork: Bool?
+    var openGroups: Set<String>?
+    var dayOpen: Bool?
+    /// The sharp copy's scroll at rest; the blurred copy is drawn at it.
+    var scrollY: CGFloat = 0
+}
+
+/// A scroll offset kept outside observation (written every scroll frame without redrawing).
+final class ScrollBox { var y: CGFloat = 0 }

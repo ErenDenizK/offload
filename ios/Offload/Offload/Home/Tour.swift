@@ -21,6 +21,8 @@ final class TourState {
     var scroll: String?
     var scrollTick = 0
     var botScale: CGFloat = 1
+    /// The path's bow: an offset perpendicular to the way, out on `land`, back on `travel` (prototype travel).
+    var bow: CGSize = .zero
     var active = false
     /// Bumped to finish the tour early (a touch).
     var cut = 0
@@ -80,4 +82,14 @@ private struct PlacedAreaKey: EnvironmentKey { static let defaultValue = Tokens.
 extension EnvironmentValues {
     /// The colour a placed glow takes (the row's area).
     var placedArea: RGBA { get { self[PlacedAreaKey.self] } set { self[PlacedAreaKey.self] = newValue } }
+}
+
+/// The bow of a bot flight from `a` to `b` (prototype motion.travel: min(40, d × .08) × arc .5, to the side away from
+/// the way down), or zero when it is too small to show.
+func botBow(from a: CGPoint, to b: CGPoint) -> CGSize {
+    let dx = b.x - a.x, dy = b.y - a.y, d = hypot(dx, dy)
+    let A = min(40, d * 0.08) * 0.5
+    guard d > 0, A > 2 else { return .zero }
+    let nx = -dy / d, ny = dx / d, side: CGFloat = ny > 0 ? -1 : 1
+    return CGSize(width: nx * A * side, height: ny * A * side)
 }
