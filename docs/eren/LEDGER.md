@@ -1592,3 +1592,11 @@ Verbatim: "Aha geldi. Laptopta dediğim hatayı yapmışsın. Düzeltirsin dizü
 | 5 | Carrying: pushing it from the side and carrying is very good | keep |
 | 6 | The floating hold: the idea is clever (cup, lens, row alike), the execution is wrong: a straight line of light and a glowing object, like a laser. He wants a much better, smoother, more otherworldly sense of connection | round 4: redesign the hold |
 | 7 | Thinking: not good; the bubble is bad and does not fit; maybe it should rise from the top of the character; more like a cloud | round 4 |
+
+## T78 (2026-11-30): app icon
+
+Verbatim: "Uygulama simgesi isteyeceğim. Uygulama simgesi lazım. Yani ufaktan bir uygulama simgesi üzerine de çalışabiliriz."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The app needs an icon; start working on one | sketch: sketches/icon |
