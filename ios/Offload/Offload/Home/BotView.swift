@@ -27,9 +27,9 @@ struct BotView: View {
         .accessibilityHidden(true)
     }
 
-    /// TEMP (Eren, asked twice; lead 2026-11-30): the bot 20 % larger than the prototype's 56 everywhere it rests.
+    /// Native choice (NativeChoices.botGrow, D64 #4): the bot 20 % larger than the prototype's 56 everywhere it rests.
     /// The one factor: the home bot, the pop's slot and the stage (its scale is relative to this) all follow it.
-    static let grow: CGFloat = 1.2
+    static let grow = NativeChoices.botGrow
     /// The bot's diameter at rest on the home (56 × 1.2 = 67.2).
     static let diameter = Tokens.Surfaces.bot.size[0].pt * grow
     /// The pop's bot slot (40 × 1.2 = 48).

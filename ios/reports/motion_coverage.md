@@ -82,3 +82,16 @@ The phone has ed6dd74 (installed 2026-11-30 18:30, stamp "ed6dd74 · 2026-11-30 
 | D59 #19 | Group close: children pass behind the header (z-order) | on the phone since 55c4a8b (pieces masked at the title's bottom edge) |
 | D59 #21 | Bot roaming, less scripted (numbers and a two-line rule to the lead first) | open |
 | D64 #15 / A68-04 | Visible changes only after the talk ends | on the phone since ed6dd74 (built 092de6d; home frozen while the stage is open; a talk ending in a question or proposal tours lastChanges as it closes) |
+
+## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
+
+Same `travel` spring in all three (k 102.7, c 17.84: the prototype's [.62 response, .12 bounce]); what differs is the choreography.
+
+| Version | Per thing | Notes |
+|---|---|---|
+| Original skeleton (core.js before be6ead2, 11-29) | ≈ 3.5–4 s in a stack | two flights (to the stack's title, the bot opens it +140 ms, waits the stack 380 ms, then to the row), dwell travel × .85 = 527 ms, then 220 ms and the stack closes again |
+| Prototype now (be6ead2, "tour under five seconds") | ≈ 1.0 s | one flight; scroll and stack opening run during it (stack at .45 of travel); flight resolves at rest (≈ 0.75–0.82 s); dwell 170 ms (240 last) |
+| Native before (to 092de6d) | ≈ 1.33 s (1.85 with a scroll) | sequential: 0.12 s + stack 0.35 s or scroll 0.87 s, then the flight 0.69 s, dwell 0.17/0.24 s; the home and the bot moved in turns |
+| Native now | ≈ 1.1 s; + ≈ 0.8 s at a closed stack | prototype overlap (the flight re-aims while the home moves); at a closed stack the bot stops at the title and opens it (beat 0.12 s); dwell 0.30–0.45 s seeded (+0.1 last), with a 0.1 s glance at the next target; bow × 0.6–1.3 and beside ±6 pt seeded per tour; more than 3 things: later stops no title stop, dwell 0.2 s; Reduce Motion: direct, no title stop, no variation. Simulator: 3 things (two into Waiting, one into a closed Thursday) ≈ 6 s from the stage closing to the bot home |
+
+Constants: `Theme/NativeChoices.swift` (`NativeChoices.Tour`).

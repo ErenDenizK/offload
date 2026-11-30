@@ -107,6 +107,7 @@ struct HomeScreen: View {
         // over the top inset, instead of being cut at the safe area's edge. The fixed copies (blur, Gallery) are
         // unchanged: they already draw from the safe top, so they stay aligned with the scrolling one.
         .modifier(UnderStatusBar(enabled: fixedScroll == nil))
+        .onChange(of: groupsOpen, initial: true) { if reports { tour?.openStacks = groupsOpen } }
         .onChange(of: tour?.focus) {
             // The tour opens the stack a thing goes into, and leaves it open (prototype visit → setStack).
             guard let id = tour?.focus else { return }

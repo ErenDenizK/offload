@@ -123,11 +123,11 @@ struct PopLayer: View {
     @State private var partsAt: [String: CGRect] = [:]
     /// D59 #20: the bot has reached its slot: its sentence comes, then the options one by one.
     @State private var arrived = false
-    /// The bot's travel progress at which it counts as arrived (TEMP: the prototype's botTo resolves the talk on the
+    /// The bot's travel progress at which it counts as arrived (native choice, NativeChoices: the prototype's botTo resolves the talk on the
     /// flight's end; 0.92 of `travel` is where it visibly sits in the slot).
-    static let arriveAt = 0.92
-    /// The options start this long after the sentence (TEMP; D59 #20 "then the options below it").
-    static let menuAfterSay = 0.14
+    static let arriveAt = NativeChoices.popArriveAt
+    /// The options start this long after the sentence (native choice, NativeChoices; D59 #20 "then the options below it").
+    static let menuAfterSay = NativeChoices.popMenuAfterSay
 
     var body: some View {
         let p = pop.p.value, R = Tokens.Motion.Pop.self

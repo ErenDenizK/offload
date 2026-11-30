@@ -30,6 +30,10 @@ final class TourState {
     /// the bot (`held` 0 → 1 on `carry`), until it lands in its new place.
     var carried: Carried?
     var held: Double = 0
+    /// The stacks open on the home (written by the sharp home): a thing in a closed stack gets the title stop.
+    var openStacks: Set<String> = []
+    /// Where the tour bot looks (rule 2's glance toward its next target), as the rig's gaze; nil: its own drift.
+    var gaze: CGPoint?
 }
 
 /// What the bot carries: the thing as a row, and the rect it is picked up from (where its pop closed).

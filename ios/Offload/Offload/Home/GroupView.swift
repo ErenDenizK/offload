@@ -24,6 +24,7 @@ struct GroupView: View {
         let S = Tokens.Surfaces.self
         VStack(spacing: Tokens.Gap.Group.titleToInner) {
             title.contentShape(Rectangle()).pressTap(onTitle)
+                .popSource("stack:" + group.id)   // where the tour bot stops to open it (D59 #21)
             // The pieces are always there: closed, each one is folded into the title (invisible), so opening spreads
             // them out of it and closing gathers them back into it, and a tap mid-way turns each one from where it is.
             GroupPieces(items: group.items, open: open, onPiece: onPiece, popSource: popSource)
@@ -52,7 +53,7 @@ struct GroupView: View {
     }
 
     /// How far the pieces' mask reaches past their frame sideways and below (only the top edge cuts).
-    static let maskSlack: CGFloat = 60
+    static let maskSlack = NativeChoices.groupMaskSlack
 
     @ViewBuilder private var title: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Group.self, T = Tokens.Text.self
