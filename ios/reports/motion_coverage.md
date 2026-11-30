@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 15ca3a3 (installed 2026-11-30 18:45, stamp "15ca3a3 · 2026-11-30 18:44").
+The phone has ea655ab (installed 2026-11-30 18:51, stamp "ea655ab · 2026-11-30 18:51").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -84,6 +84,7 @@ The phone has 15ca3a3 (installed 2026-11-30 18:45, stamp "15ca3a3 · 2026-11-30 
 | D64 #15 / A68-04 | Visible changes only after the talk ends | on the phone since ed6dd74 (built 092de6d; home frozen while the stage is open; a talk ending in a question or proposal tours lastChanges as it closes) |
 | POOL | Developer "bu yanlıştı" mark on the last turn (Debug) | on the phone since 15ca3a3 (long press on the bot's line → `<utterance>.wrong.json` in the devlog) |
 | D61 #1 / POOL | The stage shows the talk's earlier exchanges (prototype .o-stage-past) | on the phone since 15ca3a3 |
+| D64 #5 / A68-02 | The light reacts to his voice while dictating, then to touch (tilt later) | on the phone since ea655ab (voice not yet heard on the phone) |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
