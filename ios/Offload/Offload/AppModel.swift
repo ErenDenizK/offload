@@ -98,7 +98,7 @@ final class AppModel {
         self.agent = agent
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         worldID = UserDefaults.standard.string(forKey: Self.worldKey).flatMap(WorldID.init(rawValue:)) ?? .stone
-        fullness = UserDefaults.standard.object(forKey: Self.fullnessKey) as? Double ?? 0
+        fullness = UserDefaults.standard.double(forKey: Self.fullnessKey)   // 0 when unset; parses a -worldFullness launch argument too
         hasKey = Keychain().read() != nil
         #if DEBUG
         if cannedKey != nil { hasKey = true }

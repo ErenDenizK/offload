@@ -10,7 +10,7 @@ struct OffloadApp: App {
             .environment(model)
             .environment(\.world, model.world)
             .preferredColorScheme(.dark)
-            .tint(Theme.accent)
+            .tint(model.world.palette.accent.color)
     }
 
     private var isGallery: Bool {

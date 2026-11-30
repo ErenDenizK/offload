@@ -34,7 +34,7 @@ struct SettingsView: View {
                         else if let check = model.keyCheck {
                             // The words first; the HTTP line only when it failed (what to read to the lead).
                             let failed: Bool = { if case .valid = check { return false } else { return true } }()
-                            Text(Words.check(check) + (failed ? RecordingTransport.lastLine.map { "\n" + $0 } ?? "" : "")).foregroundStyle(Theme.fg3)
+                            Text(Words.check(check) + (failed ? RecordingTransport.lastLine.map { "\n" + $0 } ?? "" : "")).foregroundStyle(.secondary)
                         }
                     }
                     if model.hasKey {
@@ -73,7 +73,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.deep)
+            .background(model.world.room.deep.color)
             .navigationTitle(String(localized: "settings.title"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -132,6 +132,24 @@ extension SettingsView {
             Text(verbatim: model.sample == nil
                  ? "Örnek gün ayrı tutulur; kendi verin değişmez. Saat, örneğin saatinden başlar."
                  : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
+        }
+        Section {
+            // Worlds step 2 (docs/handoff/WORLDS.md §5): a plain slider until the settings look brings the real
+            // control; every colour and the light's numbers follow it live.
+            @Bindable var model = model
+            Slider(value: $model.fullness, in: 0...1)
+            HStack {
+                ForEach(World.stops(model.worldID), id: \.at) { st in
+                    Button { withAnimation(Anim.spring(Tokens.Motion.stack)) { model.fullness = st.at } } label: {
+                        Text(verbatim: st.name).font(.footnote)
+                    }
+                    .buttonStyle(.borderless)
+                    if st.at < 1 { Spacer() }
+                }
+            }
+            Text(verbatim: String(format: "%.2f", model.fullness)).font(.footnote.monospaced()).foregroundStyle(.secondary)
+        } header: {
+            Text(verbatim: "Geliştirici · Ortam: taş, doluluk")
         }
         Section {
             // Every request and response body and one bundle per turn, on this phone only (never headers, never the
