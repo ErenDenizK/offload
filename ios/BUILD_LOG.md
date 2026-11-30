@@ -538,3 +538,39 @@ Open questions (TEMP, asked of the lead):
   presentation). Video at 4× (60 fps frames, row-profile cross-correlation): the list shifts 1–6 px per frame through
   the close, no single jump.
 - Meter check: legacy-layout step (sample back at the root, no meter.json) → sample moved, meter 15 / 0.06 kept.
+
+## 2026-11-30 — the app on the one agent
+
+- `AppModel` holds one `Agent` (was `Interpreter` + `Assistant`): `.assist` → `agent.turn(call, key:)` →
+  `.assisted`; "Sına" is `agent.check(key:)`; `session.pricing = config.models.agent.pricing`. Every Session is made
+  with `Session(snapshot, usage:, trace:)` from `meter.json` (init, sample load / reset / restore / remove).
+- Stage: the date-question phase and the gate source are gone (the agent asks in its own words, `.assistant`). A turn
+  that changed things and then asks or proposes shows its changed rows under its words (`Session.lastChanges`).
+  The placing and the tour cover every thing in `lastChanges` (also things its actions did not name), with the old
+  rules: home order, five visits, the rest in one sweep. Undo is the Session's: one "Geri al" takes back the whole turn.
+- Developer log (Settings → Tanılama → "Geliştirici kaydı"; on by default in Debug, off in Release, which has no
+  switch): `Application Support/Offload/devlog/`, one file per request (`<UTC stamp>-<n>-held-N-rK.request.json`:
+  full request and response bodies, status, latency, transport error, the API error's type and message) and one per
+  turn (`…-held-N.turn.json`: a summary — rounds, latency per round, tokens, tools, tool errors, applied, end, model,
+  effort, prompt version, API errors — and the kit's whole `TurnBundle` with start and end state). Never headers.
+  Ring: 300 files / 40 MB, oldest first. File protection complete until first user authentication. It holds his
+  words in full: never copy it into the repo. Pull it from the phone:
+
+      xcrun devicectl device copy from --device 00008150-00185D811EC0C01C --domain-type appDataContainer \
+        --domain-identifier com.erendenizk.offload --source "Library/Application Support/Offload/devlog" \
+        --destination ~/offload-devlog
+
+  A turn bundle runs again on another model: `swift run Evals --replay <bundle.json> --model haiku` (the `bundle`
+  field of a `.turn.json`).
+- "Bütün verileri sil" is the only path that removes his things, the devlog, evidence.json, requests.json, meter.json
+  (and the key and a sample day); its confirmation says so in one line. Sample load / reset / remove touch only the
+  sample file. Debug `-eraseAll` runs the same erase at launch (meter_check).
+- Debug canned AI: `-cannedAI '<rounds>'` is the model's side of one turn, an array of rounds of Messages API content
+  blocks; request k of a turn gets round k (the last one repeats); tool ids may be left out; `{{today}}` and
+  `{{day+N}}` become ISO days from the turn's own "now" line. Example (placing for tomorrow):
+  `[[{"type":"tool_use","name":"add","input":{"title":"Kitap iade","day":"{{day+1}}","when_said":"yarın","span":"kitap iade"}}],[{"type":"tool_use","name":"say","input":{"text":"Yarına koydum."}}]]`
+  with `-autoSay "yarın kitap iade" -resetSample light`: stage (heard row, line) → tour to Önümüzde > Yarın → land
+  and glow → bot home, "Yarına koydum. Geri al". A three-change turn (add, move, close) shows three rows and visits each.
+- Meter check: one canned request per step; meter +1 call and devlog +2 files per step, through load, reinstall,
+  reset, remove; legacy layout PASS; erase all → no things, meter 0, evidence 0, no devlog / requests / sample, and
+  the next launch the same: PASS.

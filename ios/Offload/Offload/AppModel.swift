@@ -237,6 +237,8 @@ final class AppModel {
             let pricing = session.pricing
             #if DEBUG
             if sample != nil { removeSample() }
+            try? SnapshotStore(url: Self.sampleURL).erase()   // a sample day saved but not loaded goes too
+            UserDefaults.standard.removeObject(forKey: Self.sampleKey)
             #endif
             try? store?.erase()
             Meter.erase()
@@ -400,6 +402,7 @@ extension AppModel {
         // `-resetSample [light|full|empty]` (UI tests): the sample day loads fresh at launch, whatever the last run
         // left behind (a moved thing once left a pending question that broke the tests). Default: light.
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-eraseAll") { eraseAll(); return }   // meter_check: the same erase as Settings, at launch
         if args.contains("-removeSample") { removeSample(); return }   // checks: back to his own data at launch
         if let i = args.firstIndex(of: "-resetSample") {
             let named = args.indices.contains(i + 1) ? SampleDay(rawValue: args[i + 1]) : nil
