@@ -96,6 +96,7 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | D81 stage bot | The bot on the stage at 1.5× its rest size; the text column moves with it | on the phone since 7c9cdd4 |
 | Worlds 2 | Stone's fullness (Erik ve kayısı → Lamba → Mücevher): developer Settings → Ortam slider | on the phone since be39947 (built 15d7364) |
 | Worlds 3 | Water (Lagün → Derin deniz), sand floor, today's light: developer Settings → Ortam → Su | on the phone since 1e136a9 |
+| Worlds 4 | Water's curved light (kıvrık ağ), with listening and settling carried over | on the phone since bce1f4c; not measured on the device yet |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
