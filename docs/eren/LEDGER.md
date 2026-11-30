@@ -1212,3 +1212,37 @@ Verbatim: "Tam telefon takılı değildi, şimdi taktım. Yaptığın konseptler
 | 1 | The phone was not on the cable; now it is | Mac: verify what is on the phone, install HEAD |
 | 2 | The worlds concepts need a step further; he could hardly see the changes | maker: round 3b, bolder steps, side-by-side rows, swatch strips, flip in place |
 | 3 | "Stuck" was the Mac session's task list UI not updating; the work went on | Mac: keep the task list current |
+
+## D59 (2026-11-30): AI as command executor, inner morphs, controls, worlds verdicts (`2026-11-30_dictation_59_ai_freedom_motion_details_worlds.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| **AI** | | |
+| 1 | The AI works like a command executor; it should think about the task and understand what he means despite typos and slips | DL §53; kit: fast prompt intent rules; rejected or unclear turns go to the assistant |
+| 2 | "duşu dünden kaldır bugüne al": not understood | kit eval case; prompt |
+| 3 | A mis-heard dictation produced "Duş" on tomorrow and a second "Duş al": nonsense duplicates | kit: rule 6 (never add what exists; match by meaning), eval case |
+| 4 | More freedom for the model; in testing it may tell us where it is confused | DL §53; assistant takes over confused turns and says what it is unsure of |
+| 5 | In testing, a stronger model (Sonnet) could be used, or Haiku with Sonnet for clarity; developer purpose | DL §53: Sonnet on both paths while testing |
+| 6 | Log all inputs and outputs while testing | Mac: developer log of full requests and answers on the device (never in the repo) |
+| 7 | "Bugünkü burs formunu kaldır" → asked drop or off today; "bugünden kaldır" → "Tam anlayamadım"; then "Burs formu bugünkü listede yok" (it shows on today as "geçti") | kit: a passed-deadline thing on today; rejection goes to the assistant with the choices that exist |
+| 8 | Three things in one breath: Duş to tomorrow, add Bilgisayar temizliği today, "akşam arkadaşımla kahve içmeye çıkacağım": the third was missed | kit: plans said as "…-acağım" are things or fixed entries; eval case |
+| 9 | What goes to deadlines and what goes to the fixed list at the top (Grup toplantısı, Coffs) is unclear; the system needs work | kit: fixed/deadline rules stated; explained in reply |
+| **Motion** | | |
+| 10 | The bot's roaming still is not like the original skeleton; detail may have been lost when the tour was sped up | Mac: compare with the prototype's tour timing and path |
+| 11 | Morphs are generally right | noted |
+| 12 | Work open/close: the calendar leaf's text flashes; a black blackout flash | Mac |
+| 13 | Text arrivals have no clear motion; on close the share line ("6 saati bitti bugün") just hides behind, no fade of its own | Mac |
+| 14 | In every open/close the inner elements must move too (calendar, texts, every repeated element), not only the outer object; nothing may vanish: everything appears, passes or moves | Mac: matched inner elements in the engine |
+| 15 | Controls: review tap vs press-and-hold across the app; what does each do | lead: interaction map proposal |
+| 16 | The day bar under the deadlines still cannot be dragged (tap works) | already built (83a1ed6), not on his build yet |
+| 17 | Placed highlight does not work right on rows inside Önümüzde/Yarın stacks | Mac |
+| 18 | Press-and-hold makes the left marks (star, moon) tilt and skew; not a good choice; find something better | Mac: no skew; press feedback on the plate, mark stays upright |
+| 19 | Bekleyenler close: maybe the children should go under or behind the header, not over it | Mac: children pass behind the header |
+| 20 | Editing: the bot moves first, arrives, speaks, then the options appear below it | Mac: pop sequence; answers D53#12 |
+| 21 | Bot motion more natural, less scripted: not always the same route and line | Mac + lead: variation rules |
+| 22 | He wants all of this itemised | this table; POOL updated |
+| **Worlds** | | |
+| 23 | Cannot tell mercan from mercan + taş | round 4: the difference must be in the containers |
+| 24 | Erik ve kayısı (main) is good; lamba can stay as an option, mücevher too; kadife is out (pale, cheap) | recorded DL §53 |
+| 25 | Lagün: likes mercan and mercan + taş; but the container/plate colour (grey-brown) is tuned for clay and clashes; same in Derin deniz | round 4: containers and plates per world |
+| 26 | The "kıvrık" light is very good; leave it to user testing | kept as the sea worlds' light candidate |
