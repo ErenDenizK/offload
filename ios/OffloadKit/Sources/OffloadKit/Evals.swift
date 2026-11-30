@@ -1,76 +1,127 @@
 import Foundation
 import OffloadCore
 
-/// Replays a case file through the real Interpreter (and the assistant loop) with canned answers or
-/// a real transport, and scores the result. Run: `swift run Evals` (see README).
+/// Evals that grade the end state. A case is starting things (fake data), one or more steps in order
+/// (his words, or a tap), and what must be true afterwards: things present or absent with their day,
+/// part, time, deadline, kind and area, counts, and how each turn behaved (asked, proposed, replied,
+/// changed nothing). Each case runs through the real `Session` and `Agent`; offline the model's
+/// answers come from the case's script, with `--live` from the API. Run: `swift run Evals` (README).
 public enum EvalRunner {
+    public enum Step: Hashable, Sendable {
+        /// His words, with what is expected of the turn: `end` is "reply", "ask" or "proposal";
+        /// `changes` says whether his things may differ after it.
+        case say(String, end: String?, changes: Bool?)
+        /// "yes", "no" (on a draft), "undo", or "answer:<text>" (a ready answer).
+        case tap(String)
+    }
+
+    /// One expected thing: found by its title, then checked field by field.
+    public struct ThingExpect: Hashable, Sendable {
+        /// Any of these, as a part of the title (case and Turkish i folded).
+        public var match: [String]
+        /// Exactly this many (default: at least one). 0 means none.
+        public var count: Int?
+        /// "open" (default), "done" or "dropped".
+        public var state: String = "open"
+        /// "today", "tomorrow", a date, or "none" for no day.
+        public var day: String?
+        public var part: String?
+        public var time: String?
+        /// A date, or "none".
+        public var deadline: String?
+        public var kind: String?
+        public var area: String?
+    }
+
+    public struct Expect: Hashable, Sendable {
+        public var things: [ThingExpect] = []
+        /// Open things at the end, minus open things at the start.
+        public var added: Int?
+        /// His things are exactly as at the start.
+        public var unchanged = false
+        /// Operations whose effect on the start state is the expected change (title-free facts).
+        public var reference: [Op]?
+    }
+
     public struct Case: Hashable, Sendable {
         public var id: String
-        public var words: String
+        public var note: String?
         public var now: Now
         public var start: OffloadState
-        /// "place" or "assistant".
-        public var route: String
-        /// The reference answer for a placed case: its facts are the expected facts.
-        public var reference: JSONValue?
-        /// For an assistant case: "proposal", "reply" or "ask".
-        public var assistantEnd: String?
-        /// Canned answers: the fast path's JSON text, and the assistant's turns (content blocks).
-        public var cannedFast: JSONValue?
-        public var cannedAssistant: [[JSONValue]]
+        public var steps: [Step]
+        /// The model's answers for an offline run, one list of content blocks per request, in order. nil: live only.
+        public var script: [[JSONValue]]?
+        public var expect: Expect
     }
 
     public struct CaseScore: Hashable, Codable, Sendable {
         public var id: String
+        /// Passed every run.
         public var pass: Bool
-        public var routeOK: Bool
-        public var gotRoute: String
-        public var datesMatched: Int
-        public var datesTotal: Int
-        public var end: String?
-        public var missing: [String]
-        public var extra: [String]
-        public var latencyMs: Int
+        public var passes: Int
+        public var runs: Int
+        /// What did not hold, from the first run that failed.
+        public var failures: [String]
+        /// One entry per turn of the last run.
+        public var latenciesMs: [Int]
+        public var rounds: [Int]
         public var usage: Usage
-        public var error: String?
+        public var skipped: Bool
     }
 
     public struct Scorecard: Hashable, Codable, Sendable {
-        public var promptVersions: [String]
+        public var promptVersion: String
         public var mode: String
+        public var model: String
+        public var effort: String
+        public var runs: Int
         public var cases: [CaseScore]
-        public var passed: Int { cases.filter(\.pass).count }
-        public var routeAccuracy: Double { cases.isEmpty ? 0 : Double(cases.filter(\.routeOK).count) / Double(cases.count) }
-        public var dateAccuracy: Double {
-            let t = cases.reduce(0) { $0 + $1.datesTotal }
-            return t == 0 ? 1 : Double(cases.reduce(0) { $0 + $1.datesMatched }) / Double(t)
+        public var passed: Int
+        public var total: Int
+        public var passRate: Double
+        public var latencyP50Ms: Int
+        public var latencyP95Ms: Int
+        public var tokens: Usage
+        public var costUSD: Double
+        public var roundsPerTurn: Double
+
+        init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore]) {
+            promptVersion = PromptVersions.agent
+            self.mode = mode
+            model = config.models.agent.id
+            effort = config.models.agent.effort
+            self.runs = runs
+            self.cases = cases
+            let ran = cases.filter { !$0.skipped }
+            passed = ran.filter(\.pass).count
+            total = ran.count
+            passRate = total == 0 ? 0 : Double(passed) / Double(total)
+            let latencies = ran.flatMap(\.latenciesMs).sorted()
+            latencyP50Ms = TraceReport.percentile(latencies, 0.5)
+            latencyP95Ms = TraceReport.percentile(latencies, 0.95)
+            tokens = ran.reduce(Usage()) { Usage(input: $0.input + $1.usage.input, output: $0.output + $1.usage.output,
+                                                 cacheWrite: $0.cacheWrite + $1.usage.cacheWrite, cacheRead: $0.cacheRead + $1.usage.cacheRead) }
+            costUSD = config.models.agent.pricing.cost(tokens)
+            let rounds = ran.flatMap(\.rounds)
+            roundsPerTurn = rounds.isEmpty ? 0 : Double(rounds.reduce(0, +)) / Double(rounds.count)
         }
 
         /// The printed scorecard.
         public var text: String {
-            var lines = ["Offload evals · \(mode) · prompts \(promptVersions.joined(separator: ", "))", ""]
+            var lines = ["Offload evals · \(mode) · \(model) effort \(effort) · prompt \(promptVersion)" + (runs > 1 ? " · \(runs) runs each" : ""), ""]
             for c in cases {
-                let mark = c.pass ? "pass" : "FAIL"
-                var line = "\(mark)  \(c.id.padding(toLength: 5, withPad: " ", startingAt: 0)) route \(c.gotRoute)\(c.routeOK ? "" : " (wrong)")"
-                if c.datesTotal > 0 { line += "  dates \(c.datesMatched)/\(c.datesTotal)" }
-                if let e = c.end { line += "  end \(e)" }
-                line += "  \(c.latencyMs) ms  in \(c.usage.input) out \(c.usage.output) cached \(c.usage.cacheRead)"
-                if let e = c.error { line += "  error \(e)" }
+                if c.skipped { lines.append("skip  \(c.id)  (no script; live only)"); continue }
+                var line = "\(c.pass ? "pass" : "FAIL")  \(c.id.padding(toLength: 5, withPad: " ", startingAt: 0))"
+                if c.runs > 1 { line += " \(c.passes)/\(c.runs)" }
+                line += "  rounds \(c.rounds.map(String.init).joined(separator: "+"))  \(c.latenciesMs.reduce(0, +)) ms  in \(c.usage.input) out \(c.usage.output) cached \(c.usage.cacheRead)"
                 lines.append(line)
-                for m in c.missing { lines.append("        missing: \(m)") }
-                for x in c.extra { lines.append("        extra:   \(x)") }
+                for f in c.failures { lines.append("        \(f)") }
             }
-            let tokens = cases.reduce(Usage()) { Usage(input: $0.input + $1.usage.input, output: $0.output + $1.usage.output,
-                                                       cacheWrite: $0.cacheWrite + $1.usage.cacheWrite, cacheRead: $0.cacheRead + $1.usage.cacheRead) }
-            let latencies = cases.map(\.latencyMs).sorted()
-            lines += ["", "passed \(passed)/\(cases.count) · route \(percent(routeAccuracy)) · dates \(percent(dateAccuracy))"
-                        + " · latency p50 \(TraceReport.percentile(latencies, 0.5)) ms p95 \(TraceReport.percentile(latencies, 0.95)) ms",
-                      "tokens in \(tokens.input) out \(tokens.output) cached \(tokens.cacheRead) · cost about $"
-                        + String(format: "%.4f", Pricing.haiku.cost(tokens)) + " (estimate, Haiku 5.5 prices)"]
+            lines += ["", "passed \(passed)/\(total) (\(String(format: "%.0f%%", passRate * 100))) · turn latency p50 \(latencyP50Ms) ms p95 \(latencyP95Ms) ms"
+                        + " · rounds per turn \(String(format: "%.2f", roundsPerTurn))",
+                      "tokens in \(tokens.input) out \(tokens.output) cached \(tokens.cacheRead) · cost about $" + String(format: "%.4f", costUSD) + " (\(model) prices)"]
             return lines.joined(separator: "\n") + "\n"
         }
-
-        func percent(_ x: Double) -> String { String(format: "%.0f%%", x * 100) }
     }
 
     // MARK: - Loading
@@ -78,112 +129,246 @@ public enum EvalRunner {
     /// One JSON object per line (see `Evals/cases.jsonl`).
     public static func load(_ text: String) -> [Case] {
         text.split(separator: "\n").compactMap { line in
-            guard case .object(let o)? = JSONValue.parse(Data(line.utf8)), case .string(let id)? = o["id"],
-                  case .string(let words)? = o["words"], case .string(let nowText)? = o["now"] else { return nil }
+            guard case .object(let o)? = JSONValue.parse(Data(line.utf8)), case .string(let id)? = o["id"], case .string(let nowText)? = o["now"],
+                  case .array(let stepItems)? = o["steps"] else { return nil }
             let parts = nowText.split(separator: " ")
             guard parts.count == 2, let d = Day(iso: String(parts[0])), let t = ClockTime(hhmm: String(parts[1])) else { return nil }
             let now = Now(day: d, time: t)
-            var assistant: [[JSONValue]] = []
-            if case .object(let c)? = o["canned"], case .array(let turns)? = c["assistant"] {
-                for case .array(let blocks) in turns { assistant.append(blocks) }
+            func s(_ o: [String: JSONValue], _ k: String) -> String? { if case .string(let x)? = o[k] { return x } else { return nil } }
+            let steps: [Step] = stepItems.compactMap { item in
+                guard case .object(let so) = item else { return nil }
+                if let tap = s(so, "tap") { return .tap(tap) }
+                guard let words = s(so, "say") else { return nil }
+                var changes: Bool?
+                if case .bool(let b)? = so["changes"] { changes = b }
+                return .say(words, end: s(so, "end"), changes: changes)
             }
-            var cannedFast: JSONValue?
-            if case .object(let c)? = o["canned"] { cannedFast = c["fast"] }
-            return Case(id: id, words: words, now: now, start: state(o["existing"], now: now),
-                        route: { if case .string(let r)? = o["route"] { return r } else { return "place" } }(),
-                        reference: o["reference"], assistantEnd: { if case .string(let e)? = o["assistant_end"] { return e } else { return nil } }(),
-                        cannedFast: cannedFast, cannedAssistant: assistant)
+            var script: [[JSONValue]]?
+            if case .array(let turns)? = o["script"] { script = turns.compactMap { if case .array(let b) = $0 { return b } else { return nil } } }
+            var expect = Expect()
+            if case .object(let e)? = o["expect"] {
+                if case .array(let items)? = e["things"] {
+                    expect.things = items.compactMap { item in
+                        guard case .object(let to) = item else { return nil }
+                        var match: [String] = []
+                        if let m = s(to, "match") { match = [m] }
+                        if case .array(let ms)? = to["match"] { match = ms.compactMap { if case .string(let x) = $0 { return x } else { return nil } } }
+                        var x = ThingExpect(match: match)
+                        if case .number(let n)? = to["count"] { x.count = Int(n) }
+                        x.state = s(to, "state") ?? "open"
+                        x.day = s(to, "day"); x.part = s(to, "part"); x.time = s(to, "time")
+                        x.deadline = s(to, "deadline"); x.kind = s(to, "kind"); x.area = s(to, "area")
+                        return x
+                    }
+                }
+                if case .number(let n)? = e["added"] { expect.added = Int(n) }
+                if e["unchanged"] == .bool(true) { expect.unchanged = true }
+                if case .object(let r)? = e["reference"], case .array(let items)? = r["ops"] { expect.reference = items.compactMap { try? Op(json: $0) } }
+            }
+            return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect)
         }
     }
 
     /// The starting things of a case, by explicit fields (fake content only).
     static func state(_ v: JSONValue?, now: Now) -> OffloadState {
         guard case .array(let items)? = v else { return OffloadState() }
+        func rel(_ s: String?) -> Day? {
+            guard let s else { return nil }
+            switch s {
+            case "today": return now.day
+            case "tomorrow": return now.day.adding(days: 1)
+            case "yesterday": return now.day.adding(days: -1)
+            default:
+                if s.hasPrefix("today"), let n = Int(s.dropFirst(5)) { return now.day.adding(days: n) }  // "today-3", "today+2"
+                return Day(iso: s)
+            }
+        }
         let things = items.compactMap { item -> Thing? in
             guard case .object(let o) = item, case .string(let id)? = o["id"], case .string(let title)? = o["title"] else { return nil }
             func s(_ k: String) -> String? { if case .string(let x)? = o[k] { return x } else { return nil } }
             var t = Thing(id: ThingID(id), title: title)
             if s("kind") == "fixed" { t.kind = .fixed }
+            if let a = s("area").flatMap(Area.init(rawValue:)) { t.area = a }
             let time = s("time").flatMap(ClockTime.init(hhmm:))
             if let w = s("weekly").flatMap(Weekday.init(rawValue:)), let time { t.when = .weekly(w, time) }
-            else if let d = s("day") == "today" ? now.day : s("day").flatMap(Day.init(iso:)) {
-                if let time { t.when = .time(d, time) } else { t.pickedFor = d }
+            else if let d = rel(s("day")) {
+                if let time { t.when = .time(d, time) }
+                else if let p = s("part").flatMap(PartOfDay.init(rawValue:)) { t.when = .day(d, part: p) }
+                else { t.pickedFor = d }
             }
-            if let d = s("deadline").flatMap(Day.init(iso:)) { t.deadline = Deadline(day: d) }
+            if let d = rel(s("deadline")) { t.deadline = Deadline(day: d) }
             if case .number(let h)? = o["hours"] { t.work = Work(unit: .hours, total: h) }
             if case .number(let m)? = o["minutes"] { t.minutes = Int(m) }
             return t
         }
-        return Reducer.settle(OffloadState(things: things), now: now)
+        return Reducer.settle(OffloadState(things: things, nextNumber: 1), now: now)
     }
 
     // MARK: - Running
 
-    /// `key` nil runs on the canned answers; a key runs on `live` (a real transport). The key is
-    /// passed through to the request header only; it is never printed or stored.
-    public static func run(_ cases: [Case], key: String? = nil, live: (any Transport)? = nil, config: InterpreterConfig = .init(),
+    /// `key` nil runs each case on its script (cases without one are skipped); a key runs on `live`.
+    /// A case passes only if it passes every one of `runs` runs. The key goes to the request header only.
+    public static func run(_ cases: [Case], key: String? = nil, live: (any Transport)? = nil, config: AgentConfig = .init(), runs: Int = 1,
                            clock: @escaping @Sendable () -> TimeInterval = { 0 }) async -> Scorecard {
         var scores: [CaseScore] = []
         for c in cases {
-            let transport: any Transport = (key != nil ? live : nil) ?? CannedTransport(fast: c.cannedFast, assistant: c.cannedAssistant)
-            scores.append(await score(c, transport: transport, key: key ?? "canned", config: config, clock: clock))
+            var score = CaseScore(id: c.id, pass: false, passes: 0, runs: 0, failures: [], latenciesMs: [], rounds: [], usage: Usage(), skipped: false)
+            if key == nil || live == nil, c.script == nil { score.skipped = true; scores.append(score); continue }
+            for _ in 0..<max(1, runs) {
+                let base: any Transport = (key != nil ? live : nil) ?? ScriptedTransport(c.script ?? [])
+                let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock)
+                score.runs += 1
+                if r.failures.isEmpty { score.passes += 1 } else if score.failures.isEmpty { score.failures = r.failures }
+                score.latenciesMs = r.latencies
+                score.rounds = r.rounds
+                score.usage.input += r.usage.input; score.usage.output += r.usage.output
+                score.usage.cacheRead += r.usage.cacheRead; score.usage.cacheWrite += r.usage.cacheWrite
+            }
+            score.pass = score.passes == score.runs
+            scores.append(score)
         }
-        return Scorecard(promptVersions: [PromptVersions.fast, PromptVersions.assistant], mode: key == nil ? "canned" : "live", cases: scores)
+        return Scorecard(mode: key == nil ? "scripted" : "live", config: config, runs: max(1, runs), cases: scores)
     }
 
-    static func score(_ c: Case, transport: any Transport, key: String, config: InterpreterConfig,
-                      clock: @escaping @Sendable () -> TimeInterval) async -> CaseScore {
-        let t0 = clock()
-        let r = await Interpreter(transport: transport, config: config).interpret(c.words, state: c.start, now: c.now, key: key)
-        var usage = r.usage ?? Usage()
-        var score = CaseScore(id: c.id, pass: false, routeOK: false, gotRoute: "-", datesMatched: 0, datesTotal: 0, end: nil,
-                              missing: [], extra: [], latencyMs: 0, usage: usage, error: nil)
-        guard case .success(let u) = r.outcome else {
-            if case .failure(let f) = r.outcome { score.error = TraceLog.code(f) }
-            score.latencyMs = Int((clock() - t0) * 1000)
-            return score
-        }
-        score.gotRoute = u.route.rawValue
-        score.routeOK = u.route.rawValue == c.route
-        if u.route == .place {
-            let got = facts(Reducer.reduce(c.start, u.ops, now: c.now), before: c.start, today: c.now.day)
-            var expected: [String] = []
-            if let ref = c.reference, let b = try? OpDecoder.decode(Interpreter.normalized(Interpreter.encode(ref))) {
-                expected = facts(Reducer.reduce(c.start, b.ops, now: c.now), before: c.start, today: c.now.day)
-            }
-            score.missing = expected.filter { !got.contains($0) }
-            score.extra = got.filter { !expected.contains($0) }
-            let dated = expected.filter(hasDate)
-            score.datesTotal = dated.count
-            score.datesMatched = dated.filter(got.contains).count
-            score.pass = score.routeOK && score.missing.isEmpty && score.extra.isEmpty
-        } else {
-            let a = await Assistant(transport: transport, config: config).turn(Conversation(id: "eval-\(c.id)"), words: c.words,
-                                                                                state: c.start, now: c.now, key: key)
-            for x in a.usage {
-                usage.input += x.input; usage.output += x.output; usage.cacheRead += x.cacheRead; usage.cacheWrite += x.cacheWrite
-            }
-            score.usage = usage
-            switch a.outcome {
-            case .success(.proposal): score.end = "proposal"
-            case .success(.reply): score.end = "reply"
-            case .success(.ask): score.end = "ask"
-            case .success(.apply): score.end = "apply"
-            case .success(.undo): score.end = "undo"
-            case .failure(let f): score.error = TraceLog.code(f)
-            }
-            score.pass = score.routeOK && score.error == nil && (c.assistantEnd == nil || score.end == c.assistantEnd)
-        }
-        score.latencyMs = Int((clock() - t0) * 1000)
-        return score
+    struct RunResult {
+        var failures: [String] = []
+        var latencies: [Int] = []
+        var rounds: [Int] = []
+        var usage = Usage()
+        var end = OffloadState()
     }
 
-    static func hasDate(_ fact: String) -> Bool {
-        fact.range(of: #"\d{4}-\d{2}-\d{2}|\d{2}:\d{2}"#, options: .regularExpression) != nil
+    /// One run of one case through a real Session and Agent.
+    static func once(_ c: Case, transport: Metered, key: String, config: AgentConfig, clock: @escaping @Sendable () -> TimeInterval) async -> RunResult {
+        var r = RunResult()
+        var session = Session(Snapshot(state: c.start))
+        session.pricing = config.models.agent.pricing
+        let agent = Agent(transport: transport, config: config)
+        var date = Calendar.offload.date(c.now.day, c.now.time) ?? Date(timeIntervalSince1970: 0)
+
+        func drive(_ event: Session.Event) async {
+            var queue = session.handle(event, at: date)
+            while !queue.isEmpty {
+                switch queue.removeFirst() {
+                case .assist(let call):
+                    let result = await agent.turn(call, key: key)
+                    date = date.addingTimeInterval(3)
+                    queue += session.handle(.assisted(token: call.token, result), at: date)
+                case .settle(let token, _): queue += session.handle(.settled(token: token), at: date)
+                default: break
+                }
+            }
+        }
+
+        for (i, step) in c.steps.enumerated() {
+            date = date.addingTimeInterval(5)
+            switch step {
+            case .tap(let what):
+                switch what {
+                case "yes": await drive(.accept)
+                case "no": await drive(.decline)
+                case "undo": await drive(.undo)
+                default: if what.hasPrefix("answer:") { await drive(.answer(String(what.dropFirst(7)))) }
+                }
+            case .say(let words, let end, let changes):
+                let before = session.state.things
+                let seen = await transport.count
+                let t0 = clock()
+                await drive(.startListening(voice: false))
+                await drive(.finish(words))
+                r.latencies.append(Int((clock() - t0) * 1000))
+                r.rounds.append(await transport.count - seen)
+                let got: String
+                switch session.phase {
+                case .assistant(let t): got = t.answers.isEmpty ? "reply" : "ask"
+                case .proposal: got = "proposal"
+                case .held(_, let f), .notPlaced(_, let f): got = "failure:" + TraceLog.code(f)
+                case .unclear: got = "unclear"
+                default: got = "reply"
+                }
+                if got.hasPrefix("failure") || got == "unclear" { r.failures.append("turn \(i + 1): \(got)") }
+                else if let end, end != got { r.failures.append("turn \(i + 1): expected \(end), got \(got)") }
+                if let changes, changes != (session.state.things != before) {
+                    r.failures.append("turn \(i + 1): expected \(changes ? "a change" : "no change"), got \(changes ? "none" : "a change")")
+                }
+            }
+        }
+        r.usage = await transport.usage
+        r.end = session.state
+        r.failures += check(c.expect, start: c.start, end: session.state, now: c.now)
+        return r
     }
 
-    /// The scored facts of an outcome: one plain line per thing added or changed, plus questions.
-    public static func facts(_ out: Outcome, before: OffloadState, today: Day) -> [String] {
+    // MARK: - Grading the end state
+
+    static func fold(_ s: String) -> String {
+        s.replacingOccurrences(of: "I", with: "ı").replacingOccurrences(of: "İ", with: "i").lowercased()
+    }
+
+    /// What does not hold of the end state, in plain lines (empty: the case passes).
+    public static func check(_ e: Expect, start: OffloadState, end: OffloadState, now: Now) -> [String] {
+        var out: [String] = []
+        func day(_ s: String) -> Day? {
+            switch s {
+            case "today": return now.day
+            case "tomorrow": return now.day.adding(days: 1)
+            default: return Day(iso: s)
+            }
+        }
+        for x in e.things {
+            let name = x.match.joined(separator: "|")
+            let found = end.things.filter { t in t.state.rawValue == x.state && x.match.contains { fold(t.title).contains(fold($0)) } }
+            if let n = x.count {
+                if found.count != n { out.append("\"\(name)\" (\(x.state)): expected \(n), found \(found.count)" + (found.isEmpty ? "" : " (\(found.map(\.title).joined(separator: ", ")))")) }
+                if n == 0 { continue }
+            } else if found.isEmpty {
+                out.append("\"\(name)\" (\(x.state)): not found among \(end.things.filter { $0.state.rawValue == x.state }.map(\.title))")
+                continue
+            }
+            func problems(_ t: Thing) -> [String] {
+                var p: [String] = []
+                let sch = t.schedule
+                if let d = x.day {
+                    if d == "none" { if sch != .none { p.append("day \(AgentView.when(sch)), expected none") } }
+                    else if sch.day != day(d) { p.append("day \(sch.day?.iso ?? "none"), expected \(day(d)?.iso ?? d)") }
+                }
+                if let part = x.part {
+                    if case .day(_, let got) = sch, got?.rawValue == part {} else { p.append("part is not \(part) (\(AgentView.when(sch)))") }
+                }
+                if let time = x.time {
+                    var got: String?
+                    switch sch {
+                    case .time(_, let t), .weekly(_, let t): got = t.hhmm
+                    default: break
+                    }
+                    if got != time { p.append("time \(got ?? "none"), expected \(time)") }
+                }
+                if let d = x.deadline {
+                    if d == "none" { if t.deadline != nil { p.append("deadline \(t.deadline!.day.iso), expected none") } }
+                    else if t.deadline?.day != day(d) { p.append("deadline \(t.deadline?.day.iso ?? "none"), expected \(day(d)?.iso ?? d)") }
+                }
+                if let k = x.kind, t.kind.rawValue != k { p.append("kind \(t.kind.rawValue), expected \(k)") }
+                if let a = x.area, t.area.rawValue != a { p.append("area \(t.area.rawValue), expected \(a)") }
+                return p
+            }
+            let all = found.map(problems)
+            if !all.contains(where: \.isEmpty), let first = all.first { out.append("\"\(name)\": " + first.joined(separator: "; ")) }
+        }
+        let open = { (s: OffloadState) in s.things.filter { $0.state == .open }.count }
+        if let n = e.added, open(end) - open(start) != n { out.append("expected \(n) more open things, got \(open(end) - open(start))") }
+        if e.unchanged, end.things != start.things { out.append("expected no change; changed: " + facts(from: start, to: end, today: now.day).joined(separator: ", ")) }
+        if let ops = e.reference {
+            let want = facts(from: start, to: Reducer.reduce(start, ops, now: now).state, today: now.day)
+            let got = facts(from: start, to: end, today: now.day)
+            var rest = got
+            for w in want { if let i = rest.firstIndex(of: w) { rest.remove(at: i) } else { out.append("missing: \(w)") } }
+            out += rest.map { "extra: \($0)" }
+        }
+        return out
+    }
+
+    /// The change between two states as title-free lines: one per thing added or changed.
+    public static func facts(from before: OffloadState, to after: OffloadState, today: Day) -> [String] {
         func when(_ w: When) -> String {
             switch w {
             case .none: return "undated"
@@ -193,7 +378,7 @@ public enum EvalRunner {
             }
         }
         let old = Set(before.things.map(\.id))
-        var f = out.state.things.compactMap { t -> String? in
+        return after.things.compactMap { t -> String? in
             if !old.contains(t.id) {
                 var s = "add \(t.kind.rawValue) \(when(t.schedule))"
                 if let d = t.deadline { s += " due \(d.day.iso)" + (d.time.map { " \($0.hhmm)" } ?? "") }
@@ -207,42 +392,87 @@ public enum EvalRunner {
             if let s = t.work?.share(on: today), o.work?.share(on: today) != s { return "\(t.id) today \(s.status.rawValue) \(s.done)" }
             return nil
         }
-        if case .unclear(_, let choices)? = out.unclear { f.append("unclear \(choices.count)") }
-        for q in out.questions { f.append("question \(q.field.rawValue) \(q.candidates.count)") }
-        return f
+    }
+
+    // MARK: - Replaying a logged turn
+
+    public struct Replay: Hashable, Codable, Sendable {
+        public var model: String
+        public var originalModel: String
+        /// The end state's change equals the logged one (title-free facts).
+        public var matches: Bool
+        public var missing: [String]
+        public var extra: [String]
+        public var end: String
+        public var finalWords: String?
+        public var rounds: Int
+        public var usage: Usage
+    }
+
+    /// Runs a logged turn again (live) and compares where his things end up with where they ended then.
+    public static func replay(_ bundle: TurnBundle, key: String, transport: any Transport, config: AgentConfig = .init()) async -> Replay {
+        let r = await Agent(transport: transport, config: config).replay(bundle, key: key)
+        let today = Day(iso: bundle.day) ?? Day(ordinal: 0)
+        let want = facts(from: bundle.startState, to: bundle.endState, today: today)
+        let got = facts(from: bundle.startState, to: r.conversation.workingState, today: today)
+        var extra = got, missing: [String] = []
+        for w in want { if let i = extra.firstIndex(of: w) { extra.remove(at: i) } else { missing.append(w) } }
+        var end: String, words: String?
+        switch r.outcome {
+        case .success(.reply(let t)): end = "reply"; words = t
+        case .success(.ask(let q, _)): end = "ask"; words = q
+        case .success(.proposal(_, let l, _)): end = "proposal"; words = l
+        case .failure(let f): end = "failure:" + TraceLog.code(f)
+        }
+        let usage = r.usage.reduce(Usage()) { Usage(input: $0.input + $1.input, output: $0.output + $1.output, cacheWrite: $0.cacheWrite + $1.cacheWrite, cacheRead: $0.cacheRead + $1.cacheRead) }
+        return Replay(model: config.models.agent.id, originalModel: bundle.model, matches: missing.isEmpty && extra.isEmpty && end == bundle.end,
+                      missing: missing, extra: extra, end: end, finalWords: words, rounds: r.usage.count, usage: usage)
     }
 }
 
-/// Canned Messages API answers for evals and previews: the fast answer first, then the assistant's turns.
-public actor CannedTransport: Transport {
-    private var replies: [HTTPResponse]
+/// The model's answers of a case, in order, as Messages API responses.
+public actor ScriptedTransport: Transport {
+    private var replies: [[JSONValue]]
 
-    public init(fast: JSONValue?, assistant: [[JSONValue]]) {
-        var r: [HTTPResponse] = []
-        if let fast { r.append(Self.message(String(data: Interpreter.encode(fast), encoding: .utf8) ?? "{}")) }
-        r += assistant.map { Self.turn($0) }
-        replies = r
-    }
+    public init(_ replies: [[JSONValue]]) { self.replies = replies }
 
     public func send(_ request: HTTPRequest) async throws(TransportError) -> HTTPResponse {
-        guard !replies.isEmpty else { throw .other("no canned reply") }
-        return replies.removeFirst()
-    }
-
-    static let usage: JSONValue = .object(["input_tokens": .number(1500), "output_tokens": .number(200),
-                                           "cache_creation_input_tokens": .number(0), "cache_read_input_tokens": .number(1500)])
-
-    public static func message(_ text: String) -> HTTPResponse {
-        HTTPResponse(status: 200, body: Interpreter.encode(.object([
-            "type": .string("message"), "role": .string("assistant"), "stop_reason": .string("end_turn"), "usage": usage,
-            "content": .array([.object(["type": .string("text"), "text": .string(text)])]),
+        guard !replies.isEmpty else { throw .other("the script has no more answers") }
+        let blocks = replies.removeFirst()
+        let tools = blocks.contains { if case .object(let o) = $0 { return o["type"] == .string("tool_use") } else { return false } }
+        // Scripts may leave out the ids of tool calls.
+        let content: [JSONValue] = blocks.enumerated().map { i, b in
+            guard case .object(var o) = b, o["type"] == .string("tool_use"), o["id"] == nil else { return b }
+            o["id"] = .string("s\(replies.count)-\(i)")
+            return .object(o)
+        }
+        return HTTPResponse(status: 200, body: Agent.encode(.object([
+            "type": .string("message"), "role": .string("assistant"), "stop_reason": .string(tools ? "tool_use" : "end_turn"),
+            "usage": .object(["input_tokens": .number(1500), "output_tokens": .number(200),
+                              "cache_creation_input_tokens": .number(0), "cache_read_input_tokens": .number(1500)]),
+            "content": .array(content),
         ])))
     }
+}
 
-    public static func turn(_ blocks: [JSONValue]) -> HTTPResponse {
-        HTTPResponse(status: 200, body: Interpreter.encode(.object([
-            "type": .string("message"), "role": .string("assistant"), "stop_reason": .string("tool_use"), "usage": usage,
-            "content": .array(blocks),
-        ])))
+/// Counts requests and tokens on the way through.
+actor Metered: Transport {
+    let base: any Transport
+    let clock: @Sendable () -> TimeInterval
+    private(set) var count = 0
+    private(set) var usage = Usage()
+
+    init(_ base: any Transport, clock: @escaping @Sendable () -> TimeInterval) {
+        self.base = base
+        self.clock = clock
+    }
+
+    func send(_ request: HTTPRequest) async throws(TransportError) -> HTTPResponse {
+        count += 1
+        let r = try await base.send(request)
+        if case .object(let root)? = JSONValue.parse(r.body), let u = Usage.from(root["usage"]) {
+            usage.input += u.input; usage.output += u.output; usage.cacheRead += u.cacheRead; usage.cacheWrite += u.cacheWrite
+        }
+        return r
     }
 }

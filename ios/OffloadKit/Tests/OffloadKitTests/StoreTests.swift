@@ -23,6 +23,49 @@ private func tempStore() -> SnapshotStore {
     guard case .empty = store.load() else { Issue.record("not erased"); return }
 }
 
+@Test func eraseRemovesOnlyTheStoresOwnFiles() throws {
+    let store = tempStore()
+    let dir = store.url.deletingLastPathComponent()
+    try store.save(Snapshot())
+    let sibling = dir.appendingPathComponent("usage_meter.json")
+    try Data("{}".utf8).write(to: sibling)
+    try Data("{broken".utf8).write(to: dir.appendingPathComponent("snapshot-unreadable-1.json"))
+    try store.erase()
+    #expect(!FileManager.default.fileExists(atPath: store.url.path))
+    #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("snapshot-unreadable-1.json").path))
+    #expect(FileManager.default.fileExists(atPath: sibling.path), "a file the app keeps beside the snapshot survives")
+    try store.erase()  // erasing nothing is fine
+}
+
+/// A snapshot written by the code before the agent (two-path kit, 673442f): everything in it still loads.
+@Test func aSnapshotFromBeforeTheAgentStillLoads() throws {
+    let data = try Data(contentsOf: fixtures.appendingPathComponent("snapshot_pre_agent.json"))
+    let snap = try JSONDecoder.offload.decode(Snapshot.self, from: data)
+    #expect(snap.state.things.map(\.title) == ["Çamaşırları as", "Rapor"])
+    #expect(snap.state.things[0].state == .done && snap.state.things[1].work?.total == 4)
+    #expect(snap.state.appliedUtterances == ["held-1"])
+    #expect(snap.queue.waiting.map(\.text) == ["yarın fatura"])
+    #expect(snap.usage.calls == 1 && snap.usage.totalCostUSD > 0)
+    #expect(snap.trace?.records.count == 2 && snap.trace?.records[0].text == "çamaşırları asmam lazım")
+    #expect(snap.line == .failure(.offline))
+    // Written back and read again, nothing is lost; and a Session built on it keeps the meter and the trace.
+    let again = try JSONDecoder.offload.decode(Snapshot.self, from: try JSONEncoder.offload.encode(snap))
+    #expect(again == snap)
+    let s = Session(snap)
+    #expect(s.usage == snap.usage && s.trace == snap.trace && s.queue == snap.queue && s.state == snap.state)
+}
+
+/// The meter and the trace can live in a file of their own and be handed to any Session.
+@Test func usageAndTraceCanBeInjected() {
+    var usage = UsageLog()
+    usage.record(Usage(input: 10, output: 5), at: date("2026-11-28", "12:00"))
+    var trace = TraceLog(salt: "kept")
+    trace.begin("held-9", words: "x", at: date("2026-11-28", "12:00"), versions: ["v"])
+    let s = Session(Snapshot(), usage: usage, trace: trace)
+    #expect(s.usage == usage && s.trace == trace)
+    #expect(Session(Snapshot()).usage.calls == 0)
+}
+
 @Test func anUnreadableFileIsKeptAsideNotOverwritten() throws {
     let store = tempStore()
     try FileManager.default.createDirectory(at: store.url.deletingLastPathComponent(), withIntermediateDirectories: true)

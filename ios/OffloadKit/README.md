@@ -1,39 +1,34 @@
 # OffloadKit
 
-The app's logic without UI: the Claude client, the assistant's tool loop, the `Session` state machine,
-the offline queue, usage log, snapshot store and the home/pop derivations. Pure Swift on top of
-OffloadCore; every network call goes through an injected `Transport`, so all of it is tested on Linux
-with canned Messages API answers (`swift test`: 110 tests, 186 cases).
+The app's logic without UI: the agent (a Claude tool loop), the `Session` state machine, the offline queue,
+usage log, snapshot store and the home/pop derivations. Pure Swift on top of OffloadCore; every network call
+goes through an injected `Transport`, so all of it is tested on Linux with scripted Messages API answers
+(`swift test`). What changed from the two-path kit, and what the app must change: `AGENT_MIGRATION.md`.
 
-## Two paths, one model by default
+## One agent with tools that act (decision log §54)
 
-- **Fast path** (`Interpreter`): one structured-output request per utterance. The answer is
-  `{"route", "why", "ops"}` (`FastSchema` = the core's operations schema plus `route` and `why`).
-  `route: place` applies the ops; `route: assistant` drops them.
-- **Assistant** (`Assistant`, `Conversation`): a tool loop over the same held words. Tools (data:
-  `Sources/OffloadKit/Prompts/assistant_tools.json`): `view`, `thing`, `simulate`, `propose`, `ask`,
-  `reply`, `apply`, `undo`. The model never writes state: `simulate` dry-runs through the core
-  (`Simulator`), only clean drafts get an id, `propose`/`ask`/`reply` end the turn, and `apply`/`undo` are
-  gated (only the draft on screen, only after his next words, only on the same state). Validator errors
-  go back as `is_error` tool results; ids not shown in a view are refused before the reducer. Limits:
-  5 requests and 3 simulations per turn, two sentences, one question.
-- **Models** live in `ModelConfig`, one per path; both default to `claude-haiku-5-5` at effort `low`
-  (the owner's choice for speed and cost); `ModelConfig.Model.sonnet` is there for a comparison.
-- **Flow chosen:** the fast call decides the route, and an `assistant` route starts the tool loop with
-  the same words (one more call to the same model). A single tool call for everything would have
-  replaced the tested structured-output fast path and its 24 capture cases; keeping the two calls
-  is simpler, and only questions and plans pay for the second call.
+- **`Agent`** takes every utterance. Tools (data: `Sources/OffloadKit/Prompts/agent_tools.json`): `add`, `edit`,
+  `move`, `close` (with `amount`: part of a work), `close_work`, `drop`, `restore`, `not_today`; `view`, `thing`
+  (read); `propose`, `ask`, `say` (end the turn); `apply` (a spoken yes to the draft on screen), `undo`.
+- **Guarantees live inside the tools.** Each acting tool decodes its input with the core's strict decoder (no
+  grammar mode), dry-runs it (`Simulator`), and either applies it to the turn's working copy, or returns
+  `needs_consent` with a draft id when the effect touches things he did not name, or returns a typed error with a
+  plain reason and close matches (`unknown_id`, `similar_exists`, `not_on_today`, `date_unclear`, `bad_input`, ...).
+  Dates: his words (`when_said`, `deadline_said`) are read by the code's resolver and win; the model's value is used
+  only when the resolver does not know the words.
+- **A turn ends** with `say`, `ask` or `propose`, accepted only if every other call of the same message went
+  through; otherwise the results go back and the agent corrects itself. A clean capture is one request. A line that
+  breaks the hard voice limits (`Voice`) goes back to be rewritten; it is never swapped for a template.
+- **The Session applies the turn** as one batch under the held id: idempotent, one "Geri al" for the whole turn,
+  and `Session.lastChanges` lists every thing it changed.
+- **One conversation with memory** (`Conversation`): his words, the tool calls and results, the replies. The view
+  is sent as he sees his screen (`AgentView`), with why each thing is on today, and again only when his things changed.
+- **Models:** `ModelConfig.testing` (Sonnet 5.5, effort medium) is the default; `ModelConfig.haiku` runs the same loop.
+  At most 8 requests per turn, then one last request without tools; 90 s per request.
 
-## Rules decided by state and effect, never by phrases
-
-1. **Continuity:** while a proposal or assistant turn is open, within 2 minutes of the assistant's last
-   turn, or right after an undo, his next words go straight to the assistant.
-2. **Effect gate:** a fast-path batch whose dry run changes things he did not name (another work
-   re-planned, hours that no longer fit, a new overlap) becomes a proposal card instead of applying.
-
-A card's "Evet" applies its draft as one utterance (`utterance` = the draft id or the held id), so it is
-idempotent and undone by one undo; if his things changed since the dry run, the draft is simulated again
-and applies only if the effect is the same, else the card updates. "Hayır" changes nothing.
+A card's "Evet" applies its draft as one step (`utterance` = the draft id), so it is idempotent and undone by one
+undo; if his things changed since the dry run, the draft is simulated again and applies only if the effect is the
+same, else the card updates. "Hayır" changes nothing.
 
 **Quiet opening line** (`Offers.first`): code only, from the plan's facts, at most one offer, once per
 day: a deadline whose work does not fit, a day that does not fit (with a ready move), a date that passed
@@ -41,30 +36,26 @@ while he was away.
 
 ## Prompts and caching
 
-Prompts are data files (`Prompts/fast_system.txt`, `assistant_system.txt`, `assistant_tools.json`),
-snapshot-tested with the request bytes (`Fixtures/request_snapshot.json`,
-`assistant_request_snapshot.json`; rerun with `OFFLOAD_RECORD=1` after reviewing a change). Caching
-follows platform.claude.com/docs/en/build-with-claude/prompt-caching: a breakpoint on the system block
-caches tools and system; top-level `cache_control` caches the growing conversation. Strict tools: every
-parameter is required, because the API allows at most 24 optional parameters across all strict schemas
-of a request; `simulate` carries the operations schema (23 optional) and is not strict, so its input is
-checked by the core's strict decoder.
+Prompts are data files (`Prompts/agent_system.txt`, `agent_tools.json`), each with a version id that is not sent
+and goes into every trace record and scorecard (`PromptVersions.agent`). Bump it with every prompt change. Caching
+follows platform.claude.com/docs/en/build-with-claude/prompt-caching: a breakpoint on the system block caches tools
+and system; top-level `cache_control` caches the growing conversation; everything that changes per turn (now, the
+view, his words) is in the messages.
 
-## Cost (estimates, to measure with `UsageLog`)
+## Developer log
 
-Haiku 5.5 for both paths: a capture is about $0.0003; an assistant exchange (1–2 requests, cached tools
-and system) about $0.001–0.002. A heavy day (60 captures, 10 exchanges) is about $0.04.
+`Agent.developerLog` (per request: full request and response bodies) and `Agent.turnLog` (per turn: one
+self-contained `TurnBundle`) are off unless set. Headers are never passed. Both carry his words: device only.
 
 ## Trace (on the device only)
 
 `Session.trace` (`Trace.swift`) keeps one record per utterance: time, utterance id, prompt versions,
-language guess, route, op kinds and counts, rejection reason codes, date outcomes (resolved, ambiguous,
-unknown, model fallback, words-vs-value disagreement), proposal shown/accepted/declined, an undo within
+language guess, op kinds and counts, tool calls, tool error codes, proposal shown/accepted/declined, an undo within
 2 minutes (the wrong-intent signal), latency and tokens per call, cost estimate, error state. No words by
 default: only their length and a salted hash (the salt is per install). `setTraceStoresText(true)` is the
 owner's debug switch (turning it off erases stored words). It is a ring (500 records, 512 KB), saved
 inside the snapshot file, never sent anywhere. `Session.traceReport` (`TraceReport.make`, pure) gives
-counts and rates per day, routing share, rejection rate and top reasons, undo rate, p50/p95 latency,
+counts and rates per day, the share of turns that changed nothing, rejection rate and top reasons, undo rate, p50/p95 latency,
 tokens and cost; `.json` is the export.
 
 **App hooks to add (Mac side):** a Settings row that shows `model.session.traceReport` (counts, rates,
@@ -73,24 +64,22 @@ latency, cost) with a share button for `traceReport.json`, and a debug toggle th
 
 ## Evals
 
-`Evals/cases.jsonl`: the 24 capture cases (c01–c24) plus 22 new ones (n01–n12 mixed TR/EN dates,
-a01–a08 the assistant path, p01–p02 a picked day on a work; fake content only). Each case: words, now, starting things, the expected
-route, a reference answer (placed cases) or the expected end (assistant cases), and canned answers.
-The scorecard lists per case pass/fail on the facts, route, dates matched, latency and tokens, then the
-totals and the prompt versions. From `ios/OffloadKit`:
+`Evals/cases.jsonl`, one case per line: starting things (fake data), steps in order (`say` with the expected `end`
+and `changes`, or a `tap`: yes, no, undo, answer:...), the model's scripted answers for an offline run, and
+expectations on the end state (`things` matched by title with count, state, day, part, time, deadline, kind, area;
+`added`; `unchanged`; or `reference` operations whose effect is the expected change). l01–l28 are modelled on the
+live failures (dictations 49, 51, 59) with fake things and paraphrased sentences; the rest are the earlier capture
+and question cases, converted. Each case runs through the real `Session` and `Agent`. From `ios/OffloadKit`:
 
-    swift run Evals                                  # canned answers, no network (as in CI)
-    ANTHROPIC_API_KEY=sk-... swift run Evals --live  # the real API; the key is read from the environment only
-    swift run Evals --json card.json                 # also write the scorecard as JSON
+    swift run Evals                                   # scripted answers, no network (as in CI)
+    ANTHROPIC_API_KEY=sk-... swift run Evals --live   # the real API; the key is read from the environment only
+    swift run Evals --live --model haiku --runs 3     # the same suite on Haiku; a case passes only 3 of 3
+    swift run Evals --json card.json                  # also write the scorecard as JSON
+    swift run Evals --replay bundle.json --model haiku  # run one logged turn again; exit 0 if the end state matches
 
-The key is never printed, logged or written. The canned scorecard is pinned in
-`Tests/OffloadKitTests/Fixtures/eval_scorecard.txt` (45/46: c22 is the known Haiku miss).
-
-## Prompt versions
-
-Each prompt file starts with its version id (`version: fast-2026-11-29.3`, the `version` key of
-`assistant_tools.json`); it is not sent to the model, and it goes into every trace record and scorecard
-(`PromptVersions`). Bump it with every prompt change, so before and after can be compared.
+The card has the pass rate, per-case pass counts, turn latency p50/p95, tokens, cost at the model's prices and
+requests per turn. The scripted run tests the harness and the tools, not the model: no prompt change without a
+live card before and after. The key is never printed, logged or written.
 
 ## Not in this stage
 

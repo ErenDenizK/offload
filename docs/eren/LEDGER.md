@@ -1347,3 +1347,27 @@ Not on any list yet and also not in `docs/STATE.md`: STATE still says "LEDGER th
 | A55-10 decision-log entries | done: §52 (d037779), §53 (6504999), §54 (673442f) |
 | T50 #2 his animation error list | waiting for Eren |
 | A55-08 every other transformation | in progress (Mac) |
+
+## D63 (2026-11-30): answers, a scenario test bed, an unbounded imaginer (`2026-11-30_dictation_63_answers_scenarios_imagination.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The app is for him and people he knows first; his monthly API credit (200 USD) covers it; real users later only if it works well | DL §55 |
+| 2 | Later, cost and model optimisation: Haiku a lot; cheaper or better models from other providers (DeepSeek, OpenAI) may be looked at | DL §55 (later; provider-neutral eval bed helps) |
+| 3 | Full logs stay on the phone while testing: yes | DL §55; Mac developer log |
+| 4 | Small change: do it and show it | DL §54 default confirmed |
+| 5 | The reason for AI is that he does not speak in commands: long tellings, "vazgeçtim, öyle yapma böyle yap", "X'ten sonra Y", "is this a list?", Turkish and English mixed | scenario book |
+| 6 | Prepare very complex prompt drafts for all such situations with an independent agent; check we get the output we want | scenario book + eval cases |
+| 7 | "mat ödev" should become "Matematik ödevi": short forms made proper where it fits | scenario book (naming rules as expectations) |
+| 8 | "galiba / belki": to be judged again; each is an edge case (saying, taking back, may or may not) | scenario book, flagged for his review |
+| 9 | Before any of this is embedded as rules in code or prompts: decide how we want the system to behave, case by case, and test that | method: expectations first, then prompt |
+| 10 | Would running these fake cases on suitable models cost a lot? Build a test environment; he wants to look the cases over | answered in reply (cents to a few dollars); Turkish review page |
+| 11 | A one-gesture "this was wrong" mark: fine, for the developer | Mac, developer mode |
+| 12 | Names and habits: definitely remembered. Mood: unclear to him; it could matter ("you were tired, now you are energetic"); many parameters; not flat logic | imaginer + context design; open |
+| 13 | What he wanted from the questioner: not bound to what exists; imagine freely, even science fiction: measuring his mood, his tiredness, unusual measurements, reactions, edge cases | imaginer run: docs/research/ai_imagination.md |
+| 14 | How long is too long to wait: depends on the job; for animation or for the AI loop? | lead: clarify in reply; measured per kind of turn |
+| 15 | With the right architecture, tools, inputs and outputs, Haiku should be more than enough | hypothesis to test on the same cases |
+| 16 | The model must really talk, not fixed answers; a prompt for tone and how it weighs what it learns | agent prompt (in progress) |
+| 17 | Think about a context system of its own: reads every request, or logs up to a point, or summaries. Too costly? | lead: context design section in the AI design doc |
+| 18 | When did spend go from 0.024 to 0.040? Is that the fix? Is that a lot? | answered in reply (the Mac's check script, canned calls) |
+| 19 | Do not forget to itemise; these are complex, creative jobs | this table |
