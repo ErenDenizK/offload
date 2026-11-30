@@ -852,3 +852,14 @@ Eren doubted the AI design (dictation 60): code guarantees with the model as a c
 - **What stays from before:** the pure core (reducer, typed errors, undo, idempotency, the date resolver where his words win), the queue before the call, simulate and effect computed by code, prompt files with versions, the trace.
 - Supersedes the fast/assistant split of §47 and §49 and the patches of §51 and §53 that served it. The character and voice of §51 and the intent rules of §53 carry over into the one prompt.
 - Defaults chosen by the lead for the review's taste questions, open to Eren: small named changes apply at once; a capture should answer within about three seconds; the agent may mention one thing it notices after a capture, lightly, when it helps.
+
+## §55 (2026-11-30): who it is for, logs, and expectations before rules
+
+From dictation 63.
+
+- **For Eren and people he knows first.** His monthly API credit covers that. Opening to real users is considered only after it works well for them; cost and model optimisation (Haiku first, other providers possibly) belong to that later step.
+- **Full logs stay on the phone while testing.** Never in the repo.
+- **Small named changes: do it and show it** (confirms §54).
+- **Expectations before rules.** How the agent should behave in complex, real speech (long tellings, taking things back, sequences, mixed Turkish and English, short forms, "galiba/belki") is first written down as scenarios with the behaviour we want, reviewed by Eren, and run as tests on fake data. Only then does anything go into the prompt, as principles, never as rules that quote a case.
+- **Memory:** names and habits are remembered. Whether and how mood or energy is used is open.
+- **A "this was wrong" mark** exists in developer mode.

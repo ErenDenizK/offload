@@ -1293,7 +1293,7 @@ Method note: a row is "done" only with a commit, a file or a number. "Decided" (
 | A62-09 | D60: "Şimdi test ederiz": his free-tool idea is to be tested for real, not only argued | In progress, lead | §54 adopts the tools agent; the build is in the working tree, not committed (`Agent.swift`, `Conversation.swift`); no live result yet |
 | A62-10 | D60: "we have accumulated memory, change our masks and our viewpoint" | Done | `docs/research/ai_architecture_review.md` (36b1349) was written from code and live tests without the lead's opinion |
 | A62-11 | D61: input/output test logs and results (evals) must survive versioning too, not only the app's counters | Open, lead and Mac | D61 #4 names the usage counter; the eval harness output and the device logs have no stated home that survives an install |
-| A62-12 | D61: decide what to measure: what is measurable, what data helps, in real use and while building | Open, lead | part of the questioner run (D61 #8); `docs/research/ai_questions.md` does not exist yet; now in POOL (AI system) |
+| A62-12 | D61: decide what to measure: what is measurable, what data helps, in real use and while building | Open, lead | part of the questioner run (D61 #8); the questioner's first chains landed afterwards (`docs/research/ai_questions.md`, 809b1b4); now in POOL (AI system) |
 
 ### Class of every point in D56 to D61 (71 points: 59 ledger rows + 12 above)
 
@@ -1306,7 +1306,7 @@ Done 32, in progress 16, open 23 (parked items counted as open; the ones marked 
 | T58 (3) | #2 (round 3b, 1090908), #3 noted | #1 phone plugged in: Mac to install HEAD; no commit or log says it did | none |
 | D59 (26 + A62-06, 07, 10 of its set) | #5 (6504999, Sonnet on both paths), #11 noted, #22, #23 (1eb9e79), #24 (§53), #25 (1eb9e79, sketch only), #26 | #1, #2, #3, #4, #7, #8, #9 (lead: §53 and §54 decided; the agent build is uncommitted; his sentences become eval cases), #16 (Mac: 83a1ed6 built, his hand pending), A62-06 | #6 developer log (Mac)*, #10 tour vs skeleton (Mac), #12 calendar-leaf flash (Mac), #13 text arrivals and share line fade (Mac), #14 inner elements move (Mac), #15 interaction map (lead)*, #17 highlight in stacks (Mac), #18 no skew on hold (Mac), #19 children behind the header (Mac), #20 bot first, then options (Mac), #21 bot less scripted (Mac and lead), A62-07 |
 | D60 (6 + A62-09, 10) | #1, #2, #3, #4, #6, A62-10 | #5 processes: testing, logging, improvement (lead; eval cases from failed sentences not built), A62-09 | none |
-| D61 (9 + A62-11, 12) | #2, #5 and #9 (this audit) | #3 design doc v2 (lead), #6 CONTENT_LOG done now, screen recording per build is Mac and open, #7 tiers and supervisor (lead), #8 questioner run (lead; no file in the repo yet) | #1 chat log in the app: nobody has reported what exists (Mac)*, #4 logs and counters survive an update (Mac)*, A62-11*, A62-12 |
+| D61 (9 + A62-11, 12) | #2, #5 and #9 (this audit) | #3 design doc v2 (lead), #6 CONTENT_LOG done now, screen recording per build is Mac and open, #7 tiers and supervisor (lead), #8 questioner run (lead; first chains in docs/research/ai_questions.md, 809b1b4) | #1 chat log in the app: nobody has reported what exists (Mac)*, #4 logs and counters survive an update (Mac)*, A62-11*, A62-12 |
 
 Per-row classes: the 59 ledger rows are done 29, in progress 14, open 16; the 12 added rows are done 3 (A62-01, 03, 10), in progress 2 (A62-06, 09), open 7 (A62-02, 04, 05, 07, 08, 11, 12). Together 32, 16, 23. A62-04, 05 and 08 repeat D57 #8, #6 and #7 in more detail, so the pool holds fewer distinct lines than 23.
 
@@ -1347,3 +1347,27 @@ Not on any list yet and also not in `docs/STATE.md`: STATE still says "LEDGER th
 | A55-10 decision-log entries | done: §52 (d037779), §53 (6504999), §54 (673442f) |
 | T50 #2 his animation error list | waiting for Eren |
 | A55-08 every other transformation | in progress (Mac) |
+
+## D63 (2026-11-30): answers, a scenario test bed, an unbounded imaginer (`2026-11-30_dictation_63_answers_scenarios_imagination.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The app is for him and people he knows first; his monthly API credit (200 USD) covers it; real users later only if it works well | DL §55 |
+| 2 | Later, cost and model optimisation: Haiku a lot; cheaper or better models from other providers (DeepSeek, OpenAI) may be looked at | DL §55 (later; provider-neutral eval bed helps) |
+| 3 | Full logs stay on the phone while testing: yes | DL §55; Mac developer log |
+| 4 | Small change: do it and show it | DL §54 default confirmed |
+| 5 | The reason for AI is that he does not speak in commands: long tellings, "vazgeçtim, öyle yapma böyle yap", "X'ten sonra Y", "is this a list?", Turkish and English mixed | scenario book |
+| 6 | Prepare very complex prompt drafts for all such situations with an independent agent; check we get the output we want | scenario book + eval cases |
+| 7 | "mat ödev" should become "Matematik ödevi": short forms made proper where it fits | scenario book (naming rules as expectations) |
+| 8 | "galiba / belki": to be judged again; each is an edge case (saying, taking back, may or may not) | scenario book, flagged for his review |
+| 9 | Before any of this is embedded as rules in code or prompts: decide how we want the system to behave, case by case, and test that | method: expectations first, then prompt |
+| 10 | Would running these fake cases on suitable models cost a lot? Build a test environment; he wants to look the cases over | answered in reply (cents to a few dollars); Turkish review page |
+| 11 | A one-gesture "this was wrong" mark: fine, for the developer | Mac, developer mode |
+| 12 | Names and habits: definitely remembered. Mood: unclear to him; it could matter ("you were tired, now you are energetic"); many parameters; not flat logic | imaginer + context design; open |
+| 13 | What he wanted from the questioner: not bound to what exists; imagine freely, even science fiction: measuring his mood, his tiredness, unusual measurements, reactions, edge cases | imaginer run: docs/research/ai_imagination.md |
+| 14 | How long is too long to wait: depends on the job; for animation or for the AI loop? | lead: clarify in reply; measured per kind of turn |
+| 15 | With the right architecture, tools, inputs and outputs, Haiku should be more than enough | hypothesis to test on the same cases |
+| 16 | The model must really talk, not fixed answers; a prompt for tone and how it weighs what it learns | agent prompt (in progress) |
+| 17 | Think about a context system of its own: reads every request, or logs up to a point, or summaries. Too costly? | lead: context design section in the AI design doc |
+| 18 | When did spend go from 0.024 to 0.040? Is that the fix? Is that a lot? | answered in reply (the Mac's check script, canned calls) |
+| 19 | Do not forget to itemise; these are complex, creative jobs | this table |

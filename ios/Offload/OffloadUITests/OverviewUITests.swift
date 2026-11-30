@@ -9,6 +9,8 @@ final class OverviewUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        // A fresh sample day at every launch (Debug): nothing left from an earlier run changes the home.
+        app.launchArguments += ["-resetSample", "light"]
         app.launch()
     }
 

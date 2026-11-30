@@ -13,7 +13,7 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | Fixed list vs deadlines: where things go, explained in the reply | D59#9 | lead | IP (rules in §53, to carry into the one prompt) |
 | Model tiers: Sonnet while testing, Haiku after, supervisor idea; same cases on both | D61#7, D59#5 | lead | open (design doc) |
 | Design doc v2 of the AI system by independent agents; prompts: what goes where, how each thing is input | D61#3, A62-06 | lead | IP |
-| Questioner agent keeps asking (what can go wrong, gains and losses, what to measure, root causes) | D61#8, A62-12 | lead | IP (`docs/research/ai_questions.md` not in the repo yet) |
+| Questioner agent keeps asking (what can go wrong, gains and losses, what to measure, root causes) | D61#8, A62-12 | lead | IP (first chains in `docs/research/ai_questions.md`, 809b1b4; design doc v2 still to come) |
 | Processes after the architecture: testing, logging, improvement by evidence | D60#5 | lead | IP |
 | Re-test "anlamadım" and the talking assistant on the agent; evidence.json never read | D51#1, D51#5 | Eren to try | open |
 
