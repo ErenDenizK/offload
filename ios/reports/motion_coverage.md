@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has ea655ab (installed 2026-11-30 18:51, stamp "ea655ab · 2026-11-30 18:51").
+The phone has 2ceb85d (installed 2026-11-30 19:46 by cable, stamp "2ceb85d · 2026-11-30 19:46").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -85,6 +85,9 @@ The phone has ea655ab (installed 2026-11-30 18:51, stamp "ea655ab · 2026-11-30 
 | POOL | Developer "bu yanlıştı" mark on the last turn (Debug) | on the phone since 15ca3a3 (long press on the bot's line → `<utterance>.wrong.json` in the devlog) |
 | D61 #1 / POOL | The stage shows the talk's earlier exchanges (prototype .o-stage-past) | on the phone since 15ca3a3 |
 | D64 #5 / A68-02 | The light reacts to his voice while dictating, then to touch (tilt later) | on the phone since ea655ab (voice not yet heard on the phone) |
+| D70 #1 | Day bar scrubs at once (no hold); vertical drags from the strip scroll the page | on the phone since 2ceb85d (built ac3b4b8) |
+| D70 #2 | Strip card ↔ pop: the leaf's weekday and number change size with the leaf, nothing snaps | on the phone since 2ceb85d (built a2b8ae6) |
+| D49 #4 (VISUAL_ITEMS row 7) | Bottom faded zone swallows taps | checked: taps work 94 pt from the bottom (BottomZoneUITests); nothing to fix since 2a52c5a |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 

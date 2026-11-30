@@ -56,7 +56,7 @@ struct HomeView: View {
         let now = model.now
         let state = frozen ?? model.session.state
         ZStack {
-            LightView(still: reduceMotion || lowPower, quality: QualityGovernor.shared.level).ignoresSafeArea()
+            LightView(still: reduceMotion || lowPower || Self.stillLight, quality: QualityGovernor.shared.level).ignoresSafeArea()
                 .onAppear { QualityGovernor.shared.start() }
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -422,6 +422,15 @@ struct HomeView: View {
             .allowsHitTesting(false)
             .transition(.opacity)
     }
+
+    /// Debug `-stillLight`: the light holds still (UI tests that sample pixels).
+    static let stillLight: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-stillLight")
+        #else
+        return false
+        #endif
+    }()
 
     /// 0 at rest, 1 listening (not typing), 2 thinking.
     private var lightPhase: Int {

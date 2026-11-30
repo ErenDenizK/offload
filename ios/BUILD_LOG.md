@@ -577,3 +577,9 @@ Open questions (TEMP, asked of the lead):
 
 ## "Bu yanlıştı" (Debug, 2026-11-30)
 - A long press (0.6 s) on the bot's floating line flags the newest turn in the developer log: a file `<stamp>-<seq>-<utterance>.wrong.json` {at, turnFile, utterance} beside the turn bundle. The bot nods and the phone taps (selection). Debug builds only; nothing in the app changes. Pull with the devlog (devicectl, readable while locked); `ls devlog/*.wrong.json` lists the flagged turns.
+
+## First live check on the one-agent kit (2026-11-30, Eren's phone, sample day "Hafif", build c3e7563)
+Model claude-sonnet-5-5, effort medium, every request HTTP 200, no transport or API errors.
+- T1 "Yarın kitabı kütüphaneye iade etmem lazım": 1 round, 2302 ms; tokens in 4, cache write 9132, out 248; add (Kitabı kütüphaneye iade et, myself, 2026-11-29) + say. End state right.
+- T2 "Attığın zaman" (a fragment; the fixed 1.8 s silence end cut him): 2 rounds, 1825 + 1428 = 3253 ms; cache read 20983, cache write 2926, in 6, out 284; round 1's ask held two questions and the voice check rejected it (toolErrors 1); round 2 asked one; nothing applied. Right for a fragment. Led to the adaptive silence end (ed6dd74).
+Sentences 2–5 were not said yet.
