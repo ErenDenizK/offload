@@ -73,6 +73,9 @@ struct RowView: View {
         // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.
         .modifier(AnimatedHeight(height: (well ? S.done : S.row).size[1].pt, key: "[data-k=\"\(row.id)\"]"))
         .background(Plate(surface: platedWith ?? p.plate, area: a).opacity(plated ? 1 : 0))
+        // The whole plate takes the tap: a quiet row has no ground (only an inset line), so without this only its
+        // text and mark were hit (the "Staj maili" pop that did not open).
+        .contentShape((p.plate.corners ?? .square).shape)
         .scaleEffect(pressed ? Tokens.Press.scale : 1)
         .animation(Anim.spring(Tokens.Motion.press), value: pressed)
         .accessibilityElement(children: .combine)
