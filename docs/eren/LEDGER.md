@@ -1521,3 +1521,19 @@ Lead's reading: "çam gölgesi" was heard as "tam gölgesi"; the first sentence 
 | 4 | This can be shown to users in a video, or in onboarding screens | POOL (Onboarding) |
 | 5 | Now he tests the main system first | worlds wait |
 | 6 | "We understand each other well at this point" | noted |
+
+## T73 (2026-11-30): bot round 2 verdicts
+
+Verbatim: "Bence bir kere el no. Onun dışında büyüteç, ekrana bakma, taşıma, tatlı taşımayı göremedim lan. Taşıma mı? Aynen bunu ama böyle yerden alma gibi değil, direkt prop'u alıp taşıması, hani yandan alıp taşıması, hani bu iki boyutlu görünümde bir şeyin böyle eğilmesi, yani tabiri caizse z eksenine doğru bükülmesi konseptini beğenmiyorum. Bunu daha önceki örneğimde de, basılı tutma örneğimde de belirtmiştim. Bunu beğenmiyorum. El istemiyorum. Kahve güzel ama kahve bir tık daha kahve bardağı büyük olabilir. Genel olarak beğendim. Büyüteç de bence bir tık daha güzel olmuş. Bir tık daha stilize olmuş. Sadece efekti güzel olmakla beraber hani karakterin gözünü kessin istemiyorum. O yüzden bir tık daha mı büyütsek? Hani karakterin elindeki pompların bir tık daha çarpıcı, bir tık daha göze batar olmasını istiyorum. Ve şimdi de ekranı kaybettim. Ha, ekran. Ya yanında olduğu versiyon tatlı, önünde olduğu kısım bir şey yok. Yanındayken en azından suratı falan aydınlanıyor. Öndeki hiçbir şey anlaşılmıyor. Hani belki hani yanında bir laptop var. Hani kapağı açık. Onda çalışıyor. Hatta böyle kapağını açma animasyonu var. Sonra kapağı açılıyor. Işık geliyor laptoptan. Tık tık tık tık yazıyor. Hani bir tık daha böyle canlı animasyonlar istiyorum mesela. Kahvede de mesela kahve bardağı, fincanın içine kahve dökülüyor önce. Kahve bardağı iniyor, üzerine kahve içiliyor. Sonra döndürüyor kahve bardağını içiyor gibi böyle. Ya da kenara koyuyor, kahveden dumanlar çıkıyor. Yani eşyaları böyle kafasıyla kaldırıyor gibi mi? Magical bir şekilde tutup taşıyor gibi mi? Artık bakarız. Yani fikirlerim bu yönde. Hani tek bir aksesuar muhabbetini şu anlık beğenmedim. Buna uğraşmaya gerek yok. Ama hani fikirler güzel, sadece üzerine bir tık daha konsept gitmesi lazım. Hani bir tık daha uğraşılması lazım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Hands: no | DL §58: final |
+| 2 | Carrying: yes, but not picking up from the ground; take the thing from the side and carry it | bot round 3 |
+| 3 | He dislikes any 2D element tilting or bending toward the z-axis; said it before about the press tilt | DL §58: rule for the app and the bot |
+| 4 | Coffee: good; cup a bit bigger; liked overall. More life: coffee poured into the cup first, the cup comes down, it drinks, turns the cup; or sets it aside with steam rising | bot round 3 |
+| 5 | Magnifier: better, more stylised; must not cut the eye; maybe bigger; props should be more striking, more noticeable | bot round 3 |
+| 6 | Screen: beside it is sweet (the face lights up); in front reads as nothing. Idea: a laptop beside it; the lid opens, light comes, it types "tık tık" | bot round 3 |
+| 7 | How it holds things: lifting with its head? Holding by a kind of magic? To be explored | bot round 3 |
+| 8 | The single accessory: no, not worth the effort for now | closed |
+| 9 | The ideas are good; they need more concept work and more effort | bot round 3 |
