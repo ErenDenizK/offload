@@ -36,6 +36,11 @@ function dress(oli, w) {
   set('--w-cream-a', c.creamA); set('--w-cream-b', c.creamB);
   set('--w-bot', c.bot); set('--w-bot-hi', c.botHi); set('--w-bot-hi2', c.botHi2); set('--w-bot-lo', c.botLo); set('--w-bot-sh', c.botSh); set('--w-bot-eye', c.botEye);
   set('--w-bot-blush', `rgba(${trip(c.botBlush)},.24)`);
+  // container knobs (round 4), only when a world sets them
+  if (c.box) set('--w-box', c.box);
+  if (c.rimc) { set('--w-rimc', trip(c.rimc)); set('--w-rim-a', c.rimA); }
+  if (c.quietBg) set('--w-quiet-bg', c.quietBg);
+  if (c.quietRim) set('--w-quiet-rim', c.quietRim);
   // before the light is painted (and if WebGL is missing) the room is its own gradient: no black flash
   s.background = `linear-gradient(180deg,${c.top},${c.mid} 45%,${c.deep})`;
 }
@@ -55,7 +60,9 @@ function makePhone(host, w, H) {
   oli.querySelector('.o-bot').style.transform = `translate(${FW - 72}px, ${H - 80}px)`;
   const home = oli.querySelector('.o-home'), ov = oli.querySelector('.o-overview');
   // open at the date line (call once the phone is in the document)
-  const place = (gap = 64) => { home.scrollTop = Math.max(0, ov.offsetTop - gap); };
+  if (window.OPEN_WAIT) { const st = oli.querySelector('.o-stack-wait'); if (st) { st.classList.add('is-open'); st.querySelector('.o-stack-title').setAttribute('aria-expanded', 'true'); } }
+  const anchor = (window.PLACE_AT && H === TILE_H && oli.querySelector(window.PLACE_AT)) || ov;
+  const place = (gap = 64) => { home.scrollTop = Math.max(0, (anchor === ov ? ov.offsetTop : anchor.offsetTop) - (anchor === ov ? gap : 24)); };
   return {inner, oli, cv: oli.querySelector('.o-bg-gl'), H, place};
 }
 
@@ -239,7 +246,10 @@ document.getElementById('nx').addEventListener('click', () => toggleNotes(false)
   let h = '<table><tr><th></th><th>işaret</th><th>ad</th><th>fg</th><th>fg-2</th><th>fg-3</th><th>ΔE</th></tr>';
   WORLDS.forEach(w => { const r = w.chk;
     h += `<tr><td>${w.name}</td>${f(r.mark.v, 3)}${f(r.name.v, 4.5)}${f(r.fg.v, 4.5)}${f(r.fg2.v, 4.5)}${f(r.fg3.v, 3)}<td class="${r.dmin < .07 ? 'lo' : ''}">${r.dmin.toFixed(3)}</td></tr>`;
-    h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">en zayıf işaret: ${OKC.AREA_NAME[r.mark.a]} · en yakın iki: ${r.pair}${r.fail.length ? ' · <span class="lo">' + r.fail.join(', ') + '</span>' : ''}</td></tr>`; });
+    h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">en zayıf işaret: ${OKC.AREA_NAME[r.mark.a]} · en yakın iki: ${r.pair}${r.fail.length ? ' · <span class="lo">' + r.fail.join(', ') + '</span>' : ''}</td></tr>`;
+    if (window.OPEN_WAIT) { const st = OKC.states(w.col), lo = (x, l) => x < l ? ' class="lo"' : '';
+      h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">kap durumları: yazı en az <span${lo(st.text.v, 4.5)}>${st.text.v.toFixed(1)}</span> (${st.text.k}) · işaret en az <span${lo(st.mark.v, 3)}>${st.mark.v.toFixed(1)}</span> (${st.mark.k}, ${st.mark.a}) · sessiz işaret ${st.quietMark.toFixed(1)}</td></tr>`; }
+  });
   el.innerHTML = h + '</table>';
 })();
 

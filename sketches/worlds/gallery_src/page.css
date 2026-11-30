@@ -1,4 +1,7 @@
 /* ---------- per-world material fixes on top of the theme (no plum literal left in the home) ---------- */
+/* container knobs (round 4); these defaults reproduce the theme */
+.oli{--w-box:var(--w-deep);--w-rimc:var(--w-hi);--w-rim-a:.065;--w-quiet-bg:transparent;--w-quiet-rim:rgba(var(--w-hi),.11)}
+.oli[data-theme="kil"] .o-dl-win{background:rgba(var(--w-hi),.08);box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07)}
 .oli[data-theme="kil"] .o-wd.is-today{box-shadow:0 1px 1.5px rgba(var(--w-shade),.55),inset 0 -1px 1px rgba(var(--w-shade),.25)}
 .oli .o-home{scrollbar-width:none}
 .oli .o-home::-webkit-scrollbar{display:none}

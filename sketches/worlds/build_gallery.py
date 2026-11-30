@@ -30,6 +30,17 @@ styles = re.findall(r'<style>(.*?)</style>', r1, re.S)
 assert len(styles) == 3, 'index.html: expected three style blocks'
 core_css, theme_css = styles[0], styles[1]
 assert '.oli[data-theme="kil"]' in theme_css
+# container knobs (round 4): the boxes behind things mix the plate with --w-box (default: the room's deep),
+# the top rim has its own colour and strength, the quiet plate its own fill and rim, the strip window takes
+# the world's highlight. Defaults (page.css) reproduce the theme exactly.
+theme_css = theme_css.replace('&{background:var(--w-deep);', '&{background:var(--w-room-deep);', 1)
+assert theme_css.count('var(--w-deep)') == 5
+theme_css = theme_css.replace('var(--w-deep)', 'var(--w-box)').replace('&{background:var(--w-room-deep);', '&{background:var(--w-deep);', 1)
+assert theme_css.count('inset 0 1px 0 rgba(var(--w-hi),.065)') == 7
+theme_css = theme_css.replace('inset 0 1px 0 rgba(var(--w-hi),.065)', 'inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a))')
+q = '.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(var(--w-hi),.11)}'
+assert q in theme_css
+theme_css = theme_css.replace(q, '.o-thing.is-quiet{background:var(--w-quiet-bg);box-shadow:inset 0 0 0 1.25px var(--w-quiet-rim)}')
 
 def element(html, start):
     """outer HTML of the <div> starting at index start (balanced div count)"""

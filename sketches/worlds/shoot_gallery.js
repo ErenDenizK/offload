@@ -1,8 +1,8 @@
 // Screenshots of gallery.html into shots2/ (Playwright). Run: node sketches/worlds/shoot_gallery.js [only-full|only-grid]
-// Round 3: ROUND=round3 node sketches/worlds/shoot_gallery.js  -> round3.html into shots3/
+// Rounds 3 and 4: ROUND=round3 (or round4) node sketches/worlds/shoot_gallery.js  -> round3.html into shots3/
 const {chromium} = require('playwright'), path = require('path'), fs = require('fs');
-const R3 = process.env.ROUND === 'round3';
-const URL = 'file://' + path.join(__dirname, R3 ? 'round3.html' : 'gallery.html'), OUT = path.join(__dirname, R3 ? 'shots3' : 'shots2');
+const RD = process.env.ROUND || '', R3 = !!RD;   // ROUND=round3 | round4
+const URL = 'file://' + path.join(__dirname, RD ? RD + '.html' : 'gallery.html'), OUT = path.join(__dirname, RD ? 'shots' + RD.slice(5) : 'shots2');
 (async () => {
   fs.mkdirSync(OUT, {recursive: true});
   const mode = process.argv[2] || '';
@@ -32,7 +32,7 @@ const URL = 'file://' + path.join(__dirname, R3 ? 'round3.html' : 'gallery.html'
     for (let i = 0; i < ids.length; i++) { if (only.length && !only.includes(ids[i])) continue;
       await p.evaluate(i => window.__openFull(i), i); await p.waitForTimeout(900);
       await p.locator('#ovph').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}.jpg`, quality: 85});
-      if (R3 && ids[i] === 'lagun-tas') {   // the hold-to-compare: the same phone showing its bar
+      if (R3 && (ids[i] === 'lagun-tas' || ids[i] === 'lagun-cam')) {   // the hold-to-compare: the same phone showing its bar
         await p.evaluate(() => window.__showBar(true)); await p.waitForTimeout(700);
         await p.locator('#ov').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}_hold_bar.jpg`, quality: 85});
         await p.evaluate(() => window.__showBar(false)); await p.waitForTimeout(300);

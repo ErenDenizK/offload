@@ -99,5 +99,33 @@
     return r;
   }
 
-  G.OKC = {hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
+  /* every plate state (round 4): text and marks on each. The recipes mirror the theme CSS: resting plate
+     surface 88 % + area, a piece of an open group 92 %, a strip card 80 %, the group stack 74 % surface +
+     26 % box, the work backing 70/30, the strip box 72/28; a quiet plate is its own fill (or the room's mid
+     colour when it has none) and its mark is the muted one (area 58 % + fg-3, then 62 % on the plate). */
+  function states(c) {
+    const ok = h => rgbOk(hexRgb(h)), S = ok(c.surface), B = ok(c.box || c.deep), Q = ok(c.quietBg || c.mid), fg = hexRgb(c.fg), F3 = ok(c.fg3);
+    const out = {};
+    const put = (name, plate, textMin, markMin, mark) => {
+      const P = okRgb(plate), t = contrast(fg, P), m = contrast(okRgb(mark), P), o = out[name] || (out[name] = {text: 99, mark: 99, a: ''});
+      if (t < o.text) o.text = t; if (m < o.mark) { o.mark = m; o.a = AREA_NAME[c._a]; }
+    };
+    for (const a of AREAS) {
+      c._a = a; const A = ok(c.marks[a]);
+      put('dinlenen', okMix(A, S, .88), 4.5, 3, A);
+      put('grup içi', okMix(A, S, .92), 4.5, 3, A);
+      put('şerit kartı', okMix(A, S, .8), 4.5, 3, A);
+      put('grup yığını', okMix(B, S, .74), 4.5, 3, A);
+      put('iş arkası', okMix(B, S, .7), 4.5, 3, A);
+      put('şerit kutusu', okMix(B, S, .72), 4.5, 3, A);
+      const qm = okMix(Q, okMix(F3, A, .58), .62);
+      put('sessiz', Q, 4.5, 2, qm);
+    }
+    delete c._a;
+    let t = {v: 99}, m = {v: 99};
+    for (const k in out) { if (out[k].text < t.v) t = {v: out[k].text, k}; if (k !== 'sessiz' && out[k].mark < m.v) m = {v: out[k].mark, k, a: out[k].a}; }
+    return {out, text: t, mark: m, quietMark: out['sessiz'].mark};
+  }
+
+  G.OKC = {states, hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -486,8 +486,8 @@
 .o-sub{font-size:16px}
 .o-label{color:var(--o-fg-3);letter-spacing:.09em}
 /* plates: matte clay, faintly tinted by the thing's area; front things lighter, backs darker. No edge glow. */
-.o-thing:not(.is-quiet),.o-stack{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.065),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8);border-radius:18px}
-.o-thing.is-quiet{background:transparent;box-shadow:inset 0 0 0 1.25px rgba(var(--w-hi),.11)}
+.o-thing:not(.is-quiet),.o-stack{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8);border-radius:18px}
+.o-thing.is-quiet{background:var(--w-quiet-bg);box-shadow:inset 0 0 0 1.25px var(--w-quiet-rim)}
 .o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
 .o-done,.o-dropped{min-height:48px;background:rgba(var(--w-shade),.17);box-shadow:inset 0 1.5px 3px rgba(var(--w-shade),.4),inset 0 -1px 0 rgba(var(--w-hi),.035);border-radius:16px;color:var(--o-fg-3)}
 .o-done-title{font-weight:560}
@@ -505,11 +505,11 @@
 .o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
 .o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
 /* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
-.o-stack{--o-pl:1;margin-bottom:calc(11px * var(--o-pl));box-shadow:0 calc(7px * var(--o-pl)) 0 -4px color-mix(in oklab,var(--w-surface) 54%,var(--w-deep)),0 calc(13px * var(--o-pl)) 0 -8px color-mix(in oklab,var(--w-surface) 40%,var(--w-deep)),inset 0 1px 0 rgba(var(--w-hi),.065),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+.o-stack{--o-pl:1;margin-bottom:calc(11px * var(--o-pl));box-shadow:0 calc(7px * var(--o-pl)) 0 -4px color-mix(in oklab,var(--w-surface) 54%,var(--w-box)),0 calc(13px * var(--o-pl)) 0 -8px color-mix(in oklab,var(--w-surface) 40%,var(--w-box)),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
 /* the plates behind take part in the motion (pass 8/9, message 27): core's spring channel --o-pl runs 1 (out)
    → 0 (tucked under the front plate) as the group opens, and back as it closes; no fade, no swap */
 .o-stack.is-open:not(.is-gathering){--o-pl:0}
-.o-stack{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 74%,var(--w-deep))}
+.o-stack{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 74%,var(--w-box))}
 .o-stack-sign{width:48px;height:34px}
 .o-stack-sign>.o-pile-0{left:12px;top:13px}
 .o-stack-sign>.o-pile-1{left:26px;top:2px;transform:rotate(9deg);filter:brightness(.9) saturate(.97) drop-shadow(0 1px 1.75px rgba(var(--w-shade),.35))}
@@ -526,25 +526,25 @@
 .o-stack-inner{gap:4px}
 &[data-dense] .o-stack{margin-bottom:calc(9px * var(--o-pl))}
 /* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
-.o-work-back{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 50%),color-mix(in oklab,var(--w-surface) 70%,var(--w-deep));box-shadow:0 1px 1px rgba(var(--w-shade),.4)}
+.o-work-back{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 50%),color-mix(in oklab,var(--w-surface) 70%,var(--w-box));box-shadow:0 1px 1px rgba(var(--w-shade),.4)}
 .o-work-title{font-weight:620}
 .o-wd{background:rgba(var(--w-shade),.3);box-shadow:inset 0 1px 2px rgba(var(--w-shade),.5)}
 .o-wd.is-done{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--o-c) 50%,var(--w-surface));box-shadow:0 1px 1.5px rgba(var(--w-shade),.5)}
 .o-wd.is-today{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--o-accent);box-shadow:0 1px 1.5px rgba(var(--w-shade),.55),inset 0 -1px 1px rgba(50,24,48,.25)}
 .o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(var(--w-shade),.26);box-shadow:inset 0 1.5px 3px rgba(var(--w-shade),.55)}
 .o-pinned.o-work.is-open>.o-thing{border-top-left-radius:8px;border-top-right-radius:8px}
-.o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.065),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+.o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
 /* the deadline strip */
-.o-dl-box{background:linear-gradient(180deg,rgba(var(--w-hi),.035),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 72%,var(--w-deep));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.06),0 1px 1px rgba(var(--w-shade),.4)}
+.o-dl-box{background:linear-gradient(180deg,rgba(var(--w-hi),.035),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 72%,var(--w-box));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.06),0 1px 1px rgba(var(--w-shade),.4)}
 .o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(var(--w-hi),.06),rgba(var(--w-hi),0)),color-mix(in oklab,var(--w-surface) 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07),0 2px 3px rgba(var(--w-shade),.45)}
 .o-dl-more{background:rgba(var(--w-shade),.18);box-shadow:inset 0 1.5px 2.5px rgba(var(--w-shade),.6),0 1px 0 rgba(var(--w-hi),.06)}
-.o-due-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.065),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+.o-due-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
 /* the opened thing and the menu: the old Kil's buttons (cream clay parts) */
 .o-pop-card{background:linear-gradient(180deg,rgba(var(--w-hi),.04),rgba(var(--w-hi),0) 30%),var(--o-surface-2);box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 30px 60px -20px rgba(var(--w-shade),.85)}
 /* pop design A: the card has the row's own ground, so the head is the row; only its depth changes as it lifts
    forward (is-landing = the row's lift) and settles back */
-.o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 30px 60px -20px rgba(var(--w-shade),.85),inset 0 1px 0 rgba(var(--w-hi),.065);transition:box-shadow var(--o-d-pop) var(--o-e-move)}
-.o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8),inset 0 1px 0 rgba(var(--w-hi),.065)}
+.o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 30px 60px -20px rgba(var(--w-shade),.85),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a));transition:box-shadow var(--o-d-pop) var(--o-e-move)}
+.o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a))}
 .o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(var(--w-shade),.45))}
 .o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3);box-shadow:inset 0 -2px 3px rgba(var(--w-cshade),.15),inset 0 1px 0 rgba(255,255,255,.55)}
 .o-menu-part.is-chosen{color:var(--kil-on);background:linear-gradient(180deg,rgba(var(--w-cshade),.16),rgba(var(--w-cshade),0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(var(--w-cshade),.3)}
@@ -554,7 +554,7 @@
 .o-ctl{color:var(--o-fg-2);background:radial-gradient(circle at 34% 26%,rgba(var(--w-hi),.14),rgba(var(--w-hi),0) 60%),var(--w-ctl);box-shadow:inset 0 -2px 3px rgba(var(--w-shade),.35),inset 0 1px 0 rgba(var(--w-hi),.08),0 2px 3px rgba(var(--w-shade),.5),0 8px 12px -6px rgba(var(--w-shade),.6)}
 .o-ctl.is-on{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3)}
 .o-ctl-talk.is-on{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3)}
-.o-heard-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 94%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.065),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+.o-heard-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 94%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
 .o-say.is-float{background:var(--o-surface-2);box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 10px 22px -10px rgba(var(--w-shade),.7)}
 .o-shape-line{color:var(--o-fg-2)}
 .o-stage::before{background:var(--o-stage-veil)}
@@ -577,6 +577,9 @@
 </style>
 <style>
 /* ---------- per-world material fixes on top of the theme (no plum literal left in the home) ---------- */
+/* container knobs (round 4); these defaults reproduce the theme */
+.oli{--w-box:var(--w-deep);--w-rimc:var(--w-hi);--w-rim-a:.065;--w-quiet-bg:transparent;--w-quiet-rim:rgba(var(--w-hi),.11)}
+.oli[data-theme="kil"] .o-dl-win{background:rgba(var(--w-hi),.08);box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07)}
 .oli[data-theme="kil"] .o-wd.is-today{box-shadow:0 1px 1.5px rgba(var(--w-shade),.55),inset 0 -1px 1px rgba(var(--w-shade),.25)}
 .oli .o-home{scrollbar-width:none}
 .oli .o-home::-webkit-scrollbar{display:none}
@@ -842,7 +845,35 @@ body.rows .sec{margin:22px 0 -6px}
     return r;
   }
 
-  G.OKC = {hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
+  /* every plate state (round 4): text and marks on each. The recipes mirror the theme CSS: resting plate
+     surface 88 % + area, a piece of an open group 92 %, a strip card 80 %, the group stack 74 % surface +
+     26 % box, the work backing 70/30, the strip box 72/28; a quiet plate is its own fill (or the room's mid
+     colour when it has none) and its mark is the muted one (area 58 % + fg-3, then 62 % on the plate). */
+  function states(c) {
+    const ok = h => rgbOk(hexRgb(h)), S = ok(c.surface), B = ok(c.box || c.deep), Q = ok(c.quietBg || c.mid), fg = hexRgb(c.fg), F3 = ok(c.fg3);
+    const out = {};
+    const put = (name, plate, textMin, markMin, mark) => {
+      const P = okRgb(plate), t = contrast(fg, P), m = contrast(okRgb(mark), P), o = out[name] || (out[name] = {text: 99, mark: 99, a: ''});
+      if (t < o.text) o.text = t; if (m < o.mark) { o.mark = m; o.a = AREA_NAME[c._a]; }
+    };
+    for (const a of AREAS) {
+      c._a = a; const A = ok(c.marks[a]);
+      put('dinlenen', okMix(A, S, .88), 4.5, 3, A);
+      put('grup içi', okMix(A, S, .92), 4.5, 3, A);
+      put('şerit kartı', okMix(A, S, .8), 4.5, 3, A);
+      put('grup yığını', okMix(B, S, .74), 4.5, 3, A);
+      put('iş arkası', okMix(B, S, .7), 4.5, 3, A);
+      put('şerit kutusu', okMix(B, S, .72), 4.5, 3, A);
+      const qm = okMix(Q, okMix(F3, A, .58), .62);
+      put('sessiz', Q, 4.5, 2, qm);
+    }
+    delete c._a;
+    let t = {v: 99}, m = {v: 99};
+    for (const k in out) { if (out[k].text < t.v) t = {v: out[k].text, k}; if (k !== 'sessiz' && out[k].mark < m.v) m = {v: out[k].mark, k, a: out[k].a}; }
+    return {out, text: t, mark: m, quietMark: out['sessiz'].mark};
+  }
+
+  G.OKC = {states, hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Worlds, round 3b (dictation 57 + "I could not see the changes"): one row per group, the bar first, bold
@@ -1129,6 +1160,11 @@ function dress(oli, w) {
   set('--w-cream-a', c.creamA); set('--w-cream-b', c.creamB);
   set('--w-bot', c.bot); set('--w-bot-hi', c.botHi); set('--w-bot-hi2', c.botHi2); set('--w-bot-lo', c.botLo); set('--w-bot-sh', c.botSh); set('--w-bot-eye', c.botEye);
   set('--w-bot-blush', `rgba(${trip(c.botBlush)},.24)`);
+  // container knobs (round 4), only when a world sets them
+  if (c.box) set('--w-box', c.box);
+  if (c.rimc) { set('--w-rimc', trip(c.rimc)); set('--w-rim-a', c.rimA); }
+  if (c.quietBg) set('--w-quiet-bg', c.quietBg);
+  if (c.quietRim) set('--w-quiet-rim', c.quietRim);
   // before the light is painted (and if WebGL is missing) the room is its own gradient: no black flash
   s.background = `linear-gradient(180deg,${c.top},${c.mid} 45%,${c.deep})`;
 }
@@ -1148,7 +1184,9 @@ function makePhone(host, w, H) {
   oli.querySelector('.o-bot').style.transform = `translate(${FW - 72}px, ${H - 80}px)`;
   const home = oli.querySelector('.o-home'), ov = oli.querySelector('.o-overview');
   // open at the date line (call once the phone is in the document)
-  const place = (gap = 64) => { home.scrollTop = Math.max(0, ov.offsetTop - gap); };
+  if (window.OPEN_WAIT) { const st = oli.querySelector('.o-stack-wait'); if (st) { st.classList.add('is-open'); st.querySelector('.o-stack-title').setAttribute('aria-expanded', 'true'); } }
+  const anchor = (window.PLACE_AT && H === TILE_H && oli.querySelector(window.PLACE_AT)) || ov;
+  const place = (gap = 64) => { home.scrollTop = Math.max(0, (anchor === ov ? ov.offsetTop : anchor.offsetTop) - (anchor === ov ? gap : 24)); };
   return {inner, oli, cv: oli.querySelector('.o-bg-gl'), H, place};
 }
 
@@ -1332,7 +1370,10 @@ document.getElementById('nx').addEventListener('click', () => toggleNotes(false)
   let h = '<table><tr><th></th><th>işaret</th><th>ad</th><th>fg</th><th>fg-2</th><th>fg-3</th><th>ΔE</th></tr>';
   WORLDS.forEach(w => { const r = w.chk;
     h += `<tr><td>${w.name}</td>${f(r.mark.v, 3)}${f(r.name.v, 4.5)}${f(r.fg.v, 4.5)}${f(r.fg2.v, 4.5)}${f(r.fg3.v, 3)}<td class="${r.dmin < .07 ? 'lo' : ''}">${r.dmin.toFixed(3)}</td></tr>`;
-    h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">en zayıf işaret: ${OKC.AREA_NAME[r.mark.a]} · en yakın iki: ${r.pair}${r.fail.length ? ' · <span class="lo">' + r.fail.join(', ') + '</span>' : ''}</td></tr>`; });
+    h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">en zayıf işaret: ${OKC.AREA_NAME[r.mark.a]} · en yakın iki: ${r.pair}${r.fail.length ? ' · <span class="lo">' + r.fail.join(', ') + '</span>' : ''}</td></tr>`;
+    if (window.OPEN_WAIT) { const st = OKC.states(w.col), lo = (x, l) => x < l ? ' class="lo"' : '';
+      h += `<tr><td colspan="7" style="text-align:left;color:rgba(160,175,190,.6)">kap durumları: yazı en az <span${lo(st.text.v, 4.5)}>${st.text.v.toFixed(1)}</span> (${st.text.k}) · işaret en az <span${lo(st.mark.v, 3)}>${st.mark.v.toFixed(1)}</span> (${st.mark.k}, ${st.mark.a}) · sessiz işaret ${st.quietMark.toFixed(1)}</td></tr>`; }
+  });
   el.innerHTML = h + '</table>';
 })();
 
