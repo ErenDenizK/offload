@@ -1,0 +1,65 @@
+// Screenshots of each state into shots/ (JPEG); fails on any console error.
+const {chromium} = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.join(__dirname, 'index.html');
+const OUT = n => path.join(__dirname, 'shots', n + '.jpg');
+(async () => {
+  const b = await chromium.launch();
+  const errs = [];
+  const run = async (name, vp, fn) => {
+    const p = await b.newPage({viewport: vp, deviceScaleFactor: vp.width < 500 ? 2 : 1});
+    p.on('console', m => { if (m.type() === 'error') errs.push(name + ': ' + m.text()); });
+    p.on('pageerror', e => errs.push(name + ': ' + e.message));
+    await p.goto(URL); await p.waitForTimeout(700);
+    await fn(p);
+    await p.close();
+  };
+  const shot = (p, n) => p.screenshot({path: OUT(n), type: 'jpeg', quality: 82});
+  const W = ms => new Promise(r => setTimeout(r, ms));
+  const ev = (p, s) => p.evaluate(s);
+  await run('laptop', {width: 1280, height: 900}, async p => {
+    await shot(p, '01_home_laptop');
+    await p.click('.sx-peb-h'); await W(90); await shot(p, '02_morph_mid');
+    await W(900); await shot(p, '03_open_half');
+    await p.click('.sx-sw[data-k=ortam] .sx-st-h'); await W(900); await shot(p, '04_ortam');
+    await p.click('.sx-w[data-i="1"]'); await W(300); await shot(p, '05_to_su_mid');
+    await W(1200); await shot(p, '06_su');
+    await ev(p, '__S.setFull(1)'); await W(1200); await shot(p, '07_su_full');
+    await p.click('.sx-w[data-i="2"]'); await W(1400); await shot(p, '08_orman');
+    await p.click('.sx-w[data-i="0"]'); await ev(p, '__S.setFull(.5)'); await W(1200);
+    await p.click('.sx-sw[data-k=bil] .sx-st-h'); await W(1000); await shot(p, '09_bildiklerim');
+    await p.click('#facts .sx-fact:nth-child(2) .sx-x'); await W(250); await shot(p, '10_forget_mid'); await W(900); await shot(p, '11_forgot');
+    await p.click('#add'); await W(1800); await shot(p, '12_added');
+    await p.click('#name'); await p.keyboard.type('Pamuk'); await p.keyboard.press('Enter'); await W(500); await shot(p, '13_named');
+    await p.click('.sx-sw[data-k=bild] .sx-st-h'); await W(900); await shot(p, '14_bildirim');
+    await p.click('#ask'); await W(200); await shot(p, '15_permission');
+    await p.click('#sysYes'); await W(600); await shot(p, '16_bildirim_on');
+    await p.click('.sx-sw[data-k=ses] .sx-st-h'); await W(900); await shot(p, '17_ses');
+    await p.click('.sx-sw[data-k=veri] .sx-st-h'); await W(900); await p.click('#delB'); await W(800); await shot(p, '18_delete');
+    const hb = await p.$('#hold'); const bb = await hb.boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await W(900); await shot(p, '19_hold'); await p.mouse.up(); await W(600);
+    await p.click('#exp'); await W(200); await shot(p, '20_share'); await p.click('#shareX');
+    await ev(p, "__S.setDev(true)"); await p.click('.sx-sw[data-k=dev] .sx-st-h'); await W(900); await shot(p, '21_dev');
+    await ev(p, "__S.tile('layout','menu')"); await W(1000); await shot(p, '22_menu');
+    await p.click('.sx-sw[data-k=ortam] .sx-st-h'); await W(1000); await shot(p, '23_menu_ortam');
+    await ev(p, "__S.tile('layout','page')"); await ev(p, "__S.tile('profile','card')"); await W(1000); await shot(p, '24_profile_card');
+    await ev(p, "__S.tile('profile','none')");
+    await p.keyboard.press('Escape'); await W(160); await shot(p, '25_closing_mid'); await W(1000); await shot(p, '26_closed');
+    await ev(p, "__S.tile('entry','a')"); await W(300); await p.click('.o-bot'); await W(600); await shot(p, '27_entry_a_pop');
+    await p.click('#popSet'); await W(1000); await shot(p, '28_entry_a_open'); await p.keyboard.press('Escape'); await W(900);
+    await ev(p, "__S.tile('entry','c')"); await W(300);
+    const r = await p.$('.phone'); const pb = await r.boundingBox();
+    await p.mouse.move(pb.x + 200, pb.y + 120); await p.mouse.down(); await p.mouse.move(pb.x + 200, pb.y + 300, {steps: 10}); await W(150); await shot(p, '29_entry_c_pull');
+    await p.mouse.up(); await W(1000); await shot(p, '30_entry_c_open');
+    await p.goto(URL + '?notes'); await W(600); await shot(p, '31_notes');
+  });
+  await run('phone', {width: 390, height: 844}, async p => {
+    await shot(p, '40_phone_home');
+    await p.click('.sx-peb-h'); await W(1000); await shot(p, '41_phone_open');
+    await p.click('.sx-sw[data-k=ortam] .sx-st-h'); await W(900); await p.click('.sx-w[data-i="1"]'); await W(1400); await shot(p, '42_phone_ortam_su');
+    await p.click('.sx-sw[data-k=bil] .sx-st-h'); await W(1000); await shot(p, '43_phone_bil');
+    await p.evaluate(() => scrollTo(0, 900)); await W(300); await shot(p, '44_phone_tools');
+  });
+  await b.close();
+  console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'zero console errors');
+})();
