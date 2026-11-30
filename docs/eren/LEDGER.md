@@ -1435,3 +1435,17 @@ Lead's reading: "Max Hayden" = the Mac session (mis-heard). "Kofs" = Coffs.
 | 2 | He repeated items he already gave and does not see fixed: marks tilting on press (D59#18), text flashing when the work opens (D59#12), the share line vanishing on close (D59#13), shared texts not travelling between a strip card and its pop (D59#14; done for the fixed entries only), bot size (D64#4), bot first then sentence then options (D59#20), the bot always on top | all recorded, none built yet: queued behind the AI migration; now moved to the front |
 | 3 | Do a pool check with a Sonnet agent; nothing he says may be skipped; everything must connect to something; do it cheaply | auditor run on the motion/visual items |
 | 4 | "Are my feedbacks wasted? If I have to repeat myself there is no point" | process change: see reply |
+
+## A68 (pool check of visual items) (2026-11-30)
+
+He asked in T67 #3 whether his visual feedback was wasted. Every visual, motion, touch and bot item from D49 to T67 was checked against `git log`, `ios/reports/` and the code; the full table is `docs/VISUAL_ITEMS.md`. Only the items that were unassigned or lost are listed here. Each had no owner or no line in `docs/POOL.md` (the file stopped at D61); all are in the pool now.
+
+| # | What he said | Where it went |
+|---|---|---|
+| A68-01 | T67 #2: "botun her zaman yukarıda olması" (the bot always on top); said as a fragment, no earlier row, meaning unclear | POOL (Bot); one question to Eren: above the pops, or kept high on the screen |
+| A68-02 | D64 #5: a background that reacts to gyro, touch and his voice; the ledger said "POOL (Motion)" but no pool line existed | POOL (Motion and morph) |
+| A68-03 | D64 #14: empty state with its own layout or ghost props; the ledger said POOL, no line existed | POOL (Motion and morph) |
+| A68-04 | D64 #15: things move and menus open only after the talk, when the bot starts work; ledger named Mac, no pool line | POOL (Motion and morph) |
+| A68-05 | T66 #2: relations between things shown in the picture; the ledger said "POOL (Design)", no line existed | POOL (Motion and morph), needs a design study |
+| A68-06 | D64 #2, D64 #3, D64 #4, T67 #1: top bar covered by pops, bottom dark zone height, bot size, share-row width; owned by Mac in the ledger but absent from the pool | POOL (Motion and morph, Bot) |
+
