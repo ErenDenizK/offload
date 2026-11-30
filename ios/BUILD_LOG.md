@@ -491,3 +491,18 @@ Open questions (TEMP, asked of the lead):
 - Open: the list re-lays with a jump after a pop outcome that moves a row; "1 days" (kit words); "Staj maili" (a
   pick) does not open its pop; strip-card pops not tuned; work/group/corner morph cuts not yet diagnosed; the
   four-sentence assistant reply layout needs a canned assistant (the fast path swaps long says for its template).
+
+## 2026-11-30 — Eren's D53 motion findings, first pass
+
+- Pile: Tokens.Pile.loneShift / pairSecondShift (theme rules) replace the TEMP. "%lld days" is a plural variation.
+- Work morph: the closed and open forms each drew their own backing, so the corner morph never ran (two plates
+  cross-faded and snapped, light ↔ dark). Now one `WorkBacking` behind both forms: corners interpolated and the two
+  surfaces' colours cross-faded on the same shape by one progress, in the toggle's `stack` transaction, both ways.
+  Height against work.open/close.json: 3–10 %, settle 26 vs 26 frames (simulator noise; before: 3 %). A first version
+  with its own `.animation` slowed the height (36 %) and was dropped. Mid-frame colour not seen yet: `-slowMotion k`
+  (Debug, Anim) reads its argument but the frames were not slowed; to look into.
+- Placed glow: it was a squashed box (scaleEffect on the gradient view) and read as a line; now a Canvas ellipse
+  120 × 70 at the mark, Tokens.Stage.Placed timing. Checked on the simulator: a soft round light at the mark.
+- Top fade (native choice): the home fades out under the status bar over the safe area's top height (`TopFade`).
+- Not yet: share-row corners (2), group close as the reverse of open (3), fixed entries (4), carry (6), message box
+  positions (7), the list re-lay jump, "Staj maili" pop, strip-card pops, canned assistant.

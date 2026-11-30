@@ -20,7 +20,12 @@ struct WorkView: View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
         let back = S.workBack
         VStack(spacing: 0) {
+            // One backing for both forms (state → style): its corners and its colour (workBack → workOpenBack) morph
+            // on `stack` together with the frame, both ways; the parts move over it by matched geometry.
             Group { if open { openBack(a) } else { closedBack(a, back) } }
+                .background(alignment: .topLeading) {
+                    WorkBacking(area: a, progress: open ? 1 : 0)   // animates in the toggle's own stack transaction
+                }
                 .contentShape(Rectangle()).pressTap(onBack)
             RowView(row: work.share, platedWith: open ? S.shareAttached : nil)
                 .popSource(work.share.id)
@@ -53,7 +58,6 @@ struct WorkView: View {
             }
             .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
             .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
-            .background(backPlate(back, a))
     }
 
     static var labelRow: CGFloat { Tokens.Surfaces.workOpenLabels.size[1].pt + Tokens.Surfaces.workOpenLabels.gap }
@@ -101,16 +105,28 @@ struct WorkView: View {
         }
         .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(backPlate(back, a))
     }
 
-    /// The backing in either form: the corners morph on `stack` (MorphPlate), the frame moves by matched geometry.
-    private func backPlate(_ surface: Surface, _ a: RGBA) -> some View {
-        let S = Tokens.Surfaces.self
-        let closed = S.workBack.corners ?? Corners(0, 0, 0, 0), opened = S.workOpenBack.corners ?? closed
-        return MorphPlate(surface: surface, area: a, from: closed, to: opened, progress: open ? 1 : 0)
-            .animation(Anim.spring(Tokens.Motion.stack), value: open)
-            .matchedGeometryEffect(id: "back", in: morph)
+}
+
+/// The work's backing, closed (workBack) → open (workOpenBack) by `progress`: corners interpolated, the two surfaces'
+/// colours cross-faded on the same shape, so the plate is one element that changes in step with the morph.
+struct WorkBacking: View, @preconcurrency Animatable {
+    var area: RGBA
+    var progress: Double
+    var animatableData: Double { get { progress } set { progress = newValue } }
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, p = max(0, min(1, progress))
+        let a = S.workBack.corners ?? Corners(0, 0, 0, 0), b = S.workOpenBack.corners ?? a
+        let l = { (x: Double, y: Double) in x + (y - x) * p }
+        let c = Corners(l(a.topLeft, b.topLeft), l(a.topRight, b.topRight), l(a.bottomRight, b.bottomRight), l(a.bottomLeft, b.bottomLeft))
+        var closed = S.workBack, opened = S.workOpenBack
+        closed.corners = c; opened.corners = c
+        return ZStack {
+            Plate(surface: closed, area: area).opacity(1 - p)
+            Plate(surface: opened, area: area).opacity(p)
+        }
     }
 }
 

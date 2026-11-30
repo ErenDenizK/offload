@@ -61,11 +61,15 @@ struct PlacedGlow: View {
     static let duration = Tokens.Stage.Placed.glow
 
     var body: some View {
-        GeometryReader { geo in
+        // A true ellipse 120 × 70 at the mark (prototype radial-gradient(120px 70px at 26px 50%)): the gradient is
+        // drawn in a space squashed vertically, the box itself is not scaled.
+        Canvas { ctx, size in
             let c = Tokens.Derive.placedGlow(area).color
-            RadialGradient(colors: [c, c.opacity(0)], center: UnitPoint(x: 26 / max(1, geo.size.width), y: 0.5),
-                           startRadius: 0, endRadius: 120)
-                .scaleEffect(x: 1, y: 70.0 / 120.0, anchor: UnitPoint(x: 26 / max(1, geo.size.width), y: 0.5))
+            var g = ctx
+            g.translateBy(x: 26, y: size.height / 2)
+            g.scaleBy(x: 1, y: 70.0 / 120.0)
+            g.fill(Path(ellipseIn: CGRect(x: -120, y: -120, width: 240, height: 240)),
+                   with: .radialGradient(Gradient(colors: [c, c.opacity(0)]), center: .zero, startRadius: 0, endRadius: 120))
         }
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Surfaces.row.corners?.topLeft ?? 0))
         .opacity(on)

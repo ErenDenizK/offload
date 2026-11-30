@@ -77,6 +77,9 @@ struct HomeScreen: View {
             }
         }
         .mask(HomeFade())
+        // Native choice (the prototype's frame has no status bar): content fades out under the status bar instead of
+        // being cut at its edge; the fade is the safe area's top height.
+        .mask(alignment: .top) { TopFade() }
         .onChange(of: tour?.focus) {
             // The tour opens the stack a thing goes into, and leaves it open (prototype visit → setStack).
             guard let id = tour?.focus else { return }
@@ -195,3 +198,17 @@ final class HomeShared {
 
 /// A scroll offset kept outside observation (written every scroll frame without redrawing).
 final class ScrollBox { var y: CGFloat = 0 }
+
+/// The home's top fade: clear at the screen's top edge, opaque below the status bar (the safe area's top inset).
+struct TopFade: View {
+    var body: some View {
+        GeometryReader { geo in
+            let h = geo.safeAreaInsets.top
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: h)
+                Color.black
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
