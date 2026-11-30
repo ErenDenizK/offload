@@ -63,8 +63,11 @@ func environmentKey() -> String {
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
 
+/// The app's developer log stores a turn as {summary, bundle}; a bare bundle is read too.
+struct WrappedBundle: Decodable { let bundle: TurnBundle }
+
 if let path = value("--replay") {
-    guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), let bundle = try? JSONDecoder().decode(TurnBundle.self, from: data) else {
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), let bundle = (try? JSONDecoder().decode(TurnBundle.self, from: data)) ?? (try? JSONDecoder().decode(WrappedBundle.self, from: data))?.bundle else {
         print("cannot read a turn bundle from \(path)")
         exit(2)
     }
