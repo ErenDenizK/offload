@@ -754,6 +754,13 @@ enum Tokens {
         }
     }
 
+    /// The rows of a stack (group, day line) start one after another: row × `perRow` s, never later than `max` s; on close the order
+    /// is from the far end. A piece already moving turns at once (prototype_v13.html:2457).
+    enum StackStagger {
+        static let perRow: Double = 0.026
+        static let max: Double = 0.16
+    }
+
     /// A stack sign with fewer than three piles: how far the front pile moves when it is alone, and the second pile when there
     /// are two, against their places in a pile of three (prototype_v13.html:4516 against :4510; :4517 against :4511).
     enum Pile {
