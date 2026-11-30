@@ -1,9 +1,9 @@
-# Mac build session: where it stands (2026-11-30 23:10)
+# Mac build session: where it stands (2026-11-30 23:47)
 
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-79d64ac, installed 23:09 over the local network, NO_LAUNCH, stamp "79d64ac · 2026-11-30 23:09".
+a37125b, installed 23:46 over the local network, NO_LAUNCH, stamp "a37125b · 2026-11-30 23:46".
 Per item, with ledger ids and since which commit: ios/reports/motion_coverage.md, "Eren's open visual items" (the one source for his visual items).
 
 ## Pushed, not installed
@@ -17,14 +17,15 @@ Nothing (.claude/launch.json is a local server config for the light parity page,
 - The device perf run (120 Hz: pop, strip, tour, stage, live rig; and Worlds step 4's curved light: light + composite GPU ms at Q2 against 2.0 ms, hitches over a 10 s scroll, to design/reports/perf/): only on his yes.
 
 ## Queue, in order (what is left)
-1. D70 #4 Bot at rest: report what the rest rig does on the phone (breath, blink, gaze drift; the pop bot is still, TEMP `-popBotLive`); idle life at rest and in the pop; drop the still-pop-bot TEMP if the perf run says it is fine.
-2. Sound report to the lead, three lines: what of Tokens.Sound plays today, what does not, what a port takes.
-3. ios/reports/media_log.md + a dated recording per install outside the repo: not started.
-4. docs/VISUAL_ITEMS.md: sync its states from motion_coverage, or point it at that section (lead asked).
-5. Small opens found on the way: the stage past's rows still wear the before-landing ring (prototype: the plain mark dot); the light keeps one settle impulse at a time (prototype: a ring of eight); Worlds 5's real picker and Reduce Motion for a change of world wait for the settings look.
+Idle until Eren tests (lead, 2026-11-30 23:40). Waiting for his word on:
+1. The rest-rig proposal (ios/reports/rest_rig.md): no change until he rules on the sketch's "Varlık" section.
+2. His music keeps playing when a tick sounds (a37125b): his check on the phone.
+3. Worlds 5's real picker (with the settings look).
+Small opens: the light keeps one settle impulse at a time (prototype: a ring of eight); BottomZoneUITests failed often
+with a37125b's AppModel change under fast drags (cause not found; the test now drags slowly).
 
 ## Done today (since 2ceb85d), all on the phone
-Two-pile sign; deadline pop keeps its touches (PopDragUITests); squares in open stacks + -resetSample stack9; stage bot 1.5x with the text column; Worlds 1-5 (stone(0) parity, fullness slider, water + sand, curved light with GLSL parity p95 4.45 / 3.95, change of world on one spring); repeatable parity captures; the bot's line sideways out of the bot; the stage's wait phase (StageWaitUITests); the line leaves after 8 s (BotLineUITests); the light settles on events; marks on their centroid; the stage past's times, days and rows.
+Sound (ambient mixing, listen before the mic, held); Reduce Motion for a change of world; rest-rig and sound reports; media_log + record_flows.sh; VISUAL_ITEMS points at motion_coverage. Two-pile sign; deadline pop keeps its touches (PopDragUITests); squares in open stacks + -resetSample stack9; stage bot 1.5x with the text column; Worlds 1-5 (stone(0) parity, fullness slider, water + sand, curved light with GLSL parity p95 4.45 / 3.95, change of world on one spring); repeatable parity captures; the bot's line sideways out of the bot; the stage's wait phase (StageWaitUITests); the line leaves after 8 s (BotLineUITests); the light settles on events; marks on their centroid; the stage past's times, days and rows.
 
 ## Debug tools added today
 -gallery parts.signs | light.only; -world / -worldFullness (app and Gallery); -worldFlip; -waitPhase; -resetSample stack9; -botStill in capture_sim.sh; ios/scripts/light_parity.py (open its page through a local server); ios/scripts/world_parity.sh.
