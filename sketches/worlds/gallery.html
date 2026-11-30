@@ -1032,7 +1032,7 @@ void main() {
     float f2 = vnoise(p / (vec2(190., 130.) * uSc) + vec2(-uT * .034, 3.1 + uT * .022));
     float bk = f1 * .62 + f2 * .48; bk = mix(bk, smoothstep(.42, .78, bk), uDap);
     L = vec2(1.1 * (bk - .42), .5 * (f2 - .5)) * uSw * mix(.35, 1., exp(-ty / .45));
-  } else {
+  } else if (uMode < 2.5) {
     // caustic net: a warped domain (no grid, no axis), two rotated layers of drifting cells; where the
     // two meet the filament brightens, so lines merge and split; the width breathes slowly
     float t = uT * .3;
@@ -1050,6 +1050,20 @@ void main() {
     // broad, slow patches: the net is bright in some places and nearly gone in others, as on a real floor
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (n2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else {
+    // curved net (round 3): the filaments are level lines of smooth noise, so they meander and close into
+    // round, uneven cells with no straight piece; two rotated fields cross, and where they meet it brightens
+    float t = uT * .3;
+    vec2 q = mat2(.83, -.56, .56, .83) * p / (100. * uSc);
+    q += .55 * vec2(vnoise(q * .5 + vec2(t * .2, 1.7)), vnoise(q * .5 + vec2(4.3, -t * .18))) - .275;
+    float a = vnoise(q + vec2(t * .25, -t * .1)) * .66 + vnoise(q * 2.03 + vec2(-t * .2, t * .3) + 5.) * .34;
+    float b = vnoise(mat2(.6, -.8, .8, .6) * q * 1.3 + vec2(t * .15, 2.)) * .66 + vnoise(q * 2.6 - t * .25 + 9.) * .34;
+    float w = mix(.014, .03, vnoise(q * .6 + t * .1));
+    float r1 = exp(-abs(a - .5) / w), r2 = exp(-abs(b - .5) / (w * 1.2));
+    float net = r1 * .75 + r2 * .5 + r1 * r2 * .8 + .14 * exp(-abs(a - .5) / (w * 5.));
+    float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);
+    float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
+    L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (r2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
   }
   // thinking: the waves settle and the light gathers into one broad pool (a Gaussian: no edge to trace)
   vec2 dd = (p - vec2(205., 175.)) / vec2(200., 150.);
@@ -1125,10 +1139,11 @@ function makeTile() {
 
 /* ---------- the gallery: one tile per world, one shared WebGL context paints every tile ---------- */
 const TILE_H = 1150, FULL_H = 844, FW = 390;
-const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı'};
+const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ'};
 const FLOOR = {1: 'düz kil', 2: 'kum', 5: 'kadife'};
-const SECTIONS = {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
+const SECTIONS = window.SECTIONS || {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
   'sıcak': ['Sıcak yön', 'dört ayrı fikir'], 'diğer': ['Diğerleri', 'inandıklarım ve şüphelerim']};
+if (window.PAGE_TITLE) { document.querySelector('.bar-t').textContent = window.PAGE_TITLE; document.title = window.PAGE_TITLE; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* worlds: full token set, bot shades, the uniforms, the contrast check */

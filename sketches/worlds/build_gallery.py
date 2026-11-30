@@ -9,13 +9,17 @@ Inputs (read only):
 
 The shader is copied, then patched here with small uniform-driven additions (asserted string edits, so a
 change in kil.js fails loudly instead of silently). With the new uniforms at their defaults the light is the
-skeleton's own. Run: python3 sketches/worlds/build_gallery.py
+skeleton's own. Run: python3 sketches/worlds/build_gallery.py            -> gallery.html (round 2, sources gallery_src/)
+     python3 sketches/worlds/build_gallery.py round3     -> round3.html (worlds.js and notes.html from round3_src/,
+                                                            page, CSS and colour code shared from gallery_src/)
 """
-import os, re
+import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 SRC = os.path.join(HERE, 'gallery_src')
+ROUND = sys.argv[1] if len(sys.argv) > 1 else ''
+OWN = os.path.join(HERE, ROUND + '_src') if ROUND else SRC   # the round's own worlds and notes
 rd = lambda p: open(p, encoding='utf-8').read()
 
 r1 = rd(os.path.join(HERE, 'index.html'))
@@ -96,7 +100,7 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
     float f2 = vnoise(p / (vec2(190., 130.) * uSc) + vec2(-uT * .034, 3.1 + uT * .022));
     float bk = f1 * .62 + f2 * .48; bk = mix(bk, smoothstep(.42, .78, bk), uDap);
     L = vec2(1.1 * (bk - .42), .5 * (f2 - .5)) * uSw * mix(.35, 1., exp(-ty / .45));
-  } else {
+  } else if (uMode < 2.5) {
     // caustic net: a warped domain (no grid, no axis), two rotated layers of drifting cells; where the
     // two meet the filament brightens, so lines merge and split; the width breathes slowly
     float t = uT * .3;
@@ -114,6 +118,20 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
     // broad, slow patches: the net is bright in some places and nearly gone in others, as on a real floor
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (n2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else {
+    // curved net (round 3): the filaments are level lines of smooth noise, so they meander and close into
+    // round, uneven cells with no straight piece; two rotated fields cross, and where they meet it brightens
+    float t = uT * .3;
+    vec2 q = mat2(.83, -.56, .56, .83) * p / (100. * uSc);
+    q += .55 * vec2(vnoise(q * .5 + vec2(t * .2, 1.7)), vnoise(q * .5 + vec2(4.3, -t * .18))) - .275;
+    float a = vnoise(q + vec2(t * .25, -t * .1)) * .66 + vnoise(q * 2.03 + vec2(-t * .2, t * .3) + 5.) * .34;
+    float b = vnoise(mat2(.6, -.8, .8, .6) * q * 1.3 + vec2(t * .15, 2.)) * .66 + vnoise(q * 2.6 - t * .25 + 9.) * .34;
+    float w = mix(.014, .03, vnoise(q * .6 + t * .1));
+    float r1 = exp(-abs(a - .5) / w), r2 = exp(-abs(b - .5) / (w * 1.2));
+    float net = r1 * .75 + r2 * .5 + r1 * r2 * .8 + .14 * exp(-abs(a - .5) / (w * 5.));
+    float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);
+    float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
+    L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (r2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
   }
 ''')
 # COMPOSITE: + uBelow (a low glow from below), cSpkA/cSpkB (sand speck colours; defaults are the skeleton's)
@@ -136,14 +154,14 @@ out = (page
        .replace('/*CORE_CSS*/', core_css)
        .replace('/*THEME_CSS*/', theme_css)
        .replace('/*PAGE_CSS*/', rd(os.path.join(SRC, 'page.css')))
-       .replace('<!--NOTES-->', rd(os.path.join(SRC, 'notes.html')))
+       .replace('<!--NOTES-->', rd(os.path.join(OWN, 'notes.html')))
        .replace('<!--HOME-->', home)
        .replace('/*COLOR_JS*/', rd(os.path.join(SRC, 'color.js')))
-       .replace('/*WORLDS_JS*/', rd(os.path.join(SRC, 'worlds.js')))
+       .replace('/*WORLDS_JS*/', rd(os.path.join(OWN, 'worlds.js')))
        .replace('/*SHADER_JS*/', shader_js)
        .replace('/*PAGE_JS*/', rd(os.path.join(SRC, 'page.js'))))
 assert not re.search(r'/\*[A-Z_]+_(CSS|JS)\*/|<!--(NOTES|HOME)-->', out)
 assert not re.search(r'(src|href)="https?:', out), 'no external requests'
-dst = os.path.join(HERE, 'gallery.html')
+dst = os.path.join(HERE, (ROUND or 'gallery') + '.html')
 open(dst, 'w', encoding='utf-8').write(out)
 print('wrote', dst, len(out.encode('utf-8')), 'bytes')

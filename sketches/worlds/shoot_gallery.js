@@ -1,6 +1,8 @@
 // Screenshots of gallery.html into shots2/ (Playwright). Run: node sketches/worlds/shoot_gallery.js [only-full|only-grid]
+// Round 3: ROUND=round3 node sketches/worlds/shoot_gallery.js  -> round3.html into shots3/
 const {chromium} = require('playwright'), path = require('path'), fs = require('fs');
-const URL = 'file://' + path.join(__dirname, 'gallery.html'), OUT = path.join(__dirname, 'shots2');
+const R3 = process.env.ROUND === 'round3';
+const URL = 'file://' + path.join(__dirname, R3 ? 'round3.html' : 'gallery.html'), OUT = path.join(__dirname, R3 ? 'shots3' : 'shots2');
 (async () => {
   fs.mkdirSync(OUT, {recursive: true});
   const mode = process.argv[2] || '';

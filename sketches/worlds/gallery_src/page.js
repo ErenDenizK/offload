@@ -1,9 +1,10 @@
 /* ---------- the gallery: one tile per world, one shared WebGL context paints every tile ---------- */
 const TILE_H = 1150, FULL_H = 844, FW = 390;
-const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı'};
+const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ'};
 const FLOOR = {1: 'düz kil', 2: 'kum', 5: 'kadife'};
-const SECTIONS = {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
+const SECTIONS = window.SECTIONS || {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
   'sıcak': ['Sıcak yön', 'dört ayrı fikir'], 'diğer': ['Diğerleri', 'inandıklarım ve şüphelerim']};
+if (window.PAGE_TITLE) { document.querySelector('.bar-t').textContent = window.PAGE_TITLE; document.title = window.PAGE_TITLE; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* worlds: full token set, bot shades, the uniforms, the contrast check */
