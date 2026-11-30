@@ -1657,3 +1657,12 @@ Lead's reading: "Değerler menüsü" = the settings menu (mis-heard "ayarlar").
 | 7 | A thought: the old bot's eyes reaching beyond the circle's edge were characteristic; we never followed that; unsure if it makes sense | icon round 3: one test, not adopted |
 | 8 | Coffee: the pour comes out of nothing; something better | bot round 6 |
 | 9 | Props appear and vanish as if bending on the z-axis (lying down to appear or leave): bad, cheap, "definitely no". He wants natural arrivals and exits | bot round 6; §58 rule covers entrances and exits |
+
+## T82 (2026-11-30): hand the design work to the build
+
+Verbatim: "Bunun dışında uygulama hata çözmeye çalışıyor zaten ana sohbette ama şeyleri de bir görmek isterim. Yani bu işte prototiplediğimiz iskelette hazırladığımız işte arka planlar, renkler. Hani böyle bir konuştuğumuz ana build'a girmeyen her türlü çalışma artık hazırlanıp ana build'a da girmek üzere teslim edilsin, gönderilsin yani."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The local session is fixing bugs; he also wants to see the designed things (backgrounds, colours) in the app | docs/handoff/README.md |
+| 2 | Every piece of work that has not entered the main build should be prepared and handed over for the main build | handoff table with a state per study; worlds (stone, water) first |
