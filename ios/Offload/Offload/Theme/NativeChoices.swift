@@ -24,6 +24,10 @@ enum NativeChoices {
     /// D51 #11, D53 #7: the bot's line (with "Geri al") leaves by itself after this long in view (s); its clock waits
     /// while a finger is on the line or a tour runs.
     static let lineLife = 8.0
+    /// D51 #12 (the Thursday moon looked off-centre): how far each mark moves from its drawn place toward having its
+    /// area centroid at the centre (1 = all the way). Shifts at 1, in pt at the 25 pt mark: Resmi (moon) 3.5 right
+    /// 2.9 up, İş (drop) 2.2 up, Kendim 1.4 up, Okul 0.8 up, Ev 0.4 up, Sosyal 0.3 up.
+    static let markCentroidPull = 1.0
 
     /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
     enum Light {

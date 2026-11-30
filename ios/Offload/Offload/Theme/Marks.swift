@@ -26,6 +26,21 @@ struct MarkView: View {
 }
 
 enum MarkDrawing {
+    /// Each shape's shift (viewBox units) that puts its area centroid on the centre (12, 12), times the pull.
+    /// Measured once from the path: a 0.1-unit grid of fill tests (winding rule).
+    static let centring: [Tokens.AreaKey: CGSize] = {
+        var out: [Tokens.AreaKey: CGSize] = [:]
+        let v = Tokens.Marks.viewBox, half = v / 2, k = NativeChoices.markCentroidPull
+        for (a, d) in Tokens.Marks.shape {
+            let p = SVGPath.path(d).cgPath
+            var sx = 0.0, sy = 0.0, n = 0.0
+            var y = 0.05
+            while y < v { var x = 0.05; while x < v { if p.contains(CGPoint(x: x, y: y)) { sx += x; sy += y; n += 1 }; x += 0.1 }; y += 0.1 }
+            out[a] = n > 0 ? CGSize(width: (half - sx / n) * k, height: (half - sy / n) * k) : .zero
+        }
+        return out
+    }()
+
     static func filters(_ state: MarkLook) -> [FilterOp] {
         switch Tokens.Marks.shadowClass[state.rawValue] ?? "" {
         case "kil-mk-r": return Tokens.Surfaces.markRaised.filters
@@ -36,13 +51,18 @@ enum MarkDrawing {
 
     /// Draws the state's elements back to front, in viewBox units, in the world `w` (the area's colour is its mark).
     static func draw(area: Tokens.AreaKey, state: MarkLook, world w: World, in ctx: inout GraphicsContext) {
+        // Optical centring (D51 #12, the Thursday moon): the shape's area centroid sits at the viewBox centre
+        // (NativeChoices.markCentroidPull of the way), and what is drawn on the shape moves with it (done's check,
+        // dropped's stroke); what sits beside it (share's badge, undated's dash) keeps its place. A shape with its
+        // own transform (share's smaller shape) moves in its own units, before the transform.
+        let c = centring[area] ?? .zero, onShape = state == .done || state == .dropped
         let mark = w.marks[area]
         let shape = SVGPath.path(Tokens.Marks.shape[area] ?? "")
         for e in Tokens.Marks.states[state.rawValue] ?? [] {
             var path: Path
             switch e.geometry {
-            case .shape: path = shape
-            case .path(let d): path = SVGPath.path(d)
+            case .shape: path = shape.offsetBy(dx: c.width, dy: c.height)
+            case .path(let d): path = SVGPath.path(d).offsetBy(dx: onShape ? c.width : 0, dy: onShape ? c.height : 0)
             case .rect(let x, let y, let w, let h, let r):
                 path = Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r, style: .circular)
             case .circle(let cx, let cy, let r):
