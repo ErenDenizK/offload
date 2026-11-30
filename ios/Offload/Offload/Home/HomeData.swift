@@ -150,7 +150,7 @@ struct HomeData: Sendable {
     static func dueWord(_ d: Deadline, now: Now) -> String {
         switch Views.deadlineFact(d, now: now) {
         case .daysLeft(0): return d.time.map { Words.time($0, on: d.day) } ?? String(localized: "day.today")
-        case .daysLeft(let n): return String(localized: "due.days \(Words.number(Double(n)))")
+        case .daysLeft(let n): return String(localized: "due.days \(n)")
         case .passed: return String(localized: "due.passed")
         }
     }

@@ -5,6 +5,19 @@ import UIKit
 /// (Tokens.Motion.reducedMotionFade); otherwise it is the token spring itself.
 enum Anim {
     static func spring(_ s: Spring) -> Animation {
-        UIAccessibility.isReduceMotionEnabled ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Tokens.Motion.animation(s)
+        if UIAccessibility.isReduceMotionEnabled { return .easeInOut(duration: Tokens.Motion.reducedMotionFade) }
+        #if DEBUG
+        if slow != 1 { return .spring(Spring(mass: 1, stiffness: s.stiffness / (slow * slow), damping: s.damping / slow)) }
+        #endif
+        return Tokens.Motion.animation(s)
     }
+
+    #if DEBUG
+    /// Debug only: `-slowMotion k` stretches every app spring k times in time (same shape), to inspect morphs.
+    static let slow: Double = {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-slowMotion"), i + 1 < a.count, let k = Double(a[i + 1]), k > 0 else { return 1 }
+        return k
+    }()
+    #endif
 }
