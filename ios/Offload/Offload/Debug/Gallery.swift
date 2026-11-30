@@ -30,6 +30,7 @@ enum Gallery {
     @MainActor static let states: [(id: String, view: () -> AnyView)] = [
         ("parts.marks", { AnyView(PartsMarks()) }),
         ("parts.leaves", { AnyView(PartsLeaves()) }),
+        ("parts.signs", { AnyView(PartsSigns()) }),
     ] + HomeGallery.states
 
     @MainActor static func view(for id: String) -> AnyView? { states.first { $0.id == id }?.view() }
@@ -269,3 +270,18 @@ struct PartsLeaves: View {
     }
 }
 #endif
+
+/// Closed stacks with one, two and three piles in their signs (T80 #3: Eren's two-pile sign against the others).
+struct PartsSigns: View {
+    var body: some View {
+        VStack(spacing: 18) {
+            GroupView(group: GroupModel(id: "s1", name: "Tek", areas: [.ev], count: 1))
+            GroupView(group: GroupModel(id: "s2", name: "İki", areas: [.okul, .sosyal], count: 2))
+            GroupView(group: GroupModel(id: "s3", name: "Üç", areas: [.`is`, .kendim, .resmi], count: 3))
+            GroupView(group: GroupModel(id: "s4", name: "İki, aynı alan", areas: [.ev, .ev], count: 2))
+        }
+        .padding(.horizontal, Tokens.Space.gutter)
+        .padding(.top, 80)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}

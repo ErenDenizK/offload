@@ -11,6 +11,11 @@ enum NativeChoices {
     static let popMenuAfterSay = 0.14
     /// D59 #19: how far a stack's pieces' mask reaches past their frame sideways and below (only its top edge cuts).
     static let groupMaskSlack: CGFloat = 60
+    /// Eren's two-pile sign (LEDGER T80 #3, D70#5): with exactly two things the front mark stays large and the second sits
+    /// diagonally up-right behind it, both whole; the pair's box (31 × 33 in the 48 × 34 sign) is centred both ways.
+    /// Top-left corners of the front (groupPile0, 21 pt) and the back (groupPile1, 18 pt) marks in the sign.
+    static let pairFront = CGPoint(x: 9, y: 13)
+    static let pairBack = CGPoint(x: 22, y: 1)
 
     /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
     enum Light {
