@@ -73,11 +73,11 @@ struct HomeWithPop: View {
                         Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(Anim.spring(Tokens.Motion.popClose)) { overview = false; past = false } }
+                    .onTapGesture(perform: closeSheet)
                     .transition(.opacity)
                     Group {
-                        if past { PastView(state: state, today: data.now.day) }
-                        else { OverviewView(items: data.deadlines, today: data.now.day) }
+                        if past { PastView(state: state, today: data.now.day, onClose: closeSheet) }
+                        else { OverviewView(items: data.deadlines, today: data.now.day, onClose: closeSheet) }
                     }
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Motion.StackPieces.spreadScale, anchor: .top)))
                 }
@@ -92,6 +92,8 @@ struct HomeWithPop: View {
         }
         .onAppear { if showOverview { overview = true }; if showPast { past = true } }
     }
+
+    private func closeSheet() { withAnimation(Anim.spring(Tokens.Motion.popClose)) { overview = false; past = false } }
 
     /// Gallery only: opens a sub-menu path on the kit's menu.
     var menuOverride: ((PopContent) -> PopContent)? = nil
