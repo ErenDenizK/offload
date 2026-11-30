@@ -64,15 +64,9 @@ public enum Simulator {
         let out = Reducer.reduce(before, ops, now: now, dates: dates, settings: settings)
         let after = out.state
         let named = Set(out.applied.compactMap(\.action.target))
-        let old = Dictionary(uniqueKeysWithValues: before.things.map { ($0.id, $0) })
-        var rows: [EffectRow] = []
-        var unnamed: [ThingID] = []
-        for t in after.things {
-            guard let o = old[t.id] else { rows.append(EffectRow(id: t.id, title: t.title, change: .added)); continue }
-            guard o != t else { continue }
-            if !named.contains(t.id) { unnamed.append(t.id) }
-            rows.append(EffectRow(id: t.id, title: t.title, change: change(o, t, today: now.day)))
-        }
+        let rows = rows(from: before, to: after, today: now.day)
+        let old = Set(before.things.map(\.id))
+        let unnamed = rows.map(\.id).filter { old.contains($0) && !named.contains($0) }
         let days = (0..<14).map { now.day.adding(days: $0) }.compactMap { d -> DayLoad? in
             let b = load(before, d, now, settings), a = load(after, d, now, settings)
             return abs(a - b) > 1e-9 ? DayLoad(day: d, before: b, after: a) : nil
@@ -83,6 +77,15 @@ public enum Simulator {
         let effect = Effect(rows: rows, days: days, unnamed: unnamed, newlyUnplaced: max(0, unplaced(after) - unplaced(before)),
                             newOverlap: overlaps(after, now: now, settings: settings) > overlaps(before, now: now, settings: settings))
         return Draft(id: id, ops: ops, stateHash: hash(state), effect: effect, rejected: out.rejected, questions: out.questions)
+    }
+
+    /// One row per thing that differs between two states: added, or how it changed.
+    public static func rows(from before: OffloadState, to after: OffloadState, today: Day) -> [EffectRow] {
+        let old = Dictionary(uniqueKeysWithValues: before.things.map { ($0.id, $0) })
+        return after.things.compactMap { t in
+            guard let o = old[t.id] else { return EffectRow(id: t.id, title: t.title, change: .added) }
+            return o == t ? nil : EffectRow(id: t.id, title: t.title, change: change(o, t, today: today))
+        }
     }
 
     /// Applies a draft as one utterance (idempotent by its id).

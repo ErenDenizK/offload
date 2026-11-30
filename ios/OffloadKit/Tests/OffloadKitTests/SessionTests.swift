@@ -3,213 +3,295 @@ import Testing
 import OffloadCore
 @testable import OffloadKit
 
-private let t0 = date("2026-11-28", "12:40")
-private func later(_ s: TimeInterval) -> Date { t0.addingTimeInterval(s) }
+// The Session with a scripted agent behind it: phases, the one undoable step per turn, the queue.
 
-private let addLaundry = #"{"ops":[{"op":"add","title":"Çamaşırları as","area":"home","day":"2026-11-28"},{"op":"say","text":"Çamaşırları ekledim."}]}"#
+private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as","area":"home","day":"2026-11-28","span":"çamaşırları asmam lazım"}"#),
+                                       use("say", #"{"text":"Çamaşırlar bugüne yazıldı."}"#)]
 
-private func call(_ effects: [Session.Effect]) -> Session.Call? {
-    for e in effects { if case .interpret(let c) = e { return c } }
-    return nil
-}
-
-/// Starts listening, streams two partials, finishes, and returns the call it asked for.
-private func speak(_ s: inout Session, _ words: String, at: Date = t0) -> Session.Call? {
-    #expect(s.handle(.startListening(voice: true), at: at) == [.startSpeech])
-    _ = s.handle(.words(String(words.prefix(5))), at: at)
-    #expect(s.phase == .listening(words: String(words.prefix(5))))
-    _ = s.handle(.words(words), at: at)
-    return call(s.handle(.finish(words), at: at))
-}
-
-@Test func happyPathIdleListeningThinkingPlacingIdle() throws {
+@Test func happyPathIdleListeningThinkingPlacingIdle() async throws {
     var s = Session()
-    #expect(s.phase == .idle)
-    let c = try #require(speak(&s, "çamaşırları asmam lazım"))
+    let t0 = date("2026-11-28", "12:40")
+    #expect(s.handle(.startListening(voice: true), at: t0) == [.startSpeech])
+    _ = s.handle(.words("çamaş"), at: t0)
+    #expect(s.phase == .listening(words: "çamaş"))
+    let effects = s.handle(.finish("çamaşırları asmam lazım"), at: t0)
+    #expect(effects.first == .stopSpeech && effects.contains(.persist))
     #expect(s.phase == .thinking(words: "çamaşırları asmam lazım"))
     #expect(s.queue.waiting.map(\.text) == ["çamaşırları asmam lazım"], "held before the call")
-    #expect(c.now == saturday && c.transcript == "çamaşırları asmam lazım")
+    guard case .assist(let call)? = effects.last else { Issue.record("no turn started"); return }
+    #expect(call.now == saturday && call.words == "çamaşırları asmam lazım" && call.utterance == "held-1" && call.undo.isEmpty)
 
-    let effects = s.handle(.interpreted(token: c.token, Interpreter.parse(message(addLaundry))), at: later(2))
-    #expect(effects.contains(.persist))
-    #expect(effects.contains(.settle(token: c.token, after: Session.placingSeconds)))
-    #expect(s.phase == .placing(.init(token: c.token, added: ["n1"], changed: [])))
-    #expect(s.line == .said("Çamaşırları ekledim."))
-    #expect(s.state.things.map(\.title) == ["Çamaşırları as"])
-    #expect(s.state.things[0].source == "çamaşırları asmam lazım")
-    #expect(s.queue.isEmpty)
-    #expect(s.canUndo)
+    let result = await Agent(transport: FakeTransport([addLaundry])).turn(call, key: "k")
+    let after = s.handle(.assisted(token: call.token, result), at: t0.addingTimeInterval(2))
+    #expect(after.contains(.persist) && after.contains(.settle(token: call.token, after: Session.placingSeconds)))
+    #expect(s.phase == .placing(.init(token: call.token, added: ["n1"], changed: [], caught: ["çamaşırları asmam lazım"])))
+    #expect(s.line == .said("Çamaşırlar bugüne yazıldı."))
+    #expect(s.state.things.map(\.title) == ["Çamaşırları as"] && s.state.things[0].source == "çamaşırları asmam lazım")
+    #expect(s.state.appliedUtterances == ["held-1"] && s.queue.isEmpty && s.canUndo)
     #expect(s.usage.calls == 1 && s.usage.totalCostUSD > 0)
+    #expect(s.lastChanges == Session.Changes(utterance: "held-1", rows: [EffectRow(id: "n1", title: "Çamaşırları as", change: .added)]))
+    #expect(s.state == result.conversation.workingState, "the Session holds exactly what the tools worked on")
 
-    _ = s.handle(.settled(token: c.token + 99), at: later(3))
+    _ = s.handle(.settled(token: call.token + 99), at: t0)
     #expect(s.phase != .idle, "a stale settle is ignored")
-    _ = s.handle(.settled(token: c.token), at: later(5))
+    _ = s.handle(.settled(token: call.token), at: t0)
     #expect(s.phase == .idle)
+    // A result that comes twice (or late) is ignored.
+    #expect(s.handle(.assisted(token: call.token, result), at: t0).isEmpty && s.state.things.count == 1)
 }
 
-@Test func undoRestoresTheStateBeforeTheLastPlacing() throws {
-    var s = Session()
-    let c = try #require(speak(&s, "çamaşır"))
-    _ = s.handle(.interpreted(token: c.token, Interpreter.parse(message(addLaundry))), at: t0)
-    #expect(s.handle(.undo, at: t0) == [.persist])
-    #expect(s.state.things.isEmpty)
-    #expect(s.state.nextNumber == 1)
-    #expect(s.line == .undone)
-    #expect(s.phase == .idle)
-    #expect(!s.canUndo)
-    #expect(s.handle(.undo, at: t0).isEmpty)
+@Test func geriAlUndoesEverythingTheTurnDidAsOneStep() async throws {
+    var rig = Rig(try fakeDay(), script: [[
+        use("move", #"{"id":"n2","day":"2026-11-29","when_said":"yarına"}"#),
+        use("add", #"{"title":"Bilgisayarı temizle","area":"home","day":"2026-11-28"}"#),
+        use("add", #"{"title":"Selin'le kahve","area":"social","day":"2026-11-28","part":"evening"}"#),
+        use("close", #"{"id":"n3"}"#),
+        use("say", #"{"text":"Duş yarına geçti; temizlik ve akşam kahvesi bugünde, çamaşır kapandı."}"#),
+    ]])
+    let before = rig.session.state
+    await rig.say("duşu yarına al, bugüne bilgisayar temizliği ekle, akşam Selin'le kahveye çıkacağım, çamaşırı da astım", settle: false)
+    guard case .placing(let p) = rig.session.phase else { Issue.record("not placing"); return }
+    #expect(p.added == ["n7", "n8"] && p.changed == ["n2", "n3"])
+    #expect(rig.session.lastChanges?.rows.count == 4 && rig.session.lastChanges?.changedNothing == false)
+    #expect(rig.session.lastChanges?.rows.first { $0.id == "n2" }?.change == .when(from: .day(day("2026-11-28"), part: nil), to: .day(day("2026-11-29"), part: nil)))
+    #expect(rig.session.state.things.count == 8 && rig.session.state["n3"]?.state == .done)
+
+    #expect(rig.session.handle(.undo, at: rig.clock) == [.persist])
+    #expect(rig.session.state == before, "one undo takes back all four actions, and the turn's id")
+    #expect(rig.session.line == .undone && rig.session.phase == .idle && !rig.session.canUndo && rig.session.lastChanges == nil)
+    #expect(rig.session.handle(.undo, at: rig.clock).isEmpty)
+    // The agent hears about the tap with his next words.
+    rig.transport.add([[text("Tamam, hepsi eski yerinde.")]])
+    await rig.say("vazgeçtim")
+    #expect(rig.transport.sent(1).contains("he tapped undo"))
+    #expect(rig.session.lastChanges?.changedNothing == true, "a turn that changed nothing says so")
 }
 
-@Test func offlineHoldsTheWordsAndPlacesThemLater() throws {
-    var s = Session()
-    let c = try #require(speak(&s, "yarın bankaya gideceğim"))
-    _ = s.handle(.interpreted(token: c.token, InterpretResult(.failure(.offline))), at: later(1))
-    #expect(s.phase == .held(words: "yarın bankaya gideceğim", reason: .offline))
-    #expect(s.line == .failure(.offline))
-    #expect(s.queue.waiting.count == 1 && s.queue.waiting[0].attempts == 1)
-    #expect(s.inFlight == nil)
-
-    _ = s.handle(.dismiss, at: later(2))
-    #expect(s.phase == .idle)
-
-    // The next day the network is back: the call uses the time it was said, so "yarın" stays Sunday.
-    let next = date("2026-11-29", "08:00")
-    let retry = try #require(call(s.handle(.retryHeld, at: next)))
-    #expect(retry.now == saturday)
-    #expect(retry.transcript == "yarın bankaya gideceğim")
-    let ok = #"{"ops":[{"op":"add","title":"Bankaya git","area":"official","day":"2026-11-29"},{"op":"say","text":"Bankayı yarına yazdım."}]}"#
-    _ = s.handle(.interpreted(token: retry.token, Interpreter.parse(message(ok))), at: next)
-    #expect(s.queue.isEmpty)
-    #expect(s.state.things.first?.schedule == .day(day("2026-11-29"), part: nil))
-    #expect(s.phase == .idle, "a background placing does not take over the screen")
-    #expect(s.line == .said("Bankayı yarına yazdım."))
+@Test func aSpokenUndoGoesThroughTheAgentAndUndoesTheLastTurn() async throws {
+    var rig = Rig(try fakeDay(), script: [
+        [use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+        [use("undo"), use("not_today", #"{"id":"n2"}"#), use("say", #"{"text":"Geri aldım; duş yarına geçti."}"#)],
+    ])
+    await rig.say("duşu sil")
+    #expect(rig.session.state["n2"]?.state == .dropped)
+    await rig.say("yok öyle değil, geri al, yarına kalsın")
+    #expect(rig.session.state["n2"]?.state == .open && rig.session.state["n2"]?.pickedFor == day("2026-11-29"))
+    #expect(rig.session.lastChanges?.undid == true && rig.session.line == .said("Geri aldım; duş yarına geçti."))
+    #expect(rig.session.state.appliedUtterances == ["held-2"], "the undone turn's id went with it")
+    // Geri al now takes back the second turn only.
+    _ = rig.session.handle(.undo, at: rig.clock)
+    #expect(rig.session.state["n2"]?.pickedFor == day("2026-11-28") && rig.session.state["n2"]?.state == .open)
 }
 
-@Test(arguments: [InterpretFailure.noKey, .keyRejected, .timeout, .spendLimit, .overloaded, .rateLimited(retryAfter: 3), .server(status: 500)])
-func holdFailuresKeepTheWords(_ f: InterpretFailure) throws {
-    var s = Session()
-    let c = try #require(speak(&s, "annemi ara"))
-    _ = s.handle(.interpreted(token: c.token, InterpretResult(.failure(f))), at: t0)
-    #expect(s.phase == .held(words: "annemi ara", reason: f))
-    #expect(s.queue.waiting.map(\.text) == ["annemi ara"])
+@Test func aTurnIsNeverAppliedTwice() async throws {
+    // The app closed after applying held-1 but before the queue was saved: the words are still held.
+    var first = Rig(script: [addLaundry])
+    _ = first.session.handle(.startListening(voice: false), at: first.clock)
+    let held = first.session.handle(.finish("çamaşır"), at: first.clock)
+    let queueWithWords = first.session.queue
+    guard case .assist(let call)? = held.last else { Issue.record(); return }
+    let result = await first.agent.turn(call, key: "k")
+    _ = first.session.handle(.assisted(token: call.token, result), at: first.clock)
+    var restarted = Rig(script: [addLaundry])
+    restarted.session = Session(Snapshot(state: first.session.state, queue: queueWithWords))
+    let effects = await restarted.send(.appeared)
+    #expect(restarted.session.state.things.count == 1 && restarted.session.queue.isEmpty)
+    #expect(!effects.contains { if case .assist = $0 { return true } else { return false } }, "no second turn for words already applied")
+    #expect(restarted.transport.seen.isEmpty)
+    // And the reducer itself refuses a second application under the same id.
+    #expect(Reducer.reduce(first.session.state, result.applied, now: saturday, utterance: "held-1").replayed)
 }
 
-@Test(arguments: [InterpretFailure.refusal, .truncated, .malformed("x"), .badRequest(status: 400, type: nil)])
-func stageFailuresKeepTheWordsOnTheStage(_ f: InterpretFailure) throws {
-    var s = Session()
-    let c = try #require(speak(&s, "şey"))
-    _ = s.handle(.interpreted(token: c.token, InterpretResult(.failure(f), usage: Usage(input: 10, output: 5))), at: t0)
-    #expect(s.phase == .notPlaced(words: "şey", reason: f))
-    #expect(s.line == .failure(f))
-    #expect(s.queue.isEmpty && s.queue.setAside.map(\.text) == ["şey"], "set aside, never silently lost")
-    #expect(s.usage.calls == 1, "a refused or cut-off answer is still billed and logged")
-    // He can edit the words and send them again from the stage.
-    let again = try #require(call(s.handle(.finish("şey, annemi ara"), at: later(5))))
-    #expect(again.transcript == "şey, annemi ara")
+@Test func offlineWordsAreHeldAndPlacedInOrderWhenTheNetworkIsBack() async throws {
+    var rig = Rig()
+    rig.transport.add([.failure(.offline)])
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .offline) && rig.session.line == .failure(.offline))
+    #expect(rig.session.state.things.isEmpty && rig.session.conversation?.messages.isEmpty != false, "a failed turn leaves no trace in the conversation")
+    rig.transport.add([.failure(.offline)])
+    await rig.say("yarın ekmek al")
+    #expect(rig.session.queue.waiting.map(\.text) == ["süt al", "yarın ekmek al"])
+    // Saved and loaded while offline: nothing he said is lost.
+    let back = try JSONDecoder.offload.decode(Snapshot.self, from: try JSONEncoder.offload.encode(rig.session.snapshot))
+    rig.session = Session(back)
+    rig.clock = date("2026-11-29", "09:00")
+    rig.transport.add([[use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)],
+                       [use("add", #"{"title":"Ekmek al","day":"2026-11-29","when_said":"yarın"}"#), use("say", #"{"text":"Ekmek yarına yazıldı."}"#)]])
+    await rig.send(.retryHeld)
+    #expect(rig.titles() == ["Süt al", "Ekmek al"] && rig.session.queue.isEmpty)
+    #expect(rig.thing("Ekmek al")?.pickedFor == day("2026-11-29"), "tomorrow is counted from when he said it")
+    #expect(rig.transport.sent(3).contains("now: Cumartesi 28 Kasım 2026"))
+    #expect(rig.session.phase == .idle && rig.session.line == .said("Ekmek yarına yazıldı."))
 }
 
-@Test func unclearAsksAndTheAnswerGoesBackWithTheWords() throws {
-    var s = Session(Snapshot(state: try sampleState()))
-    let c = try #require(speak(&s, "onu bitirdim"))
-    let ask = #"{"ops":[{"op":"unclear","question":"Hangisi?","choices":["Çamaşırları as","Annemi ara"]},{"op":"say","text":"Hangisini bitirdin?"}]}"#
-    _ = s.handle(.interpreted(token: c.token, Interpreter.parse(message(ask))), at: t0)
-    #expect(s.phase == .unclear(words: "onu bitirdim", question: "Hangisi?", choices: ["Çamaşırları as", "Annemi ara"]))
-    #expect(s.line == .unclear(question: "Hangisi?"))
-    #expect(s.queue.isEmpty)
-    let follow = try #require(call(s.handle(.answer("Çamaşırları as"), at: later(3))))
-    #expect(follow.transcript == "onu bitirdim\n(Hangisi?: Çamaşırları as)")
-    #expect(s.phase == .thinking(words: "onu bitirdim\n(Hangisi?: Çamaşırları as)"))
+@Test func aFailureAfterActionsAppliesNothingAndTheRetryStartsClean() async throws {
+    var rig = Rig()
+    rig.transport.add([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.timeout)])
+    await rig.say("süt al")
+    #expect(rig.session.state.things.isEmpty && rig.session.phase == .held(words: "süt al", reason: .timeout))
+    rig.transport.add([[use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]])
+    await rig.send(.retryHeld)
+    #expect(rig.titles() == ["Süt al"], "once, not twice")
+    #expect(!rig.transport.sent(2).contains("tool_result"), "the retry does not carry the failed attempt")
 }
 
-@Test func emptyOpsWithASayIsAPlacingWithNothingToUndo() throws {
-    var s = Session()
-    let c = try #require(speak(&s, "bu dönem çok yoruldum"))
-    _ = s.handle(.interpreted(token: c.token, Interpreter.parse(message(#"{"ops":[{"op":"say","text":"Duydum."}]}"#))), at: t0)
-    #expect(s.line == .said("Duydum."))
-    #expect(!s.canUndo)
-    guard case .placing = s.phase else { Issue.record("\(s.phase)"); return }
+@Test func wordsThatCannotBeHandledStayOnTheStage() async throws {
+    var rig = Rig()
+    rig.transport.add([.response(answer([text("x")], stop: "refusal"))])
+    await rig.say("şunu yap")
+    #expect(rig.session.phase == .notPlaced(words: "şunu yap", reason: .refusal))
+    #expect(rig.session.queue.isEmpty && rig.session.queue.setAside.map(\.text) == ["şunu yap"])
+    _ = rig.session.handle(.dismiss, at: rig.clock)
+    #expect(rig.session.phase == .idle)
+    // No key: held, and placed once a key is there.
+    rig.key = nil
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .noKey))
+    rig.key = "k"
+    rig.transport.add([[use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]])
+    await rig.send(.retryHeld)
+    #expect(rig.titles() == ["Süt al"])
 }
 
-@Test func aSayWithAnExclamationMarkFallsBackToATemplate() throws {
-    var s = Session()
-    let c = try #require(speak(&s, "çamaşır"))
-    let loud = #"{"ops":[{"op":"add","title":"Çamaşırları as"},{"op":"say","text":"Harika, ekledim!"}]}"#
-    _ = s.handle(.interpreted(token: c.token, Interpreter.parse(message(loud))), at: t0)
-    #expect(s.line == .placed(.addedOne))
+@Test func aVentChangesNothingAndIsAnswered() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("say", #"{"text":"Uzun bir gün olmuş. Bugünden geriye duş ve çamaşır kaldı; istersen yarına alırım."}"#)]])
+    let before = rig.session.state.things
+    await rig.say("of çok yoruldum bugün")
+    #expect(rig.session.state.things == before && !rig.session.canUndo)
+    guard case .assistant(let turn) = rig.session.phase else { Issue.record("expected the agent's answer"); return }
+    #expect(turn.answers.isEmpty && turn.text?.hasPrefix("Uzun bir gün") == true && turn.words == "of çok yoruldum bugün")
+    #expect(rig.session.lastChanges?.changedNothing == true)
+    #expect(rig.session.log.map(\.fromUser) == [true, false])
 }
 
-@Test func silenceAndCancel() {
-    var s = Session()
-    _ = s.handle(.startListening(voice: true), at: t0)
-    #expect(s.handle(.finish("   "), at: t0) == [.stopSpeech])
-    #expect(s.phase == .idle && s.line == .nothingHeard && s.queue.isEmpty)
-
-    _ = s.handle(.startListening(voice: true), at: t0)
-    #expect(s.handle(.cancel, at: t0) == [.stopSpeech])
-    #expect(s.phase == .idle)
-
-    #expect(s.handle(.startListening(voice: false), at: t0).isEmpty, "the typed path starts no speech")
-    #expect(s.phase == .listening(words: ""))
+@Test func aQuestionAndItsAnswerTappedOrSpokenStayInOneConversation() async throws {
+    var rig = Rig(try fakeDay(), script: [
+        [use("not_today", #"{"id":"n4"}"#)],
+        [use("ask", #"{"question":"Teslim günü geçtiği için bugünde görünüyor. Ne yapalım?","answers":["Yeni tarih","Tarihsiz kalsın","Bırak"]}"#)],
+        [use("edit", #"{"id":"n4","deadline":null}"#), use("say", #"{"text":"Kira dekontu tarihsiz bekliyor."}"#)],
+    ])
+    await rig.say("kira dekontunu bugünden kaldır")
+    #expect(rig.session.phase == .assistant(.init(words: "kira dekontunu bugünden kaldır", text: "Teslim günü geçtiği için bugünde görünüyor. Ne yapalım?",
+                                                  answers: ["Yeni tarih", "Tarihsiz kalsın", "Bırak"])))
+    await rig.send(.answer("Tarihsiz kalsın"))
+    #expect(rig.thing("Kira dekontu")?.deadline == nil)
+    #expect(rig.transport.sent(2).contains("Ne yapalım?") && rig.transport.sent(2).contains("<words>\\nTarihsiz kalsın\\n</words>"))
+    #expect(!DayView.things(rig.session.state, on: saturday.day, today: saturday.day).contains { $0.title == "Kira dekontu" }, "off today")
+    #expect(Views.waiting(rig.session.state).contains { $0.title == "Kira dekontu" })
 }
 
-@Test func cancelWhileThinkingStillPlacesQuietly() throws {
-    var s = Session()
-    let c = try #require(speak(&s, "çamaşır"))
-    _ = s.handle(.cancel, at: t0)
-    #expect(s.phase == .idle)
-    _ = s.handle(.interpreted(token: c.token, Interpreter.parse(message(addLaundry))), at: t0)
-    #expect(s.phase == .idle)
-    #expect(s.state.things.count == 1)
+/// A work that fills today; a long fixed entry pushes its hours to other days: a change he did not name.
+private func tightDay() -> OffloadState {
+    Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-11-29")), hours: 4)))], now: saturday).state
 }
 
-@Test func staleAnswersAreIgnoredAndCallsRunOneAtATime() throws {
-    var s = Session()
-    let first = try #require(speak(&s, "bir"))
-    _ = s.handle(.interpreted(token: first.token, InterpretResult(.failure(.offline))), at: t0)
-    // A second utterance while the first is held: the oldest goes first.
-    let c = try #require(speak(&s, "iki", at: later(10)))
-    #expect(c.transcript == "bir")
-    #expect(s.handle(.interpreted(token: first.token, Interpreter.parse(message(addLaundry))), at: t0).isEmpty, "stale token")
-    let effects = s.handle(.interpreted(token: c.token, Interpreter.parse(message(#"{"ops":[{"op":"say","text":"Duydum."}]}"#))), at: later(11))
-    let next = try #require(call(effects), "the next held transcript follows at once")
-    #expect(next.transcript == "iki")
-    #expect(s.phase == .thinking(words: "iki"))
-    _ = s.handle(.interpreted(token: next.token, Interpreter.parse(message(addLaundry))), at: later(12))
-    guard case .placing = s.phase else { Issue.record("\(s.phase)"); return }
-    #expect(s.queue.isEmpty)
+private let cinema: [[JSONValue]] = [
+    [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#), use("say", #"{"text":"Sinema 13:00'e yazıldı."}"#)],
+    [use("propose", #"{"draft_id":"held-1-d1","line":"Sinema bugünü dolduruyor; rapor yarına kayıyor. Öyle yapayım mı?"}"#)],
+]
+
+@Test func needsConsentThenProposeThenYesApplies() async throws {
+    var rig = Rig(tightDay(), script: cinema)
+    await rig.say("bugün 13'te sinema")
+    guard case .proposal(let p) = rig.session.phase else { Issue.record("expected a card"); return }
+    #expect(p.source == .assistant(line: "Sinema bugünü dolduruyor; rapor yarına kayıyor. Öyle yapayım mı?"))
+    #expect(rig.session.state.things.map(\.title) == ["Rapor"] && !rig.session.canUndo, "nothing changed before his yes")
+    #expect(p.draft?.stateHash == Simulator.hash(rig.session.state), "the draft was made on exactly the state the Session holds")
+
+    await rig.send(.accept, settle: false)
+    guard case .placing(let placing) = rig.session.phase else { Issue.record("not placing"); return }
+    #expect(placing.added == ["n2"] && rig.titles() == ["Rapor", "Sinema"])
+    #expect(rig.session.lastChanges?.utterance == "held-1-d1" && rig.session.lastChanges?.rows.count == 2)
+    #expect(rig.session.trace.records.last?.proposal == "accepted")
+    // One undo takes the whole draft back; accepting twice changes nothing.
+    let applied = rig.session.state
+    #expect(Simulator.apply(p.draft!, to: applied, now: saturday).replayed)
+    _ = rig.session.handle(.undo, at: rig.clock)
+    #expect(rig.titles() == ["Rapor"] && rig.session.state.things == tightDay().things)
 }
 
-@Test func popChoicesApplyThroughTheReducerWithUndo() throws {
-    var s = Session(Snapshot(state: try sampleState()))
-    #expect(s.handle(.choose("n1", .close("n1")), at: t0) == [.persist])
-    #expect(s.state["n1"]?.state == .done)
-    #expect(s.line == .placed(.closed))
-    _ = s.handle(.undo, at: t0)
-    #expect(s.state["n1"]?.state == .open)
-    #expect(s.handle(.choose("n1", .notToday("n4")), at: t0).isEmpty, "a choice for another id is refused")
-    #expect(s.handle(.choose("n2", .close("n2")), at: t0).isEmpty, "a fixed entry is not ticked")
+@Test func noOnADraftChangesNothingAndTheAgentIsTold() async throws {
+    var rig = Rig(tightDay(), script: cinema)
+    await rig.say("bugün 13'te sinema")
+    #expect(rig.session.handle(.decline, at: rig.clock) == [.persist])
+    #expect(rig.session.phase == .idle && rig.titles() == ["Rapor"] && rig.session.trace.records.last?.proposal == "declined")
+    rig.transport.add([[text("Tamam, sinemayı yazmadım.")]])
+    await rig.say("boşver")
+    #expect(rig.transport.sent(2).contains("he tapped no on the draft"))
+    #expect(rig.transport.sent(2).contains("shown to him; nothing changes until he says yes"))
 }
 
-@Test func appearingSettlesWorksAndRetries() throws {
-    var s = Session(Snapshot(state: try sampleState()))
-    _ = s.queue
-    let effects = s.handle(.appeared, at: date("2026-11-30", "09:00"))
-    #expect(effects == [.persist])
-    #expect(s.state["n4"]?.work?.share(on: day("2026-11-30")) != nil)
+@Test func aSpokenYesToADraftAppliesItThroughTheAgent() async throws {
+    var rig = Rig(tightDay(), script: cinema + [[use("apply", #"{"draft_id":"held-1-d1"}"#), use("say", #"{"text":"Sinema yazıldı, rapor yarında."}"#)]])
+    await rig.say("bugün 13'te sinema")
+    await rig.say("evet öyle yap")
+    #expect(rig.titles() == ["Rapor", "Sinema"] && rig.session.canUndo)
+    #expect(rig.session.state.appliedUtterances == ["held-1", "held-2"])
 }
 
-@Test func eraseAllForgetsEverything() throws {
-    var s = Session(Snapshot(state: try sampleState()))
-    _ = speak(&s, "x")
-    #expect(s.handle(.eraseAll, at: t0) == [.erase])
-    #expect(s.snapshot == Snapshot())
-    #expect(s.phase == .idle && s.inFlight == nil)
+@Test func theLastResortWhenTheAgentHasNothingToShow() async throws {
+    var rig = Rig()
+    rig.agent.config.maxRounds = 1
+    rig.transport.add([[use("view", #"{"from":"2026-12-01","to":"2026-12-02"}"#)], [text("Harika!")]])
+    await rig.say("şey")
+    #expect(rig.session.phase == .unclear(words: "şey", question: nil, choices: []) && rig.session.line == .unclear(question: nil))
+    // The words can be sent again from there.
+    rig.transport.add([[text("Buradayım, söyle.")]])
+    await rig.send(.finish("şey, bir şey diyecektim"))
+    #expect(rig.session.line == .said("Buradayım, söyle."))
 }
 
-@Test func snapshotRoundTripsThroughTheSession() throws {
-    var s = Session()
-    _ = speak(&s, "x")
-    let restored = Session(s.snapshot)
-    #expect(restored.queue == s.queue)
-    #expect(restored.phase == .idle, "a relaunch starts idle; held words are retried on appear")
+@Test func aTapInAPopIsUndoableAndToldToTheAgentThroughTheView() async throws {
+    var rig = Rig(try fakeDay(), script: [[text("Duş yarında duruyor.")], [text("Evet, yarında.")]])
+    await rig.say("duş nerede")
+    #expect(rig.session.handle(.choose("n2", .notToday("n2")), at: rig.clock) == [.persist])
+    #expect(rig.session.lastChanges?.utterance == "tap" && rig.session.canUndo)
+    await rig.say("şimdi?")
+    #expect(rig.transport.sent(1).components(separatedBy: "TODAY 2026-11-28").count == 3, "his things changed: the view is sent again")
+}
+
+@Test func aConversationEndsAfterSilenceOrAtMidnight() async throws {
+    var rig = Rig(script: [[text("Buradayım.")], [text("Buradayım.")], [text("Günaydın.")]])
+    await rig.say("selam")
+    let first = rig.session.conversation?.id
+    rig.clock = rig.clock.addingTimeInterval(60)
+    await rig.say("orada mısın")
+    #expect(rig.session.conversation?.id == first && rig.session.conversation?.turns == 2)
+    rig.clock = rig.clock.addingTimeInterval(Conversation.idleSeconds + 60)
+    await rig.say("günaydın")
+    #expect(rig.session.conversation?.id != first && rig.session.conversation?.turns == 1)
+    #expect(rig.transport.sent(2).contains("dates:"), "a new conversation gets the date table again")
+    // Memory is not stored: after a restart a new conversation starts, and nothing is replayed.
+    let restarted = Session(rig.session.snapshot)
+    #expect(restarted.conversation == nil && restarted.queue.isEmpty)
+}
+
+@Test func emptyWordsAndCancel() async throws {
+    var rig = Rig(script: [addLaundry])
+    await rig.say("   ")
+    #expect(rig.session.phase == .idle && rig.session.line == .nothingHeard && rig.session.queue.isEmpty)
+    _ = rig.session.handle(.startListening(voice: true), at: rig.clock)
+    #expect(rig.session.handle(.cancel, at: rig.clock) == [.stopSpeech] && rig.session.phase == .idle)
+    // Cancelled while thinking: the words are held and still placed, quietly.
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    let effects = rig.session.handle(.finish("çamaşır"), at: rig.clock)
+    _ = rig.session.handle(.cancel, at: rig.clock)
+    guard case .assist(let call)? = effects.last else { Issue.record(); return }
+    let after = rig.session.handle(.assisted(token: call.token, await rig.agent.turn(call, key: "k")), at: rig.clock)
+    #expect(rig.session.phase == .idle && rig.titles() == ["Çamaşırları as"] && !after.contains { if case .settle = $0 { return true } else { return false } })
+    _ = rig.session.handle(.eraseAll, at: rig.clock)
+    #expect(rig.session.state.things.isEmpty && rig.session.usage.calls == 0)
+}
+
+@Test func thingsChangedUnderTheTurnNeverShowAClaimThatDidNotHold() async throws {
+    var rig = Rig(try fakeDay())
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard case .assist(let call)? = rig.session.handle(.finish("duşu kapat"), at: rig.clock).last else { Issue.record(); return }
+    // While the agent works, he drops the thing by touch.
+    _ = rig.session.handle(.choose("n2", .drop("n2")), at: rig.clock)
+    rig.transport.add([[use("close", #"{"id":"n2"}"#), use("say", #"{"text":"Duş kapandı."}"#)]])
+    _ = rig.session.handle(.assisted(token: call.token, await rig.agent.turn(call, key: "k")), at: rig.clock)
+    #expect(rig.session.state["n2"]?.state == .dropped)
+    #expect(rig.session.line != .said("Duş kapandı."))
+    #expect(rig.session.trace.records.last?.rejections.contains("alreadyClosed") == true)
 }
