@@ -38,9 +38,8 @@ final class AppModel {
     /// Sample clock − real clock while a sample is loaded: the fixture's "now", moving on in real time.
     private var clockOffset: TimeInterval = 0
     #endif
-    private let interpreter: Interpreter
-    /// The tool loop for questions and plans (same transport and models config as the fast path).
-    private let assistant: Assistant
+    /// The one agent: every utterance is a Messages API tool loop whose tools act on a working copy of his things.
+    private let agent: Agent
     private let keychain = Keychain()
     #if DEBUG
     /// A stand-in key while `-cannedAI` answers (never sent anywhere: the canned transport has no network).
@@ -69,17 +68,21 @@ final class AppModel {
             Meter.save(usage: m.usage, trace: m.trace ?? TraceLog())
             return m
         }()
-        session = Session(Meter.inject(meter, into: snapshot))
+        session = Session(snapshot, usage: meter.usage, trace: meter.trace)
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
-        let config = InterpreterConfig(language: language)
+        let config = AgentConfig(language: language)
         #if DEBUG
         let canned = CannedTransport.fromArguments
         cannedKey = canned == nil ? nil : "canned"
-        interpreter = Interpreter(transport: RecordingTransport(base: canned.map { $0 as any Transport } ?? URLSessionTransport()), config: config)
+        var agent = Agent(transport: RecordingTransport(base: canned.map { $0 as any Transport } ?? URLSessionTransport()), config: config)
         #else
-        interpreter = Interpreter(transport: RecordingTransport(base: URLSessionTransport()), config: config)
+        var agent = Agent(transport: RecordingTransport(base: URLSessionTransport()), config: config)
         #endif
-        assistant = Assistant(transport: RecordingTransport(base: URLSessionTransport()), config: config)
+        // The developer log (Settings → Tanılama "Geliştirici kaydı"): bodies only, never headers.
+        let devlog = DevLog.shared
+        agent.developerLog = { devlog.request($0) }
+        agent.turnLog = { devlog.turn($0) }
+        self.agent = agent
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         hasKey = Keychain().read() != nil
         #if DEBUG
@@ -88,7 +91,7 @@ final class AppModel {
         watcher = NetworkWatcher { [weak self] in
             Task { @MainActor in self?.send(.retryHeld) }
         }
-        session.assistantPricing = config.models.assistant.pricing
+        session.pricing = config.models.agent.pricing
         #if DEBUG
         restoreSample()
         if let words = CannedTransport.autoSay {
@@ -117,11 +120,19 @@ final class AppModel {
 
     /// A session for another snapshot (a sample loaded, reset or removed) keeps the running meter.
     private func carryingMeter(_ snapshot: Snapshot) -> Session {
-        let meter = Meter.File(usage: session.usage, trace: session.trace)
-        Meter.save(usage: meter.usage, trace: session.trace)
-        var next = Session(Meter.inject(meter, into: snapshot))
-        next.assistantPricing = session.assistantPricing
+        Meter.save(usage: session.usage, trace: session.trace)
+        var next = Session(snapshot, usage: session.usage, trace: session.trace)
+        next.pricing = session.pricing
         return next
+    }
+
+    /// Everything a placing shows and the tour visits: the new things, then every other thing the step changed
+    /// (`Session.lastChanges`: also things its actions did not name, such as a work re-planned around a move).
+    func placed(_ p: Session.Placing) -> (added: [ThingID], changed: [ThingID], all: [ThingID]) {
+        var changed: [ThingID] = []
+        let rows = session.lastChanges?.rows.map(\.id) ?? []
+        for id in p.changed + rows where !p.added.contains(id) && !changed.contains(id) { changed.append(id) }
+        return (p.added, changed, p.added + changed)
     }
 
     /// Where this session's snapshot is saved: the sample's file while a sample is loaded.
@@ -200,21 +211,14 @@ final class AppModel {
             }
         case .stopSpeech:
             stopEngine()
-        case .interpret(let call):
+        case .assist(let call):
             var key = keychain.read()
             #if DEBUG
             if let k = cannedKey { key = k }
             #endif
-            let interpreter = interpreter
+            let agent = agent
             Task {
-                let result = await interpreter.interpret(call.transcript, state: call.state, now: call.now, key: key)
-                self.send(.interpreted(token: call.token, result))
-            }
-        case .assist(let call):
-            let key = keychain.read()
-            let assistant = assistant
-            Task {
-                let result = await assistant.turn(call.conversation, words: call.words, state: call.state, now: call.now, key: key)
+                let result = await agent.turn(call, key: key)
                 self.send(.assisted(token: call.token, result))
             }
         case .persist:
@@ -227,15 +231,25 @@ final class AppModel {
                 self.send(.settled(token: token))
             }
         case .erase:
+            // "Bütün verileri sil", and nothing else, removes all of it: his things, the developer log, evidence,
+            // request facts and the usage meter (and the key, and a sample day). The app starts clean.
             stopEngine()
+            let pricing = session.pricing
             #if DEBUG
-            // With a sample loaded, "erase" removes the sample only; his own data stays untouched.
-            if sample != nil { removeSample(); return }
+            if sample != nil { removeSample() }
+            try? SnapshotStore(url: Self.sampleURL).erase()   // a sample day saved but not loaded goes too
+            UserDefaults.standard.removeObject(forKey: Self.sampleKey)
             #endif
             try? store?.erase()
+            Meter.erase()
+            Evidence.erase()
+            RecordingTransport.erase()
+            DevLog.shared.erase()
             keychain.delete()
             hasKey = false
             keyCheck = nil
+            session = Session()
+            session.pricing = pricing
         }
     }
 
@@ -317,9 +331,9 @@ final class AppModel {
     func checkKey() {
         guard let key = keychain.read() else { keyCheck = .failed(.noKey); return }
         isChecking = true
-        let interpreter = interpreter
+        let agent = agent
         Task {
-            let result = await interpreter.check(key: key)
+            let result = await agent.check(key: key)
             self.keyCheck = result
             self.isChecking = false
         }
@@ -388,6 +402,7 @@ extension AppModel {
         // `-resetSample [light|full|empty]` (UI tests): the sample day loads fresh at launch, whatever the last run
         // left behind (a moved thing once left a pending question that broke the tests). Default: light.
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-eraseAll") { eraseAll(); return }   // meter_check: the same erase as Settings, at launch
         if args.contains("-removeSample") { removeSample(); return }   // checks: back to his own data at launch
         if let i = args.firstIndex(of: "-resetSample") {
             let named = args.indices.contains(i + 1) ? SampleDay(rawValue: args[i + 1]) : nil

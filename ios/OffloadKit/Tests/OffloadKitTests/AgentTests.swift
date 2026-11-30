@@ -1,0 +1,425 @@
+import Foundation
+import Testing
+import OffloadCore
+@testable import OffloadKit
+
+// The agent's loop with scripted model answers: what the tools apply, what they send back, how a turn ends.
+
+private func call(_ words: String, _ state: OffloadState, conv: Conversation = Conversation(id: "a1"), held: Int = 1,
+                  undo: [Outcome] = [], at n: Now = saturday) -> Session.AssistCall {
+    Session.AssistCall(token: held, heldID: held, words: words, conversation: conv, state: state, now: n, undo: undo)
+}
+
+private func run(_ words: String, _ state: OffloadState, _ script: [[JSONValue]], config: AgentConfig = .init(),
+                 conv: Conversation = Conversation(id: "a1"), held: Int = 1, at n: Now = saturday) async -> (AssistResult, FakeTransport) {
+    let t = FakeTransport(script)
+    let r = await Agent(transport: t, config: config).turn(call(words, state, conv: conv, held: held, at: n), key: "k")
+    return (r, t)
+}
+
+private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
+
+// MARK: - One request for a clean capture
+
+@Test func actionsAndSayInOneMessageAreOneRequest() async throws {
+    let (r, t) = await run("yarın sabah dişçiyi arayacağım, kargo cumaya kadar gitmeli", try fakeDay(), [[
+        use("add", #"{"title":"Dişçiyi ara","area":"myself","day":"2026-11-29","part":"morning","when_said":"yarın sabah","span":"yarın sabah dişçiyi arayacağım"}"#),
+        use("add", #"{"title":"Kargoyu gönder","deadline":"2026-12-04","deadline_said":"cumaya kadar","span":"kargo cumaya kadar gitmeli"}"#),
+        use("say", #"{"text":"Dişçi yarın sabaha, kargo cuma teslimine yazıldı."}"#),
+    ]])
+    #expect(end(r) == .reply("Dişçi yarın sabaha, kargo cuma teslimine yazıldı."))
+    #expect(t.seen.count == 1)
+    #expect(r.applied.count == 2 && r.applied.allSatisfy { $0.said.isEmpty }, "dates are resolved before the Session sees them")
+    #expect(r.applied.compactMap(\.span) == ["yarın sabah dişçiyi arayacağım", "kargo cumaya kadar gitmeli"])
+    let s = r.conversation.workingState
+    #expect(s.things.last?.deadline?.day == day("2026-12-04"))
+    #expect(s.things.first { $0.title == "Dişçiyi ara" }?.when == .day(day("2026-11-29"), part: .morning))
+    #expect(r.tools == ["add": 2, "say": 1] && r.toolErrors.isEmpty)
+    #expect(r.usage.count == 1)
+}
+
+@Test func theRequestFollowsTheDocsAndKeepsTheStablePartFirst() async throws {
+    let (_, t) = await run("merhaba", try fakeDay(), [[text("Buradayım.")]])
+    let req = t.seen[0], body = t.body(0)
+    #expect(req.url.absoluteString == "https://api.anthropic.com/v1/messages" && req.method == "POST" && req.timeout == 90)
+    #expect(req.headers == ["x-api-key": "k", "anthropic-version": "2026-10-21", "content-type": "application/json"])
+    #expect(body["model"] == .string("claude-sonnet-5-5"))
+    #expect(body["output_config"] == .object(["effort": .string("medium")]))
+    #expect(body["max_tokens"] == .number(16000))
+    #expect(body["tool_choice"] == .object(["type": .string("auto")]), "several tool calls may come in one message")
+    #expect(body["cache_control"] == .object(["type": .string("ephemeral")]))
+    guard case .array(let sys)? = body["system"], case .object(let block) = sys[0], case .string(let system)? = block["text"],
+          case .array(let tools)? = body["tools"] else { Issue.record("shape"); return }
+    #expect(block["cache_control"] == .object(["type": .string("ephemeral")]), "tools and system are the cached prefix")
+    #expect(!system.contains("version:") && !system.contains("2026-11-28"), "nothing that changes per call in the system prompt")
+    let names = tools.compactMap { t -> String? in if case .object(let o) = t, case .string(let n)? = o["name"] { return n } else { return nil } }
+    #expect(names == ["add", "edit", "move", "close", "close_work", "drop", "restore", "not_today", "view", "thing", "propose", "ask", "say", "apply", "undo"])
+    for case .object(let o) in tools { #expect(o["strict"] == nil, "no grammar mode: inputs are checked in code") }
+    // The same input gives the same bytes.
+    let again = FakeTransport([[text("Buradayım.")]])
+    _ = await Agent(transport: again).turn(call("merhaba", try fakeDay()), key: "k")
+    #expect(again.seen[0].body == req.body)
+    #expect(Agent(transport: again).config.models == .testing && ModelConfig.haiku.agent.id == "claude-haiku-5-5")
+    #expect(PromptVersions.agent.hasPrefix("agent-") && PromptVersions.agent.contains("+agent-tools-"))
+}
+
+// MARK: - The view as he sees it
+
+@Test func theViewMarksWhyEachThingIsOnToday() async throws {
+    let (_, t) = await run("bugün ne var", try fakeDay(), [[text("Bugün duş ve çamaşır var.")]])
+    let sent = t.sent(0)
+    #expect(sent.contains("now: Cumartesi 28 Kasım 2026, 12:40"))
+    #expect(sent.contains("2026-11-29 Paz"), "the date table is in the first message")
+    let view = AgentView.render(try fakeDay(), now: saturday)
+    #expect(view[0].hasPrefix("TODAY 2026-11-28"))
+    #expect(view.contains { $0.contains(#""fixed":"Fizik dersi""#) && $0.contains(#""start":"15:00""#) })
+    #expect(view.contains { $0.contains("Duş") && $0.contains(#""on_today":"picked for today""#) })
+    #expect(view.contains { $0.contains("Çamaşırları as") && $0.contains(#""on_today":"set for today""#) })
+    #expect(view.contains { $0.contains("Kira dekontu") && $0.contains(#""on_today":"deadline passed on 2026-11-26 (no day of its own)""#) })
+    #expect(view.contains { $0.contains("Dönem raporu") && $0.contains("today's share of a work") })
+    #expect(view.contains("WAITING (no day, no deadline):") && view.contains("DEADLINES (the strip, nearest first):"))
+    #expect(sent.contains("deadline passed on 2026-11-26"))
+    #expect(sent.contains("<words>\\nbugün ne var\\n</words>"))
+}
+
+// MARK: - Errors go back and are corrected
+
+@Test func anUnknownIdComesBackWithCloseMatchesAndIsCorrected() async throws {
+    let (r, t) = await run("duşu yarına al", try fakeDay(), [
+        [use("move", #"{"id":"n42","day":"2026-11-29","when_said":"yarına","span":"duşu yarına al"}"#), use("say", #"{"text":"Duş yarına geçti."}"#)],
+        [use("move", #"{"id":"n2","day":"2026-11-29","when_said":"yarına"}"#), use("say", #"{"text":"Duş yarına geçti."}"#)],
+    ])
+    #expect(end(r) == .reply("Duş yarına geçti."))
+    #expect(t.seen.count == 2, "the say of the failed message was held back")
+    let back = t.sent(1)
+    #expect(back.contains("unknown_id") && back.contains("close_matches") && back.contains(#"\"id\":\"n2\",\"sits\":\"today\",\"title\":\"Duş\""#))
+    #expect(back.contains("not shown to him"))
+    #expect(r.conversation.workingState["n2"]?.pickedFor == day("2026-11-29"))
+    #expect(r.applied.count == 1 && r.toolErrors == ["unknown_id"])
+}
+
+@Test func addingWhatAlreadyExistsIsCaughtAndTheExistingThingIsUsed() async throws {
+    let (r, t) = await run("duş al yarına", try fakeDay(), [
+        [use("add", #"{"title":"Duş al","day":"2026-11-29","when_said":"yarına"}"#)],
+        [use("move", #"{"id":"n2","day":"2026-11-29","when_said":"yarına"}"#), use("say", #"{"text":"Duş yarına geçti."}"#)],
+    ])
+    #expect(t.sent(1).contains("similar_exists"))
+    #expect(r.conversation.workingState.things.filter { $0.title.hasPrefix("Duş") }.count == 1, "never a second Duş")
+    #expect(end(r) == .reply("Duş yarına geçti."))
+    // A true second thing goes through when the agent says so.
+    let (r2, _) = await run("ikinci bir duş", try fakeDay(), [[use("add", #"{"title":"Duş","allow_similar":true}"#), use("say", #"{"text":"İkinci duşu da tuttum."}"#)]])
+    #expect(r2.conversation.workingState.things.filter { $0.title == "Duş" }.count == 2)
+}
+
+@Test func titlesThatMayBeTheSameThing() {
+    #expect(Similar.alike("Duş", "duş al") && Similar.alike("Lab raporu yaz", "rapor") && Similar.alike("IŞIK", "ışık"))
+    #expect(!Similar.alike("Süt al", "Ekmek al") && !Similar.alike("Annemi ara", "Babamı ara") && !Similar.alike("", "Duş"))
+}
+
+@Test func malformedToolInputIsATypedErrorNotACrash() async throws {
+    let (r, t) = await run("x", try fakeDay(), [
+        [use("add", #"{"title":"Sunum","day":"yarın"}"#), use("move", #"{"id":"n2","day":"2026-11-29","colour":"red"}"#),
+         use("close", #"{"id":7}"#), use("add", #"{"note":"başlıksız"}"#), use("teleport", "{}"),
+         .object(["type": .string("tool_use"), "id": .string("tu_bad"), "name": .string("drop"), "input": .string("n2")]),
+         use("add", #"{"title":"Toplantı","kind":"fixed"}"#), use("view", #"{"from":"2026-12-10","to":"2026-12-01"}"#)],
+        [use("say", #"{"text":"Bunu toparlayamadım, bir daha söyler misin?"}"#)],
+    ])
+    let back = t.sent(1)
+    for piece in ["day: 'yarın'", "colour is not a field of move", "id must be string", "title is required", "there is no tool named teleport",
+                  "the input must be an object", "a fixed entry needs a time", "from must not be after to"] {
+        #expect(back.contains(piece), "\(piece)")
+    }
+    #expect(r.applied.isEmpty && r.conversation.workingState == { var s = try! fakeDay(); s.appliedUtterances.append("held-1"); return s }())
+    #expect(r.toolErrors.filter { $0 == "bad_input" }.count == 7 && r.toolErrors.contains("unknown_tool"))
+    #expect(end(r) == .reply("Bunu toparlayamadım, bir daha söyler misin?"))
+}
+
+@Test func reducerRejectionsNameWhatCanBeDoneInstead() async throws {
+    let (_, t) = await run("x", try fakeDay(), [
+        [use("close", #"{"id":"n1"}"#), use("move", #"{"id":"n5","day":"2026-11-30","time":"10:00"}"#), use("restore", #"{"id":"n2"}"#),
+         use("move", #"{"id":"n2","day":"2026-11-20"}"#), use("close", #"{"id":"n2","amount":1}"#), use("not_today", #"{"id":"n6"}"#)],
+        [text("Olmadı.")],
+    ])
+    let back = t.sent(1)
+    for piece in ["fixed_entry", "it passes by itself", "is_a_work", "it takes a day only", "not_closed", "day_in_past", "2026-11-20 is in the past",
+                  "not_a_work", "not_on_today", "waiting (no day)"] {
+        #expect(back.contains(piece), "\(piece)")
+    }
+}
+
+// MARK: - Dates: his words win
+
+@Test func hisDateWordsWinOverTheModelsValueAndTheResultSaysSo() async throws {
+    let (r, t) = await run("yarın akşam sunum", OffloadState(), [
+        [use("add", #"{"title":"Sunum","day":"2026-12-01","part":"evening","when_said":"yarın akşam"}"#)],
+        [use("say", #"{"text":"Sunum yarın akşama yazıldı."}"#)],
+    ])
+    #expect(r.conversation.workingState.things.first?.when == .day(day("2026-11-29"), part: .evening))
+    #expect(t.sent(1).contains(#"\"yarın akşam\" was read as tomorrow 2026-11-29 evening"#) || t.sent(1).contains("was read as 2026-11-29 evening"), "\(t.sent(1).suffix(300))")
+    // Words in no table: the model's value is used.
+    let (r2, _) = await run("x", OffloadState(), [[use("add", #"{"title":"Kontrol","day":"2026-12-10","when_said":"karnelerin verildiği gün"}"#), use("say", #"{"text":"Yazdım."}"#)]])
+    #expect(r2.conversation.workingState.things.first?.pickedFor == day("2026-12-10"))
+}
+
+@Test func aDateWithTwoReadingsIsAskedNotGuessed() async throws {
+    // "hafta sonu" is Saturday or Sunday.
+    let (r, t) = await run("hafta sonu temizlik", OffloadState(), [
+        [use("add", #"{"title":"Temizlik","day":"2026-12-05","when_said":"hafta sonu"}"#), use("say", #"{"text":"Temizlik hafta sonuna yazıldı."}"#)],
+        [use("ask", #"{"question":"Cumartesi mi, pazar mı?","answers":["Cumartesi","Pazar"]}"#)],
+    ], at: now("2026-11-30", "10:00"))
+    #expect(t.sent(1).contains("date_unclear"))
+    #expect(r.applied.isEmpty)
+    #expect(end(r) == .ask(question: "Cumartesi mi, pazar mı?", answers: ["Cumartesi", "Pazar"]))
+}
+
+// MARK: - Memory: a spoken answer to its own question
+
+@Test func aThingOnTodayThroughItsDeadlineIsAskedAboutAndTheSpokenAnswerIsUnderstood() async throws {
+    let state = try fakeDay()
+    let (r1, t1) = await run("kira dekontunu bugünden çıkar", state, [
+        [use("not_today", #"{"id":"n4"}"#)],
+        [use("ask", #"{"question":"Teslim günü geçtiği için bugünde görünüyor. Yeni bir gün mü verelim, tarihsiz mi beklesin, yoksa bırakalım mı?","answers":["Yeni tarih","Tarihsiz kalsın","Bırak"]}"#)],
+    ])
+    let back = t1.sent(1)
+    #expect(back.contains("not_on_today") && back.contains("its deadline (2026-11-26) passed") && back.contains("new deadline") && back.contains("be dropped"))
+    guard case .ask(_, let answers)? = end(r1) else { Issue.record("expected a question"); return }
+    #expect(answers.count == 3 && r1.conversation.awaitsAnswer)
+
+    // His next words are the answer, said aloud: the conversation carries the question.
+    let (r2, t2) = await run("tarihsiz kalsın", state, [
+        [use("edit", #"{"id":"n4","deadline":null}"#), use("say", #"{"text":"Kira dekontu tarihsiz bekliyor."}"#)],
+    ], conv: r1.conversation, held: 2)
+    let sent = t2.sent(0)
+    #expect(sent.contains("Yeni bir gün mü verelim") && sent.contains("asked; his answer comes with his next words"))
+    #expect(!sent.contains("dates:\\n2026-11-28") || sent.components(separatedBy: "dates:").count == 2, "the table is sent once")
+    #expect(sent.components(separatedBy: "TODAY 2026-11-28").count == 2, "his things did not change: the view is not sent again")
+    #expect(r2.conversation.workingState["n4"]?.deadline == nil)
+    #expect(end(r2) == .reply("Kira dekontu tarihsiz bekliyor."))
+    // Tool results owed to the question come first in his message, as the API asks.
+    guard case .array(let messages)? = t2.body(0)["messages"], case .object(let last)? = messages.last, case .array(let content)? = last["content"],
+          case .object(let first) = content[0] else { Issue.record("shape"); return }
+    #expect(first["type"] == .string("tool_result"))
+}
+
+// MARK: - Consent by effect
+
+/// A work that fills today; a long fixed entry would push its hours around: a change he did not name.
+private func tightDay() -> OffloadState {
+    Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-11-29")), hours: 4)))], now: saturday).state
+}
+
+@Test func aChangeThatTouchesThingsHeDidNotNameNeedsHisYes() async throws {
+    let (r, t) = await run("bugün 13'te sinema", tightDay(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#), use("say", #"{"text":"Sinema 13:00'e yazıldı."}"#)],
+        [use("propose", #"{"draft_id":"held-1-d1","line":"Sinema bugünü dolduruyor; rapor yarına kayıyor. Öyle yapayım mı?","answers":["Evet","Kalsın"]}"#)],
+    ])
+    let back = t.sent(1)
+    #expect(back.contains("needs_consent") && back.contains("held-1-d1") && back.contains(#"it also changes \\\"Rapor\\\""#))
+    #expect(r.applied.isEmpty, "nothing is applied before his yes")
+    guard case .proposal(let draft, let line, let answers)? = end(r) else { Issue.record("expected a draft"); return }
+    #expect(draft.id == "held-1-d1" && line.hasPrefix("Sinema bugünü") && answers == ["Evet", "Kalsın"])
+    #expect(draft.effect.rows.map(\.title).sorted() == ["Rapor", "Sinema"])
+    #expect(r.conversation.shownDraft == "held-1-d1")
+}
+
+@Test func aPlanAcrossSeveralThingsIsProposedWithItsChanges() async throws {
+    let (r, t) = await run("bugün yetişmiyor", try fakeDay(), [
+        [use("propose", #"{"line":"Duşu ve çamaşırı yarına alayım mı?","changes":[{"do":"not_today","id":"n2"},{"do":"move","id":"n3","day":"2026-11-29","part":"evening"},{"do":"fly","id":"n1"},{"do":"close","id":"n99"}]}"#)],
+        [use("propose", #"{"line":"Duşu ve çamaşırı yarına alayım mı?","changes":[{"do":"not_today","id":"n2"},{"do":"move","id":"n3","day":"2026-11-29","part":"evening"}]}"#)],
+    ])
+    let back = t.sent(1)
+    #expect(back.contains("change 2") && back.contains("change 3 close: no thing has the id n99"))
+    guard case .proposal(let draft, _, _)? = end(r) else { Issue.record("expected a draft"); return }
+    #expect(draft.ops.count == 2 && draft.isClean && r.applied.isEmpty)
+    #expect(draft.effect.rows.map(\.id) == ["n2", "n3"])
+}
+
+@Test func aSpokenYesAppliesTheDraftOnHisScreenAndNothingElse() async throws {
+    let state = try fakeDay()
+    let (r1, _) = await run("bugün yetişmiyor", state, [[use("propose", #"{"line":"Duşu yarına alayım mı?","changes":[{"do":"not_today","id":"n2"}]}"#)]])
+    // apply before he spoke again, or for another draft, is refused.
+    let (r2, t2) = await run("evet", state, [
+        [use("apply", #"{"draft_id":"held-9-d1"}"#)],
+        [use("apply", #"{"draft_id":"held-1-d1"}"#), use("say", #"{"text":"Duş yarına geçti."}"#)],
+    ], conv: r1.conversation, held: 2)
+    #expect(t2.sent(1).contains("not_allowed"))
+    #expect(r2.applied.map(\.action) == [.notToday("n2")])
+    #expect(r2.conversation.shownDraft == nil)
+    // In the same turn as the proposal it is refused: he has not answered yet.
+    let (r3, t3) = await run("bugün yetişmiyor", state, [
+        [use("propose", #"{"line":"Duşu yarına alayım mı?","changes":[{"do":"not_today","id":"n2"}]}"#), use("view", #"{"from":"2026-12-20","to":"2026-12-10"}"#)],
+        [use("apply", #"{"draft_id":"held-1-d1"}"#)],
+        [text("Duşu yarına alabilirim, ister misin?")],
+    ])
+    #expect(t3.sent(2).contains("not_allowed") && r3.applied.isEmpty)
+}
+
+// MARK: - The voice is feedback, never a template
+
+@Test func aLineThatBreaksTheVoiceGoesBackToBeRewritten() async throws {
+    let (r, t) = await run("süt al", OffloadState(), [
+        [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Harika, sütü ekledim!"}"#)],
+        [text("Aferin sana, süt listede.")],
+        [use("say", #"{"text":"Süt listede."}"#)],
+    ])
+    #expect(t.sent(1).contains("no exclamation marks"))
+    #expect(t.sent(2).contains("Not shown to him") && t.sent(2).contains("aferin"))
+    #expect(end(r) == .reply("Süt listede."))
+    #expect(r.applied.count == 1, "the add of the first message stands; only the words were redone")
+    #expect(r.toolErrors == ["voice", "voice"])
+}
+
+@Test func theHardLimitsOfTheVoice() {
+    for ok in ["Süt listede.", "Görevli memura sorarım.", "Süpermarket yarına yazıldı.", "Uzun bir gün olmuş. Bugünden iki küçük şey kaldı; istersen yarına alırım. Nasıl istersin?"] {
+        #expect(Voice.problem(ok) == nil, "\(ok)")
+    }
+    for bad in ["", "Ekledim!", "Harika gidiyor.", "Bu görev yarına kaldı.", "Geride kaldın biraz.", "Hadi başlayalım.", "Hangisi? Bu mu?", "Tamam 🎉", String(repeating: "a", count: 601)] {
+        #expect(Voice.problem(bad) != nil, "\(bad)")
+    }
+}
+
+// MARK: - The step limit
+
+@Test func pastTheStepLimitTheAgentSaysWhereItStandsWithoutTools() async throws {
+    var config = AgentConfig()
+    config.maxRounds = 2
+    let (r, t) = await run("süt al, haftayı da toparla", OffloadState(), [
+        [use("add", #"{"title":"Süt al"}"#)],
+        [use("view", #"{"from":"2026-12-01","to":"2026-12-05"}"#)],
+        [text("Sütü ekledim; haftayı toparlayamadım, birlikte bakalım mı?")],
+    ], config: config)
+    #expect(t.seen.count == 3)
+    #expect(t.body(2)["tool_choice"] == .object(["type": .string("none")]))
+    #expect(t.body(2)["tools"] == (t.body(0)["tools"]), "the cached prefix stays the same")
+    #expect(t.sent(2).contains("Step limit for this turn"))
+    #expect(end(r) == .reply("Sütü ekledim; haftayı toparlayamadım, birlikte bakalım mı?"))
+    #expect(r.applied.count == 1 && r.usage.count == 3)
+    #expect(AgentConfig().maxRounds == 8)
+}
+
+// MARK: - Undo as a tool
+
+@Test func undoTakesBackTheLastTurnAndComesFirst() async throws {
+    let before = try fakeDay()
+    let out = Reducer.reduce(before, [Op(.drop("n2")), Op(.add(NewThing(title: "Yanlış")))], now: saturday, utterance: "held-1")
+    let t = FakeTransport([[use("undo"), use("not_today", #"{"id":"n2"}"#), use("say", #"{"text":"Geri aldım; duş yarına geçti."}"#)]])
+    let r = await Agent(transport: t).turn(call("öyle değil, duşu yarına al", out.state, held: 2, undo: [out]), key: "k")
+    #expect(r.undid && r.applied.map(\.action) == [.notToday("n2")])
+    #expect(r.conversation.workingState.things.map(\.title) == before.things.map(\.title))
+    #expect(r.conversation.workingState["n2"]?.state == .open)
+    // With nothing to undo it is an error the agent reads.
+    let (r2, t2) = await run("geri al", before, [[use("undo")], [text("Geri alınacak bir şey yok.")]])
+    #expect(!r2.undid && t2.sent(1).contains("nothing_to_undo"))
+}
+
+// MARK: - Failures stay calm
+
+@Test(arguments: [
+    (401, "authentication_error", nil, InterpretFailure.keyRejected),
+    (403, "permission_error", nil, .keyRejected),
+    (402, "billing_error", nil, .spendLimit),
+    (429, "rate_limit_error", nil, .rateLimited(retryAfter: nil)),
+    (429, "rate_limit_error", "enforced_spend_limit_reached", .spendLimit),
+    (529, "overloaded_error", nil, .overloaded),
+    (500, "api_error", nil, .server(status: 500)),
+    (504, "timeout_error", nil, .timeout),
+    (400, "invalid_request_error", nil, .badRequest(status: 400, type: "invalid_request_error")),
+    (413, "request_too_large", nil, .badRequest(status: 413, type: "request_too_large")),
+] as [(Int, String, String?, InterpretFailure)])
+func httpErrorsMapToCalmStates(_ status: Int, _ type: String, _ code: String?, _ expected: InterpretFailure) async throws {
+    let t = FakeTransport([.response(errorResponse(status, type: type, code: code))])
+    let r = await Agent(transport: t).turn(call("x", OffloadState()), key: "k")
+    #expect(r.outcome == .failure(expected))
+    #expect(r.applied.isEmpty)
+}
+
+@Test func otherFailuresOfATurn() async throws {
+    func outcome(_ reply: FakeTransport.Reply, key: String? = "k") async -> Result<TurnEnd, InterpretFailure> {
+        await Agent(transport: FakeTransport([reply])).turn(call("x", OffloadState()), key: key).outcome
+    }
+    #expect(await outcome(.failure(.offline)) == .failure(.offline))
+    #expect(await outcome(.failure(.timeout)) == .failure(.timeout))
+    #expect(await outcome(.failure(.other("x"))) == .failure(.offline))
+    #expect(await outcome(.response(answer([text("x")], stop: "refusal"))) == .failure(.refusal))
+    #expect(await outcome(.response(answer([use("add", #"{"title":"x"}"#)], stop: "max_tokens"))) == .failure(.truncated))
+    #expect(await outcome(.response(HTTPResponse(status: 200, body: Data("<html>".utf8)))) == .failure(.malformed("response is not a message")))
+    #expect(await outcome(.response(HTTPResponse(status: 500, body: Data("oops".utf8)))) == .failure(.server(status: 500)))
+    #expect(await outcome(.failure(.offline), key: nil) == .failure(.noKey))
+    #expect(await outcome(.failure(.offline), key: "") == .failure(.noKey))
+    let retry = FakeTransport([.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "12"]))])
+    #expect(await Agent(transport: retry).turn(call("x", OffloadState()), key: "k").outcome == .failure(.rateLimited(retryAfter: 12)))
+    // A failure in a later request discards what the earlier ones did.
+    let late = FakeTransport([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.offline)])
+    let r = await Agent(transport: late).turn(call("süt al", OffloadState()), key: "k")
+    #expect(r.outcome == .failure(.offline))
+}
+
+@Test func everyFailureHasAPolicy() {
+    let hold: [InterpretFailure] = [.noKey, .offline, .timeout, .keyRejected, .spendLimit, .rateLimited(retryAfter: 3), .overloaded, .server(status: 500)]
+    let stage: [InterpretFailure] = [.badRequest(status: 400, type: nil), .refusal, .truncated, .malformed("x")]
+    #expect(hold.allSatisfy { $0.policy == .hold } && stage.allSatisfy { $0.policy == .keepOnStage })
+}
+
+@Test func urlErrorsMapToTransportErrors() {
+    #expect(URLSessionTransport.map(.timedOut) == .timeout)
+    #expect(URLSessionTransport.map(.notConnectedToInternet) == .offline)
+    #expect(URLSessionTransport.map(.cancelled) == .cancelled)
+}
+
+@Test func keyCheckIsAFreeModelsCall() async {
+    let t = FakeTransport([.response(HTTPResponse(status: 200, body: Data("{}".utf8))), .response(errorResponse(401, type: "authentication_error"))])
+    let agent = Agent(transport: t)
+    #expect(await agent.check(key: " sk-test \n") == .valid)
+    #expect(await agent.check(key: "bad") == .failed(.keyRejected))
+    #expect(await agent.check(key: "  ") == .failed(.noKey))
+    let seen = t.seen
+    #expect(seen[0].method == "GET" && seen[0].url.path == "/v1/models/claude-sonnet-5-5" && seen[0].body == nil)
+    #expect(seen[0].headers["x-api-key"] == "sk-test")
+}
+
+// MARK: - The developer log and the turn bundle
+
+private final class Box<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [T] = []
+    func add(_ x: T) { lock.lock(); items.append(x); lock.unlock() }
+    var all: [T] { lock.lock(); defer { lock.unlock() }; return items }
+}
+
+@Test func theDeveloperLogGetsEveryBodyAndNeverTheKey() async throws {
+    let t = FakeTransport([[use("add", #"{"title":"Süt al"}"#)], [use("say", #"{"text":"Süt listede."}"#)]])
+    var agent = Agent(transport: t)
+    let entries = Box<DeveloperLogEntry>(), bundles = Box<TurnBundle>()
+    agent.developerLog = { entries.add($0) }
+    agent.turnLog = { bundles.add($0) }
+    let r = await agent.turn(call("süt al", try fakeDay()), key: "sk-ant-secret-key")
+    #expect(entries.all.map(\.round) == [1, 2] && entries.all.allSatisfy { $0.turn == "held-1" && $0.status == 200 })
+    #expect(entries.all[0].requestBody.contains("<words>") && entries.all[1].responseBody?.contains("Süt listede.") == true)
+    let b = try #require(bundles.all.first)
+    #expect(bundles.all.count == 1)
+    let stored = String(decoding: try JSONEncoder().encode(b), as: UTF8.self) + entries.all.map(\.requestBody).joined()
+    #expect(!stored.contains("sk-ant-secret-key") && !stored.contains("x-api-key"))
+    #expect(b.words == "süt al" && b.day == "2026-11-28" && b.time == "12:40" && b.model == "claude-sonnet-5-5" && b.promptVersion == PromptVersions.agent)
+    #expect(b.startState == (try fakeDay()) && b.endState == r.conversation.workingState && b.applied == r.applied)
+    #expect(b.toolCalls.map(\.name) == ["add", "say"] && b.toolCalls[0].result.contains(#""ok":"add""#))
+    #expect(b.requests.count == 2 && b.usage.count == 2 && b.end == "reply" && b.finalWords == "Süt listede.")
+    // Off unless set; a failed turn is logged too.
+    let failed = Box<TurnBundle>()
+    var offline = Agent(transport: FakeTransport([.failure(.offline)]))
+    offline.turnLog = { failed.add($0) }
+    _ = await offline.turn(call("x", OffloadState()), key: "k")
+    #expect(failed.all.first?.end == "failure:offline" && failed.all.first?.requests.first?.transportError != nil)
+}
+
+@Test func aLoggedTurnCanBeRunAgainOnAnotherModel() async throws {
+    let bundles = Box<TurnBundle>()
+    var agent = Agent(transport: FakeTransport([[use("move", #"{"id":"n2","day":"2026-11-29"}"#), use("say", #"{"text":"Duş yarına geçti."}"#)]]))
+    agent.turnLog = { bundles.add($0) }
+    let first = await agent.turn(call("duşu yarına al", try fakeDay()), key: "k")
+    let bundle = try JSONDecoder().decode(TurnBundle.self, from: try JSONEncoder().encode(try #require(bundles.all.first)))
+    let t = FakeTransport([[use("not_today", #"{"id":"n2"}"#), use("say", #"{"text":"Duş yarında."}"#)]])
+    let again = await Agent(transport: t, config: AgentConfig(models: .haiku)).replay(bundle, key: "k")
+    #expect(t.body(0)["model"] == .string("claude-haiku-5-5"))
+    #expect(t.body(0)["messages"] == .array(bundle.messages), "the same conversation is sent, word for word")
+    #expect(again.conversation.workingState.things == first.conversation.workingState.things, "another route, the same end state")
+}

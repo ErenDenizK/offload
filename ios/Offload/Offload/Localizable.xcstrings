@@ -120,40 +120,6 @@
         }
       }
     },
-    "ask.when": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne zaman?"
-          }
-        }
-      }
-    },
-    "ask.which": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Which one?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hangisi?"
-          }
-        }
-      }
-    },
     "assistant.fallback": {
       "extractionState": "manual",
       "localizations": {
@@ -2859,13 +2825,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase everything from this phone? The key is erased too."
+            "value": "Everything goes: your things, the logs, the usage count and the key."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her şey bu telefondan silinsin mi? Anahtar da silinir."
+            "value": "Her şey silinir: şeylerin, kayıtlar, kullanım sayacı ve anahtar."
           }
         }
       }

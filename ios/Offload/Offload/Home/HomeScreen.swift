@@ -24,6 +24,8 @@ struct HomeScreen: View {
     var onBotLong: (() -> Void)? = nil
     var onOverview: () -> Void = {}
     var onPast: () -> Void = {}
+    /// The sharp copy's live scroll (every frame), for what is drawn in scroll-content coordinates outside it.
+    var onScroll: ((CGFloat) -> Void)? = nil
 
     /// Open work and groups (the Gallery's view state at first; taps toggle them on the `stack` spring).
     var initialOpenWork = false
@@ -40,6 +42,10 @@ struct HomeScreen: View {
     @State private var liveScroll = ScrollBox()
     @State private var openWork: Bool?
     @State private var openGroups: Set<String>?
+    /// The column's floor: a column that gets shorter keeps its old height and comes down to the new one on `stack`,
+    /// so the scroll clamp it causes runs on the same spring (prototype render FLIP, core.js:2093–2101: every element
+    /// moves from where it was on screen to where it is on `stack`). Without it the scroll clamped at once.
+    @State private var floor: CGFloat = 0
 
     private func skin(_ key: String) -> Double { key == popSource ? popSkin : 1 }
     private var workOpen: Bool { shared?.openWork ?? openWork ?? initialOpenWork }
@@ -58,14 +64,33 @@ struct HomeScreen: View {
     var body: some View {
         Group {
             if let y = fixedScroll {
+                let _ = shared != nil && !reports ? MotionProbe.shared.log("scroll:blurred", CGRect(x: 0, y: y, width: 0, height: 0)) : ()
                 column.fixedSize(horizontal: false, vertical: true).offset(y: -y)
                     .frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()   // the screen's height, not the column's
             } else {
                 ScrollViewReader { proxy in
-                    ScrollView { column }.scrollIndicators(.hidden)
-                        // The resting scroll, for the blurred copy (written when the scroll comes to rest only).
-                        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in liveScroll.y = y }
-                        .onScrollPhaseChange { _, phase in if phase == .idle, reports { shared?.scrollY = liveScroll.y } }
+                    ScrollView {
+                        column
+                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { _, h in
+                                if h < floor { withAnimation(Anim.spring(Tokens.Motion.stack)) { floor = h } }
+                                else { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { floor = h } }
+                            }
+                            .modifier(ColumnFloor(height: floor))
+                    }.scrollIndicators(.hidden)
+                        // The resting scroll, for the blurred copy: written when the scroll comes to rest, and on every
+                        // frame of a scroll that moves at rest (the clamp of a column coming down), so the blurred copy
+                        // under a closing pop stays in step with the sharp one.
+                        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in
+                            liveScroll.y = y
+                            guard reports else { return }
+                            onScroll?(y)
+                            if liveScroll.idle, shared?.scrollY != y { shared?.scrollY = y }
+                            MotionProbe.shared.log("scroll:sharp", CGRect(x: 0, y: y, width: 0, height: 0))
+                        }
+                        .onScrollPhaseChange { _, phase in
+                            liveScroll.idle = phase == .idle
+                            if phase == .idle, reports { shared?.scrollY = liveScroll.y }
+                        }
                         .onChange(of: tour?.scrollTick) {
                             // The tour brings a thing to the middle of the comfortable band (prototype comfortDelta:
                             // 0.2 H … H − 170) on `travel`.
@@ -140,7 +165,7 @@ struct HomeScreen: View {
             }
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
-                    .motionProbe("rect:" + r.id)   // rows that follow a morph above them (work, groups)
+                    .motionProbe((reports ? "rect:" : "blur:") + r.id)   // rows that follow a morph above them (work, groups)
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
                     .id(HomeScreen.thingID(r.id))
@@ -150,7 +175,7 @@ struct HomeScreen: View {
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
-                    .motionProbe("rect:" + r.id)
+                    .motionProbe((reports ? "rect:" : "blur:") + r.id)
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
                     .id(HomeScreen.thingID(r.id))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
@@ -211,7 +236,15 @@ final class HomeShared {
 }
 
 /// A scroll offset kept outside observation (written every scroll frame without redrawing).
-final class ScrollBox { var y: CGFloat = 0 }
+final class ScrollBox { var y: CGFloat = 0; var idle = true }
+
+/// A minimum height that animates through layout (each frame lays the column out at the floor's current value, so
+/// the scroll view's content size, and its clamp, follow the spring).
+struct ColumnFloor: ViewModifier, @preconcurrency Animatable {
+    var height: CGFloat
+    var animatableData: CGFloat { get { height } set { height = newValue } }
+    func body(content: Content) -> some View { content.frame(minHeight: height, alignment: .top) }
+}
 
 /// The scrolling home under the status bar: content margin = the window's top inset, a fade over that height, the
 /// frame extended over the top safe area.

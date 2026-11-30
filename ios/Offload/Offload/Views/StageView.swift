@@ -39,7 +39,7 @@ struct StageView: View {
     private var phaseWords: String {
         switch model.session.phase {
         case .listening(let w), .thinking(let w), .notPlaced(let w, _), .held(let w, _): return w
-        case .unclear(let w, _, _), .dateQuestion(let w, _): return w
+        case .unclear(let w, _, _): return w
         case .proposal(let p): return p.words
         case .assistant(let t): return t.words
         case .idle, .placing: return ""
@@ -76,23 +76,20 @@ struct StageView: View {
         case .unclear(_, let question, let choices):
             m = StageModel(phase: .ask, botLine: question ?? line,
                            ask: ask(choices.map { c in (c, { model.send(.answer(c)) }) } + [again, close]))
-        case .dateQuestion(_, let q):
-            m = StageModel(phase: .ask, earlier: [w], botLine: Words.dateQuestion(q),
-                           ask: ask(q.candidates.map { c in (Words.moment(c, now: model.now), { model.send(.pickDate(c)) }) }
-                                    + [(String(localized: "ask.leave"), { model.send(.dismiss) })]))
         case .proposal(let p):
             let rows = (p.draft?.effect.rows ?? []).prefix(5).map(effectRow).joined(separator: "\n")
             let choices: [(String, () -> Void)] = p.draft != nil
                 ? [(String(localized: "proposal.yes"), { model.send(.accept) }), (String(localized: "proposal.no"), { model.send(.decline) })]
                 : [(String(localized: "ask.leave"), { model.send(.decline) })]
-            m = StageModel(phase: .ask, botLine: proposalLine(p) + (rows.isEmpty ? "" : "\n" + rows), ask: ask(choices))
+            m = StageModel(phase: .ask, botLine: proposalLine(p) + (rows.isEmpty ? "" : "\n" + rows) + turnRows(p.source), ask: ask(choices))
         case .assistant(let t):
-            m = StageModel(phase: .ask, botLine: t.text ?? String(localized: "assistant.fallback"),
+            m = StageModel(phase: .ask, botLine: (t.text ?? String(localized: "assistant.fallback")) + turnRows(nil),
                            ask: ask(t.answers.map { a in (a, { model.send(.answer(a)) }) } + [close]))
         case .placing(let p):
             // What it heard, each with its place, under the bot's line; the outline ring until it lands.
+            // Every thing the turn changed (Session.lastChanges), not only the ones its actions named.
             let now = model.now, things = model.session.state.things
-            let heard = (p.added + p.changed).compactMap { id in things.first { $0.id == id } }.map { t in
+            let heard = model.placed(p).all.compactMap { id in things.first { $0.id == id } }.map { t in
                 (area: Tokens.AreaKey(t.area), title: t.title, place: Words.detail(Home.detail(t, now: now), now: now))
             }
             // The answer is in: the caught spans light in the transcript (ground grows), the rest steps back.
@@ -167,11 +164,18 @@ struct StageView: View {
     private func proposalLine(_ p: Session.Proposal) -> String {
         switch p.source {
         case .assistant(let line): return line ?? String(localized: "proposal.template")
-        case .gate: return String(localized: "proposal.template")
         case .offer(.dayDoesNotFit(let title)): return String(localized: "offer.dayDoesNotFit \(title)")
         case .offer(.deadlineDoesNotFit(let title)): return String(localized: "offer.deadline \(title)")
         case .offer(.passedWhileAway(let title)): return String(localized: "offer.passed \(title)")
         }
+    }
+
+    /// A turn that changed things and then asked or proposed: what it already changed, under its words (the
+    /// agent's question or card stands; there is no placing tour). Offers carry no turn.
+    private func turnRows(_ source: Session.Proposal.Source?) -> String {
+        if case .offer? = source { return "" }
+        guard let c = model.session.lastChanges, !c.rows.isEmpty, c.utterance.hasPrefix("held-") else { return "" }
+        return "\n" + c.rows.prefix(5).map(effectRow).joined(separator: "\n")
     }
 
     private func effectRow(_ row: EffectRow) -> String {

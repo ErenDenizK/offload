@@ -39,11 +39,8 @@ enum Meter {
         return File(usage: best?.usage ?? UsageLog(), trace: best?.trace)
     }
 
-    /// The snapshot with the meter's usage and trace in place of its own.
-    static func inject(_ file: File, into snapshot: Snapshot) -> Snapshot {
-        var s = snapshot
-        s.usage = file.usage
-        if let t = file.trace { s.trace = t }
-        return s
+    /// "Bütün verileri sil" only.
+    static func erase() {
+        if let u = url { try? FileManager.default.removeItem(at: u) }
     }
 }

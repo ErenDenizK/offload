@@ -10,6 +10,7 @@ struct SettingsView: View {
     #if DEBUG
     @State private var showGallery = false
     @State private var diagnostics: [(String, String)] = []
+    @State private var devLog = DevLog.enabled
     #endif
 
     var body: some View {
@@ -133,17 +134,21 @@ extension SettingsView {
                  : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
         }
         Section {
+            // Every request and response body and one bundle per turn, on this phone only (never headers, never the
+            // repo): Application Support/Offload/devlog, pulled with the command in BUILD_LOG.md.
+            Toggle(isOn: $devLog) { Text(verbatim: "Geliştirici kaydı") }
+                .onChange(of: devLog) { DevLog.enabled = devLog }
             ForEach(Array(diagnostics.enumerated()), id: \.offset) { _, row in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: row.0).font(.caption).foregroundStyle(.secondary)
                     Text(verbatim: row.1).font(.footnote.monospaced()).textSelection(.enabled)
                 }
             }
-            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [Self.buildStamp] } } label: { Text(verbatim: "Yenile") }
+            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [("Devlog", DevLog.shared.footprint), Self.buildStamp] } } label: { Text(verbatim: "Yenile") }
         } header: {
             Text(verbatim: "Tanılama · konuşma ve istek")
         }
-        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [Self.buildStamp] }
+        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [("Devlog", DevLog.shared.footprint), Self.buildStamp] }
     }
 
     /// The last five utterances from the on-device trace (saved with the snapshot): route, ops by kind, refusals,
@@ -154,9 +159,10 @@ extension SettingsView {
             let t = DateFormatter.localizedString(from: r.at, dateStyle: .none, timeStyle: .medium)
             let ops = r.ops.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
             let calls = r.calls.map { "\($0.path) \($0.latencyMs) ms" }.joined(separator: ", ")
+            let tools = (r.tools ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
             let d = r.dates
             return ("Utterance \(i + 1) · \(t)", [
-                "route \(r.route ?? "–")", "ops: \(ops.isEmpty ? "none" : ops)",
+                "route \(r.route ?? "–")", tools.isEmpty ? nil : "tools: \(tools)", "ops: \(ops.isEmpty ? "none" : ops)",
                 r.rejections.isEmpty ? nil : "refused: " + r.rejections.joined(separator: ", "),
                 "dates ok \(d.resolved), asked \(d.ambiguous + d.unknown), model \(d.modelFallback)",
                 calls.isEmpty ? nil : calls, r.proposal.map { "proposal \($0)" },

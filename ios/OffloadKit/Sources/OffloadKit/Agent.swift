@@ -1,0 +1,377 @@
+import Foundation
+import OffloadCore
+
+/// Every way one turn can fail, each with one calm state the UI shows. Nothing here is "an error"
+/// to the user: the words are either held for later or stay on the stage.
+public enum InterpretFailure: Error, Hashable, Codable, Sendable {
+    /// No key entered yet.
+    case noKey
+    /// No network, or the host could not be reached.
+    case offline
+    /// The request or the server ran out of time.
+    case timeout
+    /// 401 / 403: the key was not accepted.
+    case keyRejected
+    /// 402, or a spend limit / spend cap reached.
+    case spendLimit
+    /// 429.
+    case rateLimited(retryAfter: TimeInterval?)
+    /// 529.
+    case overloaded
+    /// 500 and above (except 529), and errors that carry no status.
+    case server(status: Int)
+    /// Any other 4xx: the request itself was wrong (a bug on our side).
+    case badRequest(status: Int, type: String?)
+    /// `stop_reason: "refusal"`.
+    case refusal
+    /// `stop_reason: "max_tokens"`: the answer was cut off.
+    case truncated
+    /// The answer could not be read as a message.
+    case malformed(String)
+
+    public enum Policy: Hashable, Sendable {
+        /// Keep the transcript in the offline queue and place it later.
+        case hold
+        /// Keep the words on the stage so he can say it again or edit it.
+        case keepOnStage
+    }
+
+    public var policy: Policy {
+        switch self {
+        case .noKey, .offline, .timeout, .keyRejected, .spendLimit, .rateLimited, .overloaded, .server: return .hold
+        case .badRequest, .refusal, .truncated, .malformed: return .keepOnStage
+        }
+    }
+}
+
+public enum KeyCheck: Hashable, Sendable {
+    case valid
+    case failed(InterpretFailure)
+}
+
+/// The agent's model, in one place. Sonnet 5.5 while testing (decision log §53, §54); Haiku 5.5 runs
+/// in the same loop for comparison.
+public struct ModelConfig: Hashable, Sendable {
+    public struct Model: Hashable, Sendable {
+        public var id: String
+        public var effort: String
+        /// Thinking is on by default and counts toward this cap.
+        public var maxTokens: Int
+        public var pricing: Pricing
+
+        public init(id: String, effort: String = "medium", maxTokens: Int = 16000, pricing: Pricing) {
+            self.id = id
+            self.effort = effort
+            self.maxTokens = maxTokens
+            self.pricing = pricing
+        }
+
+        public static let haiku = Model(id: "claude-haiku-5-5", pricing: .haiku)
+        public static let sonnet = Model(id: "claude-sonnet-5-5", pricing: .sonnet)
+    }
+
+    /// The one model that takes every utterance.
+    public var agent: Model
+
+    /// The default while testing: right first, cheaper later.
+    public static let testing = ModelConfig(agent: .sonnet)
+    /// The same loop on Haiku 5.5, to measure against the same cases.
+    public static let haiku = ModelConfig(agent: .haiku)
+
+    public init(agent: Model) { self.agent = agent }
+    public init() { self = .testing }
+}
+
+public struct AgentConfig: Hashable, Sendable {
+    public var baseURL = URL(string: "https://api.anthropic.com")!
+    public var models = ModelConfig()
+    /// The API version header (platform.claude.com/docs, read 2026-11-29).
+    public var apiVersion = "2026-10-21"
+    /// Per request.
+    public var timeout: TimeInterval = 90
+    /// Requests per turn; past it the agent gets one last request without tools to say where it stands.
+    public var maxRounds = 8
+    /// The language the agent's words come back in.
+    public var language: AppLanguage = .turkish
+
+    public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
+        self.language = language
+        self.models = models
+    }
+}
+
+/// The name the app used before the agent.
+public typealias InterpreterConfig = AgentConfig
+
+/// One request and its answer, for the developer log. Bodies only: headers carry the key and are
+/// never passed here.
+public struct DeveloperLogEntry: Hashable, Codable, Sendable {
+    /// The turn's utterance id ("held-12").
+    public var turn: String
+    /// 1 for the turn's first request.
+    public var round: Int
+    /// The request body as sent (JSON text).
+    public var requestBody: String
+    /// nil when no answer came back at all.
+    public var status: Int?
+    public var responseBody: String?
+    /// The transport's failure, when there was no answer.
+    public var transportError: String?
+    public var latencyMs: Int
+}
+
+/// One whole turn, self-contained, so it can be read later or run again on another model
+/// (`Agent.replay`, `swift run Evals --replay`): his things at the start, his words, the conversation
+/// as it was sent, every request and answer, every tool call with its result, and how his things stood
+/// at the end. It holds his words and things in full: developer mode only, on the device, never in the repo.
+public struct TurnBundle: Hashable, Codable, Sendable {
+    public struct ToolCall: Hashable, Codable, Sendable {
+        public var name: String
+        public var input: JSONValue
+        public var result: String
+        public var isError: Bool
+    }
+
+    public var utterance: String
+    public var words: String
+    /// When the words were said: "YYYY-MM-DD" and "HH:MM".
+    public var day: String
+    public var time: String
+    public var model: String
+    public var effort: String
+    public var promptVersion: String
+    public var language: String
+    public var startState: OffloadState
+    /// The messages of the turn's first request: the conversation so far and his new message (with the view, when sent).
+    public var messages: [JSONValue]
+    public var requests: [DeveloperLogEntry]
+    public var toolCalls: [ToolCall]
+    /// What the tools applied, in order, and whether the turn first undid the one before it.
+    public var applied: [Op]
+    public var undid: Bool
+    /// "reply", "ask", "proposal", or "failure:<code>".
+    public var end: String
+    public var finalWords: String?
+    /// His things as the turn left them.
+    public var endState: OffloadState
+    public var usage: [Usage]
+}
+
+/// The result of one agent turn: the conversation as it now stands, how the turn ended, what it
+/// applied (the Session applies the same operations to the real state as one undoable step), and
+/// what every request cost.
+public struct AssistResult: Hashable, Sendable {
+    public var conversation: Conversation
+    public var outcome: Result<TurnEnd, InterpretFailure>
+    public var usage: [Usage]
+    /// The operations the tools applied on the turn's working copy, dates already resolved, in order.
+    public var applied: [Op]
+    /// The turn undid the turn before it (the `undo` tool), before anything in `applied`.
+    public var undid: Bool
+    /// Tool error codes of the turn ("unknown_id", "similar_exists"), for the trace.
+    public var toolErrors: [String]
+    /// Tool name → calls, for the trace.
+    public var tools: [String: Int]
+    /// The model and effort the turn ran on, for the trace (nil when no request was made).
+    public var model: String?
+    public var effort: String?
+
+    public init(conversation: Conversation, outcome: Result<TurnEnd, InterpretFailure>, usage: [Usage] = []) {
+        self.conversation = conversation
+        self.outcome = outcome
+        self.usage = usage
+        applied = conversation.applied
+        undid = conversation.undid
+        toolErrors = conversation.toolErrors
+        tools = conversation.toolCounts
+    }
+}
+
+/// The one agent: a Messages API tool-use loop whose tools act on a working copy of his things
+/// through the core's reducer. Requests are built by `body`, which is pure; the transport is injected.
+/// The key is passed in per call and never logged or stored here.
+public struct Agent: Sendable {
+    public var config: AgentConfig
+    let transport: any Transport
+    /// Off unless set: receives every request body and response body as they happen (developer mode on the device).
+    public var developerLog: (@Sendable (DeveloperLogEntry) -> Void)?
+    /// Off unless set: receives one self-contained bundle per turn, also for a turn that failed.
+    public var turnLog: (@Sendable (TurnBundle) -> Void)?
+    /// Reads his date words (Turkish with English words); its reading wins over the model's value.
+    public var dates: any DateResolver = TableDateResolver(.mixed)
+    /// For the log's latencies only.
+    public var clock: @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+
+    public init(transport: any Transport, config: AgentConfig = .init()) {
+        self.transport = transport
+        self.config = config
+    }
+
+    /// Runs one turn. On a failure nothing was applied and the caller keeps its own conversation,
+    /// so the same words can run again later from the start.
+    public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
+        var conv = call.conversation
+        guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
+        conv.begin(call, language: config.language)
+        return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
+    }
+
+    /// Runs a logged turn again from its start (his things, the conversation as it was sent, his
+    /// words), on this agent's model. Nothing outside the result changes. A turn that used `undo` or
+    /// `apply` cannot be replayed faithfully: what they refer to is not in the bundle.
+    public func replay(_ bundle: TurnBundle, key: String) async -> AssistResult {
+        guard let day = Day(iso: bundle.day), let time = ClockTime(hhmm: bundle.time) else {
+            return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
+        }
+        let conv = Conversation(replaying: bundle)
+        return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
+    }
+
+    private func run(_ begun: Conversation, utterance: String, words: String, start: OffloadState, now: Now, key: String) async -> AssistResult {
+        var conv = begun
+        let sent = conv.messages
+        var usage: [Usage] = []
+        var entries: [DeveloperLogEntry] = []
+        func finish(_ outcome: Result<TurnEnd, InterpretFailure>) -> AssistResult {
+            var result = AssistResult(conversation: conv, outcome: outcome, usage: usage)
+            result.model = config.models.agent.id
+            result.effort = config.models.agent.effort
+            if let turnLog {
+                var end: String, final: String?
+                switch outcome {
+                case .success(.reply(let t)): end = "reply"; final = t
+                case .success(.ask(let q, _)): end = "ask"; final = q
+                case .success(.proposal(_, let l, _)): end = "proposal"; final = l
+                case .failure(let f): end = "failure:" + TraceLog.code(f)
+                }
+                turnLog(TurnBundle(utterance: utterance, words: words, day: now.day.iso, time: now.time.hhmm, model: config.models.agent.id,
+                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent, language: config.language.rawValue,
+                                   startState: start, messages: sent, requests: entries, toolCalls: conv.toolCalls, applied: conv.applied,
+                                   undid: conv.undid, end: end, finalWords: final, endState: conv.workingState, usage: usage))
+            }
+            return result
+        }
+        var round = 0
+        while true {
+            round += 1
+            let last = round > config.maxRounds
+            if last { conv.closeTools() }
+            let body = Self.encode(Self.body(conv, config: config, tools: !last))
+            let request = HTTPRequest(url: config.baseURL.appendingPathComponent("v1/messages"), method: "POST",
+                                      headers: Self.headers(key: key, config: config), body: body, timeout: config.timeout)
+            let t0 = clock()
+            var entry = DeveloperLogEntry(turn: utterance, round: round, requestBody: String(decoding: body, as: UTF8.self), status: nil,
+                                          responseBody: nil, transportError: nil, latencyMs: 0)
+            let response: HTTPResponse
+            do { response = try await transport.send(request) } catch {
+                entry.transportError = String(describing: error)
+                entry.latencyMs = Int((clock() - t0) * 1000)
+                developerLog?(entry)
+                entries.append(entry)
+                return finish(.failure(Self.map(error)))
+            }
+            entry.status = response.status
+            entry.responseBody = String(decoding: response.body, as: UTF8.self)
+            entry.latencyMs = Int((clock() - t0) * 1000)
+            developerLog?(entry)
+            entries.append(entry)
+            if case .object(let root)? = JSONValue.parse(response.body), let u = Usage.from(root["usage"]) { usage.append(u) }
+            switch conv.receive(response, now: now, dates: dates, final: last) {
+            case .again: continue
+            case .done(let end): return finish(.success(end))
+            case .failed(let f): return finish(.failure(f))
+            }
+        }
+    }
+
+    /// "Sına": one tiny call that costs no tokens (GET /v1/models/{model}).
+    public func check(key: String) async -> KeyCheck {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .failed(.noKey) }
+        let request = HTTPRequest(url: config.baseURL.appendingPathComponent("v1/models/\(config.models.agent.id)"), method: "GET",
+                                  headers: Self.headers(key: trimmed, config: config), body: nil, timeout: 15)
+        do {
+            let r = try await transport.send(request)
+            if (200..<300).contains(r.status) { return .valid }
+            return .failed(Self.failure(status: r.status, headers: r.headers, body: r.body))
+        } catch {
+            return .failed(Self.map(error))
+        }
+    }
+
+    // MARK: - Request (pure)
+
+    static func headers(key: String, config: AgentConfig) -> [String: String] {
+        ["x-api-key": key, "anthropic-version": config.apiVersion, "content-type": "application/json"]
+    }
+
+    /// The tools, frozen bytes (`Prompts/agent_tools.json`). No strict mode: a compiled grammar for the
+    /// operations took about 25 s live (2026-11-29); every input is checked by the core's decoder instead.
+    public static var tools: JSONValue { PromptFile.json("agent_tools") }
+
+    public static func system(_ language: AppLanguage) -> String {
+        PromptFile.text("agent_system") + "\n\nLANGUAGE: write every line, question and ready answer in \(language.promptName)."
+    }
+
+    /// Prompt caching (platform.claude.com/docs/en/build-with-claude/prompt-caching, read 2026-11-29):
+    /// render order is tools → system → messages; one explicit breakpoint on the system block caches
+    /// tools and system, and the top-level `cache_control` (automatic caching) moves a breakpoint
+    /// forward over the growing conversation. Tool calls may come several in one message.
+    /// `tools: false` is the turn's last request past the step limit: the tools stay in the request
+    /// (the cached prefix is the same) but none may be called.
+    public static func body(_ conv: Conversation, config: AgentConfig, tools: Bool = true) -> JSONValue {
+        .object([
+            "model": .string(config.models.agent.id),
+            "max_tokens": .number(Double(config.models.agent.maxTokens)),
+            "cache_control": .object(["type": .string("ephemeral")]),
+            "tools": Self.tools,
+            "tool_choice": .object(["type": .string(tools ? "auto" : "none")]),
+            "system": .array([.object([
+                "type": .string("text"),
+                "text": .string(system(config.language)),
+                "cache_control": .object(["type": .string("ephemeral")]),
+            ])]),
+            "messages": .array(conv.messages),
+            "output_config": .object(["effort": .string(config.models.agent.effort)]),
+        ])
+    }
+
+    /// Sorted keys, so the same input always gives the same bytes (snapshot tests, prompt caching).
+    public static func encode(_ v: JSONValue) -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return (try? e.encode(v)) ?? Data()
+    }
+
+    // MARK: - Failures (pure)
+
+    /// The API's status and error type, mapped to one calm state.
+    static func failure(status: Int, headers: [String: String], body: Data) -> InterpretFailure {
+        var type: String?, code: String?
+        if case .object(let root)? = JSONValue.parse(body), case .object(let e)? = root["error"] {
+            if case .string(let t)? = e["type"] { type = t }
+            if case .object(let d)? = e["details"], case .string(let c)? = d["error_code"] { code = c }
+        }
+        if type == "timeout_error" { return .timeout }
+        switch status {
+        case 401, 403: return .keyRejected
+        case 402: return .spendLimit
+        case 429:
+            if code == "enforced_spend_limit_reached" { return .spendLimit }
+            return .rateLimited(retryAfter: headers["retry-after"].flatMap(TimeInterval.init))
+        case 529: return .overloaded
+        case 504: return .timeout
+        case 500...: return .server(status: status)
+        default: return .badRequest(status: status, type: type)
+        }
+    }
+
+    static func map(_ error: Error) -> InterpretFailure {
+        switch error as? TransportError {
+        case .offline?: return .offline
+        case .timeout?: return .timeout
+        case .cancelled?: return .offline
+        case .other?, nil: return .offline
+        }
+    }
+}

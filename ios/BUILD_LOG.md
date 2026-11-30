@@ -520,3 +520,57 @@ Open questions (TEMP, asked of the lead):
 - Proof: `ios/scripts/meter_check.sh` (one canned call per step): his data 6 / 0.024 $, sample load 7, reinstall 8,
   reset 9, remove 10 / 0.040 $; his snapshot hash unchanged across load, reinstall and reset; evidence, requests,
   meter present at every step. The UI tests' -resetSample launches in between kept the count (5 → 6).
+
+## 2026-11-30 — 4d: the list re-lay after a moving outcome no longer jumps
+
+- The column keeps its old height and comes down on `stack` (`HomeScreen.ColumnFloor`, an animatable min height), so
+  the scroll clamp it causes follows the spring frame by frame instead of 74 pt at once. A thing that leaves for
+  another day re-lays the list on `stack` (was `settle`), as the prototype's render FLIP (core.js:2093–2101): rows
+  below and the clamp run on one spring and stay still on screen; rows above come down with the clamp.
+- The blurred copy follows every scroll change at rest (the clamp), not only the resting scroll.
+- The pop's landing rect and the carried copy are in scroll-content coordinates (`PopController.at`,
+  `Carried.rect(at:)`): they move with the home's scroll.
+- Probe: `ios/scripts/reflow_probe.sh [-s slow]` (UI test ReflowProbeUITests, skipped in plain runs; `-probeRun
+  motion.<id>` probes the next pop outcome in the app) then `reflow_check.py`. Burs formu → Yeni tarih → Yarın at
+  the home's end, scroll 815 → 740.7: largest scroll step per 60 Hz frame 6.39 pt (stack's own over 74.7 pt: 6.99);
+  slowed 4×: 2.00 vs 1.75 (frame timing). The blurred copy draws only values the sharp copy drew (gap 0.00 pt).
+  The rows' 38 pt steps the probe shows are layout jumps the presentation animates (the probe does not see
+  presentation). Video at 4× (60 fps frames, row-profile cross-correlation): the list shifts 1–6 px per frame through
+  the close, no single jump.
+- Meter check: legacy-layout step (sample back at the root, no meter.json) → sample moved, meter 15 / 0.06 kept.
+
+## 2026-11-30 — the app on the one agent
+
+- `AppModel` holds one `Agent` (was `Interpreter` + `Assistant`): `.assist` → `agent.turn(call, key:)` →
+  `.assisted`; "Sına" is `agent.check(key:)`; `session.pricing = config.models.agent.pricing`. Every Session is made
+  with `Session(snapshot, usage:, trace:)` from `meter.json` (init, sample load / reset / restore / remove).
+- Stage: the date-question phase and the gate source are gone (the agent asks in its own words, `.assistant`). A turn
+  that changed things and then asks or proposes shows its changed rows under its words (`Session.lastChanges`).
+  The placing and the tour cover every thing in `lastChanges` (also things its actions did not name), with the old
+  rules: home order, five visits, the rest in one sweep. Undo is the Session's: one "Geri al" takes back the whole turn.
+- Developer log (Settings → Tanılama → "Geliştirici kaydı"; on by default in Debug, off in Release, which has no
+  switch): `Application Support/Offload/devlog/`, one file per request (`<UTC stamp>-<n>-held-N-rK.request.json`:
+  full request and response bodies, status, latency, transport error, the API error's type and message) and one per
+  turn (`…-held-N.turn.json`: a summary — rounds, latency per round, tokens, tools, tool errors, applied, end, model,
+  effort, prompt version, API errors — and the kit's whole `TurnBundle` with start and end state). Never headers.
+  Ring: 300 files / 40 MB, oldest first. File protection complete until first user authentication. It holds his
+  words in full: never copy it into the repo. Pull it from the phone:
+
+      xcrun devicectl device copy from --device 00008150-00185D811EC0C01C --domain-type appDataContainer \
+        --domain-identifier com.erendenizk.offload --source "Library/Application Support/Offload/devlog" \
+        --destination ~/offload-devlog
+
+  A turn bundle runs again on another model: `swift run Evals --replay <bundle.json> --model haiku` (the `bundle`
+  field of a `.turn.json`).
+- "Bütün verileri sil" is the only path that removes his things, the devlog, evidence.json, requests.json, meter.json
+  (and the key and a sample day); its confirmation says so in one line. Sample load / reset / remove touch only the
+  sample file. Debug `-eraseAll` runs the same erase at launch (meter_check).
+- Debug canned AI: `-cannedAI '<rounds>'` is the model's side of one turn, an array of rounds of Messages API content
+  blocks; request k of a turn gets round k (the last one repeats); tool ids may be left out; `{{today}}` and
+  `{{day+N}}` become ISO days from the turn's own "now" line. Example (placing for tomorrow):
+  `[[{"type":"tool_use","name":"add","input":{"title":"Kitap iade","day":"{{day+1}}","when_said":"yarın","span":"kitap iade"}}],[{"type":"tool_use","name":"say","input":{"text":"Yarına koydum."}}]]`
+  with `-autoSay "yarın kitap iade" -resetSample light`: stage (heard row, line) → tour to Önümüzde > Yarın → land
+  and glow → bot home, "Yarına koydum. Geri al". A three-change turn (add, move, close) shows three rows and visits each.
+- Meter check: one canned request per step; meter +1 call and devlog +2 files per step, through load, reinstall,
+  reset, remove; legacy layout PASS; erase all → no things, meter 0, evidence 0, no devlog / requests / sample, and
+  the next launch the same: PASS.

@@ -32,6 +32,12 @@ final class PopController {
     private(set) var thingID: String?
     /// The source's frame at the tap (re-measured at close, so the card lands on the row's new form).
     private(set) var from: CGRect = .zero
+    /// The home's scroll when `from` was measured, and its live scroll (the sharp copy writes it every frame).
+    private(set) var fromScroll: CGFloat = 0
+    var scroll: CGFloat = 0
+    /// `from` in scroll-content coordinates: where the source is now, after any scroll since it was measured (a
+    /// column coming down clamps the scroll while the pop closes; the plate lands where the place is now).
+    var at: CGRect { from.offsetBy(dx: 0, dy: fromScroll - scroll) }
     let p = SpringDriver(Tokens.Motion.pop, value: 0)
     /// The bot's own way to its slot and back, on `travel` (prototype botTo → travel): slower than the card.
     let bot = SpringDriver(Tokens.Motion.travel, value: 0)
@@ -41,7 +47,7 @@ final class PopController {
 
     func open(source: String, thing: String) {
         sourceKey = source; thingID = thing
-        from = sources[source] ?? .zero
+        from = sources[source] ?? .zero; fromScroll = scroll
         p.onFrame = nil; bot.onFrame = nil
         p.go(to: 1); bot.go(to: 1)
     }
@@ -52,7 +58,7 @@ final class PopController {
 
     /// Close on the same spring from wherever it is; the pop leaves when p reaches 0.
     func close() {
-        if !keepSource, let k = sourceKey, let r = sources[k] { from = r }
+        if !keepSource, let k = sourceKey, let r = sources[k] { from = r; fromScroll = scroll }
         keepSource = false
         p.go(to: 0); bot.go(to: 0)
         // The pop leaves when both the card and the bot are back (the bot is home before the resting one shows).
@@ -65,7 +71,7 @@ final class PopController {
 
     /// The Gallery's still pops: open at rest, no motion.
     func pin(source: String, thing: String) {
-        sourceKey = source; thingID = thing; from = sources[source] ?? .zero
+        sourceKey = source; thingID = thing; from = sources[source] ?? .zero; fromScroll = scroll
         p.hold(at: 1); bot.hold(at: 1)
     }
 }
@@ -125,7 +131,7 @@ struct PopLayer: View {
             if let c = content, pop.isOpen {
                 let card = target(c)
                 // One plate carries the thing from its source to the card: frame, corners, ground and shadow on p.
-                let plate = MorphPlate(from: MorphLook(rect: pop.from, surface: c.sourceSurface, area: Tokens.areaColor(c.sourceArea)),
+                let plate = MorphPlate(from: MorphLook(rect: pop.at, surface: c.sourceSurface, area: Tokens.areaColor(c.sourceArea)),
                                        to: MorphLook(rect: card, surface: c.cardSurface, area: Tokens.areaColor(c.head.area)),
                                        progress: p, probe: ".o-pop-plate")
                 let r = plate.rect, corners = plate.surface.corners ?? .square
@@ -134,13 +140,13 @@ struct PopLayer: View {
                 // its own end's size (core.js apply: the clone at the source's, the card's content at the card's).
                 ZStack(alignment: .topLeading) {
                     if let item = c.sourceCard {
-                        StripCard(item: item, width: pop.from.width, plated: false)
+                        StripCard(item: item, width: pop.at.width, plated: false)
                             .offset(x: r.minX, y: r.minY)
                             .opacity(1 - R.ramp(p, R.cloneFade))
                     }
                     if let piece = c.sourcePiece {
                         GroupPieces.content(piece.item, square: piece.square)
-                            .frame(width: pop.from.width, height: pop.from.height)
+                            .frame(width: pop.at.width, height: pop.at.height)
                             .offset(x: r.minX, y: r.minY)
                             .opacity(Morph.fadeOut(p))
                     }

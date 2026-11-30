@@ -81,6 +81,19 @@ final class MotionProbe {
         #endif
     }
 
+    #if DEBUG
+    /// Debug: `-probeRun motion.<id>` probes the next pop outcome in the app (not the Gallery) for `-probeFor` s
+    /// (default 3), written as Documents/motion_<id>.json. Frames are in the window's coordinates.
+    static func appRun() {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-probeRun"), i + 1 < a.count, !shared.active else { return }
+        let id = String(a[i + 1].dropFirst("motion.".count))
+        let s = a.firstIndex(of: "-probeFor").flatMap { $0 + 1 < a.count ? Double(a[$0 + 1]) : nil } ?? 3
+        shared.start(id)
+        Task { @MainActor in try? await Task.sleep(for: .seconds(s * Anim.timeScale)); shared.finish() }
+    }
+    #endif
+
     func finish() {
         #if DEBUG
         guard let id else { return }

@@ -180,6 +180,7 @@ struct HomeWithPop: View {
                    onBot: bot > 0 ? onBot : nil, onBotLong: bot > 0 ? onBotLong : nil,
                    onOverview: { openSheet(past: false) },
                    onPast: { openSheet(past: true) },
+                   onScroll: sharp ? { y in pop.scroll = y } : nil,
                    initialOpenWork: openWork, initialOpenGroups: openGroups, initialDayOpen: dayOpen,
                    shared: shared, reports: sharp)
     }

@@ -1,105 +1,139 @@
 import Foundation
 import OffloadCore
 
-/// How an assistant turn ends. Only `apply` and `undo` change anything, and the Session does that.
+/// How an agent turn ends: its final words, one question, or a draft to agree to.
 public enum TurnEnd: Hashable, Sendable {
-    case proposal(Draft, line: String?, answers: [String])
-    case ask(question: String, answers: [String])
-    /// nil when the model's text broke the voice rules: the app shows its own template line.
+    /// nil only past the step limit, when the last words could not be shown: the app's own line stands in.
     case reply(String?)
-    case apply(Draft)
-    case undo
+    case ask(question: String, answers: [String])
+    case proposal(Draft, line: String, answers: [String])
 }
 
-/// The assistant's conversation as pure data: the append-only messages, the drafts code minted,
-/// the ids the model was shown, and the gates. No clock, no I/O: `Assistant` drives it with a transport.
+/// The agent's conversation as pure data: the append-only messages (his words, the tool calls and
+/// their results, the replies), the drafts code minted, and the turn in progress with its working
+/// copy of his things. No clock, no I/O: `Agent` drives it with a transport.
 public struct Conversation: Hashable, Sendable {
-    public static let maxRequests = 5
-    public static let maxSimulations = 3
-    public static let maxTurns = 12
+    /// The window: a conversation ends after this many turns, after ten silent minutes, or at midnight.
+    public static let maxTurns = 16
     public static let idleSeconds: TimeInterval = 600
+    /// Close matches listed with an error.
+    static let maxMatches = 6
 
+    /// A prefix unique per conversation.
+    public let id: String
     public private(set) var messages: [JSONValue] = []
-    /// Ids that appeared in a view sent to the model. Anything else is refused before the reducer.
-    public private(set) var knownIDs: Set<ThingID> = []
     public private(set) var drafts: [String: Draft] = [:]
     /// The draft on his screen, and whether he has spoken since it was shown.
     public private(set) var shownDraft: String?
-    public private(set) var userTurnSinceShown = false
-    public private(set) var lastApplied: String?
-    public private(set) var userTurnSinceApplied = false
+    private var spokeSinceShown = false
     public private(set) var turns = 0
-    public private(set) var requests = 0
-    public private(set) var simulations = 0
     public var lastActivity: Date?
-    /// Results still owed to the turn-ending tool calls; sent first in his next message.
-    private var pending: [(id: String, text: String)] = []
-    private var endingID: String?
-    private var nextDraft = 1
+    private var startDay: Day?
+    /// Results still owed to the tool calls of the message that ended the last turn; sent first in his next message.
+    private var pending: [Owed] = []
+    /// What happened by touch since the last turn (a yes, a no, an undo), told with his next words.
+    private var notes: [String] = []
     private var viewHash: UInt64?
-    /// A prefix for draft ids, unique per conversation, so drafts are distinct utterances.
-    public let id: String
+    private var work = Work()
+
+    struct Owed: Hashable, Sendable {
+        var id: String
+        var text: String
+        var isError = false
+    }
+
+    /// The turn in progress.
+    struct Work: Hashable, Sendable {
+        var id = ""
+        /// His words, kept with every thing the turn adds.
+        var words = ""
+        /// His things as the turn's tools have changed them so far.
+        var state = OffloadState()
+        var applied: [Op] = []
+        /// What the `undo` tool would undo: everything the last turn applied.
+        var undo: [Outcome] = []
+        var undid = false
+        var nextDraft = 1
+        var errors: [String] = []
+        var tools: [String: Int] = [:]
+        var calls: [TurnBundle.ToolCall] = []
+    }
 
     public init(id: String) { self.id = id }
 
-    public static func == (a: Conversation, b: Conversation) -> Bool {
-        a.messages == b.messages && a.drafts == b.drafts && a.shownDraft == b.shownDraft && a.turns == b.turns && a.id == b.id
-            && a.pending.map(\.id) == b.pending.map(\.id) && a.pending.map(\.text) == b.pending.map(\.text)
+    /// A logged turn at its start: the messages as they were sent and his things as they stood.
+    init(replaying b: TurnBundle) {
+        id = "replay"
+        messages = b.messages
+        turns = 1
+        work = Work(id: b.utterance, words: b.words, state: b.startState)
+        work.state.appliedUtterances.append(b.utterance)
     }
 
-    public func hash(into h: inout Hasher) {
-        h.combine(id)
-        h.combine(turns)
-        h.combine(messages.count)
-    }
+    /// Every tool call of the turn with its result, for the turn bundle.
+    public var toolCalls: [TurnBundle.ToolCall] { work.calls }
 
-    /// The conversation is over: too long, or silent for ten minutes.
-    public func isStale(at date: Date) -> Bool {
-        turns >= Self.maxTurns || lastActivity.map { date.timeIntervalSince($0) > Self.idleSeconds } ?? false
+    /// What the turn's tools applied, dates resolved, in order.
+    public var applied: [Op] { work.applied }
+    public var undid: Bool { work.undid }
+    public var toolErrors: [String] { work.errors }
+    public var toolCounts: [String: Int] { work.tools }
+    /// His things as the turn left them (the Session re-applies `applied` to the real state).
+    public var workingState: OffloadState { work.state }
+    /// The last turn ended with a question or a draft he has not answered yet.
+    public var awaitsAnswer: Bool { !pending.isEmpty }
+
+    /// Over: silent for ten minutes, a new day, or long (but never in the middle of a question).
+    public func isStale(at date: Date, day: Day) -> Bool {
+        if let s = startDay, s != day { return true }
+        if lastActivity.map({ date.timeIntervalSince($0) > Self.idleSeconds }) ?? false { return true }
+        return turns >= Self.maxTurns && !awaitsAnswer
     }
 
     // MARK: - Turns
 
-    /// Starts a turn with his words. The first turn carries now, the date table and the view; later
-    /// turns carry a fresh view only if his things changed.
-    public mutating func begin(words: String, state: OffloadState, now: Now, language: AppLanguage = .turkish) {
-        requests = 0
-        simulations = 0
+    /// Starts a turn with his words. The first turn carries the date table; every turn carries now,
+    /// and the view as he sees it when his things changed since the view the agent last read.
+    public mutating func begin(_ call: Session.AssistCall, language: AppLanguage = .turkish) {
         turns += 1
-        if shownDraft != nil { userTurnSinceShown = true }
-        if lastApplied != nil { userTurnSinceApplied = true }
-        let h = Simulator.hash(state)
-        var text = ""
-        if messages.isEmpty || h != viewHash {
-            let view = AssistantView.render(state, now: now)
-            knownIDs.formUnion(view.ids)
-            viewHash = h
-            if messages.isEmpty {
-                let dates = DateTables.table(for: language)
-                text = "now: \(dates.nowLine(now))\n\ndates:\n\(dates.dayTable(now).joined(separator: "\n"))\n\nview:\n\(view.lines.joined(separator: "\n"))\n\n"
-            } else {
-                text = "view now:\n\(view.lines.joined(separator: "\n"))\n\n"
-            }
+        if shownDraft != nil { spokeSinceShown = true }
+        work = Work(id: call.utterance, words: call.words, state: call.state, undo: call.undo)
+        // The Session applies the turn under this id; the working copy carries it too, so a draft made
+        // here is simulated on exactly the state the Session will hold.
+        work.state.appliedUtterances.append(call.utterance)
+        let now = call.now
+        let dates = DateTables.table(for: language)
+        var text = notes.isEmpty ? "" : "since your last turn: " + notes.joined(separator: "; ") + "\n\n"
+        notes = []
+        text += "now: \(dates.nowLine(now))\n\n"
+        if messages.isEmpty {
+            startDay = now.day
+            text += "dates:\n\(dates.dayTable(now).joined(separator: "\n"))\n\n"
         }
-        text += "<words>\n\(words)\n</words>"
-        var content: [JSONValue] = pending.map { toolResult($0.id, $0.text, isError: false) }
+        let h = Self.viewHash(call.state, day: now.day)
+        if h != viewHash {
+            viewHash = h
+            text += "view:\n\(AgentView.render(call.state, now: now).joined(separator: "\n"))\n\n"
+        }
+        text += "<words>\n\(call.words)\n</words>"
+        var content: [JSONValue] = pending.map(toolResult)
         content.append(.object(["type": .string("text"), "text": .string(text)]))
         pending = []
         messages.append(.object(["role": .string("user"), "content": .array(content)]))
     }
 
-    /// What happened to the turn-ending tool call, told to the model at his next words.
-    public mutating func note(_ text: String) {
-        pending = pending.map { $0.id == endingID ? ($0.id, text) : $0 }
-    }
+    /// Something that happened by touch (a yes, a no, an undo, a tap in a pop), told at his next words.
+    public mutating func note(_ text: String) { notes.append(text) }
 
-    public mutating func markApplied(_ draftID: String) {
-        lastApplied = draftID
-        userTurnSinceApplied = false
-        shownDraft = nil
-    }
-
+    /// The draft left his screen (accepted, declined or replaced).
     public mutating func clearShown() { shownDraft = nil }
+
+    /// The things alone decide whether the view is sent again (not the utterance ids, not the minute).
+    static func viewHash(_ s: OffloadState, day: Day) -> UInt64 {
+        var copy = s
+        copy.appliedUtterances = [day.iso]
+        return Simulator.hash(copy)
+    }
 
     public enum Step: Hashable, Sendable {
         /// Tool results were added; send the next request.
@@ -108,9 +142,20 @@ public struct Conversation: Hashable, Sendable {
         case failed(InterpretFailure)
     }
 
-    /// Reads one Messages API response, runs its tool calls and says what comes next.
-    public mutating func receive(_ r: HTTPResponse, state: OffloadState, now: Now) -> Step {
-        guard (200..<300).contains(r.status) else { return .failed(Interpreter.failure(status: r.status, headers: r.headers, body: r.body)) }
+    /// Past the step limit: the last request may not call tools, and is asked to say where things stand.
+    mutating func closeTools() {
+        guard case .object(var m)? = messages.last, case .array(var content)? = m["content"] else { return }
+        content.append(.object(["type": .string("text"), "text": .string(
+            "(Step limit for this turn. No more tools. Tell him in a sentence or two what you did and what is still open.)")]))
+        m["content"] = .array(content)
+        messages[messages.count - 1] = .object(m)
+    }
+
+    /// Reads one Messages API response, runs its tool calls on the working copy and says what comes next.
+    /// A turn ends with `say`, `ask` or `propose` (or plain text), and only when every other call of
+    /// the same message went through; otherwise the results go back and the agent corrects itself.
+    public mutating func receive(_ r: HTTPResponse, now: Now, dates: any DateResolver = TableDateResolver(.mixed), final: Bool = false) -> Step {
+        guard (200..<300).contains(r.status) else { return .failed(Agent.failure(status: r.status, headers: r.headers, body: r.body)) }
         guard case .object(let root)? = JSONValue.parse(r.body), case .array(let content)? = root["content"] else {
             return .failed(.malformed("response is not a message"))
         }
@@ -120,47 +165,70 @@ public struct Conversation: Hashable, Sendable {
         default: break
         }
         messages.append(.object(["role": .string("assistant"), "content": .array(content)]))
-        let calls: [(String, String, JSONValue)] = content.compactMap { b in
+        let calls: [(id: String, name: String, input: JSONValue)] = final ? [] : content.compactMap { b in
             guard case .object(let o) = b, o["type"] == .string("tool_use"), case .string(let id)? = o["id"],
                   case .string(let name)? = o["name"] else { return nil }
             return (id, name, o["input"] ?? .null)
         }
         guard !calls.isEmpty else {
-            // Plain text ends the turn as a reply.
+            // Plain text ends the turn as its final words.
             let text = content.compactMap { b -> String? in
                 if case .object(let o) = b, o["type"] == .string("text"), case .string(let t)? = o["text"] { return t }
                 return nil
             }.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-            return .done(.reply(Voice.isCalm(text) ? text : nil))
+            if text.isEmpty { return .done(.reply(nil)) }
+            guard let problem = Voice.problem(text) else { return .done(.reply(text)) }
+            if final { return .done(.reply(nil)) }
+            work.errors.append("voice")
+            messages.append(.object(["role": .string("user"), "content": .array([.object(["type": .string("text"), "text": .string(
+                "(Not shown to him: \(problem). Write it again.)")])])]))
+            return .again
         }
-        var results: [JSONValue] = []
+        // Actions and reads first, in order; the turn-ending call is judged after them.
+        var results: [String: Owed] = [:]
+        var blocked = false
+        for c in calls where !Self.endingTools.contains(c.name) {
+            work.tools[c.name, default: 0] += 1
+            let res = execute(c.name, c.input, now: now, dates: dates)
+            if res.isError || res.held { blocked = true }
+            results[c.id] = Owed(id: c.id, text: res.text, isError: res.isError)
+        }
         var end: TurnEnd?
-        for (id, name, input) in calls {
-            let r = execute(name, input, state: state, now: now)
-            if let e = r.end, end == nil {
+        var shown: String?
+        for c in calls where Self.endingTools.contains(c.name) {
+            work.tools[c.name, default: 0] += 1
+            guard end == nil else {
+                results[c.id] = Owed(id: c.id, text: "ignored: a turn ends with one of say, ask or propose")
+                continue
+            }
+            let res = finish(c.name, c.input, now: now, dates: dates)
+            if let e = res.end, !blocked {
                 end = e
-                endingID = id
-                pending.append((id, "shown"))
+                if case .proposal(let d, _, _) = e { shown = d.id }
+                results[c.id] = Owed(id: c.id, text: res.text)
+            } else if res.end != nil {
+                results[c.id] = Owed(id: c.id, text: "not shown to him: a call in the same message did not go through (see its result). Handle that first, then end the turn again.", isError: true)
             } else {
-                results.append(toolResult(id, r.text, isError: r.isError))
+                results[c.id] = Owed(id: c.id, text: res.text, isError: true)
             }
         }
+        let ordered = calls.compactMap { results[$0.id] }
+        work.calls += calls.compactMap { c in results[c.id].map { TurnBundle.ToolCall(name: c.name, input: c.input, result: $0.text, isError: $0.isError) } }
         if let end {
-            // Results of other calls in the same message wait with the ending one.
-            for case .object(let o) in results {
-                if case .string(let id)? = o["tool_use_id"], case .string(let t)? = o["content"] { pending.insert((id, t), at: 0) }
-            }
+            if let shown { shownDraft = shown; spokeSinceShown = false }
+            pending = ordered
             return .done(end)
         }
-        messages.append(.object(["role": .string("user"), "content": .array(results)]))
+        messages.append(.object(["role": .string("user"), "content": .array(ordered.map(toolResult))]))
         return .again
     }
 
-    mutating func countRequest() { requests += 1 }
+    static let endingTools: Set<String> = ["say", "ask", "propose"]
+    static let actingTools: Set<String> = ["add", "edit", "move", "close", "drop", "restore", "not_today", "close_work"]
 
-    private func toolResult(_ id: String, _ text: String, isError: Bool) -> JSONValue {
-        var o: [String: JSONValue] = ["type": .string("tool_result"), "tool_use_id": .string(id), "content": .string(text)]
-        if isError { o["is_error"] = .bool(true) }
+    private func toolResult(_ r: Owed) -> JSONValue {
+        var o: [String: JSONValue] = ["type": .string("tool_result"), "tool_use_id": .string(r.id), "content": .string(r.text)]
+        if r.isError { o["is_error"] = .bool(true) }
         return .object(o)
     }
 
@@ -169,132 +237,301 @@ public struct Conversation: Hashable, Sendable {
     struct ToolResult {
         var text: String
         var isError = false
+        /// Not applied because it needs his yes: a `say` in the same message is held back.
+        var held = false
         var end: TurnEnd?
     }
 
-    private func error(_ s: String) -> ToolResult { ToolResult(text: s, isError: true) }
-
-    private var idsHint: String {
-        let ids = knownIDs.sorted().prefix(30).map(\.rawValue)
-        return ids.isEmpty ? "no ids in view" : "ids in view: " + ids.joined(separator: ", ")
+    /// A typed error: a code, a plain reason, and close matches when an id or a title was the problem.
+    private mutating func error(_ code: String, _ reason: String, matches: [Thing] = [], now: Now? = nil) -> ToolResult {
+        work.errors.append(code)
+        var o: [String: JSONValue] = ["error": .string(code), "reason": .string(reason)]
+        if !matches.isEmpty, let now {
+            o["close_matches"] = .array(matches.map { .object(["id": .string($0.id.rawValue), "title": .string($0.title), "sits": .string(AgentView.sits($0, now: now))]) })
+        }
+        return ToolResult(text: Prompt.encodeLine(.object(o)), isError: true)
     }
 
-    mutating func execute(_ name: String, _ input: JSONValue, state: OffloadState, now: Now) -> ToolResult {
-        guard case .object(let o) = input else { return error("\(name): input must be an object") }
-        func string(_ k: String) -> String? { if case .string(let s)? = o[k] { return s } else { return nil } }
-        func strings(_ k: String) -> [String]? {
-            guard case .array(let a)? = o[k] else { return nil }
-            let s = a.compactMap { v -> String? in if case .string(let x) = v { return x } else { return nil } }
-            return s.count == a.count ? s : nil
+    /// Open things (and things closed today) whose titles are nearest to `text`; with no text, what is on today.
+    func matches(for text: String?, now: Now) -> [Thing] {
+        let pool = work.state.things.filter { $0.state == .open || $0.closedOn == now.day }
+        guard let text, !text.isEmpty else {
+            return Array((DayView.things(work.state, on: now.day, today: now.day) + pool).uniqued().prefix(Self.maxMatches))
         }
+        let scored = pool.map { ($0, Similar.score($0.title, text)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
+        return Array((scored.map(\.0) + (scored.isEmpty ? pool : [])).prefix(Self.maxMatches))
+    }
+
+    /// A tool's input as one operation, checked by the core's strict decoder.
+    private mutating func decode(_ name: String, _ input: [String: JSONValue], now: Now) -> Result<Op, DecodeError> {
+        var o = input
+        var op = name
+        if name == "close", let a = o["amount"], a != .null { op = "close_part" }
+        // A null means "not said" everywhere but in edit, where it clears the field.
+        if name != "edit" { for (k, v) in o where v == .null { o[k] = nil } }
+        o["op"] = .string(op)
+        do { return .success(try Op(json: .object(o))) } catch let e as DecodeError { return .failure(e) } catch { return .failure(.notJSON) }
+    }
+
+    static func describe(_ e: DecodeError) -> String {
+        switch e {
+        case .missingField(_, let f): return "\(f) is required"
+        case .unknownField(let op, let f): return "\(f) is not a field of \(op)"
+        case .wrongType(_, let f, let expected): return "\(f) must be \(expected)"
+        case .badValue(_, let f, let reason): return "\(f): \(reason)"
+        default: return String(describing: e)
+        }
+    }
+
+    mutating func execute(_ name: String, _ input: JSONValue, now: Now, dates: any DateResolver) -> ToolResult {
+        guard case .object(var o) = input else { return error("bad_input", "\(name): the input must be an object") }
+        func string(_ k: String) -> String? { if case .string(let s)? = o[k] { return s } else { return nil } }
         switch name {
         case "view":
             guard let f = string("from").flatMap(Day.init(iso:)), let t = string("to").flatMap(Day.init(iso:)) else {
-                return error("view: from and to must be dates YYYY-MM-DD")
+                return error("bad_input", "from and to must be dates YYYY-MM-DD")
             }
-            guard f <= t, f.days(until: t) <= 61 else { return error("view: from must be before to, at most 62 days") }
-            let v = AssistantView.render(state, now: now, from: f, through: t)
-            knownIDs.formUnion(v.ids)
-            return ToolResult(text: v.lines.joined(separator: "\n"))
+            guard f <= t, f.days(until: t) <= 61 else { return error("bad_input", "from must not be after to; at most 62 days") }
+            return ToolResult(text: AgentView.days(work.state, now: now, from: f, through: t).joined(separator: "\n"))
         case "thing":
-            guard let raw = string("id") else { return error("thing: id must be a string") }
-            let id = ThingID(raw)
-            guard knownIDs.contains(id), let t = state[id] else { return error("thing \(raw): unknownID; \(idsHint)") }
-            return ToolResult(text: AssistantView.detail(t, now: now))
-        case "simulate":
-            return simulate(o["ops"], state: state, now: now)
-        case "propose":
-            guard let id = string("draft_id"), let line = string("line"), let answers = strings("answers") else {
-                return error("propose: draft_id, line and answers (strings) are required")
-            }
-            guard let d = drafts[id] else { return error("propose \(id): no such draft; simulate first") }
-            guard d.stateHash == Simulator.hash(state) else { return error("propose \(id): his things changed; simulate again") }
-            shownDraft = id
-            userTurnSinceShown = false
-            return ToolResult(text: "shown", end: .proposal(d, line: Voice.isCalm(line) ? line : nil, answers: Array(answers.prefix(4))))
-        case "ask":
-            guard let q = string("question"), let answers = strings("answers") else { return error("ask: question and answers are required") }
-            guard (2...4).contains(answers.count) else { return error("ask: give 2 to 4 answers") }
-            guard Voice.isCalm(q), q.filter({ $0 == "?" }).count <= 1 else {
-                return error("ask: one question, no exclamation marks, at most four short sentences")
-            }
-            return ToolResult(text: "asked", end: .ask(question: q, answers: answers))
-        case "reply":
-            guard let t = string("text") else { return error("reply: text is required") }
-            return ToolResult(text: "said", end: .reply(Voice.isCalm(t) ? t : nil))
+            guard let raw = string("id") else { return error("bad_input", "id is required") }
+            guard let t = work.state[ThingID(raw)] else { return unknown(ThingID(raw), hint: nil, now: now) }
+            return ToolResult(text: AgentView.detail(t, now: now))
         case "apply":
-            guard let id = string("draft_id") else { return error("apply: draft_id is required") }
-            guard id == shownDraft, userTurnSinceShown, let d = drafts[id] else {
-                return error("apply \(id) refused: only the draft on his screen, after he answered it")
+            guard let id = string("draft_id") else { return error("bad_input", "draft_id is required") }
+            guard id == shownDraft, spokeSinceShown, let d = drafts[id] else {
+                return error("not_allowed", "apply is only for the draft on his screen, after he said yes to it in words")
             }
-            guard d.stateHash == Simulator.hash(state) else { return error("apply \(id) refused: his things changed; simulate and propose again") }
-            return ToolResult(text: "applied", end: .apply(d))
+            let out = Reducer.reduce(work.state, d.ops, now: now, source: work.words, dates: dates)
+            guard out.rejected.isEmpty, out.questions.isEmpty, !out.applied.isEmpty else {
+                return error("stale_draft", "his things changed since that draft; make the changes again")
+            }
+            work.state = out.state
+            work.applied += out.applied
+            shownDraft = nil
+            return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("apply"), "changed": .array(d.effect.rows.map { .string($0.title) })])))
         case "undo":
-            guard lastApplied != nil, userTurnSinceApplied else { return error("undo refused: nothing applied in this conversation since his last words") }
-            return ToolResult(text: "undone", end: .undo)
+            guard !work.undo.isEmpty else { return error("nothing_to_undo", "nothing was changed in the turn before this one") }
+            guard work.applied.isEmpty, !work.undid else { return error("not_allowed", "undo comes first in a turn, once") }
+            work.state = work.undo.reversed().reduce(work.state) { Reducer.undo($1, in: $0) }
+            work.undid = true
+            return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("undo"), "undone": .string("everything the last turn changed")])))
+        case _ where Self.actingTools.contains(name):
+            let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
+            switch decode(name, o, now: now) {
+            case .failure(let e): return error("bad_input", "\(name): \(Self.describe(e))")
+            case .success(let op): return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
+            }
         default:
-            return error("unknown tool \(name)")
+            return error("unknown_tool", "there is no tool named \(name)")
         }
     }
 
-    private mutating func simulate(_ ops: JSONValue?, state: OffloadState, now: Now) -> ToolResult {
-        simulations += 1
-        guard simulations <= Self.maxSimulations else { return error("simulate: at most \(Self.maxSimulations) per turn; propose a draft or ask him") }
-        guard case .array(let items)? = ops else { return error("simulate: ops must be an array of operations") }
-        guard !items.isEmpty else { return error("simulate: ops is empty") }
-        let data = Interpreter.normalized(Interpreter.encode(.object(["ops": .array(items)])))
-        let batch: DecodedBatch
-        do { batch = try OpDecoder.decode(data) } catch { return self.error("simulate: \(error)") }
-        var lines = batch.rejected.sorted { $0.key < $1.key }.map { "op \($0.key): \($0.value)" }
-        // Positions of decoded ops within the batch, to name them in errors.
-        let positions = (0..<items.count).filter { batch.rejected[$0] == nil }
-        for (k, op) in batch.ops.enumerated() {
-            let n = positions[k]
-            switch op.action {
-            case .say, .unclear: lines.append("op \(n) \(op.action.name): not allowed here; use reply or ask")
-            default:
-                if let id = op.action.target, !knownIDs.contains(id) || state[id] == nil {
-                    lines.append("op \(n) \(op.action.name) \(id): unknownID; \(idsHint)")
-                }
+    private mutating func unknown(_ id: ThingID, hint: String?, now: Now) -> ToolResult {
+        error("unknown_id", "no thing has the id \(id); use an id from the view", matches: matches(for: hint, now: now), now: now)
+    }
+
+    /// One action through the core: checked, dry-run for its effect, then applied to the working copy,
+    /// or held as a draft when it would change things he did not name.
+    private mutating func act(_ op: Op, hint: String?, allowSimilar: Bool, now: Now, dates: any DateResolver) -> ToolResult {
+        let name = op.action.name
+        if let id = op.action.target, work.state[id] == nil { return unknown(id, hint: hint, now: now) }
+        if case .add(let n) = op.action, !allowSimilar {
+            let near = work.state.things.filter { $0.state == .open && Similar.alike($0.title, n.title) }
+            if !near.isEmpty {
+                return error("similar_exists", "an open thing with a similar title already exists. If he means that one, use its id (move, edit, close) and add nothing. If this is truly a second thing, call add again with allow_similar true.",
+                             matches: Array(near.prefix(Self.maxMatches)), now: now)
             }
         }
-        guard lines.isEmpty else { return error(lines.joined(separator: "\n")) }
-        let id = "\(self.id)-d\(nextDraft)"
-        let d = Simulator.simulate(batch.ops, on: state, now: now, id: id)
-        for (k, e) in d.rejected.sorted(by: { $0.key < $1.key }) {
-            let op = batch.ops[k]
-            let name = String(String(describing: e).prefix { $0 != "(" })  // the case; the id is named already
-            lines.append("op \(positions[k]) \(op.action.name)\(op.action.target.map { " \($0)" } ?? ""): \(name)\(hint(e))")
+        let draftID = "\(work.id)-d\(work.nextDraft)"
+        let d = Simulator.simulate([op], on: work.state, now: now, id: draftID, dates: dates)
+        if let e = d.rejected[0] { return rejected(e, op, now: now) }
+        if let q = d.questions.first { return dateUnclear(q) }
+        if d.effect.needsConsent {
+            work.nextDraft += 1
+            drafts[draftID] = d
+            var o: [String: JSONValue] = ["needs_consent": .bool(true), "not_applied": .string(name)]
+            if case .object(let rows) = Self.describe(d, state: work.state) { o.merge(rows) { a, _ in a } }
+            o["why"] = .string(Self.consentReason(d.effect, state: work.state))
+            o["next"] = .string("nothing changed yet. propose this draft_id with one line, or do something smaller.")
+            return ToolResult(text: Prompt.encodeLine(.object(o)), held: true)
         }
-        for q in d.questions {
-            let readings = q.candidates.map(\.description).joined(separator: ", ")
-            lines.append("date \"\(q.phrase)\": " + (q.candidates.isEmpty ? "not understood; ask him" : "readings \(readings); ask him"))
+        let before = Set(work.state.things.map(\.id))
+        let out = Reducer.reduce(work.state, [op], now: now, source: work.words, dates: dates)
+        guard let applied = out.applied.first else { return error("not_applied", "\(name) could not be applied") }
+        work.state = out.state
+        work.applied.append(applied)
+        let id = op.action.target ?? out.state.things.map(\.id).first { !before.contains($0) }
+        var o: [String: JSONValue] = ["ok": .string(name)]
+        if let id, let t = out.state[id] {
+            o["id"] = .string(id.rawValue)
+            o["title"] = .string(t.title)
+            o["sits"] = .string(AgentView.sits(t, now: now))
         }
-        guard lines.isEmpty else { return error(lines.joined(separator: "\n")) }
-        nextDraft += 1
-        drafts[id] = d
-        return ToolResult(text: Prompt.encodeLine(Self.describe(d)))
+        if let note = Self.dateNote(asked: op, applied: applied) { o["date_note"] = .string(note) }
+        return ToolResult(text: Prompt.encodeLine(.object(o)))
     }
 
-    private func hint(_ e: OpError) -> String {
+    /// His words won over the value the model sent: say so, so its line names the right day.
+    static func dateNote(asked: Op, applied: Op) -> String? {
+        func when(_ a: Action) -> When? {
+            switch a {
+            case .add(let n): return n.when
+            case .move(_, let w): return w
+            default: return nil
+            }
+        }
+        func deadline(_ a: Action) -> Deadline? {
+            switch a {
+            case .add(let n): return n.deadline
+            case .edit(_, let p): if case .set(let d) = p.deadline { return d } else { return nil }
+            default: return nil
+            }
+        }
+        var notes: [String] = []
+        if let words = asked.said[.when], let a = when(asked.action), let b = when(applied.action), a != b, a != .none {
+            notes.append("\"\(words)\" was read as \(AgentView.when(b))")
+        }
+        if let words = asked.said[.deadline], let a = deadline(asked.action), let b = deadline(applied.action), a != b {
+            notes.append("\"\(words)\" was read as \(b.day.iso)" + (b.time.map { " \($0.hhmm)" } ?? ""))
+        }
+        return notes.isEmpty ? nil : notes.joined(separator: "; ")
+    }
+
+    private mutating func dateUnclear(_ q: DateQuestion) -> ToolResult {
+        let readings = q.candidates.map(\.description).joined(separator: ", ")
+        return error("date_unclear", q.candidates.isEmpty
+            ? "\"\(q.phrase)\" was not understood as a date and nothing was applied. Hold the thing without the date and ask him when, or ask first."
+            : "\"\(q.phrase)\" has more than one reading (\(readings)) and nothing was applied. Ask him which, then send his answer in the _said field.")
+    }
+
+    /// A reducer rejection as a code and a plain reason that names what can be done instead.
+    private mutating func rejected(_ e: OpError, _ op: Op, now: Now) -> ToolResult {
+        let code = TraceLog.code(e)
+        let thing = op.action.target.flatMap { work.state[$0] }
+        let title = thing.map { "\"\($0.title)\"" } ?? "it"
+        let reason: String
         switch e {
-        case .isAWork: return "; use not_today or edit deadline"
-        case .fixedEntry: return "; fixed entries pass, they are not closed or moved to today"
-        case .dayInPast: return "; copy a day from the table"
-        case .noOpenShareToday: return "; the work has no open share today"
-        default: return ""
+        case .unknownID(let id): return unknown(id, hint: nil, now: now)
+        case .notOnToday:
+            if let d = thing?.deadline, d.day <= now.day {
+                let fact = d.day == now.day ? "its deadline is today" : "its deadline (\(d.day.iso)) passed"
+                reason = "\(title) has no day of its own: it shows on today only because \(fact). It can get a new deadline (edit deadline), lose its deadline (edit deadline null, then it waits without a day), or be dropped. If he did not say which, ask him."
+            } else {
+                reason = "\(title) is not on today's list; it sits: \(thing.map { AgentView.sits($0, now: now) } ?? "elsewhere"). Use move for a chosen day."
+            }
+        case .alreadyClosed: reason = "\(title) is already closed; restore reopens it"
+        case .notClosed: reason = "\(title) is open; there is nothing to restore"
+        case .notAWork: reason = "\(title) has no hours or steps; close it without an amount"
+        case .isAWork: reason = "\(title) is a work the app plans over days: it takes a day only (no time, no part), a new deadline (edit), or not_today"
+        case .fixedEntry: reason = "\(title) is a fixed entry: it passes by itself and is never closed or skipped. Move it to a new time, or drop it."
+        case .notForFixedEntry(let what):
+            reason = what == "weekly" ? "only a fixed entry repeats weekly; send kind fixed with weekly and time"
+                : "a fixed entry needs a clock time (day and time, or weekly and time) and takes no deadline, hours or steps; without a clock time it is a plain thing"
+        case .noOpenShareToday: reason = "\(title) has no open share today"
+        case .dayInPast(let d): reason = "\(d.iso) is in the past; use today or a later day from the date table"
+        case .dayTooFar(let d): reason = "\(d.iso) is too far away"
+        case .badAmount: reason = "the amount must be positive: half hours, or whole steps"
+        case .workHasNoDay: reason = "a thing with hours or steps is planned by the app toward its deadline: leave out day, time and part, or leave out hours"
+        case .emptyTitle: reason = "the title is empty"
+        case .badSay, .duplicate: reason = "not allowed here"
+        }
+        return error(Self.snake(code), reason)
+    }
+
+    static func snake(_ s: String) -> String {
+        s.reduce(into: "") { out, c in
+            if c.isUppercase { out += "_" + c.lowercased() } else { out.append(c) }
+        }.replacingOccurrences(of: "_i_d", with: "_id")
+    }
+
+    static func consentReason(_ e: Effect, state: OffloadState) -> String {
+        var parts: [String] = []
+        if !e.unnamed.isEmpty {
+            parts.append("it also changes " + e.unnamed.compactMap { state[$0].map { "\"\($0.title)\"" } }.joined(separator: ", "))
+        }
+        if e.newlyUnplaced > 0 { parts.append("\(e.newlyUnplaced) hours of work would no longer fit before their deadlines") }
+        if e.newOverlap { parts.append("two fixed entries would overlap") }
+        return parts.joined(separator: "; ")
+    }
+
+    // MARK: - Ending a turn
+
+    private mutating func finish(_ name: String, _ input: JSONValue, now: Now, dates: any DateResolver) -> ToolResult {
+        guard case .object(let o) = input else { return error("bad_input", "\(name): the input must be an object") }
+        func string(_ k: String) -> String? { if case .string(let s)? = o[k] { return s.trimmingCharacters(in: .whitespacesAndNewlines) } else { return nil } }
+        func strings(_ k: String) -> [String]? {
+            guard let v = o[k], v != .null else { return [] }
+            guard case .array(let a) = v else { return nil }
+            let s = a.compactMap { x -> String? in if case .string(let t) = x { return t } else { return nil } }
+            return s.count == a.count ? s : nil
+        }
+        switch name {
+        case "say":
+            guard let t = string("text"), !t.isEmpty else { return error("bad_input", "say: text is required") }
+            if let p = Voice.problem(t) { return error("voice", "not shown to him: \(p). Write it again.") }
+            return ToolResult(text: "said", end: .reply(t))
+        case "ask":
+            guard let q = string("question"), !q.isEmpty, let answers = strings("answers") else {
+                return error("bad_input", "ask: question and answers (strings) are required")
+            }
+            guard (2...4).contains(answers.count) else { return error("bad_input", "ask: give 2 to 4 ready answers") }
+            if let p = Voice.problem(q) ?? answers.lazy.compactMap(Voice.problem).first { return error("voice", "not shown to him: \(p). Write it again.") }
+            return ToolResult(text: "asked; his answer comes with his next words", end: .ask(question: q, answers: answers))
+        case "propose":
+            guard let line = string("line"), !line.isEmpty, let answers = strings("answers") else {
+                return error("bad_input", "propose: line is required; answers are strings")
+            }
+            if let p = Voice.problem(line) { return error("voice", "not shown to him: \(p). Write it again.") }
+            let draft: Draft
+            if let id = string("draft_id") {
+                guard o["changes"] == nil || o["changes"] == .null else { return error("bad_input", "propose: send draft_id or changes, not both") }
+                guard let d = drafts[id] else { return error("unknown_draft", "there is no draft \(id); send the changes themselves") }
+                // The turn may have moved on since the draft was made: it is dry-run again where things stand now.
+                let fresh = d.stateHash == Simulator.hash(work.state) ? d : Simulator.simulate(d.ops, on: work.state, now: now, id: id, dates: dates)
+                guard fresh.isClean, !fresh.effect.rows.isEmpty else { return error("stale_draft", "that draft no longer fits his things; send the changes themselves") }
+                draft = fresh
+            } else {
+                guard case .array(let items)? = o["changes"], !items.isEmpty else { return error("bad_input", "propose: send draft_id, or changes with at least one item") }
+                var ops: [Op] = []
+                var problems: [String] = []
+                for (i, item) in items.enumerated() {
+                    guard case .object(var c) = item, case .string(let tool)? = c["do"], Self.actingTools.contains(tool) else {
+                        problems.append("change \(i): \"do\" must be one of \(Self.actingTools.sorted().joined(separator: ", "))")
+                        continue
+                    }
+                    c["do"] = nil
+                    c["allow_similar"] = nil
+                    switch decode(tool, c, now: now) {
+                    case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
+                    case .success(let op):
+                        if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }
+                        ops.append(op)
+                    }
+                }
+                guard problems.isEmpty else { return error("bad_input", problems.joined(separator: "; ")) }
+                let id = "\(work.id)-d\(work.nextDraft)"
+                let d = Simulator.simulate(ops, on: work.state, now: now, id: id, dates: dates)
+                for (k, e) in d.rejected.sorted(by: { $0.key < $1.key }) {
+                    var r = rejected(e, ops[k], now: now).text
+                    if case .object(let ro)? = JSONValue.parse(Data(r.utf8)), case .string(let reason)? = ro["reason"] { r = reason }
+                    problems.append("change \(k): \(r)")
+                }
+                for q in d.questions { problems.append("date \"\(q.phrase)\": " + (q.candidates.isEmpty ? "not understood" : "readings \(q.candidates.map(\.description).joined(separator: ", "))") + "; ask him") }
+                guard problems.isEmpty else { return error("not_applicable", problems.joined(separator: "; ")) }
+                guard !d.effect.rows.isEmpty else { return error("no_change", "these changes would change nothing") }
+                work.nextDraft += 1
+                draft = d
+            }
+            drafts[draft.id] = draft
+            return ToolResult(text: "shown to him; nothing changes until he says yes", end: .proposal(draft, line: line, answers: Array(answers.prefix(4))))
+        default:
+            return error("unknown_tool", "there is no tool named \(name)")
         }
     }
 
-    static func describe(_ d: Draft) -> JSONValue {
-        func when(_ w: When) -> String {
-            switch w {
-            case .none: return "none"
-            case .day(let d, let p): return d.iso + (p.map { " " + $0.rawValue } ?? "")
-            case .time(let d, let t): return "\(d.iso) \(t.hhmm)"
-            case .weekly(let w, let t): return "every \(w.rawValue) \(t.hhmm)"
-            }
-        }
+    /// A draft's effect in the agent's terms: one row per thing that changes, and the days whose load changes.
+    static func describe(_ d: Draft, state: OffloadState) -> JSONValue {
         let rows: [JSONValue] = d.effect.rows.map { r in
             var o: [String: JSONValue] = ["id": .string(r.id.rawValue), "title": .string(r.title)]
             switch r.change {
@@ -303,7 +540,7 @@ public struct Conversation: Hashable, Sendable {
             case .dropped: o["change"] = .string("dropped")
             case .reopened: o["change"] = .string("reopened")
             case .edited: o["change"] = .string("edited")
-            case .when(let a, let b): o["change"] = .string("moved"); o["from"] = .string(when(a)); o["to"] = .string(when(b))
+            case .when(let a, let b): o["change"] = .string("moved"); o["from"] = .string(AgentView.when(a)); o["to"] = .string(AgentView.when(b))
             case .deadline(let a, let b): o["change"] = .string("deadline"); o["from"] = .string(a?.day.iso ?? "none"); o["to"] = .string(b?.day.iso ?? "none")
             case .shares(let a, let b):
                 o["change"] = .string("shares")
@@ -312,31 +549,71 @@ public struct Conversation: Hashable, Sendable {
             }
             return .object(o)
         }
-        return .object([
-            "draft_id": .string(d.id),
-            "changes": .array(rows),
-            "days": .array(d.effect.days.map { .object(["day": .string($0.day.iso), "hours_before": .number($0.before), "hours_after": .number($0.after)]) }),
-            "unplaced_hours": .number(d.effect.newlyUnplaced),
-            "overlap": .bool(d.effect.newOverlap),
-        ])
+        return .object(["draft_id": .string(d.id), "changes": .array(rows)])
     }
 }
 
-/// The voice rules for the assistant's own words (assistant.md §1), checked by code.
-public enum Voice {
-    static let forbidden = ["geride kal", "gecikmiş", "kaçırdın", "yetişmen lazım", "hadi", "odaklan", "görev",
-                            "iyi gidiyorsun", "great job", "well done", "you're behind", "overdue", "hurry"]
-
-    /// The assistant talks with him (decision log §51): up to four short sentences. The tone limits
-    /// (no praise, no guilt, no orders, no exclamation marks, one question) stay as they were.
-    public static let maxSentences = 4, maxCharacters = 360
-
-    public static func isCalm(_ text: String) -> Bool {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (try? Reducer.checkSay(t, maxSentences: maxSentences, maxCharacters: maxCharacters)) != nil else { return false }
-        let lower = t.lowercased()
-        if forbidden.contains(where: lower.contains) { return false }
-        if t.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) { return false }
-        return t.filter { $0 == "?" }.count <= 1
+private extension Array where Element == Thing {
+    /// The first of each id, order kept.
+    func uniqued() -> [Thing] {
+        var seen: Set<ThingID> = []
+        return filter { seen.insert($0.id).inserted }
     }
+}
+
+/// Titles that may name the same thing ("Duş", "Duş al"). A soft check: the agent decides.
+public enum Similar {
+    /// Lower case with Turkish i, split on anything that is not a letter or a digit.
+    static func tokens(_ s: String) -> [String] {
+        s.replacingOccurrences(of: "I", with: "ı").replacingOccurrences(of: "İ", with: "i").lowercased()
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    /// The same word, or one a stem of the other ("rapor", "raporu").
+    static func same(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        let (short, long) = a.count <= b.count ? (a, b) : (b, a)
+        return short.count >= 3 && long.hasPrefix(short)
+    }
+
+    /// The share of the shorter title's words found in the longer one (0 to 1).
+    public static func score(_ a: String, _ b: String) -> Double {
+        let x = tokens(a), y = tokens(b)
+        let (short, long) = x.count <= y.count ? (x, y) : (y, x)
+        guard !short.isEmpty else { return 0 }
+        return Double(short.filter { s in long.contains { same(s, $0) } }.count) / Double(short.count)
+    }
+
+    public static func alike(_ a: String, _ b: String) -> Bool { score(a, b) == 1 }
+}
+
+/// The hard limits of the agent's own words, checked by code. A line that breaks one goes back to
+/// the agent with the reason and is written again; it is never swapped for a template. Length of
+/// sentences and warmth belong to the prompt and the evals, not here.
+public enum Voice {
+    /// Whole words (with their endings) that never appear.
+    static let forbiddenStems = ["gecikmiş", "kaçırdın", "odaklan", "aferin", "tebrik", "mükemmel"]
+    static let forbiddenWords = ["hadi", "görev", "görevin", "görevler", "görevlerin", "görevi", "harika", "süper", "bravo", "helal"]
+    static let forbiddenPhrases = ["geride kal", "yetişmen lazım", "iyi gidiyorsun", "great job", "well done", "you're behind", "overdue", "hurry"]
+    /// Room for four unhurried sentences; past this the stage cannot hold it.
+    public static let maxCharacters = 600
+
+    /// nil when the text may be shown; otherwise what to change, in plain words.
+    public static func problem(_ text: String) -> String? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return "it is empty" }
+        if t.contains("!") { return "no exclamation marks" }
+        if t.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) { return "no emoji" }
+        if t.count > maxCharacters { return "too long (\(t.count) characters; keep it to a few short sentences)" }
+        if t.filter({ $0 == "?" }).count > 1 { return "one question at most" }
+        let lower = t.replacingOccurrences(of: "I", with: "ı").replacingOccurrences(of: "İ", with: "i").lowercased()
+        let words = Similar.tokens(t)
+        if let w = forbiddenWords.first(where: words.contains) ?? forbiddenStems.first(where: { s in words.contains { $0.hasPrefix(s) } })
+            ?? forbiddenPhrases.first(where: lower.contains) {
+            return "the wording \"\(w)\" is not used (no praise, no lateness or guilt, no orders)"
+        }
+        return nil
+    }
+
+    public static func isCalm(_ text: String) -> Bool { problem(text) == nil }
 }
