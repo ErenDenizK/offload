@@ -183,11 +183,15 @@ struct PopLayer: View {
                             // Texts keep their size (the same type on both sides; a card's title may wrap where the
                             // head's does not) and move by their top-left; a leaf or mark scales by width about its
                             // centre line.
-                            let text = k == "title" || k == "hour" || k == "area"
-                            let k0 = text ? 1 : Morph.lerp(a.width, b.width, p) / b.width
+                            let text = k == "title" || k == "hour" || k == "area", leaf = k == "leaf"
+                            // A leaf changes form with its size (LeafView.form): drawn at its own size, never scaled.
+                            let k0 = text || leaf ? 1 : Morph.lerp(a.width, b.width, p) / b.width
                             let x = Morph.lerp(a.minX, b.minX, p)
-                            let y = text ? Morph.lerp(a.minY, b.minY, p) : Morph.lerp(a.midY, b.midY, p) - b.height * k0 / 2
-                            RowView.sharedPart(k, c.head)
+                            let h = leaf ? Morph.lerp(a.height, b.height, p) : b.height * k0
+                            let y = text ? Morph.lerp(a.minY, b.minY, p) : Morph.lerp(a.midY, b.midY, p) - h / 2
+                            let w = Morph.lerp(a.width, b.width, p), L = Tokens.Leaf.self
+                            let form = leaf ? Double((w - L.smallSize.width) / (L.size.width - L.smallSize.width)) : nil
+                            RowView.sharedPart(k, c.head, leafForm: form)
                                 .fixedSize()
                                 .frame(width: b.width, height: b.height, alignment: .topLeading)
                                 .scaleEffect(k0, anchor: .topLeading)

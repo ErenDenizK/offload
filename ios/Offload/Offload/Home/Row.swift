@@ -93,7 +93,7 @@ struct RowView: View {
     }
 
     /// One of the parts a pop carries as one element from its source (popPart): drawn in the row's own style.
-    @ViewBuilder static func sharedPart(_ key: String, _ row: RowModel) -> some View {
+    @ViewBuilder static func sharedPart(_ key: String, _ row: RowModel, leafForm: Double? = nil) -> some View {
         let p = parts(row.form), a = Tokens.areaColor(row.area)
         switch key {
         case "mark": MarkView(area: row.area, state: row.mark ?? p.mark)
@@ -102,7 +102,7 @@ struct RowView: View {
             Text(verbatim: h).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                 .foregroundStyle(Tokens.Surfaces.leafHour.text!.resolve(a).color)
         }
-        case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day) }
+        case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day, form: leafForm) }
         case "area":
             Text(verbatim: Tokens.areaName[row.area] ?? "").font(Tokens.Text.rowArea.font)
                 .foregroundStyle(p.area.text!.resolve(a).color)

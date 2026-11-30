@@ -7,15 +7,20 @@ struct LeafView: View {
     let weekday: String
     let day: String
     var small = false
+    /// Between the two forms (0 small, 1 regular): size, band, both texts and the plates go together, so a leaf
+    /// carried from a strip card (small) to a pop's head (regular) grows as one element and nothing snaps (D70 #2).
+    /// nil: the form `small` names.
+    var form: Double? = nil
 
     var body: some View {
-        let L = Tokens.Leaf.self, S = Tokens.Surfaces.self
-        let size = small ? L.smallSize : L.size
-        let band = small ? L.smallBand : L.band
+        let L = Tokens.Leaf.self, S = Tokens.Surfaces.self, T = Tokens.Text.self
+        let t = form ?? (small ? 0 : 1)
+        let size = CGSize(width: Self.mix(L.smallSize.width, L.size.width, t), height: Self.mix(L.smallSize.height, L.size.height, t))
+        let band = Self.mix(L.smallBand, L.band, t)
         let a = Tokens.areaColor(area)
-        let bandText = small ? L.smallBandText : Tokens.Text.leafBand
-        let dayText = small ? L.smallDayText : Tokens.Text.leafDay
-        let daySurface = small ? S.leafSmallDay : S.leafDay
+        let bandText = Self.role(L.smallBandText, T.leafBand, t)
+        let dayText = Self.role(L.smallDayText, T.leafDay, t)
+        let daySurface = Surface.morph(S.leafSmallDay, a, S.leafDay, a, t)
         VStack(spacing: 0) {
             Text(verbatim: weekday.uppercased(with: Locale(identifier: "tr_TR")))
                 .font(bandText.font).tracking(bandText.tracking)
@@ -29,8 +34,14 @@ struct LeafView: View {
         }
         .frame(width: size.width, height: size.height)
         .clipShape(SVGShape(d: L.path, viewBox: L.size))   // the path scales to the frame (small leaf too)
-        .background(Plate(surface: small ? S.leafSmall : S.leaf, area: a))
+        .background(Plate(surface: Surface.morph(S.leafSmall, a, S.leaf, a, t), area: a))
         .accessibilityHidden(true)
+    }
+
+    private static func mix(_ a: CGFloat, _ b: CGFloat, _ t: Double) -> CGFloat { a + (b - a) * t }
+    private static func role(_ a: Tokens.TextRole, _ b: Tokens.TextRole, _ t: Double) -> Tokens.TextRole {
+        Tokens.TextRole(size: mix(a.size, b.size, t), cssWeight: Int(mix(CGFloat(a.cssWeight), CGFloat(b.cssWeight), t).rounded()),
+                        lineHeight: nil, tracking: mix(a.tracking, b.tracking, t))
     }
 }
 
