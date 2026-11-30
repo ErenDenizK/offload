@@ -53,11 +53,11 @@ struct RowView: View {
         let p = parts, a = Tokens.areaColor(row.area), T = Tokens.Text.self, S = Tokens.Surfaces.self
         let well = row.form == .done || row.form == .dropped
         HStack(spacing: 0) {
-            MarkView(area: row.area, state: row.mark ?? p.mark)
+            MarkView(area: row.area, state: row.mark ?? p.mark).popPart("mark")
                 .frame(width: S.rowMark.size[0].pt)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: Tokens.Gap.Row.titleToMeta) {
-                title(p.title, a)
+                Self.title(row, p.title, a).popPart("title")
                 if !well { detail(p, a) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,9 +68,10 @@ struct RowView: View {
             if !well, let hour = row.hour {
                 Text(verbatim: hour).modifier(TextRoleModifier(role: T.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
+                    .popPart("hour")
                     .padding(.trailing, row.leaf == nil ? 0 : Tokens.Gap.Row.hourToLeaf)
             }
-            if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day) }
+            if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day).popPart("leaf") }
         }
         .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
         // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.
@@ -91,7 +92,22 @@ struct RowView: View {
         #endif
     }
 
-    private func title(_ s: Surface, _ a: RGBA) -> some View {
+    /// One of the parts a pop carries as one element from its source (popPart): drawn in the row's own style.
+    @ViewBuilder static func sharedPart(_ key: String, _ row: RowModel) -> some View {
+        let p = parts(row.form), a = Tokens.areaColor(row.area)
+        switch key {
+        case "mark": MarkView(area: row.area, state: row.mark ?? p.mark)
+        case "title": title(row, p.title, a)
+        case "hour": if let h = row.hour {
+            Text(verbatim: h).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
+                .foregroundStyle(Tokens.Surfaces.leafHour.text!.resolve(a).color)
+        }
+        case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day) }
+        default: EmptyView()
+        }
+    }
+
+    private static func title(_ row: RowModel, _ s: Surface, _ a: RGBA) -> some View {
         Text(verbatim: row.title)
             .modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
             .foregroundStyle(s.text!.resolve(a).color)

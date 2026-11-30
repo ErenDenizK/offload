@@ -315,10 +315,11 @@ struct StripCard: View {
         let S = Tokens.Surfaces.self, T = Tokens.Text.self, it = item, a = Tokens.areaColor(it.area)
         VStack(alignment: .leading, spacing: S.stripCard.gap) {
             HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
-                LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true)
+                LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true).popPart("leaf")
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
+                        .popPart("hour")
                     Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
                 }
@@ -326,6 +327,7 @@ struct StripCard: View {
             Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
                 .foregroundStyle(S.stripName.text!.resolve(a).color)
                 .lineLimit(2)
+                .popPart("title")
         }
         .padding(EdgeInsets(top: S.stripCard.padding[0], leading: S.stripCard.padding[3], bottom: S.stripCard.padding[2], trailing: S.stripCard.padding[1]))
         .frame(width: width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)

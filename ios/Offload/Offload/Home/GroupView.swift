@@ -168,16 +168,16 @@ struct GroupPieces: View {
         Group {
             if square {
                 VStack(alignment: .leading, spacing: 0) {
-                    MarkView(area: it.area, state: .open)
+                    MarkView(area: it.area, state: .open).popPart("mark")
                     Spacer(minLength: 0)
-                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1)
+                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title")
                 }
                 .padding(Tokens.Gap.Group.innerToPiece)
                 .frame(maxWidth: .infinity, minHeight: S.pieceSquare.size[1].pt, maxHeight: S.pieceSquare.size[1].pt, alignment: .topLeading)
             } else {
                 HStack(spacing: 0) {
-                    MarkView(area: it.area, state: .open).frame(width: S.rowMark.size[0].pt)
-                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1)
+                    MarkView(area: it.area, state: .open).popPart("mark").frame(width: S.rowMark.size[0].pt)
+                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title")
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)

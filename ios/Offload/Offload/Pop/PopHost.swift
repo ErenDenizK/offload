@@ -118,6 +118,9 @@ struct PopLayer: View {
     let size: CGSize
     var choose: (Action?) -> Void = { _ in }
     @State private var columnHeight: CGFloat = 0
+    /// The shared parts' places in the source's content ("src:title") and in the head ("dst:title"), each in its own
+    /// container's space (D59 #14).
+    @State private var partsAt: [String: CGRect] = [:]
 
     var body: some View {
         let p = pop.p.value, R = Tokens.Motion.Pop.self
@@ -141,23 +144,51 @@ struct PopLayer: View {
                 plate
                 // The content rides the plate's origin, clipped to its shape (never past its corners), each laid out at
                 // its own end's size (core.js apply: the clone at the source's, the card's content at the card's).
+                let carried = c.sourceCard != nil || c.sourcePiece != nil
+                let shared = carried ? PopParts.shared(partsAt) : []
                 ZStack(alignment: .topLeading) {
                     if let item = c.sourceCard {
                         StripCard(item: item, width: pop.at.width, plated: false)
+                            .coordinateSpace(.named(PopPartKey.space))
+                            .environment(\.popParts, PopParts(side: "src", shared: shared))
                             .offset(x: r.minX, y: r.minY)
                             .opacity(1 - R.ramp(p, R.cloneFade))
                     }
                     if let piece = c.sourcePiece {
                         GroupPieces.content(piece.item, square: piece.square)
                             .frame(width: pop.at.width, height: pop.at.height)
+                            .coordinateSpace(.named(PopPartKey.space))
+                            .environment(\.popParts, PopParts(side: "src", shared: shared))
                             .offset(x: r.minX, y: r.minY)
                             .opacity(Morph.fadeOut(p))
                     }
                     PopHead(content: c, plated: false, bodyOpacity: R.ramp(p, R.cardContentIn))
                         .frame(width: card.width, height: card.height)
+                        .coordinateSpace(.named(PopPartKey.space))
+                        .environment(\.popParts, carried ? PopParts(side: "dst", shared: shared) : nil)
                         .offset(x: r.minX, y: r.minY)
                         .opacity(headOpacity(c, p))
+                    // The parts the source and the head share (title, hour, leaf; a piece's mark and title) are one
+                    // element each: drawn once in the head's style, moving from the source's place to the head's on
+                    // the plate's p, scaled by width (D59 #14: nothing fades out for a copy to fade in).
+                    ForEach(shared.sorted(), id: \.self) { k in
+                        if let a = partsAt["src:" + k], let b = partsAt["dst:" + k], b.width > 0 {
+                            // Texts keep their size (the same type on both sides; a card's title may wrap where the
+                            // head's does not) and move by their top-left; a leaf or mark scales by width about its
+                            // centre line.
+                            let text = k == "title" || k == "hour"
+                            let k0 = text ? 1 : Morph.lerp(a.width, b.width, p) / b.width
+                            let x = Morph.lerp(a.minX, b.minX, p)
+                            let y = text ? Morph.lerp(a.minY, b.minY, p) : Morph.lerp(a.midY, b.midY, p) - b.height * k0 / 2
+                            RowView.sharedPart(k, c.head)
+                                .fixedSize()
+                                .frame(width: b.width, height: b.height, alignment: .topLeading)
+                                .scaleEffect(k0, anchor: .topLeading)
+                                .offset(x: r.minX + x, y: r.minY + y)
+                        }
+                    }
                 }
+                .onPreferenceChange(PopPartKey.self) { v in MainActor.assumeIsolated { if v != partsAt { partsAt = v } } }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
                 .mask(alignment: .topLeading) {
                     corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
@@ -367,4 +398,47 @@ struct PressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? Tokens.Press.scale : 1)
             .animation(Anim.spring(Tokens.Motion.press), value: configuration.isPressed)
     }
+}
+
+/// D59 #14: the parts a pop's source and head share move as one element. Inside a pop, a tagged part (`popPart`) of
+/// the source's content ("src") or of the head ("dst") reports its place and, once both sides have it, hides: the
+/// pop draws it once, moving between the two places.
+struct PopParts: Equatable {
+    let side: String
+    let shared: Set<String>
+    static func shared(_ at: [String: CGRect]) -> Set<String> {
+        Set(at.keys.filter { $0.hasPrefix("src:") }.map { String($0.dropFirst(4)) }.filter { at["dst:" + $0] != nil })
+    }
+}
+
+struct PopPartKey: PreferenceKey {
+    static let space = "popPart"
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
+}
+
+private struct PopPartsEnvKey: EnvironmentKey { static let defaultValue: PopParts? = nil }
+extension EnvironmentValues {
+    var popParts: PopParts? { get { self[PopPartsEnvKey.self] } set { self[PopPartsEnvKey.self] = newValue } }
+}
+
+private struct PopPartTag: ViewModifier {
+    let key: String
+    @Environment(\.popParts) private var parts
+    func body(content: Content) -> some View {
+        if let parts {
+            content
+                .opacity(parts.shared.contains(key) ? 0 : 1)
+                .background(GeometryReader { g in
+                    Color.clear.preference(key: PopPartKey.self, value: [parts.side + ":" + key: g.frame(in: .named(PopPartKey.space))])
+                })
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// A part a pop may carry from its source to its head as one element (no-op outside a pop).
+    func popPart(_ key: String) -> some View { modifier(PopPartTag(key: key)) }
 }
