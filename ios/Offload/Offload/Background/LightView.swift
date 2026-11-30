@@ -69,6 +69,8 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     let device = MTLCreateSystemDefaultDevice()
     private var queue: MTLCommandQueue?
     private var lightPipe: MTLRenderPipelineState?
+    /// Water's curved light (Worlds step 4), chosen by `world.light.function`.
+    private var curvedPipe: MTLRenderPipelineState?
     private var compPipe: MTLRenderPipelineState?
     private var lightTex: MTLTexture?
     private var tile: MTLTexture?
@@ -92,6 +94,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
             return try? device.makeRenderPipelineState(descriptor: d)
         }
         lightPipe = pipe("lightPass", .rgba8Unorm)
+        curvedPipe = pipe("lightPassCurved", .rgba8Unorm)
         compPipe = pipe("compositePass", .bgra8Unorm)
         tile = Self.rawTile(device)
     }
@@ -158,7 +161,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         lp.colorAttachments[0].loadAction = .dontCare
         lp.colorAttachments[0].storeAction = .store
         if let e = cmd.makeRenderCommandEncoder(descriptor: lp) {
-            e.setRenderPipelineState(lightPipe)
+            e.setRenderPipelineState(world.light.function == .curved ? (curvedPipe ?? lightPipe) : lightPipe)
             e.setFragmentBytes(&lu, length: MemoryLayout<LightU>.stride, index: 0)
             e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             e.endEncoding()
