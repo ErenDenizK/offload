@@ -892,3 +892,9 @@ From T73.
 - **The bot has no hands.** Final after the second try. No identity accessory either.
 - **Nothing in the app or on the bot tilts or bends toward the z-axis.** Elements are flat clay seen from the front: they may squash, stretch, slide, turn in the plane and scale, never rotate in perspective. (The press tilt on marks was the first case; the carry's flip was the second.)
 - **The bot's props are bigger, more striking, and alive in themselves** (a laptop whose lid opens and lights its face, coffee poured and steaming). How the bot holds a thing without hands (balanced, nudged, or held near it as if by a quiet pull) is explored in the next round.
+
+## §59 (2026-11-30): skeleton form first
+
+From D79. A new screen or flow is first drawn in skeleton form: plain structure, blocks and lines, no theme, no clay, cheap and in several directions, until it feels right to the eye. Only then does the look go on top. Eren: "this app taught me that"; it is how the home was found. The themed settings concept was rejected for skipping this step. Applies to settings, onboarding and any new surface.
+
+Also from D79: settings are not added anywhere on the home (no button, no pebble). Candidates for the entry are compared in skeleton form (the long press on the bot stays as one). The app icon is the bot, large, readable from far, with alternates per world selectable in settings.
