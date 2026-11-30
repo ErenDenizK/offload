@@ -1271,3 +1271,79 @@ Verbatim: "Tam telefon takılı değildi, şimdi taktım. Yaptığın konseptler
 | 7 | Fear: with Sonnet in testing, errors could then appear on Haiku; maybe Sonnet with a supervisor instead | questioner + design doc: model tiers, supervisor, same cases on both |
 | 8 | One agent should keep asking questions like he does: what can go wrong, what differs, gains and losses, what we try to measure, what can be measured, what data is useful, in real use and while building; go to root causes | questioner run: docs/research/ai_questions.md |
 | 9 | Many things said (bot design, menu motion): none may be lost | auditor run |
+
+## A62 (audit of D56–D61) (2026-11-30)
+
+Audit of his messages D56, D57, T58, D59, D60, D61 (he asked in D61 #5 and #9 that nothing escapes). Read against the archives in `docs/eren/`, this ledger, `docs/decision_log.md` §52 to §54, `git log` of 2026-11-30, `ios/reports/` (morph_engine.md, motion_coverage.md), `ios/BUILD_LOG.md`, `docs/research/ai_architecture_review.md`, `sketches/worlds/` and the working tree (uncommitted: `ios/OffloadKit/.../Agent.swift`, `Conversation.swift`, the lead's agent build). 59 points were already in the ledger; 12 rows below were missing. Merged open list: `docs/POOL.md` (rewritten). Status of the open items of A55 is re-checked at the end.
+
+Method note: a row is "done" only with a commit, a file or a number. "Decided" (a decision-log entry without code) is counted as in progress. Parked items count as open.
+
+### Missing from the ledger, added now
+
+| # | What he said | Class | Where it went |
+|---|---|---|---|
+| A62-01 | D56: the old light "does not look bad, it looks nice"; only what it imitates is wrong | Done | kept as the normal Lagün, he liked it again in D57 #2; the curved net was added beside it (0090d84) |
+| A62-02 | D57: "mor ve yeşil zaten şu an yarım halinde" (the purple and green worlds are half-done) | Open, lead | no trace; check the purple and green rooms in `sketches/worlds/gallery.html` and finish or drop them in the next worlds round |
+| A62-03 | D57: asks himself whether the brightness place is always fixed, answers himself "no" | Done (noted) | nothing to do |
+| A62-04 | D57: "ajanın tepkileri üzerine konseptler": concepts for the agent's (bot's) reactions to be worked on; the ledger row D57 #8 answered where (browser first) but no concept sketch exists; `sketches/worlds/` holds worlds only | Open, lead | no owner item before this audit; now in POOL (Bot) |
+| A62-05 | D57: the greys, "emin olamadım" | Open (parked) | parked, no pool line before; now in POOL (Worlds) |
+| A62-06 | D59: itemise "the bot's working system, the models, our input/output tests, how each item is prompted, what goes where, how each thing is input" and the visual morph rule | In progress, lead | D59 #22 only said "this table". The prompt part is the AI design doc v2 (D61 #3, in progress); the where-things-go rules are in DL §53, to be carried into the one prompt of §54 |
+| A62-07 | D59: the curved ("kıvrık") light "is very good, but must be left to user testing" | Open (Eren's taste) | D59 #26 says "kept"; the user test itself is not planned anywhere; now in POOL (Worlds) |
+| A62-08 | D59: forest shade with leaf shadows, sky theme "ama yok ya" (D57) | Open (parked) | D57 #7 says "parked (POOL)" but the old pool had no such line; now in POOL (Worlds) |
+| A62-09 | D60: "Şimdi test ederiz": his free-tool idea is to be tested for real, not only argued | In progress, lead | §54 adopts the tools agent; the build is in the working tree, not committed (`Agent.swift`, `Conversation.swift`); no live result yet |
+| A62-10 | D60: "we have accumulated memory, change our masks and our viewpoint" | Done | `docs/research/ai_architecture_review.md` (36b1349) was written from code and live tests without the lead's opinion |
+| A62-11 | D61: input/output test logs and results (evals) must survive versioning too, not only the app's counters | Open, lead and Mac | D61 #4 names the usage counter; the eval harness output and the device logs have no stated home that survives an install |
+| A62-12 | D61: decide what to measure: what is measurable, what data helps, in real use and while building | Open, lead | part of the questioner run (D61 #8); the questioner's first chains landed afterwards (`docs/research/ai_questions.md`, 809b1b4); now in POOL (AI system) |
+
+### Class of every point in D56 to D61 (71 points: 59 ledger rows + 12 above)
+
+Done 32, in progress 16, open 23 (parked items counted as open; the ones marked `*` had no owner or pool line before this audit).
+
+| Message | Done | In progress (who) | Open |
+|---|---|---|---|
+| D56 (6 + A62-01) | #1 noted, #3 (ef3e704 and rounds 3, 3b, 4), #4 (0090d84, he liked it in D59 #26), #5, #6 (rounds applied), A62-01 | none | #2 bot gestures rebuilt later* (in no pool) |
+| D57 (9 + A62-03, 04, 05, 08) | #1 (0090d84, 1eb9e79), #2, #3, #4, #5 (D59 #24: Erik ve kayısı good), #8 (answered), #9 (answered), A62-03 | none | #6 greys*, #7 leaf shadows and sky*, A62-02*, A62-04*, A62-05*, A62-08* (the last four are the same two lines in the pool) |
+| T58 (3) | #2 (round 3b, 1090908), #3 noted | #1 phone plugged in: Mac to install HEAD; no commit or log says it did | none |
+| D59 (26 + A62-06, 07, 10 of its set) | #5 (6504999, Sonnet on both paths), #11 noted, #22, #23 (1eb9e79), #24 (§53), #25 (1eb9e79, sketch only), #26 | #1, #2, #3, #4, #7, #8, #9 (lead: §53 and §54 decided; the agent build is uncommitted; his sentences become eval cases), #16 (Mac: 83a1ed6 built, his hand pending), A62-06 | #6 developer log (Mac)*, #10 tour vs skeleton (Mac), #12 calendar-leaf flash (Mac), #13 text arrivals and share line fade (Mac), #14 inner elements move (Mac), #15 interaction map (lead)*, #17 highlight in stacks (Mac), #18 no skew on hold (Mac), #19 children behind the header (Mac), #20 bot first, then options (Mac), #21 bot less scripted (Mac and lead), A62-07 |
+| D60 (6 + A62-09, 10) | #1, #2, #3, #4, #6, A62-10 | #5 processes: testing, logging, improvement (lead; eval cases from failed sentences not built), A62-09 | none |
+| D61 (9 + A62-11, 12) | #2, #5 and #9 (this audit) | #3 design doc v2 (lead), #6 CONTENT_LOG done now, screen recording per build is Mac and open, #7 tiers and supervisor (lead), #8 questioner run (lead; first chains in docs/research/ai_questions.md, 809b1b4) | #1 chat log in the app: nobody has reported what exists (Mac)*, #4 logs and counters survive an update (Mac)*, A62-11*, A62-12 |
+
+Per-row classes: the 59 ledger rows are done 29, in progress 14, open 16; the 12 added rows are done 3 (A62-01, 03, 10), in progress 2 (A62-06, 09), open 7 (A62-02, 04, 05, 07, 08, 11, 12). Together 32, 16, 23. A62-04, 05 and 08 repeat D57 #8, #6 and #7 in more detail, so the pool holds fewer distinct lines than 23.
+
+What is unassigned (no owner and no pool line before today): D56 #2 bot gestures; D57 #7 and the greys; the bot reaction concepts (A62-04); D59 #6 device developer log; D59 #15 interaction map (tap vs press-and-hold; no file exists); D61 #1 chat log; D61 #4 survival of logs and counters; A62-11.
+
+Not on any list yet and also not in `docs/STATE.md`: STATE still says "LEDGER through D53", "decision_log through §51", "POOL through dictation 21" (lines 101 to 103); it also says Haiku 5.5, while §53 put Sonnet 5.5 on both paths. The lead owns the refresh.
+
+### Re-check of the open items of A55 (status now)
+
+| Item (A55 source) | Now |
+|---|---|
+| D49 #4 blurred bottom zone swallows taps | open; no hit-testing fix in git or BUILD_LOG (0e90729 only hides blurred copies from accessibility) |
+| D51 #1 "anlamadım"; evidence.json | superseded by §54 (the two paths are dropped); re-test on the agent; evidence.json was never read |
+| D51 #3 silence ends dictation; D51 #5 assistant talks | built (66cd1a7, aa99389); he has not reported; the assistant path of #5 is replaced by §54 |
+| D51 #4 sentences in a pop | open, no owner before; now POOL (Controls and copy) |
+| D51 #7 bot speed | in progress (66cd1a7 travel spring; 36d3a65 places the bot line by the prototype rule) |
+| D51 #8 pops, strip pops | built: pop vs recording 0.28 pt, strip card 0.01 to 0.52 pt (`ios/reports/morph_engine.md`); 29dad13 measured piece and share pops; his hand pending |
+| D51 #10, D54 #3, A55-07 morph engine | decided (§52) and built (fc130d9, d0327f8); A55-07 closed: matched geometry was replaced by one engine; his check on the phone pending |
+| D51 #11, D53 #7 "Geri al" fade, message boxes | open; no commit names it |
+| D51 #12 Thursday icon off-centre | open; no trace |
+| D51 #13 colours maybe pale | parked (taste) |
+| D52 #1, #2 character | in progress: character sheet is in the assistant prompt (94ee3bd) and carries into the one prompt (§54); name and colour are Eren's taste |
+| D52 #3, D53 #1, #3 worlds | done as sketches: four rooms (c156c37), gallery of 14 worlds (ef3e704), round 3 (0090d84), 3b (1090908), 4 (1eb9e79); native port not started |
+| D52 #4 onboarding, #5 wow | open (native later; Eren's taste) |
+| D53 #4, #5 work morph and colour | built (bf9df09, fc130d9: work vs recordings 1.2 to 1.8 pt, day plates 0.1 to 0.2 pt); his check pending |
+| D53 #6 share-row corners, #11 group close, #14 fixed entries | measured in morph_engine.md: group vs stack rule 0.65 to 1.54 pt pass; fixed entries 3.0 to 4.1 pt against recordings (FAIL row, ruled a capture artefact by the lead); his check pending |
+| D53 #8 carry | built (b21cc8b); his check pending |
+| D53 #10, D54 #2 top fade | built (ef759c8, bf9df09) with `ios/reports/top_edge_mid_scroll.png`; his check pending |
+| D53 #12 choices above or below the bot | open; same as D59 #20 |
+| D53 #13, A55-06, D54 #9 bot liveliness, "what happened to the bot" | open (parked), lead |
+| D54 #5 overview lock | built (442817a, 4d486ae, 0e90729 UI test open and close); his check pending |
+| D54 #6 strip card is a rectangle | built (strip card to pop 0.01 to 0.52 pt) |
+| D54 #7 scrub the day bar | built (83a1ed6); his check pending |
+| D54 #10, #11 gallery round 2 | done (ef3e704); sideways swipe for onboarding recorded in §52 |
+| D54 #12 examples of what themes make people feel | done in the gallery: each world has `feel` and `why` (`sketches/worlds/gallery_src/worlds.js`) |
+| D54 #13, A55-11 area marks per world | decided in §52; confirmation of the general palette reading still open (Eren's taste) |
+| D54 #14 Settings or profile | parked |
+| A55-10 decision-log entries | done: §52 (d037779), §53 (6504999), §54 (673442f) |
+| T50 #2 his animation error list | waiting for Eren |
+| A55-08 every other transformation | in progress (Mac) |
