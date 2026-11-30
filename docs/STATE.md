@@ -1,101 +1,142 @@
 # State — handoff for the lead after a context compaction
 
-## READ THIS FIRST (rewritten 2026-11-30, evening, after dictations 59 to 70 and T75)
+## READ THIS FIRST (rewritten 2026-11-30, late evening, after dictations 59 to 81 and T83)
 
 Eren tests on his phone and gives feedback in dictations. Short, glanceable
 Turkish; do not ask him simple questions (work_system: "Do not ask Eren what
 the sessions can decide"). Decisions that are his wait in OPEN_FOR_EREN.md.
+He said of the design work: "it is yours, as long as it is not forgotten" (T83 #5).
 
 ### The one goal now
 A complete version of the app, then user tests (T74 #8); after that, improve
 every aspect from those tests. "Complete" means: the agent works on the phone,
 the motion matches the frozen prototype and his visual items, and the user
-flow (onboarding, empty screen, settings) exists. He likes where the app is
-going (D70 #23).
+flow (onboarding, empty screen, settings) exists. The native side is idle
+until he tests (lead, 23:40); the cloud lead keeps the design studies and the
+handoff moving. He likes where the app is going (D70 #23).
 
 ### Who does what
 - THIS cloud session = lead. Orchestrates; owns docs/, design/, sketches/
   (the frozen skeleton stays frozen), ios/OffloadCore and ios/OffloadKit
   (including the agent). Cheap agents keep the records (JOURNEY, CONTENT_LOG,
-  STATE, runs.csv). Swift 6.0.3 at /opt/swift/usr/bin (may vanish if the
+  STATE, POOL, runs.csv). Swift 6.0.3 at /opt/swift/usr/bin (may vanish if the
   container is replaced: reinstall from download.swift.org).
 - MAC session = native builder (Opus). Owns ios/Offload/ (not Generated/),
-  ios/scripts/, ios/reports/, ios/BUILD_LOG.md and every install on his phone
-  (ios/scripts/install_phone.sh; NO_LAUNCH=1 installs without opening the
-  app). Reach it ONLY with mcp__claude-code-remote__send_message, session_id
-  session_01GwfTHT8RGDLS5ArApizmPP. Brief: ios/PORT_BRIEF.md. It must not
-  drive his phone while he tests (D49 #6).
+  ios/scripts/, ios/reports/, ios/BUILD_LOG.md, ios/NEXT.md and every install
+  on his phone (ios/scripts/install_phone.sh; NO_LAUNCH=1 installs without
+  opening the app). Reach it ONLY with mcp__claude-code-remote__send_message,
+  session_id session_01GwfTHT8RGDLS5ArApizmPP. Brief: ios/PORT_BRIEF.md. It
+  must not drive his phone while he tests (D49 #6).
 - Branch rules: claude/affectionate-pasteur-sbr1kx only; every agent works in
-  its own git worktree, never the main checkout; git pull --no-rebase before
-  push; never force, rebase or reset; a conflict means stop and message.
-  Commit trailers: both Co-Authored-By lines + Claude-Session line. Before
-  pushing generated or kit code run `python3 design/test_design.py` and
-  `swift build`.
+  its own git worktree, never the main checkout (finished agents' worktrees
+  are removed at the start of the next agent's run); git pull --no-rebase
+  before push; never force, rebase or reset; a conflict means stop and
+  message. Commit trailers: both Co-Authored-By lines + Claude-Session line.
+  Before pushing generated or kit code run `python3 design/test_design.py`
+  and `swift build`.
 
 ### Where things stand
+- On the phone: the app at a37125b, installed 2026-11-30 23:46 (stamp
+  "a37125b · 2026-11-30 23:46"), nothing pushed and not installed, nothing
+  uncommitted (ios/NEXT.md). Per item with "on the phone since <commit>":
+  ios/reports/motion_coverage.md, "Eren's open visual items" (the one source).
+  That table's own header line still names fdd1ed6 as the installed commit:
+  it is stale; trust the rows and NEXT.md.
+- Arrived since the nine visual fixes: stage column, wait phase and past
+  (days, times, heard rows); the bot's line sideways and leaving after 8 s;
+  two-pile sign; a pop that keeps its touches; squares in open stacks; stage
+  bot 1.5 times; the light settling on events; marks on their centroid;
+  sound mixing with his music; Worlds 1 to 5 in the developer Settings (stone
+  slider, water, the curved light with ΔE p95 4.45 / 3.95 against the GLSL,
+  a change of world on one spring). The real world picker is not in the app.
 - AI (DL §54 to §56): ONE agent with tools that act (add, edit, move, close,
   close_work, drop, restore, not_today), live on his phone, Sonnet 5.5 while
   testing, Haiku 5.5 later, measured on the same cases. A developer log on the
-  phone keeps every request and turn (never in the repo). First live result as
-  reported: two turns, about 2.3 s and 3.3 s, no errors (the figures are not
-  in a file; the turn files are on the phone). Not yet read by anyone: his
-  free-tool test over many days; "anlamadım" is gone with the old path but was
-  never confirmed by him. The scenario book (90 cases, docs/ai_scenarios.md,
-  Turkish page for his choices) is expectations, not prompt rules; eval cases
-  and the questioner and imaginer research are in docs/research/.
-  Notifications and durable memory are NOT built.
-- Motion (DL §52): the morph engine is on the phone (ios/reports/morph_engine.md,
-  errors under 2 pt for pops, work and day plates). His visual items are on
-  the phone with per-item state in ios/reports/motion_coverage.md ("on the
-  phone since <commit>"), phone at ea655ab (installed 2026-11-30 18:51). The
-  light now listens, thinks and settles; its voice response is not yet heard
-  on the phone. The meter and logs survive installs and sample days.
-- Design studies in progress (sketches, no native work yet): worlds (round 5:
-  three materials, stone, water and wood, with a fullness slider, DL §57;
-  wood's third stop and the marks per world still to calibrate), bot
-  reactions (round 3 briefed: no hands, no tilt toward the viewer, DL §58),
-  relations (joined blocks, `after` only, DL §57), first-run flow and settings
-  (T74; sketches/flow and sketches/settings do not exist in the repo yet),
-  sound (T75).
+  phone keeps every request and turn (never in the repo). Not yet read by
+  anyone: his free-tool test over many days; "anlamadım" is gone with the old
+  path but was never confirmed by him. The scenario book (90 cases,
+  docs/ai_scenarios.md) is expectations, not prompt rules. Notifications and
+  durable memory are NOT built.
+- Worlds (DL §57, §61): stone and water are handed to the build
+  (docs/handoff/WORLDS.md); wood is not finished and is not handed over.
+- Design studies, sketches only: bot reactions (rounds 1 to 5, no hands, no
+  bending toward the viewer, DL §58; round 6 owed), relations (joined blocks,
+  three variants), the first-run flow and empty home, the settings skeleton
+  (structure approved, DL §60; look not drawn), the app icon (direction
+  chosen, refinement open), sound in the flow. Every row and its state:
+  docs/handoff/README.md, the tracking list.
+
+**What the cloud lead holds, unsent:**
+Three design messages are held, not yet sent to the design agents:
+(1) bot props' entrances and exits and the coffee pour that comes out of
+nothing (D81 #8, #9; round 6), (2) icon refinement (D81 #6, #7), (3) the
+settings look on the approved skeleton (D81 #1 to #3, one variant with mixed
+squares and bars). Send them, then show him the result, not the plan.
 
 ### Working rules that must not drift
 - Nothing he says is lost: every message archived verbatim in docs/eren/,
-  traced in docs/eren/LEDGER.md, open items in docs/POOL.md and
-  docs/VISUAL_ITEMS.md. Re-read against the decision log before each round.
+  traced in docs/eren/LEDGER.md (to T83), open items in docs/POOL.md and
+  docs/handoff/README.md. Re-read against the decision log before each round.
 - Every install report lists his open visual items one by one with the state
   "on the phone since <commit>" (T69). Repeating himself is a failure.
-- No z-axis tilt or bend of any element, ever; no hands on the bot; no
-  accessory (DL §58). Elements squash, stretch, slide, turn in the plane.
+- Skeleton form first for any new surface (DL §59): plain structure, no
+  theme, cheap directions, then the look. Nothing is added to the home for
+  settings.
+- No z-axis tilt or bend of any element, also not for entrances and exits
+  (DL §58, §60); no hands on the bot; no accessory. Elements squash, stretch,
+  slide, turn in the plane.
 - Expectations before prompt rules: write the behaviour as a scenario first;
   principles in the prompt, never rules that quote one of his sentences (§55).
 - Feeling first: relief; no guilt, praise, red, streaks, exclamation marks.
 - Everything bound to one system, nothing hard-coded (D51 #15); judge motion
-  by numbers against the prototype's recordings (§52).
+  by numbers against the prototype's recordings (§52); native choices live in
+  Theme/NativeChoices.swift with their ledger ids.
 - Dark only, flat clay; worlds stay inside the clay language (§52, §57).
 - Dictation never through the iPhone keyboard (§42). The API key is never in
   the repo, logs or messages (§50). Fake data only in the repo.
 - Pops: design A; no close mark; tap outside closes. Week: the Sıra day bar.
 
 ### Open questions for Eren (ask one at a time; do not nag)
-His taste calls wait in OPEN_FOR_EREN.md. Now: the 23 scenario items marked
+
+**What waits for Eren** (one at a time; the Mac and the lead do not nag):
+1. The ring answer for the tap-offset bug (T80 #1): is the debug ring under
+   his finger when a tap lands low? The diagnosis build has been on the phone
+   since 3d049c5; no tap events are in his devlog yet.
+2. His yes for the device perf run (120 Hz, curved light GPU ms, hitches); it
+   drives his phone, so it only happens on his yes.
+3. His word on the bot "Varlık" section (rest rig proposal, ios/reports/
+   rest_rig.md; no change until he rules).
+4. Relations: variant a, b or c (sketches/relations; he said in T83 he may not
+   have seen it).
+5. The first-run flow and empty home (sketches/flow; he has not seen them,
+   T83 #3).
+6. Wood world (its third stop; the olive end was rejected, T72 #2) and the
+   mark calibration per world (T72 #1; three mark pairs in today's Erik are
+   closer than the measure allows, DL §61).
+7. His check that his music keeps playing when a tick sounds (a37125b).
+Also open as taste calls: naming the bot or asking his name (T74 #3), bot
+always bottom right or moving (D70 #20), where the settings entry lives
+beyond the approved structure, Apple Developer Program (widgets wait for it).
+
+More taste calls wait in OPEN_FOR_EREN.md: the 23 scenario items marked
 EREN DECIDES (he has been through the page; the lead reads his choices from
-it, T66 #1); wood's third stop (the olive end was rejected); naming the bot
-or asking his name (T74 #3); whether the bot always sits bottom right or moves
-(D70 #20); header sentences (docs/research/header_voice.md); where Settings
-is entered (now long press on the bot only); `main` branch; Apple Developer
-Program (he will buy; widgets wait for it).
+it, T66 #1); header sentences (docs/research/header_voice.md); `main` branch.
 
 ### Records map
-- His words: docs/eren/ (verbatim files), docs/eren/LEDGER.md (to T75).
-- Decisions: docs/decision_log.md (to §58). Open items: docs/POOL.md,
-  docs/VISUAL_ITEMS.md (A68, 35 items), docs/OPEN_FOR_EREN.md.
-- The story: docs/JOURNEY.md (#1 to #47), docs/CONTENT_LOG.md (dated
+- His words: docs/eren/ (verbatim files), docs/eren/LEDGER.md (to T83).
+- Decisions: docs/decision_log.md (to §61). Open items: docs/POOL.md,
+  docs/handoff/README.md (what is designed and not built),
+  docs/VISUAL_ITEMS.md (points at motion_coverage's table), docs/OPEN_FOR_EREN.md.
+- The story: docs/JOURNEY.md (#1 to #61), docs/CONTENT_LOG.md (dated
   milestones, numbers, story beats, what is still to capture), docs/runs.csv.
-- Native side: ios/BUILD_LOG.md, ios/reports/ (morph_engine.md,
-  motion_coverage.md, parity steps, png evidence).
+- Native side: ios/NEXT.md (where the Mac stands), ios/BUILD_LOG.md,
+  ios/reports/ (morph_engine.md, motion_coverage.md, rest_rig.md,
+  media_log.md, parity steps, png evidence). Recordings per install are on
+  the Mac under ~/OffloadMedia (outside the repo).
 - AI: docs/research/ai_architecture_review.md, ai_questions.md,
   ai_imagination.md, docs/ai_scenarios.md.
-- Design studies: sketches/worlds, sketches/bot_reactions, sketches/relations.
+- Design studies: sketches/worlds, bot_reactions, relations, flow, settings,
+  icon.
 
 ---
 (older handoff notes follow; the section above wins where they differ)

@@ -1,6 +1,6 @@
 # Content log: how Offload was built
 
-A running list for future content about the project. Dated milestones, one line each, with a pointer to the evidence. Facts only, each with a source. Add a line at every milestone (published page, install, number, round). Origin: `docs/JOURNEY.md` #1 to #47 and the commits of 2026-11-30; his words in `docs/eren/`; decisions in `docs/decision_log.md`; run costs in `docs/runs.csv`.
+A running list for future content about the project. Dated milestones, one line each, with a pointer to the evidence. Facts only, each with a source. Add a line at every milestone (published page, install, number, round). Origin: `docs/JOURNEY.md` #1 to #61 and the commits of 2026-11-30; his words in `docs/eren/`; decisions in `docs/decision_log.md`; run costs in `docs/runs.csv`.
 Dates are 2026, month-day. Artifact links open the published pages. Timestamps in `git log` mix UTC (lead) and +03:00 (Mac session).
 
 ## Numbers worth quoting
@@ -28,6 +28,12 @@ Dates are 2026, month-day. Artifact links open the published pages. Timestamps i
 | 90 in 29 | Scenarios and families in the agent's scenario book (23 marked EREN DECIDES) | `docs/ai_scenarios.md`; commit e4a4945 |
 | 6 to 10 | Calls counted by the meter across sample load, reinstall, reset and remove (his data hash unchanged) | commit ee202f1; `ios/scripts/meter_check.sh` |
 | 118 / 118 | Kit tests after the rebuild files were restored | commit 3b96a8a |
+| 154 | Values in which stone at fullness 0 equals today's tokens (the app does not change at stone(0)); 90 role-by-area colour pairs match bit for bit in the app | commit 77effa5; commit 1d46c6e; JOURNEY #48, #49 |
+| 16 to 43 of 50 | States pixel-identical between two captures of the same build (compare.py 1238 of 1240 values equal) | commit be39947; JOURNEY #50 |
+| 4.45 and 3.95 (limit 8) | p95 colour difference (CIELAB) of water's curved light in Metal against the GLSL, at fullness 0 and 1; a control at another time gives 13.8 | commit 021047e; `ios/scripts/light_parity.py`; JOURNEY #51 |
+| 27 % to 13 % | The bot's width on the stage in the early sketches against now (the figures in the flow notes); at rest 56 to 67.2 pt, on the stage 1.5 times its rest size | `docs/handoff/README.md`; commits 5253fea, 7c9cdd4; JOURNEY #54 |
+| 13 concepts, 4 developed | App icon round 1; round 2 tested 20 to 60 pt | commits 89b8cc4, 41097dd; JOURNEY #58 |
+| 8 s, 0.9, 3.5 pt | The bot's line stays 8 s in view; the settle gain of the light; the moon's shift to its centroid (right; 2.9 up) | commits 96b5aa6, a21f90d, d0c9fa0; JOURNEY #59 |
 
 ## Timeline
 | Date | Milestone | Evidence |
@@ -90,6 +96,21 @@ Dates are 2026, month-day. Artifact links open the published pages. Timestamps i
 | 11-30 | The light listens, thinks and settles on the phone for the first time | commit ea655ab (installed 18:51); JOURNEY #43 |
 | 11-30 | He rules: no hands on the bot; nothing bends toward the viewer | `docs/decision_log.md` §58; `docs/eren/LEDGER.md` T73 |
 | 11-30 | He asks for a user flow (onboarding, empty screen, settings) and for sound; flow and settings sketches in progress | `docs/eren/LEDGER.md` T74, T75 |
+| 11-30 | Worlds go to the build: worlds.json, generated Swift, the curved light as a standalone shader; stone(0) equals today in 154 values; the handoff table starts | JOURNEY #48; commits 94d8775, 4565414, 77effa5, 3ac8503, e4dd455; `docs/handoff/` |
+| 11-30 | Worlds steps 1 to 2 on the phone: every colour from the world, stone's fullness slider (developer Settings) | JOURNEY #49; commits 1d46c6e, 15d7364; `ios/reports/world_stone_0_050_100.png`; Mac folder `~/OffloadMedia/2026-11-30_2312_2424625/` file `01_home.mp4` (stone 0) |
+| 11-30 | Capture determinism: 43 of 50 states identical between two captures | JOURNEY #50; commit be39947 |
+| 11-30 | Water and its curved light in the app, checked against the GLSL (ΔE p95 4.45 and 3.95) | JOURNEY #51; commits 1e136a9, bce1f4c, 021047e; `ios/reports/world_water_0_100.png`, `ios/reports/world_water_curved_0_100.png`; media files `09_water_lagun.mp4`, `10_water_derin.mp4` |
+| 11-30 | A change of world on one spring, two lights cross-fading | JOURNEY #52; commit cc5125b; `ios/reports/world_change_water_to_stone.png`; media file `08_world_change.mp4` |
+| 11-30 | Bot reactions rounds 3 to 5: no hands, clouds, push-carry, a drawn laptop, a craft pass on the props | JOURNEY #53; commits f36a9ec, e887ee5, 7313934; shots `sketches/bot_reactions/shots/` (`kahve.jpg`, `laptop.jpg`, `buyutec.jpg`, `buyutec_vay.jpg`, `dusun.jpg`, `tasi.jpg`, `pairBulut.jpg`) |
+| 11-30 | Relations round 2: three variants of joined blocks on the real home | JOURNEY #55; commit d9c9e1f; shots `sketches/relations/shots/r2_*` |
+| 11-30 | First-run flow sketch: birth, world by swiping, naming, voice, first words, empty home | JOURNEY #56; commit cb547e4; shots `sketches/flow/shots/sheet_A.jpg` to `sheet_F.jpg` |
+| 11-30 | Settings: the themed concept sketch, then rejected; the greybox skeleton, then approved | JOURNEY #57; commits 71dae7b, 2787792; shots `sketches/settings/shots/` and `sketches/settings/shots_skeleton/00_board_full.jpg` |
+| 11-30 | App icon, thirteen concepts, then the rising bot | JOURNEY #58; commits 89b8cc4, 41097dd; `sketches/icon/shots/`, PNGs in `sketches/icon/export/` |
+| 11-30 | The stage waits with the talk so far; its past shows days, times and rows; the line opens sideways and leaves after 8 s | JOURNEY #59; commits 4623eaa, 79d64ac, bd4a0c5, 96b5aa6; `ios/reports/stage_wait.png`, `stage_past_times.png`, `bot_line_from_bot.png`; media files `06_stage_canned.mp4`, `07_stage_wait.mp4` |
+| 11-30 | Two-pile sign, nine-thing stack with squares, stage bot 1.5 times, marks on their centroid | JOURNEY #59; commits bc482dc, c0c753f, 7c9cdd4, d0c9fa0; `ios/reports/pile_signs_1_2_3.png`, `stack9_squares.png`, `stage_bot_1_5_ask.png`, `stage_bot_1_5_listen.png`, `marks_centroid_before_after.png`; media file `11_group_squares.mp4` |
+| 11-30 | The tap-offset bug: a diagnosis build with a tap ring on his phone | JOURNEY #60; commits f9e32e8, e22a608 |
+| 11-30 | Sound reaches the phone; the install a37125b at 23:46 +03:00 is the day's last | JOURNEY #61; commit a37125b; `ios/NEXT.md` |
+| 11-30 | Recordings per install exist for the first time (simulator, 11 files); the Mac's media folder is listed in the log | commit d513caa; `ios/reports/media_log.md`; `ios/scripts/record_flows.sh` |
 
 ## Story beats
 The turning points a viewer would care about, each with its evidence.
@@ -102,12 +123,18 @@ The turning points a viewer would care about, each with its evidence.
 7. He was right about the architecture: the lead's two-path AI was replaced by one agent with tools after an independent review. JOURNEY #36, #38; `docs/research/ai_architecture_review.md`.
 8. Honest: the lead broke the branch when the rebuild's deletions were swept into a dictation commit; restored the same hour. JOURNEY #38; commit 3b96a8a.
 9. Honest: feedback piled up unbuilt (24 of 35 visual items not on the phone), he asked if it was wasted, and the process changed to per-item "on the phone since". JOURNEY #40, #41; `docs/VISUAL_ITEMS.md`.
-10. Honest: the light had never listened since the port; it was fixed on the same day as the visual items. JOURNEY #43; commit ea655ab.
+10. Honest: the light had never listened since the port; it was fixed on the same day as the visual items. JOURNEY #43; commit ea655ab. The settle half (done, dropped, share, work, land) followed only in a21f90d (JOURNEY #59).
+11. The method lesson, in his words: after the themed settings concept was rejected, "go back to skeleton form first" and "this app taught me that"; it became §59. JOURNEY #57; `docs/eren/LEDGER.md` D79 #13; `docs/decision_log.md` §59.
+12. Honest: a whole concept was rejected, the settings pebble and drawer ("very bad", "absurd"), because the form step was skipped; the greybox restart was approved on the first pass. JOURNEY #57; `sketches/settings/index.html` against `sketches/settings/skeleton.html`; LEDGER D79 #10, D81 #1.
+13. Hands on the bot were removed, reopened for one more try, drawn as clay mitts, and closed for good; the rule grew into "nothing bends toward the viewer", later also for entrances and exits. JOURNEY #53; DL §40, §57, §58, §60; LEDGER D70 #11, T73 #1, D81 #9.
+14. The worlds went from his verdicts to the phone the same day, in five native steps with numbers (stone(0) equals today in 154 values; the curved light within ΔE p95 4.45 of the shader). JOURNEY #48 to #52; `ios/reports/motion_coverage.md` (Worlds 2 to 5).
 
 ## Still to capture
-- Phone screen recordings: none exist for any installed build (D61 #6 asked the Mac session to keep one per build). `ios/reports/media_log.md` was not found in the repo on 2026-11-30; the Mac's media log is expected there.
-- Before and after pairs on the phone itself: one pair exists (`ios/reports/bottom_fade_before_after.png`; its source is not stated in the report); the share row 358 to 370 and the bot 56 to 67.2 have numbers but no pair.
-- The first agent turns: the 2.3 s and 3.3 s figures need the turn files from the phone (`Library/Application Support/Offload/devlog`), kept out of the repo because they hold his words.
+- Phone screen recordings: still none. The Mac's recordings (`ios/reports/media_log.md`, folder `~/OffloadMedia/2026-11-30_2312_2424625/`, 11 files for app 79d64ac) are from the simulator; the log says the phone itself is not recorded because only Eren drives it. Nothing for a37125b yet.
+- Before and after pairs: bottom fade, marks centroid (`ios/reports/marks_centroid_before_after.png`) and the world change (`world_change_water_to_stone.png`) exist; the share row 358 to 370 and the bot 56 to 67.2 have numbers but no pair.
+- The first agent turns: the 2.3 s and 3.3 s figures need the turn files from the phone (`Library/Application Support/Offload/devlog`), kept out of the repo because they hold his words; BUILD_LOG's "First live check" lists two turns, 2302 ms and 1825 + 1428 ms.
 - A photo or recording of his live tests; only dictation transcripts exist (`docs/eren/`).
-- Worlds, bot reactions and relations are sketches; there is no native build, so the shots folders are the only evidence.
+- Worlds 1 to 5 are on the phone in developer Settings; no recording of the real picker (it waits for the settings look). Bot reactions, relations, the first-run flow, settings and the icon are sketches: their shots folders are the only evidence.
+- The curved light's cost on the device (GPU ms, hitches) and the 120 Hz frame times: unmeasured, waiting for his yes.
+- The tap-offset bug: no devlog tap events yet; the story's ending (found or not) is open.
 - Costs per run: `docs/runs.csv`; a total is not computed here.
