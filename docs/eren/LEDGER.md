@@ -1435,3 +1435,30 @@ Lead's reading: "Max Hayden" = the Mac session (mis-heard). "Kofs" = Coffs.
 | 2 | He repeated items he already gave and does not see fixed: marks tilting on press (D59#18), text flashing when the work opens (D59#12), the share line vanishing on close (D59#13), shared texts not travelling between a strip card and its pop (D59#14; done for the fixed entries only), bot size (D64#4), bot first then sentence then options (D59#20), the bot always on top | all recorded, none built yet: queued behind the AI migration; now moved to the front |
 | 3 | Do a pool check with a Sonnet agent; nothing he says may be skipped; everything must connect to something; do it cheaply | auditor run on the motion/visual items |
 | 4 | "Are my feedbacks wasted? If I have to repeat myself there is no point" | process change: see reply |
+
+## A68 (pool check of visual items) (2026-11-30)
+
+He asked in T67 #3 whether his visual feedback was wasted. Every visual, motion, touch and bot item from D49 to T67 was checked against `git log`, `ios/reports/` and the code; the full table is `docs/VISUAL_ITEMS.md`. Only the items that were unassigned or lost are listed here. Each had no owner or no line in `docs/POOL.md` (the file stopped at D61); all are in the pool now.
+
+| # | What he said | Where it went |
+|---|---|---|
+| A68-01 | T67 #2: "botun her zaman yukarıda olması" (the bot always on top); said as a fragment, no earlier row, meaning unclear | POOL (Bot); one question to Eren: above the pops, or kept high on the screen |
+| A68-02 | D64 #5: a background that reacts to gyro, touch and his voice; the ledger said "POOL (Motion)" but no pool line existed | POOL (Motion and morph) |
+| A68-03 | D64 #14: empty state with its own layout or ghost props; the ledger said POOL, no line existed | POOL (Motion and morph) |
+| A68-04 | D64 #15: things move and menus open only after the talk, when the bot starts work; ledger named Mac, no pool line | POOL (Motion and morph) |
+| A68-05 | T66 #2: relations between things shown in the picture; the ledger said "POOL (Design)", no line existed | POOL (Motion and morph), needs a design study |
+| A68-06 | D64 #2, D64 #3, D64 #4, T67 #1: top bar covered by pops, bottom dark zone height, bot size, share-row width; owned by Mac in the ledger but absent from the pool | POOL (Motion and morph, Bot) |
+
+
+## T69 (2026-11-30): "none of the visual bugs are fixed"
+
+Verbatim: "Visual bug'ların hiçbirini fixlememişsin ki, ne yapıyorsun? Bir sürü şey söylemiştim ben sana. İşte bir yere fokus attığın zaman mesela ajanı dinleme modundayken sıkıntı yok, ama işte mesela teslimler sayfasını açtığın zaman ekranın bu pilin saatin olduğu kısımda o siyah tema koyuluk gelmiyor. Blur gelmiyor mesela. Onun dışında bu küçük proplarda, yani işte subtask gibi olan proplarda şeyler bu highlight animasyonu düzgün gözükmüyor. Bot büyümemiş. Alt menüdeki işte alt taraftaki bulanıklaşma, kararma acaba çok mu yüksekten başlıyor? Yani bunları söyledim. Bunlar da gelmemiş. Ya ben sana 500 tane şey söyledim. Niye hiçbirinden bir yanıt yok? Bir de bunun dışında işte birbirine bağlanabilir testleri bağlama, hani bir UI dili üzerinde iyileştirmelerden bahsetmiştim. Lan ne oluyor? Bir sürü şeyden bahsettim. Kendine gel, eyyo, kendine gel. Kendine gel, kendine gel, kendine gel, kendine gel. Feedbacklerim boşa gidiyorsa ben burada çalışmamın, oturmamın bir manası yok. Benim 20 feedback'imden biri iş yapacaksa benim 20 feedback vermemin manası yok. Öyle saçma şey mi olur? Ben sana verdiğim her bir feedback kale alınacak. Sinirlendim şu an. İşini düzgün yap, feedbacklerimi dikkat al. Ben de o zaman barışırız kardeşim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | None of the visual bugs are fixed on his phone; he is angry; every piece of feedback must count | lead's failure of ordering and of reporting; visual items are now first on the Mac; each install report lists item by item what arrived |
+| 2 | Status-bar area not dimmed or blurred when the overview opens (fine in listening mode) (D64#2) | Mac item 6, moved up to 2 |
+| 3 | Placed highlight wrong on small rows (sub-task-like) (D59#17) | Mac, added to the six |
+| 4 | Bot not bigger (D64#4) | size set now, see decision |
+| 5 | Bottom blur/dark starts too high? (D64#3) | Mac measures and fixes |
+| 6 | Linking related things in the UI language (T66#2–4) | design study; lead starts it now |
