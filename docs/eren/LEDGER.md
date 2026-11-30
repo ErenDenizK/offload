@@ -1202,3 +1202,13 @@ Feedback, not instruction.
 | 7 | Forest shade with leaf shadows could be tried some day; sky theme: probably not | parked (POOL) |
 | 8 | Where do we work on the agent's reaction concepts: there (Mac) or here? | lead: here in the browser first, cheap; winners go to the Mac |
 | 9 | Leaving clay would be a mistake; improve clay with small changes; "is what I say drifting from clay?" | lead's answer recorded in the reply: no, as long as forms and material stay and only colour and light change |
+
+## T58 (2026-11-30): phone plugged in, round 3 too subtle, stale task list (image `img/2026-11-30_mac_task_list_stale.png`)
+
+Verbatim: "Tam telefon takılı değildi, şimdi taktım. Yaptığın konseptleri de bir tık daha nasıl yapabilirsin? Hani ikinci versiyondaki değişiklikleri çok göremedim. Bir de benim takıldı dememin sebebi galiba şu gösterdiğim UI takıldı. Yani çalışma devam ediyor, UI takıldı. Bir de telefonu bağladım şu an."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The phone was not on the cable; now it is | Mac: verify what is on the phone, install HEAD |
+| 2 | The worlds concepts need a step further; he could hardly see the changes | maker: round 3b, bolder steps, side-by-side rows, swatch strips, flip in place |
+| 3 | "Stuck" was the Mac session's task list UI not updating; the work went on | Mac: keep the task list current |
