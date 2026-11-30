@@ -8,10 +8,8 @@ enum MarkLook: String, CaseIterable, Sendable { case open, done, undated, droppe
 struct MarkView: View {
     let area: Tokens.AreaKey
     let state: MarkLook
-    /// True while the finger is down: the mark squashes (Tokens.Marks.press*).
-    var pressed = false
-    /// The pressable it sits in is held down (PressTap): the mark answers with its own squash.
-    @Environment(\.pressing) private var pressing
+    // No squash of its own on press (D59 #18, Eren): only the plate presses; the mark stays upright and rides it.
+    // The prototype's Tokens.Marks.press* (1.08 × .84, 1 pt down) read as a tilt on the phone.
 
     var body: some View {
         let size = Tokens.Marks.drawnSize
@@ -22,9 +20,6 @@ struct MarkView: View {
         }
         .frame(width: size, height: size)
         .cssFilters(MarkDrawing.filters(state))
-        .scaleEffect(pressed || pressing ? Tokens.Marks.pressScale : CGSize(width: 1, height: 1))
-        .offset(y: pressed || pressing ? Tokens.Marks.pressShift : 0)
-        .animation(.easeOut(duration: Tokens.Marks.pressDuration), value: pressed || pressing)
         .accessibilityHidden(true)
     }
 }

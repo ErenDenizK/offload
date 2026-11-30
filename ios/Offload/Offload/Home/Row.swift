@@ -53,7 +53,7 @@ struct RowView: View {
         let p = parts, a = Tokens.areaColor(row.area), T = Tokens.Text.self, S = Tokens.Surfaces.self
         let well = row.form == .done || row.form == .dropped
         HStack(spacing: 0) {
-            MarkView(area: row.area, state: row.mark ?? p.mark, pressed: pressed)
+            MarkView(area: row.area, state: row.mark ?? p.mark)
                 .frame(width: S.rowMark.size[0].pt)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: Tokens.Gap.Row.titleToMeta) {
