@@ -1,4 +1,4 @@
-Offload evals · canned · prompts fast-2026-11-30.2, assistant-2026-11-30.1+tools-2026-11-29.1
+Offload evals · canned · prompts fast-2026-11-30.2, assistant-2026-11-30.2+tools-2026-11-29.1
 
 pass  c01   route place  0 ms  in 1500 out 200 cached 1500
 pass  c02   route place  0 ms  in 1500 out 200 cached 1500

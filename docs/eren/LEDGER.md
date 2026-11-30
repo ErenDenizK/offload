@@ -1175,3 +1175,14 @@ Done 28, in progress 17, open 27 (4 of these have no owner or working-list entry
 | D54 (19) | #1, #4, #8 (this audit), A55-09 | #2 top cut (Mac), #3 morph (Mac), #5 overview lock (Mac; possibly helped by the scrim fix in 66cd1a7, unverified), A55-08 | #6 strip card shape, #7 scrub gesture, A55-07 (all Mac, no commit yet); #9 bot, #10 to #13 worlds gallery round 2 (lead, maker); #14 parked; A55-10 (no owner), A55-11 |
 
 Unverified live (built, he has not reported): silence end of dictation, placing tour, assistant reply and repair turn, "... lazım" prompt, gear removal, top fade, placed glow, work morph.
+
+## D56 (2026-11-30): real caustics, bot gestures later (`2026-11-30_dictation_56_caustics_bot_gestures.md`, image in `img/`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Building here with the strong model is fine since it is cheap here | noted |
+| 2 | Bot gestures from the old study (drinking coffee, looking at a computer, thinking, magnifier): rebuild a few in quality later; only the best of what could be | POOL: Bot, after morph; one at a time |
+| 3 | Go ahead with the worlds | running (gallery round 2) |
+| 4 | The light always looks the same and feels square, like tiles, perpendicular lines moving; not bad, but it should imitate light through waves on a sea floor (reference photo; the floor part) | worlds maker: a truer caustic net as a light variant; the photo is a hint, not a look to copy |
+| 5 | Colour themes first with what we have; if designing something new costs a lot, talk again | maker told: cheap variant inside the sketch only; cost flagged |
+| 6 | Produce a lot, eliminate, produce, eliminate; start simple, go deeper; "sana bırakıyorum" | working rule for the worlds rounds |
