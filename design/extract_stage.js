@@ -178,12 +178,16 @@ function sourceLayout() {
   const title = lineOf(/\.o-pop-title\{[^}]*font-size:calc\(var\(--o-fs-display\) \* ([\d.]+)\);line-height:([\d.]+);/);
   const hold = lineOf(/stTimer\(\(\) => \{ if \(ST\.phase === 'heard' && g === S\.gen\) stageClose\(res\); \}, (\d+) \+ res\.rows\.length \* (\d+)\);/);
   const last = lineOf(/'Son adım da bitti\. Kapatıyorum\.'\);\s*await W\((\d+)\);\s*await closePop/);
+  const glow = lineOf(/const GLOW_MS = (\d+);/), glowKey = lineOf(/@keyframes o-placed\{0%,(\d+)%\{opacity:1\}100%\{opacity:0\}\}/);
+  const end = lineOf(/\n\.o-end\{flex:none;height:(\d+)px\}/), endDense = lineOf(/\[data-dense\] \.o-end\{height:(\d+)px\}/);
   const n = x => +x;
   return {
     bot: {scale: n(bot.m[1]), lineMidShare: n(mid.m[1]), at: {scale: 'prototype_v13.html:' + bot.line, lineMidShare: 'prototype_v13.html:' + mid.line}},
     askTextInset: {value: n(inset.m[1]), at: 'prototype_v13.html:' + inset.line},
     sheet: {topMin: n(sheet.m[1]), topShare: n(sheet.m[2]), dayheadToRow: n(head.m[1]) + n(row.m[1]), titleSizeShare: n(title.m[1]), titleLineHeight: n(title.m[2]),
       at: {top: 'prototype_v13.html:' + sheet.line, dayheadToRow: `prototype_v13.html:${head.line} (margin-bottom ${head.m[1]}) + :${row.line} (margin-top ${row.m[1]})`, title: 'prototype_v13.html:' + title.line}},
+    placed: {glowMs: n(glow.m[1]), glowFullShare: n(glowKey.m[1]) / 100, at: 'prototype_v13.html:' + glow.line + ', keyframes :' + glowKey.line},
+    endRoom: {value: n(end.m[1]), dense: n(endDense.m[1]), at: 'prototype_v13.html:' + end.line + ', dense :' + endDense.line},
     timing: {heardHoldMs: n(hold.m[1]), heardHoldPerRowMs: n(hold.m[2]), lastStepCloseHoldMs: n(last.m[1]),
       at: {heardHold: 'prototype_v13.html:' + hold.line, lastStepCloseHold: 'prototype_v13.html:' + last.line}},
   };

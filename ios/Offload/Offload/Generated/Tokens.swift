@@ -736,6 +736,14 @@ enum Tokens {
         }
         /// The ask menu's text inset (the theme's .o-menu-part padding, prototype_v13.html:4545).
         static let askTextInset: CGFloat = 22
+        /// A placed thing glows for `glow` s: full until `glowFullShare` of it, then out on the exit curve (prototype_v13.html:3818, keyframes :403).
+        enum Placed {
+            static let glow: Double = 4.2
+            static let glowFullShare: Double = 0.35
+        }
+        /// The room after the last entry of the home (.o-end, prototype_v13.html:95, dense :81).
+        static let endRoom: CGFloat = 96
+        static let endRoomDense: CGFloat = 56
         /// Holds in the stage, from the prototype's source (prototype_v13.html:3688). The heard rows stay `heardHold` + `heardHoldPerRow` per row
         /// before placing starts. `lastStepCloseHold` is the pause before a finished work closes (prototype_v13.html:3258); the prototype
         /// has no delay between an outcome and the bot's nod (the nod fires with the outcome).
