@@ -97,6 +97,8 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | Worlds 2 | Stone's fullness (Erik ve kayısı → Lamba → Mücevher): developer Settings → Ortam slider | on the phone since be39947 (built 15d7364) |
 | Worlds 3 | Water (Lagün → Derin deniz), sand floor, today's light: developer Settings → Ortam → Su | on the phone since 1e136a9 |
 | Worlds 4 | Water's curved light (kıvrık ağ), with listening and settling carried over | on the phone since bce1f4c; not measured on the device yet |
+| T76 #4 | The bot's line opens sideways out of the resting bot along the bottom, "Geri al" at the far end, draws back into the bot | on the phone since 4623eaa (built bd4a0c5) |
+| D70 #3 wait | After 2 s of silence the mic goes off, the stage stays with the talk so far, the bot last; bot closes, mic listens on | on the phone since 4623eaa |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
