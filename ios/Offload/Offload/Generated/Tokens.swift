@@ -754,6 +754,13 @@ enum Tokens {
         }
     }
 
+    /// A stack sign with fewer than three piles: how far the front pile moves when it is alone, and the second pile when there
+    /// are two, against their places in a pile of three (prototype_v13.html:4516 against :4510; :4517 against :4511).
+    enum Pile {
+        static let loneShift = CGSize(width: 0, height: -7)
+        static let pairSecondShift = CGSize(width: -2, height: 2)
+    }
+
     /// The overview and past sheets (prototype CSS: .o-pop-scroll prototype_v13.html:277, .o-due-dayhead / .o-due-row prototype_v13.html:265 (margin-bottom 6) + :268 (margin-top 4), .o-pop-title prototype_v13.html:284).
     /// The card starts at max(`topMin`, `topShare` of the frame height). `titleSizeShare` is the .o-pop-title size as a share of the
     /// display size, `titleLineHeight` its line height as a multiple of that size.
