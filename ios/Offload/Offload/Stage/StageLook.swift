@@ -30,6 +30,20 @@ struct StageModel {
 struct PastExchange: Hashable {
     var said: String
     var answers: [String]
+    /// When he said it and when the bot answered (nil for lines restored from a snapshot): the day heading and the
+    /// answer's time (prototype exchangesHTML: o-ex-day, o-ex-line <b>at</b>).
+    var at: Now? = nil
+    var rows: [HeardRow] = []
+    var answerAt: Now? = nil
+    /// The day heading shown before it (StageLook.dayHeads), nil when its day is the one before's.
+    var day: String? = nil
+}
+
+/// A thing a turn heard, with its place (the stage's heard rows, the past's rows).
+struct HeardRow: Hashable {
+    var area: Tokens.AreaKey
+    var title: String
+    var place: String
 }
 
 struct Lyric {
@@ -287,13 +301,32 @@ struct StageLook: View {
 
     private func exchange(_ e: PastExchange) -> some View {
         VStack(alignment: .leading, spacing: Tokens.Space.u * 2.5) {
+            if let day = e.day {
+                Text(verbatim: day).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(world.palette.fg3.color)
+            }
             saidText(e.said)
-            ForEach(Array(e.answers.enumerated()), id: \.offset) { _, a in
-                Text(verbatim: a).modifier(TextRoleModifier(role: Tokens.Text.popSay))
+            ForEach(Array(e.answers.enumerated()), id: \.offset) { i, a in
+                // The answer's time in bold before its first line (prototype .o-ex-line <b>at</b>).
+                let time = i == 0 ? (e.answerAt ?? e.at).map { Text(verbatim: $0.time.hhmm + "  ").bold() } : nil
+                ((time ?? Text(verbatim: "")) + Text(verbatim: a)).modifier(TextRoleModifier(role: Tokens.Text.popSay))
                     .foregroundStyle(world.palette.fg2.color)
             }
+            ForEach(Array(e.rows.enumerated()), id: \.offset) { _, r in heardRow((area: r.area, title: r.title, place: r.place)) }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The day heading before an exchange when its day differs from the one before (prototype o-ex-day): today,
+    /// yesterday, else the weekday and date. Restored lines (no time) have none.
+    static func dayHeads(_ past: [PastExchange], now: Now) -> [String?] {
+        var last: Day? = nil
+        return past.map { e in
+            guard let d = e.at?.day, d != last else { return nil }
+            last = d
+            if d == now.day { return String(localized: "day.today") }
+            if d == now.day.adding(days: -1) { return String(localized: "day.yesterday") }
+            return Words.weekday(d) + " " + Words.dayMonth(d)
+        }
     }
 
     /// The tail (prototype .o-wait-tail): the bot's slot, then its line and the choices beside it.

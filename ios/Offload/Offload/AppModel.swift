@@ -152,7 +152,8 @@ final class AppModel {
         }
         if ProcessInfo.processInfo.arguments.contains("-waitPhase") {   // the wait phase without a microphone
             Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(2))
+                // After an -autoSay turn has placed and toured, so the past has an exchange to show.
+                try? await Task.sleep(for: .seconds(CannedTransport.autoSay == nil ? 2 : 25))
                 guard let self else { return }
                 self.beginListening(voice: false)
                 try? await Task.sleep(for: .seconds(0.3))
@@ -211,8 +212,34 @@ final class AppModel {
     // MARK: Events
 
     func send(_ event: Session.Event) {
+        if !logPrimed { logMeta = session.log.map { _ in LogMeta(at: nil) }; logPrimed = true }   // lines from before
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
+        syncLog()
+    }
+
+    /// What the app keeps beside each line of the Session's log (the core's log has no clock): when it came, and for
+    /// his words, the things that turn placed (the stage's past shows the time, the day and the rows: prototype
+    /// exchangesHTML). Lines restored from a snapshot have no time.
+    struct LogMeta { var at: Now?; var rows: [HeardRow] = [] }
+    private(set) var logMeta: [LogMeta] = []
+    private var logPrimed = false
+
+    private func syncLog() {
+        let n = session.log.count
+        if logMeta.count > n { logMeta = Array(logMeta.prefix(n)) }
+        while logMeta.count < n { logMeta.append(LogMeta(at: now)) }
+        if case .placing(let p) = session.phase, let i = session.log.lastIndex(where: { $0.fromUser }), logMeta[i].rows.isEmpty {
+            logMeta[i].rows = heardRows(p)
+        }
+    }
+
+    /// What a placing heard, each with its place (the stage's heard rows and the past's rows).
+    func heardRows(_ p: Session.Placing) -> [HeardRow] {
+        let now = self.now, things = session.state.things
+        return placed(p).all.compactMap { id in things.first { $0.id == id } }.map { t in
+            HeardRow(area: Tokens.AreaKey(t.area), title: t.title, place: Words.detail(Home.detail(t, now: now), now: now))
+        }
     }
 
     /// The mic or keyboard button on home.

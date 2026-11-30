@@ -91,10 +91,7 @@ struct StageView: View {
         case .placing(let p):
             // What it heard, each with its place, under the bot's line; the outline ring until it lands.
             // Every thing the turn changed (Session.lastChanges), not only the ones its actions named.
-            let now = model.now, things = model.session.state.things
-            let heard = model.placed(p).all.compactMap { id in things.first { $0.id == id } }.map { t in
-                (area: Tokens.AreaKey(t.area), title: t.title, place: Words.detail(Home.detail(t, now: now), now: now))
-            }
+            let heard = model.heardRows(p).map { (area: $0.area, title: $0.title, place: $0.place) }
             // The answer is in: the caught spans light in the transcript (ground grows), the rest steps back.
             let said = lastWords.isEmpty ? draft : lastWords
             m = StageModel(phase: .heard, current: Lyric(text: said, caught: Self.ranges(of: p.caught, in: said)), botLine: line, heard: heard)
@@ -104,8 +101,9 @@ struct StageView: View {
         let onScreen: Bool = { if case .listening = model.session.phase { return false }
                                if case .thinking = model.session.phase { return false }
                                return true }()
-        let all = Self.past(model.session.log, current: false)
+        let all = Self.past(model.session.log, meta: model.logMeta, current: false)
         m.past = onScreen && !all.isEmpty ? Array(all.dropLast()) : all
+        for (i, d) in StageLook.dayHeads(m.past, now: model.now).enumerated() { m.past[i].day = d }
         if onScreen { m.saidNow = all.last?.said ?? (phaseWords.isEmpty ? nil : phaseWords) }
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }
         else if let p = model.speechProblem { m.note = Words.speech(p) }
@@ -114,12 +112,16 @@ struct StageView: View {
 
     /// The talk's exchanges from the Session's log (his words, then the bot's lines), oldest first. When the newest
     /// exchange is the one on screen (an answer, a question, a placing), it is left out.
-    static func past(_ log: [Session.LogLine], current: Bool) -> [PastExchange] {
+    static func past(_ log: [Session.LogLine], meta: [AppModel.LogMeta] = [], current: Bool) -> [PastExchange] {
         var out: [PastExchange] = []
-        for l in log {
+        for (i, l) in log.enumerated() {
             guard let t = l.text, !t.isEmpty else { continue }
-            if l.fromUser { out.append(PastExchange(said: t, answers: [])) }
-            else if !out.isEmpty { out[out.count - 1].answers.append(t) }
+            let m = meta.indices.contains(i) ? meta[i] : nil
+            if l.fromUser { out.append(PastExchange(said: t, answers: [], at: m?.at, rows: m?.rows ?? [])) }
+            else if !out.isEmpty {
+                out[out.count - 1].answers.append(t)
+                if out[out.count - 1].answerAt == nil { out[out.count - 1].answerAt = m?.at }
+            }
         }
         if current, !out.isEmpty { out.removeLast() }
         return out
