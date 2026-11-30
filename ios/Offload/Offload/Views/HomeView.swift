@@ -35,6 +35,8 @@ struct HomeView: View {
     @State private var stageBow: CGSize = .zero
     @State private var lineOn = true
     @State private var lineAt = Date()
+    /// A finger on the line (its "Geri al" or the line itself): the line's own clock waits (D51 #11, D53 #7).
+    @State private var lineHeld = false
     @State private var homeOrigin: CGPoint = .zero
     /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
     /// as the pop leaves.
@@ -125,7 +127,19 @@ struct HomeView: View {
                 // bot, its bottom so that two lines reach the bot's top and never above it. It opens only while the
                 // bot rests where he can see it (not travelling, no tour, no pop, no stage).
                 let d = BotView.diameter, shown = lineOn && !stageOpen && !pop.isOpen && !travelling && tour.bot == nil
-                BotLineView(on: shown)
+                BotLineView(on: shown, onHold: { lineHeld = $0 })
+                    // D51 #11 / D53 #7: "Geri al" never left; the line leaves by itself after lineLife of being in
+                    // view, its clock paused while a finger is on it or a tour runs.
+                    .task(id: shown ? lineAt : nil) {
+                        guard shown else { return }
+                        var seen = 0.0
+                        while seen < BotLineView.lineLife {
+                            try? await Task.sleep(for: .seconds(0.25))
+                            if Task.isCancelled { return }
+                            if !lineHeld && !tour.active { seen += 0.25 }
+                        }
+                        lineOn = false
+                    }
                     .animation(Anim.spring(Tokens.Motion.quick), value: shown)
                     .padding(.leading, Tokens.Space.gutter)
                     .padding(.trailing, BotView.rightGap + d + BotLineView.lineToBot)
@@ -509,6 +523,8 @@ struct BotLineView: View {
     @Environment(\.world) private var world
     @Environment(AppModel.self) private var model
     var on = true
+    /// A finger came down on the line (true) or left it (false).
+    var onHold: (Bool) -> Void = { _ in }
 
     var body: some View {
         if let line = model.session.line, on {
@@ -527,6 +543,9 @@ struct BotLineView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
+            .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in onHold(true) }.onEnded { _ in onHold(false) })
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("bot.line")   // UI tests: the bot's line on the home
             #if DEBUG
             // Developer "bu yanlıştı" (POOL): a long press on the bot's line flags the last turn in the developer log;
             // the bot nods and the phone gives a warning tap. Debug builds only; nothing in the app changes.
@@ -540,6 +559,7 @@ struct BotLineView: View {
     }
 
     static let lineToBot = NativeChoices.lineToBot
+    static let lineLife = NativeChoices.lineLife
     /// Two lines of sayFloat in the bubble: the line's bottom sits this far under the bot's top, so its second line
     /// reaches the bot's top and no higher (the band the end room keeps clear of the last row).
     static var twoLines: CGFloat {

@@ -21,6 +21,9 @@ enum NativeChoices {
     static let stageBotScale: CGFloat = 1.5
     /// T76 #4 (lead ruling 2026-11-30): the gap between the bot's sideways line and the resting bot.
     static let lineToBot: CGFloat = 8
+    /// D51 #11, D53 #7: the bot's line (with "Geri al") leaves by itself after this long in view (s); its clock waits
+    /// while a finger is on the line or a tour runs.
+    static let lineLife = 8.0
 
     /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
     enum Light {
