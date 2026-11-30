@@ -828,3 +828,14 @@ From dictations 52–54.
 - **Character:** one well-written character, not selectable personalities (lead's recommendation from `docs/research/character_worlds.md`; Eren has not ruled). Naming the bot, and whether the app ever uses his name, are open taste questions.
 - **Morph:** case-by-case fixes did not produce a morph he can see. The native app gets one morph engine (one element, frame, radius and fill on one spring, reversible mid-flight), and each transition is accepted by numbers against the prototype's per-frame motion recordings, not by eye.
 - **Day line:** press, hold and slide across the days is added to tapping; in the app's own material, not Liquid Glass.
+
+## §53 (2026-11-30): the AI understands intent; the stronger model while testing
+
+From dictation 59.
+
+- **The AI is not a command executor.** It works out what he means through mis-heard words, typos and slips, and checks its reading against his things. A thing he mentions that already exists is that thing; nothing is added twice. Every action in one breath is handled.
+- **Confused turns go to the assistant.** When nothing could be placed, or two readings are both likely, the assistant takes the same words and talks with him, and may say what it is unsure of. A bare "Tam anlayamadım" is the last resort.
+- **Where a thing goes:** the timed list at the top only for what happens at a clock time whether or not he acts; the deadline strip only for something due by a date; everything else is a thing on its day.
+- **Model while testing: Claude Sonnet 5.5 on both paths** (Eren's proposal; `ModelConfig.testing`). Right first, cheaper later; Haiku 5.5 returns when the behaviour is right and is then measured against the same cases. Supersedes "Haiku on both paths" (§49) for the test period only.
+- **Full developer log while testing:** complete requests and answers are kept on the device in developer mode, pullable by the Mac session, never in the repo.
+- **Worlds verdicts:** Erik ve kayısı (default) is good as it is; "lamba" and "mücevher" stay as options; "kadife" is out. Lagün and Derin deniz with coral marks are liked; their containers and plates are still clay-tuned and must be tuned per world. The curved caustic light is the sea worlds' candidate, to be judged in use.

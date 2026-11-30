@@ -203,11 +203,11 @@ public struct Session: Sendable {
     private var lastOpened: Date?
     private var shownOffers: [String] = []
     /// Pricing of the assistant's model, for the usage log.
-    public var assistantPricing: Pricing = ModelConfig.Model.haiku.pricing
+    public var assistantPricing: Pricing = ModelConfig.testing.fast.pricing
     /// The on-device trace of how utterances were handled (no words unless `setTraceStoresText(true)`).
     public private(set) var trace: TraceLog
     /// Pricing of the fast path's model, for the trace's cost estimate.
-    public var fastPricing: Pricing = ModelConfig.Model.haiku.pricing
+    public var fastPricing: Pricing = ModelConfig.testing.fast.pricing
     private var eventDate = Date(timeIntervalSince1970: 0)
     private var callStartedAt: Date?
     /// The last placing, for "undone soon after".
@@ -698,6 +698,14 @@ public struct Session: Sendable {
                 return [.persist] + startNextCall()
             }
             let newAsks = Self.asks(for: out, ops: understanding.ops).map { (words: call.transcript, ask: $0) }
+            // Nothing could be placed and the fast path has no question of its own: the assistant takes the
+            // same words and talks with him, instead of a bare "Tam anlayamadım" (decision log §53).
+            let nothingPlaced = out.applied.isEmpty && newAsks.isEmpty
+            let bareUnclear: Bool = { if case .unclear(nil, _)? = out.unclear { return true } else { return false } }()
+            if nothingPlaced, bareUnclear || (out.unclear == nil && !out.rejected.isEmpty) {
+                toAssistant.insert(call.heldID)
+                return startNextCall()
+            }
             if out.applied.isEmpty, newAsks.isEmpty, case .unclear(let q, let choices)? = out.unclear {
                 if onStage {
                     queue.remove(call.heldID)

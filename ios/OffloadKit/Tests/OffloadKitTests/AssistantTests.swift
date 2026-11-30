@@ -358,7 +358,7 @@ func aLoudReplyBecomesTheTemplate(_ text: String) {
     guard case .object(let o1) = b1, case .object(let o2) = b2 else { Issue.record(); return }
     // Tools and system are the same bytes on every request (the cached prefix).
     #expect(o1["tools"] == o2["tools"] && o1["system"] == o2["system"])
-    #expect(o1["model"] == .string("claude-haiku-5-5"))
+    #expect(o1["model"] == .string("claude-sonnet-5-5"))
     #expect(o1["cache_control"] == json(#"{"type":"ephemeral"}"#))
     #expect(o1["tool_choice"] == json(#"{"type":"auto","disable_parallel_tool_use":true}"#))
     guard case .array(let sys)? = o1["system"], case .object(let s0) = sys[0] else { Issue.record(); return }

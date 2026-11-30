@@ -115,11 +115,14 @@ public struct ModelConfig: Hashable, Sendable {
     }
 
     /// One structured-output call per utterance (capture, commands, the route).
-    public var fast: Model = .haiku
+    public var fast: Model
     /// The tool loop for questions and plans.
-    public var assistant: Model = .haiku
+    public var assistant: Model
 
-    public init(fast: Model = .haiku, assistant: Model = .haiku) {
+    /// While testing, both paths run on the stronger model (decision log §53): right first, cheaper later.
+    public static let testing = ModelConfig(fast: .sonnet, assistant: Model(id: Model.sonnet.id, effort: "medium", maxTokens: 8192, pricing: .sonnet))
+
+    public init(fast: Model = ModelConfig.testing.fast, assistant: Model = ModelConfig.testing.assistant) {
         self.fast = fast
         self.assistant = assistant
     }

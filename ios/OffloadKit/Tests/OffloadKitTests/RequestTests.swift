@@ -50,7 +50,7 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(r.url.absoluteString == "https://api.anthropic.com/v1/messages")
     #expect(r.headers == ["x-api-key": "sk-fake-key", "anthropic-version": "2026-10-21", "content-type": "application/json"])
     let b = body(r)
-    #expect(field(b, "model") == .string("claude-haiku-5-5"))
+    #expect(field(b, "model") == .string("claude-sonnet-5-5"))
     // No structured-output format by default: the schema travels in the system prompt.
     #expect(field(b, "output_config", "format") == nil)
     #expect(field(b, "output_config", "effort") == .string("low"))
@@ -140,7 +140,7 @@ private func field(_ v: JSONValue, _ path: String...) -> JSONValue? {
     #expect(await i.check(key: "  ") == .failed(.noKey))
     let seen = await t.seen
     #expect(seen.count == 3)
-    #expect(seen[0].method == "GET" && seen[0].url.absoluteString == "https://api.anthropic.com/v1/models/claude-haiku-5-5")
+    #expect(seen[0].method == "GET" && seen[0].url.absoluteString == "https://api.anthropic.com/v1/models/claude-sonnet-5-5")
     #expect(seen[0].headers["x-api-key"] == "sk-fake")
     #expect(seen[0].body == nil)
 }

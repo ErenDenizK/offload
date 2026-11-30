@@ -2,7 +2,7 @@
   "cache_control" : {
     "type" : "ephemeral"
   },
-  "max_tokens" : 4096,
+  "max_tokens" : 8192,
   "messages" : [
     {
       "content" : [
@@ -14,9 +14,9 @@
       "role" : "user"
     }
   ],
-  "model" : "claude-haiku-5-5",
+  "model" : "claude-sonnet-5-5",
   "output_config" : {
-    "effort" : "low"
+    "effort" : "medium"
   },
   "system" : [
     {
