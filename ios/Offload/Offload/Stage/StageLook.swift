@@ -22,6 +22,8 @@ struct StageModel {
     /// The earlier exchanges of this talk (prototype .o-stage-past / exchangesHTML): what he said and what the bot
     /// answered, oldest first, the last six; the exchange on screen now is not among them.
     var past: [PastExchange] = []
+    /// What he said in the exchange on screen (the column shows it above the bot's answer).
+    var saidNow: String? = nil
 }
 
 struct PastExchange: Hashable {
@@ -78,6 +80,8 @@ struct StageLook: View {
     @State private var blockHeight: CGFloat = 0
     /// The current line's top inside the block (the bot drops to it, not to the block's end).
     @State private var currentTop: CGFloat = 0
+    /// The bot's slot at the end of the talk column (wait / ask): its centre in this view's space.
+    @State private var slot: CGPoint = .zero
     /// The keyboard's height over the stage: the controls ride above it; the lyric stays where it is.
     var keyboard: CGFloat = 0
 
@@ -91,7 +95,7 @@ struct StageLook: View {
 
     /// The prototype's stage bot (stageX / lineMid): scale .8, centred gutter + size·.8/2 across, line-mid down.
     private var botOrigin: CGPoint {
-        let b = Tokens.Surfaces.bot.size[0].pt, k = StageLayout.botScale
+        let b = BotView.diameter, k = StageLayout.botScale
         return CGPoint(x: Tokens.Space.gutter + b * k / 2 - b / 2,
                        y: size.height * StageLayout.lyricTop + StageLayout.lineMid - b / 2 + botDrop)
     }
@@ -111,6 +115,7 @@ struct StageLook: View {
     var body: some View {
         let St = Tokens.Stage.self
         ZStack(alignment: .topLeading) {
+            if !columnMode {
             VStack(alignment: .leading, spacing: St.lyricGap) {
                 let n = model.earlier.count + (hasCurrent ? 1 : 0)
                 ForEach(Array(model.earlier.enumerated()), id: \.offset) { i, l in
@@ -164,6 +169,7 @@ struct StageLook: View {
             .opacity(model.dim ? Tokens.Surfaces.lyricDim.opacity : 1)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { blockHeight = $0 }
             .offset(x: x, y: size.height * StageLayout.lyricTop)
+            }
 
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
             BotView(mood: botMood)
@@ -172,8 +178,10 @@ struct StageLook: View {
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
                 .pressTap(onBot)
                 .accessibilityLabel(String(localized: "stage.done"))
-                .offset(x: botOrigin.x, y: botOrigin.y)
+                .offset(x: columnMode ? slotOrigin.x : botOrigin.x, y: columnMode ? slotOrigin.y : botOrigin.y)
                 .animation(Anim.spring(Tokens.Motion.travel), value: botDrop)
+                .animation(Anim.spring(Tokens.Motion.travel), value: columnMode)
+                .animation(Anim.spring(Tokens.Motion.travel), value: slot)
 
             if model.phase == .listen {
                 let H = St.Hint.self
@@ -189,7 +197,8 @@ struct StageLook: View {
                     .accessibilityHidden(true)
             }
 
-            if !model.past.isEmpty { pastPanel }
+            if !model.past.isEmpty, !columnMode { pastPanel }
+            if columnMode { askColumn }
 
             controls
                 .opacity(controlsOn ? 1 : 0)
@@ -199,10 +208,113 @@ struct StageLook: View {
                 .frame(width: size.width, height: size.height, alignment: .bottomTrailing)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .coordinateSpace(.named("stageLook"))
+        .animation(Anim.spring(Tokens.Motion.travel), value: columnMode)
         .animation(Anim.spring(Tokens.Motion.settle), value: model.earlier.count)
         .animation(Anim.spring(Tokens.Motion.quick), value: model.botLine)
         .animation(Anim.spring(Tokens.Motion.settle), value: model.heard.count)
     }
+
+    /// D70 #3 / T80 #2, the prototype's wait phase (core.js waiting, .o-stage-past.is-on): when listening has ended
+    /// and the bot answers or asks, the talk fills the stage as one column that scrolls, newest at the bottom: the
+    /// earlier exchanges, what he just said, then the bot as the last item with its line and the choices beside it.
+    /// While he speaks the past recedes to the band above the lyric (pastPanel).
+    private var columnMode: Bool { model.phase == .ask }
+
+    /// The bot's place when it sits at the end of the column (its slot, kept inside the column's visible area).
+    private var slotOrigin: CGPoint {
+        let b = BotView.diameter, top = Self.pastTop + b * StageLayout.botScale / 2
+        let bottom = size.height - Self.columnBottom - b * StageLayout.botScale / 2
+        return CGPoint(x: slot.x - b / 2, y: min(bottom, max(top, slot.y)) - b / 2)
+    }
+
+    private var askColumn: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                columnPast
+                columnTail
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollIndicators(.hidden)
+        .defaultScrollAnchor(.bottom)
+        .mask { fadeMask }
+        .padding(.horizontal, Tokens.Space.gutter)
+        .frame(width: size.width, height: max(0, size.height - Self.pastTop - Self.columnBottom))
+        .offset(y: Self.pastTop)
+        .transition(.opacity)
+    }
+
+    private var fadeMask: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: Self.pastFadeTop)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Self.pastFadeBottom)
+        }
+    }
+
+    /// The earlier exchanges and what he just said, at the stage's text column.
+    @ViewBuilder private var columnPast: some View {
+        let U = Tokens.Space.u, inset = x - Tokens.Space.gutter
+        ForEach(Array(model.past.suffix(Self.pastMax).enumerated()), id: \.offset) { i, e in
+            exchange(e)
+                .padding(.top, i == 0 ? Self.pastPadTop : U * 7)
+                .padding(.leading, inset)
+        }
+        if let said = model.saidNow, !said.isEmpty {
+            saidText(said)
+                .padding(.top, model.past.isEmpty ? Self.pastPadTop : U * 7)
+                .padding(.leading, inset)
+        }
+    }
+
+    private func saidText(_ t: String) -> some View {
+        Text(verbatim: t).modifier(TextRoleModifier(role: Tokens.Stage.lyricPrevious.role))
+            .foregroundStyle(Tokens.Palette.fg2.color)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func exchange(_ e: PastExchange) -> some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.u * 2.5) {
+            saidText(e.said)
+            ForEach(Array(e.answers.enumerated()), id: \.offset) { _, a in
+                Text(verbatim: a).modifier(TextRoleModifier(role: Tokens.Text.popSay))
+                    .foregroundStyle(Tokens.Palette.fg2.color)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The tail (prototype .o-wait-tail): the bot's slot, then its line and the choices beside it.
+    private var columnTail: some View {
+        let St = Tokens.Stage.self, U = Tokens.Space.u, d = BotView.diameter * StageLayout.botScale
+        let lineH = St.botLine.role.lineHeight ?? St.botLine.role.size
+        return HStack(alignment: .top, spacing: U * 3) {
+            Color.clear.frame(width: d, height: d)
+                .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .named("stageLook")); return CGPoint(x: f.midX, y: f.midY) }) { slot = $0 }
+            VStack(alignment: .leading, spacing: St.lyricGap) {
+                if let line = model.botLine {
+                    Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
+                        .foregroundStyle(St.botLine.color.color).fixedSize(horizontal: false, vertical: true)
+                }
+                if !model.ask.isEmpty {
+                    MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)
+                    Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: Tokens.Text.menuOr))
+                        .foregroundStyle(Tokens.Surfaces.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                        .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
+                }
+                if let note = model.note {
+                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(St.Hint.color.color)
+                }
+            }
+            .padding(.top, max(0, d / 2 - lineH / 2))
+        }
+        .padding(.top, U * 8)
+        .padding(.bottom, U * 2)
+    }
+
+    /// Prototype .o-stage-past bottom: 84 px above the safe bottom (the controls' strip).
+    static let columnBottom: CGFloat = 84
 
     /// The talk so far above the lyric (prototype .o-stage-past): from 24 pt under the top to the lyric's top, it
     /// scrolls on its own, starts at its newest exchange, and dissolves at its top (64 pt) and bottom (12 pt) edges.

@@ -98,9 +98,12 @@ struct StageView: View {
         case .idle:
             m = StageModel(phase: .heard)
         }
-        m.past = Self.past(model.session.log, current: { if case .listening = model.session.phase { return false }
-                                                         if case .thinking = model.session.phase { return false }
-                                                         return true }())
+        let onScreen: Bool = { if case .listening = model.session.phase { return false }
+                               if case .thinking = model.session.phase { return false }
+                               return true }()
+        let all = Self.past(model.session.log, current: false)
+        m.past = onScreen && !all.isEmpty ? Array(all.dropLast()) : all
+        if onScreen { m.saidNow = all.last?.said ?? (phaseWords.isEmpty ? nil : phaseWords) }
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }
         else if let p = model.speechProblem { m.note = Words.speech(p) }
         return m
