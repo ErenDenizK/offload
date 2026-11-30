@@ -5,23 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Uygulama simgesi</title>
 <!--
-  Offload sketch: the app icon.
-  Feeling: relief. The one thing you see before you open the app should already say "put it here, I'm holding it":
-  something small and warm, resting, held in soft light. Never loud, never a badge, never a cheer.
-  Material: flat clay seen from the front (decision log §58: nothing tilts toward the viewer), the plain apricot
-  ball with two bead eyes (§40), palette Erik ve kayısı, the sea-floor light (soft, no traceable lines).
-  Everything is drawn in this page (SVG); no external requests. Each icon is two layers (background, foreground)
-  so it can survive iOS default, dark and tinted appearances; the system adds the rounded mask and the glass.
+  Offload sketch: the app icon, round 2 (owner's verdict: ledger D79 rows 6-9).
+  Feeling: relief, seen from across the room. The bot is the brand: big, warm, clearly itself against a plain
+  ground, glancing a little to one side as if it has just noticed you, holding nothing, asking nothing.
+  Rules kept: the plain clay ball (§40), no hands (§58), flat clay seen from the front: it may tilt in the plane,
+  never toward the viewer. No squint. Each icon is two layers (a flat background, the bot) so iOS can make its
+  dark and tinted appearances; the system adds the rounded mask and the glass, so none is drawn here.
+  The three worlds (stone, water, wood; §57) each get an icon: iOS alternate icons (setAlternateIconName).
+  Everything is drawn in this page (SVG). The 1024 PNGs in export/ were written by the Playwright script.
 -->
 <style>
 :root{
-  --bg-deep:#0f0a11; --bg-mid:#2b1e2c; --bg-top:#5c3651;
-  --surface:#2e2531; --surface-2:#2a2130; --surface-3:#3a3040; --hl-ground:#4a3a44;
+  --bg-deep:#0f0a11; --bg-mid:#2b1e2c;
+  --surface-2:#2a2130; --surface-3:#3a3040; --hl-ground:#4a3a44;
   --fg:#f7eee4; --fg-2:#ddd0d4; --fg-3:#ad9fae; --fg-4:#857889;
   --line:rgba(255,240,228,.08); --line-2:rgba(255,240,228,.15);
-  --apricot:#f4b08e; --cream:#f4e9dc;
   --wall-dark-a:#26303d; --wall-dark-b:#0c0f14; --wall-light-a:#ece7e1; --wall-light-b:#c7d0d8;
-  --ph-dark:#5b5d63; --ph-dark-2:#7b7d84; --ph-light:#b9bbc0; --ph-light-2:#d8d9dc;
   --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -30,82 +29,87 @@ body{background:var(--bg-deep);color:var(--fg);font-family:var(--font);font-size
 .backdrop{position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 60% at 70% 0%,rgba(92,54,81,.7),rgba(92,54,81,0) 70%),linear-gradient(180deg,var(--bg-mid),var(--bg-deep) 70%)}
 .page{max-width:1120px;margin:0 auto;padding:28px 16px 96px}
 h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0}
-.lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0;max-width:680px}
+.lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0;max-width:700px}
+.lede b{color:var(--fg-2);font-weight:620}
 nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
 nav.jump a{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--surface-3)}
-h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:56px 0 4px;scroll-margin-top:84px}
-.sub{color:var(--fg-3);font-size:13.5px;margin:0 0 16px;max-width:720px}
-h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:24px 0 10px}
-
-/* the test controls live in their own bar, outside every icon */
-.bar{position:sticky;top:0;z-index:5;margin:18px -16px 0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
-  background:rgba(15,10,17,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.bar .sel{font-size:13.5px;color:var(--fg-3);margin-right:4px}
-.bar .sel b{color:var(--fg);font-weight:620}
-.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px}
-.seg button,.btn{font:inherit;font-size:13.5px;font-weight:620;color:var(--fg-3);background:transparent;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;transition:background .25s,color .25s}
-.seg button[aria-pressed="true"]{background:var(--hl-ground);color:var(--fg)}
-.btn{background:var(--surface-3);color:var(--fg-2)}
-.btn:hover{color:var(--fg)}
-button:focus-visible{outline:2px solid var(--line-2);outline-offset:2px}
-.spacer{flex:1}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:52px 0 4px;scroll-margin-top:16px}
+.sub{color:var(--fg-3);font-size:13.5px;margin:0 0 16px;max-width:740px}
+.sub b{color:var(--fg-2);font-weight:620}
+h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 10px}
 
 .ico{display:block;overflow:hidden;border-radius:22.4%;flex:none}
 .ico svg{display:block;width:100%;height:100%}
-.ico.flat{border-radius:0}
-
-/* concept row */
-.concepts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;border-radius:22px;padding:14px 12px 14px;
-  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),var(--surface-2);
-  box-shadow:inset 0 1px 0 rgba(255,240,228,.05);transition:background .3s}
-.tile[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0) 50%),var(--hl-ground)}
-.tile .ico{width:112px;height:112px;margin:0 auto}
-.tile b{display:block;font-size:16px;font-weight:620;margin:12px 2px 2px}
-.tile span:not(.n){display:block;font-size:13.5px;color:var(--fg-3);margin:0 2px}
-.tile .n{color:var(--fg-4);font-weight:500}
-
-/* developed candidates */
-.dev{border-radius:26px;padding:16px;margin:0 0 16px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 40%),var(--surface-2);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
-.dev.pick{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0) 40%),var(--hl-ground)}
-.dev h4{margin:0 0 2px;font-size:17px;font-weight:700}
-.dev .says{margin:0 0 14px;font-size:13.5px;color:var(--fg-3)}
-.dev-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
-.big{position:relative;width:260px;height:260px}
-.big .ico{width:260px;height:260px}
-.big svg.grid{position:absolute;inset:0;width:260px;height:260px;pointer-events:none;opacity:0;transition:opacity .35s}
-body.show-grid .big svg.grid{opacity:1}
-.cap{font-size:13.5px;color:var(--fg-3);margin:6px 0 0}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 .cell{display:flex;flex-direction:column;align-items:center;gap:6px}
-.cell small{font-size:11.5px;color:var(--fg-4)}
-.layers .ico{border-radius:22.4%}
-.chk{background:repeating-conic-gradient(#3a3040 0 25%,#2a2130 0 50%) 0 0/16px 16px}
-.ground{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:16px}
-.ground.dk{background:linear-gradient(160deg,var(--wall-dark-a),var(--wall-dark-b))}
-.ground.lt{background:linear-gradient(160deg,var(--wall-light-a),var(--wall-light-b))}
+.cell small{font-size:11.5px;color:var(--fg-4);text-align:center;line-height:1.25}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 
-/* in place: phones at true size (1 CSS px = 1 pt) */
+/* walls */
+.wall{border-radius:18px;padding:12px 14px}
+.wall.dk{background:linear-gradient(160deg,var(--wall-dark-a),var(--wall-dark-b))}
+.wall.lt{background:linear-gradient(160deg,var(--wall-light-a),var(--wall-light-b))}
+.wall.busy{background:
+  radial-gradient(circle at 12% 22%,#e6a35a 0 9%,rgba(0,0,0,0) 9.5%),
+  radial-gradient(circle at 78% 30%,#e7d3b5 0 7%,rgba(0,0,0,0) 7.5%),
+  radial-gradient(circle at 55% 80%,#4f8fb0 0 13%,rgba(0,0,0,0) 13.5%),
+  radial-gradient(circle at 30% 70%,#b6476a 0 8%,rgba(0,0,0,0) 8.5%),
+  repeating-linear-gradient(35deg,#7f9a5a 0 14px,#3f5a3a 14px 26px,#c8b48a 26px 34px,#2f4f63 34px 48px)}
+.wall.lt small,.wall.busy small{color:#222}
+.wall.busy small{background:rgba(255,255,255,.75);border-radius:6px;padding:0 4px}
+
+/* distance test */
+.dist{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 120px;gap:10px;align-items:stretch;margin-bottom:10px}
+.dist .name{display:flex;flex-direction:column;justify-content:center;padding:0 4px}
+.dist .name b{font-size:16px;font-weight:620}
+.dist .name span{font-size:13.5px;color:var(--fg-3)}
+.dist .name .out{color:var(--fg-4)}
+.dist .wall{display:flex;gap:12px;align-items:center;justify-content:space-around;padding:10px}
+.dist.dropped .name b{color:var(--fg-3);text-decoration:line-through 1px var(--fg-4)}
+.far{display:flex;gap:10px;align-items:center;justify-content:center}
+.far .b{width:60px;height:60px;filter:blur(4px)}
+.far .t{width:12px;height:12px;border-radius:3px}
+.dist-head{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 120px;gap:10px;font-size:11.5px;color:var(--fg-4);margin:0 0 6px}
+.dist-head span{padding:0 4px}
+
+/* steps and grids of cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{border-radius:22px;padding:14px 12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),var(--surface-2);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.card.pick{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0) 50%),var(--hl-ground)}
+.card .ico.lg{width:140px;height:140px;margin:0 auto}
+.card b{display:block;font-size:16px;font-weight:620;margin:12px 2px 2px}
+.card p{font-size:13.5px;color:var(--fg-3);margin:0 2px}
+.card .sm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px;padding:8px;border-radius:12px;background:linear-gradient(160deg,var(--wall-dark-a),var(--wall-dark-b))}
+
+/* worlds */
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.world{border-radius:22px;padding:14px;background:var(--surface-2)}
+.world h4{margin:0 0 2px;font-size:17px;font-weight:700}
+.world p{margin:0 0 12px;font-size:13.5px;color:var(--fg-3)}
+
+/* phones at true size (1 CSS px = 1 pt) */
 .phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,390px));gap:16px;justify-content:start}
-.phone{position:relative;width:100%;max-width:390px;height:620px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.phone{position:relative;width:100%;max-width:390px;height:520px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .phone.dk{background:radial-gradient(60% 40% at 25% 20%,rgba(90,120,150,.35),rgba(0,0,0,0) 70%),linear-gradient(170deg,var(--wall-dark-a),var(--wall-dark-b))}
 .phone.lt{background:radial-gradient(60% 40% at 25% 20%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),linear-gradient(170deg,var(--wall-light-a),var(--wall-light-b))}
-.phone .status{position:absolute;left:30px;right:30px;top:16px;display:flex;justify-content:space-between;font-size:15px;font-weight:620}
-.phone.dk .status{color:#fff}.phone.lt .status{color:#111}
+.phone.busy{background:
+  radial-gradient(circle at 12% 22%,#e6a35a 0 9%,rgba(0,0,0,0) 9.5%),radial-gradient(circle at 78% 40%,#e7d3b5 0 7%,rgba(0,0,0,0) 7.5%),
+  radial-gradient(circle at 55% 80%,#4f8fb0 0 13%,rgba(0,0,0,0) 13.5%),radial-gradient(circle at 30% 60%,#b6476a 0 8%,rgba(0,0,0,0) 8.5%),
+  repeating-linear-gradient(35deg,#7f9a5a 0 14px,#3f5a3a 14px 26px,#c8b48a 26px 34px,#2f4f63 34px 48px)}
+.phone .status{position:absolute;left:30px;right:30px;top:16px;display:flex;justify-content:space-between;font-size:15px;font-weight:620;color:#fff}
+.phone.lt .status{color:#111}
 .hs{position:absolute;left:0;right:0;top:62px;display:grid;grid-template-columns:repeat(4,60px);justify-content:space-evenly;row-gap:22px}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;width:60px}
-.app .ico{width:60px;height:60px}
-.app .lbl{font-size:11px;line-height:13px;font-weight:500;white-space:nowrap}
-.phone.dk .lbl{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.phone.lt .lbl{color:#111}
-.ph{width:60px;height:60px;border-radius:22.4%;position:relative}
+.app .lbl{font-size:11px;line-height:13px;font-weight:500;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.phone.lt .app .lbl{color:#111;text-shadow:none}
+.ph{width:60px;height:60px;border-radius:22.4%;position:relative;display:block}
 .ph i{position:absolute;inset:0;margin:auto;display:block}
-.bar-lbl{height:4px;border-radius:2px;margin:5px 0 4px}
-.phone.dk .bar-lbl{background:rgba(255,255,255,.35)}.phone.lt .bar-lbl{background:rgba(0,0,0,.22)}
-.dock{position:absolute;left:12px;right:12px;bottom:12px;height:88px;border-radius:34px;display:flex;justify-content:space-evenly;align-items:center}
-.phone.dk .dock{background:rgba(255,255,255,.12)}.phone.lt .dock{background:rgba(255,255,255,.4)}
-.phone .tag{position:absolute;left:0;right:0;bottom:112px;text-align:center;font-size:11.5px}
-.phone.dk .tag{color:rgba(255,255,255,.55)}.phone.lt .tag{color:rgba(0,0,0,.5)}
+.bar-lbl{height:4px;border-radius:2px;margin:5px 0 4px;background:rgba(255,255,255,.4)}
+.phone.lt .bar-lbl{background:rgba(0,0,0,.22)}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;height:88px;border-radius:34px;display:flex;justify-content:space-evenly;align-items:center;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.phone.lt .dock{background:rgba(255,255,255,.4)}
+.phone .tag{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.7)}
+.phone.lt .tag{color:rgba(0,0,0,.5)}
+.phone.busy .tag{color:#fff;text-shadow:0 1px 2px #000}
 
 .contexts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
 .ctx{border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -113,52 +117,31 @@ body.show-grid .big svg.grid{opacity:1}
 .ctx h5{margin:0;font-size:11.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;opacity:.55}
 .set-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;font-size:16px}
 .ctx.dk .set-row{background:#1c1c1e}.ctx.lt .set-row{background:#fff}
-.set-row .ico{width:29px;height:29px;border-radius:7px}
-.set-row .ph{width:29px;height:29px;border-radius:7px}
+.set-row .ico,.set-row .ph{width:29px;height:29px;border-radius:7px}
 .note{display:flex;gap:10px;padding:12px;border-radius:22px;align-items:flex-start}
 .ctx.dk .note{background:rgba(60,60,64,.85)}.ctx.lt .note{background:rgba(255,255,255,.9)}
 .note .ico{width:20px;height:20px;border-radius:5px;margin-top:1px}
 .note b{display:block;font-size:13.5px;font-weight:620}
 .note span{display:block;font-size:13.5px;opacity:.75}
-.spot{display:flex;gap:18px;padding:12px;border-radius:22px;flex-wrap:wrap}
-.ctx.dk .spot{background:rgba(44,44,46,.9)}.ctx.lt .spot{background:#fff}
-.spot .app{width:60px}.spot .lbl{font-size:11px}
-.ctx.dk .spot .lbl{color:#fff}.ctx.lt .spot .lbl{color:#000}
-.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
 
-/* squint */
-.squint{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
-.sq{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px}
-.sq .ico.b{width:60px;height:60px;filter:blur(3.2px)}
-.sq .ico.t{width:20px;height:20px;border-radius:5px}
-.sq small{font-size:11.5px;color:var(--fg-3);text-align:center;line-height:1.2}
-.sqw{border-radius:22px;padding:12px}
-.sqw.dk{background:linear-gradient(160deg,var(--wall-dark-a),var(--wall-dark-b))}
-.sqw.lt{background:linear-gradient(160deg,var(--wall-light-a),var(--wall-light-b))}
-.sqw.lt small{color:#555}
-
-/* rounds */
-.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.rd{border-radius:22px;padding:14px;background:var(--surface-2)}
-.rd b{font-size:16px;font-weight:620}
-.rd p{font-size:13.5px;color:var(--fg-3);margin:4px 0 10px}
-
-.huge{width:min(1024px,100%);aspect-ratio:1;border-radius:0}
-.huge svg{width:100%;height:100%;display:block}
+details.faceless{margin-top:52px;border-radius:22px;background:var(--surface-2);padding:12px 16px}
+details.faceless summary{cursor:pointer;font-size:16px;font-weight:620;color:var(--fg-2)}
+details.faceless .row{margin-top:12px}
 
 .notes{background:var(--surface-2);border-radius:26px;padding:8px 22px 22px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
 .notes h3{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 8px}
 .notes p,.notes li{font-size:16px;color:var(--fg-2);margin:0 0 6px}
 .notes ul,.notes ol{margin:0;padding-left:20px}
 .notes li b{color:var(--fg);font-weight:620}
+.notes code{font-size:13.5px;color:var(--fg-3)}
 .notes .q{color:var(--fg);font-size:17px;font-weight:620}
 
 @media (max-width:780px){
-  .bar{position:static}
-  .dev-grid{grid-template-columns:minmax(0,1fr)}
-  .concepts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tile .ico{width:96px;height:96px}
-  .big,.big .ico,.big svg.grid{width:240px;height:240px}
+  .dist,.dist-head{grid-template-columns:minmax(0,1fr)}
+  .dist-head{display:none}
+  .dist .wall{flex-wrap:wrap}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card .ico.lg{width:120px;height:120px}
 }
 </style>
 </head>
@@ -167,451 +150,268 @@ body.show-grid .big svg.grid{opacity:1}
 <div class="page">
 <header>
   <h1>Uygulama simgesi</h1>
-  <p class="lede">Simge, uygulamayı açmadan önce görülen tek şey. "Buraya bırak, ben tutuyorum" demesi gerek: küçük, sıcak, duran, yumuşak ışıkta tutulan bir şey. Önce on üç farklı fikir, sonra en iyi dördü, sonra yerinde.</p>
-  <nav class="jump"><a href="#fikirler">Fikirler</a><a href="#dort">Gelişen dört</a><a href="#yerinde">Yerinde</a><a href="#kisma">Kısma testi</a><a href="#turlar">Turlar</a><a href="#buyuk">1024</a><a href="#notlar">Notlar</a></nav>
+  <p class="lede"><b>İkinci tur.</b> Bot büyük, düz bir zeminin önünde, kendi bakışıyla. <b>Nereye bak:</b> önce en üstteki uzaklık testi, sonra boy basamakları, sonra karakter. Seçimim her bölümde koyu zeminli kartta.</p>
+  <nav class="jump"><a href="#uzak">Uzaktan</a><a href="#boy">Boy basamakları</a><a href="#kadraj">Kadrajlar</a><a href="#karakter">Karakter</a><a href="#ayrilma">Ayrılma</a><a href="#turlar">Turlar</a><a href="#dunyalar">Dünyalar</a><a href="#yerinde">Yerinde</a><a href="#notlar">Notlar</a></nav>
 </header>
 
-<div class="bar" role="toolbar" aria-label="Deneme ayarları">
-  <span class="sel">Seçili: <b id="selName"></b></span>
-  <span class="seg" id="modeSeg"><button data-mode="dark" aria-pressed="true">Koyu</button><button data-mode="light" aria-pressed="false">Açık</button><button data-mode="tint" aria-pressed="false">Renkli</button></span>
-  <span class="seg"><button id="gridBtn" aria-pressed="false">Izgara</button></span>
-  <span class="spacer"></span>
-  <button class="btn" id="dl">PNG indir, 1024</button>
-</div>
+<h2 id="uzak">Uzaktan</h2>
+<p class="sub">Her kadraj 20, 29, 40 ve 60 noktada; kalabalık bir duvar kâğıdında ve düz bir duvar kâğıdında. Sağda "odanın öbür ucundan": 60 bulanık ve 12 net. Burada kalan elenir; elenenlerin adı çizili.</p>
+<div class="dist-head"><span></span><span>Kalabalık duvar · 20 · 29 · 40 · 60</span><span>Düz duvar · 20 · 29 · 40 · 60</span><span>Uzaktan</span></div>
+<div id="dist"></div>
 
-<h2 id="fikirler">Fikirler</h2>
-<p class="sub">On üç ayrı fikir, renk çeşidi değil. Birine dokununca aşağıdaki yerinde görünümler, 1024 ve indirme onu gösterir.</p>
-<div class="concepts" id="concepts"></div>
+<h2 id="boy">Boy basamakları</h2>
+<p class="sub">Işıkta top'tan Büyük top'a ve ötesine, aynı bakışla. Nerede devrildiğini görmek için: top büyüdükçe uzaktan okunuyor, ama bir noktadan sonra bir topa değil bir yüze dönüşüyor ve nefes alacak yer kalmıyor.</p>
+<div class="cards" id="steps"></div>
 
-<h2 id="dort">Gelişen dört</h2>
-<p class="sub">Her biri: iOS ızgarasında yapı (yukarıdaki Izgara düğmesi), üç görünüm (koyu, açık, renkli), katmanlar (arka plan ve ön katman; yuvarlak maske ve parlaklığı sistem ekler), küçük boyutlar koyu ve açık duvar kâğıdında.</p>
-<div id="devs"></div>
+<h2 id="kadraj">Kadrajlar</h2>
+<p class="sub">Dört kadraj: a bütün top, biraz boşlukla; b alttan yükselen; b' yarısı aşağıda; c köşeden bakan; d iki yandan kesik.</p>
+<div class="cards" id="crops"></div>
 
-<h2 id="yerinde">Yerinde</h2>
-<p class="sub">Gerçek boyut: bir CSS pikseli bir nokta. Ana ekranda 60, Spotlight'ta 60, Ayarlar'da 29, bildirimde 20. Çevresi düz gri yer tutucular. Seçili fikir: <b id="selName2"></b>.</p>
-<div class="phones" id="phones"></div>
-<div class="contexts" id="contexts"></div>
-<h3 class="part">Dördü yan yana, Ayarlar ve bildirim boyunda</h3>
-<div class="cmp" id="cmp"></div>
+<h2 id="karakter">Karakter</h2>
+<p class="sub">Dümdüz bakmasın. Aynı kadrajda: yana bakış, yukarı bakış, biraz uzun ve ince gözler, düzlemde hafif baş eğişi, Varlık'taki hafif hale ve yer gölgesi. Kısık göz yok, el yok, bize doğru eğilme yok.</p>
+<div class="cards" id="chars"></div>
 
-<h2 id="kisma">Kısma testi</h2>
-<p class="sub">Gözünü kısınca ne kalıyor: 60'ta bulanık, sonra 20'de net. Biçim olarak okunan kalır, ayrıntı olarak okunan gider.</p>
-<div class="sqw dk"><div class="squint" id="sqDark"></div></div>
-<div style="height:12px"></div>
-<div class="sqw lt"><div class="squint" id="sqLight"></div></div>
+<h2 id="ayrilma">Ayrılma</h2>
+<p class="sub">Zemin düz: tek renk ya da çok sessiz iki ton, ışık havuzu yok. Botun kenarı zeminden nasıl ayrılıyor. Kenar parıltısı denemedim (sevmediğin şey); onun yerine zemini koyulaştırdım ya da botun arkasına çok hafif bir hale koydum.</p>
+<div class="cards" id="seps"></div>
 
 <h2 id="turlar">Turlar</h2>
-<p class="sub">İlk ikide küçük boyuta göre yapılan düzeltmeler. Her tur 180, 60, 29 ve 20'de.</p>
-<div class="rounds" id="rounds"></div>
+<p class="sub">Seçtiğim kadraj üzerinde üç tur; her biri 180, 60, 29, 20'de ve bulanık.</p>
+<div class="cards" id="rounds" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
 
-<h2 id="buyuk">1024</h2>
-<p class="sub">Seçili fikir, maskesiz, indirilen dosyanın aynısı. Köşeleri sistem keser.</p>
-<div class="ico huge flat" id="huge"></div>
+<h2 id="dunyalar">Dünyalar</h2>
+<p class="sub">Seçtiğim simge üç malzemede: taş (erik zeminde kayısı bot), su (koyu camgöbeğinde mercan bot), orman (çam gölgesinde yosun kreması bot). Her biri koyu, açık ve renkli görünümde. iOS bunu "alternatif simge" ile yapabiliyor: uygulama, kullanıcının seçtiği dünyaya göre simgesini değiştirebilir; sistem bir kere küçük bir onay gösterir.</p>
+<div class="worlds" id="worlds"></div>
+
+<h2 id="yerinde">Yerinde</h2>
+<p class="sub">Gerçek boyut: bir CSS pikseli bir nokta. Ana ekran 60, Ayarlar 29, bildirim 20. Çevresi düz gri yer tutucular.</p>
+<div class="phones" id="phones"></div>
+<div class="contexts" id="contexts"></div>
+
+<details class="faceless"><summary>Yüzsüz adaylar (ilk tur, kenarda)</summary><p class="sub" style="margin-top:10px">Avuç izi, Halka, Basılı yıldız, Nefes, Işık ağı, Üç işaret, Damla, Bırakılan ağırlık. İlk turun çekimi; çizimleri bu sayfada artık yok.</p><img src="shots/round1/concepts.jpg" alt="İlk turun on üç fikri" loading="lazy" style="width:100%;border-radius:16px;display:block"></details>
 
 <h2 id="notlar">Notlar</h2>
-<div class="notes" id="notes">
-  <h3>Ne deneniyor</h3>
+<div class="notes">
+  <h3>Nereye bakmalı</h3>
   <ul>
-    <li>Simgenin uygulamayı tek bakışta söylemesi: bir şey bırakılmış, biri onu tutuyor.</li>
-    <li>Hepsi aynı dilde: düz kil, önden bakış, Erik ve kayısı, dip ışığı. Hiçbir şey bize doğru eğilmiyor.</li>
-    <li>İki katman: arka plan ve ön katman. Renkli görünümde arka plan kararıyor, ön katman tek renge dönüyor.</li>
+    <li>Uzaktan: hangi kadraj 20'de ve bulanıkken hâlâ "turuncu bir varlık ve iki göz".</li>
+    <li>Boy basamakları: devrildiği yer bence 5. ile 6. adım arası; 6'da artık bir top değil, bir yüz.</li>
+    <li>Karakter: yana ve hafif yukarı bakış + biraz ince göz + düzlemde küçük bir eğiş.</li>
   </ul>
-  <h3>Her fikir ne diyor</h3>
+  <h3>Seçimim</h3>
   <ul>
-    <li><b>1 Yüz.</b> Simgenin kendisi bot. En doğrudan; renkli görünümde iki gözden başka bir şey kalmıyor.</li>
-    <li><b>2 Işıkta top.</b> Bot küçük, ışığın içinde dinleniyor. Hava güzel ama 29'da göz kayboluyor.</li>
-    <li><b>3 Büyük top.</b> Botun portresi. Her boyutta okunuyor; en tanıdık, en az şaşırtan.</li>
-    <li><b>4 İki göz.</b> Karanlıkta bakan iki boncuk. Gizemli; bot olduğu anlaşılmayabilir.</li>
-    <li><b>5 Avuç izi.</b> Kile basılmış bir çukur, içinde küçük bir ışık. "Tutuyorum" fikrinin en sessiz hâli.</li>
-    <li><b>6 Basılı yıldız.</b> İşaret ailesinden. Okul alanına bağlı bir şekil; tüm uygulamayı temsil etmiyor.</li>
-    <li><b>7 Halka.</b> Açık bir O, ortasında boncuk. Kucaklama gibi; küçükte bir hedef tahtasına benziyor.</li>
-    <li><b>8 Nefes.</b> Söylenen şey yumuşak bir iz bırakıp boncuğa dönüşüyor. Hikâye iyi, biçim zayıf; küçükte kuyruk siliniyor.</li>
-    <li><b>9 Işık ağı.</b> Yalnızca dip ışığı. Güzel ama hiçbir şey söylemiyor; çizgi izlenebiliyor.</li>
-    <li><b>10 Üç işaret.</b> Üst üste konmuş üç şey, düzen. 29'da çorba oluyor.</li>
-    <li><b>11 Damla.</b> Yere konmuş tek damla. Sakin; su dünyasına ait, taş dünyasında yabancı.</li>
-    <li><b>12 Bırakılan ağırlık.</b> Rafın üstüne konmuş bir taş. Raf metaforunun ta kendisi; biraz genel.</li>
-    <li><b>13 Dinlenen top.</b> Gözkapakları inmiş bot. Ferahlık; ama uyuyor gibi de okunabiliyor.</li>
+    <li><b>b, alttan yükselen.</b> Bot simgenin çoğunu kaplıyor, ama tepesinin üstünde hava var; gövdesinin alt kısmı kenarın altında, yani "burada duruyor, yerleşmiş". 20'de iki göz hâlâ ayrı.</li>
+    <li>Karakter: gözler biraz ince ve uzun, biraz sola ve yukarı bakıyor; baş düzlemde 5 derece eğik. Az önce seni fark etmiş gibi, merak eden ama bir şey istemeyen.</li>
+    <li>Zemin: sessiz iki ton, alt tarafı biraz koyu; bot kenarı oradan ayrılıyor. Hale yok; küçükte bulanık bir leke oluyordu.</li>
   </ul>
-  <h3>Sıralamam</h3>
-  <ol>
-    <li><b>Işıkta top (gelişmiş hâli).</b> Bot, ışık, yer: üç şey, hepsi uygulamada var. 20'de bile turuncu yuvarlak ve iki nokta.</li>
-    <li><b>Avuç izi.</b> Yüzsüz ve çocuksu değil; "tutmak" fikri biçimin kendisinde. Zayıf yanı: açık görünümde 29'da bir yumurta ya da tırnak gibi.</li>
-    <li><b>Yüz.</b> En güçlü küçük boyut okuması; ama koca bir surat biraz çocuksu.</li>
-    <li><b>Halka.</b> Temiz ama genel; bir hedef ya da bir düğme gibi.</li>
-  </ol>
-  <h3>İleri götüreceğim iki</h3>
+  <h3>Eledikleri</h3>
+  <ul id="dropNotes"></ul>
+  <h3>Küçükte hâlâ ölen</h3>
   <ul>
-    <li><b>Işıkta top:</b> uygulamanın içindeki botla aynı varlık. Açınca seni karşılayan şey simgede de duruyor.</li>
-    <li><b>Avuç izi:</b> bot olmadan da marka olabilir mi diye. Yüzün yorulacağı günler için yedek bir dil.</li>
+    <li>Göz parıltısı (20 ve 29'da yok), yanak pembesi, gövde gölgesinin yumuşaklığı. Bunlar yalnız büyükte ödül; küçükte zararı yok.</li>
+    <li>Baş eğişi 20'de neredeyse görünmüyor; karakter orada yalnız bakıştan geliyor.</li>
+    <li>Renkli görünümde üç dünya aynı simgeye dönüyor; fark yalnız renkte olduğu için bu doğal.</li>
+    <li>Açık görünümde orman botu zemine yakın; zemini bir ton koyulaştırdım, yine de en zayıf olan o.</li>
+    <li>Tek başına yana bakış biraz kaçamak duruyor; yukarıyla birlikte merak gibi okunuyor.</li>
   </ul>
-  <h3>Tuzaklar</h3>
+  <h3>Dosyalar</h3>
   <ul>
-    <li>Simgede yüz çocuksu durabilir. Gözler büyüdükçe oyuncak gibi oluyor; o yüzden göz oranı uygulamadakinden çok az büyük.</li>
-    <li>Soyut biçim genel durabilir: çukur, halka, taş başka yüz uygulamada da olabilir.</li>
-    <li>Ayrıntı 29'da ölüyor: yanak pembesi, göz parıltısı, gölge yumuşaklığı, kil dokusu. Bunlar yalnız büyükte ödül.</li>
-    <li>Renkli görünümde arka plan kararıyor; simgesi arka plana yaslanan fikirler (Yüz, Avuç izi) orada başka bir şeye dönüşüyor.</li>
-    <li>Avuç izi derinleşince delik gibi, sığlaşınca yumurta gibi okunuyor; ortası dar.</li>
-    <li>iOS 26 Liquid Glass parlaklığı kendi ekliyor; biz parlaklık çizmemeliyiz, yoksa ikiye katlanıyor.</li>
+    <li>1024 × 1024, opak, maskesiz; köşeleri sistem keser. Klasör: <code>sketches/icon/export/</code></li>
+    <li id="exportList"></li>
   </ul>
   <h3>Turlarda değişenler</h3>
   <ul id="roundNotes"></ul>
   <h3>Soru</h3>
-  <p class="q">Simgede botun yüzü olsun mu, yoksa bot yalnız uygulamanın içinde mi yaşasın? Bunu soruyorum çünkü ilk iki aday tam bu noktada ayrılıyor.</p>
+  <p class="q">Ayarlardan simge seçilebilsin mi, yoksa simge seçtiğin dünyayla kendiliğinden mi değişsin? Soruyorum çünkü ayarlara yeni bir satır eklemek istemiyorsun; kendiliğinden değişirse hiçbir yer kirlenmiyor, ama iOS her değişimde küçük bir onay penceresi gösteriyor.</p>
 </div>
 </div>
 
 <script>
 (() => {
 'use strict';
-/* ---------------- palettes per appearance (background tokens go dark in tinted mode) ---------------- */
-const PAL = {
-  dark: {bg0: '#5d3752', bg1: '#2f1f2f', bg2: '#150e17', lift: '#8a5a7a', liftA: .38, sea: '#ffbf9e', seaA: .2,
-    ballHi: '#f7c6ae', ball: '#f4b08e', ballLo: '#d18d71', shade: '#8c422c', gloss: '#fffaf2', ink: '#3b2431', catch: '#fff6ec', blush: '#ec8c8a', blushA: .24,
-    shadow: '#08040e', shadowA: .62, clayHi: '#6b4562', clay: '#4a3046', clayLo: '#2a1b29', pressIn: '#26172a', pressSoft: '#452b42', rim: '#ffe2cf',
-    pale: '#f4e9dc', paleHi: '#fffaf3', paleLo: '#c9b2a0', butter: '#efd28d', lilac: '#c8acef', markLo: '#3a1a36',
-    tileHi: '#f7c3a6', tile: '#eca07e', tileLo: '#b86b53', eyeInk: '#3b2431'},
-  light: {bg0: '#fdf7f0', bg1: '#f4e7da', bg2: '#e6d2c1', lift: '#ffffff', liftA: .7, sea: '#ffffff', seaA: .6,
-    ballHi: '#f8c8b0', ball: '#f3ab88', ballLo: '#d1876a', shade: '#8c422c', gloss: '#fffaf2', ink: '#3b2431', catch: '#fff6ec', blush: '#ec8c8a', blushA: .26,
-    shadow: '#4a2440', shadowA: .3, clayHi: '#fbf3ea', clay: '#f0e2d3', clayLo: '#dcc6b3', pressIn: '#d6bba6', pressSoft: '#e8d6c6', rim: '#ffffff',
-    pale: '#6a4562', paleHi: '#8b6283', paleLo: '#40283c', butter: '#e3b85a', lilac: '#a785d8', markLo: '#3a1a36',
-    tileHi: '#fbcfb6', tile: '#f4ad8a', tileLo: '#d28a6c', eyeInk: '#3b2431'},
-  tint: {bg0: '#333', bg1: '#1d1d1d', bg2: '#0c0c0c', lift: '#777', liftA: .25, sea: '#fff', seaA: .12,
-    ballHi: '#ffffff', ball: '#e2e2e2', ballLo: '#a8a8a8', shade: '#3a3a3a', gloss: '#ffffff', ink: '#232323', catch: '#ffffff', blush: '#888', blushA: 0,
-    shadow: '#000', shadowA: .75, clayHi: '#363636', clay: '#262626', clayLo: '#141414', pressIn: '#070707', pressSoft: '#1c1c1c', rim: '#bdbdbd',
-    pale: '#ededed', paleHi: '#ffffff', paleLo: '#9a9a9a', butter: '#d6d6d6', lilac: '#c4c4c4', markLo: '#000',
-    tileHi: '#2c2c2c', tile: '#1e1e1e', tileLo: '#0e0e0e', eyeInk: '#f2f2f2'}
+/* ---------------- worlds x appearances ---------------- */
+const WORLD = {
+  tas: {name: 'Taş', dark: {bg0: '#4a2b43', bg1: '#2f1b2d', deep: '#24131f', hiA: '#ffd2b8'},
+    light: {bg0: '#f6e8da', bg1: '#e8d2bf', deep: '#d8bba4', hiA: '#ffffff'},
+    bot: {hi: '#fadbcc', mid: '#f4b08e', lo: '#d18d71', sh: '#8c422c', ink: '#3b2431', blush: '#ec8c8a'}, shadowDk: '#0c0510', shadowLt: '#5c3651'},
+  su: {name: 'Su', dark: {bg0: '#11454b', bg1: '#08282e', deep: '#041a1f', hiA: '#bff3e8'},
+    light: {bg0: '#e2f1ed', bg1: '#c6e0da', deep: '#acd0c8', hiA: '#ffffff'},
+    bot: {hi: '#ffe0d6', mid: '#f3a796', lo: '#d47f70', sh: '#6a2a28', ink: '#10262b', blush: '#e2776c'}, shadowDk: '#010a0c', shadowLt: '#11454b'},
+  orman: {name: 'Orman', dark: {bg0: '#21423a', bg1: '#11271f', deep: '#0a1a14', hiA: '#f0e6b0'},
+    light: {bg0: '#e4ebd8', bg1: '#c9d6b8', deep: '#b3c5a0', hiA: '#ffffff'},
+    bot: {hi: '#f5f2dc', mid: '#ddd6a9', lo: '#aba477', sh: '#4c4f28', ink: '#1c2a1d', blush: '#d99d7c'}, shadowDk: '#020805', shadowLt: '#21423a'}
 };
-const TINTS = {warm: '#f2b996', blue: '#9cc0ff'};
+const TINT = {warm: '#f2b996', blue: '#9cc0ff'};
+function pal(world, mode) {
+  const W = WORLD[world];
+  if (mode === 'tint') return {bg0: '#2c2c2c', bg1: '#161616', deep: '#0b0b0b', hiA: '#9a9a9a', hi: '#ffffff', mid: '#dedede', lo: '#a2a2a2', sh: '#3a3a3a', ink: '#202020', blush: '#999', blushA: 0, shadow: '#000', shadowA: .8, gloss: '#fff', catch: '#fff'};
+  const g = W[mode === 'light' ? 'light' : 'dark'];
+  return Object.assign({}, g, W.bot, {blushA: .26, shadow: mode === 'light' ? W.shadowLt : W.shadowDk, shadowA: mode === 'light' ? .3 : .7, gloss: '#fffaf2', catch: '#fff6ec'});
+}
 
-/* ---------------- drawing helpers (1024 user space) ---------------- */
+/* ---------------- helpers (1024 user space) ---------------- */
 let UID = 0;
 const f = n => Math.round(n * 100) / 100;
-function ctx(mode, o) { const p = 'i' + (++UID) + '_'; let n = 0; return {P: PAL[mode], mode, defs: [], id: k => p + k + (n++), small: !!(o && o.small), o: o || {}}; }
+function ctx(P, small) { const p = 'i' + (++UID) + '_'; let n = 0; return {P, small, defs: [], id: k => p + k + (n++)}; }
 const stops = s => s.map(([o, col, a = 1]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${a}"/>`).join('');
-function rg(c, cx, cy, r, s, extra = '') { const id = c.id('r'); c.defs.push(`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}" ${extra}>${stops(s)}</radialGradient>`); return `url(#${id})`; }
+function rg(c, cx, cy, r, s) { const id = c.id('r'); c.defs.push(`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(s)}</radialGradient>`); return `url(#${id})`; }
 function lg(c, x1, y1, x2, y2, s) { const id = c.id('l'); c.defs.push(`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(s)}</linearGradient>`); return `url(#${id})`; }
 function blur(c, sd) { const id = c.id('b'); c.defs.push(`<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${sd}"/></filter>`); return `url(#${id})`; }
-function clip(c, inner) { const id = c.id('c'); c.defs.push(`<clipPath id="${id}">${inner}</clipPath>`); return `url(#${id})`; }
-const circ = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}a${r} ${r} 0 1 0 ${f(2 * r)} 0a${r} ${r} 0 1 0 ${f(-2 * r)} 0Z`;
 
 /* the bot's body, exactly as in the app's Kil rig (100-unit box, x 6..94, y 14..96) */
 const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
   return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
 
-/* the marks, from the app's refined Yıldız family (24-unit box) */
-function roundPoly(pts, rs) { let d = ''; const n = pts.length;
-  for (let i = 0; i < n; i++) { const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], r = rs[i % rs.length];
-    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
-    const p1 = [p[0] + (a[0] - p[0]) * ra / la, p[1] + (a[1] - p[1]) * ra / la], p2 = [p[0] + (b[0] - p[0]) * rb / lb, p[1] + (b[1] - p[1]) * rb / lb];
-    d += (i ? 'L' : 'M') + f(p1[0]) + ' ' + f(p1[1]) + 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(p2[0]) + ' ' + f(p2[1]); }
-  return d + 'Z'; }
-function starD(cx, cy, R, r, n, rr = [2.3, 1.2]) { const pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); } return roundPoly(pts, rr); }
-function crescentD() { const A = [11.2, 12.6, 9.6], B = [16.2, 8.4, 7.9], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
-  const a = (A[2] * A[2] - B[2] * B[2] + d * d) / (2 * d), h = Math.sqrt(A[2] * A[2] - a * a), mx = A[0] + a * dx / d, my = A[1] + a * dy / d;
-  const P1 = [mx + h * dy / d, my - h * dx / d], P2 = [mx - h * dy / d, my + h * dx / d];
-  return `M${f(P1[0])} ${f(P1[1])}A${A[2]} ${A[2]} 0 1 0 ${f(P2[0])} ${f(P2[1])}A${B[2]} ${B[2]} 0 0 1 ${f(P1[0])} ${f(P1[1])}Z`; }
-const MK = {star: starD(12, 12.8, 11.2, 5.4, 5), moon: crescentD(),
-  leaf: 'M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z',
-  drop: 'M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z'};
-
-/* background: plum clay darkening downward, a soft lift above, the sea-floor light below; no lines */
-function bgClay(c, o = {}) {
-  const P = c.P; let s = `<rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, P.bg0], [.56, P.bg1], [1, P.bg2]])}"/>`;
-  s += `<rect width="1024" height="1024" fill="${rg(c, '.26', '-.04', '.78', [[0, P.lift, P.liftA], [1, P.lift, 0]])}"/>`;
-  if (o.sea !== 0) { const sx = o.seaX ?? 512, sy = o.seaY ?? 860, sr = o.seaR ?? 560;
-    s += `<ellipse cx="${sx}" cy="${sy}" rx="${sr}" ry="${f(sr * .46)}" fill="${rg(c, '50%', '50%', '50%', [[0, P.sea, P.seaA * (o.sea ?? 1)], [.6, P.sea, P.seaA * (o.sea ?? 1) * .35], [1, P.sea, 0]])}"/>`; }
-  if (!c.small && o.grain !== false) s += grain(c, o.grainA ?? .07);
-  return s;
+/* background: flat, or a very quiet two-stop, or a darker ground under the bot */
+function ground(c, g) {
+  const P = c.P;
+  if (g === 'flat') return `<rect width="1024" height="1024" fill="${P.bg1}"/>`;
+  if (g === 'dark') return `<rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, P.bg1], [1, P.deep]])}"/>`;
+  return `<rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, P.bg0], [1, P.bg1]])}"/>`;
 }
-function grain(c, a) { const id = c.id('g');
-  c.defs.push(`<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`);
-  return `<rect width="1024" height="1024" filter="url(#${id})" opacity="${a}" style="mix-blend-mode:soft-light"/>`; }
-
-/* the plain ball: cx, base (bottom y), width; eye scale, lid (0 open .. 1 closed) */
-function ball(c, cx, base, w, o = {}) {
-  const P = c.P, s = w / 88, tx = cx - 50 * s, ty = base - 96 * s;
-  const fc = rg(c, '46%', '40%', '62%', [[0, P.ballHi], [.52, P.ball], [1, P.ballLo]]);
-  const fs = rg(c, '70%', '78%', '60%', [[0, P.shade, .4], [1, P.shade, 0]]);
-  const fh = rg(c, '32%', '22%', '48%', [[0, P.gloss, o.gloss ?? .46], [1, P.gloss, 0]]);
+/* the bot: o = {cx, top (body top y), w, tilt (deg, in the plane), gx, gy (gaze, rig units), ew, eh (eye width/height factors), es (eye scale), halo, shadow} */
+function bot(c, o) {
+  const P = c.P, s = o.w / 88, tx = o.cx - 50 * s, ty = o.top - 14 * s, base = ty + 96 * s;
+  const fc = rg(c, '46%', '40%', '62%', [[0, P.hi], [.52, P.mid], [1, P.lo]]);
+  const fs = rg(c, '70%', '78%', '60%', [[0, P.sh, .4], [1, P.sh, 0]]);
+  const fh = rg(c, '32%', '22%', '48%', [[0, P.gloss, .42], [1, P.gloss, 0]]);
   let out = '';
-  if (o.pool) { const pk = o.poolA ?? 2.2;
-    out += `<ellipse cx="${cx}" cy="${f(base - w * (o.poolLift || 0))}" rx="${f(w * o.pool)}" ry="${f(w * o.pool * (o.poolRy ?? .22))}" fill="${rg(c, '50%', '50%', '50%', [[0, P.sea, P.seaA * pk], [.3, P.sea, P.seaA * pk * .6], [.65, P.sea, P.seaA * pk * .18], [1, P.sea, 0]])}"/>`; }
-  if (o.shadow !== false) {
-    const sh = rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA], [.6, P.shadow, P.shadowA * .45], [1, P.shadow, 0]]);
-    out += `<ellipse cx="${cx}" cy="${f(base - w * .005)}" rx="${f(w * .4)}" ry="${f(w * .05)}" fill="${sh}"/>`; }
-  out += `<g transform="translate(${f(tx)} ${f(ty)}) scale(${f(s)})"><path d="${CLAY}" fill="${fc}"/><path d="${CLAY}" fill="${fs}"/><path d="${CLAY}" fill="${fh}"/>`;
-  if (o.blush !== false && P.blushA > 0 && !c.small) { const b = blur(c, 1.1);
-    out += `<ellipse cx="22" cy="66" rx="7" ry="3.6" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/>`; }
-  if (o.eyes !== false) out += eyes(c, 50, 47 + (o.eyeY || 0), 15.5 * (o.gap || 1), 5.6 * (o.eye || 1), 9.6 * (o.eye || 1), o.lid || 0, P.ink, o.catch !== false);
+  if (o.halo) out += `<ellipse cx="${o.cx}" cy="${f(ty + 52 * s)}" rx="${f(o.w * .7)}" ry="${f(o.w * .64)}" fill="${rg(c, '50%', '50%', '50%', [[0, P.hiA, .22 * o.halo], [.6, P.hiA, .08 * o.halo], [1, P.hiA, 0]])}"/>`;
+  if (base < 1010 && o.shadow !== 0) out += `<ellipse cx="${o.cx}" cy="${f(base - 2)}" rx="${f(o.w * .4)}" ry="${f(o.w * .05)}" fill="${rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA * (o.shadow ?? 1)], [.6, P.shadow, P.shadowA * .4 * (o.shadow ?? 1)], [1, P.shadow, 0]])}"/>`;
+  const rot = o.tilt ? ` rotate(${o.tilt} 50 60)` : '';
+  out += `<g transform="translate(${f(tx)} ${f(ty)}) scale(${f(s)})${rot}"><path d="${CLAY}" fill="${fc}"/><path d="${CLAY}" fill="${fs}"/><path d="${CLAY}" fill="${fh}"/>`;
+  if (P.blushA > 0 && !c.small) { const b = blur(c, 1.1), bx = (o.gx || 0) * 1.2;
+    out += `<ellipse cx="${f(22 + bx)}" cy="66" rx="7" ry="3.6" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/><ellipse cx="${f(78 + bx)}" cy="66" rx="7" ry="3.6" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/>`; }
+  const es = o.es ?? 1.14, rx = 5.6 * es * (o.ew ?? 1), ry = 9.6 * es * (o.eh ?? 1), gx = o.gx || 0, gy = o.gy || 0;
+  [-1, 1].forEach(sd => { const ex = 50 + sd * 15.5 * (o.gap ?? 1.02) + gx * 5, ey = 47 + gy * 4.5;
+    out += `<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rx)}" ry="${f(ry)}" fill="${P.ink}"/>`;
+    if (!c.small || c.small === 'mid') out += `<circle cx="${f(ex + rx * .22 + gx * .5)}" cy="${f(ey - ry * .46)}" r="${f(rx * .3)}" fill="${P.catch}" opacity=".92"/>`; });
   return out + '</g>';
 }
-function eyes(c, cx, cy, gap, rx, ry, lid, ink, catchOn) {
-  const P = c.P; let s = '';
-  [-1, 1].forEach(sd => { const ex = cx + sd * gap;
-    if (lid > 0) s += `<ellipse cx="${f(ex)}" cy="${f(cy + ry * lid * .45)}" rx="${f(rx)}" ry="${f(ry * (1 - lid))}" fill="${ink}"/>`;
-    else s += `<ellipse cx="${f(ex)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${ink}"/>`;
-    if (catchOn && lid < .35) s += `<circle cx="${f(ex + rx * .25)}" cy="${f(cy - ry * .45)}" r="${f(rx * .3)}" fill="${P.catch}" opacity=".9"/>`; });
-  return s;
+
+/* ---------------- compositions ---------------- */
+const LOOK = {gx: -.7, gy: -.35, ew: .9, eh: 1.1, tilt: -5};       // the character pick
+const COMP = {
+  isik: {name: 'Işıkta top (1. tur)', says: 'Başlangıç: top 590, ortada.', o: {cx: 512, top: 262, w: 590}, g: 'two', ref: true},
+  buyuk: {name: 'Büyük top (1. tur)', says: 'Top 740, ortada.', o: {cx: 512, top: 230, w: 740}, g: 'two', ref: true},
+  a: {name: 'a · Bütün top', says: 'Top 800, etrafında biraz hava.', o: Object.assign({cx: 512, top: 190, w: 800}, LOOK), g: 'two'},
+  b: {name: 'b · Alttan yükselen', says: 'Top 1000; gövdenin beşte biri kenarın altında.', o: Object.assign({cx: 512, top: 250, w: 1000}, LOOK), g: 'two', pick: true},
+  b2: {name: 'b\' · Yarısı aşağıda', says: 'Top 1180; gövdenin yarısına yakını aşağıda.', o: Object.assign({cx: 512, top: 400, w: 1180}, LOOK), g: 'two'},
+  c: {name: 'c · Köşeden bakan', says: 'Sağ alttan giriyor, merkeze bakıyor.', o: Object.assign({}, LOOK, {cx: 650, top: 300, w: 980, tilt: -11, gx: -1.05, gy: -.5}), g: 'two'},
+  d: {name: 'd · İki yandan kesik', says: 'Top 1280; yanları ve altı dışarıda.', o: Object.assign({cx: 512, top: 150, w: 1280}, LOOK), g: 'two'}
+};
+const DIST_ORDER = ['isik', 'buyuk', 'a', 'b', 'b2', 'c', 'd'];
+const DROPPED = {
+  isik: 'Işıkta top: 20\'de küçük bir nokta; uzaktan zemin kazanıyor.',
+  b2: 'b\': gözler simgenin alt yarısına iniyor; bulanıkken bot batıyor gibi, yükselmiyor.',
+  d: 'd: uzaktan turuncu bir kare; top olduğu kayboluyor, Yüz fikrine dönüyor.'
+};
+
+function svgFor(spec, world = 'tas', mode = 'dark', size = 1024, extra = {}) {
+  const P = pal(world, mode), small = size < 34 ? true : size < 70 ? 'mid' : false, c = ctx(P, small);
+  let body = ground(c, extra.g || spec.g) + bot(c, Object.assign({}, spec.o, extra.o || {}));
+  if (mode === 'tint') body += `<rect width="1024" height="1024" fill="${extra.tint || TINT.warm}" style="mix-blend-mode:multiply"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>${c.defs.join('')}</defs>${body}</svg>`;
 }
-/* a raised clay piece (mark language): d in its own box, placed by transform; sc = its scale (for blur) */
-function raised(c, d, col, tr, sc, o = {}) {
-  const P = c.P;
-  const lo = rg(c, '.7', '.96', '.78', [[0, P.markLo, .42], [.7, P.markLo, 0]]);
-  const hi = rg(c, '.34', '.24', '.62', [[0, P.gloss, o.hi ?? .55], [.58, P.gloss, 0]]);
-  let s = '';
-  if (o.shadow !== false) s += `<g transform="translate(0 ${f(o.drop ?? 16)})"><g transform="${tr}"><path d="${d}" fill="${P.shadow}" opacity="${f(P.shadowA * .8)}" filter="${blur(c, f((o.sb ?? 14) / sc))}"/></g></g>`;
-  return s + `<g transform="${tr}"><path d="${d}" fill="${col}"/><path d="${d}" fill="${lo}"/><path d="${d}" fill="${hi}"/></g>`;
-}
-/* a shape pressed into the clay field: dark upper inner wall, lit lower inner wall */
-function pressed(c, d, tr, sc, o = {}) {
-  const P = c.P, cp = clip(c, `<path d="${d}" transform="${tr}"/>`);
-  const wall = lg(c, 0, 0, 0, 1, [[0, P.shadow, o.wallA ?? .7], [.45, P.shadow, 0], [.8, P.rim, 0], [1, P.rim, o.rimA ?? .26]]);
-  let s = `<g transform="${tr}"><path d="${d}" fill="${o.fill || P.pressIn}"/><path d="${d}" fill="${wall}"/></g>`;
-  // soft inner shadow from the top edge
-  s += `<g clip-path="${cp}"><g transform="translate(0 ${f(o.inset ?? 18)})"><g transform="${tr}"><path d="${d}" fill="none" stroke="${P.shadow}" stroke-opacity="${o.innerA ?? .55}" stroke-width="${f(40 / sc)}" filter="${blur(c, f(12 / sc))}"/></g></g></g>`;
-  // the lip just below the edge catches the light
-  s += `<g transform="translate(0 ${f(o.lip ?? 5)})" opacity="${o.lipA ?? .16}"><g transform="${tr}"><path d="${d}" fill="none" stroke="${P.rim}" stroke-width="${f(3 / sc)}" filter="${blur(c, f(2 / sc))}"/></g></g>`;
-  return s;
-}
-
-/* ---------------- the thirteen concepts: each returns {bg, fg} ---------------- */
-const C = {};
-C.yuz = {n: 1, name: 'Yüz', says: 'Simgenin kendisi bot.', draw(c) {
-  const P = c.P, v = c.o.v ?? 3;
-  const bg = `<rect width="1024" height="1024" fill="${rg(c, '38%', '30%', '82%', [[0, P.tileHi], [.55, P.tile], [1, P.tileLo]])}"/>`
-    + `<rect width="1024" height="1024" fill="${rg(c, '78%', '92%', '60%', [[0, P.shade, c.mode === 'tint' ? 0 : .28], [1, P.shade, 0]])}"/>` + (c.small ? '' : grain(c, .06));
-  const e = v >= 2 ? 1.12 : 1, b = P.blushA > 0 && !c.small ? blur(c, 14) : '';
-  const fg = (b ? `<ellipse cx="282" cy="660" rx="84" ry="42" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/><ellipse cx="742" cy="660" rx="84" ry="42" fill="${P.blush}" opacity="${P.blushA}" filter="${b}"/>` : '')
-    + eyes(c, 512, v >= 3 ? 500 : 480, 136, 50 * e, 86 * e, 0, P.eyeInk, c.mode !== 'tint');
-  return {bg, fg}; }};
-C.isik = {n: 2, name: 'Işıkta top', says: 'Bot küçük, ışığın içinde dinleniyor.', draw(c) {
-  return {bg: bgClay(c, {sea: 1.6, seaY: 720, seaR: 470}), fg: ball(c, 512, 720, 390, {pool: 1.15})}; }};
-C.top = {n: 3, name: 'Büyük top', says: 'Botun portresi.', draw(c) {
-  return {bg: bgClay(c, {seaY: 900}), fg: ball(c, 512, 880, 740, {pool: .9, eye: 1.05})}; }};
-C.goz = {n: 4, name: 'İki göz', says: 'Karanlıkta bakan iki kil boncuk.', draw(c) {
-  const P = c.P; let fg = '';
-  [-1, 1].forEach(sd => { const d = `M0 -120A70 120 0 1 0 0.01 -120Z`;
-    fg += raised(c, d, P.pale, `translate(${512 + sd * 150} 520)`, 1, {drop: 18, sb: 18, hi: .6});
-    fg += `<circle cx="${512 + sd * 150 + 20}" cy="462" r="20" fill="${P.paleHi}" opacity=".85"/>`; });
-  return {bg: bgClay(c, {sea: .7}), fg}; }};
-C.avuc = {n: 5, name: 'Avuç izi', says: 'Kile basılmış bir çukur, içinde küçük bir ışık.', draw(c) {
-  const P = c.P, v = c.o.v ?? 4;
-  // v1: oval thumb; v2: rounder, bigger bead; v3: the bowl is the bot's own silhouette, the bead larger and lit
-  const field = `<rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, P.clayHi], [.6, P.clay], [1, P.clayLo]])}"/>`
-    + `<rect width="1024" height="1024" fill="${rg(c, '.28', '0', '.8', [[0, P.lift, P.liftA * .7], [1, P.lift, 0]])}"/>` + (c.small ? '' : grain(c, .08));
-  let fg = '', d, tr, sc, bead;
-  if (v === 1) { d = circ(0, 0, 1); tr = 'translate(512 540) rotate(-14) scale(250 320)'; sc = 285; bead = [512, 610, 66]; }
-  else if (v === 2) { d = circ(0, 0, 1); tr = 'translate(512 540) scale(300 290)'; sc = 295; bead = [512, 640, 96]; }
-  else if (v === 3) { d = CLAY; tr = 'translate(512 560) scale(7.2 6.6) translate(-50 -55)'; sc = 7; bead = [512, 690, 124]; }
-  // v4: a shallow thumbprint, not a hole: the floor close to the clay, the bead resting on the lowest point
-  else { d = circ(0, 0, 1); tr = 'translate(512 520) rotate(-9) scale(258 318)'; sc = 288; bead = [520, 676, 118]; }
-  const soft = v >= 4;
-  let bg = field + pressed(c, d, tr, sc, soft ? {rimA: .4, inset: 12, lipA: .24, fill: P.pressSoft, wallA: .42, innerA: .38} : {rimA: .3, inset: 22, lipA: .2});
-  if (soft) { const cp = clip(c, `<path d="${d}" transform="${tr}"/>`);
-    bg += `<g clip-path="${cp}"><ellipse cx="${bead[0]}" cy="${bead[1] + 40}" rx="300" ry="190" fill="${rg(c, '50%', '50%', '50%', [[0, P.sea, P.seaA * 2.6], [.5, P.sea, P.seaA * .9], [1, P.sea, 0]])}"/></g>`; }
-  const [bx, by, br] = bead;
-  fg += `<ellipse cx="${bx}" cy="${by - br * .25}" rx="${br * 2.4}" ry="${br * 1.7}" fill="${rg(c, '50%', '50%', '50%', [[0, P.sea, P.seaA * 2.4], [1, P.sea, 0]])}"/>`;
-  fg += `<ellipse cx="${bx}" cy="${by + br * .98}" rx="${br * .8}" ry="${br * .16}" fill="${rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA], [1, P.shadow, 0]])}"/>`;
-  fg += `<circle cx="${bx}" cy="${by}" r="${br}" fill="${rg(c, '42%', '36%', '64%', [[0, P.ballHi], [.55, P.ball], [1, P.ballLo]])}"/>`;
-  fg += `<circle cx="${bx}" cy="${by}" r="${br}" fill="${rg(c, '34%', '26%', '46%', [[0, P.gloss, .5], [1, P.gloss, 0]])}"/>`;
-  return {bg, fg}; }};
-C.yildiz = {n: 6, name: 'Basılı yıldız', says: 'Uygulamanın işaretlerinden biri, kile basılı.', draw(c) {
-  const P = c.P, field = `<rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, P.clayHi], [.6, P.clay], [1, P.clayLo]])}"/>` + (c.small ? '' : grain(c, .08));
-  return {bg: field + pressed(c, MK.star, 'translate(512 520) scale(30) translate(-12 -12.8)', 30, {rimA: .34}),
-    fg: ''}; }};
-C.halka = {n: 7, name: 'Halka', says: 'Açık bir O; ortasında tutulan boncuk.', draw(c) {
-  const P = c.P, ring = `M-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM-.64 0a.64 .64 0 1 1 1.28 0a.64 .64 0 1 1 -1.28 0Z`;
-  const tr = 'translate(512 512) scale(330)';
-  const lo = rg(c, '.7', '.96', '.8', [[0, P.markLo, .5], [.7, P.markLo, 0]]), hi = rg(c, '.3', '.18', '.6', [[0, P.gloss, .55], [.6, P.gloss, 0]]);
-  let fg = `<g transform="translate(0 20)"><g transform="${tr}"><path d="${ring}" fill-rule="evenodd" fill="${P.shadow}" opacity="${P.shadowA * .8}" filter="${blur(c, .05)}"/></g></g>`
-    + `<g transform="${tr}"><path d="${ring}" fill-rule="evenodd" fill="${P.pale}"/><path d="${ring}" fill-rule="evenodd" fill="${lo}"/><path d="${ring}" fill-rule="evenodd" fill="${hi}"/></g>`;
-  fg += `<ellipse cx="512" cy="${512 + 96}" rx="80" ry="16" fill="${rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA], [1, P.shadow, 0]])}"/>`;
-  fg += `<circle cx="512" cy="512" r="96" fill="${rg(c, '42%', '36%', '64%', [[0, P.ballHi], [.55, P.ball], [1, P.ballLo]])}"/>`;
-  return {bg: bgClay(c, {sea: .8}), fg}; }};
-C.nefes = {n: 8, name: 'Nefes', says: 'Söylenen şey yumuşak bir iz bırakıp boncuğa dönüşüyor.', draw(c) {
-  const P = c.P, trail = lg(c, 0, 0, 1, 1, [[0, P.pale, 0], [.55, P.pale, .22], [1, P.pale, .5]]);
-  let fg = `<path d="M210 250C330 260 520 340 600 520C640 610 600 700 560 700C520 700 500 640 520 600C560 520 420 330 210 250Z" fill="${trail}" filter="${blur(c, 10)}"/>`;
-  fg += ball(c, 600, 760, 230, {eyes: false, pool: 1.6});
-  return {bg: bgClay(c, {sea: 1, seaY: 780, seaX: 600}), fg}; }};
-C.ag = {n: 9, name: 'Işık ağı', says: 'Yalnızca dip ışığı, kilin üstünde.', draw(c) {
-  const P = c.P, id = c.id('ca');
-  c.defs.push(`<filter id="${id}" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".0042 .0058" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0 .05 .3 .6 .3 .05 0 0"/></feComponentTransfer><feGaussianBlur stdDeviation="16" result="n"/><feFlood flood-color="${P.sea}"/><feComposite operator="in" in2="n"/></filter>`);
-  const m = c.id('m'); c.defs.push(`<mask id="${m}"><rect width="1024" height="1024" fill="${lg(c, 0, 0, 0, 1, [[0, '#fff', .9], [1, '#fff', .25]])}"/></mask>`);
-  const fg = `<g mask="url(#${m})" opacity="${c.mode === 'light' ? .9 : .55}"><rect width="1024" height="1024" fill="#000" filter="url(#${id})" style="mix-blend-mode:screen"/></g>`;
-  return {bg: bgClay(c, {sea: .6}), fg}; }};
-C.uc = {n: 10, name: 'Üç işaret', says: 'Üst üste bırakılmış üç şey; düzen.', draw(c) {
-  const P = c.P; let fg = '';
-  fg += raised(c, MK.leaf, P.ball, 'translate(500 770) rotate(-40) scale(26) translate(-12 -12)', 26, {drop: 14});
-  fg += raised(c, MK.moon, P.butter, 'translate(500 500) rotate(8) scale(19) translate(-12 -12)', 19, {drop: 14});
-  fg += raised(c, MK.star, P.pale, 'translate(530 250) rotate(-6) scale(14) translate(-12 -12.8)', 14, {drop: 12});
-  return {bg: bgClay(c), fg}; }};
-C.damla = {n: 11, name: 'Damla', says: 'Yere konmuş tek damla.', draw(c) {
-  const P = c.P; let fg = `<ellipse cx="512" cy="770" rx="330" ry="54" fill="${rg(c, '50%', '50%', '50%', [[0, P.sea, P.seaA * 2.2], [.5, P.sea, P.seaA * .5], [1, P.sea, 0]])}"/>`;
-  fg += `<ellipse cx="512" cy="766" rx="150" ry="20" fill="${rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA], [1, P.shadow, 0]])}"/>`;
-  fg += raised(c, MK.drop, P.ball, 'translate(512 770) scale(28 25.5) translate(-12 -22.7)', 26, {shadow: false, hi: .5});
-  return {bg: bgClay(c, {sea: .6}), fg}; }};
-C.agirlik = {n: 12, name: 'Bırakılan ağırlık', says: 'Rafın üstüne konmuş bir taş.', draw(c) {
-  const P = c.P; let fg = '';
-  const ledge = `<rect x="150" y="660" width="724" height="110" rx="55" fill="${lg(c, 0, 0, 0, 1, [[0, P.clayHi], [1, P.clayLo]])}"/>`
-    + `<rect x="150" y="660" width="724" height="110" rx="55" fill="none" stroke="${P.rim}" stroke-opacity=".12" stroke-width="3"/>`;
-  fg += ledge;
-  fg += `<ellipse cx="512" cy="664" rx="190" ry="22" fill="${rg(c, '50%', '50%', '50%', [[0, P.shadow, P.shadowA], [1, P.shadow, 0]])}"/>`;
-  const peb = 'M-1 .25C-1 -.45 -.55 -.78 0 -.78C.6 -.78 1 -.42 1 .2C1 .62 .55 .8 0 .8C-.6 .8 -1 .64 -1 .25Z';
-  fg += raised(c, peb, P.ball, 'translate(512 535) scale(230 160)', 200, {shadow: false, hi: .5});
-  return {bg: bgClay(c, {sea: .5}), fg}; }};
-C.dinlen = {n: 13, name: 'Dinlenen top', says: 'Gözkapakları inmiş bot; ferahlık.', draw(c) {
-  return {bg: bgClay(c, {seaY: 900}), fg: ball(c, 512, 880, 740, {pool: .9, eye: 1.05, lid: .55})}; }};
-
-/* the leading candidate, developed: "Işıkta top" grown until it reads at 29 pt */
-C.topisik = {n: 'A', name: 'Işıkta top', says: 'Bot, ışık, yer. Uygulamanın içindeki botun kendisi.', draw(c) {
-  const v = c.o.v ?? 4;
-  if (v === 1) return {bg: bgClay(c, {sea: 1.6, seaY: 720, seaR: 470}), fg: ball(c, 512, 720, 390, {pool: 1.15})};
-  if (v === 2) return {bg: bgClay(c, {sea: 1.4, seaY: 790, seaR: 520}), fg: ball(c, 512, 790, 560, {pool: 1, eye: 1.1})};
-  if (v === 3) return {bg: bgClay(c, {sea: 1.5, seaY: 800, seaR: 540}), fg: ball(c, 512, 800, 620, {pool: .98, eye: 1.16, gap: 1.02})};
-  // v4: the light is a soft field the ball rests in, not a plate under it; the ball a touch smaller so it breathes
-  return {bg: bgClay(c, {sea: 1.25, seaY: 760, seaR: 640}), fg: ball(c, 512, 790, 590, {pool: 1.2, poolRy: .36, poolA: 1.5, poolLift: .06, eye: 1.14, gap: 1.02})}; }};
-
-const ORDER = ['yuz', 'isik', 'top', 'goz', 'avuc', 'yildiz', 'halka', 'nefes', 'ag', 'uc', 'damla', 'agirlik', 'dinlen'];
-const DEV = [
-  {k: 'topisik', why: 'İlk sıra. Uygulamayı açınca karşılayan bot, simgede de aynı ışıkta duruyor.'},
-  {k: 'avuc', why: 'İkinci sıra. Yüzsüz; "tutuyorum" biçimin kendisinde: kile basılmış sığ bir avuç, dibinde küçük bir ışık.'},
-  {k: 'yuz', why: 'Küçükte en güçlü okuma. Ama koca bir yüz çocuksu kaçabilir; renkli görünümde yalnız iki göz kalır.'},
-  {k: 'halka', why: 'Temiz ve yüzsüz. Küçükte hedef tahtasına ya da düğmeye benziyor.'}
-];
-const ROUNDS = [
-  {k: 'topisik', vs: [[1, 'Tur 1: top 390, ışık havuzu geniş. 29\'da gözler bir piksele iniyor.'], [2, 'Tur 2: top 560 ve göz %10 büyük. 20\'de turuncu yuvarlak ve iki nokta okunuyor.'], [3, 'Tur 3: top 620, göz %16, araları biraz açık. 60\'ta ışık havuzu bir tabak gibi kenarlı görünüyor.'], [4, 'Tur 4: ışık tabak değil, topun içinde durduğu yumuşak bir alan; top biraz küçüldü, nefes alıyor. 20\'de hâlâ iki nokta.']]},
-  {k: 'avuc', vs: [[1, 'Tur 1: eğik oval, küçük boncuk. 29\'da boncuk kayboluyor, çukur gölge gibi.'], [2, 'Tur 2: yuvarlak çukur, boncuk büyük. Okunuyor ama bir düğme gibi.'], [3, 'Tur 3: çukur botun kendi silüeti. Fikir güzel ama karanlık bir fare deliği gibi okunuyor; bırakıldı.'], [4, 'Tur 4: sığ bir parmak izi; çukurun dibi kile yakın, boncuk en alçak yerde duruyor ve dibini aydınlatıyor. Delik değil, avuç.']]}
-];
-
-/* ---------------- rendering ---------------- */
-function svgFor(k, mode = 'dark', o = {}) {
-  const c = ctx(mode, o), r = C[k].draw(c);
-  const layer = o.layer;
-  let body = layer === 'bg' ? r.bg : layer === 'fg' ? r.fg : r.bg + r.fg;
-  if (mode === 'tint' && layer !== 'bg') body += `<rect width="1024" height="1024" fill="${o.tint || TINTS.warm}" style="mix-blend-mode:multiply"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"><defs>${c.defs.join('')}</defs>${body}</svg>`;
-}
-const icoHTML = (k, mode, size, o = {}, cls = '') => `<span class="ico ${cls}" style="width:${size}px;height:${size}px">${svgFor(k, mode, Object.assign({small: size < 70}, o))}</span>`;
-
-const ST = {sel: 'topisik', mode: 'dark'};
+const ico = (spec, size, world, mode, extra, cls = '') => `<span class="ico ${cls}" style="width:${size}px;height:${size}px">${svgFor(spec, world, mode, size, extra)}</span>`;
 const $ = s => document.querySelector(s);
+const SIZES = [20, 29, 40, 60];
 
-function superellipse(n = 5, N = 160) { let d = ''; for (let i = 0; i <= N; i++) { const t = i / N * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
-  const x = 512 + 512 * Math.sign(c) * Math.abs(c) ** (2 / n), y = 512 + 512 * Math.sign(s) * Math.abs(s) ** (2 / n); d += (i ? 'L' : 'M') + f(x) + ' ' + f(y); } return d + 'Z'; }
-const GRID = `<svg class="grid" viewBox="0 0 1024 1024" aria-hidden="true"><g fill="none" stroke="#f7eee4" stroke-opacity=".45" stroke-width="3">
-  <path d="${superellipse()}"/><circle cx="512" cy="512" r="416"/><circle cx="512" cy="512" r="308"/><circle cx="512" cy="512" r="186"/>
-  <rect x="150" y="150" width="724" height="724" rx="40"/><rect x="204" y="96" width="616" height="832" rx="60"/><rect x="96" y="204" width="832" height="616" rx="60"/>
-  <path d="M0 0L1024 1024M1024 0L0 1024M512 0V1024M0 512H1024" stroke-opacity=".25"/></g></svg>`;
+/* the pick after the rounds */
+const ROUNDS = [
+  {v: 1, note: 'Tur 1: b olduğu gibi. Göz 1.14, bakış sola-yukarı, eğiş 5 derece. 20\'de gözler birbirine yaklaşıyor.',
+    o: Object.assign({cx: 512, top: 250, w: 1000}, LOOK)},
+  {v: 2, note: 'Tur 2: gözler birbirinden biraz uzak (1.1) ve biraz büyük (1.22); bakış yarım adım az. 20\'de iki ayrı nokta.',
+    o: Object.assign({cx: 512, top: 250, w: 1000}, LOOK, {gap: 1.1, es: 1.22, gx: -.55, gy: -.3})},
+  {v: 3, note: 'Tur 3: top 960 ve biraz yukarıda; üstünde nefes alacak yer var, alt kenarda gövdenin altıda biri. Gözler tur 2\'de oyuncaklaşmıştı: şimdi biraz ince ve uzun (0.86 × 1.16), aralık 1.08. Zemin altta bir ton koyu, kenar oradan ayrılıyor.',
+    o: Object.assign({cx: 512, top: 236, w: 960}, LOOK, {gap: 1.08, es: 1.2, ew: .86, eh: 1.16, gx: -.55, gy: -.3, tilt: -5}), g: 'dark'}
+];
+const PICK = {name: 'Seçim: b, tur 3', o: ROUNDS[2].o, g: 'dark'};
+COMP.b.o = ROUNDS[0].o;
 
-function renderConcepts() {
-  const allTiles = [...ORDER.map(k => ({k})), {k: 'topisik'}];
-  $('#concepts').innerHTML = allTiles.map(({k}) => `<button class="tile" data-k="${k}" aria-pressed="${k === ST.sel}">${icoHTML(k, 'dark', 112)}<b><span class="n">${C[k].n}</span> ${C[k].name}${k === 'topisik' ? ', gelişmiş' : ''}</b><span>${C[k].says}</span></button>`).join('');
+function renderDist() {
+  $('#dist').innerHTML = DIST_ORDER.map(k => { const s = COMP[k];
+    return `<div class="dist ${DROPPED[k] ? 'dropped' : ''}"><div class="name"><b>${s.name}</b><span class="${DROPPED[k] ? 'out' : ''}">${DROPPED[k] ? 'Elendi.' : s.says}</span></div>
+      <div class="wall busy">${SIZES.map(z => ico(s, z, 'tas', 'dark')).join('')}</div>
+      <div class="wall dk">${SIZES.map(z => ico(s, z, 'tas', 'dark')).join('')}</div>
+      <div class="wall dk far">${ico(s, 60, 'tas', 'dark', {}, 'b')}${ico(s, 12, 'tas', 'dark', {}, 't')}</div></div>`; }).join('')
+    + `<div class="dist"><div class="name"><b>Seçim</b><span>b, üç turdan sonra.</span></div>
+      <div class="wall busy">${SIZES.map(z => ico(PICK, z, 'tas', 'dark')).join('')}</div>
+      <div class="wall dk">${SIZES.map(z => ico(PICK, z, 'tas', 'dark')).join('')}</div>
+      <div class="wall dk far">${ico(PICK, 60, 'tas', 'dark', {}, 'b')}${ico(PICK, 12, 'tas', 'dark', {}, 't')}</div></div>`;
+  $('#dropNotes').innerHTML = Object.values(DROPPED).map(t => `<li>${t}</li>`).join('');
 }
-function renderDevs() {
-  $('#devs').innerHTML = DEV.map(({k, why}, i) => {
-    const sizes = [60, 40, 29, 20];
-    const strip = (mode, cls) => `<div class="ground ${cls}">${sizes.map(s => `<div class="cell">${icoHTML(k, mode, s, {}, '')}<small style="color:${cls === 'lt' ? '#555' : ''}">${s}</small></div>`).join('')}</div>`;
-    return `<section class="dev ${i < 2 ? 'pick' : ''}" id="dev-${k}" data-k="${k}">
-      <h4>${String.fromCharCode(65 + i)}. ${C[k].name}</h4><p class="says">${why}</p>
-      <div class="dev-grid">
-        <div><div class="big">${icoHTML(k, 'dark', 260)}${GRID}</div><p class="cap">Koyu, 260. Izgara açıkken iOS anahtar çizgileri.</p></div>
-        <div>
-          <h3 class="part" style="margin-top:0">Üç görünüm</h3>
-          <div class="row">
-            <div class="cell">${icoHTML(k, 'dark', 108)}<small>Koyu</small></div>
-            <div class="cell">${icoHTML(k, 'light', 108)}<small>Açık</small></div>
-            <div class="cell">${icoHTML(k, 'tint', 108, {tint: TINTS.warm})}<small>Renkli, sıcak</small></div>
-            <div class="cell">${icoHTML(k, 'tint', 108, {tint: TINTS.blue})}<small>Renkli, mavi</small></div>
-          </div>
-          <h3 class="part">Katmanlar</h3>
-          <div class="row layers">
-            <div class="cell">${icoHTML(k, 'dark', 76, {layer: 'bg'})}<small>Arka plan</small></div>
-            <div class="cell"><span class="chk ico" style="width:76px;height:76px;display:block">${svgFor(k, 'dark', {layer: 'fg'})}</span><small>Ön katman</small></div>
-            <div class="cell">${icoHTML(k, 'dark', 76)}<small>Birlikte</small></div>
-          </div>
-          <h3 class="part">Küçük boyutlar</h3>
-          <div class="row">${strip('dark', 'dk')}${strip('light', 'lt')}</div>
-        </div>
-      </div></section>`; }).join('');
+const card = (spec, title, text, pick, extra = {}, world = 'tas') => `<div class="card ${pick ? 'pick' : ''}">${ico(spec, 140, world, 'dark', extra, 'lg')}
+  <b>${title}</b><p>${text}</p><div class="sm">${[60, 29, 20].map(z => ico(spec, z, world, 'dark', extra)).join('')}</div></div>`;
+function renderSteps() {
+  const W = [590, 700, 800, 900, 1000, 1140, 1300];
+  const txt = ['Işıkta top. Rahat ama uzaktan küçük.', 'Biraz büyük; hâlâ bir top ve etrafı.', 'Büyük top ile a arası. Kenarlar nefes alıyor.', 'Yanlar kenara yaklaştı; bot simgenin sahibi.', 'Yanlar kenara değiyor, alt kenarın altına giriyor. Seçimim (960) bunun hemen altında.', 'Devrildi: artık bir top değil, bir yüz. Tepesi kesilmeye başlıyor.', 'Yalnız göz ve yanak; Yüz fikri.'];
+  $('#steps').innerHTML = W.map((w, i) => { const top = Math.max(130, 512 - w * .36 + (w > 900 ? (w - 900) * .2 : 0));
+    const spec = {o: Object.assign({}, LOOK, {cx: 512, top, w}), g: 'two'};
+    return card(spec, `${i + 1} · top ${w}`, txt[i], i === 4); }).join('');
+}
+function renderCrops() {
+  $('#crops').innerHTML = ['a', 'b', 'b2', 'c', 'd'].map(k => card(COMP[k], COMP[k].name, COMP[k].says + (DROPPED[k] ? ' Uzaklık testinde elendi.' : ''), COMP[k].pick)).join('');
+}
+function renderChars() {
+  const base = {cx: 512, top: 250, w: 1000, gap: 1.02};
+  const V = [
+    ['Dümdüz', 'Birinci turdaki hâli; karşıya bakıyor, karaktersiz.', {}],
+    ['Yana bakış', 'Gözler biraz sola kaymış; bir şeyi fark etmiş.', {gx: -.85}],
+    ['Yukarı bakış', 'Hafif yukarı; düşünüyor, bekliyor.', {gy: -.8}],
+    ['Uzun ince göz', 'Biraz daha uzun ve ince; daha az oyuncak.', {ew: .84, eh: 1.18}],
+    ['Baş eğişi', 'Düzlemde 7 derece; nefes alırken yana yaslanmış gibi.', {tilt: -7}],
+    ['Hale ve yer gölgesi', 'Varlık\'taki gibi çok hafif hale; küçükte leke oluyor.', {halo: 1, top: 200, w: 880}],
+    ['Seçimim', 'Sola ve biraz yukarı bakış, biraz ince göz, 5 derece eğiş.', LOOK]
+  ];
+  $('#chars').innerHTML = V.map(([t, d, o], i) => card({o: Object.assign({}, base, o), g: 'two'}, t, d, i === V.length - 1)).join('');
+}
+function renderSeps() {
+  const o = ROUNDS[2].o;
+  const V = [['Tek renk', 'Tamamen düz. En sakin; alt kenarda bot biraz zemine karışıyor.', 'flat'], ['Sessiz iki ton', 'Üst bir ton açık. Botun tepesi ayrılıyor.', 'two'],
+    ['Alt koyu', 'Alt bir ton koyu; botun alt yarısı oradan ayrılıyor. Seçimim.', 'dark'], ['Hafif hale', 'Botun arkasında çok yumuşak bir ışık. Küçükte bulanık bir leke.', 'two', {halo: 1}]];
+  $('#seps').innerHTML = V.map(([t, d, g, ex], i) => card({o: Object.assign({}, o, ex || {}), g}, t, d, i === 2)).join('');
+}
+function renderRounds() {
+  $('#rounds').innerHTML = ROUNDS.map(r => `<div class="card ${r.v === 3 ? 'pick' : ''}">${ico({o: r.o, g: r.g || 'two'}, 140, 'tas', 'dark', {}, 'lg')}<b>Tur ${r.v}</b><p>${r.note.replace(/^Tur \d: /, '')}</p>
+    <div class="sm">${[60, 29, 20].map(z => ico({o: r.o, g: r.g || 'two'}, z, 'tas', 'dark')).join('')}<span class="ico" style="width:60px;height:60px;filter:blur(3px)">${svgFor({o: r.o, g: r.g || 'two'}, 'tas', 'dark', 60)}</span></div></div>`).join('');
+  $('#roundNotes').innerHTML = ROUNDS.map(r => `<li>${r.note}</li>`).join('');
+}
+function renderWorlds() {
+  const say = {tas: 'Erik zeminde kayısı bot. Varsayılan.', su: 'Koyu camgöbeğinde mercan-kabuk bot; ıslak cam paleti.', orman: 'Çam gölgesinde yosun kreması bot.'};
+  $('#worlds').innerHTML = Object.keys(WORLD).map(w => `<div class="world"><h4>${WORLD[w].name}</h4><p>${say[w]}</p>
+    <div class="row">${[['dark', 'Koyu'], ['light', 'Açık'], ['tint', 'Renkli']].map(([m, n]) => `<div class="cell">${ico(PICK, 88, w, m)}<small>${n}</small></div>`).join('')}</div>
+    <div class="row" style="margin-top:12px">${['busy', 'dk', 'lt'].map(wl => `<div class="wall ${wl}" style="display:flex;gap:10px;align-items:center">${[60, 29, 20].map(z => ico(PICK, z, w, wl === 'lt' ? 'light' : 'dark')).join('')}</div>`).join('')}</div></div>`).join('');
 }
 const PH_GLYPH = ['border-radius:50%;width:26px;height:26px', 'border-radius:6px;width:24px;height:24px', 'border-radius:4px;width:30px;height:8px', 'border-radius:50% 50% 8px 8px;width:24px;height:28px', 'border-radius:999px;width:14px;height:30px', 'border-radius:8px;width:30px;height:20px'];
 function placeholder(i, lt, size = 60) {
   const a = lt ? ['#b4b6bb', '#c9cacd', '#a7a9ae', '#d0d1d4'][i % 4] : ['#4f5157', '#5f6168', '#45474d', '#6a6c73'][i % 4];
-  const g = lt ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.22)';
-  const sc = size / 60;
-  return `<span class="ph" style="background:${a};width:${size}px;height:${size}px"><i style="${PH_GLYPH[i % PH_GLYPH.length]};background:${g};transform:scale(${sc})"></i></span>`;
+  return `<span class="ph" style="background:${a};width:${size}px;height:${size}px"><i style="${PH_GLYPH[i % PH_GLYPH.length]};background:${lt ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.22)'};transform:scale(${size / 60})"></i></span>`;
 }
 function renderPlace() {
-  const k = ST.sel;
-  const phones = [
-    {wall: 'dk', mode: 'dark', tag: 'Koyu duvar, koyu simge'},
-    {wall: 'lt', mode: 'light', tag: 'Açık duvar, açık simge'},
-    {wall: 'lt', mode: 'dark', tag: 'Açık duvar, koyu simge'},
-    {wall: 'dk', mode: 'tint', tag: 'Koyu duvar, renkli simge'}];
-  $('#phones').innerHTML = phones.map(({wall, mode, tag}) => {
-    const lt = wall === 'lt'; let cells = '';
-    for (let i = 0; i < 16; i++) {
-      if (i === 6) cells += `<div class="app">${icoHTML(k, mode, 60)}<span class="lbl">Offload</span></div>`;
-      else cells += `<div class="app">${placeholder(i, lt)}<span class="bar-lbl" style="width:${26 + (i * 7) % 16}px"></span></div>`;
-    }
-    return `<div class="phone ${wall}"><div class="status"><span>9:41</span><span>●●●</span></div><div class="hs">${cells}</div>
-      <div class="tag">${tag}</div><div class="dock">${[0, 1, 2, 3].map(i => placeholder(i + 3, lt)).join('')}</div></div>`; }).join('');
-  const ctxs = [['dk', 'dark'], ['lt', 'light']];
-  $('#contexts').innerHTML = ctxs.map(([w, mode]) => `<div class="ctx ${w}">
-      <h5>Ayarlar, 29</h5>
-      <div class="set-row">${placeholder(1, w === 'lt', 29)}<span style="opacity:.5">———</span></div>
-      <div class="set-row">${icoHTML(k, mode, 29)}<span>Offload</span></div>
-      <div class="set-row">${placeholder(2, w === 'lt', 29)}<span style="opacity:.5">————</span></div>
-      <h5>Bildirim, 20</h5>
-      <div class="note">${icoHTML(k, mode, 20)}<div><b>Offload</b><span>Yarın sabahki üç şey bende.</span></div></div>
-      <h5>Spotlight, 60</h5>
-      <div class="spot">${[0, 1].map(i => `<div class="app">${placeholder(i + 1, w === 'lt')}<span class="bar-lbl" style="width:30px;background:${w === 'lt' ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.3)'}"></span></div>`).join('')}<div class="app">${icoHTML(k, mode, 60)}<span class="lbl">Offload</span></div></div>
-    </div>`).join('');
-  $('#cmp').innerHTML = ['dk', 'lt'].map(w => DEV.map(({k: dk}) => `<div class="ctx ${w}">
-      <div class="set-row">${icoHTML(dk, w === 'dk' ? 'dark' : 'light', 29)}<span>${C[dk].name}</span></div>
-      <div class="note">${icoHTML(dk, w === 'dk' ? 'dark' : 'light', 20)}<div><b>Offload</b><span>Bunu tutuyorum.</span></div></div></div>`).join('')).join('');
-  $('#selName').textContent = $('#selName2').textContent = C[k].name;
-  $('#huge').innerHTML = svgFor(k, ST.mode, {});
-}
-function renderSquint() {
-  const ks = [...ORDER, 'topisik'];
-  const one = (k, mode, lt) => `<div class="sq">${icoHTML(k, mode, 60, {}, 'b')}${icoHTML(k, mode, 20, {}, 't')}<small>${C[k].n} ${C[k].name}</small></div>`;
-  $('#sqDark').innerHTML = ks.map(k => one(k, 'dark')).join('');
-  $('#sqLight').innerHTML = ks.map(k => one(k, 'light', true)).join('');
-}
-function renderRounds() {
-  $('#rounds').innerHTML = ROUNDS.map(({k, vs}) => vs.map(([v, t]) => `<div class="rd"><b>${C[k].name}, tur ${v}</b><p>${t.replace(/^Tur \d: /, '')}</p>
-    <div class="row">${icoHTML(k, 'dark', 180, {v})}</div><div class="ground dk" style="margin-top:10px">${[60, 29, 20].map(s => icoHTML(k, 'dark', s, {v})).join('')}</div></div>`).join('')).join('');
-  $('#roundNotes').innerHTML = ROUNDS.map(({k, vs}) => vs.map(([, t]) => `<li><b>${C[k].name}.</b> ${t}</li>`).join('')).join('');
-}
-function select(k) {
-  ST.sel = k;
-  document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k));
-  document.querySelectorAll('.dev').forEach(d => d.classList.toggle('pick', d.dataset.k === k));
-  renderPlace();
+  const phones = [['dk', 'tas', 'dark', 'Koyu duvar, taş'], ['busy', 'tas', 'dark', 'Kalabalık duvar, taş'], ['lt', 'tas', 'light', 'Açık duvar, açık simge'], ['dk', 'tas', 'tint', 'Koyu duvar, renkli simge'], ['busy', 'su', 'dark', 'Kalabalık duvar, su'], ['dk', 'orman', 'dark', 'Koyu duvar, orman']];
+  $('#phones').innerHTML = phones.map(([wl, w, m, tag]) => { const lt = wl === 'lt'; let cells = '';
+    for (let i = 0; i < 12; i++) cells += i === 5 ? `<div class="app">${ico(PICK, 60, w, m)}<span class="lbl">Offload</span></div>` : `<div class="app">${placeholder(i, lt)}<span class="bar-lbl" style="width:${26 + (i * 7) % 16}px"></span></div>`;
+    return `<div class="phone ${wl}"><div class="status"><span>9:41</span><span>●●●</span></div><div class="hs">${cells}</div><div class="tag">${tag}</div><div class="dock">${[0, 1, 2, 3].map(i => placeholder(i + 3, lt)).join('')}</div></div>`; }).join('');
+  $('#contexts').innerHTML = [['dk', 'dark'], ['lt', 'light']].map(([wl, m]) => `<div class="ctx ${wl}">
+    <h5>Ayarlar, 29</h5>
+    <div class="set-row">${placeholder(1, wl === 'lt', 29)}<span style="opacity:.5">———</span></div>
+    ${Object.keys(WORLD).map(w => `<div class="set-row">${ico(PICK, 29, w, m)}<span>Offload · ${WORLD[w].name}</span></div>`).join('')}
+    <h5>Bildirim, 20</h5>
+    ${Object.keys(WORLD).map(w => `<div class="note">${ico(PICK, 20, w, m)}<div><b>Offload</b><span>Yarın sabahki üç şey bende.</span></div></div>`).join('')}
+  </div>`).join('');
 }
 
-/* export: the selected candidate, selected appearance, 1024 x 1024, opaque, no mask */
-function exportPNG() {
-  const svg = svgFor(ST.sel, ST.mode, {}), url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
-  const img = new Image();
-  img.onload = () => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 1024;
-    const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.drawImage(img, 0, 0, 1024, 1024);
-    URL.revokeObjectURL(url);
-    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `offload-simge-${ST.sel}-${ST.mode}-1024.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png');
-  };
-  img.src = url;
-}
-
-renderConcepts(); renderDevs(); renderSquint(); renderRounds(); renderPlace();
-$('#concepts').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) select(t.dataset.k); });
-$('#devs').addEventListener('click', e => { const d = e.target.closest('.dev'); if (d && C[d.dataset.k]) select(d.dataset.k); });
-$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.mode = b.dataset.mode;
-  $('#modeSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#huge').innerHTML = svgFor(ST.sel, ST.mode, {}); });
-$('#gridBtn').addEventListener('click', e => { const on = !document.body.classList.contains('show-grid'); document.body.classList.toggle('show-grid', on); e.currentTarget.setAttribute('aria-pressed', on); });
-$('#dl').addEventListener('click', exportPNG);
-window.__icon = {svgFor, select, ST};
+renderDist(); renderSteps(); renderCrops(); renderChars(); renderSeps(); renderRounds(); renderWorlds(); renderPlace();
+const EXPORTS = [
+  ['offload-icon-tas.png', PICK, 'tas', 'Seçim, taş (varsayılan)'],
+  ['offload-icon-su.png', PICK, 'su', 'Seçim, su'],
+  ['offload-icon-orman.png', PICK, 'orman', 'Seçim, orman'],
+  ['offload-icon-a-tas.png', {o: Object.assign({}, COMP.a.o, {gap: 1.1, es: 1.22, gx: -.55, gy: -.3}), g: 'dark'}, 'tas', 'İkinci aday: a, bütün top'],
+  ['offload-icon-c-tas.png', {o: Object.assign({}, COMP.c.o, {gap: 1.1, es: 1.22}), g: 'dark'}, 'tas', 'Üçüncü aday: c, köşeden bakan']
+];
+$('#exportList').outerHTML = EXPORTS.map(([file, , , t]) => `<li><code>export/${file}</code> · ${t}</li>`).join('');
+window.__icon = {svg: (i) => svgFor(EXPORTS[i][1], EXPORTS[i][2], 'dark', 1024), files: EXPORTS.map(e => e[0])};
 })();
 </script>
 </body>
