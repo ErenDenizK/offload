@@ -1186,3 +1186,19 @@ Unverified live (built, he has not reported): silence end of dictation, placing 
 | 4 | The light always looks the same and feels square, like tiles, perpendicular lines moving; not bad, but it should imitate light through waves on a sea floor (reference photo; the floor part) | worlds maker: a truer caustic net as a light variant; the photo is a hint, not a look to copy |
 | 5 | Colour themes first with what we have; if designing something new costs a lot, talk again | maker told: cheap variant inside the sketch only; cost flagged |
 | 6 | Produce a lot, eliminate, produce, eliminate; start simple, go deeper; "sana bırakıyorum" | working rule for the worlds rounds |
+
+## D57 (2026-11-30): worlds gallery feedback (`2026-11-30_dictation_57_worlds_gallery_feedback.md`)
+
+Feedback, not instruction.
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Prop/mark colours should change more with the world: in clay they were coloured clay balls; in a water world, more like underwater things, a coral-like palette | worlds round 3: coral mark palettes for the sea worlds |
+| 2 | He liked the normal Lagün (current light) | kept |
+| 3 | The new light's lines are too straight; real ones curve more; unsure; the light's motion is good; brightness place is not fixed (fine) | round 3: one more try with curved filaments, or drop |
+| 4 | Derin deniz is nicer | kept, taken forward |
+| 5 | The default Erik ve kayısı could be fuller; it feels a little cold | round 3: fuller, warmer variants of the default |
+| 6 | Not sure about the greys | parked |
+| 7 | Forest shade with leaf shadows could be tried some day; sky theme: probably not | parked (POOL) |
+| 8 | Where do we work on the agent's reaction concepts: there (Mac) or here? | lead: here in the browser first, cheap; winners go to the Mac |
+| 9 | Leaving clay would be a mistake; improve clay with small changes; "is what I say drifting from clay?" | lead's answer recorded in the reply: no, as long as forms and material stay and only colour and light change |
