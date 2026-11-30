@@ -202,6 +202,8 @@ struct PopLayer: View {
                 }
                 .allowsHitTesting(false)
                 talk(c)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("pop.talk")   // UI tests: a pop is open
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
                     // y follows the plate's travel (core.js: the talk moves by the plate's offset from the card).
