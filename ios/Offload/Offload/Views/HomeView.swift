@@ -120,15 +120,16 @@ struct HomeView: View {
             }
             .ignoresSafeArea(.keyboard)
             .overlay(alignment: .bottomTrailing) {
-                // The bot's one line floats above the resting bot (core.css:389 `.o-say.is-float`): right at the
-                // gutter, bottom at the bot's own bottom inset + the bot + `lineAboveBot`, so it sits over the bot
-                // on any device (the bot rests at the frame's bottom inset from the safe area, HomeScreen).
-                let d = BotView.diameter
-                BotLineView(on: lineOn && !stageOpen && !pop.isOpen)
-                    .animation(Anim.spring(Tokens.Motion.quick), value: lineOn && !stageOpen && !pop.isOpen)
+                // T76 #4 (Eren): the bot's line opens sideways along the bottom, out of the resting bot toward the
+                // left, in the bot's own band (the bottom the fade leaves free): its right end `lineToBot` from the
+                // bot, its bottom so that two lines reach the bot's top and never above it. It opens only while the
+                // bot rests where he can see it (not travelling, no tour, no pop, no stage).
+                let d = BotView.diameter, shown = lineOn && !stageOpen && !pop.isOpen && !travelling && tour.bot == nil
+                BotLineView(on: shown)
+                    .animation(Anim.spring(Tokens.Motion.quick), value: shown)
                     .padding(.leading, Tokens.Space.gutter)
-                    .padding(.trailing, Tokens.Space.gutter)
-                    .padding(.bottom, BotView.bottomGap + d + BotLineView.lineAboveBot)
+                    .padding(.trailing, BotView.rightGap + d + BotLineView.lineToBot)
+                    .padding(.bottom, BotView.bottomGap + max(0, d - BotLineView.twoLines))
             }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
@@ -500,9 +501,10 @@ struct HomeView: View {
 }
 
 /// The bot's one line in its bubble (Surfaces.botSay), with "Geri al" while the last placing can be undone.
-/// It lives as the prototype's floating line does (floatSay / hushFloat): it comes with each new line and leaves on
-/// the next touch or scroll of the home (after `hushAfter`), when a pop or the stage opens; it leaves as it came (quick:
-/// fade and 6 pt down), and nothing replaces it but the bot.
+/// T76 #4 (Eren): it opens sideways out of the resting bot toward the left, in the bot's band at the bottom; "Geri al"
+/// sits at its far end (the left); a long line wraps to two lines, upward; it leaves by drawing back into the bot. It
+/// comes with each new line and leaves on the next touch or scroll of the home (after `hushAfter`), when a pop or the
+/// stage opens (the prototype's floatSay / hushFloat).
 struct BotLineView: View {
     @Environment(\.world) private var world
     @Environment(AppModel.self) private var model
@@ -511,19 +513,20 @@ struct BotLineView: View {
     var body: some View {
         if let line = model.session.line, on {
             let s = Tokens.Surfaces.botSay
-            HStack(alignment: .firstTextBaseline, spacing: s.padding[1]) {
-                Text(Words.bot(line))
-                    .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
-                    .foregroundStyle(world.resolve(s.text!, area: world.palette.fg).color)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {
                 if model.session.canUndo {
                     Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(world.palette.accent.color)
+                        .fixedSize()
                 }
+                Text(Words.bot(line))
+                    .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
+                    .foregroundStyle(world.resolve(s.text!, area: world.palette.fg).color)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
-            .background(Plate(surface: s))
             #if DEBUG
             // Developer "bu yanlıştı" (POOL): a long press on the bot's line flags the last turn in the developer log;
             // the bot nods and the phone gives a warning tap. Debug builds only; nothing in the app changes.
@@ -531,17 +534,44 @@ struct BotLineView: View {
                 if DevLog.shared.markLastWrong() != nil { Feedback.shared.play(.selection); BotCue.play(.nod) }
             }
             #endif
-            .transition(.opacity.combined(with: .offset(y: Self.drop)))
+            // The plate itself comes with the transition: at rest its identity, FromBot(p: 1), draws it.
+            .transition(.modifier(active: FromBot(p: 0), identity: FromBot(p: 1)))
         }
     }
 
-    /// TEMP (not in the tokens): the gap between the floating line and the resting bot's top, core.css:389
-    /// (bottom: 24px + safe-b + bot-size + 10px). The measured Surfaces.botSay origin gave 10.4.
-    static let lineAboveBot: CGFloat = 10
-    /// Prototype `.o-say.is-float`: translateY(6px) while off.
-    static let drop: CGFloat = 6
+    /// TEMP (native choice, T76 #4): the gap between the line's right end and the resting bot.
+    static let lineToBot: CGFloat = 8
+    /// Two lines of sayFloat in the bubble: the line's bottom sits this far under the bot's top, so its second line
+    /// reaches the bot's top and no higher (the band the end room keeps clear of the last row).
+    static var twoLines: CGFloat {
+        let s = Tokens.Surfaces.botSay, r = Tokens.Text.sayFloat
+        return 2 * (r.lineHeight ?? r.size) + s.padding[0] + s.padding[2]
+    }
     /// Prototype pointerdown rule: a touch hushes the line once it has shown this long (s).
     static let hushAfter: Double = 0.4
     /// Debug: how long the line is held to flag the last turn as wrong.
     static let markHold: Double = 0.6
+}
+
+/// The line drawn out of the bot: its plate (Surfaces.botSay) widens from its right end (the bot's side) to the left
+/// with `p`, never narrower than it is tall (a round end travels, no straight cut), and the words show only inside
+/// it; it fades in over the first half. Reversed, the plate draws back into the bot. At p = 1 it is the plain plate.
+struct FromBot: ViewModifier {
+    let p: CGFloat
+    func body(content: Content) -> some View {
+        let s = Tokens.Surfaces.botSay, shape = (s.corners ?? .square).shape
+        content
+            .mask(alignment: .trailing) {
+                GeometryReader { g in
+                    shape.frame(width: Self.width(g.size, p), height: g.size.height).frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+            .background(alignment: .trailing) {
+                GeometryReader { g in
+                    Plate(surface: s).frame(width: Self.width(g.size, p), height: g.size.height).frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+            .opacity(Double(min(1, p * 2)))
+    }
+    static func width(_ size: CGSize, _ p: CGFloat) -> CGFloat { max(min(size.height, size.width), size.width * p) }
 }
