@@ -155,8 +155,7 @@ struct HomeScreen: View {
         .padding(.horizontal, Tokens.Space.gutter)
     }
 
-    /// TEMP: prototype `.o-end{height:96px}`; no token yet.
-    static let endRoom: CGFloat = 96
+    static let endRoom = Tokens.Stage.endRoom
 
     static func thingID(_ rowID: String) -> String { rowID.split(separator: ":").last.map(String.init) ?? rowID }
 

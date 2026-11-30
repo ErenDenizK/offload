@@ -50,13 +50,13 @@ struct Landing: ViewModifier {
     }
 }
 
-/// Radial 120 × 70 at the mark (x 26), 26 % of the area colour; full for 35 % of 4.2 s, then out (e-exit).
+/// Radial 120 × 70 at the mark (x 26), 26 % of the area colour; full for `glowFullShare` of `glow`, then out (e-exit).
 struct PlacedGlow: View {
     let id: String
     let at: Date
     @Environment(\.placedArea) private var area
     @State private var on = 1.0
-    static let duration = 4.2   // TEMP: prototype GLOW_MS 4200 (no token yet)
+    static let duration = Tokens.Stage.Placed.glow
 
     var body: some View {
         GeometryReader { geo in
@@ -69,7 +69,7 @@ struct PlacedGlow: View {
         .opacity(on)
         .allowsHitTesting(false)
         .onAppear {
-            let age = Date().timeIntervalSince(at), hold = Self.duration * 0.35
+            let age = Date().timeIntervalSince(at), hold = Self.duration * Tokens.Stage.Placed.glowFullShare
             withAnimation(.timingCurve(0.5, 0, 0.75, 0.3, duration: max(0.1, Self.duration - max(age, hold)))
                 .delay(max(0, hold - age))) { on = 0 }
         }

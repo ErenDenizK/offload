@@ -153,6 +153,10 @@ struct HomeView: View {
             // Reveal: open its stack, wait for the stack spring, then scroll only if it is outside the band.
             tour.focus = id
             try? await Task.sleep(for: .seconds(0.12))
+            // A deadline with no row: the strip may slide to its card first (stack); read the frame after it.
+            if !pop.sources.contains(where: { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") }), pop.sources["dl:" + id] != nil {
+                try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.stack)))
+            }
             if let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
                 // A deadline with no row is reached by its strip card.
                 tour.scroll = pop.sources.contains { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") } ? id : "dl:" + id

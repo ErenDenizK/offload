@@ -21,6 +21,7 @@ struct StripView: View {
     /// The card width for this strip's track (cardLayout), set by the cards' geometry.
     @State private var card: CGFloat = Tokens.Hit.stripCard.width
     @State private var dragStart: Double?
+    @Environment(\.tour) private var tour
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
@@ -73,6 +74,7 @@ struct StripView: View {
         .contentShape(Rectangle())
         .gesture(drag)
         .onChange(of: position) { slide(to: position, velocity: StripView.nextVelocity.map { $0 / Double(pitch) }); StripView.nextVelocity = nil }
+        .onChange(of: tour?.focus) { reveal(tour?.focus) }
     }
 
     // MARK: Cards
@@ -203,6 +205,14 @@ struct StripView: View {
                 dragStart = nil
                 slide(to: (driver.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
             }
+    }
+
+    /// The tour visits a deadline card: if it is not on the visible track (the first two cards), the strip slides
+    /// to it first on its own spring (stack), as a manual slide does.
+    private func reveal(_ id: String?) {
+        guard let id, let k = items.firstIndex(where: { $0.id == id }) else { return }
+        let i = Double(k)
+        if i < driver.value - 0.01 || i > driver.value + 1.01 { slide(to: i, velocity: nil) }
     }
 
     private func slide(to target: Double, velocity: Double?) {

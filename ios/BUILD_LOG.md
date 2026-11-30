@@ -458,3 +458,10 @@ Open questions (TEMP, asked of the lead):
 - Sources for the TEMP values: glow 4.2 s = core.js:3283 `GLOW_MS = 4200` and core.css:399 `.is-placed::after …
   animation:o-placed 4.2s` (keyframes core.css:400: full to 35 %, then out); end room 96 pt = core.css:92
   `.o-end{flex:none;height:96px}` (dense: core.css:78, 56 px).
+
+## 2026-11-30 — tokens swapped, strip reveal
+
+- Glow and end room now read Tokens.Stage.Placed.glow / glowFullShare and Tokens.Stage.endRoom (TEMPs gone).
+- The tour visiting a deadline card off the visible track slides the strip to it first (stack, as a manual slide),
+  waits for the slide, then the bot goes beside it. Simulator: "Burs mülakatı" due Dec 9 → strip slides to its card,
+  it lands from the bot and glows.
