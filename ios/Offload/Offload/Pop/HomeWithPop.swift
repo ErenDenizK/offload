@@ -214,7 +214,9 @@ struct SheetLayer<Content: View>: View {
     @ViewBuilder let content: (@escaping (CGRect) -> Void) -> Content
     @State private var card: CGRect?
 
-    /// TEMP: no token yet; design_spec §5.9 says the overview fades "only in the last 30 %" of its way home.
+    /// TEMP: not a prototype number. The prototype's overview is a popDrive pop (core.js:2212 openDue → popDrive): its
+    /// plate is never faded (core.js:2516–2526 apply; core.css:453), only its source skin, 1 − ramp(p, .05, .7)
+    /// (core.js:2522). 0…0.3 reads design_spec.md:206–207 ("fading only in the last 30 % (from p .7)"); open with the lead.
     static var appear: ClosedRange<Double> { 0...0.3 }
 
     var body: some View {
