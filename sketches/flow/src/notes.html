@@ -1,0 +1,69 @@
+<h2>Ne bu</h2>
+<ul>
+  <li>İlk açılış, baştan sona tek sahne: doğuş → oda → tanışma → ses → ilk söz → boş ev.</li>
+  <li>Dokun: ilerler. Bir an oynarken dokunursan o an hızlanır (kesilmez). Üstteki düğmeler: anlar arasında atla, Baştan, Ses.</li>
+  <li>Taşınan şeyler hiç kesilmiyor: bot, ışık ve oda bir andan ötekine geçiyor; söylediğin şey sahneden evdeki yerine uçuyor.</li>
+</ul>
+
+<h2>Anlar: neye hizmet ediyor</h2>
+<ul>
+  <li><b>A Doğuş</b> · merak, sıcaklık<br><span class="sm">En iyi: ışık noktaları kıvrılarak toplanır, kile döner; ilk nefesin verişinde oda bottan dışa doğru aydınlanır.</span><br><span class="sm">Henüz değil: kil topakları düz renkli; her topak kendi gölgesini taşımıyor.</span></li>
+  <li><b>B Oda</b> · "benim yerim"<br><span class="sm">En iyi: parmağın altında oda dönüşür; bot rengini alır, parmağa doğru kayar, oda oturunca küçük bir zıplama.</span><br><span class="sm">Henüz değil: dolgunluk oluğu küçük, ilk bakışta fark edilmeyebilir.</span></li>
+  <li><b>C Tanışma</b> · az şey sorulmak<br><span class="sm">En iyi: seçilen cevap yerinde kalır, ötekiler sırayla iner; bot gözünü kısıp zıplar.</span><br><span class="sm">Henüz değil: "Kendim yazayım" sahte klavyesiz; gerçek klavye yok.</span></li>
+  <li><b>D Ses</b> · güven<br><span class="sm">En iyi: reddedince bot klavyeye bakar, klavye kapısı yerinde kalır.</span><br><span class="sm">Henüz değil: sistem kartları taklit; gerçekte metni iOS çizer.</span></li>
+  <li><b>E İlk söz</b> · "söyle, unut"<br><span class="sm">En iyi: sözlerden yakalanan kelimeler satıra dönüşüp yerine uçar; bot yanında; inişte ışık orada toplanır.</span><br><span class="sm">Henüz değil: satır sözcüklerden "doğmuyor", sadece oradan uçuyor; şerit kutusu kartla aynı anda büyüyor.</span></li>
+  <li><b>F Boş ev</b> · boş ama eksik değil<br><span class="sm">En iyi: boş günde başlık bot ile ortada; ilk şeyle başlığın yerine yükselir (aynı öğe).</span><br><span class="sm">Henüz değil: 8 şeyde bot Ev yığınının üstüne biniyor (uygulamada da öyle; kaydırınca açılıyor).</span></li>
+</ul>
+
+<h2>Boş ev: iki fikir</h2>
+<ul>
+  <li><b>1 · Oda büyür.</b> 0: oda, bot büyük ve aşağıda ortada, tek satır "Bugün açık. Aklında ne var?". 1: başlık yerine çıkar, bot köşesine gider. 3: günün çizgisi ve şerit. 8: yığınlar. Sayfa uygulamaya dönüşerek büyür.</li>
+  <li><b>2 · İzler.</b> Normal ev; şeylerin oturacağı yerlerde kile basılmış soluk izler (satır, şerit kartı, yığın işareti). Şey gelince iz dolar.</li>
+  <li class="pick"><b>Seçimim: 1.</b> Boş gün botun odası olur, doldurulacak bir form değil. İzler net ama "burası boş kaldı" diyor: küçük bir yapılacaklar listesi gibi duruyor (hafif suçluluk). 1'de karakteri şeyler gelene kadar bot taşıyor; uygulamanın en baştan "dolu" olması gerekmiyor.</li>
+  <li>İzlerin iyi yanı: boşken bile yapıyı öğretiyor. Yalnızca ilk gün için, sonra hiç dönmemek üzere olabilir.</li>
+</ul>
+
+<h2>Tanışma: üç seçenek</h2>
+<div class="vr"><button data-variant="a" aria-pressed="true">a · Botu adlandırır (önerilen)</button><button data-variant="b" aria-pressed="false">b · Senin adını sorar</button><button data-variant="c" aria-pressed="false">c · İkisi de yok</button></div>
+<ul>
+  <li><b>a (araştırmanın önerisi):</b> "Bana bir ad koymak ister misin?" Hazır cevaplar + "Adsız kalsın". İsteğe bağlı; bot kendi adını hiç söylemez, ad yalnızca Ayarlar'da görünür.</li>
+  <li><b>b:</b> senin adını sorar. Önermiyorum: kısa satırlarda ad, öğretmen ya da reklam maili gibi duruyor.</li>
+  <li><b>c:</b> hiçbir şey sormaz. En kısa; ama sahiplenme anı kaybolur.</li>
+</ul>
+
+<h2>Süre</h2>
+<ul>
+  <li>İlk şey tutulana kadar, her yerde hemen dokunursan: ~27 sn (A 8,5 · B 3 · C 3,9 · D 4,5 · E 6,8). Okuyarak, bir kez kaydırarak: ~45 sn. Hedef 60 sn altı.</li>
+  <li>Her an atlanabilir: dokunmak hızlandırır, "Adsız kalsın", "İzin Verme" hep var.</li>
+</ul>
+
+<h2>Ses (açmak için üstte "Ses")</h2>
+<ul>
+  <li><b>Doğuş:</b> yeni. Üç sıcak ton (sol, re, sol) sırayla kabarır, kil toplanırken akorda oturur, gözler açılırken söner. 3 sn altı.</li>
+  <li><b>Oda değişince:</b> yeni, oda oturunca bir kez. Taş: alçak, yuvarlak iki ton. Su: havadar, hafif bir pırıltı. Orman: kuru, tahta gibi iki yumuşak vuruş.</li>
+  <li><b>Dinleme başlar:</b> iskeletin "listen" sesi. <b>Şey yerine iner:</b> iskeletin "held" sesi (inen dörtlü: rahatlama aşağı iner).</li>
+  <li>Konuşurken ve hızlandırırken hiç ses yok. Sert hiçbir şey yok.</li>
+  <li>Arka plan müziği yok: her gün açılan bir uygulamada tekrar eden müzik bir hafta içinde gürültüye dönüşür ve dikkati senden alır. Kısa bir melodi istersen yeri yalnızca doğuş olur (bir kez duyulur).</li>
+</ul>
+
+<h2>Yan soru: bot eskiden daha mı büyüktü?</h2>
+<p>Evet, konuşurken. Ölçüler (telefon genişliğine oranla, bot kutusu):</p>
+<table>
+  <tr><th></th><th>evde</th><th>sahnede</th><th>konuşurken en büyük</th></tr>
+  <tr><td>İlk üç ev (01)</td><td>%11,5 (×0,8); "Tek adım"da %21,5</td><td><b>%27</b> (×1,9, üstte ortada)</td><td>ölçek yok; sadece sallanma</td></tr>
+  <tr><td>02 yapı</td><td>%11,5</td><td>%26 (×1,8)</td><td>aynı</td></tr>
+  <tr><td>İlk iskelet</td><td>%14,4 (56 px)</td><td>%11,5 (×0,8)</td><td>~×1,1</td></tr>
+  <tr><td>Şimdi</td><td>%16,7 (67 pt / 402)</td><td>%13,3 (×0,8)</td><td>%14,7 (dinlerken ×1,08 + ses ×1,03)</td></tr>
+</table>
+<ul>
+  <li>Hatırladığın büyüme konuşma sırasındaki bir nefes değil: ilk evlerde bota her dokunuşta bot ekranın ortasına uçup 2,4 kat büyüyordu (evde 0,8 → sahnede 1,9; yerine koyarken 0,7). Bugün evde daha büyük, ama sahnede yarısından küçük ve büyüme aralığı ~0,8–1,1.</li>
+  <li>Bu taslakta açılışta bot büyük (%31 doğuşta, %28 odada) ve boş evde %29; ilk şeyden sonra uygulamanın ölçüsüne iniyor.</li>
+</ul>
+
+<h2>Sahte olanlar</h2>
+<ul>
+  <li>Söylenen cümleler hazır (gerçek mikrofon yok); sistem izin kartları taklit; isim yazma otomatik. Tüm veriler uydurma.</li>
+</ul>
+
+<h2>Sana bir soru</h2>
+<p class="q">Dinleme sahnesinde bot bugün küçük ve solda duruyor (%13). İlk evlerdeki gibi konuşurken ortaya gelip büyümesini ister misin? Soruyorum çünkü doğuşta büyük bot güçlü duruyor ve ilk sözde birden küçülmesi o hissi biraz söndürüyor.</p>
