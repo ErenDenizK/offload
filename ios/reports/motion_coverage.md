@@ -60,3 +60,26 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 | Day bar scrub hold 0.3 s | Home/StripView.swift `StripView.scrubHold` | the prototype has no scrub (its bar drags at once); lead's ruling 2026-11-30 |
 | Dictation ends after 1.8 s of silence | AppModel.swift:252 `silenceEnd` | native speech engine timing |
 | A pop's plate reads as landed below p .02 (the carried copy takes its place) | Views/HomeView.swift `HomeView.landedAt` | hand-over threshold, no prototype equivalent |
+
+## Eren's open visual items (kept current; he must never have to repeat one)
+
+State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
+The phone has c3e7563 (installed 2026-11-30 14:38); none of the rows below is on it yet.
+Install of 2bbf265 is ready and waits for the end of his live check (an install closes the open app).
+
+| Ledger | Item | State |
+|---|---|---|
+| T67 #1 | Share row (Literatür özeti) narrower than every row | built 8c02b17 (358 → 370 on a 402-pt phone; regressed in fc130d9); RowWidthUITests |
+| D64 #2 | Status-bar band not dimmed/blurred under overview, pops, sheets | built fb3ddd2 (scrims edge to edge; EdgeToEdgeUITests samples the band) |
+| D64 #4 | Bot 20 % larger | built 5253fea (56 → 67.2 pt, pop slot 40 → 48, stage follows; one TEMP factor) |
+| D59 #17 | Placed glow wrong on small rows in stacks | built bdae348 (clipped to the piece's own 12-pt corners) |
+| D64 #3 | Bottom fade starts too high | built 2a52c5a (was 184/108/48 pt from the screen bottom; now the prototype's 150/74/14) |
+| D59 #18 | Marks tilt on press-and-hold | built 2bbf265 (the mark's own squash removed; only the plate presses) |
+| D59 #12 | Work open: text and calendar-leaf flash, dark flash | open (next) |
+| D59 #13 | Share line ("6 saati bitti bugün") vanishes on close instead of fading/moving | open (next) |
+| D59 #14 | Shared texts travel as one element between strip card ↔ pop, row ↔ pop, piece ↔ pop, work ↔ pop | open (done only for the fixed entries) |
+| D59 #20 | Tap: the bot arrives first, then its sentence, then the options, staggered | open |
+| T67 #2 / A68-01 | The bot always on top (never behind choices, pop or plates, at rest and in flight) | open |
+| D59 #19 | Group close: children pass behind the header (z-order) | open |
+| D59 #21 | Bot roaming, less scripted (numbers and a two-line rule to the lead first) | open |
+| D64 #15 / A68-04 | Visible changes only after the talk ends | open |
