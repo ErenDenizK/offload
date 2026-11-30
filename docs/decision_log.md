@@ -839,3 +839,16 @@ From dictation 59.
 - **Model while testing: Claude Sonnet 5.5 on both paths** (Eren's proposal; `ModelConfig.testing`). Right first, cheaper later; Haiku 5.5 returns when the behaviour is right and is then measured against the same cases. Supersedes "Haiku on both paths" (§49) for the test period only.
 - **Full developer log while testing:** complete requests and answers are kept on the device in developer mode, pullable by the Mac session, never in the repo.
 - **Worlds verdicts:** Erik ve kayısı (default) is good as it is; "lamba" and "mücevher" stay as options; "kadife" is out. Lagün and Derin deniz with coral marks are liked; their containers and plates are still clay-tuned and must be tuned per world. The curved caustic light is the sea worlds' candidate, to be judged in use.
+
+## §54 (2026-11-30): one agent with tools that act
+
+Eren doubted the AI design (dictation 60): code guarantees with the model as a carrier, instead of his original idea of tools the model runs free in. An independent review (`docs/research/ai_architecture_review.md`, written without the lead's opinion) found the same from the code and the live tests, and the lead agrees.
+
+- **The two-path design is dropped.** No fast path, no model-guessed route, no one-shot operations JSON. One agent takes every utterance, reads his things, acts through small tools (`add`, `edit`, `move`, `close`, `drop`, `restore`, `not_today`, plus `view`/`thing`, and `propose` for plans across several things) and answers in its own words. The agent remembers the conversation, so a spoken answer to its own question is understood.
+- **Guarantees live inside the tools, not as a gate on the model's output.** Each tool goes through the core's reducer: date arithmetic, ids, idempotency and undo stay in code. A failed check returns to the model with the reason and close matches, and the model corrects itself.
+- **Small changes he names apply at once; "Geri al" undoes the whole turn. Code decides when a change is large enough to need his yes** (the simulator's effect), not the model.
+- **Model: Sonnet 5.5 while testing** (§53), then Haiku 5.5 in the same loop, measured on the same cases.
+- **Improvement by evidence:** a full developer log on the device, and his failed live sentences become test cases (with fake things) that grade the end state. No more prompt rules that quote his words after each complaint.
+- **What stays from before:** the pure core (reducer, typed errors, undo, idempotency, the date resolver where his words win), the queue before the call, simulate and effect computed by code, prompt files with versions, the trace.
+- Supersedes the fast/assistant split of §47 and §49 and the patches of §51 and §53 that served it. The character and voice of §51 and the intent rules of §53 carry over into the one prompt.
+- Defaults chosen by the lead for the review's taste questions, open to Eren: small named changes apply at once; a capture should answer within about three seconds; the agent may mention one thing it notices after a capture, lightly, when it helps.
