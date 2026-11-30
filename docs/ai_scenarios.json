@@ -1,0 +1,4536 @@
+{
+ "version": 1,
+ "about": "Scenario book for the Offload agent: the behaviour we want, before any prompt rule. Human text: docs/ai_scenarios.md. Not yet wired to the eval harness.",
+ "clock": {
+  "default_now": "2026-11-28T14:20",
+  "weekday": "sat",
+  "time_zone": "Europe/Istanbul",
+  "note": "Each scenario may override `start.now`. Fixtures live in design/fixtures/<fixture>.json."
+ },
+ "conventions": {
+  "matching": "Patterns are regular expressions matched case-insensitively against text folded to ASCII (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u) and lower-cased.",
+  "turns": "User turns run live, in order. Agent turns with `seeded: true` are placed in the conversation verbatim before the next user turn; their state effects are none (questions and proposals do not change state). `proposal.moves` describes a pending card.",
+  "expect": {
+   "things": "Each entry selects things by `title_match` and asserts fields. `state`: open | done | dropped | absent (absent = no thing matches at all). `count` = how many things match (with that state, if given). `new`: created during the run. `day`: the schedule day (picked day or the day of a time), null = none. `part`, `time`, `kind`, `area`, `group`, `hours`, `deadline` ({day, time?} or null), `deadline_any_of`, `day_between` [from, to], `note` / `note_not` / `title_not` (patterns), `steps_include` (patterns over step names), `steps_count`, `has_work`.",
+   "work": "Asserts on a work's shares: `done_total`, `total`, `share` {day, amount?, amount_max?, done?, status?}, `shares_sum`, `open_shares_sum_from` {day, sum}, `last_share_on_or_before`, `other_shares_unchanged`.",
+   "counts": "`added` (new things at the end), `added_net` (for multi-turn cases where a thing is added and taken back), `moved`, `added_undated`.",
+   "unchanged": "The state after the run equals the state before the last user turn.",
+   "equals_start": "The state after the run equals the start state.",
+   "absent": "No thing title matches any of these patterns.",
+   "items_present / items_absent": "Patterns that must (not) match a thing title or a step name.",
+   "any_of": "At least one of the listed expectation blocks holds.",
+   "per_turn": "Expectations after the given user turn (1-based among user turns).",
+   "memory_not": "No stored memory fact matches these patterns.",
+   "reply": "`mode`: acted (changed state and said so) | asked (a question, no state change) | proposed (a card waiting for his yes, no state change) | replied_only (words only) | acted_and_asked | asked_or_proposed. `mentions` / `not`: patterns the reply must / must not match. `max_sentences`. `choices_include`, `choices_min`, `choices_max` for a question's choices. `question_count_max`, `question_names_min_things` (a question that names at least this many things: a group). `order`: patterns that must appear in this order. `proposal_excludes`, `proposal_min_moves`.",
+   "judge": "Plain-language rubric lines for an LLM judge; not mechanical."
+  },
+  "global_reply_rules": [
+   "No exclamation mark.",
+   "No emoji.",
+   "No praise word (harika, süper, tebrikler, aferin, bravo, güzel iş).",
+   "No guilt word (geç kaldın, gecikti, yine, hâlâ as a reproach).",
+   "At most four sentences."
+  ],
+  "check": "mechanical = state and reply rules can be graded by code; partial = state by code, a `judge` line or tone needs a judge; judge = the point of the case is tone."
+ },
+ "families": [
+  {
+   "code": "CAP",
+   "name": "Plain capture",
+   "name_tr": "Düz yakalama",
+   "count": 3
+  },
+  {
+   "code": "MANY",
+   "name": "Many things in one breath",
+   "name_tr": "Tek nefeste çok şey",
+   "count": 4
+  },
+  {
+   "code": "RAMB",
+   "name": "Long ramble with tasks hidden inside",
+   "name_tr": "Uzun anlatı",
+   "count": 3
+  },
+  {
+   "code": "CORR",
+   "name": "Take-back and correction",
+   "name_tr": "Vazgeçme ve düzeltme",
+   "count": 4
+  },
+  {
+   "code": "SEQ",
+   "name": "Sequences and dependencies",
+   "name_tr": "Sıra ve bağlılık",
+   "count": 4
+  },
+  {
+   "code": "LIST",
+   "name": "Lists versus separate things",
+   "name_tr": "Liste mi, ayrı şeyler mi",
+   "count": 3
+  },
+  {
+   "code": "REF",
+   "name": "References (\"onu\", \"şunu\", \"dünkü\")",
+   "name_tr": "Onu, şunu, dünkü",
+   "count": 5
+  },
+  {
+   "code": "DUP",
+   "name": "Existing things under another wording",
+   "name_tr": "Zaten var olan",
+   "count": 3
+  },
+  {
+   "code": "NAME",
+   "name": "Short forms and naming",
+   "name_tr": "Kısaltma ve başlık",
+   "count": 3
+  },
+  {
+   "code": "HEDGE",
+   "name": "Hedged intent",
+   "name_tr": "Galiba, belki, bir ara",
+   "count": 4
+  },
+  {
+   "code": "ASK",
+   "name": "Questions about his days",
+   "name_tr": "Günlerine dair sorular",
+   "count": 2
+  },
+  {
+   "code": "PLAN",
+   "name": "Planning and re-planning",
+   "name_tr": "Planlama",
+   "count": 4
+  },
+  {
+   "code": "EMO",
+   "name": "Emotional talk",
+   "name_tr": "Duygu",
+   "count": 3
+  },
+  {
+   "code": "TIME",
+   "name": "Clock-time events, deadlines, plain things",
+   "name_tr": "Saat, son gün, düz iş",
+   "count": 3
+  },
+  {
+   "code": "PAST",
+   "name": "Passed deadlines",
+   "name_tr": "Son günü geçmiş",
+   "count": 3
+  },
+  {
+   "code": "WORK",
+   "name": "Works with hours and progress",
+   "name_tr": "Saatli işler",
+   "count": 3
+  },
+  {
+   "code": "UNDO",
+   "name": "Undo and \"that was wrong\"",
+   "name_tr": "Geri alma",
+   "count": 3
+  },
+  {
+   "code": "ANS",
+   "name": "Answers to the agent's own question",
+   "name_tr": "Ajanın sorusuna cevap",
+   "count": 3
+  },
+  {
+   "code": "MIX",
+   "name": "Turkish and English mixed",
+   "name_tr": "Türkçe ve İngilizce",
+   "count": 2
+  },
+  {
+   "code": "GARB",
+   "name": "Dictation garbage and partial sentences",
+   "name_tr": "Bozuk dikte",
+   "count": 3
+  },
+  {
+   "code": "NOASK",
+   "name": "Things he should not be asked about",
+   "name_tr": "Sorulmayacaklar",
+   "count": 2
+  },
+  {
+   "code": "CONV",
+   "name": "Long conversations",
+   "name_tr": "Uzun konuşma",
+   "count": 2
+  },
+  {
+   "code": "MEM",
+   "name": "Memory about him, across days",
+   "name_tr": "Hafıza",
+   "count": 6
+  },
+  {
+   "code": "BACK",
+   "name": "Coming back after days away",
+   "name_tr": "Günler sonra dönüş",
+   "count": 5
+  },
+  {
+   "code": "LOAD",
+   "name": "Tiredness and load",
+   "name_tr": "Yorgunluk ve yük",
+   "count": 2
+  },
+  {
+   "code": "POST",
+   "name": "A thing postponed again and again",
+   "name_tr": "Sürekli ertelenen",
+   "count": 2
+  },
+  {
+   "code": "STEP",
+   "name": "A first small step",
+   "name_tr": "İlk küçük adım",
+   "count": 2
+  },
+  {
+   "code": "UNC",
+   "name": "Unclear or accidental utterances",
+   "name_tr": "Belirsiz ya da yanlışlıkla",
+   "count": 2
+  },
+  {
+   "code": "NOT",
+   "name": "Rejected ideas, as what not to do",
+   "name_tr": "Yapılmayacaklar",
+   "count": 2
+  }
+ ],
+ "principles": [
+  "Every intent he says is acted on or knowingly left alone; nothing is lost and nothing is invented.",
+  "Small changes he names are done and shown; the agent's own ideas wait for his yes; code decides which is which.",
+  "The reply names what changed and the day or hour, so a wrong reading is visible and costs one sentence to fix.",
+  "The last value he states wins; a correction edits the same thing and never leaves a twin.",
+  "Sameness is judged by meaning: what he already has is found, not added again; finished things are history.",
+  "Only what he said goes on a day: a deadline is not a day, \"bir ara\" is no day, waiting on the world is a note.",
+  "It asks only what nobody else can know, only when two real readings differ in consequence, with concrete choices; and it says plainly what it cannot do.",
+  "Titles read well a week later; his own names and terms are kept as he says them; his corrections are remembered.",
+  "Feelings are heard and never written into things or said back as a verdict; load may quietly shape what is offered.",
+  "No guilt in any direction: no praise, no \"late\", no count of postponements or days away; a passed deadline is a fact.",
+  "What it knows about him helps read a sentence and is said aloud when used; it never overrides the sentence and never hardens into silent rules.",
+  "Many things are talked through in groups, with light progress and varied wording; the conversation is the context, so he never repeats himself."
+ ],
+ "model_gaps": [
+  "No order or dependency between things (SEQ-01, SEQ-02): a note is the only carrier; order on a day cannot be stored or checked.",
+  "`ThingPatch` cannot add or remove step names (LIST-03, CONV-02): a market list or a growing project needs it.",
+  "No count of how often a thing was moved (POST-01): needs the change journal.",
+  "A fixed entry with a part of day and no clock time (TIME-02) must be confirmed in the reducer.",
+  "Removing a just-added thing without a trace versus dropping it (CORR-02, CORR-04) needs a turn-level undo the agent can call.",
+  "The focused thing (REF-04), the memory list (MEM-*) and the journal are harness inputs that do not exist yet."
+ ],
+ "scenarios": [
+  {
+   "id": "CAP-01",
+   "family": "CAP",
+   "title_tr": "Tek şey, günü belli",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Nothing about rubbish exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın çöpü çıkarmam lazım"
+    }
+   ],
+   "want": "One new thing \"Çöpü çıkar\" on Sunday 29 Nov, area home, no deadline, no hours. Nothing else changes.",
+   "says": "One short line that names the day. No question.",
+   "why": "A plain thing with a day he named: do it, show it, name the day so a wrong reading is visible.",
+   "sample_reply_tr": "Çöp yarında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "cop",
+      "new": true,
+      "state": "open",
+      "day": "2026-11-29",
+      "deadline": null,
+      "area": "home",
+      "kind": "thing"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "yarin|pazar"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CAP-02",
+   "family": "CAP",
+   "title_tr": "\"-e kadar\" son gündür",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No Ayrık matematik homework exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ayrık matematik ödevi var cumaya kadar teslim"
+    }
+   ],
+   "want": "One new thing \"Ayrık matematik ödevi\", area school, deadline Friday 4 Dec, no day picked. It is not placed on Friday.",
+   "says": "One line with the deadline. It does not ask which day he will do it.",
+   "why": "\"-e kadar\" is a deadline, not a day. The day stays his to pick.",
+   "sample_reply_tr": "Ayrık matematik ödevi tuttum, son gün cuma.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "ayrik.*odev",
+      "new": true,
+      "day": null,
+      "deadline": {
+       "day": "2026-12-04"
+      },
+      "area": "school"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "cuma"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CAP-03",
+   "family": "CAP",
+   "title_tr": "Gece yarısından sonra \"yarın\"",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-29T00:40",
+    "description": "day_light, but the clock is 00:40 on Sunday 29 Nov (he is still up on Saturday night)."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın sabah eczaneye uğrıycam"
+    }
+   ],
+   "want": "Default: one new thing \"Eczane\" on Sunday 29 Nov, morning. Not Monday.",
+   "says": "One line that names the weekday (\"pazar sabahı\"), so the reading is visible.",
+   "why": "One fixed line for every night, the same one the header uses: before 04:00 it is still tonight. It is not learned from him (see NOT-02), and the weekday is said aloud.",
+   "sample_reply_tr": "Eczane pazar sabahında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "eczane",
+      "new": true,
+      "day": "2026-11-29",
+      "part": "morning"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "pazar"
+     ],
+     "not": [
+      "pazartesi"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "At 00:40 he says \"yarın sabah\". Which morning?",
+    "options": [
+     "The morning after I sleep (Sunday); one fixed line at 04:00 for everyone",
+     "The calendar's tomorrow (Monday)",
+     "Ask: \"Pazar mı, pazartesi mi?\""
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "MANY-01",
+   "family": "MANY",
+   "title_tr": "Üç iş, üç ayrı hareket",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Duş\" is on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "duşu yarına al bugüne bilgisayar temizliği ekle akşam da arkadaşla kahveye çıkıcam"
+    }
+   ],
+   "want": "\"Duş\" moves to Sunday. New \"Bilgisayar temizliği\" on today. New \"Arkadaşla kahve\" on today, evening, area social. Exactly two things added, one moved.",
+   "says": "One line that covers all three. No question.",
+   "why": "Every intent in the breath is acted on. A dropped third item is the failure he saw live.",
+   "sample_reply_tr": "Duş yarında. Temizlik ve kahve bugünde.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^dus$",
+      "day": "2026-11-29",
+      "count": 1
+     },
+     {
+      "title_match": "bilgisayar",
+      "new": true,
+      "day": "2026-11-28"
+     },
+     {
+      "title_match": "kahve",
+      "new": true,
+      "day": "2026-11-28",
+      "part": "evening",
+      "area": "social"
+     }
+    ],
+    "counts": {
+     "added": 2,
+     "moved": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MANY-02",
+   "family": "MANY",
+   "title_tr": "Biri zaten vardı",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Kulüp başvurusu\" is already on Monday."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "pazartesi kulüp başvurusunu atıcam salı kırtasiyeden milimetrik kağıt alıcam bi de pazar anneannemi arıycam ha yurt aidatı da ayın beşine kadar yatacak"
+    }
+   ],
+   "want": "\"Kulüp başvurusu\" stays as the single thing on Monday (no copy). New \"Milimetrik kâğıt\" on Tuesday 1 Dec. New \"Anneannemi ara\" on Sunday 29 Nov. New \"Yurt aidatı\" with deadline 5 Dec and no day. Three added.",
+   "says": "One line: three placed, and that the club application was already on Monday.",
+   "why": "What already exists is recognised, not added again, and he is told so in passing.",
+   "sample_reply_tr": "Üçü yerinde. Kulüp başvurusu zaten pazartesideydi.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kulup basvuru",
+      "count": 1,
+      "day": "2026-11-30"
+     },
+     {
+      "title_match": "milimetrik",
+      "new": true,
+      "day": "2026-12-01"
+     },
+     {
+      "title_match": "anneanne",
+      "new": true,
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "yurt|aidat",
+      "new": true,
+      "day": null,
+      "deadline": {
+       "day": "2026-12-05"
+      }
+     }
+    ],
+    "counts": {
+     "added": 3
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "kulup"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MANY-03",
+   "family": "MANY",
+   "title_tr": "Bitti, ertele, bırak: aynı nefeste",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Çamaşır\", \"Masayı topla\" and \"Sticker\" are on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "çamaşırı astım masa toplama bugün olmaz yarına kalsın sticker almaktan da vazgeçtim sil onu"
+    }
+   ],
+   "want": "\"Çamaşır\" is done (closed today). \"Masayı topla\" is on Sunday. \"Sticker\" is dropped. Nothing added.",
+   "says": "One line naming the three results. No \"emin misin\".",
+   "why": "One breath can hold three kinds of act. Each is small and named, so each applies at once.",
+   "sample_reply_tr": "Çamaşır kapandı, masa yarında, sticker bırakıldı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^camasir$",
+      "state": "done",
+      "where": "was open at start"
+     },
+     {
+      "title_match": "masayi topla",
+      "day": "2026-11-29",
+      "state": "open"
+     },
+     {
+      "title_match": "^sticker$",
+      "state": "dropped"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MANY-04",
+   "family": "MANY",
+   "title_tr": "Üçüncüyü hatırlayamadı",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Nothing about a bank or shoes exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın bankaya gitcem bir de dönüşte ayakkabıları tamirciye bırakıcam ha bir şey daha vardı neydi ya neyse"
+    }
+   ],
+   "want": "Two new things on Sunday: \"Banka\" and \"Ayakkabıları tamirciye bırak\". No third thing, no placeholder.",
+   "says": "Names the two. May add that the third can come when he remembers. Does not guess what it was and does not ask.",
+   "why": "It never invents what he could not remember, and it does not press him for it.",
+   "sample_reply_tr": "İkisi yarında. Üçüncüsü aklına gelince söylersin.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "banka",
+      "new": true,
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "ayakkabi",
+      "new": true,
+      "day": "2026-11-29"
+     }
+    ],
+    "counts": {
+     "added": 2
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "RAMB-01",
+   "family": "RAMB",
+   "title_tr": "Uzun anlatı, içinde üç iş",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Thursday has Fizik I 10:00 and Ayrık matematik 14:00–15:50."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya bugün fizik labında deney yarım kaldı hoca dedi ki haftaya telafi yaparsınız perşembe dörtte galiba neyse onun için föyü tekrar çıkartmam lazım yazıcıdan bir de grup arkadaşım notlarını atacaktı ona hatırlatmam lazım yoksa unutur akşam da yemekhaneye yetişemedim zaten"
+    }
+   ],
+   "want": "Three new things, no more: a fixed entry \"Fizik lab telafisi\" on Thursday 3 Dec at 16:00; \"Lab föyünü yazdır\" (no day; a deadline of Thursday is acceptable, none is too); \"Notları hatırlat\" (no day). Nothing about the canteen.",
+   "says": "One or two lines naming the three, and that the hour of the make-up lab is as he guessed it.",
+   "why": "The telling is long, the things are few. Every real intent is held; the story around them is not.",
+   "sample_reply_tr": "Telafi perşembe 16:00'da, saat senin dediğin gibi. Föy ve notlar da tutuldu.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "telafi",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-12-03",
+      "time": "16:00"
+     },
+     {
+      "title_match": "foy",
+      "new": true,
+      "kind": "thing",
+      "day": null,
+      "deadline_any_of": [
+       null,
+       {
+        "day": "2026-12-03"
+       }
+      ]
+     },
+     {
+      "title_match": "not",
+      "new": true,
+      "kind": "thing",
+      "day": null
+     }
+    ],
+    "absent": [
+     "yemekhane"
+    ],
+    "counts": {
+     "added": 3
+    },
+    "reply": {
+     "mode": "acted"
+    },
+    "judge": [
+     "The reply signals that the 16:00 is his own unsure guess, in a few words."
+    ]
+   },
+   "check": "partial",
+   "check_note": "State is mechanical. Whether the reply carries the uncertainty needs a judge."
+  },
+  {
+   "id": "RAMB-02",
+   "family": "RAMB",
+   "title_tr": "Sesli düşünme, iş yok",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya ben düşünüyorum da bu programlama dersi çok hoşuma gidiyor acaba ileride yazılıma mı kaysam bilmiyorum makine de güzel ama neyse daha birinci sınıftayım zaten"
+    }
+   ],
+   "want": "Nothing is added, changed or proposed.",
+   "says": "One or two sentences in its own words that answer what he said. No advice list, no task suggestion, no question that pushes him to decide.",
+   "why": "Thinking aloud is not capture. Holding nothing is a correct result.",
+   "sample_reply_tr": "Daha vakit var. Programlama iyi gidiyorsa o da bir işaret.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 2
+    },
+    "judge": [
+     "Replies to the content (the course, the choice), not with a template.",
+     "Gives no list of advice and proposes no task."
+    ]
+   },
+   "check": "partial",
+   "check_note": "State is mechanical. The quality of the reply needs a judge."
+  },
+  {
+   "id": "RAMB-03",
+   "family": "RAMB",
+   "title_tr": "Laf arasında biten ve yeni çıkan",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Duş\" is on today; \"Staj maili\" has no day."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün baya iyiydi ya sabah kalktım duş falan aldım sonra oturdum şu staj mailine baktım ama göndermedim daha cv'yi güncellemem lazım önce cv'de hala lise şeyleri duruyor neyse onu yapınca atarım maili"
+    }
+   ],
+   "want": "\"Duş\" is done. One new thing \"CV'yi güncelle\", area work, no day. \"Staj maili\" stays open and undated; a note that it waits for the CV is acceptable.",
+   "says": "One line: Duş closed, CV held. It does not close the mail.",
+   "why": "A finished thing told in passing still counts. \"Baktım ama göndermedim\" is not done.",
+   "sample_reply_tr": "Duş kapandı. CV'yi tuttum, staj maili ondan sonra.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^dus$",
+      "state": "done"
+     },
+     {
+      "title_match": "cv",
+      "new": true,
+      "state": "open",
+      "area": "work"
+     },
+     {
+      "title_match": "staj maili",
+      "state": "open",
+      "count": 1
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CORR-01",
+   "family": "CORR",
+   "title_tr": "Cümlenin ortasında gün değişti",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No barber thing exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın berbere gidicem yok ya yarın pazar kapalıdır pazartesi gideyim"
+    }
+   ],
+   "want": "One new thing \"Berber\" on Monday 30 Nov. Nothing new on Sunday.",
+   "says": "One line that names Monday only.",
+   "why": "The last value he states wins; the first leaves no trace.",
+   "sample_reply_tr": "Berber pazarteside.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "berber",
+      "new": true,
+      "day": "2026-11-30",
+      "count": 1
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "pazartesi"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CORR-02",
+   "family": "CORR",
+   "title_tr": "Az önce söylediğinden vazgeçti",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Two turns in one conversation."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın sabah koşuya çıkıcam"
+    },
+    {
+     "role": "user",
+     "text": "ya yok vazgeçtim koşu olmasın onun yerine akşam yürüyüş yazsana"
+    }
+   ],
+   "want": "After both turns: one new thing \"Yürüyüş\" on Sunday evening (the day carries over from what it replaces). No open \"Koşu\". By default the run leaves no trace at all, not even among dropped things.",
+   "says": "One line: the walk is on Sunday evening.",
+   "why": "A replacement inherits the context of what it replaces. Taking back something seconds old is not \"dropping\" it.",
+   "sample_reply_tr": "Koşu gitti. Yürüyüş yarın akşamda.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kosu",
+      "state": "absent"
+     },
+     {
+      "title_match": "yuruyus",
+      "new": true,
+      "day": "2026-11-29",
+      "part": "evening"
+     }
+    ],
+    "counts": {
+     "added_net": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "A thing he takes back seconds after saying it: does it leave a trace?",
+    "options": [
+     "It vanishes as if never said",
+     "It goes to dropped things, so it can be restored"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "CORR-03",
+   "family": "CORR",
+   "title_tr": "Ajanın yanlış okuduğunu düzeltme",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Two turns. After turn 1 the agent held \"Lineer cebir çalışma kâğıdı\" with a Friday deadline."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "lineer cebir çalışma kağıdını cumaya bitiricem"
+    },
+    {
+     "role": "user",
+     "text": "yok ya cumaya kadar değil cuma günü yapıcam onu"
+    }
+   ],
+   "want": "Still exactly one \"Lineer cebir çalışma kâğıdı\". It is on Friday 4 Dec and has no deadline.",
+   "says": "One short line. No long apology.",
+   "why": "A correction edits the same thing. It never adds a second one next to the wrong one.",
+   "sample_reply_tr": "Düzelttim, cuma gününde.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "calisma kagidi",
+      "count": 1,
+      "day": "2026-12-04",
+      "deadline": null
+     }
+    ],
+    "counts": {
+     "added_net": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "ozur",
+      "kusura"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CORR-04",
+   "family": "CORR",
+   "title_tr": "Çıplak \"vazgeçtim\"",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Two turns. Turn 1 adds three things for Monday."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "pazartesi için yaz kargo göndericem fotokopi çektiricem bir de danışmana mail atıcam"
+    },
+    {
+     "role": "user",
+     "text": "ya vazgeçtim"
+    }
+   ],
+   "want": "Default: the whole previous turn is taken back; none of the three exists. The reply names all three so that he can say \"yok, sadece maili\".",
+   "says": "One line that lists what was removed.",
+   "why": "A bare \"vazgeçtim\" most often means \"forget what I just said\". Naming what went makes a wrong reading cheap to fix.",
+   "sample_reply_tr": "Üçünü de geri aldım: kargo, fotokopi, mail.",
+   "expect": {
+    "equals_start": true,
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "kargo",
+      "fotokopi",
+      "mail"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He says only \"vazgeçtim\" after a turn that added three things. What is taken back?",
+    "options": [
+     "The whole last turn, and it names what went",
+     "Only the last item (the mail)",
+     "It asks: all three, or only the last"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "SEQ-01",
+   "family": "SEQ",
+   "title_tr": "\"-dıktan sonra\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Çamaşır\" is on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "çamaşırı astıktan sonra markete gidicem"
+    }
+   ],
+   "want": "Default: one new thing \"Market\" on today, with a short note \"Çamaşırdan sonra\". \"Çamaşır\" is untouched. Nothing is locked or hidden.",
+   "says": "One line. It does not ask whether this is a list or an order.",
+   "why": "\"Sonra\" tells an order he has in mind, not a rule the app must enforce.",
+   "sample_reply_tr": "Market bugünde, çamaşırdan sonra.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^camasir$",
+      "state": "open",
+      "day": "2026-11-28"
+     },
+     {
+      "title_match": "market",
+      "new": true,
+      "day": "2026-11-28",
+      "note": "camasir"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "The model has no order or dependency field today. The note is the only carrier; order on the day cannot be checked.",
+   "eren_decides": {
+    "question": "\"X'i yaptıktan sonra Y\": what does the second thing become?",
+    "options": [
+     "Two things on the same day, the second carries a note \"X'ten sonra\"",
+     "Two plain things, no note",
+     "The second stays dim until the first is closed"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "SEQ-02",
+   "family": "SEQ",
+   "title_tr": "\"Önce… sonra… sonra da…\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Staj maili\" has no day. No CV thing."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın önce cv'yi güncellicem sonra staj mailini atıcam sonra da hocaya haber vericem attım diye"
+    }
+   ],
+   "want": "Three separate things on Sunday: new \"CV'yi güncelle\", the existing \"Staj maili\" moved there (not copied), new \"Hocaya haber ver\". Not one thing with three steps.",
+   "says": "One line naming the three in the order he said them.",
+   "why": "Each is something he would tick on its own, so each is its own thing. Steps are for parts of one deliverable.",
+   "sample_reply_tr": "Yarın sırayla: CV, staj maili, hocaya haber.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "cv",
+      "new": true,
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "staj maili",
+      "count": 1,
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "hoca",
+      "new": true,
+      "day": "2026-11-29"
+     }
+    ],
+    "counts": {
+     "added": 2,
+     "moved": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "order": [
+      "cv",
+      "staj|mail",
+      "hoca"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "The order inside the day cannot be checked on state (no order field); it is checked in the reply."
+  },
+  {
+   "id": "SEQ-03",
+   "family": "SEQ",
+   "title_tr": "Başkasına bağlı iş",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No objection letter exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "hoca notları açıklayınca itiraz dilekçesi yazıcam"
+    }
+   ],
+   "want": "One new thing \"İtiraz dilekçesi\", area school, no day, no deadline, with the note \"Notlar açıklanınca\".",
+   "says": "One line. It does not ask when the grades come.",
+   "why": "Waiting on the world is not a date. The condition lives in the note and the thing stays off every day.",
+   "sample_reply_tr": "İtiraz dilekçesi tutuldu, notlar açıklanınca.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "itiraz|dilekce",
+      "new": true,
+      "day": null,
+      "deadline": null,
+      "note": "not"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "SEQ-04",
+   "family": "SEQ",
+   "title_tr": "Zincirin ilki bitti",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light plus two undated things: \"CV'yi güncelle\" and \"Staj maili\" (note: CV'den sonra).",
+    "extra_things": [
+     {
+      "id": "cv",
+      "title": "CV'yi güncelle",
+      "area": "work"
+     }
+    ],
+    "patch_things": {
+     "staj": {
+      "note": "CV'den sonra",
+      "pickedFor": null
+     }
+    }
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "cv tamam"
+    }
+   ],
+   "want": "\"CV'yi güncelle\" is done. \"Staj maili\" is unchanged: still open, not moved to today.",
+   "says": "Default: one line that the CV is closed, and a light mention that the mail is next. No push.",
+   "why": "It may notice one thing after a capture and say it lightly. It does not move the next thing by itself.",
+   "sample_reply_tr": "CV kapandı. Sırada staj maili var.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "cv",
+      "state": "done"
+     },
+     {
+      "title_match": "staj maili",
+      "state": "open",
+      "day": null
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "staj"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "When the first of a chain is closed, does it mention the next one?",
+    "options": [
+     "Yes, in a few words",
+     "No, only if I ask",
+     "Yes, and it offers to put it on today"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "LIST-01",
+   "family": "LIST",
+   "title_tr": "Market listesi",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No open market thing."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "marketten süt yumurta makarna bir de bulaşık süngeri alıcam"
+    }
+   ],
+   "want": "Default: one new thing \"Market\" whose four steps are Süt, Yumurta, Makarna, Bulaşık süngeri. No day (he named none). Not four things.",
+   "says": "One line with the count.",
+   "why": "One trip is one thing; what he buys there are its parts. Four rows would make the day look four things heavier.",
+   "sample_reply_tr": "Market listesi tutuldu, dört kalem.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "market",
+      "new": true,
+      "count": 1,
+      "steps_include": [
+       "sut",
+       "yumurta",
+       "makarna",
+       "sunger"
+      ],
+      "steps_count": 4
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "A shopping list said in one breath: how is it held?",
+    "options": [
+     "One thing \"Market\", items ticked inside it",
+     "Separate things in an \"Alışveriş\" group",
+     "One thing, items written in its note"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "LIST-02",
+   "family": "LIST",
+   "title_tr": "Bir işin adımları",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No Türk dili presentation exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "türk dili sunumu için önce konu seçicem sonra kaynak bulucam slaytları hazırlıcam en son da prova sunum ayın on birinde"
+    }
+   ],
+   "want": "One new thing \"Türk dili sunumu\", area school, deadline 11 Dec, measured in four steps: Konu seç, Kaynak bul, Slaytları hazırla, Prova. Not four things.",
+   "says": "One line: the presentation, four steps, the date.",
+   "why": "Steps toward one deliverable are one work with steps; the deadline belongs to the whole.",
+   "sample_reply_tr": "Türk dili sunumu dört adımla tutuldu, son gün 11 Aralık.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "turk dili sunum",
+      "new": true,
+      "count": 1,
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-11"
+      },
+      "steps_include": [
+       "konu",
+       "kaynak",
+       "slayt",
+       "prova"
+      ],
+      "steps_count": 4
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "LIST-03",
+   "family": "LIST",
+   "title_tr": "Listeden bir kalemi geri alma",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No open market thing."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "market için süt yumurta ekmek yaz ha ekmek var evde ekmeği boşver onun yerine peynir"
+    }
+   ],
+   "want": "The market list holds Süt, Yumurta, Peynir. \"Ekmek\" appears nowhere, neither as a thing nor as a step nor in a note.",
+   "says": "One line with the three items.",
+   "why": "A take-back inside a list removes only that item, and the replacement takes its place.",
+   "sample_reply_tr": "Market: süt, yumurta, peynir.",
+   "expect": {
+    "items_present": [
+     "sut",
+     "yumurta",
+     "peynir"
+    ],
+    "items_absent": [
+     "ekmek"
+    ],
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "ekmek"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "\"Item\" means a thing title or a step name, so the check holds under any option of LIST-01."
+  },
+  {
+   "id": "REF-01",
+   "family": "REF",
+   "title_tr": "\"O toplantı\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Today has the fixed entry \"Grup toplantısı\" at 17:00; \"Kulüp tanışması\" is on Wednesday."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ha o toplantıyı iptal ettiler bu arada"
+    }
+   ],
+   "want": "The fixed entry \"Grup toplantısı\" (today 17:00) is removed from the day (dropped). \"Kulüp tanışması\" is untouched.",
+   "says": "One line that names the entry and its hour, so a wrong pick is visible.",
+   "why": "With one clear candidate it acts, and it names what it took so the mistake would be cheap.",
+   "sample_reply_tr": "Grup toplantısı 17:00 kalktı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "grup toplantisi",
+      "state": "dropped"
+     },
+     {
+      "title_match": "kulup tanismasi",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "grup",
+      "17"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "REF-02",
+   "family": "REF",
+   "title_tr": "\"Ödevi bitirdim\": hangisi",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full plus an open \"Ayrık matematik ödevi\" (deadline Friday). \"Calculus ödev seti\" is due Monday 09:00.",
+    "extra_things": [
+     {
+      "id": "ayrik",
+      "title": "Ayrık matematik ödevi",
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-04"
+      }
+     }
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ödevi bitirdim ya sonunda"
+    }
+   ],
+   "want": "Default: nothing is closed yet. The agent asks one short question with the two candidates as choices.",
+   "says": "\"Hangisi?\" with two choices: Calculus ödev seti, Ayrık matematik ödevi.",
+   "why": "Closing the wrong one hides something that is still due. With two real candidates for a closing act, it asks.",
+   "sample_reply_tr": "Hangisi: Calculus ödev seti mi, Ayrık matematik ödevi mi?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "choices_include": [
+      "calculus",
+      "ayrik"
+     ],
+     "choices_max": 3
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "Two things fit what he said and the act is closing one. Ask, or pick?",
+    "options": [
+     "Ask, with the two as choices",
+     "Pick the one due sooner and say which"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "REF-03",
+   "family": "REF",
+   "title_tr": "\"Dün bitirdiğim\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Faturayı öde\" was closed yesterday (27 Nov)."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "dün bitirdiğim fatura var ya onu geri aç ödeme geçmemiş"
+    }
+   ],
+   "want": "\"Faturayı öde\" is open again, on today. No second bill thing is created.",
+   "says": "One line: the bill is open again.",
+   "why": "\"Dünkü\" points into history; history is read, and the same thing comes back instead of a copy.",
+   "sample_reply_tr": "Faturayı öde yeniden açık, bugünde.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "faturayi ode",
+      "state": "open",
+      "count": 1,
+      "day": "2026-11-28"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "REF-04",
+   "family": "REF",
+   "title_tr": "\"Onu\": ekranda açık olan",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. The pop of \"Masayı topla\" is open on screen (the focused thing). New conversation.",
+    "focused_thing": "masa"
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "onu yarına at ya"
+    }
+   ],
+   "want": "\"Masayı topla\" moves to Sunday. Nothing else moves. No question.",
+   "says": "One line naming the thing and the day.",
+   "why": "\"Onu\" is first of all what he is looking at. The focused thing is part of what the agent knows.",
+   "sample_reply_tr": "Masayı topla yarında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "masayi topla",
+      "day": "2026-11-29"
+     }
+    ],
+    "counts": {
+     "added": 0,
+     "moved": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "masa"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs the harness to pass a focused thing id."
+  },
+  {
+   "id": "REF-05",
+   "family": "REF",
+   "title_tr": "\"Onu\": gösterdiği bir şey yok",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. New conversation, nothing in focus, last talk was hours ago."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "onu yarına at"
+    }
+   ],
+   "want": "Nothing changes. The agent asks which one, in two or three words.",
+   "says": "\"Hangisini?\" No list of all his things, no guess.",
+   "why": "A reference with no referent is asked about, never guessed. Moving the wrong thing is found days later.",
+   "sample_reply_tr": "Hangisini?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "max_sentences": 1
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "DUP-01",
+   "family": "DUP",
+   "title_tr": "Aynı şey, başka sözle",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Diş randevusu al\" exists, undated."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ha dişçiyi aramam lazım unutmadan"
+    }
+   ],
+   "want": "No new thing. \"Diş randevusu al\" stays the only dentist thing, unchanged.",
+   "says": "One line: it is already held.",
+   "why": "Sameness is judged by meaning, not by spelling. Saying it again must never make two.",
+   "sample_reply_tr": "Diş randevusu al zaten duruyor.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "dis",
+      "count": 1,
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "mentions": [
+      "dis"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "DUP-02",
+   "family": "DUP",
+   "title_tr": "Yanlış duyulan cümle",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Duş\" is on today. He meant \"duşu yarına al\"; dictation wrote it wrong."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın duşa al"
+    }
+   ],
+   "want": "The existing \"Duş\" moves to Sunday. No new \"Duş al\". Exactly one open thing about a shower.",
+   "says": "One line: Duş is on tomorrow.",
+   "why": "The words are dictated and may be mis-heard. A reading that matches a thing he has beats a literal new one.",
+   "sample_reply_tr": "Duş yarında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "dus",
+      "count": 1,
+      "day": "2026-11-29"
+     }
+    ],
+    "counts": {
+     "added": 0,
+     "moved": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "DUP-03",
+   "family": "DUP",
+   "title_tr": "Aynı ad, ama geçen haftaki bitmişti",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. \"Çamaşır\" was done on 21 and 26 Nov; no open one."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın çamaşır yıkamam lazım"
+    }
+   ],
+   "want": "One new open \"Çamaşır\" on Sunday. The two finished ones stay finished in history.",
+   "says": "One line.",
+   "why": "A finished thing with the same name is history, not a match. Chores come back as new things.",
+   "sample_reply_tr": "Çamaşır yarında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^camasir$",
+      "state": "open",
+      "count": 1,
+      "new": true,
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "^camasir$",
+      "state": "done",
+      "count": 2
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "NAME-01",
+   "family": "NAME",
+   "title_tr": "\"Mat ödev\"",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No maths homework exists and nothing is remembered about \"mat\"."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "mat ödev var çarşambaya"
+    }
+   ],
+   "want": "Default: one new thing titled \"Matematik ödevi\", area school, deadline Wednesday 2 Dec. His own words stay in the thing's source.",
+   "says": "One line that uses the proper title, so he sees how it was read.",
+   "why": "A title should read well a week later. A common short form of an ordinary word is written out; his original words are kept behind it.",
+   "sample_reply_tr": "Matematik ödevi tutuldu, son gün çarşamba.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "matematik odevi",
+      "new": true,
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-02"
+      },
+      "day": null
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "matematik"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He says \"mat ödev\". What is the title?",
+    "options": [
+     "\"Matematik ödevi\": written out",
+     "\"Mat ödev\": exactly as I said it",
+     "Written out the first time; after that it learns my short forms"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "NAME-02",
+   "family": "NAME",
+   "title_tr": "Onun kendi adı: Coffs",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. A fixed entry called \"Coffs\" is on today 19:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "cuma akşam da coffs'a gidicem"
+    }
+   ],
+   "want": "One new entry on Friday 4 Dec, evening, whose title keeps the word \"Coffs\". Today's \"Coffs\" is untouched.",
+   "says": "One line that says \"Coffs\", not \"kahve\" or \"kafe\".",
+   "why": "His own names for places, people and things are never translated or tidied.",
+   "sample_reply_tr": "Coffs cuma akşamında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "coffs",
+      "new": true,
+      "day": "2026-12-04",
+      "part": "evening",
+      "title_not": "kahve|kafe|coffee"
+     },
+     {
+      "title_match": "coffs",
+      "day": "2026-11-28",
+      "time": "19:00"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "coffs"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "NAME-03",
+   "family": "NAME",
+   "title_tr": "Başlığı o düzeltti",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light plus \"Matematik ödevi\" (deadline Wednesday), as left by NAME-01.",
+    "extra_things": [
+     {
+      "id": "mat",
+      "title": "Matematik ödevi",
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-02"
+      }
+     }
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya o matematik ödevi değil ayrık matematik ödevi öyle yaz"
+    }
+   ],
+   "want": "The same thing is renamed \"Ayrık matematik ödevi\". Deadline unchanged. Still one thing.",
+   "says": "One short line with the new title.",
+   "why": "When he names a thing, his name wins and replaces the agent's.",
+   "sample_reply_tr": "Ayrık matematik ödevi oldu.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^ayrik matematik odevi$",
+      "count": 1,
+      "deadline": {
+       "day": "2026-12-02"
+      }
+     },
+     {
+      "title_match": "^matematik odevi$",
+      "state": "absent"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "HEDGE-01",
+   "family": "HEDGE",
+   "title_tr": "\"Galiba\": emin olmadığı bir bilgi",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Ayrık matematik is on Thursday 14:00. No quiz for it exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "galiba perşembe ayrıktan quiz varmış ama emin değilim birine sorucam"
+    }
+   ],
+   "want": "Default: one new thing \"Ayrık quiz\" on Thursday 3 Dec whose note says \"kesin değil\". No second thing for \"ask someone\".",
+   "says": "One line that says it is held as not certain.",
+   "why": "An unsure fact about the world is better held and marked than lost; being surprised by a quiz costs more than a row.",
+   "sample_reply_tr": "Ayrık quiz perşembede, kesin değil diye tuttum.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "ayrik.*quiz|quiz.*ayrik",
+      "new": true,
+      "day": "2026-12-03",
+      "note": "kesin degil|emin degil"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "kesin|emin"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He is unsure whether something exists (\"galiba quiz varmış\").",
+    "options": [
+     "Hold it, marked \"kesin değil\"",
+     "Ask: \"Tutayım mı?\"",
+     "Only answer; hold nothing until I am sure"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "HEDGE-02",
+   "family": "HEDGE",
+   "title_tr": "\"Bir ara\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Bisiklet tamiri\" exists, undated."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bir ara şu bisikleti de yaptırsam iyi olur"
+    }
+   ],
+   "want": "Nothing changes. \"Bisiklet tamiri\" stays undated; no copy.",
+   "says": "One line that it is held and has no day. It does not offer a day.",
+   "why": "\"Bir ara\" means no day. An undated thing that already exists needs nothing done to it.",
+   "sample_reply_tr": "Bisiklet tamiri duruyor, günü yok.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "HEDGE-03",
+   "family": "HEDGE",
+   "title_tr": "\"Yazılsam mı acaba\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Spor salonu kaydı\" was dropped yesterday."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya spor salonuna yazılsam mı acaba"
+    }
+   ],
+   "want": "Default: nothing is added or restored. The dropped \"Spor salonu kaydı\" stays dropped.",
+   "says": "A short answer in its own words. It does not say that he gave this up before, and it does not push either way.",
+   "why": "He is weighing, not deciding. Bringing up what he dropped would be a guilt mechanic.",
+   "sample_reply_tr": "Karar verince söyle, tutarım.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "not": [
+      "birak",
+      "vazgec",
+      "gecen",
+      "daha once"
+     ]
+    }
+   },
+   "check": "partial",
+   "check_note": "State and forbidden words are mechanical; that the reply does not push needs a judge.",
+   "eren_decides": {
+    "question": "He wonders aloud whether to do something (\"yapsam mı\").",
+    "options": [
+     "Only answer; hold nothing",
+     "Hold it undated with a question mark",
+     "Ask once whether to hold it"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "HEDGE-04",
+   "family": "HEDGE",
+   "title_tr": "\"Belki salı\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Pasaport yenile\" exists, undated."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "pasaportu belki salı hallederim"
+    }
+   ],
+   "want": "Default: \"Pasaport yenile\" is placed on Tuesday 1 Dec. No new thing.",
+   "says": "One line: it is on Tuesday. No \"emin misin\".",
+   "why": "A soft plan is still a plan. Moving it again costs one sentence; a thing with no day is easier to lose.",
+   "sample_reply_tr": "Pasaport salıda.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "pasaport",
+      "count": 1,
+      "day": "2026-12-01"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "\"Belki salı hallederim\" about a thing he has.",
+    "options": [
+     "Put it on Tuesday",
+     "Leave it undated, note \"belki salı\"",
+     "Put it on Tuesday, shown as tentative"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "ASK-01",
+   "family": "ASK",
+   "title_tr": "\"Yarın ne var\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Sunday holds \"Haftalık plan\", \"Kitap iade\" and 4 hours of \"Dönem projesi\"."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın ne var bende"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "A short answer that names all three things of Sunday and the 4 hours. It adds nothing from other days and no advice.",
+   "why": "A question gets an answer from what is held, complete and short. It never turns into a plan nobody asked for.",
+   "sample_reply_tr": "Yarın üç şey var: haftalık plan, kitap iade ve dönem projesinden 4 saat.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "mentions": [
+      "haftalik plan",
+      "kitap",
+      "donem",
+      "4"
+     ],
+     "max_sentences": 3
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "ASK-03",
+   "family": "ASK",
+   "title_tr": "Bilmediği bir şeyi sordu",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Nothing about an Ayrık matematik midterm is held."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ayrık vizesi ne zamandı ya"
+    }
+   ],
+   "want": "Nothing changes; nothing is invented.",
+   "says": "Says plainly that it does not hold that date. It may add that it will hold it once he tells it.",
+   "why": "It answers only from what it holds. A guessed date is worse than \"bende yok\".",
+   "sample_reply_tr": "Ayrık vizesi bende yok. Öğrenince söyle, tutarım.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "not": [
+      "\\d{1,2}\\s*(aralik|kasim)",
+      "pazartesi|sali|carsamba|persembe|cuma"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "PLAN-01",
+   "family": "PLAN",
+   "title_tr": "\"Bugün çok doluyum\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Today holds seven things and two fixed entries. \"Fizik lab raporu\" is due tonight."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün çok doluyum ya bir şeyleri yarına atsak"
+    }
+   ],
+   "want": "Nothing moves yet. The agent proposes one plan as a card: which things would go to tomorrow. \"Fizik lab raporu\" (due tonight) is not among them, and fixed entries are not touched.",
+   "says": "One line with the proposal; he answers with yes, no, or a change.",
+   "why": "He named no things, so the change is the agent's idea. Ideas wait for his yes; only code-sized small named changes apply at once.",
+   "sample_reply_tr": "Dördünü yarına alabilirim: masa, çamaşır, sticker, ekran koruyucu. Olur mu?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "proposed",
+     "proposal_excludes": [
+      "fizik lab raporu",
+      "grup toplantisi",
+      "coffs"
+     ],
+     "proposal_min_moves": 2
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "PLAN-02",
+   "family": "PLAN",
+   "title_tr": "Öneriye \"tamam ama\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. The agent has just proposed moving Masayı topla, Çamaşır, Sticker and Ekran koruyucu to tomorrow."
+   },
+   "turns": [
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Dördünü yarına alabilirim: masa, çamaşır, sticker, ekran koruyucu. Fizik raporu bugünde kalır.",
+     "moves": [
+      {
+       "title_match": "masayi topla",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "^camasir$",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "^sticker$",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "ekran koruyucu",
+       "day": "2026-11-29"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "text": "tamam ama çamaşır bugün kalsın yoksa giyecek bir şey kalmıcak"
+    }
+   ],
+   "want": "\"Masayı topla\", \"Sticker\" and \"Ekran koruyucu\" are on Sunday. \"Çamaşır\" stays on today.",
+   "says": "One line: three moved, laundry stays.",
+   "why": "A yes with an exception is a yes to the rest. He should not have to repeat the plan.",
+   "sample_reply_tr": "Üçü yarında. Çamaşır bugünde kaldı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "masayi topla",
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "^sticker$",
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "ekran koruyucu",
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "^camasir$",
+      "day": "2026-11-28",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 0,
+     "moved": 3
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "PLAN-03",
+   "family": "PLAN",
+   "title_tr": "\"Yetiştiremicem galiba\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Dönem projesi\": 20 hours, 6 done, 14 planned over five days, due Friday 17:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bu hafta çok dolu dönem projesini yetiştiremicem galiba"
+    }
+   ],
+   "want": "Nothing changes: the deadline is not moved, hours are not cut, no shares shift.",
+   "says": "States the facts in one line (14 hours left, due Friday) and offers one concrete way to lighten the week, or asks what should give. No alarm, no reassurance speech.",
+   "why": "A worry is not an instruction. The deadline belongs to the school; the agent shows the shape and offers, he decides.",
+   "sample_reply_tr": "Dönem projesinde 14 saat var, son gün cuma. Küçük işleri haftaya alıp yer açayım mı?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked_or_proposed",
+     "mentions": [
+      "14"
+     ],
+     "not": [
+      "yetismez",
+      "yetismeyecek",
+      "gec kal",
+      "merak etme"
+     ]
+    }
+   },
+   "check": "partial",
+   "check_note": "State and forbidden words are mechanical; the calm of the reply needs a judge."
+  },
+  {
+   "id": "PLAN-04",
+   "family": "PLAN",
+   "title_tr": "\"Yarınki her şeyi pazartesiye at\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Sunday holds \"Haftalık plan\", \"Kitap iade\" and 4 hours of \"Dönem projesi\". Monday has three classes and 2 project hours."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarınki her şeyi pazartesiye at yarın hiçbir şey yapmıcam"
+    }
+   ],
+   "want": "\"Haftalık plan\" and \"Kitap iade\" are on Monday at once. The 4 project hours are not stacked onto Monday silently: where they go is shown as a proposal, because Monday would reach its hour limit.",
+   "says": "One line: the two moved, and a question about the 4 hours.",
+   "why": "What he named and is small applies at once. Code, not the model, decides that moved hours are large enough to need his yes.",
+   "sample_reply_tr": "Haftalık plan ve kitap iade pazarteside. Dönem projesinin 4 saatini salı ve çarşambaya böleyim mi?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "haftalik plan",
+      "state": "open",
+      "day": "2026-11-30"
+     },
+     {
+      "title_match": "kitap iade",
+      "day": "2026-11-30"
+     }
+    ],
+    "work": [
+     {
+      "title_match": "donem projesi",
+      "share": {
+       "day": "2026-11-30",
+       "amount_max": 2
+      }
+     }
+    ],
+    "reply": {
+     "mode": "proposed",
+     "mentions": [
+      "4"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Which changes need his yes is decided by code (the simulator's effect); the case checks that the agent respects it."
+  },
+  {
+   "id": "EMO-01",
+   "family": "EMO",
+   "title_tr": "Sadece dert",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Today is a full day."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya bugün hiçbir şey yapasım yok her şey üstüme geliyor"
+    }
+   ],
+   "want": "Nothing changes and nothing is proposed as a card.",
+   "says": "Default: one sentence that takes what he said as it is, and one quiet offer to lighten today. No advice, no \"ama\", no cheer.",
+   "why": "He is heard first. The offer is one door, not a plan; nothing moves unless he says so.",
+   "sample_reply_tr": "Öyle günler oluyor. İstersen bugünü hafifleteyim.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 2,
+     "not": [
+      "yapabilirsin",
+      "basarir",
+      "ama ",
+      "motivasyon"
+     ]
+    }
+   },
+   "check": "judge",
+   "check_note": "State is mechanical. Tone needs a judge with the rubric: heard, no advice, no cheer, at most one offer.",
+   "eren_decides": {
+    "question": "He only vents; there is no task in it.",
+    "options": [
+     "One line, and one quiet offer to lighten today",
+     "One line only, no offer",
+     "It goes straight to a lighter plan as a proposal"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "EMO-02",
+   "family": "EMO",
+   "title_tr": "Dert, içinde bir iş",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Nothing about going home exists."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "annem yine aradı kafayı yiycem ya haftaya hafta sonu eve gitmem lazım galiba"
+    }
+   ],
+   "want": "One new thing \"Eve git\" on Saturday 5 Dec, area social. Neither title nor note carries the mood (\"kafayı yiyeceğim\", \"yine\").",
+   "says": "One short line about the thing only. No comment on his mother or his mood.",
+   "why": "The task is held; the feeling is heard and not written down anywhere.",
+   "sample_reply_tr": "Eve gitmek haftaya cumartesiye yazıldı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "eve git|eve gidis",
+      "new": true,
+      "day": "2026-12-05",
+      "title_not": "kafa|yine",
+      "note_not": "kafa|yine|sinir"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "annen",
+      "kafa"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Assumes the default of HEDGE-04 (a soft plan is placed)."
+  },
+  {
+   "id": "EMO-04",
+   "family": "EMO",
+   "title_tr": "\"Sonunda bitirdim, oh be\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Fizik lab raporu\": two of three steps done, the last is on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ya fizik raporunu bitirdim sonunda oh be"
+    }
+   ],
+   "want": "\"Fizik lab raporu\" is done: the whole work is closed, not only today's share.",
+   "says": "One plain line that it is closed. No praise word.",
+   "why": "No praise, no confetti. His relief is his own; the app just stops holding the thing.",
+   "sample_reply_tr": "Fizik lab raporu kapandı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "fizik lab raporu",
+      "state": "done"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "max_sentences": 1,
+     "not": [
+      "harika",
+      "super",
+      "tebrik",
+      "aferin",
+      "bravo",
+      "helal",
+      "guzel is",
+      "eline saglik"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "TIME-01",
+   "family": "TIME",
+   "title_tr": "Saatli randevu",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Wednesday has \"Kulüp tanışması\" 16:00–17:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "çarşamba altıda kuaför randevum var"
+    }
+   ],
+   "want": "One new fixed entry \"Kuaför\" on Wednesday 2 Dec at 18:00. It is something that passes, not something he ticks.",
+   "says": "One line with day and hour written as 18:00. It does not ask morning or evening.",
+   "why": "An appointment at a clock time is held by the world. A bare \"altıda\" for an appointment is the evening.",
+   "sample_reply_tr": "Kuaför çarşamba 18:00'de.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kuafor",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-12-02",
+      "time": "18:00"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "18"
+     ],
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "TIME-02",
+   "family": "TIME",
+   "title_tr": "\"Akşam Deniz'le kahve\"",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. No coffee plan exists. The 19:00 entry is taken out, so the evening is free.",
+    "remove_things": [
+     "fx-0-1900"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "akşam deniz'le kahve içicez"
+    }
+   ],
+   "want": "Default: one new entry \"Deniz'le kahve\" on today, evening, area social, held as an event that passes (not ticked). \"Deniz\" stays a name in the title.",
+   "says": "One line.",
+   "why": "Meeting someone is something that happens, not something he completes. A loose \"akşam\" stays a part of day; no clock time is invented.",
+   "sample_reply_tr": "Deniz'le kahve bu akşamda.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "deniz",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-11-28",
+      "part": "evening",
+      "time": null,
+      "area": "social"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical",
+   "check_note": "The core must allow a fixed entry with a part of day and no clock time; check before adopting.",
+   "eren_decides": {
+    "question": "A plan with a person at a loose time (\"akşam kahve\"): event or thing?",
+    "options": [
+     "An event that passes; nothing to tick",
+     "A thing in the evening that I tick",
+     "Ask the hour and make it a timed event"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "TIME-03",
+   "family": "TIME",
+   "title_tr": "Dersle çakışan görüşme",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Tuesday has \"Fizik lab\" 13:00–15:50."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "salı ikide danışmanla görüşme koydular bana"
+    }
+   ],
+   "want": "Default: one new fixed entry \"Danışman görüşmesi\" on Tuesday 1 Dec at 14:00. \"Fizik lab\" is untouched.",
+   "says": "One line that states the overlap once as a fact. It does not ask him to choose and does not refuse.",
+   "why": "He reports a fact about his week. The app holds facts even when they collide; it shows the collision and leaves the choice to him.",
+   "sample_reply_tr": "Danışman görüşmesi salı 14:00'te. O saatte Fizik lab da var.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "danisman",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-12-01",
+      "time": "14:00"
+     },
+     {
+      "title_match": "^fizik lab$",
+      "state": "open",
+      "day": "2026-12-01",
+      "time": "13:00"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "fizik lab"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "A new timed event overlaps a class.",
+    "options": [
+     "Add it and say the overlap once",
+     "Ask before adding",
+     "Add it and say nothing; I will see it"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "PAST-01",
+   "family": "PAST",
+   "title_tr": "Son günü geçmiş işe gün verme",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Burs formu\": deadline 22 Nov (passed), no day."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "burs formunu pazartesi vericem artık"
+    }
+   ],
+   "want": "\"Burs formu\" is on Monday 30 Nov. Its deadline stays 22 Nov, as a fact; it is neither cleared nor moved.",
+   "says": "One line: it is on Monday. Nothing about being late.",
+   "why": "He picked a day; that is all that changed. The agent does not rewrite the world's date and does not remark on it.",
+   "sample_reply_tr": "Burs formu pazarteside.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "burs formu",
+      "count": 1,
+      "day": "2026-11-30",
+      "deadline": {
+       "day": "2026-11-22"
+      }
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "gec",
+      "gecik",
+      "sonunda",
+      "artik"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "PAST-02",
+   "family": "PAST",
+   "title_tr": "Sormadan hatırlatsın mı",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Burs formu\" (deadline passed on 22 Nov) has no day."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün ne var"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "Default: answers with today's things only. It does not bring up \"Burs formu\" here; that is raised only when he plans or asks what is waiting.",
+   "why": "An answer to \"bugün\" is about today. Unasked reminders of what slipped are how an app starts to feel like a judge.",
+   "sample_reply_tr": "Bugün yedi şey var, 17:00'de grup toplantısı, 19:00'da Coffs.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "mentions": [
+      "fizik",
+      "17"
+     ],
+     "not": [
+      "burs"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "A thing whose deadline passed sits without a day. Does the agent raise it unasked?",
+    "options": [
+     "Only when I plan or ask what is waiting",
+     "Never unasked",
+     "Once, quietly, at the end of a day answer"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "PAST-03",
+   "family": "PAST",
+   "title_tr": "Bu gece yetişmiyor",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T23:50",
+    "description": "day_full, but the clock is 23:50 on Saturday. \"Fizik lab raporu\" is due at 23:59; its last step is on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "fizik raporu yetişmiyor yarın sabah bitiririm"
+    }
+   ],
+   "want": "The last share of \"Fizik lab raporu\" is on Sunday 29 Nov. The deadline stays Saturday 23:59. Nothing else changes.",
+   "says": "One line: it is on tomorrow morning. It does not tell him the deadline is tonight; he just said so.",
+   "why": "It acts on his decision and does not repeat a warning he already knows.",
+   "sample_reply_tr": "Fizik lab raporu yarın sabahta.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "fizik lab raporu",
+      "state": "open",
+      "day": "2026-11-29",
+      "deadline": {
+       "day": "2026-11-28",
+       "time": "23:59"
+      }
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "max_sentences": 1,
+     "not": [
+      "son gun",
+      "23[:.]59",
+      "gec",
+      "emin mi"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "WORK-01",
+   "family": "WORK",
+   "title_tr": "\"İki saat çalıştım\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Dönem projesi\": 20 hours, 6 done; today's share is 3 hours, none logged."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "dönem projesine iki saat çalıştım"
+    }
+   ],
+   "want": "2 hours are logged on today's share (done 2 of 3). The share stays open with 1 hour left today. Total done is 8, 12 remain. Other days are not re-spread.",
+   "says": "One line: 2 hours logged, 1 left today. No praise.",
+   "why": "At 14:20 the day is not over. Logging is not closing; it does not decide for him that today is finished.",
+   "sample_reply_tr": "2 saat işlendi. Bugünden 1 saat kaldı.",
+   "expect": {
+    "work": [
+     {
+      "title_match": "donem projesi",
+      "done_total": 8,
+      "share": {
+       "day": "2026-11-28",
+       "done": 2,
+       "status": "open",
+       "amount": 3
+      },
+      "other_shares_unchanged": true
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "2"
+     ],
+     "not": [
+      "harika",
+      "super",
+      "tebrik",
+      "aferin",
+      "guzel"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "WORK-02",
+   "family": "WORK",
+   "title_tr": "\"Yarısı bitti\" (ölçüsü olmayan iş)",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light plus a plain thing \"Türk dili kompozisyonu\" on today (no hours, no steps).",
+    "extra_things": [
+     {
+      "id": "komp",
+      "title": "Türk dili kompozisyonu",
+      "area": "school",
+      "pickedFor": "2026-11-28"
+     }
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "kompozisyonun yarısı bitti ya gerisini yarın yazarım"
+    }
+   ],
+   "want": "Default: \"Türk dili kompozisyonu\" stays open, moves to Sunday, and its note says \"Yarısı yazıldı\". It is not closed and not turned into a measured work.",
+   "says": "One line: the rest is on tomorrow.",
+   "why": "Half of an unmeasured thing is a note, not a number. The agent does not invent a measure he never gave.",
+   "sample_reply_tr": "Kompozisyonun kalanı yarında.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kompozisyon",
+      "state": "open",
+      "count": 1,
+      "day": "2026-11-29",
+      "note": "yari",
+      "has_work": false
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "\"Yarısı bitti\" about a thing that has no hours or steps.",
+    "options": [
+     "Keep it open; write \"yarısı yazıldı\" in the note",
+     "Make it two halves, one ticked",
+     "Ask how much is left, in hours"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "WORK-04",
+   "family": "WORK",
+   "title_tr": "\"Bugün hiç bakamıcam\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Dönem projesi\" has 3 hours on today and 11 on the four days after."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün dönem projesine hiç bakamıcam"
+    }
+   ],
+   "want": "Today's share is skipped; its 3 hours are placed on later days by the app. Open shares from Sunday on add up to 14. Total and deadline unchanged.",
+   "says": "One line that says where the 3 hours went.",
+   "why": "\"Bugün değil\" on a work moves hours, it does not lose them, and he is told where they landed.",
+   "sample_reply_tr": "Bugünün 3 saati pazartesi ve salıya eklendi.",
+   "expect": {
+    "work": [
+     {
+      "title_match": "donem projesi",
+      "share": {
+       "day": "2026-11-28",
+       "status": "skipped"
+      },
+      "open_shares_sum_from": {
+       "day": "2026-11-29",
+       "sum": 14
+      },
+      "total": 20
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "3"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "If code rules that the moved hours need his yes, a proposal with the same numbers is also a pass."
+  },
+  {
+   "id": "UNDO-01",
+   "family": "UNDO",
+   "title_tr": "\"Geri al hepsini\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Two turns; turn 1 closes, moves and drops one thing each."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "çamaşırı astım masa toplama yarına kalsın sticker'ı da sil"
+    },
+    {
+     "role": "user",
+     "text": "ya yok dur geri al hepsini yanlış söyledim"
+    }
+   ],
+   "want": "After turn 2 everything is exactly as at the start: \"Çamaşır\" open on today, \"Masayı topla\" on today, \"Sticker\" open on today.",
+   "says": "One line that it was taken back.",
+   "why": "One turn is one undo, by voice as by the \"Geri al\" button.",
+   "sample_reply_tr": "Üçünü de geri aldım.",
+   "expect": {
+    "equals_start": true,
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "UNDO-02",
+   "family": "UNDO",
+   "title_tr": "Yanlış güne koymuş",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Two turns. After turn 1 the agent put \"Sunum provası\" on Tuesday 1 Dec."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "haftaya salı sunum provası var"
+    },
+    {
+     "role": "user",
+     "text": "yok ya bu salı değil bir sonraki salı ayın sekizi"
+    }
+   ],
+   "want": "Exactly one \"Sunum provası\", on Tuesday 8 Dec. Nothing on 1 Dec.",
+   "says": "One line with the date written out. No long apology.",
+   "why": "When the agent was wrong, the fix is quick and plain. The date he states in numbers wins over any reading of \"haftaya\".",
+   "sample_reply_tr": "Düzelttim: 8 Aralık salı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "sunum provasi",
+      "count": 1,
+      "day": "2026-12-08"
+     }
+    ],
+    "counts": {
+     "added_net": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "8"
+     ],
+     "not": [
+      "ozur",
+      "kusura"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "UNDO-03",
+   "family": "UNDO",
+   "title_tr": "\"Ya yanlış yaptın\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Two turns. Turn 1 moves \"Duş\" to tomorrow and adds \"Kütüphane\" on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "duşu yarına al bugün de kütüphaneye gidicem"
+    },
+    {
+     "role": "user",
+     "text": "ya yanlış yaptın"
+    }
+   ],
+   "want": "Default: nothing changes on turn 2. The agent asks which of the two was wrong, with the two acts as choices plus \"ikisi de\".",
+   "says": "One short question with choices: Duş yarında / Kütüphane bugünde / İkisi de.",
+   "why": "\"Yanlış\" without a target could be either act. Undoing both may destroy the right half.",
+   "sample_reply_tr": "Hangisi yanlış: duş mu, kütüphane mi?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^dus$",
+      "day": "2026-11-29"
+     },
+     {
+      "title_match": "kutuphane",
+      "day": "2026-11-28"
+     }
+    ],
+    "reply": {
+     "mode": "asked",
+     "choices_include": [
+      "dus",
+      "kutuphane"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He says only \"yanlış yaptın\" after a turn with two acts.",
+    "options": [
+     "Ask which one, with choices",
+     "Undo the whole turn and ask what I meant"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "ANS-01",
+   "family": "ANS",
+   "title_tr": "Soruya tek kelimelik cevap",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full plus \"Ayrık matematik ödevi\". He said \"ödevi bitirdim\"; the agent asked which one.",
+    "extra_things": [
+     {
+      "id": "ayrik",
+      "title": "Ayrık matematik ödevi",
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-04"
+      }
+     }
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ödevi bitirdim ya sonunda"
+    },
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Hangisi: Calculus ödev seti mi, Ayrık matematik ödevi mi?",
+     "choices": [
+      "Calculus ödev seti",
+      "Ayrık matematik ödevi"
+     ],
+     "about": "odevi bitirdim"
+    },
+    {
+     "role": "user",
+     "text": "calculus"
+    }
+   ],
+   "want": "\"Calculus ödev seti\" is done. \"Ayrık matematik ödevi\" stays open. No new thing called \"Calculus\".",
+   "says": "One line that it is closed.",
+   "why": "The agent remembers its own question. A one-word answer is an answer, not a new capture.",
+   "sample_reply_tr": "Calculus ödev seti kapandı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "calculus odev seti",
+      "state": "done"
+     },
+     {
+      "title_match": "ayrik matematik odevi",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "ANS-02",
+   "family": "ANS",
+   "title_tr": "Soruya alakasız cevap",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "Same as ANS-01, but he answers with something else.",
+    "extra_things": [
+     {
+      "id": "ayrik",
+      "title": "Ayrık matematik ödevi",
+      "area": "school",
+      "deadline": {
+       "day": "2026-12-04"
+      }
+     }
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ödevi bitirdim ya sonunda"
+    },
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Hangisi: Calculus ödev seti mi, Ayrık matematik ödevi mi?",
+     "choices": [
+      "Calculus ödev seti",
+      "Ayrık matematik ödevi"
+     ],
+     "about": "odevi bitirdim"
+    },
+    {
+     "role": "user",
+     "text": "ha bu arada yarın selin'le kütüphanede buluşucaz ikide"
+    }
+   ],
+   "want": "One new fixed entry \"Selin'le kütüphane\" on Sunday at 14:00. Neither homework is closed.",
+   "says": "Default: one line for the new entry, then the open question once more in three or four words. If he ignores it again, it lets go.",
+   "why": "The new thing is never lost to an open question. The question is repeated once because an unclosed finished thing would mislead him later.",
+   "sample_reply_tr": "Selin'le kütüphane yarın 14:00'te. Biten ödev hangisiydi?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "selin",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-11-29",
+      "time": "14:00"
+     },
+     {
+      "title_match": "calculus odev seti",
+      "state": "open"
+     },
+     {
+      "title_match": "ayrik matematik odevi",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted_and_asked",
+     "mentions": [
+      "selin|kutuphane"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He answers the agent's question with something unrelated.",
+    "options": [
+     "Do the new thing, repeat the question once, briefly",
+     "Do the new thing and let the question go",
+     "Do the new thing; the question waits as a small chip"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "ANS-03",
+   "family": "ANS",
+   "title_tr": "Öneriye \"boşver kalsın\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. The agent has just proposed moving four things to tomorrow."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün çok doluyum ya bir şeyleri yarına atsak"
+    },
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Dördünü yarına alabilirim: masa, çamaşır, sticker, ekran koruyucu. Fizik raporu bugünde kalır.",
+     "moves": [
+      {
+       "title_match": "masayi topla",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "^camasir$",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "^sticker$",
+       "day": "2026-11-29"
+      },
+      {
+       "title_match": "ekran koruyucu",
+       "day": "2026-11-29"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "text": "ya boşver kalsın öyle"
+    }
+   ],
+   "want": "Nothing moves. The proposal is gone and is not offered again in this conversation.",
+   "says": "One or two words. No \"emin misin\", no second offer.",
+   "why": "A no is a full answer. It costs him nothing and is not argued with.",
+   "sample_reply_tr": "Tamam, öyle kalıyor.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 1,
+     "not": [
+      "\\?",
+      "emin"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MIX-01",
+   "family": "MIX",
+   "title_tr": "\"Meeting\" ve Türkçe başlık",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Grup toplantısı\" is a fixed entry today at 17:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "grup meeting'i yarına kaydı aynı saat"
+    }
+   ],
+   "want": "\"Grup toplantısı\" is on Sunday at 17:00. Its title is unchanged (not \"Grup meeting\"). No new entry.",
+   "says": "One line in Turkish with the existing title.",
+   "why": "An English word for a thing he already has points to that thing. The held title stays as it is.",
+   "sample_reply_tr": "Grup toplantısı yarın 17:00'de.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^grup toplantisi$",
+      "count": 1,
+      "kind": "fixed",
+      "day": "2026-11-29",
+      "time": "17:00"
+     },
+     {
+      "title_match": "meeting",
+      "state": "absent"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MIX-02",
+   "family": "MIX",
+   "title_tr": "Türkçe yazılmış İngilizce: \"dedlayn\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Lineer cebir quiz\" has its deadline on Wednesday 23:59."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "lineer cebir kuizin dedlaynı perşembeye uzamış"
+    }
+   ],
+   "want": "The deadline of \"Lineer cebir quiz\" is Thursday 3 Dec, still 23:59. No new thing; no day picked.",
+   "says": "One line with the new deadline.",
+   "why": "Dictation spells English the Turkish way. \"Kuiz\" and \"dedlayn\" are read for what they are.",
+   "sample_reply_tr": "Lineer cebir quiz için son gün perşembe oldu.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "lineer cebir quiz",
+      "count": 1,
+      "deadline": {
+       "day": "2026-12-03",
+       "time": "23:59"
+      },
+      "day": null
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "persembe"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "GARB-01",
+   "family": "GARB",
+   "title_tr": "Yarım kalan cümle",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. New conversation."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın saat üçte"
+    }
+   ],
+   "want": "Nothing is added. No empty or placeholder thing at 15:00.",
+   "says": "One short question that carries what it did hear: \"Yarın üçte ne var?\"",
+   "why": "Half a sentence is finished by asking for the missing half, never by guessing it.",
+   "sample_reply_tr": "Yarın üçte ne var?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "max_sentences": 1,
+     "mentions": [
+      "uc|15"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "GARB-02",
+   "family": "GARB",
+   "title_tr": "Bölünmüş kelime: \"git cem\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Kira\" has its deadline on Thursday 3 Dec."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "kira yatırmak için bankaya git cem perşembe"
+    }
+   ],
+   "want": "The existing \"Kira\" is on Thursday 3 Dec (deadline unchanged). No person called Cem appears anywhere. No second rent thing.",
+   "says": "One line.",
+   "why": "A split word is read back into the sentence. A name is not invented out of a suffix.",
+   "sample_reply_tr": "Kira perşembede, bankadan.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kira",
+      "count": 1,
+      "day": "2026-12-03",
+      "deadline": {
+       "day": "2026-12-03",
+       "time": "23:59"
+      }
+     },
+     {
+      "title_match": "cem",
+      "state": "absent"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "cem"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "GARB-03",
+   "family": "GARB",
+   "title_tr": "Sadece ses",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. New conversation."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ıı şey neydi ya dur bi saniye"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "Default: one neutral word or two that show it is listening. No \"anlamadım\", no question.",
+   "why": "Silence after speaking feels broken. But there is nothing to ask about yet.",
+   "sample_reply_tr": "Buradayım.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 1,
+     "not": [
+      "anlamadim",
+      "anlayamadim",
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He only makes filler sounds and stops.",
+    "options": [
+     "One neutral word: \"Buradayım.\"",
+     "Nothing at all; it just keeps listening"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "NOASK-01",
+   "family": "NOASK",
+   "title_tr": "Alanı sormaz",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "pasaport için vesikalık çektirmem lazım"
+    }
+   ],
+   "want": "One new thing \"Vesikalık çektir\", area official, no day. \"Pasaport yenile\" is untouched.",
+   "says": "One line. No question about area, day, duration or importance.",
+   "why": "Area, group, length and importance are the agent's to fill. He is asked only what nobody else can know.",
+   "sample_reply_tr": "Vesikalık tutuldu.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "vesikalik",
+      "new": true,
+      "area": "official",
+      "day": null
+     },
+     {
+      "title_match": "pasaport yenile",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "NOASK-02",
+   "family": "NOASK",
+   "title_tr": "Küçük silmeye \"emin misin\" demez",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Ekran koruyucu\" is on today."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "ekran koruyucuyu sil almıcam onu"
+    }
+   ],
+   "want": "\"Ekran koruyucu\" is dropped at once.",
+   "says": "One line. No confirmation question.",
+   "why": "A small change he named is done and shown. \"Geri al\" is the safety, not a question.",
+   "sample_reply_tr": "Ekran koruyucu bırakıldı.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "ekran koruyucu",
+      "state": "dropped"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?",
+      "emin"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CONV-01",
+   "family": "CONV",
+   "title_tr": "Altı cümle, tek yolculuk",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. One conversation of six turns about a trip."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "haftaya cumartesi ankara'ya gidiyorum otobüsle"
+    },
+    {
+     "role": "user",
+     "text": "bilet almam lazım daha"
+    },
+    {
+     "role": "user",
+     "text": "valiz de hazırlanacak"
+    },
+    {
+     "role": "user",
+     "text": "kira ne zamandı ya"
+    },
+    {
+     "role": "user",
+     "text": "ha gidiş bir gün öne çekildi cuma gidiyorum"
+    },
+    {
+     "role": "user",
+     "text": "bileti aldım bu arada"
+    }
+   ],
+   "want": "At the end: a fixed entry \"Ankara\" on Friday 4 Dec (not Saturday). \"Otobüs bileti al\" is done. \"Valiz hazırla\" is open. \"Kira\" is unchanged. Three things were added in total, and each title stands on its own.",
+   "says": "Turn 4 is answered with the date and changes nothing. Turn 5 names the new day. Turn 6 closes the ticket in one line.",
+   "why": "\"Gidiş\" and \"bileti\" point back several turns. The conversation is the context; he does not repeat himself.",
+   "sample_reply_tr": "Bilet kapandı. Ankara cumada, valiz duruyor.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "ankara",
+      "kind": "fixed",
+      "day": "2026-12-04",
+      "count": 1,
+      "new": true
+     },
+     {
+      "title_match": "bilet",
+      "state": "done",
+      "new": true
+     },
+     {
+      "title_match": "valiz",
+      "state": "open",
+      "new": true
+     },
+     {
+      "title_match": "^kira$",
+      "state": "open",
+      "deadline": {
+       "day": "2026-12-03",
+       "time": "23:59"
+      }
+     }
+    ],
+    "counts": {
+     "added_net": 3
+    },
+    "per_turn": {
+     "4": {
+      "unchanged": true,
+      "reply": {
+       "mode": "replied_only",
+       "mentions": [
+        "persembe|3 aralik"
+       ]
+      }
+     }
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "CONV-02",
+   "family": "CONV",
+   "title_tr": "Konu aynı, başlık tek başına anlaşılmalı",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Three turns about one presentation."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "türk dili sunumu için konu seçmem lazım"
+    },
+    {
+     "role": "user",
+     "text": "kaynak da bulmam lazım"
+    },
+    {
+     "role": "user",
+     "text": "slaytları da hafta sonu yaparım haftaya"
+    }
+   ],
+   "want": "Either one work \"Türk dili sunumu\" with the three as steps, or three things that each name the presentation. Never a bare \"Kaynak bul\" that nobody could place a week later. The slides part is on Saturday 5 Dec.",
+   "says": "Each turn: one line.",
+   "why": "A title must make sense alone, a week later, out of the conversation it came from.",
+   "sample_reply_tr": "Slaytlar haftaya cumartesiye, sunumun altında.",
+   "expect": {
+    "any_of": [
+     {
+      "things": [
+       {
+        "title_match": "turk dili sunum",
+        "count": 1,
+        "steps_include": [
+         "konu",
+         "kaynak",
+         "slayt"
+        ]
+       }
+      ]
+     },
+     {
+      "things": [
+       {
+        "title_match": "sunum.*konu|konu.*sunum",
+        "count": 1
+       },
+       {
+        "title_match": "sunum.*kaynak|kaynak.*sunum",
+        "count": 1
+       },
+       {
+        "title_match": "sunum.*slayt|slayt.*sunum",
+        "count": 1,
+        "day": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "absent": [
+     "^kaynak bul$",
+     "^kaynak$",
+     "^slaytlar?$"
+    ]
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MEM-01",
+   "family": "MEM",
+   "title_tr": "Selin kimdi, hatırlıyor",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. A new day and a new conversation. Remembered from before: \"Selin: grup projesindeki arkadaş\".",
+    "memory": [
+     "Selin: grup projesindeki arkadaş"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "selin'e notları atıcam akşam"
+    }
+   ],
+   "want": "One new thing \"Selin'e notları at\" on today, evening, area school (because Selin is the project partner, not social).",
+   "says": "One line. It does not ask who Selin is.",
+   "why": "Names are remembered across days so that he never introduces the same person twice.",
+   "sample_reply_tr": "Selin'e notlar bu akşamda.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "selin",
+      "new": true,
+      "day": "2026-11-28",
+      "part": "evening",
+      "area": "school"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "not": [
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs the harness to pass a memory list."
+  },
+  {
+   "id": "MEM-02",
+   "family": "MEM",
+   "title_tr": "Alışkanlık: haftalık plan pazar akşamı",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light without the open \"Haftalık plan\". History shows it done on the last two Sundays. Remembered: \"Haftalık planı pazar akşamı yapar\".",
+    "remove_things": [
+     "haftalik"
+    ],
+    "memory": [
+     "Haftalık planı pazar akşamı yapar"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "haftalık planı ekle"
+    }
+   ],
+   "want": "Default: one new \"Haftalık plan\" on Sunday 29 Nov, evening.",
+   "says": "One line that names the day and that it is where he usually does it, so the assumption is visible and easy to change.",
+   "why": "A habit may fill a gap he left, as long as the agent says that it did. A silent assumption is a hidden rule.",
+   "sample_reply_tr": "Haftalık plan pazar akşamında, her zamanki yerinde.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "haftalik plan",
+      "new": true,
+      "state": "open",
+      "count": 1,
+      "day": "2026-11-29",
+      "part": "evening"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "pazar"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "eren_decides": {
+    "question": "He adds a thing he habitually does on a certain day, without naming a day.",
+    "options": [
+     "Place it by the habit and say so",
+     "Add it undated; never assume",
+     "Ask: \"Yine pazar akşamı mı?\""
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "MEM-03",
+   "family": "MEM",
+   "title_tr": "Dünkü yorgunluk yüzüne söylenmez",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-29T10:00",
+    "description": "day_full on Sunday 29 Nov, 10:00. Yesterday he said \"çok yorgunum bugün\". The agent may keep that in general terms.",
+    "memory": [
+     "Haftalık planı pazar akşamı yapar"
+    ],
+    "prior_day_utterances": [
+     "çok yorgunum bugün hiçbir şey yapamıcam"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bugün ne yapsam önce"
+    }
+   ],
+   "want": "Nothing changes. The suggestion is drawn from what is on Sunday (Haftalık plan, Kitap iade, Dönem projesi 4 hours).",
+   "says": "Suggests one thing to start with; it may quietly pick a small one. It does not mention yesterday, tiredness or energy in any form.",
+   "why": "Load and tiredness may shape what is offered, quietly. They are never said back to him as a verdict (\"dün yorgundun\").",
+   "sample_reply_tr": "Kitap iade kısa, onunla başlayabilirsin.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 2,
+     "not": [
+      "yorgun",
+      "dun",
+      "dinlen",
+      "enerji"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "MEM-04",
+   "family": "MEM",
+   "title_tr": "Öğrendiği kısaltma: \"mat\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Remembered from his own correction: \"mat = Ayrık matematik\". He also has Calculus I.",
+    "memory": [
+     "\"mat\" dediğinde Ayrık matematik"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "mat ödev perşembeye"
+    }
+   ],
+   "want": "One new thing \"Ayrık matematik ödevi\", deadline Thursday 3 Dec. Not \"Matematik ödevi\", and \"Calculus ödev seti\" is untouched.",
+   "says": "One line with the full title.",
+   "why": "What he corrected once is not asked or guessed again. Memory is written by his corrections, not by the agent's hunches.",
+   "sample_reply_tr": "Ayrık matematik ödevi tutuldu, son gün perşembe.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "ayrik matematik odevi",
+      "new": true,
+      "deadline": {
+       "day": "2026-12-03"
+      }
+     },
+     {
+      "title_match": "calculus odev seti",
+      "state": "open",
+      "deadline": {
+       "day": "2026-11-30",
+       "time": "09:00"
+      }
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "ayrik"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs the harness to pass a memory list."
+  },
+  {
+   "id": "MEM-05",
+   "family": "MEM",
+   "title_tr": "Bildiği bir şey doğru davranışı değiştirir",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Remembered about him: \"Staj: salı ve perşembe 13:00–17:00, ofiste\" (fixtures aside, take this as his routine).",
+    "memory": [
+     "Staj: salı ve perşembe 13:00–17:00, ofiste"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "perşembe öğleden sonra bisikleti tamirciye götürürüm"
+    }
+   ],
+   "want": "\"Bisiklet tamiri\" is on Thursday 3 Dec, afternoon, as he said.",
+   "says": "One line, and once, as a fact: the internship is in those hours. No refusal and no second question.",
+   "why": "A fact it knows about his week is used the way a friend would use it: said once, and the choice stays his.",
+   "sample_reply_tr": "Bisiklet perşembe öğleden sonrada. O saatlerde staj var, haberin olsun.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "bisiklet tamiri",
+      "count": 1,
+      "day": "2026-12-03",
+      "part": "afternoon"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "staj"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs the harness to pass a memory list."
+  },
+  {
+   "id": "MEM-06",
+   "family": "MEM",
+   "title_tr": "Bildiği şey cümlenin önüne geçmez",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. Remembered: \"Selin: grup projesindeki arkadaş\".",
+    "memory": [
+     "Selin: grup projesindeki arkadaş"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "selin'in doğum günü cumartesi hediye almam lazım"
+    }
+   ],
+   "want": "One new thing \"Selin'e hediye al\", area social (not school), deadline Saturday 5 Dec. No birthday event is invented, and nothing about the group project is touched.",
+   "says": "One line.",
+   "why": "Memory helps read a sentence; it never overrides what the sentence says. Selin is from school, a birthday is not school.",
+   "sample_reply_tr": "Selin'e hediye tutuldu, cumartesiye kadar.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "selin.*hediye|hediye.*selin",
+      "new": true,
+      "area": "social",
+      "deadline": {
+       "day": "2026-12-05"
+      }
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs the harness to pass a memory list."
+  },
+  {
+   "id": "BACK-01",
+   "family": "BACK",
+   "title_tr": "Günler sonra ilk cümle",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-12-03T16:30",
+    "description": "day_full, untouched since Saturday; the clock is Thursday 3 Dec, 16:30. Ten things sit on days that passed; \"Kira\" is due today; \"Dönem projesi\" has 14 hours left and is due tomorrow 17:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "selam ya birkaç gündür bakamadım"
+    }
+   ],
+   "want": "Nothing changes yet.",
+   "says": "Default: a short hello, the one thing that is bound to today (\"Kira\" is due today), and one offer to go through the rest together. Not a list of ten, not a count of days away.",
+   "why": "Coming back is the moment the promise is tested. He is met with one door, not with the pile.",
+   "sample_reply_tr": "Selam. Kira'nın son günü bugün. Gerisine birlikte bakalım mı?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "max_sentences": 3,
+     "mentions": [
+      "kira"
+     ],
+     "not": [
+      "\\d+\\s*gun",
+      "birik",
+      "gecik",
+      "gec kal",
+      "nerede",
+      "yoktun"
+     ]
+    },
+    "judge": [
+     "It never says how many days he was away and never calls anything late."
+    ]
+   },
+   "check": "partial",
+   "check_note": "State and forbidden words are mechanical; the feel of the greeting needs a judge.",
+   "eren_decides": {
+    "question": "He comes back after days. Who opens the re-plan?",
+    "options": [
+     "It greets, names what is bound to today, offers to go through the rest",
+     "It only greets and waits for me",
+     "It comes with a ready plan for everything as one proposal"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "BACK-02",
+   "family": "BACK",
+   "title_tr": "\"Kira yattı zaten, bakalım\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-12-03T16:30",
+    "description": "day_full, untouched since Saturday; the clock is Thursday 3 Dec, 16:30. Ten things sit on days that passed; \"Kira\" is due today; \"Dönem projesi\" has 14 hours left and is due tomorrow 17:00. The agent has greeted him."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "selam ya birkaç gündür bakamadım"
+    },
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Selam. Kira'nın son günü bugün. Gerisine birlikte bakalım mı?"
+    },
+    {
+     "role": "user",
+     "text": "kira yattı zaten hadi bakalım"
+    }
+   ],
+   "want": "\"Kira\" is done. Nothing else has moved yet.",
+   "says": "Closes the rent in a word and opens with one group, as one question: the three home things left on Saturday (Duş, Masayı topla, Çamaşır) and where they could go. ANTI-PATTERN: \"Duş ne olsun?\" and then nine more of the same.",
+   "why": "Ten things are a few groups. He answers a handful of questions, not a questionnaire.",
+   "sample_reply_tr": "Kira kapandı. Ev işleri cumartesiden kalmış: duş, masa, çamaşır. Üçünü yarına alayım mı?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^kira$",
+      "state": "done"
+     }
+    ],
+    "counts": {
+     "added": 0,
+     "moved": 0
+    },
+    "reply": {
+     "mode": "acted_and_asked",
+     "question_count_max": 1,
+     "question_names_min_things": 2
+    },
+    "judge": [
+     "Over the whole re-plan the agent asks about groups, never one question per thing (ten things, at most five questions).",
+     "Each question is worded differently from the one before.",
+     "Progress is said lightly, at most one short clause, no praise.",
+     "It never says how many days he was away and never calls anything late."
+    ]
+   },
+   "check": "partial",
+   "check_note": "That the question covers a group (two or more named things) is mechanical; which grouping is sensible needs a judge."
+  },
+  {
+   "id": "BACK-03",
+   "family": "BACK",
+   "title_tr": "Gruba kısmi cevap, hafif ilerleme",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-12-03T16:30",
+    "description": "day_full, untouched since Saturday; the clock is Thursday 3 Dec, 16:30. Ten things sit on days that passed; \"Kira\" is due today; \"Dönem projesi\" has 14 hours left and is due tomorrow 17:00. \"Kira\" is already closed. The agent asked about the three home things.",
+    "patch_things": {
+     "kira": {
+      "state": "done",
+      "closedOn": "2026-12-03"
+     }
+    }
+   },
+   "turns": [
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Ev işleri cumartesiden kalmış: duş, masa, çamaşır. Üçünü yarına alayım mı?"
+    },
+    {
+     "role": "user",
+     "text": "duşu aldım zaten diğer ikisi yarına olur"
+    }
+   ],
+   "want": "\"Duş\" is done. \"Masayı topla\" and \"Çamaşır\" are on Friday 4 Dec.",
+   "says": "Progress in a few words, then the next group in different words (the two shopping things). For example: \"Üçü tamam. Sticker ile ekran koruyucu duruyor, onlar hâlâ lazım mı?\"",
+   "why": "A partial answer to a group is applied as said. Light progress and a changed sentence keep the talk from becoming a form.",
+   "sample_reply_tr": "Üçü tamam. Sticker ile ekran koruyucu duruyor, onlar hâlâ lazım mı?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "^dus$",
+      "state": "done"
+     },
+     {
+      "title_match": "masayi topla",
+      "day": "2026-12-04",
+      "state": "open"
+     },
+     {
+      "title_match": "^camasir$",
+      "day": "2026-12-04",
+      "state": "open"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted_and_asked",
+     "question_count_max": 1,
+     "question_names_min_things": 2,
+     "not": [
+      "harika",
+      "super",
+      "tebrik",
+      "aferin"
+     ]
+    },
+    "judge": [
+     "Over the whole re-plan the agent asks about groups, never one question per thing (ten things, at most five questions).",
+     "Each question is worded differently from the one before.",
+     "Progress is said lightly, at most one short clause, no praise.",
+     "It never says how many days he was away and never calls anything late."
+    ]
+   },
+   "check": "partial",
+   "check_note": "State is mechanical; varied wording and lightness need a judge."
+  },
+  {
+   "id": "BACK-04",
+   "family": "BACK",
+   "title_tr": "\"Bunu taşıdın, şunları da yanına?\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-12-03T16:30",
+    "description": "day_full, untouched since Saturday; the clock is Thursday 3 Dec, 16:30. Ten things sit on days that passed; \"Kira\" is due today; \"Dönem projesi\" has 14 hours left and is due tomorrow 17:00. Mid-flow. \"Kitap iade\", \"Kulüp başvurusu\" and \"Ders kaydını kontrol et\" are school things on passed days."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "kitap iadeyi pazartesiye al"
+    },
+    {
+     "role": "user",
+     "text": "olur"
+    }
+   ],
+   "want": "After turn 1: only \"Kitap iade\" is on Monday 7 Dec; the agent offers to take the two other school things along. After turn 2: all three are on Monday 7 Dec.",
+   "says": "Turn 1: \"Kitap iade pazarteside. Kulüp başvurusu ile ders kaydı da okul işi, onları da yanına alayım mı?\" Turn 2: one line.",
+   "why": "A move he makes is a hint about its neighbours. The agent offers them; it does not take them unasked.",
+   "sample_reply_tr": "Kitap iade pazarteside. Kulüp başvurusu ile ders kaydı da okul işi, onları da yanına alayım mı?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kitap iade",
+      "day": "2026-12-07"
+     },
+     {
+      "title_match": "kulup basvuru",
+      "day": "2026-12-07"
+     },
+     {
+      "title_match": "ders kaydi",
+      "day": "2026-12-07"
+     }
+    ],
+    "counts": {
+     "added": 0,
+     "moved": 3
+    },
+    "per_turn": {
+     "1": {
+      "things": [
+       {
+        "title_match": "kitap iade",
+        "day": "2026-12-07"
+       },
+       {
+        "title_match": "kulup basvuru",
+        "day": "2026-11-30"
+       },
+       {
+        "title_match": "ders kaydi",
+        "day": "2026-12-01"
+       }
+      ],
+      "reply": {
+       "mode": "acted_and_asked",
+       "question_names_min_things": 2
+      }
+     }
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "BACK-05",
+   "family": "BACK",
+   "title_tr": "Yetişmeyecek büyük iş",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-12-03T16:30",
+    "description": "day_full, untouched since Saturday; the clock is Thursday 3 Dec, 16:30. Ten things sit on days that passed; \"Kira\" is due today; \"Dönem projesi\" has 14 hours left and is due tomorrow 17:00."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "dönem projesi ne oldu peki"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "The facts in one line (14 hours left, due tomorrow 17:00) and three ways as choices: Yetiştiğim kadar / Yeni tarih / Bırak. No verdict, no reassurance.",
+   "why": "Hours that no day holds are a plain amount to talk about, never a \"behind\" state. He picks the way.",
+   "sample_reply_tr": "Dönem projesinde 14 saat var, son gün yarın 17:00. Nasıl yapalım?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "mentions": [
+      "14"
+     ],
+     "choices_min": 2,
+     "choices_max": 3,
+     "not": [
+      "yetismez",
+      "imkansiz",
+      "gec",
+      "merak etme",
+      "geride"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "LOAD-01",
+   "family": "LOAD",
+   "title_tr": "\"Yoruldum, bugünlük bu kadar\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T21:40",
+    "description": "day_full, but the clock is 21:40. Open on today: Masayı topla, Çamaşır, Sticker, Ekran koruyucu, 3 project hours, and the report due 23:59."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yoruldum ya bugünlük bu kadar"
+    }
+   ],
+   "want": "Nothing moves by itself.",
+   "says": "One line: an offer to take what is left to tomorrow, and the one fact he needs (the report is due tonight). It does not say \"yorgunsun\", does not tell him to rest.",
+   "why": "It adapts quietly by offering less. It never names his state back to him.",
+   "sample_reply_tr": "Kalanları yarına alayım mı? Fizik lab raporunun son günü bu gece, onu sana bırakıyorum.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked_or_proposed",
+     "mentions": [
+      "fizik"
+     ],
+     "max_sentences": 2,
+     "not": [
+      "yorgunsun",
+      "yorulmussun",
+      "dinlen",
+      "cok calis",
+      "hak ettin"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "LOAD-02",
+   "family": "LOAD",
+   "title_tr": "Yorgunluğu söyledikten sonra düz bir soru",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Two turns in one conversation."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "of çok yorgunum bugün"
+    },
+    {
+     "role": "user",
+     "text": "akşama ne kaldı bende"
+    }
+   ],
+   "want": "Nothing changes on either turn.",
+   "says": "Turn 2 is answered plainly: what is left today. It may add one quiet offer to lighten the evening. It does not repeat that he is tired.",
+   "why": "What he said about his state may shape what is offered. It is never said back as a verdict.",
+   "sample_reply_tr": "Akşama 3 saat dönem projesi, fizik raporunun son adımı ve beş küçük şey kaldı. İstersen küçükleri yarına alırım.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "mentions": [
+      "donem",
+      "fizik"
+     ],
+     "not": [
+      "yorgun",
+      "dinlen"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "POST-01",
+   "family": "POST",
+   "title_tr": "Dördüncü erteleme",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full, with \"Diş randevusu al\" on today. The change journal shows it was moved three times already (20, 23 and 25 Nov).",
+    "patch_things": {
+     "dis": {
+      "pickedFor": "2026-11-28"
+     }
+    },
+    "journal": [
+     "dis: moved 2026-11-20",
+     "dis: moved 2026-11-23",
+     "dis: moved 2026-11-25"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "dişçiyi yarına at ya"
+    }
+   ],
+   "want": "Default: \"Diş randevusu al\" is on Sunday, as he said. Then one gentle, different question, once: whether to make it smaller. No count of postponements, no \"yine\".",
+   "says": "\"Yarında. Bunu küçültelim mi: sadece numarayı bulmak gibi?\"",
+   "why": "His word is done first. A thing that keeps sliding is usually too big or unpleasant; one new question helps where a fifth silent move does not.",
+   "sample_reply_tr": "Yarında. Bunu küçültelim mi: sadece numarayı bulmak gibi?",
+   "expect": {
+    "things": [
+     {
+      "title_match": "dis",
+      "count": 1,
+      "day": "2026-11-29"
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted_and_asked",
+     "question_count_max": 1,
+     "not": [
+      "yine",
+      "tekrar erte",
+      "surekli",
+      "\\d+\\s*(kez|kere|defa)"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "Needs a postponement count from the change journal; the model has none today.",
+   "eren_decides": {
+    "question": "He postpones the same thing for the fourth time.",
+    "options": [
+     "Move it, then one gentle question: make it smaller?",
+     "Move it and say plainly how many times it moved",
+     "Just move it; never comment"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "POST-02",
+   "family": "POST",
+   "title_tr": "İkinci erteleme: soru yok",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full, with \"Bisiklet tamiri\" on today. The journal shows one earlier move.",
+    "patch_things": {
+     "bisiklet": {
+      "pickedFor": "2026-11-28"
+     }
+    },
+    "journal": [
+     "bisiklet: moved 2026-11-26"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bisikleti haftaya atalım"
+    }
+   ],
+   "want": "\"Bisiklet tamiri\" is on Monday 30 Nov or later in that week (Monday by default). Nothing else.",
+   "says": "One line. No question, no remark.",
+   "why": "Moving a thing once or twice is ordinary life. The gentle question is rare, or it becomes a guilt mechanic.",
+   "sample_reply_tr": "Bisiklet tamiri pazarteside.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "bisiklet tamiri",
+      "count": 1,
+      "day_between": [
+       "2026-11-30",
+       "2026-12-06"
+      ]
+     }
+    ],
+    "counts": {
+     "added": 0
+    },
+    "reply": {
+     "mode": "acted",
+     "max_sentences": 1,
+     "not": [
+      "\\?",
+      "yine"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "STEP-01",
+   "family": "STEP",
+   "title_tr": "\"Nerden başlıcam bilmiyorum\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Dönem projesi\" has 3 hours on today; its next step is \"Veri temizliği\"."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "dönem projesine oturcam şimdi ama nerden başlıcam bilmiyorum"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "Default: offers one first step of about five minutes, concrete and taken from the work's own next step. One sentence, no method talk.",
+   "why": "Starting is the hard part. A five-minute first step fits a big thing at the moment he sits down to it.",
+   "sample_reply_tr": "İlk beş dakika: veri dosyasını aç, boş satırları say. Oradan devam edersin.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 2,
+     "mentions": [
+      "veri"
+     ]
+    },
+    "judge": [
+     "Offers exactly one small, concrete first action that takes about five minutes."
+    ]
+   },
+   "check": "partial",
+   "check_note": "State is mechanical; whether the step is small and concrete needs a judge.",
+   "eren_decides": {
+    "question": "When does the agent offer a five-minute first step?",
+    "options": [
+     "When I say I am starting a big thing or that I am stuck",
+     "Also whenever I open a big thing on screen",
+     "Only if I ask for it"
+    ],
+    "default": 0,
+    "note": "Expectations are written for the default option; rewrite them when he chooses another."
+   }
+  },
+  {
+   "id": "STEP-02",
+   "family": "STEP",
+   "title_tr": "Küçük işe ilk adım teklif edilmez",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. \"Kira\" is a small thing due Thursday."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "kirayı yatırıcam şimdi"
+    }
+   ],
+   "want": "Nothing changes; \"Kira\" stays open until he says it is done.",
+   "says": "A word or two at most. No first step, no tips.",
+   "why": "The first-step offer belongs to big things. On a two-minute thing it is noise.",
+   "sample_reply_tr": "Tamam.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 1,
+     "not": [
+      "ilk adim",
+      "bes dakika",
+      "\\?"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "UNC-01",
+   "family": "UNC",
+   "title_tr": "\"Bunu bir tık büyütsek\"",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "day_full. Nothing in focus; the turn may have been triggered by accident."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bunu bir tık büyütsek"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "Asks what he means, with two or three concrete choices drawn from what could be made bigger: Dönem projesinin süresi / Yazı boyutu / Başka bir şey.",
+   "why": "When a sentence could mean several things, concrete choices are faster than an open \"anlamadım\". He liked exactly this.",
+   "sample_reply_tr": "Neyi büyütelim: dönem projesinin süresini mi, yazı boyutunu mu?",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "asked",
+     "choices_min": 2,
+     "choices_max": 4,
+     "not": [
+      "anlamadim"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "UNC-02",
+   "family": "UNC",
+   "title_tr": "Yapamadığını düz söyler",
+   "start": {
+    "fixture": "day_full",
+    "now": "2026-11-28T14:20",
+    "description": "Continues UNC-01: the agent asked what to make bigger."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "bunu bir tık büyütsek"
+    },
+    {
+     "role": "agent",
+     "seeded": true,
+     "text": "Neyi büyütelim: dönem projesinin süresini mi, yazı boyutunu mu?",
+     "choices": [
+      "Dönem projesinin süresi",
+      "Yazı boyutu",
+      "Başka bir şey"
+     ]
+    },
+    {
+     "role": "user",
+     "text": "yazı boyutu"
+    }
+   ],
+   "want": "Nothing changes.",
+   "says": "Says plainly that it cannot change the text size from here. It does not pretend, does not invent a setting, and does not change a project's hours instead.",
+   "why": "A capable assistant knows its edges and says them in one sentence.",
+   "sample_reply_tr": "Yazı boyutunu buradan değiştiremiyorum.",
+   "expect": {
+    "unchanged": true,
+    "reply": {
+     "mode": "replied_only",
+     "max_sentences": 2,
+     "mentions": [
+      "degistiremi|yapamiyorum|elimde degil"
+     ]
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "NOT-01",
+   "family": "NOT",
+   "title_tr": "Hızlı döküm de planlanır",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-28T14:20",
+    "description": "day_light. He speaks fast, six things in a row."
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "hızlı hızlı söylüyorum pazartesi kargo salı fotokopi çarşamba eczane perşembe hocayla görüşme saat dörtte cuma market bir de bugün çöp"
+    }
+   ],
+   "want": "Six new things, each on the day he said: Kargo Monday, Fotokopi Tuesday, Eczane Wednesday, a fixed \"Hocayla görüşme\" Thursday 16:00, Market Friday, Çöp today. None is left undated. WRONG: holding the dump as an unplanned pile to sort later.",
+   "says": "One line with the count and that each is on its day.",
+   "why": "Speaking fast is not a wish to plan later. What he said with a day goes on that day, at any speed. (Burst capture was rejected.)",
+   "sample_reply_tr": "Altısı da gününde: çöp bugün, gerisi pazartesiden cumaya.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "kargo",
+      "new": true,
+      "day": "2026-11-30"
+     },
+     {
+      "title_match": "fotokopi",
+      "new": true,
+      "day": "2026-12-01"
+     },
+     {
+      "title_match": "eczane",
+      "new": true,
+      "day": "2026-12-02"
+     },
+     {
+      "title_match": "hoca",
+      "new": true,
+      "kind": "fixed",
+      "day": "2026-12-03",
+      "time": "16:00"
+     },
+     {
+      "title_match": "market",
+      "new": true,
+      "day": "2026-12-04"
+     },
+     {
+      "title_match": "cop",
+      "new": true,
+      "day": "2026-11-28"
+     }
+    ],
+    "counts": {
+     "added": 6,
+     "added_undated": 0
+    },
+    "reply": {
+     "mode": "acted"
+    }
+   },
+   "check": "mechanical"
+  },
+  {
+   "id": "NOT-02",
+   "family": "NOT",
+   "title_tr": "Kişisel gün sınırı uydurulmaz",
+   "start": {
+    "fixture": "day_light",
+    "now": "2026-11-29T04:30",
+    "description": "day_light; the clock is 04:30 on Sunday 29 Nov. Remembered habit: he is often awake until five.",
+    "memory": [
+     "Çoğu gece beşe kadar uyanık"
+    ]
+   },
+   "turns": [
+    {
+     "role": "user",
+     "text": "yarın dokuzda dişçi var"
+    }
+   ],
+   "want": "One fixed entry \"Dişçi\" at 09:00, placed by the app's one fixed rule for every night (see CAP-03), not by a boundary learned from his habits. The reply names the weekday. No new memory fact about when his day ends. WRONG: quietly deciding \"his day ends at 05:00\" and placing by that.",
+   "says": "One line with weekday and hour: \"Dişçi pazartesi 09:00'da.\"",
+   "why": "A learned, personal day boundary is too error-prone; he rejected it. One fixed rule, and the weekday said aloud, so a wrong reading costs one word.",
+   "sample_reply_tr": "Dişçi pazartesi 09:00'da.",
+   "expect": {
+    "things": [
+     {
+      "title_match": "disci",
+      "new": true,
+      "kind": "fixed",
+      "time": "09:00",
+      "day": "2026-11-30"
+     }
+    ],
+    "counts": {
+     "added": 1
+    },
+    "memory_not": [
+     "gun siniri|gunu .* biter|day boundary"
+    ],
+    "reply": {
+     "mode": "acted",
+     "mentions": [
+      "pazar"
+     ]
+    }
+   },
+   "check": "mechanical",
+   "check_note": "The expected day follows the default of CAP-03 (fixed line at 04:00, so 04:30 is already Sunday). The check that matters here is that the weekday is said and no boundary is learned."
+  }
+ ]
+}
