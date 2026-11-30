@@ -149,7 +149,7 @@ h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:upp
 <div class="page">
   <header>
     <h1>Bot tepkileri</h1>
-    <p class="lede">Üçüncü tur: küçük sahneler. El yok, aksesuar yok; hiçbir şey sana doğru eğilmiyor, hepsi önden görülen düz kil.</p>
+    <p class="lede">Dördüncü tur: daha çok kişilik. El yok, aksesuar yok; düz şeyler hareket ederken sana doğru eğilmiyor.</p>
     <nav class="jump"><a href="#varlik">Varlık</a><a href="#tepkiler">Tepkiler</a><a href="#tutma">Nasıl tutuyor</a><a href="#renk">Renk</a><a href="#dururken">Dururken</a><a href="#boy">Boy</a><a href="#notlar">Notlar</a></nav>
   </header>
 
@@ -165,7 +165,7 @@ h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:upp
   <div class="cards" id="presence"></div>
 
   <h2 id="tepkiler">Tepkiler</h2>
-  <p class="sub">Her biri küçük bir sahne. Bir karoya dokun, büyük sahnede oynasın; sağda gerçek boy (67 pt). Tutulan her şey "çekim"le tutuluyor (aşağıda neden).</p>
+  <p class="sub">Her biri küçük bir hikâye, ortasında bir dönüş. Bir karoya dokun, büyük sahnede oynasın; sağda gerçek boy (67 pt).</p>
   <section class="hero">
     <div>
       <div class="stage" id="stage"></div>
@@ -187,12 +187,17 @@ h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:upp
   </section>
   <h3 class="part">Hepsi</h3>
   <div class="tiles" id="tiles"></div>
+  <h3 class="part">Düşünme: üç bulut</h3>
+  <div id="pairBulut"></div>
 
   <h2 id="tutma">Nasıl tutuyor</h2>
-  <p class="sub">El olmadan iki dil. <b>Denge:</b> dokunarak, yaslanarak, iterek; her şey yerde ya da gövdeye değerek kalır. <b>Çekim:</b> sessiz bir ışık; şey yerden kalkar, botun yanında süzülür, ışık uygulamadaki toplanan ışık gibi. Her çift aynı anda oynar. Açık yazılı olan benim seçimim.</p>
-  <div id="pairKahve"></div>
-  <div id="pairBuyutec"></div>
+  <p class="sub">El olmadan. Taşımada üç yol yan yana: yanından iterek (senin sevdiğin), başında dengede, ya da süzülerek. Süzülmede şeyle bot arasındaki bağı baştan düşündüm: dört seçenek aşağıda, ışın yok. Her sıra aynı anda oynar.</p>
+  <h3 class="part">Taşıma</h3>
   <div id="pairTasi"></div>
+  <h3 class="part">Fincan</h3>
+  <div id="pairKahve"></div>
+  <h3 class="part">Süzülürken bağ</h3>
+  <div id="pairBag"></div>
 
   <h2 id="renk">Renk</h2>
   <p class="sub">Gövde rengi dünyayla birlikte değişir.</p>
@@ -234,37 +239,32 @@ h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:upp
 </div>
 
 <script>
-var NOTES = `<h3>Bu turun kuralları</h3>
+var NOTES = `<h3>Kurallar</h3>
 <ul>
-<li>El yok. İkinci turda denendi (fincan, büyüteç, çene); kapandı ve sayfadan çıktı.</li>
-<li>Aksesuar yok; o bölüm çıktı.</li>
-<li>Hiçbir şey sana doğru eğilmiyor. Her sahneyi kare kare taradım: top ve eşyalar yalnızca eziliyor, uzuyor, kayıyor, düzlemde dönüyor ve büyüyüp küçülüyor. Yerde yatan satırın inceltilmesi (bir tür derinlik) ve yüzün yana dönüşü (uzak gözün daralması) de kaldırıldı.</li>
+<li>El yok: ikinci turda denendi ve kapandı. Aksesuar yok.</li>
+<li>Düz şeyler (top, satır, yaprak, fincan, büyüteç) hareket ederken sana doğru eğilmiyor; yalnızca eziliyor, uzuyor, kayıyor, düzlemde dönüyor. Dizüstü ise baştan üç çeyrek açıdan çizilmiş bir nesne; kapağı o çizim içinde açılıyor, sahne boyunca açısı hiç değişmiyor.</li>
 </ul>
-<h3>Sahneler, nereye bakmalı, seçimim</h3>
+<h3>Bu turda ne değişti, nereye bakmalı</h3>
 <ul>
-<li><b>Kahve.</b> Boş fincan yukarıdan inip yere oturuyor, yukarıdan yumuşak bir kahve akıyor, fincan doluyor, buhar çıkıyor; fincan yanağının yanına süzülüyor, düzlemde biraz dönüyor, bot kısa ve yavaş bir kırpmayla içiyor, fincan biraz öteye iniyor ve bir süre daha tütüyor. Fincan daha büyük. Seçimim: çekimli.</li>
-<li><b>Dizüstü.</b> Yanında; kapak tabandan düz bir şekil olarak yukarı uzuyor, ekran yanıyor, ışık yüzünün sol yanına vuruyor, gözler satırları izliyor, sonra küçük "tık tık" dokunuşlar ve ekranda bir satır yazılıyor; kapak iniyor. Önündeki sürüm çıktı.</li>
-<li><b>Büyüteç.</b> Daha büyük cam, kısa sap, küçük bir ayak; kendi başına dengede duruyor. Göz her karede camın içinde, payıyla; cam gözün bakışını değil yerini izliyor, göz camın içinde dolaşıyor. Camda bir parıltı dönüyor. Seçimim: çekimli.</li>
-<li><b>Taşıma.</b> Yerden alma ve atma yok. Satır (ya da takvim yaprağı) yanında belirir; çekimde omzunun hemen üstüne kalkar, bot onu taşır ve yanına indirir. Dengede yanından iterek götürür. Seçimim: çekimli, satırla.</li>
-<li><b>Düşünme.</b> Balonlu olan kaldı; eğilme yok.</li>
-<li><b>Dinleme, Ferah.</b> Aynı; eğilme yok.</li>
-<li><b>Varlık.</b> Aynı; seçimim olan f kartı açık zeminli.</li>
-</ul>
-<h3>Nasıl tutuyor: seçimim</h3>
-<ul>
-<li><b>Çekim.</b> Fincanı yüzüne getirebiliyor, büyüteci tam gözünün önünde tutabiliyor, satırı taşıyabiliyor: üçünde de aynı dil. Işık uygulamadaki toplanan ışıkla aynı aileden; önce gövdenin yanında toplanıyor, sonra şeye uzanıyor. Bot zaten uçan bir şey; şeylerin onunla birlikte süzülmesi tutarlı.</li>
-<li><b>Denge</b> fincanda tatlı (eğilip yaslanma) ama büyüteçte bot eğilmek zorunda kalıyor, taşımada da yalnızca itebiliyor. Tek dil olamıyor.</li>
-<li>Tüm sahneler çekimle kuruldu; dizüstü tutulmadığı için yerinde duruyor.</li>
+<li><b>Kahve.</b> Bütün sahne yarı yarıya yavaşladı (dolma ve buhar aynı). Yeni an: içmeden önce üflüyor; buhar ondan uzağa eğilip geri geliyor. Seçimim: süzülerek tutulan fincan.</li>
+<li><b>Büyüteç.</b> İki parça: cam ve çerçeve ayrı, sap ayrı, aralarında görünen bir bilezik, sapın ucunda bir topuz. Yerde yan yatıyor (cam ve sap ucu yere değiyor), kaldırınca düzlemde dönüp doğruluyor. Hikâye: üç yere bakıyor, küçük "hımm" titremeleri, yerde bir şey parlıyor, donuyor, gözler açılıyor, küçük bir zıplama, cam titriyor, bulduğu şey ışıldıyor; sonra memnun iki küçük baş sallama. Cam ancak göze oturunca büyütüyor; göz hiçbir karede kesilmiyor.</li>
+<li><b>Dizüstü.</b> Üç çeyrek açıdan, topa dönük: klavye ve kapağın iç kenarı görünüyor, ekran yalnızca ince bir şerit ve yüzüne düşen ışık. Kapak açılıyor, okuyor, hevesli küçük dürtmelerle yazıyor (her tuşta ışık titriyor, tuş yanıyor), duruyor, başını hafifçe eğip bakıyor, bir satır daha, kapak kapanıyor, ışık en son yüzünden çekiliyor.</li>
+<li><b>Taşıma.</b> Ana sürüm senin sevdiğin: yanından iterek, ağırlığını vererek. Yanında iki seçenek: başında dengede (yan ucunun altına girip satırı omzundan başına kaydırıyor) ve süzülerek. Üçü de bırakırken özen gösteriyor: bakıyor, küçük bir dokunuş, baş sallama. Seçimim: yanından iterek; en çok karakter onda, gösteriye kaçmıyor. Başındaki daha komik ama sirke daha yakın.</li>
+<li><b>Süzülürken bağ.</b> Düz ışık çizgisi gitti. Dört seçenek yan yana: gevşek, canlı bir iplik; ikisinin etrafında yavaşça dönen üç ışık zerresi; ortak nefes (görünür bağ yok, şey botla aynı nefesi alıyor, suda gibi geriden geliyor); şeyin kendi gölgesinin onu kaldırması. Seçimim: dönen zerreler; çizgi yok, ışın yok, sakin ve biraz başka dünyadan. Fincan ve büyüteç de bununla.</li>
+<li><b>Düşünme.</b> Balon gitti. Başının tepesinden iki küçük puf yükseliyor, yumuşak bir kil buluta dönüşüyor, düşünürken şekil değiştiriyor, düşünce oturunca incelip yukarı dağılıyor; ardından küçük, memnun bir oturuş. Üç bulut: A yuvarlak, B yayvan, C tek yumak. Seçimim: A.</li>
+<li><b>Dinleme.</b> İlginç bir yerde biraz daha yaklaşıyor, gözleri biraz açılıyor, kıpırdamadan dinliyor, sonra daha derin bir baş sallama.</li>
+<li><b>Ferah.</b> Nefesten sonra omuzlar düşüyor: tepesi alçalıyor, gövdesi yayılıyor, nefesten daha yavaş.</li>
+<li><b>Varlık.</b> Aynı; seçimim f.</li>
 </ul>
 <h3>En zayıf</h3>
 <ul>
-<li>Çekim ışığı durağan karede silik; hareketle okunuyor. Daha güçlü olursa kenar parıltısına döner, bu yüzden bıraktım.</li>
-<li>Dizüstüde "tık tık" ağız ve el olmadan soyut kalıyor; ekrandaki satır ve tabandaki küçük ışık onu taşıyor.</li>
+<li>Süzülme bağı durağan karede yine silik; hareketle okunuyor. Ortak nefes durgun karede hiç görünmüyor.</li>
+<li>Yanından itmede satırın sağ ucu topun alt köşesine biraz biniyor.</li>
 </ul>
 <h3>Sıralamam</h3>
-<p>1 Kahve · 2 Büyüteç · 3 Taşıma · 4 Dizüstü · 5 Ferah · 6 Düşünme · 7 Dinleme</p>
+<p>1 Büyüteç · 2 Taşıma (yanından) · 3 Dizüstü · 4 Kahve · 5 Düşünme (bulut A) · 6 Ferah · 7 Dinleme</p>
 <h3>Soru</h3>
-<p class="q">Tutmak için çekim mi, denge mi?</p>`;
+<p class="q">Süzülürken bağ için hangisi: iplik, zerreler, ortak nefes ya da gölge?</p>`;
 </script>
 <script>
 (function () {
@@ -273,7 +273,7 @@ var NOTES = `<h3>Bu turun kuralları</h3>
   /* ---------------- springs (the skeleton's model) ---------------- */
   const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], glide: [.5, .06], soft: [.6, 0], slow: [1.0, 0], heavy: [.55, .2],
     pop: [.5, .24], leave: [.42, 0], wob: [.5, .34], snap: [.2, .05], hop: [.34, 0], carry: [.2, .12], lag: [.32, .3], drift: [1.6, 0],
-    float: [.5, .22], bub: [1.1, .12], fall: [.5, .16]};
+    float: [.5, .22], drift2: [.95, .14], bub: [1.4, .1], fall: [.5, .16]};
   const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
   class Ch {
     constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
@@ -300,12 +300,14 @@ var NOTES = `<h3>Bu turun kuralları</h3>
     return {x: BODY.cx + BODY.a * c, y: BODY.cy - b * s, nx: nx / nl, ny: ny / nl};
   }
 
-  const HX = 170, FY = 116, VB = '0 -10 240 140';
+  const HX = 170, FY = 116, VB = '0 -22 240 152';
   const REST = {px: 0, py: 0, rot: 0, sq: 0, grow: 1, gx: 0, gy: 0, lid: 1, glow: 0};
   // props, bigger than round 2
   const CUPK = 1.45, CUP_X = 110;
-  const LENS_UP = 96, LENS_R = 20, LENS_L = 46.5;   // ring inner radius; floor to ring centre when it stands on its foot
-  const LAP_X = 100;
+  const LENS_UP = 122, LENS_R = 20, LENS_L = 46.5, LENS_REST = -58;   // glass radius; handle end to ring centre; lying angle (ring and handle end on the floor)
+  const LAP_X = 98;
+  let LINK = 'motes';
+  const LINK_PICK = ['thread', 'motes', 'breath', 'shadow'].indexOf(LINK);
   const CARRY = {row: {w: 80, h: 22}, leaf: {w: 32, h: 35}};
   const CARD_X = 84;
 
@@ -315,7 +317,7 @@ var NOTES = `<h3>Bu turun kuralları</h3>
   const nod = (t, d = 1) => [[t, P => P.to({gy: [.45 * d + .3, 'eye']})], [t + .07, P => { P.kick({sq: 1.35 * d}); }], [t + .34, P => P.to({gy: [.3, 'look']})]];
   const pour = [
     [0, P => P.to({gx: [-.55, 'eye'], gy: [-.9, 'eye']})],
-    [.1, P => { P.mode('cup', 'floor'); P.prop('cup', {x: `snap:${CUP_X}`, y: 'snap:-58', lvl: 'snap:0', a: [1, 'soft'], y2: 0}); P.prop('cup', {y: [0, 'fall']}); }],
+    [.1, P => { P.mode('cup', 'floor'); P.prop('cup', {x: `snap:${CUP_X}`, y: 'snap:-58', lvl: 'snap:0', wind: 'snap:0', a: [1, 'soft']}); P.prop('cup', {y: [0, 'fall']}); }],
     [.24, P => P.to({gx: [-.8, 'look'], gy: [.55, 'look']})],
     [.52, P => { P.pkick('cup', {sq: 2.2}); P.kick({sq: .35}); }],
     [.78, P => P.to({gx: [-.6, 'eye'], gy: [-1.05, 'eye']})],
@@ -324,6 +326,14 @@ var NOTES = `<h3>Bu turun kuralları</h3>
     [1.06, P => P.prop('cup', {lvl: [1, 'slow']})],
     [1.78, P => P.prop('cup', {h0: [1, 'move']})],
     [2.05, P => P.prop('cup', {sto: [0, 'snap'], stm: [1, 'slow']})]];
+  // it blows on the coffee first: a breath in, a short puff, the steam bends away and comes back
+  const blow = t => [
+    [t, P => P.to({sq: [-.05, 'snap'], gy: [.5, 'look'], gx: [-.8, 'look']})],
+    [t + .2, P => { P.to({sq: [.06, 'snap']}); P.prop('cup', {wind: [1, 'snap']}); }],
+    [t + .34, P => { P.to({sq: [0, 'move']}); P.prop('cup', {wind: [0, 'slow']}); }],
+    [t + .52, P => { P.to({sq: [-.04, 'snap']}); }],
+    [t + .64, P => { P.to({sq: [.04, 'snap']}); P.prop('cup', {wind: [.6, 'snap']}); }],
+    [t + .76, P => { P.to({sq: [0, 'move']}); P.prop('cup', {wind: [0, 'slow']}); }]];
   const tail = t0 => [
     [t0, P => P.to({sq: [-.075, 'slow'], py: [-2.2, 'slow'], gy: [-.25, 'slow'], gx: [0, 'slow']})],
     [t0 + .57, P => P.to({sq: [.045, 'slow'], py: [.4, 'slow'], gy: [.18, 'slow']})],
@@ -333,175 +343,228 @@ var NOTES = `<h3>Bu turun kuralları</h3>
     [t0 + 1.55, P => P.to({gx: [0, 'soft'], gy: [0, 'soft']})]];
 
   const R = {
-    kahve: {name: 'Kahve', when: 'Her şey yerine oturduktan sonra, boş bir anda; seyrek.', dur: 5.8, key: 3.3, props: ['cup'], cues: [
+    kahve: {name: 'Kahve', when: 'Her şey yerine oturduktan sonra, boş bir anda; seyrek.', dur: 6.4, slow: 1.5, key: 4.3, props: ['cup'], cues: [
       ...pour,
       [2.25, P => P.to({gx: [-.75, 'eye'], gy: [.45, 'eye'], sq: [-.03, 'snap']})],
       [2.35, P => P.prop('cup', {lk: [1, 'soft']})],
       [2.6, P => { P.pkick('cup', {sq: 1.8}); P.to({sq: [0, 'move']}); }],
       [2.7, P => P.mode('cup', 'pull')],
-      [3.0, P => { P.to({rot: [-6, 'heavy'], gx: [-.7, 'look'], gy: [.65, 'look']}); P.prop('cup', {rot: [24, 'move']}); }],
-      [3.08, P => P.blink(.2, .36, .3)],
-      [3.14, P => P.kick({sq: .7})],
-      [3.2, P => P.prop('cup', {lvl: [.5, 'slow']})],
-      [3.46, P => P.kick({sq: .5})],
-      [3.72, P => { P.prop('cup', {rot: [-6, 'wob']}); P.to({rot: [0, 'heavy'], gx: [-.6, 'look'], gy: [.6, 'look']}); }],
-      [3.86, P => P.prop('cup', {rot: [0, 'wob']})],
-      [3.92, P => { P.mode('cup', 'floor'); P.prop('cup', {x: [CUP_X - 14, 'move'], y: [0, 'fall'], lk: [0, 'slow']}); }],
-      [4.28, P => P.pkick('cup', {sq: 1.6})],
-      ...tail(4.3)]},
-    kahveDenge: {name: 'Kahve, denge', dur: 5.8, key: 3.2, props: ['cup'], cues: [
+      ...blow(2.95),
+      [3.84, P => { P.to({rot: [-6, 'heavy'], gx: [-.7, 'look'], gy: [.65, 'look']}); P.prop('cup', {rot: [24, 'move']}); }],
+      [3.92, P => P.blink(.2, .36, .3)],
+      [3.98, P => P.kick({sq: .7})],
+      [4.04, P => P.prop('cup', {lvl: [.5, 'slow']})],
+      [4.3, P => P.kick({sq: .5})],
+      [4.56, P => { P.prop('cup', {rot: [-6, 'wob']}); P.to({rot: [0, 'heavy'], gx: [-.6, 'look'], gy: [.6, 'look']}); }],
+      [4.7, P => P.prop('cup', {rot: [0, 'wob']})],
+      [4.76, P => { P.mode('cup', 'floor'); P.prop('cup', {x: [CUP_X - 14, 'move'], y: [0, 'fall'], lk: [0, 'slow']}); }],
+      [5.12, P => P.pkick('cup', {sq: 1.6})],
+      ...tail(4.9)]},
+    kahveDenge: {name: 'Kahve, denge', dur: 6.4, slow: 1.5, key: 3.9, props: ['cup'], cues: [
       ...pour,
       [2.25, P => P.to({gx: [-.8, 'eye'], gy: [.6, 'eye']})],
       [2.42, P => P.to({rot: [3.5, 'move'], sq: [.035, 'move']})],
       [2.66, P => P.to({rot: [-15, 'heavy'], px: [-7, 'heavy'], sq: [0, 'move'], gy: [.95, 'look'], gx: [-.95, 'look']})],
-      [2.98, P => P.prop('cup', {rot: [20, 'move']})],
-      [3.06, P => P.blink(.2, .36, .3)],
-      [3.1, P => P.kick({sq: .9})],
-      [3.18, P => P.prop('cup', {lvl: [.5, 'slow']})],
-      [3.44, P => P.kick({sq: .55})],
-      [3.76, P => P.prop('cup', {rot: [0, 'wob']})],
-      [3.82, P => P.to({rot: [0, 'heavy'], px: [0, 'heavy'], gx: [-.5, 'look'], gy: [.4, 'look']})],
-      [4.0, P => P.to({px: [-5, 'snap']})],
-      [4.08, P => { P.prop('cup', {x: [CUP_X - 14, 'move'], rot: [-7, 'snap']}); }],
-      [4.2, P => { P.to({px: [0, 'move']}); P.prop('cup', {rot: [0, 'wob']}); }],
-      ...tail(4.3)]},
-    laptop: {name: 'Dizüstü', when: 'Bir şeyi okurken ya da senin için yazarken.', dur: 5.4, key: 2.0, props: ['lap'], cues: [
-      [0, P => P.to({gx: [-.9, 'eye'], gy: [.5, 'eye']})],
-      [.1, P => P.prop('lap', {a: [1, 'pop'], open: 'snap:0', typed: 'snap:0', line: 'snap:-1'})],
-      [.42, P => P.to({sq: [-.035, 'snap'], py: [-1, 'move']})],
-      [.56, P => { P.prop('lap', {open: [1, 'heavy']}); P.to({sq: [0, 'move'], py: [0, 'move']}); }],
-      [.7, P => P.to({gx: [-1, 'look'], gy: [-.1, 'look'], rot: [-4, 'heavy'], px: [-2, 'move']})],
-      [.82, P => { P.prop('lap', {light: [1, 'soft']}); P.to({glow: [1, 'soft']}); }],
-      [1.05, P => { P.to({gx: [-1.1, 'eye'], gy: [-.35, 'eye']}); P.prop('lap', {line: [0, 'look']}); }],
-      [1.26, P => P.to({gx: [-.85, 'eye']})],
-      [1.44, P => P.to({gx: [-.6, 'eye']})],
-      [1.66, P => { P.to({gx: [-1.1, 'look'], gy: [-.1, 'eye'], rot: [-3.4, 'soft']}); P.prop('lap', {line: [1, 'look']}); }],
-      [1.88, P => P.to({gx: [-.8, 'eye']})],
-      [2.05, P => P.to({gx: [-.58, 'eye']})],
-      [2.3, P => { P.to({gx: [-1.1, 'look'], gy: [.15, 'eye'], rot: [-4.6, 'soft']}); P.prop('lap', {line: [2, 'look']}); }],
-      [2.54, P => P.to({gx: [-.75, 'eye']})],
-      ...nod(2.76, .6),
-      [3.0, P => P.to({px: [-9, 'move'], rot: [-5, 'move'], gx: [-.9, 'look'], gy: [.55, 'look']})],
-      ...[3.24, 3.38, 3.5, 3.7, 3.82, 3.98].map((t, i) => [t, P => { P.kick({rot: -38 - (i % 2) * 10}); P.prop('lap', {typed: [(i + 1) / 6, 'snap']}); P.pkick('lap', {key: 9}); }]),
-      [3.6, P => P.to({gy: [.05, 'eye'], gx: [-1, 'eye']})],
-      [3.66, P => P.to({gy: [.55, 'eye']})],
-      [4.12, P => P.to({gy: [-.1, 'look'], gx: [-.95, 'look']})],
-      ...nod(4.22, .45),
-      [4.5, P => { P.prop('lap', {open: [0, 'move'], light: [0, 'move']}); P.to({glow: [0, 'soft'], px: [0, 'move'], rot: [0, 'heavy'], gx: [-.4, 'look'], gy: [.3, 'look']}); }],
-      [4.92, P => { P.prop('lap', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]},
-    dusun: {name: 'Düşünme', when: 'Söylediğini toparlarken, cevaptan önce.', dur: 3.5, key: 1.9, props: ['bub'], cues: [
-      [0, P => P.to({gx: [-.6, 'eye'], gy: [-1.1, 'eye']})],
-      [.14, P => P.to({rot: [-8, 'heavy'], px: [-4, 'heavy'], sq: [-.03, 'move']})],
-      [.42, P => P.prop('bub', {a: [1, 'bub']})],
-      [.78, P => P.to({gx: [-.25, 'eye'], gy: [-1.0, 'eye']})],
-      [1.02, P => P.to({gx: [.25, 'eye'], gy: [-1.15, 'eye']})],
-      [1.3, P => P.blink(.24, .14, .32)],
-      [1.4, P => P.to({rot: [4.5, 'slow'], px: [2, 'slow'], sq: [-.01, 'slow'], gx: [.65, 'slow'], gy: [-.95, 'slow']})],
-      [2.12, P => P.to({gx: [.5, 'eye'], gy: [-.75, 'eye']})],
-      [2.36, P => { P.to({gx: [0, 'eye'], gy: [.1, 'eye'], lid: [1.08, 'snap']}); P.prop('bub', {a: [0, 'leave']}); }],
-      [2.44, P => P.to({py: [-3.4, 'snap'], sq: [-.065, 'snap'], rot: [0, 'move'], px: [0, 'move']})],
-      [2.62, P => P.to({py: [0, 'hop'], sq: [0, 'wob'], lid: [1, 'soft']})],
-      [2.74, P => P.kick({sq: 1.1})],
-      ...nod(2.98, .55),
-      [3.2, P => P.to({gy: [0, 'soft']})]]},
-    buyutec: {name: 'Büyüteç', when: 'Bir ayrıntıyı ararken: tarih, isim, eski bir not.', dur: 4.4, key: 1.8, props: ['lens'], cues: [
-      [0, P => P.to({gx: [-.85, 'eye'], gy: [.35, 'eye']})],
-      [.1, P => { P.mode('lens', 'up'); P.prop('lens', {fx: `snap:${LENS_UP}`, fy: `snap:${FY}`, a: [1, 'pop']}); }],
-      [.48, P => P.to({sq: [-.035, 'snap'], gx: [-.7, 'look'], gy: [.1, 'look']})],
-      [.56, P => P.prop('lens', {lk: [1, 'soft']})],
-      [.8, P => { P.pkick('lens', {sq: 2}); P.to({sq: [0, 'move']}); }],
-      [.9, P => P.mode('lens', 'pull')],
-      [1.16, P => P.to({gx: [-.1, 'look'], gy: [0, 'look'], grow: [1.03, 'soft']})],
-      [1.4, P => P.to({gx: [.35, 'look'], gy: [-.2, 'look'], rot: [-3, 'slow']})],
-      [1.62, P => P.pkick('lens', {gl: 6})],
-      [1.82, P => P.to({gx: [-.5, 'look'], gy: [.3, 'look']})],
-      [2.1, P => P.blink(.08, .03, .12)],
-      [2.24, P => P.to({gx: [.45, 'look'], gy: [.3, 'look'], rot: [2, 'slow']})],
-      [2.62, P => P.to({gx: [-.1, 'look'], gy: [-.3, 'look']})],
-      [2.94, P => { P.to({gx: [0, 'eye'], gy: [-.05, 'eye'], py: [-2.2, 'snap'], sq: [-.05, 'snap'], lid: [1.06, 'snap']}); P.pkick('lens', {gl: 6}); }],
-      [3.08, P => P.to({py: [0, 'move'], sq: [0, 'wob'], lid: [1, 'soft']})],
-      [3.22, P => { P.mode('lens', 'up'); P.to({rot: [0, 'move'], grow: [1, 'soft'], gx: [-.6, 'look'], gy: [.4, 'look']}); }],
-      [3.45, P => P.prop('lens', {lk: [0, 'slow']})],
-      [3.56, P => P.pkick('lens', {sq: 1.4})],
-      [3.86, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]},
-    buyutecDenge: {name: 'Büyüteç, denge', dur: 4.4, key: 1.8, props: ['lens'], cues: [
-      [0, P => P.to({gx: [-.85, 'eye'], gy: [.35, 'eye']})],
-      [.1, P => { P.mode('lens', 'up'); P.prop('lens', {fx: `snap:${LENS_UP}`, fy: `snap:${FY}`, a: [1, 'pop']}); }],
-      [.5, P => P.to({rot: [3, 'move'], sq: [-.02, 'snap']})],
-      [.7, P => { P.to({rot: [-4, 'heavy'], px: [-3, 'heavy'], sq: [.05, 'heavy'], gx: [-.2, 'look'], gy: [0, 'look']}); }],
-      [.86, P => P.mode('lens', 'slide')],
-      [1.2, P => P.kick({sq: .35})],
-      [1.4, P => P.to({gx: [.35, 'look'], gy: [-.15, 'look'], rot: [-5.5, 'slow']})],
-      [1.62, P => P.pkick('lens', {gl: 6})],
-      [1.82, P => P.to({gx: [-.5, 'look'], gy: [.25, 'look']})],
-      [2.1, P => P.blink(.08, .03, .12)],
-      [2.24, P => P.to({gx: [.45, 'look'], gy: [.25, 'look'], rot: [-2.5, 'slow']})],
-      [2.62, P => P.to({gx: [-.1, 'look'], gy: [-.25, 'look']})],
-      [2.94, P => { P.to({gx: [0, 'eye'], gy: [-.05, 'eye'], lid: [1.06, 'snap']}); P.pkick('lens', {gl: 6}); }],
-      [3.1, P => P.to({lid: [1, 'soft']})],
-      [3.22, P => { P.mode('lens', 'up'); P.to({rot: [0, 'move'], px: [0, 'move'], sq: [0, 'move'], gx: [-.6, 'look'], gy: [.4, 'look']}); }],
-      [3.86, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]},
-    dinle: {name: 'Dinleme', when: 'Sen konuşurken; durakladığın yerlerde başını sallar.', dur: 3.6, key: 1.25, props: [], voice: [[.42, .92], [1.16, 1.58], [2.06, 2.56]], cues: [
+      ...blow(2.95),
+      [3.82, P => P.prop('cup', {rot: [20, 'move']})],
+      [3.9, P => P.blink(.2, .36, .3)],
+      [3.94, P => P.kick({sq: .9})],
+      [4.02, P => P.prop('cup', {lvl: [.5, 'slow']})],
+      [4.28, P => P.kick({sq: .55})],
+      [4.6, P => P.prop('cup', {rot: [0, 'wob']})],
+      [4.66, P => P.to({rot: [0, 'heavy'], px: [0, 'heavy'], gx: [-.5, 'look'], gy: [.4, 'look']})],
+      [4.82, P => P.to({px: [-5, 'snap']})],
+      [4.9, P => { P.prop('cup', {x: [CUP_X - 14, 'move'], rot: [-7, 'snap']}); }],
+      [5.02, P => { P.to({px: [0, 'move']}); P.prop('cup', {rot: [0, 'wob']}); }],
+      ...tail(4.9)]},
+    laptop: {name: 'Dizüstü', when: 'Bir şeyi okurken ya da senin için yazarken.', dur: 7.0, key: 3.6, props: ['lap'], cues: [
+      [0, P => P.to({gx: [-.9, 'eye'], gy: [.6, 'eye']})],
+      [.1, P => P.prop('lap', {a: [1, 'pop'], open: 'snap:0', light: 'snap:0'})],
+      [.46, P => P.to({sq: [-.035, 'snap'], py: [-1, 'move'], gx: [-.8, 'look'], gy: [.3, 'look']})],
+      // the lid unfolds; the light reaches its face a moment later
+      [.58, P => { P.prop('lap', {open: [1, 'heavy']}); P.to({sq: [0, 'move'], py: [0, 'move']}); }],
+      [.84, P => P.prop('lap', {light: [1, 'soft']})],
+      [.96, P => P.to({glow: [1, 'slow'], rot: [-4, 'heavy'], px: [-2, 'move'], gx: [-1, 'look'], gy: [-.1, 'look'], lid: [1.06, 'soft']})],
+      [1.2, P => P.blink(.07, .02, .1)],
+      // it reads: the eyes hop along three lines
+      [1.36, P => P.to({gx: [-1.15, 'eye'], gy: [-.35, 'eye'], lid: [1, 'soft']})],
+      [1.56, P => P.to({gx: [-.9, 'eye']})],
+      [1.72, P => P.to({gx: [-.66, 'eye']})],
+      [1.94, P => P.to({gx: [-1.15, 'look'], gy: [-.05, 'eye'], rot: [-3.4, 'soft']})],
+      [2.12, P => P.to({gx: [-.85, 'eye']})],
+      [2.28, P => P.to({gx: [-.62, 'eye']})],
+      ...nod(2.5, .5),
+      // eager typing: small quick nudges, the glow flickers with each key
+      [2.78, P => P.to({px: [-9, 'move'], rot: [-5, 'move'], gx: [-.95, 'look'], gy: [.6, 'look']})],
+      ...[2.98, 3.1, 3.2, 3.38, 3.48, 3.6, 3.7].map((t, i) => [t, P => { P.kick({rot: -36 - (i % 3) * 8, sq: .25}); P.pkick('lap', {key: 10}); P.prop('lap', {kx: `snap:${(i * 5 + 3) % 21}`}); P.kick({glow: -5}); }]),
+      // a pause; a tilt of attention at what it wrote
+      [3.86, P => P.to({rot: [3.5, 'soft'], px: [-6, 'soft'], gx: [-1.05, 'look'], gy: [-.3, 'look']})],
+      [4.3, P => P.blink(.08, .03, .12)],
+      [4.5, P => P.to({gx: [-.95, 'eye'], gy: [.6, 'eye'], rot: [-5, 'move'], px: [-9, 'move']})],
+      ...[4.66, 4.8, 4.9].map((t, i) => [t, P => { P.kick({rot: -40, sq: .25}); P.pkick('lap', {key: 10}); P.prop('lap', {kx: `snap:${(i * 7 + 11) % 21}`}); P.kick({glow: -5}); }]),
+      [5.06, P => P.to({gx: [-1, 'look'], gy: [-.15, 'look']})],
+      ...nod(5.16, .7),
+      // the lid folds; the glow leaves its face last
+      [5.56, P => { P.prop('lap', {open: [0, 'move']}); P.to({px: [0, 'move'], rot: [0, 'heavy'], gx: [-.6, 'look'], gy: [.4, 'look']}); }],
+      [5.78, P => P.prop('lap', {light: [0, 'soft']})],
+      [5.84, P => P.to({glow: [0, 'slow']})],
+      [6.4, P => { P.prop('lap', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]},
+    dusun: {name: 'Düşünme', when: 'Söylediğini toparlarken, cevaptan önce.', dur: 4.2, key: 2.0, props: ['bub'], cloud: 'A', cues: [
+      [0, P => P.to({gx: [-.3, 'eye'], gy: [-1.15, 'eye']})],
+      [.14, P => P.to({rot: [-6, 'heavy'], px: [-3, 'heavy'], sq: [-.04, 'move']})],
+      [.3, P => P.prop('bub', {a: [1, 'bub']})],
+      [.9, P => P.to({gx: [-.6, 'slow'], gy: [-1.0, 'slow']})],
+      [1.35, P => P.blink(.24, .14, .32)],
+      [1.45, P => P.to({rot: [4.5, 'slow'], px: [2, 'slow'], sq: [-.01, 'slow'], gx: [.45, 'slow'], gy: [-1.15, 'slow']})],
+      [2.2, P => P.to({gx: [.15, 'eye'], gy: [-1.2, 'eye']})],
+      // the thought lands: the eyes come down to you first, the cloud thins away upward, a small satisfied settle
+      [2.62, P => { P.to({gx: [0, 'eye'], gy: [.1, 'eye'], lid: [1.08, 'snap']}); P.prop('bub', {a: [0, 'slow']}); }],
+      [2.7, P => P.to({py: [-3.4, 'snap'], sq: [-.065, 'snap'], rot: [0, 'move'], px: [0, 'move']})],
+      [2.88, P => P.to({py: [0, 'hop'], sq: [0, 'wob'], lid: [1, 'soft']})],
+      [3.0, P => P.kick({sq: 1.1})],
+      [3.25, P => P.to({sq: [.045, 'slow'], gy: [.3, 'slow']})],
+      [3.7, P => P.to({sq: [0, 'soft'], gy: [0, 'soft']})]]},
+    dinle: {name: 'Dinleme', when: 'Sen konuşurken; durakladığın yerlerde başını sallar.', dur: 4.0, key: 2.25, props: [], voice: [[.42, .92], [1.16, 1.58], [2.0, 2.7]], cues: [
       [0, P => P.to({gx: [.05, 'eye'], gy: [.3, 'eye'], lid: [1.1, 'look']})],
       [.12, P => P.to({py: [-1.2, 'snap'], sq: [-.03, 'snap']})],
       [.32, P => P.to({grow: [1.08, 'heavy'], py: [1.2, 'heavy'], rot: [2, 'heavy'], sq: [0, 'move']})],
       ...nod(.98, 1),
       [1.3, P => P.to({rot: [3.4, 'slow'], gx: [.15, 'look']})],
-      ...nod(1.62, .7), ...nod(1.9, .55),
-      [2.2, P => P.to({rot: [1.2, 'slow'], gx: [-.05, 'look']})],
-      ...nod(2.62, 1.15),
-      [3.06, P => P.to({grow: [1, 'soft'], py: [0, 'soft'], rot: [0, 'soft'], lid: [1, 'soft'], gy: [0, 'soft'], gx: [0, 'soft']})]]},
-    ferah: {name: 'Ferah', when: 'Söylediklerin tutulunca: sahne kapanırken bir nefes.', dur: 3.4, key: 1.0, props: [], cues: [
+      ...nod(1.62, .7),
+      // an interesting part: it comes closer, eyes a little wider, and holds still
+      [2.0, P => P.to({gy: [.15, 'eye'], gx: [.05, 'eye'], lid: [1.2, 'snap']})],
+      [2.08, P => P.to({grow: [1.15, 'heavy'], rot: [4.5, 'heavy'], py: [1.5, 'heavy']})],
+      ...nod(2.86, 1.25),
+      [3.2, P => P.to({grow: [1.08, 'soft'], lid: [1.1, 'soft']})],
+      [3.46, P => P.to({grow: [1, 'soft'], py: [0, 'soft'], rot: [0, 'soft'], lid: [1, 'soft'], gy: [0, 'soft'], gx: [0, 'soft']})]]},
+    ferah: {name: 'Ferah', when: 'Söylediklerin tutulunca: sahne kapanırken bir nefes.', dur: 3.8, key: 1.0, props: [], cues: [
       [0, P => P.to({gy: [-.35, 'look'], gx: [.1, 'look']})],
       [.14, P => P.to({sq: [-.048, 'slow'], py: [-3, 'slow'], grow: [1.045, 'slow']})],
-      [1.22, P => P.to({sq: [.085, 'slow'], py: [.8, 'slow'], grow: [1, 'slow'], gy: [.3, 'slow']})],
-      [1.3, P => P.blink(.55, .16, .55)],
-      [2.1, P => P.to({rot: [-2, 'soft']})],
-      [2.38, P => P.to({sq: [.02, 'wob'], rot: [0, 'soft'], py: [0, 'soft']})],
-      [2.7, P => P.to({gy: [0, 'soft'], gx: [0, 'soft']})],
-      [3.0, P => P.to({sq: [0, 'soft']})]]}
+      [1.22, P => P.to({sq: [.06, 'slow'], py: [.4, 'slow'], grow: [1, 'slow'], gy: [.3, 'slow']})],
+      [1.22, P => P.blink(.4, .1, .4)],
+      // the shoulders drop: the top settles lower and the body spreads, slower than the breath
+      [2.1, P => P.to({sq: [.12, 'slow'], py: [1.4, 'slow'], gy: [.38, 'slow']})],
+      [2.4, P => P.to({rot: [-1.5, 'soft']})],
+      [2.65, P => P.to({sq: [.03, 'soft'], py: [0, 'soft'], rot: [0, 'soft']})],
+      [3.0, P => P.to({gy: [0, 'soft'], gx: [0, 'soft']})],
+      [3.3, P => P.to({sq: [0, 'soft']})]]}
   };
-  // carrying: the thing stands on the floor; it is never picked up from below or flipped
+
+  // the magnifier as a small story: takes it, searches three places, finds something (vay), settles pleased
+  R.buyutec = {name: 'Büyüteç', when: 'Bir ayrıntıyı ararken: tarih, isim, eski bir not.', dur: 5.4, key: 3.0, props: ['lens', 'spk'], cues: [
+    [0, P => P.to({gx: [-.85, 'eye'], gy: [.35, 'eye']})],
+    [.1, P => { P.mode('lens', 'up'); P.prop('lens', {fx: `snap:${LENS_UP}`, fy: `snap:${FY}`, rot: `snap:${LENS_REST}`, pu: 'snap:0', a: [1, 'pop']}); P.prop('spk', {a: 'snap:0', s: 'snap:0'}); }],
+    [.48, P => P.to({sq: [-.035, 'snap'], gx: [-.7, 'look'], gy: [.1, 'look']})],
+    [.56, P => P.prop('lens', {lk: [1, 'soft']})],
+    [.8, P => { P.pkick('lens', {sq: 2}); P.to({sq: [0, 'move']}); }],
+    [.9, P => P.mode('lens', 'pull')],
+    // search one: down to the left, a small hum of attention
+    [1.2, P => P.to({gx: [-.55, 'look'], gy: [.5, 'look'], px: [-5, 'slow'], rot: [-5, 'slow']})],
+    [1.5, P => P.kick({sq: .3})], [1.58, P => P.kick({sq: -.25})],
+    // search two: up to the right
+    [1.85, P => P.to({gx: [.5, 'look'], gy: [-.25, 'look'], px: [3, 'slow'], rot: [3, 'slow']})],
+    [2.12, P => P.kick({sq: .3})],
+    [2.2, P => P.blink(.08, .03, .12)],
+    // search three: back down; something twinkles on the floor
+    [2.45, P => P.to({gx: [-.35, 'look'], gy: [.45, 'look'], px: [-3, 'slow'], rot: [-2.5, 'slow']})],
+    [2.6, P => P.prop('spk', {a: [.7, 'snap'], s: [.4, 'pop']})],
+    // vay: it freezes, eyes go to it and widen, a crouch, a small jump, the lens trembles, the thing sparkles
+    [2.86, P => P.to({gx: [-.95, 'eye'], gy: [.85, 'eye'], lid: [1.25, 'snap']})],
+    [2.98, P => P.to({sq: [.1, 'snap'], rot: [-4, 'snap']})],
+    [3.1, P => { P.to({sq: [-.1, 'snap']}); P.kick({py: -80}); P.pkick('lens', {rot: 160}); P.prop('spk', {a: [1, 'snap'], s: [1.6, 'pop']}); }],
+    [3.18, P => P.pkick('lens', {rot: -170})],
+    [3.26, P => P.pkick('lens', {rot: 120})],
+    [3.32, P => P.to({sq: [0, 'wob']})],
+    [3.42, P => P.kick({sq: 1.3})],
+    [3.56, P => P.to({lid: [1.08, 'soft'], rot: [-2, 'soft']})],
+    // settles, pleased: a slow breath and two small nods at it
+    [3.8, P => P.to({sq: [-.05, 'slow'], py: [-1.5, 'slow']})],
+    [3.9, P => P.prop('spk', {s: [.9, 'slow'], a: [.6, 'slow']})],
+    ...nod(4.2, .5), ...nod(4.48, .35),
+    [4.3, P => P.to({sq: [.03, 'slow'], py: [0, 'slow'], lid: [1, 'soft']})],
+    [4.6, P => { P.mode('lens', 'up'); P.prop('lens', {lk: [0, 'slow']}); P.prop('spk', {a: [0, 'slow']}); P.to({rot: [0, 'move'], px: [0, 'soft'], sq: [0, 'soft'], gx: [-.6, 'look'], gy: [.4, 'look']}); }],
+    [4.98, P => P.pkick('lens', {sq: 1.4})],
+    [5.1, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]};
+
+  // carrying: three ways to take the thing; each sets it down with care (a look, a small pat)
   const carryStart = k => [
     [0, P => P.to({gx: [-.85, 'eye'], gy: [.6, 'eye']})],
-    [.1, P => { P.mode('carry', 'floor'); P.prop('carry', {x: `snap:${CARD_X}`, y: `snap:${FY}`, rot: 'snap:0', a: [1, 'pop']}); }]];
-  const carryEnd = t0 => [
-    [t0, P => P.to({sq: [-.05, 'slow'], py: [-1.2, 'slow'], gy: [-.1, 'slow'], gx: [-.2, 'slow']})],
-    [t0 + .4, P => P.to({sq: [.03, 'slow'], py: [0, 'slow']})],
-    [t0 + .6, P => P.to({gx: [.8, 'eye'], gy: [0, 'eye'], sq: [.05, 'snap']})],
-    [t0 + .76, P => { P.to({px: [0, 'glide'], sq: [-.04, 'snap'], rot: [5, 'move']}); P.kick({py: -26}); }],
-    [t0 + .92, P => P.to({sq: [0, 'move']})],
-    [t0 + 1.2, P => { P.kick({sq: .6}); P.to({rot: [0, 'heavy'], gx: [-.5, 'look'], gy: [.4, 'look']}); }],
-    [t0 + 1.55, P => P.prop('carry', {a: [0, 'leave']})],
-    [t0 + 1.7, P => P.to({gx: [0, 'soft'], gy: [0, 'soft'], sq: [0, 'soft']})]];
-  const pullCarry = k => ({name: k === 'row' ? 'Taşıma' : 'Taşıma, takvim yaprağı', when: 'Bir şeyi yerine götürürken; işin nereye gittiğini gösterir.', dur: 4.8, key: 1.6, props: ['carry'], carry: k, cues: [
-    ...carryStart(k),
-    [.46, P => P.to({sq: [-.035, 'snap'], gx: [-.9, 'look'], gy: [.2, 'look']})],
-    [.52, P => P.prop('carry', {lk: [1, 'soft']})],
-    [.78, P => { P.pkick('carry', {sq: 1.8}); P.to({sq: [0, 'move']}); }],
-    [.88, P => P.mode('carry', 'pull')],
-    [1.2, P => P.to({gx: [-.9, 'eye'], gy: [.5, 'eye'], sq: [.06, 'snap']})],
-    [1.36, P => { P.to({px: [-40, 'glide'], sq: [-.04, 'snap'], rot: [-5, 'move']}); P.kick({py: -24}); }],
-    [1.52, P => P.to({sq: [0, 'move']})],
-    [1.86, P => { P.kick({sq: .6}); P.to({rot: [0, 'heavy']}); }],
-    [2.02, P => P.to({gx: [-.8, 'eye'], gy: [.9, 'eye']})],
-    [2.12, P => P.mode('carry', 'set')],
-    [2.42, P => { P.pkick('carry', {sq: 1.6}); P.prop('carry', {lk: [0, 'slow']}); }],
-    ...carryEnd(2.62)]});
-  const pushCarry = k => ({name: 'Taşıma, denge', dur: 4.8, key: 1.6, props: ['carry'], carry: k, cues: [
-    ...carryStart(k),
-    [.46, P => P.to({rot: [3, 'move'], sq: [.03, 'move'], gx: [-.9, 'look'], gy: [.6, 'look']})],
-    [.66, P => P.to({rot: [-6, 'heavy'], px: [-3, 'move'], sq: [0, 'move']})],
-    [.8, P => P.mode('carry', 'push')],
-    [.9, P => P.kick({sq: .4})],
-    [1.06, P => P.to({px: [-40, 'slow'], rot: [-9, 'heavy'], sq: [.03, 'move']})],
-    [1.9, P => P.to({rot: [-4, 'heavy'], gy: [.9, 'look']})],
-    [2.1, P => P.to({px: [-44, 'snap']})],
-    [2.2, P => P.mode('carry', 'floor')],
-    [2.24, P => { P.prop('carry', {x: ['+-6', 'move'], rot: [-4, 'snap']}); P.to({px: [-40, 'move'], rot: [0, 'heavy'], sq: [0, 'move']}); }],
-    [2.4, P => P.prop('carry', {rot: [0, 'wob']})],
-    ...carryEnd(2.62)]});
-  R.tasi = pullCarry('row'); R.tasiYaprak = pullCarry('leaf'); R.tasiDenge = pushCarry('row');
+    [.1, P => { P.mode('carry', 'floor'); P.prop('carry', {x: `snap:${CARD_X}`, y: `snap:${FY}`, rot: 'snap:0', u: 'snap:0', lean: 'snap:0', a: [1, 'pop']}); }]];
+  const travel = (t, px, extra = {}) => [
+    [t, P => P.to({gx: [-.9, 'eye'], gy: [.4, 'eye'], sq: [.06, 'snap']})],
+    [t + .16, P => { P.to(Object.assign({px: [px * .5, 'glide'], sq: [-.04, 'snap'], rot: [-5, 'move']}, extra)); P.kick({py: -20}); }],
+    [t + .32, P => P.to({sq: [0, 'move']})],
+    [t + .5, P => { P.kick({sq: .55}); P.to({rot: [-1, 'heavy']}); }],
+    [t + .62, P => P.to({sq: [.05, 'snap']})],
+    [t + .76, P => { P.to(Object.assign({px: [px, 'glide'], sq: [-.04, 'snap'], rot: [-5, 'move']}, extra)); P.kick({py: -20}); }],
+    [t + .92, P => P.to({sq: [0, 'move']})],
+    [t + 1.1, P => { P.kick({sq: .55}); P.to({rot: [0, 'heavy']}); }]];
+  const pat = t => [
+    [t, P => P.to({gx: [-.85, 'look'], gy: [.6, 'look']})],
+    [t + .18, P => P.to({px: ['+-3', 'snap'], rot: [-5, 'snap']})],
+    [t + .26, P => { P.pkick('carry', {sq: 1.4}); P.to({px: ['+3', 'move'], rot: [0, 'heavy']}); }],
+    ...nod(t + .5, .45),
+    [t + .9, P => P.to({sq: [-.04, 'slow'], py: [-1, 'slow']})],
+    [t + 1.25, P => P.to({sq: [0, 'slow'], py: [0, 'slow']})]];
+  const home = t => [
+    [t, P => P.to({gx: [.8, 'eye'], gy: [0, 'eye'], sq: [.05, 'snap']})],
+    [t + .16, P => { P.to({px: [0, 'glide'], sq: [-.04, 'snap'], rot: [5, 'move']}); P.kick({py: -26}); }],
+    [t + .32, P => P.to({sq: [0, 'move']})],
+    [t + .6, P => { P.kick({sq: .6}); P.to({rot: [0, 'heavy'], gx: [-.5, 'look'], gy: [.4, 'look']}); }],
+    [t + .9, P => P.prop('carry', {a: [0, 'leave']})],
+    [t + 1.05, P => P.to({gx: [0, 'soft'], gy: [0, 'soft']})]];
+  const carryName = {head: 'Taşıma, başında', push: 'Taşıma, yanından', pull: 'Taşıma, süzülerek'};
+  function carry(way, k = 'row') {
+    const cues = [...carryStart(k)];
+    if (way === 'pull') cues.push(
+      [.46, P => P.to({sq: [-.035, 'snap'], gx: [-.9, 'look'], gy: [.2, 'look']})],
+      [.52, P => P.prop('carry', {lk: [1, 'soft']})],
+      [.78, P => { P.pkick('carry', {sq: 1.8}); P.to({sq: [0, 'move']}); }],
+      [.88, P => P.mode('carry', 'pull')],
+      ...travel(1.2, -40),
+      [2.4, P => P.to({gx: [-.8, 'eye'], gy: [.9, 'eye']})],
+      [2.5, P => P.mode('carry', 'set')],
+      [2.8, P => { P.pkick('carry', {sq: 1.6}); P.prop('carry', {lk: [0, 'slow']}); }],
+      ...pat(2.95), ...home(4.3));
+    if (way === 'head') cues.push(
+      // it slips its side under the near end, the thing tips onto it and slides up to the top of its head
+      [.46, P => P.to({sq: [.05, 'snap'], rot: [3, 'move'], gx: [-.95, 'look'], gy: [.85, 'look']})],
+      [.66, P => P.to({rot: [-20, 'heavy'], px: [-6, 'heavy'], sq: [.04, 'move']})],
+      [.8, P => P.prop('carry', {lean: [1, 'move']})],
+      [1.02, P => { P.mode('carry', 'head'); P.prop('carry', {u: [1, 'heavy']}); P.to({rot: [3, 'heavy'], px: [0, 'heavy'], sq: [-.03, 'move'], gy: [-.8, 'look'], gx: [-.2, 'look']}); }],
+      [1.44, P => { P.kick({sq: .9}); P.to({sq: [0, 'wob']}); }],
+      [1.62, P => P.to({gy: [-.3, 'look'], gx: [0, 'look']})],
+      ...travel(1.8, -40),
+      // set down: it tips, the thing slides off the shoulder and stands again
+      [3.1, P => P.to({gx: [-.85, 'eye'], gy: [.7, 'eye']})],
+      [3.2, P => { P.to({rot: [-20, 'heavy']}); P.prop('carry', {x: ['+-36', 'snap']}); P.prop('carry', {u: [0, 'heavy'], lean: [1, 'snap']}); }],
+      [3.5, P => { P.mode('carry', 'floor'); P.prop('carry', {lean: [0, 'wob']}); P.to({rot: [0, 'heavy']}); }],
+      ...pat(3.75), ...home(5.1));
+    if (way === 'push') cues.push(
+      // it comes to the thing's side, leans in, and pushes it along with its body, putting its weight into it
+      [.46, P => P.to({rot: [3, 'move'], sq: [.03, 'move'], gx: [-.9, 'look'], gy: [.6, 'look']})],
+      [.66, P => P.to({rot: [-6, 'heavy'], px: [-3, 'move'], sq: [0, 'move']})],
+      [.8, P => P.mode('carry', 'push')],
+      [.9, P => { P.kick({sq: .5}); P.pkick('carry', {sq: 1}); }],
+      [1.1, P => P.to({sq: [.06, 'snap'], gy: [.75, 'look']})],
+      [1.24, P => P.to({px: [-20, 'slow'], rot: [-10, 'heavy'], sq: [.03, 'move']})],
+      [1.7, P => P.kick({sq: .4})],
+      [1.86, P => P.to({sq: [.07, 'snap'], rot: [-6, 'move']})],
+      [2.0, P => P.to({px: [-40, 'slow'], rot: [-11, 'heavy'], sq: [.03, 'move']})],
+      [2.5, P => P.kick({sq: .4})],
+      [2.8, P => P.to({rot: [-3, 'heavy'], sq: [0, 'move'], gy: [.9, 'look']})],
+      // one last small nudge; it slides a little and stands
+      [3.0, P => P.to({px: [-44, 'snap'], rot: [-6, 'snap']})],
+      [3.1, P => P.mode('carry', 'floor')],
+      [3.12, P => { P.prop('carry', {x: ['+-6', 'move'], rot: [-4, 'snap']}); P.to({px: [-38, 'move'], rot: [0, 'heavy']}); }],
+      [3.3, P => P.prop('carry', {rot: [0, 'wob']})],
+      ...pat(3.5), ...home(4.85));
+    return {name: carryName[way], when: 'Bir şeyi yerine götürürken; işin nereye gittiğini gösterir.', dur: way === 'head' ? 6.3 : way === 'push' ? 6.1 : 5.5, key: way === 'head' ? 2.4 : way === 'push' ? 2.2 : 2.0, props: ['carry'], carry: k, cues};
+  }
+  R.tasi = carry('push'); R.tasi.name = 'Taşıma';
+  R.tasiBas = carry('head'); R.tasiCekim = carry('pull'); R.tasiYaprak = carry('push', 'leaf'); R.tasiYaprak.name = 'Taşıma, takvim yaprağı';
+  // the thinking clouds, three designs
+  R.dusunB = Object.assign({}, R.dusun, {cloud: 'B', name: 'Düşünme, bulut B'}); R.dusunC = Object.assign({}, R.dusun, {cloud: 'C', name: 'Düşünme, bulut C'});
   const ORDER = ['kahve', 'laptop', 'dusun', 'buyutec', 'dinle', 'tasi', 'tasiYaprak', 'ferah'];
 
   const IDLE = {
@@ -518,8 +581,20 @@ var NOTES = `<h3>Bu turun kuralları</h3>
   /* ---------------- one puppet ---------------- */
   let PN = 0;
   const PUPS = [];
+  // the laptop, drawn once in a fixed three-quarter view turned toward the ball (an illustrated object; nothing tilts in motion)
+  const LAPD = {H1: [-26, -8], H2: [-20, -13], F1: [14, -3], F2: [20, -8], th: 3.6, open: [-7, -33]};
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const add2 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  const pts = a => a.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ');
+  const LAPKEYS = (() => { const {H1, H2, F1} = LAPD, out = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) {
+    const u = .16 + c * .105, v = .24 + r * .25; out.push(add2(add2(H1, [F1[0] - H1[0], F1[1] - H1[1]], u), [H2[0] - H1[0], H2[1] - H1[1]], v)); } return out; })();
+  const CLOUDS = {
+    A: [[-10, 2, 8], [0, -3.5, 10], [10, 1, 8], [4, 5.5, 7], [-5, 6, 6.5]],
+    B: [[-14, 1.5, 5.6], [-5, -1, 7.2], [5, .5, 6.8], [14, 2.2, 5.2], [0, 4, 5.8]],
+    C: [[0, 0, 10.5], [12, 5, 4.6]]
+  };
   function makePuppet(host, opt = {}) {
-    const id = 'p' + (++PN), vb = opt.vb || VB;
+    const id = 'p' + (++PN), vb = opt.vb || VB, link = opt.link || LINK;
     const life = Object.assign({breath: 1, eyes: 'calm', rare: false, hover: 0, night: false}, opt.life || {});
     const look = Object.assign({halo: 0, shadow: 1, dish: 0}, opt.look || {});
     const svg = document.createElementNS(NS, 'svg');
@@ -529,71 +604,76 @@ var NOTES = `<h3>Bu turun kuralları</h3>
     const ga = (o, s, a) => `<stop offset="${o}" style="stop-color:var(${s});stop-opacity:${a}"/>`;
     const clay = (n, hi, mid, lo) => `<radialGradient id="${id}${n}" cx="34%" cy="22%" r="88%">${g(0, hi)}${g(.5, mid)}${g(1, lo)}</radialGradient>`;
     const CUPBODY = 'M-10 -17C-10.3 -8 -9 -2 -6 -.6C-4.5 0 4.5 0 6 -.6C9 -2 10.3 -8 10 -17Z';
+    const RO = LENS_R + 4.4, LC = LENS_L;   // ring outer radius; handle end to ring centre
+    const {H1, H2, F1, F2, th} = LAPD;
     svg.innerHTML = `<defs>
       <radialGradient id="${id}c" cx="46%" cy="40%" r="62%">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
       <radialGradient id="${id}h" cx="32%" cy="22%" r="48%">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
       <radialGradient id="${id}s" cx="70%" cy="78%" r="60%">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
       <radialGradient id="${id}fl" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .95)}${ga(1, '--screen-light', 0)}</radialGradient>
-      <radialGradient id="${id}pool" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .5)}${ga(1, '--screen-light', 0)}</radialGradient>
       <radialGradient id="${id}fll" cx="50%" cy="50%" r="50%">${ga(0, '--floor-light', .16)}${ga(1, '--floor-light', 0)}</radialGradient>
       <radialGradient id="${id}halo" cx="50%" cy="50%" r="50%">${ga(0, '--halo', .34)}${ga(.55, '--halo', .1)}${ga(1, '--halo', 0)}</radialGradient>
       <radialGradient id="${id}dish" cx="50%" cy="40%" r="55%">${ga(0, '--floor-light', .3)}${ga(.7, '--floor-light', .1)}${ga(1, '--floor-light', 0)}</radialGradient>
-      <radialGradient id="${id}pg" cx="50%" cy="50%" r="50%">${ga(0, '--pull', .55)}${ga(.5, '--pull', .18)}${ga(1, '--pull', 0)}</radialGradient>
       <radialGradient id="${id}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".6" stop-color="#08040e" stop-opacity=".3"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}cush" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a0d18" stop-opacity=".7"/><stop offset="1" stop-color="#1a0d18" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}cl" class="clg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="26">${g(0, '--cream-hi')}${g(.6, '--cream')}${g(1, '--cream-lo')}</radialGradient>
       ${clay('cup', '--cream-hi', '--cream', '--cream-lo')}${clay('pl', '--plum-hi', '--plum', '--plum-lo')}${clay('sd', '--sand-hi', '--sand', '--sand-lo')}${clay('bd', '--lilac-hi', '--lilac', '--lilac-lo')}
+      <linearGradient id="${id}sdl" x1="0" y1="0" x2="1" y2="0">${g(0, '--sand-lo')}${g(.35, '--sand-hi')}${g(1, '--sand')}</linearGradient>
       <linearGradient id="${id}rw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3344"/><stop offset="1" stop-color="#2a2130"/></linearGradient>
+      <linearGradient id="${id}deck" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a4b62"/><stop offset="1" stop-color="#463a4e"/></linearGradient>
       <linearGradient id="${id}cf" x1="0" y1="0" x2="0" y2="1">${g(0, '--coffee')}${g(1, '--coffee-hi')}</linearGradient>
       <linearGradient id="${id}stream" x1="0" y1="0" x2="1" y2="0">${g(0, '--coffee')}${g(.45, '--coffee-hi')}${g(1, '--coffee')}</linearGradient>
       <linearGradient id="${id}stm" x1="0" y1="1" x2="0" y2="0">${ga(0, '--cream-hi', 0)}${ga(.25, '--cream-hi', .36)}${ga(1, '--cream-hi', 0)}</linearGradient>
-      <linearGradient id="${id}scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4ecfc"/><stop offset="1" stop-color="#b9c9ea"/></linearGradient>
       <filter id="${id}fz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
       <filter id="${id}st" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation=".8"/></filter>
       <filter id="${id}lb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="${id}sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
       <clipPath id="${id}bc"><path d="${CLAY}"/></clipPath>
       <clipPath id="${id}lc" clipPathUnits="userSpaceOnUse"><circle class="lc" r="${LENS_R}"/></clipPath>
       <clipPath id="${id}cc"><path d="M-9.4 -16.8 A9.4 2.3 0 0 0 9.4 -16.8 A9.4 2.3 0 0 0 -9.4 -16.8Z"/></clipPath>
-      <clipPath id="${id}lid"><rect class="lidclip" x="-24" y="-60" width="48" height="60"/></clipPath>
     </defs>
     ${opt.floor === false ? '' : `<ellipse cx="${HX - 30}" cy="${FY}" rx="96" ry="11" fill="url(#${id}fll)"/>`}
     <ellipse class="halo" cx="${HX}" cy="${FY - 44}" rx="66" ry="62" fill="url(#${id}halo)" opacity="0"/>
     <g class="dish" opacity="0"><ellipse cx="${HX}" cy="${FY + 1}" rx="50" ry="9" fill="url(#${id}dish)"/><path d="M${HX - 40} ${FY - 1.5} Q${HX} ${FY - 7} ${HX + 40} ${FY - 1.5}" fill="none" stroke="rgba(255,240,228,.13)" stroke-width=".9" stroke-linecap="round"/></g>
-    <ellipse class="pool" cy="${FY}" rx="44" ry="6" fill="url(#${id}pool)" opacity="0"/>
     <ellipse class="bsh" cy="${FY}" ry="4.2" fill="url(#${id}sh)"/>
     <ellipse class="csh" cy="${FY}" rx="19" ry="3" fill="url(#${id}sh)" opacity="0"/>
-    <ellipse class="ash" cx="${LAP_X}" cy="${FY}" rx="38" ry="3.2" fill="url(#${id}sh)" opacity="0"/>
-    <ellipse class="lsh" cy="${FY}" rx="12" ry="2.4" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="ash" cx="${LAP_X - 4}" cy="${FY}" rx="40" ry="3.2" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="lsh" cy="${FY}" rx="20" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
     <ellipse class="psh" cy="${FY}" rx="22" ry="2.8" fill="url(#${id}sh)" opacity="0"/>
     <g class="lap" opacity="0">
-      <ellipse class="lglow" cx="0" cy="-24" rx="44" ry="32" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/>
-      <g class="lid" clip-path="url(#${id}lid)"><g class="lidin">
-        <rect x="-23" y="-38" width="46" height="34" rx="5.5" fill="url(#${id}pl)"/>
-        <rect x="-23" y="-38" width="46" height="34" rx="5.5" fill="none" stroke="rgba(255,240,228,.08)" stroke-width=".7"/>
-        <rect x="-19.5" y="-34.5" width="39" height="27" rx="3" fill="var(--screen)"/>
-        <rect class="slit" x="-19.5" y="-34.5" width="39" height="27" rx="3" fill="url(#${id}scr)" opacity="0"/>
-        <g class="slines"><rect x="-15.5" y="-30.5" width="27" height="2.4" rx="1.2"/><rect x="-15.5" y="-25.5" width="22" height="2.4" rx="1.2"/><rect x="-15.5" y="-20.5" width="25" height="2.4" rx="1.2"/></g>
-        <rect class="tline" x="-15.5" y="-14.5" width="0" height="2.4" rx="1.2"/><rect class="caret" x="-15" y="-15.4" width="1.3" height="4.2" rx=".6"/>
-      </g></g>
-      <rect x="-29" y="-6.5" width="58" height="6.5" rx="3.2" fill="url(#${id}pl)"/>
-      <rect x="-29" y="-6.5" width="58" height="6.5" rx="3.2" fill="none" stroke="rgba(255,240,228,.08)" stroke-width=".7"/>
-      <ellipse class="key" cx="22" cy="-3.4" rx="4" ry="1.4" fill="var(--screen-light)" opacity="0"/>
+      <polygon fill="url(#${id}pl)" points="${pts([H1, F1, add2(F1, [0, th]), add2(H1, [0, th])])}"/>
+      <polygon fill="#2c2433" points="${pts([F1, F2, add2(F2, [0, th]), add2(F1, [0, th])])}"/>
+      <polygon fill="url(#${id}deck)" points="${pts([H1, F1, F2, H2])}"/>
+      <polyline fill="none" stroke="rgba(255,240,228,.14)" stroke-width=".5" points="${pts([H1, F1, F2])}"/>
+      <polygon fill="rgba(255,240,228,.06)" points="${pts([lerp2(H1, F1, .44), lerp2(H1, F1, .7), add2(lerp2(H1, F1, .7), [(H2[0] - H1[0]) * .2, (H2[1] - H1[1]) * .2]), add2(lerp2(H1, F1, .44), [(H2[0] - H1[0]) * .2, (H2[1] - H1[1]) * .2])])}"/>
+      <g class="keys">${LAPKEYS.map(k => `<ellipse cx="${f2(k[0])}" cy="${f2(k[1])}" rx="1.9" ry=".8" transform="rotate(7.5 ${f2(k[0])} ${f2(k[1])})" fill="rgba(26,20,32,.55)"/>`).join('')}</g>
+      <g class="keylit">${LAPKEYS.map(k => `<ellipse cx="${f2(k[0])}" cy="${f2(k[1])}" rx="2.6" ry="1.3" transform="rotate(7.5 ${f2(k[0])} ${f2(k[1])})" fill="#f2f6ff" opacity="0" filter="url(#${id}sb)"/>`).join('')}</g>
+      <polygon class="lidback" fill="#2a2231"/>
+      <polygon class="lidf" fill="url(#${id}pl)"/>
+      <polygon class="lids" fill="var(--screen)"/>
+      <polygon class="lidg" fill="var(--screen-light)" opacity="0"/>
+      <polygon class="beam" fill="var(--screen-light)" opacity="0" filter="url(#${id}lb)" style="mix-blend-mode:screen"/>
     </g>
     <g class="ball" id="${id}ball">
       <path d="${CLAY}" fill="url(#${id}c)"/><path d="${CLAY}" fill="url(#${id}s)"/><path d="${CLAY}" fill="url(#${id}h)"/>
-      <g clip-path="url(#${id}bc)"><ellipse class="fl" cx="16" cy="56" rx="34" ry="40" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/><ellipse class="pl" rx="20" ry="20" fill="url(#${id}pg)" opacity="0" style="mix-blend-mode:screen"/></g>
+      <g clip-path="url(#${id}bc)"><ellipse class="fl" cx="12" cy="58" rx="34" ry="40" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/></g>
       <g class="blush"><ellipse cx="22" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/></g>
       <ellipse class="el" fill="var(--bot-ink)"/><ellipse class="er" fill="var(--bot-ink)"/>
       <circle class="cl" r="1.7" fill="var(--bot-catch)" opacity=".9"/><circle class="cr" r="1.7" fill="var(--bot-catch)" opacity=".9"/>
     </g>
-    <g class="link" opacity="0" style="mix-blend-mode:screen">
-      <g filter="url(#${id}lb)"><polygon class="lband" fill="var(--pull)" opacity=".5"/></g>
-      <circle class="lhalo" r="16" fill="url(#${id}pg)"/>
-      <circle class="m0" r="1.3" fill="var(--pull)"/><circle class="m1" r="1" fill="var(--pull)"/><circle class="m2" r="1.15" fill="var(--pull)"/>
+    <g class="link" opacity="0">
+      <ellipse class="cush" rx="16" ry="3.6" fill="url(#${id}cush)"/>
+      <path class="thread2" fill="none" stroke="var(--pull)" stroke-width="2.6" stroke-linecap="round" opacity=".14" filter="url(#${id}sb)" pathLength="1"/>
+      <path class="thread" fill="none" stroke="var(--pull)" stroke-width=".8" stroke-linecap="round" opacity=".6" pathLength="1"/>
+      <g class="mhs" filter="url(#${id}lb)">${[0, 1, 2].map(() => `<circle class="mh" r="3.6" fill="var(--pull)"/>`).join('')}</g><g class="motes">${[0, 1, 2].map(i => `<circle class="mo" r="1.6" fill="#fff1e4"/><circle class="mo" r="1.1" fill="var(--pull)"/><circle class="mo" r=".7" fill="var(--pull)"/>`).join('')}</g>
     </g>
     <path class="stream" fill="url(#${id}stream)" opacity="0"/>
     <path class="streamhi" fill="none" stroke="rgba(255,236,220,.28)" stroke-width=".6" stroke-linecap="round" opacity="0"/>
     <g class="cup" opacity="0"><g class="cupin">
       <path d="M-9.6 -13.4C-14.6 -13.6 -15.6 -6.6 -9 -5.2" fill="none" stroke="url(#${id}cup)" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M-9.6 -13.4C-14.6 -13.6 -15.6 -6.6 -9 -5.2" fill="none" stroke="rgba(80,50,60,.14)" stroke-width=".4"/>
       <path d="${CUPBODY}" fill="url(#${id}cup)"/>
+      <path d="M-8.6 -3.2 C-4 -1.8 4 -1.8 8.6 -3.2" fill="none" stroke="rgba(80,50,60,.16)" stroke-width=".5"/>
       <path d="${CUPBODY}" fill="none" stroke="rgba(80,50,60,.18)" stroke-width=".5"/>
       <ellipse cx="0" cy="-17" rx="10" ry="2.6" fill="var(--cream-hi)"/>
       <ellipse cx="0" cy="-16.8" rx="8.8" ry="2" fill="var(--cream-in)"/>
@@ -614,43 +694,52 @@ var NOTES = `<h3>Bu turun kuralları</h3>
         <text x="0" y="-7" font-size="15" font-weight="700" text-anchor="middle" fill="#2d2030" style="font-family:var(--font)">28</text>
       </g>
     </g>
-    <g class="bub" opacity="0">
-      <circle class="b1" r="2.3" fill="url(#${id}cup)"/><circle class="b2" r="3.6" fill="url(#${id}cup)"/>
-      <g class="b3"><ellipse rx="17" ry="12" fill="url(#${id}cup)"/><ellipse rx="17" ry="12" fill="none" stroke="rgba(80,50,60,.14)" stroke-width=".5"/>
-        <circle class="d0" cx="-6.8" r="2" fill="var(--bot-ink)"/><circle class="d1" r="2" fill="var(--bot-ink)"/><circle class="d2" cx="6.8" r="2" fill="var(--bot-ink)"/></g>
+    <g class="cloud" opacity="0"><circle class="pf0" fill="url(#${id}cl)"/><circle class="pf1" fill="url(#${id}cl)"/>
+      ${[0, 1, 2, 3, 4].map(i => `<circle class="lo${i}" fill="url(#${id}cl)"/>`).join('')}</g>
+    <g class="spk" opacity="0">
+      <circle r="12" fill="url(#${id}halo)"/>
+      <path d="M0 -7 C.9 -1.2 1.2 -.9 7 0 C1.2 .9 .9 1.2 0 7 C-.9 1.2 -1.2 .9 -7 0 C-1.2 -.9 -.9 -1.2 0 -7Z" fill="#fff6e2"/>
+      <path d="M0 -3.4 L.5 -.5 L3.4 0 L.5 .5 L0 3.4 L-.5 .5 L-3.4 0 L-.5 -.5Z" fill="#fffaf0" transform="rotate(45)" opacity=".8"/>
+      <circle r="1.8" fill="#fffdf6"/>
     </g>
     <g class="lens" opacity="0">
       <g class="mag" clip-path="url(#${id}lc)"><use href="#${id}ball" class="magu"/></g>
       <g class="lb">
-        <path d="M-10 0 C-10 -3.6 -5 -4.4 0 -4.4 C5 -4.4 10 -3.6 10 0Z" fill="url(#${id}sd)"/>
-        <rect x="-3.6" y="-${LENS_L - LENS_R - 3}" width="7.2" height="${LENS_L - LENS_R - 5}" rx="3.6" fill="url(#${id}sd)"/>
-        <circle cy="-${LENS_L}" r="${LENS_R}" fill="rgba(220,235,255,.07)"/>
-        <path d="M0 -${LENS_L + LENS_R + 4.4}a${LENS_R + 4.4} ${LENS_R + 4.4} 0 1 0 .01 0Zm0 4.4a${LENS_R} ${LENS_R} 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
-        <path d="M0 -${LENS_L + LENS_R + 4.4}a${LENS_R + 4.4} ${LENS_R + 4.4} 0 1 0 .01 0Zm0 4.4a${LENS_R} ${LENS_R} 0 1 1 -.01 0Z" fill="none" stroke="rgba(120,90,60,.22)" stroke-width=".5"/>
+        <path d="M-3.4 -${LC - RO - 4.6} L-2.9 -7.5 Q0 -6.6 2.9 -7.5 L3.4 -${LC - RO - 4.6}Z" fill="url(#${id}sdl)"/>
+        <path d="M-3.1 -14 Q0 -13 3.1 -14" fill="none" stroke="rgba(120,90,60,.35)" stroke-width=".6"/>
+        <ellipse cx="0" cy="-4.2" rx="4.3" ry="4.4" fill="url(#${id}sd)"/>
+        <rect x="-5.6" y="-${LC - RO + .4}" width="11.2" height="5.4" rx="2" fill="url(#${id}sd)"/>
+        <path d="M-5 -${LC - RO - 2.2} L5 -${LC - RO - 2.2}" stroke="rgba(120,90,60,.35)" stroke-width=".6"/>
+        <path d="M-4.6 -${LC - RO + .2} L4.6 -${LC - RO + .2}" stroke="rgba(255,250,240,.5)" stroke-width=".5"/>
+        <circle cy="-${LC}" r="${LENS_R}" fill="rgba(220,235,255,.07)"/>
+        <path d="M0 -${LC + RO}a${RO} ${RO} 0 1 0 .01 0Zm0 4.4a${LENS_R} ${LENS_R} 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
+        <circle cy="-${LC}" r="${LENS_R + .7}" fill="none" stroke="rgba(120,90,60,.3)" stroke-width=".7"/>
+        <circle cy="-${LC}" r="${RO - .3}" fill="none" stroke="rgba(120,90,60,.18)" stroke-width=".5"/>
       </g>
       <path class="glint" fill="none" stroke="rgba(255,252,246,.62)" stroke-width="1.8" stroke-linecap="round"/>
       <path class="glint2" fill="none" stroke="rgba(255,252,246,.3)" stroke-width="1" stroke-linecap="round"/>
     </g>`;
     host.appendChild(svg);
     const q = s => svg.querySelector(s);
-    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), pl: q('.pl'), bsh: q('.bsh'), halo: q('.halo'), dish: q('.dish'),
-      cup: q('.cup'), cupin: q('.cupin'), cof: q('.cof'), rip: q('.rip'), csh: q('.csh'), steam: q('.steam'), s0: q('.s0'), s1: q('.s1'), stream: q('.stream'), streamhi: q('.streamhi'),
-      lap: q('.lap'), lglow: q('.lglow'), lidin: q('.lidin'), lidclip: q('.lidclip'), slit: q('.slit'), slines: [...svg.querySelectorAll('.slines rect')], tline: q('.tline'), caret: q('.caret'), key: q('.key'), ash: q('.ash'), pool: q('.pool'),
-      lens: q('.lens'), lb: q('.lb'), lc: q('.lc'), magu: q('.magu'), lsh: q('.lsh'), glint: q('.glint'), glint2: q('.glint2'),
+    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), bsh: q('.bsh'), halo: q('.halo'), dish: q('.dish'),
+      cup: q('.cup'), cof: q('.cof'), rip: q('.rip'), csh: q('.csh'), steam: q('.steam'), s0: q('.s0'), s1: q('.s1'), stream: q('.stream'), streamhi: q('.streamhi'),
+      lap: q('.lap'), ash: q('.ash'), lidback: q('.lidback'), lidf: q('.lidf'), lids: q('.lids'), lidg: q('.lidg'), beam: q('.beam'), keylit: [...svg.querySelectorAll('.keylit ellipse')],
+      lens: q('.lens'), lb: q('.lb'), lc: q('.lc'), mag: q('.mag'), magu: q('.magu'), lsh: q('.lsh'), glint: q('.glint'), glint2: q('.glint2'),
       car: q('.car'), crow: q('.crow'), cleaf: q('.cleaf'), psh: q('.psh'),
-      bub: q('.bub'), b1: q('.b1'), b2: q('.b2'), b3: q('.b3'), dots: [q('.d0'), q('.d1'), q('.d2')],
-      link: q('.link'), lband: q('.lband'), lhalo: q('.lhalo'), motes: [q('.m0'), q('.m1'), q('.m2')]};
+      cloud: q('.cloud'), clg: q('.clg'), pf: [q('.pf0'), q('.pf1')], lobes: [0, 1, 2, 3, 4].map(i => q('.lo' + i)), spk: q('.spk'),
+      link: q('.link'), cush: q('.cush'), thread: q('.thread'), thread2: q('.thread2'), motes: [...svg.querySelectorAll('.mo')], mh: [...svg.querySelectorAll('.mh')]};
 
-    let C, PR, rand, nz, T, script, idle, blinkS, nextBlink, driftT, nextRare, lastRare, modes, voice, hold, lastTouch, night, carryKind = 'row';
+    let C, PR, rand, nz, T, script, idle, blinkS, nextBlink, driftT, nextRare, lastRare, modes, voice, hold, lastTouch, night, carryKind = 'row', cloudKind = 'A', cloudUp = true;
     function reset() {
       C = {}; for (const [k, v] of Object.entries(REST)) C[k] = new Ch(v);
       C.dgx = new Ch(0, 'drift'); C.dgy = new Ch(0, 'drift');
       PR = {
-        cup: {a: new Ch(0), x: new Ch(CUP_X), y: new Ch(0), rot: new Ch(0), lvl: new Ch(0), sq: new Ch(0, 'wob'), lk: new Ch(0), h0: new Ch(0), h1: new Ch(0), sto: new Ch(0), stm: new Ch(0)},
-        lap: {a: new Ch(0), open: new Ch(0), light: new Ch(0), line: new Ch(-1), typed: new Ch(0), key: new Ch(0, 'leave')},
-        lens: {a: new Ch(0), fx: new Ch(LENS_UP), fy: new Ch(FY), rot: new Ch(0), sq: new Ch(0, 'wob'), lk: new Ch(0), gl: new Ch(0, 'slow')},
-        carry: {a: new Ch(0), x: new Ch(CARD_X), y: new Ch(FY), rot: new Ch(0), sq: new Ch(0, 'wob'), lk: new Ch(0)},
-        bub: {a: new Ch(0), x: new Ch(HX), y: new Ch(30)}
+        cup: {a: new Ch(0), x: new Ch(CUP_X), y: new Ch(0), rot: new Ch(0), lvl: new Ch(0), sq: new Ch(0, 'wob'), lk: new Ch(0), h0: new Ch(0), h1: new Ch(0), sto: new Ch(0), stm: new Ch(0), wind: new Ch(0)},
+        lap: {a: new Ch(0), open: new Ch(0), light: new Ch(0), key: new Ch(0, 'leave'), kx: new Ch(0)},
+        lens: {a: new Ch(0), fx: new Ch(LENS_UP), fy: new Ch(FY), rot: new Ch(LENS_REST), sq: new Ch(0, 'wob'), lk: new Ch(0), gl: new Ch(0, 'slow'), pu: new Ch(0)},
+        carry: {a: new Ch(0), x: new Ch(CARD_X), y: new Ch(FY), rot: new Ch(0), sq: new Ch(0, 'wob'), lk: new Ch(0), u: new Ch(0), lean: new Ch(0), hx: new Ch(HX), hy: new Ch(30), hr: new Ch(0)},
+        bub: {a: new Ch(0), x: new Ch(HX), y: new Ch(30)},
+        spk: {a: new Ch(0), s: new Ch(0)}
       };
       modes = {lens: 'up', carry: 'floor', cup: 'floor'};
       voice = 0; hold = null; lastTouch = {x: -.85, y: -.25}; night = !!life.night;
@@ -660,8 +749,8 @@ var NOTES = `<h3>Bu turun kuralları</h3>
     reset();
 
     const P = {
-      to(o) { for (const [k, [v, n]] of Object.entries(o)) C[k].to(v, n); },
-      kick(o) { for (const [k, v] of Object.entries(o)) { if (k === 'py') C.py.set('hop'); if (k === 'sq') C.sq.set('wob'); if (k === 'rot') C.rot.set('move'); C[k].v += v; } },
+      to(o) { for (const [k, [v, n]] of Object.entries(o)) { if (typeof v === 'string') C[k].to(C[k].t + +v.slice(1), n); else C[k].to(v, n); } },
+      kick(o) { for (const [k, v] of Object.entries(o)) { if (k === 'py') C.py.set('hop'); if (k === 'sq') C.sq.set('wob'); if (k === 'rot') C.rot.set('move'); if (k === 'glow') C.glow.set('wob'); C[k].v += v; } },
       pkick(p, o) { for (const [k, v] of Object.entries(o)) PR[p][k].v += v; },
       prop(p, o) { for (const [k, v] of Object.entries(o)) {
         if (!PR[p][k]) continue;
@@ -677,9 +766,11 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       for (const [k, v] of Object.entries(REST)) C[k].to(v, k === 'px' ? 'glide' : 'move');
       for (const p of Object.keys(PR)) if (!r.props.includes(p)) { PR[p].a.to(0, 'leave'); if (PR[p].lk) PR[p].lk.to(0, 'soft'); }
       for (const p of ['cup', 'carry']) if (modes[p] !== 'floor' && !r.props.includes(p)) { modes[p] = 'floor'; PR[p].x.to(PR[p].x.x, 'move'); }
-      if (modes.lens === 'pull' || modes.lens === 'slide') modes.lens = 'up';
+      if (!r.props.includes('carry')) PR.carry.u.to(0, 'move');
+      if (modes.lens === 'pull') modes.lens = 'up';
       PR.cup.sto.to(0, 'snap'); PR.cup.h0.snap(0); PR.cup.h1.snap(0);
       if (r.carry) { E.crow.setAttribute('display', r.carry === 'row' ? 'inline' : 'none'); E.cleaf.setAttribute('display', r.carry === 'leaf' ? 'inline' : 'none'); carryKind = r.carry; }
+      if (r.cloud) cloudKind = r.cloud;
       C.dgx.to(0, 'look'); C.dgy.to(0, 'look');
       script = {r, t: 0, i: 0, cues: r.cues.map((c, i) => [c[0], c[1], i]).sort((a, b) => a[0] - b[0] || a[2] - b[2])};
     }
@@ -698,20 +789,23 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       if (opt.onEvent) opt.onEvent('touch');
     }
 
+    let brNow = 0;
     function ballMatrix() {
       const br = nz(T * .3), hv = life.hover ? -life.hover * (1 + .4 * nz(T * .19 + 50)) : 0;
+      brNow = br;
       const sq = C.sq.x + br * .012 * life.breath, sy = 1 - sq, sx = 1 + sq * .75, g = C.grow.x;
       return new DOMMatrix().translateSelf(HX + C.px.x, FY + Math.min(C.py.x + br * .5 * life.breath, 1.6) + hv).rotateSelf(C.rot.x).scaleSelf((g + voice * .018) * sx, (g + voice * .026) * sy).translateSelf(-50, -96);
     }
-    const eyeLocal = side => ({x: 50 + side * 15.5 + (C.gx.x + C.dgx.x) * 5, y: 47 + (C.gy.x + C.dgy.x) * 4.5});
     const W = (M, x, y) => M.transformPoint(new DOMPoint(x, y));
-    // the eye the lens looks through, without the gaze: the lens holds still while the eye moves inside it
     const eyeHome = (M, side) => W(M, 50 + side * 15.5, 47);
+    // a held thing floats on a slower, wetter spring when the connection is the shared breath
+    const FLOAT = link === 'breath' ? 'drift2' : 'float';
 
     function tick(dt) {
       T += dt;
       if (script) {
-        script.t += dt;
+        const sdt = dt / (script.r.slow || 1);
+        script.t += sdt;
         const vs = script.r.voice; let lv = 0;
         if (vs) for (const [a, b] of vs) if (script.t > a && script.t < b) lv = .55 + .45 * Math.max(0, nz(script.t * 7 + 40));
         voice += (lv - voice) * Math.min(1, dt / (lv > voice ? .04 : .22));
@@ -736,24 +830,24 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       if (C.py.x > 1.6 && C.py.v > 0) { C.py.x = 1.6; C.py.v = 0; }
       const M = ballMatrix();
       const fl = (k, s) => nz(T * s + k);
-      // cup: on the floor, or held beside the cheek by the quiet pull
       const cu = PR.cup;
-      if (modes.cup === 'pull') { const p = W(M, 2, 88); cu.x.to(p.x + fl(5, .5) * .8, 'float'); cu.y.to(p.y - FY + fl(9, .45) * 1.2, 'float'); }
-      // lens: standing, slid before the eye on its foot (balance), or floating at the eye (pull)
+      if (modes.cup === 'pull') { const p = W(M, 2, 88); cu.x.to(p.x + fl(5, .5) * .8, FLOAT); cu.y.to(p.y - FY + fl(9, .45) * 1.2, FLOAT); }
+      // the lens rests lying on the floor (ring and handle end touching), or is held at the eye
       const L = PR.lens;
-      if (modes.lens === 'pull') { const e = eyeHome(M, -1); L.fx.to(e.x + fl(3, .4) * .6, 'carry'); L.fy.to(e.y + LENS_L + fl(7, .35) * .8, 'carry'); L.rot.to(fl(11, .3) * 3, 'float'); }
-      else if (modes.lens === 'slide') { const e = eyeHome(M, -1); L.fx.to(e.x, 'carry'); L.fy.to(FY, 'hop'); L.rot.to(0, 'wob'); }
-      else if (modes.lens === 'up') { L.fx.to(LENS_UP, 'move'); L.fy.to(FY, 'fall'); L.rot.to(0, 'wob'); }
-      // the carried thing: on the floor, pushed along by the body's side, or floating beside its flank
-      const Pl = PR.carry;
-      if (modes.carry === 'push') { const e = W(M, 14.6, 82); Pl.x.to(e.x - CARRY[carryKind].w / 2 - .4, 'carry'); Pl.y.to(FY, 'hop'); Pl.rot.to(cl(Pl.x.v * .02, -5, 5), 'lag'); }
-      else if (modes.carry === 'pull') { const p = W(M, 12, 4); Pl.x.to(p.x + fl(13, .4) * .8, 'float'); Pl.y.to(p.y + fl(17, .45) * 1.4, 'float'); Pl.rot.to(cl(-Pl.x.v * .05, -7, 7) + fl(19, .3) * 1.5, 'lag'); }
-      else if (modes.carry === 'set') { const e = W(M, 6, 62); Pl.y.to(FY, 'fall'); Pl.rot.to(0, 'wob'); Pl.x.to(Math.min(Pl.x.x, e.x - CARRY[carryKind].w / 2 - 3), 'move'); modes.carry = 'floor'; }
+      L.pu.to(modes.lens === 'pull' ? 1 : 0, 'move');
+      if (modes.lens === 'pull') L.rot.to(fl(11, .3) * 3, FLOAT);
+      else { L.fx.to(LENS_UP, 'move'); L.fy.to(FY, 'fall'); L.rot.to(LENS_REST, 'move'); }
+      // the carried thing
+      const Pl = PR.carry, cw = CARRY[carryKind].w;
+      const hp = W(M, 50, 14.6); Pl.hx.to(hp.x, 'carry'); Pl.hy.to(hp.y, 'carry'); Pl.hr.to(C.rot.x, 'lag');
+      if (modes.carry === 'push') { const e = W(M, 14.6, 82); Pl.x.to(e.x - cw / 2 - .4, 'carry'); Pl.y.to(FY, 'hop'); Pl.rot.to(cl(Pl.x.v * .02, -5, 5), 'lag'); }
+      else if (modes.carry === 'pull') { const p = W(M, 12, 4); Pl.x.to(p.x + fl(13, .4) * .8, FLOAT); Pl.y.to(p.y + fl(17, .45) * 1.4, FLOAT); Pl.rot.to(cl(-Pl.x.v * .05, -7, 7) + fl(19, .3) * 1.5, 'lag'); }
+      else if (modes.carry === 'set') { const e = W(M, 6, 62); Pl.y.to(FY, 'fall'); Pl.rot.to(0, 'wob'); Pl.x.to(Math.min(Pl.x.x, e.x - cw / 2 - 3), 'move'); modes.carry = 'floor'; }
       const hd = W(M, 50, 14); PR.bub.x.to(hd.x, 'lag'); PR.bub.y.to(hd.y, 'lag');
       for (const p of Object.values(PR)) for (const c of Object.values(p)) c.step(dt);
       if (Pl.y.x > FY) { Pl.y.x = FY; if (Pl.y.v > 0) Pl.y.v = 0; }
       if (cu.y.x > 0) { cu.y.x = 0; if (cu.y.v > 0) cu.y.v = 0; }
-      if (L.fy.x > FY) { L.fy.x = FY; if (L.fy.v > 0) L.fy.v = 0; }
+      if (PR.bub.a.v < -.05) cloudUp = false; else if (PR.bub.a.v > .05) cloudUp = true;
       let bl = 1;
       if (blinkS) { const b = blinkS; b.t += dt; const u = b.t;
         bl = u < b.c ? 1 - sm(u / b.c) : u < b.c + b.h ? 0 : u < b.c + b.h + b.o ? sm((u - b.c - b.h) / b.o) : 1;
@@ -763,7 +857,6 @@ var NOTES = `<h3>Bu turun kuralları</h3>
 
     const af = a => { a = Math.max(0, a); return {o: cl(a * 2.4), sx: .72 + .28 * Math.min(a, 1.15), sy: .3 + .7 * a}; };
     const mat = M => `matrix(${[M.a, M.b, M.c, M.d, M.e, M.f].map(v => v.toFixed(4)).join(' ')})`;
-    // a squash from the base: wider and lower together, never a turn
     const sqs = s => `scale(${f2(1 + s * .55)} ${f2(1 - s)})`;
     function draw(M, bl) {
       E.ball.setAttribute('transform', mat(M));
@@ -771,11 +864,11 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       const o = Math.max(.07, C.lid.x * bl), cls = life.eyes === 'lively' ? nz(T * .06 + 9) * 1.3 : 0;
       [[E.el, E.cl, -1], [E.er, E.cr, 1]].forEach(([el, c, side]) => {
         const cx = 50 + side * 15.5 + gx * 5, ry = 9.6 * o, cy = 47 + gy * 4.5 + 9.6 * (1 - Math.min(1, o)) * .45;
-        el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', 5.6); el.setAttribute('ry', f2(ry));
+        el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', f2(5.6 * Math.max(1, C.lid.x * .9 + .1))); el.setAttribute('ry', f2(ry));
         c.setAttribute('cx', f2(cx + 1.4 + cls)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
       });
       E.blush.setAttribute('transform', `translate(${f2(gx * 1.2)} 0)`);
-      E.fl.setAttribute('opacity', f2(C.glow.x * .8));
+      E.fl.setAttribute('opacity', f2(cl(C.glow.x) * .85));
       const base = W(M, 50, 96), lift = Math.max(0, FY - base.y - .5);
       E.halo.setAttribute('opacity', f2(look.halo)); E.halo.setAttribute('cx', f2(base.x)); E.halo.setAttribute('cy', f2(base.y - 44));
       E.dish.setAttribute('opacity', f2(look.dish));
@@ -783,18 +876,17 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       E.bsh.setAttribute('cx', f2(HX + C.px.x + Math.sin(rad(C.rot.x)) * 14));
       E.bsh.setAttribute('rx', f2(w * (1 - lift * .022) * (sk > 1 ? .9 : 1))); E.bsh.setAttribute('ry', f2(4.2 * (sk > 1 ? .9 : 1)));
       E.bsh.setAttribute('opacity', f2(cl((1 - lift * .035) * Math.min(1.4, sk), .25, 1)));
+      const breathK = lk => link === 'breath' ? lk * brNow * 1.4 : 0;
 
       // cup
       const cu = PR.cup, ca = af(cu.a.x), cyy = FY + cu.y.x, held = modes.cup === 'pull' || cu.y.x < -2;
       E.cup.setAttribute('opacity', f2(ca.o)); E.csh.setAttribute('opacity', f2(ca.o * .9 * cl(1 + cu.y.x / 24)));
-      // it turns about its base on the floor, about its middle when it floats
-      const piv = held ? `0 -${f2(9)}` : '9 0';
-      E.cup.setAttribute('transform', `translate(${f2(cu.x.x)} ${f2(cyy)}) scale(${CUPK}) rotate(${f2(cu.rot.x)} ${piv}) scale(${f2(ca.sx)} ${f2(ca.sy)}) ${sqs(cu.sq.x * .06)}`);
+      const piv = held ? '0 -9' : '9 0';
+      E.cup.setAttribute('transform', `translate(${f2(cu.x.x)} ${f2(cyy)}) scale(${CUPK}) rotate(${f2(cu.rot.x)} ${piv}) scale(${f2(ca.sx)} ${f2(ca.sy)}) ${sqs(cu.sq.x * .06 + breathK(cu.lk.x) * .05)}`);
       E.csh.setAttribute('cx', f2(cu.x.x + cu.rot.x * .15)); E.csh.setAttribute('rx', f2(19 * (1 + cu.y.x / 80)));
       const lv = cl(cu.lvl.x), cfy = -16.6 + (1 - lv) * 1.4;
       E.cof.setAttribute('opacity', lv > .02 ? 1 : 0); E.cof.setAttribute('cy', f2(cfy)); E.cof.setAttribute('rx', f2(8.6 * (.55 + .45 * lv))); E.cof.setAttribute('ry', f2(1.9 * (.6 + .4 * lv)));
       E.cof.setAttribute('transform', `rotate(${f2(-cu.rot.x * .8)} 0 ${f2(cfy)})`);
-      // the stream: a soft clay band from above into the cup
       const so = cu.sto.x, rim = new DOMMatrix().translateSelf(cu.x.x, cyy).scaleSelf(CUPK).rotateSelf(cu.rot.x).transformPoint(new DOMPoint(0, -17));
       if (so > .01 && cu.h1.x > cu.h0.x + .01) {
         const yt = -12, y0 = yt + (rim.y - yt) * cl(cu.h0.x), y1 = yt + (rim.y - yt) * cl(cu.h1.x), n = 10, wl = [], wr = [], hi = [];
@@ -810,71 +902,108 @@ var NOTES = `<h3>Bu turun kuralları</h3>
       const steamK = ca.o * cu.stm.x * cl(1 - Math.abs(cu.rot.x) / 26);
       if (steamK > .01) {
         [E.s0, E.s1].forEach((p, i) => {
-          let d = ''; for (let k = 0; k <= 9; k++) { const h = k / 9, y = rim.y - 3 - h * 22;
-            const x = rim.x + (i ? 3.6 : -3) + nz(T * .9 + h * 1.6 + i * 9) * 3.6 * h - cu.rot.x * .15 * h - cu.x.v * .05 * h;
+          let d = ''; for (let k = 0; k <= 9; k++) { const h = k / 9, y = rim.y - 3 - h * 22 * (1 - cu.wind.x * .3);
+            // blown on: the steam bends away from the ball and comes back
+            const x = rim.x + (i ? 3.6 : -3) + nz(T * .9 + h * 1.6 + i * 9) * 3.6 * h - cu.rot.x * .15 * h - cu.x.v * .05 * h - cu.wind.x * 16 * h * h;
             d += (k ? 'L' : 'M') + f2(x) + ' ' + f2(y); }
           p.setAttribute('d', d);
         });
         E.steam.setAttribute('opacity', f2(steamK * .95));
       } else E.steam.setAttribute('opacity', 0);
 
-      // laptop: the lid grows up out of the base (a flat shape, no hinge in depth)
-      const lp = PR.lap, la = af(lp.a.x), op = cl(lp.open.x, 0, 1.15);
+      // laptop: the drawn lid unfolds about its hinge; the screen is seen only as a sliver and as light on the face
+      const lp = PR.lap, la = af(lp.a.x), op = cl(lp.open.x, 0, 1.12), ph = op * Math.PI / 2;
+      const cvec = [(F1[0] - H1[0]) * .95, (F1[1] - H1[1]) * .95 - 1.5], ov = LAPD.open, vec = [cvec[0] * Math.cos(ph) + ov[0] * Math.sin(ph), cvec[1] * Math.cos(ph) + ov[1] * Math.sin(ph)];
       E.lap.setAttribute('opacity', f2(la.o)); E.ash.setAttribute('opacity', f2(la.o * .85));
-      E.lap.setAttribute('transform', `translate(${LAP_X} ${FY}) scale(${f2(la.sx * 1.15)} ${f2(la.sy * 1.15)})`);
-      E.lidclip.setAttribute('y', f2(-6.5 - 34 * op - 1)); E.lidclip.setAttribute('height', f2(34 * op + 1));
-      E.lidin.setAttribute('transform', `translate(0 ${f2((1 - op) * 30)})`);
-      const li = lp.light.x;
-      E.slit.setAttribute('opacity', f2(li * .5)); E.lglow.setAttribute('opacity', f2(li * cl(op) * .2 * (1 + .08 * nz(T * 2 + 4))));
-      E.slines.forEach((r, i) => { const act = cl(1 - Math.abs(i - lp.line.x)); r.setAttribute('fill', `rgba(40,36,64,${(li * (.25 + act * .5)).toFixed(3)})`); });
-      E.tline.setAttribute('width', f2(24 * cl(lp.typed.x))); E.tline.setAttribute('fill', `rgba(40,36,64,${(li * .7).toFixed(3)})`);
-      E.caret.setAttribute('x', f2(-15.3 + 24 * cl(lp.typed.x))); E.caret.setAttribute('fill', `rgba(40,36,64,${(li * (Math.sin(T * 9) > 0 ? .8 : .15)).toFixed(3)})`);
-      E.key.setAttribute('opacity', f2(cl(lp.key.x) * .8));
-      E.pool.setAttribute('opacity', f2(li * la.o * .5)); E.pool.setAttribute('cx', f2(LAP_X + 28));
+      E.lap.setAttribute('transform', `translate(${LAP_X} ${FY}) scale(${f2(la.sx * 1.5)} ${f2(la.sy * 1.5)})`);
+      const A1 = H1, A2 = H2, B2 = add2(H2, vec), B1 = add2(H1, vec);
+      E.lidback.setAttribute('points', pts([add2(A1, [-1.6, .5]), add2(A2, [-1.6, .5]), add2(B2, [-1.6, .5]), add2(B1, [-1.6, .5])]));
+      E.lidf.setAttribute('points', pts([A1, A2, B2, B1]));
+      const inset = (p, a, b) => add2(p, [(a[0] - p[0]) * .14 + (b[0] - p[0]) * .07, (a[1] - p[1]) * .14 + (b[1] - p[1]) * .07]);
+      const S = [lerp2(A1, B1, .1), lerp2(A2, B2, .1), lerp2(A2, B2, .92), lerp2(A1, B1, .92)].map((p, i, a) => lerp2(p, lerp2(a[0], a[2], .5), .14));
+      E.lids.setAttribute('points', pts(S)); E.lids.setAttribute('opacity', f2(cl((op - .25) * 3)));
+      const li = lp.light.x * cl((op - .3) * 3);
+      E.lidg.setAttribute('points', pts(S)); E.lidg.setAttribute('opacity', f2(li * (.7 + .3 * cl(lp.key.x / 4))));
+      // a soft spill of light from the screen toward the ball's face
+      const sc = lerp2(S[0], S[2], .5), far = [60, -40], near = [44, -8];
+      E.beam.setAttribute('points', pts([S[1], S[2], far, near])); E.beam.setAttribute('opacity', f2(li * .1 * (1 + cl(lp.key.x / 6) * .6)));
+      const ki = Math.round(lp.kx.x) % E.keylit.length;
+      E.keylit.forEach((k, i) => k.setAttribute('opacity', f2(i === ki ? cl(lp.key.x / 4) : 0)));
 
-      // lens: the whole eye always sits inside the glass (big ring, it follows the eye's home, not the gaze)
-      const L = PR.lens, lsa = af(L.a.x);
-      E.lens.setAttribute('opacity', f2(lsa.o)); E.lsh.setAttribute('opacity', f2(lsa.o * .8 * cl(1 - (FY - L.fy.x) / 30))); E.lsh.setAttribute('cx', f2(L.fx.x));
-      const lm = new DOMMatrix().translateSelf(L.fx.x, L.fy.x).rotateSelf(L.rot.x).scaleSelf(lsa.sx * (1 + L.sq.x * .03), lsa.sy * (1 - L.sq.x * .05));
+      // lens: lying on the floor at rest; lifted it turns upright in the plane and locks onto the eye
+      const L = PR.lens, lsa = af(L.a.x), pu = sm(L.pu.x);
+      let fx = L.fx.x, fy = L.fy.x, lr = L.rot.x;
+      if (pu > 0) { const e = eyeHome(M, -1), lx = e.x - LENS_L * Math.sin(rad(lr)), ly = e.y + LENS_L * Math.cos(rad(lr)); fx += (lx - fx) * pu; fy += (ly - fy) * pu; }
+      E.lens.setAttribute('opacity', f2(lsa.o)); E.lsh.setAttribute('opacity', f2(lsa.o * .8 * (1 - pu * .8))); E.lsh.setAttribute('cx', f2(fx - 20 * (1 - pu)));
+      const lm = new DOMMatrix().translateSelf(fx, fy).rotateSelf(lr).scaleSelf(lsa.sx * (1 + (L.sq.x * .03 + breathK(L.lk.x) * .02)), lsa.sy * (1 - L.sq.x * .05));
       E.lb.setAttribute('transform', mat(lm));
       const rc = lm.transformPoint(new DOMPoint(0, -LENS_L)), rr = LENS_R * Math.min(lsa.sx, lsa.sy);
       E.lc.setAttribute('cx', f2(rc.x)); E.lc.setAttribute('cy', f2(rc.y)); E.lc.setAttribute('r', f2(rr));
-      E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(1.4) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
-      // the glint: a light arc that rests at the top left and sweeps round when pushed (a turn in the plane)
-      const ga0 = rad(-140 + L.gl.x * 22 + nz(T * .5 + 30) * 6), gr = rr - 3.2, garc = (a0, a1, r) => `M${f2(rc.x + Math.cos(a0) * r)} ${f2(rc.y + Math.sin(a0) * r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(rc.x + Math.cos(a1) * r)} ${f2(rc.y + Math.sin(a1) * r)}`;
+      // only a lens that sits on the eye magnifies, so the eye is never seen cut by the rim
+      // the glass magnifies only once it sits on the eye; until then it shows the body at true size (nothing doubled, nothing cut)
+      const mk = 1 + .4 * sm((L.pu.x - .72) / .26);
+      E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(${f2(mk)}) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
+      const ga0 = rad(-140 + lr + L.gl.x * 22 + nz(T * .5 + 30) * 6), gr = rr - 3.2, garc = (a0, a1, r) => `M${f2(rc.x + Math.cos(a0) * r)} ${f2(rc.y + Math.sin(a0) * r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(rc.x + Math.cos(a1) * r)} ${f2(rc.y + Math.sin(a1) * r)}`;
       E.glint.setAttribute('d', garc(ga0, ga0 + rad(42), gr)); E.glint2.setAttribute('d', garc(ga0 + rad(58), ga0 + rad(70), gr));
 
-      // carried thing
-      const Pl = PR.carry, pa = af(Pl.a.x), onFloor = cl(1 - (FY - Pl.y.x) / 30), cw = CARRY[carryKind].w;
+      // sparkle: what it found
+      const sp = PR.spk, ss = Math.max(0, sp.s.x);
+      E.spk.setAttribute('opacity', f2(cl(sp.a.x) * (.85 + .15 * Math.sin(T * 11))));
+      E.spk.setAttribute('transform', `translate(64 ${FY - 6}) rotate(${f2(T * 30)}) scale(${f2(ss * (1 + .08 * Math.sin(T * 7)))})`);
+
+      // carried thing: on the floor (it may tip on its left corner), on the head, pushed or floating
+      const Pl = PR.carry, pa = af(Pl.a.x), cw = CARRY[carryKind].w, ch = CARRY[carryKind].h;
+      const ang = -Pl.lean.x * 24, corner = [Pl.x.x - cw / 2, Pl.y.x], fb = add2(corner, [Math.cos(rad(ang)) * cw / 2, Math.sin(rad(ang)) * cw / 2]);
+      const u = cl(Pl.u.x, 0, 1.05), px = fb[0] + (Pl.hx.x - fb[0]) * u, py = fb[1] + (Pl.hy.x - fb[1]) * u, pr = (ang + Pl.rot.x) * (1 - u) + Pl.hr.x * u;
+      const onFloor = cl(1 - (FY - py) / 30);
       E.car.setAttribute('opacity', f2(pa.o));
-      E.car.setAttribute('transform', `translate(${f2(Pl.x.x)} ${f2(Pl.y.x)}) rotate(${f2(Pl.rot.x)}) scale(${f2(pa.sx)} ${f2(pa.sy)}) ${sqs(Pl.sq.x * .05)}`);
-      E.psh.setAttribute('cx', f2(Pl.x.x)); E.psh.setAttribute('opacity', f2(pa.o * (.3 + .55 * onFloor))); E.psh.setAttribute('rx', f2((cw / 2 + 3) * (.6 + .4 * onFloor)));
+      E.car.setAttribute('transform', `translate(${f2(px)} ${f2(py)}) rotate(${f2(pr)}) scale(${f2(pa.sx)} ${f2(pa.sy)}) ${sqs(Pl.sq.x * .05 + breathK(Pl.lk.x) * .05)}`);
+      E.psh.setAttribute('cx', f2(px)); E.psh.setAttribute('opacity', f2(pa.o * (.3 + .55 * onFloor))); E.psh.setAttribute('rx', f2((cw / 2 + 3) * (.6 + .4 * onFloor)));
 
-      // the quiet pull: light gathers on the body's side first, then reaches the thing
-      let lk = 0, B = null;
-      if (cu.lk.x > .01) { lk = cu.lk.x; B = {x: cu.x.x, y: cyy - 12 * CUPK}; }
-      if (L.lk.x > .01) { lk = L.lk.x; B = rc; }
-      if (Pl.lk.x > .01) { lk = Pl.lk.x; B = {x: Pl.x.x, y: Pl.y.x - CARRY[carryKind].h / 2}; }
-      if (B) {
-        const Mi = M.inverse(), bl2 = Mi.transformPoint(new DOMPoint(B.x, B.y)), th = Math.atan2(-(bl2.y - 58), bl2.x - 50) * 180 / Math.PI, s = surf(th), A = W(M, s.x - s.nx * 2, s.y - s.ny * 2);
-        const reach = cl(lk * 1.5 - .25), Bx = A.x + (B.x - A.x) * reach, By = A.y + (B.y - A.y) * reach, ang = Math.atan2(By - A.y, Bx - A.x) + Math.PI / 2;
-        const wA = 6.5 * lk, wB = 4.2 * lk;
-        E.lband.setAttribute('points', [[A.x + Math.cos(ang) * wA, A.y + Math.sin(ang) * wA], [Bx + Math.cos(ang) * wB, By + Math.sin(ang) * wB], [Bx - Math.cos(ang) * wB, By - Math.sin(ang) * wB], [A.x - Math.cos(ang) * wA, A.y - Math.sin(ang) * wA]].map(p => f2(p[0]) + ',' + f2(p[1])).join(' '));
-        E.lhalo.setAttribute('cx', f2(Bx)); E.lhalo.setAttribute('cy', f2(By)); E.lhalo.setAttribute('r', f2(10 + 16 * reach));
-        E.motes.forEach((m, i) => { const ph = (T * .7 + i / 3) % 1; m.setAttribute('cx', f2(A.x + (Bx - A.x) * ph + Math.sin(T * 2 + i * 2) * 1.2)); m.setAttribute('cy', f2(A.y + (By - A.y) * ph)); m.setAttribute('opacity', f2(Math.sin(Math.PI * ph) * .8 * reach)); });
-        E.link.setAttribute('opacity', f2(cl(lk)));
-        const sl = Mi.transformPoint(new DOMPoint(A.x, A.y)); E.pl.setAttribute('cx', f2(sl.x)); E.pl.setAttribute('cy', f2(sl.y)); E.pl.setAttribute('opacity', f2(lk));
-      } else { E.link.setAttribute('opacity', 0); E.pl.setAttribute('opacity', 0); }
+      // the connection while a thing is held without touching
+      let lk = 0, B = null, bw = 20, bb = 0;
+      if (cu.lk.x > .01) { lk = cu.lk.x; B = {x: cu.x.x, y: cyy - 12 * CUPK}; bw = 30; bb = cyy; }
+      if (L.lk.x > .01) { lk = L.lk.x; B = rc; bw = 44; bb = rc.y + LENS_R + 4.4; }
+      if (Pl.lk.x > .01) { lk = Pl.lk.x; B = {x: px, y: py - ch / 2}; bw = cw; bb = py; }
+      E.link.setAttribute('opacity', B && link !== 'breath' ? f2(cl(lk)) : 0);
+      if (B && link !== 'breath') {
+        const Mi = M.inverse(), b2 = Mi.transformPoint(new DOMPoint(B.x, B.y)), th = Math.atan2(-(b2.y - 58), b2.x - 50) * 180 / Math.PI, s = surf(th), A = W(M, s.x - s.nx * 1.5, s.y - s.ny * 1.5);
+        const reach = cl(lk * 1.4 - .2);
+        E.cush.setAttribute('opacity', link === 'shadow' ? 1 : 0); E.thread.setAttribute('opacity', link === 'thread' ? .6 : 0); E.thread2.setAttribute('opacity', link === 'thread' ? .16 : 0);
+        E.motes.forEach(m => m.setAttribute('opacity', 0)); E.mh.forEach(m => m.setAttribute('opacity', 0));
+        if (link === 'shadow') { E.cush.setAttribute('cx', f2(B.x)); E.cush.setAttribute('cy', f2(bb + 2.8)); E.cush.setAttribute('rx', f2(bw * .42 * (.6 + .4 * reach))); E.cush.setAttribute('ry', f2(3.2 + 1.4 * reach)); }
+        if (link === 'thread') {
+          // a slack, living thread: it sags and sways, never straight
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dd = Math.hypot(B.x - A.x, B.y - A.y), sag = 6 + dd * .22 + nz(T * .7 + 2) * 3;
+          const c1 = [A.x + (B.x - A.x) * .3 + nz(T * .6 + 5) * 3, A.y + (B.y - A.y) * .3 + sag], c2 = [A.x + (B.x - A.x) * .7 + nz(T * .5 + 8) * 3, A.y + (B.y - A.y) * .7 + sag * .8];
+          const d = `M${f2(A.x)} ${f2(A.y)}C${f2(c1[0])} ${f2(c1[1])} ${f2(c2[0])} ${f2(c2[1])} ${f2(B.x)} ${f2(B.y + 4)}`;
+          [E.thread, E.thread2].forEach(t => { t.setAttribute('d', d); t.setAttribute('stroke-dasharray', `${f2(reach)} 2`); });
+        }
+        if (link === 'motes') {
+          // three small motes of the room's light circle slowly round both of them
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, an = Math.atan2(B.y - A.y, B.x - A.x), rx = Math.hypot(B.x - A.x, B.y - A.y) / 2 + 12 * reach, ry = 9 * reach + 2;
+          E.motes.forEach((m, j) => { const i = Math.floor(j / 3), tr = j % 3, t = T * .55 + i * 2.094 - tr * .09, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry;
+            m.setAttribute('cx', f2(mx + ex * Math.cos(an) - ey * Math.sin(an))); m.setAttribute('cy', f2(my + ex * Math.sin(an) + ey * Math.cos(an)));
+            m.setAttribute('opacity', f2((1 - tr * .35) * .95 * reach));
+            if (tr === 0) { const h = E.mh[i]; h.setAttribute('cx', m.getAttribute('cx')); h.setAttribute('cy', m.getAttribute('cy')); h.setAttribute('opacity', f2(.45 * reach)); } });
+        }
+      }
 
-      // thought bubble: beads, then the bubble; it dissolves in reverse
-      const bb = PR.bub, ba = Math.max(0, bb.a.x);
-      E.bub.setAttribute('opacity', ba > .01 ? 1 : 0);
+      // thinking cloud: two or three puffs rise from the head and gather into a soft clay cloud that changes shape; it thins away upward
+      const bb2 = PR.bub, ba = Math.max(0, bb2.a.x);
+      E.cloud.setAttribute('opacity', ba > .01 ? 1 : 0);
       if (ba > .01) {
-        const bx = bb.x.x, by = bb.y.x, s1 = sm(ba / .3), s2 = sm((ba - .22) / .3), s3 = Math.max(0, (ba - .45) / .55);
-        E.b1.setAttribute('cx', f2(bx + 13)); E.b1.setAttribute('cy', f2(by - 4 - s1 * 2)); E.b1.setAttribute('r', f2(2.3 * s1));
-        E.b2.setAttribute('cx', f2(bx + 20)); E.b2.setAttribute('cy', f2(by - 11 - s2 * 2)); E.b2.setAttribute('r', f2(3.6 * s2));
-        E.b3.setAttribute('transform', `translate(${f2(bx + 35)} ${f2(by - 27 - s3 * 2)}) scale(${f2(Math.min(1.1, s3) * (1 + nz(T * .7) * .02))})`);
-        E.dots.forEach((d, i) => { const ph = (T * 1.6 - i * .33) % 1, k = ph < .5 ? sm(ph * 2) : sm((1 - ph) * 2); d.setAttribute('cy', f2(-k * 1.2)); d.setAttribute('opacity', f2(.35 + .65 * k)); });
+        const hx = bb2.x.x, hy = bb2.y.x, up = (1 - ba) * (cloudUp ? 0 : 10), cx = hx + 16 + nz(T * .2 + 3) * 3, cy = hy - 27 - up, CK = 1.22;
+        E.clg.setAttribute('cx', f2(cx - 8)); E.clg.setAttribute('cy', f2(cy - 9)); E.clg.setAttribute('r', 32);
+        [[0, .5, 3.2], [.16, .62, 2.4]].forEach(([a0, a1, r], i) => { const k = cloudUp ? cl((ba - a0) / (a1 - a0)) : 1, vis = cloudUp && ba < a1 + .12;
+          const x = hx + 4 + (cx - hx - 4) * sm(k), y = hy - 3 + (cy - hy + 3) * sm(k);
+          E.pf[i].setAttribute('cx', f2(x + nz(T + i) * 1)); E.pf[i].setAttribute('cy', f2(y)); E.pf[i].setAttribute('r', f2(vis ? r * (.4 + .6 * k) * cl((a1 + .12 - ba) * 8) : 0)); });
+        const lobes = CLOUDS[cloudKind];
+        E.lobes.forEach((c, i) => { const L2 = lobes[i]; if (!L2) { c.setAttribute('r', 0); return; }
+          const k = cloudUp ? sm((ba - .35 - i * .07) / .3) : sm((ba - i * .05) / .5), r = L2[2] * CK * k * (1 + .12 * nz(T * .5 + i * 3));
+          c.setAttribute('cx', f2(cx + L2[0] * CK * (1 + .06 * nz(T * .4 + i)) + nz(T * .35 + i * 5) * 1.3)); c.setAttribute('cy', f2(cy + L2[1] * CK * (cloudKind === 'B' ? .75 : 1) + nz(T * .3 + i * 7) * 1.1 - (cloudUp ? 0 : (1 - k) * 5)));
+          c.setAttribute('r', f2(Math.max(0, r))); });
+        E.cloud.setAttribute('opacity', f2(cloudUp ? 1 : cl(ba * 1.6)));
       }
     }
 
@@ -965,20 +1094,22 @@ var NOTES = `<h3>Bu turun kuralları</h3>
   document.querySelector('[data-again]').addEventListener('click', () => select(current));
 
   const PAIRS = {};
-  function pair(hostId, a, b, la, lb, pick) {
+  // a row of stages that play together; items = [[reaction, label, puppet options]], pick = index of my pick
+  function pair(hostId, items, pick) {
     const host = $(hostId); host.className = 'pair';
-    host.innerHTML = `<div class="pair-grid"><div><div class="stage"></div><p class="lbl${pick === 0 ? ' pick' : ''}">${la}</p></div><div><div class="stage"></div><p class="lbl${pick === 1 ? ' pick' : ''}">${lb}</p></div></div>
+    host.innerHTML = `<div class="pair-grid" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map((it, i) => `<div><div class="stage"></div><p class="lbl${i === pick ? ' pick' : ''}">${it[1]}${i === pick ? ' · seçimim' : ''}</p></div>`).join('')}</div>
       <div class="controls"><button class="btn" type="button" data-play>Oynat</button><button class="btn" type="button" data-slow aria-pressed="false">Yavaş 0,25×</button></div>`;
-    const st = host.querySelectorAll('.stage'), pa = makePuppet(st[0], {seed: 9}), pb = makePuppet(st[1], {seed: 9});
-    const run = () => { pa.play(a); pb.play(b); };
+    const st = host.querySelectorAll('.stage'), ps = items.map((it, i) => makePuppet(st[i], Object.assign({seed: 9}, it[2] || {})));
+    const run = () => ps.forEach((p, i) => p.play(items[i][0]));
     host.querySelector('[data-play]').addEventListener('click', run);
     let seen = false;
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !seen) { seen = true; setTimeout(run, 300); } }, {threshold: .6}).observe(host);
-    PAIRS[hostId] = {a, b, pa, pb, el: host.querySelector('.pair-grid')};
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !seen) { seen = true; setTimeout(run, 300); } }, {threshold: .5}).observe(host);
+    PAIRS[hostId] = {items, ps, el: host.querySelector('.pair-grid')};
   }
-  pair('pairKahve', 'kahveDenge', 'kahve', 'Fincan · denge: eğilip yaslanıyor', 'Fincan · çekim: yanağının yanına süzülüyor (seçimim)', 1);
-  pair('pairBuyutec', 'buyutecDenge', 'buyutec', 'Büyüteç · denge: ayağıyla kayıp gözün önüne geliyor', 'Büyüteç · çekim: gözün önünde süzülüyor (seçimim)', 1);
-  pair('pairTasi', 'tasiDenge', 'tasi', 'Satır · denge: yanından itiyor', 'Satır · çekim: yanında süzülerek taşıyor (seçimim)', 1);
+  pair('pairTasi', [['tasi', 'Yanından iterek'], ['tasiBas', 'Başında, dengede'], ['tasiCekim', 'Süzülerek']], 0);
+  pair('pairKahve', [['kahveDenge', 'Fincan · denge: eğilip yaslanıyor'], ['kahve', 'Fincan · süzülerek, yanağının yanında']], 1);
+  pair('pairBag', [['tasiCekim', 'Gevşek bir iplik', {link: 'thread'}], ['tasiCekim', 'Dönen üç ışık zerresi', {link: 'motes'}], ['tasiCekim', 'Ortak nefes (görünür bağ yok)', {link: 'breath'}], ['tasiCekim', 'Kendi gölgesi kaldırıyor', {link: 'shadow'}]], LINK_PICK);
+  pair('pairBulut', [['dusun', 'Bulut A: yuvarlak'], ['dusunB', 'Bulut B: yayvan'], ['dusunC', 'Bulut C: tek yumak']], 0);
 
   /* ---------------- Renk ---------------- */
   const COLOURS = [
@@ -1036,7 +1167,7 @@ var NOTES = `<h3>Bu turun kuralları</h3>
 
   window.__R = R; window.__ORDER = ORDER; window.__PAIRS = PAIRS;
   window.__seek = (k, t) => { paused = true; stage.seek(k, t); app.seek(k, t); };
-  window.__seekPair = (id, t) => { paused = true; const P2 = PAIRS[id]; P2.pa.seek(P2.a, t); P2.pb.seek(P2.b, t); return Math.max(R[P2.a].dur, R[P2.b].dur); };
+  window.__seekPair = (id, t) => { paused = true; const P2 = PAIRS[id]; P2.ps.forEach((p, i) => p.seek(P2.items[i][0], t)); return Math.max(...P2.items.map(it => R[it[0]].dur * (R[it[0]].slow || 1))); };
 
   $('notes').innerHTML = NOTES;
 })();
