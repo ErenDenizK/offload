@@ -1506,3 +1506,18 @@ Verbatim: "Bir de feedback'in ajan rengi. Hani customize edilebilir ayrı bir ş
 | 1 | The bot does not stand out as it did in the first prototypes and skeletons; size alone is not the answer ("how far will we enlarge it?") | bot round 2: presence study (colour vs ground, rim light, shadow, size, shape, motion) |
 | 2 | Is its colour blending in now that it is part of the theme? Is it really smaller? Shape? Motion? | same; Mac: numbers vs the earlier skeletons |
 | 3 | The eyes need not squint but can move: look left and right, drift up and down | bot round 2 idle set; Mac rest rig report |
+
+## T72 (2026-11-30): worlds round 5 verdicts
+
+Verbatim: "Negatiflerim şeylerin de biraz kalibre edilmesi lazım. Bu işte ayın yıldızı falan. Bir de ormanda şeyi çok beğenmedim. Bence tam böyle ideal bir renk ama zeytinliğe giden ben sevilmeyecek iğrenç bir yeşil falan. Ama tam gölgesi de böyle yosun normal güzel. Yani bence zeytinliğe gitmemeli ya da farklı bir yana gitmeli. Bunun dışında zaten full geçiş gelecekmiş yoksa hani böyle yalanlar bir slider koyup da hani aşama aşama hep geçiyor. Buna bakarız. Hani bunu da güzel video içerisinde sunuyoruz kullanıcı. Ya da işte o onboarding menülerine girebiliyoruz ufaktan. Ama önce de artık ben ana sistemi test edeyim her şey nasıldı. Genel olarak ama bence birbirimizi iyi anlıyoruz yani şu noktada."
+
+Lead's reading: "çam gölgesi" was heard as "tam gölgesi"; the first sentence is about the marks (moon, star and the rest) needing calibration per world.
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The marks (moon, star…) need calibrating in the worlds | POOL (Worlds): mark palette tuning per world |
+| 2 | Wood: çam gölgesi and yosun are good; the zeytinlik end is an ugly green; the slider should not go there, or go another way | POOL (Worlds): wood slider runs çam gölgesi ↔ yosunlu orman; a different third stop to find |
+| 3 | The slider should be a true continuous passage, not steps; to be looked at | POOL (Worlds): check the interpolation reads continuous |
+| 4 | This can be shown to users in a video, or in onboarding screens | POOL (Onboarding) |
+| 5 | Now he tests the main system first | worlds wait |
+| 6 | "We understand each other well at this point" | noted |
