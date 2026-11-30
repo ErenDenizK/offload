@@ -128,6 +128,9 @@ struct PopLayer: View {
                 .contentShape(Rectangle())
                 .onTapGesture { pop.close() }
                 .allowsHitTesting(pop.isOpen)
+                // Edge to edge (D64 #2): every full-screen layer covers the status bar and the home indicator, as the stage's
+                // veil does; only the content keeps to the safe area.
+                .ignoresSafeArea()
             if let c = content, pop.isOpen {
                 let card = target(c)
                 // One plate carries the thing from its source to the card: frame, corners, ground and shadow on p.
