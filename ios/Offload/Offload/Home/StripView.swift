@@ -29,6 +29,9 @@ struct StripView: View {
     @State private var dragStart: Double?
     @Environment(\.tour) private var tour
     @State private var samples: [(t: TimeInterval, pos: Double)] = []
+    /// A scrub on the day bar: the bar's scroll when the hold began (the days under the finger stay put while the bar
+    /// scrolls) and the day under the finger.
+    @State private var scrub: (shift: CGFloat, day: Int?)?
 
     init(items: [StripItem], barDays: [Day], today: Day, position: Double = 0, onOpen: @escaping (String) -> Void = { _ in },
          popSource: String? = nil, popSkin: Double = 1, onAll: @escaping () -> Void = {},
@@ -188,8 +191,67 @@ struct StripView: View {
                 }
                 .offset(x: -shift)
             }
+            .contentShape(Rectangle())
+            .gesture(scrubGesture(dayW: dayW, shift: shift))
         }
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.stripBar))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("strip.bar")   // UI tests: the scrub
+        .accessibilityValue(Text(verbatim: "\(Int(driver.target.rounded()))"))
+    }
+
+    // MARK: Day bar scrub
+
+    /// TEMP: how long a finger rests on the bar before it scrubs (no prototype number: the prototype drags the bar
+    /// at once). Shorter than the bot's long press (PressTap.holdDuration) so a scrub feels near at hand.
+    static let scrubHold: Double = 0.3
+
+    /// Feeling: "I can sweep through my week with one finger." Press and hold on the day bar, then slide across the
+    /// days: the window follows the day under the finger on the strip's `stack` spring (the cards follow with it), a
+    /// selection haptic marks each day crossed, and release settles on the day under the finger (its first deadline
+    /// from that day on, core.js `sc.dayTo`). Native choice: a hold before the scrub, so a quick swipe still slides the
+    /// strip card by card and a tap still picks a day; the prototype's bar drag carries the days at once (core.js
+    /// barEl pointermove).
+    private func scrubGesture(dayW: CGFloat, shift: CGFloat) -> some Gesture {
+        LongPressGesture(minimumDuration: Self.scrubHold, maximumDistance: PressTap.slop)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+            .onChanged { v in
+                guard case .second(true, let drag) = v else { return }
+                if scrub == nil { scrub = (shift, nil); Feedback.shared.play(.selection) }
+                guard let drag, let s = scrub else { return }
+                let d = max(0, min(barDays.count - 1, Int(((drag.location.x + s.shift) / dayW).rounded(.down))))
+                guard d != s.day else { return }
+                if s.day != nil { Feedback.shared.play(.selection) }
+                scrub = (s.shift, d)
+                driver.go(to: position(atDay: Double(d)))
+            }
+            .onEnded { _ in
+                guard let s = scrub else { return }
+                scrub = nil
+                if let d = s.day { slide(to: Double(card(fromDay: d)), velocity: nil) }
+            }
+    }
+
+    /// The days from today to card i's day (the last card for anything past the end).
+    private func dayOf(_ i: Int) -> Double {
+        guard !items.isEmpty else { return 0 }
+        return Double(today.days(until: items[max(0, min(items.count - 1, i))].day))
+    }
+
+    /// The strip position whose window starts at this day (core.js `posAt`, the inverse of the window's span).
+    private func position(atDay day: Double) -> Double {
+        let m = Int(maxPos)
+        guard m > 0 else { return 0 }
+        for i in 0..<m {
+            let a = dayOf(i), b = dayOf(i + 1)
+            if day <= b { return b > a ? Double(i) + max(0, min(1, (day - a) / (b - a))) : (day < a ? Double(i) : Double(i + 1)) }
+        }
+        return Double(m)
+    }
+
+    /// The first card due on this day or later (core.js `sc.dayTo`), the last card if none.
+    private func card(fromDay d: Int) -> Int {
+        items.firstIndex { today.days(until: $0.day) >= d } ?? max(0, items.count - 1)
     }
 
     // MARK: Motion

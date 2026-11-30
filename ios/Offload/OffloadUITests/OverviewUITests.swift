@@ -40,4 +40,32 @@ final class OverviewUITests: XCTestCase {
             .withOffset(CGVector(dx: app.frame.midX, dy: (statusBar + top) / 2)).tap()
         assertClosedAndHomeLive()
     }
+
+    /// The day bar scrubs: a press-hold on the first day, then a slide across three days, moves the strip's
+    /// selection (the bar's value is the strip position it rests on) away from today.
+    func testDayBarScrubMovesSelection() {
+        let bar = app.descendants(matching: .any)["strip.bar"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "day bar not found")
+        let before = Self.barValue(app.debugDescription)
+        let day = 1.0 / 9   // the bar shows nine days
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5 * day, dy: 0.5))
+        let end = bar.coordinate(withNormalizedOffset: CGVector(dx: 3.5 * day, dy: 0.5))
+        start.press(forDuration: 0.8, thenDragTo: end)
+        // Read the value from a full snapshot of the tree: the element query's value stayed at its first read
+        // (seen on the iOS 26 simulator), while the tree showed the new one.
+        var after = before
+        for _ in 0..<30 where after == before {
+            usleep(100_000)
+            after = Self.barValue(app.debugDescription)
+        }
+        XCTAssertNotNil(before, "day bar has no value")
+        XCTAssertNotEqual(after, before, "scrub did not move the selection")
+    }
+
+    /// The day bar's value (the strip position it rests on) in a tree dump.
+    private static func barValue(_ tree: String) -> String? {
+        guard let line = tree.split(separator: "\n").first(where: { $0.contains("identifier: 'strip.bar'") }),
+              let r = line.range(of: "value: ") else { return nil }
+        return String(line[r.upperBound...].prefix { $0.isNumber })
+    }
 }
