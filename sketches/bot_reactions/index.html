@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bot tepkileri</title>
 <!--
-  Offload sketch: a few bot reactions, quality first.
-  Feeling: company that eases the room. The ball does small, ordinary things beside you (a sip, a look,
-  a thought) and returns to a breathing rest; nothing asks for attention, nothing praises.
-  The body, eyes and light are copied from the skeleton's Kil rig (sketches/iskelet/core.js makeRig);
-  the motion runs on the skeleton's spring model (k = (2π/d)², c = 4π(1−bounce)/d, 1/240 s sub-steps).
-  Props are made from the same clay, come out of the floor and go back into it, and are held only by
-  contact and balance.
+  Offload sketch, round 2: the bot's presence, reactions, hands, props, colour and accessory, life at rest.
+  Feeling: company that eases the room. The ball does small, ordinary things beside you and returns to a
+  breathing rest; it is there without asking for attention, and nothing praises.
+  Body, eyes and light come from the skeleton's Kil rig (sketches/iskelet/core.js makeRig); motion runs on
+  the skeleton's spring model (k = (2π/d)², c = 4π(1−bounce)/d, 1/240 s sub-steps). Props and hands are the
+  same clay; props rise from the floor and go back into it.
 -->
 <style>
 :root{
@@ -21,17 +20,20 @@
   --line:rgba(255,240,228,.08); --line-2:rgba(255,240,228,.15);
   --apricot:#f4b08e; --lilac:#c8acef; --sand:#e3c8a3; --butter:#efd28d; --sky:#a9c4ec;
   --hl-ground:#4a3a44;
-  /* the bot (Kil rig) */
   --bot-hi:#f7c6ae; --bot:#f4b08e; --bot-lo:#d18d71; --bot-shade:#8c422c; --bot-gloss:#fffaf2;
   --bot-ink:#3b2431; --bot-catch:#fff6ec; --bot-blush:#ec8c8a;
-  /* props: the same clay */
   --cream-hi:#fbf4ea; --cream:#eadccb; --cream-lo:#c4ad9b;
   --coffee:#4a2c2a; --coffee-hi:#6a4038;
   --plum-hi:#54465b; --plum:#3a3040; --plum-lo:#241d28;
   --screen:#1d1b2b; --screen-light:#d6e2fb;
   --sand-hi:#f3e0c6; --sand-lo:#b39474;
   --lilac-hi:#e6d8fa; --lilac-lo:#9a7fc4;
-  --floor-light:#ffbf9e;
+  --moss-hi:#d4e6b4; --moss:#9fbf7a; --moss-lo:#647f4a;
+  --cap-hi:#c7b2e6; --cap:#9c82c4; --cap-lo:#6a5491;
+  --floor-light:#ffbf9e; --halo:#ffe6d2;
+  --erik-light:rgba(255,191,158,.16);
+  --lagun-top:#1d5a62; --lagun-deep:#040e12; --lagun-surface:#1e3137; --lagun-light:rgba(166,241,225,.14);
+  --orman-top:#2f4a33; --orman-deep:#0b120c; --orman-surface:#25332a; --orman-light:rgba(214,230,180,.12);
   --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -42,44 +44,51 @@ body{background:var(--bg-deep);color:var(--fg);font-family:var(--font);font-size
   radial-gradient(90% 60% at 70% 0%,rgba(92,54,81,.85),rgba(92,54,81,0) 70%),
   radial-gradient(70% 50% at 10% 20%,rgba(255,191,158,.07),rgba(255,191,158,0) 70%),
   linear-gradient(180deg,var(--bg-mid),var(--bg-deep) 70%)}
-.backdrop::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
 h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0}
 .lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0}
-a.notes-link{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--surface-3);white-space:nowrap}
-h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:44px 0 14px}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+nav.jump a{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--surface-3)}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:56px 0 4px;scroll-margin-top:16px}
+.sub{color:var(--fg-3);font-size:13.5px;margin:0 0 16px;max-width:720px}
+h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:28px 0 10px}
 
-/* hero: the stage and the real-size preview */
+/* stages */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .stage{position:relative;border-radius:26px;overflow:hidden;background:
   radial-gradient(70% 70% at 60% 105%,rgba(255,191,158,.13),rgba(255,191,158,0) 70%),
   radial-gradient(90% 90% at 75% 0%,rgba(92,54,81,.9),rgba(92,54,81,0) 75%),
   linear-gradient(180deg,#3a2638,#1a121c);
   box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 30px 60px -30px rgba(8,4,14,.9)}
-.stage svg{display:block;width:100%;max-width:403px;height:auto;margin:0 auto;padding:8px 0 4px}
-.controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.btn{font:inherit;font-size:13.5px;font-weight:620;color:var(--fg-2);background:var(--surface-3);border:0;border-radius:999px;padding:10px 16px;cursor:pointer;
+.stage svg{display:block;width:100%;max-width:403px;height:auto;margin:0 auto}
+.controls{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13.5px;font-weight:620;color:var(--fg-2);background:var(--surface-3);border:0;border-radius:999px;padding:9px 15px;cursor:pointer;
   box-shadow:inset 0 -2px 3px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,240,228,.08),0 2px 3px rgba(8,4,14,.5);transition:background .2s,color .2s}
 .btn[aria-pressed="true"]{background:var(--hl-ground);color:var(--fg)}
 .btn:focus-visible,.tile:focus-visible{outline:2px solid var(--line-2);outline-offset:2px}
 .now{color:var(--fg-3);font-size:13.5px;margin-left:auto}
 
-/* fake phone crops */
-.phone{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#2c1f2d,#140e16);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
-.cap{color:var(--fg-3);font-size:13.5px;margin:0 0 8px}
+/* phone crops */
+.phone{position:relative;border-radius:22px;overflow:hidden;background:
+  radial-gradient(60% 50% at 85% 95%,var(--erik-light),rgba(0,0,0,0) 70%),linear-gradient(180deg,#3a2538,#140e16);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.phone.lagun{background:radial-gradient(60% 50% at 85% 95%,var(--lagun-light),rgba(0,0,0,0) 70%),linear-gradient(180deg,#123c43,var(--lagun-deep))}
+.phone.orman{background:radial-gradient(60% 50% at 85% 95%,var(--orman-light),rgba(0,0,0,0) 70%),linear-gradient(180deg,#24382a,var(--orman-deep))}
+.cap{color:var(--fg-3);font-size:13.5px;margin:8px 0 0}
+.cap b{color:var(--fg);font-weight:620}
 .row{position:absolute;left:16px;right:16px;height:64px;border-radius:18px;padding:12px 16px;
   background:linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),var(--surface);
   box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
-.row b{display:block;font-size:16px;font-weight:620}
-.row span{display:block;font-size:13.5px;color:var(--fg-3)}
-.row i{position:absolute;left:16px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--lilac);display:none}
+.lagun .row{background:linear-gradient(180deg,rgba(236,250,244,.04),rgba(236,250,244,0) 60%),var(--lagun-surface)}
+.orman .row{background:linear-gradient(180deg,rgba(236,250,236,.04),rgba(236,250,236,0) 60%),var(--orman-surface)}
+.row b{display:block;font-size:16px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span{display:block;font-size:13.5px;color:var(--fg-3);white-space:nowrap}
+.row.tap{cursor:pointer}
 .phone svg{position:absolute;display:block;pointer-events:none}
 .inapp .phone{height:236px}
 .dateline{position:absolute;left:16px;top:16px;color:var(--fg-3);font-size:13.5px}
 .dayline{position:absolute;left:16px;top:38px;font-size:20px;font-weight:700;letter-spacing:-.01em}
 
-/* tiles */
+/* tiles and pairs */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .tile{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;border-radius:22px;padding:10px 10px 14px;
   background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),var(--surface-2);
@@ -88,13 +97,39 @@ h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercas
 .tile svg{display:block;width:100%;height:auto;border-radius:14px;background:radial-gradient(70% 80% at 60% 110%,rgba(255,191,158,.1),rgba(255,191,158,0) 70%),linear-gradient(180deg,#30202f,#1a121c)}
 .tile b{display:block;font-size:16px;font-weight:620;margin:10px 6px 2px}
 .tile span{display:block;font-size:13.5px;color:var(--fg-3);margin:0 6px}
+.pair{margin-bottom:22px}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair .stage svg{max-width:380px}
+.pair .lbl{color:var(--fg-2);font-size:13.5px;font-weight:620;margin:8px 4px 0}
 
-/* size strip */
+/* cards: presence, colour, accessory */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{border-radius:22px;padding:12px;background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),var(--surface-2);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.card h4{margin:2px 4px 8px;font-size:16px;font-weight:620}
+.card p{margin:8px 4px 0;font-size:13.5px;color:var(--fg-3)}
+.card p b{color:var(--fg-2);font-weight:620}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.duo .phone{height:150px}
+.zoom{position:relative;border-radius:16px;overflow:hidden;height:150px;background:radial-gradient(70% 70% at 60% 100%,rgba(255,191,158,.1),rgba(255,191,158,0) 70%),linear-gradient(180deg,#30202f,#1a121c)}
+.zoom.lagun{background:linear-gradient(180deg,#123c43,var(--lagun-deep))}
+.zoom.orman{background:linear-gradient(180deg,#24382a,var(--orman-deep))}
+.zoom svg{position:absolute;inset:0;display:block}
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:12px}
+.diag .shot{width:240px;max-width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative}
+.diag img{display:block;width:100%;height:100%}
+.diag .phone{height:100%;border-radius:18px}
+
+/* rest */
+.rest{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.rest .phone{height:200px}
+.log{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;color:var(--fg-3);min-height:96px}
+.log li{padding:3px 0}
+.rates{font-size:13.5px;color:var(--fg-2);margin:0;padding-left:18px}
+.rates li{margin:0 0 4px}
+
 .sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sizes .phone{height:150px}
-.sizes .cap{margin-top:8px}
 
-/* notes */
 .notes{background:var(--surface-2);border-radius:26px;padding:8px 22px 22px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
 .notes h3{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 8px}
 .notes p,.notes li{font-size:16px;color:var(--fg-2);margin:0 0 6px}
@@ -103,12 +138,13 @@ h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercas
 .notes .q{color:var(--fg);font-size:17px;font-weight:620}
 
 @media (max-width:780px){
-  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero,.rest{grid-template-columns:minmax(0,1fr)}
   .sizes{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tile{padding:8px 8px 12px}
-  .tile b{font-size:16px;margin:8px 4px 2px}
-  .tile span{margin:0 4px}
+  .tile b{margin:8px 4px 2px}.tile span{margin:0 4px}
+  .diag{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:minmax(0,1fr)}
   h1{font-size:26px}
   header{flex-wrap:wrap}
 }
@@ -120,22 +156,35 @@ h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercas
   <header>
     <div>
       <h1>Bot tepkileri</h1>
-      <p class="lede">Aynı sade top, birkaç küçük an. Her biri birkaç saniye sürüyor ve nefes alan dinlenmeye dönüyor.</p>
+      <p class="lede">İkinci tur: varlık, tepkiler, eller, eşyalar, renk ve aksesuar, dururken. Hepsi aynı sade top.</p>
+      <nav class="jump"><a href="#varlik">Varlık</a><a href="#tepkiler">Tepkiler</a><a href="#eller">Eller</a><a href="#esyalar">Eşyalar</a><a href="#renk">Renk ve aksesuar</a><a href="#dururken">Dururken</a><a href="#boy">Boy</a><a href="#notlar">Notlar</a></nav>
     </div>
-    <a class="notes-link" href="#notlar">Notlar</a>
   </header>
 
+  <h2 id="varlik">Varlık</h2>
+  <p class="sub">Bot neden eskisi kadar göze çarpmıyor. Önce eski hâlleri ve bugünkü, aynı ölçekte. Sonra büyütmeden varlığı geri vermenin beş yolu ve benim birleşimim. Satıra dokunursan bot ona bakar.</p>
+  <h3 class="part">Teşhis</h3>
+  <div class="diag">
+    <div><div class="shot"><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAHgAeADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAAAAECAwYEBQcI/8QAURAAAQMCBAMFBAYECQsDBAMAAQACEQMhBBIxQQVRYQYTFHGBByKRoTJSU6Kx0RVCwdIWFyNDYnKS4fAkJTM1VXSChKSy8Qg0ZDY3wuJUY5T/xAAZAQEBAQEBAQAAAAAAAAAAAAAAAQIDBAX/xAAjEQEAAgIDAQACAgMAAAAAAAAAARECEgMEMSEUUSJBE2Fx/9oADAMBAAIRAxEAPwD5/g8DiuI1m0cHhsRiampp0aZeY8gjG8PxfDqgpYzCV8M83DatMsMc4K+j9gMe2r2NxfDeD8RwfDeOurFxfXgGo20QSDtbQxyvK8ztzV7X0OCUMD2jweHxFFtXNT4g0BzgY+jmaYE31F/Rd7bp4vaF/CzwbhAwfBMVgMR3f8tiKoIZiDAktnUTebRKzxMnlC33tBcT2M7HG0eFP/ZTWCoCm7EU21nllLMA94ElrTqUglAkDWJXsdjeH4Xi/abh+AxbS+hWqZXgOIJEE6hWdssDwLhvEqVHs/j347DGi1z3vIOV8m0wNoPqrfZ2Se23CdP9N/8AiVQdoOzOKo9oeJ4fhPDcXXw2FruY00qTqmQdTdeEKbzVbRaxzqhdlygHMXTERzlfQO2PtD41wjtbisNwuu3DYbC1Y7kUwW1HauLpEmST6fFdPbPC4er2q7JccoUm0XcUdQq1GNES4PYZPWHgeilrT5viMPXwtd1LE0KlCs2MzKjC1w3Fj0U8Rg8VhMhxOHrUBUGZneMLcw5idVpvasD/AA7x3lS3/wD62rR9tsAzinGOxeBq/wCixFGnTqbEtJZPylLSnzqjwjiOJw7sVh+H4vEUG61WUXOYOcuAhU1sHiqFKnWrYatSo1b06j2ENf8A1ToV9D7fduuMcE7Rv4RwesMBg8A1jGU6dNsOOUG8jS8RpZS9puMbxDsl2ZxlOiyh4hrqpptHutLmtJA6SSllMpjBwrBcFwODxPBcbh+Ltqd7Xr1iWCrSk2APoNNjdVdqGYCtiaeO4PwnGcP4bVptazvwSHvGpBJP4nRab2y/694cR/8AwGD77k+1n/2y7Mjk86eTkVi2cG4ma7KDeHYw1ntzspii7M9vMCJI6qnFYPE4GucPiqFfDVm3NOqwscPMG6+oe0XtRxHs/wDoilwuqMNUrYRpqVmsBe4D6LZOgBJPqvN7eYp3H+wPZ/j2La3xz6jqL6jWwXD3p+bJ9SllPnVyeZK+hYnhXYrsdh8Jh+MUMRxriFamKlTw9aKdKTsWuHI89JtZfOwAIcZP7F7nZY9nfFVT2i8YaWUd34fnN56QkpD1e2vZnhvD8Bw7jvBKtY8Nx85aVYy6k7WJ9DzuNSsgDkJJbF/ivontKp1MVwLhGN4VVwz+zrP5PDMpNcCx0R783n3SPOZuV87Y5oqNL25mg3A3E6JBLtwvA+K46j4nC8MxuJogx3lKg5zRHUCFyZCHOa4EEGCCIIPJfauL4jj3Ghg8X2G4xw/wNOk0DBtLWua4cwRygQYiFgOK4vjmI7d0a+L4BhhxUPafBimSyq4CziM3vW3Bi3mllPB/QPFzhjihwrHigL954d2QDnMQuCTmOUa6BfaOH1+257R4fE8Y4nwzh2EqVWtOAdWYSWu0Y0AElxmBfX4LI8Vw9fhXtRxDeDcKpY2rSrCpSwzmSyXMDiYBEQSTOgS1pk6nAuL08OcVU4XjmYcCTUdQeGAecQvS7F9lH9reKDCOdWoUMri/EU6WZrSBIBOl19M4JV7ZDtHSqcc4rwyhhqzy12ANVhcQQYawATOm68jsdia3CvabxLgmEqd1w99atUNBrRlkCRtIhLKfOOK8LxPB8bUw1ejXphr3NpmpTLO8aDGYSvPdMQWgL3e13HuIcX4zXHEMS6uMNVqUqUtAyNzaWC8KDOx8yqhtkwA1MFoNwEom9o/FSMfrT6aIARJGY2GyUGNJPNJxgXvOkJBwi+ZBOGtuQDsiQYGnVRz5hb5pA5Q0j4IGSCDNr6oBJMxYpOcRAMc0ha9+QQTafeJzb2SDhFjfQhRDxN+fJG/4ckEsxgSmDtFvxUWzeNQg/wB1ignJUZmTyPwUXWMmYGkJyC2b2QPUAi6ZubnX5ILiL28kbg3k3IQOTNxI6oke7LoB2UbWgmUF1pgz0QBOw06WTm+o5Qoi9hM+SYdN7Qgcyb2iyJA1iUj+G4SLtoQPMJifVSALTOp2ULk7J5oI3QMkAgW80TJLoE7lRbJAJI8lIglwk780EZk6woGJ+sRFlJxMmIg6qp0czEc0RjGmw2hS3HxUWzlEawpa3HksiLriZ1UD0Vh1I5aQoGxUR9l4A3shxHgrsDxevV4ZxJtTMzGhr6jXtv7paLDXkNBdepxzj/BOFdi6nZXhPEa/Fn16oqVMQ9haykAWmGg/1RYTqbrAG2w5EpZiREAXhapq2y7Zcf4bxTsz2awOCxPeYjA4csrsyOGQ5WCJIAOh0WPGmWYlIn3jPkgmBy8lQEWid9F7XYziGE4T2n4fjsY/ucNRq5qj4JyiDsASvDExz9UxfMCboPpHFP4CdquOYjiuI41icATUIqUhRcW1wLB7TltIAsRMyvJ7Y9taPFu0HD8Tw2iW4LheUYZrxGaCDJGwsBHILHAzztZF4vMBSi30ztNiuwXafFM47ieLYujWcxorYOnRJe8tGkkQDFpmLLz+3na/AcUxnAsdwSsO9wVJri0McBReC0hvvATEbLBxLZ0amxxpvY5j3NIgzyKUW+i8Z4x2G7U1W8W4q3iuB4j3be+w9BoisQLQSDtABkWhXe03E0sX2R7NVqWHGGp1GOdSog/QZlbA62heYfaZhsdTpVOMdmOGcRxVNuXxDhlLgNJEH4adAvA7UdrMf2rxdOvixSpU6DclGhSEMpN6dbD4JS22fGuKdju23DsBjeK8Vr8Mx+GpClVptpF5fF4FoN5g9brzu2nabgXFuynB+HcJqPYcLUINGo12ZjACASYgk2Jgm5WAGY21vuU8pAJO6Ultp7R+0HDOPV+FO4biO+GHwopVPcc3K6dPeAn0Rxjj/DMV7OuD8HpYjNj8LXdUq0sjhkBNS8xB+kNDusUTlhOZmLza6UWtZVNN7KgAcWkOGYSPUL6Fj8X2C7YU6OLxOJq9n8aymG1KdKhNN0XMBoIPQ2PRfNtGmSSpggbkqltv2s7VcHd2ewnZfs8K1TA0H95UxNYQajrmw11M6DYLGUslKox7qYqMDgS24zdFBwMG5E8kAXkOPxQtvn4HsDxKvQ4hheOYngQY1pfhDRe9zXDdr73+K6cb7SOH1O3+C4zSw9V+AwtE4YvI/lHA5pfH/Fp58182IykT5KTJBsTClFvo1P8AgZw7tEztA/tHiOIl2KFZmGbh3NNMl05nuNyG6wACYCVHtzwvA+03G8bY59fh2IY2j3rWEFoLGDNBANi2PJfOS7cG+iRJDYM+SUW+j8IPYvs3x6hxc9o8RxR3fFzGjDub3MzL6hgl0TsJJ2XJgO1vD8B7S8RxzvHVeH1atT+Ua0zkcIDoMHWFgxfeFKRuSCUotou2uG4JS4j4rgnFHY5mKfUq1GuYW90S6QLgTqfgs7IP9LqkXEG8WUTP5KoszZpkwEZrQ3nooDNCbAZJkygkTcg+qR94RcgJExN9PmiTr66oJGWnRBgjUCEiTN9PPdBMAmxlAOFrn0CcGQ4u9OSgHAX/ABT196TLvkgIINzbUynvcxy80D6JB9EG4m5/YgYgWaP70DXQmNuSjBdc2A5bpi55DTzQOA68RKevux6qIJt8RfRBfroBtCCRIdfdAfJk6nRVt1m5m10j7oB25ILGmRZ26Zda7s3RVuBtr5IuOR2JQTL590W5pZoMCyrubQOSsGpJ8kAHfqzEqQ0uZ6KMQOXkkASOfqglmaJtbe6QJzTtcKJE5gdUwRrysgkLCSEjAsTmISzc5sol2Zs7IA3mLzuFTXqCjQqP+q0k/BSJggBzhIv0Xm8axIp4QUwYNU5dbxqf8dUHgtHu3Tc211JomOaUG2/msiJvB0nVQMSbRdWEQCSq3WUG1c64NlIkwB/4VReAfeAkXSdVBIjWIhbFznEQBeLyoyZsdLHqoB8SSdvgl3kyQJI2QTLwNVLNsT6qomNRHmjOJFhdBfmGhvHWEnuH/DKqNWBGk7qPeXkXCC4v0EFGctFjJ1MKsO15pF/IeiCzvDPTZJzszb3J0UcxInnY30UcwIjUjeEF4cNBPpuk0tLQT8FUKnLyR3l7i6C0PGYSCbahBcTckZRsqTUy63SzmB+CC/MJLtypZyALiFzh5H6x6qWe/NBbn94QY5pl2Uyqs4BIgAc1W6o47eV0FxqQemykHHcgg8lzgkAEiIN+il3oIJDrBBaDtBTn3mu0Cq702uTKA6AB9VBcCDd3yUc4DbgqovvcAbqOckklxCC4GLCTPJSDoGhknRU94CLOMo7wje23VBcH/Dkgv+HVU5y4iDEJh0u66IJl1418tk4EAEEx1VTX+6LkJCtJkGYKC/OCJEjzKjmkTIgaKvNAuLIDg4CNEEy+ZmZUs0iTqFVni5QHRA2nQoLwREk/NGcgGLA81QajZInQwEjUcXQSeqC7PDZmUg+FW10mBcBDnCAJgEz5oLe8ykgTbTqlnvuq3OlxOY9LJB9p1HNBcHCN5TzEmCdVQHiANb3TzmbWIsCgtL50BQXQZsqc3In8yk6pf3gJF0F5dMD/AMKRcRAF4vK5w+YO8RCm18SSdkFgJmQdLEc0F7QLlVmpIJAkjZVvdGojzQWuqSYkealmEQbx1XO0wRYSVLOQI0ndBa8j0lRLtBHwVee8zIUH1W02ue5zWgakmAEE31BSYXFwAAlx5LN4vFHG4k1RPdgZWDpzVnEOInGnuqIIojUm2f8AuVDRbTp5KSFllt99EyNrqUAjmUEclBTAyg/JQMSJBPUK12txdVuMdUGodUsZPlGpSDpIzH4LDCi26O5atDdT7tyPRE2N/wC5YXumzoEdyOSg3TnDmmHSRe4WD7oI7pqtjd5iTYiN/NNpnUxaYWD7oINIIN4Xh15ISzzvdYQ0W80d0Nwg3ua2unJRNQmbhYMUhGqfdDzQbwOBGsIzQG3ErB9yEdyOSDeB0Ty8lGQZ10WG7kIFEIN0CYFxJTdUtAN/JYTuRZPuQUG4NQ3u2QEs5mdbLD9y2NExRGyDdZzFyL2QXxzWF7hqO5E3QbrNB1tCjnAsZMclhxRbGyfcN8wg2/eXmZGgCbH2An3hzWHFBunyR3DdkG5LpAuEs19b6rDig07IFFp6oNznLpdIATzdbfNYbuGzojuG8gg2xqCwGiM2ayxPct2QaLdwg3EyYLr6pE3uY8liO4bKfh2zog2znDWUCoTBPmsT3DZ0hHcN00QbYuka2TzQZJtECFiO4bCPDtmyDbmpAm6RqDUzsIWJ7hpPNHcAmwQbcPgxcA2uEFwcYmPVYnuGnZAw7fq2QbbODr+SQfodbLFeHbyCfhwEG0BHVDjYyfKNSsX4ZvJMYdpmyDaA6Sdtki6G3I9FjBhmdE/D0/q3QbA1Jm/9yMwnVZAYZp2TGGZp80Gyzi19FRUxtCkffr0mRqC4TPkssMNTHJTFBo0sUHsVuO0dKLHVXdBlHzXnV8RXxzprv90XDG2aFEMi8AKeWBrEKIGtHqrA2fTkho0JEhSaDH0lFEFIiRyUiIgalJ3ndBS4QBoqyragAubqs680HCRrZIjmt3/FtQgf568/8lP7yQ9mtGf9dR08Kf3k2gYSBAkJ+i3Q9mtGJ/Tdhf8A9qf3kfxa0Tf9NW/3U/vJtAwsABIgLdH2a0P9tf8ATH95P+LWiY/z1f8A3U/vJtAwcIMLeD2aUDYccHX/ACU/vIPs1oC/6a/6U/vJtAwgEylbqt4fZrQAP+ex/wD5T+8l/FrRi3GvTwp/eTaBhT5Ijot3/FpQ0/TYtf8A9qf3kv4taP8Atr/pT+8m0DC2TstyPZtQm/Gtp/8Aam/3kD2cUTc8ajzwv/7JtAwsCd04notz/FxRg/57BM2/yU/vI/i3oCw416+FP7ybDDQNbpxZbn+Lij/tqY/+Kf3kfxb0J/1zP/Kn95Nhhi20CUw1bg+zmgDbjM/8sf3kfxc0JgcaA/5Y/vJtAwwAUoAHXZbcezmjp+mY/wCVP7yY9ndGTHGb8/DH95NoGHjojKbLcD2d0M0fpgzE/wDtj+8j+LqgLnjMf8sf3k2gYeLpwBrqtv8AxeUAP9cQP92N/vIPs9og/wCuf+mP7ybQMSB0EIAhbYez2gSP88x54Y/vJD2fUYn9MQNJ8Mf3k2GKixRljRbb+L2hMfpkW/8AjH95H8X9Aa8Yj/lj+8mxbEkBPKtqPZ9Qj/XH/TH95H8X9DX9Lm3/AMY/vJtAxWWTa6eU6Qtr/F/h7j9MxAmPDn95Iez6htxiP+WN/vJsMXlAtdGW0/NbQ+z/AA8SOMA7R4c2+8gez+h/tj/pj+8m0DF5QQgt81tf4AUBrxj1OH//AGS/gDhxrxiZ5Yc/vJsMXlsZkE8k8uwW0PYKg2f88eY8Mf3kv4A0P9r2/wB3P7ybQWxgZPkEASbbLafwBoT/AK30/wDjH95H8AaE34sY/wB2P7ybQWxmWxQGzHVbL+AVAj/W8xsMMf3kDsHQ24t/05t95NoLY3LfkpZNVsf4B0ALcXv/ALsf3kh2EoQP87ef+Tn95NhjwyNU8ogA81sR2Ew8/wCto/5c/vIHYWhE/paw/wDjH95NhkA3aAnlAC138BqGv6Wt/u5/eR/AfD/7Vv8A7uf3k2gZLL01TDVrHdiGEDJxNhd/SolsfNc9bsVjmA+Gr4fEcw12U/NNoGey87wptaTPRdOK4fisAQMThqlGTYubY+R0KpIseaCOnM9OZUyOgtdITFvgmB5WugDPIDyUXH46JkTbVIxMHlKCmpAkKl0TqVc8yZJjzVJJg3vNkH1YOdb5Jhx9VTmg6+SXeak6LCLXPje6h3jiTH4qoOzKYJ0GqC3PAEmfNPPBHOVSDbLI5oJA5z56oLi/YXMylmJJJCpLgdZ5IzFoEnTRBdO+Y3Q0yZkmLQqXOiw1S7y4HLVBf3nMAHYBLvbRm9FzzoAZumXXEkaoLzVE7SmH2K59veuOQTzAum8ILS8HQAmU5ywDabKrP8TyR3gkwdpKC0vAtMINQAe7fYBUh5JExB2CWbNoR6oLe8E3ieiA8EEOG6pBv0/BGYG17oLu8Omx5lLPH0bRpCgXCbKDnZjJQXmpeSTeB5JOdtOadVUfSI3Tzydp3lBY55DdzpZIHQTJmZ5qtxgWv6ptIEgT5oLswJBO1oUXOIIhV54Bj5pBwGgJsgtLgABz5qOaXTsBCrzR703CAYEWnVBaPdAElMO5qkucSYy2SNSwgFBYXfFIVLwNlUXZrX9ExLSLgILWukxM2TZUkAn4KsPnaFHONACOnJBcagO1kgbdVSXbE/BPPJki0W81RacwBga7gph2QdSqMxJGglBffqguLryd/kjvQBuItZUZ/dJ6SlYbmdbFBfnA0g9Uw+YPqudu8bXunMg5ojogumbm20IDnWgeV1UCAJH4p54P4ILMx8j5ozgDqqs1yToo5pCC3OSTH4oLwIm/mqg4mwhDeUjnqgvL4IjVLOdNTqqyR1+OqVnc7WQdPfuc1zHtD2EQWvEg+i8TiXZqjiZrcPPd1D/ME+67+qdvJeo0lrRJsOSZdFgDKDCmm6nULXhwcwlpaRdRnYgA7Ba3jXCm8Tp99SbGLYNv50cvNZGItyK1EqNtfRRcRO0qRdDhMKD9L6ckFbtFSY2F1Y8y6bqt0/8AhB9LDzrm13SBJ6KJIs3ZBsNSsomX5SZf5IDyRy6KE2HS90NdmOw/YgnmAHLaEiZm3kqy4ixiEAk3t8UFkmI13kpl1yZ93YHdVB2otY3hMvkzrsgmXiPpCdyoh15EQokkyBEoad/igeeGz+1SabTEQNVGQTMaCQISBvJ8wAgsLrXukXuLjcwdAoRe+/XROQNSegQSJkXF03OggfBQLyLyIAUXOgyd0E5lx96ItolmA5KGcAbmeYUttLIJA2vEIk65vSNEifeBUSZmNeqIkDOg9VIEAEmPNVtOYTpPLVKTcA26oLS8HRwCQfmiBdVh17a9Uw4AQRr8kE8w5jnCRqRbT1VbnHlbonmP94QWEuLScqC8t0MKsvtI+dlDvCdQEFhfqAJjVAcBe06KsaNuJUmwXWvbdBPPFpEqMzeZSDrTa9pRmzGwhBMEgW0Sa7WRpooZpiPmmNNbeaCekEmY6JB+YC09FWTAtMzZLNeSYJ0QWh3vAgQ0AymDIkOhV3IJHwQX2JPKBCCRcAALKAPx/FAs0E6fihojW3QIAkxJExeFJpdEyfJIFsCJPmgEaAmfwQTJAMWlRJkiT7o3SMTvyTHPlogdwbvBPOEwbA5td1EG1lFztG7IJAmdI6dEOeQTL4jRQ21Kk0WE7XugYkidOiebKOV4Q1wdpA9NFCToQI2QS1m3kmJDed5kpCTewSnUWsbwgsL7kz7uwTaQQDInoqt5Us50AEoLGuDbjZZvtFhBRrjF02wysTmA0a/f46/Fe+KkmR6rj4rSGJ4fWbF2N7xojQi/4SPVFZQ6TERuq3G2kqUzc+cBVm0ytKg4nMbmDoFW82uLqbv/AAq3E62QfR815IKMxzDNp1UC8kgKOexJ20WWVgyhom5Ol1KTqfMqvODfcJGrAJ6oLCTpIhL9aJFt1WHE6fHkgO6wgmYggXKdomyqabyZkSJTDjEO2QSlpOUfHVStoddZUCRqAI5ozfKyCwmBIF94Uc4vImN1BzidedgkXfR96SboLCWtvE+qASIAOVRkCHTHWE3OBhvoDCBlxNpEDmo5pi8idOaj/V0TbqTJ0QSsAdgOaHOgeuqRNveAE81HbkECmT73xUmmToeiQbcwJAUspaLecoGXA6j1SMAgkH1TM77DVRJsDJMc0E58vNRNwd55KNidTCcmBA80DH0uVkbkTool3ISfglnLnXETtKCRGYzadboAg6yeiU9Ym6l5iDqgBcAzpoE2lxBk76HkgQNTc6pA+fNAxIaBJgfJIAXB56ykCRPI7JZgbahBJvvCdReExDQTHooh8gefwSL5mLg7hBN0ak68ygRoCAQoZpFiRCU2McrnmgmcupgkbIAjUyB8lDaCBdSk/VCBiL6kbIb7t4Lf2pAiZIiU52zEoGXnyOqRO173UZjeUAki9pQSLrjmgnSQSB80Cf1t0Te2gQBJPQ6qOa8wU4IMy7ySElwG6CTfpAu0jdcGK4rRoe5Tb31TmDAB6o4niy0eHZZx+keQXJSw7QJi4+Sog7iPEKhLgWs6Bv5qTOIY+n9J7HjkWxPwVoAEmALqQp/nPJFX4XirK9QUqo7p8xJ+ifVduUQRqeS8apQa4cl08MxTnE0apJe2crjqQiPQtGyUNNh8dVETvaFIu3AEc1AoEwddZQ4S021EHySzX8rKBebTzsEGLDrXEqLoF4QDZt0nRrcLTSBtAFlBxJ/vU3EEgfNQNtNERv7tJFoKA0zJg+SDppI3UhJFnQRpZZQhJvIgoABM3lAA01PXkiRpryQNxm58hCVtTcDSNCggOM5YPJKw2sgcSI9VIS4xEKLdPMqRJm/wQKR7sIBjolmGjbHcQkS5x00tqgZMCBcBMGwA25qJEgEHfRODMkEAoGPdE6lIkiJiOicyLiDKiTo0BAyf/KQceXyS92QRBtspkhu8IFoSDN0NGYSLQbSogg3mwUhJtMjYIJACM3MbIJm9wVHWwHokSS07ftQSJBMQfRJxEaH00CUmQYKAReBHOCgY0vJM7JwOeu0pCQNbTCce+RERogVwNggtg+fyTzawJvZKRaACRqeSB9NuqcjNeZjUaKM76nkgugRMBAOcLRMjdFhebhRLoOpiUSDr7v7UDcTraTqncgTylLmTdykNPJAiCdU26X1SHMmeqc2iJjRAiY0TzageqVzaUrAkByCRMkDZODOyiyALGItCckc+U80DJhwnTpskIaDqo5tLxFkEmbm+3RAOcYiJ8lJpjW4OyUFpEOsDdFpHvbXCBt0mdrEpOc6NQETaXGRpCLRpHJAnEgySNtNUxLSRaCkBzufJM6aSBqg8cA1K76roOZxI8tl6/AOCYrtFxFmBwhph7wXFzjAa0an/AMLyaQIBaHQQY0XTg8VXwOIp4jDVXU69I5mvbYhVXRxThWK4NjqmDxtJ1KvTN+ThsRzBT4bwzF8ax1PB4SkalaoYAGjRzJ2C+h4XFcN9qHCTg8Xkw3GsMyWPaNRzHNp3GyMZieHezDhPhcI1mJ41iWS55Gn9I8mi8DdFpgOP8DxPZ/iVTAYzI57AHNcx0te06Hp6ryXfydVlQWIcCr8Ti6+NxNTE4qo+rVqnM57zdxXPUaXgDmYCI9kHMYiPRLWIQJm/wTbAsLHcQohRE2hV5YEC4HxUy4utGlolRcbAg76IMQ0+6ByG6DYShoMCQYKD9G+srTSDptpCg5TOwCg6OhRG/wBCAYUxSqZO+7t/daZoMfFV32M+S+x4bB9lnezE0avE8aOFnEB1SuKfvtqyJaBl0noskRb46Pxsn9DKbG15Wq7Mdi8LxxmP4njce7BcDwLy04lw9+pyA6wRtqQAF3u7DcA49wzF4nslxbE4rFYRuephsUwBz2j6sAft5WQphfMnqUADaY5FbHsd2FwvajgPEOIVcc/C1cLUDQ5xHdNZALnOnkJOo0XoYTsJ2W7TYbEUOzfHcTW4jQZ3ndYpmVtUcx7oIHW8SJQpjeH8F4hxajiq+Bwrq1PCM7ys4EAU23M3PQ/BeeXEuOk7r6F7MmmnwXtkx7Cx7cCWlp1HuVNV43ZbszwbiXD8TxPjvG2YDD0HZRSpEOrvNr5bmNhYzfSEKZX3c360BBPoTdbfjnYzgtXs1W492Y4niMZhsM8MxFLEth7Zi9gOY203ssOGl0zJiyJMGDAi67eGcI4jxnEnDcOwdXFVQJLabZgcydB6rjA3jKNLr6djse/sF7POFU+FHusfxpvf1cS0e8GwDY7QHNA9dzKLDIcU7A9peEYc4rGcJxDKDWy57XNqZRzIaTHqs/c20K1vZb2icY4HxSnVxuNxmOwTrV6FWoakt5jMbH/BVGD4XwrtV2wxFLDYilwjh1V5rA4lzWlrbEtaJgmTYTp5If8AGaGbS10OgCL8l9FwXYjsb2gq1+H9n+0GLfxNjXOZ37P5KpHL3Rb163Xj9h+xtHtNj+JYHF1a1CphKLntyFol4MQZBshTJNFwBHXqjTX0C+g8N7DdnO0GFxOD4Jx+tiuM4emamV7MlGoRAOWRMTaZ3BhWcL7B9k+MVqvCMH2hxNXjFNrr93FFzm6xIkgHrpdCnzrqSSfxQSAINp5LRdmuyuH4rxXF4TivFMPwyhgw41nPcMzi0kENB10M8loGdh+y3aHB4tvZfjWLr47CUzVNHEshtQDl7rfLfaUKfPmiBsSOaCNRIgrU9i+yOH7SMx2P4hjTg+G8PYH16jRLiIJgcrA7Hayv4t2b7I4ng+Kx/Z/tC91XDEF+Gxxax1UcmWbJ10B9EKY/MYMQT1UZ+kRMnZaep2TwrOwFPtIK9bxLsT3Pd2yRJHKdua93+L7s7g+B8K41xbjOIwmFxdAPrNADnue4NIbTABP1pJB0CFPnfvNIsNEza25suniNPBUuIYinw6o+tg21XCg94hzmTYmwvHQLmmYi0XEohgnYDogiB13SLriWk9QgXuAQgjrA3O3JSF7FKLyLk8lIQLR/cgJ0B3OyLF1iRBuleZMwNEs1tdNUEi6InnZMwDqbnVVZi2ykHkiwKCYEHzukCSRMWMiFEOM3PxT0bA0iyB5rmNzKTpNptOqASQGl1yNEaxGqAgCbxySMN0nndBsDskA4mdEDDs19AnmMHaNwiAJcCLBOxLQdxKBE2LhvaDso2iDmKlrBGsomHRoND0QDQQbXtuh0yAYhDZN5AHkmNbH4IOCvRNOv3mrHyR57qG3mvRe1tVpZUkg/EdVw16FSgYLSW7O2KoKFerg69Ovh6r6VRlxUa4tc09CNEYivWxVR9bEVataq4y+o9xc53qdVXA8yd9k7TrPrsgGgXiY5FW4en3lcP2ZfpO3+OijSw7sQTAy0xcuOi6mtYwBrBAFup6lBZmMnSVFzgD+tATIJgTB1lB+rr1UEdeYJuEnQBF1I6GbxZVudvGURElBjW6bJkCd9Emj3dPgpEmYvotNKjyUXT0U3e642VZ3iERvA4zECecr6PgaFbF+xnEU8PSfWqNx12sBcQMzeXmF82J1s4br2+AdsuN9lw+nwrGGlTqHM+m5ge1x5wRY9QskNfwfD1uM+yPiPD8FTe/F4TF56tFo98tkGY3tP9ko9j2BxWA4tj+L4qm/D4DDYR7atWo0taTIMX1s0npbmsVw3tPxfhPE6vEsFjH0MTWcXVSwDK+TJlsRE7Qu7jvb/ALRdocN4TH8QnDGM1KmxrA++8C/ki22PYTCVuK9ge1GHwNMmpWee7pjV3ug5R56eq872TcG4iztc3GVcNWw+HwtKoaz6jS0XbAbJ3kz6J9jOIDB+zjtG6niRRxLarX0vfh8jKQQs/wAR9pPafi3D34HFcTcaDmw/IxrHVByJABhBr+xtenim+0DEUSDSq0atSmR9U98R8l53BeD8E4P2Ep9psbwt/GMRWrmkKTnltOiASJdG3u7/AFgLLG8L7RcT4LRxmH4fie5p42n3VcFjXB7IIi4MWcdIXX2e7Zcb7LNezheNdTp1DmfTc0PaTzgix6jkhb6RQxlXH+zPj2I/QuF4ThiP5ClQplgqD3ZcZ+le09F8npYDGVqFTFU8JXfQpmH1WMJYzzOgXp4zt92jx9PG0cTxJ9SnjQBWpmmyCBoBb3R5QvX/AEthuH+yocNoYui7F8RxxfWpNqAvZTbGo1F2N15onrHZjvy3X0zivDq3bf2c8ExPCmOr4rhLTh61Bl3gBoBgbmGtMcivmGlhZd3Bu0XFez2JOI4XjKuGqGzssFrh1BkH1CEPY7L9h+K9oeLUsI/C4vC0NauIqUiBTb6xfkF7XZTsdwXiHaXjWHrVq3E8HwumXU2U/ddiSNdDpIIsbyF6HbvtRxmr2XwTncVOExFbLRxGCY+kX1QGe9VlhlrSR9HqvnXCeL4/gWObjuG4p+HxDbB7byORBsR0KL8h9W9nHGWcS7QmlwzsnguGYSmx/e4lrS6o3k3OYuTFunRcXs6/+q+1hk2p1/T+UKyeK9p/azE4ihiP0pkfQksDaLA2SCCS2IJgnVeXw/tTxjhOMxeLwOL7qtjQ5td/dMdnkybEQL8kLar2Lf8A1i+5P+SVNfNqp9l0j2iYcG5/l/8AscsrwXtDxLs7i3YvhuI7jEZDTzhjX2MSIcCNlHhfHOIcE4i3iWBxHc4tubLUyNdGYQbEEaE7Ilt/wXs9wvH8R7W8Z4lhavEP0biarmYOm4tznO4yYvt+Oq972ZcX/S+Mxj8F2bwXC+Hsw5Br0mEve/MMrc51EZiR5L5Vw7tVxfg/FK/EsDjalLFV3OdVcGgtqFxky0iNell6lb2ndrK+MGL/AEoW1G0zSAFJmQNJBPukETYX1RYl09g8Z2j4Vh+JcQ4PgaeP4exgbjKFSCHC8e7OaYJ0BETK97D8N4B237O8Wx7ezx4FicBRNVtak4908gExEAfqwREidVgOB9ouKdn8aMRwnF1MNVfDXWBa4cnA2Pqt37T+M8SxHC8GK3EqlHvzlq8NFSk4e6B75dTJkE3gnXyQjxTWMexWjof8v3/rFHtDM9iuxkW/yU/9lNYt3aHih4K3gZxTf0c2p3oo9236U65ozfNLiPaLifFcHgsDjcT32HwLcmHZ3bW5BAESACdBrOiJbgNtBO6kb6GZt5KsujqgSQRNkRMZgRYc9UTbUgqIIAbJNhzSLtpMoJB0QbFE5tDKhJzTI6JyXDUC6CZJnqdidEiAbgC2p3SM5iOiTj7sfJBKztyEAgXi2qVt50+CC4mGg6boJgj9oSGn0j5qGYi90i6+pkdUFhmRG26Qyj9aBsQoZgIiY81LNAkHzQSJGh05p9AZj5KsOtMzbYph0DX5oJlwA26paCSVElwBuPKFGXGBMc0FgNht6pGRMmJ5KMk7oFgdjpdBImRI0FtUgXTFp5ylJMA6AymSb2cNygdz1M81Jr3C1wFWXaNCATEbdEE3MovaZos6lpISFOk0yyg2w/WJKWbYkQgEEbz1KB1HuP0jA2A/BISNdY2StczYCddUSJEa8zoglnBtKRIDpBm9hyUbNgCTzUQ/JPPkgkSSbhcmPrmhha1Q2hhAnmbD5q57rGCL9V43GsRJZhmHfO79g/xyVHmtAgAEhGhkkpgWRB5hVpU+5g7qsgi0AK1w3BBlVOBGiI22d2YAkwNEZzyMKp1TTrzSzEgttG5WUXF8EnLFoRmMDX1VObe/rsg1I5kjdBaanw2KQnJrsqi6LC56oJufq7oLswAG6RfAhpuqsziY2HxRnHX0CC4E/SJN+aM4JGU35hVd4LRMG3mjNsUFme0Fx802OGxJ5qovvoCmDqDMjlugta4O0P8Aem10HX3uSpLxOUTz0TL95QWzBiCOqC8c9FSDJufO6O8zHSyCwOIcDBAHzTBdOhNtZVXeQCfhCWYAzJlBdMO+lpdGckfSKqL5EaImRCCYcYAMj9qkHxoCQqu8mSIgCVEPBN5k7oLgSTBFo0UpEQqQ86jyQXETB16oLSY2gJZ5dYmBuqs/6oMwjMZm3TqguDpJgSOaRMkDLf8AYqi/WZtYQEZwBEkFBdyBF+aYF4yz1VIqAQSTOyM4JEE+RQWl06yOiYeC4XjqqM+nIIzmeclBcHy3nO/NAdcGbDUKkOOunJDnktO08kFufaTzSze9LrftVZMm3LdLNAHO+qC6QbgX5JGo4jQhVSdymDBjcD0QWNI5wAjNf8LaKvOYIEX3TziRZBPOQYE3TDjBNxyCqLpAI35pyDAJMoLi7LLSIRIAIIhVB5sRGt5SL/pRud0F2chu4vqjO4kAkwDZUh8+XRMvmBz5oJhxJ0MJ5iDOWNlSXwC20blGfe/rsgtJMDVBqfDYqo1QCNSRuguiw16oJicmtgFLOGgbwqi4SZ03US8kxIgfFBbn2abpOO8keaqzgc/QLnxWOpYRgdUdE2DRq7yVE8Zi6eGpGoXCdBG55LwMzqr3VKjvfeZJRWxFXG1e8q2As1o0aE2zOgVVJvQylE6f+VMCZBmem6i6NBKKqdbe/JUkQYiFe/mqHC/4oNSX2BggaoDwTu0DdZoYSnEltyn4WlqlI0ma85r8wmXHKWyQDyWaGEpgfRR4WmATEoNGXkuknaPJPNyBk2Wb8JSJs3bRAwlPcQoNJmFjIJ0TDjYE6brNeDpcvRIYSnrlurQ0gdMGZTLzpmWbGDpaxr8keEpj9W3NBpc0H6Xogvg2t0O6zQwlMD6KXhKZ20UGkFSTygbpd4ZAWe8JS5I8JTInKLq0NDnIdylMVXczcaLOnBs+qCl4RloG6lDQZ2yCQJHVTkuMX0WcOFp3lgQcJT+qrQ0kwTeyMxm03WaOEpgj3dSn4OnOnpzShoy65nSNEw6ItIWbOGpgXaJOyQwtIxZKGlNUCwg9EZxA2IWbGEpxIbdHg2GABqg0QdruZ1Cn3skxe1o2WaGDpTcQBqgYSnFm+aUNIahAvN1Bz5AJtfcrPeDp2EapDB092pQ0feGYEwOacze5mFnDhKZGkJHCUyNIQaUuaABABQx5BkG+gWa8HTjQp+EpwCGz5pQ0maBBmEw7KTAhZoYSnrlnZM4SkLR6JQ0We+Y+SeYNAgHzWb8JTNsqDhKWY+78dlKGla4TsY0KQcSJzfJZvwlOZDQg4SkNvRUaTNfWyGuufgVmzg6dvdR4SmB9FBpSQ0N2jdHebzJWa8HTgS0CUeFpEwAg0WeY94ADmE3VCDImdFnRhKcfRko8HTBIIuVBoc+WwMHVPvJAMEBZ0YSnyB80eEpwCW3KtDQZ5I1aBupA75r9FnvCUesIGDp7N+KUNEXGC3MQDyQXkmZ2jyWeGEpQSRKm3BUidPRKHuEnUA332VT8bhqUZqrJFoFz8AvJbhqTdWgKxlOm02HoiOp3EatSG0WFv9N+3ovKrE1cSXOeahHuyee66K+K7r+Tp3qkf2QuakwACEWEx5q0CN/RJoiOWsqbRA0CKIIPLod0rciLKWo10SMIKXm4CodrpCvfpMC6ofPJB1gc5Tibrg8JTEyPJHhGDQDzRLd4ElDtAJ81weDpnQSfJHhKTdhIQd8A6oAsALRoSuHwrB+qEeEp6HdB3EyIPwQPdsJ9Vw+Ep7AHol4RgAtdLHbAIumLxuFxDCMtIACPCMMwg7SOVv2oygLh8IwWy25o8IwfqgFB3Cw0M80rWP7VxHBs5Tun4SmBdoCWW7QAHCxiEBpiSVxDC0+SPC09CAUHbH0TzSInTRcZwrPqhHhWR9EJY7WjU3sgiNN1xDCsKBhKfmlluy45j0SLTtfkuM4VmkIGEp7jVLHeAZklAaPKFw+DZ9VI4Vnw2Qt3XbIPOUNBgzrF+q4fCs1iyYwrIiLpZbtsL/BBE2kWXF4NhsRCPB0zsg7AATEJwDzN1xeEbeWhLwjPqglLHfB+HPdItB89lxDB09MslLwtP6oHJC3flERc7pRB5Lh8Iw3IgbI8IwT7oQd2U9IPRMyDAPTRcHhW/VlPwjNYhB3ETuErxYx5riGEZoWapHCsMSPRLHdECPwRE3N+gK4fCMDrCQN0zhGC0BB3FsukFKN7rhGEpnojwjNteSDvtJ10mEuR3XF4Smf1ZQMJTGrRdC3aAItf8E2gbk2XD4SnyBT8LSEyI5JY7xz0SiSuHwlMaD1S8JT2EoW9GLATtdNxa0S6APNeacLSG1woVGU6XutaC8/JB2vxuHYMoqAkC2W8ql+Mq1m5WN7tvP8AWP5KmnRa0AbndXsb/gIFTp93YAknc3VzGgi6GtgDndWNBtOnVA2jS1lL5ftSEmQHFSmLajmikYChoNDPNSI6QUn8pndBS+IBXOYDtDC6KmgkALnJ6oF47Dj9ef8AhP5JeOw2mc8/on8lV3Q1hHdBKSlxx2G0zn4H8keNw1gXmB/RP5KnuhuJS7scrJRToGOw0/6T7p/JHj8N9f7pXOaQlHdidEopecdhib1DHRp/JAx2F+ub/wBE/kqO7aINgkKQiDEjVB0+Pw32n3T+SXj8P9f7p/Jc4pg/q2CXdj6soOjx2GH65+B/JHj8NY95f+qfyVBpNG0BHdDyQp0ePw0/Tj/hP5JeOw32h/sn8lz5BtdHdj6sIU6fHYXXvDP9U/kj9IYcfzm31T+S5u7HJHd/0YCFOjx+HH6/3T+SfjsKP5wz/VP5Lm7uLWR3cbJRTp8dhvtBA0hpR+kMPs8f2T+S5u6HxR3YCFOgY7DEyanwafyT8dhftD55T+S5u7GkJ922EKdBx2Fizz/ZKXjcN9ofgfyVHdjkjuhNwhS/xmHP8590p+OwwP07f1T+S5xTBKBTBvFkHQMdhRfOf7JQcdhj/OH+yfyVAphApg6t9UF/jsNcmoYP9E/kjx2GmQ8/2T+So7sckd0J0Qpf43DR9M/2SgY7Dz9P7pVHdt5IFMEbdISil/jsN9c/2T+SYxuGj/SW/qn8lR3QnRHdC0tlBf43DEyahH/CfyR47DED3/un8lQKQJAjZMUhyQpcMdhrjvDHkfySGNwwFqh9WlVCkAfooFIR9FCl3jsPEd5p/RN/kjx2Hn6ZjyP5KruhOmiBSaEKWDHYf69/6p/JHjqBmH77tKr7oDZPuZHmhSYxuGi7z6NKfjcNs8/2T+SgKTTaJhHdDkBKUUn43DzIffT6J/JHjaA0fP8Awn8l7HZTsNxvtpxBuC4NgX13SM9UiGU+pOy/QXY3/wBMXBeGtZie0eIdxHEWJo0/dpDodyuefJjh63hx5ZePzRTrMxDslJtWo7WGscT+C9ah2X7Q4ym1+F4BxWux30XU8M6PwX7X4X2S4FwNgbw3hGBwsCA6nRaHfHVem4Lzz2v1DvHW/cvwjiuyPaigwuxHAuI4am0e8XUHT8YXmDCPw5y1KbmHX3hBX78eF43F+y3BOMtI4hwrB4mRGZ9IZvjqpHb/AHDX4n6l+H2t2j5K0MuJ0jZfortb/wCnjhGND6/AK78BiDcUahzUieXML4j2l7IcW7I43w3FcK6g79WoLsqDmCvRx8uOfjhnw5YevFa0TpqpgblDRAAMEjVMCf1bC66uZgHcCUcjqokiTaeqkABtAVC2BOv4qDjfSLKZ01hVvdNgZ8kFNSwVDiNVdU3tHmqHFRDya3TygC/yVvOf/CREiJHOFVVlpnbzRlA9NVZlEzbkiIUFWQdSgsFuuqtyiOiUAC2gVFeW87BIMEbq4iyjlHkoK8m4Rk5KwtOsgIjkDKCvLIlLKVblGnzREIKso8kZdYv5q3eJGiUX6oKw3XzQG2urI5boIiyCsstogtjkrMo3B80ARdUV5ZMoywrIsJCcb6KCrJJkJ5QJPLorMomD8UZbwCAEoV5D0RkBi5VmhkEXEJkWvtzQVZTyHRGTnYBW5T/4QB10QV5Z0AQG7QCrMslMi/IIKg2CLBGSeitiZHJAalCrJoICMoHp0VoaJ6FGUTAgBBXlGglGQCJmCrYk3ugNvPyQVhs/mgMExeQrQ0Ig2ggftQV5OaMonYSrC3pHVPKenNBWWxASyxqrYJIsU49P2oKwzkJTDLgbqcTqLoAjkAqK2s5DzK+h+yj2QY/2hYwYqvnwvBaLoq1yL1D9RnXmdl5ns17B4nt92jpcOYHswlOKmKrAfQpzt1OgX7I4PwnBcD4bh+G8PoNw+Fw7AynTaNB+a83Py6/I9d+Li2+z4p7O9muF9l+G0+HcJwdLC4emIysF3HmTueq9SEAgJyF4fXq8RMKtym4qp5UlqEHBVPhTe9UPdKxLpCD4Xjce4Jw7tDgamC4lhqeIoPEQ4XHUHYr1KjoC5qjrKXMOsY36/MXtH9mOL7EYgYnDl+J4VVMMrEXpn6rv2HdYYcxvsv2Jxbh+F4vga2BxtFtbD1m5XsdoQvy/2+7HYjsZx5+DMnC1JfhqpH02cvMbr6PX59/45evndnr6fyx8ZsN5c5unMiedktrAylbQ3jdet5A6eiqeRrpspkwFW43iRogpeReL+aqJ1U33PVVuOwUR0gSDZJ1tbdUzqDsEb+aqghogyjVwGiJgSgc9kCHS/TknF4HqlAPQIIg21UBB0n4pGN7BPaOd0H0QGo6JHYTCci4KRNrjyhAuXLmnF7BGiNY1kKhf4hB2iyY9ECxI2QLLbVE8rKWp6pTPKUC2KcbAdUJgEckCgnb0QB8E7aXlB1nRQKOdzyTMC6elv8BA0nkqIxOlgnqTy5p6C6ZHu67II68+QCcX0jyUhqPJRGl9FAAi/UoGnJS8kCRpHJURtH0tURuFIWAHzRAkG6BADQAIET5GymNAkBdBERYSmGzZSOl/klaN1AoEQBdPaAnZpvJ8khcNG26oI0QNdLphskRp5oAAJH4oDbXoiBofe80wPnpCABvEdOaBBsWLQEC7rXiyYF1rvZT2bHajt5wvBVWB+Hp1PEVxEgsZ70HoSAPVZymouVxi5p+jfYz2MZ2P7HYYVKWXH45rcTiSRcEj3Weg+crft1VLTtsp5l8nLLabl9OMaioWgoLlT3kL5Z7f+1/EOA8AwXDuG4iphqvE6j21K1Mw9tJgGYA7SXNvynmrhG01CZfIt9T8TSe7K2qwu5BwJUXuA3X4kwlbF8OxbMbgcZicPimkPbWp1CHTzlfrXsL2jq9p+x/DOL4gNFfEUoq5dC9ri1xHmWkrpy8U4RaYZX8e+98lc1Wuyn9J7WzzMKTnnmvyF2p7Q4/thxmvxTHYmsQ95NGlnIbRZPutaOg+Kzx8X+SW8s9X60qPk2K5qr9pXzT2IdpMdxTg+O4dj8Q/EHh72d1VqOl2R4dDSd4LTHn0X0R7xzmVx5MJxynGXo48tosPqAarFe1DsyztV2arsYycXhQa+HMXJAu31Hzha95kW2XNUeBMqYZTjNw1lhGWMxL8iG8Akg7hIu05c1ovaLwccB7X8QwzaeWjUf4iiBpkfeB0BkeizcwvtYztETD4WWM4zOMmdRA1VL3f+FMmY1kKpx8lWVbiNjCrItrqp8wom56qI6AbaJbzqkDYmT5hAMnktKc2B6oBv1SzazpsleDb5oJG9zz0RMQNCUpOpj0SuANbb8kEgYPXRAsLj1UQbWHqnedBCABMAzAT3vdRJOp0RJ9EEpnW3RKZBmwSFuaEDkcwjadZSzRqAib6n9iCQAnRJsASR8USeQQCgcgx8ggkbIn6IMSOSA4AaD4IH6xKISk5ZtHRMQbSUDidRcaoAAEAfBKxAuR5Jge8NYHxQMTP7EXMXS6Az5pzEhA5PI/FIX1tCBfSQmLQN0DvAiUCJjaEalAM3H0QgLTE6Ik7GEbmwQLiTpMIACyBEzMRsiPWeaYFwDBlADSIhGhAvfklMGJTHPkgDICcm8Gd0ogWMyUDUwel0AIta6JvEwI0RFiTPkmRESgQ/rCXaIiCEwZIiL7pDlb1QGogCV9s/wDTHw2nU4pxriZb71CjTw7T/XJJ/wCwL4nuLei/Qn/poaGdneL1SBLsY1pPkwfmuHZmuOXfrxfJD7aHqRf1XO16jVqwLL5Vvp6ry8LEe1XsM/t1wOlTwj2M4hg3mpQDzDXyPeYTtMCDzC0r8UZURiiZkrWOc4zcLlwzMPzfgPZB2yxvEBhanB6uFbmyvr1yG02Dnmn3v+GV+h+z3CKHZrgWC4Rh3l9PC0wzOdXnUu9SSfVdZqyqn1dbrryc05+uWPHS2pV1uvz32s9kHH8Hxes7g+Bfj+H1qhdRNJwLqYJ+i8GIjnppdfdqlQ3VFSsRrHos8fLOE/G8uKMmP9nvZKt2L4PUp40s8fi3h9ZrHBwpgD3WSNSJMxa/qtGMSM2t1Gu8nc+a5W+6ZCxnlOU3L04cWuNQ9AVoAO4VNc6PBgFVB8CLdEnuLqEuOjrLK1T497eMC1uN4TxACTVp1KDj/VIcP+5y+VTOvwX2X25DN2f4fVIHu4vKPVjvyXxgGPwX1OtN8cPi9uK5ZEkgzYKDiOYUiVW53Nd3lROnOVCByUjrqVE+QUFwM3mxSgjRRB+ATn1WlOTojedks2u6U780EoOh80hYmyJ20RPmUAfgeidybwJSnkYRME3QHlGnwTHXayU7bI9YUDuRyQIN4KJBk9EAkNsYhUB2gJkSdJhITN9dU9yQQIQIdJ5JiYsmCRogc4lAQTqmD6JAixAhMEb3QAJsmMwM68kSAddEbyRB80AAYgwfJODpCNCeSYJ85+SAAOWNEaEEIJ3i6c35IADW19URIjdFwJn1TBMaEIFyABlSIk62QZJF4CNLD4hAgBluJlEEchOs7pySQjXVAZSLHZG3npCc+7ylAuRe2kIHFpi+6QJjqUQIFt0x5aIEBB0QNExA0CLTHzQLURFtEr2iyc7C8IINhNkCHLVBB3jonJNgf7kZhsgUWEr7x/6a8a13CeNYQH3mYhlWOjmx/wDivg7jDSJ0W+9iHaRvAe2bMNXflocSZ4ckmwfMsPxt6rjz47cc07dfLXkiZfqRtQKNVwcIXK2raZuk6sImQvjy+zEJPaJUBAMzqouqWUH1EtqZlcXwLFc9StG6rfUJ0uqKjjBm61bOqVSuNZXLUqF1iUVDYklczydEaiDc6/mqyRm5FVOeepUGv/pR5q06bSvdUvrqlWeKeHa3c38lWa1KlJLsx5bLmfWNV5JNkpPXzn244xreEcMwrne+/EOqAcw1sH/uC+QAkjkth7WuOji/ak4Wk+aOAZ3Oti8mXH8B/wAKxog31svq8GOuERL4fazjLlmYMkG95UHbQE5IGsQomZvqujzE6CecKsxtKm7UkECFEk7IJAgGEZoURMnfROVVMHknInmozc6o+CIc80TcXKXSCETYoJTadLoUfJMmbH8UD3tZOemiUpFFSB9SnOs7bKOvRAsLCyCQNpNrokaQkD5/BNvNA9bSiSlM3un19FRIlHr8Upg6GAmNfRAwb6ao31RYmUTCCV3Hl5I21IB1SuifMIJA2iZTkW5clHQpi0xbzQMSNbBE9YCWvomCSZJQE6CdlIabFRncWvvyRJPJBIXO88khN5tdIHbmgFBLpAhA05eSU3l1yeSBDiNbIGLiZPqEyeWvJR+HRANybygcxqUxeFGeVvNOZIQBMi9trIvABnWUSYiAZSGiBzfVIGLN80j10QfRAydpIlRFR1KoypTe5j2EOaWmCCNCmSZixnkonS+m6D9Q+zTt9R7Z8BpuqPaOJYZoZiqehJj6Y6H8ZWsNW5hfkDs92g4h2W4rT4lw6r3dVli0/Re3dpG4X6O7Fe0PhfbLBg0KjaOMaP5XDPPvA8xzC+Z2OvOM7R4+t1uxGca5etiKpJ0SL76yuY1YGqj3hk3leWnsXmp8FS4jmouqz0hVveCTMq0E8gnWVy1DGp8la94NpC5qhm0EKiio8kiCqnPIBJ5qypBB2CoIO3zVagiZWb7c9rqXZThDnsc046sCzD0+v1j0H5BT7Xds+HdlsKTiHirinD+ToNPvOPXkF8J43xvGdouJVMfjqmao+zWjRjRoB0Xo4OHabnx5O12owjXH1yOqPrVHVahLnuJc5xuSTqUTGlykNEa6xdfRfFAvM7bKO0m11IaWCjP+IUCJHqoG9vwUuqiTN7oDcqXrKjyUgb7clQbax+1HpCQPr6IGsGRPVA7ncgosNbwjeOiU2RTMTrJ2RE6lAQG7IAaSnvfRHOEG9uaAJM8gmJ6oHO6cbC0IDXf0T1FwlbX8UC3OUDHIaJ9STCAd/wBiBzVBzPPRSGnIqOxIT00QNoIABuUwOVglFyNkIGL6aJzG2qXPTRA0CCQkdEXi6RHJO022QFgRsITmTayijUz0QSvMc9CmImeigAY1HxROgAEoJ7DrskZFgbb7JSbbonSdkEhc2v1QNpGqjMAa9EgZIQTaLaIkwALlRm1tOiBEADdBLzCLchPJQtKY1OtkEhJm5PolJmIgDdRk9ESgkTfWUiRbcJTPJKd/RA50hAN9JlKcumqUnpOqAMDUp4fEV8FiWV8LWfRqsMtewwQUp080iRMc1B9P7L+3THYENw/H8P4ykIHfUrVB5jQr6Lwv2o9k+LQKXF6NB7h9DEfyZHqbfNfmgtsomn5QvPn1sMvvj1cfc5Mfk/X69pYmliaYqUKrKtNwkPYQQfUJk+7Ex+1fkShXxGHeHUa9SmdJY4tXWztHx1gys4zxFo5DEvA/Fcvw/wBS7x34/vF+rHTeBC5cTVZQYalaq2k0C7nkAAeZX5dd2h45UGV/GeJOB2OKeR+K46tfEYh81q1WoY1e4n8UjqfuV/Pj+sX6H4r7Ruy3DMwq8Vo13tE5MP8AyhPqLfNfPu0vtlxWLDqHBKBwzDbv6l3x0GgXzYMgCwUmtjRdcevhj/tw5O7yZfI+J4iviMdXdXxVZ9aq4y57zJUWgQEw3YJ6zC9DyDeSib9Eom3NPrdEIAhRNzqpETpaLJGNfxQQN5so9FImPPqok7x8lACLbJg6iJuoi0XUpImyoOkwgx/jZGyeU8hf5IEZKYGkaJ6WBSEQL3CB6dExBMalLKRpc63KlEHSOoRUQOeqYtfTomB8EQD0QAEbGEaElPdGs9CgLf3o2vrugCRpumJnZAIAjYo89k5teyoN5CLzrKBaNkWOlgLoGYFrDmiBM2JSjNKYmJiyA2sIO6OVo5okwj6IMXP4IAAaDRBAjQSja0hPoNIQO8iTaEpEgESkbayi3MlA4uBsjMY9UpmelkSUDJk6oJMbwo9UZjvCCRcbAjVGaJM3UZJvdBPPRBKTzj0RMkyRChN7ozCSgnIiDAHJKROxUfWfNBOtyOSCVpiIKL6ba6KIdad9kpsLQoJ5ha4hKQIO/wCKjNrwkTB6/sQSJne5QTpKjI1gImTFoQMGBHyRMbqJO6J3iSglvpZIQQNkswHNQ7yIQWDlE3RA0lU98RyS762qIuLQnEqkVT8fkmKu0oq4bRoj5KttQEDmFIHlc9SiJiJjUpDrqjTbbUbpgeoQA56dEARsYRYp780VHQ33StH7VLWehUdRpuiInS+qhG3NTJ8kgPeHRSRFoUhr0SESLwE4jTRVQD0ITIsP2o31TQIQB+adwIRYaxKYI5+qA0MmNEaeacEGd9kWFlQo5px87pgXJi+6BryQEXk3EIi9rIi/OE520hAG/wCCBpCBrEfFGomUBAiACnOpFuSQsLWQLmBPkgYsCSRZIa+SIv1T2/agUTcgoiRtKc3F5jZKcpJIi6Keh8kAyYuJKUb6oAknkiAaz8EbahKSRMRfRB1MCx2QPTQGESYsRfXolMn9iVjOg8kEpPMQkL3JSBi0+iV4iAFA53IQfNIEmBCJA5IHMykDygJA7TolcdeqCcmZJGiWaBJuVGw5FEzGyCU3E/BKeeqjmBHrqiSb80Ep6IMKLTeZ3skCI1uglN52RMWhLQCUDyQPVKN5RdAOpRBYfgnBiOaXIhEydUEC3oVGCrp6JWMSbIKIMpQeoXRlHKyIBKDnyGFINgK7KJRDd4lBAB0QrGggjQmEAjSY6qWl99kUC1t0456pWEBSFzMCdygNR1N0/wBaTcRsgaoET9ZAb2souvv0UidtAonXadURCbKt5DabiOUKZveVRiXRDBtc+azlJK8aTCYjQSjQaynOw9VpRM3tCP2bo3gJi1pVAnvsjbmgRytugY1G6ALXhAmZ20QNJKBwcwk/NLe0IgbmYR5X6hA4A5o5QbpA2tqjYyUDHMeSBqRy5IOl0TMbSgND8kG4uladIunIkzteZQFhBMo3nojUAm6NdLIAHTT1QiZ6pQG3A+CBk22lI/Dmjzsg7oAo0jolJ1Lp6I+ltYICYug8t0ibaygElAExqlcImJ2St5qBm/kgkbpG83gJDSyBk87zySkReUTBMqJJIjZEPNOnzRMQUSRsgm2uiKJjXzREXvyQepRJkGfREAIlMKMkalEnnCBzrzCJskLaJeiKZMc/RBNt0C+0ImbQiHO9kuWt0WPmmCilyglPNaYSGlinNtZRDBnSU5m9oSBmw9UbwFA5+W6JSB2lPZUPU7JjUbqII5WUmkzKKBoNFIAkidVEbSnAGpBhA7zaEwB10S8viE26WQF7Rqom9x5KWxlReLJIre7ICXRDfxXG4lxJOpVlerndAPuj5qpcpm2XcLbDzRMjQckpgzITJtC7NJSJ2RoOSXIC8bpjoR1QAuP70xeRulITlA5n0sgaXSkaG/qg9NED1E7I5QTcXR0hGgsZ5oAR1hMCYKU36JG489EEhPn5pxuVGRoJ/NIQQCgZMImdLoBGYSD5hIkm5Ijkgcw03KJA3lBMSUSeiAOh2nkga2JSzXEGOaJi6A0KBraYRMIk89UBI1GqWgRPQpTcFA9eiVvIokHVIG1wUBJm8ImIRppfySmygLwgfNAP/hLz0RAjqlv/AIsiBYRKKPwT0BNkgZE6eaNpkWRACNfxRG97o11QTugNrpFGyATtYIDXonqloNUCyKJTnyCWhgbJ7ogFkaAFFkXPqgDsgW5InojQjRAT0HJSm6iTaFKdAL9UBoOSB/i6PXzRYaoAb81IH5WUfMpyNDeOqKkOqYuOihI9FKYgQiJDYAkTr0Q0gDeEgYGvmkXRe0fgl0JTYFctevPuNM8ylWxBd7rdNzzVC55ZWWEIQso6yRNwJCZM+cKGel9p90p56W9T7pXXaFtMGJnkjNMkCTyVeel9r90p56X2vyKbQWsJjVGYToFXnpfafIo7yl9p90ptBa3Nb9qMwmVV3lP7T7pR3lL7T5FNoLXApF3IeiqNSkf5z5FPvaX2l/IptBa3MdfTySzAjWSq+9pfafdKO9p/afdKbQWtDuSQde+qr72l9p8igVaQj+U06FNoLWl8dUpsPwVfe0h/OfdKXeUvtPkU2gtaT1PVLNfmq+8p/afdKDVpn+c+6U2gtbIk2hLMeXkq+8p/aj+yUd5T+0+6U2gtZmsPNLODcHRQ7yn9r90o7yl9r8im0FrC7zKUwI5KGelP+kt5FLPR+0+RTaC05vcBLNvKQfSB/wBJ90pB9IAfyun9EptBaWa2t0SlnpfafdKWen9r90ptAlM6WQNeqiX0yf8AS/dKM9L7X7pTaAxoLlAcNZ0SzUftPulGal9p90ptAemyBcWSzUvtfkUF1I/zn3SptAJO6NI5SjNR+0+RTz0vtPulNoCtPkneYJ80s9L7T7pRnpT/AKX7pTaAxrAukYgXhGal9p90p56X2n3Sm0Fg6kygHfZLPS+1+6U89L7T5FNoAIgBG/KNEZ6X2nyKA+kP5z7pTaAeRKZ6gSFHPS+0+RTz0vtPulNoD1jmgW/xol3lLep90oz0vtPulNoDk8pPJPTUKOel9p8ijPS+0+RTaBKRyQHW5dVHvaf2n3UjXpjTMfJNoFgI1lMTqFzuxP1WAed1W+o9/wBJxKmxbofXYy30jyGioqVXVNTbkNFBCzM2gQhCgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQgEIQg9F1asww4kHqEvEVPrfIL0K1FtZsOF9jyXm1Kbqby12oQS8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjxFT63yCrQgs8RU+t8gjv3nUg+YCrQgbmUan0mZDzb+S561B1GCYc06OGivUmuEFrhLHahBwoU61I0ahbqNQeYUEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEH/2Q=="></div><p class="cap"><b>Kil yönü.</b> Gri-mor zeminde tek sıcak ve açık renk; gölgesinin 6–10 px üstünde süzülüyor, gölgesi nefesle büyüyüp küçülüyor.</p></div>
+    <div><div class="shot"><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAHgAeADASIAAhEBAxEB/8QAHQABAQEAAgMBAQAAAAAAAAAAAAEEAgUDBggHCf/EAEAQAQABAgMFBQUFBgYBBQAAAAABAgMEBREGFSFU0RIxQaKjBxNRYYEIMnGRoRQiM1KxwSNCU2Jy4UMlNFWCsv/EABoBAQADAQEBAAAAAAAAAAAAAAABAwQFAgb/xAAnEQEAAQQCAQQCAgMAAAAAAAAAAQIDERIEEzEFIVFhMkEUsSJxwf/aAAwDAQACEQMRAD8A+bAG1UAAigAAAACKAIoAIoAACKAAAAAAAAACKAB4gAAAAAAAAAAAAIoACKAHyAD5gAigAAAAMIDMsbVBpVgAAAAAAAAACKAAAAgKAAAAAAigAAAACKAAACKAIoIoAB3AAAAAAAAAIoAAgKigAAMIDMsbu8BpVgAAAAAAAAAAAAAH1AAABFEBQAAAAAAAAAAAAAAAAAPxEUDvBAVBQAAAAAAAQFO8AAAYQGZY3ANKsAAAABAUAAAAAAABBQAAAABFAAAAABAUAAAEVFADvAAAAQFAAAAAAPoAAigAAAAAAwgMyxuAaVYAAAAAAAAAAAAigAAAAAAAAAAHyAAAARfBAUAAAAPoAAAHeAAAAAAAB4gAAAAAAAADCAzLG4BpVgAAAAAAAAAAAAAAAAAAAAAAAAeIAAAAAAAAAAAAAAAB4geAAAAAQAB9QDvAAAAABhAZljcGg0qzQRQAAAAAAEUAAAJRQAARRAUABBUAAkAAAAAABFAAAAAAAAAPBFAAAAARQAAAAADQA0EBiAZljcA0qwAAAAAAAA+gAAACAKCAoAAAAAAd4AAAAAgqAASIoAAAAACKAAAAAAAAAAAB4AAAAAwgMyxuAaVYAAAAIoIoAIoCfNQAABFAAAAAAAAAA8QAO4AAAAAAAAAAAAARQABAUAARQDxRQAAAAAAYQGZY3ANKsRQBFAA+gAAAACKAAGoAAAAAAAAAigIoCKAIoACKAAAAAIoB4gACAoAAAAAAAAAAAAAMIDMsbgGlWB9AAAAABFAAAAAAAAAAQFAAAAAABAUAAAEVFAAABAUAAAAAAAAEBQARQBFAAAAD6AwgMyxuAaVYAACAqKAAAAAAAAAAACHiCooAAAAAAAAB3gAAgKCAoigAAB4gAAAAIoAAAIoAAAAAADCAzLHebkzDl/PT1NyY/l/PT1aDxaFbPuPMOX89PU3JmHL+enq0SJGfceP5fz09TcmYcv56erRIDPuTMOX89PU3JmHL+enq0SSYQz7jzDl/PT1NyZhy/np6tEngnAz7kzDl/PT1Nx5hy/np6tAYMs+5Mw5fz09TceYf6Hnp6tBBqZZ9x5hy/np6m48w5fz09WkNTLNuPMOX89PU3HmHL+enq0hgyzbjzDl/PT1Nx5hy/np6tIamWbceYcv56epuPMOX89PVpDBlm3HmHL+enqbjzDl/PT1aQwZZtx5hy/np6m48w5fz09WkNTLNuPMOX89PU3HmHL+enq0hgyzbjzDl/PT1Nx5hy/np6tIYMs248w5fz09TceYcv56erSGplm3HmHL+enqbjzDl/PT1aQ1Ms248w5fz09TceYcv56erSGplm3HmH+h56epuPMOX89PVpDBlm3HmHL+enqbjzDl/PT1aQwZZtx5hy/np6m48w5fz09WkMGWbceYcv56epuPMOX89PVpDUyzbjzDl/PT1NyZhy/np6tKSYMs+5Mw/0PPT1NyZhy/np6tAYMs05Lj6e/Dz9KqZ/u8N3A4qzGtyxcpp+PZ4N8TMTrE6PLRib1vjTcqj66mB0g7y5OGxnDE2Yir/AFLcaT9fi67G5bXhaYuUVRdsz3V0+Hyn4ISyIoAAAADCAzLHsh4h4tCsATAAJQSSqSCngCRIDxJAIIEoUNUBQ4gAAAAAAAAAAAAAAAAAAAAAAAAAICpK6oAEkIBfBPFRKQ8ti9NmZjSKqKuFVE91UPGkIGbMsDGHqi9Z1nD3Puz/ACz8JYne2IpvUV4W5P7l2NIn4VeEujuW6rVyq3XGlVMzEx80JQAAAGEBmWPZPE8Q+DQrWUBIAJA8AEACQNSAAAQAJSamoCDU1ADU1ADU1ADU1ADU1ADU1ADU1ADU1ADU1ADU1ADU1ADU1ADUASAAGoIAAABAsTMTExwmOLPnNERi4u06RF6iK/wnun+jzvHm8a4fB1/GmqPylEjrQBIADCAzLHshIS0K1TU1EgAICSRIAAeKoJDQgAOBwXRNAA0NAA0NAA0NADgaGgAaGgHANDQA4GhoAGhoAGhoAcDQ0ADQ0ADQ0ADQ0AOBoaAcBdEAVADxAAgNRAOGbcMLg6fHSuf1hzeLOqopu2bHjatxFX4zxRI67wAEgigwgMyx7KgNCsDxAAEhqBqlAAAAAAkPqcQA4nEAOJxADicQAOIAAAHEAOJxADiBxA4nEAOJxADicQA4hxAOJxDUDiAB9QEAagAAADlboquVRRREzM90QDyYaimq52650t247dU/KHUYq/OJxFy9Mca6tdPg3ZniabNucFZmJ463a48Z+H0dYhIAAdwAwgMyx7IOO9sLyHrT0N7YXkPWno0K3Icd7YXkPWnob2wvIetPQHIcd7YXkPWnob2wvIetPRI5GjjvbC8h609E3theQ9aegOY472wvIetPQ3theQ9aeghyHDe2F5D1p6LvbC8h609Ejkfg4b2wvIetPRd7YXkPWnoDlxOLjvbDch609De+F5D1p6A5cTi472wvIetPQ3theQ9aeiBy4nFx3theQ9aehvbDch609EjlxOLjvbDch609De2G5D1p6A5HFx3theQ9aehvbC8h609AcuJxcd7YbkPWnob2wvIetPQHLicXHe2F5D1p6G9sNyHrT0By4nFx3thuQ9aehvbDch609Achx3thuQ9aehvbDch609AcuI472wvIetPQ3theQ9aegOXE4uO9sNyHrT0N7YXkPWnoDkOO9sLyHrT0N7YbkPWnoDlxOLjvbDch609De2F5D1p6A5cRx3theQ9aehvbC8h609AcuJxcd7YXkPWnob2wvIetPQHLiOO9sNyHrT0N7YXkPWnoDkcHHe2F5D1p6G9sLyHrT0ByHCc2w8fdwERPzuzLjVnd2n+DYsWv90U6yga7eGrqpmu5MWrcd9dfCGbFZnRZomzgpnj969PCZ/D4MOIxV/FTreu1V/DWeEfR4hJ3gAAgKADCAzLG4+QNKsAAEUARQRQAAAAAD6ICooAigAAAAAAAAAACeCgAAAAAAAAAd7z5fgMTmmNsYLB2qr2Iv1xbt26Y1mqqUZwJgsFicxxVvCYSxcv4i7V2aLduNaqp+UP3DYP7MWYZlTbxu1WInAWZjWMJa43Z/wCU90P1L2R+x3LvZ/l1vF4u1bxOd3aYm7fmNYtf7aPh+L9KfP8AM9WqmZos+Plst8ePNT0fJvYtsJklFMWcgw16umNPeYj/ABKvzl7HZ2VyHD0di1k2X006aae4p6O1HHqvXKveqqZaYpiPEPXsf7Pdk8zpmnF7P5ddie/WzEf0eg7V/Zo2Uzm1XcyebuUYrT93sT2revzpnw/B+vj3b5V23OaapRNumfMPhzbv2WbSez+9/wCp4Xt4SatKMXa426uk/KXqD+hGZ5Zgs4wV3A5hhreJw16ns127lOsTD5H9tfshuez3Macfl0V3MlxVUxbmeM2av5J/tL6DgepRenS57Vf2x3bGvvHh+XgjrM6gAAAfIAGEBmWNwitKsAAABFAAAARQEUAAAA1AAART6gAAAAAAAACKAAAAAHxAAAH0J9l7YG1fnE7X46zFU26pw+DiqOET/mrj+n5vnvxfd3s6yCjZnYnJ8rpoiiq1hqJufOuY1qn85lyvVr827OseZX8ejNWfh7IA+Xb3WY7abJcsxdGDxua4PD4ivTS1cuxFXH5OyiYqiJiYmJ7ph8S+1bE3cR7SNoqrtyqqaMfdopmZ7qaapiI/KH1v7N8RdxWwGz1+9XNdy5l9iqqqZ1mZmiOLocvhRYt0XM5ypt3d6ph2uaZ7leSUUV5lj8NhKa50p99XFPa/Bqw2KsY2xRiMNet3rNca0126oqpqj5TD5d+07ibtzbvD2aq6pt2sHR2KdeEazMy/T/s1Yi7f9nfYuV1VU2sVcooiZ+7HCdP1LvCijjU38+Sm7muaMP1h1O1OzeC2tyHGZNmFEVWMTRNOunGirwqj5xLthgpqmmcwumM+z+fu0GS4nZ3O8blOLpmm9hL1VqqJ+Uuvfsv2ochoy3bfD5nao0pzHDRVXMeNdM9mf0iH40+1413ttU1/Ll1061TAAveQEBQAYQGZY9n93l/I+rUe7y/kfVqeMaFbye7y/kfVqT3eX8j6tTgA8nu8ByPq1Hu8ByPq1OCA5zYy+rhOGuUfOm5M/wBXCrK8Jd/g4mq3Pwu06/rCoDJicsxOFjtVUduj+ejjDK7m1fuWJ1oqmPjHhJewmHx8T2Ipw+In4fcqn+wOmHO9Zrw9yq3dpmmqnviXBIAAAAAAHeigAAigAAAAAAAB3AHgAAAAAIp8Xkw+HuYq9TatRrVV+nzBryHB1ZhnWBw1NHb95ftxVHhp2o11ff8Ah6ezYt0/CmI/R8J4G/bym/Y/Z+PurlNddcd9cxOv5PunA3qMRgrF6iqKqa7dNUTHjEw4PrcT/hP+/wDjXxf284DgNb4h9qVFVHtG2kiqmYmcxvzGvwmudH1x7MqKrfs82borpmmqMusRMT4fuQ4Z17Mtktoc03pmWS4e/i+E1VzGnb07tfi9mtWqLFum1aopoooiKaaaY0iIjwdLmc2m9aooiPCi1amiqZl8sfacoqp9oFmqaZiKsFbmJ+PGX6f9maiqn2eV1VUzEVYy5NM/Huh75tPsLs9tj7qc7y2zi67PCiurhVTHw1+DssoyfAZDl9rL8twtvC4WzGlFu3GkQXebTXxqbER7wU2pi5NbaA5q9+A/axwFV7LsgxdujWbdy/TXMd+mlGn93zW+lvtQ5l7u5kGEt1aXKPfXao+MT2Yj/wDMvnrMMFRVbnFYanSj/wAluP8AJPxj5PrfTIn+NTn7/tzr/wCcuuAdBUAACKDCAzLHsgg0KxRABQBAAFQHnroozG1Fi7MRdj+Hcn+kuluW6rNyq3XTNNVM6TEu0MxtfteFjFUx/i2tKbn+6PCQdSCJFRQARQAAAQFAAAAAAAAAAAAAACEBXdWLP7Bhoo00v3Y1rn+WnwpYspw8XcT7y5H+HZjt1fP4R+bZcrqu11V1TrNU6piEOL669h+1dG0+wuDoruROKy+P2W9T4/u/dn6xo+RXtvs12/xfs/z+jG2+1cwd3SjE2Nfv0fGPnHgxeo8WeRaxT5j3hbZuaVe77OHV7O7S5XtVllvMcqxVGIsXI8J/eon4VR4S7R8fVTNM4ny6UTn3gAQAAAPxr20e2TC5PgcRs/kOJi7mN6Jt3r9udYsUz3xE/wA39F3HsV3q4ooh5rrimMy/JvbXtXRtXt3i7mHr7eFwcRhbMxPCYp75j8Z1l6LYuzZr7WkTE8KqZ7pj4OEzNUzMzrM8ZlIfa2rcW6IojxDl1VbTmWPMcJGFvRNvjZuR2qJ+Xw+jK7qq1+14O5Y766P8S3/eHSvQAAAAwgMyx7GKjQrBXtfs02fwG0m0VWDzK1VdsU4eu52aa5p1mJiI4xx8QepjZm+Ft4HNsbhbWvu7F+5bp179IqmI/oyAIqAAoI8+Erim72K41ouR2Ko+UvCA63EWZw9+5aq76Kph43YZ1Tribd7/AFbdNU/j3f2deAAkBFAAAAAAAAAAAEUAAARQAARQB3GDoixlkTEfvX65mf8AjH/aPNiI93Rh7X8lqmJ/HxeF6hAAlDudmtr872Rxf7Vk+Pu4aqfvUxOtFf4x3S/atmPtOWKrdNraPK66K4jSb+F4xP40y+fBl5HDs3/zj3+VlF2qjxL6/wAu9t+wmY0xVvqjDTP+XEUTTP8Ad21v2l7HXqe1RtFgJj/no+Kk8XPq9EtfqqV0cqr4fZ+I9rGxGGiZubR4Hh4RMz/Z6xnH2jNjsvpqjB/tePux3Rbo7NM//aXyvI9Uei2Y/KZlE8qqfD9O209vm0u09NzC4GqMqwVXCaLM/v1R86uj8yqqqrmaqpmqqZ1mZnjKL4Olas0Wo1ojCmquapzIkKkLXl5MPc9zeor+E/o63MLEYfG3rcRpTFWsfhPGG6HizqNbmHu/z2o1+cw8yOuAEgAMIDMsfvXs8w+Cwexu0lePwtrF2sNdrm5TMR/iRRRE6a/DWP1bth9o6faDazHJs2yzAUYei1FVqmxb7MURM6eMzxjhpMaPVdldp8qyvYjaDLMRfqt4nFdv3FuaZma4qo7McYjTh466OHsq2kyzZvNMbezTETYt3cP2aauxNWsxOunCJXYeHaezzLsDk2zOb7VYvC28VicHXXbs01xrFM0xHGPhrNWmvhEO59ne2tW1m0V6Mwy7BWsbbw9VVrEYeiaZ7Hap1oq1mde+Jj8JesbBbXZThcDmeQZ7NdvL8fVVXTdiJnsTVGkxOnGO6NJ8Jh22yuY7D7E5zXcw+cXsbViLdVH7RVansWKNYns8I1mZmI46eHgSJsVs3hsy2j2lzbEYOnHV4LE3Yw+GqmNLlyaqp468PCIjXhx18HsGW4PabaG9fy7a3Z3A28tvW6oouWqrfasVeGmlcz9dO96PsttxgMpz3OrePt3LuUZtcudvSNZpiaqtJ0+ExVMT4vJdyT2c4O7Viqtocbi7HfThbVue3Py7XZj+34g9Hx2G/YsdiMN2or9zdqt9qPHSZjX9Hhcr025u1zaiqm32p7EVTrMR4auL0gBABUBxzbjhsHV46Vx+Uusdlm86WcJR4xRVV+cusBQEgAAAAAAAAIoAAAAAAAAIoAAgPYMfwxVUfCIj9IZtXnxs9q7TXHdXRTVH5PA9oNTUANTUANTUBAQCEniqAKkGogV482/9rg5+VcfrDm8ecTpawlHjFE1fnKB1oAkRQGEBmWPYxUaFaoACgACAKigi00zVMRHGZ4I8+Gmm1FzE1/csxr+M+EAw5zcirGzbidabVMW4+jCtddVyuquqdZqnWZ+aJAAAAARQAAAAAPEAABFAEUARQAAAAHdRV77A4W74xT7ufp3PG45Rc97Yv4WfvfxKI+cd/wCjlqmEAamqQDU1A7w1ACBdQQAACEBETMxEcZlnzmuKsb7uJ4WqKbcfSP8AtvwnZprqvV/cs0zXP9nSXLlV25VcqnWquZmUSOIAkABhAZlj2RFRoVqIoIKgKgoIotFuq7VFNETVVPhAFFFVyuKKY1qmdIh4c1xNNMU4O1VrTbnWuqP81X/Tz4vF0ZfRVZs1RViKuFdcd1Hyj5unBFBIAAAAAAAAAAAAAAAACKAAAIoAAPJhr9WGv271H3qJ1/F3GIpons3rXG1djtU/L4w6NvyzGU0ROFv1aWq5/dq/kq+JA0DldtVWa5orjjH6uD0hRAFSQANAADxEADy9ujA2f2m7ETXP8KifGfj+APDml2MNh6cHT9+rSu78vhDqnK5cru11XK6u1VVOszLihIAAigMIDMsexjjvbDf/AB/rT0N7YbkPWno0K3NHHe2G5D1p6G9sNyHrT0BzHDeuG5D1p6G9sLyHrT0BzKaZqnSmJmZ8IeOc3tR9zA24/wCVcy8dzOsVVHZomizT8LdOgN04WLVMV4m5TYo/3d8/hDJic1iKJtYKmbdM8JuT96ro6+u5Xdq7VdU1VT3zM6yhgAEgAAAAAAAAAAAAAAAAAAAAAAAAAAigOywWYUV0U4bFz+5HCi540fKfk0XbFdmY7Wk0zxiqOMTHydK1YTMLuFjsTEXLU99uru+nwBs0NHkt1YXF/wAC7Fuuf/Hc4flPiXLFyzP+JRNP9E5Q8egaABqLGszpETMgg837LXTT7y9VTZo/mrnT9Ge9mdnDx2cHT2q/9WuO78IMjz1+6wNHvcTxrnjRZ14z+Pwh1OJxNzF3Zu3Z1me6I7oj4Q8dy5XdrmuuqaqpnjM98ohIHgAAAAAwgMyxuAaVYAAIoAAB4gAIoAigAgKigAigAAIoAAAigAICniAAAAAAACKAAAjTYzDFYeNLV6uKY/yzxj8pZwHYU5zXP8XDWK/nFPZmXPe2H8cBH0uz0dWoOynOLUfcwVuJ/wB1U1PFXnGKmNLc0WYnwt0xDEA5V3K7tU1V11V1fGqdZcFAAPmACAoAAAMIDMsbhFaVYAAAAAAAAAACAoAAAAAAAAAAICgAAAeIICgAAAAACKAAAAAACKAHyAAEUAAAEBQAYQGZY3DCLOx51bhhDs+jVuGEOw1bhhDsNW4YQ7DVuGEOw1bhhDsNW4YQ7DVuRiDs+jVuGEOw1bhhDsNW4YQ7Po1bhhDsNW4YQ7DVuGEOw1bhhDsNW4YQ7Po1bVYQ7DVtVhDsNW4YQ7DVu7hhDsNW4YQ7Po1bhhDs+jVuGEOz6NW4YQ7DVuGEOw1bkYg7DVuGEOw1bhhDsNQBW9P/2Q=="></div><p class="cap"><b>İlk üç ev.</b> Lacivert üstünde sarı: karşıt renk; küçük ama hemen görünüyor.</p></div>
+    <div><div class="shot" id="diagNow"></div><p class="cap"><b>Şimdi, 67 pt.</b> Kayısı top, kayısı ışıklı erik zeminde; yere oturuyor, nefesi yarım pikselden az. Daha büyük ama zemine karışıyor.</p></div>
+  </div>
+  <h3 class="part">Beş yol ve birleşim</h3>
+  <div class="cards" id="presence"></div>
+
+  <h2 id="tepkiler">Tepkiler</h2>
+  <p class="sub">Bir karoya dokun, büyük sahnede oynasın. Büyük sahne uygulamadaki botun yaklaşık 2,5 katı; sağda gerçek boy (67 pt).</p>
   <section class="hero">
     <div>
       <div class="stage" id="stage"></div>
       <div class="controls">
-        <button class="btn" id="again" type="button">Tekrar</button>
-        <button class="btn" id="slow" type="button" aria-pressed="false">Yavaş 0,25×</button>
+        <button class="btn" data-again type="button">Tekrar</button>
+        <button class="btn" data-slow type="button" aria-pressed="false">Yavaş 0,25×</button>
         <span class="now" id="now"></span>
       </div>
     </div>
     <div class="inapp">
-      <p class="cap">Uygulamada, gerçek boy (56 px)</p>
+      <p class="cap" style="margin:0 0 8px">Uygulamada, gerçek boy (67 pt)</p>
       <div class="phone" id="app">
         <div class="dateline">Cumartesi, 28 Kasım</div>
         <div class="dayline">Bugün beş şey sende.</div>
@@ -144,11 +193,59 @@ h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercas
       </div>
     </div>
   </section>
-
-  <h2>Tepkiler</h2>
+  <h3 class="part">Hepsi</h3>
   <div class="tiles" id="tiles"></div>
+  <h3 class="part">Ekran: yanında mı, önünde mi</h3>
+  <div id="pairEkran"></div>
+  <h3 class="part">Düşünme: balonsuz ve balonlu</h3>
+  <div id="pairBalon"></div>
 
-  <h2>Boy</h2>
+  <h2 id="eller">Eller</h2>
+  <p class="sub">İki küçük kil eldiven. Dururken gövdenin içinde, görünmüyorlar; yalnızca bir hareket gerektirince gövdeden kil gibi uzayıp çıkıyor, işi bitince geri giriyor. Her çift aynı anda oynar.</p>
+  <div id="pairElDusun"></div>
+  <div id="pairElKahve"></div>
+  <div id="pairElBuyutec"></div>
+
+  <h2 id="esyalar">Eşyalar</h2>
+  <p class="sub">Taşıdığı şey artık uygulamadan: bir satır ya da bir takvim yaprağı, okunur boyda. Büyüteç yeniden: kısa sap, büyük cam (Eller bölümünde elli ve elsiz).</p>
+  <div id="pairTasi"></div>
+
+  <h2 id="renk">Renk ve aksesuar</h2>
+  <p class="sub">Gövde rengi dünyayla birlikte değişir. Aksesuar için tek bir deneme: kimlik veren tek küçük kil parça, kostüm değil.</p>
+  <h3 class="part">Dünyaya göre renk</h3>
+  <div class="cards" id="colours"></div>
+  <h3 class="part">Tek aksesuar</h3>
+  <div class="cards" id="accs"></div>
+
+  <h2 id="dururken">Dururken</h2>
+  <p class="sub">Hiçbir şey olmazken. Canlı, uygulama boyunda ve büyük. Nadir anlar 20–40 saniyede en fazla bir kez gelir ve art arda aynısı gelmez; aşağıdaki liste geldikçe yazılır.</p>
+  <div class="rest">
+    <div>
+      <div class="stage" id="restStage"></div>
+      <div class="controls">
+        <button class="btn" id="night" type="button" aria-pressed="false">Gece</button>
+        <button class="btn" id="restTouch" type="button">Satıra dokunmuş gibi</button>
+        <span class="now" id="restClock"></span>
+      </div>
+      <ul class="log" id="restLog"></ul>
+    </div>
+    <div>
+      <div class="phone" id="restApp"><div class="row tap" style="top:16px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div></div>
+      <h3 class="part">Olaylar ve sıklıkları</h3>
+      <ul class="rates">
+        <li>Nefes: sürekli, 4–6 sn'lik düzensiz dalga; hafif süzülme.</li>
+        <li>Kırpma: 3–7 sn'de bir, yedide bir çift. Göz hiç kapalı kalmaz.</li>
+        <li>Bakış: 1–3 sn'de bir küçük sıçrama; arada merkeze döner.</li>
+        <li>Işık: göz parıltısı zemindeki ışıkla yavaşça kayar.</li>
+        <li>Ağırlık kaydırma: nadir, 20–40 sn'de en fazla bir.</li>
+        <li>Son dokunulana bakış: nadir; dokununca hemen.</li>
+        <li>Gerinme ve yavaş kırpma: yalnızca gece, nadir.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="boy">Boy</h2>
+  <p class="sub">Uygulamadaki boy artık 67 pt (yüzde 20 büyütüldü).</p>
   <div class="sizes" id="sizes"></div>
 
   <h2 id="notlar">Notlar</h2>
@@ -156,36 +253,38 @@ h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercas
 </div>
 
 <script>
-var NOTES = `<h3>Ne denendi</h3>
+var NOTES = `<h3>Bu turda ne değişti, nereye bakmalı</h3>
 <ul>
-<li>Aynı kil top, iskeletteki gövde, göz ve ışıkla. Yüz değişmiyor; göz yalnızca kırpıyor.</li>
-<li>Hareket iskeletin yay modeliyle: her şey bir hedefe yaylanıyor, istediğin anda başka bir tepkiyle kesilebiliyor, hiçbir şey sıçramıyor.</li>
-<li>Önce gözler gidiyor, gövde arkasından. Her harekette küçük bir hazırlık, sonunda küçük bir salınım ve ayaktan basılma var.</li>
-<li>Nesneler aynı kilden: zeminden yoğrulup çıkıyor, işi bitince zemine geri iniyor. El yok; top eğiliyor, itiyor, dengede tutuyor.</li>
+<li><b>Varlık (en üstte).</b> Teşhis: eski Kil botu gölgesinin 6–10 px üstünde süzülüyordu ve gri-mor zeminde tek sıcak renkti; bugünkü bot yere oturuyor, nefesi yarım pikselden az ve kayısı ışıklı erik zeminde kendi rengine gömülüyor. Seçimim: f (süzülme ve daha geniş nefes, canlı gözler, net gölge ve çok hafif hale, bir ton açık renk). Kendi yeri (e) yok.</li>
+<li><b>Ekran: yanında ve önünde.</b> Tepkiler bölümünde yan yana. Önünde: ekranın arkasını görüyoruz, ışığı aşağıdan yüzüne vuruyor, gözler aşağıda satır satır gidiyor. Seçimim: önünde; uygulamada yana taşmıyor, botun kendi alanında kalıyor.</li>
+<li><b>Düşünme balonu.</b> Başından iki küçük boncuk, sonra üç noktalı yumuşak bir kil balon; düşünce oturunca tersten eriyor. Soru işareti yok. Seçimim: yalnızca uzun beklemelerde balonlu; kısa düşünmede balonsuz.</li>
+<li><b>Eller.</b> Üç çift, elsiz ve elli yan yana. Eldiven gövdenin içinden kil gibi uzayıp çıkıyor; kol gövdenin üstündeyken gövdenin kendi ışığını taşıdığı için kayboluyor, yalnızca dışarı taşan kısmı görünüyor.</li>
+<li><b>Büyüteç yeniden.</b> Sap kısa, cam büyük. Elsizde mercek önünde duruyor, bot ona eğiliyor; ellide eli sapından tutup gözüne kaldırıyor.</li>
+<li><b>Taşıma.</b> Taşıdığı şey artık uygulamadan: "Literatür özeti" satırı ya da CMT 28 takvim yaprağı. Yerde yatarken ince, havada yüzünü dönüyor, başında okunuyor. Atıp yakalama aynı kaldı. Seçimim: satır.</li>
+<li><b>Renk.</b> Taş kayısı, su mercan ya da deniz kabuğu, orman yosun kreması. Seçimim: su için mercan (en çok ayrışan); taşta bir ton açık kayısı.</li>
+<li><b>Aksesuar.</b> Yaprak filizi, bant, kep. Dürüst cevap aşağıda.</li>
+<li><b>Dururken.</b> Canlı, iki boyda; olaylar ve sıklıkları yanında, geldikçe saatleriyle yazılıyor. "Gece" düğmesi gerinmeyi açıyor.</li>
+<li><b>Boy.</b> Şimdiki 67 pt işaretli; yanında önceki 56 ve +20 % 80.</li>
 </ul>
-<h3>Tepkiler</h3>
+<h3>Eller hakkında dürüst görüşüm</h3>
 <ul>
-<li><b>Kahve.</b> Ne zaman: her şey yerine oturduktan sonra, boş bir anda; nadir. İşliyor: fincana eğiliş, yudumda gözlerin yavaşça kapanıp açılması, fincanın doğrulurken sallanması, kahvenin biraz azalması, sonra bir nefes. İşlemiyor: ağız olmadığı için yudum hâlâ biraz soyut; 56 px'te kulp zor seçiliyor.</li>
-<li><b>Ekrana bakma.</b> Ne zaman: bir şeyi okurken ya da ararken. İşliyor: dönüş (gözler yüzün bir yanına kayıyor), satır satır sıçrayan bakış, ekranda okunan satırın aydınlanması, yüze düşen soğuk ışık. İşlemiyor: ekran biraz masa bilgisayarı gibi; daha yumuşak, daha kil bir levha olabilir.</li>
-<li><b>Düşünme.</b> Ne zaman: söylediğini toparlarken, cevap beklenirken. İşliyor: ağırlığın bir yandan öbürüne geçmesi, yukarıda küçük adımlarla arayan gözler, tek yavaş kırpma, düşünce oturunca önce gözlerin sana dönmesi, sonra küçük bir sıçrayıp oturma. İşlemiyor: uzun bekleyişte döngü olarak denenmedi.</li>
-<li><b>Büyüteç.</b> Ne zaman: eski bir notu, bir tarihi, bir ismi ararken. İşliyor: mercek gövdeye yaslanıyor ve göze kendisi uyuyor; göz mercekten gerçekten büyüyor, büyümüş kırpma tatlı. İşlemiyor: sapın zemindeki ucu gövde salındıkça hafif kayıyor; yavaşta fark ediliyor.</li>
-<li><b>Dinleme.</b> Ne zaman: sen konuşurken. İşliyor: öne gelme, konuşurken gövdenin sesi hafifçe içine alması, durakladığın yerlerde farklı derinlikte baş sallamaları. İşlemiyor: sesin kendisi olmadan durakların nerede olduğu tam okunmuyor; gerçek ses düzeyiyle daha iyi olur.</li>
-<li><b>Taşıma.</b> Ne zaman: bir şeyi yerine götürürken. İşliyor: tabağın kenarına basıp onu başına atması, tutarken ağırlıkla çökmesi, giderken tabağın ve üstündeki boncuğun geride kalması, eğilip tabağı yana kaydırması. İşlemiyor: atma hareketi diğerlerinden daha oyunbaz; sakinlik çizgisini zorluyor. En zayıfı bu.</li>
-<li><b>Ferah (benim önerim).</b> Ne zaman: söylediklerin tutulunca, sahne kapanırken. Derin bir nefes alıyor, yavaşça verirken gözlerini kapatıp açıyor, biraz yayılıp yerine oturuyor. "Söyle, unut, ben tutuyorum" anının bedendeki karşılığı. İşlemiyor: çok sessiz; küçük boyda nefes zor seçilebilir.</li>
+<li><b>Büyüteç, elli:</b> çıtayı geçiyor. Kolun gövdeden uzaması, sapı kavraması ve merceği göze kaldırması aynı kil gibi okunuyor. Elsizden daha iyi.</li>
+<li><b>Kahve, elli:</b> geçiyor. Fincanı yüzüne kaldırınca "içiyor" elsizdeki eğilmeden daha açık okunuyor.</li>
+<li><b>Düşünme, eli çenesinde:</b> geçmiyor. Çenede yuvarlak bir eldiven yüze yapışmış küçük bir top gibi duruyor; iki kez dokunması biraz kurtarıyor ama yeterli değil.</li>
+<li>Önerim: eller yalnızca bir şey tutarken çıksın (fincan, büyüteç, belki taşıma), jest için değil. Sade top dururken hep sade kalır.</li>
 </ul>
-<h3>Sıralamam</h3>
-<p>1 Büyüteç · 2 Kahve · 3 Ferah · 4 Ekrana bakma · 5 Düşünme · 6 Dinleme · 7 Taşıma</p>
-<h3>Uygulamaya önce</h3>
-<p>Ferah, Düşünme ve Dinleme: üçü de her gün yaşanan anlara denk geliyor (dinleme, cevap bekleme, kapanış). Kahve ve Büyüteç tat veren, nadir anlar; arkadan gelir. Taşıma şimdilik kalsın.</p>
-<h3>Ölçek</h3>
-<p>Büyük sahne uygulamadaki botun 3 katı (geniş ekranda tam 3 kat, telefonda sığması için biraz küçülüyor). Sağdaki önizleme gerçek boy; nesneler botun soluna, ekranın içine doğru çıkıyor ki sağ kenardan taşmasın.</p>
-<h3>Kendi fikrim</h3>
+<h3>Aksesuar hakkında dürüst görüşüm</h3>
 <ul>
-<li>Tepkiler bir kuyruktan değil, uygulamanın anlarından gelmeli: dinleme ve düşünme durum; kahve ve ferah yalnızca sakin anlarda ve seyrek.</li>
-<li>Aynı tepki arka arkaya iki kez görünmemeli; zamanlamada küçük rastgelelik var, yine de sıklığı sen belirlemelisin.</li>
+<li>Yaprak filizi 67 pt'de seçiliyor ve hareketle sallanıyor; üçü içinde topa en az zarar veren bu. Ama topu bir meyveye ya da bitkiye çeviriyor.</li>
+<li>Bant 67 pt'de yalnızca bir çizgi; düğüm kayboluyor. Kep en güçlü kimliği veriyor ama kostüm.</li>
+<li>Seçimim: hiçbiri. Kimliği dünyaya göre değişen gövde rengi ve hareket zaten veriyor; sevdiğin sade top bozulmuyor. Biri şartsa yaprak filizi.</li>
 </ul>
+<h3>Sıralamam (tepkiler)</h3>
+<p>1 Büyüteç (elli) · 2 Kahve (elli) · 3 Ferah · 4 Taşıma (satır) · 5 Ekran (önünde) · 6 Düşünme (balonsuz) · 7 Dinleme</p>
+<h3>En zayıf</h3>
+<p>Düşünmedeki el. Ayrıca elsiz büyüteçte bot eğilirken bir an göz camın üst kenarından taşıyor.</p>
 <h3>Soru</h3>
-<p class="q">Bot hangi boyda olsun: şimdiki 56, +15 % ile 64, ya da +30 % ile 73 px?</p>`;
+<p class="q">Varlık için f birleşimini telefonda, uygulamanın içinde deneyelim mi?</p>`;
 </script>
 <script>
 (function () {
@@ -193,7 +292,8 @@ var NOTES = `<h3>Ne denendi</h3>
 
   /* ---------------- springs (the skeleton's model) ---------------- */
   const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], glide: [.5, .06], soft: [.6, 0], slow: [1.0, 0], heavy: [.55, .2],
-    pop: [.5, .24], leave: [.42, 0], wob: [.5, .34], snap: [.2, .05], hop: [.34, 0], carry: [.2, .12], lag: [.32, .3], drift: [1.6, 0]};
+    pop: [.5, .24], leave: [.42, 0], wob: [.5, .34], snap: [.2, .05], hop: [.34, 0], carry: [.2, .12], lag: [.32, .3], drift: [1.6, 0],
+    hand: [.36, .2], handSlow: [.6, .1], bub: [1.1, .12]};
   const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
   class Ch {
     constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
@@ -210,29 +310,78 @@ var NOTES = `<h3>Ne denendi</h3>
   const f2 = x => (+x).toFixed(2);
   const rad = d => d * Math.PI / 180;
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  // two-octave value noise (as in the rig): breath and drift never tick like a metronome
   function noise(seed) { const r = rng(seed), tab = Array.from({length: 64}, r); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return tab[i & 63] * (1 - u) + tab[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; }
 
-  // the Kil body (core.js clayPath): rounder above, fuller below; 100-unit box, foot at (50, 96)
   const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
     return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
   const BODY = {cx: 50, cy: 14 + 82 * .58, a: 44, top: 82 * .58, bot: 82 * .42};
-  // a point on the body's outline at angle th (deg, y up) and the outward normal there
   function surf(th) {
     const c = Math.cos(rad(th)), s = Math.sin(rad(th)), b = s > 0 ? BODY.top : BODY.bot;
     const nx = c / BODY.a, ny = -s / b, nl = Math.hypot(nx, ny);
     return {x: BODY.cx + BODY.a * c, y: BODY.cy - b * s, nx: nx / nl, ny: ny / nl};
   }
 
-  // the world: a floor line at FY, the bot's home at HX; 240 × 122 units, the bot's own box is 100 units
-  const HX = 170, FY = 116, VB = '0 8 240 122';
+  const HX = 170, FY = 116, VB = '0 -10 240 140';
   const REST = {px: 0, py: 0, rot: 0, sq: 0, grow: 1, turn: 0, gx: 0, gy: 0, lid: 1, glow: 0};
-  const LENS_UP = 110, LENS_LEN = 60;
+  const LENS_UP = 112, LENS_LEN = 40;
+  const ROOT = {L: 206, R: -42};
+  const rootPt = s => { const r = surf(ROOT[s]); return {x: r.x - r.nx * 7, y: r.y - r.ny * 7}; };
+  // carried things: width, height (their origin is the middle of the bottom edge)
+  const CARRY = {row: {w: 80, h: 22}, leaf: {w: 30, h: 33}};
 
-  /* ---------------- the reactions ----------------
-     Each is a list of cues [time s, fn]. Eyes move first, the body follows; every cue only sets spring targets
-     or gives a channel a push, so any reaction can be cut off by another at any point and nothing jumps. */
+  /* ---------------- reactions ---------------- */
   const nod = (t, d = 1) => [[t, P => P.to({gy: [.45 * d + .3, 'eye']})], [t + .07, P => { P.kick({sq: 1.35 * d}); }], [t + .34, P => P.to({gy: [.3, 'look']})]];
+  const thinkCues = (extra = []) => [
+    [0, P => P.to({gx: [-.6, 'eye'], gy: [-1.1, 'eye']})],
+    [.14, P => P.to({rot: [-8, 'heavy'], px: [-4, 'heavy'], sq: [-.03, 'move'], turn: [-.45, 'soft']})],
+    [.78, P => P.to({gx: [-.25, 'eye'], gy: [-1.0, 'eye']})],
+    [1.02, P => P.to({gx: [.25, 'eye'], gy: [-1.15, 'eye']})],
+    [1.3, P => P.blink(.24, .14, .32)],
+    [1.4, P => P.to({rot: [4.5, 'slow'], px: [2, 'slow'], turn: [.3, 'slow'], sq: [-.01, 'slow'], gx: [.65, 'slow'], gy: [-.95, 'slow']})],
+    [2.12, P => P.to({gx: [.5, 'eye'], gy: [-.75, 'eye']})],
+    [2.36, P => P.to({gx: [0, 'eye'], gy: [.1, 'eye'], lid: [1.08, 'snap']})],
+    [2.44, P => P.to({py: [-3.4, 'snap'], sq: [-.065, 'snap'], rot: [0, 'move'], px: [0, 'move'], turn: [0, 'move']})],
+    [2.62, P => P.to({py: [0, 'hop'], sq: [0, 'wob'], lid: [1, 'soft']})],
+    [2.74, P => P.kick({sq: 1.1})],
+    ...nod(2.98, .55),
+    [3.2, P => P.to({gy: [0, 'soft']})],
+    ...extra];
+  const coffeeEnd = [
+    [2.55, P => P.to({sq: [-.075, 'slow'], py: [-2.2, 'slow'], gy: [-.25, 'slow']})],
+    [3.12, P => P.to({sq: [.045, 'slow'], py: [.4, 'slow'], gy: [.18, 'slow']})],
+    [3.25, P => P.prop('cup', {a: [0, 'leave']})],
+    [3.7, P => P.to({sq: [0, 'soft'], py: [0, 'soft'], gy: [0, 'soft']})]];
+  const scan = (t0, k = 1) => [
+    [t0, P => P.to({gx: [.35, 'look'], gy: [-.15, 'look'], rot: [-6.5 * k, 'slow'], px: [-2, 'slow']})],
+    [t0 + .4, P => P.to({gx: [-.55, 'look'], gy: [.3, 'look']})],
+    [t0 + .68, P => P.blink(.08, .03, .12)],
+    [t0 + .82, P => P.to({gx: [.5, 'look'], gy: [.32, 'look'], rot: [-3 * k, 'slow'], px: [1, 'slow']})],
+    [t0 + 1.2, P => P.to({gx: [-.15, 'look'], gy: [-.3, 'look']})]];
+  const carryCues = [
+    [0, P => P.to({gx: [-.85, 'eye'], gy: [.75, 'eye']})],
+    [.1, P => { P.mode('carry', 'floor'); P.prop('carry', {x: 'snap:96', fl: 'snap:.32', a: [1, 'pop']}); }],
+    [.4, P => P.to({sq: [.07, 'snap'], rot: [3, 'move']})],
+    [.55, P => { P.to({px: [-26, 'glide'], sq: [-.04, 'snap'], rot: [-6, 'move']}); P.kick({py: -30}); }],
+    [.7, P => P.to({sq: [0, 'move']})],
+    [.92, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
+    [1.04, P => P.to({gx: [-.95, 'eye'], gy: [1, 'eye']})],
+    [1.12, P => { P.to({rot: [-8, 'snap'], sq: [.06, 'snap']}); P.prop('carry', {rot: [9, 'snap']}); }],
+    [1.17, P => P.to({gy: [-1.1, 'eye'], gx: [-.3, 'eye']})],
+    [1.24, P => { P.mode('carry', 'arc'); P.to({rot: [2, 'move'], sq: [-.035, 'move']}); }],
+    [1.96, P => P.to({gy: [0, 'look'], gx: [.75, 'eye']})],
+    [2.04, P => P.to({sq: [.06, 'snap']})],
+    [2.18, P => { P.to({px: [0, 'glide'], sq: [-.04, 'snap'], rot: [5, 'move']}); P.kick({py: -26}); }],
+    [2.34, P => P.to({sq: [0, 'move']})],
+    [2.64, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
+    [2.8, P => P.to({gx: [-.8, 'eye'], gy: [.6, 'eye']})],
+    [2.9, P => { P.to({rot: [-20, 'heavy']}); P.prop('carry', {th: [146, 'heavy']}); }],
+    [3.18, P => P.mode('carry', 'floor')],
+    [3.28, P => P.to({rot: [0, 'heavy'], gx: [-.45, 'look'], gy: [.45, 'look']})],
+    [3.46, P => P.to({sq: [-.05, 'slow'], py: [-1.2, 'slow'], gy: [-.1, 'slow'], gx: [-.1, 'slow']})],
+    [3.9, P => P.prop('carry', {a: [0, 'leave']})],
+    [3.92, P => P.to({sq: [.03, 'slow'], py: [0, 'slow'], gy: [0, 'slow'], gx: [0, 'slow']})],
+    [4.2, P => P.to({sq: [0, 'soft']})]];
+
   const R = {
     kahve: {name: 'Kahve', when: 'Her şey yerine oturduktan sonra, boş bir anda.', dur: 4.1, key: 1.55, props: ['cup'], cues: [
       [0, P => P.to({gx: [-.85, 'eye'], gy: [.6, 'eye']})],
@@ -248,17 +397,30 @@ var NOTES = `<h3>Ne denendi</h3>
       [2.0, P => P.prop('cup', {rot: [0, 'wob']})],
       [2.04, P => P.to({gx: [0, 'look'], gy: [.1, 'look']})],
       [2.12, P => P.to({rot: [0, 'heavy'], px: [0, 'heavy']})],
-      [2.55, P => P.to({sq: [-.075, 'slow'], py: [-2.2, 'slow'], gy: [-.25, 'slow']})],
-      [3.12, P => P.to({sq: [.045, 'slow'], py: [.4, 'slow'], gy: [.18, 'slow']})],
-      [3.25, P => P.prop('cup', {a: [0, 'leave']})],
-      [3.7, P => P.to({sq: [0, 'soft'], py: [0, 'soft'], gy: [0, 'soft']})]
-    ]},
+      ...coffeeEnd]},
+    kahveEl: {name: 'Kahve, elli', dur: 4.1, key: 1.5, props: ['cup'], cues: [
+      [0, P => P.to({gx: [-.85, 'eye'], gy: [.6, 'eye']})],
+      [.1, P => P.prop('cup', {a: [1, 'pop']})],
+      [.38, P => P.to({rot: [3, 'move'], sq: [.03, 'move']})],
+      [.44, P => P.hand('L', {e: [1, 'hand'], to: {w: 'cupGrip'}})],
+      [.62, P => P.to({rot: [-5, 'heavy'], sq: [0, 'move']})],
+      [.84, P => { P.mode('cup', 'held'); P.hand('L', {to: {l: [33, 80]}, sp: 'handSlow'}); P.to({gx: [-.55, 'look'], gy: [.75, 'look'], rot: [-3, 'soft']}); }],
+      [1.16, P => P.prop('cup', {rot: [20, 'move']})],
+      [1.24, P => P.blink(.2, .38, .3)],
+      [1.3, P => P.kick({sq: .6})],
+      [1.36, P => P.prop('cup', {lvl: [.45, 'slow']})],
+      [1.62, P => P.kick({sq: .45})],
+      [1.92, P => { P.prop('cup', {rot: [0, 'wob']}); P.hand('L', {to: {l: [30, 86]}, sp: 'hand'}); }],
+      [2.04, P => P.to({rot: [0, 'heavy'], gx: [-.4, 'look'], gy: [.5, 'look']})],
+      [2.2, P => P.hand('L', {to: {w: 'cupHome'}, sp: 'handSlow'})],
+      [2.56, P => { P.mode('cup', 'floor'); P.hand('L', {e: [0, 'move'], to: null}); P.to({gx: [0, 'look'], gy: [.1, 'look']}); }],
+      ...coffeeEnd]},
     ekran: {name: 'Ekrana bakma', when: 'Bir şeyi okurken ya da senin için bir şey ararken.', dur: 3.9, key: 1.7, props: ['screen'], cues: [
       [0, P => P.to({gx: [-.95, 'eye'], gy: [.15, 'eye']})],
       [.1, P => P.prop('screen', {a: [1, 'pop']})],
       [.3, P => P.to({rot: [2, 'move']})],
       [.42, P => P.blink(.07, .02, .1)],
-      [.46, P => P.to({turn: [-.75, 'heavy'], rot: [-5, 'heavy'], px: [-2, 'move']})],
+      [.46, P => { P.to({turn: [-.75, 'heavy'], rot: [-5, 'heavy'], px: [-2, 'move']}); P.lp('side'); }],
       [.72, P => { P.prop('screen', {light: [1, 'soft']}); P.to({glow: [1, 'soft']}); }],
       [.95, P => { P.to({gx: [-1.05, 'eye'], gy: [-.2, 'eye']}); P.prop('screen', {line: [0, 'look']}); }],
       [1.17, P => P.to({gx: [-.8, 'eye']})],
@@ -271,41 +433,61 @@ var NOTES = `<h3>Ne denendi</h3>
       ...nod(2.84, .8),
       [3.08, P => P.blink(.07, .02, .1)],
       [3.1, P => { P.to({turn: [0, 'heavy'], rot: [0, 'heavy'], px: [0, 'move'], gx: [0, 'look'], gy: [0, 'look'], glow: [0, 'soft']}); P.prop('screen', {light: [0, 'soft']}); }],
-      [3.35, P => P.prop('screen', {a: [0, 'leave']})]
-    ]},
-    dusun: {name: 'Düşünme', when: 'Söylediğini toparlarken, cevaptan önce.', dur: 3.5, key: 1.1, props: [], cues: [
-      [0, P => P.to({gx: [-.6, 'eye'], gy: [-1.1, 'eye']})],
-      [.14, P => P.to({rot: [-8, 'heavy'], px: [-4, 'heavy'], sq: [-.03, 'move'], turn: [-.45, 'soft']})],
-      // searching: the eyes hop in small steps, the body follows slowly the other way
-      [.78, P => P.to({gx: [-.25, 'eye'], gy: [-1.0, 'eye']})],
-      [1.02, P => P.to({gx: [.25, 'eye'], gy: [-1.15, 'eye']})],
-      [1.3, P => P.blink(.24, .14, .32)],
-      [1.4, P => P.to({rot: [4.5, 'slow'], px: [2, 'slow'], turn: [.3, 'slow'], sq: [-.01, 'slow'], gx: [.65, 'slow'], gy: [-.95, 'slow']})],
-      [2.12, P => P.to({gx: [.5, 'eye'], gy: [-.75, 'eye']})],
-      // it lands: eyes come to you first, a small lift, then the body settles with a nod
-      [2.36, P => P.to({gx: [0, 'eye'], gy: [.1, 'eye'], lid: [1.08, 'snap']})],
-      [2.44, P => P.to({py: [-3.4, 'snap'], sq: [-.065, 'snap'], rot: [0, 'move'], px: [0, 'move'], turn: [0, 'move']})],
-      [2.62, P => P.to({py: [0, 'hop'], sq: [0, 'wob'], lid: [1, 'soft']})],
-      [2.74, P => P.kick({sq: 1.1})],
-      ...nod(2.98, .55),
-      [3.2, P => P.to({gy: [0, 'soft']})]
-    ]},
-    buyutec: {name: 'Büyüteç', when: 'Bir ayrıntıyı ararken: tarih, isim, eski bir not.', dur: 4.0, key: 1.65, props: ['lens'], cues: [
-      [0, P => P.to({gx: [-.85, 'eye'], gy: [.35, 'eye']})],
+      [3.35, P => P.prop('screen', {a: [0, 'leave']})]]},
+    ekranOn: {name: 'Ekran önünde', dur: 3.9, key: 1.7, props: ['tab'], cues: [
+      [0, P => P.to({gx: [0, 'eye'], gy: [.85, 'eye']})],
+      [.1, P => P.prop('tab', {a: [1, 'pop']})],
+      [.32, P => P.to({sq: [-.03, 'snap'], py: [-1, 'move']})],
+      [.5, P => { P.to({sq: [.045, 'heavy'], grow: [1.02, 'heavy'], py: [.6, 'heavy']}); P.lp('below'); }],
+      [.72, P => { P.prop('tab', {light: [1, 'soft']}); P.to({glow: [1, 'soft']}); }],
+      [.95, P => P.to({gx: [-.42, 'eye'], gy: [.85, 'eye']})],
+      [1.17, P => P.to({gx: [-.1, 'eye']})],
+      [1.36, P => P.to({gx: [.22, 'eye']})],
+      [1.62, P => P.to({gx: [-.42, 'look'], gy: [.98, 'eye'], rot: [-1, 'soft']})],
+      [1.86, P => P.to({gx: [-.06, 'eye']})],
+      [2.03, P => P.to({gx: [.26, 'eye']})],
+      [2.3, P => P.to({gx: [-.42, 'look'], gy: [1.1, 'eye'], rot: [.8, 'soft']})],
+      [2.56, P => P.to({gx: [0, 'eye']})],
+      ...nod(2.84, .8),
+      [3.1, P => { P.to({sq: [0, 'heavy'], grow: [1, 'heavy'], py: [0, 'move'], rot: [0, 'soft'], gx: [0, 'look'], gy: [0, 'look'], glow: [0, 'soft']}); P.prop('tab', {light: [0, 'soft']}); }],
+      [3.35, P => P.prop('tab', {a: [0, 'leave']})]]},
+    dusun: {name: 'Düşünme', when: 'Söylediğini toparlarken, cevaptan önce.', dur: 3.5, key: 1.1, props: [], cues: thinkCues()},
+    dusunBalon: {name: 'Düşünme, balonlu', dur: 3.5, key: 1.9, props: ['bub'], cues: thinkCues([
+      [.42, P => P.prop('bub', {a: [1, 'bub']})],
+      [2.36, P => P.prop('bub', {a: [0, 'leave']})]])},
+    dusunEl: {name: 'Düşünme, elli', dur: 3.5, key: 1.2, props: [], cues: thinkCues([
+      [.3, P => P.hand('R', {e: [1, 'hand'], to: {l: [73, 87]}})],
+      [1.56, P => P.hand('R', {to: {l: [72, 82]}, sp: 'snap'})],
+      [1.7, P => P.hand('R', {to: {l: [73, 87]}, sp: 'hand'})],
+      [1.86, P => P.hand('R', {to: {l: [72, 83]}, sp: 'snap'})],
+      [2.0, P => P.hand('R', {to: {l: [73, 87]}, sp: 'hand'})],
+      [2.38, P => P.hand('R', {to: {l: [86, 60]}, sp: 'hand'})],
+      [2.66, P => P.hand('R', {e: [0, 'move'], to: null})]])},
+    buyutec: {name: 'Büyüteç', when: 'Bir ayrıntıyı ararken: tarih, isim, eski bir not.', dur: 3.9, key: 1.65, props: ['lens'], cues: [
+      [0, P => P.to({gx: [-.3, 'eye'], gy: [.6, 'eye']})],
+      [.1, P => { P.mode('lens', 'eye'); P.prop('lens', {fx: 'snap:152', a: [1, 'pop']}); }],
+      [.42, P => P.to({sq: [-.035, 'snap'], py: [-1, 'move']})],
+      [.6, P => P.to({sq: [.09, 'heavy'], rot: [-8, 'heavy'], px: [-2, 'heavy'], py: [0, 'move'], gy: [.1, 'look'], gx: [-.15, 'look']})],
+      [.92, P => P.kick({sq: .35})],
+      ...scan(1.15, 1.2),
+      [2.78, P => P.to({gx: [0, 'eye'], gy: [-.05, 'eye'], sq: [.04, 'snap']})],
+      [2.93, P => P.to({sq: [.09, 'wob']})],
+      [3.0, P => { P.mode('lens', 'stay'); P.prop('lens', {a: [0, 'leave']}); }],
+      [3.08, P => P.to({rot: [0, 'move'], px: [0, 'soft'], sq: [0, 'move'], gx: [-.3, 'look'], gy: [.3, 'look']})],
+      [3.4, P => P.to({gx: [0, 'soft'], gy: [0, 'soft']})]]},
+    buyutecEl: {name: 'Büyüteç, elli', dur: 4.0, key: 1.65, props: ['lens'], cues: [
+      [0, P => P.to({gx: [-.85, 'eye'], gy: [.5, 'eye']})],
       [.1, P => { P.mode('lens', 'up'); P.prop('lens', {a: [1, 'pop']}); }],
-      [.48, P => P.to({rot: [3, 'move'], sq: [.03, 'move']})],
-      [.66, P => { P.mode('lens', 'eye'); P.to({rot: [-4, 'heavy'], sq: [0, 'move'], gx: [-.2, 'look'], gy: [0, 'look']}); }],
-      [.98, P => P.kick({sq: .45})],
-      [1.18, P => P.to({gx: [.35, 'look'], gy: [-.15, 'look'], rot: [-6.5, 'slow'], px: [-2, 'slow']})],
-      [1.58, P => P.to({gx: [-.55, 'look'], gy: [.3, 'look']})],
-      [1.86, P => P.blink(.08, .03, .12)],
-      [2.0, P => P.to({gx: [.5, 'look'], gy: [.32, 'look'], rot: [-3, 'slow'], px: [1, 'slow']})],
-      [2.38, P => P.to({gx: [-.15, 'look'], gy: [-.3, 'look'], grow: [1.035, 'soft']})],
+      [.42, P => P.to({rot: [2.5, 'move'], sq: [.03, 'move']})],
+      [.46, P => P.hand('L', {e: [1, 'hand'], to: {w: 'lensGrip'}})],
+      [.82, P => { P.mode('lens', 'hand'); P.hand('L', {to: {w: 'lensHold'}, sp: 'handSlow'}); P.to({rot: [-3, 'heavy'], sq: [0, 'move'], gx: [-.2, 'look'], gy: [0, 'look']}); }],
+      [1.12, P => P.kick({sq: .35})],
+      ...scan(1.2),
       [2.78, P => P.to({gx: [0, 'eye'], gy: [-.05, 'eye'], py: [-2.2, 'snap'], sq: [-.05, 'snap']})],
       [2.93, P => P.to({py: [0, 'move'], sq: [0, 'wob']})],
-      [3.02, P => { P.mode('lens', 'up'); P.to({rot: [0, 'move'], grow: [1, 'soft'], px: [0, 'soft'], gx: [-.4, 'look'], gy: [.2, 'look']}); }],
-      [3.38, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]
-    ]},
+      [3.0, P => { P.hand('L', {to: {w: 'lensDown'}, sp: 'handSlow'}); P.to({rot: [0, 'move'], px: [0, 'soft'], gx: [-.5, 'look'], gy: [.5, 'look']}); }],
+      [3.34, P => { P.mode('lens', 'up'); P.hand('L', {e: [0, 'move'], to: null}); }],
+      [3.48, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]]},
     dinle: {name: 'Dinleme', when: 'Sen konuşurken; durakladığın yerlerde başını sallar.', dur: 3.6, key: 1.25, props: [], voice: [[.42, .92], [1.16, 1.58], [2.06, 2.56]], cues: [
       [0, P => P.to({gx: [.05, 'eye'], gy: [.3, 'eye'], lid: [1.1, 'look']})],
       [.12, P => P.to({py: [-1.2, 'snap'], sq: [-.03, 'snap']})],
@@ -315,34 +497,9 @@ var NOTES = `<h3>Ne denendi</h3>
       ...nod(1.62, .7), ...nod(1.9, .55),
       [2.2, P => P.to({rot: [1.2, 'slow'], gx: [-.05, 'look']})],
       ...nod(2.62, 1.15),
-      [3.06, P => P.to({grow: [1, 'soft'], py: [0, 'soft'], rot: [0, 'soft'], lid: [1, 'soft'], gy: [0, 'soft'], gx: [0, 'soft']})]
-    ]},
-    tasi: {name: 'Taşıma', when: 'Bir şeyi yerine götürürken; işin nereye gittiğini gösterir.', dur: 4.3, key: 1.95, props: ['plate'], cues: [
-      [0, P => P.to({gx: [-.85, 'eye'], gy: [.7, 'eye']})],
-      [.1, P => { P.mode('plate', 'floor'); P.prop('plate', {x: 'snap:97', a: [1, 'pop']}); }],
-      [.4, P => P.to({sq: [.07, 'snap'], rot: [3, 'move']})],
-      [.55, P => { P.to({px: [-37, 'glide'], sq: [-.04, 'snap'], rot: [-6, 'move']}); P.kick({py: -30}); }],
-      [.7, P => P.to({sq: [0, 'move']})],
-      [.92, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
-      [1.04, P => P.to({gx: [-.95, 'eye'], gy: [1, 'eye']})],
-      // its foot presses the near rim; the plate tips like a seesaw, then flips up and lands on its head
-      [1.12, P => { P.to({rot: [-8, 'snap'], sq: [.06, 'snap']}); P.prop('plate', {rot: [10, 'snap']}); }],
-      [1.17, P => P.to({gy: [-1.1, 'eye'], gx: [-.3, 'eye']})],
-      [1.24, P => { P.mode('plate', 'arc'); P.to({rot: [2, 'move'], sq: [-.035, 'move']}); }],
-      [1.92, P => P.to({gy: [0, 'look'], gx: [.75, 'eye']})],
-      [2.0, P => P.to({sq: [.06, 'snap']})],
-      [2.14, P => { P.to({px: [0, 'glide'], sq: [-.04, 'snap'], rot: [5, 'move']}); P.kick({py: -26}); }],
-      [2.3, P => P.to({sq: [0, 'move']})],
-      [2.6, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
-      [2.76, P => P.to({gx: [-.8, 'eye'], gy: [.6, 'eye']})],
-      [2.86, P => { P.to({rot: [-20, 'heavy']}); P.prop('plate', {th: [148, 'heavy']}); }],
-      [3.14, P => P.mode('plate', 'floor')],
-      [3.24, P => P.to({rot: [0, 'heavy'], gx: [-.45, 'look'], gy: [.45, 'look']})],
-      [3.42, P => P.to({sq: [-.05, 'slow'], py: [-1.2, 'slow'], gy: [-.1, 'slow'], gx: [-.1, 'slow']})],
-      [3.78, P => P.prop('plate', {a: [0, 'leave']})],
-      [3.86, P => P.to({sq: [.03, 'slow'], py: [0, 'slow'], gy: [0, 'slow'], gx: [0, 'slow']})],
-      [4.15, P => P.to({sq: [0, 'soft']})]
-    ]},
+      [3.06, P => P.to({grow: [1, 'soft'], py: [0, 'soft'], rot: [0, 'soft'], lid: [1, 'soft'], gy: [0, 'soft'], gx: [0, 'soft']})]]},
+    tasi: {name: 'Taşıma', when: 'Bir şeyi yerine götürürken; işin nereye gittiğini gösterir.', dur: 4.5, key: 2.0, props: ['carry'], carry: 'row', cues: carryCues},
+    tasiYaprak: {name: 'Taşıma, takvim yaprağı', dur: 4.5, key: 2.0, props: ['carry'], carry: 'leaf', cues: carryCues},
     ferah: {name: 'Ferah', when: 'Söylediklerin tutulunca: sahne kapanırken bir nefes.', dur: 3.4, key: 1.0, props: [], cues: [
       [0, P => P.to({gy: [-.35, 'look'], gx: [.1, 'look']})],
       [.14, P => P.to({sq: [-.048, 'slow'], py: [-3, 'slow'], grow: [1.045, 'slow']})],
@@ -351,55 +508,83 @@ var NOTES = `<h3>Ne denendi</h3>
       [2.1, P => P.to({rot: [-2, 'soft']})],
       [2.38, P => P.to({sq: [.02, 'wob'], rot: [0, 'soft'], py: [0, 'soft']})],
       [2.7, P => P.to({gy: [0, 'soft'], gx: [0, 'soft']})],
-      [3.0, P => P.to({sq: [0, 'soft']})]
-    ]}
+      [3.0, P => P.to({sq: [0, 'soft']})]]}
   };
   const ORDER = ['kahve', 'ekran', 'dusun', 'buyutec', 'dinle', 'tasi', 'ferah'];
 
-  /* ---------------- one puppet: the rig drawn in a world with its props ---------------- */
+  // idle events (rare ones run as small cue lists on top of the rest pose)
+  const IDLE = {
+    shift: s => [[0, P => P.to({gx: [s * .35, 'eye']})], [.14, P => P.to({rot: [s * 3.5, 'heavy'], px: [s * 1.6, 'heavy']})],
+      [2.8, P => P.to({rot: [0, 'heavy'], px: [0, 'heavy'], gx: [0, 'look']})]],
+    look: (s, lt) => [[0, P => P.to({gx: [lt.x, 'eye'], gy: [lt.y, 'eye']})], [.12, P => P.to({turn: [lt.x * .35, 'soft'], rot: [lt.x * 1.8, 'soft']})],
+      [1.9, P => P.to({gx: [0, 'look'], gy: [0, 'look'], turn: [0, 'soft'], rot: [0, 'soft']})]],
+    stretch: () => [[0, P => P.to({gy: [-.35, 'look']})], [.1, P => P.to({sq: [-.06, 'slow'], py: [-1.6, 'slow'], grow: [1.025, 'slow']})],
+      [.95, P => P.blink(.45, .3, .6)], [1.1, P => P.to({sq: [.05, 'slow'], py: [.3, 'slow'], grow: [1, 'slow'], gy: [.2, 'slow']})],
+      [2.0, P => P.to({sq: [0, 'soft'], py: [0, 'soft'], gy: [0, 'soft']})]]
+  };
+  const IDLE_NAME = {shift: 'ağırlığını kaydırdı', look: 'son dokunulana baktı', stretch: 'gerindi, yavaş kırptı', touch: 'dokunulana döndü'};
+
+  /* ---------------- one puppet ---------------- */
   let PN = 0;
   function makePuppet(host, opt = {}) {
     const id = 'p' + (++PN), vb = opt.vb || VB;
+    const life = Object.assign({breath: 1, eyes: 'calm', rare: false, hover: 0, night: false, turn: false}, opt.life || {});
+    const look = Object.assign({halo: 0, shadow: 1, dish: 0, acc: null}, opt.look || {});
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', vb); svg.setAttribute('aria-hidden', 'true');
+    if (opt.colors) for (const [k, v] of Object.entries(opt.colors)) svg.style.setProperty(k, v);
     const g = (o, s) => `<stop offset="${o}" style="stop-color:var(${s})"/>`;
     const ga = (o, s, a) => `<stop offset="${o}" style="stop-color:var(${s});stop-opacity:${a}"/>`;
     const clay = (n, hi, mid, lo) => `<radialGradient id="${id}${n}" cx="34%" cy="22%" r="88%">${g(0, hi)}${g(.5, mid)}${g(1, lo)}</radialGradient>`;
+    // the arm wears the body's own three layers in body space, so where it lies over the body it disappears into it
+    const mitt = s => `<g class="h${s}" opacity="0"><ellipse class="hs" rx="8" ry="4" fill="#5a2a22" opacity=".4" filter="url(#${id}fz)"/>
+      <use href="#${id}arm${s}" fill="url(#${id}hg)"/><use href="#${id}arm${s}" fill="url(#${id}hs2)"/><use href="#${id}arm${s}" fill="url(#${id}hh2)"/><circle class="hn" fill="url(#${id}hm)"/><circle class="hm" fill="url(#${id}hm)"/><circle class="hr" fill="none" stroke="#8c422c" stroke-opacity=".22" stroke-width=".7"/>
+      <circle class="hh" fill="url(#${id}hgl)"/></g>`;
     svg.innerHTML = `<defs>
       <radialGradient id="${id}c" cx="46%" cy="40%" r="62%">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}hg" gradientUnits="userSpaceOnUse" cx="46.5" cy="46.8" r="54.6" gradientTransform="translate(46.5 46.8) scale(1 .93) translate(-46.5 -46.8)">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}hs2" gradientUnits="userSpaceOnUse" cx="67.6" cy="78" r="52.8" gradientTransform="translate(67.6 78) scale(1 .93) translate(-67.6 -78)">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
+      <radialGradient id="${id}hh2" gradientUnits="userSpaceOnUse" cx="34.2" cy="32" r="42.2" gradientTransform="translate(34.2 32) scale(1 .93) translate(-34.2 -32)">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
+      <g id="${id}armL"><circle class="ha"/><polygon class="hb"/></g><g id="${id}armR"><circle class="ha"/><polygon class="hb"/></g>
+      <radialGradient id="${id}hm" cx="38%" cy="30%" r="72%">${g(0, '--bot-hi')}${g(.55, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}hgl" cx="36%" cy="28%" r="60%">${ga(0, '--bot-gloss', .55)}${ga(1, '--bot-gloss', 0)}</radialGradient>
       <radialGradient id="${id}h" cx="32%" cy="22%" r="48%">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
       <radialGradient id="${id}s" cx="70%" cy="78%" r="60%">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
       <radialGradient id="${id}fl" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .95)}${ga(1, '--screen-light', 0)}</radialGradient>
       <radialGradient id="${id}pool" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .5)}${ga(1, '--screen-light', 0)}</radialGradient>
       <radialGradient id="${id}fll" cx="50%" cy="50%" r="50%">${ga(0, '--floor-light', .16)}${ga(1, '--floor-light', 0)}</radialGradient>
+      <radialGradient id="${id}halo" cx="50%" cy="50%" r="50%">${ga(0, '--halo', .34)}${ga(.55, '--halo', .1)}${ga(1, '--halo', 0)}</radialGradient>
+      <radialGradient id="${id}dish" cx="50%" cy="40%" r="55%">${ga(0, '--floor-light', .3)}${ga(.7, '--floor-light', .1)}${ga(1, '--floor-light', 0)}</radialGradient>
       <radialGradient id="${id}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".6" stop-color="#08040e" stop-opacity=".3"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
       ${clay('cup', '--cream-hi', '--cream', '--cream-lo')}${clay('pl', '--plum-hi', '--plum', '--plum-lo')}${clay('sd', '--sand-hi', '--sand', '--sand-lo')}
-      ${clay('bd', '--lilac-hi', '--lilac', '--lilac-lo')}
+      ${clay('bd', '--lilac-hi', '--lilac', '--lilac-lo')}${clay('ms', '--moss-hi', '--moss', '--moss-lo')}${clay('cp', '--cap-hi', '--cap', '--cap-lo')}
+      <linearGradient id="${id}rw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3040"/><stop offset="1" stop-color="#2a2130"/></linearGradient>
       <linearGradient id="${id}cf" x1="0" y1="0" x2="0" y2="1">${g(0, '--coffee')}${g(1, '--coffee-hi')}</linearGradient>
       <linearGradient id="${id}stm" x1="0" y1="1" x2="0" y2="0">${ga(0, '--cream-hi', 0)}${ga(.25, '--cream-hi', .32)}${ga(1, '--cream-hi', 0)}</linearGradient>
-      <filter id="${id}fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <filter id="${id}fz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
       <filter id="${id}st" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>
       <clipPath id="${id}bc"><path d="${CLAY}"/></clipPath>
-      <clipPath id="${id}lc" clipPathUnits="userSpaceOnUse"><circle class="lc" r="10.6"/></clipPath>
+      <clipPath id="${id}lc" clipPathUnits="userSpaceOnUse"><circle class="lc" r="13"/></clipPath>
       <clipPath id="${id}cc"><path d="M-9.4 -16.8 A9.4 2.1 0 0 0 9.4 -16.8 A9.4 2.1 0 0 0 -9.4 -16.8Z"/></clipPath>
     </defs>
     ${opt.floor === false ? '' : `<ellipse cx="${HX - 30}" cy="${FY}" rx="86" ry="11" fill="url(#${id}fll)"/>`}
+    <ellipse class="halo" cx="${HX}" cy="${FY - 44}" rx="66" ry="62" fill="url(#${id}halo)" opacity="0"/>
+    <g class="dish" opacity="0"><ellipse cx="${HX}" cy="${FY + 1}" rx="50" ry="9" fill="url(#${id}dish)"/><path d="M${HX - 40} ${FY - 1.5} Q${HX} ${FY - 7} ${HX + 40} ${FY - 1.5}" fill="none" stroke="rgba(255,240,228,.13)" stroke-width=".9" stroke-linecap="round"/></g>
     <ellipse class="pool" cx="${HX - 44}" cy="${FY}" rx="40" ry="6" fill="url(#${id}pool)" opacity="0"/>
     <ellipse class="bsh" cy="${FY}" ry="4.2" fill="url(#${id}sh)"/>
     <ellipse class="csh" cy="${FY}" rx="13" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
     <ellipse class="ssh" cy="${FY}" rx="26" ry="3" fill="url(#${id}sh)" opacity="0"/>
-    <ellipse class="lsh" cy="${FY}" rx="7" ry="1.8" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="lsh" cy="${FY}" rx="8" ry="2" fill="url(#${id}sh)" opacity="0"/>
     <ellipse class="psh" cy="${FY}" rx="22" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="tsh" cx="${HX - 2}" cy="${FY}" rx="28" ry="3" fill="url(#${id}sh)" opacity="0"/>
     <g class="scr" opacity="0">
       <path d="M-9 0 L9 0 L5.5 -6 L-5.5 -6Z" fill="url(#${id}pl)"/>
       <rect x="-23" y="-36" width="46" height="31" rx="7" fill="url(#${id}pl)"/>
       <rect x="-23" y="-36" width="46" height="31" rx="7" fill="none" stroke="rgba(255,240,228,.07)" stroke-width=".7"/>
       <rect x="-19" y="-32" width="38" height="23" rx="4" fill="var(--screen)"/>
       <rect class="slit" x="-19" y="-32" width="38" height="23" rx="4" fill="var(--screen-light)" opacity="0"/>
-      <g class="slines">
-        <rect x="-15" y="-28.4" width="27" height="2.2" rx="1.1"/><rect x="-15" y="-23.4" width="22" height="2.2" rx="1.1"/>
-        <rect x="-15" y="-18.4" width="25" height="2.2" rx="1.1"/><rect x="-15" y="-13.4" width="13" height="2.2" rx="1.1"/>
-      </g>
+      <g class="slines"><rect x="-15" y="-28.4" width="27" height="2.2" rx="1.1"/><rect x="-15" y="-23.4" width="22" height="2.2" rx="1.1"/>
+        <rect x="-15" y="-18.4" width="25" height="2.2" rx="1.1"/><rect x="-15" y="-13.4" width="13" height="2.2" rx="1.1"/></g>
     </g>
     <g class="ball" id="${id}ball">
       <path d="${CLAY}" fill="url(#${id}c)"/><path d="${CLAY}" fill="url(#${id}s)"/><path d="${CLAY}" fill="url(#${id}h)"/>
@@ -407,6 +592,18 @@ var NOTES = `<h3>Ne denendi</h3>
       <g class="blush"><ellipse cx="22" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/></g>
       <ellipse class="el" fill="var(--bot-ink)"/><ellipse class="er" fill="var(--bot-ink)"/>
       <circle class="cl" r="1.7" fill="var(--bot-catch)" opacity=".9"/><circle class="cr" r="1.7" fill="var(--bot-catch)" opacity=".9"/>
+      ${look.acc === 'band' ? `<g clip-path="url(#${id}bc)"><path d="M0 77 Q50 84 100 77 L100 86 Q50 93 0 86Z" fill="url(#${id}bd)"/><path d="M0 77 Q50 84 100 77" fill="none" stroke="rgba(255,250,242,.35)" stroke-width=".8"/></g>
+        <g class="tail"><ellipse cx="94" cy="84" rx="5.2" ry="3.4" transform="rotate(28 94 84)" fill="url(#${id}bd)"/><ellipse cx="95" cy="90" rx="4.6" ry="3" transform="rotate(64 95 90)" fill="url(#${id}bd)"/><circle cx="91.5" cy="83.5" r="2.4" fill="url(#${id}bd)"/></g>` : ''}
+      ${look.acc === 'cap' ? `<path d="M23 27 C21 6 79 6 77 27 C64 22.5 36 22.5 23 27Z" fill="url(#${id}cp)"/><path d="M23 27 C36 22.5 64 22.5 77 27" fill="none" stroke="rgba(40,20,50,.25)" stroke-width="1"/><circle cx="50" cy="9.5" r="3.6" fill="url(#${id}cp)"/>` : ''}
+      ${look.acc === 'leaf' ? `<g class="sprout"><path d="M50 15 C50 11 50.5 8 51.5 5" fill="none" stroke="var(--moss-lo)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M51.3 6.2 C46 7.5 41.5 5 40.5 0.5 C45.5 -0.8 50 1.6 51.3 6.2Z" fill="url(#${id}ms)"/><path d="M51.6 5.4 C55 1.6 60 0.6 63.6 2.6 C61.2 6.6 56 8 51.6 5.4Z" fill="url(#${id}ms)"/></g>` : ''}
+    </g>
+    <g class="tab" opacity="0">
+      <ellipse class="tglow" cx="0" cy="-25" rx="30" ry="9" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/>
+      <path d="M-8 0 L8 0 L4 -5 L-4 -5Z" fill="url(#${id}pl)"/>
+      <path d="M-24 -3 L24 -3 L21 -24 L-21 -24Z" fill="url(#${id}pl)" stroke="url(#${id}pl)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-21.5 -25.6 L21.5 -25.6" stroke="rgba(214,226,251,.55)" stroke-width="1.1" stroke-linecap="round" class="tedge" opacity="0"/>
+      <ellipse cx="0" cy="-13" rx="2.2" ry="1.6" fill="rgba(255,240,228,.08)"/>
     </g>
     <g class="cup" opacity="0">
       <path d="M-9.6 -13.4C-14.6 -13.6 -15.6 -6.6 -9 -5.2" fill="none" stroke="url(#${id}cup)" stroke-width="3.1" stroke-linecap="round"/>
@@ -416,122 +613,202 @@ var NOTES = `<h3>Ne denendi</h3>
       <g clip-path="url(#${id}cc)"><ellipse class="cof" cx="0" cy="-16.6" rx="8.6" ry="1.8" fill="url(#${id}cf)"/></g>
     </g>
     <g class="steam" opacity="0" filter="url(#${id}st)"><path class="s0" fill="none" stroke="url(#${id}stm)" stroke-width="2.2" stroke-linecap="round"/><path class="s1" fill="none" stroke="url(#${id}stm)" stroke-width="1.8" stroke-linecap="round"/></g>
-    <g class="plate" opacity="0">
-      <ellipse class="pcs" cx="0" cy=".6" rx="13" ry="2.4" fill="#5a2a22" opacity="0" filter="url(#${id}fz)"/>
-      <circle class="bead" cy="-9.4" r="5.6" fill="url(#${id}bd)"/>
-      <path d="M-19 -4.4C-17.6 -1.2 -11 0 0 0C11 0 17.6 -1.2 19 -4.4Z" fill="url(#${id}cup)"/>
-      <ellipse cx="0" cy="-4.4" rx="19" ry="2.5" fill="var(--cream-hi)"/>
-      <ellipse cx="0" cy="-4.2" rx="11" ry="1.4" fill="var(--cream)"/>
+    <g class="car" opacity="0">
+      <ellipse class="pcs" cx="0" cy=".6" rx="16" ry="2.6" fill="#5a2a22" opacity="0" filter="url(#${id}fz)"/>
+      <g class="crow" display="none">
+        <rect x="-40" y="-22" width="80" height="22" rx="6.5" fill="url(#${id}rw)"/>
+        <rect x="-40" y="-22" width="80" height="22" rx="6.5" fill="none" stroke="rgba(255,240,228,.1)" stroke-width=".6"/>
+        <circle cx="-30.5" cy="-11" r="3.6" fill="url(#${id}bd)"/>
+        <text x="-24" y="-7.9" font-size="8.4" font-weight="620" fill="#f7eee4" style="font-family:var(--font)">Literatür özeti</text>
+      </g>
+      <g class="cleaf" display="none">
+        <rect x="-15" y="-33" width="30" height="33" rx="6" fill="url(#${id}cup)"/>
+        <path d="M-15 -24 L-15 -27 Q-15 -33 -9 -33 L9 -33 Q15 -33 15 -27 L15 -24Z" fill="url(#${id}bd)"/>
+        <text x="0" y="-26.4" font-size="5.4" font-weight="700" text-anchor="middle" fill="#2d2030" style="font-family:var(--font);letter-spacing:.06em">CMT</text>
+        <text x="0" y="-6.6" font-size="14" font-weight="700" text-anchor="middle" fill="#2d2030" style="font-family:var(--font)">28</text>
+      </g>
+    </g>
+    <g class="bub" opacity="0">
+      <circle class="b1" r="2.3" fill="url(#${id}cup)"/><circle class="b2" r="3.6" fill="url(#${id}cup)"/>
+      <g class="b3"><ellipse rx="16" ry="11.5" fill="url(#${id}cup)"/><ellipse rx="16" ry="11.5" fill="none" stroke="rgba(80,50,60,.14)" stroke-width=".5"/>
+        <circle class="d0" cx="-6.5" r="1.9" fill="var(--bot-ink)"/><circle class="d1" r="1.9" fill="var(--bot-ink)"/><circle class="d2" cx="6.5" r="1.9" fill="var(--bot-ink)"/></g>
     </g>
     <g class="lens" opacity="0">
       <g class="mag" clip-path="url(#${id}lc)"><use href="#${id}ball" class="magu"/></g>
       <g class="lb">
-        <rect x="-2.9" y="-48" width="5.8" height="48" rx="2.9" fill="url(#${id}sd)"/>
-        <circle cy="-${LENS_LEN}" r="10.6" fill="rgba(220,235,255,.06)"/>
-        <path d="M0 -${LENS_LEN + 13.4}a13.4 13.4 0 1 0 .01 0Zm0 2.8a10.6 10.6 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
-        <path d="M-6.8 -${LENS_LEN + 4.6}a8 8 0 0 1 6 -4.6" fill="none" stroke="rgba(255,252,246,.5)" stroke-width="1.3" stroke-linecap="round"/>
+        <rect x="-3.4" y="-25" width="6.8" height="25" rx="3.4" fill="url(#${id}sd)"/>
+        <circle cy="-${LENS_LEN}" r="13" fill="rgba(220,235,255,.06)"/>
+        <path d="M0 -${LENS_LEN + 16.2}a16.2 16.2 0 1 0 .01 0Zm0 3.2a13 13 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
+        <path d="M-8.6 -${LENS_LEN + 5.6}a10 10 0 0 1 7.4 -5.8" fill="none" stroke="rgba(255,252,246,.5)" stroke-width="1.5" stroke-linecap="round"/>
       </g>
-    </g>`;
+    </g>
+    <g class="hands">${mitt('L')}${mitt('R')}</g>`;
     host.appendChild(svg);
     const q = s => svg.querySelector(s);
-    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), bsh: q('.bsh'),
+    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), bsh: q('.bsh'), halo: q('.halo'), dish: q('.dish'),
       cup: q('.cup'), cof: q('.cof'), csh: q('.csh'), steam: q('.steam'), s0: q('.s0'), s1: q('.s1'),
       scr: q('.scr'), slit: q('.slit'), slines: [...svg.querySelectorAll('.slines rect')], ssh: q('.ssh'), pool: q('.pool'),
+      tab: q('.tab'), tglow: q('.tglow'), tedge: q('.tedge'), tsh: q('.tsh'),
       lens: q('.lens'), lb: q('.lb'), lc: q('.lc'), magu: q('.magu'), lsh: q('.lsh'),
-      plate: q('.plate'), bead: q('.bead'), psh: q('.psh'), pcs: q('.pcs')};
+      car: q('.car'), crow: q('.crow'), cleaf: q('.cleaf'), psh: q('.psh'), pcs: q('.pcs'),
+      bub: q('.bub'), b1: q('.b1'), b2: q('.b2'), b3: q('.b3'), dots: [q('.d0'), q('.d1'), q('.d2')],
+      hands: q('.hands'), sprout: q('.sprout'), tail: q('.tail'),
+      h: {L: hp('L'), R: hp('R')}};
+    function hp(s) { const r = q('.h' + s), arm = q('#' + id + 'arm' + s); return {g: r, s: r.querySelector('.hs'), a: arm.querySelector('.ha'), b: arm.querySelector('.hb'), m: r.querySelector('.hm'), n: r.querySelector('.hn'), rim: r.querySelector('.hr'), hl: r.querySelector('.hh')}; }
 
-    let C, PR, rand, nz, T, script, blinkS, nextBlink, driftT, modes, arc0 = {x: 0, y: 0}, voice = 0;
+    let C, PR, H, rand, nz, T, script, idle, blinkS, nextBlink, driftT, nextRare, lastRare, modes, arc0, voice, hold, lastTouch, lightKind, accSway, night;
     function reset() {
       C = {}; for (const [k, v] of Object.entries(REST)) C[k] = new Ch(v);
       C.dgx = new Ch(0, 'drift'); C.dgy = new Ch(0, 'drift');
       PR = {
-        cup: {a: new Ch(0), x: new Ch(HX - 54), rot: new Ch(0), lvl: new Ch(1)},
+        cup: {a: new Ch(0), x: new Ch(HX - 54), y: new Ch(0), rot: new Ch(0), lvl: new Ch(1)},
         screen: {a: new Ch(0), x: new Ch(HX - 76), light: new Ch(0), line: new Ch(-1)},
-        lens: {a: new Ch(0), fx: new Ch(LENS_UP), rot: new Ch(0)},
-        plate: {a: new Ch(0), x: new Ch(101), y: new Ch(FY), rot: new Ch(0), th: new Ch(90), bx: new Ch(0, 'lag')}
+        tab: {a: new Ch(0), light: new Ch(0)},
+        lens: {a: new Ch(0), fx: new Ch(LENS_UP), fy: new Ch(FY), rot: new Ch(0)},
+        carry: {a: new Ch(0), x: new Ch(96), y: new Ch(FY), rot: new Ch(0), th: new Ch(90), fl: new Ch(.32)},
+        bub: {a: new Ch(0), x: new Ch(HX), y: new Ch(30)}
       };
-      modes = {lens: 'up', plate: 'floor'};
-      voice = 0; rand = rng(opt.seed || 7); nz = noise((opt.seed || 7) + 3); T = opt.phase || 0; script = null; blinkS = null; nextBlink = 1.5 + rand() * 2; driftT = 0;
+      H = {};
+      for (const s of ['L', 'R']) { const r = rootPt(s); H[s] = {e: new Ch(0), x: new Ch(r.x, 'hand'), y: new Ch(r.y, 'hand'), to: null, sp: 'hand'}; }
+      modes = {lens: 'up', carry: 'floor', cup: 'floor'};
+      arc0 = {x: 0, y: 0, t: 0}; voice = 0; hold = null; lastTouch = {x: -.85, y: -.25}; lightKind = 'side'; accSway = new Ch(0, 'lag'); night = !!life.night;
+      rand = rng(opt.seed || 7); nz = noise((opt.seed || 7) + 3); T = opt.phase || 0; script = null; idle = null; blinkS = null;
+      nextBlink = 1.5 + rand() * 2; driftT = 0; nextRare = 20 + rand() * 20; lastRare = '';
     }
     reset();
 
-    // the cue API
     const P = {
       to(o) { for (const [k, [v, n]] of Object.entries(o)) C[k].to(v, n); },
       kick(o) { for (const [k, v] of Object.entries(o)) { if (k === 'py') C.py.set('hop'); if (k === 'sq') C.sq.set('wob'); C[k].v += v; } },
       prop(p, o) { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') PR[p][k].snap(+v.split(':')[1]); else PR[p][k].to(v[0], v[1]); } },
       mode(p, m) {
-        if (p === 'plate' && m === 'arc') { const Pl = PR.plate; arc0 = {x: Pl.x.x, y: Pl.y.x, t: 0}; }
-        if (p === 'plate' && m === 'body') PR.plate.th.snap(90);
+        if (p === 'carry' && m === 'arc') arc0 = {x: PR.carry.x.x, y: PR.carry.y.x, t: 0};
+        if (p === 'cup' && m === 'floor') { PR.cup.y.to(0, 'hop'); PR.cup.x.to(PR.cup.x.x, 'move'); }
         modes[p] = m;
       },
+      hand(s, o) { const h = H[s]; if (o.e) h.e.to(o.e[0], o.e[1]); if ('to' in o) h.to = o.to; h.sp = o.sp || 'hand'; },
+      lp(k) { lightKind = k; },
       blink(c, h, o) { blinkS = {t: 0, c, h, o}; }
     };
     function play(name) {
       const r = R[name]; if (!r) return;
-      // leave from wherever it is: the body heads home, props that are not in this one go back into the floor
+      idle = null; hold = null;
       for (const [k, v] of Object.entries(REST)) C[k].to(v, k === 'px' ? 'glide' : 'move');
-      for (const p of Object.keys(PR)) if (!r.props.includes(p)) { PR[p].a.to(0, 'leave'); if (p === 'plate' && modes.plate !== 'floor') modes.plate = 'floor'; }
+      for (const p of Object.keys(PR)) if (!r.props.includes(p)) { PR[p].a.to(0, 'leave'); }
+      if (!r.props.includes('carry') && modes.carry !== 'floor') modes.carry = 'floor';
+      if (!r.props.includes('cup') || modes.cup === 'held') P.mode('cup', 'floor');
+      if (modes.lens === 'hand') modes.lens = 'stay';
+      for (const s of ['L', 'R']) { H[s].e.to(0, 'move'); H[s].to = null; }
       if (PR.screen.a.x < .05) PR.screen.line.snap(-1);
-      if (PR.cup.a.x < .05) PR.cup.lvl.snap(1);
+      if (PR.cup.a.x < .05) { PR.cup.lvl.snap(1); PR.cup.x.snap(HX - 54); PR.cup.y.snap(0); }
+      if (PR.lens.a.x < .05) { PR.lens.fx.snap(LENS_UP); PR.lens.fy.snap(FY); PR.lens.rot.snap(0); }
+      if (r.carry) { E.crow.setAttribute('display', r.carry === 'row' ? 'inline' : 'none'); E.cleaf.setAttribute('display', r.carry === 'leaf' ? 'inline' : 'none'); carryKind = r.carry; }
       C.dgx.to(0, 'look'); C.dgy.to(0, 'look');
-      script = {r, t: 0, i: 0};
+      script = {r, t: 0, i: 0, cues: r.cues.map((c, i) => [c[0], c[1], i]).sort((a, b) => a[0] - b[0] || a[2] - b[2])};
+    }
+    let carryKind = 'row';
+    function runIdle(name) {
+      const side = rand() < .5 ? -1 : 1;
+      idle = {cues: IDLE[name](side, lastTouch), t: 0, i: 0};
+      if (opt.onEvent) opt.onEvent(name);
+    }
+    function touch(x = lastTouch.x, y = lastTouch.y) {
+      lastTouch = {x, y};
+      if (script) return;
+      idle = null;
+      C.gx.to(x, 'eye'); C.gy.to(y, 'eye'); C.dgx.to(0, 'look'); C.dgy.to(0, 'look');
+      if (life.turn) { C.turn.to(x * .3, 'soft'); C.rot.to(x * 1.5, 'soft'); }
+      hold = {t: 1.7};
+      if (opt.onEvent) opt.onEvent('touch');
     }
 
     function ballMatrix() {
-      const br = nz(T * .3), sq = C.sq.x + br * .012, sy = 1 - sq, sx = 1 + sq * .75;
-      return new DOMMatrix().translateSelf(HX + C.px.x, FY + Math.min(C.py.x + br * .5, 1.6)).rotateSelf(C.rot.x).scaleSelf((C.grow.x + voice * .018) * sx, (C.grow.x + voice * .026) * sy).translateSelf(-50, -96);
+      const br = nz(T * .3), hv = life.hover ? -life.hover * (1 + .4 * nz(T * .19 + 50)) : 0;
+      const sq = C.sq.x + br * .012 * life.breath, sy = 1 - sq, sx = 1 + sq * .75, g = C.grow.x;
+      return new DOMMatrix().translateSelf(HX + C.px.x, FY + Math.min(C.py.x + br * .5 * life.breath, 1.6) + hv).rotateSelf(C.rot.x).scaleSelf((g + voice * .018) * sx, (g + voice * .026) * sy).translateSelf(-50, -96);
     }
-    function eyePos(M, side) {
-      const tn = C.turn.x, cx = 50 + side * 15.5 * (1 - .18 * Math.abs(tn)) + tn * 10 + (C.gx.x + C.dgx.x) * 5;
-      return M.transformPoint(new DOMPoint(cx, 47 + (C.gy.x + C.dgy.x) * 4.5));
+    function eyeLocal(side) {
+      const tn = C.turn.x;
+      return {x: 50 + side * 15.5 * (1 - .18 * Math.abs(tn)) + tn * 10 + (C.gx.x + C.dgx.x) * 5, y: 47 + (C.gy.x + C.dgy.x) * 4.5};
+    }
+    const W = (M, x, y) => M.transformPoint(new DOMPoint(x, y));
+    function anchor(name, M) {
+      const cu = PR.cup, L = PR.lens;
+      if (name === 'cupGrip') return {x: cu.x.x + 10.8, y: FY + cu.y.x - 8};
+      if (name === 'cupHome') return {x: HX - 54 + 10.8, y: FY - 8};
+      if (name === 'lensGrip') return {x: L.fx.x, y: L.fy.x - 4};
+      if (name === 'lensDown') return {x: LENS_UP, y: FY - 4};
+      if (name === 'lensHold') { const e = eyeLocal(-1), p = W(M, e.x, e.y); return {x: p.x - LENS_LEN * Math.sin(rad(24)), y: p.y + LENS_LEN * Math.cos(rad(24)) + 4}; }
+      return {x: HX, y: FY};
     }
 
     function tick(dt) {
       T += dt;
       if (script) {
         script.t += dt;
-        // a voice envelope (listening): attack 40 ms, release 220 ms, syllables from noise
         const vs = script.r.voice; let lv = 0;
         if (vs) for (const [a, b] of vs) if (script.t > a && script.t < b) lv = .55 + .45 * Math.max(0, nz(script.t * 7 + 40));
         voice += (lv - voice) * Math.min(1, dt / (lv > voice ? .04 : .22));
-        const cues = script.r.cues;
+        const cues = script.cues;
         while (script.i < cues.length && cues[script.i][0] <= script.t) { cues[script.i][1](P); script.i++; }
         if (script.t >= script.r.dur) script = null;
       } else {
         voice += (0 - voice) * Math.min(1, dt / .22);
-        // rest: blinks every 3–7 s (sometimes double), a slow gaze drift
+        if (idle) { idle.t += dt; while (idle.i < idle.cues.length && idle.cues[idle.i][0] <= idle.t) { idle.cues[idle.i][1](P); idle.i++; } if (idle.i >= idle.cues.length && idle.t > idle.cues[idle.cues.length - 1][0] + 1) idle = null; }
         if (!blinkS && (nextBlink -= dt) <= 0) { P.blink(.07, .02, .1); nextBlink = rand() < .15 ? .28 : 3 + rand() * 4; }
-        if ((driftT -= dt) <= 0) { driftT = 2 + rand() * 3.5; C.dgx.to((rand() * 2 - 1) * .35, 'drift'); C.dgy.to((rand() * 2 - 1) * .2, 'drift'); }
+        if ((driftT -= dt) <= 0) {
+          if (life.eyes === 'lively') { driftT = 1.1 + rand() * 2.1; const back = rand() < .3; C.dgx.to(back ? 0 : (rand() * 2 - 1) * .8, 'eye'); C.dgy.to(back ? 0 : (rand() * 2 - 1) * .5, 'eye'); }
+          else { driftT = 2 + rand() * 3.5; C.dgx.to((rand() * 2 - 1) * .35, 'drift'); C.dgy.to((rand() * 2 - 1) * .2, 'drift'); }
+        }
+        if (hold && (hold.t -= dt) <= 0) { hold = null; C.gx.to(0, 'look'); C.gy.to(0, 'look'); C.turn.to(0, 'soft'); C.rot.to(0, 'soft'); }
+        if (life.rare && !idle && !hold && (nextRare -= dt) <= 0) {
+          const opts = ['shift', 'look'].concat(night ? ['stretch', 'stretch'] : []).filter(n => n !== lastRare);
+          lastRare = opts[Math.floor(rand() * opts.length)]; nextRare = 20 + rand() * 20; runIdle(lastRare);
+        }
       }
-      // channels
       for (const c of Object.values(C)) c.step(dt);
-      // floor contact: the body never sinks below its foot
       if (C.py.x > 1.6 && C.py.v > 0) { C.py.x = 1.6; C.py.v = 0; }
-      const M = ballMatrix();
-      // the lens leans on the body: its foot slides so the ring sits over the near eye
+      const M = ballMatrix(), Mi = M.inverse();
+      // hands: targets in body space (they ride with it), springs give the lag
+      for (const s of ['L', 'R']) {
+        const h = H[s], r = rootPt(s);
+        let tl = {x: r.x, y: r.y};
+        if (h.to && h.to.l) tl = {x: h.to.l[0], y: h.to.l[1]};
+        else if (h.to && h.to.w) tl = Mi.transformPoint(new DOMPoint(anchor(h.to.w, M).x, anchor(h.to.w, M).y));
+        h.x.to(tl.x, h.sp); h.y.to(tl.y, h.sp); h.x.step(dt); h.y.step(dt); h.e.step(dt);
+        const e = cl(h.e.x, 0, 1.1);
+        h.lx = r.x + (h.x.x - r.x) * e; h.ly = r.y + (h.y.x - r.y) * e;
+        h.w = W(M, h.lx, h.ly);
+      }
+      // the cup rides in the hand when held
+      const cu = PR.cup;
+      if (modes.cup === 'held') { cu.x.snap(H.L.w.x - 10.8); cu.y.snap(H.L.w.y + 8 - FY); }
+      // the lens: leaning on the face, standing, or in the hand
       const L = PR.lens;
       if (modes.lens === 'eye') {
-        const e = eyePos(M, -1), dy = Math.max(10, FY - e.y), dx = Math.sqrt(Math.max(0, LENS_LEN * LENS_LEN - dy * dy));
-        L.fx.to(e.x - dx, 'move'); L.rot.to(Math.atan2(dx, dy) * 180 / Math.PI, 'move');
-      } else { L.fx.to(LENS_UP, 'move'); L.rot.to(0, 'wob'); }
-      // the plate rides on the body's outline when it is held; it lags (its own spring), the bead lags on it
-      const Pl = PR.plate;
-      if (modes.plate === 'arc') {
-        // a thrown arc from where it lay to the top of the head (the head moves, the arc follows it)
-        // ballistic: even speed across, a parabola up and down; on landing the body takes its weight
-        arc0.t += dt; const u = Math.min(1, arc0.t / .42), s = surf(90), hp = M.transformPoint(new DOMPoint(s.x - s.nx * .9, s.y - s.ny * .9)), a0 = arc0;
-        Pl.x.snap(a0.x + (hp.x - a0.x) * u * u); Pl.y.snap(a0.y + (hp.y - a0.y) * u - 40 * 4 * u * (1 - u)); Pl.rot.snap(10 * (1 - u) - 24 * Math.sin(Math.PI * u));
-        if (u >= 1) { modes.plate = 'body'; Pl.th.snap(90); P.kick({sq: 1.0}); C.sq.to(0, 'wob'); C.gy.to(-.7, 'look'); C.gx.to(0, 'look'); }
-      } else if (modes.plate === 'body') {
-        const s = surf(Pl.th.x), p = M.transformPoint(new DOMPoint(s.x - s.nx * .9, s.y - s.ny * .9));
-        Pl.x.to(p.x, 'carry'); Pl.y.to(p.y, 'carry');
-        Pl.rot.to(C.rot.x + Math.atan2(s.nx, -s.ny) * 180 / Math.PI, 'lag');
-      } else { Pl.y.to(FY, 'hop'); Pl.rot.to(0, 'lag'); Pl.x.to(Pl.x.t, 'move'); }
-      Pl.bx.to(cl(-Pl.x.v * .018, -5, 5) + cl(Pl.rot.x * .15, -4, 4), 'lag');
+        const el = eyeLocal(-1), e = W(M, el.x, el.y), dy = Math.max(10, L.fy.x - e.y), dx = Math.sqrt(Math.max(0, LENS_LEN * LENS_LEN - dy * dy));
+        L.fx.to(e.x - dx, 'move'); L.rot.to(Math.atan2(dx, Math.min(dy, LENS_LEN)) * 180 / Math.PI, 'move'); L.fy.to(FY, 'move');
+      } else if (modes.lens === 'hand') {
+        const el = eyeLocal(-1), e = W(M, el.x, el.y), f = H.L.w;
+        L.fx.snap(f.x); L.fy.snap(f.y); L.rot.to(Math.atan2(e.x - f.x, f.y - e.y) * 180 / Math.PI, 'lag');
+      } else if (modes.lens === 'up') { L.fx.to(LENS_UP, 'move'); L.fy.to(FY, 'hop'); L.rot.to(0, 'wob'); }
+      else { L.fy.to(FY, 'hop'); L.rot.to(0, 'wob'); }
+      // the carried thing
+      const Pl = PR.carry;
+      if (modes.carry === 'arc') {
+        arc0.t += dt; const u = Math.min(1, arc0.t / .44), s = surf(90), hp = W(M, s.x - s.nx * .9, s.y - s.ny * .9);
+        Pl.x.snap(arc0.x + (hp.x - arc0.x) * u * u); Pl.y.snap(arc0.y + (hp.y - arc0.y) * u - 40 * 4 * u * (1 - u)); Pl.rot.snap(9 * (1 - u) - 16 * Math.sin(Math.PI * u)); Pl.fl.snap(.32 + .68 * sm(u * 1.2));
+        if (u >= 1) { modes.carry = 'body'; Pl.th.snap(90); P.kick({sq: 1.0}); C.sq.to(0, 'wob'); C.gy.to(-.7, 'look'); C.gx.to(0, 'look'); }
+      } else if (modes.carry === 'body') {
+        const s = surf(Pl.th.x), p = W(M, s.x - s.nx * .9, s.y - s.ny * .9);
+        Pl.x.to(p.x, 'carry'); Pl.y.to(p.y, 'carry'); Pl.rot.to(C.rot.x + Math.atan2(s.nx, -s.ny) * 180 / Math.PI, 'lag'); Pl.fl.to(1, 'move');
+      } else { Pl.y.to(FY, 'hop'); Pl.rot.to(0, 'lag'); Pl.x.to(Pl.x.t, 'move'); Pl.fl.to(.32, 'move'); }
+      // the bubble follows the head, a little behind
+      const hd = W(M, 50, 14); PR.bub.x.to(hd.x, 'lag'); PR.bub.y.to(hd.y, 'lag');
       for (const p of Object.values(PR)) for (const c of Object.values(p)) c.step(dt);
       if (Pl.y.x > FY) { Pl.y.x = FY; if (Pl.y.v > 0) Pl.y.v *= -.25; }
-      // blink
+      if (cu.y.x > 0) { cu.y.x = 0; if (cu.y.v > 0) cu.y.v = 0; }
+      accSway.to(cl(-C.rot.v * .05 - C.px.v * .03 + C.sq.v * 1.5, -14, 14), 'lag'); accSway.step(dt);
       let bl = 1;
       if (blinkS) { const b = blinkS; b.t += dt; const u = b.t;
         bl = u < b.c ? 1 - sm(u / b.c) : u < b.c + b.h ? 0 : u < b.c + b.h + b.o ? sm((u - b.c - b.h) / b.o) : 1;
@@ -540,34 +817,41 @@ var NOTES = `<h3>Ne denendi</h3>
     }
 
     const af = a => { a = Math.max(0, a); return {o: cl(a * 2.4), sx: .72 + .28 * Math.min(a, 1.15), sy: .3 + .7 * a}; };
+    const mat = M => `matrix(${[M.a, M.b, M.c, M.d, M.e, M.f].map(v => v.toFixed(4)).join(' ')})`;
     function draw(M, bl) {
-      E.ball.setAttribute('transform', `matrix(${[M.a, M.b, M.c, M.d, M.e, M.f].map(v => v.toFixed(4)).join(' ')})`);
+      E.ball.setAttribute('transform', mat(M)); E.hands.setAttribute('transform', mat(M));
       const tn = C.turn.x, gx = C.gx.x + C.dgx.x, gy = C.gy.x + C.dgy.x;
-      // eyes: bead ovals with a catchlight; openness is their height (the rig's rule: no squint, no reshaping)
-      const o = Math.max(.07, C.lid.x * bl);
+      const o = Math.max(.07, C.lid.x * bl), cls = life.eyes === 'lively' ? nz(T * .06 + 9) * 1.3 : 0;
       [[E.el, E.cl, -1], [E.er, E.cr, 1]].forEach(([el, c, side]) => {
         const cx = 50 + side * 15.5 * (1 - .18 * Math.abs(tn)) + tn * 10 + gx * 5;
         const far = Math.sign(tn) === side ? 1 - .32 * Math.abs(tn) : 1;
         const ry = 9.6 * o, cy = 47 + gy * 4.5 + 9.6 * (1 - Math.min(1, o)) * .45;
         el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', f2(5.6 * far)); el.setAttribute('ry', f2(ry));
-        c.setAttribute('cx', f2(cx + 1.4 * far)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
+        c.setAttribute('cx', f2(cx + (1.4 + cls) * far)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
       });
       E.blush.setAttribute('transform', `translate(${f2(tn * 8 + gx * 1.2)} 0)`);
       E.fl.setAttribute('opacity', f2(C.glow.x * .5));
-      E.fl.setAttribute('cx', f2(16 + tn * 6));
-      // the body's shadow: follows the weight, thins as it lifts
-      const lift = Math.max(0, -C.py.x), w = 31 * C.grow.x * (1 + C.sq.x * .75);
+      if (lightKind === 'below') { E.fl.setAttribute('cx', 50); E.fl.setAttribute('cy', 92); E.fl.setAttribute('rx', 44); E.fl.setAttribute('ry', 34); }
+      else { E.fl.setAttribute('cx', f2(16 + tn * 6)); E.fl.setAttribute('cy', 56); E.fl.setAttribute('rx', 34); E.fl.setAttribute('ry', 40); }
+      if (E.sprout) E.sprout.setAttribute('transform', `rotate(${f2(accSway.x + nz(T * .4 + 3) * 2)} 50 15)`);
+      if (E.tail) E.tail.setAttribute('transform', `rotate(${f2(accSway.x * .6)} 91 83)`);
+      // presence: halo, dish, the shadow
+      const base = W(M, 50, 96), lift = Math.max(0, FY - base.y - .5);
+      E.halo.setAttribute('opacity', f2(look.halo)); E.halo.setAttribute('cx', f2(base.x)); E.halo.setAttribute('cy', f2(base.y - 44));
+      E.dish.setAttribute('opacity', f2(look.dish));
+      const w = 31 * C.grow.x * (1 + C.sq.x * .75), sk = look.shadow;
       E.bsh.setAttribute('cx', f2(HX + C.px.x + Math.sin(rad(C.rot.x)) * 14));
-      E.bsh.setAttribute('rx', f2(w * (1 - lift * .018))); E.bsh.setAttribute('opacity', f2(cl(1 - lift * .03, .3, 1)));
+      E.bsh.setAttribute('rx', f2(w * (1 - lift * .022) * (sk > 1 ? .9 : 1))); E.bsh.setAttribute('ry', f2(4.2 * (sk > 1 ? .9 : 1)));
+      E.bsh.setAttribute('opacity', f2(cl((1 - lift * .035) * Math.min(1.4, sk), .25, 1)));
 
       // cup
-      const cu = PR.cup, ca = af(cu.a.x);
-      E.cup.setAttribute('opacity', f2(ca.o)); E.csh.setAttribute('opacity', f2(ca.o * .9));
-      E.cup.setAttribute('transform', `translate(${f2(cu.x.x)} ${FY}) rotate(${f2(cu.rot.x)} 9 0) scale(${f2(ca.sx)} ${f2(ca.sy)})`);
+      const cu = PR.cup, ca = af(cu.a.x), cyy = FY + cu.y.x;
+      E.cup.setAttribute('opacity', f2(ca.o)); E.csh.setAttribute('opacity', f2(ca.o * .9 * cl(1 + cu.y.x / 30)));
+      E.cup.setAttribute('transform', `translate(${f2(cu.x.x)} ${f2(cyy)}) rotate(${f2(cu.rot.x)} 9 0) scale(${f2(ca.sx)} ${f2(ca.sy)})`);
       E.csh.setAttribute('cx', f2(cu.x.x + cu.rot.x * .12));
       const cfy = -16.6 + (1 - cu.lvl.x) * 2.2; E.cof.setAttribute('cy', f2(cfy)); E.cof.setAttribute('rx', f2(8.6 - (1 - cu.lvl.x) * 1.2)); E.cof.setAttribute('transform', `rotate(${f2(-cu.rot.x * .8)} 0 ${f2(cfy)})`);
       if (ca.o > .01) {
-        const cm = new DOMMatrix().translateSelf(cu.x.x, FY).rotateSelf(cu.rot.x).scaleSelf(ca.sx, ca.sy), rim = cm.transformPoint(new DOMPoint(0, -17));
+        const cm = new DOMMatrix().translateSelf(cu.x.x, cyy).rotateSelf(cu.rot.x).scaleSelf(ca.sx, ca.sy), rim = cm.transformPoint(new DOMPoint(0, -17));
         [E.s0, E.s1].forEach((p, i) => {
           let d = ''; for (let k = 0; k <= 8; k++) { const h = k / 8, y = rim.y - 2.5 - h * 15 * (1 - cu.rot.x / 60);
             const x = rim.x + (i ? 2.6 : -2.2) + nz(T * .9 + h * 1.6 + i * 9) * 2.6 * h - cu.rot.x * .12 * h - cu.rot.v * .02 * h;
@@ -577,105 +861,255 @@ var NOTES = `<h3>Ne denendi</h3>
         E.steam.setAttribute('opacity', f2(ca.o * cl(1 - Math.abs(cu.rot.x) / 18) * .9));
       } else E.steam.setAttribute('opacity', 0);
 
-      // screen
+      // screen beside
       const sc = PR.screen, sa = af(sc.a.x);
       E.scr.setAttribute('opacity', f2(sa.o)); E.ssh.setAttribute('opacity', f2(sa.o * .8)); E.ssh.setAttribute('cx', f2(sc.x.x));
       E.scr.setAttribute('transform', `translate(${f2(sc.x.x)} ${FY}) scale(${f2(sa.sx)} ${f2(sa.sy)})`);
       const li = sc.light.x;
       E.slit.setAttribute('opacity', f2(.1 + li * .2));
       E.slines.forEach((r, i) => { const act = cl(1 - Math.abs(i - sc.line.x)); r.setAttribute('fill', `rgba(247,238,228,${(.2 + li * (.22 + act * .5)).toFixed(3)})`); });
+      // screen in front: we see its back; its light spills up onto the face
+      const tb = PR.tab, ta = af(tb.a.x);
+      E.tab.setAttribute('opacity', f2(ta.o)); E.tsh.setAttribute('opacity', f2(ta.o * .85));
+      E.tab.setAttribute('transform', `translate(${HX - 2} ${FY}) scale(${f2(ta.sx)} ${f2(ta.sy)})`);
+      E.tglow.setAttribute('opacity', f2(tb.light.x * .75)); E.tedge.setAttribute('opacity', f2(tb.light.x * .8));
       E.pool.setAttribute('opacity', f2(li * sa.o * .55)); E.pool.setAttribute('cx', f2(sc.x.x + 30));
 
       // lens
       const L = PR.lens, la = af(L.a.x);
-      E.lens.setAttribute('opacity', f2(la.o)); E.lsh.setAttribute('opacity', f2(la.o * .8)); E.lsh.setAttribute('cx', f2(L.fx.x));
-      E.lb.setAttribute('transform', `translate(${f2(L.fx.x)} ${FY}) rotate(${f2(L.rot.x)}) scale(${f2(la.sx)} ${f2(la.sy)})`);
-      const rc = new DOMMatrix().translateSelf(L.fx.x, FY).rotateSelf(L.rot.x).scaleSelf(la.sx, la.sy).transformPoint(new DOMPoint(0, -LENS_LEN));
-      E.lc.setAttribute('cx', f2(rc.x)); E.lc.setAttribute('cy', f2(rc.y)); E.lc.setAttribute('r', f2(10.6 * Math.min(la.sx, la.sy)));
-      const mg = 1.55;
-      E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(${mg}) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
+      E.lens.setAttribute('opacity', f2(la.o)); E.lsh.setAttribute('opacity', f2(la.o * .8 * cl(1 - (FY - L.fy.x) / 30))); E.lsh.setAttribute('cx', f2(L.fx.x));
+      const lm = new DOMMatrix().translateSelf(L.fx.x, L.fy.x).rotateSelf(L.rot.x).scaleSelf(la.sx, la.sy);
+      E.lb.setAttribute('transform', mat(lm));
+      const rc = lm.transformPoint(new DOMPoint(0, -LENS_LEN));
+      E.lc.setAttribute('cx', f2(rc.x)); E.lc.setAttribute('cy', f2(rc.y)); E.lc.setAttribute('r', f2(13 * Math.min(la.sx, la.sy)));
+      E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(1.35) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
 
-      // plate
-      const Pl = PR.plate, pa = af(Pl.a.x), onFloor = cl(1 - (FY - Pl.y.x) / 30);
-      E.plate.setAttribute('opacity', f2(pa.o));
-      E.plate.setAttribute('transform', `translate(${f2(Pl.x.x)} ${f2(Pl.y.x)}) rotate(${f2(Pl.rot.x)}) scale(${f2(pa.sx)} ${f2(pa.sy)})`);
-      E.bead.setAttribute('cx', f2(Pl.bx.x));
-      E.pcs.setAttribute('opacity', f2(modes.plate === 'body' ? .42 * (1 - onFloor) : 0));
-      E.psh.setAttribute('cx', f2(Pl.x.x)); E.psh.setAttribute('opacity', f2(pa.o * onFloor * .85)); E.psh.setAttribute('rx', f2(22 * (.6 + .4 * onFloor)));
+      // carried thing
+      const Pl = PR.carry, pa = af(Pl.a.x), onFloor = cl(1 - (FY - Pl.y.x) / 30), cw = CARRY[carryKind].w;
+      E.car.setAttribute('opacity', f2(pa.o));
+      E.car.setAttribute('transform', `translate(${f2(Pl.x.x)} ${f2(Pl.y.x)}) rotate(${f2(Pl.rot.x)}) scale(${f2(pa.sx)} ${f2(pa.sy * Pl.fl.x)})`);
+      E.pcs.setAttribute('opacity', f2(modes.carry === 'body' ? .4 * (1 - onFloor) : 0)); E.pcs.setAttribute('rx', f2(cw * .22)); E.pcs.setAttribute('ry', f2(2.6 / Math.max(.3, Pl.fl.x)));
+      E.psh.setAttribute('cx', f2(Pl.x.x)); E.psh.setAttribute('opacity', f2(pa.o * onFloor * .85)); E.psh.setAttribute('rx', f2((cw / 2 + 3) * (.6 + .4 * onFloor)));
+
+      // thought bubble: beads, then the bubble; it dissolves in reverse
+      const bb = PR.bub, ba = Math.max(0, bb.a.x);
+      E.bub.setAttribute('opacity', ba > .01 ? 1 : 0);
+      if (ba > .01) {
+        const bx = bb.x.x, by = bb.y.x, s1 = sm(ba / .3), s2 = sm((ba - .22) / .3), s3 = Math.max(0, (ba - .45) / .55);
+        E.b1.setAttribute('cx', f2(bx + 13)); E.b1.setAttribute('cy', f2(by - 4 - s1 * 2)); E.b1.setAttribute('r', f2(2.3 * s1));
+        E.b2.setAttribute('cx', f2(bx + 20)); E.b2.setAttribute('cy', f2(by - 11 - s2 * 2)); E.b2.setAttribute('r', f2(3.6 * s2));
+        E.b3.setAttribute('transform', `translate(${f2(bx + 34)} ${f2(by - 26 - s3 * 2)}) scale(${f2(Math.min(1.1, s3) * (1 + nz(T * .7) * .02))})`);
+        E.dots.forEach((d, i) => { const ph = (T * 1.6 - i * .33) % 1, k = ph < .5 ? sm(ph * 2) : sm((1 - ph) * 2); d.setAttribute('cy', f2(-k * 1.2)); d.setAttribute('opacity', f2(.35 + .65 * k)); });
+      }
+
+      // hands
+      for (const s of ['L', 'R']) {
+        const h = H[s], e = cl(h.e.x, 0, 1.1), hp = E.h[s], r = rootPt(s);
+        if (e < .02) { hp.g.setAttribute('opacity', 0); continue; }
+        hp.g.setAttribute('opacity', f2(cl(e * 4 - .2)));
+        const r1 = 6 * cl(e * 1.6), r2 = 9 * (.55 + .45 * Math.min(1, e)), dx = h.lx - r.x, dy = h.ly - r.y, d = Math.hypot(dx, dy) || .001;
+        const a = Math.atan2(dy, dx), ph = Math.acos(cl((r1 - r2) / d, -1, 1));
+        const P1a = [r.x + r1 * Math.cos(a + ph), r.y + r1 * Math.sin(a + ph)], P1b = [r.x + r1 * Math.cos(a - ph), r.y + r1 * Math.sin(a - ph)];
+        const P2a = [h.lx + r2 * Math.cos(a + ph), h.ly + r2 * Math.sin(a + ph)], P2b = [h.lx + r2 * Math.cos(a - ph), h.ly + r2 * Math.sin(a - ph)];
+        hp.a.setAttribute('cx', f2(r.x)); hp.a.setAttribute('cy', f2(r.y)); hp.a.setAttribute('r', f2(r1));
+        hp.b.setAttribute('points', [P1a, P2a, P2b, P1b].map(p => f2(p[0]) + ',' + f2(p[1])).join(' '));
+        hp.m.setAttribute('cx', f2(h.lx)); hp.m.setAttribute('cy', f2(h.ly)); hp.m.setAttribute('r', f2(r2));
+        // a thumb: the mitten's one nub, up and toward where the hand points
+        const na = a + (s === 'L' ? 1 : -1) * 1.25 + (h.ly > r.y ? 0 : Math.PI * 0);
+        hp.n.setAttribute('cx', f2(h.lx + Math.cos(na) * r2 * .72)); hp.n.setAttribute('cy', f2(h.ly + Math.sin(na) * r2 * .72)); hp.n.setAttribute('r', f2(r2 * .44));
+        hp.rim.setAttribute('cx', f2(h.lx)); hp.rim.setAttribute('cy', f2(h.ly)); hp.rim.setAttribute('r', f2(r2 - .3)); hp.rim.setAttribute('stroke-dasharray', `0 ${f2(r2 * 1.1)} ${f2(r2 * 2.4)} 99`);
+        hp.hl.setAttribute('cx', f2(h.lx - r2 * .25)); hp.hl.setAttribute('cy', f2(h.ly - r2 * .3)); hp.hl.setAttribute('r', f2(r2 * .7));
+        hp.s.setAttribute('cx', f2(h.lx + 1.2)); hp.s.setAttribute('cy', f2(h.ly + r2 * .75)); hp.s.setAttribute('rx', f2(r2 * 1.05)); hp.s.setAttribute('opacity', f2(.5 * cl(d / 10) * cl(e * 2 - .6)));
+      }
     }
 
     function seek(name, t) { reset(); if (name) play(name); const h = 1 / 120; for (let s = 0; s < t - 1e-9; s += h) tick(Math.min(h, t - s)); if (t <= 0) tick(0); }
     tick(0);
-    return {svg, play, tick, seek, reset, get playing() { return !!script; }};
+    const self = {svg, play, tick, seek, reset, touch, setNight(v) { night = v; nextRare = Math.min(nextRare, 4); }, get playing() { return !!script; }, visible: true};
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { self.visible = es[0].isIntersecting; }).observe(host);
+    PUPS.push(self);
+    return self;
+  }
+  const PUPS = [];
+
+  /* ---------------- page helpers ---------------- */
+  const $ = id => document.getElementById(id);
+  // a phone crop with a row and the bot at app size; px = the bot's box in px; the world is cropped around the bot
+  function appCrop(parent, o) {
+    const ph = document.createElement('div'); ph.className = 'phone' + (o.world ? ' ' + o.world : '');
+    if (o.height) ph.style.height = o.height + 'px';
+    ph.innerHTML = `<div class="row tap" style="top:16px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div>`;
+    parent.appendChild(ph);
+    const s = o.px / 100, vbx = HX - 100, vby = FY - 118, vw = 156, vh = 128;
+    const p = makePuppet(ph, Object.assign({floor: false, vb: `${vbx} ${vby} ${vw} ${vh}`}, o.p));
+    p.svg.style.width = vw * s + 'px'; p.svg.style.height = vh * s + 'px';
+    // the bot's box: 16 px from the right edge, 12 px above the bottom
+    p.svg.style.right = (16 - (vbx + vw - (HX + 50)) * s) + 'px'; p.svg.style.bottom = (12 - (vby + vh - (FY + 4)) * s) + 'px';
+    ph.querySelector('.row').addEventListener('click', () => (o.onTouch || p.touch)());
+    return p;
+  }
+  function zoomView(parent, o) {
+    const z = document.createElement('div'); z.className = 'zoom' + (o.world ? ' ' + o.world : ''); parent.appendChild(z);
+    const p = makePuppet(z, Object.assign({floor: false, vb: `${HX - 64} ${FY - 104} 128 112`}, o.p));
+    p.svg.style.width = '100%'; p.svg.style.height = '100%';
+    return p;
   }
 
-  /* ---------------- page ---------------- */
-  const stage = makePuppet(document.getElementById('stage'), {seed: 11});
-  const appHost = document.getElementById('app');
+  /* ---------------- Varlık ---------------- */
+  const LIGHTER = {'--bot-hi': '#ffd9c2', '--bot': '#ffb98f', '--bot-lo': '#e0906c'};
+  const PRESENCE = [
+    {k: 'a', name: 'a · Zeminden ayrılma', p: {look: {halo: 1, shadow: 1.6}, colors: {'--bot-hi': '#fad3bd', '--bot': '#f6bb9b', '--bot-lo': '#d99a7d'}},
+      cost: '<b>Bedel:</b> çok az. <b>Risk:</b> hale fazla olursa kenar parıltısına döner (sevmediğin şey); burada çok yumuşak tutuldu.'},
+    {k: 'b', name: 'b · Canlı gözler', p: {life: {eyes: 'lively'}},
+      cost: '<b>Bedel:</b> çok az. <b>Risk:</b> sürekli bakan göz dikkat çeker; sıçramalar 1–3 sn arayla ve küçük, arada merkeze dönüyor. Satıra dokununca ona bakıyor.'},
+    {k: 'c', name: 'c · Gövdede hayat', p: {life: {breath: 2.4, hover: 5, rare: true, turn: true}},
+      cost: '<b>Bedel:</b> orta (süzülme gölgeyle birlikte). <b>Risk:</b> en güçlü etki bu ama hareket sürekli; dalga yavaş (5 sn) ve küçük tutuldu. Eski Kil botunun varlığı büyük ölçüde buradan geliyordu.'},
+    {k: 'd', name: 'd · Bir ton dışarıda renk', p: {colors: LIGHTER},
+      cost: '<b>Bedel:</b> yok. <b>Risk:</b> temadan kopuk görünebilir; yalnızca bir adım açık ve doygun.'},
+    {k: 'e', name: 'e · Kendi yeri', p: {look: {dish: 1}},
+      cost: '<b>Bedel:</b> az. <b>Risk:</b> köşede kalıcı bir ışık lekesi; listenin altına bir işaret daha ekler. Bot gezdiğinde yeri boş kalır.'},
+    {k: 'f', name: 'f · Benim birleşimim', p: {life: {eyes: 'lively', breath: 1.8, hover: 4, rare: true, turn: true}, look: {halo: .3, shadow: 1.5}, colors: LIGHTER},
+      cost: '<b>Seçimim:</b> c (süzülme ve nefes) + b (gözler) + a\'nın gölgesi ve hafif halesi + d\'nin bir ton açık rengi. e yok. Hepsi yavaş ve küçük; dikkati çağırmıyor, orada olduğunu söylüyor.'}
+  ];
+  {
+    const dn = $('diagNow'); dn.innerHTML = '<div class="phone" style="height:100%"><div class="row" style="top:62px;left:-40px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div></div>';
+    const ph = dn.firstChild, s = .67, vbx = HX - 60, vby = FY - 100, vw = 116, vh = 104;
+    const p = makePuppet(ph, {floor: false, seed: 3, vb: `${vbx} ${vby} ${vw} ${vh}`});
+    p.svg.style.width = vw * s + 'px'; p.svg.style.height = vh * s + 'px'; p.svg.style.right = (16 - (vbx + vw - (HX + 50)) * s) + 'px'; p.svg.style.bottom = (40 - (vby + vh - (FY + 4)) * s) + 'px';
+  }
+  PRESENCE.forEach((o, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h4>${o.name}</h4><div class="duo"></div><p>${o.cost}</p>`;
+    $('presence').appendChild(c);
+    const duo = c.querySelector('.duo'), seed = 30 + i;
+    const a = appCrop(duo, {px: 67, p: Object.assign({seed}, o.p)});
+    const z = zoomView(duo, {p: Object.assign({seed}, o.p)});
+    duo.querySelector('.row').onclick = () => { a.touch(); z.touch(); };
+  });
+
+  /* ---------------- Tepkiler: stage, app, tiles ---------------- */
+  const stage = makePuppet($('stage'), {seed: 11});
+  const appHost = $('app');
   const app = makePuppet(appHost, {seed: 11, floor: false});
-  // the app's bot: 56 px box, 16 px from the right, 24 px from the bottom; the world is drawn at 0.56 px per unit
   function placeApp() {
-    const s = .56, W = appHost.clientWidth, H = appHost.clientHeight, [vx, vy, vw, vh] = VB.split(' ').map(Number);
-    const boxLeft = W - 16 - 56, boxBottom = H - 14;
+    const s = .67, W2 = appHost.clientWidth, H2 = appHost.clientHeight, [vx, vy, vw, vh] = VB.split(' ').map(Number);
     const sv = app.svg; sv.style.width = vw * s + 'px'; sv.style.height = vh * s + 'px';
-    sv.style.left = (boxLeft - (HX - 50 - vx) * s) + 'px'; sv.style.top = (boxBottom - (FY + 4 - vy) * s) + 'px';
+    sv.style.left = (W2 - 16 - 67 - (HX - 50 - vx) * s) + 'px'; sv.style.top = (H2 - 12 - (FY + 4 - vy) * s) + 'px';
   }
   placeApp(); addEventListener('resize', placeApp);
-
-  // tiles: each shows its reaction's key moment, still (thumbnails, not seven moving balls)
-  const tilesEl = document.getElementById('tiles'), tiles = {};
+  const tiles = {};
   ORDER.forEach(k => {
     const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     const holder = document.createElement('div'); b.appendChild(holder);
     b.insertAdjacentHTML('beforeend', `<b>${R[k].name}</b><span>${R[k].when}</span>`);
-    tilesEl.appendChild(b);
-    const p = makePuppet(holder, {seed: 5});
-    p.seek(k, R[k].key);
-    tiles[k] = b;
-    b.addEventListener('click', () => select(k));
+    $('tiles').appendChild(b);
+    const p = makePuppet(holder, {seed: 5}); p.seek(k, R[k].key); p.still = true;
+    tiles[k] = b; b.addEventListener('click', () => select(k));
   });
-
-  // size strip: the bot at rest at 56, +15 %, +30 %, beside the same row
-  const sizesEl = document.getElementById('sizes'), sizers = [];
-  [[56, 'Şimdiki · 56 px'], [64, '+15 % · 64 px'], [73, '+30 % · 73 px']].forEach(([px, label], i) => {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = `<div class="phone"><div class="row" style="top:16px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div></div><p class="cap">${label}</p>`;
-    sizesEl.appendChild(wrap);
-    const ph = wrap.querySelector('.phone');
-    const p = makePuppet(ph, {seed: 21 + i * 4, phase: i * 2.3, floor: false, vb: `${HX - 50} ${FY - 92} 100 100`});
-    p.svg.style.width = p.svg.style.height = px + 'px'; p.svg.style.right = '16px'; p.svg.style.bottom = '10px';
-    sizers.push(p);
-  });
-
-  // controls (outside the stage)
   let current = 'kahve', speed = 1;
-  const nowEl = document.getElementById('now');
   function select(k) {
     current = k; Object.entries(tiles).forEach(([n, b]) => b.setAttribute('aria-pressed', n === k ? 'true' : 'false'));
-    nowEl.textContent = R[k].name; stage.play(k); app.play(k);
+    $('now').textContent = R[k].name; stage.play(k); app.play(k);
   }
-  document.getElementById('again').addEventListener('click', () => select(current));
-  const slowB = document.getElementById('slow');
-  slowB.addEventListener('click', () => { speed = speed === 1 ? .25 : 1; slowB.setAttribute('aria-pressed', speed !== 1 ? 'true' : 'false'); });
+  document.querySelector('[data-again]').addEventListener('click', () => select(current));
 
-  // one clock for everything that moves
+  // pairs: two stages that play together
+  const PAIRS = {};
+  function pair(hostId, a, b, la, lb) {
+    const host = $(hostId); host.className = 'pair';
+    host.innerHTML = `<div class="pair-grid"><div><div class="stage"></div><p class="lbl">${la}</p></div><div><div class="stage"></div><p class="lbl">${lb}</p></div></div>
+      <div class="controls"><button class="btn" type="button" data-play>Oynat</button><button class="btn" type="button" data-slow aria-pressed="false">Yavaş 0,25×</button></div>`;
+    const st = host.querySelectorAll('.stage'), pa = makePuppet(st[0], {seed: 9}), pb = makePuppet(st[1], {seed: 9});
+    const run = () => { pa.play(a); pb.play(b); };
+    host.querySelector('[data-play]').addEventListener('click', run);
+    let seen = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !seen) { seen = true; setTimeout(run, 300); } }, {threshold: .6}).observe(host);
+    PAIRS[hostId] = {a, b, pa, pb, el: host.querySelector('.pair-grid')};
+  }
+  pair('pairEkran', 'ekran', 'ekranOn', 'Yanında', 'Önünde: ekranın arkasını görüyoruz, ışığı yüzüne vuruyor');
+  pair('pairBalon', 'dusun', 'dusunBalon', 'Balonsuz', 'Balonlu');
+  pair('pairElDusun', 'dusun', 'dusunEl', 'Düşünme, elsiz', 'Düşünme, eli çenesinde');
+  pair('pairElKahve', 'kahve', 'kahveEl', 'Kahve, elsiz', 'Kahve, fincan elinde');
+  pair('pairElBuyutec', 'buyutec', 'buyutecEl', 'Büyüteç, elsiz: cama eğiliyor', 'Büyüteç, elinde');
+  pair('pairTasi', 'tasi', 'tasiYaprak', 'Bir satır', 'Takvim yaprağı');
+
+  /* ---------------- Renk ve aksesuar ---------------- */
+  const COLOURS = [
+    {name: 'Taş · kayısı', world: '', c: null, note: 'Bugünkü. Erik zemininde ışık da kayısı; bu yüzden karışıyor.'},
+    {name: 'Su · mercan', world: 'lagun', c: {'--bot-hi': '#ffc9b8', '--bot': '#f49a84', '--bot-lo': '#c96b5b', '--bot-blush': '#e86d73'}, note: 'Deniz zemininde karşıt renk; en çok öne çıkan.'},
+    {name: 'Su · deniz kabuğu', world: 'lagun', c: {'--bot-hi': '#fdeedd', '--bot': '#efd6bb', '--bot-lo': '#c4a585'}, note: 'Daha sakin; ışık açık camgöbeği olduğu için yine ayrışıyor.'},
+    {name: 'Orman · yosun kreması', world: 'orman', c: {'--bot-hi': '#f7f4dc', '--bot': '#e2dfb4', '--bot-lo': '#acaa7c', '--bot-blush': '#e09a86'}, note: 'Yeşil zeminde açık krem; orman henüz yok, zemin geçici.'}
+  ];
+  COLOURS.forEach((o, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h4>${o.name}</h4><div class="duo"></div><p>${o.note}</p>`;
+    $('colours').appendChild(c);
+    const duo = c.querySelector('.duo');
+    appCrop(duo, {px: 67, world: o.world, p: {seed: 50 + i, colors: o.c || undefined}});
+    zoomView(duo, {world: o.world, p: {seed: 50 + i, colors: o.c || undefined}});
+  });
+  const ACCS = [
+    {name: 'Sade (bugünkü)', acc: null, note: 'Karşılaştırma için.'},
+    {name: 'Yaprak filizi', acc: 'leaf', note: '67 pt\'de seçiliyor: silüete küçük bir tepe ekliyor; hareketle sallanıyor. Topu bozmuyor ama bitkiye çeviriyor.'},
+    {name: 'Bant', acc: 'band', note: '67 pt\'de bir şerit gibi okunuyor; düğüm seçilmiyor. Topu ikiye bölüyor.'},
+    {name: 'Kep', acc: 'cap', note: 'En güçlü kimlik ama kostüme en yakın; silüeti değiştiriyor, sade topu yok ediyor.'}
+  ];
+  ACCS.forEach((o, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h4>${o.name}</h4><div class="duo"></div><p>${o.note}</p>`;
+    $('accs').appendChild(c);
+    const duo = c.querySelector('.duo');
+    appCrop(duo, {px: 67, p: {seed: 60 + i, look: {acc: o.acc}}});
+    zoomView(duo, {p: {seed: 60 + i, look: {acc: o.acc}}});
+  });
+
+  /* ---------------- Dururken ---------------- */
+  const t0 = performance.now(), logEl = $('restLog');
+  const mmss = () => { const s = Math.floor((performance.now() - t0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const restLife = {eyes: 'lively', breath: 1.8, hover: 4, rare: true, turn: true};
+  const restLook = {halo: .3, shadow: 1.5};
+  const big = makePuppet($('restStage'), {seed: 77, life: restLife, look: restLook, colors: LIGHTER, vb: `${HX - 84} ${FY - 106} 168 118`,
+    onEvent: n => { const li = document.createElement('li'); li.textContent = mmss() + ' · ' + IDLE_NAME[n]; logEl.prepend(li); while (logEl.children.length > 6) logEl.lastChild.remove(); }});
+  big.svg.style.maxWidth = '420px';
+  const restAppHost = $('restApp');
+  const small = (() => { const s = .67, vbx = HX - 100, vby = FY - 118, vw = 156, vh = 128;
+    const p = makePuppet(restAppHost, {seed: 77, life: restLife, look: restLook, colors: LIGHTER, floor: false, vb: `${vbx} ${vby} ${vw} ${vh}`});
+    p.svg.style.width = vw * s + 'px'; p.svg.style.height = vh * s + 'px'; p.svg.style.right = (16 - (vbx + vw - (HX + 50)) * s) + 'px'; p.svg.style.bottom = (12 - (vby + vh - (FY + 4)) * s) + 'px'; return p; })();
+  const restTouch = () => { big.touch(-.85, -.3); small.touch(-.85, -.3); };
+  restAppHost.querySelector('.row').addEventListener('click', restTouch);
+  $('restTouch').addEventListener('click', restTouch);
+  const nightB = $('night');
+  nightB.addEventListener('click', () => { const v = nightB.getAttribute('aria-pressed') !== 'true'; nightB.setAttribute('aria-pressed', v ? 'true' : 'false'); big.setNight(v); small.setNight(v); });
+  setInterval(() => { $('restClock').textContent = mmss(); }, 1000);
+
+  /* ---------------- Boy ---------------- */
+  [[56, 'Önceki · 56 pt'], [67, '<b>Şimdiki · 67 pt</b>'], [80, '+20 % · 80 pt']].forEach(([px, label], i) => {
+    const wrap = document.createElement('div'); $('sizes').appendChild(wrap);
+    appCrop(wrap, {px, p: {seed: 21 + i * 4, phase: i * 2.3}});
+    wrap.insertAdjacentHTML('beforeend', `<p class="cap">${label}</p>`);
+  });
+
+  /* ---------------- slow toggle (every copy) and the clock ---------------- */
+  const slowBs = [...document.querySelectorAll('[data-slow]')];
+  slowBs.forEach(b => b.addEventListener('click', () => { speed = speed === 1 ? .25 : 1; slowBs.forEach(x => x.setAttribute('aria-pressed', speed !== 1 ? 'true' : 'false')); }));
   let last = 0, paused = false;
   function frame(now) {
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
-    if (!paused) { const d = dt * speed; stage.tick(d); app.tick(d); sizers.forEach(p => p.tick(d)); }
+    if (!paused) { const d = dt * speed; for (const p of PUPS) if (!p.still && p.visible) p.tick(d); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   Object.entries(tiles).forEach(([n, b]) => b.setAttribute('aria-pressed', n === current ? 'true' : 'false'));
-  nowEl.textContent = R[current].name;
+  $('now').textContent = R[current].name;
   setTimeout(() => select('kahve'), 700);
 
-  // for the frame checks: stop the clock and put the stage at a moment
-  window.__R = R; window.__ORDER = ORDER;
+  // for the frame checks
+  window.__R = R; window.__ORDER = ORDER; window.__PAIRS = PAIRS;
   window.__seek = (k, t) => { paused = true; stage.seek(k, t); app.seek(k, t); };
+  window.__seekPair = (id, t) => { paused = true; const P2 = PAIRS[id]; P2.pa.seek(P2.a, t); P2.pb.seek(P2.b, t); return Math.max(R[P2.a].dur, R[P2.b].dur); };
+  window.__run = s => { paused = false; };
 
-  /* ---------------- notes ---------------- */
-  document.getElementById('notes').innerHTML = NOTES;
+  $('notes').innerHTML = NOTES;
 })();
 </script>
 </body>

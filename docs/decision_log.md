@@ -884,3 +884,11 @@ From dictation 70.
 - **Water's containers are "ıslak cam"** (deep teal plates that sit in the water), in both Lagün and Derin deniz, with the coral mark palette.
 - **Ordered things join as blocks:** consecutive things said in order sit next to each other and their touching corners lose their roundness, like consecutive chat bubbles. Nothing else is linked visually. The three earlier candidates (thread, back plate, slats) are dropped. Model fields stay minimal (`after`).
 - **Hands on the bot are reopened for one more try** (§40 had removed them); the plain ball stays the default until he says otherwise. One identity accessory is tested, not adopted.
+
+## §58 (2026-11-30): no hands, nothing bends toward the viewer
+
+From T73.
+
+- **The bot has no hands.** Final after the second try. No identity accessory either.
+- **Nothing in the app or on the bot tilts or bends toward the z-axis.** Elements are flat clay seen from the front: they may squash, stretch, slide, turn in the plane and scale, never rotate in perspective. (The press tilt on marks was the first case; the carry's flip was the second.)
+- **The bot's props are bigger, more striking, and alive in themselves** (a laptop whose lid opens and lights its face, coffee poured and steaming). How the bot holds a thing without hands (balanced, nudged, or held near it as if by a quiet pull) is explored in the next round.
