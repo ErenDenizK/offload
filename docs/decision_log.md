@@ -906,3 +906,16 @@ From D81.
 - **Settings, structure approved in skeleton form:** entered from the stage's resting bar after dictation closes (settings on the left, keyboard and mic on the right); the stage itself becomes settings (full height); a short top list of rows, each opening a full sub-page. The long press on the bot stays as a quiet shortcut. Nothing is added to the home. Next: the look on top of this structure, in the app's own language.
 - **App icon:** the bot, large, rising from the bottom edge, on a plain ground, with a look of its own (glance, slightly taller eyes, a small in-plane tilt); alternates per world. To be refined, not re-explored.
 - **§58 extends to entrances and exits:** nothing appears or leaves by lying down or folding toward the viewer.
+
+## §61 (2026-11-30): worlds handed to the build
+
+The cloud half of the worlds handoff is done (`docs/handoff/WORLDS.md`): `design/worlds.json` exported from the round 5 sketch by script, `Generated/Worlds.swift` with `World.world(_:fullness:)`, the curved light as `design/reference/assets/light_curved.glsl`. Stone at fullness 0 equals today's tokens in all 154 compared values.
+
+Choices made by the lead in the handoff, open to Eren:
+- **Six stone values are pinned to today's app**, where the sketch's Erik differed slightly from the skeleton: the app does not change at stone(0).
+- **Plates, rims and the quiet plate interpolate continuously** along the fullness slider; the sketch snapped them at the midpoint. This is what he asked for (a true passage, T72#3) but he has not seen it yet.
+- **Wood is not included.** The structure takes a third world later.
+
+Known, not fixed (his call): in today's Erik three mark pairs are closer in colour than the measure allows (Resmi/Kendim 0.047, Kendim/Sosyal 0.059, Ev/Sosyal 0.065 against 0.07). Mark calibration per world is a pool item (T72#1).
+
+Open on the native side: the curved light does not yet answer listening and settling; its cost on the phone is unmeasured.
