@@ -456,9 +456,9 @@ public enum Reducer {
 
     /// The bot's line: one short sentence, no exclamation mark, no praise (CLAUDE.md, tech note).
     /// `maxSentences` is 1 for the capture line and 2 for the assistant's turns.
-    public static func checkSay(_ text: String, maxSentences: Int = 1) throws {
+    public static func checkSay(_ text: String, maxSentences: Int = 1, maxCharacters: Int = 140) throws {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty, t.count <= 140, !t.contains("!") else { throw OpError.badSay(text) }
+        guard !t.isEmpty, t.count <= maxCharacters, !t.contains("!") else { throw OpError.badSay(text) }
         let lower = t.lowercased()
         if praise.contains(where: lower.contains) { throw OpError.badSay(text) }
         // A sentence end followed by more words starts another sentence.

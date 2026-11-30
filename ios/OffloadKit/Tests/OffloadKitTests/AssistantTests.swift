@@ -307,7 +307,7 @@ private func proposeNotToday(_ id: String = "n2") -> [HTTPResponse] {
     #expect(text.contains("simulate: at most 3 per turn"))
 }
 
-@Test(arguments: ["Harika, hepsi sığıyor!", "Bir. İki. Üç.", "Hadi odaklan, geride kaldın.", "Tamam 🎉"])
+@Test(arguments: ["Harika, hepsi sığıyor!", "Bir. İki. Üç. Dört. Beş.", "Hadi odaklan, geride kaldın.", "Tamam 🎉"])
 func aLoudReplyBecomesTheTemplate(_ text: String) {
     var conv = Conversation(id: "a1")
     conv.begin(words: "x", state: base(), now: saturday)

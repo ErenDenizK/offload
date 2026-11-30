@@ -162,7 +162,12 @@ public struct Interpreter: Sendable {
         guard let key, !key.isEmpty else { return InterpretResult(.failure(.noKey)) }
         let request = Self.request(transcript: transcript, state: state, now: now, key: key, config: config)
         do {
-            return Self.parse(try await transport.send(request))
+            let response = try await transport.send(request)
+            let first = Self.parse(response), firstResponseText = Self.text(of: response)
+            // An answer the checks turned down goes back to the model once, with what was wrong, so
+            // he never has to send the same words again himself (live test, 2026-11-30).
+            guard case .failure(.malformed(let problem)) = first.outcome else { return first }
+            return Self.parse(try await transport.send(Self.repair(request, answer: firstResponseText, problem: problem)))
         } catch {
             return InterpretResult(.failure(Self.map(error)))
         }
@@ -216,6 +221,27 @@ public struct Interpreter: Sendable {
                     timeout: config.timeout)
     }
 
+    /// The same request with the turned-down answer and what was wrong with it appended.
+    static func repair(_ request: HTTPRequest, answer: String?, problem: String) -> HTTPRequest {
+        guard let body = request.body, case .object(var o)? = JSONValue.parse(body), case .array(var messages)? = o["messages"] else { return request }
+        if let answer, !answer.isEmpty { messages.append(.object(["role": .string("assistant"), "content": .string(answer)])) }
+        else { messages.append(.object(["role": .string("assistant"), "content": .string("(no answer)")])) }
+        messages.append(.object(["role": .string("user"), "content": .string(
+            "The app could not use that answer: \(problem). Send the whole answer again as one JSON object that fits the schema. Each op carries only the fields listed for it in OPERATIONS; times are HH:MM; days are copied from the date table.")]))
+        o["messages"] = .array(messages)
+        var r = request
+        r.body = encode(.object(o))
+        return r
+    }
+
+    static func text(of r: HTTPResponse) -> String? {
+        guard case .object(let root)? = JSONValue.parse(r.body), case .array(let blocks)? = root["content"] else { return nil }
+        return blocks.lazy.compactMap { b -> String? in
+            if case .object(let o) = b, o["type"] == .string("text"), case .string(let t)? = o["text"] { return t }
+            return nil
+        }.first
+    }
+
     /// Sorted keys, so the same input always gives the same bytes (snapshot tests, prompt caching).
     public static func encode(_ v: JSONValue) -> Data {
         let e = JSONEncoder()
@@ -264,7 +290,7 @@ public struct Interpreter: Sendable {
             return InterpretResult(.failure(.malformed("envelope: \(error)")), usage: usage)
         }
         if batch.ops.isEmpty, !batch.rejected.isEmpty, route == .place {
-            return InterpretResult(.failure(.malformed("every op rejected")), usage: usage)
+            return InterpretResult(.failure(.malformed("every op rejected: \(batch.rejected.sorted { $0.key < $1.key }.map { "op \($0.key): \($0.value)" }.joined(separator: "; "))")), usage: usage)
         }
         let id: String? = r.headers["request-id"]
         return InterpretResult(.success(Understanding(ops: batch.ops, rejected: batch.rejected, requestID: id, route: route, why: why)),

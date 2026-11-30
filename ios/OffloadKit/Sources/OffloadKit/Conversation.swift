@@ -216,7 +216,7 @@ public struct Conversation: Hashable, Sendable {
             guard let q = string("question"), let answers = strings("answers") else { return error("ask: question and answers are required") }
             guard (2...4).contains(answers.count) else { return error("ask: give 2 to 4 answers") }
             guard Voice.isCalm(q), q.filter({ $0 == "?" }).count <= 1 else {
-                return error("ask: one short question, no exclamation marks, at most two sentences")
+                return error("ask: one question, no exclamation marks, at most four short sentences")
             }
             return ToolResult(text: "asked", end: .ask(question: q, answers: answers))
         case "reply":
@@ -327,9 +327,13 @@ public enum Voice {
     static let forbidden = ["geride kal", "gecikmiş", "kaçırdın", "yetişmen lazım", "hadi", "odaklan", "görev",
                             "iyi gidiyorsun", "great job", "well done", "you're behind", "overdue", "hurry"]
 
+    /// The assistant talks with him (decision log §51): up to four short sentences. The tone limits
+    /// (no praise, no guilt, no orders, no exclamation marks, one question) stay as they were.
+    public static let maxSentences = 4, maxCharacters = 360
+
     public static func isCalm(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (try? Reducer.checkSay(t, maxSentences: 2)) != nil else { return false }
+        guard (try? Reducer.checkSay(t, maxSentences: maxSentences, maxCharacters: maxCharacters)) != nil else { return false }
         let lower = t.lowercased()
         if forbidden.contains(where: lower.contains) { return false }
         if t.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) { return false }
