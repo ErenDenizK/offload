@@ -135,6 +135,9 @@ struct MotionRun: View {
     static let pops: [String: (state: String, source: String, thing: String)] = [
         "pop.open": ("row.open", "burs", "burs"), "pop.close": ("row.open", "burs", "burs"),
         "popdl.open": ("home.full", "dl:calc", "calc"), "popdl.close": ("home.full", "dl:calc", "calc"),
+        // A group piece (Ev open, its second-row piece) and the open work's share row.
+        "poppiece.open": ("group.open.4", "n1", "n1"), "poppiece.close": ("group.open.4", "n1", "n1"),
+        "popshare.open": ("work.open", "share:donem", "donem"), "popshare.close": ("work.open", "share:donem", "donem"),
     ]
     /// Overview runs: the strip's plate → the overview card and back (HomeWithPop's sheet, driven by its own controls).
     static let sheets = ["overview.open", "overview.close"]
@@ -169,7 +172,8 @@ struct MotionRun: View {
                                     height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), overviewCommand: sheetOpen)
                     } else if popRun != nil {
                         HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
-                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), controller: pop)
+                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0),
+                                    openWork: id.hasPrefix("popshare."), openGroups: id.hasPrefix("poppiece.") ? ["g:Ev"] : [], controller: pop)
                     } else if id.hasPrefix("work.") || id.hasPrefix("group.") || id.hasPrefix("dayline.") {
                         HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
                                    fixedScroll: CGFloat(f.view.scroll ?? 0),
@@ -220,6 +224,11 @@ struct MotionRun: View {
                 stripPos = 1
             }
             try? await Task.sleep(for: .seconds(1.4 * Anim.timeScale))   // a slowed run (-slowMotion k) takes k times longer
+            // A pop over a heavy home (an open group, the open work) may draw fewer frames in 1.4 s than its flight
+            // needs on a loaded simulator: wait until its spring rests (at most 6 s more).
+            for _ in 0..<60 where popRun != nil && (pop.p.value != pop.p.target || pop.p.velocity != 0) {
+                try? await Task.sleep(for: .seconds(0.1))
+            }
             MotionProbe.shared.finish()
         }
     }

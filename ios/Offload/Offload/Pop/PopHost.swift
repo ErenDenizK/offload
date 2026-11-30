@@ -91,6 +91,9 @@ struct PopContent {
     /// A strip card's own content (it differs from the head): it fades out as the head's content fades in. Nil when
     /// the source shows the head itself (a row, a share): then the content is one element that travels with the plate.
     var sourceCard: StripItem? = nil
+    /// A group piece's own content (mark and name in the piece's form, not the head's): it fades out in the flight's
+    /// first third as the head's content fades in in its last (Morph.fadeOut / fadeIn), on the one plate.
+    var sourcePiece: (item: (id: String, area: Tokens.AreaKey, title: String), square: Bool)? = nil
 
     /// The card's plate: the head's row form, or the pop card with the work's band.
     var cardSurface: Surface { band == nil ? RowView.plate(head.form) : Tokens.Surfaces.popCard }
@@ -130,10 +133,16 @@ struct PopLayer: View {
                             .offset(x: r.minX, y: r.minY)
                             .opacity(1 - R.ramp(p, R.cloneFade))
                     }
+                    if let piece = c.sourcePiece {
+                        GroupPieces.content(piece.item, square: piece.square)
+                            .frame(width: pop.from.width, height: pop.from.height)
+                            .offset(x: r.minX, y: r.minY)
+                            .opacity(Morph.fadeOut(p))
+                    }
                     PopHead(content: c, plated: false)
                         .frame(width: card.width, height: card.height)
                         .offset(x: r.minX, y: r.minY)
-                        .opacity(c.sourceCard == nil ? 1 : R.ramp(p, R.cardContentIn))
+                        .opacity(headOpacity(c, p))
                 }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
                 .mask(alignment: .topLeading) {
@@ -152,6 +161,18 @@ struct PopLayer: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
+    }
+
+    /// The head's content: one element with the source when the source shows the head itself (a row, a share); after
+    /// a strip card's content (the pop's card ramp) or a piece's (the engine's last third).
+    private func headOpacity(_ c: PopContent, _ p: Double) -> Double {
+        let o = c.sourceCard != nil ? Tokens.Motion.Pop.ramp(p, Tokens.Motion.Pop.cardContentIn) : c.sourcePiece != nil ? Morph.fadeIn(p) : 1
+        MotionProbe.shared.log(".o-pop-card-content", CGRect(x: p, y: 0, width: 0, height: 0), opacity: o)
+        if c.sourceCard != nil || c.sourcePiece != nil {
+            MotionProbe.shared.log(".o-pop-clone", CGRect(x: p, y: 0, width: 0, height: 0),
+                                   opacity: c.sourcePiece != nil ? Morph.fadeOut(p) : 1 - Tokens.Motion.Pop.ramp(p, Tokens.Motion.Pop.cloneFade))
+        }
+        return o
     }
 
     /// The resting bot travels to its slot beside the sentence as the pop opens (and back as it closes), on its own

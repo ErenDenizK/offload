@@ -38,6 +38,8 @@ CASES = [
                                              '[data-k="dl"]:y']),
     ('5 day line, vs stack rule', 'dayline', 'synth:stack', False, ['.o-day:rect', '[data-k="dl"]:y']),
     ('6 overview', 'overview', 'synth:pop', False, ['.o-pop-plate:rect', '.o-pop-plate:radius']),
+    ('8 group piece → pop', 'poppiece', 'synth:pop', False, ['.o-pop-plate:rect', '.o-pop-plate:radius']),
+    ('9 share → pop', 'popshare', 'synth:pop', False, ['.o-pop-plate:rect', '.o-pop-plate:radius']),
     ('7 fixed entries (day line)', 'dayline', 'rec', False, ['.o-day>:nth-child(1):rect', '.o-day>:nth-child(2):rect',
                                                               '.o-day>:nth-child(5):rect', '.o-day>:nth-child(6):rect']),
 ]

@@ -145,7 +145,7 @@ struct HomeScreen: View {
                     .id(HomeScreen.thingID(r.id))
             }
             ForEach(data.groups) { g in
-                GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
+                GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) }, popSource: popSource)
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
@@ -155,13 +155,13 @@ struct HomeScreen: View {
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
             if let w = data.waiting {
-                GroupView(group: w, open: groupsOpen.contains(w.id), onTitle: { toggle(w.id) }, onPiece: { onOpen($0, $0) })
+                GroupView(group: w, open: groupsOpen.contains(w.id), onTitle: { toggle(w.id) }, onPiece: { onOpen($0, $0) }, popSource: popSource)
             }
             if !data.ahead.isEmpty {
                 label(String(localized: "section.ahead"))
                 // Önümüzde's day stacks open like the others (prototype stackHTML: data-act="stack").
                 ForEach(data.ahead) { g in
-                    GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) })
+                    GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) }, popSource: popSource)
                 }
             }
             if let c = data.closedYesterday {

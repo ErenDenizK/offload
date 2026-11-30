@@ -105,3 +105,31 @@ Unchanged morphs after the move (2 runs, slowed 4×): group vs stack rule 0.70�
 1.19–1.53 pt (all pass); single pieces against the stack rule: day line ≤ 2.20 pt, group ≤ 1.37 pt, settle equal or
 within one frame. Against the recordings the fixed entries read 4.5–5.3 pt (before 3.0–4.1); by the ruling above that
 row is the recordings' lag and does not count.
+
+## Piece → pop and share → pop
+
+No recording exists for either, so both are judged against the pop spring rule (synth_motion.py: one progress on
+`pop` from the native source rect to the native card rect). Reproduce: `ios/scripts/motion_run.sh -n 2 poppiece.open
+poppiece.close popshare.open popshare.close`, then `python3 ios/scripts/morph_table.py` (cases 8 and 9). poppiece opens
+the Ev group's piece n1 (group.open.4); popshare opens the open work's share row (work.open). A pop run now waits for
+its spring to rest before it writes the log: over the open group the loaded simulator drew too few frames in 1.4 s.
+
+| case | direction | run | max rect error (pt) | max radius error (pt) | settle native/ref (frames) | pass |
+|---|---|---|---|---|---|---|
+| 8 group piece → pop | open | 1 | 0.01 | 0.00 | 27/27 | pass |
+| 8 group piece → pop | open | 2 | 0.01 | 0.00 | 27/27 | pass |
+| 8 group piece → pop | close | 1 | 0.31 | 0.01 | 27/26 | pass |
+| 8 group piece → pop | close | 2 | 0.31 | 0.01 | 26/26 | pass |
+| 9 share → pop | open | 1 | 0.00 | 0.00 | 22/22 | pass |
+| 9 share → pop | open | 2 | 0.00 | 0.00 | 22/22 | pass |
+| 9 share → pop | close | 1 | 0.01 | 0.01 | 22/22 | pass |
+| 9 share → pop | close | 2 | 0.13 | 0.05 | 22/22 | pass |
+
+Content: the share row shows the head itself (the same row; the band below it is uncovered by the growing clip), so
+it travels as one element. A piece did not: the head's row content rode the piece's plate from the first frame, and the
+piece itself stayed drawn under the pop. Now the piece is hidden while it is the pop's source (as a row is), its own
+content (mark and name in the piece's form) fades out in the flight's first third and the head's content fades in in
+its last third (Morph.fadeOut / fadeIn), on the one plate. Logged (`.o-pop-clone`, `.o-pop-card-content`, x = p):
+open, the piece's content fades over p 0.04–0.33 and the head's over 0.68–1.0; close, 0.31–0.0 and 0.94–0.75; no
+frame shows both. That the hidden piece is gone from the home copies is by construction (opacity 0 while it is the
+pop's source), not measured.

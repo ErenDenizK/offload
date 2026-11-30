@@ -17,6 +17,8 @@ struct GroupView: View {
     var showsSign = true
     var onTitle: () -> Void = {}
     var onPiece: (String) -> Void = { _ in }
+    /// The pop's source while a pop is open: that piece is the pop's plate (hidden here, as a row is).
+    var popSource: String? = nil
 
     var body: some View {
         let S = Tokens.Surfaces.self
@@ -24,7 +26,7 @@ struct GroupView: View {
             title.contentShape(Rectangle()).pressTap(onTitle)
             // The pieces are always there: closed, each one is folded into the title (invisible), so opening spreads
             // them out of it and closing gathers them back into it, and a tap mid-way turns each one from where it is.
-            GroupPieces(items: group.items, open: open, onPiece: onPiece)
+            GroupPieces(items: group.items, open: open, onPiece: onPiece, popSource: popSource)
                 .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
                 .allowsHitTesting(open)
                 .accessibilityHidden(!open)
@@ -91,6 +93,7 @@ struct GroupPieces: View {
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
     var open = true
     var onPiece: (String) -> Void = { _ in }
+    var popSource: String? = nil
     static let spreadScale = Tokens.Motion.StackPieces.spreadScale
     /// Each piece on its own `stack` spring (StaggerDriver): spread from the title in reading order, stagger(i);
     /// gather farthest first, 0.6 ×; a piece still in flight turns at once.
@@ -158,9 +161,11 @@ struct GroupPieces: View {
         return h + S.groupInner.gap * CGFloat(max(0, rows.count - 1))
     }
 
-    private func piece(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
-        let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)
-        let content = Group {
+    /// A piece's own content (its mark and name in its form), without its plate: drawn here and, as the pop's source
+    /// content, fading out of the pop's plate.
+    @ViewBuilder static func content(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
+        let S = Tokens.Surfaces.self
+        Group {
             if square {
                 VStack(alignment: .leading, spacing: 0) {
                     MarkView(area: it.area, state: .open)
@@ -178,10 +183,16 @@ struct GroupPieces: View {
                 .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)
             }
         }
+        .foregroundStyle(S.piece.text!.resolve(Tokens.areaColor(it.area)).color)
+    }
+
+    private func piece(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(it.area)
+        let content = Self.content(it, square: square)
         return content
-            .foregroundStyle(S.piece.text!.resolve(a).color)
             .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
             .popSource(it.id)
+            .opacity(it.id == popSource ? 0 : 1)
             .modifier(Landing(id: it.id)).environment(\.placedArea, a)
             .id(it.id)
             .pressTap { onPiece(it.id) }
