@@ -139,11 +139,31 @@ extension SettingsView {
                     Text(verbatim: row.1).font(.footnote.monospaced()).textSelection(.enabled)
                 }
             }
-            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() } } label: { Text(verbatim: "Yenile") }
+            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) } } label: { Text(verbatim: "Yenile") }
         } header: {
             Text(verbatim: "Tanılama · konuşma ve istek")
         }
-        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() }
+        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) }
+    }
+
+    /// The last five utterances from the on-device trace (saved with the snapshot): route, ops by kind, refusals,
+    /// date outcomes, calls' latency, error. No words unless the trace's own debug switch keeps them.
+    static func traceReport(_ log: TraceLog) -> [(String, String)] {
+        guard !log.records.isEmpty else { return [("Utterances", "none yet")] }
+        return log.records.suffix(5).reversed().enumerated().map { i, r in
+            let t = DateFormatter.localizedString(from: r.at, dateStyle: .none, timeStyle: .medium)
+            let ops = r.ops.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+            let calls = r.calls.map { "\($0.path) \($0.latencyMs) ms" }.joined(separator: ", ")
+            let d = r.dates
+            return ("Utterance \(i + 1) · \(t)", [
+                "route \(r.route ?? "–")", "ops: \(ops.isEmpty ? "none" : ops)",
+                r.rejections.isEmpty ? nil : "refused: " + r.rejections.joined(separator: ", "),
+                "dates ok \(d.resolved), asked \(d.ambiguous + d.unknown), model \(d.modelFallback)",
+                calls.isEmpty ? nil : calls, r.proposal.map { "proposal \($0)" },
+                r.undoneAfter.map { String(format: "undone after %.0f s", $0) }, r.error.map { "error \($0)" },
+                "\(r.textLength) chars, \(r.language)",
+            ].compactMap { $0 }.joined(separator: " · "))
+        }
     }
 
     static func sampleName(_ d: SampleDay) -> String {

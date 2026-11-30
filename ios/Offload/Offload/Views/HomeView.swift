@@ -154,7 +154,9 @@ struct HomeView: View {
             tour.focus = id
             try? await Task.sleep(for: .seconds(0.12))
             if let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
-                tour.scroll = id; tour.scrollTick += 1
+                // A deadline with no row is reached by its strip card.
+                tour.scroll = pop.sources.contains { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") } ? id : "dl:" + id
+                tour.scrollTick += 1
                 try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel)))
             } else if tour.focus != nil {
                 try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.stack) * 0.6))
@@ -204,8 +206,10 @@ struct HomeView: View {
     }
 
     /// A thing's frame in home coordinates, from the pop's source frames (rows and pieces report theirs).
+    /// A thing with no row or piece (a deadline in the strip) is found by its strip card.
     private func frame(of id: String) -> CGRect? {
         pop.sources.first { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") }?.value
+            ?? pop.sources["dl:" + id]
     }
 
     private var rest: CGPoint {

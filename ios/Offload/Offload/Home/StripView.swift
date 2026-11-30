@@ -89,6 +89,8 @@ struct StripView: View {
                     cardView(it)
                         .motionProbe("[data-k=\"dl:\(it.id)\"]")
                         .popSource("dl:" + it.id)
+                        .modifier(Landing(id: it.id)).environment(\.placedArea, Tokens.areaColor(it.area))
+                        .id("dl:" + it.id)
                         .opacity("dl:" + it.id == popSource ? popSkin : 1)
                         .scaleEffect(1 - Tokens.Motion.Strip.peekScale * o)
                         .colorMultiply(Color(.sRGB, white: 1 - Tokens.Motion.Strip.peekDim * o, opacity: 1))   // CSS brightness()

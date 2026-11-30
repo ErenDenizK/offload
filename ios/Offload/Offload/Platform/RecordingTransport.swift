@@ -5,7 +5,7 @@ import OffloadKit
 /// always ends, and the last request's facts for Settings → Tanılama. Never records headers (they carry the key)
 /// nor the request body; from the body only the model id is read.
 struct RecordingTransport: Transport {
-    struct Facts: Sendable {
+    struct Facts: Sendable, Codable {
         var at: Date
         var route: String
         var model: String
@@ -21,9 +21,25 @@ struct RecordingTransport: Transport {
         var real: Bool { route.hasPrefix("POST") }
     }
 
-    nonisolated(unsafe) static var last: Facts? { didSet { if let f = last, f.real { recent = Array(([f] + recent).prefix(5)) } } }
-    /// The last five real requests, newest first.
-    nonisolated(unsafe) static var recent: [Facts] = []
+    nonisolated(unsafe) static var last: Facts? { didSet { if let f = last, f.real { recent = Array(([f] + recent).prefix(Self.kept)); save() } } }
+    /// The last real requests, newest first (shown: five). Kept on disk so a relaunch leaves the evidence: only these
+    /// facts (route, model, status, error, duration, tokens), never headers, body or words.
+    nonisolated(unsafe) static var recent: [Facts] = load()
+    static let kept = 20
+
+    private static var file: URL? {
+        try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .appendingPathComponent("Offload", isDirectory: true).appendingPathComponent("requests.json")
+    }
+    private static func load() -> [Facts] {
+        guard let f = file, let d = try? Data(contentsOf: f) else { return [] }
+        return (try? JSONDecoder().decode([Facts].self, from: d)) ?? []
+    }
+    private static func save() {
+        guard let f = file, let d = try? JSONEncoder().encode(recent) else { return }
+        try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? d.write(to: f, options: .atomic)
+    }
     static let margin: TimeInterval = 5
 
     let base: any Transport
@@ -90,7 +106,7 @@ struct RecordingTransport: Transport {
 
     static func report() -> [(String, String)] {
         guard !recent.isEmpty else { return [("Requests", "no real request yet")] }
-        return recent.enumerated().map { i, f in
+        return recent.prefix(5).enumerated().map { i, f in
             let t = DateFormatter.localizedString(from: f.at, dateStyle: .none, timeStyle: .medium)
             let err = [f.errorType, f.errorMessage, f.transportError].compactMap { $0 }.joined(separator: " · ")
             let tokens = "\(f.tokensIn.map(String.init) ?? "–") in / \(f.tokensOut.map(String.init) ?? "–") out"

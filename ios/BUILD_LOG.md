@@ -443,3 +443,18 @@ Open questions (TEMP, asked of the lead):
 - Say-only answer: checked with a canned "Duydum." — the stage shows the line, closes after the hold, the bot travels home, the line stays as the bot's line. No change needed.
 - Debug: `-cannedAI '<fast JSON>'` (+ `-cannedDelay s`) answers the interpreter with no network and no key; `-autoSay '<words>'` types and finishes on the stage 2 s after launch. Debug builds only.
 - Tanılama lives in memory: my perf relaunches cleared Eren's first calls. Lesson: hands off the phone during his tests.
+
+## 2026-11-30 — evidence that survives, later days arrive visibly
+
+- Tanılama keeps its evidence across relaunches: the request facts (route, model, status, error, duration, tokens;
+  never headers, body or words) are written to Application Support/Offload/requests.json, the last 20 (shown 5).
+  Tanılama now also lists the last five utterances from the kit's trace, which was already saved with the snapshot:
+  route, ops by kind, refusals, date outcomes, call latency, error, length and language (no words).
+- Önümüzde has a stack for each later day 1–6 that holds things (prototype model → coming), not only tomorrow.
+- A deadline thing is visited at its strip card (it lands from the bot and glows). Gap: when the card sits beyond
+  the strip's visible track the strip does not slide to it yet. Things more than six days out with no deadline have
+  no home container (as in the prototype); the bot's line names the day.
+- Simulator check (-cannedAI): "Kitap iade" on Wednesday → Önümüzde > Wednesday opens, it lands, glows; bot home.
+- Sources for the TEMP values: glow 4.2 s = core.js:3283 `GLOW_MS = 4200` and core.css:399 `.is-placed::after …
+  animation:o-placed 4.2s` (keyframes core.css:400: full to 35 %, then out); end room 96 pt = core.css:92
+  `.o-end{flex:none;height:96px}` (dense: core.css:78, 56 px).

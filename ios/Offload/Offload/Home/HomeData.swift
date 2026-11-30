@@ -136,11 +136,15 @@ struct HomeData: Sendable {
         let yesterday = now.day.adding(days: -1)
         let closed = Views.history(state).first { $0.day == yesterday }?.things.count ?? 0
         closedYesterday = closed == 0 ? nil : String(localized: "home.closedYesterday \(Words.spelled(closed))")
-        let tomorrow = now.day.adding(days: 1)
-        let tom = DayView.things(state, on: tomorrow, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
-        ahead = tom.isEmpty ? [] : [GroupModel(id: "day:" + tomorrow.iso, name: String(localized: "day.tomorrow"),
-                                                areas: tom.map { Tokens.AreaKey($0.area) }, count: tom.count,
-                                                items: tom.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })]
+        // Önümüzde: one stack per later day 1…6 that holds things (prototype model → coming).
+        ahead = (1...6).compactMap { n -> GroupModel? in
+            let day = now.day.adding(days: n)
+            let ts = DayView.things(state, on: day, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
+            guard !ts.isEmpty else { return nil }
+            return GroupModel(id: "day:" + day.iso, name: n == 1 ? String(localized: "day.tomorrow") : Words.capitalized(Words.weekdayLong(day)),
+                              areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count,
+                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
+        }
     }
 
     static func dueWord(_ d: Deadline, now: Now) -> String {
