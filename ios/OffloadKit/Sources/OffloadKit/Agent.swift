@@ -172,6 +172,9 @@ public struct AssistResult: Hashable, Sendable {
     public var toolErrors: [String]
     /// Tool name → calls, for the trace.
     public var tools: [String: Int]
+    /// The model and effort the turn ran on, for the trace (nil when no request was made).
+    public var model: String?
+    public var effort: String?
 
     public init(conversation: Conversation, outcome: Result<TurnEnd, InterpretFailure>, usage: [Usage] = []) {
         self.conversation = conversation
@@ -230,7 +233,9 @@ public struct Agent: Sendable {
         var usage: [Usage] = []
         var entries: [DeveloperLogEntry] = []
         func finish(_ outcome: Result<TurnEnd, InterpretFailure>) -> AssistResult {
-            let result = AssistResult(conversation: conv, outcome: outcome, usage: usage)
+            var result = AssistResult(conversation: conv, outcome: outcome, usage: usage)
+            result.model = config.models.agent.id
+            result.effort = config.models.agent.effort
             if let turnLog {
                 var end: String, final: String?
                 switch outcome {

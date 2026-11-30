@@ -51,6 +51,9 @@ public struct TraceRecord: Hashable, Codable, Sendable {
     public var error: String?
     /// Tool name → calls in the turn (absent in records written before the agent).
     public var tools: [String: Int]?
+    /// The model id and effort the turn ran on (absent in older records).
+    public var model: String?
+    public var effort: String?
 }
 
 /// The trace: append-only, capped (a ring: the oldest records go first).

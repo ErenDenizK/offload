@@ -51,7 +51,7 @@ held id (`held-N`): idempotent, and undone by one "Geri al".
   with `undid` and `changedNothing`. nil before the first one and after an undo. Show each row; do not rely on the
   consent check alone to protect him from a change to the wrong thing.
 - `Session.AssistCall.undo` and `.utterance`; `AssistResult.applied`, `.undid`, `.toolErrors`, `.tools`.
-- `TraceRecord.tools` (optional); `TraceRecord.route` is now `"agent"` (or `"offer"`); `Call.path` is `"agent"`.
+- `TraceRecord.tools`, `.model`, `.effort` (optional; the model id and effort of each turn); `TraceRecord.route` is now `"agent"` (or `"offer"`); `Call.path` is `"agent"`.
   `TraceReport.assistantShare` and `DayRow.toAssistant` keep their names and now count turns that changed nothing.
   Rejection codes are the tool error codes (`unknown_id`, `similar_exists`, `not_on_today`, `bad_input`, `voice`, ...).
 - `Simulator.rows(from:to:today:)`; `Similar` (titles that may be the same thing); `AgentConfig.maxRounds`.

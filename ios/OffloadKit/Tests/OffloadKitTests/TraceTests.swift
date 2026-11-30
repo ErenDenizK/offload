@@ -59,6 +59,7 @@ func languageGuess(_ words: String, _ expected: String) {
     let r = try #require(rig.session.trace.records.first)
     #expect(r.utterance == "held-1" && r.route == "agent" && r.promptVersions == [PromptVersions.agent])
     #expect(r.ops == ["move": 1] && r.rejections == ["similar_exists"] && r.tools == ["add": 1, "move": 1, "say": 1])
+    #expect(r.model == "claude-sonnet-5-5" && r.effort == "medium")
     #expect(r.calls.count == 2 && r.calls.allSatisfy { $0.path == "agent" && $0.costUSD > 0 })
     #expect(r.calls.reduce(0) { $0 + $1.latencyMs } == 2000, "one latency for the turn, shared over its requests")
     #expect(rig.session.usage.calls == 2, "usage is summed over the turn's requests")

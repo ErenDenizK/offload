@@ -397,6 +397,8 @@ public struct Session: Sendable {
             r.route = "agent"
             r.rejections += result.toolErrors
             r.tools = result.tools
+            r.model = result.model
+            r.effort = result.effort
         }
         let onStage = call.heldID == stageHeldID
         let end: TurnEnd
