@@ -36,11 +36,27 @@ the recorded shape. **missing** = not there.
 - The haptic feel of the press at touch-down (TEMP selection) against the contact moments.
 - Turkish speech end to end (DictationTranscriber tr_TR): started on the phone with no error; no words were spoken in the test.
 
-## TEMP values awaiting tokens (file:line)
+## TEMP values awaiting tokens (file:line, 2026-11-30)
 
-| Value | Where |
-|---|---|
-| Touch-down haptic (selection) | ios/Offload/Offload/Theme/Press.swift:24 |
-| Bot long press → Settings, hold 0.5 s | ios/Offload/Offload/Theme/Press.swift:9 |
-| Settings gear at the top-right | ios/Offload/Offload/Views/HomeView.swift:63 |
-| Pop bot still (rig cost over the blur) | ios/Offload/Offload/Pop/PopHost.swift:143 |
+Every `TEMP` in `ios/Offload/Offload/` (outside `Generated/`), with its prototype source where there is one. The lead
+turns these into tokens in one batch.
+
+| Value | Where | Prototype source |
+|---|---|---|
+| Floating bot line gap above the bot, 10 pt | Views/HomeView.swift `BotLineView.lineAboveBot` | core.css:389 (`bottom: 24px + safe-b + bot-size + 10px`) |
+| Carried thing's scale in the bot's hold, .35 | Views/HomeView.swift `HomeView.heldScale` | core.js:762 (`land` from sx/sy .35) |
+| Touch-down haptic (selection) on every press | Theme/Press.swift:25 | none (the spec's contact moments have no plain-press haptic) |
+| Bot long press → Settings, hold 0.5 s | Theme/Press.swift:9–11, Home/HomeScreen.swift:22 | none (asked; the prototype has no Settings) |
+| Pop bot held still while it travels (`-popBotLive` runs it live) | Pop/PopHost.swift:185, :202 | none (simulator frame cost; measure on the phone) |
+| Row model comment "TEMP sample" | Home/Row.swift:3 | stale wording (fixtures have landed); no value |
+
+The old table's "Settings gear at the top-right" row is gone: the gear no longer exists (long press on the bot).
+
+### Native choices (not TEMP: no prototype number to port)
+
+| Choice | Where | Why |
+|---|---|---|
+| Carry ride is rigid with the bot; only the rise into the hold runs on `carry` | Views/HomeView.swift `carried(_:bot:)` | SYSTEMS.md:83 describes `carry` as a follower spring (.20 s) targeting the bot; the native bot moves on SwiftUI's `travel` animation, so a per-frame follower is not ported |
+| Day bar scrub hold 0.3 s | Home/StripView.swift `StripView.scrubHold` | the prototype has no scrub (its bar drags at once); lead's ruling 2026-11-30 |
+| Dictation ends after 1.8 s of silence | AppModel.swift:252 `silenceEnd` | native speech engine timing |
+| A pop's plate reads as landed below p .02 (the carried copy takes its place) | Views/HomeView.swift `HomeView.landedAt` | hand-over threshold, no prototype equivalent |

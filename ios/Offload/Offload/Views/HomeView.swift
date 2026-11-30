@@ -302,7 +302,7 @@ struct HomeView: View {
         for _ in 0..<180 where !done() { try? await Task.sleep(for: .seconds(1.0 / 60)) }
     }
 
-    /// TEMP: the carried thing's size in the bot's hold (the prototype's landing start, `land` from scale .35).
+    /// TEMP: the carried thing's size in the bot's hold: the prototype's landing start, `land` from scale .35 (core.js:762).
     static let heldScale: CGFloat = 0.35
 
     /// The carried thing: at its old place at full size (held 0), under the bot at `heldScale` (held 1). Held, it
