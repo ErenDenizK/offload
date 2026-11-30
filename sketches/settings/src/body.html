@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="stage">
+    <div class="phone" id="phone"><div class="ph-in" id="phin">
+<!-- @home -->
+    </div></div>
+  </div>
+
+  <aside class="tools" role="group" aria-label="Prova araçları (uygulamanın dışında)">
+    <div class="t-top"><span class="t-title">Ayarlar · kavram</span><button class="t-btn" id="tNotes" aria-pressed="false">Notlar</button></div>
+    <p class="t-hint" id="tHint">Sağ üstteki küçük taşa dokun.</p>
+
+    <div class="t-l">1 · Nereden açılır</div>
+    <div class="t-tiles" data-g="entry">
+      <button class="t-tile" data-v="a"><b>a · Bot açar</b><span>Bota dokun: kendi küçük menüsü, içinde “Ayarlar”.</span></button>
+      <button class="t-tile" data-v="b" aria-pressed="true"><b>b · Üstte taş</b><i>önerim</i><span>Sağ üstte odanın renginde küçük bir taş.</span></button>
+      <button class="t-tile" data-v="c"><b>c · Aşağı çek</b><span>Evin en üstünden aşağı çek, bırak.</span></button>
+    </div>
+
+    <div class="t-l">2 · Düzen</div>
+    <div class="t-tiles" data-g="layout">
+      <button class="t-tile" data-v="page" aria-pressed="true"><b>i · Tek sayfa</b><i>önerim</i><span>Kapalı yığınlar; dokununca açılır.</span></button>
+      <button class="t-tile" data-v="menu"><b>ii · Botun menüsü</b><span>Bot sorar, sen seçersin; her seçim kendi paneli.</span></button>
+    </div>
+
+    <div class="t-l">3 · Profil</div>
+    <div class="t-tiles" data-g="profile">
+      <button class="t-tile" data-v="none" aria-pressed="true"><b>Profil yok</b><i>önerim</i><span>Başta bot durur; “profil” = bildikleri.</span></button>
+      <button class="t-tile" data-v="card"><b>Profil kartı</b><span>Ad, harf, tarih: tutacak bir şeyi yok.</span></button>
+    </div>
+
+    <div class="t-l">Prova</div>
+    <div class="t-row">
+      <button class="t-btn" id="tOpen">Ayarları aç</button>
+      <button class="t-btn" id="tDev" aria-pressed="false">Geliştirici modu</button>
+    </div>
+    <p class="t-k">Bu panel uygulamanın parçası değil. Telefonun içindeki her şey dokunulur. Esc: kapat.</p>
+  </aside>
+</div>
+
+<aside class="nt" id="nt" hidden>
+  <button class="t-btn nt-x" id="ntX">Kapat</button>
+<!-- @notes -->
+</aside>
