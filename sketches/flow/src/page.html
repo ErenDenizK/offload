@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>İlk karşılaşma</title>
+<style>
+/* ---------- the skeleton's core CSS (copied from sketches/worlds/round5.html, unchanged) ---------- */
+/*CORE_CSS*/
+</style>
+<style>
+/* ---------- the Kil theme with world variables (copied, unchanged) ---------- */
+/*THEME_CSS*/
+</style>
+<style>
+/* ---------- per-world material fixes (copied, unchanged) ---------- */
+/*FIX_CSS*/
+</style>
+<style>
+/*FLOW_CSS*/
+</style>
+</head>
+<body>
+<header class="tb" role="group" aria-label="Prova araçları">
+  <span class="tb-t">İlk karşılaşma</span>
+  <nav class="tb-beats" id="beats" aria-label="Anlar"></nav>
+  <span class="tb-r">
+    <button class="tb-b" id="again">Baştan</button>
+    <button class="tb-b" id="snd" aria-pressed="false">Ses kapalı</button>
+    <button class="tb-b" id="nb" aria-pressed="false">Notlar</button>
+  </span>
+  <div class="tb-ctx" id="ctx"></div>
+</header>
+<main class="st" id="st">
+  <div class="ph" id="ph">
+    <div class="ph-in" id="phin">
+      <div class="oli" id="oli" data-theme="kil" data-motion="springs" data-daypart="gün" data-bg="engine" data-bot-design="kil" data-scene="home" data-mic="off" data-quality="q3"
+        style="--o-font-ui: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif; --o-font-display: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif">
+        <!--DEFS-->
+        <div class="o-bg" aria-hidden="true"><canvas class="o-bg-gl" id="gl"></canvas></div>
+        <canvas class="fl-motes" id="motes" aria-hidden="true"></canvas>
+        <div class="o-home" id="home"><div class="o-flow" id="flow"></div></div>
+        <div class="fl-veil" id="veil" aria-hidden="true"></div>
+        <div class="fl-lyric" id="lyric" aria-live="polite"></div>
+        <p class="fl-say fl-say-c" id="sayC" aria-live="polite"></p>
+        <p class="fl-say fl-say-l" id="sayL" aria-live="polite"></p>
+        <div class="fl-world" id="world">
+          <p class="fl-wname" id="wname">Taş</p>
+          <p class="fl-wstop" id="wstop">Erik ve kayısı</p>
+          <div class="fl-wrows" id="wrows"></div>
+          <div class="fl-track" id="track" aria-hidden="true"><span class="fl-track-t">dolgun</span><i class="fl-groove"><b id="bead"></b></i><span class="fl-track-b">sade</span></div>
+          <button class="fl-pick" id="pick">Bunu seç</button>
+        </div>
+        <div class="fl-ask" id="ask"></div>
+        <div class="fl-field" id="field"><span id="fieldTx"></span><i class="fl-caret"></i></div>
+        <div class="fl-sys" id="sys"></div>
+        <button class="o-ctl fl-kb" id="kb" aria-label="Yazarak anlat"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/></svg></button>
+        <div class="fl-bot" id="bot" aria-hidden="true"></div>
+        <p class="fl-hint" id="hint"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<aside class="nt" id="nt" hidden>
+  <button class="nt-x" id="nx">Kapat</button>
+<!--NOTES-->
+</aside>
+<script>
+/*FLOW_JS*/
+</script>
+</body>
+</html>
