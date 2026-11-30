@@ -4,7 +4,8 @@ import OffloadCore
 /// What the stage shows (design_spec §5.10). The app's StageView fills it from the Session; the Gallery from
 /// design/fixtures/stage.json. Pure: no state of its own besides the hint's breath.
 struct StageModel {
-    enum Phase { case listen, speak, think, ask, heard, typing }
+    /// `wait`: the mic is off after a silence; the talk so far fills the stage, the bot last (prototype waiting()).
+    enum Phase { case listen, speak, think, ask, heard, typing, wait }
     var phase: Phase
     /// Earlier lines (oldest first, 20 pt) and the current one (30 pt); `caught` are the words understood (drawn on
     /// the ground). `opacity` overrides the step by distance (the fixtures carry the page's own value).
@@ -107,9 +108,10 @@ struct StageLook: View {
         case .think: return .think
         case .ask, .heard: return .speak
         case .typing: return .attend
+        case .wait: return .wait   // prototype botSet('wait')
         }
     }
-    private var controlsOn: Bool { model.phase == .listen || model.phase == .speak || model.phase == .typing }
+    private var controlsOn: Bool { [.listen, .speak, .typing, .wait].contains(model.phase) }
 
     /// The text column: the theme's x (gutter + the prototype's 56 pt bot at Tokens.Stage.Bot.scale + its gap), moved
     /// right by however much wider the native stage bot is (botGrow, NativeChoices.stageBotScale), so the gap stays.
@@ -177,6 +179,10 @@ struct StageLook: View {
             .offset(x: x, y: size.height * StageLayout.lyricTop)
             }
 
+            // Under the bot: the column's scroll view covers the stage and took the bot's taps (wait, ask).
+            if !model.past.isEmpty, !columnMode { pastPanel }
+            if columnMode { askColumn }
+
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
             BotView(mood: botMood)
                 .scaleEffect(StageLayout.botScale)
@@ -184,6 +190,7 @@ struct StageLook: View {
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
                 .pressTap(onBot)
                 .accessibilityLabel(String(localized: "stage.done"))
+                .accessibilityIdentifier("stage.bot")   // UI tests: the stage's bot
                 .offset(x: columnMode ? slotOrigin.x : botOrigin.x, y: columnMode ? slotOrigin.y : botOrigin.y)
                 .animation(Anim.spring(Tokens.Motion.travel), value: botDrop)
                 .animation(Anim.spring(Tokens.Motion.travel), value: columnMode)
@@ -203,8 +210,6 @@ struct StageLook: View {
                     .accessibilityHidden(true)
             }
 
-            if !model.past.isEmpty, !columnMode { pastPanel }
-            if columnMode { askColumn }
 
             controls
                 .opacity(controlsOn ? 1 : 0)
@@ -225,7 +230,7 @@ struct StageLook: View {
     /// and the bot answers or asks, the talk fills the stage as one column that scrolls, newest at the bottom: the
     /// earlier exchanges, what he just said, then the bot as the last item with its line and the choices beside it.
     /// While he speaks the past recedes to the band above the lyric (pastPanel).
-    private var columnMode: Bool { model.phase == .ask }
+    private var columnMode: Bool { model.phase == .ask || model.phase == .wait }
 
     /// The bot's place when it sits at the end of the column (its slot, kept inside the column's visible area).
     private var slotOrigin: CGPoint {

@@ -65,7 +65,9 @@ struct StageView: View {
         var m: StageModel
         switch model.session.phase {
         case .listening(let words):
-            if model.typing { m = StageModel(phase: .typing, keyLit: true) }
+            if model.waiting {
+                m = StageModel(phase: .wait, botLine: String(localized: "stage.wait.line"), note: String(localized: "stage.wait.hint"))
+            } else if model.typing { m = StageModel(phase: .typing, keyLit: true) }
             else if words.isEmpty { m = StageModel(phase: .listen, talkLit: true) }
             else { m = StageModel(phase: .speak, current: w, talkLit: true) }
         case .thinking:
@@ -167,7 +169,8 @@ struct StageView: View {
     }
 
     private func talk() {
-        if case .listening = model.session.phase, !model.typing { model.finishListening() }
+        if model.waiting { model.resumeListening() }
+        else if case .listening = model.session.phase, !model.typing { model.finishListening() }
         else { model.beginListening(voice: true) }
     }
 

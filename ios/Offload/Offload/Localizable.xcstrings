@@ -3193,6 +3193,40 @@
         }
       }
     },
+    "stage.wait.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap me to close."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapatmak için bana dokun."
+          }
+        }
+      }
+    },
+    "stage.wait.line": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I stopped listening. Tap the mic or type."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz."
+          }
+        }
+      }
+    },
     "strip.all": {
       "extractionState": "manual",
       "localizations": {

@@ -23,6 +23,13 @@ final class AppModel {
     private(set) var hasKey: Bool
     /// True while the stage takes typed words.
     private(set) var typing = false
+    /// The stage's wait phase (prototype core.js `waiting()`, prototype_v13.html:3449; NEXT.md D70 #3): nothing was said
+    /// for `waitAfter` after the mic opened, so the mic is off, the stage stays with the talk so far and the bot last;
+    /// the mic listens again, the keyboard types, the bot closes. The Session stays in listening with no words.
+    private(set) var waiting = false
+    /// Prototype listen(): stTimer(waiting, 2000).
+    static let waitAfter: Double = 2.0
+    private var waitTask: Task<Void, Never>?
     /// True while the on-device Turkish model downloads.
     private(set) var speechDownloading = false
 
@@ -109,6 +116,15 @@ final class AppModel {
         session.pricing = config.models.agent.pricing
         #if DEBUG
         restoreSample()
+        if ProcessInfo.processInfo.arguments.contains("-waitPhase") {   // the wait phase without a microphone
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard let self else { return }
+                self.beginListening(voice: false)
+                try? await Task.sleep(for: .seconds(0.3))
+                self.stopEngine(); self.typing = false; self.waiting = true
+            }
+        }
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
@@ -167,6 +183,7 @@ final class AppModel {
 
     /// The mic or keyboard button on home.
     func beginListening(voice: Bool) {
+        waiting = false
         speechProblem = nil
         let useVoice = voice && engine != .typed
         typing = !useVoice
@@ -195,6 +212,7 @@ final class AppModel {
 
     /// Switch the open stage to the keyboard, keeping the words heard so far.
     func switchToTyping() {
+        waiting = false
         let words: String = { if case .listening(let w) = session.phase { return w } else { return "" } }()
         stopEngine()
         typing = true
@@ -207,8 +225,28 @@ final class AppModel {
     }
 
     func cancelListening() {
+        waiting = false
         stopEngine()
         send(.cancel)
+    }
+
+    /// The mic again from the wait phase: the same utterance (still empty) listens on.
+    func resumeListening() {
+        waiting = false
+        speechProblem = nil
+        run(.startSpeech)
+    }
+
+    /// Arms the wait phase when a voice engine starts: if he has said nothing by `waitAfter`, the mic goes off.
+    private func armWait() {
+        waitTask?.cancel()
+        waitTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.waitAfter))
+            guard !Task.isCancelled, let self, !self.typing, case .listening(let w) = self.session.phase,
+                  w.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            self.stopEngine()
+            self.waiting = true
+        }
     }
 
     /// Resend words kept on the stage (after "Tam anlayamadım"), possibly edited.
@@ -220,8 +258,8 @@ final class AppModel {
         switch effect {
         case .startSpeech:
             switch engine {
-            case .appleSpeech: startEngine(AppleSpeechEngine(model: .speech, onDownload: downloadFlag))
-            case .appleDictation: startEngine(AppleSpeechEngine(model: .dictation, onDownload: downloadFlag))
+            case .appleSpeech: startEngine(AppleSpeechEngine(model: .speech, onDownload: downloadFlag)); armWait()
+            case .appleDictation: startEngine(AppleSpeechEngine(model: .dictation, onDownload: downloadFlag)); armWait()
             case .typed: startEngine(typedEngine)
             }
         case .stopSpeech:
@@ -323,6 +361,7 @@ final class AppModel {
     }
 
     private func stopEngine() {
+        waitTask?.cancel(); waitTask = nil
         silenceTask?.cancel(); silenceTask = nil
         listenTask?.cancel()
         listenTask = nil
