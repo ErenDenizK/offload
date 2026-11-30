@@ -58,7 +58,18 @@ final class AppModel {
         // An unreadable file is moved aside by the store (never overwritten); the app starts empty.
         var snapshot = Snapshot()
         if case .loaded(let s)? = store?.load() { snapshot = s }
-        session = Session(snapshot)
+        // The meter (usage, trace) lives in its own file, not in whichever snapshot is active.
+        let meter = Meter.load() ?? {
+            var found = [snapshot]
+            #if DEBUG
+            Self.migrateSampleFile()
+            if let d = try? Data(contentsOf: Self.sampleURL), let s = try? Meter.decoder.decode(Snapshot.self, from: d) { found.append(s) }
+            #endif
+            let m = Meter.migrate(from: found)
+            Meter.save(usage: m.usage, trace: m.trace ?? TraceLog())
+            return m
+        }()
+        session = Session(Meter.inject(meter, into: snapshot))
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         let config = InterpreterConfig(language: language)
         #if DEBUG
@@ -103,6 +114,15 @@ final class AppModel {
     }
 
     var now: Now { Now(date, calendar: .offload) }
+
+    /// A session for another snapshot (a sample loaded, reset or removed) keeps the running meter.
+    private func carryingMeter(_ snapshot: Snapshot) -> Session {
+        let meter = Meter.File(usage: session.usage, trace: session.trace)
+        Meter.save(usage: meter.usage, trace: session.trace)
+        var next = Session(Meter.inject(meter, into: snapshot))
+        next.assistantPricing = session.assistantPricing
+        return next
+    }
 
     /// Where this session's snapshot is saved: the sample's file while a sample is loaded.
     private var activeStore: SnapshotStore? {
@@ -199,6 +219,7 @@ final class AppModel {
             }
         case .persist:
             try? activeStore?.save(session.snapshot)
+            Meter.save(usage: session.usage, trace: session.trace)
             Evidence.write(session.trace)
         case .settle(let token, let seconds):
             Task {
@@ -317,42 +338,57 @@ enum SampleDay: String, CaseIterable, Identifiable {
 
 extension AppModel {
     private static let sampleKey = "debugSample"
-    private static let sampleURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    /// The sample's own folder, so SnapshotStore.erase() (which removes the store's whole folder) can only ever
+    /// remove the sample. It used to sit in Application Support itself, where erase() took his snapshot, the meter,
+    /// evidence and requests with it.
+    fileprivate static let sampleURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Offload", isDirectory: true).appendingPathComponent("sample", isDirectory: true)
         .appendingPathComponent("sample_snapshot.json")
+    private static let oldSampleURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("sample_snapshot.json")
+
+    /// Once: a sample file at the old place moves into the sample folder.
+    fileprivate static func migrateSampleFile() {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: oldSampleURL.path), !fm.fileExists(atPath: sampleURL.path) else { return }
+        try? fm.createDirectory(at: sampleURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.moveItem(at: oldSampleURL, to: sampleURL)
+    }
 
     /// Loads a fresh sample day: its state from the fixture, "now" from clock.json. His own snapshot is not touched.
     func loadSample(_ day: SampleDay) {
         guard let d = Fixtures.data(day.fixture), let state = try? JSONDecoder().decode(OffloadState.self, from: d) else { return }
         stopEngine()
         let store = SnapshotStore(url: Self.sampleURL)
-        try? store.erase()
+        try? store.erase()   // the sample folder only
         sampleStore = store
         sample = day
         clockOffset = Self.sampleOffset()
         UserDefaults.standard.set(day.rawValue, forKey: Self.sampleKey)
-        session = Session(Snapshot(state: state))
-        session.assistantPricing = InterpreterConfig(language: AppLanguage(code: Bundle.main.preferredLocalizations.first)).models.assistant.pricing
+        session = carryingMeter(Snapshot(state: state))
         try? store.save(session.snapshot)
     }
 
     /// Back to his own data, exactly as it was saved.
     func removeSample() {
         stopEngine()
-        try? sampleStore?.erase()
+        try? sampleStore?.erase()   // the sample folder only
         sampleStore = nil
         sample = nil
         clockOffset = 0
         UserDefaults.standard.removeObject(forKey: Self.sampleKey)
         var snapshot = Snapshot()
         if case .loaded(let s)? = store?.load() { snapshot = s }
-        session = Session(snapshot)
+        session = carryingMeter(snapshot)
     }
 
     /// A sample still loaded at the last launch comes back where it was (its clock restarts at the fixture's now).
     fileprivate func restoreSample() {
+        Self.migrateSampleFile()
         // `-resetSample [light|full|empty]` (UI tests): the sample day loads fresh at launch, whatever the last run
         // left behind (a moved thing once left a pending question that broke the tests). Default: light.
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-removeSample") { removeSample(); return }   // checks: back to his own data at launch
         if let i = args.firstIndex(of: "-resetSample") {
             let named = args.indices.contains(i + 1) ? SampleDay(rawValue: args[i + 1]) : nil
             loadSample(named ?? .light)
@@ -364,7 +400,7 @@ extension AppModel {
         sampleStore = store
         sample = day
         clockOffset = Self.sampleOffset()
-        session = Session(s)
+        session = carryingMeter(s)
     }
 
     private static func sampleOffset() -> TimeInterval {

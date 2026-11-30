@@ -506,3 +506,17 @@ Open questions (TEMP, asked of the lead):
 - Top fade (native choice): the home fades out under the status bar over the safe area's top height (`TopFade`).
 - Not yet: share-row corners (2), group close as the reverse of open (3), fixed entries (4), carry (6), message box
   positions (7), the list re-lay jump, "Staj maili" pop, strip-card pops, canned assistant.
+
+## 2026-11-30 — the meter survives installs and sample days
+
+- Cause: usage and trace were fields of whichever snapshot was active (a sample load started them empty, a remove
+  switched to his), and worse, the sample store sat in Application Support itself, so `SnapshotStore.erase()` (which
+  removes the store's folder) wiped Application Support on every sample load/remove: his snapshot, evidence,
+  requests and the meter.
+- Now: usage and trace live in Application Support/Offload/meter.json (complete until first user authentication),
+  written on every persist and injected into every Session (init, load, reset, restore, remove). First launch migrates
+  the larger meter of the existing snapshots. The sample store moved to Offload/sample/ (an old root file moves once).
+- Debug: `-resetSample [light|full|empty]`, `-removeSample`, `-cannedUsage in,out`.
+- Proof: `ios/scripts/meter_check.sh` (one canned call per step): his data 6 / 0.024 $, sample load 7, reinstall 8,
+  reset 9, remove 10 / 0.040 $; his snapshot hash unchanged across load, reinstall and reset; evidence, requests,
+  meter present at every step. The UI tests' -resetSample launches in between kept the count (5 → 6).
