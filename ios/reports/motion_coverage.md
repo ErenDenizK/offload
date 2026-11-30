@@ -106,6 +106,7 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | Stage past | Day headings, the answer's time and the heard rows in the stage's past | on the phone since 79d64ac |
 | Sound | Ticks mix with his music (ambient session); the listen sound before the mic opens; the held sound | on the phone since a37125b; his music keeps playing: needs his check |
 | Worlds 5 RM | Reduce Motion: a change of world dissolves (0.2 s) instead of the spring | on the phone since a37125b; not run |
+| First touch | No 235 ms stall on the first touch (Feedback made after launch) | on the phone since 0ac721c |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 

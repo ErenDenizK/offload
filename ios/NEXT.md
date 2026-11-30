@@ -1,9 +1,9 @@
-# Mac build session: where it stands (2026-11-30 23:47)
+# Mac build session: where it stands (2026-12-01 00:13)
 
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-a37125b, installed 23:46 over the local network, NO_LAUNCH, stamp "a37125b · 2026-11-30 23:46".
+0ac721c, installed 2026-12-01 00:13 over the local network, NO_LAUNCH.
 Per item, with ledger ids and since which commit: ios/reports/motion_coverage.md, "Eren's open visual items" (the one source for his visual items).
 
 ## Pushed, not installed
@@ -21,8 +21,9 @@ Idle until Eren tests (lead, 2026-11-30 23:40). Waiting for his word on:
 1. The rest-rig proposal (ios/reports/rest_rig.md): no change until he rules on the sketch's "Varlık" section.
 2. His music keeps playing when a tick sounds (a37125b): his check on the phone.
 3. Worlds 5's real picker (with the settings look).
-Small opens: the light keeps one settle impulse at a time (prototype: a ring of eight); BottomZoneUITests failed often
-with a37125b's AppModel change under fast drags (cause not found; the test now drags slowly).
+Small opens: the light keeps one settle impulse at a time (prototype: a ring of eight).
+Resolved: BottomZoneUITests' fast drags passed only thanks to Feedback's 235 ms lazy creation stalling the first touch;
+Feedback is now made 0.4 s after launch and the test drags slowly (0ac721c's own commit, 2026-12-01).
 
 ## Done today (since 2ceb85d), all on the phone
 Sound (ambient mixing, listen before the mic, held); Reduce Motion for a change of world; rest-rig and sound reports; media_log + record_flows.sh; VISUAL_ITEMS points at motion_coverage. Two-pile sign; deadline pop keeps its touches (PopDragUITests); squares in open stacks + -resetSample stack9; stage bot 1.5x with the text column; Worlds 1-5 (stone(0) parity, fullness slider, water + sand, curved light with GLSL parity p95 4.45 / 3.95, change of world on one spring); repeatable parity captures; the bot's line sideways out of the bot; the stage's wait phase (StageWaitUITests); the line leaves after 8 s (BotLineUITests); the light settles on events; marks on their centroid; the stage past's times, days and rows.
