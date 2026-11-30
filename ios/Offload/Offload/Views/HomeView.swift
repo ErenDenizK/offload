@@ -60,6 +60,13 @@ struct HomeView: View {
                 // (the goldens): the bot at rest is the way in; the stage carries the keyboard and mic controls.
                 HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
                             choose: { id, action in
+                                // A move: the thing waits unseen in its new place, the pop closes into its old place,
+                                // and the bot carries it over (runTour `carry`).
+                                let moves = Self.moves(action) && !reduceMotion, src = pop.from
+                                // The carried thing looks as it did where it was touched (its row before the change).
+                                let before = HomeData(model.session.state, now: model.now)
+                                let shown = (before.today + before.picks + (before.pinned.map { [$0.share] } ?? [])).first { $0.id == pop.sourceKey }
+                                if moves { pop.keepSource = true; tour.pending.insert(id.rawValue) }
                                 // The outcome re-lays the list on the settle spring (rows move, appear, leave).
                                 withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                                 // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
@@ -67,10 +74,17 @@ struct HomeView: View {
                                 // Moved to another day: the bot takes it there (the tour, one stop), once the pop is gone.
                                 if Self.moves(action) {
                                     Task {
+                                        let thing = model.session.state.things.first { $0.id == id }
+                                        let carry = moves && src != .zero ? thing.map { Carried(id: id.rawValue, row: shown ?? HomeData.row($0, now: model.now), from: src) } : nil
+                                        if let carry {
+                                            // The thing stays where the pop set it down (it is there when the plate lands).
+                                            await Self.until { pop.p.target == 0 && pop.p.value < Self.landedAt }
+                                            tour.carried = carry; tour.held = 0
+                                        }
                                         // The pop's bot is home when the pop has left (the travel spring settles).
-                                        try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel)))
+                                        await Self.until { !pop.isOpen }
                                         tour.active = true
-                                        await runTour(added: [], changed: [id.rawValue], fromStage: false)
+                                        await runTour(added: [], changed: [id.rawValue], fromStage: false, carry: carry)
                                     }
                                 }
                             },
@@ -151,7 +165,7 @@ struct HomeView: View {
     }
 
     /// The tour (prototype `place`): home order, up to five visits, the rest in one sweep, then the bot goes home.
-    private func runTour(added: [String], changed: [String], fromStage: Bool = true) async {
+    private func runTour(added: [String], changed: [String], fromStage: Bool = true, carry: Carried? = nil) async {
         let cutAt = tour.cut
         var alive: Bool { tour.cut == cutAt }
         let d = Tokens.Surfaces.bot.size[0].pt
@@ -159,6 +173,19 @@ struct HomeView: View {
         tour.bot = fromStage ? stagePoint : rest
         tour.botScale = fromStage ? StageLayout.botScale : 1
         showingHeard = false
+        if let c = carry, alive {
+            // Pick up (D53 #8): the bot goes to the thing where its pop closed, the thing rises into the bot's hold
+            // on `carry`, and rides there to its new place (the visit below lands it from the bot).
+            tour.carried = c
+            let s: CGFloat = 0.62, z = d * s
+            fly(to: CGPoint(x: min(homeSize.width - z / 2 - 4, c.from.maxX - z * 0.3), y: c.from.minY + min(c.from.height / 2, 24)), scale: s)
+            try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.travel) * 0.8))
+            if alive {
+                withAnimation(Anim.spring(Tokens.Motion.carry)) { tour.held = 1 }
+                Feedback.shared.play(.selection)
+                try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.carry)))
+            }
+        }
         let order = homeOrder()
         let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
         for (i, id) in ids.enumerated() where alive {
@@ -190,7 +217,8 @@ struct HomeView: View {
                 // Jump (unanimated) to the bot, then land from there on its own transaction.
                 tour.from[id] = CGSize(width: target.x - r.midX, height: target.y - r.midY)
                 try? await Task.sleep(for: .seconds(1.0 / 60))
-                withAnimation(Anim.spring(Tokens.Motion.land)) { _ = tour.pending.remove(id) }
+                // The carried copy leaves the bot as the thing itself lands (one thing, handed over on `land`).
+                withAnimation(Anim.spring(Tokens.Motion.land)) { _ = tour.pending.remove(id); if tour.carried?.id == id { tour.carried = nil } }
             }
             tour.glowAt[id] = Date()
             Feedback.shared.play(.land)
@@ -201,6 +229,7 @@ struct HomeView: View {
         withAnimation(Anim.spring(Tokens.Motion.land)) {
             for id in tour.pending { tour.glowAt[id] = Date() }
             tour.pending = []
+            tour.carried = nil
         }
         tour.focus = nil
         // Home: the bot travels back to its rest, then the resting bot takes over.
@@ -264,6 +293,32 @@ struct HomeView: View {
         return CGPoint(x: homeSize.width - (f.width - o.width - d) - d / 2, y: homeSize.height - (f.height - o.height - d) - d / 2)
     }
 
+    /// The pop's progress below which its plate reads as landed (the carried copy takes its place).
+    static let landedAt = 0.02
+
+    /// Waits a display frame at a time until `done` holds (at most 3 s).
+    static func until(_ done: @MainActor () -> Bool) async {
+        for _ in 0..<180 where !done() { try? await Task.sleep(for: .seconds(1.0 / 60)) }
+    }
+
+    /// TEMP: the carried thing's size in the bot's hold (the prototype's landing start, `land` from scale .35).
+    static let heldScale: CGFloat = 0.35
+
+    /// The carried thing: at its old place at full size (held 0), under the bot at `heldScale` (held 1). Held, it
+    /// rides with the bot on the bot's own spring. Native choice: the prototype's `carry` is a follower spring
+    /// (SYSTEMS.md: .20 s, targeting the bot); here the rise into the hold is on `carry` and the ride is rigid.
+    private func carried(_ c: Carried, bot p: CGPoint) -> some View {
+        let h = tour.held, z = Tokens.Surfaces.bot.size[0].pt * tour.botScale
+        let hold = CGPoint(x: p.x + tour.bow.width, y: p.y + tour.bow.height + z / 2 + c.from.height * Self.heldScale / 2)
+        let at = CGPoint(x: c.from.midX + (hold.x - c.from.midX) * h, y: c.from.midY + (hold.y - c.from.midY) * h)
+        return RowView(row: c.row)
+            .frame(width: c.from.width, height: c.from.height)
+            .scaleEffect(1 + (Self.heldScale - 1) * h)
+            .position(at)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+    }
+
     private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }
 
     /// The bot in flight: from its rest (HomeScreen's place) to the stage's bot (StageLook reports it) and back.
@@ -271,6 +326,8 @@ struct HomeView: View {
         Color.clear
             .onAppear { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
             .onChange(of: geo.size) { homeSize = geo.size; homeOrigin = geo.frame(in: .global).origin }
+        // Under the bot: the carried thing, from the moment its pop has closed into its old place.
+        if let c = tour.carried { carried(c, bot: tour.bot ?? rest) }
         if let p = tour.bot {
             BotView().scaleEffect(tour.botScale).position(p).offset(tour.bow).allowsHitTesting(false)
         } else if travelling {

@@ -46,9 +46,14 @@ final class PopController {
         p.go(to: 1); bot.go(to: 1)
     }
 
+    /// True: the next close lands where the pop was opened, not on the source's new frame (a thing that moves
+    /// elsewhere is closed into its old place, where the bot picks it up).
+    var keepSource = false
+
     /// Close on the same spring from wherever it is; the pop leaves when p reaches 0.
     func close() {
-        if let k = sourceKey, let r = sources[k] { from = r }
+        if !keepSource, let k = sourceKey, let r = sources[k] { from = r }
+        keepSource = false
         p.go(to: 0); bot.go(to: 0)
         // The pop leaves when both the card and the bot are back (the bot is home before the resting one shows).
         let done: (Double) -> Void = { [weak self] _ in

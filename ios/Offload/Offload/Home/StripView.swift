@@ -202,8 +202,9 @@ struct StripView: View {
 
     // MARK: Day bar scrub
 
-    /// TEMP: how long a finger rests on the bar before it scrubs (no prototype number: the prototype drags the bar
-    /// at once). Shorter than the bot's long press (PressTap.holdDuration) so a scrub feels near at hand.
+    /// Native choice (lead's ruling, 2026-11-30): how long a finger rests on the bar before it scrubs. The prototype
+    /// has no scrub (its bar drags at once), so there is no number to port. Shorter than the bot's long press
+    /// (PressTap.holdDuration) so a scrub feels near at hand.
     static let scrubHold: Double = 0.3
 
     /// Feeling: "I can sweep through my week with one finger." Press and hold on the day bar, then slide across the

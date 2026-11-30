@@ -26,6 +26,17 @@ final class TourState {
     var active = false
     /// Bumped to finish the tour early (a touch).
     var cut = 0
+    /// A moved thing the bot carries (D53 #8 "pick up, hold, carry"): drawn as it was where it was, then held under
+    /// the bot (`held` 0 → 1 on `carry`), until it lands in its new place.
+    var carried: Carried?
+    var held: Double = 0
+}
+
+/// What the bot carries: the thing as a row, and the rect it is picked up from (where its pop closed).
+struct Carried {
+    let id: String
+    let row: RowModel
+    let from: CGRect
 }
 
 private struct TourKey: EnvironmentKey { static let defaultValue: TourState? = nil }
