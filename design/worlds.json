@@ -1,0 +1,1212 @@
+{
+ "$about": "The authored worlds (ortam), exported from the sketch by design/extract_worlds.js. Do not edit: change the sketch or the approval list in the script, then run it. Colours are sRGB [r, g, b, a] (8-bit, straight alpha).",
+ "source": {
+  "sketch": "sketches/worlds/round5.html",
+  "files": [
+   "sketches/worlds/gallery_src/color.js",
+   "sketches/worlds/round5_src/worlds.js",
+   "sketches/worlds/gallery_src/page.js",
+   "sketches/worlds/gallery_src/page.css",
+   "sketches/worlds/index.html",
+   "sketches/worlds/build_gallery.py",
+   "design/reference/assets/light_pass.frag.glsl"
+  ]
+ },
+ "areas": [
+  "ev",
+  "is",
+  "kendim",
+  "okul",
+  "resmi",
+  "sosyal"
+ ],
+ "interpolation": "between stops: colours in OKLab (alpha-weighted, as CSS color-mix), numbers linearly; the light function and the floor belong to the world and never change inside it",
+ "lights": {
+  "seafloor": {
+   "mode": 0,
+   "glsl": "design/reference/assets/light_pass.frag.glsl",
+   "mask": {
+    "floor": 0.15,
+    "falloff": 0.2
+   },
+   "reads": [
+    "uT",
+    "uSw",
+    "uSc",
+    "uListen",
+    "uThink",
+    "uSet"
+   ]
+  },
+  "curved": {
+   "mode": 3,
+   "glsl": "design/reference/assets/light_curved.glsl",
+   "mask": {
+    "floor": 0.45,
+    "falloff": 0.5
+   },
+   "reads": [
+    "uT",
+    "uSw",
+    "uSc",
+    "uThink"
+   ],
+   "costPerPixel": {
+    "loops": 0,
+    "textureReads": 0,
+    "vnoise": 11,
+    "exp": 5,
+    "sin": 1,
+    "smoothstep": 1
+   }
+  }
+ },
+ "recipes": {
+  "box": {
+   "stackGround": "color-mix(in oklab, {surface} 74%, {box})",
+   "stackLayer1": "color-mix(in oklab, {surface} 54%, {box})",
+   "stackLayer2": "color-mix(in oklab, {surface} 40%, {box})",
+   "workBack": "color-mix(in oklab, {surface} 70%, {box})",
+   "stripBox": "color-mix(in oklab, {surface} 72%, {box})"
+  },
+  "boxShare": {
+   "stackGround": 74,
+   "stackLayer1": 54,
+   "stackLayer2": 40,
+   "workBack": 70,
+   "stripBox": 72
+  },
+  "area": "design/tokens.json color.derivedRecipes, read with this world's surface, fg, fg3, ink and marks; the highlight ground's literal is plates.highlightBase"
+ },
+ "legend": {
+  "stop.src": "hand: the stop is authored in sketches/worlds/round5_src/worlds.js at `from`; a stop written there as OKLCH is expanded by OKC.derive (sketches/worlds/gallery_src/color.js:57)",
+  "palette, room.deep, material.highlight/shade/markLow, cream.top/bottom/shade, marks, bot": "the CSS properties dress() sets (sketches/worlds/gallery_src/page.js:23)",
+  "palette.line, line2, scrim, stageVeil": "dress(): the highlight at .08 / .15, the room's deep at .42 / .34",
+  "room.top/mid/light/glow, material.speckWarm/speckCool, uniforms": "what R.paint() hands the shader (sketches/worlds/gallery_src/page.js:97); defaults at sketches/worlds/gallery_src/page.js:15",
+  "material.rim, plates.box, quietGround, quietRim": "the container knobs; when a stop sets none, the defaults of sketches/worlds/gallery_src/page.css:7 (the theme's own look)",
+  "plates.dayBarWindow": "sketches/worlds/gallery_src/page.css:8",
+  "cream.mid/low/menuChosen/menuHead/menuHeadText": "literals of the theme CSS in sketches/worlds/index.html (.o-menu-part, .o-menu-head): the same in every world of the sketch",
+  "bot.highlight/highlight2/low": "authored for Erik and Lagün; otherwise mixed from the body at sketches/worlds/gallery_src/page.js:14",
+  "pins": "stone, first stop only: today's value from design/tokens.json where the sketch's Erik differs from the skeleton (listed per stop)",
+  "derived": "src derived: the finals of every plate state, mixed here as the sketch's CSS does; kept for the checks, the app computes them from the World"
+ },
+ "worlds": {
+  "stone": {
+   "name": "Taş",
+   "sketchFamily": "tas",
+   "approved": "decision log §57; ledger D70#1, T72",
+   "light": "seafloor",
+   "floor": "kil",
+   "floorMaterial": 1,
+   "stops": [
+    {
+     "at": 0,
+     "id": "erik",
+     "name": "Erik ve kayısı",
+     "src": "hand",
+     "from": "sketches/worlds/round5_src/worlds.js:49",
+     "values": {
+      "palette": {
+       "ink": [27, 21, 29, 1],
+       "surface": [46, 37, 49, 1],
+       "surface2": [42, 33, 48, 1],
+       "surface3": [58, 48, 64, 1],
+       "fg": [247, 238, 228, 1],
+       "fg2": [221, 208, 212, 1],
+       "fg3": [173, 159, 174, 1],
+       "fg4": [133, 120, 137, 1],
+       "on": [45, 32, 48, 1],
+       "accent": [244, 176, 142, 1],
+       "control": [55, 48, 61, 1],
+       "line": [255, 240, 228, 0.08],
+       "line2": [255, 240, 228, 0.15],
+       "scrim": [15, 10, 17, 0.42],
+       "stageVeil": [15, 10, 17, 0.34]
+      },
+      "room": {
+       "top": [92, 54, 81, 1],
+       "mid": [43, 30, 44, 1],
+       "deep": [15, 10, 17, 1],
+       "light": [255, 191, 158, 1],
+       "glow": [181, 138, 214, 1]
+      },
+      "material": {
+       "highlight": [255, 240, 228, 1],
+       "shade": [8, 4, 14, 1],
+       "rim": [255, 240, 228, 0.067],
+       "markLow": [58, 26, 54, 1],
+       "speckWarm": [255, 209, 163, 1],
+       "speckCool": [203, 184, 255, 1]
+      },
+      "plates": {
+       "box": [15, 10, 17, 1],
+       "quietGround": [0, 0, 0, 0],
+       "quietRim": [255, 240, 228, 0.11],
+       "dayBarWindow": [247, 238, 228, 0.08],
+       "highlightBase": [42, 31, 44, 1],
+       "workTodayInset": [50, 24, 48, 1]
+      },
+      "cream": {
+       "top": [248, 239, 227, 1],
+       "bottom": [230, 217, 200, 1],
+       "mid": [239, 228, 213, 1],
+       "low": [224, 211, 195, 1],
+       "shade": [80, 50, 60, 1],
+       "shadeSoft": [90, 60, 70, 1],
+       "menuChosen": [221, 208, 191, 1],
+       "menuHead": [216, 202, 184, 1],
+       "menuHeadText": [91, 74, 88, 1]
+      },
+      "marks": {
+       "ev": [235, 162, 173, 1],
+       "is": [169, 196, 236, 1],
+       "kendim": [227, 200, 163, 1],
+       "okul": [200, 172, 239, 1],
+       "resmi": [239, 210, 141, 1],
+       "sosyal": [244, 176, 142, 1]
+      },
+      "bot": {
+       "body": [244, 176, 142, 1],
+       "highlight": [250, 219, 204, 1],
+       "highlight2": [247, 198, 174, 1],
+       "low": [209, 141, 113, 1],
+       "shadow": [140, 66, 44, 1],
+       "eye": [59, 36, 49, 1],
+       "blush": [236, 140, 138, 0.24],
+       "glow": [247, 200, 176, 1]
+      },
+      "uniforms": {
+       "swell": 1.12,
+       "scale": 0.95,
+       "speed": 1.12,
+       "warm": 0
+      }
+     },
+     "pins": [
+      {
+       "field": "plates.highlightBase",
+       "sketch": [42, 33, 48, 1],
+       "today": [42, 31, 44, 1],
+       "why": "tokens.json color.derivedRecipes highlight.ground: the skeleton mixes toward this literal; the sketch toward surface-2"
+      },
+      {
+       "field": "material.rim",
+       "sketch": [255, 240, 228, 0.065],
+       "today": [255, 240, 228, 0.067],
+       "why": "tokens.json shadow.lift[0] as the browser resolves it: .065 becomes 17/255, printed .067; Tokens.swift holds that"
+      },
+      {
+       "field": "plates.dayBarWindow",
+       "sketch": [255, 240, 228, 0.08],
+       "today": [247, 238, 228, 0.08],
+       "why": "tokens.json surfaces.parts strip.window: the skeleton uses fg; the sketch the world's highlight"
+      },
+      {
+       "field": "plates.workTodayInset",
+       "sketch": [8, 4, 14, 1],
+       "today": [50, 24, 48, 1],
+       "why": "tokens.json surfaces.parts work.day.today inset: a plum of its own; the sketch uses the shade"
+      },
+      {
+       "field": "cream.shadeSoft",
+       "sketch": [80, 50, 60, 1],
+       "today": [90, 60, 70, 1],
+       "why": "tokens.json surfaces.parts menu.part gradient: a second cream shade; the sketch has one"
+      },
+      {
+       "field": "bot.glow",
+       "sketch": [247, 198, 174, 1],
+       "today": [247, 200, 176, 1],
+       "why": "tokens.json botDrawing gradient g: its own tone; the sketch uses the body's second highlight"
+      }
+     ],
+     "derived": {
+      "stackGround": [38, 30, 40, 1],
+      "stackLayer1": [31, 24, 34, 1],
+      "stackLayer2": [27, 20, 29, 1],
+      "workBack": [36, 28, 39, 1],
+      "stripBox": [37, 29, 40, 1],
+      "areaName.text": {
+       "ev": [239, 181, 186, 1],
+       "is": [188, 207, 235, 1],
+       "kendim": [232, 209, 179, 1],
+       "okul": [211, 189, 237, 1],
+       "resmi": [241, 217, 164, 1],
+       "sosyal": [246, 192, 164, 1]
+      },
+      "heardRow.ground": {
+       "ev": [56, 44, 56, 1],
+       "is": [53, 45, 59, 1],
+       "kendim": [55, 45, 55, 1],
+       "okul": [54, 44, 59, 1],
+       "resmi": [56, 46, 55, 1],
+       "sosyal": [56, 44, 54, 1]
+      },
+      "highlight.ground": {
+       "ev": [114, 87, 98, 1],
+       "is": [98, 96, 114, 1],
+       "kendim": [112, 97, 96, 1],
+       "okul": [105, 89, 115, 1],
+       "resmi": [115, 99, 91, 1],
+       "sosyal": [116, 91, 91, 1]
+      },
+      "leaf.band": {
+       "ev": [235, 162, 173, 1],
+       "is": [169, 196, 236, 1],
+       "kendim": [227, 200, 163, 1],
+       "okul": [200, 172, 239, 1],
+       "resmi": [239, 210, 141, 1],
+       "sosyal": [244, 176, 142, 1]
+      },
+      "mark.done.check": {
+       "ev": [244, 197, 203, 1],
+       "is": [201, 218, 244, 1],
+       "kendim": [238, 221, 198, 1],
+       "okul": [221, 204, 246, 1],
+       "resmi": [245, 227, 186, 1],
+       "sosyal": [250, 206, 185, 1]
+      },
+      "mark.done.fill": {
+       "ev": [102, 72, 82, 1],
+       "is": [80, 84, 104, 1],
+       "kendim": [99, 86, 79, 1],
+       "okul": [90, 76, 105, 1],
+       "resmi": [103, 89, 72, 1],
+       "sosyal": [105, 77, 72, 1]
+      },
+      "mark.open.fill": {
+       "ev": [235, 162, 173, 1],
+       "is": [169, 196, 236, 1],
+       "kendim": [227, 200, 163, 1],
+       "okul": [200, 172, 239, 1],
+       "resmi": [239, 210, 141, 1],
+       "sosyal": [244, 176, 142, 1]
+      },
+      "mark.undated.fill": {
+       "ev": [143, 111, 123, 1],
+       "is": [121, 122, 144, 1],
+       "kendim": [139, 123, 121, 1],
+       "okul": [131, 114, 145, 1],
+       "resmi": [143, 127, 115, 1],
+       "sosyal": [145, 116, 114, 1]
+      },
+      "piece.ground": {
+       "ev": [59, 46, 58, 1],
+       "is": [55, 48, 62, 1],
+       "kendim": [58, 48, 58, 1],
+       "okul": [57, 46, 62, 1],
+       "resmi": [59, 49, 57, 1],
+       "sosyal": [60, 47, 56, 1]
+      },
+      "placed.glow": {
+       "ev": [235, 162, 173, 0.26],
+       "is": [169, 196, 236, 0.26],
+       "kendim": [227, 200, 163, 0.26],
+       "okul": [200, 172, 239, 0.26],
+       "resmi": [239, 210, 141, 0.26],
+       "sosyal": [244, 176, 142, 0.26]
+      },
+      "plate.ground": {
+       "ev": [66, 50, 63, 1],
+       "is": [60, 54, 69, 1],
+       "kendim": [65, 54, 62, 1],
+       "okul": [62, 51, 69, 1],
+       "resmi": [66, 55, 60, 1],
+       "sosyal": [67, 52, 60, 1]
+      },
+      "plate.tint": {
+       "ev": [235, 162, 173, 0.13],
+       "is": [169, 196, 236, 0.13],
+       "kendim": [227, 200, 163, 0.13],
+       "okul": [200, 172, 239, 0.13],
+       "resmi": [239, 210, 141, 0.13],
+       "sosyal": [244, 176, 142, 0.13]
+      },
+      "stripCard.ground": {
+       "ev": [80, 60, 72, 1],
+       "is": [69, 65, 82, 1],
+       "kendim": [78, 66, 71, 1],
+       "okul": [74, 61, 83, 1],
+       "resmi": [80, 68, 68, 1],
+       "sosyal": [81, 62, 67, 1]
+      },
+      "stripDay.dot": {
+       "ev": [235, 162, 173, 1],
+       "is": [169, 196, 236, 1],
+       "kendim": [227, 200, 163, 1],
+       "okul": [200, 172, 239, 1],
+       "resmi": [239, 210, 141, 1],
+       "sosyal": [244, 176, 142, 1]
+      },
+      "work.dayDone": {
+       "ev": [134, 96, 108, 1],
+       "is": [105, 111, 136, 1],
+       "kendim": [130, 113, 104, 1],
+       "okul": [118, 100, 138, 1],
+       "resmi": [136, 118, 95, 1],
+       "sosyal": [138, 103, 95, 1]
+      }
+     }
+    },
+    {
+     "at": 0.5,
+     "id": "erik-lamba",
+     "name": "Lamba",
+     "src": "hand",
+     "from": "sketches/worlds/round5_src/worlds.js:50",
+     "values": {
+      "palette": {
+       "ink": [30, 15, 16, 1],
+       "surface": [57, 35, 38, 1],
+       "surface2": [52, 30, 33, 1],
+       "surface3": [71, 47, 50, 1],
+       "fg": [246, 239, 230, 1],
+       "fg2": [222, 207, 202, 1],
+       "fg3": [173, 155, 156, 1],
+       "fg4": [137, 118, 120, 1],
+       "on": [53, 29, 32, 1],
+       "accent": [255, 175, 118, 1],
+       "control": [66, 44, 46, 1],
+       "line": [255, 245, 234, 0.08],
+       "line2": [255, 245, 234, 0.15],
+       "scrim": [20, 7, 9, 0.42],
+       "stageVeil": [20, 7, 9, 0.34]
+      },
+      "room": {
+       "top": [112, 59, 68, 1],
+       "mid": [57, 29, 36, 1],
+       "deep": [20, 7, 9, 1],
+       "light": [255, 192, 131, 1],
+       "glow": [206, 129, 113, 1]
+      },
+      "material": {
+       "highlight": [255, 245, 234, 1],
+       "shade": [9, 1, 2, 1],
+       "rim": [255, 245, 234, 0.065],
+       "markLow": [76, 27, 36, 1],
+       "speckWarm": [255, 209, 163, 1],
+       "speckCool": [203, 184, 255, 1]
+      },
+      "plates": {
+       "box": [20, 7, 9, 1],
+       "quietGround": [0, 0, 0, 0],
+       "quietRim": [255, 245, 234, 0.11],
+       "dayBarWindow": [255, 245, 234, 0.08],
+       "highlightBase": [52, 30, 33, 1],
+       "workTodayInset": [9, 1, 2, 1]
+      },
+      "cream": {
+       "top": [250, 238, 225, 1],
+       "bottom": [231, 214, 197, 1],
+       "mid": [239, 228, 213, 1],
+       "low": [224, 211, 195, 1],
+       "shade": [90, 66, 47, 1],
+       "shadeSoft": [90, 66, 47, 1],
+       "menuChosen": [221, 208, 191, 1],
+       "menuHead": [216, 202, 184, 1],
+       "menuHeadText": [91, 74, 88, 1]
+      },
+      "marks": {
+       "ev": [236, 145, 151, 1],
+       "is": [166, 190, 236, 1],
+       "kendim": [225, 192, 157, 1],
+       "okul": [212, 163, 223, 1],
+       "resmi": [254, 211, 130, 1],
+       "sosyal": [246, 161, 113, 1]
+      },
+      "bot": {
+       "body": [246, 169, 122, 1],
+       "highlight": [251, 212, 189, 1],
+       "highlight2": [248, 188, 151, 1],
+       "low": [212, 145, 105, 1],
+       "shadow": [129, 34, 0, 1],
+       "eye": [46, 28, 30, 1],
+       "blush": [220, 139, 141, 0.24],
+       "glow": [248, 188, 151, 1]
+      },
+      "uniforms": {
+       "swell": 1.3,
+       "scale": 0.95,
+       "speed": 1,
+       "warm": 0.55
+      }
+     },
+     "pins": [],
+     "derived": {
+      "stackGround": [47, 27, 30, 1],
+      "stackLayer1": [39, 21, 24, 1],
+      "stackLayer2": [34, 17, 20, 1],
+      "workBack": [45, 26, 29, 1],
+      "stripBox": [46, 27, 29, 1],
+      "areaName.text": {
+       "ev": [240, 169, 170, 1],
+       "is": [186, 202, 235, 1],
+       "kendim": [230, 204, 175, 1],
+       "okul": [221, 182, 225, 1],
+       "resmi": [252, 218, 157, 1],
+       "sosyal": [248, 181, 143, 1]
+      },
+      "heardRow.ground": {
+       "ev": [66, 41, 44, 1],
+       "is": [64, 43, 48, 1],
+       "kendim": [66, 43, 44, 1],
+       "okul": [65, 42, 48, 1],
+       "resmi": [67, 44, 43, 1],
+       "sosyal": [67, 42, 42, 1]
+      },
+      "highlight.ground": {
+       "ev": [122, 82, 84, 1],
+       "is": [105, 94, 106, 1],
+       "kendim": [119, 94, 86, 1],
+       "okul": [115, 87, 103, 1],
+       "resmi": [126, 99, 80, 1],
+       "sosyal": [124, 86, 76, 1]
+      },
+      "leaf.band": {
+       "ev": [236, 145, 151, 1],
+       "is": [166, 190, 236, 1],
+       "kendim": [225, 192, 157, 1],
+       "okul": [212, 163, 223, 1],
+       "resmi": [254, 211, 130, 1],
+       "sosyal": [246, 161, 113, 1]
+      },
+      "mark.done.check": {
+       "ev": [246, 187, 190, 1],
+       "is": [199, 215, 244, 1],
+       "kendim": [237, 216, 194, 1],
+       "okul": [229, 198, 236, 1],
+       "resmi": [255, 228, 180, 1],
+       "sosyal": [252, 197, 168, 1]
+      },
+      "mark.done.fill": {
+       "ev": [104, 62, 65, 1],
+       "is": [82, 78, 94, 1],
+       "kendim": [101, 78, 67, 1],
+       "okul": [96, 68, 90, 1],
+       "resmi": [111, 85, 58, 1],
+       "sosyal": [108, 68, 52, 1]
+      },
+      "mark.open.fill": {
+       "ev": [236, 145, 151, 1],
+       "is": [166, 190, 236, 1],
+       "kendim": [225, 192, 157, 1],
+       "okul": [212, 163, 223, 1],
+       "resmi": [254, 211, 130, 1],
+       "sosyal": [246, 161, 113, 1]
+      },
+      "mark.undated.fill": {
+       "ev": [148, 103, 106, 1],
+       "is": [126, 118, 135, 1],
+       "kendim": [144, 119, 109, 1],
+       "okul": [140, 109, 131, 1],
+       "resmi": [154, 125, 102, 1],
+       "sosyal": [151, 109, 95, 1]
+      },
+      "piece.ground": {
+       "ev": [70, 43, 46, 1],
+       "is": [66, 46, 52, 1],
+       "kendim": [69, 46, 46, 1],
+       "okul": [68, 44, 51, 1],
+       "resmi": [71, 47, 45, 1],
+       "sosyal": [70, 44, 44, 1]
+      },
+      "placed.glow": {
+       "ev": [236, 145, 151, 0.26],
+       "is": [166, 190, 236, 0.26],
+       "kendim": [225, 192, 157, 0.26],
+       "okul": [212, 163, 223, 0.26],
+       "resmi": [254, 211, 130, 0.26],
+       "sosyal": [246, 161, 113, 0.26]
+      },
+      "plate.ground": {
+       "ev": [76, 47, 50, 1],
+       "is": [70, 52, 59, 1],
+       "kendim": [75, 51, 51, 1],
+       "okul": [74, 49, 57, 1],
+       "resmi": [78, 53, 49, 1],
+       "sosyal": [77, 48, 47, 1]
+      },
+      "plate.tint": {
+       "ev": [236, 145, 151, 0.13],
+       "is": [166, 190, 236, 0.13],
+       "kendim": [225, 192, 157, 0.13],
+       "okul": [212, 163, 223, 0.13],
+       "resmi": [254, 211, 130, 0.13],
+       "sosyal": [246, 161, 113, 0.13]
+      },
+      "stripCard.ground": {
+       "ev": [89, 55, 58, 1],
+       "is": [79, 63, 73, 1],
+       "kendim": [87, 63, 60, 1],
+       "okul": [85, 58, 71, 1],
+       "resmi": [92, 66, 56, 1],
+       "sosyal": [91, 58, 53, 1]
+      },
+      "stripDay.dot": {
+       "ev": [236, 145, 151, 1],
+       "is": [166, 190, 236, 1],
+       "kendim": [225, 192, 157, 1],
+       "okul": [212, 163, 223, 1],
+       "resmi": [254, 211, 130, 1],
+       "sosyal": [246, 161, 113, 1]
+      },
+      "work.dayDone": {
+       "ev": [141, 87, 91, 1],
+       "is": [111, 108, 130, 1],
+       "kendim": [136, 108, 94, 1],
+       "okul": [130, 95, 124, 1],
+       "resmi": [149, 117, 83, 1],
+       "sosyal": [146, 94, 75, 1]
+      }
+     }
+    },
+    {
+     "at": 1,
+     "id": "erik-mucevher",
+     "name": "Mücevher",
+     "src": "hand",
+     "from": "sketches/worlds/round5_src/worlds.js:56",
+     "values": {
+      "palette": {
+       "ink": [31, 14, 17, 1],
+       "surface": [70, 37, 41, 1],
+       "surface2": [61, 32, 36, 1],
+       "surface3": [87, 53, 55, 1],
+       "fg": [246, 239, 230, 1],
+       "fg2": [222, 207, 202, 1],
+       "fg3": [194, 167, 158, 1],
+       "fg4": [154, 127, 122, 1],
+       "on": [54, 29, 33, 1],
+       "accent": [255, 163, 113, 1],
+       "control": [77, 46, 49, 1],
+       "line": [255, 245, 234, 0.08],
+       "line2": [255, 245, 234, 0.15],
+       "scrim": [11, 2, 4, 0.42],
+       "stageVeil": [11, 2, 4, 0.34]
+      },
+      "room": {
+       "top": [95, 37, 41, 1],
+       "mid": [45, 15, 22, 1],
+       "deep": [11, 2, 4, 1],
+       "light": [255, 198, 152, 1],
+       "glow": [185, 101, 88, 1]
+      },
+      "material": {
+       "highlight": [255, 245, 234, 1],
+       "shade": [4, 0, 0, 1],
+       "rim": [253, 215, 172, 0.12],
+       "markLow": [63, 25, 26, 1],
+       "speckWarm": [255, 209, 163, 1],
+       "speckCool": [203, 184, 255, 1]
+      },
+      "plates": {
+       "box": [26, 6, 8, 1],
+       "quietGround": [46, 22, 25, 1],
+       "quietRim": [253, 215, 172, 0.16],
+       "dayBarWindow": [255, 245, 234, 0.08],
+       "highlightBase": [61, 32, 36, 1],
+       "workTodayInset": [4, 0, 0, 1]
+      },
+      "cream": {
+       "top": [250, 236, 217, 1],
+       "bottom": [234, 209, 183, 1],
+       "mid": [239, 228, 213, 1],
+       "low": [224, 211, 195, 1],
+       "shade": [97, 68, 72, 1],
+       "shadeSoft": [97, 68, 72, 1],
+       "menuChosen": [221, 208, 191, 1],
+       "menuHead": [216, 202, 184, 1],
+       "menuHeadText": [91, 74, 88, 1]
+      },
+      "marks": {
+       "ev": [241, 121, 150, 1],
+       "is": [118, 179, 241, 1],
+       "kendim": [186, 205, 155, 1],
+       "okul": [192, 152, 241, 1],
+       "resmi": [250, 206, 104, 1],
+       "sosyal": [247, 148, 90, 1]
+      },
+      "bot": {
+       "body": [243, 170, 133, 1],
+       "highlight": [249, 212, 194, 1],
+       "highlight2": [246, 189, 160, 1],
+       "low": [209, 146, 114, 1],
+       "shadow": [126, 37, 0, 1],
+       "eye": [46, 28, 30, 1],
+       "blush": [220, 139, 141, 0.24],
+       "glow": [246, 189, 160, 1]
+      },
+      "uniforms": {
+       "swell": 1.4,
+       "scale": 0.9,
+       "speed": 1.05,
+       "warm": 0
+      }
+     },
+     "pins": [],
+     "derived": {
+      "stackGround": [58, 28, 32, 1],
+      "stackLayer1": [49, 22, 25, 1],
+      "stackLayer2": [43, 17, 20, 1],
+      "workBack": [56, 27, 30, 1],
+      "stripBox": [57, 28, 31, 1],
+      "areaName.text": {
+       "ev": [245, 152, 169, 1],
+       "is": [151, 195, 240, 1],
+       "kendim": [201, 214, 174, 1],
+       "okul": [205, 174, 240, 1],
+       "resmi": [249, 215, 140, 1],
+       "sosyal": [249, 172, 127, 1]
+      },
+      "heardRow.ground": {
+       "ev": [79, 42, 47, 1],
+       "is": [74, 45, 52, 1],
+       "kendim": [77, 46, 47, 1],
+       "okul": [77, 43, 52, 1],
+       "resmi": [80, 46, 45, 1],
+       "sosyal": [79, 43, 44, 1]
+      },
+      "highlight.ground": {
+       "ev": [130, 78, 86, 1],
+       "is": [101, 94, 110, 1],
+       "kendim": [116, 99, 88, 1],
+       "okul": [116, 86, 110, 1],
+       "resmi": [131, 99, 77, 1],
+       "sosyal": [131, 85, 72, 1]
+      },
+      "leaf.band": {
+       "ev": [241, 121, 150, 1],
+       "is": [118, 179, 241, 1],
+       "kendim": [186, 205, 155, 1],
+       "okul": [192, 152, 241, 1],
+       "resmi": [250, 206, 104, 1],
+       "sosyal": [247, 148, 90, 1]
+      },
+      "mark.done.check": {
+       "ev": [251, 173, 189, 1],
+       "is": [171, 208, 248, 1],
+       "kendim": [212, 224, 193, 1],
+       "okul": [215, 191, 248, 1],
+       "resmi": [252, 225, 167, 1],
+       "sosyal": [253, 190, 155, 1]
+      },
+      "mark.done.fill": {
+       "ev": [107, 53, 65, 1],
+       "is": [68, 74, 97, 1],
+       "kendim": [89, 83, 67, 1],
+       "okul": [90, 64, 97, 1],
+       "resmi": [110, 83, 51, 1],
+       "sosyal": [109, 62, 46, 1]
+      },
+      "mark.open.fill": {
+       "ev": [241, 121, 150, 1],
+       "is": [118, 179, 241, 1],
+       "kendim": [186, 205, 155, 1],
+       "okul": [192, 152, 241, 1],
+       "resmi": [250, 206, 104, 1],
+       "sosyal": [247, 148, 90, 1]
+      },
+      "mark.undated.fill": {
+       "ev": [161, 100, 108, 1],
+       "is": [123, 120, 140, 1],
+       "kendim": [144, 128, 110, 1],
+       "okul": [144, 110, 140, 1],
+       "resmi": [164, 128, 96, 1],
+       "sosyal": [163, 109, 90, 1]
+      },
+      "piece.ground": {
+       "ev": [82, 43, 49, 1],
+       "is": [76, 48, 55, 1],
+       "kendim": [79, 49, 49, 1],
+       "okul": [79, 46, 55, 1],
+       "resmi": [83, 49, 47, 1],
+       "sosyal": [83, 45, 45, 1]
+      },
+      "placed.glow": {
+       "ev": [241, 121, 150, 0.26],
+       "is": [118, 179, 241, 0.26],
+       "kendim": [186, 205, 155, 0.26],
+       "okul": [192, 152, 241, 0.26],
+       "resmi": [250, 206, 104, 0.26],
+       "sosyal": [247, 148, 90, 0.26]
+      },
+      "plate.ground": {
+       "ev": [88, 46, 53, 1],
+       "is": [78, 53, 62, 1],
+       "kendim": [84, 55, 53, 1],
+       "okul": [84, 50, 62, 1],
+       "resmi": [90, 55, 49, 1],
+       "sosyal": [89, 49, 48, 1]
+      },
+      "plate.tint": {
+       "ev": [241, 121, 150, 0.13],
+       "is": [118, 179, 241, 0.13],
+       "kendim": [186, 205, 155, 0.13],
+       "okul": [192, 152, 241, 0.13],
+       "resmi": [250, 206, 104, 0.13],
+       "sosyal": [247, 148, 90, 0.13]
+      },
+      "stripCard.ground": {
+       "ev": [101, 53, 61, 1],
+       "is": [84, 64, 77, 1],
+       "kendim": [93, 68, 62, 1],
+       "okul": [93, 59, 77, 1],
+       "resmi": [103, 67, 55, 1],
+       "sosyal": [102, 57, 52, 1]
+      },
+      "stripDay.dot": {
+       "ev": [241, 121, 150, 1],
+       "is": [118, 179, 241, 1],
+       "kendim": [186, 205, 155, 1],
+       "okul": [192, 152, 241, 1],
+       "resmi": [250, 206, 104, 1],
+       "sosyal": [247, 148, 90, 1]
+      },
+      "work.dayDone": {
+       "ev": [151, 77, 93, 1],
+       "is": [100, 106, 135, 1],
+       "kendim": [128, 116, 95, 1],
+       "okul": [129, 92, 135, 1],
+       "resmi": [155, 116, 74, 1],
+       "sosyal": [154, 90, 67, 1]
+      }
+     }
+    }
+   ]
+  },
+  "water": {
+   "name": "Su",
+   "sketchFamily": "su",
+   "approved": "decision log §57; ledger D70#3-4, D59#26",
+   "light": "curved",
+   "floor": "kum",
+   "floorMaterial": 2,
+   "stops": [
+    {
+     "at": 0,
+     "id": "lagun",
+     "name": "Lagün",
+     "src": "hand",
+     "from": "sketches/worlds/round5_src/worlds.js:64",
+     "values": {
+      "palette": {
+       "ink": [15, 26, 30, 1],
+       "surface": [0, 58, 62, 1],
+       "surface2": [0, 51, 54, 1],
+       "surface3": [7, 73, 76, 1],
+       "fg": [238, 246, 241, 1],
+       "fg2": [199, 218, 214, 1],
+       "fg3": [153, 180, 180, 1],
+       "fg4": [111, 137, 138, 1],
+       "on": [2, 36, 42, 1],
+       "accent": [147, 221, 208, 1],
+       "control": [33, 68, 69, 1],
+       "line": [236, 250, 244, 0.08],
+       "line2": [236, 250, 244, 0.15],
+       "scrim": [4, 14, 18, 0.42],
+       "stageVeil": [4, 14, 18, 0.34]
+      },
+      "room": {
+       "top": [29, 90, 98, 1],
+       "mid": [14, 42, 49, 1],
+       "deep": [4, 14, 18, 1],
+       "light": [166, 241, 225, 1],
+       "glow": [79, 159, 196, 1]
+      },
+      "material": {
+       "highlight": [236, 250, 244, 1],
+       "shade": [0, 2, 4, 1],
+       "rim": [183, 242, 236, 0.12],
+       "markLow": [0, 45, 57, 1],
+       "speckWarm": [244, 236, 216, 1],
+       "speckCool": [185, 239, 230, 1]
+      },
+      "plates": {
+       "box": [0, 18, 22, 1],
+       "quietGround": [8, 34, 37, 1],
+       "quietRim": [151, 221, 216, 0.16],
+       "dayBarWindow": [236, 250, 244, 0.08],
+       "highlightBase": [0, 51, 54, 1],
+       "workTodayInset": [0, 2, 4, 1]
+      },
+      "cream": {
+       "top": [246, 238, 216, 1],
+       "bottom": [225, 211, 179, 1],
+       "mid": [239, 228, 213, 1],
+       "low": [224, 211, 195, 1],
+       "shade": [50, 84, 86, 1],
+       "shadeSoft": [50, 84, 86, 1],
+       "menuChosen": [221, 208, 191, 1],
+       "menuHead": [216, 202, 184, 1],
+       "menuHeadText": [91, 74, 88, 1]
+      },
+      "marks": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "bot": {
+       "body": [239, 205, 176, 1],
+       "highlight": [247, 230, 216, 1],
+       "highlight2": [242, 216, 194, 1],
+       "low": [205, 176, 151, 1],
+       "shadow": [127, 74, 52, 1],
+       "eye": [28, 44, 48, 1],
+       "blush": [230, 154, 140, 0.24],
+       "glow": [242, 216, 194, 1]
+      },
+      "uniforms": {
+       "swell": 0.75,
+       "scale": 1,
+       "speed": 0.9,
+       "warm": 0
+      }
+     },
+     "pins": [],
+     "derived": {
+      "stackGround": [0, 47, 51, 1],
+      "stackLayer1": [0, 39, 43, 1],
+      "stackLayer2": [0, 33, 37, 1],
+      "workBack": [0, 45, 49, 1],
+      "stripBox": [0, 46, 50, 1],
+      "areaName.text": {
+       "ev": [248, 147, 192, 1],
+       "is": [143, 207, 152, 1],
+       "kendim": [240, 232, 213, 1],
+       "okul": [213, 172, 240, 1],
+       "resmi": [239, 225, 133, 1],
+       "sosyal": [255, 164, 130, 1]
+      },
+      "heardRow.ground": {
+       "ev": [27, 62, 68, 1],
+       "is": [6, 65, 66, 1],
+       "kendim": [20, 67, 70, 1],
+       "okul": [20, 63, 71, 1],
+       "resmi": [21, 67, 65, 1],
+       "sosyal": [27, 63, 65, 1]
+      },
+      "highlight.ground": {
+       "ev": [105, 92, 106, 1],
+       "is": [59, 110, 94, 1],
+       "kendim": [96, 119, 114, 1],
+       "okul": [89, 99, 123, 1],
+       "resmi": [96, 117, 89, 1],
+       "sosyal": [106, 97, 87, 1]
+      },
+      "leaf.band": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "mark.done.check": {
+       "ev": [255, 168, 206, 1],
+       "is": [167, 217, 173, 1],
+       "kendim": [246, 238, 223, 1],
+       "okul": [224, 189, 246, 1],
+       "resmi": [245, 232, 160, 1],
+       "sosyal": [255, 182, 155, 1]
+      },
+      "mark.done.fill": {
+       "ev": [101, 60, 83, 1],
+       "is": [49, 87, 66, 1],
+       "kendim": [95, 99, 93, 1],
+       "okul": [84, 71, 105, 1],
+       "resmi": [95, 96, 59, 1],
+       "sosyal": [103, 68, 56, 1]
+      },
+      "mark.open.fill": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "mark.undated.fill": {
+       "ev": [137, 112, 131, 1],
+       "is": [81, 136, 115, 1],
+       "kendim": [127, 147, 141, 1],
+       "okul": [117, 122, 153, 1],
+       "resmi": [127, 145, 109, 1],
+       "sosyal": [139, 119, 106, 1]
+      },
+      "piece.ground": {
+       "ev": [33, 64, 70, 1],
+       "is": [8, 68, 67, 1],
+       "kendim": [26, 70, 72, 1],
+       "okul": [25, 65, 74, 1],
+       "resmi": [26, 70, 67, 1],
+       "sosyal": [33, 65, 66, 1]
+      },
+      "placed.glow": {
+       "ev": [246, 110, 176, 0.26],
+       "is": [109, 193, 123, 0.26],
+       "kendim": [240, 227, 203, 0.26],
+       "okul": [204, 147, 238, 0.26],
+       "resmi": [239, 217, 86, 0.26],
+       "sosyal": [255, 134, 91, 0.26]
+      },
+      "plate.ground": {
+       "ev": [44, 66, 75, 1],
+       "is": [13, 73, 70, 1],
+       "kendim": [36, 76, 78, 1],
+       "okul": [35, 69, 81, 1],
+       "resmi": [36, 76, 69, 1],
+       "sosyal": [44, 69, 67, 1]
+      },
+      "plate.tint": {
+       "ev": [246, 110, 176, 0.13],
+       "is": [109, 193, 123, 0.13],
+       "kendim": [240, 227, 203, 0.13],
+       "okul": [204, 147, 238, 0.13],
+       "resmi": [239, 217, 86, 0.13],
+       "sosyal": [255, 134, 91, 0.13]
+      },
+      "stripCard.ground": {
+       "ev": [64, 72, 83, 1],
+       "is": [23, 83, 75, 1],
+       "kendim": [54, 89, 88, 1],
+       "okul": [51, 76, 94, 1],
+       "resmi": [55, 88, 73, 1],
+       "sosyal": [65, 75, 71, 1]
+      },
+      "stripDay.dot": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "work.dayDone": {
+       "ev": [132, 89, 116, 1],
+       "is": [55, 122, 94, 1],
+       "kendim": [121, 138, 130, 1],
+       "okul": [108, 103, 145, 1],
+       "resmi": [121, 135, 84, 1],
+       "sosyal": [135, 99, 81, 1]
+      }
+     }
+    },
+    {
+     "at": 1,
+     "id": "derin",
+     "name": "Derin deniz",
+     "src": "hand",
+     "from": "sketches/worlds/round5_src/worlds.js:66",
+     "values": {
+      "palette": {
+       "ink": [13, 21, 28, 1],
+       "surface": [0, 56, 70, 1],
+       "surface2": [1, 49, 61, 1],
+       "surface3": [14, 71, 85, 1],
+       "fg": [230, 243, 247, 1],
+       "fg2": [200, 213, 221, 1],
+       "fg3": [153, 179, 185, 1],
+       "fg4": [112, 136, 143, 1],
+       "on": [6, 35, 46, 1],
+       "accent": [141, 223, 223, 1],
+       "control": [35, 66, 75, 1],
+       "line": [234, 250, 255, 0.08],
+       "line2": [234, 250, 255, 0.15],
+       "scrim": [0, 3, 10, 0.42],
+       "stageVeil": [0, 3, 10, 0.34]
+      },
+      "room": {
+       "top": [18, 43, 64, 1],
+       "mid": [5, 20, 33, 1],
+       "deep": [0, 3, 10, 1],
+       "light": [136, 211, 219, 1],
+       "glow": [81, 113, 172, 1]
+      },
+      "material": {
+       "highlight": [234, 250, 255, 1],
+       "shade": [0, 1, 5, 1],
+       "rim": [182, 241, 248, 0.12],
+       "markLow": [0, 43, 63, 1],
+       "speckWarm": [169, 241, 255, 1],
+       "speckCool": [201, 180, 255, 1]
+      },
+      "plates": {
+       "box": [0, 17, 26, 1],
+       "quietGround": [11, 33, 41, 1],
+       "quietRim": [151, 219, 230, 0.16],
+       "dayBarWindow": [234, 250, 255, 0.08],
+       "highlightBase": [1, 49, 61, 1],
+       "workTodayInset": [0, 1, 5, 1]
+      },
+      "cream": {
+       "top": [246, 238, 216, 1],
+       "bottom": [225, 211, 179, 1],
+       "mid": [239, 228, 213, 1],
+       "low": [224, 211, 195, 1],
+       "shade": [51, 83, 92, 1],
+       "shadeSoft": [51, 83, 92, 1],
+       "menuChosen": [221, 208, 191, 1],
+       "menuHead": [216, 202, 184, 1],
+       "menuHeadText": [91, 74, 88, 1]
+      },
+      "marks": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "bot": {
+       "body": [228, 200, 176, 1],
+       "highlight": [242, 227, 216, 1],
+       "highlight2": [234, 212, 193, 1],
+       "low": [196, 172, 151, 1],
+       "shadow": [115, 74, 47, 1],
+       "eye": [21, 35, 47, 1],
+       "blush": [220, 139, 141, 0.24],
+       "glow": [234, 212, 193, 1]
+      },
+      "uniforms": {
+       "swell": 0.75,
+       "scale": 1,
+       "speed": 0.9,
+       "warm": 0
+      }
+     },
+     "pins": [],
+     "derived": {
+      "stackGround": [0, 45, 58, 1],
+      "stackLayer1": [0, 37, 49, 1],
+      "stackLayer2": [0, 32, 43, 1],
+      "workBack": [0, 44, 56, 1],
+      "stripBox": [0, 44, 57, 1],
+      "areaName.text": {
+       "ev": [247, 146, 193, 1],
+       "is": [141, 206, 154, 1],
+       "kendim": [238, 231, 214, 1],
+       "okul": [211, 172, 241, 1],
+       "resmi": [237, 224, 136, 1],
+       "sosyal": [253, 164, 132, 1]
+      },
+      "heardRow.ground": {
+       "ev": [27, 60, 76, 1],
+       "is": [5, 64, 74, 1],
+       "kendim": [20, 65, 78, 1],
+       "okul": [20, 61, 79, 1],
+       "resmi": [20, 65, 73, 1],
+       "sosyal": [26, 62, 72, 1]
+      },
+      "highlight.ground": {
+       "ev": [104, 90, 112, 1],
+       "is": [58, 108, 99, 1],
+       "kendim": [95, 117, 120, 1],
+       "okul": [88, 97, 128, 1],
+       "resmi": [95, 115, 96, 1],
+       "sosyal": [105, 96, 93, 1]
+      },
+      "leaf.band": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "mark.done.check": {
+       "ev": [255, 168, 206, 1],
+       "is": [167, 217, 173, 1],
+       "kendim": [246, 238, 223, 1],
+       "okul": [224, 189, 246, 1],
+       "resmi": [245, 232, 160, 1],
+       "sosyal": [255, 182, 155, 1]
+      },
+      "mark.done.fill": {
+       "ev": [98, 57, 82, 1],
+       "is": [48, 83, 65, 1],
+       "kendim": [93, 95, 92, 1],
+       "okul": [82, 68, 104, 1],
+       "resmi": [93, 92, 58, 1],
+       "sosyal": [101, 65, 56, 1]
+      },
+      "mark.open.fill": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "mark.undated.fill": {
+       "ev": [136, 111, 136, 1],
+       "is": [80, 135, 120, 1],
+       "kendim": [127, 146, 146, 1],
+       "okul": [117, 120, 157, 1],
+       "resmi": [126, 144, 115, 1],
+       "sosyal": [138, 118, 111, 1]
+      },
+      "piece.ground": {
+       "ev": [33, 62, 78, 1],
+       "is": [8, 66, 75, 1],
+       "kendim": [25, 68, 80, 1],
+       "okul": [25, 63, 82, 1],
+       "resmi": [25, 68, 74, 1],
+       "sosyal": [33, 63, 73, 1]
+      },
+      "placed.glow": {
+       "ev": [246, 110, 176, 0.26],
+       "is": [109, 193, 123, 0.26],
+       "kendim": [240, 227, 203, 0.26],
+       "okul": [204, 147, 238, 0.26],
+       "resmi": [239, 217, 86, 0.26],
+       "sosyal": [255, 134, 91, 0.26]
+      },
+      "plate.ground": {
+       "ev": [44, 65, 82, 1],
+       "is": [12, 71, 77, 1],
+       "kendim": [35, 75, 85, 1],
+       "okul": [34, 67, 88, 1],
+       "resmi": [35, 74, 77, 1],
+       "sosyal": [44, 67, 75, 1]
+      },
+      "plate.tint": {
+       "ev": [246, 110, 176, 0.13],
+       "is": [109, 193, 123, 0.13],
+       "kendim": [240, 227, 203, 0.13],
+       "okul": [204, 147, 238, 0.13],
+       "resmi": [239, 217, 86, 0.13],
+       "sosyal": [255, 134, 91, 0.13]
+      },
+      "stripCard.ground": {
+       "ev": [64, 70, 90, 1],
+       "is": [22, 82, 82, 1],
+       "kendim": [54, 88, 95, 1],
+       "okul": [51, 74, 101, 1],
+       "resmi": [54, 87, 80, 1],
+       "sosyal": [64, 74, 78, 1]
+      },
+      "stripDay.dot": {
+       "ev": [246, 110, 176, 1],
+       "is": [109, 193, 123, 1],
+       "kendim": [240, 227, 203, 1],
+       "okul": [204, 147, 238, 1],
+       "resmi": [239, 217, 86, 1],
+       "sosyal": [255, 134, 91, 1]
+      },
+      "work.dayDone": {
+       "ev": [131, 88, 121, 1],
+       "is": [54, 122, 99, 1],
+       "kendim": [121, 138, 135, 1],
+       "okul": [108, 101, 150, 1],
+       "resmi": [121, 134, 90, 1],
+       "sosyal": [134, 98, 86, 1]
+      }
+     }
+    }
+   ]
+  }
+ }
+}
