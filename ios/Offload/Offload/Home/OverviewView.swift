@@ -42,6 +42,7 @@ struct OverviewView: View {
             .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
             .background(Plate(surface: c))
             .contentShape(Rectangle()).onTapGesture {}   // taps on the card stay on the card
+            .accessibilityIdentifier("overview.card")   // UI tests: the sheet is open
             .padding(.horizontal, Tokens.Space.gutter)
             .padding(.top, OverviewView.sheetTop)
             .padding(.bottom, Tokens.Motion.PopPlace.topMin)
