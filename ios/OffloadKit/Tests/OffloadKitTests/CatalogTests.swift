@@ -17,6 +17,9 @@ private func catalog(_ name: String) throws -> [String: [String: String]] {
         for (lang, loc) in locs {
             if case .object(let l) = loc, case .object(let unit)? = l["stringUnit"], case .string(let v)? = unit["value"] {
                 out[key, default: [:]][lang] = v
+            } else if case .object(let l) = loc, case .object(let vars)? = l["variations"], case .object(let plural)? = vars["plural"],
+                      case .object(let other)? = plural["other"], case .object(let unit)? = other["stringUnit"], case .string(let v)? = unit["value"] {
+                out[key, default: [:]][lang] = v   // a plural variation: its "other" form stands for the entry
             }
         }
     }
@@ -56,21 +59,26 @@ private func usedKeys() throws -> Set<String> {
 }
 
 private func placeholders(_ s: String) -> Int {
-    s.components(separatedBy: "%@").count - 1 + (try! NSRegularExpression(pattern: #"%\d\$@"#)).numberOfMatches(in: s, range: NSRange(s.startIndex..., in: s))
+    s.components(separatedBy: "%@").count - 1 + s.components(separatedBy: "%lld").count - 1 + (try! NSRegularExpression(pattern: #"%\d\$@"#)).numberOfMatches(in: s, range: NSRange(s.startIndex..., in: s))
 }
 
 @Test func everyUsedKeyIsInTheCatalogInBothLanguages() throws {
     let strings = try catalog("Localizable.xcstrings")
     let used = try usedKeys()
     #expect(used.count > 50)
+    // An interpolated Int makes the catalog key "%lld" (needed for plural variations); the scanner
+    // reads every interpolation as "%@", so a used key may match in either form.
+    var matched: Set<String> = []
     for key in used.sorted() {
-        let values = try #require(strings[key], "missing in Localizable.xcstrings: \(key)")
+        let catalogKey = strings[key] != nil ? key : key.replacingOccurrences(of: "%@", with: "%lld")
+        matched.insert(catalogKey)
+        let values = try #require(strings[catalogKey], "missing in Localizable.xcstrings: \(key)")
         #expect(values["tr"] != nil && values["en"] != nil, "\(key) needs tr and en")
         for (lang, v) in values {
             #expect(placeholders(v) == placeholders(key), "\(key) [\(lang)] placeholders")
         }
     }
-    #expect(Set(strings.keys).subtracting(used).isEmpty, "unused keys: \(Set(strings.keys).subtracting(used).sorted())")
+    #expect(Set(strings.keys).subtracting(matched).isEmpty, "unused keys: \(Set(strings.keys).subtracting(matched).sorted())")
 }
 
 @Test func catalogValuesFollowTheCopyRules() throws {

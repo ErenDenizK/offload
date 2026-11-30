@@ -1,0 +1,4 @@
+// Prints the contrast check for every world (same code the page uses). Run: node check_gallery.js
+require('./gallery_src/color.js'); require('./gallery_src/worlds.js');
+for (const w of WORLDS) { const c = OKC.derive(w), r = OKC.check(c);
+  console.log(w.id.padEnd(9), 'mark', r.mark.v.toFixed(1), r.mark.a.padEnd(7), 'name', r.name.v.toFixed(1), 'fg', r.fg.v.toFixed(1), 'fg2', r.fg2.v.toFixed(1), 'fg3', r.fg3.v.toFixed(1), 'dE', r.dmin.toFixed(3), r.pair, r.fail.join(',')); }
