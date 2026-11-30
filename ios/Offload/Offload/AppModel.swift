@@ -350,6 +350,14 @@ extension AppModel {
 
     /// A sample still loaded at the last launch comes back where it was (its clock restarts at the fixture's now).
     fileprivate func restoreSample() {
+        // `-resetSample [light|full|empty]` (UI tests): the sample day loads fresh at launch, whatever the last run
+        // left behind (a moved thing once left a pending question that broke the tests). Default: light.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-resetSample") {
+            let named = args.indices.contains(i + 1) ? SampleDay(rawValue: args[i + 1]) : nil
+            loadSample(named ?? .light)
+            return
+        }
         guard let raw = UserDefaults.standard.string(forKey: Self.sampleKey), let day = SampleDay(rawValue: raw) else { return }
         let store = SnapshotStore(url: Self.sampleURL)
         guard case .loaded(let s) = store.load() else { loadSample(day); return }

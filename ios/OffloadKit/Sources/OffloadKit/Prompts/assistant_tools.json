@@ -1,0 +1,147 @@
+{
+  "version": "tools-2026-11-29.1",
+  "tools": [
+    {
+      "name": "view",
+      "description": "Read the compact day lines for a range beyond what you were given (at most 62 days). Each line: weight, free hours, share hours, fixed entries, things on that day with their ids.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "thing",
+      "description": "Read one thing in full by an id you were shown (note, every share, steps).",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "simulate",
+      "description": "Dry-run operations on a copy of his things; nothing changes. Returns a draft_id and the effect (what moves where, per-day hours, what no longer fits), or the errors to fix. Ids must come from what you were shown. At most 3 per turn.",
+      "input_schema": "OPS"
+    },
+    {
+      "name": "propose",
+      "description": "Show him a simulated draft as a card with your one line (why, in his terms; at most two short sentences) and ready answers. Ends your turn. Nothing changes until he says yes.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "draft_id",
+          "line",
+          "answers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask",
+      "description": "Ask one short question with 2 to 4 ready answers. Ends your turn. Only when the plan depends on the answer.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "question",
+          "answers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reply",
+      "description": "Answer in one or two short sentences. Ends your turn.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply",
+      "description": "Apply the draft that is on his screen, only after he said yes to it in words. Ends your turn.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "undo",
+      "description": "Undo the draft applied last in this conversation, only when he asks. Ends your turn.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
