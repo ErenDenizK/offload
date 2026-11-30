@@ -264,7 +264,7 @@ struct PopLayer: View {
         let px = R.ramp(p, 0...0.6), py = R.ramp(p, 0.4...1)
         let k = 1 + (BotView.slot / d - 1) * p
         BotView(mood: .attend)
-            .environment(\.botStill, !Self.liveBot)
+            .transformEnvironment(\.botStill) { $0 = $0 || !Self.liveBot }   // keeps a still parent (Gallery, -botStill)
             .scaleEffect(k)
             .position(x: rest.x + (slot.x - rest.x) * px, y: rest.y + (slot.y - rest.y) * py)
             .allowsHitTesting(false)

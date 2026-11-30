@@ -85,7 +85,7 @@ struct HomeWithPop: View {
                 PFade(pop: pop, rising: false) {
                     // The sharp home gives way to the sheet's blurred copy on the sheet's own p (never at once).
                     DriverFade(driver: sheet, rising: false) {
-                        home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0, sharp: true).environment(\.botStill, pop.isOpen || overview || past)
+                        home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0, sharp: true).transformEnvironment(\.botStill) { $0 = $0 || pop.isOpen || overview || past }   // keeps a still parent (Gallery, -botStill)
                     }
                 }
                 PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms

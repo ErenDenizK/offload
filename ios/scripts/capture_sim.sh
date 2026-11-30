@@ -34,20 +34,25 @@ xcrun simctl install "$UDID" "$APP"
 if [ $# -eq 0 ]; then
   set -- $(python3 -c "import json; print(' '.join(json.load(open('$ROOT/design/reference/manifest.json'))['states']))")
 fi
+# Repeatable pictures: a fixed status bar (time, signal, battery) and no Dynamic Island mask in the screenshot; the bot
+# is still in every Gallery state (-botStill, OffloadApp) and the light holds its Gallery time.
+xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+  --cellularMode notSupported --batteryState charged --batteryLevel 100 >/dev/null 2>&1 || true
 FIRST=1
 for id in "$@"; do
   xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
-  xcrun simctl launch "$UDID" "$BID" -gallery "$id" -AppleLanguages "(tr)" -AppleLocale tr_TR >/dev/null
+  xcrun simctl launch "$UDID" "$BID" -gallery "$id" -botStill -AppleLanguages "(tr)" -AppleLocale tr_TR >/dev/null
   # the Gallery marks itself settled after 1 s; the first launch after an install takes longer
   if [ "$FIRST" = 1 ]; then sleep 6; FIRST=0; else sleep 2.5; fi
   rm -f "$OUT/$id.png"
-  if xcrun simctl io "$UDID" screenshot --type=png "$OUT/$id.png" >/dev/null 2>&1 && [ -s "$OUT/$id.png" ]; then
+  if xcrun simctl io "$UDID" screenshot --type=png --mask=ignored "$OUT/$id.png" >/dev/null 2>&1 && [ -s "$OUT/$id.png" ]; then
     echo "captured $id"
   else
     echo "FAILED $id" >&2
   fi
 done
 xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+xcrun simctl status_bar "$UDID" clear >/dev/null 2>&1 || true
 # The Gallery centres its 390 × 780 pt canvas horizontally at the top (Debug/Gallery.swift). Crop = that frame.
 W=$(sips -g pixelWidth "$OUT/$1.png" | awk '/pixelWidth/{print $2}')
 SCALE=3   # every current iPhone simulator renders at ×3
