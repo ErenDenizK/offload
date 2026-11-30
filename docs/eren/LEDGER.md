@@ -1121,3 +1121,22 @@ Thinking, not building ("ekleyelim değil"; "direkt prototiplemeye geçelim demi
 | 12 | Do the choices come below or above the bot; do they stay open; could the bot arrive first and then ask; is the speed between needed | lead: study against the prototype, then propose |
 | 13 | Bot liveliness: step by step, quality first, not fifty at once; he has not seen the earlier study's results | parked topic; next after motion batch |
 | 14 | Fixed entries ("Grup toplantısı") have no morph or flow | Mac batch |
+
+## D54 (2026-11-30): morph still missing, top cut, overview lock, worlds gallery (`2026-11-30_dictation_54_morph_top_cut_worlds_gallery.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The changes are good, but some things did not work at all | — |
+| 2 | The top of the screen is still cut hard; "anlaşılmadı mı bu problem?" | Mac: content must run under the status bar with a soft fade; verify on a device screenshot |
+| 3 | Morph: no real improvement, in the morph itself or in things returning to their place; "şu an uygulamada hala bir morph yok"; the main problem now | Mac: one morph engine, measured frame by frame against the motion goldens |
+| 4 | He likes the new placed highlight | keep |
+| 5 | Opening the deadline overview ("tüm teslimler") locks the app; it cannot be closed | Mac: bug, first |
+| 6 | A strip card is a rectangle; its pop comes out as a thin line and returns to the rectangle: keep the rectangle or morph properly | Mac: pop grows from the card's own shape |
+| 7 | Day line: besides tapping, press, hold and slide across the days; maybe Apple's glass, maybe our own material (glass may not fit) | Mac: scrub gesture in our own material; glass not used unless it fits |
+| 8 | Are long prompts still itemised? Things from the previous prompt are missing. Review the last few long prompts; keep the pool system | auditor run over D49–D54; docs/POOL.md rebuilt |
+| 9 | What happened with the bot? | answered; character sheet next |
+| 10 | Worlds: he likes the sea one; the grey and the orange need more work | worlds gallery, round 2 |
+| 11 | Wants many palettes on one long page seen together; the sideways swipe belongs to onboarding (and later settings), not to the app itself | worlds gallery page |
+| 12 | Examples should come from what themes make people feel and from how people choose app looks | gallery brief |
+| 13 | The area mark palette was tuned for purple and clashes in other worlds; it should change with the world | gallery brief (supersedes "area hues never change") |
+| 14 | No user-facing settings or profile yet; add in time | noted, not scheduled |
