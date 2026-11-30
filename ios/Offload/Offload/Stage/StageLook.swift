@@ -110,7 +110,12 @@ struct StageLook: View {
     }
     private var controlsOn: Bool { model.phase == .listen || model.phase == .speak || model.phase == .typing }
 
-    private var x: CGFloat { Tokens.Surfaces.stageSay.origin?.x ?? 0 }
+    /// The text column: the theme's x (gutter + the prototype's 56 pt bot at Tokens.Stage.Bot.scale + its gap), moved
+    /// right by however much wider the native stage bot is (botGrow, NativeChoices.stageBotScale), so the gap stays.
+    private var x: CGFloat {
+        let theme = BotView.diameter / NativeChoices.botGrow * Tokens.Stage.Bot.scale
+        return (Tokens.Surfaces.stageSay.origin?.x ?? 0) + BotView.diameter * StageLayout.botScale - theme
+    }
 
     var body: some View {
         let St = Tokens.Stage.self
@@ -433,7 +438,7 @@ enum StageLayout {
     /// The stage's first line: the listen hint's measured y as a share of the frame (the goldens: bot, hint, first
     /// line and the heard list all start there).
     static let lyricTop: CGFloat = (Tokens.Surfaces.stageListenHint.origin?.y ?? 0) / Tokens.Layout.frame.height
-    static let botScale: CGFloat = Tokens.Stage.Bot.scale
+    static let botScale: CGFloat = NativeChoices.stageBotScale   // native choice over Tokens.Stage.Bot.scale (D81)
     static let askTextInset: CGFloat = Tokens.Stage.askTextInset
     static let lineMid: CGFloat = Tokens.Stage.Bot.lineMid
 }

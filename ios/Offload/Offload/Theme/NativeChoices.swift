@@ -16,6 +16,9 @@ enum NativeChoices {
     /// Top-left corners of the front (groupPile0, 21 pt) and the back (groupPile1, 18 pt) marks in the sign.
     static let pairFront = CGPoint(x: 9, y: 13)
     static let pairBack = CGPoint(x: 22, y: 1)
+    /// D81 (Eren confirmed, early sketches ~27 % of the width while talking): the bot on the stage at 1.5 × its rest size,
+    /// travelling there on the same spring (the theme's Tokens.Stage.Bot.scale was 0.8).
+    static let stageBotScale: CGFloat = 1.5
 
     /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
     enum Light {
