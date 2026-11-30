@@ -65,6 +65,25 @@ final class DevLog: @unchecked Sendable {
         queue.async { self.write(Turn(at: at, summary: Summary(bundle), bundle: bundle), name: "\(bundle.utterance).turn", at: at) }
     }
 
+    /// The developer's "bu yanlıştı" (Debug): flags the newest turn bundle with a small file beside it,
+    /// `…-<utterance>.wrong.json` {at, turnFile, utterance}, so the evals can pick the flagged turns out. Returns the
+    /// flagged utterance, or nil when there is no turn yet.
+    @discardableResult
+    func markLastWrong() -> String? {
+        guard Self.enabled else { return nil }
+        return queue.sync { () -> String? in
+            guard let d = Self.dir, let names = try? FileManager.default.contentsOfDirectory(atPath: d.path),
+                  let file = names.filter({ $0.hasSuffix(".turn.json") }).sorted().last else { return nil }
+            // "<stamp>-<seq>-<utterance>.turn.json"
+            let utterance = String(file.dropLast(".turn.json".count).split(separator: "-", maxSplits: 2).last ?? "")
+            let at = Date()
+            write(Wrong(at: at, turnFile: file, utterance: utterance), name: "\(utterance).wrong", at: at)
+            return utterance
+        }
+    }
+
+    struct Wrong: Codable { var at: Date; var turnFile: String; var utterance: String }
+
     /// "Bütün verileri sil": the whole folder.
     func erase() {
         queue.sync {

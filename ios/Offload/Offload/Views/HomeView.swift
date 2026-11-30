@@ -465,6 +465,13 @@ struct BotLineView: View {
             }
             .padding(EdgeInsets(top: s.padding[0], leading: s.padding[3], bottom: s.padding[2], trailing: s.padding[1]))
             .background(Plate(surface: s))
+            #if DEBUG
+            // Developer "bu yanlıştı" (POOL): a long press on the bot's line flags the last turn in the developer log;
+            // the bot nods and the phone gives a warning tap. Debug builds only; nothing in the app changes.
+            .onLongPressGesture(minimumDuration: Self.markHold) {
+                if DevLog.shared.markLastWrong() != nil { Feedback.shared.play(.selection); BotCue.play(.nod) }
+            }
+            #endif
             .transition(.opacity.combined(with: .offset(y: Self.drop)))
         }
     }
@@ -476,4 +483,6 @@ struct BotLineView: View {
     static let drop: CGFloat = 6
     /// Prototype pointerdown rule: a touch hushes the line once it has shown this long (s).
     static let hushAfter: Double = 0.4
+    /// Debug: how long the line is held to flag the last turn as wrong.
+    static let markHold: Double = 0.6
 }

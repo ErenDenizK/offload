@@ -574,3 +574,6 @@ Open questions (TEMP, asked of the lead):
 - Meter check: one canned request per step; meter +1 call and devlog +2 files per step, through load, reinstall,
   reset, remove; legacy layout PASS; erase all → no things, meter 0, evidence 0, no devlog / requests / sample, and
   the next launch the same: PASS.
+
+## "Bu yanlıştı" (Debug, 2026-11-30)
+- A long press (0.6 s) on the bot's floating line flags the newest turn in the developer log: a file `<stamp>-<seq>-<utterance>.wrong.json` {at, turnFile, utterance} beside the turn bundle. The bot nods and the phone taps (selection). Debug builds only; nothing in the app changes. Pull with the devlog (devicectl, readable while locked); `ls devlog/*.wrong.json` lists the flagged turns.
