@@ -1666,3 +1666,16 @@ Verbatim: "Bunun dışında uygulama hata çözmeye çalışıyor zaten ana sohb
 |---|---|---|
 | 1 | The local session is fixing bugs; he also wants to see the designed things (backgrounds, colours) in the app | docs/handoff/README.md |
 | 2 | Every piece of work that has not entered the main build should be prepared and handed over for the main build | handoff table with a state per study; worlds (stone, water) first |
+
+## T83 (2026-11-30): verdicts and "the work is yours, just do not forget it"
+
+Verbatim: "Ben bu arada hükümlerini verdim. Hani botun şu anki hallerini işte review'luyorum. Hani okey, sahnede büyümesi zaten yani olabilecek bir şey. Bağlı işlerde yani bunların örnek mesajlardaki gibi hani birbirine yan yana değil mesela. Birbiriyle bağımsız olanlarla birbirine bağımlı olanlar hani bir kere en azından birbirine bağımlı olanlar beraber gösterilsin ve bizim hani böyle dip dibe duranlar gibi hani birbirine temas eden köşeleri daha sivri olsun. Şeklinde yorum yapmıştım orada. Duyulmamış olabilir. Hani karşılama ekranı ve onboarding'e dair herhalde elime bir şey geçmedi. Geçse bakardım. Ha, orman bitmediği için şu an aslında ormanlar girmiyor. Tamam, bunların işi o zaman sende yeter ki bu işler unutulmasın. Ortamları aynı zamanda şeyini de yaparız. Yani bu slide'layarak onboarding'de ortam seçme şey demiştim. Olabilir, neden olmasın diye."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The bot growing on the stage: fine | Mac: stage bot scale to try |
+| 2 | Relations: dependent things shown together, their touching corners sharper; "may not have been heard" | it was built as round 2 (joined blocks); link sent again |
+| 3 | He has not seen anything for the welcome screen / onboarding | link sent again (sketches/flow) |
+| 4 | Wood is not finished, so it does not go in yet | handoff: stone and water first |
+| 5 | "The work is yours, as long as it is not forgotten" | lead proceeds; docs/handoff/README.md is the tracking list |
+| 6 | Picking the world by sliding in onboarding: fine | handoff: onboarding row |
