@@ -98,9 +98,25 @@ struct StageView: View {
         case .idle:
             m = StageModel(phase: .heard)
         }
+        m.past = Self.past(model.session.log, current: { if case .listening = model.session.phase { return false }
+                                                         if case .thinking = model.session.phase { return false }
+                                                         return true }())
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }
         else if let p = model.speechProblem { m.note = Words.speech(p) }
         return m
+    }
+
+    /// The talk's exchanges from the Session's log (his words, then the bot's lines), oldest first. When the newest
+    /// exchange is the one on screen (an answer, a question, a placing), it is left out.
+    static func past(_ log: [Session.LogLine], current: Bool) -> [PastExchange] {
+        var out: [PastExchange] = []
+        for l in log {
+            guard let t = l.text, !t.isEmpty else { continue }
+            if l.fromUser { out.append(PastExchange(said: t, answers: [])) }
+            else if !out.isEmpty { out[out.count - 1].answers.append(t) }
+        }
+        if current, !out.isEmpty { out.removeLast() }
+        return out
     }
 
     /// Each span found in the transcript (case-insensitive, in order, not overlapping); a span not found is skipped.

@@ -19,6 +19,14 @@ struct StageModel {
     var keyLit = false
     /// The lyric dimmed while the bot thinks and asks (Surfaces.lyricDim).
     var dim = false
+    /// The earlier exchanges of this talk (prototype .o-stage-past / exchangesHTML): what he said and what the bot
+    /// answered, oldest first, the last six; the exchange on screen now is not among them.
+    var past: [PastExchange] = []
+}
+
+struct PastExchange: Hashable {
+    var said: String
+    var answers: [String]
 }
 
 struct Lyric {
@@ -181,6 +189,8 @@ struct StageLook: View {
                     .accessibilityHidden(true)
             }
 
+            if !model.past.isEmpty { pastPanel }
+
             controls
                 .opacity(controlsOn ? 1 : 0)
                 .offset(y: controlsOn ? 0 : Tokens.Surfaces.controls.offset.height)
@@ -193,6 +203,52 @@ struct StageLook: View {
         .animation(Anim.spring(Tokens.Motion.quick), value: model.botLine)
         .animation(Anim.spring(Tokens.Motion.settle), value: model.heard.count)
     }
+
+    /// The talk so far above the lyric (prototype .o-stage-past): from 24 pt under the top to the lyric's top, it
+    /// scrolls on its own, starts at its newest exchange, and dissolves at its top (64 pt) and bottom (12 pt) edges.
+    /// Said: the lyric's earlier-line role in fg-2; the bot's answers: the pop's sentence role in fg-2.
+    private var pastPanel: some View {
+        let St = Tokens.Stage.self, P = Tokens.Palette.self, U = Tokens.Space.u
+        let top = Self.pastTop, bottom = size.height * StageLayout.lyricTop - St.lyricGap
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(model.past.suffix(Self.pastMax).enumerated()), id: \.offset) { i, x in
+                    VStack(alignment: .leading, spacing: U * 2.5) {
+                        Text(verbatim: x.said).modifier(TextRoleModifier(role: St.lyricPrevious.role))
+                            .foregroundStyle(P.fg2.color)
+                        ForEach(Array(x.answers.enumerated()), id: \.offset) { _, a in
+                            Text(verbatim: a).modifier(TextRoleModifier(role: Tokens.Text.popSay))
+                                .foregroundStyle(P.fg2.color)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, i == 0 ? Self.pastPadTop : U * 7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, Self.pastFadeBottom)
+        }
+        .scrollIndicators(.hidden)
+        .defaultScrollAnchor(.bottom)
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: Self.pastFadeTop)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Self.pastFadeBottom)
+            }
+        }
+        .frame(width: size.width - x - Tokens.Space.gutter, height: max(0, bottom - top))
+        .offset(x: x, y: top)
+        .transition(.opacity)
+    }
+
+    /// Prototype .o-stage-past: top 24 px under the safe top (this view starts at it), its inner padding-top 28,
+    /// the mask's 64 and 12, six exchanges (exchangesHTML slice(-6)).
+    static let pastTop: CGFloat = 24
+    static let pastPadTop: CGFloat = 28
+    static let pastFadeTop: CGFloat = 64
+    static let pastFadeBottom: CGFloat = 12
+    static let pastMax = 6
 
     private func lyric(_ l: Lyric, line: Tokens.Stage.Line, distance: Int, grow: Double = 1) -> some View {
         let caught = distance == 0 ? Tokens.Stage.caughtNewest : Tokens.Stage.caughtEarlier
