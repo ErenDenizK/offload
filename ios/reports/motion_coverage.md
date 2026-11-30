@@ -64,17 +64,16 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has c3e7563 (installed 2026-11-30 14:38); none of the rows below is on it yet.
-Install of 2bbf265 is ready and waits for the end of his live check (an install closes the open app).
+The phone has 2bbf265 (installed 2026-11-30 18:00, stamp "2bbf265 · 2026-11-30 17:59").
 
 | Ledger | Item | State |
 |---|---|---|
-| T67 #1 | Share row (Literatür özeti) narrower than every row | built 8c02b17 (358 → 370 on a 402-pt phone; regressed in fc130d9); RowWidthUITests |
-| D64 #2 | Status-bar band not dimmed/blurred under overview, pops, sheets | built fb3ddd2 (scrims edge to edge; EdgeToEdgeUITests samples the band) |
-| D64 #4 | Bot 20 % larger | built 5253fea (56 → 67.2 pt, pop slot 40 → 48, stage follows; one TEMP factor) |
-| D59 #17 | Placed glow wrong on small rows in stacks | built bdae348 (clipped to the piece's own 12-pt corners) |
-| D64 #3 | Bottom fade starts too high | built 2a52c5a (was 184/108/48 pt from the screen bottom; now the prototype's 150/74/14) |
-| D59 #18 | Marks tilt on press-and-hold | built 2bbf265 (the mark's own squash removed; only the plate presses) |
+| T67 #1 | Share row (Literatür özeti) narrower than every row | on the phone since 2bbf265 (built 8c02b17; 358 → 370 on a 402-pt phone; regressed in fc130d9); RowWidthUITests |
+| D64 #2 | Status-bar band not dimmed/blurred under overview, pops, sheets | on the phone since 2bbf265 (built fb3ddd2; scrims edge to edge; EdgeToEdgeUITests samples the band) |
+| D64 #4 | Bot 20 % larger | on the phone since 2bbf265 (built 5253fea; 56 → 67.2 pt, pop slot 40 → 48, stage follows; one TEMP factor) |
+| D59 #17 | Placed glow wrong on small rows in stacks | on the phone since 2bbf265 (built bdae348; clipped to the piece's own 12-pt corners) |
+| D64 #3 | Bottom fade starts too high | on the phone since 2bbf265 (built 2a52c5a; was 184/108/48 pt from the screen bottom; now the prototype's 150/74/14) |
+| D59 #18 | Marks tilt on press-and-hold | on the phone since 2bbf265 (built 2bbf265; the mark's own squash removed; only the plate presses) |
 | D59 #12 | Work open: text and calendar-leaf flash, dark flash | open (next) |
 | D59 #13 | Share line ("6 saati bitti bugün") vanishes on close instead of fading/moving | open (next) |
 | D59 #14 | Shared texts travel as one element between strip card ↔ pop, row ↔ pop, piece ↔ pop, work ↔ pop | open (done only for the fixed entries) |
