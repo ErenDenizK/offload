@@ -1047,3 +1047,15 @@ Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin h
 | T48-07 | AI never answers ("cevap gecikti"); key gives HTTP 200 | In progress | STATE "Open technical problems" 1 |
 | T48-08 | Everything like the skeleton by morning: animations, bot movement, typing a message, coming back; spend less (we use ~1.5x) | In progress | Mac overnight order; token discipline |
 | T48-09 | He compacts and sleeps; take every precaution that nothing mixes up and the main goals do not drift; do not ask him questions | Decided | docs/STATE.md rewritten top section |
+
+## D49 (2026-11-30): first live test on the phone (`2026-11-30_dictation_49_first_live_test.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Turkish dictation works as intended | confirmed live; DictationTranscriber fallback |
+| 2 | "yarın fizik ödevim var": understood, highlighted, "ekledim", undo shown | first live success of the fast path after the schema change (33ee4cd) |
+| 3 | No bot motion on placing; the added thing does not arrive with an animation, so he cannot tell it was added | Mac: placing must show where it went (bot + row flight) |
+| 4 | Bottom blurred zone swallows taps; could not open the "Yarın" entry at the bottom | Mac: hit-testing under the bottom fade; scroll inset |
+| 5 | Long utterance with fillers ("hmm, şey… kahvaltı yapıp babamı aramam lazım") → only "Duydum", nothing caught, felt stuck | lead: fast prompt rule 1 (fillers around real things); Mac: stage must not hang after a say-only answer |
+| 6 | The Mac session controlling the phone blocks his scrolling and sound at times | Mac: do not drive the phone while he tests |
+| 7 | UI looks clean | noted |
