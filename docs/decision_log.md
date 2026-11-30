@@ -812,3 +812,7 @@ Correction (message 43): by "fine-tune" Eren meant tuning the system prompt and 
 
 ## §50 — The API key (2026-11-29)
 The Claude API key is never stored in the repository (which is public), in logs, in build settings or in messages between sessions. For now Eren enters it by hand in the app's Settings; it lives in the device Keychain. A better arrangement (e.g. a small proxy) is a later decision. Anything that needs a real call stays "unverified" until he does that on his device.
+
+## §51 (2026-11-30): the assistant, big first
+
+Eren, after the second live test: the agent should feel like an assistant and talk with him, not an old command system. While testing, its budget is not a constraint: larger system prompt, more input, more output if needed. First the full version that works right, then make it cheaper. Model stays Haiku 5.5 (he trusts it); later tuning is for cost, not for errors. No voice replies (unchanged, §49).

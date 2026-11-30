@@ -1067,3 +1067,24 @@ Verbatim: "Ya çok fazla token harcamaktan korkuyorum. Hani normalde bir işin h
 | 1 | "Ekledim" was said but there is no guarantee it was added | kit: when every operation is rejected the model's sentence is never shown; Mac: arrival must be visible |
 | 2 | Animation errors exist; he will list them last | waiting for his list |
 | 3 | The "Duydum" case was typed, not dictated: "X yapmam lazım. X'i yaptıktan sonra Y yapmam lazım" | fast prompt fast-2026-11-30.1 covers "… lazım"; to be re-tried live |
+
+## D51 (2026-11-30): second live test (`2026-11-30_dictation_51_second_live_test.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Works. Same text sometimes "anlamadım"; went through on the 2nd or 3rd retry | lead: read trace error codes; one silent retry on a malformed answer |
+| 2 | Animation and visual errors exist, but function first | order kept: function, then motion |
+| 3 | Dictation does not end by itself; he must tap the mic | Mac: end of speech by silence |
+| 4 | The sentences in a thing's pop ("Bırak" etc.) are not good | lead: copy pass on pop sentences and choices (with header voice) |
+| 5 | The agent should be more of an assistant and talk with him; freer; not an old Siri | DL §51; lead: assistant path opened up |
+| 6 | Do not think about the agent's budget now: big and right first, cheaper later; he trusts Haiku | DL §51 |
+| 7 | Bot moves too fast, less smooth than before; bot motion needs more work | Mac motion batch |
+| 8 | Pops: grow, shrink, transitions, fit with what is around; the strip (deadline) pops were never worked on; return motion missing | Mac motion batch |
+| 9 | Moved a thing to another day: the bot does not move | Mac |
+| 10 | Some animations cut or too fast (morph) | Mac |
+| 11 | "Geri al" after "bugünlük kaldırdım" sits fixed, never changes | Mac: undo line follows the prototype (fades, leaves) |
+| 12 | Thursday's left icon is off-centre | Mac |
+| 13 | Colours maybe pale; tune with use, not urgent | parked, noted |
+| 14 | Remove the gear at top-right; long press on the bot is enough | Mac |
+| 15 | Everything bound to one system, nothing hard-coded: corners, colours, sizes, growth | standing rule, repeated |
+| 16 | "Ben her şeyi doğru söylüyorum diye bir şey yok": lead should use own judgment | noted |
