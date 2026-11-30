@@ -1554,3 +1554,12 @@ Lead's reading: "ilk 3 evde" = in the first three home sketches (sketches/01_thr
 | 6 | In the first three homes, did the bot grow and shrink more while talking or moving? He remembers it bigger | flow maker checks the early sketches and shows the numbers |
 | 7 | Work out the user flow and entry; the menus: how custom; Liquid Glass was never used and probably will not be | sketch; DL note |
 | 8 | Then there is a complete version; after that, improve every aspect by user tests | plan noted |
+
+## T75 (2026-11-30): sound, and records for content
+
+Verbatim: "Buralarda ufak ses efektleri, belki de müzikler, melodiler hakkında ne düşünürsün? Bunu da ekleyeyim son olarak. Bunun dışında yani genel olarak anladın sanırsam. Şunu da söyleyeceğim. Olur da bir içerik üretmek istersek, böyle bir app yaptım şu kadar günde. Yani bu aşamalardan geçti noktasında. Brieflerimiz, doklarımız iyi mi? Değilse de hani ucuz bir Sonnet ajanı bunları derleyip toplamaya, kontrol altında tutmaya devam etsin."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Small sound effects, maybe music or melodies, in these moments (onboarding, the flow): what does the lead think? | answered in reply; flow sketch gets sound; Mac reports what of the prototype's sounds is in the app |
+| 2 | If he makes content ("I built this app in so many days, it went through these stages"): are the briefs and docs good? If not, a cheap Sonnet agent should keep compiling and keeping them in order | Sonnet upkeep run now: JOURNEY, CONTENT_LOG, STATE; repeated at each big step |
