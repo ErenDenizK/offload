@@ -115,13 +115,29 @@ const R = (function () {
 
 /* ---------- the grid ---------- */
 const grid = document.getElementById('grid'), tiles = [];
-let lastGroup = null;
+let lastGroup = null, box = grid;
+// round 3b: window.ROWS puts each group in one row of tiles (the bar first); window.SWATCH adds a palette
+// strip above each tile; window.BARS = {group: worldId} names the bar each variant is compared with
+const ROWS = !!window.ROWS, BARS = window.BARS || {};
+if (ROWS) document.body.classList.add('rows');
+const byId = id => WORLDS.find(x => x.id === id);
+const clay = c => `background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 45%),radial-gradient(circle at 70% 90%,rgba(0,0,0,.28),rgba(0,0,0,0) 60%),${c}`;
+function swatch(w) {
+  const c = w.col;
+  const dots = OKC.AREAS.map(a => `<u style="${clay(c.marks[a])}" title="${OKC.AREA_NAME[a]}"></u>`).join('');
+  const chip = (bg, t) => `<i><b style="background:${bg}"></b>${t}</i>`;
+  return `<div class="swb"><div class="swd">${dots}</div><div class="swc">${chip(`linear-gradient(180deg,${c.top},${c.mid} 55%,${c.deep})`, 'zemin')}${chip(c.surface, 'plaka')}${chip(`linear-gradient(180deg,${c.creamA},${c.creamB})`, 'krem')}${chip(c.light, 'ışık')}${chip(c.bot, 'bot')}</div></div>`;
+}
 WORLDS.forEach((w, i) => {
   const sec = SECTIONS[w.group];
-  if (w.group !== lastGroup && sec) { const h = document.createElement('div'); h.className = 'sec'; h.innerHTML = `${sec[0]}<span>${sec[1]}</span>`; grid.appendChild(h); }
+  if (w.group !== lastGroup) {
+    if (sec) { const h = document.createElement('div'); h.className = 'sec'; h.innerHTML = `${sec[0]}<span>${sec[1]}</span>`; grid.appendChild(h); }
+    if (ROWS) { box = document.createElement('div'); box.className = 'row'; box.style.setProperty('--n', WORLDS.filter(x => x.group === w.group).length); grid.appendChild(box); }
+  }
   lastGroup = w.group;
   const art = document.createElement('article'); art.className = 'tile';
   const ph = document.createElement('div'); ph.className = 'ph'; ph.tabIndex = 0; ph.setAttribute('role', 'button'); ph.setAttribute('aria-label', w.name + ': tam boy aç');
+  if (window.SWATCH) art.insertAdjacentHTML('beforeend', swatch(w));
   art.appendChild(ph);
   const P = makePhone(ph, w, TILE_H);
   const chk = w.chk, warn = chk.fail.length ? `<i class="warn">kontrast: ${chk.fail.join(', ')}</i>` : '';
@@ -130,7 +146,7 @@ WORLDS.forEach((w, i) => {
   cap.innerHTML = `<div class="cap-n"><b>${w.name}</b><span class="cap-r" data-rank></span></div><p class="cap-f">${w.feel}</p>
     <div class="tags"><i>${FLOOR[w.mat]}</i>${w.newLight.map(t => `<i class="new">${t}</i>`).join('')}${warn}<i class="sw">${sw}</i></div>`;
   art.appendChild(cap);
-  grid.appendChild(art);
+  box.appendChild(art);
   P.place();
   const T = {w, i, art, ph, P, vis: false, last: -1, painted: false};
   tiles.push(T);
@@ -173,16 +189,31 @@ function openFull(T) {
   clearTimeout(closeTimer);
   if (!full || full.w !== T.w) {
     ovph.textContent = '';
-    full = {w: T.w, P: makePhone(ovph, T.w, FULL_H), from: T};
+    full = {w: T.w, cur: T.w, P: makePhone(ovph, T.w, FULL_H), from: T};
     full.P.place(64);
-    const w = T.w;
-    ovcap.innerHTML = `<b>${w.name}</b>${w.feel}<div class="k">${FLOOR[w.mat]}${w.newLight.map(t => ' · ' + t).join('')}<br>${w.why}<br><br>Dokun ya da Esc: geri.</div>`;
+    const w = T.w, bar = BARS[w.group] && BARS[w.group] !== w.id ? byId(BARS[w.group]) : null;
+    full.bar = bar;
+    ovcap.innerHTML = `<b>${w.name}</b>${w.feel}${bar ? `<button class="hold" id="hold">Basılı tut: ${bar.name}</button>` : ''}<div class="k">${FLOOR[w.mat]}${w.newLight.map(t => ' · ' + t).join('')}<br>${w.why}<br><br>${bar ? 'B tuşu da olur. ' : ''}Dokun ya da Esc: geri.</div>`;
+    const hb = document.getElementById('hold');
+    if (hb) {
+      const on = e => { e.preventDefault(); e.stopPropagation(); showBar(true); }, off = e => { if (e) e.stopPropagation(); showBar(false); };
+      hb.addEventListener('pointerdown', on); hb.addEventListener('pointerup', off); hb.addEventListener('pointercancel', off); hb.addEventListener('pointerleave', off);
+      hb.addEventListener('click', e => e.stopPropagation());
+    }
   }
   sizeFull();
   ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
   ovph.tabIndex = 0; ovph.focus({preventScroll: true});
 }
+// flip the full view between the variant and its bar, in place (same phone, same scroll)
+function showBar(on) {
+  if (!full || !full.bar) return;
+  const w = on ? full.bar : full.w; if (full.cur === w) return;
+  full.cur = w; dress(full.P.oli, w); full.painted = false;
+  const hb = document.getElementById('hold'); if (hb) hb.classList.toggle('is-on', on);
+}
 function closeFull() {
+  showBar(false);
   if (!full || !ov.classList.contains('is-open')) return;
   ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true'); ovph.tabIndex = -1;
   const back = full.from;
@@ -190,7 +221,9 @@ function closeFull() {
   back.ph.focus({preventScroll: true});
 }
 ov.addEventListener('click', closeFull);
+addEventListener('keyup', e => { if (e.key === 'b' || e.key === 'B') showBar(false); });
 addEventListener('keydown', e => {
+  if ((e.key === 'b' || e.key === 'B') && full && ov.classList.contains('is-open')) { showBar(true); return; }
   if (e.key === 'Escape') { if (ov.classList.contains('is-open')) closeFull(); else if (!nt.hidden) toggleNotes(false); }
   else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === ovph) { e.preventDefault(); closeFull(); }
 });
@@ -217,7 +250,7 @@ function loop(now) {
   const t = reduce ? 0 : (now - t0) / 1000;
   if (R) {
     if (full && ov.classList.contains('is-open')) {
-      if (now - lastFull > 32 || !full.painted) { R.paint(full.w, t, full.P.cv, FULL_H); full.painted = true; lastFull = now; }
+      if (now - lastFull > 32 || !full.painted) { R.paint(full.cur, t, full.P.cv, FULL_H); full.painted = true; lastFull = now; }
     } else {
       // first fill every tile once (stills), then move only what is in view
       const todo = tiles.find(T => !T.painted && T.vis) || tiles.find(T => !T.painted);
@@ -236,4 +269,5 @@ if (new URLSearchParams(location.search).has('notes')) toggleNotes(true);
 window.__ready = () => tiles.every(T => T.painted) || !R;
 window.__openFull = i => openFull(tiles[i]);
 window.__closeFull = closeFull;
+window.__showBar = showBar;
 requestAnimationFrame(loop);

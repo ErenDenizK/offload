@@ -85,3 +85,22 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
   .nt{inset:0;width:auto;border-radius:0;border:0;padding:16px 16px 40px}
 }
 @media (prefers-reduced-motion:reduce){.ph,.ov,.ov-ph,.oli .o-bg-gl{transition:none}}
+
+/* round 3b: one row per group, a palette strip above each tile, the hold button in the full view */
+body.rows .grid{max-width:1240px;grid-template-columns:minmax(0,1fr);gap:22px}
+body.rows .sec{margin:22px 0 -6px}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:20px;align-items:start}
+.swb{width:100%;max-width:calc(390px * var(--s));margin-bottom:10px}
+.swd{display:flex;gap:6px;margin-bottom:6px}
+.swd u{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.swc{display:flex;gap:6px;flex-wrap:wrap}
+.swc i{display:flex;flex-direction:column;align-items:center;gap:2px;font:10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:rgba(160,175,190,.6)}
+.swc b{display:block;width:34px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hold{display:block;margin-top:14px;font:12px ui-monospace,Menlo,monospace;color:#e6edf4;background:rgba(150,180,210,.16);border:1px dashed rgba(160,175,190,.35);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.is-on{background:rgba(150,180,210,.34)}
+@media (max-width:760px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  .swd{gap:3px}.swd u{width:15px;height:15px}
+  .swc{gap:3px}.swc b{width:24px;height:12px}
+  .hold{margin:8px auto 0}
+}
