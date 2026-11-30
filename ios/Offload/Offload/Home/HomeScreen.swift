@@ -77,9 +77,11 @@ struct HomeScreen: View {
             }
         }
         .mask(HomeFade())
-        // Native choice (the prototype's frame has no status bar): content fades out under the status bar instead of
-        // being cut at its edge; the fade is the safe area's top height.
-        .mask(alignment: .top) { TopFade() }
+        // Native choice (the prototype's frame has no status bar): the scrolling home runs on under the status bar
+        // (its frame extends over the top safe area, its content keeps its place by a top margin) and dissolves there
+        // over the top inset, instead of being cut at the safe area's edge. The fixed copies (blur, Gallery) are
+        // unchanged: they already draw from the safe top, so they stay aligned with the scrolling one.
+        .modifier(UnderStatusBar(enabled: fixedScroll == nil))
         .onChange(of: tour?.focus) {
             // The tour opens the stack a thing goes into, and leaves it open (prototype visit → setStack).
             guard let id = tour?.focus else { return }
@@ -199,16 +201,31 @@ final class HomeShared {
 /// A scroll offset kept outside observation (written every scroll frame without redrawing).
 final class ScrollBox { var y: CGFloat = 0 }
 
-/// The home's top fade: clear at the screen's top edge, opaque below the status bar (the safe area's top inset).
-struct TopFade: View {
-    var body: some View {
-        GeometryReader { geo in
-            let h = geo.safeAreaInsets.top
-            VStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: h)
-                Color.black
-            }
+/// The scrolling home under the status bar: content margin = the window's top inset, a fade over that height, the
+/// frame extended over the top safe area.
+struct UnderStatusBar: ViewModifier {
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled {
+            let top = UnderStatusBar.topInset
+            content
+                .contentMargins(.top, top, for: .scrollContent)
+                .mask(alignment: .top) {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: top)
+                        Color.black
+                    }
+                }
+                .ignoresSafeArea(.container, edges: .top)
+        } else {
+            content
         }
-        .ignoresSafeArea()
+    }
+
+    /// The key window's top safe inset (the status bar and island), read from UIKit: inside a view that ignores the
+    /// safe area SwiftUI reports 0.
+    @MainActor static var topInset: CGFloat {
+        let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { $0.isKeyWindow }
+        return w?.safeAreaInsets.top ?? 0
     }
 }
