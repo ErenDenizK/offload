@@ -1578,3 +1578,17 @@ Lead's reading: "Blue'dan ötürü" = because of the blur (the bottom fade).
 | 4 | The bot's line after an action ("Geri al" etc.) opens as a horizontal glass above the bot; it should open horizontally along the bottom instead, since the bottom is unused because of the blur | Mac |
 | 5 | The bot's birth and every animation in onboarding: great care; the app's whole point is that each moment is thought through; onboarding must show that the app is crafted | flow maker told |
 | 6 | Laptop: not facing the user head-on; at an angle, turned toward the bot; keyboard and lid visible, the screen not or only slightly; never its back. "Beside it" meant only its place, not a flat screen facing us | bot round 4 (a drawn three-quarter prop is allowed; the no-bend rule is about animated tilting of flat things) |
+
+## T77 (2026-11-30): bot round 3 verdicts
+
+Verbatim: "Aha geldi. Laptopta dediğim hatayı yapmışsın. Düzeltirsin dizüstünde. Yani bunun dışında bu proplara da birkaç loop dönmeli. Her biri böyle büyük adımlar, cesur saptamalar yapacak. Şimdi hepsi üzerinden sırayla geçeyim. Fincan noktasında ya animasyonlar çok hızlı. Bir tık daha yavaş olabilir. Bunun dışında bardak bardağın dolması falan güzel bence üzerinden çıkan duman. Ama ilk güzel. Büyütecin tabanına çizgi gelmesi güzel olmamış. Yani böyle. Yani bence iki parçalı bir büyüteç daha güzel. Hani kendi içinde detaylar eklenebilir. Yani bir tık daha detaylı olabilir proplar. Ondan. Taşıma çok güzel olmuş. Yandan itmek ve taşımak. Sadece bu süzülerek taşıma. Hani bunu her şey eklemişsin zekice bir hamle. Yani fincana da, büyütece de, satıra da hepsine eklemişsin. Sadece bu versiyon şey değil çünkü hoşuma gitmedi. Çünkü dümdüz bir ışık çizgisi çıkıyor ve tuttuğu şey parlıyor. Hayır, bunun yerine çok daha güzel, çok daha iyi bir bağlantı tutma hissiyatı yaratabilirsin. Hani bir tık daha böyle doğaüstü, hani dümdüz lazer atarak taşıyormuş gibi değil de bir tık daha smooth bir varyasyon üretebilirsin. Üzerine çalış, konsept, hani fikir güzel, üretim yanlış. Ama hani mantığı genel olarak anlamışsın. Bir tık daha hani propların ince de, hani proplar çok yüksek detaylı olsun, hani detaycılıkta bizim işte aset dengesini bozmasın hani diyorum ama bir tık daha mantıklı olsun. Mesela düşünme güzel değil hani, anladın mı? Bence biraz uyumsuz. Belki biraz karakterin üstünden çıkacak. Hani yani üzerinde olacak. Yani çok kötü bir düşünme baloncu her açıdan. Yani bir tık daha bulut gibi olabilir. Onun dışında taşıma negatif yorumunu da yaptım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The laptop has the mistake he warned about (a flat screen facing us) | already in round 4 |
+| 2 | The props need several more loops, each with big steps and bold choices | round 4 brief |
+| 3 | Coffee: the animations are too fast; slower. The filling and the steam are good | round 4 |
+| 4 | Magnifier: the line at its base is not good; a two-part magnifier is better; props can carry a little more detail without upsetting the balance with the app's assets | round 4 |
+| 5 | Carrying: pushing it from the side and carrying is very good | keep |
+| 6 | The floating hold: the idea is clever (cup, lens, row alike), the execution is wrong: a straight line of light and a glowing object, like a laser. He wants a much better, smoother, more otherworldly sense of connection | round 4: redesign the hold |
+| 7 | Thinking: not good; the bubble is bad and does not fit; maybe it should rise from the top of the character; more like a cloud | round 4 |
