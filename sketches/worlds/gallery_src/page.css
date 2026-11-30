@@ -101,6 +101,6 @@ body.rows .sec{margin:22px 0 -6px}
 @media (max-width:760px){
   .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
   .swd{gap:3px}.swd u{width:15px;height:15px}
-  .swc{gap:3px}.swc b{width:24px;height:12px}
+  .swc{gap:4px}.swc b{width:26px;height:12px}.swc i{font-size:7.5px}
   .hold{margin:8px auto 0}
 }

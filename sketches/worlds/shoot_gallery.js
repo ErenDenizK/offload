@@ -32,6 +32,11 @@ const URL = 'file://' + path.join(__dirname, R3 ? 'round3.html' : 'gallery.html'
     for (let i = 0; i < ids.length; i++) { if (only.length && !only.includes(ids[i])) continue;
       await p.evaluate(i => window.__openFull(i), i); await p.waitForTimeout(900);
       await p.locator('#ovph').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}.jpg`, quality: 85});
+      if (R3 && ids[i] === 'lagun-tas') {   // the hold-to-compare: the same phone showing its bar
+        await p.evaluate(() => window.__showBar(true)); await p.waitForTimeout(700);
+        await p.locator('#ov').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}_hold_bar.jpg`, quality: 85});
+        await p.evaluate(() => window.__showBar(false)); await p.waitForTimeout(300);
+      }
       await p.evaluate(() => window.__closeFull()); await p.waitForTimeout(450);
     }
     await p.close();

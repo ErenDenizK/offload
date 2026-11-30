@@ -664,6 +664,25 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
 }
 @media (prefers-reduced-motion:reduce){.ph,.ov,.ov-ph,.oli .o-bg-gl{transition:none}}
 
+/* round 3b: one row per group, a palette strip above each tile, the hold button in the full view */
+body.rows .grid{max-width:1240px;grid-template-columns:minmax(0,1fr);gap:22px}
+body.rows .sec{margin:22px 0 -6px}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:20px;align-items:start}
+.swb{width:100%;max-width:calc(390px * var(--s));margin-bottom:10px}
+.swd{display:flex;gap:6px;margin-bottom:6px}
+.swd u{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.swc{display:flex;gap:6px;flex-wrap:wrap}
+.swc i{display:flex;flex-direction:column;align-items:center;gap:2px;font:10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:rgba(160,175,190,.6)}
+.swc b{display:block;width:34px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hold{display:block;margin-top:14px;font:12px ui-monospace,Menlo,monospace;color:#e6edf4;background:rgba(150,180,210,.16);border:1px dashed rgba(160,175,190,.35);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.is-on{background:rgba(150,180,210,.34)}
+@media (max-width:760px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  .swd{gap:3px}.swd u{width:15px;height:15px}
+  .swc{gap:4px}.swc b{width:26px;height:12px}.swc i{font-size:7.5px}
+  .hold{margin:8px auto 0}
+}
+
 </style>
 </head>
 <body>
@@ -679,46 +698,40 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
 </div>
 <aside class="nt" id="nt" hidden>
   <button class="nt-x" id="nx">Kapat</button>
-<h2>Ne deneniyor</h2>
+<h2>Nasıl bakılır</h2>
 <ul>
-  <li>Dikte 57'ye dar bir cevap: Erik'te daha ılık ve dolgun üç küçük adım, Lagün ve Derin deniz'de mercan renkli işaretler, bir de kıvrık ışık ağı.</li>
-  <li>İşaretlerin şekli ve kili aynı; sadece renkleri değişiyor.</li>
+  <li>Her grup tek sıra; çıta hep solda, kaydırma konumu hepsinde aynı.</li>
+  <li>Kartın üstündeki şerit: altı işaret rengi (büyük kil noktalar), sonra zemin, plaka, krem, ışık, bot.</li>
+  <li>Tam boyda "Basılı tut" (ya da B tuşu): aynı telefon yerinde çıtaya döner; bırakınca geri gelir. Geçiş anlık, bu bir prova aracı.</li>
+  <li>İşaretlerin şekli ve kili hiç değişmedi; sadece renk.</li>
 </ul>
 <div id="rank" data-order=""></div>
 
-<h2>Kart kart</h2>
+<h2>Çıtaya göre ne değişti</h2>
 <ul>
-  <li><b>Erik ve kayısı</b>: çıta. Soğukluk plakaların mor-grisinden (ton 318) ve lila parıltıdan geliyor.</li>
-  <li><b>Erik · 1 ılık</b>: plakalar bir adım erik-kahveye. Fark ince; yan yana bakınca görünüyor.</li>
-  <li><b>Erik · 2 dolgun</b>: gül-mürdüm parıltı, şeftali krem. Mor artmadan daha dolu.</li>
-  <li><b>Erik · 3 kor erik</b>: en sıcağı; plakalar kahveye yakın, ışık amber. Bir adım daha atılırsa kahverengi oda olur.</li>
-  <li><b>Lagün</b>: 2. turdaki gibi, şimdiki ışık.</li>
-  <li><b>Lagün · mercan A</b>: doygun resif: yelpaze moru, anemon sarısı, turuncu ve pembe mercan, derin mavi, yosun yeşili. Suyla en uyumlu bu.</li>
-  <li><b>Lagün · mercan B</b>: sığ resif, açık tonlar, kabuk kreması. Daha yumuşak ama Erik'in paletine geri yaklaşıyor.</li>
-  <li><b>Derin deniz</b>, <b>· mercan A</b>, <b>· mercan B</b>: koyu suda A'nın doygun renkleri daha iyi duruyor; B soluk kalıyor.</li>
-  <li><b>Lagün · 2. tur ağı</b>: karşılaştırma için; hücre kenarları düz parçalı.</li>
-  <li><b>Lagün · kıvrık ağ</b>: çizgiler gürültünün eş-yükselti eğrileri, hiç düz parça yok; hareket aynı. Fotoğraftaki tabana 2. turdakinden açıkça daha yakın. Maliyet: döngü yok, 6 gürültü okuması; telefonda 2. turun ağından ucuz (tahmin, ölçülmedi).</li>
+  <li><b>Erik · lamba</b>: ışık kayısı-amber ve daha güçlü; plakalar mor-griden sıcak erik-kahveye; krem ve bot daha ılık; işaretler kayısıya doğru biraz döndü.</li>
+  <li><b>Erik · mücevher</b>: zemin koyu şarap-kahve, ışık karşıtlığı daha sert; işaretler daha doygun (Kendim bulutu adaçayı yeşili oldu). Bakılacak yer: üst köşe ve işaretler.</li>
+  <li><b>Erik · kadife</b>: zemin kadife, ışık çizgisiz ve alçak; oda tozlu gül-kahve; işaretler biraz soluk. Bakılacak yer: zeminin dokusu.</li>
+  <li><b>Lagün · mercan</b>: sadece altı işaret: yelpaze moru, anemon sarısı, mercan kırmızı-turuncu, yosun yeşili (damla), sıcak pembe (çiçek), kabuk kreması (bulut).</li>
+  <li><b>Lagün · mercan + taş</b>: üstüne plakalar ıslak taş grisi, takvim ve krem parçalar kum-krem. Bakılacak yer: satırların zemini.</li>
+  <li><b>Derin · mercan</b> ve <b>· mercan + taş</b>: aynı iki adım koyu suda.</li>
+  <li><b>Işık</b>: Şimdiki / Ağ (2. tur, düz parçalı) / Kıvrık (hiç düz parça yok). Oda ve işaretler aynı, sadece ışık.</li>
 </ul>
 
 <h2>Grup başına seçimim</h2>
 <ul>
-  <li><b>Erik: 2 dolgun</b>. 1 fazla ince, 3 kahveye kayıyor.</li>
-  <li><b>Lagün: mercan A</b>. Su odasında kil toplar değil, resif gibi.</li>
-  <li><b>Derin deniz: mercan A</b>, aynı sebeple.</li>
-  <li><b>Işık ağı: kıvrık ağ</b>. 2. turun ağını geçiyor; Derin deniz'in ağı da bununla değiştirilmeli.</li>
-</ul>
-
-<h2>Parlaklık hep aynı yerde mi</h2>
-<ul>
-  <li>Kısmen evet: sağ üstte sabit, yumuşak bir ışık lekesi var (iskeletin tasarımı). Ağın kendisi ise yavaşça sönüp yanan geniş alanlarla geziniyor.</li>
+  <li><b>Erik: lamba</b>. Soğukluğu gideriyor, mora kaymıyor. Mücevher güzel ama ağır; kadife fazla sessiz.</li>
+  <li><b>Lagün: mercan + taş</b>. Tek başına mercan, oda soğukken sadece altı nokta değişmiş gibi; taşla oda bütün olarak su altı oluyor.</li>
+  <li><b>Derin: mercan</b>. Koyu suda taş plakalar fazla ağırlaşıyor.</li>
+  <li><b>Işık: Kıvrık</b>. Şimdiki ışık kadar sakin, fotoğraftaki tabana en yakın olan.</li>
 </ul>
 
 <h2>Okunurluk (kontrast)</h2>
 <div id="nc"></div>
-<p class="sm">İşaret plakaya karşı (eşik 3), ad ve yazı 4,5, fg-3 3. ΔE: altı işaretin en yakın ikisi (0,07 altı sarı). Erik grubundaki sarılar çıtanın kendi paletinden (Resmi/Kendim); bu turda Erik'in işaretlerine dokunmadım.</p>
+<p class="sm">İşaret plakaya karşı (eşik 3), ad ve yazı 4,5, fg-3 3. ΔE: altı işaretin en yakın ikisi (0,07 altı sarı). Tek sarı: çıta Erik'in kendi paleti (Resmi/Kendim).</p>
 
 <h2>Sana bir soru</h2>
-<div class="q">Mercan A'yı Lagün'de beğenirsen, Erik'in işaretlerini de aynı mantıkla (odaya göre seçilmiş bir aile) yeniden mi ele alalım, yoksa Erik'teki kil toplar olduğu gibi mi kalsın? Soruyorum çünkü bu, her ortamın kendi paletiyle mi yoksa tek ortak paletle mi gideceğimizi belirliyor.</div>
+<div class="q">Lamba ile Lagün mercan + taş'ı basılı tutarak çıtayla karşılaştırınca fark "başka bir oda" kadar mı, yoksa hâlâ az mı? Soruyorum çünkü az ise bir sonraki adım renk değil ışığın kendisi (lambada sıcak havuz gibi).</div>
 
 </aside>
 <template id="tpl"><div class="oli" data-theme="kil" data-motion="springs" data-daypart="gün" data-bg="engine" data-bot-design="kil" data-bot-state="idle" data-scene="home" data-mic="off" data-quality="q3" style="--o-font-ui: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-font-display: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-font-lyric: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-fs-micro: 11.5px;--o-fs-small: 13.5px;--o-fs-body: 16px;--o-fs-title: 17px;--o-fs-lead: 20px;--o-fs-display: 31px;--o-fs-lyric: 30px;--o-fs-lyric-old: 20px;--o-fw-body: 500;--o-fw-strong: 620;--o-fw-display: 700;--o-track-display: -.022em;--o-u: 4px;--o-gutter: 16px;--o-r-thing: 18px;--o-r-work: 20px;--o-r-pop: 26px;--o-r-menu: 22px;--o-r-join: 5px;--o-blur: 16px;--o-depth-1: inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);--o-depth-2: 0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85);--o-depth-3: 0 10px 22px -10px rgba(8,4,14,.7);--o-d-quick: 240ms;--o-d-pop: 340ms;--o-d-stack: 400ms;--o-d-travel: 640ms;--o-d-word: 240ms;--o-d-think: 1500ms;--o-e-move: cubic-bezier(.3,.75,.2,1);--o-e-enter: cubic-bezier(.2,.8,.2,1);--o-e-exit: cubic-bezier(.5,0,.75,.3);--o-e-spring: cubic-bezier(.3,1.35,.5,1);--o-bot-size: 56px;--o-grain: 0;--o-h: 780px;--o-w: 390px;--o-lyric-x: 75px">
@@ -832,17 +845,21 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
   G.OKC = {hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Worlds, round 3 (dictation 57): a fuller, warmer Erik in three small steps; Lagün and Derin deniz with
-   two reef ("mercan") mark palettes each (only the colour of the same clay marks changes); one more caustic
-   net with curved filaments. Same format as gallery_src/worlds.js. */
+/* Worlds, round 3b (dictation 57 + "I could not see the changes"): one row per group, the bar first, bold
+   steps. Erik: three different rooms of the same house. Sea: coral marks with real reef saturation, and the
+   plates and cream parts move too (wet stone, sand cream), so the whole room reads underwater. Light: the
+   current light and both nets side by side. Same format as gallery_src/worlds.js. */
 (function (G) {
   'use strict';
-  G.PAGE_TITLE = 'Ortamlar · 3. tur';
+  const X = v => OKC.toHex(v);
+  G.PAGE_TITLE = 'Ortamlar · 3. tur b';
+  G.ROWS = true; G.SWATCH = true;
+  G.BARS = {erik: 'erik', lagun: 'lagun', derin: 'derin', isik: 'isik-0'};
   G.SECTIONS = {
-    erik: ['Erik ve kayısı', 'çıta + üç küçük adım: daha dolgun, daha ılık; daha mor değil'],
-    lagun: ['Lagün', 'şimdiki ışık; işaretler mercan renginde (şekil ve kil aynı)'],
-    derin: ['Derin deniz', 'aynısı; iki mercan paleti'],
-    ag: ['Işık ağı', 'solda 2. turun ağı, sağda kıvrık çizgili yeni deneme']
+    erik: ['Erik ve kayısı', 'çıta solda; üç ayrı oda: lamba, mücevher, kadife'],
+    lagun: ['Lagün', 'çıta solda; mercan işaretler, sonra plakalar ve krem de suya göre'],
+    derin: ['Derin deniz', 'çıta solda; aynı iki adım'],
+    isik: ['Işık', 'aynı Lagün, üç ışık']
   };
 
   const ERIK_C = {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', light: '#ffbf9e', glow: '#b58ad6', ink: '#1b151d', surface: '#2e2531', surface2: '#2a2130', surface3: '#3a3040',
@@ -850,12 +867,6 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
     creamA: '#f8efe3', creamB: '#e6d9c8', hi: '#fff0e4', shade: '#08040e', cshade: '#50323c',
     bot: '#f4b08e', botHi: '#fadbcc', botHi2: '#f7c6ae', botLo: '#d18d71', botSh: '#8c422c', botEye: '#3b2431', botBlush: '#ec8c8a'};
   const ERIK_MARKS = {lilac: '#c8acef', butter: '#efd28d', apricot: '#f4b08e', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3'};
-  const ERIK_U = {sw: 1.12, sc: .95, speed: 1.12};
-  // the three takes are derived (colour.js derive) from a few OKLCH anchors; the bar's surfaces sit at hue
-  // ~318 (purple-grey: the cold part), its glow is lilac (310). Each step moves surfaces and glow toward a
-  // warm plum-brown and the light and cream parts toward apricot, with only a little more chroma.
-  const erikTake = (o) => ({top: [.389, .067, 338], mid: [.257, .032, 324], deep: [.155, .017, 316], light: [.855, .086, 48], glow: [.70, .117, 310],
-    surfH: 318, surfC: .025, fgH: 71, creamH: 75, accent: [.813, .092, 48], bot: [.813, .092, 48], ...o});
 
   const LAGUN_C = {top: '#1d5a62', mid: '#0e2a31', deep: '#040e12', light: '#a6f1e1', glow: '#4f9fc4', ink: '#0f1a1e', surface: '#1e3137', surface2: '#1a2a30', surface3: '#2a3e44',
     fg: '#eef6f1', fg2: '#c7dad6', fg3: '#8ea9a9', fg4: '#678384', on: '#16282d', accent: '#93ddd0', ctl: '#293c42', mklo: '#0e343b',
@@ -865,41 +876,51 @@ body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF 
   const DERIN_S = {top: [.28, .05, 246], mid: [.185, .035, 248], deep: [.1, .025, 250], light: [.82, .075, 205], glow: [.55, .1, 262],
     surfH: 246, surfC: .024, fgH: 220, creamH: 80, accent: [.85, .08, 196], bot: [.85, .045, 62]};
   const DERIN_R2 = {lilac: [.78, .1, 302], butter: [.88, .1, 100], apricot: [.79, .11, 40], sky: [.85, .085, 196], rose: [.77, .1, 352], sand: [.82, .04, 80]};
-  // reef palettes, by area: Okul = sea fan, Resmi = anemone, Sosyal = orange coral, İş = deep water / sea glass,
-  // Ev = pink coral, Kendim = kelp (A) or shell (B)
-  const REEF_A = {lilac: [.74, .125, 318], butter: [.88, .125, 102], apricot: [.75, .14, 42], sky: [.72, .1, 240], rose: [.77, .12, 6], sand: [.76, .1, 152]};
-  const REEF_B = {lilac: [.80, .095, 308], butter: [.91, .1, 96], apricot: [.80, .12, 52], sky: [.83, .075, 205], rose: [.74, .13, 14], sand: [.85, .04, 70]};
-  const LAGUN = {mat: 2, u: {sw: 1.42, sc: .78, speed: .98}, spk: ['#f4ecd8', '#b9efe6'], c: LAGUN_C};
-  const DERIN = {mat: 2, u: {sw: .8, sc: 1.2, speed: .6, mode: 2}, spk: ['#a9f1ff', '#c9b4ff'], s: DERIN_S};
+
+  // the reef, by area: Okul sea fan, Resmi anemone, Sosyal coral red-orange, İş kelp, Ev hot-pink coral, Kendim shell
+  const REEF = {lilac: [.70, .15, 312], butter: [.88, .15, 100], apricot: [.70, .17, 36], sky: [.74, .13, 148], rose: [.72, .18, 352], sand: [.92, .035, 82]};
+  // the room under it: plates of wet stone (warm grey, a little sand), cream parts of sand, bot a shell
+  const STONE = {surface: X([.31, .011, 85]), surface2: X([.29, .011, 85]), surface3: X([.36, .013, 85]), ctl: X([.34, .011, 85]), on: X([.27, .02, 60]),
+    creamA: X([.95, .03, 88]), creamB: X([.87, .045, 82]), cshade: X([.42, .04, 70]), fg3: X([.72, .02, 80]), fg4: X([.6, .02, 80]), mklo: X([.3, .05, 40])};
+
+  const LAGUN = {mat: 2, u: {sw: 1.42, sc: .78, speed: .98}, spk: ['#f4ecd8', '#b9efe6']};
+  const DERIN = {mat: 2, u: {sw: .8, sc: 1.2, speed: .6, mode: 2}, spk: ['#a9f1ff', '#c9b4ff']};
+  const derinC = OKC.derive({s: DERIN_S, marks: DERIN_R2}); delete derinC.marks;
 
   G.WORLDS = [
-    {id: 'erik', name: 'Erik ve kayısı', group: 'erik', feel: 'Çıta, olduğu gibi.', why: 'Şimdiki oda.', mat: 1, u: ERIK_U, c: ERIK_C, marks: ERIK_MARKS},
-    {id: 'erik-1', name: 'Erik · 1 ılık', group: 'erik', feel: 'Plakalar mor-griden erik-kahveye bir adım; ışık biraz daha kayısı.',
-      why: 'Soğukluk plakaların mor-grisinden geliyor.', mat: 1, u: ERIK_U, marks: ERIK_MARKS,
-      s: erikTake({surfH: 345, surfC: .029, mid: [.26, .036, 338], deep: [.155, .02, 340], glow: [.69, .1, 332], light: [.85, .1, 52], creamH: 70})},
-    {id: 'erik-2', name: 'Erik · 2 dolgun', group: 'erik', feel: 'Oda biraz daha dolgun erik; parıltı lila değil gül-mürdüm; krem şeftali.',
-      why: 'Dolgunluk: biraz daha renk, ama mora değil sıcağa.', mat: 1, u: ERIK_U, marks: ERIK_MARKS,
-      s: erikTake({top: [.40, .072, 345], mid: [.265, .04, 345], deep: [.16, .023, 350], surfH: 356, surfC: .033, glow: [.68, .095, 348],
-        light: [.845, .105, 55], accent: [.81, .1, 50], creamH: 66})},
-    {id: 'erik-3', name: 'Erik · 3 kor erik', group: 'erik', feel: 'Erik, altında kor: kahveye yakın plakalar, amber ışık.',
-      why: 'En sıcak adım; kahverengiye kaymadan durabildiği yer.', mat: 1, u: Object.assign({warm: .25}, ERIK_U), marks: ERIK_MARKS,
-      s: erikTake({top: [.39, .07, 355], mid: [.26, .04, 2], deep: [.16, .026, 12], surfH: 6, surfC: .03, glow: [.66, .09, 18],
-        light: [.835, .115, 60], accent: [.8, .105, 52], creamH: 64, bot: [.8, .1, 50]})},
+    {id: 'erik', name: 'Erik ve kayısı', group: 'erik', feel: 'Çıta.', why: 'Şimdiki oda.', mat: 1, u: {sw: 1.12, sc: .95, speed: 1.12}, c: ERIK_C, marks: ERIK_MARKS},
+    {id: 'erik-lamba', name: 'Erik · lamba', group: 'erik', feel: 'Akşam lambası kilin üstünde: ışık kayısı-amber ve güçlü, plakalar sıcak erik-kahve, krem ılık.',
+      why: 'Daha dolgun, daha sıcak.', mat: 1, u: {sw: 1.3, sc: .95, speed: 1.0, warm: .55}, pull: [50, .15],
+      s: {top: [.42, .075, 10], mid: [.27, .045, 4], deep: [.15, .026, 8], light: [.87, .12, 58], glow: [.68, .1, 32],
+        surfH: 12, surfC: .034, fgH: 70, creamH: 68, accent: [.82, .12, 55], bot: [.8, .11, 52]},
+      marks: {lilac: [.78, .1, 305], butter: [.87, .11, 88], apricot: [.8, .12, 50], sky: [.8, .07, 248], rose: [.76, .11, 10], sand: [.82, .06, 72]}},
+    {id: 'erik-mucevher', name: 'Erik · mücevher', group: 'erik', feel: 'Koyu şarap zemin, güçlü ışık karşıtlığı, doygun işaretler: garnet, kehribar, safir.',
+      why: 'Zengin ama mora değil kırmızı-kahveye.', mat: 1, u: {sw: 1.4, sc: .9, speed: 1.05},
+      s: {top: [.35, .085, 18], mid: [.22, .05, 8], deep: [.11, .026, 0], light: [.88, .1, 55], glow: [.6, .11, 30],
+        surfH: 6, surfC: .036, fgH: 72, creamH: 72, accent: [.8, .13, 48], bot: [.8, .1, 48]},
+      marks: {lilac: [.73, .14, 304], butter: [.86, .14, 86], apricot: [.74, .15, 46], sky: [.73, .12, 250], rose: [.7, .16, 8], sand: [.8, .08, 120]}},
+    {id: 'erik-kadife', name: 'Erik · kadife', group: 'erik', feel: 'Kadife zemin, yumuşak ve alçak ışık, tozlu gül-kahve; her şey biraz daha sessiz.',
+      why: 'Sıcak ama yorgun gözü yormayan.', mat: 5, u: {sw: .95, sc: 1.15, speed: .75, mode: 1}, pull: [30, .15],
+      s: {top: [.41, .045, 25], mid: [.275, .028, 18], deep: [.155, .018, 15], light: [.86, .07, 58], glow: [.7, .07, 15],
+        surfH: 22, surfC: .022, fgH: 72, creamH: 66, accent: [.83, .08, 52], bot: [.83, .075, 50]},
+      marks: {lilac: [.79, .075, 305], butter: [.88, .085, 90], apricot: [.8, .09, 48], sky: [.8, .06, 245], rose: [.76, .085, 8], sand: [.82, .045, 75]}},
 
-    {id: 'lagun', name: 'Lagün', group: 'lagun', feel: '2. turun paleti, şimdiki ışık.', why: 'Beğendiğin hali.', ...LAGUN, marks: LAGUN_R2},
-    {id: 'lagun-a', name: 'Lagün · mercan A', group: 'lagun', feel: 'Derin resif: deniz yelpazesi moru, anemon sarısı, turuncu ve pembe mercan, derin su mavisi, yosun yeşili.',
-      why: 'Mercan, doygun.', ...LAGUN, marks: REEF_A},
-    {id: 'lagun-b', name: 'Lagün · mercan B', group: 'lagun', feel: 'Sığ resif: daha açık; Kendim yosun değil deniz kabuğu kreması, İş cam göbeği.',
-      why: 'Mercan, ışıklı.', ...LAGUN, marks: REEF_B},
+    {id: 'lagun', name: 'Lagün', group: 'lagun', feel: 'Çıta.', why: 'Beğendiğin hali.', ...LAGUN, c: LAGUN_C, marks: LAGUN_R2},
+    {id: 'lagun-mercan', name: 'Lagün · mercan', group: 'lagun', feel: 'Sadece işaretler: mercan kırmızı-turuncu, sıcak pembe, anemon sarısı, yelpaze moru, yosun yeşili, kabuk kreması.',
+      why: 'Soğuk suya karşı sıcak resif.', ...LAGUN, c: LAGUN_C, marks: REEF},
+    {id: 'lagun-tas', name: 'Lagün · mercan + taş', group: 'lagun', feel: 'Mercan işaretler, plakalar ıslak taş, takvim ve krem parçalar kum-krem.',
+      why: 'Odanın tamamı su altı.', ...LAGUN, c: Object.assign({}, LAGUN_C, STONE), marks: REEF},
 
-    {id: 'derin', name: 'Derin deniz', group: 'derin', feel: '2. turdaki gibi.', why: 'En çok beğendiğin.', ...DERIN, marks: DERIN_R2},
-    {id: 'derin-a', name: 'Derin deniz · mercan A', group: 'derin', feel: 'Derin resif paleti.', why: 'Mercan, doygun.', ...DERIN, marks: REEF_A},
-    {id: 'derin-b', name: 'Derin deniz · mercan B', group: 'derin', feel: 'Sığ resif paleti.', why: 'Mercan, ışıklı.', ...DERIN, marks: REEF_B},
+    {id: 'derin', name: 'Derin deniz', group: 'derin', feel: 'Çıta (2. tur).', why: 'En çok beğendiğin.', ...DERIN, c: derinC, marks: DERIN_R2},
+    {id: 'derin-mercan', name: 'Derin · mercan', group: 'derin', feel: 'Sadece işaretler mercan.', why: 'Koyu suda resif.', ...DERIN, c: derinC, marks: REEF},
+    {id: 'derin-tas', name: 'Derin · mercan + taş', group: 'derin', feel: 'Mercan işaretler, ıslak taş plakalar, kum-krem.', why: 'Odanın tamamı.', ...DERIN,
+      c: Object.assign({}, derinC, STONE, {surface: X([.27, .01, 85]), surface2: X([.25, .01, 85]), surface3: X([.32, .012, 85])}), marks: REEF},
 
-    {id: 'ag-2', name: 'Lagün · 2. tur ağı', group: 'ag', feel: 'Karşılaştırma için: hücre kenarları düz parçalı.', why: 'Dikte 57: çizgiler fazla düz.',
+    {id: 'isik-0', name: 'Şimdiki', group: 'isik', feel: 'İskeletin ışığı.', why: 'Beğendiğin ışık.', ...LAGUN, c: LAGUN_C, marks: LAGUN_R2},
+    {id: 'isik-ag', name: 'Ağ', group: 'isik', feel: '2. turun ağı: hücre kenarları düz parçalı.', why: 'Dikte 57: fazla düz.',
       mat: 2, u: {sw: .75, sc: 1, speed: .9, mode: 2}, spk: ['#f4ecd8', '#b9efe6'], c: LAGUN_C, marks: LAGUN_R2},
-    {id: 'ag-3', name: 'Lagün · kıvrık ağ', group: 'ag', feel: 'Çizgiler gürültünün eş-yükselti eğrileri: hiç düz parça yok, hareket aynı sakinlikte.',
-      why: 'Dikte 57.', mat: 2, u: {sw: .75, sc: 1, speed: .9, mode: 3}, spk: ['#f4ecd8', '#b9efe6'], c: LAGUN_C, marks: LAGUN_R2}
+    {id: 'isik-kivrik', name: 'Kıvrık', group: 'isik', feel: 'Gürültünün eş-yükselti eğrileri: hiç düz parça yok.', why: 'Dikte 57.',
+      mat: 2, u: {sw: .75, sc: 1, speed: .9, mode: 3}, spk: ['#f4ecd8', '#b9efe6'], c: LAGUN_C, marks: LAGUN_R2}
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1187,13 +1208,29 @@ const R = (function () {
 
 /* ---------- the grid ---------- */
 const grid = document.getElementById('grid'), tiles = [];
-let lastGroup = null;
+let lastGroup = null, box = grid;
+// round 3b: window.ROWS puts each group in one row of tiles (the bar first); window.SWATCH adds a palette
+// strip above each tile; window.BARS = {group: worldId} names the bar each variant is compared with
+const ROWS = !!window.ROWS, BARS = window.BARS || {};
+if (ROWS) document.body.classList.add('rows');
+const byId = id => WORLDS.find(x => x.id === id);
+const clay = c => `background:radial-gradient(circle at 34% 28%,rgba(255,250,242,.55),rgba(255,250,242,0) 45%),radial-gradient(circle at 70% 90%,rgba(0,0,0,.28),rgba(0,0,0,0) 60%),${c}`;
+function swatch(w) {
+  const c = w.col;
+  const dots = OKC.AREAS.map(a => `<u style="${clay(c.marks[a])}" title="${OKC.AREA_NAME[a]}"></u>`).join('');
+  const chip = (bg, t) => `<i><b style="background:${bg}"></b>${t}</i>`;
+  return `<div class="swb"><div class="swd">${dots}</div><div class="swc">${chip(`linear-gradient(180deg,${c.top},${c.mid} 55%,${c.deep})`, 'zemin')}${chip(c.surface, 'plaka')}${chip(`linear-gradient(180deg,${c.creamA},${c.creamB})`, 'krem')}${chip(c.light, 'ışık')}${chip(c.bot, 'bot')}</div></div>`;
+}
 WORLDS.forEach((w, i) => {
   const sec = SECTIONS[w.group];
-  if (w.group !== lastGroup && sec) { const h = document.createElement('div'); h.className = 'sec'; h.innerHTML = `${sec[0]}<span>${sec[1]}</span>`; grid.appendChild(h); }
+  if (w.group !== lastGroup) {
+    if (sec) { const h = document.createElement('div'); h.className = 'sec'; h.innerHTML = `${sec[0]}<span>${sec[1]}</span>`; grid.appendChild(h); }
+    if (ROWS) { box = document.createElement('div'); box.className = 'row'; box.style.setProperty('--n', WORLDS.filter(x => x.group === w.group).length); grid.appendChild(box); }
+  }
   lastGroup = w.group;
   const art = document.createElement('article'); art.className = 'tile';
   const ph = document.createElement('div'); ph.className = 'ph'; ph.tabIndex = 0; ph.setAttribute('role', 'button'); ph.setAttribute('aria-label', w.name + ': tam boy aç');
+  if (window.SWATCH) art.insertAdjacentHTML('beforeend', swatch(w));
   art.appendChild(ph);
   const P = makePhone(ph, w, TILE_H);
   const chk = w.chk, warn = chk.fail.length ? `<i class="warn">kontrast: ${chk.fail.join(', ')}</i>` : '';
@@ -1202,7 +1239,7 @@ WORLDS.forEach((w, i) => {
   cap.innerHTML = `<div class="cap-n"><b>${w.name}</b><span class="cap-r" data-rank></span></div><p class="cap-f">${w.feel}</p>
     <div class="tags"><i>${FLOOR[w.mat]}</i>${w.newLight.map(t => `<i class="new">${t}</i>`).join('')}${warn}<i class="sw">${sw}</i></div>`;
   art.appendChild(cap);
-  grid.appendChild(art);
+  box.appendChild(art);
   P.place();
   const T = {w, i, art, ph, P, vis: false, last: -1, painted: false};
   tiles.push(T);
@@ -1245,16 +1282,31 @@ function openFull(T) {
   clearTimeout(closeTimer);
   if (!full || full.w !== T.w) {
     ovph.textContent = '';
-    full = {w: T.w, P: makePhone(ovph, T.w, FULL_H), from: T};
+    full = {w: T.w, cur: T.w, P: makePhone(ovph, T.w, FULL_H), from: T};
     full.P.place(64);
-    const w = T.w;
-    ovcap.innerHTML = `<b>${w.name}</b>${w.feel}<div class="k">${FLOOR[w.mat]}${w.newLight.map(t => ' · ' + t).join('')}<br>${w.why}<br><br>Dokun ya da Esc: geri.</div>`;
+    const w = T.w, bar = BARS[w.group] && BARS[w.group] !== w.id ? byId(BARS[w.group]) : null;
+    full.bar = bar;
+    ovcap.innerHTML = `<b>${w.name}</b>${w.feel}${bar ? `<button class="hold" id="hold">Basılı tut: ${bar.name}</button>` : ''}<div class="k">${FLOOR[w.mat]}${w.newLight.map(t => ' · ' + t).join('')}<br>${w.why}<br><br>${bar ? 'B tuşu da olur. ' : ''}Dokun ya da Esc: geri.</div>`;
+    const hb = document.getElementById('hold');
+    if (hb) {
+      const on = e => { e.preventDefault(); e.stopPropagation(); showBar(true); }, off = e => { if (e) e.stopPropagation(); showBar(false); };
+      hb.addEventListener('pointerdown', on); hb.addEventListener('pointerup', off); hb.addEventListener('pointercancel', off); hb.addEventListener('pointerleave', off);
+      hb.addEventListener('click', e => e.stopPropagation());
+    }
   }
   sizeFull();
   ov.classList.add('is-open'); ov.setAttribute('aria-hidden', 'false');
   ovph.tabIndex = 0; ovph.focus({preventScroll: true});
 }
+// flip the full view between the variant and its bar, in place (same phone, same scroll)
+function showBar(on) {
+  if (!full || !full.bar) return;
+  const w = on ? full.bar : full.w; if (full.cur === w) return;
+  full.cur = w; dress(full.P.oli, w); full.painted = false;
+  const hb = document.getElementById('hold'); if (hb) hb.classList.toggle('is-on', on);
+}
 function closeFull() {
+  showBar(false);
   if (!full || !ov.classList.contains('is-open')) return;
   ov.classList.remove('is-open'); ov.setAttribute('aria-hidden', 'true'); ovph.tabIndex = -1;
   const back = full.from;
@@ -1262,7 +1314,9 @@ function closeFull() {
   back.ph.focus({preventScroll: true});
 }
 ov.addEventListener('click', closeFull);
+addEventListener('keyup', e => { if (e.key === 'b' || e.key === 'B') showBar(false); });
 addEventListener('keydown', e => {
+  if ((e.key === 'b' || e.key === 'B') && full && ov.classList.contains('is-open')) { showBar(true); return; }
   if (e.key === 'Escape') { if (ov.classList.contains('is-open')) closeFull(); else if (!nt.hidden) toggleNotes(false); }
   else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === ovph) { e.preventDefault(); closeFull(); }
 });
@@ -1289,7 +1343,7 @@ function loop(now) {
   const t = reduce ? 0 : (now - t0) / 1000;
   if (R) {
     if (full && ov.classList.contains('is-open')) {
-      if (now - lastFull > 32 || !full.painted) { R.paint(full.w, t, full.P.cv, FULL_H); full.painted = true; lastFull = now; }
+      if (now - lastFull > 32 || !full.painted) { R.paint(full.cur, t, full.P.cv, FULL_H); full.painted = true; lastFull = now; }
     } else {
       // first fill every tile once (stills), then move only what is in view
       const todo = tiles.find(T => !T.painted && T.vis) || tiles.find(T => !T.painted);
@@ -1308,6 +1362,7 @@ if (new URLSearchParams(location.search).has('notes')) toggleNotes(true);
 window.__ready = () => tiles.every(T => T.painted) || !R;
 window.__openFull = i => openFull(tiles[i]);
 window.__closeFull = closeFull;
+window.__showBar = showBar;
 requestAnimationFrame(loop);
 
 </script>
