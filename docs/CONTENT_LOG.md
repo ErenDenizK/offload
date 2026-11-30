@@ -1,6 +1,6 @@
 # Content log: how Offload was built
 
-A running list for future content about the project. Dated milestones, one line each, with a pointer to the evidence. Facts only, each with a source. Add a line at every milestone (published page, install, number, round). Origin: `docs/JOURNEY.md` #1 to #32 and the commits of 2026-11-30; his words in `docs/eren/`; decisions in `docs/decision_log.md`; run costs in `docs/runs.csv`.
+A running list for future content about the project. Dated milestones, one line each, with a pointer to the evidence. Facts only, each with a source. Add a line at every milestone (published page, install, number, round). Origin: `docs/JOURNEY.md` #1 to #47 and the commits of 2026-11-30; his words in `docs/eren/`; decisions in `docs/decision_log.md`; run costs in `docs/runs.csv`.
 Dates are 2026, month-day. Artifact links open the published pages. Timestamps in `git log` mix UTC (lead) and +03:00 (Mac session).
 
 ## Numbers worth quoting
@@ -18,6 +18,16 @@ Dates are 2026, month-day. Artifact links open the published pages. Timestamps i
 | 4.2 s | A placed thing's glow; 4 sentences: the assistant's longest reply | `ios/BUILD_LOG.md`; DL §51 |
 | 14 worlds | Gallery of palettes on one page, round 2; round 3, 3b and 4 followed | commit ef3e704; `sketches/worlds/gallery.html` |
 | 3 AI designs | The independent review weighed three designs and recommended one agent with tools | `docs/research/ai_architecture_review.md`; DL §54 |
+| 26 s to about 1 s to 2.3 / 3.3 s | AI call time: every call ended at about 26 s; then 0.7 to 1.4 s per request; then the first two agent turns took about 2.3 s and 3.3 s with no errors (the last two figures were reported to the lead and are not written in the repo; the turn files are on the phone) | JOURNEY #24, #29, #38 |
+| under 2 pt | Morph errors against the prototype recordings for row pop, strip card pop, overview, work backing and day plates (0.01 to 1.84 pt) | `ios/reports/morph_engine.md`; JOURNEY #34 |
+| 79 ms to 0 | Hold before a staggered piece turns after a mid-flight reversal | commit e81d144; `ios/reports/morph_engine.md` |
+| 184/108/48 to 150/74/14 pt | Bottom fade heights from the screen bottom, before and after | commit 2a52c5a; `ios/reports/bottom_fade_before_after.png`; `ios/reports/motion_coverage.md` |
+| 358 to 370 pt | Share row width on a 402-pt phone | commit 8c02b17 and 9c99c7b; `ios/reports/motion_coverage.md` (T67 #1) |
+| 56 to 67.2 pt | Bot size at rest (20 % larger); pop slot 40 to 48 | commit 5253fea |
+| 35 / 11 / 24 | Visual items checked in A68: total, on the phone, not built | `docs/VISUAL_ITEMS.md` |
+| 90 in 29 | Scenarios and families in the agent's scenario book (23 marked EREN DECIDES) | `docs/ai_scenarios.md`; commit e4a4945 |
+| 6 to 10 | Calls counted by the meter across sample load, reinstall, reset and remove (his data hash unchanged) | commit ee202f1; `ios/scripts/meter_check.sh` |
+| 118 / 118 | Kit tests after the rebuild files were restored | commit 3b96a8a |
 
 ## Timeline
 | Date | Milestone | Evidence |
@@ -68,10 +78,36 @@ Dates are 2026, month-day. Artifact links open the published pages. Timestamps i
 | 11-30 | He says the AI works like a command executor; stronger model while testing, intent rules (§53) | `docs/eren/2026-11-30_dictation_59_ai_freedom_motion_details_worlds.md`; commit 6504999 |
 | 11-30 | He doubts the AI architecture; an independent review reads the code from zero and recommends one agent with tools; adopted as §54 | `docs/eren/2026-11-30_dictation_60_ai_architecture_doubt.md`; commits 36b1349, 673442f; `docs/research/ai_architecture_review.md` |
 | 11-30 | Audit A62 and a fresh open pool (nothing he said may be lost) | `docs/eren/LEDGER.md` A62; `docs/POOL.md` |
+| 11-30 | Worlds round 5: three materials (stone, water, wood) and a fullness slider; live morph between worlds | commit 0f62112; `sketches/worlds/round5.html`; shots `sketches/worlds/shots5/` (`live_morph_orman_to_tas.jpg`, `live_*_000/050/100.jpg`) |
+| 11-30 | Scenario book: 90 cases in 29 families; his choices saved by the page | commits e4a4945, 820a3b8; `docs/ai_scenarios_tr.html` |
+| 11-30 | The data folder wipe found and fixed; proof run with hash unchanged | commit ee202f1; `ios/scripts/meter_check.sh`; JOURNEY #37 |
+| 11-30 | The agent rebuild lands: one agent with tools, developer log on the phone | commits df490f3, 2574585; JOURNEY #38 |
+| 11-30 | Questioner and imaginer research for the AI system | commits 809b1b4, d2cb41c; `docs/research/ai_questions.md`; `docs/research/ai_imagination.md` |
+| 11-30 | Bot reactions sketch: seven reactions on the plain ball, then round 2 with props, hands, presence | commits 0f6cf7a, 197576e; shots `sketches/bot_reactions/shots/` (14 contact sheets) |
+| 11-30 | He asks whether his feedback was wasted; A68 pool check (35 items, 11 on the phone) | `docs/eren/LEDGER.md` T67, A68; `docs/VISUAL_ITEMS.md` |
+| 11-30 | "None of the visual bugs are fixed"; the nine fixes install within the hour (17:40 to 18:25 +03:00) | `docs/eren/LEDGER.md` T69; `ios/reports/motion_coverage.md`; `ios/reports/bottom_fade_before_after.png`, `placed_glow_piece.png`, `top_edge_mid_scroll.png` |
+| 11-30 | Relations study (three candidates), then round 2 with joined blocks | commits 40eeb60, d9c9e1f; shots `sketches/relations/shots/` (`old_*`, `r2_*`) |
+| 11-30 | The light listens, thinks and settles on the phone for the first time | commit ea655ab (installed 18:51); JOURNEY #43 |
+| 11-30 | He rules: no hands on the bot; nothing bends toward the viewer | `docs/decision_log.md` §58; `docs/eren/LEDGER.md` T73 |
+| 11-30 | He asks for a user flow (onboarding, empty screen, settings) and for sound; flow and settings sketches in progress | `docs/eren/LEDGER.md` T74, T75 |
 
-## Gaps to close for content
-- No screen recording of any installed build exists yet (D61 #6, Mac session). Until then the only motion evidence is numbers and still frames.
-- No photo or video of his live tests is archived; only the transcripts of his dictations (`docs/eren/`) and the request facts in `ios/BUILD_LOG.md`.
-- The agent build of §54 is uncommitted; add its milestone and the first live numbers when it lands (calls per sentence, latency, failures).
-- Worlds have no native build; the sketches and their `shots*` folders are the only evidence.
-- Costs per run: `docs/runs.csv` (rows through 2026-11-30); a total is not computed here.
+## Story beats
+The turning points a viewer would care about, each with its evidence.
+1. A borrowed look is rejected: no reference is a starting point (11-28). JOURNEY #1, #2.
+2. One skeleton, many skins, then one version; the browser prototype is frozen as the reference. JOURNEY #5, #21; `design/reference/prototype_v13.html`.
+3. The port to native is judged by a token source and numbers, not by eye. JOURNEY #22; `ios/reports/parity_step*.jpg`.
+4. The AI answers took 26 s until the schema left the request. JOURNEY #24; commit 33ee4cd.
+5. First live test on his phone: the look held, motion was the gap. JOURNEY #23, #28; `docs/eren/LEDGER.md` D49.
+6. The morph he could not see became numbers under 2 pt. JOURNEY #34; `ios/reports/morph_engine.md`.
+7. He was right about the architecture: the lead's two-path AI was replaced by one agent with tools after an independent review. JOURNEY #36, #38; `docs/research/ai_architecture_review.md`.
+8. Honest: the lead broke the branch when the rebuild's deletions were swept into a dictation commit; restored the same hour. JOURNEY #38; commit 3b96a8a.
+9. Honest: feedback piled up unbuilt (24 of 35 visual items not on the phone), he asked if it was wasted, and the process changed to per-item "on the phone since". JOURNEY #40, #41; `docs/VISUAL_ITEMS.md`.
+10. Honest: the light had never listened since the port; it was fixed on the same day as the visual items. JOURNEY #43; commit ea655ab.
+
+## Still to capture
+- Phone screen recordings: none exist for any installed build (D61 #6 asked the Mac session to keep one per build). `ios/reports/media_log.md` was not found in the repo on 2026-11-30; the Mac's media log is expected there.
+- Before and after pairs on the phone itself: one pair exists (`ios/reports/bottom_fade_before_after.png`; its source is not stated in the report); the share row 358 to 370 and the bot 56 to 67.2 have numbers but no pair.
+- The first agent turns: the 2.3 s and 3.3 s figures need the turn files from the phone (`Library/Application Support/Offload/devlog`), kept out of the repo because they hold his words.
+- A photo or recording of his live tests; only dictation transcripts exist (`docs/eren/`).
+- Worlds, bot reactions and relations are sketches; there is no native build, so the shots folders are the only evidence.
+- Costs per run: `docs/runs.csv`; a total is not computed here.
