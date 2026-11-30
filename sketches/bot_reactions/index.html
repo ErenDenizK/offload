@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot tepkileri</title>
+<!--
+  Offload sketch: a few bot reactions, quality first.
+  Feeling: company that eases the room. The ball does small, ordinary things beside you (a sip, a look,
+  a thought) and returns to a breathing rest; nothing asks for attention, nothing praises.
+  The body, eyes and light are copied from the skeleton's Kil rig (sketches/iskelet/core.js makeRig);
+  the motion runs on the skeleton's spring model (k = (2π/d)², c = 4π(1−bounce)/d, 1/240 s sub-steps).
+  Props are made from the same clay, come out of the floor and go back into it, and are held only by
+  contact and balance.
+-->
+<style>
+:root{
+  --bg-top:#5c3651; --bg-mid:#2b1e2c; --bg-deep:#0f0a11;
+  --surface:#2e2531; --surface-2:#2a2130; --surface-3:#3a3040;
+  --fg:#f7eee4; --fg-2:#ddd0d4; --fg-3:#ad9fae; --fg-4:#857889;
+  --line:rgba(255,240,228,.08); --line-2:rgba(255,240,228,.15);
+  --apricot:#f4b08e; --lilac:#c8acef; --sand:#e3c8a3; --butter:#efd28d; --sky:#a9c4ec;
+  --hl-ground:#4a3a44;
+  /* the bot (Kil rig) */
+  --bot-hi:#f7c6ae; --bot:#f4b08e; --bot-lo:#d18d71; --bot-shade:#8c422c; --bot-gloss:#fffaf2;
+  --bot-ink:#3b2431; --bot-catch:#fff6ec; --bot-blush:#ec8c8a;
+  /* props: the same clay */
+  --cream-hi:#fbf4ea; --cream:#eadccb; --cream-lo:#c4ad9b;
+  --coffee:#4a2c2a; --coffee-hi:#6a4038;
+  --plum-hi:#54465b; --plum:#3a3040; --plum-lo:#241d28;
+  --screen:#1d1b2b; --screen-light:#d6e2fb;
+  --sand-hi:#f3e0c6; --sand-lo:#b39474;
+  --lilac-hi:#e6d8fa; --lilac-lo:#9a7fc4;
+  --floor-light:#ffbf9e;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg-deep);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+.backdrop{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(90% 60% at 70% 0%,rgba(92,54,81,.85),rgba(92,54,81,0) 70%),
+  radial-gradient(70% 50% at 10% 20%,rgba(255,191,158,.07),rgba(255,191,158,0) 70%),
+  linear-gradient(180deg,var(--bg-mid),var(--bg-deep) 70%)}
+.backdrop::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0}
+.lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0}
+a.notes-link{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--surface-3);white-space:nowrap}
+h2{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:44px 0 14px}
+
+/* hero: the stage and the real-size preview */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:
+  radial-gradient(70% 70% at 60% 105%,rgba(255,191,158,.13),rgba(255,191,158,0) 70%),
+  radial-gradient(90% 90% at 75% 0%,rgba(92,54,81,.9),rgba(92,54,81,0) 75%),
+  linear-gradient(180deg,#3a2638,#1a121c);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 30px 60px -30px rgba(8,4,14,.9)}
+.stage svg{display:block;width:100%;max-width:403px;height:auto;margin:0 auto;padding:8px 0 4px}
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13.5px;font-weight:620;color:var(--fg-2);background:var(--surface-3);border:0;border-radius:999px;padding:10px 16px;cursor:pointer;
+  box-shadow:inset 0 -2px 3px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,240,228,.08),0 2px 3px rgba(8,4,14,.5);transition:background .2s,color .2s}
+.btn[aria-pressed="true"]{background:var(--hl-ground);color:var(--fg)}
+.btn:focus-visible,.tile:focus-visible{outline:2px solid var(--line-2);outline-offset:2px}
+.now{color:var(--fg-3);font-size:13.5px;margin-left:auto}
+
+/* fake phone crops */
+.phone{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#2c1f2d,#140e16);box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.cap{color:var(--fg-3);font-size:13.5px;margin:0 0 8px}
+.row{position:absolute;left:16px;right:16px;height:64px;border-radius:18px;padding:12px 16px;
+  background:linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)}
+.row b{display:block;font-size:16px;font-weight:620}
+.row span{display:block;font-size:13.5px;color:var(--fg-3)}
+.row i{position:absolute;left:16px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--lilac);display:none}
+.phone svg{position:absolute;display:block;pointer-events:none}
+.inapp .phone{height:236px}
+.dateline{position:absolute;left:16px;top:16px;color:var(--fg-3);font-size:13.5px}
+.dayline{position:absolute;left:16px;top:38px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tile{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;border-radius:22px;padding:10px 10px 14px;
+  background:linear-gradient(180deg,rgba(255,240,228,.03),rgba(255,240,228,0) 50%),var(--surface-2);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.05),0 10px 18px -12px rgba(8,4,14,.8);transition:background .25s}
+.tile[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,240,228,.05),rgba(255,240,228,0) 50%),var(--hl-ground)}
+.tile svg{display:block;width:100%;height:auto;border-radius:14px;background:radial-gradient(70% 80% at 60% 110%,rgba(255,191,158,.1),rgba(255,191,158,0) 70%),linear-gradient(180deg,#30202f,#1a121c)}
+.tile b{display:block;font-size:16px;font-weight:620;margin:10px 6px 2px}
+.tile span{display:block;font-size:13.5px;color:var(--fg-3);margin:0 6px}
+
+/* size strip */
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sizes .phone{height:150px}
+.sizes .cap{margin-top:8px}
+
+/* notes */
+.notes{background:var(--surface-2);border-radius:26px;padding:8px 22px 22px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.notes h3{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 8px}
+.notes p,.notes li{font-size:16px;color:var(--fg-2);margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes li b{color:var(--fg);font-weight:620}
+.notes .q{color:var(--fg);font-size:17px;font-weight:620}
+
+@media (max-width:780px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .sizes{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{padding:8px 8px 12px}
+  .tile b{font-size:16px;margin:8px 4px 2px}
+  .tile span{margin:0 4px}
+  h1{font-size:26px}
+  header{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="page">
+  <header>
+    <div>
+      <h1>Bot tepkileri</h1>
+      <p class="lede">Aynı sade top, birkaç küçük an. Her biri birkaç saniye sürüyor ve nefes alan dinlenmeye dönüyor.</p>
+    </div>
+    <a class="notes-link" href="#notlar">Notlar</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="stage" id="stage"></div>
+      <div class="controls">
+        <button class="btn" id="again" type="button">Tekrar</button>
+        <button class="btn" id="slow" type="button" aria-pressed="false">Yavaş 0,25×</button>
+        <span class="now" id="now"></span>
+      </div>
+    </div>
+    <div class="inapp">
+      <p class="cap">Uygulamada, gerçek boy (56 px)</p>
+      <div class="phone" id="app">
+        <div class="dateline">Cumartesi, 28 Kasım</div>
+        <div class="dayline">Bugün beş şey sende.</div>
+        <div class="row" style="top:88px"><b>Dönem projesi</b><span>Okul · 6 gün</span></div>
+        <div class="row" style="top:160px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div>
+      </div>
+    </div>
+  </section>
+
+  <h2>Tepkiler</h2>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Boy</h2>
+  <div class="sizes" id="sizes"></div>
+
+  <h2 id="notlar">Notlar</h2>
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+var NOTES = `<h3>Ne denendi</h3>
+<ul>
+<li>Aynı kil top, iskeletteki gövde, göz ve ışıkla. Yüz değişmiyor; göz yalnızca kırpıyor.</li>
+<li>Hareket iskeletin yay modeliyle: her şey bir hedefe yaylanıyor, istediğin anda başka bir tepkiyle kesilebiliyor, hiçbir şey sıçramıyor.</li>
+<li>Önce gözler gidiyor, gövde arkasından. Her harekette küçük bir hazırlık, sonunda küçük bir salınım ve ayaktan basılma var.</li>
+<li>Nesneler aynı kilden: zeminden yoğrulup çıkıyor, işi bitince zemine geri iniyor. El yok; top eğiliyor, itiyor, dengede tutuyor.</li>
+</ul>
+<h3>Tepkiler</h3>
+<ul>
+<li><b>Kahve.</b> Ne zaman: her şey yerine oturduktan sonra, boş bir anda; nadir. İşliyor: fincana eğiliş, yudumda gözlerin yavaşça kapanıp açılması, fincanın doğrulurken sallanması, kahvenin biraz azalması, sonra bir nefes. İşlemiyor: ağız olmadığı için yudum hâlâ biraz soyut; 56 px'te kulp zor seçiliyor.</li>
+<li><b>Ekrana bakma.</b> Ne zaman: bir şeyi okurken ya da ararken. İşliyor: dönüş (gözler yüzün bir yanına kayıyor), satır satır sıçrayan bakış, ekranda okunan satırın aydınlanması, yüze düşen soğuk ışık. İşlemiyor: ekran biraz masa bilgisayarı gibi; daha yumuşak, daha kil bir levha olabilir.</li>
+<li><b>Düşünme.</b> Ne zaman: söylediğini toparlarken, cevap beklenirken. İşliyor: ağırlığın bir yandan öbürüne geçmesi, yukarıda küçük adımlarla arayan gözler, tek yavaş kırpma, düşünce oturunca önce gözlerin sana dönmesi, sonra küçük bir sıçrayıp oturma. İşlemiyor: uzun bekleyişte döngü olarak denenmedi.</li>
+<li><b>Büyüteç.</b> Ne zaman: eski bir notu, bir tarihi, bir ismi ararken. İşliyor: mercek gövdeye yaslanıyor ve göze kendisi uyuyor; göz mercekten gerçekten büyüyor, büyümüş kırpma tatlı. İşlemiyor: sapın zemindeki ucu gövde salındıkça hafif kayıyor; yavaşta fark ediliyor.</li>
+<li><b>Dinleme.</b> Ne zaman: sen konuşurken. İşliyor: öne gelme, konuşurken gövdenin sesi hafifçe içine alması, durakladığın yerlerde farklı derinlikte baş sallamaları. İşlemiyor: sesin kendisi olmadan durakların nerede olduğu tam okunmuyor; gerçek ses düzeyiyle daha iyi olur.</li>
+<li><b>Taşıma.</b> Ne zaman: bir şeyi yerine götürürken. İşliyor: tabağın kenarına basıp onu başına atması, tutarken ağırlıkla çökmesi, giderken tabağın ve üstündeki boncuğun geride kalması, eğilip tabağı yana kaydırması. İşlemiyor: atma hareketi diğerlerinden daha oyunbaz; sakinlik çizgisini zorluyor. En zayıfı bu.</li>
+<li><b>Ferah (benim önerim).</b> Ne zaman: söylediklerin tutulunca, sahne kapanırken. Derin bir nefes alıyor, yavaşça verirken gözlerini kapatıp açıyor, biraz yayılıp yerine oturuyor. "Söyle, unut, ben tutuyorum" anının bedendeki karşılığı. İşlemiyor: çok sessiz; küçük boyda nefes zor seçilebilir.</li>
+</ul>
+<h3>Sıralamam</h3>
+<p>1 Büyüteç · 2 Kahve · 3 Ferah · 4 Ekrana bakma · 5 Düşünme · 6 Dinleme · 7 Taşıma</p>
+<h3>Uygulamaya önce</h3>
+<p>Ferah, Düşünme ve Dinleme: üçü de her gün yaşanan anlara denk geliyor (dinleme, cevap bekleme, kapanış). Kahve ve Büyüteç tat veren, nadir anlar; arkadan gelir. Taşıma şimdilik kalsın.</p>
+<h3>Ölçek</h3>
+<p>Büyük sahne uygulamadaki botun 3 katı (geniş ekranda tam 3 kat, telefonda sığması için biraz küçülüyor). Sağdaki önizleme gerçek boy; nesneler botun soluna, ekranın içine doğru çıkıyor ki sağ kenardan taşmasın.</p>
+<h3>Kendi fikrim</h3>
+<ul>
+<li>Tepkiler bir kuyruktan değil, uygulamanın anlarından gelmeli: dinleme ve düşünme durum; kahve ve ferah yalnızca sakin anlarda ve seyrek.</li>
+<li>Aynı tepki arka arkaya iki kez görünmemeli; zamanlamada küçük rastgelelik var, yine de sıklığı sen belirlemelisin.</li>
+</ul>
+<h3>Soru</h3>
+<p class="q">Bot hangi boyda olsun: şimdiki 56, +15 % ile 64, ya da +30 % ile 73 px?</p>`;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- springs (the skeleton's model) ---------------- */
+  const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], glide: [.5, .06], soft: [.6, 0], slow: [1.0, 0], heavy: [.55, .2],
+    pop: [.5, .24], leave: [.42, 0], wob: [.5, .34], snap: [.2, .05], hop: [.34, 0], carry: [.2, .12], lag: [.32, .3], drift: [1.6, 0]};
+  const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
+  class Ch {
+    constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
+    set(n) { const s = springOf(n); this.k = s.k; this.c = s.c; }
+    to(t, n) { this.t = t; if (n) this.set(n); }
+    step(dt) { for (let s = dt; s > 1e-7; s -= 1 / 240) { const h = Math.min(1 / 240, s), a = -this.k * (this.x - this.t) - this.c * this.v; this.v += a * h; this.x += this.v * h; } }
+    snap(x) { this.x = this.t = x; this.v = 0; }
+  }
+
+  /* ---------------- helpers ---------------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+  const f2 = x => (+x).toFixed(2);
+  const rad = d => d * Math.PI / 180;
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // two-octave value noise (as in the rig): breath and drift never tick like a metronome
+  function noise(seed) { const r = rng(seed), tab = Array.from({length: 64}, r); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return tab[i & 63] * (1 - u) + tab[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; }
+
+  // the Kil body (core.js clayPath): rounder above, fuller below; 100-unit box, foot at (50, 96)
+  const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
+  const BODY = {cx: 50, cy: 14 + 82 * .58, a: 44, top: 82 * .58, bot: 82 * .42};
+  // a point on the body's outline at angle th (deg, y up) and the outward normal there
+  function surf(th) {
+    const c = Math.cos(rad(th)), s = Math.sin(rad(th)), b = s > 0 ? BODY.top : BODY.bot;
+    const nx = c / BODY.a, ny = -s / b, nl = Math.hypot(nx, ny);
+    return {x: BODY.cx + BODY.a * c, y: BODY.cy - b * s, nx: nx / nl, ny: ny / nl};
+  }
+
+  // the world: a floor line at FY, the bot's home at HX; 240 × 122 units, the bot's own box is 100 units
+  const HX = 170, FY = 116, VB = '0 8 240 122';
+  const REST = {px: 0, py: 0, rot: 0, sq: 0, grow: 1, turn: 0, gx: 0, gy: 0, lid: 1, glow: 0};
+  const LENS_UP = 110, LENS_LEN = 60;
+
+  /* ---------------- the reactions ----------------
+     Each is a list of cues [time s, fn]. Eyes move first, the body follows; every cue only sets spring targets
+     or gives a channel a push, so any reaction can be cut off by another at any point and nothing jumps. */
+  const nod = (t, d = 1) => [[t, P => P.to({gy: [.45 * d + .3, 'eye']})], [t + .07, P => { P.kick({sq: 1.35 * d}); }], [t + .34, P => P.to({gy: [.3, 'look']})]];
+  const R = {
+    kahve: {name: 'Kahve', when: 'Her şey yerine oturduktan sonra, boş bir anda.', dur: 4.1, key: 1.55, props: ['cup'], cues: [
+      [0, P => P.to({gx: [-.85, 'eye'], gy: [.6, 'eye']})],
+      [.1, P => P.prop('cup', {a: [1, 'pop']})],
+      [.38, P => P.to({sq: [-.05, 'snap'], py: [-1.5, 'move']})],
+      [.62, P => P.to({rot: [3.5, 'move'], sq: [.035, 'move'], py: [0, 'move']})],
+      [.86, P => P.to({rot: [-15, 'heavy'], px: [-8, 'heavy'], sq: [0, 'move'], gy: [.95, 'look'], gx: [-.95, 'look']})],
+      [1.18, P => P.prop('cup', {rot: [21, 'move']})],
+      [1.26, P => P.blink(.2, .38, .3)],
+      [1.3, P => P.kick({sq: .9})],
+      [1.38, P => P.prop('cup', {lvl: [.45, 'slow']})],
+      [1.64, P => P.kick({sq: .55})],
+      [2.0, P => P.prop('cup', {rot: [0, 'wob']})],
+      [2.04, P => P.to({gx: [0, 'look'], gy: [.1, 'look']})],
+      [2.12, P => P.to({rot: [0, 'heavy'], px: [0, 'heavy']})],
+      [2.55, P => P.to({sq: [-.075, 'slow'], py: [-2.2, 'slow'], gy: [-.25, 'slow']})],
+      [3.12, P => P.to({sq: [.045, 'slow'], py: [.4, 'slow'], gy: [.18, 'slow']})],
+      [3.25, P => P.prop('cup', {a: [0, 'leave']})],
+      [3.7, P => P.to({sq: [0, 'soft'], py: [0, 'soft'], gy: [0, 'soft']})]
+    ]},
+    ekran: {name: 'Ekrana bakma', when: 'Bir şeyi okurken ya da senin için bir şey ararken.', dur: 3.9, key: 1.7, props: ['screen'], cues: [
+      [0, P => P.to({gx: [-.95, 'eye'], gy: [.15, 'eye']})],
+      [.1, P => P.prop('screen', {a: [1, 'pop']})],
+      [.3, P => P.to({rot: [2, 'move']})],
+      [.42, P => P.blink(.07, .02, .1)],
+      [.46, P => P.to({turn: [-.75, 'heavy'], rot: [-5, 'heavy'], px: [-2, 'move']})],
+      [.72, P => { P.prop('screen', {light: [1, 'soft']}); P.to({glow: [1, 'soft']}); }],
+      [.95, P => { P.to({gx: [-1.05, 'eye'], gy: [-.2, 'eye']}); P.prop('screen', {line: [0, 'look']}); }],
+      [1.17, P => P.to({gx: [-.8, 'eye']})],
+      [1.36, P => P.to({gx: [-.52, 'eye']})],
+      [1.62, P => { P.to({gx: [-1.05, 'look'], gy: [.05, 'eye'], rot: [-4.2, 'soft']}); P.prop('screen', {line: [1, 'look']}); }],
+      [1.86, P => P.to({gx: [-.74, 'eye']})],
+      [2.03, P => P.to({gx: [-.5, 'eye']})],
+      [2.3, P => { P.to({gx: [-1.05, 'look'], gy: [.3, 'eye'], rot: [-5.4, 'soft']}); P.prop('screen', {line: [2, 'look']}); }],
+      [2.56, P => P.to({gx: [-.7, 'eye']})],
+      ...nod(2.84, .8),
+      [3.08, P => P.blink(.07, .02, .1)],
+      [3.1, P => { P.to({turn: [0, 'heavy'], rot: [0, 'heavy'], px: [0, 'move'], gx: [0, 'look'], gy: [0, 'look'], glow: [0, 'soft']}); P.prop('screen', {light: [0, 'soft']}); }],
+      [3.35, P => P.prop('screen', {a: [0, 'leave']})]
+    ]},
+    dusun: {name: 'Düşünme', when: 'Söylediğini toparlarken, cevaptan önce.', dur: 3.5, key: 1.1, props: [], cues: [
+      [0, P => P.to({gx: [-.6, 'eye'], gy: [-1.1, 'eye']})],
+      [.14, P => P.to({rot: [-8, 'heavy'], px: [-4, 'heavy'], sq: [-.03, 'move'], turn: [-.45, 'soft']})],
+      // searching: the eyes hop in small steps, the body follows slowly the other way
+      [.78, P => P.to({gx: [-.25, 'eye'], gy: [-1.0, 'eye']})],
+      [1.02, P => P.to({gx: [.25, 'eye'], gy: [-1.15, 'eye']})],
+      [1.3, P => P.blink(.24, .14, .32)],
+      [1.4, P => P.to({rot: [4.5, 'slow'], px: [2, 'slow'], turn: [.3, 'slow'], sq: [-.01, 'slow'], gx: [.65, 'slow'], gy: [-.95, 'slow']})],
+      [2.12, P => P.to({gx: [.5, 'eye'], gy: [-.75, 'eye']})],
+      // it lands: eyes come to you first, a small lift, then the body settles with a nod
+      [2.36, P => P.to({gx: [0, 'eye'], gy: [.1, 'eye'], lid: [1.08, 'snap']})],
+      [2.44, P => P.to({py: [-3.4, 'snap'], sq: [-.065, 'snap'], rot: [0, 'move'], px: [0, 'move'], turn: [0, 'move']})],
+      [2.62, P => P.to({py: [0, 'hop'], sq: [0, 'wob'], lid: [1, 'soft']})],
+      [2.74, P => P.kick({sq: 1.1})],
+      ...nod(2.98, .55),
+      [3.2, P => P.to({gy: [0, 'soft']})]
+    ]},
+    buyutec: {name: 'Büyüteç', when: 'Bir ayrıntıyı ararken: tarih, isim, eski bir not.', dur: 4.0, key: 1.65, props: ['lens'], cues: [
+      [0, P => P.to({gx: [-.85, 'eye'], gy: [.35, 'eye']})],
+      [.1, P => { P.mode('lens', 'up'); P.prop('lens', {a: [1, 'pop']}); }],
+      [.48, P => P.to({rot: [3, 'move'], sq: [.03, 'move']})],
+      [.66, P => { P.mode('lens', 'eye'); P.to({rot: [-4, 'heavy'], sq: [0, 'move'], gx: [-.2, 'look'], gy: [0, 'look']}); }],
+      [.98, P => P.kick({sq: .45})],
+      [1.18, P => P.to({gx: [.35, 'look'], gy: [-.15, 'look'], rot: [-6.5, 'slow'], px: [-2, 'slow']})],
+      [1.58, P => P.to({gx: [-.55, 'look'], gy: [.3, 'look']})],
+      [1.86, P => P.blink(.08, .03, .12)],
+      [2.0, P => P.to({gx: [.5, 'look'], gy: [.32, 'look'], rot: [-3, 'slow'], px: [1, 'slow']})],
+      [2.38, P => P.to({gx: [-.15, 'look'], gy: [-.3, 'look'], grow: [1.035, 'soft']})],
+      [2.78, P => P.to({gx: [0, 'eye'], gy: [-.05, 'eye'], py: [-2.2, 'snap'], sq: [-.05, 'snap']})],
+      [2.93, P => P.to({py: [0, 'move'], sq: [0, 'wob']})],
+      [3.02, P => { P.mode('lens', 'up'); P.to({rot: [0, 'move'], grow: [1, 'soft'], px: [0, 'soft'], gx: [-.4, 'look'], gy: [.2, 'look']}); }],
+      [3.38, P => { P.prop('lens', {a: [0, 'leave']}); P.to({gx: [0, 'soft'], gy: [0, 'soft']}); }]
+    ]},
+    dinle: {name: 'Dinleme', when: 'Sen konuşurken; durakladığın yerlerde başını sallar.', dur: 3.6, key: 1.25, props: [], voice: [[.42, .92], [1.16, 1.58], [2.06, 2.56]], cues: [
+      [0, P => P.to({gx: [.05, 'eye'], gy: [.3, 'eye'], lid: [1.1, 'look']})],
+      [.12, P => P.to({py: [-1.2, 'snap'], sq: [-.03, 'snap']})],
+      [.32, P => P.to({grow: [1.08, 'heavy'], py: [1.2, 'heavy'], rot: [2, 'heavy'], sq: [0, 'move']})],
+      ...nod(.98, 1),
+      [1.3, P => P.to({rot: [3.4, 'slow'], gx: [.15, 'look']})],
+      ...nod(1.62, .7), ...nod(1.9, .55),
+      [2.2, P => P.to({rot: [1.2, 'slow'], gx: [-.05, 'look']})],
+      ...nod(2.62, 1.15),
+      [3.06, P => P.to({grow: [1, 'soft'], py: [0, 'soft'], rot: [0, 'soft'], lid: [1, 'soft'], gy: [0, 'soft'], gx: [0, 'soft']})]
+    ]},
+    tasi: {name: 'Taşıma', when: 'Bir şeyi yerine götürürken; işin nereye gittiğini gösterir.', dur: 4.3, key: 1.95, props: ['plate'], cues: [
+      [0, P => P.to({gx: [-.85, 'eye'], gy: [.7, 'eye']})],
+      [.1, P => { P.mode('plate', 'floor'); P.prop('plate', {x: 'snap:97', a: [1, 'pop']}); }],
+      [.4, P => P.to({sq: [.07, 'snap'], rot: [3, 'move']})],
+      [.55, P => { P.to({px: [-37, 'glide'], sq: [-.04, 'snap'], rot: [-6, 'move']}); P.kick({py: -30}); }],
+      [.7, P => P.to({sq: [0, 'move']})],
+      [.92, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
+      [1.04, P => P.to({gx: [-.95, 'eye'], gy: [1, 'eye']})],
+      // its foot presses the near rim; the plate tips like a seesaw, then flips up and lands on its head
+      [1.12, P => { P.to({rot: [-8, 'snap'], sq: [.06, 'snap']}); P.prop('plate', {rot: [10, 'snap']}); }],
+      [1.17, P => P.to({gy: [-1.1, 'eye'], gx: [-.3, 'eye']})],
+      [1.24, P => { P.mode('plate', 'arc'); P.to({rot: [2, 'move'], sq: [-.035, 'move']}); }],
+      [1.92, P => P.to({gy: [0, 'look'], gx: [.75, 'eye']})],
+      [2.0, P => P.to({sq: [.06, 'snap']})],
+      [2.14, P => { P.to({px: [0, 'glide'], sq: [-.04, 'snap'], rot: [5, 'move']}); P.kick({py: -26}); }],
+      [2.3, P => P.to({sq: [0, 'move']})],
+      [2.6, P => { P.kick({sq: .7}); P.to({rot: [0, 'heavy']}); }],
+      [2.76, P => P.to({gx: [-.8, 'eye'], gy: [.6, 'eye']})],
+      [2.86, P => { P.to({rot: [-20, 'heavy']}); P.prop('plate', {th: [148, 'heavy']}); }],
+      [3.14, P => P.mode('plate', 'floor')],
+      [3.24, P => P.to({rot: [0, 'heavy'], gx: [-.45, 'look'], gy: [.45, 'look']})],
+      [3.42, P => P.to({sq: [-.05, 'slow'], py: [-1.2, 'slow'], gy: [-.1, 'slow'], gx: [-.1, 'slow']})],
+      [3.78, P => P.prop('plate', {a: [0, 'leave']})],
+      [3.86, P => P.to({sq: [.03, 'slow'], py: [0, 'slow'], gy: [0, 'slow'], gx: [0, 'slow']})],
+      [4.15, P => P.to({sq: [0, 'soft']})]
+    ]},
+    ferah: {name: 'Ferah', when: 'Söylediklerin tutulunca: sahne kapanırken bir nefes.', dur: 3.4, key: 1.0, props: [], cues: [
+      [0, P => P.to({gy: [-.35, 'look'], gx: [.1, 'look']})],
+      [.14, P => P.to({sq: [-.048, 'slow'], py: [-3, 'slow'], grow: [1.045, 'slow']})],
+      [1.22, P => P.to({sq: [.085, 'slow'], py: [.8, 'slow'], grow: [1, 'slow'], gy: [.3, 'slow']})],
+      [1.3, P => P.blink(.55, .16, .55)],
+      [2.1, P => P.to({rot: [-2, 'soft']})],
+      [2.38, P => P.to({sq: [.02, 'wob'], rot: [0, 'soft'], py: [0, 'soft']})],
+      [2.7, P => P.to({gy: [0, 'soft'], gx: [0, 'soft']})],
+      [3.0, P => P.to({sq: [0, 'soft']})]
+    ]}
+  };
+  const ORDER = ['kahve', 'ekran', 'dusun', 'buyutec', 'dinle', 'tasi', 'ferah'];
+
+  /* ---------------- one puppet: the rig drawn in a world with its props ---------------- */
+  let PN = 0;
+  function makePuppet(host, opt = {}) {
+    const id = 'p' + (++PN), vb = opt.vb || VB;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', vb); svg.setAttribute('aria-hidden', 'true');
+    const g = (o, s) => `<stop offset="${o}" style="stop-color:var(${s})"/>`;
+    const ga = (o, s, a) => `<stop offset="${o}" style="stop-color:var(${s});stop-opacity:${a}"/>`;
+    const clay = (n, hi, mid, lo) => `<radialGradient id="${id}${n}" cx="34%" cy="22%" r="88%">${g(0, hi)}${g(.5, mid)}${g(1, lo)}</radialGradient>`;
+    svg.innerHTML = `<defs>
+      <radialGradient id="${id}c" cx="46%" cy="40%" r="62%">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}h" cx="32%" cy="22%" r="48%">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
+      <radialGradient id="${id}s" cx="70%" cy="78%" r="60%">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
+      <radialGradient id="${id}fl" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .95)}${ga(1, '--screen-light', 0)}</radialGradient>
+      <radialGradient id="${id}pool" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .5)}${ga(1, '--screen-light', 0)}</radialGradient>
+      <radialGradient id="${id}fll" cx="50%" cy="50%" r="50%">${ga(0, '--floor-light', .16)}${ga(1, '--floor-light', 0)}</radialGradient>
+      <radialGradient id="${id}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".6" stop-color="#08040e" stop-opacity=".3"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      ${clay('cup', '--cream-hi', '--cream', '--cream-lo')}${clay('pl', '--plum-hi', '--plum', '--plum-lo')}${clay('sd', '--sand-hi', '--sand', '--sand-lo')}
+      ${clay('bd', '--lilac-hi', '--lilac', '--lilac-lo')}
+      <linearGradient id="${id}cf" x1="0" y1="0" x2="0" y2="1">${g(0, '--coffee')}${g(1, '--coffee-hi')}</linearGradient>
+      <linearGradient id="${id}stm" x1="0" y1="1" x2="0" y2="0">${ga(0, '--cream-hi', 0)}${ga(.25, '--cream-hi', .32)}${ga(1, '--cream-hi', 0)}</linearGradient>
+      <filter id="${id}fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <filter id="${id}st" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>
+      <clipPath id="${id}bc"><path d="${CLAY}"/></clipPath>
+      <clipPath id="${id}lc" clipPathUnits="userSpaceOnUse"><circle class="lc" r="10.6"/></clipPath>
+      <clipPath id="${id}cc"><path d="M-9.4 -16.8 A9.4 2.1 0 0 0 9.4 -16.8 A9.4 2.1 0 0 0 -9.4 -16.8Z"/></clipPath>
+    </defs>
+    ${opt.floor === false ? '' : `<ellipse cx="${HX - 30}" cy="${FY}" rx="86" ry="11" fill="url(#${id}fll)"/>`}
+    <ellipse class="pool" cx="${HX - 44}" cy="${FY}" rx="40" ry="6" fill="url(#${id}pool)" opacity="0"/>
+    <ellipse class="bsh" cy="${FY}" ry="4.2" fill="url(#${id}sh)"/>
+    <ellipse class="csh" cy="${FY}" rx="13" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="ssh" cy="${FY}" rx="26" ry="3" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="lsh" cy="${FY}" rx="7" ry="1.8" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="psh" cy="${FY}" rx="22" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
+    <g class="scr" opacity="0">
+      <path d="M-9 0 L9 0 L5.5 -6 L-5.5 -6Z" fill="url(#${id}pl)"/>
+      <rect x="-23" y="-36" width="46" height="31" rx="7" fill="url(#${id}pl)"/>
+      <rect x="-23" y="-36" width="46" height="31" rx="7" fill="none" stroke="rgba(255,240,228,.07)" stroke-width=".7"/>
+      <rect x="-19" y="-32" width="38" height="23" rx="4" fill="var(--screen)"/>
+      <rect class="slit" x="-19" y="-32" width="38" height="23" rx="4" fill="var(--screen-light)" opacity="0"/>
+      <g class="slines">
+        <rect x="-15" y="-28.4" width="27" height="2.2" rx="1.1"/><rect x="-15" y="-23.4" width="22" height="2.2" rx="1.1"/>
+        <rect x="-15" y="-18.4" width="25" height="2.2" rx="1.1"/><rect x="-15" y="-13.4" width="13" height="2.2" rx="1.1"/>
+      </g>
+    </g>
+    <g class="ball" id="${id}ball">
+      <path d="${CLAY}" fill="url(#${id}c)"/><path d="${CLAY}" fill="url(#${id}s)"/><path d="${CLAY}" fill="url(#${id}h)"/>
+      <g clip-path="url(#${id}bc)"><ellipse class="fl" cx="18" cy="56" rx="34" ry="40" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/></g>
+      <g class="blush"><ellipse cx="22" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/></g>
+      <ellipse class="el" fill="var(--bot-ink)"/><ellipse class="er" fill="var(--bot-ink)"/>
+      <circle class="cl" r="1.7" fill="var(--bot-catch)" opacity=".9"/><circle class="cr" r="1.7" fill="var(--bot-catch)" opacity=".9"/>
+    </g>
+    <g class="cup" opacity="0">
+      <path d="M-9.6 -13.4C-14.6 -13.6 -15.6 -6.6 -9 -5.2" fill="none" stroke="url(#${id}cup)" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M-10 -17C-10.3 -8 -9 -2 -6 -.6C-4.5 0 4.5 0 6 -.6C9 -2 10.3 -8 10 -17Z" fill="url(#${id}cup)"/>
+      <path d="M-10 -17C-10.3 -8 -9 -2 -6 -.6C-4.5 0 4.5 0 6 -.6C9 -2 10.3 -8 10 -17Z" fill="none" stroke="rgba(80,50,60,.18)" stroke-width=".5"/>
+      <ellipse cx="0" cy="-17" rx="10" ry="2.5" fill="var(--cream-hi)"/>
+      <g clip-path="url(#${id}cc)"><ellipse class="cof" cx="0" cy="-16.6" rx="8.6" ry="1.8" fill="url(#${id}cf)"/></g>
+    </g>
+    <g class="steam" opacity="0" filter="url(#${id}st)"><path class="s0" fill="none" stroke="url(#${id}stm)" stroke-width="2.2" stroke-linecap="round"/><path class="s1" fill="none" stroke="url(#${id}stm)" stroke-width="1.8" stroke-linecap="round"/></g>
+    <g class="plate" opacity="0">
+      <ellipse class="pcs" cx="0" cy=".6" rx="13" ry="2.4" fill="#5a2a22" opacity="0" filter="url(#${id}fz)"/>
+      <circle class="bead" cy="-9.4" r="5.6" fill="url(#${id}bd)"/>
+      <path d="M-19 -4.4C-17.6 -1.2 -11 0 0 0C11 0 17.6 -1.2 19 -4.4Z" fill="url(#${id}cup)"/>
+      <ellipse cx="0" cy="-4.4" rx="19" ry="2.5" fill="var(--cream-hi)"/>
+      <ellipse cx="0" cy="-4.2" rx="11" ry="1.4" fill="var(--cream)"/>
+    </g>
+    <g class="lens" opacity="0">
+      <g class="mag" clip-path="url(#${id}lc)"><use href="#${id}ball" class="magu"/></g>
+      <g class="lb">
+        <rect x="-2.9" y="-48" width="5.8" height="48" rx="2.9" fill="url(#${id}sd)"/>
+        <circle cy="-${LENS_LEN}" r="10.6" fill="rgba(220,235,255,.06)"/>
+        <path d="M0 -${LENS_LEN + 13.4}a13.4 13.4 0 1 0 .01 0Zm0 2.8a10.6 10.6 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
+        <path d="M-6.8 -${LENS_LEN + 4.6}a8 8 0 0 1 6 -4.6" fill="none" stroke="rgba(255,252,246,.5)" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+    </g>`;
+    host.appendChild(svg);
+    const q = s => svg.querySelector(s);
+    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), bsh: q('.bsh'),
+      cup: q('.cup'), cof: q('.cof'), csh: q('.csh'), steam: q('.steam'), s0: q('.s0'), s1: q('.s1'),
+      scr: q('.scr'), slit: q('.slit'), slines: [...svg.querySelectorAll('.slines rect')], ssh: q('.ssh'), pool: q('.pool'),
+      lens: q('.lens'), lb: q('.lb'), lc: q('.lc'), magu: q('.magu'), lsh: q('.lsh'),
+      plate: q('.plate'), bead: q('.bead'), psh: q('.psh'), pcs: q('.pcs')};
+
+    let C, PR, rand, nz, T, script, blinkS, nextBlink, driftT, modes, arc0 = {x: 0, y: 0}, voice = 0;
+    function reset() {
+      C = {}; for (const [k, v] of Object.entries(REST)) C[k] = new Ch(v);
+      C.dgx = new Ch(0, 'drift'); C.dgy = new Ch(0, 'drift');
+      PR = {
+        cup: {a: new Ch(0), x: new Ch(HX - 54), rot: new Ch(0), lvl: new Ch(1)},
+        screen: {a: new Ch(0), x: new Ch(HX - 76), light: new Ch(0), line: new Ch(-1)},
+        lens: {a: new Ch(0), fx: new Ch(LENS_UP), rot: new Ch(0)},
+        plate: {a: new Ch(0), x: new Ch(101), y: new Ch(FY), rot: new Ch(0), th: new Ch(90), bx: new Ch(0, 'lag')}
+      };
+      modes = {lens: 'up', plate: 'floor'};
+      voice = 0; rand = rng(opt.seed || 7); nz = noise((opt.seed || 7) + 3); T = opt.phase || 0; script = null; blinkS = null; nextBlink = 1.5 + rand() * 2; driftT = 0;
+    }
+    reset();
+
+    // the cue API
+    const P = {
+      to(o) { for (const [k, [v, n]] of Object.entries(o)) C[k].to(v, n); },
+      kick(o) { for (const [k, v] of Object.entries(o)) { if (k === 'py') C.py.set('hop'); if (k === 'sq') C.sq.set('wob'); C[k].v += v; } },
+      prop(p, o) { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') PR[p][k].snap(+v.split(':')[1]); else PR[p][k].to(v[0], v[1]); } },
+      mode(p, m) {
+        if (p === 'plate' && m === 'arc') { const Pl = PR.plate; arc0 = {x: Pl.x.x, y: Pl.y.x, t: 0}; }
+        if (p === 'plate' && m === 'body') PR.plate.th.snap(90);
+        modes[p] = m;
+      },
+      blink(c, h, o) { blinkS = {t: 0, c, h, o}; }
+    };
+    function play(name) {
+      const r = R[name]; if (!r) return;
+      // leave from wherever it is: the body heads home, props that are not in this one go back into the floor
+      for (const [k, v] of Object.entries(REST)) C[k].to(v, k === 'px' ? 'glide' : 'move');
+      for (const p of Object.keys(PR)) if (!r.props.includes(p)) { PR[p].a.to(0, 'leave'); if (p === 'plate' && modes.plate !== 'floor') modes.plate = 'floor'; }
+      if (PR.screen.a.x < .05) PR.screen.line.snap(-1);
+      if (PR.cup.a.x < .05) PR.cup.lvl.snap(1);
+      C.dgx.to(0, 'look'); C.dgy.to(0, 'look');
+      script = {r, t: 0, i: 0};
+    }
+
+    function ballMatrix() {
+      const br = nz(T * .3), sq = C.sq.x + br * .012, sy = 1 - sq, sx = 1 + sq * .75;
+      return new DOMMatrix().translateSelf(HX + C.px.x, FY + Math.min(C.py.x + br * .5, 1.6)).rotateSelf(C.rot.x).scaleSelf((C.grow.x + voice * .018) * sx, (C.grow.x + voice * .026) * sy).translateSelf(-50, -96);
+    }
+    function eyePos(M, side) {
+      const tn = C.turn.x, cx = 50 + side * 15.5 * (1 - .18 * Math.abs(tn)) + tn * 10 + (C.gx.x + C.dgx.x) * 5;
+      return M.transformPoint(new DOMPoint(cx, 47 + (C.gy.x + C.dgy.x) * 4.5));
+    }
+
+    function tick(dt) {
+      T += dt;
+      if (script) {
+        script.t += dt;
+        // a voice envelope (listening): attack 40 ms, release 220 ms, syllables from noise
+        const vs = script.r.voice; let lv = 0;
+        if (vs) for (const [a, b] of vs) if (script.t > a && script.t < b) lv = .55 + .45 * Math.max(0, nz(script.t * 7 + 40));
+        voice += (lv - voice) * Math.min(1, dt / (lv > voice ? .04 : .22));
+        const cues = script.r.cues;
+        while (script.i < cues.length && cues[script.i][0] <= script.t) { cues[script.i][1](P); script.i++; }
+        if (script.t >= script.r.dur) script = null;
+      } else {
+        voice += (0 - voice) * Math.min(1, dt / .22);
+        // rest: blinks every 3–7 s (sometimes double), a slow gaze drift
+        if (!blinkS && (nextBlink -= dt) <= 0) { P.blink(.07, .02, .1); nextBlink = rand() < .15 ? .28 : 3 + rand() * 4; }
+        if ((driftT -= dt) <= 0) { driftT = 2 + rand() * 3.5; C.dgx.to((rand() * 2 - 1) * .35, 'drift'); C.dgy.to((rand() * 2 - 1) * .2, 'drift'); }
+      }
+      // channels
+      for (const c of Object.values(C)) c.step(dt);
+      // floor contact: the body never sinks below its foot
+      if (C.py.x > 1.6 && C.py.v > 0) { C.py.x = 1.6; C.py.v = 0; }
+      const M = ballMatrix();
+      // the lens leans on the body: its foot slides so the ring sits over the near eye
+      const L = PR.lens;
+      if (modes.lens === 'eye') {
+        const e = eyePos(M, -1), dy = Math.max(10, FY - e.y), dx = Math.sqrt(Math.max(0, LENS_LEN * LENS_LEN - dy * dy));
+        L.fx.to(e.x - dx, 'move'); L.rot.to(Math.atan2(dx, dy) * 180 / Math.PI, 'move');
+      } else { L.fx.to(LENS_UP, 'move'); L.rot.to(0, 'wob'); }
+      // the plate rides on the body's outline when it is held; it lags (its own spring), the bead lags on it
+      const Pl = PR.plate;
+      if (modes.plate === 'arc') {
+        // a thrown arc from where it lay to the top of the head (the head moves, the arc follows it)
+        // ballistic: even speed across, a parabola up and down; on landing the body takes its weight
+        arc0.t += dt; const u = Math.min(1, arc0.t / .42), s = surf(90), hp = M.transformPoint(new DOMPoint(s.x - s.nx * .9, s.y - s.ny * .9)), a0 = arc0;
+        Pl.x.snap(a0.x + (hp.x - a0.x) * u * u); Pl.y.snap(a0.y + (hp.y - a0.y) * u - 40 * 4 * u * (1 - u)); Pl.rot.snap(10 * (1 - u) - 24 * Math.sin(Math.PI * u));
+        if (u >= 1) { modes.plate = 'body'; Pl.th.snap(90); P.kick({sq: 1.0}); C.sq.to(0, 'wob'); C.gy.to(-.7, 'look'); C.gx.to(0, 'look'); }
+      } else if (modes.plate === 'body') {
+        const s = surf(Pl.th.x), p = M.transformPoint(new DOMPoint(s.x - s.nx * .9, s.y - s.ny * .9));
+        Pl.x.to(p.x, 'carry'); Pl.y.to(p.y, 'carry');
+        Pl.rot.to(C.rot.x + Math.atan2(s.nx, -s.ny) * 180 / Math.PI, 'lag');
+      } else { Pl.y.to(FY, 'hop'); Pl.rot.to(0, 'lag'); Pl.x.to(Pl.x.t, 'move'); }
+      Pl.bx.to(cl(-Pl.x.v * .018, -5, 5) + cl(Pl.rot.x * .15, -4, 4), 'lag');
+      for (const p of Object.values(PR)) for (const c of Object.values(p)) c.step(dt);
+      if (Pl.y.x > FY) { Pl.y.x = FY; if (Pl.y.v > 0) Pl.y.v *= -.25; }
+      // blink
+      let bl = 1;
+      if (blinkS) { const b = blinkS; b.t += dt; const u = b.t;
+        bl = u < b.c ? 1 - sm(u / b.c) : u < b.c + b.h ? 0 : u < b.c + b.h + b.o ? sm((u - b.c - b.h) / b.o) : 1;
+        if (u >= b.c + b.h + b.o) blinkS = null; }
+      draw(M, bl);
+    }
+
+    const af = a => { a = Math.max(0, a); return {o: cl(a * 2.4), sx: .72 + .28 * Math.min(a, 1.15), sy: .3 + .7 * a}; };
+    function draw(M, bl) {
+      E.ball.setAttribute('transform', `matrix(${[M.a, M.b, M.c, M.d, M.e, M.f].map(v => v.toFixed(4)).join(' ')})`);
+      const tn = C.turn.x, gx = C.gx.x + C.dgx.x, gy = C.gy.x + C.dgy.x;
+      // eyes: bead ovals with a catchlight; openness is their height (the rig's rule: no squint, no reshaping)
+      const o = Math.max(.07, C.lid.x * bl);
+      [[E.el, E.cl, -1], [E.er, E.cr, 1]].forEach(([el, c, side]) => {
+        const cx = 50 + side * 15.5 * (1 - .18 * Math.abs(tn)) + tn * 10 + gx * 5;
+        const far = Math.sign(tn) === side ? 1 - .32 * Math.abs(tn) : 1;
+        const ry = 9.6 * o, cy = 47 + gy * 4.5 + 9.6 * (1 - Math.min(1, o)) * .45;
+        el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', f2(5.6 * far)); el.setAttribute('ry', f2(ry));
+        c.setAttribute('cx', f2(cx + 1.4 * far)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
+      });
+      E.blush.setAttribute('transform', `translate(${f2(tn * 8 + gx * 1.2)} 0)`);
+      E.fl.setAttribute('opacity', f2(C.glow.x * .5));
+      E.fl.setAttribute('cx', f2(16 + tn * 6));
+      // the body's shadow: follows the weight, thins as it lifts
+      const lift = Math.max(0, -C.py.x), w = 31 * C.grow.x * (1 + C.sq.x * .75);
+      E.bsh.setAttribute('cx', f2(HX + C.px.x + Math.sin(rad(C.rot.x)) * 14));
+      E.bsh.setAttribute('rx', f2(w * (1 - lift * .018))); E.bsh.setAttribute('opacity', f2(cl(1 - lift * .03, .3, 1)));
+
+      // cup
+      const cu = PR.cup, ca = af(cu.a.x);
+      E.cup.setAttribute('opacity', f2(ca.o)); E.csh.setAttribute('opacity', f2(ca.o * .9));
+      E.cup.setAttribute('transform', `translate(${f2(cu.x.x)} ${FY}) rotate(${f2(cu.rot.x)} 9 0) scale(${f2(ca.sx)} ${f2(ca.sy)})`);
+      E.csh.setAttribute('cx', f2(cu.x.x + cu.rot.x * .12));
+      const cfy = -16.6 + (1 - cu.lvl.x) * 2.2; E.cof.setAttribute('cy', f2(cfy)); E.cof.setAttribute('rx', f2(8.6 - (1 - cu.lvl.x) * 1.2)); E.cof.setAttribute('transform', `rotate(${f2(-cu.rot.x * .8)} 0 ${f2(cfy)})`);
+      if (ca.o > .01) {
+        const cm = new DOMMatrix().translateSelf(cu.x.x, FY).rotateSelf(cu.rot.x).scaleSelf(ca.sx, ca.sy), rim = cm.transformPoint(new DOMPoint(0, -17));
+        [E.s0, E.s1].forEach((p, i) => {
+          let d = ''; for (let k = 0; k <= 8; k++) { const h = k / 8, y = rim.y - 2.5 - h * 15 * (1 - cu.rot.x / 60);
+            const x = rim.x + (i ? 2.6 : -2.2) + nz(T * .9 + h * 1.6 + i * 9) * 2.6 * h - cu.rot.x * .12 * h - cu.rot.v * .02 * h;
+            d += (k ? 'L' : 'M') + f2(x) + ' ' + f2(y); }
+          p.setAttribute('d', d);
+        });
+        E.steam.setAttribute('opacity', f2(ca.o * cl(1 - Math.abs(cu.rot.x) / 18) * .9));
+      } else E.steam.setAttribute('opacity', 0);
+
+      // screen
+      const sc = PR.screen, sa = af(sc.a.x);
+      E.scr.setAttribute('opacity', f2(sa.o)); E.ssh.setAttribute('opacity', f2(sa.o * .8)); E.ssh.setAttribute('cx', f2(sc.x.x));
+      E.scr.setAttribute('transform', `translate(${f2(sc.x.x)} ${FY}) scale(${f2(sa.sx)} ${f2(sa.sy)})`);
+      const li = sc.light.x;
+      E.slit.setAttribute('opacity', f2(.1 + li * .2));
+      E.slines.forEach((r, i) => { const act = cl(1 - Math.abs(i - sc.line.x)); r.setAttribute('fill', `rgba(247,238,228,${(.2 + li * (.22 + act * .5)).toFixed(3)})`); });
+      E.pool.setAttribute('opacity', f2(li * sa.o * .55)); E.pool.setAttribute('cx', f2(sc.x.x + 30));
+
+      // lens
+      const L = PR.lens, la = af(L.a.x);
+      E.lens.setAttribute('opacity', f2(la.o)); E.lsh.setAttribute('opacity', f2(la.o * .8)); E.lsh.setAttribute('cx', f2(L.fx.x));
+      E.lb.setAttribute('transform', `translate(${f2(L.fx.x)} ${FY}) rotate(${f2(L.rot.x)}) scale(${f2(la.sx)} ${f2(la.sy)})`);
+      const rc = new DOMMatrix().translateSelf(L.fx.x, FY).rotateSelf(L.rot.x).scaleSelf(la.sx, la.sy).transformPoint(new DOMPoint(0, -LENS_LEN));
+      E.lc.setAttribute('cx', f2(rc.x)); E.lc.setAttribute('cy', f2(rc.y)); E.lc.setAttribute('r', f2(10.6 * Math.min(la.sx, la.sy)));
+      const mg = 1.55;
+      E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(${mg}) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
+
+      // plate
+      const Pl = PR.plate, pa = af(Pl.a.x), onFloor = cl(1 - (FY - Pl.y.x) / 30);
+      E.plate.setAttribute('opacity', f2(pa.o));
+      E.plate.setAttribute('transform', `translate(${f2(Pl.x.x)} ${f2(Pl.y.x)}) rotate(${f2(Pl.rot.x)}) scale(${f2(pa.sx)} ${f2(pa.sy)})`);
+      E.bead.setAttribute('cx', f2(Pl.bx.x));
+      E.pcs.setAttribute('opacity', f2(modes.plate === 'body' ? .42 * (1 - onFloor) : 0));
+      E.psh.setAttribute('cx', f2(Pl.x.x)); E.psh.setAttribute('opacity', f2(pa.o * onFloor * .85)); E.psh.setAttribute('rx', f2(22 * (.6 + .4 * onFloor)));
+    }
+
+    function seek(name, t) { reset(); if (name) play(name); const h = 1 / 120; for (let s = 0; s < t - 1e-9; s += h) tick(Math.min(h, t - s)); if (t <= 0) tick(0); }
+    tick(0);
+    return {svg, play, tick, seek, reset, get playing() { return !!script; }};
+  }
+
+  /* ---------------- page ---------------- */
+  const stage = makePuppet(document.getElementById('stage'), {seed: 11});
+  const appHost = document.getElementById('app');
+  const app = makePuppet(appHost, {seed: 11, floor: false});
+  // the app's bot: 56 px box, 16 px from the right, 24 px from the bottom; the world is drawn at 0.56 px per unit
+  function placeApp() {
+    const s = .56, W = appHost.clientWidth, H = appHost.clientHeight, [vx, vy, vw, vh] = VB.split(' ').map(Number);
+    const boxLeft = W - 16 - 56, boxBottom = H - 14;
+    const sv = app.svg; sv.style.width = vw * s + 'px'; sv.style.height = vh * s + 'px';
+    sv.style.left = (boxLeft - (HX - 50 - vx) * s) + 'px'; sv.style.top = (boxBottom - (FY + 4 - vy) * s) + 'px';
+  }
+  placeApp(); addEventListener('resize', placeApp);
+
+  // tiles: each shows its reaction's key moment, still (thumbnails, not seven moving balls)
+  const tilesEl = document.getElementById('tiles'), tiles = {};
+  ORDER.forEach(k => {
+    const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    const holder = document.createElement('div'); b.appendChild(holder);
+    b.insertAdjacentHTML('beforeend', `<b>${R[k].name}</b><span>${R[k].when}</span>`);
+    tilesEl.appendChild(b);
+    const p = makePuppet(holder, {seed: 5});
+    p.seek(k, R[k].key);
+    tiles[k] = b;
+    b.addEventListener('click', () => select(k));
+  });
+
+  // size strip: the bot at rest at 56, +15 %, +30 %, beside the same row
+  const sizesEl = document.getElementById('sizes'), sizers = [];
+  [[56, 'Şimdiki · 56 px'], [64, '+15 % · 64 px'], [73, '+30 % · 73 px']].forEach(([px, label], i) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="phone"><div class="row" style="top:16px"><b>Literatür özeti</b><span>Okul · bugün 3 saat</span></div></div><p class="cap">${label}</p>`;
+    sizesEl.appendChild(wrap);
+    const ph = wrap.querySelector('.phone');
+    const p = makePuppet(ph, {seed: 21 + i * 4, phase: i * 2.3, floor: false, vb: `${HX - 50} ${FY - 92} 100 100`});
+    p.svg.style.width = p.svg.style.height = px + 'px'; p.svg.style.right = '16px'; p.svg.style.bottom = '10px';
+    sizers.push(p);
+  });
+
+  // controls (outside the stage)
+  let current = 'kahve', speed = 1;
+  const nowEl = document.getElementById('now');
+  function select(k) {
+    current = k; Object.entries(tiles).forEach(([n, b]) => b.setAttribute('aria-pressed', n === k ? 'true' : 'false'));
+    nowEl.textContent = R[k].name; stage.play(k); app.play(k);
+  }
+  document.getElementById('again').addEventListener('click', () => select(current));
+  const slowB = document.getElementById('slow');
+  slowB.addEventListener('click', () => { speed = speed === 1 ? .25 : 1; slowB.setAttribute('aria-pressed', speed !== 1 ? 'true' : 'false'); });
+
+  // one clock for everything that moves
+  let last = 0, paused = false;
+  function frame(now) {
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    if (!paused) { const d = dt * speed; stage.tick(d); app.tick(d); sizers.forEach(p => p.tick(d)); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  Object.entries(tiles).forEach(([n, b]) => b.setAttribute('aria-pressed', n === current ? 'true' : 'false'));
+  nowEl.textContent = R[current].name;
+  setTimeout(() => select('kahve'), 700);
+
+  // for the frame checks: stop the clock and put the stage at a moment
+  window.__R = R; window.__ORDER = ORDER;
+  window.__seek = (k, t) => { paused = true; stage.seek(k, t); app.seek(k, t); };
+
+  /* ---------------- notes ---------------- */
+  document.getElementById('notes').innerHTML = NOTES;
+})();
+</script>
+</body>
+</html>
