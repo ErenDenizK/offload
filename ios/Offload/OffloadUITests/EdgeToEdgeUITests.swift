@@ -9,7 +9,7 @@ final class EdgeToEdgeUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light"]
+        app.launchArguments += ["-resetSample", "light", "-stillLight"]
         app.launch()
     }
 
@@ -41,7 +41,11 @@ final class EdgeToEdgeUITests: XCTestCase {
         let before = brightness(XCUIScreen.main.screenshot(), from: 2, to: 44)
         let below = brightness(XCUIScreen.main.screenshot(), from: 70, to: 110)
         open()
-        sleep(2)   // the pop or sheet settles
+        // The overview card or the pop's talk is there, then the spring settles.
+        let shown = app.descendants(matching: .any)["overview.card"].firstMatch.waitForExistence(timeout: 6)
+            || app.descendants(matching: .any)["pop.talk"].firstMatch.waitForExistence(timeout: 1)
+        XCTAssertTrue(shown, "neither the overview nor a pop opened", file: file, line: line)
+        sleep(2)
         let shot = XCUIScreen.main.screenshot()
         let after = brightness(shot, from: 2, to: 44), belowAfter = brightness(shot, from: 70, to: 110)
         let a = XCTAttachment(screenshot: shot); a.lifetime = .keepAlways; add(a)
