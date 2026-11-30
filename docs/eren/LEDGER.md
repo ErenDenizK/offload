@@ -1449,3 +1449,16 @@ He asked in T67 #3 whether his visual feedback was wasted. Every visual, motion,
 | A68-05 | T66 #2: relations between things shown in the picture; the ledger said "POOL (Design)", no line existed | POOL (Motion and morph), needs a design study |
 | A68-06 | D64 #2, D64 #3, D64 #4, T67 #1: top bar covered by pops, bottom dark zone height, bot size, share-row width; owned by Mac in the ledger but absent from the pool | POOL (Motion and morph, Bot) |
 
+
+## T69 (2026-11-30): "none of the visual bugs are fixed"
+
+Verbatim: "Visual bug'ların hiçbirini fixlememişsin ki, ne yapıyorsun? Bir sürü şey söylemiştim ben sana. İşte bir yere fokus attığın zaman mesela ajanı dinleme modundayken sıkıntı yok, ama işte mesela teslimler sayfasını açtığın zaman ekranın bu pilin saatin olduğu kısımda o siyah tema koyuluk gelmiyor. Blur gelmiyor mesela. Onun dışında bu küçük proplarda, yani işte subtask gibi olan proplarda şeyler bu highlight animasyonu düzgün gözükmüyor. Bot büyümemiş. Alt menüdeki işte alt taraftaki bulanıklaşma, kararma acaba çok mu yüksekten başlıyor? Yani bunları söyledim. Bunlar da gelmemiş. Ya ben sana 500 tane şey söyledim. Niye hiçbirinden bir yanıt yok? Bir de bunun dışında işte birbirine bağlanabilir testleri bağlama, hani bir UI dili üzerinde iyileştirmelerden bahsetmiştim. Lan ne oluyor? Bir sürü şeyden bahsettim. Kendine gel, eyyo, kendine gel. Kendine gel, kendine gel, kendine gel, kendine gel. Feedbacklerim boşa gidiyorsa ben burada çalışmamın, oturmamın bir manası yok. Benim 20 feedback'imden biri iş yapacaksa benim 20 feedback vermemin manası yok. Öyle saçma şey mi olur? Ben sana verdiğim her bir feedback kale alınacak. Sinirlendim şu an. İşini düzgün yap, feedbacklerimi dikkat al. Ben de o zaman barışırız kardeşim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | None of the visual bugs are fixed on his phone; he is angry; every piece of feedback must count | lead's failure of ordering and of reporting; visual items are now first on the Mac; each install report lists item by item what arrived |
+| 2 | Status-bar area not dimmed or blurred when the overview opens (fine in listening mode) (D64#2) | Mac item 6, moved up to 2 |
+| 3 | Placed highlight wrong on small rows (sub-task-like) (D59#17) | Mac, added to the six |
+| 4 | Bot not bigger (D64#4) | size set now, see decision |
+| 5 | Bottom blur/dark starts too high? (D64#3) | Mac measures and fixes |
+| 6 | Linking related things in the UI language (T66#2–4) | design study; lead starts it now |
