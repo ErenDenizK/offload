@@ -96,6 +96,7 @@ struct HomeWithPop: View {
                         ZStack {
                             home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false).accessibilityHidden(true)
                             Tokens.Surfaces.scrim.ground!.resolve(Tokens.Palette.fg).color
+                                .ignoresSafeArea()   // edge to edge, as the pop's scrim and the stage's veil (D64 #2)
                         }
                     }
                     .contentShape(Rectangle())

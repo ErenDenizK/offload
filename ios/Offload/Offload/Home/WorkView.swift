@@ -22,7 +22,7 @@ struct WorkView: View {
 
     var body: some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
-        let w = width ?? S.workBack.size[0].pt + 2 * WorkFrame.closedInset
+        let w = workWidth
         WorkFrame(view: self, progress: open ? 1 : 0, openHeight: openHeight ?? S.workBack.size[1].pt, width: w,
                   bandAt: bandAt, columnAt: columnAt)
             .background(alignment: .topLeading) {
@@ -33,13 +33,16 @@ struct WorkView: View {
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { openHeight = $0 }
                         .onPreferenceChange(WorkPieceKey.self) { v in MainActor.assumeIsolated { columnAt = v } }
                     closedBack(a, S.workBack, matched: false, measure: true)
-                        .offset(x: (w - S.workBack.size[0].pt) / 2)
+                        .offset(x: WorkFrame.closedInset)
                         .onPreferenceChange(WorkPieceKey.self) { v in MainActor.assumeIsolated { bandAt = v } }
                 }
                 .hidden()
                 .accessibilityHidden(true)
             }
             .coordinateSpace(.named(WorkPieceKey.space))
+            // The width the home offers (every row's), not the work's own frame: measuring the frame it sets locked
+            // the work at the design width, so on a wider phone its share was narrower than every other row.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
             .motionOrigin(origin)
     }
@@ -84,6 +87,9 @@ struct WorkView: View {
     }
 
     fileprivate var originBox: OriginBox { origin }
+    /// The work's width (the home's row width) and its closed backing's: inset `closedInset` on each side.
+    fileprivate var workWidth: CGFloat { width ?? Tokens.Surfaces.workBack.size[0].pt + 2 * WorkFrame.closedInset }
+    fileprivate var closedWidth: CGFloat { workWidth - 2 * WorkFrame.closedInset }
 
     /// The closed form. `measure`: the unseen copy that reports where the days sit; the drawn forms leave the day
     /// plates to WorkFrame (their places stay, empty).
@@ -102,7 +108,7 @@ struct WorkView: View {
                 if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matched("leaf", morph, matched) }
             }
             .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
-            .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
+            .frame(width: closedWidth, height: back.size[1].pt, alignment: .topLeading)
     }
 
     static var labelRow: CGFloat { Tokens.Surfaces.workOpenLabels.size[1].pt + Tokens.Surfaces.workOpenLabels.gap }
@@ -174,7 +180,7 @@ private struct WorkFrame: View, @preconcurrency Animatable {
 
     var body: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Work.self, q = progress, w = width, a = Tokens.areaColor(view.work.area)
-        let closedW = S.workBack.size[0].pt, closedH = S.workBack.size[1].pt
+        let closedW = view.closedWidth, closedH = S.workBack.size[1].pt
         let back = Morph.lerp(CGRect(x: (w - closedW) / 2, y: 0, width: closedW, height: closedH),
                               CGRect(x: 0, y: 0, width: w, height: openHeight), q)
         let shareTop = Morph.lerp(closedH + G.backToShare, openHeight + G.openBackToShare, q)

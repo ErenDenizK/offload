@@ -11,7 +11,6 @@ struct BotView: View {
     @State private var rig = BotRig()
 
     var body: some View {
-        let s = Tokens.Surfaces.bot
         Group {
             if still {
                 Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: .rest) }
@@ -24,8 +23,23 @@ struct BotView: View {
                 }
             }
         }
-        .frame(width: s.size[0].pt, height: s.size[1].pt)
+        .frame(width: Self.diameter, height: Self.diameter)
         .accessibilityHidden(true)
+    }
+
+    /// TEMP (Eren, asked twice; lead 2026-11-30): the bot 20 % larger than the prototype's 56 everywhere it rests.
+    /// The one factor: the home bot, the pop's slot and the stage (its scale is relative to this) all follow it.
+    static let grow: CGFloat = 1.2
+    /// The bot's diameter at rest on the home (56 × 1.2 = 67.2).
+    static let diameter = Tokens.Surfaces.bot.size[0].pt * grow
+    /// The pop's bot slot (40 × 1.2 = 48).
+    static let slot = Tokens.Surfaces.popBotslot.size[0].pt * grow
+    /// The resting bot's gaps to the frame's right and bottom edges stay the prototype's (16, 24): it grows inward.
+    static var rightGap: CGFloat { let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot; return f.width - b.offset.width - b.size[0].pt }
+    static var bottomGap: CGFloat { let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot; return f.height - b.offset.height - b.size[1].pt }
+    /// The resting bot's centre in a box of `size`.
+    static func rest(in size: CGSize) -> CGPoint {
+        CGPoint(x: size.width - rightGap - diameter / 2, y: size.height - bottomGap - diameter / 2)
     }
 }
 
