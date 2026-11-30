@@ -16,12 +16,15 @@ final class BottomZoneUITests: XCTestCase {
         let h = app.windows.firstMatch.frame.height
         // Scroll until some row's centre sits in the bottom zone, above the bot's column (left half).
         var target: XCUIElement?
-        for _ in 0..<6 {
+        // Slow drags of 6 % with a hold at the end: no fling, so each step moves the page by about the drag and a row
+        // cannot jump over the 110 pt band (fast drags flung past it on some runs).
+        for _ in 0..<14 {
             sleep(1)
             target = rows.allElementsBoundByIndex.first { $0.exists && $0.frame.midY > h - Self.band.0 && $0.frame.midY < h - Self.band.1 }
             if target != nil { break }
             app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.6))
-                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)))
+                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.54)),
+                       withVelocity: 150, thenHoldForDuration: 0.2)
         }
         guard let row = target else { return XCTFail("no row reached the bottom zone") }
         let y = row.frame.midY

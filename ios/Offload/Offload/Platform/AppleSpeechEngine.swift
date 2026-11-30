@@ -132,6 +132,8 @@ actor AppleSpeechEngine: SpeechEngine {
         resultsTask = nil
         module = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        // Back to playback that mixes with his audio (Feedback.ambientSession), not left on record.
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
     }
 
     // MARK: - Results

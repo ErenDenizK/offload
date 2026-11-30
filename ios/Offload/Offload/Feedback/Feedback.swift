@@ -41,6 +41,15 @@ final class Feedback {
         }
     }
 
+    /// Playback mixes with his own audio (a tick never stops his music): the ambient category, which also follows the
+    /// silent switch. Speech takes the session for recording while it listens (AppleSpeechEngine) and gives it back
+    /// here, so it is set again before every sound, and once more when the speech engine stops.
+    static func ambientSession() {
+        let s = AVAudioSession.sharedInstance()
+        if s.category != .ambient { try? s.setCategory(.ambient, mode: .default, options: [.mixWithOthers]) }
+        try? s.setActive(true, options: [])
+    }
+
     func play(_ c: Contact, now: Date = Date()) {
         guard !micListening else { return }
         haptic(c)
@@ -82,6 +91,7 @@ final class Feedback {
         case .land, .selection: return
         }
         guard now.timeIntervalSince(lastSound) >= SoundRules.minRepeat, let p = players[name] else { return }
+        Self.ambientSession()
         if let old = current, old.isPlaying { old.setVolume(old.volume * pow(10, -SoundRules.duckDb / 20), fadeDuration: 0.05) }
         let jitter = Float.random(in: -SoundRules.jitterDb...SoundRules.jitterDb) + (night ? SoundRules.lateNightDb : 0)
         p.volume = pow(10, jitter / 20)

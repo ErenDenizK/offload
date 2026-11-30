@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 import OffloadCore
 import OffloadKit
 
@@ -29,6 +30,9 @@ final class AppModel {
     private(set) var waiting = false
     /// Prototype listen(): stTimer(waiting, 2000).
     static let waitAfter: Double = 2.0
+    /// The listen sound's length (Tokens.Sound.voices["listen"]): the microphone opens after it.
+    static let listenLeadTime: Double = Tokens.Sound.voices["listen"]?.length ?? 0.26
+    private var listenLead: Task<Void, Never>?
     private var waitTask: Task<Void, Never>?
     /// True while the on-device Turkish model downloads.
     private(set) var speechDownloading = false
@@ -70,15 +74,23 @@ final class AppModel {
     private func changeWorld(from: World) {
         fadeTask?.cancel()
         fade = WorldFade(from: from, to: World.world(worldID, fullness: fullness), t: 0)
+        // Reduce Motion: nothing moves in a change of world, but a spring is still a motion curve; the colours and the
+        // two lights dissolve on the theme's reduced-motion fade instead (eased, no overshoot either way).
+        let reduced = UIAccessibility.isReduceMotionEnabled, start = Date().timeIntervalSinceReferenceDate
         fadeTask = Task { @MainActor [weak self] in
             let k = Self.worldSpring, c = 2 * k.squareRoot()
-            var x = 0.0, v = 0.0, last = Date().timeIntervalSinceReferenceDate
+            var x = 0.0, v = 0.0, last = start
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(16))
                 guard let self, var f = self.fade else { return }
                 let now = Date().timeIntervalSinceReferenceDate, dt = min(0.05, now - last); last = now
-                v += (-k * (x - 1) - c * v) * dt; x += v * dt
-                if abs(1 - x) < 0.002, abs(v) < 0.02 { self.fade = nil; return }
+                if reduced {
+                    let q = min(1, (now - start) / Tokens.Motion.reducedMotionFade); x = q * q * (3 - 2 * q)
+                    if q >= 1 { self.fade = nil; return }
+                } else {
+                    v += (-k * (x - 1) - c * v) * dt; x += v * dt
+                    if abs(1 - x) < 0.002, abs(v) < 0.02 { self.fade = nil; return }
+                }
                 f.to = World.world(self.worldID, fullness: self.fullness)   // the slider may move meanwhile
                 f.t = min(1, max(0, x)); self.fade = f
             }
@@ -222,6 +234,12 @@ final class AppModel {
     // MARK: Events
 
     func send(_ event: Session.Event) {
+        let wasHeld: Bool = { if case .held = session.phase { return true } else { return false } }()
+        defer {
+            // A placing held (offline, or the agent unreachable): the "held" sound (Feedback turns it into a tick late
+            // at night), once as the phase begins.
+            if case .held = session.phase, !wasHeld { Feedback.shared.play(.held) }
+        }
         if !logPrimed { logMeta = session.log.map { _ in LogMeta(at: nil) }; logPrimed = true }   // lines from before
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
@@ -329,8 +347,19 @@ final class AppModel {
         switch effect {
         case .startSpeech:
             switch engine {
-            case .appleSpeech: startEngine(AppleSpeechEngine(model: .speech, onDownload: downloadFlag)); armWait()
-            case .appleDictation: startEngine(AppleSpeechEngine(model: .dictation, onDownload: downloadFlag)); armWait()
+            case .appleSpeech, .appleDictation:
+                // "kulak": the listen sound plays first and the microphone opens after it (prototype listen(): the
+                // sound before the mic, never into it; Tokens.Sound listen is 0.26 s long).
+                Feedback.shared.play(.listen)
+                let model: AppleSpeechEngine.Model = engine == .appleSpeech ? .speech : .dictation
+                listenLead?.cancel()
+                listenLead = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(Self.listenLeadTime))
+                    guard !Task.isCancelled, let self, case .listening = self.session.phase, !self.typing, self.activeEngine == nil else { return }
+                    self.startEngine(AppleSpeechEngine(model: model, onDownload: self.downloadFlag))
+                    Feedback.shared.micListening = true
+                    self.armWait()
+                }
             case .typed: startEngine(typedEngine)
             }
         case .stopSpeech:
@@ -432,6 +461,8 @@ final class AppModel {
     }
 
     private func stopEngine() {
+        listenLead?.cancel(); listenLead = nil
+        Feedback.shared.micListening = false
         waitTask?.cancel(); waitTask = nil
         silenceTask?.cancel(); silenceTask = nil
         listenTask?.cancel()
