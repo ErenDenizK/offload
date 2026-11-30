@@ -92,28 +92,34 @@ struct GroupPieces: View {
     var open = true
     var onPiece: (String) -> Void = { _ in }
     static let spreadScale = Tokens.Motion.StackPieces.spreadScale
+    /// Each piece on its own `stack` spring (StaggerDriver): spread from the title in reading order, stagger(i);
+    /// gather farthest first, 0.6 ×; a piece still in flight turns at once.
+    @State private var driver = StaggerDriver(Tokens.Motion.stack)
 
     var body: some View {
         let S = Tokens.Surfaces.self, gap = S.groupInner.gap
+        let _ = driver.seed(open ? 1 : 0)
         GeometryReader { geo in
             let rows = Self.layout(items, width: geo.size.width)
-            let tops = Self.tops(rows), n = items.count
+            let tops = Self.tops(rows)
             VStack(spacing: gap) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
                     HStack(spacing: gap) {
                         ForEach(row, id: \.id) { it in
-                            let i = items.firstIndex { $0.id == it.id } ?? 0
                             piece(it, square: rows.count > 0 && Self.isSquare(row))
-                                .modifier(PieceSpread(progress: open ? 1 : 0, open: open, rise: tops[r], key: "[data-k=\"\(it.id)\"]"))
-                                // Spread: each from the title in reading order, stagger(i); gather: farthest first, 0.6 ×.
-                                .animation(Anim.spring(Tokens.Motion.stack, delay: open ? Tokens.Motion.stagger(i)
-                                                       : Tokens.Motion.gatherFactor * Tokens.Motion.stagger(n - 1 - i)), value: open)
+                                .modifier(PieceSpread(driver: driver, id: it.id, rise: tops[r], key: "[data-k=\"\(it.id)\"]"))
                         }
                     }
                 }
             }
         }
         .frame(height: Self.height(items))
+        .onChange(of: open) { _, open in
+            let n = items.count
+            driver.go(to: open ? 1 : 0, delays: items.indices.map { i in
+                (items[i].id, open ? Tokens.Motion.stagger(i) : Tokens.Motion.gatherFactor * Tokens.Motion.stagger(n - 1 - i))
+            })
+        }
     }
 
     static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)]) -> Bool { row.count == 4 }
@@ -182,21 +188,22 @@ struct GroupPieces: View {
     }
 }
 
-/// A group's piece between folded in the title (0) and in its place (1), on `stack` (design_spec §5.6; recorded
-/// group.open / group.close): it rises by `rise` into the title, scales about its centre to spreadScale (opening) or
-/// gatherScale (closing), and its opacity is the progress. Logged with its drawn rect under the recording's key.
-struct PieceSpread: ViewModifier, @preconcurrency Animatable {
-    var progress: Double
-    let open: Bool
+/// A group's piece between folded in the title (0) and in its place (1), on its own `stack` spring (design_spec §5.6;
+/// recorded group.open / group.close): it rises by `rise` into the title, scales about its centre from spreadScale (a
+/// flight that left the title) or gatherScale (one that left its place; a flight turned mid-way keeps its own), and
+/// its opacity is the progress. Logged with its drawn rect under the recording's key.
+struct PieceSpread: ViewModifier {
+    let driver: StaggerDriver
+    let id: String
     let rise: CGFloat
     let key: String
     @State private var slot = OriginBox()
     @State private var size = SizeBox()
-    var animatableData: Double { get { progress } set { progress = newValue } }
 
     func body(content: Content) -> some View {
-        let P = Tokens.Motion.StackPieces.self, q = CGFloat(progress)
-        let k = (open ? P.spreadScale : P.gatherScale) + (1 - (open ? P.spreadScale : P.gatherScale)) * q
+        let P = Tokens.Motion.StackPieces.self, progress = driver.value(id), q = CGFloat(progress)
+        let base = driver.origin(id) > 0.5 ? P.spreadScale : P.gatherScale
+        let k = base + (1 - base) * q
         let dy = -rise * (1 - q)
         let w = size.s.width, h = size.s.height, o = slot.p
         MainActor.assumeIsolated {

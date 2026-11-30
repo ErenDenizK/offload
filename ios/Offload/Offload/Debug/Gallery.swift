@@ -138,6 +138,13 @@ struct MotionRun: View {
     ]
     /// Overview runs: the strip's plate → the overview card and back (HomeWithPop's sheet, driven by its own controls).
     static let sheets = ["overview.open", "overview.close"]
+    /// Flip runs (group.flip, dayline.flip): the second toggle comes at 40 % of the stack spring's settling time
+    /// (`-flipAt f` for another share, e.g. 0.05 to catch pieces still waiting for their stagger).
+    static let flipAt: Double = {
+        let a = ProcessInfo.processInfo.arguments
+        let f = a.firstIndex(of: "-flipAt").flatMap { $0 + 1 < a.count ? Double(a[$0 + 1]) : nil } ?? 0.4
+        return f * Tokens.Motion.stack.settlingDuration
+    }()
     private var popRun: (state: String, source: String, thing: String)? { Self.pops[id] }
     @State private var stripPos: Double = 0
     @State private var stateID: String
@@ -147,7 +154,7 @@ struct MotionRun: View {
     init(id: String) {
         self.id = id
         let start = ["work.open": "work.closed", "work.close": "work.open", "group.open": "group.open.4", "group.close": "group.open.4",
-                     "dayline.open": "home.full", "dayline.close": "home.full"]
+                     "dayline.open": "home.full", "dayline.close": "home.full", "group.flip": "group.open.4", "dayline.flip": "home.full"]
         _stateID = State(initialValue: start[id] ?? Self.pops[id]?.state ?? (id == "row.settle" ? "row.open" : "home.full"))
         _open = State(initialValue: id.hasSuffix(".close"))
     }
@@ -194,6 +201,12 @@ struct MotionRun: View {
             MotionProbe.shared.start(id)
             if id.hasPrefix("work.") || id.hasPrefix("group.") || id.hasPrefix("dayline.") {
                 withAnimation(Anim.spring(Tokens.Motion.stack)) { open.toggle() }
+                if id.hasSuffix(".flip") {
+                    // A mid-flight reversal: open, then close at 40 % of the stack flight (its settling time).
+                    try? await Task.sleep(for: .seconds(Self.flipAt * Anim.timeScale))
+                    MotionProbe.shared.log("flip", .zero)
+                    withAnimation(Anim.spring(Tokens.Motion.stack)) { open.toggle() }
+                }
             } else if Self.sheets.contains(id) {
                 sheetOpen = id == "overview.open"
             } else if let r = popRun {

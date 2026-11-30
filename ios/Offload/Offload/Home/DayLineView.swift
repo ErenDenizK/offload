@@ -15,6 +15,9 @@ struct DayLineView: View {
     @State private var closedAt: [String: CGRect] = [:]
     @State private var openAt: [String: CGRect] = [:]
     @State private var origin = OriginBox()
+    /// Each piece on its own `stack` spring, 0 = the line, 1 = the day (StaggerDriver): what fades out leaves at once,
+    /// what comes in waits its row's turn (core.js placeDay); a piece still in flight turns at once.
+    @State private var driver = StaggerDriver(Tokens.Motion.stack)
 
     var body: some View {
         let S = Tokens.Surfaces.self
@@ -28,8 +31,10 @@ struct DayLineView: View {
             .accessibilityHidden(true)
             // One element per piece: from its place in the sentence to its row in the day, each on its own `stack`
             // spring with the stagger by row (core.js placeDay); pieces only one form has fade at their place.
+            let _ = driver.seed(open ? 1 : 0)
             ForEach(pieces, id: \.key) { piece($0) }
         }
+        .onChange(of: open) { _, open in place(open) }
         .coordinateSpace(.named(DayPieceKey.space))
         // minHeight 0, top-aligned: the host takes the live height while the unseen open form is taller, and the
         // pieces keep their places (a centred overflow would push the closed line out of its own box).
@@ -105,15 +110,20 @@ struct DayLineView: View {
         let lift: CGFloat = p.key.hasSuffix(".s") || p.key == "fold" ? 0 : 6
         let shut = c ?? o.map { $0.offsetBy(dx: 0, dy: -lift) } ?? .zero
         let day = o ?? c ?? .zero
-        let target = open ? day : shut
-        let visible = open ? o != nil : c != nil
-        let r = Double(p.row), delay = visible ? min(160, (open ? r : Double(lastRow) - r) * 26) / 1000 : 0
         Text(verbatim: p.text).modifier(TextRoleModifier(role: p.role))
             .foregroundStyle(p.color)
             .lineLimit(1).fixedSize()
-            .modifier(DayPieceMove(x: target.minX, y: target.minY, opacity: visible ? 1 : 0, size: target.size,
+            .modifier(DayPieceMove(driver: driver, id: p.key, shut: shut, day: day, shown: (c != nil ? 1 : 0, o != nil ? 1 : 0),
                                    key: p.child > 0 ? ".o-day>:nth-child(\(p.child))" : nil, origin: origin))
-            .animation(Anim.spring(Tokens.Motion.stack, delay: delay), value: open)
+    }
+
+    /// Every piece to the line (0) or the day (1); what will be seen waits its row's turn (from the top opening, from
+    /// the bottom closing), what will not leaves at once.
+    private func place(_ open: Bool) {
+        driver.go(to: open ? 1 : 0, delays: pieces.map { p in
+            let visible = open ? openAt[p.key] != nil : closedAt[p.key] != nil, r = Double(p.row)
+            return (p.key, visible ? min(160, (open ? r : Double(lastRow) - r) * 26) / 1000 : 0)
+        })
     }
 
     // MARK: Closed
@@ -242,23 +252,22 @@ extension View {
     }
 }
 
-/// One day-line piece at (x, y) with its opacity, all three on the piece's own spring (Animatable), logged in the
-/// motion space under the recording's key.
-struct DayPieceMove: ViewModifier, @preconcurrency Animatable {
-    var x: CGFloat
-    var y: CGFloat
-    var opacity: Double
-    let size: CGSize
+/// One day-line piece between its place in the line (0) and in the day (1) on its own spring (StaggerDriver): its
+/// rect and its opacity (seen in the line, seen in the day) follow the one progress, as the prototype's x, y and o
+/// channels do on one spring. Logged in the motion space under the recording's key.
+struct DayPieceMove: ViewModifier {
+    let driver: StaggerDriver
+    let id: String
+    let shut: CGRect
+    let day: CGRect
+    let shown: (line: Double, day: Double)
     let key: String?
     let origin: OriginBox
-    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, Double> {
-        get { AnimatablePair(AnimatablePair(x, y), opacity) }
-        set { x = newValue.first.first; y = newValue.first.second; opacity = newValue.second }
-    }
 
     func body(content: Content) -> some View {
-        let o = origin.p, k = key, r = CGRect(x: o.x + x, y: o.y + y, width: size.width, height: size.height), a = max(0, min(1, opacity))
-        if let k { MainActor.assumeIsolated { MotionProbe.shared.log(k, r, opacity: a) } }
-        return content.offset(x: x, y: y).opacity(a)
+        let p = driver.value(id), t = Morph.lerp(shut, day, p), a = max(0, min(1, Morph.lerp(shown.line, shown.day, p)))
+        let o = origin.p, r = CGRect(x: o.x + t.minX, y: o.y + t.minY, width: t.width, height: t.height)
+        if let key { MainActor.assumeIsolated { MotionProbe.shared.log(key, r, opacity: a) } }
+        return content.offset(x: t.minX, y: t.minY).opacity(a)
     }
 }

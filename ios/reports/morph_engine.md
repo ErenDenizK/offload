@@ -7,6 +7,10 @@ then `python3 ios/scripts/morph_table.py`.
 - Driver-driven morphs (pops, overview) run on fixed 60 Hz steps in motion runs: samples land exactly on the
   recordings' frame times. SwiftUI-animated morphs (work, group, day line) run 4× slowed and are rescaled, which
   divides the simulator's frame-timing jitter by 4.
+- Ruling (lead, 2026-11-30): for group and day line the token `stack` spring is the truth, not the recordings. The
+  recordings' 3–4 pt lag against their own spring is a capture artefact (browser frame timing). Group and day line
+  are judged on the "vs stack rule" rows and pass; their "FAIL" rows against the recordings (and those of the fixed
+  entries, which are day-line pieces) do not count.
 - Group compares with both ends normalised (`--norm`): the native title is 56 pt, the recording's 50.
 - "vs stack rule" rows compare against the token spring itself from the native start to the native end
   (synth_motion.py). The recordings of group and day line deviate 3.0–4.2 pt from their own token spring (browser
@@ -61,3 +65,43 @@ then `python3 ios/scripts/morph_table.py`.
 | 7 fixed entries (day line) | close | 2 | 3.64 | 0.00 | 29/31 | FAIL |
 
 clock: motion clock (fixed 60 Hz steps) for the driver-driven pops and overview; wall clock (display frame time) for SwiftUI-animated work, group, day line.
+
+## Mid-flight reversal (stagger)
+
+The prototype turns a staggered piece that is already moving at once, from its value and velocity; only a piece at
+rest waits its stagger (core.js FX.to with `delay`, `moving(el)`; spread, placeDay). Natively the pieces ran on
+SwiftUI's delayed springs, which cannot do this: a pending `.delay` animation still fires after a reversal (a folded
+group piece that had not started flashed to opacity 0.47 after an early flip), and an in-flight one is added to
+rather than turned (it went on towards the old target for its stagger).
+
+Now the staggered pieces (group pieces, day-line pieces) each run on their own `stack` channel in `StaggerDriver`
+(Motion/Stagger.swift, one display link per set, on the wall clock so motion runs log them with the SwiftUI parts
+around them): at rest a piece waits its stagger holding its value; in flight or still waiting it turns at once, keeping
+its velocity (its waiting start is dropped). A group piece's flight keeps the start scale it left rest with
+(spreadScale or gatherScale), so a turn never jumps the scale. Other staggers: the menu parts' fade-in delay is an
+insertion transition whose removal has no delay (a reversal removes at once); the tour's landings are sequential
+steps of a task, not delays (a touch cuts the tour and lands the rest together). Neither waits on a reversal.
+
+Reproduce: `ios/scripts/motion_run.sh -n 2 -a "-slowMotion 4" group.flip dayline.flip` (open, then close at 40 % of
+the stack spring's settling time, 0.27 s; `-flipAt 0.05` flips while most pieces are still waiting), then
+`python3 ios/scripts/flip_motion.py --keys '^\.o-day|data-k="(dus|masa|n1|n2|stack:g:Ev)"' ios/.shots/motion/*.flip.*.json`.
+The script fits each piece's flight before the flip on the stack spring and finds the hold τ that best explains its
+curve after the flip (τ = 0: it turned on the flip).
+
+| run (slowed 4×, real time) | worst hold before turning, staggered pieces | largest step near the flip / in flight |
+|---|---|---|
+| before, day line (flip 271 ms) | 79 ms (4.7 frames; e0 time and name), 38 ms (e2), 78 ms (a separator's fade) | no step beyond the flight's own |
+| before, group (flip 273 ms) | 50 ms (dus), 35 ms (masa), 23 ms (n1), 12 ms (n2) | no step beyond the flight's own |
+| after, day line run 1 / 2 | 0 ms / 0 ms (every piece) | none beyond the flight's own (≤ 4.8 / 4.95 pt) |
+| after, group run 1 / 2 | 0 ms / 0 ms (every piece) | none beyond the flight's own (≤ 7.1 / 9.8 pt) |
+| after, early flip (38 ms) | moving pieces 0 ms; pieces still waiting stay put (drift ≤ 0.75 pt at opacity 0) | none beyond the flight's own |
+
+No piece holds or jumps at the turn: the largest frame-to-frame step within three frames of the flip is never larger
+than the piece's own largest step in flight. The gap between a drawn curve and the fitted at-once turn is 0.1–8 pt;
+the unstaggered body height (`stack:g:Ev`, `.o-day`, SwiftUI's own spring) shows the same 2.5–5.8 pt gap, so that
+is the fit's floor on this simulator, not a hold.
+
+Unchanged morphs after the move (2 runs, slowed 4×): group vs stack rule 0.70–1.76 pt, day line vs stack rule
+1.19–1.53 pt (all pass); single pieces against the stack rule: day line ≤ 2.20 pt, group ≤ 1.37 pt, settle equal or
+within one frame. Against the recordings the fixed entries read 4.5–5.3 pt (before 3.0–4.1); by the ruling above that
+row is the recordings' lag and does not count.
