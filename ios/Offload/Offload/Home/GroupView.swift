@@ -116,15 +116,18 @@ struct GroupPieces: View {
         let _ = driver.seed(open ? 1 : 0)
         GeometryReader { geo in
             let rows = Self.layout(items, width: geo.size.width)
-            let tops = Self.tops(rows)
+            let tops = Self.tops(rows, of: items.count)
             VStack(spacing: gap) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
                     HStack(spacing: gap) {
                         ForEach(row, id: \.id) { it in
-                            piece(it, square: rows.count > 0 && Self.isSquare(row))
+                            let k = Self.kind(it.title, of: items.count)
+                            piece(it, square: k == .square)
+                                .frame(width: Self.width(k, in: geo.size.width))
                                 .modifier(PieceSpread(driver: driver, id: it.id, rise: tops[r], key: "[data-k=\"\(it.id)\"]"))
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -137,16 +140,18 @@ struct GroupPieces: View {
         }
     }
 
-    static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)]) -> Bool { row.count == 4 }
+    static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)], of n: Int) -> Bool {
+        row.first.map { kind($0.title, of: n) == .square } ?? false
+    }
 
     /// How far each row's pieces rise to sit folded in the title: from their place to the title's top + titleOffset
     /// (design_spec §5.6), measured from the group's top (title, then the inner padding, then the rows above).
-    static func tops(_ rows: [[(id: String, area: Tokens.AreaKey, title: String)]]) -> [CGFloat] {
+    static func tops(_ rows: [[(id: String, area: Tokens.AreaKey, title: String)]], of n: Int) -> [CGFloat] {
         let S = Tokens.Surfaces.self
         var y = S.groupTitle.size[1].pt + Tokens.Gap.Group.titleToInner + S.groupInner.padding[0], out: [CGFloat] = []
         for row in rows {
             out.append(y - Tokens.Motion.StackPieces.titleOffset)
-            y += (isSquare(row) ? S.pieceSquare : S.piece).size[1].pt + S.groupInner.gap
+            y += (isSquare(row, of: n) ? S.pieceSquare : S.piece).size[1].pt + S.groupInner.gap
         }
         return out
     }
@@ -157,19 +162,51 @@ struct GroupPieces: View {
         return (title as NSString).size(withAttributes: [.font: f]).width <= Tokens.Surfaces.pieceSquareTitle.size[0].pt
     }
 
+    /// A name that fits a half row: half the inner width less the mark's column and the piece's end padding
+    /// (prototype piecesOf: halfW = (inner − gap) / 2 − 44 − 12, at the 390 pt frame).
+    static func fitsHalf(_ title: String) -> Bool {
+        let r = Tokens.Text.pieceFull, S = Tokens.Surfaces.self
+        let f = UIFont.systemFont(ofSize: r.size, weight: UIFont.Weight(r.uiWeight))
+        let inner = Tokens.Layout.frame.width - 2 * Tokens.Space.gutter - S.groupInner.padding[1] - S.groupInner.padding[3]
+        let room = (inner - S.groupInner.gap) / 2 - S.rowMark.size[0].pt - halfEndPad
+        return (title as NSString).size(withAttributes: [.font: f]).width <= room
+    }
+    /// The half row's end padding in the prototype's fit (prototype_v13.html:2367, the "− 12").
+    static let halfEndPad: CGFloat = 12
+
+    enum Kind { case full, half, square }
+    /// One piece's form (prototype piecesOf, prototype_v13.html:2365): ≥ 9 things, a square where the name fits one;
+    /// 4–8, a half row where it fits half a row; else a full row.
+    static func kind(_ title: String, of n: Int) -> Kind {
+        if n >= 9 { return fits(title) ? .square : .full }
+        if n >= 4 { return fitsHalf(title) ? .half : .full }
+        return .full
+    }
+
+    /// Rows of one form each: the fitting pieces first in reading order (the prototype's CSS order), squares four to a
+    /// row, halves two, then the full rows. A short last row keeps its pieces' width.
     static func layout(_ items: [(id: String, area: Tokens.AreaKey, title: String)], width: CGFloat) -> [[(id: String, area: Tokens.AreaKey, title: String)]] {
-        switch items.count {
-        case ...3: return items.map { [$0] }
-        case 4...8: return stride(from: 0, to: items.count, by: 2).map { Array(items[$0..<min($0 + 2, items.count)]) }
-        default:
-            let sq = items.filter { fits($0.title) }, rest = items.filter { !fits($0.title) }
-            return stride(from: 0, to: sq.count, by: 4).map { Array(sq[$0..<min($0 + 4, sq.count)]) } + rest.map { [$0] }
+        let n = items.count
+        func chunks(_ k: Kind, _ size: Int) -> [[(id: String, area: Tokens.AreaKey, title: String)]] {
+            let xs = items.filter { kind($0.title, of: n) == k }
+            return stride(from: 0, to: xs.count, by: size).map { Array(xs[$0..<min($0 + size, xs.count)]) }
+        }
+        return chunks(.square, 4) + chunks(.half, 2) + chunks(.full, 1)
+    }
+
+    /// A piece's width in a row of `width` (squares are a quarter, halves a half, both less the gaps).
+    static func width(_ k: Kind, in width: CGFloat) -> CGFloat {
+        let gap = Tokens.Surfaces.groupInner.gap
+        switch k {
+        case .square: return max(0, (width - 3 * gap) / 4)
+        case .half: return max(0, (width - gap) / 2)
+        case .full: return width
         }
     }
 
     static func height(_ items: [(id: String, area: Tokens.AreaKey, title: String)]) -> CGFloat {
         let S = Tokens.Surfaces.self, rows = layout(items, width: 0)
-        let h = rows.map { isSquare($0) ? S.pieceSquare.size[1].pt : S.piece.size[1].pt }.reduce(0, +)
+        let h = rows.map { isSquare($0, of: items.count) ? S.pieceSquare.size[1].pt : S.piece.size[1].pt }.reduce(0, +)
         return h + S.groupInner.gap * CGFloat(max(0, rows.count - 1))
     }
 

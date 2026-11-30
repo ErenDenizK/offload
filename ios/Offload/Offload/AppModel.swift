@@ -355,9 +355,27 @@ final class AppModel {
 #if DEBUG
 /// The prototype's three fake days (design/fixtures), for trying the app on the phone without a key.
 enum SampleDay: String, CaseIterable, Identifiable {
-    case light, full, empty
+    /// `stack9`: the light day with its "Ev" stack grown to nine things (D81 B: squares in an open stack).
+    case light, full, empty, stack9
     var id: String { rawValue }
-    var fixture: String { "day_" + rawValue }
+    var fixture: String { self == .stack9 ? "day_light" : "day_" + rawValue }
+
+    /// The fixture's JSON for this day: stack9 adds seven fake "Ev" things to the light day's two (short names that
+    /// fit a square, and two that do not, so both forms show).
+    func data() -> Data? {
+        guard let d = Fixtures.data(fixture) else { return nil }
+        guard self == .stack9, var j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+              var things = j["things"] as? [[String: Any]],
+              let ev = things.first(where: { $0["group"] as? String == "Ev" }) else { return d }
+        let titles = ["Çöp", "Bulaşık", "Toz al", "Ütü", "Çiçek", "Perdeleri yıkamaya ver", "Mutfak dolabını düzenle"]
+        for (i, t) in titles.enumerated() {
+            var x = ev
+            x["id"] = "ev\(i + 1)"; x["title"] = t; x["note"] = ""
+            things.append(x)
+        }
+        j["things"] = things
+        return try? JSONSerialization.data(withJSONObject: j)
+    }
 }
 
 extension AppModel {
@@ -381,7 +399,7 @@ extension AppModel {
 
     /// Loads a fresh sample day: its state from the fixture, "now" from clock.json. His own snapshot is not touched.
     func loadSample(_ day: SampleDay) {
-        guard let d = Fixtures.data(day.fixture), let state = try? JSONDecoder().decode(OffloadState.self, from: d) else { return }
+        guard let d = day.data(), let state = try? JSONDecoder().decode(OffloadState.self, from: d) else { return }
         stopEngine()
         let store = SnapshotStore(url: Self.sampleURL)
         try? store.erase()   // the sample folder only

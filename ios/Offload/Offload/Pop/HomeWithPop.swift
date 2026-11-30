@@ -30,7 +30,7 @@ extension PopContent {
         } else if rows.contains(where: { $0.id == source }) {
             sourceSurface = source.hasPrefix("share:") && workOpen ? Tokens.Surfaces.shareAttached : RowView.plate(row.form)
         } else if let g = (data.groups + (data.waiting.map { [$0] } ?? []) + data.ahead).first(where: { $0.items.contains { $0.id == source } }) {
-            let square = GroupPieces.isSquare(GroupPieces.layout(g.items, width: 0).first { $0.contains { $0.id == source } } ?? [])
+            let square = GroupPieces.isSquare(GroupPieces.layout(g.items, width: 0).first { $0.contains { $0.id == source } } ?? [], of: g.items.count)
             sourceSurface = square ? Tokens.Surfaces.pieceSquare : Tokens.Surfaces.piece
             if let it = g.items.first(where: { $0.id == source }) { sourcePiece = (it, square) }
         }

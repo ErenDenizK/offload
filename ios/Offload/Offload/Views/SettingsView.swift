@@ -184,6 +184,7 @@ extension SettingsView {
         case .light: return "Hafif"
         case .full: return "Dolu"
         case .empty: return "Boş"
+        case .stack9: return "Dokuzluk yığın"
         }
     }
 }
