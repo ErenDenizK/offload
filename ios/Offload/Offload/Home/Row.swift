@@ -28,6 +28,9 @@ struct RowView: View {
     /// Another plate for this row's ground (the share attached under an open work).
     var platedWith: Surface? = nil
     @State private var pressed = false
+    #if DEBUG
+    @State private var plateWidth: CGFloat = 0
+    #endif
 
     private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) { Self.parts(row.form) }
 
@@ -79,6 +82,13 @@ struct RowView: View {
         .scaleEffect(pressed ? Tokens.Press.scale : 1)
         .animation(Anim.spring(Tokens.Motion.press), value: pressed)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("row.plate")   // UI tests: every row on the home is one width
+        #if DEBUG
+        // The laid-out plate width for the UI tests (the combined element's frame is not the plate's: a work's share
+        // reports the union with its work).
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { plateWidth = $0 }
+        .accessibilityValue(Text(verbatim: "w=\(Int(plateWidth.rounded()))"))
+        #endif
     }
 
     private func title(_ s: Surface, _ a: RGBA) -> some View {
