@@ -193,7 +193,7 @@ struct GroupPieces: View {
             .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
             .popSource(it.id)
             .opacity(it.id == popSource ? 0 : 1)
-            .modifier(Landing(id: it.id)).environment(\.placedArea, a)
+            .modifier(Landing(id: it.id, corners: (square ? S.pieceSquare : S.piece).corners ?? .square)).environment(\.placedArea, a)
             .id(it.id)
             .pressTap { onPiece(it.id) }
     }

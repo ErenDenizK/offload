@@ -116,7 +116,7 @@ struct StripView: View {
                             cardView(it)
                                 .motionProbe("[data-k=\"dl:\(it.id)\"]")
                                 .popSource("dl:" + it.id)
-                                .modifier(Landing(id: it.id)).environment(\.placedArea, Tokens.areaColor(it.area))
+                                .modifier(Landing(id: it.id, corners: Tokens.Surfaces.stripCard.corners ?? .square)).environment(\.placedArea, Tokens.areaColor(it.area))
                         }
                     }
                         .id("dl:" + it.id)

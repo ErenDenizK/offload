@@ -52,13 +52,16 @@ extension EnvironmentValues {
 /// The landing of one placed thing and its glow (prototype `land` + `.is-placed`).
 struct Landing: ViewModifier {
     let id: String
+    /// The landed thing's own corners: the glow is clipped to its plate (prototype `border-radius: inherit`), a
+    /// piece in a stack (12) as a row (18).
+    var corners: Corners = Tokens.Surfaces.row.corners ?? .square
     @Environment(\.tour) private var tour
 
     func body(content: Content) -> some View {
         if let tour {
             let waiting = tour.pending.contains(id), f = tour.from[id] ?? .zero
             content
-                .overlay { if let at = tour.glowAt[id] { PlacedGlow(id: id, at: at) } }
+                .overlay { if let at = tour.glowAt[id] { PlacedGlow(id: id, at: at, corners: corners) } }
                 .scaleEffect(waiting ? 0.35 : 1)
                 .offset(waiting ? f : .zero)
                 .opacity(waiting ? 0 : 1)
@@ -72,6 +75,7 @@ struct Landing: ViewModifier {
 struct PlacedGlow: View {
     let id: String
     let at: Date
+    var corners: Corners = Tokens.Surfaces.row.corners ?? .square
     @Environment(\.placedArea) private var area
     @State private var on = 1.0
     static let duration = Tokens.Stage.Placed.glow
@@ -87,7 +91,7 @@ struct PlacedGlow: View {
             g.fill(Path(ellipseIn: CGRect(x: -120, y: -120, width: 240, height: 240)),
                    with: .radialGradient(Gradient(colors: [c, c.opacity(0)]), center: .zero, startRadius: 0, endRadius: 120))
         }
-        .clipShape(RoundedRectangle(cornerRadius: Tokens.Surfaces.row.corners?.topLeft ?? 0))
+        .clipShape(corners.shape)
         .opacity(on)
         .allowsHitTesting(false)
         .onAppear {
