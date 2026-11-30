@@ -1246,3 +1246,14 @@ Verbatim: "Tam telefon takılı değildi, şimdi taktım. Yaptığın konseptler
 | 24 | Erik ve kayısı (main) is good; lamba can stay as an option, mücevher too; kadife is out (pale, cheap) | recorded DL §53 |
 | 25 | Lagün: likes mercan and mercan + taş; but the container/plate colour (grey-brown) is tuned for clay and clashes; same in Derin deniz | round 4: containers and plates per world |
 | 26 | The "kıvrık" light is very good; leave it to user testing | kept as the sea worlds' light candidate |
+
+## D60 (2026-11-30): doubt about the AI architecture (`2026-11-30_dictation_60_ai_architecture_doubt.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He is sceptical of the lead's AI decisions: guaranteeing by code, using the model only as a carrier | independent review: docs/research/ai_architecture_review.md |
+| 2 | His idea was: give the model tools and let it run free in them | one of the designs the review must weigh on equal terms |
+| 3 | This is hard; no assumptions; look at every idea since the start from far, wide, from zero | review brief: no inherited conclusions |
+| 4 | Use an independent, neutral critic agent (or several); all pros and cons | critic run, not given the lead's opinion |
+| 5 | Both the architecture and the processes after it (testing, logging, improvement) | review scope |
+| 6 | Budget is not the constraint while testing | review may recommend the expensive design |
