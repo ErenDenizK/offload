@@ -2859,13 +2859,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase everything from this phone? The key is erased too."
+            "value": "Everything goes: your things, the logs, the usage count and the key."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her şey bu telefondan silinsin mi? Anahtar da silinir."
+            "value": "Her şey silinir: şeylerin, kayıtlar, kullanım sayacı ve anahtar."
           }
         }
       }

@@ -134,7 +134,7 @@ struct HomeView: View {
             guard isPlacing, case .placing(let p) = model.session.phase else { return }
             showingHeard = true
             Feedback.shared.play(.land)
-            let added = p.added.map(\.rawValue), changed = p.changed.map(\.rawValue)
+            let placed = model.placed(p), added = placed.added.map(\.rawValue), changed = placed.changed.map(\.rawValue)
             // The new things wait clear until the bot brings them (they are in the state already).
             tour.pending = Set(added); tour.glowAt = [:]; tour.active = !(added + changed).isEmpty
             Task {

@@ -38,4 +38,9 @@ enum Evidence {
         try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? d.write(to: f, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
+
+    /// "Bütün verileri sil" only.
+    static func erase() {
+        if let f = file { try? FileManager.default.removeItem(at: f) }
+    }
 }

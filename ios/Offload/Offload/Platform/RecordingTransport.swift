@@ -40,6 +40,12 @@ struct RecordingTransport: Transport {
         try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? d.write(to: f, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
+    /// "Bütün verileri sil" only: the facts in memory and on disk.
+    static func erase() {
+        last = nil
+        recent = []
+        if let f = file { try? FileManager.default.removeItem(at: f) }
+    }
     static let margin: TimeInterval = 5
 
     let base: any Transport
