@@ -816,3 +816,15 @@ The Claude API key is never stored in the repository (which is public), in logs,
 ## §51 (2026-11-30): the assistant, big first
 
 Eren, after the second live test: the agent should feel like an assistant and talk with him, not an old command system. While testing, its budget is not a constraint: larger system prompt, more input, more output if needed. First the full version that works right, then make it cheaper. Model stays Haiku 5.5 (he trusts it); later tuning is for cost, not for errors. No voice replies (unchanged, §49).
+
+## §52 (2026-11-30): worlds, and how the port's motion is judged
+
+From dictations 52–54.
+
+- **Worlds ("ortam") are a direction to test, not yet a feature.** Every world stays dark and inside the clay material language. A world changes palette, ground texture, the moving light, the bot's body colour and the area mark palette (the marks were tuned for the purple world and clash elsewhere, so each world tunes its own six, still distinct). This supersedes the research's "area hues never change".
+- **Cheap tests first, in the browser** (`sketches/worlds/`), with the light and floors that already exist. Only what passes his eye goes to the native app. The skeleton stays frozen.
+- **Lagün (the sea one) passed the first look.** The grey and the warm directions did not; more takes are being tried on one long page.
+- **The sideways swipe between worlds belongs to onboarding** (and later to settings), not to the app's home.
+- **Character:** one well-written character, not selectable personalities (lead's recommendation from `docs/research/character_worlds.md`; Eren has not ruled). Naming the bot, and whether the app ever uses his name, are open taste questions.
+- **Morph:** case-by-case fixes did not produce a morph he can see. The native app gets one morph engine (one element, frame, radius and fill on one spring, reversible mid-flight), and each transition is accepted by numbers against the prototype's per-frame motion recordings, not by eye.
+- **Day line:** press, hold and slide across the days is added to tapping; in the app's own material, not Liquid Glass.
