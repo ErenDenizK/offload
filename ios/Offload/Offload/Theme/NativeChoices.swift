@@ -19,6 +19,8 @@ enum NativeChoices {
     /// D81 (Eren confirmed, early sketches ~27 % of the width while talking): the bot on the stage at 1.5 × its rest size,
     /// travelling there on the same spring (the theme's Tokens.Stage.Bot.scale was 0.8).
     static let stageBotScale: CGFloat = 1.5
+    /// T76 #4 (lead ruling 2026-11-30): the gap between the bot's sideways line and the resting bot.
+    static let lineToBot: CGFloat = 8
 
     /// The light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
     enum Light {

@@ -18,7 +18,7 @@ static float vnoise(float2 p) { float2 i = floor(p), f = fract(p); f = f * f * f
   float a = hash(i), b = hash(i + float2(1, 0)), c = hash(i + float2(0, 1)), d = hash(i + float2(1, 1)); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
 
 struct LightU { float2 uRes, uOrig, uSpan; float uT, uSw, uSc, uListen, uThink, uSetGain; float3 uSet; };
-struct CompU { float2 uRes, uOrig, uSpan; float uT, uMat, uWarm; float3 cTop, cMid, cDeep, cLight0, cGlow, cSpkA, cSpkB; };
+struct CompU { float2 uRes, uOrig, uSpan; float uT, uMat, uWarm; float3 cTop, cMid, cDeep, cLight0, cGlow, cSpkA, cSpkB; float uAlpha; };
 
 static float2 ptOf(float2 frag, float2 uRes, float2 uOrig, float2 uSpan) { float2 uv = frag / uRes; return uOrig + uv * uSpan; }
 
@@ -101,5 +101,5 @@ fragment float4 compositePass(VOut in [[stage_in]], constant CompU& u [[buffer(0
   else { float3 bd = b * .9; col = bd + Lc * (1. - bd * .6) + cLight * pow(la, 1.6) * .3; col *= 1. + grain * (.1 + .4 * la); }
   float e = smoothstep(.26, 1., ty); col = mix(col, u.cDeep, .62 * e * e * (3. - 2. * e));
   col += (hash(frag) - .5) / 255.;
-  return float4(max(col, 0.), 1.);
+  return float4(max(col, 0.), u.uAlpha);   /* uAlpha: the second picture of a change of world (Worlds step 5) */
 }

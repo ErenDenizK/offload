@@ -539,8 +539,7 @@ struct BotLineView: View {
         }
     }
 
-    /// TEMP (native choice, T76 #4): the gap between the line's right end and the resting bot.
-    static let lineToBot: CGFloat = 8
+    static let lineToBot = NativeChoices.lineToBot
     /// Two lines of sayFloat in the bubble: the line's bottom sits this far under the bot's top, so its second line
     /// reaches the bot's top and no higher (the band the end room keeps clear of the last row).
     static var twoLines: CGFloat {

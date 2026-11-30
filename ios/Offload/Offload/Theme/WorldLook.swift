@@ -5,10 +5,42 @@ import SwiftUI
 /// stone at fullness 0, which is today's app value for value.
 private struct WorldKey: EnvironmentKey { static let defaultValue = World.stone(0) }
 
+private struct WorldFadeKey: EnvironmentKey { static let defaultValue: WorldFade? = nil }
+
 extension EnvironmentValues {
     var world: World {
         get { self[WorldKey.self] }
         set { self[WorldKey.self] = newValue }
+    }
+    /// A change of world in progress (the light draws both pictures); nil at rest.
+    var worldFade: WorldFade? {
+        get { self[WorldFadeKey.self] }
+        set { self[WorldFadeKey.self] = newValue }
+    }
+}
+
+/// A change of world (WORLDS.md §4.5, step 5): the world left, the world arrived at, and how far (0…1) on one spring.
+/// The colours read `World.mix(from, to, t)`; the light draws `from`'s picture and `to`'s over it at `t`.
+struct WorldFade: Equatable {
+    var from: World
+    var to: World
+    var t: Double
+}
+
+extension World {
+    /// Two worlds mixed for a change of world: every colour in OKLab and every number linearly, as inside a world
+    /// (World.lerp). The light function and the floor are not mixed (each picture keeps its own): they are `b`'s
+    /// past halfway, but the light view draws both pictures and never reads them from the mix.
+    static func mix(_ a: World, _ b: World, _ t: Double) -> World {
+        if t <= 0 { return a }
+        if t >= 1 { return b }
+        let la = a.light, lb = b.light, n = { (x: Double, y: Double) in x + (y - x) * t }
+        return World(id: t < 0.5 ? a.id : b.id, fullness: n(a.fullness, b.fullness),
+                     palette: .lerp(a.palette, b.palette, t), room: .lerp(a.room, b.room, t), material: .lerp(a.material, b.material, t),
+                     plates: .lerp(a.plates, b.plates, t), cream: .lerp(a.cream, b.cream, t), marks: .lerp(a.marks, b.marks, t),
+                     bot: .lerp(a.bot, b.bot, t),
+                     light: Light(function: t < 0.5 ? la.function : lb.function, floor: t < 0.5 ? la.floor : lb.floor,
+                                  swell: n(la.swell, lb.swell), scale: n(la.scale, lb.scale), speed: n(la.speed, lb.speed), warm: n(la.warm, lb.warm)))
     }
 }
 

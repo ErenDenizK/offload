@@ -40,13 +40,40 @@ final class AppModel {
     /// The current world: which one and how full (docs/handoff/WORLDS.md §4.1). Kept next to the engine choice.
     /// Stone at 0 (today's app) until the slider and the picker exist (§5 steps 2 and 5).
     var worldID: WorldID = .stone {
-        didSet { UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey) }
+        didSet {
+            UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey)
+            if oldValue != worldID { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(oldValue, fullness: fullness)) }
+        }
     }
     var fullness: Double = 0 {
         didSet { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) }
     }
     /// Every colour and light value the views read, through the environment (`\.world`).
-    var world: World { World.world(worldID, fullness: fullness) }
+    var world: World { fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(worldID, fullness: fullness) }
+    /// A change of world in progress (Worlds step 5): the colours mix, the light cross-fades two pictures.
+    private(set) var fade: WorldFade?
+    private var fadeTask: Task<Void, Never>?
+    /// The sketch's change of world: one critically damped spring of stiffness 90 (WORLDS.md §4.5), interruptible:
+    /// a new world mid-way starts from what is on screen.
+    static let worldSpring = 90.0
+
+    private func changeWorld(from: World) {
+        fadeTask?.cancel()
+        fade = WorldFade(from: from, to: World.world(worldID, fullness: fullness), t: 0)
+        fadeTask = Task { @MainActor [weak self] in
+            let k = Self.worldSpring, c = 2 * k.squareRoot()
+            var x = 0.0, v = 0.0, last = Date().timeIntervalSinceReferenceDate
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(16))
+                guard let self, var f = self.fade else { return }
+                let now = Date().timeIntervalSinceReferenceDate, dt = min(0.05, now - last); last = now
+                v += (-k * (x - 1) - c * v) * dt; x += v * dt
+                if abs(1 - x) < 0.002, abs(v) < 0.02 { self.fade = nil; return }
+                f.to = World.world(self.worldID, fullness: self.fullness)   // the slider may move meanwhile
+                f.t = min(1, max(0, x)); self.fade = f
+            }
+        }
+    }
 
     private let store: SnapshotStore?
     #if DEBUG
@@ -116,6 +143,13 @@ final class AppModel {
         session.pricing = config.models.agent.pricing
         #if DEBUG
         restoreSample()
+        if ProcessInfo.processInfo.arguments.contains("-worldFlip") {   // a change of world on the home (step 5 checks)
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(8))
+                guard let self else { return }
+                self.worldID = self.worldID == .stone ? .water : .stone
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-waitPhase") {   // the wait phase without a microphone
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))

@@ -21,9 +21,11 @@ enum Gallery {
 
     /// The world a Gallery launch shows (`-world stone|water`, `-worldFullness 0…1`); today's stone(0) by default, so
     /// every golden is unchanged.
+    /// Launch arguments only, never the stored choice: a world left over from an app run must not move a golden.
     static var world: World {
-        let d = UserDefaults.standard
-        return World.world(d.string(forKey: "world").flatMap(WorldID.init(rawValue:)) ?? .stone, fullness: d.double(forKey: "worldFullness"))
+        let a = ProcessInfo.processInfo.arguments
+        func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { a.indices.contains($0 + 1) ? a[$0 + 1] : nil } }
+        return World.world(arg("-world").flatMap(WorldID.init(rawValue:)) ?? .stone, fullness: arg("-worldFullness").flatMap(Double.init) ?? 0)
     }
 
     /// The state id passed with `-gallery`, if any.

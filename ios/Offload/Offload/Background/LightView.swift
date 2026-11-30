@@ -55,6 +55,7 @@ struct LightView: UIViewRepresentable {
         let still = still || q.fps == 0
         r.state = state
         r.world = context.environment.world
+        r.fade = context.environment.worldFade
         r.still = still
         v.preferredFramesPerSecond = min(LightConfig.fpsCap, max(1, q.fps))
         let scale = Tokens.Background.Passes.compositeScale(dpr: 3, quality: quality)
@@ -72,11 +73,17 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     /// Water's curved light (Worlds step 4), chosen by `world.light.function`.
     private var curvedPipe: MTLRenderPipelineState?
     private var compPipe: MTLRenderPipelineState?
+    /// The composite drawn over another (a change of world): blended by its uAlpha.
+    private var compBlendPipe: MTLRenderPipelineState?
     private var lightTex: MTLTexture?
+    /// The light of the world being left, while a change of world cross-fades two pictures (Worlds step 5).
+    private var lightTexFrom: MTLTexture?
     private var tile: MTLTexture?
     var state = LightState()
     /// The current world: its light numbers and room colours (set from the environment on every update).
     var world = World.stone(0)
+    /// A change of world in progress: the world left and how far the new picture has come over it (0…1).
+    var fade: WorldFade?
     var still = false
     private var start = CACurrentMediaTime()
     /// The eased inputs (LightInputs → these, per frame).
@@ -86,16 +93,23 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         super.init()
         guard let device, let lib = device.makeDefaultLibrary() else { return }
         queue = device.makeCommandQueue()
-        func pipe(_ frag: String, _ fmt: MTLPixelFormat) -> MTLRenderPipelineState? {
+        func pipe(_ frag: String, _ fmt: MTLPixelFormat, blend: Bool = false) -> MTLRenderPipelineState? {
             let d = MTLRenderPipelineDescriptor()
             d.vertexFunction = lib.makeFunction(name: "lightVertex")
             d.fragmentFunction = lib.makeFunction(name: frag)
             d.colorAttachments[0].pixelFormat = fmt
+            if blend {
+                let a = d.colorAttachments[0]!
+                a.isBlendingEnabled = true
+                a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha
+                a.sourceAlphaBlendFactor = .one; a.destinationAlphaBlendFactor = .zero
+            }
             return try? device.makeRenderPipelineState(descriptor: d)
         }
         lightPipe = pipe("lightPass", .rgba8Unorm)
         curvedPipe = pipe("lightPassCurved", .rgba8Unorm)
         compPipe = pipe("compositePass", .bgra8Unorm)
+        compBlendPipe = pipe("compositePass", .bgra8Unorm, blend: true)
         tile = Self.rawTile(device)
     }
 
@@ -137,6 +151,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: lw, height: lh, mipmapped: false)
             d.usage = [.renderTarget, .shaderRead]; d.storageMode = .private
             lightTex = device.makeTexture(descriptor: d)
+            lightTexFrom = device.makeTexture(descriptor: d)
         }
         guard let lightTex else { return }
         let time = still ? state.time : state.time + (CACurrentMediaTime() - start)
@@ -153,34 +168,51 @@ final class LightRenderer: NSObject, MTKViewDelegate {
             uSet = [at.x, at.y, Float(now - tg.settleStart)]; setGain = NativeChoices.Light.touchGain
         }
 
-        var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
-                        uT: world.light.lightT(time), uSw: Float(world.light.swell), uSc: Float(world.light.scale),
-                        uListen: Float(uListen), uThink: Float(uThink), uSetGain: setGain, uSet: uSet)
-        let lp = MTLRenderPassDescriptor()
-        lp.colorAttachments[0].texture = lightTex
-        lp.colorAttachments[0].loadAction = .dontCare
-        lp.colorAttachments[0].storeAction = .store
-        if let e = cmd.makeRenderCommandEncoder(descriptor: lp) {
-            e.setRenderPipelineState(world.light.function == .curved ? (curvedPipe ?? lightPipe) : lightPipe)
-            e.setFragmentBytes(&lu, length: MemoryLayout<LightU>.stride, index: 0)
-            e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-            e.endEncoding()
+        // One picture per world: its own light pass (function, numbers) into its texture, then its composite (room,
+        // floor, specks). A change of world draws the world left first, then the new one over it at `fade.t`.
+        func lightPass(_ w: World, into tex: MTLTexture) {
+            var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
+                            uT: w.light.lightT(time), uSw: Float(w.light.swell), uSc: Float(w.light.scale),
+                            uListen: Float(uListen), uThink: Float(uThink), uSetGain: setGain, uSet: uSet)
+            let lp = MTLRenderPassDescriptor()
+            lp.colorAttachments[0].texture = tex
+            lp.colorAttachments[0].loadAction = .dontCare
+            lp.colorAttachments[0].storeAction = .store
+            if let e = cmd.makeRenderCommandEncoder(descriptor: lp) {
+                e.setRenderPipelineState(w.light.function == .curved ? (curvedPipe ?? lightPipe) : lightPipe)
+                e.setFragmentBytes(&lu, length: MemoryLayout<LightU>.stride, index: 0)
+                e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+                e.endEncoding()
+            }
         }
-
         let ds = view.drawableSize
         func c(_ x: RGBA) -> SIMD3<Float> { [Float(x.r), Float(x.g), Float(x.b)] }
-        let P = world.room
-        var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Tokens.Background.compositeT(time),
-                       uMat: world.light.floor.material, uWarm: Float(world.light.warm),
-                       cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow),
-                       cSpkA: c(world.material.speckWarm), cSpkB: c(world.material.speckCool))
-        pass.colorAttachments[0].loadAction = .dontCare
-        if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {
-            e.setRenderPipelineState(compPipe)
+        func composite(_ e: MTLRenderCommandEncoder, _ w: World, _ tex: MTLTexture, alpha: Float) {
+            let P = w.room
+            var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Tokens.Background.compositeT(time),
+                           uMat: w.light.floor.material, uWarm: Float(w.light.warm),
+                           cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow),
+                           cSpkA: c(w.material.speckWarm), cSpkB: c(w.material.speckCool), uAlpha: alpha)
             e.setFragmentBytes(&cu, length: MemoryLayout<CompU>.stride, index: 0)
-            e.setFragmentTexture(lightTex, index: 0)
+            e.setFragmentTexture(tex, index: 0)
             e.setFragmentTexture(tile, index: 1)
             e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
+        let from = fade.flatMap { f in lightTexFrom.map { (f, $0) } }
+        if let (f, tex) = from { lightPass(f.from, into: tex) }
+        let to = fade?.to ?? world
+        lightPass(to, into: lightTex)
+        pass.colorAttachments[0].loadAction = .dontCare
+        if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {
+            if let (f, tex) = from {
+                e.setRenderPipelineState(compPipe)
+                composite(e, f.from, tex, alpha: 1)
+                e.setRenderPipelineState(compBlendPipe ?? compPipe)
+                composite(e, to, lightTex, alpha: Float(f.t))
+            } else {
+                e.setRenderPipelineState(compPipe)
+                composite(e, to, lightTex, alpha: 1)
+            }
             e.endEncoding()
         }
         cmd.present(drawable)
@@ -190,4 +222,4 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 
 /// Mirrors of the Metal uniform structs (float2 = 8, float = 4, float3 = 16 with 16-byte alignment).
 struct LightU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uSw, uSc, uListen, uThink, uSetGain: Float; var uSet: SIMD3<Float> }
-struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow, cSpkA, cSpkB: SIMD3<Float> }
+struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow, cSpkA, cSpkB: SIMD3<Float>; var uAlpha: Float = 1 }

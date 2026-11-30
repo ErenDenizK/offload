@@ -9,6 +9,7 @@ struct OffloadApp: App {
         HomeView()
             .environment(model)
             .environment(\.world, model.world)
+            .environment(\.worldFade, model.fade)
             .preferredColorScheme(.dark)
             .tint(model.world.palette.accent.color)
     }
