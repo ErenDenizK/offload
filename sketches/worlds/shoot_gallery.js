@@ -11,16 +11,16 @@ const URL = 'file://' + path.join(__dirname, 'gallery.html'), OUT = path.join(__
   if (mode !== 'only-full') {
     const p = await page({width: 1280, height: 900});
     const H = await p.evaluate(() => document.documentElement.scrollHeight); let k = 0;
-    for (let y = 0; y < H; y += 840) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(500); await p.screenshot({path: `${OUT}/grid_laptop_${String(k++).padStart(2, '0')}.png`}); }
+    for (let y = 0; y < H; y += 840) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(500); await p.screenshot({path: `${OUT}/grid_laptop_${String(k++).padStart(2, '0')}.jpg`, quality: 85}); }
     await p.evaluate(() => { scrollTo(0, 0); document.getElementById('nb').click(); }); await p.waitForTimeout(300);
-    await p.screenshot({path: `${OUT}/notes_laptop.png`});
+    await p.screenshot({path: `${OUT}/notes_laptop.jpg`, quality: 85});
     const n = await p.evaluate(() => document.getElementById('nt').scrollHeight); let j = 1;
-    for (let y = 800; y < n; y += 780) { await p.evaluate(y => document.getElementById('nt').scrollTop = y, y); await p.waitForTimeout(150); await p.screenshot({path: `${OUT}/notes_laptop_${j++}.png`}); }
+    for (let y = 800; y < n; y += 780) { await p.evaluate(y => document.getElementById('nt').scrollTop = y, y); await p.waitForTimeout(150); await p.screenshot({path: `${OUT}/notes_laptop_${j++}.jpg`, quality: 85}); }
     console.log('contrast', JSON.stringify(await p.evaluate(() => window.__worlds.map(w => [w.id, w.chk.fail]))));
     await p.close();
     const m = await page({width: 390, height: 844});
-    await m.screenshot({path: `${OUT}/grid_phone_00.png`});
-    await m.evaluate(() => scrollTo(0, 2400)); await m.waitForTimeout(500); await m.screenshot({path: `${OUT}/grid_phone_01.png`});
+    await m.screenshot({path: `${OUT}/grid_phone_00.jpg`, quality: 85});
+    await m.evaluate(() => scrollTo(0, 2400)); await m.waitForTimeout(500); await m.screenshot({path: `${OUT}/grid_phone_01.jpg`, quality: 85});
     await m.close();
   }
   if (mode !== 'only-grid') {
@@ -29,7 +29,7 @@ const URL = 'file://' + path.join(__dirname, 'gallery.html'), OUT = path.join(__
     const only = (process.env.ONLY || '').split(',').filter(Boolean);
     for (let i = 0; i < ids.length; i++) { if (only.length && !only.includes(ids[i])) continue;
       await p.evaluate(i => window.__openFull(i), i); await p.waitForTimeout(900);
-      await p.locator('#ovph').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}.png`});
+      await p.locator('#ovph').screenshot({path: `${OUT}/full_${String(i).padStart(2, '0')}_${ids[i]}.jpg`, quality: 85});
       await p.evaluate(() => window.__closeFull()); await p.waitForTimeout(450);
     }
     await p.close();

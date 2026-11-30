@@ -1,5 +1,5 @@
 /* ---------- the gallery: one tile per world, one shared WebGL context paints every tile ---------- */
-const TILE_H = 1070, FULL_H = 844, FW = 390;
+const TILE_H = 1150, FULL_H = 844, FW = 390;
 const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı'};
 const FLOOR = {1: 'düz kil', 2: 'kum', 5: 'kadife'};
 const SECTIONS = {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
@@ -144,7 +144,7 @@ let dpr = 1;
 function size() {
   dpr = Math.min(2, devicePixelRatio || 1);
   for (const T of tiles) {
-    const s = Math.min(1, T.art.clientWidth / FW);
+    const s = Math.min(.8, T.art.clientWidth / FW);
     T.art.style.setProperty('--s', s);
     T.ph.style.width = FW * s + 'px'; T.ph.style.height = TILE_H * s + 'px';
     T.P.inner.style.transform = `scale(${s})`;

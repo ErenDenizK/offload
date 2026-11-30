@@ -30,8 +30,32 @@
   const AREA_SHAPE = {lilac: 'yıldız', apricot: 'yaprak', butter: 'ay', sky: 'damla', rose: 'çiçek', sand: 'bulut'};
 
   /* derive the full token set of a world from its authored part (explicit hex in w.c wins) */
+  // a world's own mark palette: its six authored colours, each hue turned part of the way toward the
+  // world's key hue (w.pull = [hue, share], at most 15°); the six stay apart (checked below)
+  // If the pull brings two closer than 0.075 (OKLab), they are nudged apart in lightness, a step at a time.
+  function marksOf(w) {
+    const v = {};
+    for (const a of AREAS) {
+      let x = w.marks[a];
+      if (Array.isArray(x)) { x = x.slice(); if (w.pull) { const d = ((w.pull[0] - x[2] + 540) % 360) - 180; x[2] += Math.max(-15, Math.min(15, d * w.pull[1])); } }   // at most 15°: a yellow never turns green
+      v[a] = x;
+    }
+    if (w.pull) for (let it = 0; it < 20; it++) {
+      let best = null;
+      for (let i = 0; i < AREAS.length; i++) for (let j = i + 1; j < AREAS.length; j++) {
+        const A = lch(v[AREAS[i]]), B = lch(v[AREAS[j]]), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
+        if (!best || d < best.d) best = {d, a: AREAS[i], b: AREAS[j]};
+      }
+      if (best.d >= .075) break;
+      const hi = v[best.a][0] >= v[best.b][0] ? best.a : best.b, lo = hi === best.a ? best.b : best.a;
+      v[hi][0] = Math.min(.92, v[hi][0] + .008); v[lo][0] = Math.max(.7, v[lo][0] - .008);
+    }
+    const m = {};
+    for (const a of AREAS) m[a] = toHex(v[a]);
+    return m;
+  }
   function derive(w) {
-    if (w.c) { const m = {}; for (const a of AREAS) m[a] = toHex(w.marks[a]); return Object.assign({}, w.c, {marks: m}); }
+    if (w.c) return Object.assign({}, w.c, {marks: marksOf(w)});
     const s = w.s, H = s.surfH, C = s.surfC, F = s.fgH, K = s.creamH;
     const c = {
       top: s.top, mid: s.mid, deep: s.deep, light: s.light, glow: s.glow,
@@ -44,8 +68,7 @@
     Object.assign(c, s.over || {});
     const out = {};
     for (const k in c) out[k] = toHex(c[k]);
-    out.marks = {};
-    for (const a of AREAS) out.marks[a] = toHex(w.marks[a]);
+    out.marks = marksOf(w);
     return out;
   }
 
