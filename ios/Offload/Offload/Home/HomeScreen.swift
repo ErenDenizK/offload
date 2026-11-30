@@ -117,7 +117,6 @@ struct HomeScreen: View {
         .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { if reports { onSources(v) } } }
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
-            let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset
             // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
             BotView()
                 .environment(\.botStill, botStill || botOpacity == 0)
@@ -130,8 +129,8 @@ struct HomeScreen: View {
                 .accessibilityAction(named: Text(String(localized: "home.settings"))) { onBotLong?() }   // the long press
                 .accessibilityHidden(onBot == nil)
                 .opacity(botOpacity)
-                .padding(.trailing, f.width - o.width - b.size[0].pt)
-                .padding(.bottom, f.height - o.height - b.size[1].pt)
+                .padding(.trailing, BotView.rightGap)
+                .padding(.bottom, BotView.bottomGap)
         }
     }
 

@@ -112,12 +112,12 @@ struct HomeView: View {
                 // The bot's one line floats above the resting bot (core.css:389 `.o-say.is-float`): right at the
                 // gutter, bottom at the bot's own bottom inset + the bot + `lineAboveBot`, so it sits over the bot
                 // on any device (the bot rests at the frame's bottom inset from the safe area, HomeScreen).
-                let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, d = b.size[1].pt
+                let d = BotView.diameter
                 BotLineView(on: lineOn && !stageOpen && !pop.isOpen)
                     .animation(Anim.spring(Tokens.Motion.quick), value: lineOn && !stageOpen && !pop.isOpen)
                     .padding(.leading, Tokens.Space.gutter)
                     .padding(.trailing, Tokens.Space.gutter)
-                    .padding(.bottom, (f.height - b.offset.height - d) + d + BotLineView.lineAboveBot)
+                    .padding(.bottom, BotView.bottomGap + d + BotLineView.lineAboveBot)
             }
             .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
@@ -176,7 +176,7 @@ struct HomeView: View {
     private func runTour(added: [String], changed: [String], fromStage: Bool = true, carry: Carried? = nil) async {
         let cutAt = tour.cut
         var alive: Bool { tour.cut == cutAt }
-        let d = Tokens.Surfaces.bot.size[0].pt
+        let d = BotView.diameter
         // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale (else from its rest).
         tour.bot = fromStage ? stagePoint : rest
         tour.botScale = fromStage ? StageLayout.botScale : 1
@@ -294,12 +294,11 @@ struct HomeView: View {
     private var restPoint: CGPoint { rest }
     private var stagePoint: CGPoint {
         stageBot.map { CGPoint(x: $0.x - homeOrigin.x, y: $0.y - homeOrigin.y) }
-            ?? CGPoint(x: Tokens.Space.gutter + Tokens.Surfaces.bot.size[0].pt * StageLayout.botScale / 2, y: homeSize.height * StageLayout.lyricTop + StageLayout.lineMid)
+            ?? CGPoint(x: Tokens.Space.gutter + BotView.diameter * StageLayout.botScale / 2, y: homeSize.height * StageLayout.lyricTop + StageLayout.lineMid)
     }
 
     private var rest: CGPoint {
-        let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
-        return CGPoint(x: homeSize.width - (f.width - o.width - d) - d / 2, y: homeSize.height - (f.height - o.height - d) - d / 2)
+        BotView.rest(in: homeSize)
     }
 
     /// The pop's progress below which its plate reads as landed (the carried copy takes its place).
@@ -319,7 +318,7 @@ struct HomeView: View {
     private func carried(_ c: Carried, bot p: CGPoint) -> some View {
         // In scroll-content coordinates: where it was set down moves with the home's scroll (the clamp of a column
         // coming down, a tour scroll) until it rises into the hold.
-        let h = tour.held, z = Tokens.Surfaces.bot.size[0].pt * tour.botScale, r = c.rect(at: pop.scroll)
+        let h = tour.held, z = BotView.diameter * tour.botScale, r = c.rect(at: pop.scroll)
         let hold = CGPoint(x: p.x + tour.bow.width, y: p.y + tour.bow.height + z / 2 + r.height * Self.heldScale / 2)
         let at = CGPoint(x: r.midX + (hold.x - r.midX) * h, y: r.midY + (hold.y - r.midY) * h)
         let _ = MotionProbe.shared.log(".o-carried", CGRect(x: at.x - r.width / 2, y: at.y - r.height / 2, width: r.width, height: r.height), opacity: 1)
@@ -343,8 +342,7 @@ struct HomeView: View {
         if let p = tour.bot {
             BotView().scaleEffect(tour.botScale).position(p).offset(tour.bow).allowsHitTesting(false)
         } else if travelling {
-            let f = Tokens.Layout.frame, b = Tokens.Surfaces.bot, o = b.offset, d = b.size[0].pt
-            let rest = CGPoint(x: geo.size.width - (f.width - o.width - d) - d / 2, y: geo.size.height - (f.height - o.height - d) - d / 2)
+            let d = BotView.diameter, rest = BotView.rest(in: geo.size)
             let g = geo.frame(in: .global)
             let stage = stageBot.map { CGPoint(x: $0.x - g.minX, y: $0.y - g.minY) }
                 ?? CGPoint(x: Tokens.Space.gutter + d * StageLayout.botScale / 2, y: geo.size.height * StageLayout.lyricTop + StageLayout.lineMid)
