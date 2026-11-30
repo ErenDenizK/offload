@@ -250,9 +250,14 @@ struct ColumnFloor: ViewModifier, @preconcurrency Animatable {
 struct UnderStatusBar: ViewModifier {
     let enabled: Bool
     func body(content: Content) -> some View {
+        // D64 #3: the column also runs on under the home indicator, so the bottom fade (homeFade, stops from the
+        // frame's bottom) ends at the screen's bottom as the prototype's does at its frame's, not 34 pt higher at the
+        // safe area's edge. The content keeps its place by a bottom margin (the end room still clears the bot).
+        // Both edges are ignored last, after the top mask: a mask sized to the safe frame cut the column at its bottom.
+        let column = content.contentMargins(.bottom, UnderStatusBar.bottomInset, for: .scrollContent)
         if enabled {
             let top = UnderStatusBar.topInset
-            content
+            column
                 .contentMargins(.top, top, for: .scrollContent)
                 .mask(alignment: .top) {
                     VStack(spacing: 0) {
@@ -260,10 +265,15 @@ struct UnderStatusBar: ViewModifier {
                         Color.black
                     }
                 }
-                .ignoresSafeArea(.container, edges: .top)
+                .ignoresSafeArea(.container, edges: [.top, .bottom])
         } else {
-            content
+            column.ignoresSafeArea(.container, edges: .bottom)
         }
+    }
+
+    @MainActor static var bottomInset: CGFloat {
+        let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { $0.isKeyWindow }
+        return w?.safeAreaInsets.bottom ?? 0
     }
 
     /// The key window's top safe inset (the status bar and island), read from UIKit: inside a view that ignores the
