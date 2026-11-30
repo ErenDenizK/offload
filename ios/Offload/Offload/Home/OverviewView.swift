@@ -7,6 +7,8 @@ import OffloadCore
 struct OverviewView: View {
     let items: [StripItem]
     let today: Day
+    /// Closes the sheet (a tap outside the card, or the escape gesture).
+    var onClose: () -> Void = {}
 
     var body: some View {
         let S = Tokens.Surfaces.self, c = S.overviewCard
@@ -39,9 +41,13 @@ struct OverviewView: View {
             }
             .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
             .background(Plate(surface: c))
+            .contentShape(Rectangle()).onTapGesture {}   // taps on the card stay on the card
             .padding(.horizontal, Tokens.Space.gutter)
             .padding(.top, OverviewView.sheetTop)
             .padding(.bottom, Tokens.Motion.PopPlace.topMin)
+            // Outside the card (inside this full-screen scroll view) a tap closes the sheet, as the scrim does.
+            .background { Color.clear.contentShape(Rectangle()).onTapGesture(perform: onClose) }
+            .accessibilityAction(.escape, onClose)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
