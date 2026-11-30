@@ -7,6 +7,8 @@
 Outputs:
     ios/Offload/Offload/Generated/Tokens.swift   SwiftUI: colours (sRGB, P3 noted), fonts, radii, spacing, shadows,
                                                  springs (exact physical parameters), state → style recipes
+    ios/Offload/Offload/Generated/Worlds.swift   the worlds (design/worlds.json, design/gen_worlds.py): World, WorldID, the
+                                                 stops, World.world(_:fullness:); pure values, Tokens.* untouched
     design/generated/tokens.css                  the same tokens as CSS custom properties (--o-*), not wired in
     design/generated/tokens.js                   the same tokens as an ES module object, not wired in
 
@@ -429,6 +431,7 @@ def swift(t):
 
 
 EMITTED = {}
+WORLDS_EMITTED = {}  # what Worlds.swift carries (fields, repaint table), for completeness.py
 
 # What feeds each uniform of the two light passes (GLSL name → the Tokens.Background member that sets it, or the rule
 # for a per-frame input). design/completeness.py checks every uniform the GLSL declares is here and that the member exists.
@@ -565,7 +568,18 @@ def outputs():
     t = load()
     c, j = css_js(t)
     sw = swift(t)
-    return {SWIFT: sw, CSS: c, JS: j, EMIT: json.dumps(EMITTED, sort_keys=True, indent=1) + '\n'}
+    import gen_worlds
+    w = gen_worlds.load()
+    # worlds: refuse to write a World that is incomplete, or whose stone(0) is not today's tokens
+    gaps = gen_worlds.schema_gaps(w)
+    diff = gen_worlds.stone0_differences(w, t)[0]
+    if gaps or diff:
+        sys.exit('generate: design/worlds.json is not usable:\n  ' + '\n  '.join(gaps + ['stone(0) %s = %s, tokens.json %s = %s' % (k, a, where, b) for k, a, b, where in diff]))
+    ws, emitted = gen_worlds.swift(w, t, sys.modules[__name__])
+    WORLDS_EMITTED.clear()
+    WORLDS_EMITTED.update(emitted)
+    return {SWIFT: sw, gen_worlds.SWIFT: ws, CSS: c, JS: j, EMIT: json.dumps(EMITTED, sort_keys=True, indent=1) + '\n',
+            EMIT.with_name('worlds_emitted.json'): json.dumps(emitted, sort_keys=True, indent=1) + '\n'}
 
 
 def main():
