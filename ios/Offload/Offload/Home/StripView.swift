@@ -72,6 +72,7 @@ struct StripView: View {
         .padding(.top, G.boxToView)
         .padding(.bottom, G.barToBoxEnd)
         .background(Plate(surface: S.stripBox))
+        .popSource("dl:box")   // the overview grows out of the strip's plate
         .contentShape(Rectangle())
         .gesture(drag)
         .onChange(of: position) { slide(to: position, velocity: StripView.nextVelocity.map { $0 / Double(pitch) }); StripView.nextVelocity = nil }
@@ -106,26 +107,7 @@ struct StripView: View {
         }
     }
 
-    private func cardView(_ it: StripItem) -> some View {
-        let S = Tokens.Surfaces.self, T = Tokens.Text.self, a = Tokens.areaColor(it.area)
-        return VStack(alignment: .leading, spacing: S.stripCard.gap) {
-            HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
-                LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
-                        .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
-                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
-                        .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
-                }
-            }
-            Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
-                .foregroundStyle(S.stripName.text!.resolve(a).color)
-                .lineLimit(2)
-        }
-        .padding(EdgeInsets(top: S.stripCard.padding[0], leading: S.stripCard.padding[3], bottom: S.stripCard.padding[2], trailing: S.stripCard.padding[1]))
-        .frame(width: card, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
-        .background(Plate(surface: S.stripCard, area: a))
-    }
+    private func cardView(_ it: StripItem) -> some View { StripCard(item: it, width: card) }
 
     private var endCard: some View {
         let S = Tokens.Surfaces.self
@@ -234,4 +216,32 @@ struct StripView: View {
     }
 
 
+}
+
+/// One deadline card (design_spec §5.3); without its plate it is the content a pop carries out of the card.
+struct StripCard: View {
+    let item: StripItem
+    let width: CGFloat
+    var plated = true
+
+    var body: some View {
+        let S = Tokens.Surfaces.self, T = Tokens.Text.self, it = item, a = Tokens.areaColor(it.area)
+        VStack(alignment: .leading, spacing: S.stripCard.gap) {
+            HStack(spacing: Tokens.Gap.Row.hourToLeaf) {
+                LeafView(area: it.area, weekday: it.weekday, day: it.dayNumber, small: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
+                        .foregroundStyle(S.stripLeafHour.text!.resolve(a).color)
+                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
+                        .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
+                }
+            }
+            Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
+                .foregroundStyle(S.stripName.text!.resolve(a).color)
+                .lineLimit(2)
+        }
+        .padding(EdgeInsets(top: S.stripCard.padding[0], leading: S.stripCard.padding[3], bottom: S.stripCard.padding[2], trailing: S.stripCard.padding[1]))
+        .frame(width: width, height: Tokens.Hit.stripCard.height, alignment: .topLeading)
+        .background(Plate(surface: S.stripCard, area: a).opacity(plated ? 1 : 0))
+    }
 }

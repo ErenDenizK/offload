@@ -29,9 +29,14 @@ struct RowView: View {
     var platedWith: Surface? = nil
     @State private var pressed = false
 
-    private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
+    private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) { Self.parts(row.form) }
+
+    /// The plate a row of this form stands on (a morph starts or ends on it).
+    static func plate(_ form: RowModel.Form) -> Surface { parts(form).plate }
+
+    private static func parts(_ form: RowModel.Form) -> (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
         let S = Tokens.Surfaces.self
-        switch row.form {
+        switch form {
         case .open: return (S.row, S.rowTitle, S.rowMeta, S.rowArea, .open)
         case .passed: return (S.rowPassed, S.rowPassedTitle, S.rowPassedMeta, S.rowPassedArea, .open)
         case .placed: return (S.rowPlaced, S.rowPlacedTitle, S.rowPlacedMeta, S.rowPlacedArea, .open)

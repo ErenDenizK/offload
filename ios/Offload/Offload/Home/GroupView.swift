@@ -22,16 +22,20 @@ struct GroupView: View {
         let S = Tokens.Surfaces.self
         VStack(spacing: Tokens.Gap.Group.titleToInner) {
             title.contentShape(Rectangle()).pressTap(onTitle)
-            if open {
-                GroupPieces(items: group.items, onPiece: onPiece)
-                    .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
-                    .transition(.opacity.combined(with: .scale(scale: GroupPieces.spreadScale, anchor: .top)))
-            }
+            // The pieces are always there: closed, each one is folded into the title (invisible), so opening spreads
+            // them out of it and closing gathers them back into it, and a tap mid-way turns each one from where it is.
+            GroupPieces(items: group.items, open: open, onPiece: onPiece)
+                .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
+                .allowsHitTesting(open)
+                .accessibilityHidden(!open)
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        // minHeight 0: the frame takes the live height even while the (folded) pieces are taller, top-aligned, so
+        // the title and the pieces' slots never move with the height.
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         // The body grows on `stack` frame by frame (rows below follow the live height).
         .modifier(AnimatedHeight(height: S.groupTitle.size[1].pt + (open ? GroupPieces.height(group.items) + S.groupInner.padding[0] + S.groupInner.padding[2] : 0),
-                                 key: "[data-k=\"stack:\(group.id)\"]"))
+                                 key: nil))
+        .motionProbe("[data-k=\"stack:\(group.id)\"]")
         .background(Plate(surface: open ? S.groupOpen : S.group))
         // A closed stack keeps the depth of its deepest back plate below it (the plates read as a stack); open, the
         // plates slide under and the room goes.
@@ -85,6 +89,7 @@ struct GroupView: View {
 /// for names that fit a square (fitting pieces first), the rest full rows.
 struct GroupPieces: View {
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
+    var open = true
     var onPiece: (String) -> Void = { _ in }
     static let spreadScale = Tokens.Motion.StackPieces.spreadScale
 
@@ -92,10 +97,18 @@ struct GroupPieces: View {
         let S = Tokens.Surfaces.self, gap = S.groupInner.gap
         GeometryReader { geo in
             let rows = Self.layout(items, width: geo.size.width)
+            let tops = Self.tops(rows), n = items.count
             VStack(spacing: gap) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
                     HStack(spacing: gap) {
-                        ForEach(row, id: \.id) { piece($0, square: rows.count > 0 && Self.isSquare(row)) }
+                        ForEach(row, id: \.id) { it in
+                            let i = items.firstIndex { $0.id == it.id } ?? 0
+                            piece(it, square: rows.count > 0 && Self.isSquare(row))
+                                .modifier(PieceSpread(progress: open ? 1 : 0, open: open, rise: tops[r], key: "[data-k=\"\(it.id)\"]"))
+                                // Spread: each from the title in reading order, stagger(i); gather: farthest first, 0.6 ×.
+                                .animation(Anim.spring(Tokens.Motion.stack, delay: open ? Tokens.Motion.stagger(i)
+                                                       : Tokens.Motion.gatherFactor * Tokens.Motion.stagger(n - 1 - i)), value: open)
+                        }
                     }
                 }
             }
@@ -104,6 +117,18 @@ struct GroupPieces: View {
     }
 
     static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)]) -> Bool { row.count == 4 }
+
+    /// How far each row's pieces rise to sit folded in the title: from their place to the title's top + titleOffset
+    /// (design_spec §5.6), measured from the group's top (title, then the inner padding, then the rows above).
+    static func tops(_ rows: [[(id: String, area: Tokens.AreaKey, title: String)]]) -> [CGFloat] {
+        let S = Tokens.Surfaces.self
+        var y = S.groupTitle.size[1].pt + Tokens.Gap.Group.titleToInner + S.groupInner.padding[0], out: [CGFloat] = []
+        for row in rows {
+            out.append(y - Tokens.Motion.StackPieces.titleOffset)
+            y += (isSquare(row) ? S.pieceSquare : S.piece).size[1].pt + S.groupInner.gap
+        }
+        return out
+    }
 
     static func fits(_ title: String) -> Bool {
         let r = Tokens.Text.pieceFull
@@ -156,3 +181,51 @@ struct GroupPieces: View {
             .pressTap { onPiece(it.id) }
     }
 }
+
+/// A group's piece between folded in the title (0) and in its place (1), on `stack` (design_spec §5.6; recorded
+/// group.open / group.close): it rises by `rise` into the title, scales about its centre to spreadScale (opening) or
+/// gatherScale (closing), and its opacity is the progress. Logged with its drawn rect under the recording's key.
+struct PieceSpread: ViewModifier, @preconcurrency Animatable {
+    var progress: Double
+    let open: Bool
+    let rise: CGFloat
+    let key: String
+    @State private var slot = OriginBox()
+    @State private var size = SizeBox()
+    var animatableData: Double { get { progress } set { progress = newValue } }
+
+    func body(content: Content) -> some View {
+        let P = Tokens.Motion.StackPieces.self, q = CGFloat(progress)
+        let k = (open ? P.spreadScale : P.gatherScale) + (1 - (open ? P.spreadScale : P.gatherScale)) * q
+        let dy = -rise * (1 - q)
+        let w = size.s.width, h = size.s.height, o = slot.p
+        MainActor.assumeIsolated {
+            if MotionProbe.shared.active {
+                MotionProbe.shared.log(key, CGRect(x: o.x + w * (1 - k) / 2, y: o.y + h * (1 - k) / 2 + dy, width: w * k, height: h * k),
+                                       opacity: max(0, min(1, progress)))
+            }
+        }
+        return content
+            .scaleEffect(k)
+            .offset(y: dy)
+            .opacity(max(0, min(1, progress)))
+            // Outside the transforms: the slot the layout gives (the drawn rect is computed from it above).
+            .modifier(SlotProbe(slot: slot, size: size))
+    }
+}
+
+/// Keeps a view's layout frame in `motionSpace` (motion runs only).
+private struct SlotProbe: ViewModifier {
+    let slot: OriginBox
+    let size: SizeBox
+    func body(content: Content) -> some View {
+        if MotionProbe.enabled {
+            content.onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(motionSpace)) }) { slot.p = $0.origin; size.s = $0.size }
+        } else {
+            content
+        }
+    }
+}
+
+/// A size kept outside observation.
+final class SizeBox { var s: CGSize = .zero }

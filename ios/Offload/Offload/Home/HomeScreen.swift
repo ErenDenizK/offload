@@ -119,6 +119,7 @@ struct HomeScreen: View {
                     .padding(.top, G.Header.subToDayLine)
                 StripView(items: data.deadlines, barDays: data.barDays, today: data.now.day, position: stripPosition, onOpen: { onOpen("dl:" + $0, $0) }, popSource: popSource, popSkin: popSkin, onAll: onOverview)
                     .padding(.top, G.Home.dayLineToStrip)
+                    .motionProbe("[data-k=\"dl\"]")   // follows the day line as it opens
                 today.padding(.top, G.Home.stripToToday)
                 // The end room (prototype .o-end): the last entry scrolls clear of the bottom fade and the bot.
                 Color.clear.frame(height: Self.endRoom).allowsHitTesting(false)
@@ -138,6 +139,7 @@ struct HomeScreen: View {
             }
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .motionProbe("rect:" + r.id)   // rows that follow a morph above them (work, groups)
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
                     .id(HomeScreen.thingID(r.id))
@@ -147,6 +149,7 @@ struct HomeScreen: View {
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .motionProbe("rect:" + r.id)
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, Tokens.areaColor(r.area))
                     .id(HomeScreen.thingID(r.id))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
@@ -168,6 +171,7 @@ struct HomeScreen: View {
                     .padding(.horizontal, S.padding[1])
                     .frame(height: S.size[1].pt)
                     .contentShape(Rectangle())
+                    .popSource("past")   // the past grows out of this line
                     .pressTap(onPast)
             }
         }

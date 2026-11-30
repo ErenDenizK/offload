@@ -9,6 +9,10 @@ struct OverviewView: View {
     let today: Day
     /// Closes the sheet (a tap outside the card, or the escape gesture).
     var onClose: () -> Void = {}
+    /// False when the sheet's morph plate draws the card's ground (HomeWithPop's SheetLayer).
+    var plated = true
+    /// The card's frame in the sheet's own space (the full screen), for the plate to grow to.
+    var onCard: (CGRect) -> Void = { _ in }
 
     var body: some View {
         let S = Tokens.Surfaces.self, c = S.overviewCard
@@ -40,7 +44,8 @@ struct OverviewView: View {
                 }
             }
             .padding(EdgeInsets(top: c.padding[0], leading: c.padding[3], bottom: c.padding[2], trailing: c.padding[1]))
-            .background(Plate(surface: c))
+            .background(Plate(surface: c).opacity(plated ? 1 : 0))
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(sheetSpace)) }) { onCard($0) }
             .contentShape(Rectangle()).onTapGesture {}   // taps on the card stay on the card
             .accessibilityIdentifier("overview.card")   // UI tests: the sheet is open
             .padding(.horizontal, Tokens.Space.gutter)
@@ -53,6 +58,7 @@ struct OverviewView: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         }
+        .coordinateSpace(.named(sheetSpace))
     }
 
     /// The sheet card's top as a frame share, kept clear of the top (Tokens.Sheet).

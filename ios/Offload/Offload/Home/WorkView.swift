@@ -8,53 +8,98 @@ struct WorkView: View {
     var open = false
     var onBack: () -> Void = {}
     var onShare: () -> Void = {}
-    /// The content's natural height; the frame follows it on `stack` frame by frame (rows below follow).
-    @State private var natural: CGFloat?
-    /// Whether the last measurement was of the open form (the instant part belongs to the measurement, not the tap).
-    @State private var measuredOpen = false
-    /// One element per part across the two forms: the band's segments become the columns, the title, hour, leaf and
-    /// the backing plate move to their open places (the recorded work.open / work.close on `stack`).
+    /// The open backing's natural height (measured on a hidden open form) and the work's width.
+    @State private var openHeight: CGFloat?
+    @State private var width: CGFloat?
+    @State private var origin = OriginBox()
+    /// Where each day sits in the closed band and in the open columns (measured on the two forms, unseen), by the
+    /// column it becomes (WorkBand.columnID): each day is one plate that morphs between the two.
+    @State private var bandAt: [String: CGRect] = [:]
+    @State private var columnAt: [String: CGRect] = [:]
+    /// The title, hour and leaf move by matched geometry on the toggle's own `stack` transaction; the backing, the
+    /// days and the share are explicit morphs on the same spring (WorkFrame).
     @Namespace private var morph
 
     var body: some View {
         let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
-        let back = S.workBack
-        VStack(spacing: 0) {
-            // One backing for both forms (state → style): its corners and its colour (workBack → workOpenBack) morph
-            // on `stack` together with the frame, both ways; the parts move over it by matched geometry.
-            Group { if open { openBack(a) } else { closedBack(a, back) } }
-                .background(alignment: .topLeading) {
-                    WorkBacking(area: a, progress: open ? 1 : 0)   // animates in the toggle's own stack transaction
+        let w = width ?? S.workBack.size[0].pt + 2 * WorkFrame.closedInset
+        WorkFrame(view: self, progress: open ? 1 : 0, openHeight: openHeight ?? S.workBack.size[1].pt, width: w,
+                  bandAt: bandAt, columnAt: columnAt)
+            .background(alignment: .topLeading) {
+                // The two forms, unseen: the height the backing grows to and the places of the days.
+                ZStack(alignment: .topLeading) {
+                    openBack(a, matched: false, measure: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { openHeight = $0 }
+                        .onPreferenceChange(WorkPieceKey.self) { v in MainActor.assumeIsolated { columnAt = v } }
+                    closedBack(a, S.workBack, matched: false, measure: true)
+                        .offset(x: (w - S.workBack.size[0].pt) / 2)
+                        .onPreferenceChange(WorkPieceKey.self) { v in MainActor.assumeIsolated { bandAt = v } }
                 }
-                .contentShape(Rectangle()).pressTap(onBack)
-            RowView(row: work.share, platedWith: open ? S.shareAttached : nil)
-                .popSource(work.share.id)
-                .pressTap(onShare)
-                .opacity(shareSkin)
-                .padding(.top, open ? Tokens.Gap.Work.openBackToShare : Tokens.Gap.Work.backToShare)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { natural = $0; measuredOpen = open }
-        .frame(maxHeight: .infinity, alignment: .top)
-        // The label row's space comes and goes at once (the recording's first-frame step); the rest springs.
-        .modifier(AnimatedHeight(height: (natural ?? S.work.size[1].pt) - (measuredOpen ? WorkView.labelRow : 0),
-                                 key: "[data-k=\"pin:\(work.id)\"]", instant: measuredOpen ? WorkView.labelRow : 0))
-        .animation(Anim.spring(Tokens.Motion.stack), value: natural)
+                .hidden()
+                .accessibilityHidden(true)
+            }
+            .coordinateSpace(.named(WorkPieceKey.space))
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+            .motionOrigin(origin)
     }
 
-    private func closedBack(_ a: RGBA, _ back: Surface) -> some View {
+    /// The day plates: each segment of the band morphs into its column (frame, corners, colour on q); the earlier done
+    /// days fold into column 0 and fade on the way, a column no segment becomes fades in.
+    fileprivate struct Day: Identifiable {
+        let id: String
+        let from: MorphLook
+        let to: MorphLook
+        let fade: Int   // −1 fades out, +1 fades in, 0 stays
+    }
+
+    fileprivate func days(_ bandAt: [String: CGRect], _ columnAt: [String: CGRect]) -> [Day] {
+        let S = Tokens.Surfaces.self, a = Tokens.areaColor(work.area)
+        func seg(_ k: PinnedWork.Kind) -> Surface { k == .done ? S.workDayDone : k == .today ? S.workDayToday : S.workDayLater }
+        func col(_ k: PinnedWork.Kind) -> Surface { k == .done ? S.workOpenDayDone : k == .today ? S.workOpenDayToday : S.workOpenDayLater }
+        var out: [Day] = [], covered: Set<String> = []
+        for (k, s) in work.segments.enumerated() {
+            let id = WorkBand.columnID(k, work.segments), target = id.hasPrefix("d") ? "c0" : id
+            guard let f = bandAt[id], let t = columnAt[target], let ci = Int(target.dropFirst()), ci < work.columns.count else { continue }
+            covered.insert(target)
+            out.append(Day(id: id, from: MorphLook(rect: f, surface: seg(s.kind), area: a),
+                           to: MorphLook(rect: t, surface: col(work.columns[ci].kind), area: a), fade: id.hasPrefix("d") ? -1 : 0))
+        }
+        for (i, c) in work.columns.enumerated() where !covered.contains("c\(i)") {
+            guard let t = columnAt["c\(i)"] else { continue }
+            out.append(Day(id: "c\(i)", from: MorphLook(rect: t, surface: col(c.kind), area: a), to: MorphLook(rect: t, surface: col(c.kind), area: a), fade: 1))
+        }
+        return out
+    }
+
+    /// The share's height: its row form's.
+    fileprivate var shareHeight: CGFloat {
+        let S = Tokens.Surfaces.self
+        return (work.share.form == .done || work.share.form == .dropped ? S.done : S.row).size[1].pt
+    }
+
+    fileprivate func parts(_ open: Bool) -> some View {
+        let a = Tokens.areaColor(work.area)
+        return Group { if open { openBack(a, matched: true) } else { closedBack(a, Tokens.Surfaces.workBack, matched: true) } }
+    }
+
+    fileprivate var originBox: OriginBox { origin }
+
+    /// The closed form. `measure`: the unseen copy that reports where the days sit; the drawn forms leave the day
+    /// plates to WorkFrame (their places stay, empty).
+    private func closedBack(_ a: RGBA, _ back: Surface, matched: Bool, measure: Bool = false) -> some View {
         let S = Tokens.Surfaces.self
         return HStack(alignment: .top, spacing: Tokens.Gap.Work.titleToLeaf) {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
                         .foregroundStyle(S.workTitle.text!.resolve(a).color)
-                        .matchedGeometryEffect(id: "title", in: morph)
-                    WorkBand(work: work, morph: morph).frame(height: S.workDays.size[1].pt)
+                        .matched("title", morph, matched)
+                    WorkBand(work: work, measure: measure, drawn: false).frame(height: S.workDays.size[1].pt)
                 }
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
-                    .matchedGeometryEffect(id: "due", in: morph)
-                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matchedGeometryEffect(id: "leaf", in: morph) }
+                    .matched("due", morph, matched)
+                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matched("leaf", morph, matched) }
             }
             .padding(EdgeInsets(top: back.padding[0], leading: back.padding[3], bottom: back.padding[2], trailing: back.padding[1]))
             .frame(width: back.size[0].pt, height: back.size[1].pt, alignment: .topLeading)
@@ -63,7 +108,7 @@ struct WorkView: View {
     static var labelRow: CGFloat { Tokens.Surfaces.workOpenLabels.size[1].pt + Tokens.Surfaces.workOpenLabels.gap }
 
     /// Open (design_spec §5.7): full width, r 20 20 8 8, columns 6 + 16 × share-of-largest tall, labels under them.
-    private func openBack(_ a: RGBA) -> some View {
+    private func openBack(_ a: RGBA, matched: Bool, measure: Bool = false) -> some View {
         let S = Tokens.Surfaces.self, back = S.workOpenBack
         let largest = work.columns.map(\.amount).max() ?? 1
         let lo = S.workDays.size[1].pt, hi = S.workOpenDays.size[1].pt
@@ -71,12 +116,12 @@ struct WorkView: View {
             HStack(alignment: .top, spacing: Tokens.Gap.Work.titleToLeaf) {
                 Text(verbatim: work.title).modifier(TextRoleModifier(role: Tokens.Text.workTitle))
                     .foregroundStyle(S.workOpenTitle.text!.resolve(a).color)
-                    .matchedGeometryEffect(id: "title", in: morph)
+                    .matched("title", morph, matched)
                 Spacer(minLength: 0)
                 Text(verbatim: work.due).modifier(TextRoleModifier(role: Tokens.Text.dueHour))
                     .foregroundStyle(S.leafHour.text!.resolve(a).color)
-                    .matchedGeometryEffect(id: "due", in: morph)
-                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matchedGeometryEffect(id: "leaf", in: morph) }
+                    .matched("due", morph, matched)
+                if let l = work.leaf { LeafView(area: work.area, weekday: l.weekday, day: l.day, small: true).matched("leaf", morph, matched) }
             }
             GeometryReader { geo in
                 let gaps = S.workOpenDays.gap * CGFloat(max(0, work.columns.count - 1))
@@ -87,8 +132,10 @@ struct WorkView: View {
                         let w = (geo.size.width - gaps) / CGFloat(max(1, work.columns.count))
                         VStack(spacing: S.workOpenLabels.gap) {
                             Spacer(minLength: 0)
+                            // The column's plate is drawn by WorkFrame (one plate per day across both forms).
                             Plate(surface: surface, area: a).frame(width: w, height: lo + (hi - lo) * CGFloat(c.amount / largest))
-                                .matchedGeometryEffect(id: "c\(i)", in: morph)
+                                .opacity(0)
+                                .workPiece(measure ? "c\(i)" : nil)
                             // The word regular, the number in the title weight (the golden's "önce 6").
                             let num = Tokens.TextRole(size: Tokens.Text.workLabels.size, cssWeight: Tokens.Text.rowTitle.cssWeight,
                                                       lineHeight: Tokens.Text.workLabels.lineHeight, tracking: Tokens.Text.workLabels.tracking)
@@ -109,31 +156,74 @@ struct WorkView: View {
 
 }
 
-/// The work's backing, closed (workBack) → open (workOpenBack) by `progress`: corners interpolated, the two surfaces'
-/// colours cross-faded on the same shape, so the plate is one element that changes in step with the morph.
-struct WorkBacking: View, @preconcurrency Animatable {
-    var area: RGBA
+/// The work at progress q between closed (0) and open (1), on the toggle's `stack` spring frame by frame (recorded
+/// work.open / work.close): the backing is one plate whose frame (inset 10 → full width, 59 → the open height),
+/// corners (18 18 0 0 → 20 20 8 8) and colour morph by q; the share rides its bottom edge (overlap 14 → gap 3) and its
+/// top corners go 18 → 8 on the same q (row → shareAttached); the rows below follow the live height.
+private struct WorkFrame: View, @preconcurrency Animatable {
+    let view: WorkView
     var progress: Double
+    let openHeight: CGFloat
+    let width: CGFloat
+    let bandAt: [String: CGRect]
+    let columnAt: [String: CGRect]
     var animatableData: Double { get { progress } set { progress = newValue } }
 
+    /// The closed backing's inset from each side (its width is the token's; open, it spans the work).
+    static var closedInset: CGFloat { (Tokens.Layout.frame.width - 2 * Tokens.Space.gutter - Tokens.Surfaces.workBack.size[0].pt) / 2 }
+
     var body: some View {
-        let S = Tokens.Surfaces.self, p = max(0, min(1, progress))
-        let a = S.workBack.corners ?? Corners(0, 0, 0, 0), b = S.workOpenBack.corners ?? a
-        let l = { (x: Double, y: Double) in x + (y - x) * p }
-        let c = Corners(l(a.topLeft, b.topLeft), l(a.topRight, b.topRight), l(a.bottomRight, b.bottomRight), l(a.bottomLeft, b.bottomLeft))
-        var closed = S.workBack, opened = S.workOpenBack
-        closed.corners = c; opened.corners = c
-        return ZStack {
-            Plate(surface: closed, area: area).opacity(1 - p)
-            Plate(surface: opened, area: area).opacity(p)
+        let S = Tokens.Surfaces.self, G = Tokens.Gap.Work.self, q = progress, w = width, a = Tokens.areaColor(view.work.area)
+        let closedW = S.workBack.size[0].pt, closedH = S.workBack.size[1].pt
+        let back = Morph.lerp(CGRect(x: (w - closedW) / 2, y: 0, width: closedW, height: closedH),
+                              CGRect(x: 0, y: 0, width: w, height: openHeight), q)
+        let shareTop = Morph.lerp(closedH + G.backToShare, openHeight + G.openBackToShare, q)
+        let backSurface = Surface.morph(S.workBack, a, S.workOpenBack, a, q)
+        let shareFrom = RowView.plate(view.work.share.form)
+        let shareCorners = Morph.lerp(shareFrom.corners ?? .square, S.shareAttached.corners ?? .square, q)
+        let o = view.originBox.p, id = view.work.id
+        let _ = MainActor.assumeIsolated {
+            MotionProbe.shared.log("[data-k=\"pin:\(id)\"]", CGRect(x: o.x, y: o.y, width: w, height: shareTop + view.shareHeight))
+            MotionProbe.shared.log("[data-k=\"pin:\(id)#b\"]", back.offsetBy(dx: o.x, dy: o.y), corners: backSurface.corners)
+            MotionProbe.shared.log("rect:" + view.work.share.id, CGRect(x: o.x, y: o.y + shareTop, width: w, height: view.shareHeight), corners: shareCorners)
         }
+        ZStack(alignment: .topLeading) {
+            Plate(surface: backSurface, area: a)
+                .frame(width: max(0, back.width), height: max(0, back.height))
+                .offset(x: back.minX, y: back.minY)
+            ForEach(view.days(bandAt, columnAt)) { d in
+                MorphPlate(from: d.from, to: d.to, progress: q, probe: "[data-k=\"pin:\(id)#\(d.id)\"]", probeOrigin: o)
+                    .opacity(d.fade < 0 ? Morph.fadeOut(q) : d.fade > 0 ? Morph.fadeIn(q) : 1)
+            }
+            view.parts(view.open)
+                .frame(width: view.open ? w : closedW, alignment: .topLeading)
+                .contentShape(Rectangle()).pressTap(view.onBack)
+                .offset(x: view.open ? 0 : (w - closedW) / 2)
+            RowView(row: view.work.share, plated: false)
+                .background(MorphSkin(from: shareFrom, to: S.shareAttached, area: a, progress: q))
+                .popSource(view.work.share.id)
+                .pressTap(view.onShare)
+                .opacity(view.shareSkin)
+                .offset(y: shareTop)
+        }
+        .frame(width: w, height: max(0, shareTop + view.shareHeight), alignment: .topLeading)
+    }
+}
+
+private extension View {
+    /// matchedGeometryEffect where `on` (the hidden measuring copy of a form must not claim the parts' ids).
+    @ViewBuilder func matched(_ id: String, _ ns: Namespace.ID, _ on: Bool) -> some View {
+        if on { matchedGeometryEffect(id: id, in: ns) } else { self }
     }
 }
 
 /// The work's days as one band: a segment per day, widths by amount, done / today / later (design_spec §5.7).
 struct WorkBand: View {
     let work: PinnedWork
-    var morph: Namespace.ID? = nil
+    /// Reports each segment's place by the column it becomes (WorkView measures the closed form with it).
+    var measure = false
+    /// False where the work draws the day plates itself (WorkFrame); the pop's band draws them here.
+    var drawn = true
 
     /// The open column a segment becomes: the earlier days fold into column 0 (the last done segment carries it),
     /// today and each later day keep their own; the other done segments fade.
@@ -151,11 +241,26 @@ struct WorkBand: View {
             HStack(spacing: Tokens.Gap.Work.dayToDay) {
                 ForEach(Array(work.segments.enumerated()), id: \.offset) { k, s in
                     let surface = s.kind == .done ? S.workDayDone : s.kind == .today ? S.workDayToday : S.workDayLater
-                    let plate = Plate(surface: surface, area: a)
+                    Plate(surface: surface, area: a)
                         .frame(width: total > 0 ? (geo.size.width - gaps) * CGFloat(s.amount / total) : 0)
-                    if let morph { plate.matchedGeometryEffect(id: WorkBand.columnID(k, work.segments), in: morph) } else { plate }
+                        .opacity(drawn ? 1 : 0)
+                        .workPiece(measure ? WorkBand.columnID(k, work.segments) : nil)
                 }
             }
         }
+    }
+}
+
+/// The work's day places by column id, in the work's own space.
+struct WorkPieceKey: PreferenceKey {
+    static let space = "work"
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
+}
+
+private extension View {
+    @ViewBuilder func workPiece(_ key: String?) -> some View {
+        if let key { background(GeometryReader { g in Color.clear.preference(key: WorkPieceKey.self, value: [key: g.frame(in: .named(WorkPieceKey.space))]) }) }
+        else { self }
     }
 }

@@ -85,6 +85,15 @@ struct PopContent {
     var band: PinnedWork? = nil
     /// A sub-menu path to open at rest (Gallery stills), by label.
     var openPath: [String] = []
+    /// How the source is drawn where it was touched: the plate the pop's plate morphs from (design_spec §5.8).
+    var sourceSurface: Surface = Tokens.Surfaces.row
+    var sourceArea: Tokens.AreaKey = .okul
+    /// A strip card's own content (it differs from the head): it fades out as the head's content fades in. Nil when
+    /// the source shows the head itself (a row, a share): then the content is one element that travels with the plate.
+    var sourceCard: StripItem? = nil
+
+    /// The card's plate: the head's row form, or the pop card with the work's band.
+    var cardSurface: Surface { band == nil ? RowView.plate(head.form) : Tokens.Surfaces.popCard }
 }
 
 /// The pop layer: scrim over the (blurred) home, the plate carrying the thing from its source to the card, the bot
@@ -107,16 +116,36 @@ struct PopLayer: View {
                 .allowsHitTesting(pop.isOpen)
             if let c = content, pop.isOpen {
                 let card = target(c)
-                let plate = lerp(pop.from, card, p)
-                PopHead(content: c)
-                    .frame(width: plate.width, height: plate.height)
-                    .motionProbe(".o-pop-plate")
-                    .offset(x: plate.minX, y: plate.minY)
+                // One plate carries the thing from its source to the card: frame, corners, ground and shadow on p.
+                let plate = MorphPlate(from: MorphLook(rect: pop.from, surface: c.sourceSurface, area: Tokens.areaColor(c.sourceArea)),
+                                       to: MorphLook(rect: card, surface: c.cardSurface, area: Tokens.areaColor(c.head.area)),
+                                       progress: p, probe: ".o-pop-plate")
+                let r = plate.rect, corners = plate.surface.corners ?? .square
+                plate
+                // The content rides the plate's origin, clipped to its shape (never past its corners), each laid out at
+                // its own end's size (core.js apply: the clone at the source's, the card's content at the card's).
+                ZStack(alignment: .topLeading) {
+                    if let item = c.sourceCard {
+                        StripCard(item: item, width: pop.from.width, plated: false)
+                            .offset(x: r.minX, y: r.minY)
+                            .opacity(1 - R.ramp(p, R.cloneFade))
+                    }
+                    PopHead(content: c, plated: false)
+                        .frame(width: card.width, height: card.height)
+                        .offset(x: r.minX, y: r.minY)
+                        .opacity(c.sourceCard == nil ? 1 : R.ramp(p, R.cardContentIn))
+                }
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                .mask(alignment: .topLeading) {
+                    corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
+                }
+                .allowsHitTesting(false)
                 travellingBot(card: card, p: pop.bot.value)
                 talk(c)
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
-                    .offset(x: Tokens.Space.gutter, y: plate.maxY + Tokens.Gap.Pop.cardToTalk)
+                    // y follows the plate's travel (core.js: the talk moves by the plate's offset from the card).
+                    .offset(x: Tokens.Space.gutter, y: card.maxY + Tokens.Gap.Pop.cardToTalk + (r.minY - card.minY))
                     .opacity(R.ramp(p, R.talkIn))
                     .allowsHitTesting(p > 0.5)
             }
@@ -157,12 +186,6 @@ struct PopLayer: View {
         let bottom = size.height - PopMetrics.bottomRoom
         let y = min(pop.from.minY - PopMetrics.lift, bottom - h - Tokens.Gap.Pop.cardToTalk - columnHeight)
         return CGRect(x: Tokens.Space.gutter, y: max(PopMetrics.topMin, y), width: w, height: h)
-    }
-
-    private func lerp(_ a: CGRect, _ b: CGRect, _ t: Double) -> CGRect {
-        let t = CGFloat(t)
-        return CGRect(x: a.minX + (b.minX - a.minX) * t, y: a.minY + (b.minY - a.minY) * t,
-                      width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t)
     }
 
     private func talk(_ c: PopContent) -> some View {
@@ -247,7 +270,7 @@ struct MenuView: View {
                 }
                 .buttonStyle(PressStyle())
                 .transition(.asymmetric(
-                    insertion: .opacity.animation(Anim.spring(Tokens.Motion.quick).delay(Tokens.Motion.MenuStep.delay(i))),
+                    insertion: .opacity.animation(Anim.spring(Tokens.Motion.quick, delay: Tokens.Motion.MenuStep.delay(i))),
                     removal: .opacity.animation(Anim.spring(Tokens.Motion.quick))))
             }
         }
@@ -267,6 +290,8 @@ struct MenuView: View {
 /// The pop's head: the row itself; a share also carries its work's band and line (design_spec §5.8).
 struct PopHead: View {
     let content: PopContent
+    /// False when the pop's morph plate draws the ground (the head is then only its content).
+    var plated = true
     /// The band block's height: segments, the line under them, the band's bottom padding.
     static var bandHeight: CGFloat {
         Tokens.Surfaces.workDays.size[1].pt + Tokens.Gap.Work.titleToDays + Tokens.Text.rowMeta.lineHeight! + Tokens.Surfaces.popBand.padding[2]
@@ -290,9 +315,9 @@ struct PopHead: View {
                 }
                 .padding(EdgeInsets(top: 0, leading: S.popBand.padding[3], bottom: S.popBand.padding[2], trailing: S.popBand.padding[1]))
             }
-            .background(Plate(surface: S.popCard, area: a))
+            .background(Plate(surface: S.popCard, area: a).opacity(plated ? 1 : 0))
         } else {
-            RowView(row: content.head)
+            RowView(row: content.head, plated: plated)
         }
     }
 }

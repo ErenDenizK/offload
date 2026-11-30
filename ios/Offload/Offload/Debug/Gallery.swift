@@ -44,6 +44,7 @@ struct GalleryRoot: View {
         } else if id.hasPrefix("perf.") {
             PerfRun(scenario: String(id.dropFirst(5)))
         } else if id.hasPrefix("motion.") {
+            let _ = SpringDriver.fixedStep = !ProcessInfo.processInfo.arguments.contains("-motionWall")
             MotionRun(id: String(id.dropFirst(7)))
         } else if id.hasPrefix("app.") {
             AppHomePreview(id: String(id.dropFirst(4)))
@@ -130,14 +131,24 @@ struct AppHomePreview: View {
 /// strip.slide: the full day's strip from position 0 to 1. row.settle: Burs formu from row.open to row.done.
 struct MotionRun: View {
     let id: String
+    /// Pop runs: id → (fixture, source key, thing). pop.* is the recorded row pop; popdl.* opens a strip card.
+    static let pops: [String: (state: String, source: String, thing: String)] = [
+        "pop.open": ("row.open", "burs", "burs"), "pop.close": ("row.open", "burs", "burs"),
+        "popdl.open": ("home.full", "dl:calc", "calc"), "popdl.close": ("home.full", "dl:calc", "calc"),
+    ]
+    /// Overview runs: the strip's plate → the overview card and back (HomeWithPop's sheet, driven by its own controls).
+    static let sheets = ["overview.open", "overview.close"]
+    private var popRun: (state: String, source: String, thing: String)? { Self.pops[id] }
     @State private var stripPos: Double = 0
     @State private var stateID: String
     @State private var pop = PopController()
     @State private var open = false
+    @State private var sheetOpen: Bool?
     init(id: String) {
         self.id = id
-        let start = ["work.open": "work.closed", "work.close": "work.open", "group.open": "group.closed.2", "group.close": "group.open.4"]
-        _stateID = State(initialValue: start[id] ?? (id == "row.settle" || id.hasPrefix("pop.") ? "row.open" : "home.full"))
+        let start = ["work.open": "work.closed", "work.close": "work.open", "group.open": "group.open.4", "group.close": "group.open.4",
+                     "dayline.open": "home.full", "dayline.close": "home.full"]
+        _stateID = State(initialValue: start[id] ?? Self.pops[id]?.state ?? (id == "row.settle" ? "row.open" : "home.full"))
         _open = State(initialValue: id.hasSuffix(".close"))
     }
 
@@ -146,13 +157,17 @@ struct MotionRun: View {
             Tokens.Palette.kilDeep.color.ignoresSafeArea()
             Group {
                 if let f = Fixtures.state(stateID) {
-                    if id.hasPrefix("pop.") {
+                    if Self.sheets.contains(id) {
+                        HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
+                                    height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), overviewCommand: sheetOpen)
+                    } else if popRun != nil {
                         HomeWithPop(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), state: f.state,
                                     height: Gallery.canvas.height, fixedScroll: CGFloat(f.view.scroll ?? 0), controller: pop)
-                    } else if id.hasPrefix("work.") || id.hasPrefix("group.") {
+                    } else if id.hasPrefix("work.") || id.hasPrefix("group.") || id.hasPrefix("dayline.") {
                         HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
                                    fixedScroll: CGFloat(f.view.scroll ?? 0),
-                                   initialOpenWork: id.hasPrefix("work.") && open, initialOpenGroups: id.hasPrefix("group.") && open ? ["g:Ev"] : [])
+                                   initialOpenWork: id.hasPrefix("work.") && open, initialOpenGroups: id.hasPrefix("group.") && open ? ["g:Ev"] : [],
+                                   initialDayOpen: id.hasPrefix("dayline.") && open)
                     } else {
                         HomeScreen(data: HomeData(f.state, now: Fixtures.now, display: Fixtures.display(stateID)), height: Gallery.canvas.height,
                                    stripPosition: stripPos, fixedScroll: CGFloat(Fixtures.state(id == "row.settle" ? "row.open" : "home.full")?.view.scroll ?? 0))
@@ -167,18 +182,22 @@ struct MotionRun: View {
         .ignoresSafeArea()
         .statusBarHidden(true)
         .task {
-            if id == "pop.close" {
+            if id == "overview.close" {
+                try? await Task.sleep(for: .seconds(0.4))
+                sheetOpen = true
+            }
+            if let r = popRun, id.hasSuffix(".close") {
                 try? await Task.sleep(for: .seconds(0.6))
-                pop.open(source: "burs", thing: "burs")
+                pop.open(source: r.source, thing: r.thing)
             }
             try? await Task.sleep(for: .seconds(1))
             MotionProbe.shared.start(id)
-            if id.hasPrefix("work.") || id.hasPrefix("group.") {
+            if id.hasPrefix("work.") || id.hasPrefix("group.") || id.hasPrefix("dayline.") {
                 withAnimation(Anim.spring(Tokens.Motion.stack)) { open.toggle() }
-            } else if id == "pop.open" {
-                pop.open(source: "burs", thing: "burs")
-            } else if id == "pop.close" {
-                pop.close()
+            } else if Self.sheets.contains(id) {
+                sheetOpen = id == "overview.open"
+            } else if let r = popRun {
+                if id.hasSuffix(".open") { pop.open(source: r.source, thing: r.thing) } else { pop.close() }
             } else if id == "row.settle" {
                 withAnimation(Anim.spring(Tokens.Motion.settle)) { stateID = "row.done" }
             } else {
@@ -187,7 +206,7 @@ struct MotionRun: View {
                 StripView.nextVelocity = -140
                 stripPos = 1
             }
-            try? await Task.sleep(for: .seconds(1.4))
+            try? await Task.sleep(for: .seconds(1.4 * Anim.timeScale))   // a slowed run (-slowMotion k) takes k times longer
             MotionProbe.shared.finish()
         }
     }

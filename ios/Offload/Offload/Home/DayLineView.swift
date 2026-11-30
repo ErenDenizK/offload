@@ -11,31 +11,109 @@ struct DayLineView: View {
     var now: ClockTime? = nil
     var open = false
     var onTap: () -> Void = {}
+    /// Where each piece sits in the closed line and in the open day (measured on the two forms, drawn unseen).
+    @State private var closedAt: [String: CGRect] = [:]
+    @State private var openAt: [String: CGRect] = [:]
+    @State private var origin = OriginBox()
 
     var body: some View {
-        let S = Tokens.Surfaces.self, D = Tokens.DayLine.self
+        let S = Tokens.Surfaces.self
         ZStack(alignment: .topLeading) {
-            closed
-                .opacity(open ? 0 : 1)
-                .animation(Anim.spring(Tokens.Motion.quick), value: open)
-            if open {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                        row(r)
-                            .transition(.opacity.combined(with: .offset(y: -CGFloat(i) * D.row)))
-                            .transaction { $0.animation = Anim.spring(Tokens.Motion.stack).delay(Tokens.Motion.MenuStep.delay(i)) }
-                    }
-                }
-                .padding(.top, D.firstY)
+            // The two forms, unseen: they only measure where every piece sits (the native type, not the prototype's).
+            Group {
+                closed.onPreferenceChange(DayPieceKey.self) { v in MainActor.assumeIsolated { closedAt = v } }
+                openForm.onPreferenceChange(DayPieceKey.self) { v in MainActor.assumeIsolated { openAt = v } }
             }
+            .hidden()
+            .accessibilityHidden(true)
+            // One element per piece: from its place in the sentence to its row in the day, each on its own `stack`
+            // spring with the stagger by row (core.js placeDay); pieces only one form has fade at their place.
+            ForEach(pieces, id: \.key) { piece($0) }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: open ? openHeight : S.day.size[1].pt, alignment: .top)
+        .coordinateSpace(.named(DayPieceKey.space))
+        // minHeight 0, top-aligned: the host takes the live height while the unseen open form is taller, and the
+        // pieces keep their places (a centred overflow would push the closed line out of its own box).
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        .modifier(AnimatedHeight(height: open ? openHeight : S.day.size[1].pt, key: nil))
         .clipped()
+        .motionProbe(".o-day")
+        .motionOrigin(origin)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: entries.map { Words.time($0.start, on: day) + " " + $0.title }.joined(separator: ", ")))
+        .accessibilityAddTraits(.isButton)
         .padding(.horizontal, Tokens.Space.gutter)
         .contentShape(Rectangle())
         .pressTap(scale: 1, onTap)
         .animation(Anim.spring(Tokens.Motion.stack), value: open)
+    }
+
+    // MARK: Pieces
+
+    /// A piece of the line or the day: its text and style, its key, its row in the open day (the stagger order) and
+    /// its child index in the prototype's host (the recording's key).
+    struct Piece {
+        let key: String
+        let text: String
+        let role: Tokens.TextRole
+        let color: Color
+        let row: Int
+        let child: Int
+    }
+
+    private var pieces: [Piece] {
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self, a = Tokens.Palette.fg
+        var out: [Piece] = [], row = 0
+        let n = entries.count
+        // core.js mountDay adds per entry time, name, length, separator; then the fold, now, its name, the free
+        // rows in order, the evening: the recording's nth-child keys follow that order.
+        var free = 0
+        for r in rows {
+            let k = r.key
+            let child: (Int, Int, Int?) = k == "now" ? (4 * n + 2, 4 * n + 3, nil) : k == "end" ? (0, 0, nil)
+                : { let i = Int(k.dropFirst())!; return (4 * i + 1, 4 * i + 2, 4 * i + 3) }()
+            out.append(Piece(key: k + ".t", text: Words.time(r.time, on: day), role: T.daylineTime, color: a.color, row: row, child: child.0))
+            out.append(Piece(key: k + ".n", text: r.title, role: T.daylineName, color: (r.end ? S.dayEnd : S.dayName).text!.resolve(a).color, row: row, child: child.1))
+            if let l = r.length {
+                out.append(Piece(key: k + ".d", text: Words.length(minutes: l), role: T.daylineName, color: S.dayLength.text!.resolve(a).color, row: row, child: child.2 ?? 0))
+            }
+            if let f = r.free {
+                row += 1; free += 1
+                out.append(Piece(key: k + ".f", text: String(localized: "dayline.free \(Words.length(minutes: f, short: true, whole: true))"),
+                                 role: T.daylineFree, color: S.dayFree.text!.resolve(a).color, row: row, child: 4 * n + 3 + free))
+            }
+            row += 1
+        }
+        // The closed line's own pieces: the separators and "+k".
+        for i in entries.indices {
+            out.append(Piece(key: "e\(i).s", text: "·", role: T.dayline, color: S.daySep.text!.resolve(a).color,
+                             row: out.first { $0.key == "e\(i).t" }?.row ?? 0, child: 4 * i + 4))
+        }
+        out.append(Piece(key: "fold", text: "+\(entries.count - shownInLine)", role: T.daylineName, color: S.daySep.text!.resolve(a).color, row: 0, child: 4 * n + 1))
+        return out
+    }
+
+    /// How many entries the closed line shows (the rest fold into "+k"): the measured line has their times.
+    private var shownInLine: Int { entries.indices.filter { closedAt["e\($0).t"] != nil }.count }
+
+    /// The last open row's index: closing staggers from the bottom (rows − row).
+    private var lastRow: Int { pieces.map(\.row).max() ?? 0 }
+
+    @ViewBuilder private func piece(_ p: Piece) -> some View {
+        let c = closedAt[p.key], o = openAt[p.key]
+        // A piece only one form has waits at the other's place, a little higher (core.js: now and evening −6, a length −6,
+        // a free row −6); the closed-only ones stay where the line had them.
+        let lift: CGFloat = p.key.hasSuffix(".s") || p.key == "fold" ? 0 : 6
+        let shut = c ?? o.map { $0.offsetBy(dx: 0, dy: -lift) } ?? .zero
+        let day = o ?? c ?? .zero
+        let target = open ? day : shut
+        let visible = open ? o != nil : c != nil
+        let r = Double(p.row), delay = visible ? min(160, (open ? r : Double(lastRow) - r) * 26) / 1000 : 0
+        Text(verbatim: p.text).modifier(TextRoleModifier(role: p.role))
+            .foregroundStyle(p.color)
+            .lineLimit(1).fixedSize()
+            .modifier(DayPieceMove(x: target.minX, y: target.minY, opacity: visible ? 1 : 0, size: target.size,
+                                   key: p.child > 0 ? ".o-day>:nth-child(\(p.child))" : nil, origin: origin))
+            .animation(Anim.spring(Tokens.Motion.stack, delay: delay), value: open)
     }
 
     // MARK: Closed
@@ -54,18 +132,27 @@ struct DayLineView: View {
                 if i > 0 {
                     Text(verbatim: "·").modifier(TextRoleModifier(role: T.dayline))
                         .foregroundStyle(S.daySep.text!.resolve(a).color)
+                        .dayPiece("e\(i - 1).s")
                         .frame(width: Tokens.DayLine.sepWidth)
                 }
                 Text(verbatim: Words.time(e.start, on: day)).modifier(TextRoleModifier(role: T.daylineTime))
                     .foregroundStyle(Tokens.Palette.fg.color)
+                    .dayPiece("e\(i).t")
                 Text(verbatim: e.title).modifier(TextRoleModifier(role: T.daylineName))
                     .foregroundStyle(S.dayName.text!.resolve(a).color)
+                    .dayPiece("e\(i).n")
                     .padding(.leading, Tokens.DayLine.nameGap)
             }
             if shown < entries.count {
+                if shown > 0 {
+                    Text(verbatim: "·").modifier(TextRoleModifier(role: T.dayline))
+                        .foregroundStyle(S.daySep.text!.resolve(a).color)
+                        .dayPiece("e\(shown - 1).s")
+                        .frame(width: Tokens.DayLine.sepWidth)
+                }
                 Text(verbatim: "+\(entries.count - shown)").modifier(TextRoleModifier(role: T.daylineName))
                     .foregroundStyle(S.daySep.text!.resolve(a).color)
-                    .padding(.leading, Tokens.DayLine.nameGap)
+                    .dayPiece("fold")
             }
         }
         .lineLimit(1)
@@ -74,7 +161,7 @@ struct DayLineView: View {
 
     // MARK: Open
 
-    struct OpenRow { var time: ClockTime; var title: String; var length: Int?; var free: Int?; var end = false }
+    struct OpenRow { var time: ClockTime; var title: String; var length: Int?; var free: Int?; var end = false; var key = "" }
 
     /// Şimdi, each entry with its length and the free stretch after it, then "sonrası boş".
     private var rows: [OpenRow] {
@@ -83,14 +170,14 @@ struct DayLineView: View {
         func free(_ from: Int, _ to: Int?) -> Int? { to.map { $0 - from }.flatMap { $0 >= minGap ? $0 : nil } }
         var out: [OpenRow] = []
         if let n = now, let nm = nowMin {
-            out.append(OpenRow(time: n, title: String(localized: "dayline.now"), length: nil, free: free(nm, entries.first.map { $0.start.hour * 60 + $0.start.minute })))
+            out.append(OpenRow(time: n, title: String(localized: "dayline.now"), length: nil, free: free(nm, entries.first.map { $0.start.hour * 60 + $0.start.minute }), key: "now"))
         }
         for (i, e) in entries.enumerated() {
             let next = i + 1 < entries.count ? entries[i + 1].start.hour * 60 + entries[i + 1].start.minute : nil
-            out.append(OpenRow(time: e.start, title: e.title, length: e.end - (e.start.hour * 60 + e.start.minute), free: free(e.end, next)))
+            out.append(OpenRow(time: e.start, title: e.title, length: e.end - (e.start.hour * 60 + e.start.minute), free: free(e.end, next), key: "e\(i)"))
         }
         if let last = entries.last, let t = ClockTime(hour: min(23, last.end / 60), minute: last.end % 60) {
-            out.append(OpenRow(time: t, title: String(localized: "dayline.after"), length: nil, free: nil, end: true))
+            out.append(OpenRow(time: t, title: String(localized: "dayline.after"), length: nil, free: nil, end: true, key: "end"))
         }
         return out
     }
@@ -101,18 +188,30 @@ struct DayLineView: View {
         return D.firstY + rows.dropLast().map { D.row + ($0.free != nil ? D.gapRow : 0) }.reduce(0, +) + D.tailPad
     }
 
+    /// The open day as rows (measured unseen; the pieces drawn are DayLineView.piece).
+    private var openForm: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, r in row(r) }
+        }
+        .padding(.top, Tokens.DayLine.firstY)
+        .fixedSize()
+    }
+
     private func row(_ r: OpenRow) -> some View {
         let T = Tokens.Text.self, S = Tokens.Surfaces.self, D = Tokens.DayLine.self, a = Tokens.Palette.fg
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 Text(verbatim: Words.time(r.time, on: day)).modifier(TextRoleModifier(role: T.daylineTime))
                     .foregroundStyle(Tokens.Palette.fg.color)
+                    .dayPiece(r.key + ".t")
                     .frame(width: D.nameX, alignment: .leading)
                 Text(verbatim: r.title).modifier(TextRoleModifier(role: T.daylineName))
                     .foregroundStyle((r.end ? S.dayEnd : S.dayName).text!.resolve(a).color)
+                    .dayPiece(r.key + ".n")
                 if let l = r.length {
                     Text(verbatim: Words.length(minutes: l)).modifier(TextRoleModifier(role: T.daylineName))
                         .foregroundStyle(S.dayLength.text!.resolve(a).color)
+                        .dayPiece(r.key + ".d")
                         .padding(.leading, D.lengthGap)
                 }
             }
@@ -121,10 +220,45 @@ struct DayLineView: View {
                 Text(verbatim: String(localized: "dayline.free \(Words.length(minutes: f, short: true, whole: true))"))
                     .modifier(TextRoleModifier(role: T.daylineFree))
                     .foregroundStyle(S.dayFree.text!.resolve(a).color)
+                    .dayPiece(r.key + ".f")
                     .padding(.leading, D.nameX)
                     .frame(height: D.gapRow, alignment: .topLeading)
             }
         }
         .frame(height: D.row + (r.free != nil ? D.gapRow : 0), alignment: .topLeading)
+    }
+}
+
+/// The pieces' frames in the day line's own space, by key (DayLineView measures its two forms with them).
+struct DayPieceKey: PreferenceKey {
+    static let space = "dayline"
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
+}
+
+extension View {
+    fileprivate func dayPiece(_ key: String) -> some View {
+        background(GeometryReader { g in Color.clear.preference(key: DayPieceKey.self, value: [key: g.frame(in: .named(DayPieceKey.space))]) })
+    }
+}
+
+/// One day-line piece at (x, y) with its opacity, all three on the piece's own spring (Animatable), logged in the
+/// motion space under the recording's key.
+struct DayPieceMove: ViewModifier, @preconcurrency Animatable {
+    var x: CGFloat
+    var y: CGFloat
+    var opacity: Double
+    let size: CGSize
+    let key: String?
+    let origin: OriginBox
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, Double> {
+        get { AnimatablePair(AnimatablePair(x, y), opacity) }
+        set { x = newValue.first.first; y = newValue.first.second; opacity = newValue.second }
+    }
+
+    func body(content: Content) -> some View {
+        let o = origin.p, k = key, r = CGRect(x: o.x + x, y: o.y + y, width: size.width, height: size.height), a = max(0, min(1, opacity))
+        if let k { MainActor.assumeIsolated { MotionProbe.shared.log(k, r, opacity: a) } }
+        return content.offset(x: x, y: y).opacity(a)
     }
 }
