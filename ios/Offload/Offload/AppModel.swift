@@ -41,12 +41,12 @@ final class AppModel {
     /// Stone at 0 (today's app) until the slider and the picker exist (§5 steps 2 and 5).
     var worldID: WorldID = .stone {
         didSet {
-            UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey)
+            if !Self.worldFromArgs { UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey) }
             if oldValue != worldID { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(oldValue, fullness: fullness)) }
         }
     }
     var fullness: Double = 0 {
-        didSet { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) }
+        didSet { if !Self.worldFromArgs { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) } }
     }
     /// Every colour and light value the views read, through the environment (`\.world`).
     var world: World { fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(worldID, fullness: fullness) }
@@ -56,6 +56,16 @@ final class AppModel {
     /// The sketch's change of world: one critically damped spring of stiffness 90 (WORLDS.md §4.5), interruptible:
     /// a new world mid-way starts from what is on screen.
     static let worldSpring = 90.0
+    /// Debug: a world given at launch (-world, -worldFullness, -worldFlip) is never stored, so a check run cannot
+    /// leave the simulator in another world for the next one.
+    static let worldFromArgs: Bool = {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        return a.contains("-world") || a.contains("-worldFullness") || a.contains("-worldFlip")
+        #else
+        return false
+        #endif
+    }()
 
     private func changeWorld(from: World) {
         fadeTask?.cancel()
