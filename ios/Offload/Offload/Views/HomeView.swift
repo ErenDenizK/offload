@@ -17,6 +17,11 @@ struct HomeView: View {
 
     /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
     @State private var showingHeard = false
+    /// D64 #15: while the talk goes on (the stage is open), the home stays as it was when the stage opened; what the
+    /// turns changed shows only when the talk ends, through the tour (also after a turn that ended in a question or
+    /// a proposal, answered or dismissed). `frozenAt` is the last change set already shown then.
+    @State private var frozen: OffloadState?
+    @State private var frozenAt: String?
     /// The tour after placing (Home/Tour.swift) and the pop controller whose source frames it reads.
     @State private var tour = TourState()
     @State private var pop = PopController()
@@ -46,7 +51,7 @@ struct HomeView: View {
 
     @ViewBuilder private var content: some View {
         let now = model.now
-        let state = model.session.state
+        let state = frozen ?? model.session.state
         ZStack {
             LightView(still: reduceMotion || lowPower, quality: QualityGovernor.shared.level).ignoresSafeArea()
                 .onAppear { QualityGovernor.shared.start() }
@@ -143,6 +148,7 @@ struct HomeView: View {
                 BotCue.play(.settled, after: Self.nodDelay)   // placing held (prototype endTour → settle "held")
             }
         }
+        .onChange(of: stageOpen) { releaseOrFreeze() }
         .onChange(of: stageOpen) {
             // Leaving for a tour, the bot goes from the stage to the first thing, not home (runTour carries it).
             guard !reduceMotion, !(tour.active && !stageOpen) else { atStage = stageOpen; return }
@@ -172,6 +178,24 @@ struct HomeView: View {
         }
     }
 
+    /// Freezes the home as the stage opens; as it closes without a placing (a question or a proposal answered with
+    /// no change, or dismissed), shows what the talk changed and tours it. Before the stage→rest flight handler, so
+    /// a tour it starts takes the bot.
+    private func releaseOrFreeze() {
+        if stageOpen {
+            if frozen == nil { frozen = model.session.state; frozenAt = model.session.lastChanges?.utterance }
+            return
+        }
+        guard frozen != nil, !tour.active else { return }
+        let ch = model.session.lastChanges
+        frozen = nil
+        guard let ch, ch.utterance != frozenAt, !ch.rows.isEmpty, !reduceMotion else { return }
+        let added = ch.rows.filter { if case .added = $0.change { return true } else { return false } }.map(\.id.rawValue)
+        let changed = ch.rows.map(\.id.rawValue).filter { !added.contains($0) }
+        tour.pending = Set(added); tour.glowAt = [:]; tour.active = true
+        Task { await runTour(added: added, changed: changed) }
+    }
+
     /// The tour (prototype `place`): home order, up to five visits, the rest in one sweep, then the bot goes home.
     private func runTour(added: [String], changed: [String], fromStage: Bool = true, carry: Carried? = nil) async {
         let cutAt = tour.cut
@@ -180,6 +204,7 @@ struct HomeView: View {
         // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale (else from its rest).
         tour.bot = fromStage ? stagePoint : rest
         tour.botScale = fromStage ? StageLayout.botScale : 1
+        frozen = nil   // the talk is over: the home takes what it changed as the stage leaves (new things wait clear)
         showingHeard = false
         if let c = carry, alive {
             // Pick up (D53 #8): the bot goes to the thing where its pop closed, the thing rises into the bot's hold
