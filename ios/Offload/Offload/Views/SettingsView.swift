@@ -139,11 +139,11 @@ extension SettingsView {
                     Text(verbatim: row.1).font(.footnote.monospaced()).textSelection(.enabled)
                 }
             }
-            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) } } label: { Text(verbatim: "Yenile") }
+            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [Self.buildStamp] } } label: { Text(verbatim: "Yenile") }
         } header: {
             Text(verbatim: "Tanılama · konuşma ve istek")
         }
-        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) }
+        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [Self.buildStamp] }
     }
 
     /// The last five utterances from the on-device trace (saved with the snapshot): route, ops by kind, refusals,
@@ -164,6 +164,13 @@ extension SettingsView {
                 "\(r.textLength) chars, \(r.language)",
             ].compactMap { $0 }.joined(separator: " · "))
         }
+    }
+
+    /// The build on this phone (commit · build time), stamped by install_phone.sh; "local build" otherwise.
+    static var buildStamp: (String, String) {
+        let i = Bundle.main.infoDictionary ?? [:]
+        let c = (i["OffloadCommit"] as? String) ?? "", t = (i["OffloadBuilt"] as? String) ?? ""
+        return ("Build", c.isEmpty ? "local build" : "\(c) · \(t)")
     }
 
     static func sampleName(_ d: SampleDay) -> String {
