@@ -129,7 +129,7 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
     // broad, slow patches: the net is bright in some places and nearly gone in others, as on a real floor
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (n2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
-  } else {
+  } else if (uMode < 3.5) {
     // curved net (round 3): the filaments are level lines of smooth noise, so they meander and close into
     // round, uneven cells with no straight piece; two rotated fields cross, and where they meet it brightens
     float t = uT * .3;
@@ -143,6 +143,15 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
     float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);
     float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
     L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (r2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else {
+    // leaf shade (round 5): many small soft openings in a drifting canopy, gathered in broad soft patches
+    // of open sky; no single gap is bright or sharp enough to read as a stain; a slow sway
+    float t = uT * .2;
+    vec2 q = mat2(.8, -.6, .6, .8) * p / (30. * uSc) + vec2(sin(t * .7) * .12, cos(t * .53) * .1);
+    float c1 = vnoise(q + vec2(t * .04, 0.)) * .6 + vnoise(q * 1.93 + vec2(3., -t * .05)) * .4;
+    float open = smoothstep(.25, .75, vnoise(p / 190. + vec2(t * .025, -t * .018)) * .65 + vnoise(p / 110. - vec2(t * .02, 4.)) * .35);
+    float gap = smoothstep(.52, .82, c1) * open;
+    L = vec2(.85 * (gap - .08) + .28 * (open - .5), .3 * (open - .5)) * uSw * mix(.55, 1., exp(-ty / .6));
   }
 ''')
 # COMPOSITE: + uBelow (a low glow from below), cSpkA/cSpkB (sand speck colours; defaults are the skeleton's)
@@ -170,7 +179,7 @@ out = (page
        .replace('/*COLOR_JS*/', rd(os.path.join(SRC, 'color.js')))
        .replace('/*WORLDS_JS*/', rd(os.path.join(OWN, 'worlds.js')))
        .replace('/*SHADER_JS*/', shader_js)
-       .replace('/*PAGE_JS*/', rd(os.path.join(SRC, 'page.js'))))
+       .replace('/*PAGE_JS*/', rd(os.path.join(SRC, 'page.js')) + (rd(os.path.join(OWN, 'live.js')) if os.path.exists(os.path.join(OWN, 'live.js')) else '')))
 assert not re.search(r'/\*[A-Z_]+_(CSS|JS)\*/|<!--(NOTES|HOME)-->', out)
 assert not re.search(r'(src|href)="https?:', out), 'no external requests'
 dst = os.path.join(HERE, (ROUND or 'gallery') + '.html')

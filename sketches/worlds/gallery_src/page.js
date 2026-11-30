@@ -1,6 +1,6 @@
 /* ---------- the gallery: one tile per world, one shared WebGL context paints every tile ---------- */
 const TILE_H = 1150, FULL_H = 844, FW = 390;
-const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ'};
+const NEW_LIGHT = {1: 'yeni ışık: sis bankları', 2: 'yeni ışık: ışık ağı', 3: 'yeni ışık: kıvrık ağ', 4: 'yeni ışık: yaprak gölgesi'};
 const FLOOR = {1: 'düz kil', 2: 'kum', 5: 'kadife'};
 const SECTIONS = window.SECTIONS || {'çıta': ['Deniz ve çıta', 'Lagün iki ışıkla yan yana; sonra çıta ve derin deniz'], 'deniz': null, 'gri': ['Gri yön', 'dört ayrı fikir'],
   'sıcak': ['Sıcak yön', 'dört ayrı fikir'], 'diğer': ['Diğerleri', 'inandıklarım ve şüphelerim']};
@@ -38,7 +38,7 @@ function dress(oli, w) {
   set('--w-bot-blush', `rgba(${trip(c.botBlush)},.24)`);
   // container knobs (round 4), only when a world sets them
   if (c.box) set('--w-box', c.box);
-  if (c.rimc) { set('--w-rimc', trip(c.rimc)); set('--w-rim-a', c.rimA); }
+  if (c.rimc) { set('--w-rimc', trip(OKC.toHex(c.rimc))); set('--w-rim-a', c.rimA); }
   if (c.quietBg) set('--w-quiet-bg', c.quietBg);
   if (c.quietRim) set('--w-quiet-rim', c.quietRim);
   // before the light is painted (and if WebGL is missing) the room is its own gradient: no black flash
@@ -92,22 +92,31 @@ const R = (function () {
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
     return {
       // paint world w at time t into the 2D canvas `dst` whose drawing buffer is pw x ph, scene span 390 x H
-      paint(w, t, dst, H) {
+      // paint world w; with w2 and f, w2 is drawn over it at weight f (a world change: each keeps its own
+      // light and floor, the picture cross-fades while the tokens move)
+      paint(w, t, dst, H, w2, f) {
         if (lost) return false;
         const pw = dst.width, ph = dst.height;
         if (cv.width < pw || cv.height < ph) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
-        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5)), fb = fbOf(lw, lh), u = w.u, c = w.col;
-        const lt = t * u.speed + 14;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
-        set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph); gl.useProgram(PC.p);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tile);
-        if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
-        gl.uniform1i(PC.U.uL, 0); gl.uniform1i(PC.U.uTile, 1);
-        set(PC, {uRes: [pw, ph], uOrig: [0, 0], uSpan: [FW, H], uT: t, uMat: w.mat, uWarm: u.warm, uBelow: u.below,
-          cTop: hex3(c.top), cMid: hex3(c.mid), cDeep: hex3(c.deep), cLight0: hex3(c.light), cGlow: hex3(c.glow), cSpkA: w.spk3[0], cSpkB: w.spk3[1]});
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5));
+        const one = (w, fb, alpha) => {
+          const u = w.u, c = w.col, lt = t * u.speed + 14;
+          gl.disable(gl.BLEND);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
+          set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph); gl.useProgram(PC.p);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tile);
+          if (!PC.U.uL) { PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile'); }
+          gl.uniform1i(PC.U.uL, 0); gl.uniform1i(PC.U.uTile, 1);
+          set(PC, {uRes: [pw, ph], uOrig: [0, 0], uSpan: [FW, H], uT: t, uMat: w.mat, uWarm: u.warm, uBelow: u.below,
+            cTop: hex3(c.top), cMid: hex3(c.mid), cDeep: hex3(c.deep), cLight0: hex3(c.light), cGlow: hex3(c.glow), cSpkA: w.spk3[0], cSpkB: w.spk3[1]});
+          if (alpha < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, alpha); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.disable(gl.BLEND);
+        };
+        one(w, fbOf(lw, lh), 1);
+        if (w2 && f > .001) one(w2, fbOf(lw + 1, lh), f);   // its own light buffer (a different key, one pixel wider)
         const g = dst.getContext('2d');
         g.drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, pw, ph);
         if (!dst.classList.contains('is-on')) dst.classList.add('is-on');
