@@ -103,6 +103,10 @@ struct RowView: View {
                 .foregroundStyle(Tokens.Surfaces.leafHour.text!.resolve(a).color)
         }
         case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day) }
+        case "area":
+            Text(verbatim: Tokens.areaName[row.area] ?? "").font(Tokens.Text.rowArea.font)
+                .foregroundStyle(p.area.text!.resolve(a).color)
+                .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
         default: EmptyView()
         }
     }
@@ -121,8 +125,12 @@ struct RowView: View {
             .foregroundStyle(p.area.text!.resolve(a).color)
         let rest = row.facts.isEmpty ? Text(verbatim: "") : Text(verbatim: " · " + row.facts)
             .foregroundStyle(p.meta.text!.resolve(a).color)
-        return Text("\(areaWord)\(rest)")
-            .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-            .lineLimit(1)
+        // The area word is its own element (a pop carries it from a strip card's "Okul", D59 #14); the facts after
+        // it truncate, the area word does not.
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            areaWord.fixedSize().popPart("area")
+            rest.lineLimit(1)
+        }
+        .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
     }
 }

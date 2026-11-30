@@ -183,7 +183,7 @@ struct PopLayer: View {
                             // Texts keep their size (the same type on both sides; a card's title may wrap where the
                             // head's does not) and move by their top-left; a leaf or mark scales by width about its
                             // centre line.
-                            let text = k == "title" || k == "hour"
+                            let text = k == "title" || k == "hour" || k == "area"
                             let k0 = text ? 1 : Morph.lerp(a.width, b.width, p) / b.width
                             let x = Morph.lerp(a.minX, b.minX, p)
                             let y = text ? Morph.lerp(a.minY, b.minY, p) : Morph.lerp(a.midY, b.midY, p) - b.height * k0 / 2

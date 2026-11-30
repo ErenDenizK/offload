@@ -322,6 +322,7 @@ struct StripCard: View {
                         .popPart("hour")
                     Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(Tokens.Role.areaNameText.apply(a).color)
+                        .popPart("area")
                 }
             }
             Text(verbatim: it.title).modifier(TextRoleModifier(role: T.stripName))
