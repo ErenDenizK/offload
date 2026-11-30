@@ -121,6 +121,13 @@ struct PopLayer: View {
     /// The shared parts' places in the source's content ("src:title") and in the head ("dst:title"), each in its own
     /// container's space (D59 #14).
     @State private var partsAt: [String: CGRect] = [:]
+    /// D59 #20: the bot has reached its slot: its sentence comes, then the options one by one.
+    @State private var arrived = false
+    /// The bot's travel progress at which it counts as arrived (TEMP: the prototype's botTo resolves the talk on the
+    /// flight's end; 0.92 of `travel` is where it visibly sits in the slot).
+    static let arriveAt = 0.92
+    /// The options start this long after the sentence (TEMP; D59 #20 "then the options below it").
+    static let menuAfterSay = 0.14
 
     var body: some View {
         let p = pop.p.value, R = Tokens.Motion.Pop.self
@@ -194,18 +201,23 @@ struct PopLayer: View {
                     corners.shape.frame(width: max(0, r.width), height: max(0, r.height)).offset(x: r.minX, y: r.minY)
                 }
                 .allowsHitTesting(false)
-                travellingBot(card: card, p: pop.bot.value)
                 talk(c)
                     .frame(width: size.width - 2 * Tokens.Space.gutter, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { columnHeight = $0 }
                     // y follows the plate's travel (core.js: the talk moves by the plate's offset from the card).
                     .offset(x: Tokens.Space.gutter, y: card.maxY + Tokens.Gap.Pop.cardToTalk + (r.minY - card.minY))
                     .opacity(R.ramp(p, R.talkIn))
-                    .allowsHitTesting(p > 0.5)
+                    .allowsHitTesting(p > 0.5 && arrived)
+                // Above everything in the pop (the card, the sentence, the options), at rest and in flight.
+                travellingBot(card: card, p: pop.bot.value)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
+        .onChange(of: pop.bot.value) { _, v in
+            if pop.bot.target == 1, v >= Self.arriveAt, !arrived { arrived = true }
+        }
+        .onChange(of: pop.thingID) { arrived = false }
     }
 
     /// The head's content: one element with the source when the source shows the head itself (a row, a share); after
@@ -263,20 +275,26 @@ struct PopLayer: View {
                     .offset(x: S.popBotslot.origin?.x ?? 0, y: S.popBotslot.origin?.y ?? 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: c.sentence).modifier(TextRoleModifier(role: T.popSay))
+                        .opacity(arrived ? 1 : 0)
+                        .animation(Anim.spring(Tokens.Motion.quick), value: arrived)
                         .foregroundStyle(S.popSay.text!.resolve(Tokens.Palette.fg).color)
                     if let ask = c.ask {
                         Text(verbatim: ask).modifier(TextRoleModifier(role: T.popSayAsk))
                             .foregroundStyle(S.popAsk.text!.resolve(Tokens.Palette.fg).color)
+                            .opacity(arrived ? 1 : 0)
+                            .animation(Anim.spring(Tokens.Motion.quick), value: arrived)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.trailing, S.popTalk.padding[1])
             if !c.menu.isEmpty {
-                MenuView(items: c.menu, initialPath: c.openPath) { choose($0) }
+                MenuView(items: c.menu, initialPath: c.openPath, shown: arrived, shownAfter: Self.menuAfterSay) { choose($0) }
                     .padding(.top, Tokens.Gap.Pop.sayToMenu)
                 Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: T.menuOr))
                     .foregroundStyle(S.menuOr.text!.resolve(Tokens.Palette.fg).color)
+                    .opacity(arrived ? 1 : 0)
+                    .animation(Anim.spring(Tokens.Motion.quick, delay: Self.menuAfterSay + Tokens.Motion.MenuStep.delay(c.menu.count)), value: arrived)
                     .frame(minHeight: S.menuOr.size[2].pt)   // its 40 pt box, text centred in it
                     .padding(.leading, S.popTalk.padding[3])
                     .padding(.top, Tokens.Gap.Menu.menuToOr)
@@ -293,6 +311,9 @@ struct MenuView: View {
     var initialPath: [String] = []
     /// The parts' text inset: the pop's (past the bot) by default; the stage's menu starts at the lyric x.
     var textInset: CGFloat = Tokens.Surfaces.popTalk.padding[3]
+    /// False keeps the parts' room but unseen; true brings them in one by one (MenuStep.delay(i), after `shownAfter`).
+    var shown = true
+    var shownAfter: Double = 0
     let choose: (Action?) -> Void
     @State private var path: [Int] = []
     @State private var appeared = false
@@ -334,6 +355,8 @@ struct MenuView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
+                .opacity(shown ? 1 : 0)
+                .animation(Anim.spring(Tokens.Motion.quick, delay: shown ? shownAfter + Tokens.Motion.MenuStep.delay(i) : 0), value: shown)
                 .transition(.asymmetric(
                     insertion: .opacity.animation(Anim.spring(Tokens.Motion.quick, delay: Tokens.Motion.MenuStep.delay(i))),
                     removal: .opacity.animation(Anim.spring(Tokens.Motion.quick))))
