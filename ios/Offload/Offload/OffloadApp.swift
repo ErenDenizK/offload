@@ -26,6 +26,7 @@ struct OffloadApp: App {
             #if DEBUG
             if let id = Gallery.requested {
                 GalleryRoot(id: id).preferredColorScheme(.dark)
+                    .environment(\.world, Gallery.world)
                     .environment(\.botStill, ProcessInfo.processInfo.arguments.contains("-botStill") || (!id.hasPrefix("perf.") && !id.hasPrefix("app.")))
             } else {
                 app

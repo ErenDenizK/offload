@@ -19,6 +19,13 @@ enum Gallery {
         return 0
     }
 
+    /// The world a Gallery launch shows (`-world stone|water`, `-worldFullness 0…1`); today's stone(0) by default, so
+    /// every golden is unchanged.
+    static var world: World {
+        let d = UserDefaults.standard
+        return World.world(d.string(forKey: "world").flatMap(WorldID.init(rawValue:)) ?? .stone, fullness: d.double(forKey: "worldFullness"))
+    }
+
     /// The state id passed with `-gallery`, if any.
     static var requested: String? {
         let args = ProcessInfo.processInfo.arguments
@@ -31,6 +38,8 @@ enum Gallery {
         ("parts.marks", { AnyView(PartsMarks()) }),
         ("parts.leaves", { AnyView(PartsLeaves()) }),
         ("parts.signs", { AnyView(PartsSigns()) }),
+        // The light alone in the canvas (ios/scripts/light_parity.py: the frame against the GLSL at a pinned uT).
+        ("light.only", { AnyView(Color.clear) }),
     ] + HomeGallery.states
 
     @MainActor static func view(for id: String) -> AnyView? { states.first { $0.id == id }?.view() }
