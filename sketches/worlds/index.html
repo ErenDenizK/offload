@@ -691,13 +691,13 @@ const WORLDS = [
       fg: '#eef6f1', fg2: '#c7dad6', fg3: '#8ea9a9', fg4: '#678384', on: '#16282d', accent: '#93ddd0', ctl: '#293c42', mklo: '#0e343b',
       creamA: '#f4eddd', creamB: '#ddd3bd', hi: '#ecfaf4', shade: '#020a0e', cshade: '#284448',
       bot: '#efcdb0', botSh: '#7f4a34', botEye: '#1c2c30', botBlush: '#e69a8c'}},
-  {id: 'sis', name: 'Sis', say: 'Erken sabah gibi sessiz. Işık dalgasız, geniş, yavaş.', mat: 5, u: {sw: .36, sc: 1.9, speed: .5, warm: 0}, tagL: {},
-    c: {top: '#4a5662', mid: '#222a31', deep: '#0b0e11', light: '#e7eae0', glow: '#9db69a', ink: '#151a1e', surface: '#283037', surface2: '#232a30', surface3: '#343d45',
+  {id: 'sis', name: 'Sis', say: 'Erken sabah gibi sessiz. Işık dalgasız, geniş, yavaş.', mat: 5, u: {sw: .62, sc: 2.2, speed: .45, warm: 0}, tagL: {},
+    c: {top: '#56636f', mid: '#232b32', deep: '#0b0e11', light: '#eef0e6', glow: '#a8c0a2', ink: '#151a1e', surface: '#283037', surface2: '#232a30', surface3: '#343d45',
       fg: '#f0f2ec', fg2: '#d0d6d3', fg3: '#9aa4a5', fg4: '#737e80', on: '#20282d', accent: '#c4d4b2', ctl: '#333c43', mklo: '#1d2934',
       creamA: '#f2f1ea', creamB: '#dbdad0', hi: '#f0f4ee', shade: '#04070a', cshade: '#373e44',
-      bot: '#c7d4b8', botSh: '#4f5f48', botEye: '#232b30', botBlush: '#d9a79e'}},
-  {id: 'kor', name: 'Kor', say: 'Gece ocak başı. Alçak, yavaş, sıcak bir parıltı.', mat: 1, u: {sw: .68, sc: 1.45, speed: .5, warm: .6}, tagL: {},
-    c: {top: '#5c2b1b', mid: '#2a1712', deep: '#100806', light: '#ffb46c', glow: '#c4733c', ink: '#1d1411', surface: '#33241e', surface2: '#2d201a', surface3: '#44322a',
+      bot: '#d2dbc4', botSh: '#4f5f48', botEye: '#232b30', botBlush: '#d9a79e'}},
+  {id: 'kor', name: 'Kor', say: 'Gece ocak başı. Alçak, yavaş, sıcak bir parıltı.', mat: 1, u: {sw: .95, sc: 1.3, speed: .55, warm: .5}, tagL: {},
+    c: {top: '#4e2418', mid: '#26140f', deep: '#0f0706', light: '#ffab62', glow: '#b8632e', ink: '#1d1411', surface: '#33241e', surface2: '#2d201a', surface3: '#44322a',
       fg: '#faefdf', fg2: '#e3d0bf', fg3: '#b39b88', fg4: '#887262', on: '#2e1e17', accent: '#f4b08e', ctl: '#3e2e27', mklo: '#3d1a10',
       creamA: '#faeed9', creamB: '#e9d5ba', hi: '#ffeedc', shade: '#0c0503', cshade: '#5a3728',
       bot: '#f0d08c', botSh: '#80582a', botEye: '#2e1e17', botBlush: '#e89a7a'}}
@@ -956,7 +956,6 @@ window.__contrast = CT;
   h += '</table><p style="margin:6px 0 0;color:rgba(160,175,190,.7)">Her sütun en düşük değer. Eşik: işaret 3, yazı 4,5, fg-3 3. Sarı = eşiğin altı. Plaka = yüzey %88 + alan rengi (temanın tarifi; üstteki ince parlama hariç).</p>';
   document.getElementById('nc').innerHTML = h;
 })();
-const NOTES = /*NOTES*/null;
 
 /* ---------- start ---------- */
 initGL();
@@ -964,8 +963,8 @@ addEventListener('resize', size);
 size();
 // open at the part of home that carries everything: the sentence near the top, rows below
 requestAnimationFrame(() => {
-  const ov = oli.querySelector('.o-overview'); if (ov) home.scrollTop = Math.max(0, ov.offsetTop - 64);
   const q = new URLSearchParams(location.search), w = q.get('w');
+  const ov = oli.querySelector(q.get('at') === 'rows' ? '.o-today' : '.o-overview'); if (ov) home.scrollTop = Math.max(0, ov.offsetTop - 64);
   if (w !== null) { p = target = Math.max(0, Math.min(N - 1, parseFloat(w))); dirty = true; }
   if (q.has('notes') || (innerWidth >= 1180 && !q.has('nonotes'))) toggleNotes(true);
   markDots();
