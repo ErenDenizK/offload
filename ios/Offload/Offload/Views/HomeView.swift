@@ -90,7 +90,12 @@ struct HomeView: View {
                                 // change in place (done, dropped) stays on `settle`.
                                 withAnimation(Anim.spring(Self.moves(action) ? Tokens.Motion.stack : Tokens.Motion.settle)) { model.send(.choose(id, action)) }
                                 // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
-                                if let g = Self.gesture(action) { BotCue.play(g, after: Self.nodDelay) }
+                                if let g = Self.gesture(action) {
+                                    BotCue.play(g, after: Self.nodDelay)
+                                    // The light gathers where it settled (done, dropped, a share or a work closed).
+                                    let at = pop.at
+                                    if at != .zero { LightInputs.shared.settle(at: CGPoint(x: at.midX, y: at.midY), in: Self.screenSize, now: CACurrentMediaTime()) }
+                                }
                                 // Moved to another day: the bot takes it there (the tour, one stop), once the pop is gone.
                                 if Self.moves(action) {
                                     Task {

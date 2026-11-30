@@ -165,7 +165,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         let uThink = still ? state.think : max(state.think, think)
         var uSet = state.settle, setGain = Tokens.Background.Settle.gain
         if !still, let at = tg.settleAt, now - tg.settleStart < Tokens.Background.Settle.life {
-            uSet = [at.x, at.y, Float(now - tg.settleStart)]; setGain = NativeChoices.Light.touchGain
+            uSet = [at.x, at.y, Float(now - tg.settleStart)]; setGain = tg.settleGain
         }
 
         // One picture per world: its own light pass (function, numbers) into its texture, then its composite (room,

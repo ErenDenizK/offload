@@ -83,6 +83,7 @@ struct PlacedGlow: View {
     @Environment(\.placedArea) private var area
     @Environment(\.world) private var world
     @State private var on = 1.0
+    @State private var landed = false
     static let duration = Tokens.Stage.Placed.glow
 
     var body: some View {
@@ -97,6 +98,12 @@ struct PlacedGlow: View {
                    with: .radialGradient(Gradient(colors: [c, c.opacity(0)]), center: .zero, startRadius: 0, endRadius: 120))
         }
         .clipShape(corners.shape)
+        // The light gathers where it landed (prototype emit('land')), once, from the glow's place on screen.
+        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { f in
+            guard !landed, f.width > 0 else { return }
+            landed = true
+            LightInputs.shared.settle(at: CGPoint(x: f.midX, y: f.midY), in: HomeView.screenSize, now: CACurrentMediaTime())
+        }
         .opacity(on)
         .allowsHitTesting(false)
         .onAppear {

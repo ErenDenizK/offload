@@ -8,7 +8,9 @@ final class LightInputs: @unchecked Sendable {
     static let shared = LightInputs()
 
     struct Targets { var listen: Double = 0; var think: Double = 0; var level: Double = 0
-                     var settleAt: SIMD2<Float>? = nil; var settleStart: Double = 0 }
+                     var settleAt: SIMD2<Float>? = nil; var settleStart: Double = 0
+                     /// The impulse's strength: a touch NativeChoices.Light.touchGain, an event Settle.gain.
+                     var settleGain: Float = NativeChoices.Light.touchGain }
     private let lock = OSAllocatedUnfairLock(initialState: Targets())
 
     var targets: Targets { lock.withLock { $0 } }
@@ -21,10 +23,16 @@ final class LightInputs: @unchecked Sendable {
     func voice(_ v: Double) { lock.withLock { $0.level = max(0, min(1, v)) } }
 
     /// A soft gather of the light where he touched (point in view space, the view's size): Tokens.Background.Settle.
-    func touch(at p: CGPoint, in size: CGSize, now: Double) {
+    func touch(at p: CGPoint, in size: CGSize, now: Double) { impulse(p, size, now, gain: NativeChoices.Light.touchGain) }
+
+    /// The light gathers where something settled (prototype emit('settle' | 'land'), Tokens.Background.Settle.kinds:
+    /// done, dropped, land, share, work), at the theme's full gain.
+    func settle(at p: CGPoint, in size: CGSize, now: Double) { impulse(p, size, now, gain: Tokens.Background.Settle.gain) }
+
+    private func impulse(_ p: CGPoint, _ size: CGSize, _ now: Double, gain: Float) {
         guard size.width > 0 else { return }
         let k = Float(Tokens.Background.Span.width / size.width)
-        lock.withLock { $0.settleAt = [Float(p.x) * k, Float(p.y) * k]; $0.settleStart = now }
+        lock.withLock { $0.settleAt = [Float(p.x) * k, Float(p.y) * k]; $0.settleStart = now; $0.settleGain = gain }
     }
 
     /// dB of a buffer's RMS mapped to 0…1 over `NativeChoices.Light.voiceFloorDB` … +`voiceSpanDB`.
