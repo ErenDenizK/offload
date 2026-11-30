@@ -122,7 +122,8 @@ struct DayLineView: View {
     private func place(_ open: Bool) {
         driver.go(to: open ? 1 : 0, delays: pieces.map { p in
             let visible = open ? openAt[p.key] != nil : closedAt[p.key] != nil, r = Double(p.row)
-            return (p.key, visible ? min(160, (open ? r : Double(lastRow) - r) * 26) / 1000 : 0)
+            // core.js:1922 placeDay: min(160, row × 26) ms (Tokens.StackStagger).
+            return (p.key, visible ? min(Tokens.StackStagger.max, (open ? r : Double(lastRow) - r) * Tokens.StackStagger.perRow) : 0)
         })
     }
 
