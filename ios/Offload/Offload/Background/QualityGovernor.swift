@@ -10,6 +10,9 @@ final class QualityGovernor {
     static let shared = QualityGovernor()
     private(set) var level = Tokens.Background.QualityRules.start
 
+    /// Every step taken (seconds since start, new level, the mean frame ms that caused it): the perf runs report it.
+    @ObservationIgnored private(set) var steps: [(t: Double, level: Int, meanMs: Double)] = []
+    @ObservationIgnored private var started: CFTimeInterval = 0
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var last: CFTimeInterval = 0
     @ObservationIgnored private var sum: Double = 0
@@ -34,6 +37,9 @@ final class QualityGovernor {
         let Q = Tokens.Background.QualityRules.self
         guard count >= Q.sampleFrames else { return }
         let mean = sum / Double(count); sum = 0; count = 0
+        if started == 0 { started = t }
+        let before = level
+        defer { if level != before { steps.append((t - started, level, mean)) } }
         let canStep = t - lastStep >= Q.minStep
         if mean > Q.downAbove {
             calmSince = nil

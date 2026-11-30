@@ -56,7 +56,8 @@ struct HomeView: View {
                             choose: { id, action in
                                 // The outcome re-lays the list on the settle spring (rows move, appear, leave).
                                 withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.choose(id, action)) }
-                                BotCue.nod(after: Self.nodDelay)   // once the pop has gone, the resting bot nods
+                                // Prototype botFeel: a closed thing, share or work → the settled breath; a dropped one → a nod.
+                                if let g = Self.gesture(action) { BotCue.play(g, after: Self.nodDelay) }
                             },
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
@@ -105,7 +106,7 @@ struct HomeView: View {
                 try? await Task.sleep(for: .seconds(Self.heardHold(rows: ids.count)))
                 showingHeard = false
                 landed = true          // the rows come down as the stage leaves
-                BotCue.nod(after: Self.nodDelay)
+                BotCue.play(.settled, after: Self.nodDelay)   // placing held (prototype endTour → settle "held")
             }
         }
         .onChange(of: stageOpen) {
@@ -113,9 +114,18 @@ struct HomeView: View {
             travelling = true
             withAnimation(Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
                 atStage = stageOpen
-            } completion: { travelling = false }
+            } completion: { travelling = false; BotCue.play(.settle) }   // arrival (prototype botTravel → settle)
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+    }
+
+    /// The bot's gesture for an outcome (prototype botFeel): none for the others (Bugün değil, Geri al).
+    static func gesture(_ a: Action) -> BotCue.Gesture? {
+        switch a {
+        case .close, .closePart, .closeWork: return .settled
+        case .drop: return .nod
+        default: return nil
+        }
     }
 
     private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }

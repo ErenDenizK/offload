@@ -133,11 +133,15 @@ struct PopLayer: View {
         let px = R.ramp(p, 0...0.6), py = R.ramp(p, 0.4...1)
         let k = 1 + (S.popBotslot.size[0].pt / d - 1) * p
         BotView(mood: .attend)
-            .environment(\.botStill, true)
+            .environment(\.botStill, !Self.liveBot)
             .scaleEffect(k)
             .position(x: rest.x + (slot.x - rest.x) * px, y: rest.y + (slot.y - rest.y) * py)
             .allowsHitTesting(false)
     }
+
+    /// TEMP: the pop's bot is held still (a live rig over the blur doubled the frame time on the simulator);
+    /// `-popBotLive` runs it live, to measure the cost on the phone.
+    static let liveBot = ProcessInfo.processInfo.arguments.contains("-popBotLive")
 
     /// The card: full width at the gutters, at the source's y lifted, moved up only as far as the column needs.
     private func target(_ c: PopContent) -> CGRect {
