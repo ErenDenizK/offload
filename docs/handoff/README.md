@@ -6,8 +6,8 @@ State: READY (Eren approved; build it) · NEEDS HIS WORD (shown, no verdict yet)
 
 | Study | Sketch | State | What Eren said (ledger) | What the build needs |
 |---|---|---|---|---|
-| Worlds: stone | `sketches/worlds/round5.html` | READY for the default; slider stops shown | Erik is good as it is; lamba is the fuller step; mücevher the far end after its plates were retuned (D70#1, T72); marks need calibrating (T72#1) | tokens split into base + `worlds.<id>`; a `World` in generated Swift read from the environment; fullness as one 0…1 value interpolating every world token |
-| Worlds: water | same | READY | ıslak cam is the pick in Lagün and Derin (D70#3–4); curved light liked, to be judged in use (D59#26) | the curved caustic light as a Metal variant (the sketch's GLSL is the reference; phone cost unmeasured); ıslak cam plate recipes; coral mark palette |
+| Worlds: stone | `sketches/worlds/round5.html` | READY for the default; slider stops shown | Erik is good as it is; lamba is the fuller step; mücevher the far end after its plates were retuned (D70#1, T72); marks need calibrating (T72#1) | cloud half done: `design/worlds.json`, `Generated/Worlds.swift` (`World.world(_:fullness:)`, stone(0) = today, proven). App half in `docs/handoff/WORLDS.md` steps 1–2 |
+| Worlds: water | same | READY | ıslak cam is the pick in Lagün and Derin (D70#3–4); curved light liked, to be judged in use (D59#26) | cloud half done: plates and coral marks are in `World.water`; the curved light is `design/reference/assets/light_curved.glsl` (cost counted, not measured). App half in `docs/handoff/WORLDS.md` steps 3–4 |
 | Worlds: wood | same | IN DESIGN | çam gölgesi and yosun good; the zeytinlik end must go (T72#2) | wait for the next round |
 | World picker + fullness slider | same | NEEDS HIS WORD on the interaction | wants a true continuous passage (T72#3) | lives in Settings → Ortam and in onboarding |
 | Bot presence (float, livelier eyes, clear shadow, a step lighter) | `sketches/bot_reactions/index.html` § Varlık | NEEDS HIS WORD | he raised the problem (T71); has not ruled on the proposal | rest rig changes in BotView; no size change |
