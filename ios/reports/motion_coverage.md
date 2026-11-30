@@ -94,6 +94,7 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | D81 A | Deadline pop: a tap or drag on its card or talk no longer closes it; the home behind never scrolls | on the phone since d2cd445 |
 | D81 B | Open stacks: squares with 9+ things, half rows only where names fit; sample "Dokuzluk yığın" (-resetSample stack9) | on the phone since 7c9cdd4 (built c0c753f) |
 | D81 stage bot | The bot on the stage at 1.5× its rest size; the text column moves with it | on the phone since 7c9cdd4 |
+| Worlds 2 | Stone's fullness (Erik ve kayısı → Lamba → Mücevher): developer Settings → Ortam slider | on the phone since be39947 (built 15d7364) |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
