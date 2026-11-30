@@ -1,12 +1,12 @@
 import Foundation
 import OffloadCore
 
-/// One utterance, as the system handled it: route, what came back (kinds and counts, not content),
-/// what the validator refused, how the dates went, what happened to a proposal, an undo soon after,
+/// One utterance, as the system handled it: what the turn applied (kinds and counts, not content),
+/// which tool calls were refused, how the dates went, what happened to a proposal, an undo soon after,
 /// and every call's latency and tokens. Stored only on the device, never sent anywhere.
 public struct TraceRecord: Hashable, Codable, Sendable {
     public struct Call: Hashable, Codable, Sendable {
-        /// "fast" or "assistant".
+        /// "agent" (older records: "fast" or "assistant").
         public var path: String
         public var latencyMs: Int
         public var usage: Usage
@@ -49,6 +49,8 @@ public struct TraceRecord: Hashable, Codable, Sendable {
     public var calls: [Call] = []
     /// A failure state, e.g. "offline", "refusal", "malformed".
     public var error: String?
+    /// Tool name → calls in the turn (absent in records written before the agent).
+    public var tools: [String: Int]?
 }
 
 /// The trace: append-only, capped (a ring: the oldest records go first).
@@ -115,35 +117,6 @@ public struct TraceLog: Hashable, Codable, Sendable {
         }
     }
 
-    /// The date outcomes of a batch: each op's spoken words read again by the same resolver.
-    static func dates(_ ops: [Op], questions: [DateQuestion], now: Now, resolver: any DateResolver) -> TraceRecord.Dates {
-        var d = TraceRecord.Dates()
-        d.ambiguous = questions.filter { !$0.candidates.isEmpty }.count
-        d.unknown = questions.filter { $0.candidates.isEmpty }.count
-        for op in ops {
-            for (field, words) in op.said {
-                guard let r = resolver.resolve(words, now: now), !r.isRepeating else {
-                    if !questions.contains(where: { $0.phrase == words }) { d.modelFallback += 1 }
-                    continue
-                }
-                guard r.candidates.count == 1 || r.isUndated else { continue }
-                d.resolved += 1
-                if let m = r.candidates.first, let given = modelDay(op.action, field), given != m.day { d.disagreed += 1 }
-            }
-        }
-        return d
-    }
-
-    static func modelDay(_ a: Action, _ f: DateField) -> Day? {
-        switch (a, f) {
-        case (.add(let n), .when): return n.when.day
-        case (.add(let n), .deadline): return n.deadline?.day
-        case (.move(_, let w), .when): return w.day
-        case (.edit(_, let p), .deadline): if case .set(let d) = p.deadline { return d.day } else { return nil }
-        default: return nil
-        }
-    }
-
     /// The case name of an error, without its payload ("unknownID").
     static func code(_ e: Any) -> String { String(String(describing: e).prefix { $0 != "(" }) }
 }
@@ -153,6 +126,7 @@ public struct TraceReport: Hashable, Codable, Sendable {
     public struct DayRow: Hashable, Codable, Sendable {
         public var day: String
         public var utterances: Int
+        /// Turns that changed nothing (talk, questions). The name is kept from the two-path design.
         public var toAssistant: Int
         public var withRejections: Int
         public var undoneSoon: Int
@@ -161,7 +135,7 @@ public struct TraceReport: Hashable, Codable, Sendable {
 
     public var utterances: Int
     public var days: [DayRow]
-    /// Share of utterances routed to the assistant.
+    /// Share of turns that changed nothing (talk, questions). The name is kept from the two-path design.
     public var assistantShare: Double
     /// Share of utterances with at least one refused op.
     public var rejectionRate: Double
@@ -180,10 +154,12 @@ public struct TraceReport: Hashable, Codable, Sendable {
     public static func make(_ records: [TraceRecord], calendar: Calendar = .offload, topN: Int = 5) -> TraceReport {
         let n = records.count
         func share(_ k: Int) -> Double { n == 0 ? 0 : Double(k) / Double(n) }
+        /// A turn that changed nothing: talk, a question, an answer from the view.
+        let talk = { (r: TraceRecord) in r.route != "offer" && r.ops.isEmpty && r.error == nil }
         let byDay = Dictionary(grouping: records) { Now($0.at, calendar: calendar).day.iso }
         let days = byDay.keys.sorted().map { d -> DayRow in
             let rs = byDay[d]!
-            return DayRow(day: d, utterances: rs.count, toAssistant: rs.filter { $0.route == "assistant" }.count,
+            return DayRow(day: d, utterances: rs.count, toAssistant: rs.filter(talk).count,
                           withRejections: rs.filter { !$0.rejections.isEmpty }.count,
                           undoneSoon: rs.filter { $0.undoneAfter != nil }.count,
                           costUSD: rs.flatMap(\.calls).reduce(0) { $0 + $1.costUSD })
@@ -203,9 +179,9 @@ public struct TraceReport: Hashable, Codable, Sendable {
                 tokens.cacheRead += c.usage.cacheRead; tokens.cacheWrite += c.usage.cacheWrite
             }
         }
-        let placed = records.filter { $0.route == "place" && $0.error == nil }.count
+        let placed = records.filter { !$0.ops.isEmpty && $0.error == nil }.count
         let latencies = records.flatMap(\.calls).map(\.latencyMs).sorted()
-        return TraceReport(utterances: n, days: days, assistantShare: share(records.filter { $0.route == "assistant" }.count),
+        return TraceReport(utterances: n, days: days, assistantShare: share(records.filter(talk).count),
                            rejectionRate: share(records.filter { !$0.rejections.isEmpty }.count), topRejections: top,
                            undoRate: placed == 0 ? 0 : Double(records.filter { $0.undoneAfter != nil }.count) / Double(placed),
                            proposals: proposals, dates: dates, errors: errors,

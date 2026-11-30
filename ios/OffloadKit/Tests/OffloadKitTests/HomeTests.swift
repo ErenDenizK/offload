@@ -101,18 +101,9 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
 }
 
 @Test func theLanguageOnlyChangesTheLanguageLine() {
-    let tr = Prompt.system(.turkish), en = Prompt.system(.english)
-    #expect(tr.hasPrefix(Prompt.base) && en.hasPrefix(Prompt.base))
-    #expect(tr.hasSuffix("in Turkish."))
-    #expect(en.contains("in English."))
-    // English has no date table yet: it falls back to the Turkish one.
-    #expect(Prompt.userMessage(transcript: "x", state: .init(), now: saturday, language: .english)
-            == Prompt.userMessage(transcript: "x", state: .init(), now: saturday, language: .turkish))
-    var cfg = InterpreterConfig(language: .english)
-    cfg.models.fast.maxTokens = 4096
-    let body = Interpreter.body(transcript: "x", state: .init(), now: saturday, config: cfg)
-    guard case .object(let o) = body, case .array(let sys)? = o["system"], case .object(let b) = sys[0] else { Issue.record("shape"); return }
-    #expect(b["text"] == .string(Prompt.system(.english, schemaInPrompt: true)))
+    let tr = Agent.system(.turkish), en = Agent.system(.english)
+    #expect(tr.hasSuffix("in Turkish.") && en.hasSuffix("in English."))
+    #expect(tr.dropLast("Turkish.".count) == en.dropLast("English.".count))
 }
 
 @Test func afterMidnightTheHeaderStillTalksAboutTheComingDay() throws {

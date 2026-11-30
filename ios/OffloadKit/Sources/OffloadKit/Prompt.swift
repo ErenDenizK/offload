@@ -1,24 +1,8 @@
 import Foundation
 import OffloadCore
 
-/// What the model reads: a fixed system prompt (cacheable, never changes per call) and one user
-/// message with now, the date table, the compact list of current things and the transcript.
+/// Shared pieces of what the agent reads: a thing as one compact JSON object, and sorted-key lines.
 public enum Prompt {
-    /// The fixed part, the same bytes on every call in one language (so it can be cached).
-    public static func system(_ language: AppLanguage, schemaInPrompt: Bool = false) -> String {
-        base + (schemaInPrompt ? "\n\nANSWER FORMAT: one JSON object and nothing else: no code fence, no text before or after. It must fit this JSON Schema; leave out every field that does not apply.\n" + String(decoding: Interpreter.encode(FastSchema.wire), as: UTF8.self) : "") + "\n\nLANGUAGE: write say, the unclear question and its choices in \(language.promptName)." +
-            (language == .turkish ? "" : " The examples above are Turkish; answer in \(language.promptName) with the same calm, plain voice.")
-    }
-
-    /// The fixed instructions, a data file (`Prompts/fast_system.txt`), snapshot-tested with the request.
-    static let base = PromptFile.text("fast_system")
-
-
-    /// The things the model may refer to: open things, and things closed today (so "geri aç" works).
-    public static func things(_ state: OffloadState, now: Now) -> [JSONValue] {
-        state.things.filter { $0.state == .open || $0.closedOn == now.day }.map { compact($0, today: now.day) }
-    }
-
     static func compact(_ t: Thing, today: Day) -> JSONValue {
         var o: [String: JSONValue] = ["id": .string(t.id.rawValue), "title": .string(t.title), "area": .string(t.area.rawValue)]
         if t.kind == .fixed { o["kind"] = .string("fixed") }
@@ -43,27 +27,6 @@ public enum Prompt {
             o["work"] = .object(wo)
         }
         return .object(o)
-    }
-
-    /// The user message of one call.
-    public static func userMessage(transcript: String, state: OffloadState, now: Now, language: AppLanguage = .turkish) -> String {
-        let dates = DateTables.table(for: language)
-        let table = dates.dayTable(now).joined(separator: "\n")
-        let lines = things(state, now: now).map { encodeLine($0) }
-        let thingsText = lines.isEmpty ? "(yok)" : lines.joined(separator: "\n")
-        return """
-        now: \(dates.nowLine(now))
-
-        dates:
-        \(table)
-
-        things:
-        \(thingsText)
-
-        <transcript>
-        \(transcript)
-        </transcript>
-        """
     }
 
     /// One compact JSON line with sorted keys, so the same state always gives the same text.
@@ -169,8 +132,7 @@ enum PromptFile {
     }
 }
 
-/// The prompt versions in use, recorded with every trace record and scorecard.
+/// The prompt version in use (system prompt + tools), recorded with every trace record and scorecard.
 public enum PromptVersions {
-    public static var fast: String { PromptFile.version("fast_system") }
-    public static var assistant: String { PromptFile.version("assistant_system") + "+" + PromptFile.jsonVersion("assistant_tools") }
+    public static var agent: String { PromptFile.version("agent_system") + "+" + PromptFile.jsonVersion("agent_tools") }
 }

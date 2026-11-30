@@ -1,0 +1,189 @@
+{
+  "version": "agent-tools-2026-11-30.1",
+  "tools": [
+    {
+      "name": "add",
+      "description": "Hold a new thing. Applies at once and returns its id and where it now sits. Returns similar_exists when an open thing with a similar title is already there: then use that thing's id instead, or repeat with allow_similar true if it is truly a second thing. Leave out every field he did not say.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "description": "Short, in his language: a noun phrase or verb stem (\"Fatura öde\"). Details go to note." },
+          "kind": { "type": "string", "enum": ["thing", "fixed"], "description": "fixed: happens at a clock time whether or not he acts (class, meeting, appointment); needs time. Default thing." },
+          "area": { "type": "string", "enum": ["school", "official", "home", "work", "myself", "social"] },
+          "group": { "type": "string", "description": "A short group by meaning, such as Alışveriş." },
+          "day": { "type": "string", "description": "YYYY-MM-DD from the date table: the day it is done or happens (not a deadline)." },
+          "time": { "type": "string", "description": "HH:MM, with day or weekly." },
+          "part": { "type": "string", "enum": ["morning", "noon", "afternoon", "evening", "night"], "description": "A vague part of the day; with day, never with time." },
+          "weekly": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "description": "kind fixed only, with time: repeats every week." },
+          "when_said": { "type": "string", "description": "His own words for the day or time, as said (\"haftaya salı\", \"akşam 7'de\"). Send with day/time/part: the app reads the words and its reading wins." },
+          "deadline": { "type": "string", "description": "YYYY-MM-DD: due by this date." },
+          "deadline_time": { "type": "string", "description": "HH:MM, only with deadline." },
+          "deadline_said": { "type": "string", "description": "His own words for the deadline (\"cumaya kadar\"). Send with deadline; same rule as when_said." },
+          "minutes": { "type": "integer", "description": "Length of a timed entry, only if said." },
+          "note": { "type": "string" },
+          "hours": { "type": "number", "description": "The whole size of a work in hours, only if said (half hours). The app plans it over the days to its deadline; send no day." },
+          "steps": { "type": "array", "items": { "type": "string" }, "description": "The parts of a work, only if said." },
+          "span": { "type": "string", "description": "The exact words of his this came from (lit up on his screen)." },
+          "allow_similar": { "type": "boolean", "description": "true only after similar_exists, when this is truly a second thing." }
+        },
+        "required": ["title"]
+      }
+    },
+    {
+      "name": "edit",
+      "description": "Change fields of an existing thing: title, area, group, note, deadline, length, size. null clears group, note, minutes or deadline (a thing whose deadline is cleared and that has no day waits without a day).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "area": { "type": "string", "enum": ["school", "official", "home", "work", "myself", "social"] },
+          "group": { "type": ["string", "null"] },
+          "note": { "type": ["string", "null"] },
+          "deadline": { "type": ["string", "null"], "description": "YYYY-MM-DD, or null to clear." },
+          "deadline_time": { "type": ["string", "null"], "description": "HH:MM, only with deadline." },
+          "deadline_said": { "type": "string", "description": "His own words for the new deadline." },
+          "minutes": { "type": ["integer", "null"] },
+          "hours": { "type": "number", "description": "Sets the size of a work in hours." },
+          "span": { "type": "string" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "move",
+      "description": "Move an existing thing to a day he chose (with a part of the day or a time if he said one). A work takes a day only.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "day": { "type": "string", "description": "YYYY-MM-DD from the date table." },
+          "time": { "type": "string", "description": "HH:MM" },
+          "part": { "type": "string", "enum": ["morning", "noon", "afternoon", "evening", "night"] },
+          "when_said": { "type": "string", "description": "His own words for the day (\"yarına\", \"cumaya\"). Send with day: the app's reading of the words wins." },
+          "span": { "type": "string" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "close",
+      "description": "He did it. A plain thing closes; a work closes today's share. With amount: he did part of a work today (hours in halves, or steps), logged as today's effort.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "amount": { "type": "number", "description": "Only for part of a work: what he did today, in the work's unit." },
+          "span": { "type": "string" }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "close_work",
+      "description": "A whole work is finished, all of it.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "span": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "drop",
+      "description": "He gives it up or wants it gone. It leaves his lists (it can be restored today).",
+      "input_schema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "span": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "restore",
+      "description": "Reopen something closed or dropped, or today's closed share of a work.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "span": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "not_today",
+      "description": "Take a thing off today without a chosen day: the app moves it on (a plain thing to tomorrow, a work's share over its other days). Only for things that have a day of their own on today; one that shows on today through its deadline returns not_on_today with what can be done instead.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "span": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "view",
+      "description": "Read days that are not in the view you were given (further ahead, or a range in detail): one line per day with its fixed entries and things.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string", "description": "YYYY-MM-DD" },
+          "to": { "type": "string", "description": "YYYY-MM-DD, at most 62 days after from." }
+        },
+        "required": ["from", "to"]
+      }
+    },
+    {
+      "name": "thing",
+      "description": "Read one thing in full: its note, where it sits, and a work's shares by day.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    {
+      "name": "propose",
+      "description": "Show him a draft to say yes or no to; nothing changes until he does. Ends your turn. Use it for a plan across several things he did not name one by one, and for a change that came back needs_consent (send its draft_id). Otherwise send changes: each item is one action with \"do\" naming it (add, edit, move, close, drop, restore, not_today, close_work) and that action's fields.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "line": { "type": "string", "description": "What you would do and why, in your own words; may end with one question." },
+          "draft_id": { "type": "string", "description": "From a needs_consent result." },
+          "changes": { "type": "array", "items": { "type": "object", "properties": { "do": { "type": "string" } }, "required": ["do"] } },
+          "answers": { "type": "array", "items": { "type": "string" }, "description": "Optional short names for yes and no in this case (\"Yarına al\", \"Kalsın\")." }
+        },
+        "required": ["line"]
+      }
+    },
+    {
+      "name": "ask",
+      "description": "Ask him one question with 2 to 4 ready answers he can tap; he may also answer in his own words. Ends your turn; his answer comes with his next words.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "answers": { "type": "array", "items": { "type": "string" }, "description": "2 to 4 short answers." }
+        },
+        "required": ["question", "answers"]
+      }
+    },
+    {
+      "name": "say",
+      "description": "Your final words for this turn, shown to him. Ends your turn. Send it in the same message as your actions when you are sure of them: it is shown only if every action in that message went through; otherwise you get the results back and continue.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "text": { "type": "string" } },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "apply",
+      "description": "Apply the draft that is on his screen, only after he said yes to it in words. (A tapped yes is applied by the app; you are told about it.)",
+      "input_schema": {
+        "type": "object",
+        "properties": { "draft_id": { "type": "string" } },
+        "required": ["draft_id"]
+      }
+    },
+    {
+      "name": "undo",
+      "description": "Take back everything your last turn changed, as one step, when he asks for that (\"geri al\", \"öyle değil\"). First in a turn; you may then do what he meant instead.",
+      "input_schema": { "type": "object", "properties": {} }
+    }
+  ]
+}

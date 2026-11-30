@@ -47,10 +47,15 @@ public struct SnapshotStore: Sendable {
         #endif
     }
 
-    /// "Bütün verileri sil": the whole folder goes.
+    /// "Bütün verileri sil": the store's own file goes, and the unreadable copies it kept aside.
+    /// Nothing else in the folder is touched (the app keeps other files beside it).
     public func erase() throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
         let dir = url.deletingLastPathComponent()
-        if FileManager.default.fileExists(atPath: dir.path) { try FileManager.default.removeItem(at: dir) }
+        for name in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where name.hasPrefix("snapshot-unreadable-") && name.hasSuffix(".json") {
+            try fm.removeItem(at: dir.appendingPathComponent(name))
+        }
     }
 }
 
