@@ -119,7 +119,7 @@ def compare(log, ref, spec, clock):
         if clock == 'motion' and s[0][0] > 0: curves[rp] = (r, [(0, r[0])] + s, i0, off)
     lead = max(curves, key=lambda p: max(abs(v - curves[p][0][0]) for v in curves[p][0]))
     r, s, i0, _ = curves[lead]
-    lat = min(range(-80, 161), key=lambda L: pointwise(s, r, dt, L + i0 * dt))
+    lat = min(range(-80, 401), key=lambda L: pointwise(s, r, dt, L + i0 * dt))
     res = {'spec': spec, 'lat': lat, 'worst': 0, 'span': 0, 'end': 0, 'settle': (0, 0), 'props': {}}
     for rp, (r, s, i0, off) in curves.items():
         n = resample(s, len(r), dt, lat + i0 * dt, r[0])
