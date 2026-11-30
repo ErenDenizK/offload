@@ -468,3 +468,62 @@ sg = ['| What | Found | Covered | Covered means |', '|---|---|---|---|'] + ['| %
 print('\n' + '\n'.join(sg))
 if '--list' in sys.argv or '--gaps' in sys.argv:
     print('\n## stage gaps (%d)\n' % len(stage_gaps) + '\n'.join('- ' + g for g in stage_gaps))
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 10. The worlds (design/worlds.json, exported from sketches/worlds by design/extract_worlds.js; Worlds.swift by
+#     design/gen_worlds.py): every authored field of every stop and whether World carries it; what feeds each uniform of
+#     the curved light and of the composite pass in a world; and every colour literal of Tokens.swift: carried into a world
+#     by World.repaint / repaintBot, the same in every world, or not judged in the sketch (listed, never guessed).
+WJ = json.loads((ROOT / 'design/worlds.json').read_text(encoding='utf-8'))
+WS = (ROOT / 'ios/Offload/Offload/Generated/Worlds.swift').read_text(encoding='utf-8')
+EW = json.loads((ROOT / 'design/generated/worlds_emitted.json').read_text(encoding='utf-8'))
+w_found = sorted({'%s.%s' % (g, k) for W_ in WJ['worlds'].values() for s_ in W_['stops'] for g, v in s_['values'].items() for k in v})
+def world_has(name):
+    g, k = name.split('.')
+    typ = {'uniforms': 'Light'}.get(g, g[0].upper() + g[1:])
+    body = WS[WS.find('    struct %s: Sendable, Equatable {' % typ):]
+    return bool(re.search(r'\n        let `?%s`?: (RGBA|Double)\n' % re.escape(k), body[:body.find('\n    }\n')]))
+w_cov = [k for k in w_found if world_has(k)]
+stops_found = ['%s %s' % (wid, s_['id']) for wid, W_ in WJ['worlds'].items() for s_ in W_['stops']]
+stops_cov = [x for x in stops_found if re.search(r'// %s \(' % re.escape(WJ['worlds'][x.split(' ')[0]]['stops'][[s_['id'] for s_ in WJ['worlds'][x.split(' ')[0]]['stops']].index(x.split(' ', 1)[1])]['name']), WS)]
+# uniforms: the curved light's own, then the composite's as a world feeds them
+FEEDS = {'light_curved.glsl': {'uT': 'Light.lightT', 'uSw': 'Light.swell', 'uSc': 'Light.scale'},
+         'composite_pass.frag.glsl': {'uMat': 'Light.floor', 'uWarm': 'Light.warm', 'cTop': 'Room.top', 'cMid': 'Room.mid', 'cDeep': 'Room.deep', 'cLight0': 'Room.light', 'cGlow': 'Room.glow'}}
+def world_member(path):
+    typ, name = path.split('.')
+    body = WS[WS.find('    struct %s: Sendable, Equatable {' % typ):]
+    return bool(re.search(r'\b(?:let|func) %s\b' % name, body[:body.find('\n    }\n')]))
+uni_rows, uni_gaps = [], []
+for fname in ('light_curved.glsl', 'composite_pass.frag.glsl'):
+    gsrc = (ROOT / 'design/reference/assets' / fname).read_text(encoding='utf-8')
+    WORLD_FEEDS = FEEDS[fname]
+    us = [u.strip() for m in re.finditer(r'\nuniform (?:float|vec[234]|sampler2D) ([^;]+);', gsrc) for u in m.group(1).split(',')]
+    okk = [u for u in us if (u in WORLD_FEEDS and world_member(WORLD_FEEDS[u])) or (u not in WORLD_FEEDS and u in SRC and member(SRC[u]))]
+    uni_gaps += ['%s: %s' % (fname, u) for u in us if u not in okk]
+    uni_rows.append('| %s uniforms | %d | %d | %s |' % (fname, len(us), len(okk), ', '.join('%s ← %s' % (u, 'World.' + WORLD_FEEDS[u] if u in WORLD_FEEDS else 'Tokens.Background.' + SRC.get(u, '?')) for u in us)))
+# the sand floor's speck colours are literals in the reference composite; a world carries them, the GLSL has no uniform yet
+speck_literal = bool(re.search(r'vec3 sc = mix\(vec3\(', (ROOT / 'design/reference/assets/composite_pass.frag.glsl').read_text(encoding='utf-8')))
+# colour literals of Tokens.swift (the browser's check table aside)
+dc0 = SWIFT.find('static let derivedCheck')
+lit_src = SWIFT[:dc0] + SWIFT[SWIFT.find('\n    ]\n', dc0):]
+lits = {}
+for line in lit_src.split('\n'):
+    nm = re.match(r'\s*(?:static let |")?([A-Za-z0-9_.]+)', line)
+    for m in re.finditer(r'RGBA\((\d+), (\d+), (\d+), [\d.]+\)', line):
+        lits.setdefault(','.join(m.groups()), set()).add(nm.group(1) if nm else '?')
+carried = set(EW['repaint']) | set(EW['repaintBot'])
+SAME_EVERYWHERE = {'0,0,0': 'black / transparent', '255,255,255': 'white', '255,250,242': 'the clay\'s warm shine', '255,253,248': 'the cream\'s shine', '255,252,246': 'the leaf band\'s text',
+                   '255,250,244': 'the highlighted word', '255,246,236': 'the bot\'s eye catch'}
+lit_cov = [k for k in lits if k in carried or k in SAME_EVERYWHERE]
+lit_gaps = ['%s in %s' % (k, ', '.join(sorted(lits[k])[:5])) for k in sorted(lits) if k not in lit_cov]
+wt = ['| What | Found | Covered | Covered means |', '|---|---|---|---|',
+      '| World fields (worlds.json, every stop) | %d | %d | a typed field of World in Generated/Worlds.swift, interpolated between stops |' % (len(w_found), len(w_cov)),
+      '| Stops (%s) | %d | %d | a World.Stop in Worlds.swift, named with its sketch line |' % ('; '.join('%s: %s' % (k, ' → '.join(s_['name'] for s_ in v['stops'])) for k, v in WJ['worlds'].items()), len(stops_found), len(stops_cov))] + uni_rows + [
+      '| Sand floor speck colours as uniforms | 2 | %d | World.material.speckWarm / speckCool exist; the reference composite still holds them as literals (the sketch added cSpkA, cSpkB) |' % (0 if speck_literal else 2),
+      '| Colour literals in Tokens.swift (distinct sRGB) | %d | %d | World.repaint / repaintBot gives the world\'s colour (%d), or the colour is the same in every world (%d) |' % (
+          len(lits), len(lit_cov), len([k for k in lits if k in carried]), len([k for k in lits if k in SAME_EVERYWHERE and k not in carried]))]
+print('\n' + '\n'.join(wt))
+if '--list' in sys.argv or '--gaps' in sys.argv:
+    print('\n## world gaps\n' + '\n'.join('- ' + x for x in ['field ' + k for k in w_found if k not in w_cov] + ['uniform ' + u for u in uni_gaps]
+                                            + ['literal not judged in the sketch, stays today\'s in every world: ' + x for x in lit_gaps]))
+
