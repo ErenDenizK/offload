@@ -1371,3 +1371,29 @@ Not on any list yet and also not in `docs/STATE.md`: STATE still says "LEDGER th
 | 17 | Think about a context system of its own: reads every request, or logs up to a point, or summaries. Too costly? | lead: context design section in the AI design doc |
 | 18 | When did spend go from 0.024 to 0.040? Is that the fix? Is that a lot? | answered in reply (the Mac's check script, canned calls) |
 | 19 | Do not forget to itemise; these are complex, creative jobs | this table |
+
+## D64 (2026-11-30): top bar, bottom fade, bot size, living background, verdicts on ideas (`2026-11-30_dictation_64_top_bar_bot_size_ideas_feedback.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The deadline overview now closes: fixed | confirmed |
+| 2 | When a pop or sheet opens, the dim and blur stop below the status bar; the bar area stays normal. "Are we fixing the top of the screen case by case? Too many problems there" | Mac: one root rule, every full-screen layer covers the whole screen |
+| 3 | The bottom dark/blur area: does it start too high? Too much of the screen is dark. Measure and judge | Mac: measure against the prototype, report numbers |
+| 4 | The bot looks small; earlier concepts had it bigger | Mac: report its size vs the prototype; lead: propose a size |
+| 5 | A background that reacts: to the device's motion (gyro), to touches, to his voice while dictating; alive | POOL (Motion): voice first (Listen uniforms exist), touch, tilt |
+| 6 | While dictating he triggered a turn by accident; the agent asked what he meant, offered choices, said it cannot change text size here. He likes it: more control, more like a chatbot | noted as the wanted feel |
+| 7 | What happened to the bot's design plan? He has asked for the limited set of bot animations (coffee, looking at something, etc.) over many prompts and sees nothing | bot reactions study started now (sketches/bot_reactions) |
+| 8 | Sonnet is expensive; Sonnet for testing only; production on Haiku, or other providers if real users come; then a real price measurement | DL §56 |
+| 9 | Not "his dictionary" but his memory: his jobs, routines, people he knows; facts about him in the bot's context | DL §56; context design |
+| 10 | Burst capture (hold as is, plan nothing): not sensible | rejected |
+| 11 | Return after days: the agent greets with a request and they re-plan together in a flowing talk: not "what about this?" ten times; smart suggestions ("you moved this; move these with it?"), progress ("two done, three left"), wording varied, never boring | scenario family; agent prompt principle |
+| 12 | His own day boundary: risky, leave it | not built |
+| 13 | Overwhelm mode: could be good; rest evening is similar | POOL (AI), one idea |
+| 14 | Empty state: with no data the app feels like another app; give the empty page its own layout or ghost props that shift as things arrive | POOL (Motion/Design): empty-state study |
+| 15 | Things move, menus open, things appear and vanish only after the talk ends and the bot goes to work, because the bot does the work | Mac: sequencing rule (already the tour's direction) |
+| 16 | Mood and tiredness: may be kept in general; if he says he is tired, or from hourly/weekly load, estimate without distorting; statistics he mentioned before | DL §56: allowed, used quietly; supersedes "erase at 04:00" |
+| 17 | Postponed things: asking a different question when something keeps being moved is fine | scenario family |
+| 18 | A five-minute first step: good depending on the job; offered when he starts or taps a thing | POOL (AI) |
+| 19 | The imagination list itself does no real work; his reactions to it may | noted |
+| 20 | Cost: is 0.1–0.2 cent five times the 0.02 we said? Keep it high for testing, trim later; fewer tokens in and out is cheaper. Cost matters if this becomes a product | answered in reply; context budget is a design constraint |
+| 21 | He still has had no feedback on the bot designs | bot reactions study |

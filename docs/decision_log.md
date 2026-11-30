@@ -863,3 +863,14 @@ From dictation 63.
 - **Expectations before rules.** How the agent should behave in complex, real speech (long tellings, taking things back, sequences, mixed Turkish and English, short forms, "galiba/belki") is first written down as scenarios with the behaviour we want, reviewed by Eren, and run as tests on fake data. Only then does anything go into the prompt, as principles, never as rules that quote a case.
 - **Memory:** names and habits are remembered. Whether and how mood or energy is used is open.
 - **A "this was wrong" mark** exists in developer mode.
+
+## §56 (2026-11-30): memory about him, mood, models for production
+
+From dictation 64.
+
+- **The agent's memory is about him:** his jobs, routines and the people he knows, kept as facts in its context (not a word list). He can see and delete them.
+- **Mood and tiredness may be used and kept in general terms** (what he says, and load by hour and week), quietly and without overreach. The agent never names his state back to him as a verdict. This replaces the imaginer's "erase daily" proposal.
+- **Rejected:** burst capture (holding a fast dump unplanned). **Not touched:** a personal day boundary (too error-prone).
+- **Coming back after days is a flowing conversation,** not a questionnaire: grouped suggestions, progress said lightly, wording varied.
+- **Visible changes happen after the talk, when the bot goes to work.**
+- **Models:** Sonnet 5.5 is for testing only. Production runs on Haiku 5.5; other providers are compared only if real users come, with a real price measurement then. Context size is a design constraint from the start.
