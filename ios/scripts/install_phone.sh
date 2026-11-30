@@ -15,4 +15,5 @@ xcodebuild -project "$ROOT/ios/Offload/Offload.xcodeproj" -scheme Offload -confi
 echo "Build stamp: $COMMIT · $BUILT"
 APP="$DD/Build/Products/Debug-iphoneos/Offload.app"
 xcrun devicectl device install app --device "$DEVICE" "$APP"
-xcrun devicectl device process launch --terminate-existing --device "$DEVICE" com.erendenizk.offload
+# NO_LAUNCH=1 installs without opening the app (Eren may be using the phone).
+[ -n "${NO_LAUNCH:-}" ] || xcrun devicectl device process launch --terminate-existing --device "$DEVICE" com.erendenizk.offload
