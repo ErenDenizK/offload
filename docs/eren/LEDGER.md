@@ -1257,3 +1257,17 @@ Verbatim: "Tam telefon takılı değildi, şimdi taktım. Yaptığın konseptler
 | 4 | Use an independent, neutral critic agent (or several); all pros and cons | critic run, not given the lead's opinion |
 | 5 | Both the architecture and the processes after it (testing, logging, improvement) | review scope |
 | 6 | Budget is not the constraint while testing | review may recommend the expensive design |
+
+## D61 (2026-11-30): design method, logs that survive, a questioning agent (`2026-11-30_dictation_61_design_method_logs_questioner.md`)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Is there a chat log in the app now? The skeleton had one | Mac: report what exists; the agent keeps the conversation in the kit; a visible log is a pool item |
+| 2 | Budget is ample; the app could even be given away free; cost is not the worry | noted (DL §54 stands: right first) |
+| 3 | Design the AI system as thoroughly as possible, with independent agents under the lead or one independent strong agent, using our findings, without wasting tokens; discuss the method | method proposed in the reply; questioner run started; design doc v2 by the lead |
+| 4 | Input/output tests and logs must not be deleted at each version; his spend / call count seems to reset when the app updates | Mac: find why usage resets on install, make every log and counter survive updates, prove it |
+| 5 | Make sure nothing escaped in the last prompts; check the pool; have a Sonnet agent evaluate | auditor run over D56–D61 |
+| 6 | If he makes content tomorrow, the logs needed for content must be kept | docs/CONTENT_LOG.md; Mac keeps a screen recording per installed build |
+| 7 | Fear: with Sonnet in testing, errors could then appear on Haiku; maybe Sonnet with a supervisor instead | questioner + design doc: model tiers, supervisor, same cases on both |
+| 8 | One agent should keep asking questions like he does: what can go wrong, what differs, gains and losses, what we try to measure, what can be measured, what data is useful, in real use and while building; go to root causes | questioner run: docs/research/ai_questions.md |
+| 9 | Many things said (bot design, menu motion): none may be lost | auditor run |
