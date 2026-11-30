@@ -58,7 +58,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 |---|---|---|
 | Carry ride is rigid with the bot; only the rise into the hold runs on `carry` | Views/HomeView.swift `carried(_:bot:)` | SYSTEMS.md:83 describes `carry` as a follower spring (.20 s) targeting the bot; the native bot moves on SwiftUI's `travel` animation, so a per-frame follower is not ported |
 | Day bar scrub hold 0.3 s | Home/StripView.swift `StripView.scrubHold` | the prototype has no scrub (its bar drags at once); lead's ruling 2026-11-30 |
-| Dictation ends after 1.8 s of silence | AppModel.swift:252 `silenceEnd` | native speech engine timing |
+| Dictation ends on silence: 1.8 s after words that look finished (≥ 4 words and the recogniser's final result), else 3.0 s | AppModel `silenceEnd`, `silenceEndUnfinished`, `finishedMinWords` | native choice (lead 2026-11-30, after "Attığın zaman" was cut); not yet heard on the phone |
 | A pop's plate reads as landed below p .02 (the carried copy takes its place) | Views/HomeView.swift `HomeView.landedAt` | hand-over threshold, no prototype equivalent |
 
 ## Eren's open visual items (kept current; he must never have to repeat one)

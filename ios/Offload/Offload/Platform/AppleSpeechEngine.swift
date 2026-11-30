@@ -37,6 +37,8 @@ actor AppleSpeechEngine: SpeechEngine {
     private var resultsTask: Task<Void, Never>?
     private var finalized = ""
     private var volatile = ""
+    /// The recogniser has finalised everything it heard (no volatile words pending): its own sign of a finished phrase.
+    var settled: Bool { volatile.isEmpty && !finalized.isEmpty }
 
     /// True while the Turkish model downloads (the stage shows "Türkçe tanıma indiriliyor…").
     private let onDownload: @Sendable (Bool) -> Void

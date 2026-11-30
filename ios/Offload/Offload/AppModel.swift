@@ -282,17 +282,27 @@ final class AppModel {
         }
     }
 
-    /// Native choice (the prototype has no mic): the utterance ends by itself after this long without new words,
-    /// once at least one word was heard. The talk control still ends it at once.
+    /// Native choice (the prototype has no mic): the utterance ends by itself after a silence, once at least one word
+    /// was heard; the talk control still ends it at once. Adaptive (lead 2026-11-30, after "Attığın zaman" was cut
+    /// mid-thought): `silenceEnd` after words that look finished (at least `finishedMinWords` words and the
+    /// recogniser's own final result, nothing volatile pending), else `silenceEndUnfinished`.
     static let silenceEnd: Double = 1.8
+    static let silenceEndUnfinished: Double = 3.0
+    static let finishedMinWords = 4
     private var silenceTask: Task<Void, Never>?
 
     private func armSilence(_ words: String) {
         silenceTask?.cancel()
         guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let count = words.split(whereSeparator: \.isWhitespace).count
         silenceTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.silenceEnd))
             guard !Task.isCancelled, let self, case .listening = self.session.phase, !self.typing else { return }
+            let settled = await (self.activeEngine as? AppleSpeechEngine)?.settled ?? true
+            if count < Self.finishedMinWords || !settled {
+                try? await Task.sleep(for: .seconds(Self.silenceEndUnfinished - Self.silenceEnd))
+                guard !Task.isCancelled, case .listening = self.session.phase, !self.typing else { return }
+            }
             self.finishListening()
         }
     }
