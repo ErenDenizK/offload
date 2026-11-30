@@ -1627,3 +1627,15 @@ Lead's readings: "driver" = drawer (a sheet that slides in). "ne taşın" = the 
 | 13 | Method: go back to skeleton form first: plain structure (vertical and horizontal lines) that already feels right to the eye, cheap directions; theme on top afterwards. "This app taught me that" | DL §59; applies to settings, onboarding, any new screen |
 | **Mac** | | |
 | 14 | Did the other session solve and deliver all the problems? Check | checked in reply |
+
+## T80 (2026-11-30): what did not arrive; a touch-offset bug
+
+Verbatim: "Sanki Yüklemiş ama hiçbir yenilik gelmemiş. Yani mesela şey yok. Bizim iskelet formunda hazırladığımız gibi bir geçmiş durumu yok. Hani yazışma geçmişi bizim ilk versiyonlardaki gibi sadece yukarıda ince gözüküyor. Halbuki bot aşağıya kayıyordu. Tüm ekranda aslında kayabiliyordu geçmiş. Onun dışında ikili duran, yani iki basamaklı işlerde uygulamaya bir şey oldu. İki basamaklı işlerde iki tane simgesi var ama çok hizalı, ikiye uygun gibi durmuyor. Üçe uygun yapılmış gibi demiştim. Hani hafif sağ kayık duruyor. Onun yerine iki tane şey varsa mesela bir tanesi büyük önde durur. Diğeri yine gizli olmayacak şekilde, rahat görülebilecek şekilde çaprazında olur. Bu ikisi düzgün bir şekilde dikey yatay hizalanmış olur obje içerisinde. Onun dışında bu temalar olsun bir sürü şey gelmemiş. Yani benim bir önceki promptta bir sürü verdiğim detay çoğunu hatırlamıyorum bile. Ama bir sürü tespit ettiğim şey gitmiş. Yani yapılmamış daha doğrusu. Bir kontrol et. Bir de uygulamayla alakalı bir bug buldum. Dikteye gir çık mı yapınca, bir şey yapınca dokunma alanı kayıyor. Mesela sen bir yere tıklıyorsan onun birkaç birim aşağısına tıklıyor. Y ekseninde. Böyle bir bug var. Sanki dikte moduna girip çıkınca hani o konuşma modunda tetikleniyor. Demin de uygulamayı ondan bir bozuldu. Bunlara da dikkat et. Onun dışında durum bu şekilde. Hiçbir şey gözden kaçmasın."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The install brought nothing new that he can see | reply: exact list of what is and is not on the phone |
+| 2 | Chat history: only a thin strip at the top, like the first versions. In the skeleton the bot slid down and the history could fill and scroll the whole screen | Mac, now second in the queue (D70#3): the prototype's wait phase with full-screen scrollable history |
+| 3 | A stack of two: its two marks still look made for three, shifted right. Wanted: one big in front, the other diagonal to it, clearly visible, the pair aligned vertically and horizontally in the sign | Mac (D70#5) with this design |
+| 4 | The worlds and many other things have not arrived; many details from his earlier prompt were not done; check | reply: worlds are design-stage only (no native work yet); queue listed |
+| 5 | NEW BUG: after entering and leaving dictation (the talk mode) the touch area is shifted: a tap lands a few points lower on the y-axis; it broke the app just now | Mac, first |
