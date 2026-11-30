@@ -96,11 +96,25 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         tile = Self.rawTile(device)
     }
 
-    /// The surface tile. Its alpha is data (speck hue), and every Apple loader premultiplies colour by alpha, which
-    /// would flatten the clay tooth (alpha averages 4.6 / 255). The default floor (düz kil, uMat 1) reads only the red
-    /// channel, so the opaque tooth export (`surface_tile_512_tooth.png`, red = the tile's red) is loaded instead.
-    /// Sand and velvet floors need g, b, a: they need a raw (unpremultiplied) decode first.
+    /// The surface tile, raw: its alpha is data (the speck's hue) and g, b are the sand's grain and specks, so colour
+    /// must not be premultiplied by alpha (every Apple loader does that, and the build turns .png resources into
+    /// premultiplied CgBI for the device): the PNG ships as `surface_tile_512.rawpng` and its decoded bytes go to the
+    /// texture as they are. Its red equals the tooth export's, so the clay floor (uMat 1) is unchanged. If the decode
+    /// is not straight 8-bit RGBA, the opaque tooth export (red only) is the fallback, and sand loses its specks.
     static func rawTile(_ device: MTLDevice) -> MTLTexture? {
+        if let url = Bundle.main.url(forResource: "surface_tile_512", withExtension: "rawpng"),
+           let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+           let img = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCache: false] as CFDictionary),
+           img.bitsPerComponent == 8, img.bitsPerPixel == 32, img.alphaInfo == .last,
+           img.bitmapInfo.intersection(.byteOrderMask).rawValue == 0 || img.bitmapInfo.contains(.byteOrder32Big),
+           let data = img.dataProvider?.data, let bytes = CFDataGetBytePtr(data) {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: img.width, height: img.height, mipmapped: false)
+            d.usage = .shaderRead
+            if let t = device.makeTexture(descriptor: d) {
+                t.replace(region: MTLRegionMake2D(0, 0, img.width, img.height), mipmapLevel: 0, withBytes: bytes, bytesPerRow: img.bytesPerRow)
+                return t
+            }
+        }
         guard let url = Bundle.main.url(forResource: "surface_tile_512_tooth", withExtension: "png") else { return nil }
         return try? MTKTextureLoader(device: device).newTexture(URL: url, options: [.SRGB: false, .generateMipmaps: false])
     }
@@ -155,7 +169,8 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         let P = world.room
         var cu = CompU(uRes: [Float(ds.width), Float(ds.height)], uOrig: [0, 0], uSpan: span, uT: Tokens.Background.compositeT(time),
                        uMat: world.light.floor.material, uWarm: Float(world.light.warm),
-                       cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow))
+                       cTop: c(P.top), cMid: c(P.mid), cDeep: c(P.deep), cLight0: c(P.light), cGlow: c(P.glow),
+                       cSpkA: c(world.material.speckWarm), cSpkB: c(world.material.speckCool))
         pass.colorAttachments[0].loadAction = .dontCare
         if let e = cmd.makeRenderCommandEncoder(descriptor: pass) {
             e.setRenderPipelineState(compPipe)
@@ -172,4 +187,4 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 
 /// Mirrors of the Metal uniform structs (float2 = 8, float = 4, float3 = 16 with 16-byte alignment).
 struct LightU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uSw, uSc, uListen, uThink, uSetGain: Float; var uSet: SIMD3<Float> }
-struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow: SIMD3<Float> }
+struct CompU { var uRes, uOrig, uSpan: SIMD2<Float>; var uT, uMat, uWarm: Float; var cTop, cMid, cDeep, cLight0, cGlow, cSpkA, cSpkB: SIMD3<Float> }
