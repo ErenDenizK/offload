@@ -3,8 +3,9 @@
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-972375d, installed 2026-12-01 18:28 by cable, NO_LAUNCH: 77215ee's batch plus the empty home's layouts A and B (T90;
-Geliştirici › Boş ev, default B; seen via Örnek gün › Boş gün).
+0af01e4, installed 2026-12-01 19:42 over the local network, NO_LAUNCH (phone quiet since 15:29Z): T91 batch: the
+voice light's fast envelope, the picker (page still, bot follows, step button), the data paths (sample, blank, back,
+erase) fixed with DataPathsUITests, Geliştirici in our parts.
 
 ## Pushed, not installed
 Nothing.
