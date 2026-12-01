@@ -10,7 +10,9 @@ final class LightInputs: @unchecked Sendable {
     struct Targets { var listen: Double = 0; var think: Double = 0; var level: Double = 0
                      var settleAt: SIMD2<Float>? = nil; var settleStart: Double = 0
                      /// The impulse's strength: a touch NativeChoices.Light.touchGain, an event Settle.gain.
-                     var settleGain: Float = NativeChoices.Light.touchGain }
+                     var settleGain: Float = NativeChoices.Light.touchGain
+                     /// How strongly listening and his voice swell the light (NativeChoices.Light.voiceStrength).
+                     var voiceStrength: Double = NativeChoices.Light.voiceStrengthNow }
     private let lock = OSAllocatedUnfairLock(initialState: Targets())
 
     var targets: Targets { lock.withLock { $0 } }
@@ -18,6 +20,17 @@ final class LightInputs: @unchecked Sendable {
     func set(listening: Bool, thinking: Bool) {
         lock.withLock { $0.listen = listening ? 1 : 0; $0.think = thinking ? 1 : 0; if !listening { $0.level = 0 } }
     }
+
+    /// Settings › Geliştirici: the voice strength, stored and applied at once.
+    func setVoiceStrength(_ k: Double) {
+        UserDefaults.standard.set(k, forKey: NativeChoices.Light.voiceStrengthKey)
+        lock.withLock { $0.voiceStrength = k }
+    }
+
+    #if DEBUG
+    /// Debug `-lightListen <0…1>`: listening at a fixed voice level (the simulator has no microphone).
+    func fake(level: Double) { lock.withLock { $0.listen = 1; $0.level = level } }
+    #endif
 
     /// The microphone's level (0…1), from the audio tap. The renderer smooths it (NativeChoices.Light).
     func voice(_ v: Double) { lock.withLock { $0.level = max(0, min(1, v)) } }

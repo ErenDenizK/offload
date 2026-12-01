@@ -7,12 +7,17 @@ import UIKit
 struct HorizontalPan: UIGestureRecognizerRepresentable {
     var changed: (_ location: CGPoint, _ translation: CGSize) -> Void
     var ended: () -> Void
+    /// Off while the world picker owns sideways drags (§65).
+    var enabled = true
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
         let g = UIPanGestureRecognizer()
         g.delegate = context.coordinator
+        g.isEnabled = enabled
         return g
     }
+
+    func updateUIGestureRecognizer(_ g: UIPanGestureRecognizer, context: Context) { g.isEnabled = enabled }
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 

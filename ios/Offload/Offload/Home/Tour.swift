@@ -34,6 +34,8 @@ final class TourState {
     var openStacks: Set<String> = []
     /// Where the tour bot looks (rule 2's glance toward its next target), as the rig's gaze; nil: its own drift.
     var gaze: CGPoint?
+    /// The bot's mood while it is away from its rest for something other than a tour (the world picker: at work).
+    var mood: BotMood?
 }
 
 /// What the bot carries: the thing as a row, and the rect it is picked up from (where its pop closed).

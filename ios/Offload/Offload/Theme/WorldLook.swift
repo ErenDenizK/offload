@@ -90,3 +90,9 @@ extension World {
         stops(id).min { abs($0.at - fullness) < abs($1.at - fullness) }?.name ?? ""
     }
 }
+
+private struct PickingKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The world picker is open (§65): the home's own sideways drags (the strip) give way to the world's swipe.
+    var picking: Bool { get { self[PickingKey.self] } set { self[PickingKey.self] = newValue } }
+}

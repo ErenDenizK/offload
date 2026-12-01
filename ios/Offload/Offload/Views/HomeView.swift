@@ -28,6 +28,8 @@ struct HomeView: View {
     /// The tour after placing (Home/Tour.swift) and the pop controller whose source frames it reads.
     @State private var tour = TourState()
     @State private var pop = PopController()
+    /// The world picker (§65): the home itself is the editor while it is open.
+    @State private var picker = WorldPickerState()
     @State private var homeSize: CGSize = .zero
     @State private var stageBow: CGSize = .zero
     @State private var lineOn = true
@@ -118,6 +120,9 @@ struct HomeView: View {
                             onBotLong: { showSettings = true },
                             restingBot: restingBot) }.equatable()
                     .environment(\.tour, tour)
+                    .environment(\.picking, model.picking)
+                    .modifier(PickerSwipe(picker: picker, on: model.picking))
+                    .offset(y: model.picking ? picker.band : 0)
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
                     // A touch or scroll on the home hushes the bot's line (prototype pointerdown / scroll → hushFloat).
@@ -150,7 +155,7 @@ struct HomeView: View {
                     .padding(.trailing, BotView.rightGap + d + BotLineView.lineToBot)
                     .padding(.bottom, BotView.bottomGap + max(0, d - BotLineView.twoLines))
             }
-            .blur(radius: stageOpen ? Tokens.Blur.scrim : 0)
+            .blur(radius: stageOpen || showSettings ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
 
             if stageOpen {
@@ -159,6 +164,9 @@ struct HomeView: View {
             }
             // Above the blur and the stage: the one bot in flight.
             GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
+            if model.picking {
+                WorldPickerBar(picker: picker, onDone: closePicker).transition(.opacity)
+            }
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
         #if DEBUG
@@ -223,16 +231,72 @@ struct HomeView: View {
         .onChange(of: stageOpen) { if stageOpen { lineOn = false } else { lineOn = true; lineAt = Date() } }
         .onChange(of: pop.isOpen) { if pop.isOpen { lineOn = false } }
         #if DEBUG
-        .onAppear { if ["settings", "picker"].contains(UserDefaults.standard.string(forKey: "open")) { showSettings = true } }   // -open settings
+        .onAppear {   // -open settings | picker
+            switch UserDefaults.standard.string(forKey: "open") {
+            case let o? where o.hasPrefix("settings"): showSettings = true
+            case "picker": Task { try? await Task.sleep(for: .seconds(1)); openPicker() }
+            default: break
+            }
+        }
         #endif
         // §60: the stage becomes settings, full height (from its resting bar, or a long press on the bot).
         .overlay {
             if showSettings {
-                SettingsView(onClose: { showSettings = false })
+                SettingsView(onClose: { showSettings = false }, onPicker: { showSettings = false; openPicker() })
                     .transition(.opacity)
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
+    }
+
+    // MARK: The world picker (§65)
+
+    /// The home becomes the editor: rows and pops rest, the bot goes up to work (think), the bar comes in.
+    private func openPicker() {
+        guard !model.picking else { return }
+        picker.model = model
+        picker.size = homeSize.width > 0 ? homeSize : Self.screenSize
+        lineOn = false
+        pop.locked = true
+        tour.mood = .think
+        tour.bot = rest
+        let up = CGPoint(x: rest.x, y: homeSize.height * NativeChoices.Picker.botTop)
+        withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene)) { model.picking = true }
+        withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.travel)) { tour.bot = up }
+        picker.opened()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "pickerMeter") { Self.pickerMeter = FrameMeter(); Self.pickerMeter?.start() }   // -pickerMeter YES
+        if UserDefaults.standard.bool(forKey: "pickerSweep") {   // -pickerSweep YES: water, fullness 0→1→0 three times, metered
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                model.worldID = .water
+                try? await Task.sleep(for: .seconds(1.5))
+                let meter = FrameMeter(); meter.start()
+                for k in 0..<(3 * 120) { model.fullness = 0.5 - 0.5 * cos(Double(k) / 120 * 2 * .pi); try? await Task.sleep(for: .milliseconds(16)) }
+                meter.finish("pickerSweep")
+            }
+        }
+        #endif
+    }
+
+    /// Tamam: the bar leaves, the bot comes back to its place (the world is already stored).
+    #if DEBUG
+    static var pickerMeter: FrameMeter?
+    #endif
+
+    private func closePicker() {
+        #if DEBUG
+        Self.pickerMeter?.finish("picker"); Self.pickerMeter = nil
+        #endif
+        withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene)) { model.picking = false }
+        pop.locked = false
+        withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {
+            tour.bot = rest
+        } completion: {
+            guard !model.picking else { return }
+            tour.bot = nil; tour.mood = nil
+            BotCue.play(.settle)
+        }
     }
 
     #if DEBUG
@@ -519,7 +583,7 @@ struct HomeView: View {
         // Under the bot: the carried thing, from the moment its pop has closed into its old place.
         if let c = tour.carried { carried(c, bot: tour.bot ?? rest) }
         if let p = tour.bot {
-            BotView(mood: tour.gaze.map { BotMood(gx: $0.x, gy: $0.y, drift: 0) } ?? .idle)
+            BotView(mood: tour.mood ?? tour.gaze.map { BotMood(gx: $0.x, gy: $0.y, drift: 0) } ?? .idle)
                 .scaleEffect(tour.botScale).position(p).offset(tour.bow).allowsHitTesting(false)
         } else if travelling {
             let d = BotView.diameter, rest = BotView.rest(in: geo.size)

@@ -1767,3 +1767,12 @@ Verbatim: "Ağaç temasının gelmemesi üzdü. Ben arkada çalışıyor diye d�
 | 6 | Name: he gives it himself; unsure about offering examples | no examples (board round 2 already) |
 | 7 | Empty page: "Bugün açık" with the bot in the middle: not liked. The bot stays in its corner. A clock page: a small clock and the day's line at the lower left, the bot at the right, most of the screen showing the texture | §66; Mac: empty home native |
 | 8 | "Ama izler konseptine karşı. No yani." (kept as said; read as: the traces concept is out) | §66 |
+
+## T89 (2026-12-01): the clock page was built without a skeleton
+
+Verbatim: "Ufak eleştiri saatle ekran tasarımsal olarak iskeletsiz gidildiği için kötü duruyor. Dikey yatay çizgiler zaten eksik. Yani hizası. Bir de bir tık daha çarpıcı. Hani o vuruculuğu vermesi için bence bir tık daha büyük olmalı oradaki saat falan. Bilmiyorum yani farklı bir hizalama yapılmalı. Direkt büyüt demiyorum sana. Üzerinden bir tür düşünsün çalışan."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The clock screen looks bad because it skipped the skeleton step; its alignment (the vertical and horizontal lines) is missing | lead broke §59; skeleton study sketches/empty; Mac holds the native page |
+| 2 | It should be more striking; perhaps a larger clock, a different alignment. Not "just enlarge": someone should think it through | same study |
