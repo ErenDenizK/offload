@@ -1812,3 +1812,12 @@ Verbatim: "Bu yaprakları kodla çizmek istediğimiz kaliteyi vermiyor bize bir 
 | 3 | Is the bar reachable? Hard job. If we are not thrilled it will not be used | lead's answer: yes with a generated/real texture; a still proof first |
 | 4 | A third theme is needed either way | if wood fails the proof, another third world is proposed |
 | 5 | He can use gpt-image if the prompt is prepared | sketches/worlds/texture_prompts.md |
+
+## T93 (2026-12-01): wood texture proof accepted as a direction
+
+Verbatim: "bence yoğun olmalı bir de texture gibi kısımlar ve bahsettiğin tüm iyileştirmeler denenmeli"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | It should be dense | wood round 8: the dense canopy is the character; even the sparse end is leafy |
+| 2 | "texture gibi kısımlar" (read as: the surface texture/grain parts) and all the improvements named (darker, legibility behind text, leaf scale, plates calibrated, motion, the fullness passage) should be tried | wood round 8 |
