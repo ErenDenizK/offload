@@ -3,7 +3,7 @@
 Rewritten 2026-11-30 after audit A62 (`docs/eren/LEDGER.md`), from D49 to D61; visual, motion, touch and bot rows extended to T67 by pool check A68; brought up to D70 to T83 on the evening of 2026-11-30: rows now on the phone per `ios/reports/motion_coverage.md` ("Eren's open visual items") are removed, rows from D70 to T83 that were missing are added. Open items only; done items are removed.
 Source ids: D59#18 = dictation 59, row 18; A62-04 = audit row. Owner: Mac (native session), lead (cloud), Eren's taste, Eren to try.
 Status: open = not started; IP = in progress; built = on the build, his hand or check pending; parked.
-"his check" means built and measured on the simulator, but he has not reported on the phone. The phone has a37125b (2026-11-30 23:46).
+"his check" means built and measured on the simulator, but he has not reported on the phone. For what is on the phone see `ios/NEXT.md` and `ios/reports/motion_coverage.md`.
 
 ## AI system
 | Item | Source | Owner | Status |
@@ -40,7 +40,6 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | The stage past's rows still wear the before-landing ring (the prototype shows the plain mark dot) | D70#19, 79d64ac | Mac | open, small |
 | Device perf run: 120 Hz pop, strip, tour, stage, live rig; curved light GPU ms at Q2 against 2.0 ms; hitches over a 10 s scroll | NEXT.md, Worlds step 4 | Mac, Eren's yes | waiting for his yes (it drives his phone) |
 | Reduce Motion for a change of world (0.2 s dissolve) | a37125b | Mac, Eren to try | built, not run on a device |
-| BottomZoneUITests failed often under fast drags after a37125b's change (cause not found; the test now drags slowly) | NEXT.md | Mac | open, small |
 | Six TEMP values awaiting tokens (bot line gap, held scale, touch haptic, long-press hold, pop bot still, a stale row comment) | motion_coverage TEMP table | lead | open |
 | Relations between things (this, then that) shown in the picture: joined blocks, touching corners lose their roundness; variants a, b, c; model field `after` | T66#2, D70#18, T83#2 | lead; Eren's word on the variant | sketch (d9c9e1f), waits for his pick |
 

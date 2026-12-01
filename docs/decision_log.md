@@ -65,7 +65,7 @@ Status legend: **Decided** · **Leaning** (direction agreed, details open) · **
 ### 7. Design direction
 
 - **Decided — Native iOS (SwiftUI, iOS 26), full dark mode only.** One theme, perfected.
-- **Decided — Subtle Liquid Glass**, clearly native; use native capabilities (widgets, haptics, Apple design system, ConcentricRectangle for corner harmony).
+- **Superseded (2026-11-30, T74#7, §59–§60): Liquid Glass is not used; the app has its own clay material.** Originally: Decided — Subtle Liquid Glass, clearly native; use native capabilities (widgets, haptics, Apple design system, ConcentricRectangle for corner harmony).
 - **Decided — Material behind the glass.** Natural, high-quality textures (grain, paper, light, water, motion). Must be **native/procedural (GPU shaders) or very high resolution** — low-res textures look cheap. Maybe 1–2 selectable textures, or one fixed.
 - **Decided — Control feeling.** Bounded, visible, glanceable: no endless scrolling, no "is something hidden below?" anxiety. Everything looks under control.
 - **Decided — Scales both ways.** 2 items and a packed week with classes must both look clear. No weak side.

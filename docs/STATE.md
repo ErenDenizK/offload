@@ -36,9 +36,8 @@ handoff moving. He likes where the app is going (D70 #23).
   and `swift build`.
 
 ### Where things stand
-- On the phone: the app at a37125b, installed 2026-11-30 23:46 (stamp
-  "a37125b · 2026-11-30 23:46"), nothing pushed and not installed, nothing
-  uncommitted (ios/NEXT.md). Per item with "on the phone since <commit>":
+- On the phone: see `ios/NEXT.md` for the exact install (the one file that is kept
+  current for this). Per item with "on the phone since <commit>":
   ios/reports/motion_coverage.md, "Eren's open visual items" (the one source).
   That table's own header line still names fdd1ed6 as the installed commit:
   it is stale; trust the rows and NEXT.md.
