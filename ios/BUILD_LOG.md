@@ -583,3 +583,11 @@ Model claude-sonnet-5-5, effort medium, every request HTTP 200, no transport or 
 - T1 "Yarın kitabı kütüphaneye iade etmem lazım": 1 round, 2302 ms; tokens in 4, cache write 9132, out 248; add (Kitabı kütüphaneye iade et, myself, 2026-11-29) + say. End state right.
 - T2 "Attığın zaman" (a fragment; the fixed 1.8 s silence end cut him): 2 rounds, 1825 + 1428 = 3253 ms; cache read 20983, cache write 2926, in 6, out 284; round 1's ask held two questions and the voice check rejected it (toolErrors 1); round 2 asked one; nothing applied. Right for a fragment. Led to the adaptive silence end (ed6dd74).
 Sentences 2–5 were not said yet.
+
+## App icon (2026-12-01, provisional)
+
+- `Assets.xcassets/AppIcon.appiconset/AppIcon.png` is now `sketches/icon/export/offload-icon-tas.png`
+  (the bot rising from the bottom edge, stone world; direction approved by Eren via the lead), written as opaque RGB
+  (its alpha was 255 everywhere). Single-size universal 1024, no dark or tinted variants yet: those come with the
+  refined icon set. **Provisional.**
+- Checked on the simulator home screen: `ios/reports/app_icon_home_sim.png`.
