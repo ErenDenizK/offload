@@ -122,6 +122,7 @@ struct HomeView: View {
                     .environment(\.tour, tour)
                     .environment(\.picking, model.picking)
                     .modifier(PickerSwipe(picker: picker, on: model.picking))
+                    .offset(y: model.picking ? picker.band : 0)
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
                     // A touch or scroll on the home hushes the bot's line (prototype pointerdown / scroll → hushFloat).
@@ -254,7 +255,7 @@ struct HomeView: View {
     private func openPicker() {
         guard !model.picking else { return }
         picker.model = model
-        picker.width = homeSize.width > 0 ? homeSize.width : Self.screenSize.width
+        picker.size = homeSize.width > 0 ? homeSize : Self.screenSize
         lineOn = false
         pop.locked = true
         tour.mood = .think
@@ -262,10 +263,31 @@ struct HomeView: View {
         let up = CGPoint(x: rest.x, y: homeSize.height * NativeChoices.Picker.botTop)
         withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene)) { model.picking = true }
         withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.travel)) { tour.bot = up }
+        picker.opened()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "pickerMeter") { Self.pickerMeter = FrameMeter(); Self.pickerMeter?.start() }   // -pickerMeter YES
+        if UserDefaults.standard.bool(forKey: "pickerSweep") {   // -pickerSweep YES: water, fullness 0→1→0 three times, metered
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                model.worldID = .water
+                try? await Task.sleep(for: .seconds(1.5))
+                let meter = FrameMeter(); meter.start()
+                for k in 0..<(3 * 120) { model.fullness = 0.5 - 0.5 * cos(Double(k) / 120 * 2 * .pi); try? await Task.sleep(for: .milliseconds(16)) }
+                meter.finish("pickerSweep")
+            }
+        }
+        #endif
     }
 
     /// Tamam: the bar leaves, the bot comes back to its place (the world is already stored).
+    #if DEBUG
+    static var pickerMeter: FrameMeter?
+    #endif
+
     private func closePicker() {
+        #if DEBUG
+        Self.pickerMeter?.finish("picker"); Self.pickerMeter = nil
+        #endif
         withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene)) { model.picking = false }
         pop.locked = false
         withAnimation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.travel), completionCriteria: .logicallyComplete) {

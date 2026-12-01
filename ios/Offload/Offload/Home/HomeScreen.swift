@@ -5,6 +5,7 @@ import OffloadCore
 /// rows). Laid out from `HomeData`; scrolls natively. Groups, the waiting stack and later days join in step 7.
 struct HomeScreen: View {
     @Environment(\.world) private var world
+    @Environment(\.picking) private var picking
     let data: HomeData
     /// The height the header's top room is a share of.
     let height: CGFloat
@@ -63,6 +64,27 @@ struct HomeScreen: View {
     }
 
     var body: some View {
+        Group { if data.holdsNothing { ClockPage(data: data) } else { full } }
+        .overlay(alignment: .bottomTrailing) {
+            // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
+            // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
+            BotView()
+                .environment(\.botStill, botStill || botOpacity == 0)
+                .contentShape(Circle())
+                .pressTap(hold: { onBotLong?() }) { onBot?() }
+                .allowsHitTesting(onBot != nil)
+                .accessibilityElement()
+                .accessibilityLabel(String(localized: "home.speak"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(named: Text(String(localized: "home.settings"))) { onBotLong?() }   // the long press
+                .accessibilityHidden(onBot == nil)
+                .opacity(botOpacity)
+                .padding(.trailing, BotView.rightGap)
+                .padding(.bottom, BotView.bottomGap)
+        }
+    }
+
+    @ViewBuilder private var full: some View {
         Group {
             if let y = fixedScroll {
                 let _ = shared != nil && !reports ? MotionProbe.shared.log("scroll:blurred", CGRect(x: 0, y: y, width: 0, height: 0)) : ()
@@ -78,6 +100,7 @@ struct HomeScreen: View {
                             }
                             .modifier(ColumnFloor(height: floor))
                     }.scrollIndicators(.hidden)
+                    .scrollDisabled(picking)   // the world picker's vertical drag is the fullness (§66)
                         // The resting scroll, for the blurred copy: written when the scroll comes to rest, and on every
                         // frame of a scroll that moves at rest (the clamp of a column coming down), so the blurred copy
                         // under a closing pop stays in step with the sharp one.
@@ -117,23 +140,6 @@ struct HomeScreen: View {
         }
         .coordinateSpace(.named(popSpace))
         .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { if reports { onSources(v) } } }
-        .overlay(alignment: .bottomTrailing) {
-            // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
-            // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
-            BotView()
-                .environment(\.botStill, botStill || botOpacity == 0)
-                .contentShape(Circle())
-                .pressTap(hold: { onBotLong?() }) { onBot?() }
-                .allowsHitTesting(onBot != nil)
-                .accessibilityElement()
-                .accessibilityLabel(String(localized: "home.speak"))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction(named: Text(String(localized: "home.settings"))) { onBotLong?() }   // the long press
-                .accessibilityHidden(onBot == nil)
-                .opacity(botOpacity)
-                .padding(.trailing, BotView.rightGap)
-                .padding(.bottom, BotView.bottomGap)
-        }
     }
 
     private var column: some View {
@@ -283,5 +289,42 @@ struct UnderStatusBar: ViewModifier {
     @MainActor static var topInset: CGFloat {
         let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { $0.isKeyWindow }
         return w?.safeAreaInsets.top ?? 0
+    }
+}
+
+/// The empty home (§66, T88 #7): when he holds nothing, the page is a clock. Lower left, in the bot's band: the time
+/// (live) and the day's one line; the bot stays in its corner; the rest is the world's texture and light. No centred
+/// bot, no placeholders. When the first thing arrives the page becomes the normal home.
+/// Feeling: a clear day, nothing waiting.
+struct ClockPage: View {
+    let data: HomeData
+    @Environment(\.world) private var world
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        VStack(alignment: .leading, spacing: Tokens.Gap.Header.sentenceToSub) {
+            TimelineView(.everyMinute) { tl in
+                Text(verbatim: Self.clock.string(from: tl.date))
+                    .modifier(TextRoleModifier(role: Tokens.Text.headerSentence))
+                    .monospacedDigit()
+                    .foregroundStyle(world.resolve(S.headerSentence.text!, area: world.palette.fg).color)
+            }
+            Text(data.sentence).modifier(TextRoleModifier(role: Tokens.Text.headerSub))
+                .foregroundStyle(world.resolve(S.headerSub.text!, area: world.palette.fg).color)
+                .lineLimit(1)
+        }
+        .padding(.leading, Tokens.Space.gutter)
+        .padding(.bottom, BotView.bottomGap)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static let clock: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
+}
+
+extension HomeData {
+    /// Nothing held: no thing on any part of the home (the clock page).
+    var holdsNothing: Bool {
+        dayEntries.isEmpty && deadlines.isEmpty && pinned == nil && today.isEmpty && groups.isEmpty && picks.isEmpty
+            && waiting == nil && ahead.isEmpty
     }
 }

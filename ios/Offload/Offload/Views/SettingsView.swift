@@ -613,6 +613,7 @@ extension SettingsView {
         case .full: return "Dolu"
         case .empty: return "Boş"
         case .stack9: return "Dokuzluk yığın"
+        case .blank: return "Boş gün"
         }
     }
 }

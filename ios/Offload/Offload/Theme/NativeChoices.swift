@@ -101,6 +101,16 @@ enum NativeChoices {
         static let track: CGFloat = 132
         static let groove: CGFloat = 4
         static let thumb: CGFloat = 26
+        /// §66: the fullness by a vertical drag. This share of the screen's height runs it from empty to full; past
+        /// the ends the home gives this share of the overshoot (a soft band) and springs back.
+        static let fullnessSpan: CGFloat = 0.6
+        static let bandGive: CGFloat = 0.15
+        /// §66: the opening nudge toward the neighbour (share of a full swipe), when it starts and how long it holds
+        /// (s); after the first swipe, the fullness nudge (up and back).
+        static let nudge: Double = 0.18
+        static let nudgeAfter: Double = 0.6
+        static let nudgeHold: Double = 0.45
+        static let nudgeFullness: Double = 0.1
         /// How long the world's name shows after a change (s).
         static let nameFor: Double = 1.4
         /// The working bot's centre while the picker is open: this share of the home's height from the top.

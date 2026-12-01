@@ -555,14 +555,19 @@ final class AppModel {
 /// The prototype's three fake days (design/fixtures), for trying the app on the phone without a key.
 enum SampleDay: String, CaseIterable, Identifiable {
     /// `stack9`: the light day with its "Ev" stack grown to nine things (D81 B: squares in an open stack).
-    case light, full, empty, stack9
+    /// `blank` ("Boş gün", §66): nothing held at all (the clock page).
+    case light, full, empty, stack9, blank
     var id: String { rawValue }
-    var fixture: String { self == .stack9 ? "day_light" : "day_" + rawValue }
+    var fixture: String { self == .stack9 ? "day_light" : self == .blank ? "day_empty" : "day_" + rawValue }
 
     /// The fixture's JSON for this day: stack9 adds seven fake "Ev" things to the light day's two (short names that
     /// fit a square, and two that do not, so both forms show).
     func data() -> Data? {
         guard let d = Fixtures.data(fixture) else { return nil }
+        if self == .blank, var j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] {
+            j["things"] = [[String: Any]](); j["nextNumber"] = 1
+            return try? JSONSerialization.data(withJSONObject: j)
+        }
         guard self == .stack9, var j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
               var things = j["things"] as? [[String: Any]],
               let ev = things.first(where: { $0["group"] as? String == "Ev" }) else { return d }

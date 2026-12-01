@@ -1,19 +1,29 @@
 import SwiftUI
 
-/// The world picker (§65, T87 #2–3; replaces §63's zoom-out): he stays in his real home at full size. A sideways
-/// swipe anywhere on the home changes the world under the finger, the way the first worlds prototype did; vertical
-/// scrolling stays the home's. One control at the bottom centre joins the world's dots and the fullness slider;
-/// "Tamam" sits at the bottom right. While it is open the bot works up in the top of the screen (HomeView).
+/// The world picker (§65, §66, T87 #2–3, T88 #4–5): he stays in his real home at full size and picks by gesture
+/// only. Sideways changes the world under the finger, the way the first worlds prototype did; vertical changes the
+/// fullness (up is fuller, a soft band at both ends; the home's own scroll rests meanwhile). The only chrome: the
+/// worlds' dots, centred at the bottom, and "Tamam" at the lower right. It teaches itself with a nudge. While it is
+/// open the bot works up in the top of the screen (HomeView).
 /// Feeling: the room changes around you; you never leave it.
 @MainActor @Observable
 final class WorldPickerState {
     @ObservationIgnored weak var model: AppModel?
     /// The swipe's progress toward the next world (+1) or the previous one (−1), on the change of world's spring.
     let swipe = SpringDriver(Spring(mass: 1, stiffness: AppModel.worldSpring, damping: 2 * AppModel.worldSpring.squareRoot()), value: 0)
-    var width: CGFloat = 390
+    var size = CGSize(width: 390, height: 844)
+    /// The home's rubber band past either end of the fullness (pt; the home moves by it, then springs back).
+    var band: CGFloat = 0
+    /// Onboarding (§66): "Tamam" waits until he has swiped once. Off in Settings.
+    var requiresSwipeBeforeConfirm = false
+    /// He has changed the world by a swipe since the picker opened.
+    var swiped = false
     /// When the world last changed: its name shows for a moment.
     var changedAt = Date.distantPast
+    var canConfirm: Bool { !requiresSwipeBeforeConfirm || swiped }
     @ObservationIgnored private var axis: Axis?
+    @ObservationIgnored private var fullnessAtStart = 0.0
+    @ObservationIgnored private var nudged = false
 
     init() { swipe.onFrame = { [weak self] _ in self?.frame() } }
 
@@ -23,21 +33,51 @@ final class WorldPickerState {
     /// The world the dots show: the nearer one while the finger is between two.
     var shown: Int { neighbour.map { abs(swipe.value) > 0.5 ? $0 : index } ?? index }
 
-    /// A drag on the home: the first move decides; a sideways one is the world's, a vertical one the scroll's.
+    /// Opening: one soft nudge toward the neighbour and back teaches the sideways swipe (§66), no words.
+    func opened() {
+        swiped = false; nudged = false; band = 0
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let d: Double = worlds.indices.contains(index + 1) ? 1 : -1, P = NativeChoices.Picker.self
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(P.nudgeAfter))
+            guard self.model?.picking == true, self.axis == nil else { return }
+            self.swipe.go(to: d * P.nudge)
+            try? await Task.sleep(for: .seconds(P.nudgeHold))
+            guard self.axis == nil, self.swipe.target == d * P.nudge else { return }
+            self.swipe.go(to: 0)
+        }
+    }
+
+    /// A drag on the home: the first move decides; sideways is the world, vertical the fullness (up is fuller).
     func changed(_ t: CGSize) {
         guard let model, model.picking else { return }
-        if axis == nil { axis = abs(t.width) > abs(t.height) ? .horizontal : .vertical }
-        guard axis == .horizontal else { return }
-        var p = -t.width / max(1, width)
-        if !worlds.indices.contains(index + (p > 0 ? 1 : -1)) { p *= 0.15 }   // no neighbour: a short rubber band
-        swipe.hold(at: max(-1, min(1, p)))
-        frame()
+        if axis == nil {
+            axis = abs(t.width) > abs(t.height) ? .horizontal : .vertical
+            fullnessAtStart = model.fullness
+        }
+        if axis == .horizontal {
+            var p = -t.width / max(1, size.width)
+            if !worlds.indices.contains(index + (p > 0 ? 1 : -1)) { p *= 0.15 }   // no neighbour: a short rubber band
+            swipe.hold(at: max(-1, min(1, p)))
+            frame()
+        } else {
+            let raw = fullnessAtStart - Double(t.height / (size.height * NativeChoices.Picker.fullnessSpan))
+            model.fullness = min(1, max(0, raw))
+            // Past either end the home gives a little and comes back (a soft band, never past the world's range).
+            let over = raw > 1 ? raw - 1 : (raw < 0 ? raw : 0)
+            band = CGFloat(-over) * size.height * NativeChoices.Picker.fullnessSpan * NativeChoices.Picker.bandGive
+        }
     }
 
     func ended(_ v: DragGesture.Value) {
         defer { axis = nil }
-        guard axis == .horizontal, let model else { return }
-        let p = swipe.value, flung = -v.predictedEndTranslation.width / max(1, width), dir: Double = p > 0 ? 1 : -1
+        guard let model else { return }
+        if axis == .vertical {
+            withAnimation(Anim.spring(Tokens.Motion.settle)) { band = 0 }
+            return
+        }
+        guard axis == .horizontal else { return }
+        let p = swipe.value, flung = -v.predictedEndTranslation.width / max(1, size.width), dir: Double = p > 0 ? 1 : -1
         let goes = worlds.indices.contains(index + Int(dir)) && (abs(p) > 0.35 || abs(flung) > 0.6) && flung * dir > 0
         if UIAccessibility.isReduceMotionEnabled {
             swipe.hold(at: 0); model.previewWorld(model.worldID, t: 0)
@@ -64,10 +104,27 @@ final class WorldPickerState {
         if let j = neighbour { model.previewWorld(worlds[j], t: abs(swipe.value)) } else { model.previewWorld(model.worldID, t: 0) }
     }
 
-    /// The new world is his (stored at once; the preview already shows it, so nothing jumps).
+    /// The new world is his (stored at once; the preview already shows it, so nothing jumps). After the first swipe
+    /// a smaller vertical nudge (the fullness up and back) teaches the second gesture.
     private func arrive(_ j: Int) {
         model?.worldID = worlds[j]
         changedAt = Date()
+        let first = !swiped
+        swiped = true
+        guard first, !nudged, !UIAccessibility.isReduceMotionEnabled else { return }
+        nudged = true
+        let P = NativeChoices.Picker.self
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(P.nudgeAfter))
+            guard let model = self.model, model.picking, self.axis == nil else { return }
+            let f0 = model.fullness, d = f0 < 0.5 ? P.nudgeFullness : -P.nudgeFullness
+            for k in 0...24 {   // up and back on one smooth hump (~0.8 s)
+                guard self.axis == nil, model.picking else { return }
+                model.fullness = f0 + d * sin(Double(k) / 24 * .pi)
+                try? await Task.sleep(for: .milliseconds(33))
+            }
+            model.fullness = f0
+        }
     }
 }
 
@@ -88,22 +145,26 @@ struct WorldPickerBar: View {
     var onDone: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.world) private var world
+    @State private var nameOn = false
 
     var body: some View {
         let S = Tokens.Surfaces.self, P = NativeChoices.Picker.self
         let bottom = -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt   // the stage controls' line
         ZStack(alignment: .bottom) {
             // The world's name, for a moment after it changes (one short line, no title bar).
-            TimelineView(.periodic(from: picker.changedAt, by: 0.25)) { tl in
-                let on = tl.date.timeIntervalSince(picker.changedAt) < P.nameFor
-                Text(model.worldID.name).modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-                    .foregroundStyle(world.resolve(S.ctl.text!, area: world.palette.fg).color)
-                    .opacity(on ? 1 : 0)
-                    .animation(.easeInOut(duration: Tokens.Motion.reducedMotionFade), value: on)
-            }
-            .padding(.bottom, bottom + S.ctl.size[1].pt + Tokens.Space.gutter / 2)
-            bar.padding(.bottom, bottom)
-            HStack {
+            Text(model.worldID.name).modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
+                .foregroundStyle(world.resolve(S.ctl.text!, area: world.palette.fg).color)
+                .opacity(nameOn ? 1 : 0)
+                .animation(.easeInOut(duration: Tokens.Motion.reducedMotionFade), value: nameOn)
+                .task(id: picker.changedAt) {
+                    guard picker.changedAt != .distantPast else { return }
+                    nameOn = true
+                    try? await Task.sleep(for: .seconds(P.nameFor))
+                    nameOn = false
+                }
+            .padding(.bottom, bottom + S.ctl.size[1].pt)
+            bar.padding(.bottom, bottom + (S.ctl.size[1].pt - P.dot * 4) / 2)
+            if picker.canConfirm { HStack {
                 Spacer()
                 Text(String(localized: "picker.done")).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                     .foregroundStyle(world.resolve(S.ctlKeyOn.text!, area: world.palette.fg).color)
@@ -116,31 +177,28 @@ struct WorldPickerBar: View {
             }
             .padding(.horizontal, Tokens.Space.gutter)
             .padding(.bottom, bottom)
+            .transition(.opacity) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
-    /// Dots for the worlds, then the fullness track with its thumb, on one clay pill.
+    /// The worlds' dots, centred: the only chrome besides Tamam (§66).
     private var bar: some View {
-        let S = Tokens.Surfaces.self, P = NativeChoices.Picker.self, h = S.ctl.size[1].pt
+        let S = Tokens.Surfaces.self, P = NativeChoices.Picker.self
         let fg = world.resolve(S.ctl.text!, area: world.palette.fg)
-        return HStack(spacing: Tokens.Space.gutter / 2) {
-            HStack(spacing: P.dot) {
-                ForEach(picker.worlds.indices, id: \.self) { i in
-                    Circle().fill(fg.color.opacity(i == picker.shown ? 1 : 0.35)).frame(width: P.dot, height: P.dot)
-                }
+        return HStack(spacing: P.dot) {
+            ForEach(picker.worlds.indices, id: \.self) { i in
+                Circle().fill(fg.color.opacity(i == picker.shown ? 1 : 0.35)).frame(width: P.dot, height: P.dot)
             }
-            .accessibilityElement()
-            .accessibilityLabel(Text(model.worldID.name))
-            .accessibilityIdentifier("picker.name")
-            .accessibilityAdjustableAction { d in picker.step(d == .increment ? 1 : -1) }
-            ClaySlider(value: Binding(get: { model.fullness }, set: { model.fullness = $0 }), width: P.track)
-                .accessibilityLabel(String(localized: "picker.fullness"))
-                .accessibilityValue(Text(World.stopName(model.worldID, model.fullness)))
         }
-        .padding(.horizontal, Tokens.Space.gutter * 3 / 4)
-        .frame(height: h)
+        .padding(.horizontal, P.dot * 2)
+        .frame(height: P.dot * 4)
         .background(Plate(surface: S.ctl))
+        .accessibilityElement()
+        .accessibilityLabel(Text(model.worldID.name))
+        .accessibilityValue(Text(World.stopName(model.worldID, model.fullness)))
+        .accessibilityIdentifier("picker.name")
+        .accessibilityAdjustableAction { d in picker.step(d == .increment ? 1 : -1) }
     }
 }
 
