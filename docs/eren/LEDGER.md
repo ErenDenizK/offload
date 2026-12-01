@@ -1786,3 +1786,17 @@ Verbatim: "B ya da A derim. Sanırsam B olabilir. İlk aklımdaki fikir ama B ol
 | 1 | Empty home: B or A; probably B; A liked too. Must be tried inside the app | Mac: both built natively, switch in Geliştirici |
 | 2 | "B olduğu zaman ne farkı kalıyor boş sayfadan? Hasat geliyor." (kept as said; read as: with B, what still tells it apart from the normal page; "the clock comes") | noted; to judge on the phone |
 | 3 | Wood round 6 not liked. The ground must feel like earth. Real tree-shaped graphics on it: the shadow of leaves, or tree shadows falling on a room's wall. Work on it specially | lead: wood round 7 (sketches/worlds) |
+
+## T91 (2026-12-01): test of 972375d
+
+Verbatim: "Fixlerim. Bu sayfa doldurma, boşaltma, silme düzgün çalışmıyor. Birinci şeyim. İkincisi, açılan menüde sadece developer menüsü sanırsam o olabilecek bir şey olabilir. Hani o Apple'ın tasarım sisteminde kaldığı için bozuk gözüküyor. Çok önemli bir şey olmayabilir. Diğerlerinde problem yaşamıyoruz çünkü. Onun dışında bu şey ekleme çıkarma çalışıyor. Onun dışında bu ortam şeyindeki sıkıntı şu, bir sağ sol geçişlerde botun rengi takılarak değişiyor, propların rengi. Bir de bu moddayken sayfa hareket ettirilebilir olmamalı. Çünkü mesela yukarı aşağı kaydırdığın zaman sayfa da hareket ediyor. Bir de kullanıcı yukarı aşağı gesture'ı anlamayabilir. O yüzden acaba onun için de mi bir buton yapsak? En azından sağda tamam var, ortada hani sayfaları gösteriyor. Acaba solda da hani bir opsiyon tuşu mu, ya da hani slider gibi değil, tık tık tık değiştir tarzında mı, hani böyle hani doygunluk tuşu gibi bir şey mi acaba? Bir de ses testi yapayım bakayım, parlıyor mu? Ses testi. Eyo. Eyo. Tekrar dene. Merhaba, merhaba, merhaba, merhaba. Merhaba, merhaba, merhaba, merhaba. Merhaba, merhaba, merhaba. Tamam, bu tepkilerle alakalı sıkıntım şu. Bir ayarlardan kontrol edeyim de. Merhaba, merhaba. Ya şöyle, hani benim sesime hani yükseldiği gibi o yükselmeli, benim sesim gittiği gibi o da sönmeli. Hani burada parlaklık artıyor ve uzun bir süre geri düşmüyor. Yani ben öyle değil. Lively. Benim sesime göre artan azalan bir ışık istiyorum. Bu feedback'i de vermiş bulundum."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Filling, emptying and erasing the page (sample day load, blank, erase) does not work properly | Mac: reproduce and fix |
+| 2 | Only the developer menu looks broken because it is still Apple's system; not very important | Mac: low priority, last |
+| 3 | Adding and removing things works | noted |
+| 4 | Picker: on left/right changes the bot's colour and the props' colours change with a hitch | Mac: bot and marks must follow the finger too |
+| 5 | In the picker the page must not move; a vertical drag also scrolls the page | Mac: bug (scroll was meant to be off) |
+| 6 | He may not discover the vertical gesture. A button on the left? Not a slider: tap, tap, tap to step, like a "saturation" button. Right has Tamam, centre has the dots | §67; Mac |
+| 7 | Voice light: it rises and then stays bright for long. It must rise with his voice and fall when his voice falls: lively | Mac: fast envelope |

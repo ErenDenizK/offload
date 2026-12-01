@@ -953,3 +953,8 @@ A mic tap with nothing heard stops dictation and stays on the stage (wait phase,
 - The picker must teach its swipe: on opening, the world gives one soft nudge toward its neighbour and back. In onboarding "Tamam" appears only after he has swiped once.
 - Empty home: a clock page. Lower left: a small clock and the day's line. The bot stays in its own corner. Everything else is the world's texture and light. No centred bot, no placeholders, no "traces" concept.
 - The name is his own; no suggested names.
+
+## §67 (2026-12-01): a fullness step button in the picker; the voice light follows the voice (T91)
+
+- Picker bottom row: left a small button that steps the fullness through the world's named stops on each tap (and wraps), centre the dots, right "Tamam". The vertical drag stays as the fine control. The page itself never moves while the picker is open.
+- The light's response to his voice follows the level both ways: it rises with his voice and falls as soon as the voice falls (fast release), over a low floor while listening.
