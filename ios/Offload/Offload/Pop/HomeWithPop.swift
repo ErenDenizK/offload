@@ -192,10 +192,22 @@ struct HomeWithPop: View {
 struct PFade<Content: View>: View {
     let pop: PopController
     let rising: Bool
-    @ViewBuilder let content: () -> Content
-    var body: some View {
+    let content: Content
+    init(pop: PopController, rising: Bool, @ViewBuilder content: () -> Content) {
+        self.pop = pop; self.rising = rising; self.content = content()
+    }
+    // Only the modifier reads p, so a frame changes the opacity and nothing else: building the content inside a body that
+    // reads p rebuilt and re-laid out both home copies every frame (2026-12-01: 2 HomeScreen bodies a frame during a pop;
+    // now 4 per run, and the pop's main-thread time fell to a third on the simulator).
+    var body: some View { content.modifier(PFadeOpacity(pop: pop, rising: rising)) }
+}
+
+private struct PFadeOpacity: ViewModifier {
+    let pop: PopController
+    let rising: Bool
+    func body(content: Content) -> some View {
         let p = pop.p.value
-        content().opacity(rising ? p : 1 - p)
+        content.opacity(rising ? p : 1 - p)
     }
 }
 
@@ -206,10 +218,19 @@ let sheetSpace = "sheet"
 struct DriverFade<Content: View>: View {
     let driver: SpringDriver
     let rising: Bool
-    @ViewBuilder let content: () -> Content
-    var body: some View {
+    let content: Content
+    init(driver: SpringDriver, rising: Bool, @ViewBuilder content: () -> Content) {
+        self.driver = driver; self.rising = rising; self.content = content()
+    }
+    var body: some View { content.modifier(DriverFadeOpacity(driver: driver, rising: rising)) }   // as PFade
+}
+
+private struct DriverFadeOpacity: ViewModifier {
+    let driver: SpringDriver
+    let rising: Bool
+    func body(content: Content) -> some View {
         let p = max(0, min(1, driver.value))
-        content().opacity(rising ? p : 1 - p)
+        content.opacity(rising ? p : 1 - p)
     }
 }
 

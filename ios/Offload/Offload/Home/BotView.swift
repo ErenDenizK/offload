@@ -12,26 +12,32 @@ struct BotView: View {
     @Environment(\.world) private var world
 
     var body: some View {
-        let w = world
+        let w = world, d = Self.diameter, m = d * Self.bleed
         Group {
             if still {
-                Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: .rest, world: w) }
+                Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: .rest, world: w) }
             } else {
                 // The rig's life is slow (a 160 ms blink, breaths of seconds): 30 updates a second are enough, and a
                 // full-rate Canvas over the pop's blur cost ~30 ms a frame on the simulator.
                 TimelineView(.animation(minimumInterval: BotRig.interval)) { tl in
                     let pose = rig.pose(at: tl.date.timeIntervalSinceReferenceDate, mood: mood, calm: reduceMotion)
-                    Canvas { ctx, size in BotDrawing.drawAll(in: &ctx, size: size, pose: pose, world: w) }
+                    Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: pose, world: w) }
                 }
             }
         }
-        .frame(width: Self.diameter, height: Self.diameter)
+        // The canvas is larger than the bot's frame on every side, so nothing the rig does is cut: at the listen
+        // mood's grow (1.1) the ball's foot, its shadow (viewBox y 99.2) and its glow (100.9) pass the 100-unit box,
+        // and a canvas the size of the frame cut them into a straight line (T85 #3). Layout still sees the diameter.
+        .frame(width: d + 2 * m, height: d + 2 * m)
+        .frame(width: d, height: d)
         .accessibilityHidden(true)
     }
 
     /// Native choice (NativeChoices.botGrow, D64 #4): the bot 20 % larger than the prototype's 56 everywhere it rests.
     /// The one factor: the home bot, the pop's slot and the stage (its scale is relative to this) all follow it.
     static let grow = NativeChoices.botGrow
+    /// Drawing room around the frame, as a share of the diameter (grow 1.1 plus the shadow's blur needs ~0.08).
+    static let bleed: CGFloat = 0.2
     /// The bot's diameter at rest on the home (56 × 1.2 = 67.2).
     static let diameter = Tokens.Surfaces.bot.size[0].pt * grow
     /// The pop's bot slot (40 × 1.2 = 48).

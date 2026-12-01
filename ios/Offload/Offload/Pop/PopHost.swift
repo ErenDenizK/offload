@@ -128,7 +128,7 @@ struct PopLayer: View {
     @State private var partsAt: [String: CGRect] = [:]
     /// D59 #20: the bot has reached its slot: its sentence comes, then the options one by one.
     @State private var arrived = false
-    /// The bot's travel progress at which it counts as arrived (native choice, NativeChoices: the prototype's botTo resolves the talk on the
+    /// The bot's travel progress at which it counts as arrived (D59 #20, native choice, NativeChoices: the prototype's botTo resolves the talk on the
     /// flight's end; 0.92 of `travel` is where it visibly sits in the slot).
     static let arriveAt = NativeChoices.popArriveAt
     /// The options start this long after the sentence (native choice, NativeChoices; D59 #20 "then the options below it").
@@ -152,7 +152,7 @@ struct PopLayer: View {
                 let plate = MorphPlate(from: MorphLook(rect: pop.at, surface: c.sourceSurface, area: world.marks[c.sourceArea]),
                                        to: MorphLook(rect: card, surface: c.cardSurface, area: world.marks[c.head.area]),
                                        progress: p, probe: ".o-pop-plate")
-                let r = plate.rect, corners = plate.surface.corners ?? .square
+                let r = plate.rect, corners = plate.corners   // not .surface: that reads the world from outside a body (SwiftUI warns every frame)
                 plate
                 // The content rides the plate's origin, clipped to its shape (never past its corners), each laid out at
                 // its own end's size (core.js apply: the clone at the source's, the card's content at the card's).

@@ -21,9 +21,6 @@ struct HomeView: View {
     /// turns changed shows only when the talk ends, through the tour (also after a turn that ended in a question or
     /// a proposal, answered or dismissed). `frozenAt` is the last change set already shown then.
     @State private var frozen: OffloadState?
-    #if DEBUG
-    @State private var tapDot: (CGPoint, Date)?
-    #endif
     @State private var frozenAt: String?
     /// Every change the turns of this talk made (in order, by thing), so a tour at its end visits the earlier
     /// turns' changes too, not only the last turn's (an ask answered by a turn that places).
@@ -71,7 +68,10 @@ struct HomeView: View {
             GeometryReader { geo in
                 // Outcomes go through the kit's Session (the core applies them; Geri al undoes). No dock on the home
                 // (the goldens): the bot at rest is the way in; the stage carries the keyboard and mic controls.
-                HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
+                // HomeView's body runs ~7 times per stage open or close (phase, travel, bow); the home is rebuilt only
+                // when what it shows changes (2026-12-01: 14 HomeScreen bodies a transition before, 2 now).
+                let restingBot = !stageOpen && !travelling && tour.bot == nil
+                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion]) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
                             choose: { id, action in
                                 // A move: the thing waits unseen in its new place, the pop closes into its old place,
                                 // and the bot carries it over (runTour `carry`).
@@ -116,7 +116,7 @@ struct HomeView: View {
                             controller: pop,
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
-                            restingBot: !stageOpen && !travelling && tour.bot == nil)
+                            restingBot: restingBot) }.equatable()
                     .environment(\.tour, tour)
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
@@ -185,8 +185,7 @@ struct HomeView: View {
         // A touch gathers the light softly where it lands (Tokens.Background.Settle), never taking the touch.
         .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { e in
             #if DEBUG
-            // T80 #1 diagnosis: where the app saw the tap (a dot for a second) and the geometry at that moment.
-            tapDot = (e.location, Date())
+            // T80 #1 diagnosis: where the app saw the tap and the geometry at that moment (the ring is gone, §62).
             DevLog.shared.event("tap", ["x": e.location.x, "y": e.location.y, "topInset": UnderStatusBar.topInset,
                                         "bottomInset": UnderStatusBar.bottomInset, "screenH": Self.screenSize.height,
                                         "homeH": homeSize.height, "homeOriginY": homeOrigin.y, "scroll": pop.scroll,
@@ -195,22 +194,6 @@ struct HomeView: View {
             guard !reduceMotion, !lowPower else { return }
             LightInputs.shared.touch(at: e.location, in: Self.screenSize, now: CACurrentMediaTime())
         })
-        #if DEBUG
-        .overlay {
-            // The dot: the tap's global point, drawn in the window's own space (ignores every safe area).
-            GeometryReader { g in
-                if let t = tapDot {
-                    let o = g.frame(in: .global).origin
-                    Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: 14, height: 14)
-                        .position(x: t.0.x - o.x, y: t.0.y - o.y)
-                        .allowsHitTesting(false)
-                        .task(id: t.1) { try? await Task.sleep(for: .seconds(1.2)); if tapDot?.1 == t.1 { tapDot = nil } }
-                }
-            }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-        }
-        #endif
         .onChange(of: model.session.lastChanges?.utterance) {
             guard frozen != nil, let ch = model.session.lastChanges, ch.utterance != frozenAt else { return }
             for row in ch.rows where !talkRows.contains(where: { $0.id == row.id.rawValue }) {
@@ -598,4 +581,15 @@ struct FromBot: ViewModifier {
             .opacity(Double(min(1, p * 2)))
     }
     static func width(_ size: CGSize, _ p: CGFloat) -> CGFloat { max(min(size.height, size.width), size.width * p) }
+}
+
+
+/// The home under HomeView, rebuilt only when its key changes: HomeView's body runs on every phase and travel step,
+/// and each run handed the home new closures, so SwiftUI rebuilt and laid out both its copies. The closures read live
+/// state through references (model, pop, tour), so skipping them while the key holds changes nothing they do.
+struct StableHome<Content: View>: View, Equatable {
+    let key: [AnyHashable]
+    @ViewBuilder let content: () -> Content
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+    var body: some View { content() }
 }
