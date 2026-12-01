@@ -45,7 +45,11 @@ final class PopController {
 
     var isOpen: Bool { thingID != nil }
 
+    /// No pop opens (the world picker is open: the home is a picture of the world).
+    var locked = false
+
     func open(source: String, thing: String) {
+        guard !locked else { return }
         sourceKey = source; thingID = thing
         from = sources[source] ?? .zero; fromScroll = scroll
         #if DEBUG

@@ -6,6 +6,7 @@ import OffloadCore
 /// round(pos + v × momentum) on the `stack` spring with the velocity kept. A day with a deadline slides the strip
 /// to it; a tap on a card opens it; a drag never opens.
 struct StripView: View {
+    @Environment(\.picking) private var picking
     @Environment(\.world) private var world
     let items: [StripItem]
     let barDays: [Day]
@@ -275,7 +276,7 @@ struct StripView: View {
                 if let a = samples.first, let b = samples.last, b.t > a.t { v = (b.pos - a.pos) / (b.t - a.t) }
                 dragStart = nil
                 slide(to: (driver.value + v * Tokens.Motion.Strip.momentum).rounded(), velocity: v)
-            })
+            }, enabled: !picking)   // the picker's sideways swipe is the world's (§65)
     }
 
     /// The tour visits a deadline card: if it is not on the visible track (the first two cards), the strip slides

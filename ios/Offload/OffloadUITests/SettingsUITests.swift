@@ -17,22 +17,29 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["settings.ortam"].firstMatch.waitForExistence(timeout: 5), "settings did not open")
     }
 
-    /// A sideways swipe on the picker changes the world; Tamam closes it.
+    /// The picker is the home itself (§65): a sideways swipe on it changes the world; Tamam closes the picker.
     func testPickerSwipeChangesTheWorld() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-resetSample", "light", "-stillLight", "-open", "picker"]
         app.launch()
-        let name = app.staticTexts["picker.name"].firstMatch
+        let name = app.descendants(matching: .any)["picker.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 10), "the picker did not open")
         let before = name.label
-        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        // Stone is first: swipe toward the next world; water is last: swipe back.
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         let dx: CGFloat = (before == "Taş" || before == "Stone") ? -260 : 260
-        mid.press(forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: dx, dy: 0)), withVelocity: 300, thenHoldForDuration: 0.5)
-        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: name)
-        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 5), .completed, "the swipe did not change the world")
-        app.buttons["picker.done"].tap()
+        mid.press(forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: dx, dy: 0)), withVelocity: 300, thenHoldForDuration: 1.0)
+        // Read the label from a full snapshot of the tree (an element query's label stays at its first read on the
+        // iOS 26 simulator, as OverviewUITests notes).
+        let target = (before == "Taş" || before == "Stone") ? ["Su", "Water"] : ["Taş", "Stone"]
+        var seen = false
+        for _ in 0..<40 where !seen {
+            let line = app.debugDescription.split(separator: "\n").first { $0.contains("'picker.name'") } ?? ""
+            seen = target.contains { line.contains("label: '\($0)'") }
+            if !seen { usleep(150_000) }
+        }
+        XCTAssertTrue(seen, "the swipe did not change the world")
+        app.descendants(matching: .any)["picker.done"].firstMatch.tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: name)
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed, "Tamam did not close the picker")
     }

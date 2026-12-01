@@ -1,3 +1,4 @@
+import Foundation
 import CoreGraphics
 
 /// Native choices: values the prototype and the tokens do not give, chosen here and ruled by the lead (2026-11-30).
@@ -34,15 +35,20 @@ enum NativeChoices {
         /// Smoothing of the level (s): slow both ways, slower down, so speech swells the light without flicker.
         static let levelRise = 0.18
         static let levelFall = 0.6
-        /// uListen while listening = listen × (floor + (1 − floor) × level): silence keeps the listening light,
-        /// his voice adds to it.
-        static let listenFloor = 0.6
+        /// uListen while listening = listen × strength × (floor + (1 − floor) × level): silence keeps the listening
+        /// light, his voice adds to it. T87 #6: 0.6 → 0.3, so his voice, not the mere listening, is what one sees.
+        static let listenFloor = 0.3
         /// The listen and think states ease as the prototype's (core.js: dt / .35, dt / .6).
         static let listenEase = 0.35
         static let thinkEase = 0.6
         /// A touch gathers the light like a settle (Tokens.Background.Settle: same rise, decay, radius) but softly:
         /// this gain instead of the settle's 0.9 (at 0.9 a tap tore a dark hole with a bright rim).
         static let touchGain: Float = 0.3
+        /// D64 #5 / T87 #6: how strongly listening and his voice swell the light (the shader's uListen is multiplied
+        /// by it). He had not noticed it at 1; tunable in Settings › Geliştirici (stored under `voiceStrengthKey`).
+        static let voiceStrength: Double = 2.5
+        static let voiceStrengthKey = "light.voiceStrength"
+        static var voiceStrengthNow: Double { UserDefaults.standard.object(forKey: voiceStrengthKey) as? Double ?? voiceStrength }
     }
 
     /// D59 #21, the placing tour (lead's rulings (a), (b) and the two-line variation rule).
@@ -63,6 +69,42 @@ enum NativeChoices {
         static let besideJitter: [CGFloat] = [-6, -3, 0, 3, 6]
         /// (a) While the home moves under it (a stack opening, a scroll), the flight re-aims at this rate.
         static let reaim = 1.0 / 30
+    }
+
+    /// T87 #1 / §65: settings in the app's own parts. Rows, boxes, type and colours are tokens (the open group's box
+    /// and pieces, the home's roles, ctl / ctlKeyOn); these are the few spacings and control sizes with no token.
+    enum Settings {
+        /// The bar's distance below the safe area's top, the title's distance below the bar.
+        static let barTop: CGFloat = 8
+        static let titleTop: CGFloat = 12
+        /// Between the title and a block, and between blocks of one page; between a group and its note.
+        static let blockGap: CGFloat = 20
+        static let noteGap: CGFloat = 10
+        /// A small clay pill (choices, the examples' answers).
+        static let chip: CGFloat = 32
+        /// Our switch: the groove and the knob's inset in it.
+        static let switchSize = CGSize(width: 52, height: 32)
+        static let switchInset: CGFloat = 3
+        /// The examples while the switch is off.
+        static let dimmed: Double = 0.4
+        /// "Silmek için basılı tut" (s).
+        static let holdToErase: Double = 1.5
+    }
+
+    /// T87 #2–3 / §65: the world picker inside the home (no prototype numbers for its one control).
+    enum Picker {
+        /// A drag this long decides its axis (sideways: the world; vertical: the scroll).
+        static let slop: CGFloat = 10
+        /// The world dots' diameter and gap.
+        static let dot: CGFloat = 6
+        /// The fullness track's length inside the pill, its groove's thickness and the thumb's diameter.
+        static let track: CGFloat = 132
+        static let groove: CGFloat = 4
+        static let thumb: CGFloat = 26
+        /// How long the world's name shows after a change (s).
+        static let nameFor: Double = 1.4
+        /// The working bot's centre while the picker is open: this share of the home's height from the top.
+        static let botTop: CGFloat = 0.13
     }
 }
 

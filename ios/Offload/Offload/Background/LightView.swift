@@ -161,7 +161,7 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         listen += (tg.listen - listen) * min(1, dt / L.listenEase)
         think += (tg.think - think) * min(1, dt / L.thinkEase)
         level += (tg.level - level) * min(1, dt / (tg.level > level ? L.levelRise : L.levelFall))
-        let uListen = still ? state.listen : max(state.listen, listen * (L.listenFloor + (1 - L.listenFloor) * level))
+        let uListen = still ? state.listen : max(state.listen, listen * tg.voiceStrength * (L.listenFloor + (1 - L.listenFloor) * level))
         let uThink = still ? state.think : max(state.think, think)
         var uSet = state.settle, setGain = Tokens.Background.Settle.gain
         if !still, let at = tg.settleAt, now - tg.settleStart < Tokens.Background.Settle.life {

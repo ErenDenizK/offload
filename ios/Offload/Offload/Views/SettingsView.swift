@@ -1,78 +1,124 @@
 import SwiftUI
 import OffloadKit
 
-/// Settings (§60, D81 #1–3; sketches/settings/skeleton.html): the stage becomes settings, full height; a short list,
-/// each row saying its state and opening a full page. The look is plain for now: the themed look comes later on this
-/// structure. Copy from the skeleton.
+/// Settings (§60, §65, D81 #1–3, T87 #1; structure and copy from sketches/settings/skeleton.html): the stage becomes
+/// settings, full height, over the blurred home and its light. Built only from the app's own parts (no stock list,
+/// form or controls): the open group's box and its pieces as rows, the home's type, clay controls (ctl / ctlKeyOn),
+/// our own back. A short list, each row saying its state and opening a full page.
+/// Feeling: the same quiet room, its drawer opened.
 struct SettingsView: View {
     var onClose: () -> Void = {}
-    @Environment(AppModel.self) private var model
-    @State private var showPicker = false
+    var onPicker: () -> Void = {}
+    @Environment(AppModel.self) var model
+    @Environment(\.world) private var world
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var stack: [SetPage] = []
     #if DEBUG
     @State var showGallery = false
     @State var diagnostics: [(String, String)] = []
     @State var devLog = DevLog.enabled
     #endif
+
+    var body: some View {
+        let page = stack.last
+        ZStack(alignment: .top) {
+            world.resolve(Tokens.Surfaces.stageVeil.ground!, area: world.palette.fg).color.ignoresSafeArea()
+            VStack(spacing: 0) {
+                bar(back: page != nil)
+                ZStack {
+                    content(page)
+                        .id(page)
+                        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                removal: .move(edge: .trailing).combined(with: .opacity)))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .clipped()
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.settle), value: stack)
+        #if DEBUG
+        .onAppear {   // -open settings.<bot|key|knows|notify|sound|data>
+            let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data]
+            if let o = UserDefaults.standard.string(forKey: "open"), o.hasPrefix("settings."), let p = pages[String(o.dropFirst(9))] { stack = [p] }
+        }
+        #endif
+    }
+
+    private func push(_ p: SetPage) { stack.append(p) }
+
+    /// Our bar: "Geri" on a page (left), "Bitti" always (right), on the stage controls' clay.
+    private func bar(back: Bool) -> some View {
+        HStack {
+            if back {
+                SetButton(title: String(localized: "settings.back"), lit: false) { _ = stack.popLast() }
+                    .accessibilityIdentifier("settings.back")
+            }
+            Spacer()
+            SetButton(title: String(localized: "settings.done"), lit: true, action: onClose)
+                .accessibilityIdentifier("settings.done")
+        }
+        .padding(.horizontal, Tokens.Space.gutter)
+        .padding(.top, NativeChoices.Settings.barTop)
+    }
+
+    @ViewBuilder private func content(_ page: SetPage?) -> some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: NativeChoices.Settings.blockGap) {
+                SetTitle(text: page?.title ?? String(localized: "settings.title"))
+                switch page {
+                case nil: root
+                case .bot: BotPage(push: push)
+                case .key: KeyPage()
+                case .knows: KnowsPage()
+                case .notify: NotifyPage()
+                case .sound: SoundPage()
+                case .data: DataPage(onErased: onClose)
+                #if DEBUG
+                case .developer: developerPage.frame(minHeight: 900)
+                #else
+                case .developer: EmptyView()
+                #endif
+                }
+            }
+            .padding(.horizontal, Tokens.Space.gutter)
+            .padding(.bottom, Tokens.Space.gutter * 2)
+        }
+    }
+
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.notifyAsk) private var notifyAsk = false
     @AppStorage(SettingsKey.speechLanguage) private var speechLanguage = SettingsKey.turkish
 
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Button { showPicker = true } label: {
-                        HStack(spacing: 6) {
-                            row(String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))")
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                        }
-                    }
-                    .buttonStyle(.plain)
+    private var root: some View {
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetRow(title: String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))", action: onPicker)
                     .accessibilityIdentifier("settings.ortam")
-                    NavigationLink { BotPage() } label: {
-                        row(String(localized: "settings.bot"), value: botName.isEmpty ? String(localized: "settings.bot.unnamed") : botName)
-                    }
-                    NavigationLink { KnowsPage() } label: {
-                        row(String(localized: "settings.knows"), value: String(localized: "settings.knows.none"))
-                    }
-                    NavigationLink { NotifyPage() } label: {
-                        row(String(localized: "settings.notify"), value: notifyAsk ? String(localized: "settings.notify.on") : String(localized: "settings.notify.off"))
-                    }
-                    NavigationLink { SoundPage() } label: {
-                        row(String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe")
-                    }
-                    NavigationLink { DataPage(onErased: onClose) } label: {
-                        row(String(localized: "settings.data"), value: String(localized: "settings.data.here"))
-                    }
-                    #if DEBUG
-                    NavigationLink { developerPage } label: {
-                        row(String(localized: "settings.developer"), value: model.engine == .typed ? "typed" : "speech")
-                    }
-                    #endif
-                } footer: {
-                    Text(String(localized: "settings.longpress"))
-                }
+                SetRow(title: String(localized: "settings.bot"), value: botName.isEmpty ? String(localized: "settings.bot.unnamed") : botName) { push(.bot) }
+                SetRow(title: String(localized: "settings.knows"), value: String(localized: "settings.knows.none")) { push(.knows) }
+                SetRow(title: String(localized: "settings.notify"), value: notifyAsk ? String(localized: "settings.notify.on") : String(localized: "settings.notify.off")) { push(.notify) }
+                SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
+                SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
+                #if DEBUG
+                SetRow(title: String(localized: "settings.developer"), value: model.engine == .typed ? "typed" : "speech") { push(.developer) }
+                #endif
             }
-            .scrollContentBackground(.hidden)
-            .background(model.world.room.deep.color.ignoresSafeArea())
-            .navigationTitle(String(localized: "settings.title"))
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "settings.done")) { onClose() }
-                }
-            }
+            SetNote(text: String(localized: "settings.longpress"))
         }
-        .fullScreenCover(isPresented: $showPicker) { WorldPicker(onDone: { showPicker = false }) }
-        #if DEBUG
-        .onAppear { if UserDefaults.standard.string(forKey: "open") == "picker" { showPicker = true } }   // -open picker
-        #endif
     }
+}
 
-    private func row(_ title: String, value: String) -> some View {
-        HStack {
-            Text(title).foregroundStyle(.primary)
-            Spacer()
-            Text(value).foregroundStyle(.secondary)
+enum SetPage: Hashable {
+    case bot, key, knows, notify, sound, data, developer
+    var title: String {
+        switch self {
+        case .bot: return String(localized: "settings.bot")
+        case .key: return String(localized: "settings.key.section")
+        case .knows: return String(localized: "settings.knows")
+        case .notify: return String(localized: "settings.notify")
+        case .sound: return String(localized: "settings.sound")
+        case .data: return String(localized: "settings.data")
+        case .developer: return String(localized: "settings.developer")
         }
     }
 }
@@ -90,87 +136,75 @@ enum SettingsKey {
     static func on(_ key: String) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 }
 
+// MARK: Pages
+
 /// Bot: a name (optional; nothing uses it yet), how much it talks (stored; the assistant does not read it yet), and
-/// the Claude key, outside the developer section (the onboarding's "Sonra" branch needs a way in).
+/// the Claude key outside the developer section (the onboarding's "Sonra" branch needs a way in).
 private struct BotPage: View {
+    var push: (SetPage) -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.world) private var world
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.botTalk) private var botTalk = 1
     var body: some View {
-        List {
-            Section {
-                HStack {
-                    Text(String(localized: "settings.bot.name"))
-                    TextField(String(localized: "settings.bot.unnamed"), text: $botName)
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: String(localized: "settings.bot.name")) {
+                    TextField("", text: $botName, prompt: Text(String(localized: "settings.bot.unnamed")).foregroundStyle(world.palette.fg3.color))
                         .multilineTextAlignment(.trailing)
+                        .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                        .foregroundStyle(world.palette.fg2.color)
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
                 }
-                Picker(String(localized: "settings.bot.talk"), selection: $botTalk) {
-                    Text(String(localized: "settings.bot.talk.less")).tag(0)
-                    Text(String(localized: "settings.bot.talk.usual")).tag(1)
+                SetLine(title: String(localized: "settings.bot.talk")) {
+                    ClaySegment(options: [String(localized: "settings.bot.talk.less"), String(localized: "settings.bot.talk.usual")], selection: $botTalk)
                 }
-                NavigationLink { KeyPage() } label: {
-                    HStack {
-                        Text(String(localized: "settings.key.section"))
-                        Spacer()
-                        Text(model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")).foregroundStyle(.secondary)
-                    }
-                }
-            } footer: {
-                Text(String(localized: "settings.bot.note"))
+                SetRow(title: String(localized: "settings.key.section"),
+                       value: model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")) { push(.key) }
             }
+            SetNote(text: String(localized: "settings.bot.note"))
         }
-        .settingsPage(String(localized: "settings.bot"))
     }
 }
 
 /// The Claude key (Keychain only): save, test, remove.
 private struct KeyPage: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.world) private var world
     @State private var keyText = ""
     var body: some View {
-        List {
-            Section {
-                SecureField(String(localized: "settings.key.label"), text: $keyText, prompt: Text(verbatim: "sk-ant-…"))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button(String(localized: "settings.key.save")) {
-                    model.saveKey(keyText)
-                    keyText = ""
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: String(localized: "settings.key.label")) {
+                    SecureField("", text: $keyText, prompt: Text(verbatim: "sk-ant-…").foregroundStyle(world.palette.fg3.color))
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .multilineTextAlignment(.trailing)
+                        .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                        .foregroundStyle(world.palette.fg2.color)
                 }
-                .disabled(keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                HStack {
-                    Button(String(localized: "settings.key.test")) { model.checkKey() }
-                        .disabled(!model.hasKey || model.isChecking)
-                    Spacer()
-                    if model.isChecking { ProgressView() }
-                    else if let check = model.keyCheck {
-                        let failed: Bool = { if case .valid = check { return false } else { return true } }()
-                        Text(Words.check(check) + (failed ? RecordingTransport.lastLine.map { "\n" + $0 } ?? "" : "")).foregroundStyle(.secondary)
-                    }
+                SetRow(title: String(localized: "settings.key.save"), value: "", chevron: false) {
+                    guard !keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    model.saveKey(keyText); keyText = ""
                 }
                 if model.hasKey {
-                    Button(String(localized: "settings.key.remove"), role: .destructive) { model.removeKey() }
+                    SetRow(title: String(localized: "settings.key.test"), value: model.isChecking ? "…" : (model.keyCheck.map { Words.check($0) } ?? ""), chevron: false) {
+                        model.checkKey()
+                    }
+                    SetRow(title: String(localized: "settings.key.remove"), value: "", chevron: false) { model.removeKey() }
                 }
-            } footer: {
-                Text(model.hasKey ? String(localized: "settings.key.saved") : String(localized: "settings.key.missing"))
             }
+            SetNote(text: model.hasKey ? String(localized: "settings.key.saved") : String(localized: "settings.key.missing"))
         }
-        .settingsPage(String(localized: "settings.key.section"))
     }
 }
 
 /// What the bot knows about him. There is no store of facts yet: the page says so.
 private struct KnowsPage: View {
     var body: some View {
-        List {
-            Section {
-                Text(String(localized: "settings.knows.empty")).foregroundStyle(.secondary)
-            } header: {
-                Text(String(localized: "settings.knows.note"))
-            }
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetNote(text: String(localized: "settings.knows.note"))
+            SetGroup { SetLine(title: String(localized: "settings.knows.empty"), quiet: true) { EmptyView() } }
         }
-        .settingsPage(String(localized: "settings.knows"))
     }
 }
 
@@ -178,25 +212,18 @@ private struct KnowsPage: View {
 private struct NotifyPage: View {
     @AppStorage(SettingsKey.notifyAsk) private var notifyAsk = false
     var body: some View {
-        List {
-            Section {
-                Toggle(String(localized: "settings.notify.ask"), isOn: $notifyAsk)
-            } footer: {
-                Text(String(localized: "settings.notify.note"))
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: String(localized: "settings.notify.ask")) { ClaySwitch(isOn: $notifyAsk) }
             }
-            Section {
-                example("18:40", String(localized: "settings.notify.ex1"))
-                example("08:55", String(localized: "settings.notify.ex2"))
+            SetNote(text: String(localized: "settings.notify.note"))
+            VStack(spacing: Tokens.Surfaces.groupInner.gap) {
+                SetExample(time: "18:40", line: String(localized: "settings.notify.ex1"),
+                           choices: [String(localized: "settings.notify.ex1.yes"), String(localized: "settings.notify.later")])
+                SetExample(time: "08:55", line: String(localized: "settings.notify.ex2"),
+                           choices: [String(localized: "settings.notify.ex2.yes"), String(localized: "settings.notify.keep")])
             }
-            .opacity(notifyAsk ? 1 : 0.4)
-        }
-        .settingsPage(String(localized: "settings.notify"))
-    }
-
-    private func example(_ time: String, _ line: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: time).font(.caption).foregroundStyle(.secondary)
-            Text(line)
+            .opacity(notifyAsk ? 1 : NativeChoices.Settings.dimmed)
         }
     }
 }
@@ -207,90 +234,269 @@ private struct SoundPage: View {
     @AppStorage(SettingsKey.sounds) private var sounds = true
     @AppStorage(SettingsKey.haptics) private var haptics = true
     var body: some View {
-        List {
-            Section {
-                Picker(String(localized: "settings.sound.language"), selection: $speechLanguage) {
-                    Text(verbatim: "Türkçe").tag(SettingsKey.turkish)
-                    Text(verbatim: "English").tag(SettingsKey.english)
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: String(localized: "settings.sound.language")) {
+                    ClaySegment(options: ["Türkçe", "English"],
+                                selection: Binding(get: { speechLanguage == SettingsKey.english ? 1 : 0 },
+                                                   set: { speechLanguage = $0 == 1 ? SettingsKey.english : SettingsKey.turkish }))
                 }
-            } footer: {
-                Text(String(localized: "settings.sound.note"))
             }
-            Section {
-                Toggle(String(localized: "settings.sound.sounds"), isOn: $sounds)
-                Toggle(String(localized: "settings.sound.haptics"), isOn: $haptics)
+            SetNote(text: String(localized: "settings.sound.note"))
+            SetGroup {
+                SetLine(title: String(localized: "settings.sound.sounds")) { ClaySwitch(isOn: $sounds) }
+                SetLine(title: String(localized: "settings.sound.haptics")) { ClaySwitch(isOn: $haptics) }
             }
         }
-        .settingsPage(String(localized: "settings.sound"))
     }
 }
 
-/// His data: everything stays on this phone. Export to a file (the share sheet); erase everything with a sentence
+/// His data: everything stays on this phone. Export to a file (the share sheet); erase everything with the sentence
 /// and a hold.
 private struct DataPage: View {
     var onErased: () -> Void
     @Environment(AppModel.self) private var model
     @State private var erasing = false
-    @State private var held = false
     var body: some View {
-        List {
-            Section {
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetNote(text: String(localized: "settings.data.note"))
+            SetGroup {
                 ShareLink(item: model.exportFile(), preview: SharePreview(String(localized: "settings.data.file"))) {
-                    HStack {
-                        Text(String(localized: "settings.data.export"))
-                        Spacer()
-                        Text(String(localized: "settings.data.export.action")).foregroundStyle(.secondary)
-                    }
+                    SetRowFace(title: String(localized: "settings.data.export"), value: String(localized: "settings.data.export.action"), chevron: false)
                 }
-                Button { erasing.toggle() } label: {
-                    HStack {
-                        Text(String(localized: "settings.data.erase")).foregroundStyle(.primary)
-                        Spacer()
-                        Text(erasing ? String(localized: "settings.data.erase.cancel") : String(localized: "settings.data.erase.action")).foregroundStyle(.secondary)
-                    }
+                .buttonStyle(.plain)
+                SetRow(title: String(localized: "settings.data.erase"),
+                       value: erasing ? String(localized: "settings.data.erase.cancel") : String(localized: "settings.data.erase.action"), chevron: false) {
+                    erasing.toggle()
                 }
                 if erasing {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(String(localized: "settings.data.erase.sentence")).font(.footnote).foregroundStyle(.secondary)
-                        Text(String(localized: "settings.data.erase.hold"))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.red.opacity(held ? 0.35 : 0.15)))
-                            .onLongPressGesture(minimumDuration: 1.5, pressing: { held = $0 }) {
-                                model.eraseAll()
-                                onErased()
-                            }
-                    }
+                    SetNote(text: String(localized: "settings.data.erase.sentence")).padding(.vertical, Tokens.Surfaces.groupInner.gap)
+                    HoldToErase { model.eraseAll(); onErased() }
                 }
-            } header: {
-                Text(String(localized: "settings.data.note"))
             }
         }
-        .settingsPage(String(localized: "settings.data"))
     }
 }
 
-extension View {
-    /// A settings page: its title, on the world's ground.
-    func settingsPage(_ title: String) -> some View { modifier(SettingsPage(title: title)) }
+// MARK: Parts (the app's own: the open group's box, its pieces, the home's type, clay controls)
+
+/// A page's title: the home's sentence type.
+private struct SetTitle: View {
+    let text: String
+    @Environment(\.world) private var world
+    var body: some View {
+        Text(text).modifier(TextRoleModifier(role: Tokens.Text.headerSentence))
+            .foregroundStyle(world.resolve(Tokens.Surfaces.headerSentence.text!, area: world.palette.fg).color)
+            .padding(.top, NativeChoices.Settings.titleTop)
+            .accessibilityAddTraits(.isHeader)
+    }
 }
 
-private struct SettingsPage: ViewModifier {
+/// The open group's box: its pieces inside with the group's own inset and gap.
+private struct SetGroup<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        VStack(spacing: S.groupInner.gap) { content() }
+            .padding(EdgeInsets(top: S.groupInner.padding[2], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
+            .background(Plate(surface: S.groupOpen))
+    }
+}
+
+/// A row that opens or does something: a piece with its title, its state on the right and a small arrow.
+private struct SetRow: View {
     let title: String
-    @Environment(AppModel.self) private var model
-    func body(content: Content) -> some View {
-        content
-            .scrollContentBackground(.hidden)
-            .background(model.world.room.deep.color.ignoresSafeArea())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+    var value: String
+    var chevron = true
+    var action: () -> Void
+    var body: some View {
+        SetRowFace(title: title, value: value, chevron: chevron)
+            .pressTap(action)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+struct SetRowFace: View {
+    let title: String
+    var value: String
+    var chevron = true
+    @Environment(\.world) private var world
+    var body: some View {
+        SetPiece {
+            HStack(spacing: Tokens.Surfaces.heardRow.gap ?? 12) {
+                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(1)
+                    .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
+                Spacer(minLength: 0)
+                Text(value).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).lineLimit(1)
+                    .foregroundStyle(world.palette.fg2.color)
+                if chevron {
+                    Image(systemName: "chevron.forward").font(Tokens.Text.rowMeta.font).foregroundStyle(world.palette.fg3.color)
+                }
+            }
+        }
+    }
+}
+
+/// A row with a control of its own on the right (a field, a switch, a choice).
+private struct SetLine<Trailing: View>: View {
+    let title: String
+    var quiet = false
+    @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.world) private var world
+    var body: some View {
+        SetPiece {
+            HStack(spacing: Tokens.Surfaces.heardRow.gap ?? 12) {
+                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(1)
+                    .foregroundStyle(quiet ? world.palette.fg2.color : world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
+                Spacer(minLength: 0)
+                trailing()
+            }
+        }
+    }
+}
+
+/// One piece: the open group's piece plate, one height for every row (Surfaces.piece), the one-line row's inset.
+private struct SetPiece<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        content()
+            .padding(.horizontal, S.heardRow.padding[1])
+            .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)
+            .background(Plate(surface: S.piece))
+    }
+}
+
+/// A note under or above a group: the row's meta type, inset to the pieces' text.
+private struct SetNote: View {
+    let text: String
+    @Environment(\.world) private var world
+    var body: some View {
+        Text(text).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+            .foregroundStyle(world.palette.fg2.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Tokens.Surfaces.groupInner.padding[3] + Tokens.Surfaces.heardRow.padding[1])
+    }
+}
+
+/// How it would ask (Bildirimler): a time, one line, two choices; shown, not live.
+private struct SetExample: View {
+    let time: String
+    let line: String
+    let choices: [String]
+    @Environment(\.world) private var world
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        VStack(alignment: .leading, spacing: S.groupInner.gap * 2) {
+            Text(verbatim: time).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(world.palette.fg3.color)
+            Text(line).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                .foregroundStyle(world.resolve(S.piece.text!, area: world.palette.fg).color)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: S.groupInner.gap * 2) {
+                ForEach(choices, id: \.self) { c in
+                    Text(c).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                        .foregroundStyle(world.resolve(S.ctl.text!, area: world.palette.fg).color)
+                        .padding(.horizontal, S.heardRow.padding[1]).frame(height: NativeChoices.Settings.chip)
+                        .background(Plate(surface: S.ctl))
+                }
+            }
+        }
+        .padding(S.heardRow.padding[1])
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Plate(surface: S.groupOpen))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Our button: a clay pill (the stage's controls), cream when it is the main one.
+private struct SetButton: View {
+    let title: String
+    var lit: Bool
+    var action: () -> Void
+    @Environment(\.world) private var world
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+            .foregroundStyle(world.resolve((lit ? S.ctlKeyOn : S.ctl).text!, area: world.palette.fg).color)
+            .padding(.horizontal, Tokens.Space.gutter)
+            .frame(height: S.ctl.size[1].pt)
+            .background(Plate(surface: lit ? S.ctlKeyOn : S.ctl))
+            .pressTap(action)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Our switch: a clay groove and a clay knob, flat in the plane (§58); cream when on.
+struct ClaySwitch: View {
+    @Binding var isOn: Bool
+    var body: some View {
+        let S = Tokens.Surfaces.self, W = NativeChoices.Settings.switchSize, k = W.height - NativeChoices.Settings.switchInset * 2
+        ZStack(alignment: isOn ? .trailing : .leading) {
+            ZStack { Plate(surface: S.ctl); Plate(surface: S.ctlKeyOn).opacity(isOn ? 0.55 : 0) }
+            Plate(surface: S.ctlKeyOn).frame(width: k, height: k).padding(NativeChoices.Settings.switchInset)
+        }
+        .frame(width: W.width, height: W.height)
+        .animation(Anim.spring(Tokens.Motion.quick), value: isOn)
+        .pressTap { isOn.toggle() }
+        .accessibilityElement()
+        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(Text(isOn ? String(localized: "settings.on") : String(localized: "settings.off")))
+    }
+}
+
+/// Our choice between a few words: clay pills, the chosen one cream.
+struct ClaySegment: View {
+    let options: [String]
+    @Binding var selection: Int
+    @Environment(\.world) private var world
+    var body: some View {
+        let S = Tokens.Surfaces.self
+        HStack(spacing: S.groupInner.gap) {
+            ForEach(options.indices, id: \.self) { i in
+                let on = i == selection
+                Text(options[i]).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                    .foregroundStyle(world.resolve((on ? S.ctlKeyOn : S.ctl).text!, area: world.palette.fg).color)
+                    .padding(.horizontal, S.heardRow.padding[1] * 3 / 4).frame(height: NativeChoices.Settings.chip)
+                    .background(Plate(surface: on ? S.ctlKeyOn : S.ctl))
+                    .animation(Anim.spring(Tokens.Motion.quick), value: on)
+                    .pressTap { selection = i }
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+    }
+}
+
+/// "Silmek için basılı tut": a piece that fills with cream while held; at full, it erases.
+private struct HoldToErase: View {
+    var onDone: () -> Void
+    @State private var held = false
+    @Environment(\.world) private var world
+    var body: some View {
+        let S = Tokens.Surfaces.self, d = NativeChoices.Settings.holdToErase
+        SetPiece {
+            Text(String(localized: "settings.data.erase.hold")).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                .foregroundStyle(world.resolve(S.piece.text!, area: world.palette.fg).color)
+                .frame(maxWidth: .infinity)
+        }
+        .background(alignment: .leading) {
+            GeometryReader { g in
+                Plate(surface: S.ctlKeyOn).opacity(0.35)
+                    .frame(width: held ? g.size.width : 0)
+                    .animation(held ? .linear(duration: d) : Anim.spring(Tokens.Motion.quick), value: held)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: S.piece.corners?.topLeft ?? 12, style: .continuous))
+        }
+        .onLongPressGesture(minimumDuration: d, pressing: { held = $0 }, perform: onDone)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
 #if DEBUG
 extension SettingsView {
-    /// Geliştirici (developer builds only): the speech engine, what calls cost, the sample days, the Ortam controls,
-    /// the developer log and its diagnostics.
+    /// Geliştirici (developer builds only, so a plain list): the speech engine, what calls cost, the light's voice
+    /// strength, the sample days, the developer log and its diagnostics.
     var developerPage: some View {
         @Bindable var model = model
         return List {
@@ -309,15 +515,13 @@ extension SettingsView {
                 Text(String(localized: "settings.privacy"))
             }
             Section {
-                Toggle(isOn: Binding(get: { WorldPicker.horizontalSlider }, set: { WorldPicker.horizontalSlider = $0 })) {
-                    Text(verbatim: "Ortam seçici: yatay doluluk")
-                }
+                VoiceStrengthRow()
             } footer: {
-                Text(verbatim: "Kapalıyken doluluk botun üstünde dikey durur (varsayılan).")
+                Text(verbatim: "Konuşurken ışığın ne kadar kabaracağı (D64 #5, T87 #6). Hemen uygulanır.")
             }
             debugSection
         }
-        .settingsPage(String(localized: "settings.developer"))
+        .scrollContentBackground(.hidden)
         .fullScreenCover(isPresented: Binding(get: { showGallery }, set: { showGallery = $0 })) {
             GalleryIndex()
                 .overlay(alignment: .topTrailing) {
@@ -409,6 +613,21 @@ extension SettingsView {
         case .full: return "Dolu"
         case .empty: return "Boş"
         case .stack9: return "Dokuzluk yığın"
+        }
+    }
+}
+#endif
+
+#if DEBUG
+/// The light's voice strength, on our slider, with its number.
+private struct VoiceStrengthRow: View {
+    @State private var k = NativeChoices.Light.voiceStrengthNow
+    var body: some View {
+        HStack {
+            Text(verbatim: "Ses ışığı")
+            Spacer()
+            ClaySlider(value: Binding(get: { k }, set: { k = $0; LightInputs.shared.setVoiceStrength($0) }), width: 150, range: 0...5)
+            Text(verbatim: String(format: "%.1f", k)).font(.footnote.monospacedDigit()).frame(width: 30)
         }
     }
 }

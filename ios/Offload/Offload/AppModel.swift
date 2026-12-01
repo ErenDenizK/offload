@@ -71,6 +71,14 @@ final class AppModel {
         #endif
     }()
 
+    /// The world picker is open (§65): the home itself is the editor (a sideways swipe changes the world).
+    var picking = false
+    /// The picker's finger: the world mixes toward `id` by `t` (0 drops the preview), the light cross-fades with it.
+    func previewWorld(_ id: WorldID, t: Double) {
+        fadeTask?.cancel()
+        fade = t <= 0 ? nil : WorldFade(from: World.world(worldID, fullness: fullness), to: World.world(id, fullness: fullness), t: min(1, t))
+    }
+
     private func changeWorld(from: World) {
         fadeTask?.cancel()
         fade = WorldFade(from: from, to: World.world(worldID, fullness: fullness), t: 0)
@@ -175,6 +183,10 @@ final class AppModel {
                 guard let self else { return }
                 self.worldID = self.worldID == .stone ? .water : .stone
             }
+        }
+        if UserDefaults.standard.object(forKey: "lightListen") != nil {   // -lightListen <0…1>: listening at that level
+            let v = UserDefaults.standard.double(forKey: "lightListen")
+            Task { @MainActor in for _ in 0..<300 { LightInputs.shared.fake(level: v); try? await Task.sleep(for: .milliseconds(100)) } }
         }
         if ProcessInfo.processInfo.arguments.contains("-stageFlip") {   // perf: the stage opens and closes 5 times
             Task { @MainActor [weak self] in
