@@ -1750,3 +1750,20 @@ Verbatim: "Ayarlar kendi tasarım sistemimiz olmalı. Biz bir kere Apple'ın sis
 | 4 | The design of the completely empty page is not done | concept drawn but never judged (flow round 1; board step 10); link sent again |
 | 5 | "O tam slider'ı yapmadık" (read as: the fullness slider in its final form) | §65 control; Mac |
 | 6 | The background light that reacts to speech and feels live: no news | built (ea655ab) but too weak to notice; Mac: make it clearly readable |
+
+## T88 (2026-12-01): wood is missing; picker by gestures; the empty page as a clock page
+
+Context: he is looking at the first-run flow page (round 1 sketch) and the board.
+
+Verbatim: "Ağaç temasının gelmemesi üzdü. Ben arkada çalışıyor diye düşündüm. Bunun için ilk doğma animasyonunda ışıklar falan, arka plan ışığı böyle bir tık belirsiz gibi ama o ince ayar ana sistemde test ederiz. Yine burada olan hatalardan biri suya geçtikten sonra suda genel olarak program donuyor. Ya da suya geçiyor, suyu slider'ını yapınca donuyor. Yani genel bir problem var. Ben bir tık daha iskelet şeylerden gideyim teknik taraftan ziyade. Kullanıcı sadece alttaki yazı yetmiyor bence. Hani kaydırılabilir olduğunu anlamaya. Bir şey lazım yani sayfanın kaydırılabilir olduğunu anlamadan. Ya da bunu seç demeden önce kullanıcının bir kaydırmaya zorlanmalı bence temalar arası. Bir de bu dolgun sade buradaki slider çok beğenmedim. Bizim tasarım sistemimizin bence genel detaylarına iskeletiyle çok uyuşmuyor. Hani ya da şöyle direkt gesture olabilir. Sağ kaydırma tema değiştiriyor. Dikey kaydırma şey yapıyor. Tema değiştiriyor gibi bir şey de olabilir. Devam ettikten sonra bu örnekleri peki isim vermek kendisi vermeli bence kullanıcı ismi. Yani örnek sunulmalı mı bilmiyorum. Bunun dışında boş sayfayı bugün açık ortada bot olmasını bence beğenmedim. Bot yine köşede kalabilir gibi geliyor. Hani boş sayfa şey gibi olabilir. Bir saat sayfası hani. Atıyorum normalde ortada olan işte yazı sol alta gelir. Yani yazı sol alta gelir, bot da sağ üstte durur. Hani ya da solda ufak bir saat kalır. Saat ve hani günün yazısı selamı. Sağda bot kalır. Hani ekranın büyüğü texture gösterir. Ama izler konseptine karşı. No yani. Bunun dışında o ağaç üzerinde de çalışan dediğim gibi."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Sad that the wood theme has not come; he thought it was being worked on. Work on it (said twice) | lead: wood round started (sketches/worlds) |
+| 2 | Birth animation: the lights and background light are vague; fine-tune in the real app later | held for the native onboarding |
+| 3 | In the sketch, after switching to water (or moving water's slider) the page freezes | sketch bug, page is superseded; Mac: prove the native picker does not hang on water |
+| 4 | The line of text is not enough to tell him the worlds can be swiped. Something is needed; or he must be made to swipe once before he can choose | §66; Mac, board |
+| 5 | The Sade/Dolgun slider does not fit our system. Could be pure gestures: sideways changes the world, vertical changes the fullness | §66; Mac |
+| 6 | Name: he gives it himself; unsure about offering examples | no examples (board round 2 already) |
+| 7 | Empty page: "Bugün açık" with the bot in the middle: not liked. The bot stays in its corner. A clock page: a small clock and the day's line at the lower left, the bot at the right, most of the screen showing the texture | §66; Mac: empty home native |
+| 8 | "Ama izler konseptine karşı. No yani." (kept as said; read as: the traces concept is out) | §66 |
