@@ -20,3 +20,6 @@ Microphone permission as its own step in the meeting (5, drawn), or asked the fi
 
 ## Shots
 `node sketches/flow/shoot_whiteboard.js` writes `shots_whiteboard/` (390×844 and 1440×900, plus the full board) and reports console errors (none on 2026-12-01).
+
+
+Whiteboard artifact: https://claude.ai/artifact/DhSB9WXCjKKtNc69t8SLsK (published 2026-12-01; waits for his verdict).
