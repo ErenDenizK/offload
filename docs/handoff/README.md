@@ -11,7 +11,7 @@ State: READY (Eren approved; build it) · NEEDS HIS WORD (shown, no verdict yet)
 | Worlds: wood | same | IN DESIGN | çam gölgesi and yosun good; the zeytinlik end must go (T72#2) | wait for the next round |
 | World picker + fullness slider | same | NEEDS HIS WORD on the interaction | wants a true continuous passage (T72#3) | lives in Settings → Ortam and in onboarding |
 | Bot presence (float, livelier eyes, clear shadow, a step lighter) | `sketches/bot_reactions/index.html` § Varlık | NEEDS HIS WORD | he raised the problem (T71); has not ruled on the proposal | rest rig changes in BotView; no size change |
-| Bot on the stage | — | NEEDS HIS WORD | early sketches: 27 % of screen width on the stage, now 13 % (flow notes) | stage scale |
+| Bot on the stage | — | BUILT: 1.5× on the stage, on the phone (7c9cdd4); waits for his test | he said it may grow (T83#1) | nothing more |
 | Bot reactions (coffee, laptop, magnifier, thinking cloud, listening, ferah, carry by pushing) | same | IN DESIGN (round 6 open: entrances/exits, the pour) | D79#1–5, D81#8–9 | a prop system in the rig; when each plays is not decided |
 | Ordered things as joined blocks | `sketches/relations/index.html` | NEEDS HIS WORD (variant a, b or c) | direction is his own (D70#18) | core: `after: ThingID?`; agent tool `link`; row corners by neighbour |
 | First run: birth, world, naming, voice, first thing | `sketches/flow/index.html` | NEEDS HIS WORD; skeleton-form pass owed (§59) | every animation crafted (T76#5) | after worlds and the bot presence exist natively |

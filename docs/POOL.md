@@ -3,7 +3,7 @@
 Rewritten 2026-11-30 after audit A62 (`docs/eren/LEDGER.md`), from D49 to D61; visual, motion, touch and bot rows extended to T67 by pool check A68; brought up to D70 to T83 on the evening of 2026-11-30: rows now on the phone per `ios/reports/motion_coverage.md` ("Eren's open visual items") are removed, rows from D70 to T83 that were missing are added. Open items only; done items are removed.
 Source ids: D59#18 = dictation 59, row 18; A62-04 = audit row. Owner: Mac (native session), lead (cloud), Eren's taste, Eren to try.
 Status: open = not started; IP = in progress; built = on the build, his hand or check pending; parked.
-"his check" means built and measured on the simulator, but he has not reported on the phone. The phone has a37125b (2026-11-30 23:46).
+"his check" means built and measured on the simulator, but he has not reported on the phone. For what is on the phone see `ios/NEXT.md` and `ios/reports/motion_coverage.md`.
 
 ## AI system
 | Item | Source | Owner | Status |
