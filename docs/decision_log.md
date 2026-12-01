@@ -946,3 +946,10 @@ A mic tap with nothing heard stops dictation and stays on the stage (wait phase,
 - World picker, corrected: no zoom-out, no rim, no separate editor look. He is inside his real home at full size; a horizontal swipe changes the world under the finger, as in the first worlds prototype. This reverses the zoom-out of §63; the rest of §63 stands (no sheet, no panel, no card).
 - Controls: one control at the bottom centre that joins the page dots and the fullness slider (horizontal). "Tamam" at the bottom right, under the thumb. Nothing at the top right. While the picker is open the bot sits in the upper part of the screen and behaves as if it is at work.
 - Settings uses only the app's own design system (plates, tokens, type, our own switches and sliders). No stock iOS list, form or controls. Structure stays the approved skeleton.
+
+## §66 (2026-12-01): picker by gestures; empty home (T88)
+
+- World picker has no slider. Sideways drag changes the world; vertical drag changes the fullness. The only chrome is the centred dots and "Tamam" at the lower right.
+- The picker must teach its swipe: on opening, the world gives one soft nudge toward its neighbour and back. In onboarding "Tamam" appears only after he has swiped once.
+- Empty home: a clock page. Lower left: a small clock and the day's line. The bot stays in its own corner. Everything else is the world's texture and light. No centred bot, no placeholders, no "traces" concept.
+- The name is his own; no suggested names.
