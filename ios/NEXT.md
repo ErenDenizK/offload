@@ -7,10 +7,10 @@ Read this, then docs/STATE.md, before anything else after a compact.
 of 1d7cf33, which he tested (T85).
 
 ## Pushed, not installed
-Nothing.
+The old developer Ortam controls are gone (Geliştirici keeps only the picker's horizontal-slider switch): Debug only.
 
 ## Waiting on Eren
-- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. The 14:37 pull has a spoken turn (10:34Z) followed by event-open and taps: the first data to compare (scratchpad devlog_b; not analysed yet). Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
+- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. Analysed 2026-12-01 (14:37 pull, held turns 10:34Z): insets, home origin and height constant; both opens contain their tap; no global offset. Open question: the Dönem row moved 56 pt down within 3 s at a constant scroll after held-2 added a thing, and two taps just above it opened nothing. Next capture needs, per tap, the source it hit (or none) and every source's frame at that moment. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
 - Device perf run: done 2026-12-01 13:24 with his yes (ios/reports/perf/device_2026-12-01.md). UI holds 120 Hz except the pop (12 % frames > 16.7 ms, blur copy); light GPU 2.2-2.35 ms only at idle clock, 0.7-0.9 ms while moving. Tour, stage, live rig and a finger scroll still unmeasured.
 
 ## Queue, in order (what is left)

@@ -358,30 +358,6 @@ extension SettingsView {
                  : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
         }
         Section {
-            // Worlds step 2 (docs/handoff/WORLDS.md §5): a plain slider until the settings look brings the real
-            // control; every colour and the light's numbers follow it live.
-            @Bindable var model = model
-            // Step 3: the world itself (an instant change for now: the cross-fade of two lights is step 5).
-            Picker(selection: $model.worldID) {
-                Text(verbatim: "Taş").tag(WorldID.stone)
-                Text(verbatim: "Su").tag(WorldID.water)
-            } label: { Text(verbatim: "Dünya") }
-            .pickerStyle(.segmented)
-            Slider(value: $model.fullness, in: 0...1)
-            HStack {
-                ForEach(World.stops(model.worldID), id: \.at) { st in
-                    Button { withAnimation(Anim.spring(Tokens.Motion.stack)) { model.fullness = st.at } } label: {
-                        Text(verbatim: st.name).font(.footnote)
-                    }
-                    .buttonStyle(.borderless)
-                    if st.at < 1 { Spacer() }
-                }
-            }
-            Text(verbatim: String(format: "%.2f", model.fullness)).font(.footnote.monospaced()).foregroundStyle(.secondary)
-        } header: {
-            Text(verbatim: "Geliştirici · Ortam: dünya, doluluk")
-        }
-        Section {
             // Every request and response body and one bundle per turn, on this phone only (never headers, never the
             // repo): Application Support/Offload/devlog, pulled with the command in BUILD_LOG.md.
             Toggle(isOn: $devLog) { Text(verbatim: "Geliştirici kaydı") }
