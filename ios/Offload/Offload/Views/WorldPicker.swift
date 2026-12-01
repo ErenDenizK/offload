@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The world picker (§65, §66, T87 #2–3, T88 #4–5): he stays in his real home at full size and picks by gesture
 /// only. Sideways changes the world under the finger, the way the first worlds prototype did; vertical changes the
-/// fullness (up is fuller, a soft band at both ends; the home's own scroll rests meanwhile). The only chrome: the
+/// fullness (up is fuller; the page itself never moves, T91 #5). The chrome: the
 /// worlds' dots, centred at the bottom, and "Tamam" at the lower right. It teaches itself with a nudge. While it is
 /// open the bot works up in the top of the screen (HomeView).
 /// Feeling: the room changes around you; you never leave it.
@@ -12,8 +12,6 @@ final class WorldPickerState {
     /// The swipe's progress toward the next world (+1) or the previous one (−1), on the change of world's spring.
     let swipe = SpringDriver(Spring(mass: 1, stiffness: AppModel.worldSpring, damping: 2 * AppModel.worldSpring.squareRoot()), value: 0)
     var size = CGSize(width: 390, height: 844)
-    /// The home's rubber band past either end of the fullness (pt; the home moves by it, then springs back).
-    var band: CGFloat = 0
     /// Onboarding (§66): "Tamam" waits until he has swiped once. Off in Settings.
     var requiresSwipeBeforeConfirm = false
     /// He has changed the world by a swipe since the picker opened.
@@ -75,7 +73,7 @@ final class WorldPickerState {
 
     /// Opening: one soft nudge toward the neighbour and back teaches the sideways swipe (§66), no words.
     func opened() {
-        swiped = false; nudged = false; band = 0
+        swiped = false; nudged = false
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let d: Double = worlds.indices.contains(index + 1) ? 1 : -1, P = NativeChoices.Picker.self
         Task { @MainActor in
@@ -105,9 +103,6 @@ final class WorldPickerState {
             let raw = fullnessAtStart - Double(t.height / (size.height * NativeChoices.Picker.fullnessSpan))
             model.fullness = min(1, max(0, raw))
             fullnessWeights(model.fullness)
-            // Past either end the home gives a little and comes back (a soft band, never past the world's range).
-            let over = raw > 1 ? raw - 1 : (raw < 0 ? raw : 0)
-            band = CGFloat(-over) * size.height * NativeChoices.Picker.fullnessSpan * NativeChoices.Picker.bandGive
         }
     }
 
@@ -115,7 +110,6 @@ final class WorldPickerState {
         defer { axis = nil }
         guard let model else { return }
         if axis == .vertical {
-            withAnimation(Anim.spring(Tokens.Motion.settle)) { band = 0 }
             clearLayers()
             return
         }
@@ -128,6 +122,26 @@ final class WorldPickerState {
             return
         }
         swipe.go(to: goes ? dir : 0)
+    }
+
+    /// §67: the step button: the next named stop of the world's fullness (wrapping after the last), on the same
+    /// still copies as the vertical drag, eased over `stepFor`.
+    func stepFullness() {
+        guard let model, axis == nil else { return }
+        let at = World.stops(model.worldID).map(\.at), f0 = model.fullness
+        let next = at.first { $0 > f0 + 0.01 } ?? at[0]
+        if UIAccessibility.isReduceMotionEnabled { model.fullness = next; return }
+        fullnessLayers()
+        Task { @MainActor in
+            let n = 30, P = NativeChoices.Picker.self
+            for k in 1...n {
+                let q = Double(k) / Double(n), e = q * q * (3 - 2 * q)
+                let f = f0 + (next - f0) * e
+                model.fullness = f; self.fullnessWeights(f)
+                try? await Task.sleep(for: .seconds(P.stepFor / Double(n)))
+            }
+            if self.axis == nil { self.clearLayers() }
+        }
     }
 
     func step(_ d: Int) {
@@ -218,6 +232,12 @@ struct WorldPickerBar: View {
                 }
             .padding(.bottom, bottom + S.ctl.size[1].pt)
             bar.padding(.bottom, bottom + (S.ctl.size[1].pt - P.dot * 4) / 2)
+            HStack {
+                stepButton
+                Spacer()
+            }
+            .padding(.horizontal, Tokens.Space.gutter)
+            .padding(.bottom, bottom)
             if picker.canConfirm { HStack {
                 Spacer()
                 Text(String(localized: "picker.done")).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
@@ -225,6 +245,7 @@ struct WorldPickerBar: View {
                     .padding(.horizontal, Tokens.Space.gutter)
                     .frame(height: S.ctl.size[1].pt)
                     .background(Plate(surface: S.ctlKeyOn))
+                    .contentShape(Capsule())
                     .pressTap(onDone)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("picker.done")
@@ -236,7 +257,29 @@ struct WorldPickerBar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
-    /// The worlds' dots, centred: the only chrome besides Tamam (§66).
+    /// §67: the fullness step, quiet clay like the stage's controls; three growing dots, the reached ones lit.
+    private var stepButton: some View {
+        let S = Tokens.Surfaces.self, at = World.stops(model.worldID).map(\.at)
+        let ink = world.resolve(S.ctl.text!, area: world.palette.fg).color
+        let reached = at.filter { model.fullness >= $0 - 0.01 }.count
+        return HStack(alignment: .bottom, spacing: 3) {
+            ForEach(0..<3, id: \.self) { i in
+                Circle().fill(ink.opacity(i < max(1, reached * 3 / max(1, at.count)) ? 1 : 0.35))
+                    .frame(width: CGFloat(5 + 2 * i), height: CGFloat(5 + 2 * i))
+            }
+        }
+        .frame(width: S.ctl.size[0].pt, height: S.ctl.size[1].pt)
+        .background(Plate(surface: S.ctl))
+        .contentShape(Circle())
+        .pressTap { picker.stepFullness() }
+        .accessibilityElement()
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(String(localized: "picker.fullness"))
+        .accessibilityValue(Text(World.stopName(model.worldID, model.fullness)))
+        .accessibilityIdentifier("picker.step")
+    }
+
+    /// The worlds' dots, centred (§66).
     private var bar: some View {
         let S = Tokens.Surfaces.self, P = NativeChoices.Picker.self
         let fg = world.resolve(S.ctlKeyOn.text!, area: world.palette.fg)   // on Tamam's cream ground (legible on any home)

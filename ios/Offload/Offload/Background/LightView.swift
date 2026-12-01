@@ -90,6 +90,10 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     private var listen = 0.0, think = 0.0, level = 0.0, lastFrame: CFTimeInterval?
     /// Each world's light phase, integrated (phase += dt × speed): a speed change (the fullness moving) never moves
     /// the pattern, as time × speed did. Starts at time × speed, so a still picture is unchanged.
+    #if DEBUG
+    /// -lightEnvelope: (time, the level asked, the smoothed level, uListen) per frame, for the report's curves.
+    nonisolated(unsafe) static var envelope: [[Double]]?
+    #endif
     private var phases: [WorldID: Double] = [:], phaseAt: Double?
 
     override init() {
@@ -165,6 +169,9 @@ final class LightRenderer: NSObject, MTKViewDelegate {
         think += (tg.think - think) * min(1, dt / L.thinkEase)
         level += (tg.level - level) * min(1, dt / (tg.level > level ? L.levelRise : L.levelFall))
         let uListen = still ? state.listen : max(state.listen, listen * tg.voiceStrength * (L.listenFloor + (1 - L.listenFloor) * level))
+        #if DEBUG
+        LightRenderer.envelope?.append([now, tg.level, level, uListen])
+        #endif
         let uThink = still ? state.think : max(state.think, think)
         var uSet = state.settle, setGain = Tokens.Background.Settle.gain
         if !still, let at = tg.settleAt, now - tg.settleStart < Tokens.Background.Settle.life {

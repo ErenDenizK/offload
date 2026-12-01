@@ -73,6 +73,10 @@ final class AppModel {
 
     /// The world picker is open (§65): the home itself is the editor (a sideways swipe changes the world).
     var picking = false
+    /// Bumped whenever the whole data set is replaced (a sample loaded or removed, everything erased): the home is
+    /// rebuilt from scratch then (T91 #1: it kept showing the old things until the app was relaunched).
+    private(set) var dataGeneration = 0
+
     /// While the picker shows still copies, the views' world stays this one (the copies' first); only the light
     /// follows `world` live (HomeView's LiveLight). Nil: everything follows `world`.
     var heldWorld: World?
@@ -197,6 +201,22 @@ final class AppModel {
                 try? await Task.sleep(for: .seconds(8))
                 guard let self else { return }
                 self.worldID = self.worldID == .stone ? .water : .stone
+            }
+        }
+        if ProcessInfo.processInfo.arguments.contains("-eraseAfter") {   // erase 3 s after launch (data path checks)
+            Task { @MainActor [weak self] in try? await Task.sleep(for: .seconds(3)); self?.eraseAll() }
+        }
+        if ProcessInfo.processInfo.arguments.contains("-lightEnvelope") {   // a phrase-like level at the tap's rate (~93 ms), logged
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                // "yarın annemi ara, cuma burs formu": syllables, a short pause, more syllables, then silence.
+                let phrase: [Double] = [0.75, 0.82, 0.6, 0.78, 0.7, 0.35, 0.8, 0.72, 0.15, 0.05, 0.05, 0.7, 0.85, 0.66, 0.74, 0.5,
+                                        0.8, 0.62, 0.2] + Array(repeating: 0.04, count: 14)
+                LightRenderer.envelope = []
+                for v in phrase { LightInputs.shared.fake(level: v); try? await Task.sleep(for: .milliseconds(93)) }
+                let rows = LightRenderer.envelope ?? []; LightRenderer.envelope = nil
+                let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("light_envelope.json")
+                try? JSONSerialization.data(withJSONObject: rows).write(to: url)
             }
         }
         if UserDefaults.standard.object(forKey: "lightListen") != nil {   // -lightListen <0…1>: listening at that level
@@ -453,6 +473,7 @@ final class AppModel {
             keyCheck = nil
             session = Session()
             session.pricing = pricing
+            dataGeneration += 1
         }
     }
 
@@ -628,6 +649,7 @@ extension AppModel {
         UserDefaults.standard.set(day.rawValue, forKey: Self.sampleKey)
         session = carryingMeter(Snapshot(state: state))
         try? store.save(session.snapshot)
+        dataGeneration += 1
     }
 
     /// Back to his own data, exactly as it was saved.
@@ -641,6 +663,7 @@ extension AppModel {
         var snapshot = Snapshot()
         if case .loaded(let s)? = store?.load() { snapshot = s }
         session = carryingMeter(snapshot)
+        dataGeneration += 1
     }
 
     /// A sample still loaded at the last launch comes back where it was (its clock restarts at the fixture's now).

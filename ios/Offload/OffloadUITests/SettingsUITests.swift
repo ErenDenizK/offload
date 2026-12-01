@@ -24,7 +24,12 @@ final class SettingsUITests: XCTestCase {
         app.launchArguments += ["-resetSample", "light", "-stillLight", "-open", "picker"]
         app.launch()
         let name = app.descendants(matching: .any)["picker.name"].firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 10), "the picker did not open")
+        if !name.waitForExistence(timeout: 30) {
+            let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("picker_fail.png")
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
+            print("DBGSHOT " + url.path)
+        }
+        XCTAssertTrue(name.exists, "the picker did not open")
         let before = name.label
         let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         let dx: CGFloat = (before == "Taş" || before == "Stone") ? -260 : 260

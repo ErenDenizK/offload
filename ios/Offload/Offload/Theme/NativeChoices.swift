@@ -33,8 +33,10 @@ enum NativeChoices {
         static let voiceFloorDB = -55.0
         static let voiceSpanDB = 40.0
         /// Smoothing of the level (s): slow both ways, slower down, so speech swells the light without flicker.
-        static let levelRise = 0.18
-        static let levelFall = 0.6
+        /// T91 #7 / §67: a fast envelope, so the light rises with his voice and falls as soon as it falls (was 0.18 /
+        /// 0.6 s: the light lingered ~1.8 s after he stopped). Time constants in seconds; smooth, never gated.
+        static let levelRise = 0.05
+        static let levelFall = 0.22
         /// uListen while listening = listen × strength × (floor + (1 − floor) × level): silence keeps the listening
         /// light, his voice adds to it. T87 #6: 0.6 → 0.3, so his voice, not the mere listening, is what one sees.
         static let listenFloor = 0.3
@@ -109,10 +111,10 @@ enum NativeChoices {
         static let track: CGFloat = 132
         static let groove: CGFloat = 4
         static let thumb: CGFloat = 26
-        /// §66: the fullness by a vertical drag. This share of the screen's height runs it from empty to full; past
-        /// the ends the home gives this share of the overshoot (a soft band) and springs back.
+        /// §66: the fullness by a vertical drag: this share of the screen's height runs it from empty to full.
         static let fullnessSpan: CGFloat = 0.6
-        static let bandGive: CGFloat = 0.15
+        /// §67: the step button's move to the next named stop (s).
+        static let stepFor: Double = 0.45
         /// §66: the opening nudge toward the neighbour (share of a full swipe), when it starts and how long it holds
         /// (s); after the first swipe, the fullness nudge (up and back).
         static let nudge: Double = 0.18

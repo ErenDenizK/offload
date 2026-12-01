@@ -73,7 +73,7 @@ struct HomeView: View {
                 // HomeView's body runs ~7 times per stage open or close (phase, travel, bow); the home is rebuilt only
                 // when what it shows changes (2026-12-01: 14 HomeScreen bodies a transition before, 2 now).
                 let restingBot = !stageOpen && !travelling && tour.bot == nil
-                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion]) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
+                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion, model.picking]) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
                             choose: { id, action in
                                 // A move: the thing waits unseen in its new place, the pop closes into its old place,
                                 // and the bot carries it over (runTour `carry`).
@@ -119,10 +119,10 @@ struct HomeView: View {
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
                             restingBot: restingBot, picker: picker) }.equatable()
+                    .id(model.dataGeneration)   // a new data set: a new home, built from scratch
                     .environment(\.tour, tour)
                     .environment(\.picking, model.picking)
                     .modifier(PickerSwipe(picker: picker, on: model.picking))
-                    .offset(y: model.picking ? picker.band : 0)
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
                     // A touch or scroll on the home hushes the bot's line (prototype pointerdown / scroll → hushFloat).
@@ -590,6 +590,7 @@ struct HomeView: View {
         if let c = tour.carried { carried(c, bot: tour.bot ?? rest) }
         if let p = tour.bot {
             BotView(mood: tour.mood ?? tour.gaze.map { BotMood(gx: $0.x, gy: $0.y, drift: 0) } ?? .idle)
+                .modifier(LiveWorld())   // the bot's colours follow the picker's finger with the light (T91 #4)
                 .scaleEffect(tour.botScale).position(p).offset(tour.bow).allowsHitTesting(false)
         } else if travelling {
             let d = BotView.diameter, rest = BotView.rest(in: geo.size)
@@ -732,4 +733,11 @@ private struct LiveLight: View {
             .environment(\.world, model.world)
             .environment(\.worldFade, model.fade)
     }
+}
+
+/// The live world (the model's, not the views' held one while the picker's gesture runs): for the few small things
+/// that must follow the finger on every step (the bot).
+struct LiveWorld: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View { content.environment(\.world, model.world) }
 }

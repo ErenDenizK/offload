@@ -38,7 +38,7 @@ struct SettingsView: View {
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.settle), value: stack)
         #if DEBUG
         .onAppear {   // -open settings.<bot|key|knows|notify|sound|data>
-            let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data]
+            let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data, "developer": .developer]
             if let o = UserDefaults.standard.string(forKey: "open"), o.hasPrefix("settings."), let p = pages[String(o.dropFirst(9))] { stack = [p] }
         }
         #endif
@@ -74,7 +74,7 @@ struct SettingsView: View {
                 case .sound: SoundPage()
                 case .data: DataPage(onErased: onClose)
                 #if DEBUG
-                case .developer: developerPage.frame(minHeight: 900)
+                case .developer: developerPage
                 #else
                 case .developer: EmptyView()
                 #endif
@@ -365,6 +365,7 @@ private struct SetPiece<Content: View>: View {
             .padding(.horizontal, S.heardRow.padding[1])
             .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)
             .background(Plate(surface: S.piece))
+            .contentShape(RoundedRectangle(cornerRadius: S.piece.corners?.topLeft ?? 12, style: .continuous))   // the whole piece takes the touch, not only its words
     }
 }
 
@@ -422,6 +423,7 @@ private struct SetButton: View {
             .padding(.horizontal, Tokens.Space.gutter)
             .frame(height: S.ctl.size[1].pt)
             .background(Plate(surface: lit ? S.ctlKeyOn : S.ctl))
+            .contentShape(Capsule())
             .pressTap(action)
             .accessibilityAddTraits(.isButton)
     }
@@ -437,6 +439,7 @@ struct ClaySwitch: View {
             Plate(surface: S.ctlKeyOn).frame(width: k, height: k).padding(NativeChoices.Settings.switchInset)
         }
         .frame(width: W.width, height: W.height)
+        .contentShape(Capsule())
         .animation(Anim.spring(Tokens.Motion.quick), value: isOn)
         .pressTap { isOn.toggle() }
         .accessibilityElement()
@@ -459,6 +462,7 @@ struct ClaySegment: View {
                     .foregroundStyle(world.resolve((on ? S.ctlKeyOn : S.ctl).text!, area: world.palette.fg).color)
                     .padding(.horizontal, S.heardRow.padding[1] * 3 / 4).frame(height: NativeChoices.Settings.chip)
                     .background(Plate(surface: on ? S.ctlKeyOn : S.ctl))
+                    .contentShape(Capsule())
                     .animation(Anim.spring(Tokens.Motion.quick), value: on)
                     .pressTap { selection = i }
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -495,38 +499,60 @@ private struct HoldToErase: View {
 
 #if DEBUG
 extension SettingsView {
-    /// Geliştirici (developer builds only, so a plain list): the speech engine, what calls cost, the light's voice
-    /// strength, the sample days, the developer log and its diagnostics.
+    /// Geliştirici (developer builds only), in the same parts as the other pages (T91 #2): the speech engine, what
+    /// calls cost, the light's voice strength, the empty home's layout, the sample days, the Gallery, the developer
+    /// log and its diagnostics (plain text inside).
     var developerPage: some View {
         @Bindable var model = model
-        return List {
-            Section {
-                Picker(String(localized: "settings.engine.label"), selection: $model.engine) {
-                    Text(String(localized: "settings.engine.appleSpeech")).tag(EngineChoice.appleSpeech)
-                    Text(String(localized: "settings.engine.appleDictation")).tag(EngineChoice.appleDictation)
-                    Text(String(localized: "settings.engine.typed")).tag(EngineChoice.typed)
+        let engines: [EngineChoice] = [.appleSpeech, .appleDictation, .typed]
+        return VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: "Motor") {
+                    ClaySegment(options: ["Speech", "Dikte", "Yaz"],
+                                selection: Binding(get: { engines.firstIndex(of: model.engine) ?? 0 }, set: { model.engine = engines[$0] }))
                 }
-                let usage = model.session.usage
-                Text(String(localized: "settings.usage \(Words.number(Double(usage.calls))) \(Words.cost(usage.totalCostUSD))"))
-                if !model.session.queue.waiting.isEmpty {
-                    Text(String(localized: "settings.held \(Words.number(Double(model.session.queue.waiting.count)))"))
+                SetLine(title: "Ses ışığı") { VoiceStrengthRow() }
+                SetLine(title: "Boş ev") { EmptyLayoutRow() }
+            }
+            SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")
+                    + (model.session.queue.waiting.isEmpty ? "" : " " + String(localized: "settings.held \(Words.number(Double(model.session.queue.waiting.count)))")))
+            SetGroup {
+                ForEach(SampleDay.allCases) { day in
+                    SetRow(title: Self.sampleName(day), value: model.sample == day ? "açık" : "", chevron: false) {
+                        model.loadSample(day)
+                        onClose()
+                    }
+                    .accessibilityIdentifier("sample." + day.rawValue)
                 }
-            } footer: {
-                Text(String(localized: "settings.privacy"))
+                if model.sample != nil {
+                    SetRow(title: "Örneği kaldır", value: "", chevron: false) {
+                        model.removeSample()
+                        onClose()
+                    }
+                    .accessibilityIdentifier("sample.remove")
+                }
+                SetRow(title: "Galeri ve Referans", value: "", chevron: true) { showGallery = true }
             }
-            Section {
-                EmptyLayoutRow()
-            } footer: {
-                Text(verbatim: "Boş ev (T90): A bant, B başlığın yerinde. Örnek gün › Boş gün ile görünür.")
+            SetNote(text: model.sample == nil
+                    ? "Örnek gün ayrı tutulur; kendi verin değişmez. Saat, örneğin saatinden başlar."
+                    : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
+            SetGroup {
+                SetLine(title: "Geliştirici kaydı") {
+                    ClaySwitch(isOn: Binding(get: { devLog }, set: { devLog = $0; DevLog.enabled = $0 }))
+                }
+                SetRow(title: "Tanılamayı yenile", value: "", chevron: false) { Task { diagnostics = await Self.diagnose(model) } }
             }
-            Section {
-                VoiceStrengthRow()
-            } footer: {
-                Text(verbatim: "Konuşurken ışığın ne kadar kabaracağı (D64 #5, T87 #6). Hemen uygulanır.")
+            VStack(alignment: .leading, spacing: Tokens.Surfaces.groupInner.gap * 2) {
+                ForEach(Array(diagnostics.enumerated()), id: \.offset) { _, row in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: row.0).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(world.palette.fg3.color)
+                        Text(verbatim: row.1).font(.footnote.monospaced()).foregroundStyle(world.palette.fg2.color).textSelection(.enabled)
+                    }
+                }
             }
-            debugSection
+            .padding(.horizontal, Tokens.Surfaces.groupInner.padding[3] + Tokens.Surfaces.heardRow.padding[1])
         }
-        .scrollContentBackground(.hidden)
+        .task { diagnostics = await Self.diagnose(model) }
         .fullScreenCover(isPresented: Binding(get: { showGallery }, set: { showGallery = $0 })) {
             GalleryIndex()
                 .overlay(alignment: .topTrailing) {
@@ -536,52 +562,9 @@ extension SettingsView {
         }
     }
 
-    /// Debug builds only ("geliştirici modu"): the prototype's fake days, kept apart from his own data, and the
-    /// Gallery with its Referans screen. Developer words, not app copy: written here, not in the catalog.
-    @ViewBuilder var debugSection: some View {
-        Section {
-            ForEach(SampleDay.allCases) { day in
-                Button {
-                    model.loadSample(day)
-                    onClose()
-                } label: {
-                    HStack {
-                        Text(verbatim: Self.sampleName(day))
-                        Spacer()
-                        if model.sample == day { Image(systemName: "checkmark") }
-                    }
-                }
-            }
-            if model.sample != nil {
-                Button(role: .destructive) {
-                    model.removeSample()
-                    onClose()
-                } label: { Text(verbatim: "Örneği kaldır") }
-            }
-            Button { showGallery = true } label: { Text(verbatim: "Galeri ve Referans") }
-        } header: {
-            Text(verbatim: "Geliştirici · Örnek gün yükle")
-        } footer: {
-            Text(verbatim: model.sample == nil
-                 ? "Örnek gün ayrı tutulur; kendi verin değişmez. Saat, örneğin saatinden başlar."
-                 : "Örnek gün açık. Kaldırınca kendi verin olduğu gibi geri gelir.")
-        }
-        Section {
-            // Every request and response body and one bundle per turn, on this phone only (never headers, never the
-            // repo): Application Support/Offload/devlog, pulled with the command in BUILD_LOG.md.
-            Toggle(isOn: $devLog) { Text(verbatim: "Geliştirici kaydı") }
-                .onChange(of: devLog) { DevLog.enabled = devLog }
-            ForEach(Array(diagnostics.enumerated()), id: \.offset) { _, row in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.0).font(.caption).foregroundStyle(.secondary)
-                    Text(verbatim: row.1).font(.footnote.monospaced()).textSelection(.enabled)
-                }
-            }
-            Button { Task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [("Devlog", DevLog.shared.footprint), Self.buildStamp] } } label: { Text(verbatim: "Yenile") }
-        } header: {
-            Text(verbatim: "Tanılama · konuşma ve istek")
-        }
-        .task { diagnostics = await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + Self.traceReport(model.session.trace) + [("Devlog", DevLog.shared.footprint), Self.buildStamp] }
+    static func diagnose(_ model: AppModel) async -> [(String, String)] {
+        await SpeechDiagnostics.report() + [("Key", model.keyShape)] + RecordingTransport.report() + traceReport(model.session.trace)
+            + [("Devlog", DevLog.shared.footprint), buildStamp]
     }
 
     /// The last five utterances from the on-device trace (saved with the snapshot): route, ops by kind, refusals,
@@ -629,11 +612,9 @@ extension SettingsView {
 private struct VoiceStrengthRow: View {
     @State private var k = NativeChoices.Light.voiceStrengthNow
     var body: some View {
-        HStack {
-            Text(verbatim: "Ses ışığı")
-            Spacer()
-            ClaySlider(value: Binding(get: { k }, set: { k = $0; LightInputs.shared.setVoiceStrength($0) }), width: 150, range: 0...5)
-            Text(verbatim: String(format: "%.1f", k)).font(.footnote.monospacedDigit()).frame(width: 30)
+        HStack(spacing: 8) {
+            ClaySlider(value: Binding(get: { k }, set: { k = $0; LightInputs.shared.setVoiceStrength($0) }), width: 130, range: 0...5)
+            Text(verbatim: String(format: "%.1f", k)).font(.footnote.monospacedDigit()).frame(width: 28)
         }
     }
 }
@@ -644,11 +625,7 @@ private struct VoiceStrengthRow: View {
 private struct EmptyLayoutRow: View {
     @AppStorage(ClockPage.layoutKey) private var layout = "B"
     var body: some View {
-        HStack {
-            Text(verbatim: "Boş ev")
-            Spacer()
-            ClaySegment(options: ["A", "B"], selection: Binding(get: { layout == "A" ? 0 : 1 }, set: { layout = $0 == 0 ? "A" : "B" }))
-        }
+        ClaySegment(options: ["A", "B"], selection: Binding(get: { layout == "A" ? 0 : 1 }, set: { layout = $0 == 0 ? "A" : "B" }))
     }
 }
 #endif
