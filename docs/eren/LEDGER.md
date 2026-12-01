@@ -1776,3 +1776,13 @@ Verbatim: "Ufak eleştiri saatle ekran tasarımsal olarak iskeletsiz gidildiği 
 |---|---|---|
 | 1 | The clock screen looks bad because it skipped the skeleton step; its alignment (the vertical and horizontal lines) is missing | lead broke §59; skeleton study sketches/empty; Mac holds the native page |
 | 2 | It should be more striking; perhaps a larger clock, a different alignment. Not "just enlarge": someone should think it through | same study |
+
+## T90 (2026-12-01): empty home A or B in the app; wood rejected, new direction
+
+Verbatim: "B ya da A derim. Sanırsam B olabilir. İlk aklımdaki fikir ama B olduğu zaman ne farkı kalıyor boş sayfadan? Hasat geliyor. A'yı da beğendim. B de çok güzel. Denemek lazım. Uygulama içinde görmek lazım. Ağacı beğenmedim. Bir kere ağaçta arka plan toprak gibi hissettirmeli. Üzerinde de gerçekten ağaç şeklindeki belki de grafikler kullanılmalı. Onun ağaç yaprağı gölgesi olması lazım. Ya da bir odanın duvarına vuran ağaç gölgeleri gibi hissettirmesi lazım. Özel çalışmanın üzerine."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Empty home: B or A; probably B; A liked too. Must be tried inside the app | Mac: both built natively, switch in Geliştirici |
+| 2 | "B olduğu zaman ne farkı kalıyor boş sayfadan? Hasat geliyor." (kept as said; read as: with B, what still tells it apart from the normal page; "the clock comes") | noted; to judge on the phone |
+| 3 | Wood round 6 not liked. The ground must feel like earth. Real tree-shaped graphics on it: the shadow of leaves, or tree shadows falling on a room's wall. Work on it specially | lead: wood round 7 (sketches/worlds) |

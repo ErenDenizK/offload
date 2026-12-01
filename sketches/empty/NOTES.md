@@ -49,3 +49,6 @@ Pick B: no new axis, the empty page is the normal home minus things, striking by
   so the ink alignment follows, but the frames in `shots/` are Inter).
 - The normal home's zero-load gaps under the sentence (label, first row) are approximate; the header is exact.
 - Motion of the hand-over is described, not drawn (skeleton study, no animation).
+
+
+## Verdict (T90): A or B, probably B; E not chosen. Both go into the app behind a developer switch so he can judge on the phone. Artifact: https://claude.ai/artifact/BT16ySpbUhEfNFkPKncVjM
