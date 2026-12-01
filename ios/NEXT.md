@@ -1,9 +1,9 @@
-# Mac build session: where it stands (2026-12-01 00:13)
+# Mac build session: where it stands (2026-12-01 12:54)
 
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-0ac721c, installed 2026-12-01 00:13 over the local network, NO_LAUNCH.
+997c7f3 (provisional app icon on top of 0ac721c), installed 2026-12-01 12:54 by cable, NO_LAUNCH. Test guide for Eren: ios/reports/test_guide_tr.md. Self-check: ios/reports/self_check.md.
 Per item, with ledger ids and since which commit: ios/reports/motion_coverage.md, "Eren's open visual items" (the one source for his visual items).
 
 ## Pushed, not installed
@@ -13,7 +13,7 @@ Nothing.
 Nothing (.claude/launch.json is a local server config for the light parity page, not committed).
 
 ## Waiting on Eren
-- T80 #1 taps land low after a spoken talk: the diagnosis build (tap ring + event-tap / event-open-* in the devlog) has been on the phone since 3d049c5; no tap events in his devlog yet. Asked him whether the ring is under his finger. Then pull the devlog and compare tap y with the source rects and insets.
+- T80 #1 taps land low after a spoken talk: the diagnosis build (tap ring + event-tap / event-open-* in the devlog) has been on the phone since 3d049c5; no tap events in his devlog yet. Asked him whether the ring is under his finger. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
 - The device perf run (120 Hz: pop, strip, tour, stage, live rig; and Worlds step 4's curved light: light + composite GPU ms at Q2 against 2.0 ms, hitches over a 10 s scroll, to design/reports/perf/): only on his yes.
 
 ## Queue, in order (what is left)
