@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 997c7f3 (installed 2026-12-01 12:54 by cable, stamp "997c7f3 · 2026-12-01 12:53").
+The phone has 1d7cf33 (installed 2026-12-01 12:57 by cable, stamp "1d7cf33 · 2026-12-01 12:57"; 997c7f3 + Debug perf tool).
 
 | Ledger | Item | State |
 |---|---|---|
