@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 2026-11-30 20:08").
+The phone has 997c7f3 (installed 2026-12-01 12:54 by cable, stamp "997c7f3 · 2026-12-01 12:53").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -107,6 +107,7 @@ The phone has fdd1ed6 (installed 2026-11-30 20:09 by cable, stamp "fdd1ed6 · 20
 | Sound | Ticks mix with his music (ambient session); the listen sound before the mic opens; the held sound | on the phone since a37125b; his music keeps playing: needs his check |
 | Worlds 5 RM | Reduce Motion: a change of world dissolves (0.2 s) instead of the spring | on the phone since a37125b; not run |
 | First touch | No 235 ms stall on the first touch (Feedback made after launch) | on the phone since 0ac721c |
+| Icon | App icon: the bot rising from the bottom edge, stone (provisional, single size) | on the phone since 997c7f3 |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
