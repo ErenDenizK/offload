@@ -1,0 +1,51 @@
+<h2>Ne deneniyor</h2>
+<ul>
+  <li>Sadece Orman. Geçit: <b>Çam gölgesi → Yosun → yeni uç</b>. Zeytinlik çıktı.</li>
+  <li>Yeni uç için üç aday. Her biri bütün geçit olarak, beş noktada (0, 25, 50, 75, 100), gerçek ana ekranla aşağıda.</li>
+  <li>En üstte canlı telefon: geçidin ucunu seç, dolgunluğu sürükle. Kaydırıcı sürekli: her renk OKLab'de karışır, ışık hiç kesilmez, hiçbir şey basamakla atlamaz.</li>
+</ul>
+
+<h2>Üç aday</h2>
+<ul>
+  <li><b>A · Orman tabanı</b>: daha derin, daha koyu zümrüt; ışık az, altın. Geçidi en güvenli olan: baştan sona yeşil kalıyor.</li>
+  <li><b>B · Reçine</b> (önerim): oda koyu yeşil kalıyor; ışık lekeleri, plaka kenarları, krem ve bot kehribara dönüyor, ışık biraz çoğalıyor. Dolgunluk burada "daha çok güneş" demek, Taş'taki gibi "daha sıcak, daha dolu".</li>
+  <li><b>C · Sedir</b>: yapraktan ağacın kendisine, oda sedir kabuğu kahvesine dönüyor. Uç güzel ama 75'te oda haki-zeytin bir yerden geçiyor: tam beğenmediğin yeşil. Yeşilden kahveye düz bir çizgi bu araya düşmek zorunda. O yüzden zayıf.</li>
+</ul>
+
+<h2>Ormanın kendi karakteri</h2>
+<ul>
+  <li><b>Işık: "yaprak arası"</b>. Yaprakların arasından yere düşen küçük, yuvarlak güneş lekeleri. Her leke yumuşak kenarlı, biraz uzun; üstünden bir yaprak geçince 10–25 saniyede yavaşça söner ve geri gelir. Bütün dallar birlikte birkaç nokta sallanıyor. Lekeler açık alanlarda toplanıyor, kapalı yerde zemin bir ton koyu. Çizgi yok, parıltı yok. Taş'ın lambası, Su'yun kıvrık ışığı gibi kendi ışığı.</li>
+  <li>Telefonda maliyet: piksel başına 4 hücre (her biri bir hash, bir sin, iki smoothstep), 3 gürültü. Su'nun ışığında 11 gürültü ve 5 exp var; bu daha ucuz. Yarım çözünürlükte, saniyede 30 kare. Cihazda ölçülmedi.</li>
+  <li><b>Plaka: "reçineli kil"</b>. Mat kil, odanın kendi yeşilinde (5. turda beğendiğin çam ve yosun plakaları gibi), kenarı sıcak reçine rengi ve Taş'ınkinden biraz belirgin, krem bal rengi.</li>
+  <li><b>İşaretler</b>: ormanın kendi altı rengi, bütün geçit boyunca aynı: funda moru, reçine altını, tilki turuncusu, çan çiçeği mavisi, yaban gülü, liken yeşili.</li>
+</ul>
+
+<h2>İşaret ayarı ve kontrast</h2>
+<ul class="sm">
+  <li>En yakın iki işaret, her üç geçitte, kaydırıcının her yüzdesinde: <b>0,129</b> (Resmi/Kendim). Eşik 0,07. Bugünkü Erik'te üç çift eşiğin altında: Resmi/Kendim 0,047, Kendim/Sosyal 0,059, Ev/Sosyal 0,065. Ormanda aynı çiftler 0,129 / 0,213 / 0,130.</li>
+  <li>Yazı her plaka durumunda en az 4,5; işaret plakada en az 3. Tablo aşağıda (beş nokta).</li>
+</ul>
+<div id="nc"></div>
+
+<h2>Ne işe yaramadı</h2>
+<ul>
+  <li>İlk denemede plakalar ahşap kahvesiydi. Yeşil odada kahve plaka, aradaki noktalarda yine haki-zeytine düştü; işaret rengiyle karışınca da morumsu oldu. Bıraktım.</li>
+  <li>İlk ışıkta lekeler çok sıktı ve hepsi aynıydı: puantiye ya da yağmur gibi okundu. Seyrekleştirdim, büyüklükleri değişken yaptım, açık alanlara topladım.</li>
+</ul>
+
+<h2>Donma</h2>
+<ul>
+  <li>5. tur sayfasında kaydırıcı ya da Su'ya geçiş yeni döngü açmıyor, shader'ı da yeniden derlemiyor. Asıl yük şu: iki ayrı döngü aynı anda ışık çiziyordu (canlı telefon ve galeri kartları), her çizim WebGL'den 2D tuvale kopyalanıyordu (ana iş parçacığı ekran kartını bekler), ortam değişirken iki dünya üst üste çiziliyordu ve Su'nun ışığı en pahalısı. Her kaydırıcı karesinde de bütün ana ekranın 60 kadar rengi yeniden yazılıyordu.</li>
+  <li>Bu sayfada: tek döngü, canlı telefon kendi tuvaline doğrudan çiziyor, kopya yok; alt sıradaki 15 telefon bir kez çiziliyor, bir daha hiç; renkler sadece değer değişince yazılıyor; telefon görünmüyorsa ışık duruyor.</li>
+  <li>Bir de saat hatası buldum: ışığın saati "zaman × hız" idi. Hız duraklar arasında değişince (Taş'ta 1,12 → 1,0) kaydırıcıyı oynatmak ışığı ileri geri sıçratıyor. Burada saat birikerek ilerliyor; Orman'da hız zaten her durakta aynı.</li>
+</ul>
+
+<h2>Kendi fikirlerim</h2>
+<ul>
+  <li>Bot dinlerken ışık lekeleri onun çevresinde biraz toplanabilir: rüzgâr dinmiş gibi, sallanma durur.</li>
+  <li>Plakada çok ince bir damar (ahşap lifi) denemedim: kil dilinden çıkma riski yüksek. İstersen ayrı bir çalışma olarak bakarım.</li>
+  <li>Gece sürümü: aynı lekeler ay ışığıyla, soğuk gümüş. Üçüncü uç değil, belki saat bazlı bir şey.</li>
+</ul>
+
+<h2>Sana bir soru</h2>
+<div class="q">Orman'da "dolgunluk" daha çok güneş mi olsun (B · Reçine: ışık ve kenarlar kehribara döner), yoksa daha derin orman mı (A · Orman tabanı: koyulaşır, ışık azalır)?</div>
