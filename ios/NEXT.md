@@ -3,8 +3,8 @@
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-77215ee, installed 2026-12-01 18:23 by cable, NO_LAUNCH: settings in our own parts (§65), the picker by gestures inside
-the home with still copies (§66), the voice light, the clock page (first form; A/B next), integrated light phase.
+972375d, installed 2026-12-01 18:28 by cable, NO_LAUNCH: 77215ee's batch plus the empty home's layouts A and B (T90;
+Geliştirici › Boş ev, default B; seen via Örnek gün › Boş gün).
 
 ## Pushed, not installed
 Nothing.

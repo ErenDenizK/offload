@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 77215ee (installed 2026-12-01 18:23 by cable, stamp "77215ee · 2026-12-01 18:23").
+The phone has 972375d (installed 2026-12-01 18:28 by cable, stamp "972375d · 2026-12-01 18:28").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -120,7 +120,7 @@ The phone has 77215ee (installed 2026-12-01 18:23 by cable, stamp "77215ee · 20
 | T87 #1 | Settings in our own parts (no stock list or controls) | on the phone since 77215ee |
 | §66 / T88 #4-5 | Picker by gestures inside the home: sideways world, vertical fullness, nudges, dots + Tamam; still copies (frame rate) | on the phone since 77215ee |
 | T87 #6 | The light reads his voice (strength 2.5, tunable in Geliştirici) | on the phone since 77215ee |
-| §66 / T88 #7 | Empty home as a clock page (first form; A/B layouts follow) | on the phone since 77215ee |
+| §66 / T88 #7 / T90 | Empty home as a clock page: layouts A (Bant) and B (Başlığın yerinde), ink-aligned | on the phone since 972375d |
 | wood study | Light phase integrated (a fullness change never jumps the pattern) | on the phone since 77215ee |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
