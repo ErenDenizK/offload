@@ -1,26 +1,25 @@
-# Mac build session: where it stands (2026-12-01 12:54)
+# Mac build session: where it stands (2026-12-01 14:35)
 
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-1d7cf33 (perf tool: GPU ms + scroll scenario, Debug only, on top of 997c7f3's icon), installed 2026-12-01 12:57 by cable, NO_LAUNCH. Test guide for Eren: ios/reports/test_guide_tr.md. Self-check: ios/reports/self_check.md.
-Per item, with ledger ids and since which commit: ios/reports/motion_coverage.md, "Eren's open visual items" (the one source for his visual items).
+1d7cf33 (2026-12-01 12:57, cable). Eren tested it (T85).
 
-## Pushed, not installed
-Nothing.
-
-## Uncommitted
-Nothing (.claude/launch.json is a local server config for the light parity page, not committed).
+## Pushed, not installed (the phone was locked on the network at 14:13: install at his next unlock or plug-in)
+Block A (T85, §62): stage bot at rest size; no tap ring; bot canvas with room (no flat foot); pop and stage open/close
+rebuild less (measured); day window on whole days while dragging.
+Block B+C (§60, §63, T86): settings native (list + pages, entry on the stage's wait bar, long press kept, Claude key
+under Bot); world picker (full-screen, finger-driven cross-fade, vertical fullness slider, horizontal behind the
+developer switch); a mic tap with nothing heard stops and stays (wait phase).
 
 ## Waiting on Eren
-- T80 #1 taps land low after a spoken talk: the diagnosis build (tap ring + event-tap / event-open-* in the devlog) has been on the phone since 3d049c5; no tap events in his devlog yet. Asked him whether the ring is under his finger. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
+- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
 - Device perf run: done 2026-12-01 13:24 with his yes (ios/reports/perf/device_2026-12-01.md). UI holds 120 Hz except the pop (12 % frames > 16.7 ms, blur copy); light GPU 2.2-2.35 ms only at idle clock, 0.7-0.9 ms while moving. Tour, stage, live rig and a finger scroll still unmeasured.
 
 ## Queue, in order (what is left)
-Idle until Eren tests (lead, 2026-11-30 23:40). Waiting for his word on:
+Next: his look at blocks A-C on the phone. Waiting for his word on:
 1. The rest-rig proposal (ios/reports/rest_rig.md): no change until he rules on the sketch's "Varlık" section.
 2. His music keeps playing when a tick sounds (a37125b): his check on the phone.
-3. Worlds 5's real picker (with the settings look).
 Small opens: the light keeps one settle impulse at a time (prototype: a ring of eight).
 Resolved: BottomZoneUITests' fast drags passed only thanks to Feedback's 235 ms lazy creation stalling the first touch;
 Feedback is now made 0.4 s after launch and the test drags slowly (0ac721c's own commit, 2026-12-01).

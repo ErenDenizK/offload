@@ -85,6 +85,8 @@ struct StageLook: View {
     var onKey: () -> Void = {}
     var onTalk: () -> Void = {}
     var onBot: () -> Void = {}
+    /// Settings, from the resting bar once dictation has stopped (§60: settings on the left, keyboard and mic right).
+    var onSettings: (() -> Void)? = nil
     /// False while the home's travelling bot flies in or out (HomeView): one bot on screen, never two.
     var drawsBot = true
     /// The stage bot's centre in global space, for the travelling bot to fly to and from.
@@ -452,10 +454,17 @@ struct StageLook: View {
     private var controls: some View {
         let S = Tokens.Surfaces.self
         return HStack(spacing: S.controls.gap) {
+            if model.phase == .wait, let onSettings {
+                control("gearshape", lit: false, label: String(localized: "settings.title"), action: onSettings)
+                    .accessibilityIdentifier("stage.settings")
+                    .transition(.opacity)
+            }
+            Spacer(minLength: 0)
             control("keyboard", lit: model.keyLit, label: String(localized: "home.type"), action: onKey)
             control("mic.fill", lit: model.talkLit, label: String(localized: "home.speak"), action: onTalk)
         }
-        .padding(.trailing, Tokens.Space.gutter)
+        .animation(Anim.spring(Tokens.Motion.quick), value: model.phase == .wait)
+        .padding(.horizontal, Tokens.Space.gutter)
         .padding(.bottom, keyboard > 0 ? keyboard + Tokens.Space.gutter : -(S.controls.origin?.y ?? 0) - S.ctl.size[1].pt)
         .animation(Anim.spring(Tokens.Motion.scene), value: keyboard)
     }

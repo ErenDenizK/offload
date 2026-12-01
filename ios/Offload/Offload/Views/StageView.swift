@@ -10,6 +10,7 @@ struct StageView: View {
     @Environment(AppModel.self) private var model
     var drawsBot = true
     var onBotCenter: (CGPoint) -> Void = { _ in }
+    var onSettings: (() -> Void)? = nil
     @FocusState private var fieldFocused: Bool
     @State private var draft = ""
     /// The last words heard (the placing phase carries only the caught spans; the transcript is these).
@@ -23,7 +24,7 @@ struct StageView: View {
             GeometryReader { g in Color.clear.onGeometryChange(for: CGFloat.self, of: { _ in g.size.height }) { available = $0 } }
             GeometryReader { geo in
                 StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
-                          onKey: key, onTalk: talk, onBot: bot, drawsBot: drawsBot, onBotCenter: onBotCenter,
+                          onKey: key, onTalk: talk, onBot: bot, onSettings: onSettings, drawsBot: drawsBot, onBotCenter: onBotCenter,
                           keyboard: available > 0 ? max(0, geo.size.height - available) : 0)
             }
             .ignoresSafeArea(.keyboard)
@@ -172,7 +173,10 @@ struct StageView: View {
 
     private func talk() {
         if model.waiting { model.resumeListening() }
-        else if case .listening = model.session.phase, !model.typing { model.finishListening() }
+        else if case .listening(let w) = model.session.phase, !model.typing {
+            // Nothing heard: stop and stay (the wait phase); words heard: send them, as before.
+            if w.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { model.stopListeningAndStay() } else { model.finishListening() }
+        }
         else { model.beginListening(voice: true) }
     }
 

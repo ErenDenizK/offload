@@ -55,8 +55,8 @@ final class Feedback {
 
     func play(_ c: Contact, now: Date = Date()) {
         guard !micListening else { return }
-        haptic(c)
-        sound(c, now: now)
+        if SettingsKey.on(SettingsKey.haptics) { haptic(c) }
+        if SettingsKey.on(SettingsKey.sounds) { sound(c, now: now) }
     }
 
     private func haptic(_ c: Contact) {

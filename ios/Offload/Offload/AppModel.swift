@@ -353,6 +353,14 @@ final class AppModel {
         }
     }
 
+    /// The mic tapped while nothing was heard yet (T86 #15, lead 2026-12-01): listening stops and the stage stays, in
+    /// the wait phase (the past visible, mic and keyboard to go on); leaving is the bot's.
+    func stopListeningAndStay() {
+        waitTask?.cancel()
+        stopEngine()
+        waiting = true
+    }
+
     /// Resend words kept on the stage (after "Tam anlayamadım"), possibly edited.
     func resend(_ text: String) { send(.finish(text)) }
 
@@ -521,6 +529,14 @@ final class AppModel {
     }
 
     func eraseAll() { send(.eraseAll) }
+
+    /// Settings › Verin › Dışa aktar: everything he has (the snapshot) as one JSON file for the share sheet.
+    func exportFile() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Offload.json")
+        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
+        try? e.encode(session.snapshot).write(to: url, options: .atomic)
+        return url
+    }
 }
 
 #if DEBUG

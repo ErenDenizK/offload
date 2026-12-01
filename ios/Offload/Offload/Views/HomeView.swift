@@ -154,7 +154,7 @@ struct HomeView: View {
             .allowsHitTesting(!stageOpen)
 
             if stageOpen {
-                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 })
+                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true })
                     .transition(.opacity)
             }
             // Above the blur and the stage: the one bot in flight.
@@ -217,7 +217,17 @@ struct HomeView: View {
         // The stage's result comes home as the line (prototype endTour → floatSay), even when its words repeat.
         .onChange(of: stageOpen) { if stageOpen { lineOn = false } else { lineOn = true; lineAt = Date() } }
         .onChange(of: pop.isOpen) { if pop.isOpen { lineOn = false } }
-        .sheet(isPresented: $showSettings) { SettingsView() }
+        #if DEBUG
+        .onAppear { if ["settings", "picker"].contains(UserDefaults.standard.string(forKey: "open")) { showSettings = true } }   // -open settings
+        #endif
+        // §60: the stage becomes settings, full height (from its resting bar, or a long press on the bot).
+        .overlay {
+            if showSettings {
+                SettingsView(onClose: { showSettings = false })
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
     }
 
     /// The bot's gesture for an outcome (prototype botFeel): none for the others (Bugün değil, Geri al).

@@ -56,7 +56,7 @@ actor AppleSpeechEngine: SpeechEngine {
 
         // SpeechTranscriber first, DictationTranscriber when it has no Turkish (on iOS 27.2.1 SpeechTranscriber lists
         // 45 locales and no Turkish; DictationTranscriber lists tr_TR: BUILD_LOG "Turkish speech on the phone").
-        let turkish = Locale(identifier: "tr-TR")
+        let turkish = Locale(identifier: UserDefaults.standard.string(forKey: SettingsKey.speechLanguage) ?? SettingsKey.turkish)   // Settings › Ses ve dil
         var speechModule: (any SpeechModule)?
         search: for m in model == .speech ? [Model.speech, .dictation] : [.dictation] {
             switch m {

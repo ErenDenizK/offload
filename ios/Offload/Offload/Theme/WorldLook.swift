@@ -73,3 +73,20 @@ extension World {
     private static let quietRimLiteral = RGBA(255, 240, 228, 0.11)
     private static let dayBarWindowLiteral = RGBA(247, 238, 228, 0.08)
 }
+
+extension WorldID {
+    /// The world's name as he sees it (settings, the picker).
+    var name: String {
+        switch self {
+        case .stone: return String(localized: "world.stone")
+        case .water: return String(localized: "world.water")
+        }
+    }
+}
+
+extension World {
+    /// The named stop nearest to a fullness (Erik ve kayısı, Lamba, … ; Lagün, Derin deniz).
+    static func stopName(_ id: WorldID, _ fullness: Double) -> String {
+        stops(id).min { abs($0.at - fullness) < abs($1.at - fullness) }?.name ?? ""
+    }
+}
