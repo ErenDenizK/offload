@@ -26,3 +26,6 @@ Pages: `round6.html` is current (wood only); `round5.html` (artifact https://cla
 - Wood: his verdict on round 6 (the end, the light, the plates).
 - Marks in stone and water are not recalibrated yet (Erik's three close pairs stay KNOWN).
 - Presentation: a video or onboarding screens.
+
+
+## Verdict on round 6 (T90#3): rejected. Wood's ground must feel like EARTH (soil), not a green room. On it, real leaf/tree-shaped shadow graphics: the shadow of leaves, or tree shadows cast on a room's wall. The round-fleck light is out. Round 7 follows this.
