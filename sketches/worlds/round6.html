@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ortam galerisi</title>
+<style>
+/* ---------- the skeleton's core CSS (via round 1, unchanged) ---------- */
+
+/* ---------- the skeleton's core CSS (snapshot of design/reference/prototype_v13.html, unchanged) ---------- */
+
+/* Offload İskelet: the shared structure.
+   Layout, positions, sizes and states. Every visual value comes from a token (--o-*);
+   a theme overrides tokens and skins the stable class names listed in THEME_API.md. */
+
+.oli{
+  /* ---- default tokens: a theme replaces them through OLI.theme({tokens}) ---- */
+  --o-ink:#121314; --o-fg:#ecebe8; --o-fg-2:rgba(236,235,232,.68); --o-fg-3:rgba(236,235,232,.46); --o-fg-4:rgba(236,235,232,.28);
+  --o-surface:rgba(255,255,255,.045); --o-surface-2:#1c1d1f; --o-surface-3:#2a2b2e; --o-line:rgba(255,255,255,.08); --o-line-2:rgba(255,255,255,.15);
+  --o-scrim:rgba(10,10,11,.42); --o-accent:#ecebe8;
+  --o-tag-sand:#cdbb98; --o-tag-peach:#d9a58c; --o-tag-sage:#9dbb98; --o-tag-butter:#d6c98a; --o-tag-sky:#93b2d6; --o-tag-lilac:#b3a3d4; --o-tag-apricot:#e2aa8e; --o-tag-rose:#dba3ad;
+  --o-font-ui:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+  --o-font-display:-apple-system,"SF Pro Display","Inter Display",Inter,system-ui,sans-serif;
+  --o-font-lyric:var(--o-font-display);
+  --o-fs-micro:11px; --o-fs-small:13px; --o-fs-body:15px; --o-fs-title:17px; --o-fs-lead:20px; --o-fs-display:30px; --o-fs-lyric:28px; --o-fs-lyric-old:20px;
+  --o-fw-body:450; --o-fw-strong:600; --o-fw-display:700; --o-lh-body:1.4; --o-lh-tight:1.14; --o-track-display:-.02em;
+  --o-u:4px; --o-gutter:20px;
+  --o-r-thing:14px; --o-r-work:18px; --o-r-pop:26px; --o-r-menu:20px; --o-r-join:4px; --o-r-ctl:999px;
+  --o-blur:14px; --o-depth-1:none; --o-depth-2:0 24px 60px rgba(0,0,0,.45); --o-depth-3:0 10px 30px rgba(0,0,0,.35);
+  --o-hl-h:.11em;
+  --o-d-quick:260ms; --o-d-pop:340ms; --o-d-stack:380ms; --o-d-travel:640ms; --o-d-word:240ms; --o-d-think:1500ms;
+  --o-e-move:cubic-bezier(.3,.7,.2,1); --o-e-enter:cubic-bezier(.2,.8,.2,1); --o-e-exit:cubic-bezier(.5,0,.75,.3); --o-e-spring:cubic-bezier(.3,1.45,.5,1);
+  --o-bot-size:56px;
+  /* set by core from the measured size */
+  --o-h:780px; --o-w:390px; --o-lyric-x:84px;
+  --o-safe-b:env(safe-area-inset-bottom,0px); --o-safe-t:env(safe-area-inset-top,0px);
+
+  position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; contain:layout paint;
+  background:var(--o-ink); color:var(--o-fg);
+  font:var(--o-fw-body) var(--o-fs-body)/var(--o-lh-body) var(--o-font-ui);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none; user-select:none; text-align:left; outline:none;
+}
+.oli *,.oli *::before,.oli *::after{box-sizing:border-box}
+.oli :where(button){font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.oli :where(p,h1,h2,h3,dl,dd,dt){margin:0}
+.oli button:focus-visible{outline:2px solid var(--o-accent);outline-offset:2px}
+.oli [hidden]{display:none!important}
+
+/* ---------- layers ---------- */
+.o-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.o-bg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.o-bg-dom{position:absolute;inset:0}
+.o-bg-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.o-bg-grain{position:absolute;inset:0}
+.o-home{position:absolute;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),rgba(0,0,0,.4) calc(100% - 74px),transparent calc(100% - 14px));
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 150px),rgba(0,0,0,.4) calc(100% - 74px),transparent calc(100% - 14px))}
+.o-home::-webkit-scrollbar{display:none}
+.o-ghosts{position:absolute;inset:0;z-index:16;pointer-events:none;overflow:hidden}
+.o-ghosts>*{position:absolute!important;left:0;top:0;margin:0!important;transform-origin:0 0}
+.o-scrim{position:absolute;inset:0;z-index:20;background:var(--o-scrim);-webkit-backdrop-filter:blur(var(--o-blur));backdrop-filter:blur(var(--o-blur));
+  opacity:0;visibility:hidden;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s linear var(--o-d-pop)}
+.oli[data-pop] .o-scrim{opacity:1;visibility:visible;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s}
+.oli:not([data-pop]) .o-scrim,.oli:not([data-pop]) .o-pop,.oli:not([data-scene=stage]) .o-stage,.oli:not([data-scene=stage]) .o-stage *{pointer-events:none!important}
+.o-pop{position:absolute;inset:0;z-index:21;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.o-pop::-webkit-scrollbar{display:none}
+.o-stage{position:absolute;inset:0;z-index:30;opacity:0;visibility:hidden}
+.oli[data-scene=stage] .o-stage{opacity:1;visibility:visible}
+.oli[data-scene=stage] .o-home,.oli[data-scene=stage] .o-pop,.oli[data-scene=stage] .o-scrim{pointer-events:none}
+/* the stage is not another page: it comes forward over the home, which stays visibly there, blurred and
+   dimmed, in every phase (Eren, dictation 13). The veil is part of the stage, so it fades with it. */
+.o-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--o-stage-veil,rgba(10,10,11,.34));
+  -webkit-backdrop-filter:blur(calc(var(--o-blur) * .6)) saturate(.9);backdrop-filter:blur(calc(var(--o-blur) * .6)) saturate(.9)}
+.o-bot{position:absolute;left:0;top:0;z-index:40;width:var(--o-bot-size);height:var(--o-bot-size);transform-origin:0 0;border-radius:50%;touch-action:manipulation}
+.o-bot-body{position:absolute;inset:0;display:block;pointer-events:none}
+.o-rig{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.o-bot-default{position:absolute;inset:8%;border-radius:50%;background:var(--o-fg)}
+
+/* ---------- home flow ---------- */
+.o-flow{display:flex;flex-direction:column;min-height:100%;padding:0 max(var(--o-gutter),env(safe-area-inset-left,0px))}
+/* the header's one fixed y (6b: 14 % → 23 %; pass 9: 29 %; pass 10a: still too high → 35 %) */
+.o-top{flex:none;height:calc(var(--o-h) * var(--o-top-k,.35));transition:height var(--o-d-stack) var(--o-e-move)}
+/* a full day: less empty top, so the day fits near one and a half screens (critique item 9) */
+.oli[data-dense] .o-section{gap:calc(var(--o-u) * 1.5)}
+.oli[data-dense] .o-coming{margin-top:calc(var(--o-u) * 3.5)}
+.oli[data-dense] .o-shape{margin-top:calc(var(--o-u) * 3)}
+.oli[data-dense] .o-past-line{margin-top:calc(var(--o-u) * 1)}
+.oli[data-dense] .o-end{height:56px}
+/* on a full day the later days fold to one line each: name, count and hint side by side */
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);min-height:44px;padding-top:4px;padding-bottom:4px}
+.oli[data-dense] .o-coming>.o-stack>.o-stack-title .o-stack-head{flex:none}
+.o-overview{display:flex;flex-direction:column}
+.o-date{font-size:var(--o-fs-small);line-height:1.3;font-weight:var(--o-fw-strong);color:var(--o-fg-3)}
+.o-sentence{margin-top:calc(var(--o-u) * 2.5);font-family:var(--o-font-display);font-size:var(--o-fs-display);line-height:var(--o-lh-tight);
+  font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);text-wrap:pretty}
+.o-sub{margin-top:calc(var(--o-u) * 2);font-size:var(--o-fs-body);color:var(--o-fg-2)}
+.o-section{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2);margin-top:calc(var(--o-u) * 3)}
+.o-coming{margin-top:calc(var(--o-u) * 7)}
+.o-today>.o-label{margin-bottom:calc(var(--o-u) * -1)}
+.o-label{font-size:var(--o-fs-micro);line-height:1.3;font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3);padding:0 2px calc(var(--o-u) * 1)}
+.o-past-line{align-self:flex-start;margin-top:calc(var(--o-u) * 6);min-height:44px;padding:0 2px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-end{flex:none;height:96px}
+
+/* ---------- the shape of the day: one line that opens into the rail ---------- */
+.o-shape{margin-top:calc(var(--o-u) * 5);position:relative}
+
+/* ---------- things ---------- */
+.o-thing{position:relative;display:flex;align-items:stretch;min-height:48px;border-radius:var(--o-r-thing);background:var(--o-surface);box-shadow:var(--o-depth-1)}
+.o-mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;align-self:stretch;border-radius:inherit}
+.o-mark-dot{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.75px var(--o-c,var(--o-fg-3));transition:background-color var(--o-d-quick),box-shadow var(--o-d-quick),transform var(--o-d-quick) var(--o-e-spring)}
+.o-mark:active .o-mark-dot{transform:scale(.8)}
+.o-thing-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px 12px 0}
+.o-thing-main{display:flex;align-items:baseline;gap:calc(var(--o-u) * 2);min-width:0}
+.o-thing-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--o-fw-strong)}
+.o-thing-meta{flex:0 1 auto;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-work,.o-share{border-radius:var(--o-r-work)}
+.o-work .o-thing-main,.o-share .o-thing-main{flex-direction:column;align-items:stretch;gap:2px}
+.o-work .o-thing-meta,.o-share .o-thing-meta{max-width:none}
+/* every row title is fs-body, every detail fs-small: two sizes on the home's rows, no more */
+.o-work .o-mark,.o-share .o-mark{align-self:flex-start;height:50px}
+.o-work .o-thing-body,.o-share .o-thing-body{padding:14px 16px 14px 0}
+.o-steps-count{flex:none;color:var(--o-fg-3);font-variant-numeric:tabular-nums}
+/* the pinned work: title, a thin band of its days, today's share inside; the mark is on the share only */
+.o-pinned{position:relative;display:flex;flex-direction:column;border-radius:var(--o-r-work);background:var(--o-surface);box-shadow:var(--o-depth-1);padding-bottom:4px}
+.o-pinned-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--o-u) * 3);width:100%;min-height:44px;padding:14px 16px 0}
+.o-pinned .o-share,.o-pinned .o-done,.o-pinned .o-dropped{background:transparent;box-shadow:none}
+.o-pinned .o-share .o-thing-body{padding-top:10px}
+.o-pinned.is-quiet{padding-bottom:10px}
+.o-thing.is-quiet{background:color-mix(in srgb,var(--o-surface) 45%,transparent);box-shadow:inset 0 0 0 1px var(--o-line)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+.o-thing.is-quiet .o-mark-dot{box-shadow:inset 0 0 0 1.5px var(--o-fg-4)}
+.o-thing.is-passed .o-thing-meta{color:var(--o-fg-2)}
+.is-lifted{opacity:0!important}
+.is-holding{visibility:hidden}
+
+/* the two quiet endings: done and dropped look different */
+.o-done,.o-dropped{display:flex;align-items:center;width:100%;min-height:48px;padding-right:14px;border-radius:var(--o-r-thing);color:var(--o-fg-3);font-size:var(--o-fs-body)}
+.o-done>.o-mark-dot,.o-dropped>.o-mark-dot{flex:none;margin:0 16px 0 15px;width:13px;height:13px}
+.o-done>.o-mark-dot{background:var(--o-c);box-shadow:none}
+.o-dropped>.o-mark-dot{height:2px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
+.o-done-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* dropped: struck once, not faded to look disabled (critique item 5) */
+.o-dropped .o-done-title{text-decoration:line-through 1px var(--o-fg-4)}
+.o-done-note{flex:none;margin-left:calc(var(--o-u) * 2);font-size:var(--o-fs-small);color:var(--o-fg-4)}
+
+/* ---------- the stack: several things gathered into one line ---------- */
+/* One plate for the whole stack: the title and, when open, its children sit on it; it grows with the body's
+   spring, so open and close are one motion. isolation keeps a skin's z-index:-1 "plates behind" behind the
+   container, and the title is NOT a stacking context any more: before, its z-index:1 made every ::before/
+   ::after with z-index:-1 paint over the title's own background, so the plate meant to be behind read as
+   brighter and in front (dictation 13, "feels like a bug"). */
+.o-stack{position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:var(--o-r-thing);background:var(--o-surface);box-shadow:var(--o-depth-1)}
+.o-stack-title{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;min-height:56px;padding:9px 40px 9px 16px;
+  border-radius:var(--o-r-thing);background:transparent}
+.o-stack-head{display:flex;align-items:baseline;gap:.4em;min-width:0}
+.o-stack-name{font-weight:var(--o-fw-strong);white-space:nowrap}
+.o-stack-count{font-variant-numeric:tabular-nums;color:var(--o-fg-3);white-space:nowrap}
+.o-stack-count::before{content:"·";margin-right:.4em}
+.o-stack-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);color:var(--o-fg-3);transition:opacity var(--o-d-stack)}
+.o-stack.is-open:not(.is-gathering) .o-stack-hint{opacity:.45}
+.o-stack-body{position:relative;height:0;overflow:hidden}
+.o-stack.is-open>.o-stack-body{height:auto}
+.o-stack:not(.is-open) .o-stack-inner{visibility:hidden}
+.o-stack-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 calc(var(--o-u) * 2) calc(var(--o-u) * 2)}
+.o-stack-inner>*{grid-column:1/-1;min-width:0}
+/* pieces (pass 5): the measured rule decides square, half row or full row; the same element morphs between them */
+.o-pc.is-sq{grid-column:span 1}
+.o-pc.is-half{grid-column:span 2}
+.o-pc.is-full{grid-column:1/-1}
+.o-thing.is-sq,.o-done.is-sq,.o-dropped.is-sq{display:block;position:relative;height:84px;min-height:84px;padding:0}
+.o-thing.is-sq>.o-mark,.o-done.is-sq>.o-mark,.o-dropped.is-sq>.o-mark{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;z-index:1}
+.o-thing.is-sq>.o-thing-body{position:absolute;inset:0;padding:0}
+.o-thing.is-sq .o-thing-main{position:absolute;left:10px;right:8px;bottom:11px}
+.o-thing.is-sq .o-thing-title,.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{text-overflow:clip}
+.o-thing.is-sq .o-thing-meta{display:none}
+.o-done.is-sq .o-done-title,.o-dropped.is-sq .o-done-title{position:absolute;left:10px;right:8px;bottom:11px}
+.o-done>.o-mark,.o-dropped>.o-mark{flex:none;display:grid;place-items:center;width:44px;min-height:44px;margin-left:0}
+.o-done>.o-mark .o-mark-dot,.o-dropped>.o-mark .o-mark-dot{margin:0}
+.o-done>.o-mark .o-mark-dot:not(.is-drawn){background:var(--o-c);box-shadow:none;width:13px;height:13px}
+.o-dropped>.o-mark .o-mark-dot:not(.is-drawn){height:2px;width:13px;border-radius:1px;background:var(--o-fg-3);box-shadow:none}
+/* a drawn mark shows only its shape: no ring, no box, whatever the row (a quiet row's ring rule is more specific) */
+.o-mark-dot.is-drawn,.o-thing.is-quiet .o-mark-dot.is-drawn,.o-done>.o-mark .o-mark-dot.is-drawn,.o-step.is-done .o-mark-dot.is-drawn{display:block;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+.o-mark-dot.is-drawn svg{display:block}
+/* a closed group: a pile of three marks, the name, the count; no chevron (EYE 2026-11-29) */
+.o-stack-title{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--o-u) * 3);padding:8px 16px 8px 10px}
+.o-stack-sign{position:relative;flex:none;width:36px;height:30px}
+.o-stack-sign>i{position:absolute;display:block}
+.o-stack-sign .o-pile-mark:not(.is-drawn){display:block;width:12px;height:12px;border-radius:50%;background:var(--o-c)}
+.o-stack-sign>.o-pile-0{left:12px;top:12px;z-index:3}
+.o-stack-sign>.o-pile-1{left:22px;top:2px;z-index:2;filter:brightness(.9)}
+.o-stack-sign>.o-pile-2{left:2px;top:4px;z-index:1;filter:brightness(.78)}
+.o-stack-sign[data-n="1"]>.o-pile-0{left:9px;top:7px}
+.o-stack-head{flex:1;min-width:0}
+.o-stack-count{flex:none;margin-left:auto;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-stack-count::before{content:none}
+.o-stack-hint{display:none}
+/* the deadline's calendar leaf (only where a thing has a deadline) */
+.o-due{flex:none;display:flex;align-items:center;gap:8px;margin-left:10px}
+.o-due-hr{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-leaf{flex:none;width:34px;height:38px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;background:var(--o-fg);color:var(--o-ink)}
+.o-leaf>b{display:block;height:12px;font-size:8.5px;line-height:12px;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--o-c)}
+.o-leaf>span{flex:1;display:grid;place-items:center;font-size:17px;font-weight:750;line-height:1}
+.o-due.is-small .o-leaf{width:28px;height:31px;border-radius:7px}
+.o-due.is-small .o-leaf>b{height:10px;line-height:10px;font-size:7.5px}
+.o-due.is-small .o-leaf>span{font-size:14px}
+.o-thing-body{align-items:center;flex-direction:row}
+.o-thing-body>.o-thing-main{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:1px}
+.o-thing-title{flex:none}
+.o-thing-meta{max-width:none}
+.o-area{font-weight:var(--o-fw-strong);color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg))}
+/* the work with today's share: the share in front; the whole behind, narrower and darker; tap grows the week */
+.o-pinned.o-work{background:transparent!important;box-shadow:none!important;padding:0;gap:0}
+/* closed, compact (pass 8, message 27): the title over a short progress line on the left, the leaf beside
+   both on the right, so the backing is one low plate */
+.o-work-back{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;overflow:hidden;margin:0 10px -14px;padding:8px 14px 20px;border-radius:18px 18px 0 0;cursor:pointer;
+  background:color-mix(in oklab,var(--o-surface-2) 80%,var(--o-ink));box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.o-work.is-open .o-work-back{margin:0 0 3px;padding:10px 14px 10px;border-radius:var(--o-r-work) var(--o-r-work) 8px 8px}
+.o-work-head{display:contents}
+.o-work-head>.o-work-title{grid-column:1;grid-row:1;align-self:end;line-height:18px}
+.o-work-head>.o-due{grid-column:2;grid-row:1/span 2;align-self:center;margin:0}
+.o-work-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-2)}
+.o-work.is-open .o-work-title{color:var(--o-fg)}
+.o-work-days{grid-column:1;grid-row:2;display:flex;align-items:flex-end;gap:3px;height:6px;margin-top:6px}
+.o-wd{display:block;flex:var(--h) 1 0;height:6px;border-radius:3px;background:rgba(0,0,0,.3)}
+.o-wd.is-done{background:color-mix(in oklab,var(--o-c) 50%,var(--o-surface-2))}
+.o-wd.is-today{background:var(--o-work-today,var(--o-accent))}
+/* open: compact (D22-10), short columns and one tight label line; the small form was the beauty */
+.o-work.is-open .o-work-days{grid-column:1 / -1;height:22px;gap:4px;margin-top:8px}
+.o-work.is-open .o-work-head>.o-due{grid-row:1}
+.o-work.is-open .o-wd{flex:1 1 0;height:calc(6px + 16px * var(--hh));border-radius:4px}
+.o-work-labels{grid-column:1 / span 2;grid-row:3;display:flex;gap:4px;height:0;margin-top:0;opacity:0;overflow:hidden;transition:opacity var(--o-d-quick) var(--o-e-move)}
+.o-work.is-open .o-work-labels{height:auto;margin-top:4px;opacity:1;transition-delay:calc(var(--o-d-stack) * .4)}
+.o-work-labels>u{flex:1 1 0;min-width:0;text-decoration:none;text-align:center;white-space:nowrap;font-size:var(--o-fs-micro);line-height:1.2;color:var(--o-fg-2)}
+.o-work-labels>u b{font-weight:var(--o-fw-strong);color:var(--o-fg)}
+.o-work-labels>u.is-today{color:var(--o-work-today,var(--o-accent))}
+.o-work-labels>u.is-today b{color:inherit}
+.o-work>.o-thing,.o-work>.o-done{position:relative;z-index:1}
+/* open, today's share sits attached under the work: its top corners turn squarer (back to round on close) */
+.o-work.is-open>.o-thing,.o-work.is-open>.o-done{border-top-left-radius:8px;border-top-right-radius:8px}
+.oli[data-motion] .o-pinned.o-work .o-share{background:var(--o-surface);box-shadow:var(--o-depth-1)}
+/* the deadline strip (Sıra): equal cards, two and a half visible, the next one peeking */
+.o-dl{margin-top:calc(var(--o-u) * 2)}
+.o-dl-label{display:inline-flex;gap:.5em;align-items:center;min-height:26px;padding:0 2px}
+.o-dl-label span{color:var(--o-fg-2)}
+/* the strip bleeds to the screen's edges and clips there, so the next card peeks from the edge */
+.o-dl-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;margin:0;padding:0 12px 4px}
+/* the strip and its day bar on one plate (pass 9, deadlines2 "Sıra") */
+.o-dl-box{position:relative;overflow:hidden;padding:12px 0;border-radius:var(--o-r-pop);background:var(--o-surface-2)}
+.o-dl-bar{position:relative;margin:8px 12px 0;height:38px;overflow:hidden;touch-action:pan-y;border-radius:10px}
+.o-dl-days{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:calc(100% * var(--n) / 9);height:100%}
+.o-dl-day{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:3px 0 0;border:0;background:none;
+  font:inherit;font-size:var(--o-fs-small);line-height:18px;color:var(--o-fg-4);-webkit-tap-highlight-color:transparent}
+.o-dl-day.has{cursor:pointer}
+.o-dl-day.in{color:var(--o-fg-2)}
+.o-dl-day>i{width:8px;height:8px;border-radius:50%;background:transparent}
+.o-dl-day.has>i{background:var(--o-c)}
+.o-dl-win{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;background:rgba(247,238,228,.08);box-shadow:inset 0 1px 0 rgba(255,240,228,.07);pointer-events:none}
+.o-dl-track{display:flex;gap:10px;will-change:transform}
+.o-dl-card{flex:none;width:152px;height:100px;border-radius:16px;padding:10px 12px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;text-align:left;
+  background:color-mix(in oklab,var(--o-surface-2) 82%,var(--o-c));box-shadow:var(--o-depth-1);transform-origin:0 50%}
+
+.o-dl-name{font-weight:var(--o-fw-strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.o-dl-top{display:flex;align-items:center;gap:10px;min-height:31px}
+.o-dl-top .o-due{margin:0;flex-direction:row-reverse;justify-content:flex-start;gap:10px}
+.o-dl-top .o-due-hr{display:flex;flex-direction:column;line-height:1.15}
+.o-dl-top .o-due-hr .o-area{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong)}
+.o-dl-area{display:none}
+.o-dl-more .o-dl-area{display:block;margin-top:auto;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-dl-more{background:transparent;box-shadow:inset 0 0 0 1px var(--o-line-2);justify-content:flex-end}
+.o-dl-none{min-height:36px;display:flex;align-items:center;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 4)}
+.o-due-dayhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.o-due-dayname{flex:1;font-weight:var(--o-fw-strong)}
+.o-due-left{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-due-row{display:flex;align-items:center;width:100%;min-height:48px;border-radius:var(--o-r-thing);background:var(--o-surface);margin-top:4px}
+.o-due-row .o-mark{display:grid;place-items:center;width:44px;align-self:stretch}
+.o-due-rowt{flex:1;min-width:0;font-weight:var(--o-fw-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-due-rowh{flex:none;padding-right:14px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-stack-shape{display:flex;flex-wrap:wrap;gap:2px calc(var(--o-u) * 2);padding:2px 16px 4px;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-stack-shape b{font-weight:var(--o-fw-strong);color:var(--o-fg-2);font-variant-numeric:tabular-nums;margin-right:.2em}
+.o-stack-shape i{font-style:normal;color:var(--o-fg-4)}
+
+/* ---------- the opened thing ---------- */
+.o-pop-scroll{min-height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:calc(var(--o-u) * 5);
+  padding:max(64px,calc(var(--o-h) * .1)) var(--o-gutter) 40px}
+.o-pop-card{position:relative;display:flex;flex-direction:column;gap:calc(var(--o-u) * 4);padding:22px 20px 20px;border-radius:var(--o-r-pop);
+  background:var(--o-surface-2);box-shadow:var(--o-depth-2);transform-origin:0 0}
+.o-pop-card>*{transition:opacity calc(var(--o-d-pop) * .6) var(--o-e-move)}
+.o-pop-card.is-veiled>*{opacity:0}
+.o-pop-kind{font-size:var(--o-fs-small);font-weight:var(--o-fw-strong);color:var(--o-fg-3);padding-right:40px}
+.o-pop-title{margin-top:calc(var(--o-u) * -2.5);font-family:var(--o-font-display);font-size:calc(var(--o-fs-display) * .8);line-height:1.15;
+  font-weight:var(--o-fw-display);letter-spacing:var(--o-track-display);padding-right:28px;text-wrap:balance}
+.o-steps{display:flex;flex-direction:column}
+.o-steps-label{font-size:var(--o-fs-small);color:var(--o-fg-3);margin-bottom:2px}
+.o-step{display:flex;align-items:center;min-height:44px;margin-left:-15px}
+.o-step .o-mark{width:44px}
+.o-step-title{flex:1;min-width:0;font-weight:var(--o-fw-strong)}
+.o-step.is-done .o-step-title{color:var(--o-fg-3);font-weight:var(--o-fw-body)}
+.o-step.is-done .o-mark-dot{background:var(--o-c);box-shadow:none}
+
+/* the bot beside the opened thing, its line and the choice menu */
+.o-pop-talk{display:grid;grid-template-columns:calc(var(--o-bot-size) * .72) minmax(0,1fr);gap:calc(var(--o-u) * 3);align-items:start;padding:0 2px}
+.o-pop-botslot{display:block;width:calc(var(--o-bot-size) * .72);height:calc(var(--o-bot-size) * .72)}
+.o-pop-talk-body{display:flex;flex-direction:column;gap:calc(var(--o-u) * 3);min-width:0;padding-top:4px}
+.o-say{font-size:var(--o-fs-title);line-height:1.32;font-weight:var(--o-fw-strong);color:var(--o-fg);min-height:1.32em;text-wrap:pretty}
+.o-menu{display:flex;flex-direction:column;gap:3px;max-width:320px;width:100%}
+.o-menu:empty{display:none}
+.o-menu-part,.o-menu-head{display:flex;align-items:center;width:100%;min-height:52px;padding:0 20px;font-size:calc(var(--o-fs-body) + 1px);color:var(--o-fg);background:var(--o-surface-3);border-radius:var(--o-r-join);
+  font-weight:var(--o-fw-strong);transition:background-color var(--o-d-quick),opacity var(--o-d-quick)}
+.o-menu>:first-child{border-top-left-radius:var(--o-r-menu);border-top-right-radius:var(--o-r-menu)}
+.o-menu>:last-child{border-bottom-left-radius:var(--o-r-menu);border-bottom-right-radius:var(--o-r-menu)}
+.o-menu-head{min-height:44px;gap:8px;font-size:var(--o-fs-small);color:var(--o-fg-2);background:var(--o-surface-2);box-shadow:inset 0 0 0 1px var(--o-surface-3)}
+.o-menu-head::before{content:"";width:6px;height:6px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
+.o-menu-part.is-chosen{background:var(--o-fg);color:var(--o-ink)}
+.o-menu-part:disabled:not(.is-chosen){opacity:.45}
+.o-menu-or{align-self:flex-start;min-height:44px;padding:0 20px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+
+/* the past pop */
+.o-past-week{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:-6px}
+.o-past-week .o-pop-title{margin:0}
+.o-past-range{font-size:var(--o-fs-small);color:var(--o-fg-3);white-space:nowrap}
+.o-past-days{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2)}
+.o-past-more{align-self:flex-start;min-height:44px;font-size:var(--o-fs-small);color:var(--o-fg-2)}
+.o-past-card .o-stack{background:var(--o-surface)}
+
+/* ---------- the stage ---------- */
+.o-lyric{position:absolute;left:var(--o-lyric-x);right:var(--o-gutter);top:calc(var(--o-h) * .1);bottom:calc(var(--o-h) * .25);overflow:hidden;
+  transition:opacity var(--o-d-pop) var(--o-e-move),transform var(--o-d-pop) var(--o-e-move)}
+.o-lyric.is-shifted{-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
+.o-lyric.is-dim{opacity:.32}
+.o-lyric.is-gone{opacity:0;transform:translateY(-14px)}
+.o-lyric-flow{display:flex;flex-direction:column;gap:calc(var(--o-u) * 3);padding-top:calc(var(--o-h) * .2);transition:transform var(--o-d-pop) var(--o-e-move)}
+.o-lyric-line{font-family:var(--o-font-lyric);font-size:var(--o-fs-lyric-old);line-height:1.2;font-weight:var(--o-fw-display);letter-spacing:-.01em;color:var(--o-fg-3);
+  transition:font-size var(--o-d-pop) var(--o-e-move),color var(--o-d-pop),opacity var(--o-d-pop);overflow-wrap:anywhere}
+.o-lyric-line.is-current{font-size:var(--o-fs-lyric);color:var(--o-fg-2)}
+.o-word{display:inline-block}
+.o-block{--o-hl-c:var(--o-c,var(--o-fg));padding-bottom:.07em;
+  background-image:radial-gradient(circle closest-side,var(--o-hl-c) 92%,transparent),linear-gradient(var(--o-hl-c),var(--o-hl-c)),radial-gradient(circle closest-side,var(--o-hl-c) 92%,transparent);
+  background-repeat:no-repeat;background-size:0 var(--o-hl-h),0 var(--o-hl-h),0 var(--o-hl-h);
+  background-position:0 100%,calc(var(--o-hl-h) / 2) 100%,0 100%;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size var(--o-d-stack) var(--o-e-move),background-position var(--o-d-stack) var(--o-e-move)}
+.o-block .o-word{transition:color var(--o-d-stack)}
+.o-block.is-caught{background-size:var(--o-hl-h) var(--o-hl-h),calc(100% - var(--o-hl-h)) var(--o-hl-h),var(--o-hl-h) var(--o-hl-h);background-position:0 100%,calc(var(--o-hl-h) / 2) 100%,100% 100%}
+.o-lyric-line .o-block.is-caught .o-word{color:var(--o-fg)}
+.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--o-fg-2)}
+.o-caret{display:inline-block;width:2px;height:.95em;margin-left:1px;vertical-align:-.1em;background:var(--o-fg);animation:o-blink 1.1s steps(1) infinite}
+.o-type-hint{color:var(--o-fg-4)}
+@keyframes o-blink{50%{opacity:0}}
+.o-type-input{position:absolute;left:var(--o-lyric-x);top:calc(var(--o-h) * .3);width:calc(100% - var(--o-lyric-x) - var(--o-gutter));height:40px;
+  opacity:0;font-size:16px;border:0;padding:0;resize:none;caret-color:transparent;background:transparent;color:transparent;pointer-events:none}
+.o-listen-hint{position:absolute;left:var(--o-lyric-x);top:calc(var(--o-h) * .3);font-family:var(--o-font-lyric);font-size:var(--o-fs-lyric);line-height:1.2;
+  font-weight:var(--o-fw-display);color:var(--o-fg-4);opacity:0;transition:opacity var(--o-d-pop) var(--o-e-move);pointer-events:none}
+.o-stage[data-phase=listen] .o-listen-hint{opacity:1;animation:o-breathe 2.4s ease-in-out infinite}
+@keyframes o-breathe{50%{opacity:.45}}
+.o-stage .o-stage-say{position:absolute;left:var(--o-lyric-x);right:var(--o-gutter);font-size:var(--o-fs-lead);line-height:1.3;opacity:0;transition:opacity var(--o-d-quick)}
+.o-stage .o-stage-say.is-on{opacity:1}
+.o-stage-hint{position:absolute;left:var(--o-lyric-x);right:var(--o-gutter);font-size:var(--o-fs-small);color:var(--o-fg-3);opacity:0;transition:opacity var(--o-d-pop)}
+.o-stage-hint.is-on{opacity:1}
+.o-stage-ask{position:absolute;left:var(--o-lyric-x);right:var(--o-gutter);display:flex;flex-direction:column;gap:calc(var(--o-u) * 3)}
+.o-stage-ask:not(.is-on){display:none}
+.o-heard{position:absolute;left:var(--o-gutter);right:var(--o-gutter);display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5)}
+.o-heard-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:calc(var(--o-u) * 3);min-height:52px;padding:0 16px;
+  border-radius:var(--o-r-thing);background:var(--o-surface);font-weight:var(--o-fw-strong)}
+.o-heard-row>.o-mark-dot{justify-self:center}
+.o-heard-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-heard-where{font-size:var(--o-fs-small);font-weight:var(--o-fw-body);color:var(--o-fg-2);white-space:nowrap;text-align:right}
+/* waiting: the earlier exchanges are most of the stage and scroll over their whole area (QA-04, dictation 10) */
+.o-stage-past{position:absolute;z-index:2;left:0;right:0;top:calc(var(--o-safe-t) + 24px);bottom:calc(84px + var(--o-safe-b));padding:0 var(--o-gutter);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s linear var(--o-d-pop);touch-action:pan-y;
+  -webkit-mask-image:linear-gradient(transparent,#000 64px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 64px,#000 calc(100% - 12px),transparent)}
+.o-stage-past:not(.is-on){pointer-events:none}
+.o-lyric,.o-listen-hint,.o-heard{pointer-events:none}
+.o-wait-tail{display:grid;grid-template-columns:calc(var(--o-bot-size) * .8) minmax(0,1fr);gap:calc(var(--o-u) * 3);align-items:start;margin-top:calc(var(--o-u) * 8);padding-bottom:calc(var(--o-u) * 2)}
+.o-wait-botslot{display:block;width:calc(var(--o-bot-size) * .8);height:calc(var(--o-bot-size) * .8)}
+.o-wait-text{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);padding-top:calc(var(--o-bot-size) * .4 - .66em * 1.3)}
+.o-wait-say{font-size:var(--o-fs-lead);line-height:1.3}
+.o-wait-hint{font-size:var(--o-fs-small);color:var(--o-fg-3)}
+.o-stage-past::-webkit-scrollbar{display:none}
+.o-stage-past.is-on{opacity:1;visibility:visible;transition:opacity var(--o-d-pop) var(--o-e-move),visibility 0s}
+.o-stage-past-inner{margin-top:auto;display:flex;flex-direction:column;padding-top:28px}
+.o-ex-day{margin-top:calc(var(--o-u) * 9);font-size:var(--o-fs-micro);font-weight:var(--o-fw-strong);letter-spacing:.08em;text-transform:uppercase;color:var(--o-fg-3)}
+.o-ex{display:flex;flex-direction:column;gap:calc(var(--o-u) * 2.5);margin-top:calc(var(--o-u) * 7)}
+.o-ex-day+.o-ex{margin-top:calc(var(--o-u) * 3)}
+.o-ex-rows{display:flex;flex-direction:column;gap:calc(var(--o-u) * 1.5);margin-top:calc(var(--o-u) * .5)}
+.o-ex-said{font-family:var(--o-font-lyric);font-size:var(--o-fs-lead);line-height:1.25;font-weight:var(--o-fw-display);color:var(--o-fg-2)}
+.o-ex-said .o-block{transition:none}
+.o-ex-line{font-size:var(--o-fs-body);color:var(--o-fg-2)}
+.o-ex-line b{font-weight:var(--o-fw-body);color:var(--o-fg-4);font-variant-numeric:tabular-nums;margin-right:.5em}
+.o-ex .o-heard-row{min-height:40px;padding:0 14px;background:color-mix(in srgb,var(--o-surface) 60%,transparent);font-size:var(--o-fs-small)}
+.o-stage-controls{position:absolute;right:var(--o-gutter);bottom:calc(26px + var(--o-safe-b));display:flex;gap:calc(var(--o-u) * 2.5);
+  opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s linear var(--o-d-quick)}
+.o-stage[data-phase=wait] .o-stage-controls,.o-stage[data-phase=type] .o-stage-controls,.o-stage[data-phase=listen] .o-stage-controls,.o-stage[data-phase=speak] .o-stage-controls{opacity:1;visibility:visible;transform:none;transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move),visibility 0s}
+.o-ctl{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--o-r-ctl);color:var(--o-fg-2);background:var(--o-surface);transition:background-color var(--o-d-quick),color var(--o-d-quick)}
+.o-ctl svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.o-ctl.is-on{color:var(--o-fg);background:var(--o-surface-3)}
+.o-ctl-talk.is-on{color:var(--o-ink);background:var(--o-fg)}
+.o-ctl-talk.is-on .o-ctl-off{display:none}
+/* the bot's floating line on the home */
+.o-say.is-float{position:absolute;z-index:39;right:var(--o-gutter);bottom:calc(24px + var(--o-safe-b) + var(--o-bot-size) + 10px);
+  max-width:calc(100% - var(--o-gutter) * 2);min-height:0;margin:0;padding:10px 14px;border-radius:var(--o-r-menu);border-bottom-right-radius:var(--o-r-join);
+  background:var(--o-surface-2);box-shadow:var(--o-depth-3),inset 0 0 0 1px var(--o-line);font-size:var(--o-fs-body);line-height:1.35;opacity:0;transform:translateY(6px);
+  transition:opacity var(--o-d-quick) var(--o-e-move),transform var(--o-d-quick) var(--o-e-move);pointer-events:none}
+.o-say.is-float.is-on{opacity:1;transform:none}
+
+/* a thing the bot just placed: a soft light in its own colour inside the plate, at its mark, fading over about
+   four seconds. Never an edge glow (EYE 2026-11-29). */
+.is-placed{position:relative}
+.is-placed::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120px 70px at 26px 50%,color-mix(in srgb,var(--o-c) 26%,transparent),transparent);animation:o-placed 4.2s var(--o-e-exit) var(--o-glow-age,0ms) both}
+@keyframes o-placed{0%,35%{opacity:1}100%{opacity:0}}
+/* the short layout of a tall opened thing: the first two explain rows and the steps' count, then "Ayrıntılar" */
+/* no chevron on anything that opens (EYE 2026-11-29): the word alone; the card grows on tap */
+
+/* the day line (pass 6, design A): every element absolutely placed; core moves them between two forms */
+.o-day{position:relative;margin-top:calc(var(--o-u) * 3);height:44px;overflow-x:clip;overflow-clip-margin:14px;cursor:pointer;font-size:var(--o-fs-small);color:var(--o-fg-2);-webkit-tap-highlight-color:transparent;outline:none}
+.o-day>*{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%}
+.o-day-tx{line-height:18px;height:18px}
+.o-day em{font-style:normal;font-weight:650;color:var(--o-fg);font-variant-numeric:tabular-nums}
+.o-day em.is-end{color:var(--o-fg-2)}
+.o-day-nm{color:var(--o-fg-2)}
+.o-day-dt{color:var(--o-fg-3)}
+.o-day-fr{color:var(--o-fg-3);font-size:calc(var(--o-fs-small) - 1px)}
+.o-day-sep{color:var(--o-fg-3)}
+  box-shadow:0 1px 2px rgba(8,4,14,.6),0 0 0 4px color-mix(in oklab,var(--o-tag-apricot) 14%,transparent);transform-origin:50% 50%}
+
+/* a full day: rows a little tighter (their two lines and the leaf keep their size) */
+.oli[data-dense] .o-thing-body{padding-top:8px;padding-bottom:8px}
+.oli[data-dense] .o-work .o-share .o-thing-body{padding-top:9px;padding-bottom:9px}
+.oli[data-dense] .o-today>.o-stack>.o-stack-title{min-height:50px;padding-top:6px;padding-bottom:6px}
+.oli[data-dense] .o-section{gap:5px}
+
+/* the pop, design A (pass 8, sketches/pops): the row comes forward as the head; the bot's sentence, then the
+   choices, then "ya da söyle", all on one text line (x 60) beside the mark axis (x 38). Spacing 4 · 8 · 12 · 16,
+   type 16 / 13.5; choices 48 px. Closed by a tap on the blurred home or on the thing itself (no close well). */
+.oli .o-pop-scroll.o-pop-a{display:block;max-width:none;min-height:100%;margin:0;padding:56px var(--o-gutter) 24px}
+.oli .o-pop-scroll.o-pop-a .o-pop-card{display:block;padding:0;gap:0;border-radius:var(--o-r-thing,18px);transition:box-shadow var(--o-d-pop) var(--o-e-move)}
+.oli .o-pop-scroll.o-pop-a .o-pop-card.has-body{border-radius:var(--o-r-pop)}
+.oli .o-pop-scroll.o-pop-a .o-pop-card>.o-pop-head{width:100%;margin:0;background:none;box-shadow:none;cursor:pointer}
+.oli .o-pop-scroll.o-pop-a .o-pop-card>.o-pop-head .o-thing-body{cursor:pointer}
+.o-pop-bd{padding:0 16px 16px 44px}
+.o-pop-bd .o-work-days{display:flex;align-items:flex-end;gap:3px;height:6px;margin:0}
+.o-pop-bd .o-wd{height:6px}
+.o-pop-bandl{position:relative;display:flex;justify-content:space-between;margin-top:8px;font-size:var(--o-fs-small);line-height:18px;color:var(--o-fg-3);white-space:nowrap}
+.o-pop-bandl>.is-today{position:absolute;top:0;transform:translateX(-50%);color:var(--o-fg)}
+.o-pop-bd .o-steps{margin-top:0}
+.oli .o-pop-scroll.o-pop-a .o-pop-talk{display:block;position:relative;margin-top:16px;padding:0 16px 0 44px}
+.oli .o-pop-scroll.o-pop-a .o-pop-botslot{position:absolute;left:2px;top:1px;width:40px;height:40px}
+.oli .o-pop-scroll.o-pop-a .o-pop-talk-body{display:block;padding:0}
+.oli .o-pop-scroll.o-pop-a .o-say{font-size:var(--o-fs-body);line-height:22px;font-weight:var(--o-fw-body);color:var(--o-fg-2);min-height:44px;text-wrap:pretty}
+.oli .o-pop-scroll.o-pop-a .o-say-ask{display:block;font-weight:var(--o-fw-strong);color:var(--o-fg)}
+.oli .o-pop-scroll.o-pop-a .o-menu{width:calc(100% + 60px);max-width:none;margin:12px 0 0 -44px;border-radius:var(--o-r-menu)}
+/* the bubble keeps its own corners while its height unfolds (pass 9): the reveal never cuts a corner flat */
+.oli .o-pop-scroll.o-pop-a .o-menu-part{min-height:48px;padding:0 16px 0 44px;font-size:var(--o-fs-body);font-weight:var(--o-fw-strong)}
+.oli .o-pop-scroll.o-pop-a .o-menu-head{min-height:40px;padding:0 16px 0 44px;font-size:var(--o-fs-small)}
+.oli .o-pop-scroll.o-pop-a .o-menu-head::before{content:none}
+.oli .o-pop-scroll.o-pop-a .o-menu-or{display:block;margin:4px 0 0;min-height:40px;padding:0;text-align:left;font-size:var(--o-fs-small);color:var(--o-fg-3)}
+/* the bot on its way into or out of a pop passes under the pop's layer (choices, card), over the blurred home */
+.oli[data-bot-behind] .o-bot{z-index:20}
+
+/* the pop's shared-element motion (pass 10a): the plate carries shape, corners and ground (two skins: the
+   source's, fading, over the card's); the card itself is transparent and clipped to the plate while it flies */
+.o-pop-fx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.o-pop-plate{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+.o-pop-plate>i{position:absolute;inset:0;border-radius:inherit}
+.o-pop-clone{z-index:0}
+.oli .o-pop-card.is-flying{background:none!important;box-shadow:none!important}
+
+/* Gren (pass 10a, a switch to judge): a very fine static grain over the blurred surfaces (pop and overview scrim,
+   stage veil), one small tile made once; off by default */
+.oli[data-grain] .o-scrim,.oli[data-grain] .o-stage::before{background-image:var(--o-grain-tile);background-size:128px 128px}
+
+
+
+</style>
+<style>
+/* ---------- the Kil theme CSS (via round 1); plum literals are per-world vars ---------- */
+
+/* ---------- the Kil theme CSS (snapshot); its plum literals are now per-world vars ---------- */
+
+.oli[data-theme="kil"]{
+
+&{background:var(--w-deep);color:var(--o-fg);letter-spacing:-.003em;--o-work-today:var(--o-accent);--kil-on:var(--o-on)}
+.o-sentence{font-weight:700}
+.o-date{font-size:13.5px;letter-spacing:.04em}
+.o-sub{font-size:16px}
+.o-label{color:var(--o-fg-3);letter-spacing:.09em}
+/* plates: matte clay, faintly tinted by the thing's area; front things lighter, backs darker. No edge glow. */
+.o-thing:not(.is-quiet),.o-stack{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8);border-radius:18px}
+.o-thing.is-quiet{background:var(--w-quiet-bg);box-shadow:inset 0 0 0 1.25px var(--w-quiet-rim)}
+.o-thing.is-quiet .o-thing-title{color:var(--o-fg-2)}
+.o-done,.o-dropped{min-height:48px;background:rgba(var(--w-shade),.17);box-shadow:inset 0 1.5px 3px rgba(var(--w-shade),.4),inset 0 -1px 0 rgba(var(--w-hi),.035);border-radius:16px;color:var(--o-fg-3)}
+.o-done-title{font-weight:560}
+.o-thing-title{font-weight:620}
+.o-mark .kil-mk,.o-mark-dot.is-drawn{display:block}
+.kil-mk{display:block;overflow:visible}
+.kil-mk-r{filter:drop-shadow(0 1px 1px rgba(var(--w-shade),.55)) drop-shadow(0 3px 3px rgba(var(--w-shade),.3))}
+.kil-mk-q{filter:drop-shadow(0 1px 1px rgba(var(--w-shade),.35))}
+.o-mark:active .o-mark-dot{transform:scale(1.08,.84) translateY(1px);transition:transform 110ms ease}
+.o-area{color:color-mix(in oklab,var(--o-c) 75%,var(--o-fg));font-weight:650}
+/* the calendar leaf */
+.o-leaf{width:36px;height:40px;border-radius:9px;color:var(--kil-on);
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,253,248,.55),rgba(255,253,248,0) 50%),linear-gradient(180deg,var(--w-cream-a),var(--w-cream-b));
+  box-shadow:inset 0 -2px 3px rgba(var(--w-cshade),.18),0 1.5px 1.5px rgba(var(--w-shade),.55),0 5px 8px -3px rgba(var(--w-shade),.5)}
+.o-leaf>b{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,252,246,.4),rgba(255,252,246,0)),var(--o-c)}
+.o-due-hr{font-size:13.5px;font-weight:620;color:var(--o-fg-2)}
+/* a closed group: the pile "Dengeli üçlü" (one in front, one up-right, one back-left), back layers darker and narrower */
+.o-stack{--o-pl:1;margin-bottom:calc(11px * var(--o-pl));box-shadow:0 calc(7px * var(--o-pl)) 0 -4px color-mix(in oklab,var(--w-surface) 54%,var(--w-box)),0 calc(13px * var(--o-pl)) 0 -8px color-mix(in oklab,var(--w-surface) 40%,var(--w-box)),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+/* the plates behind take part in the motion (pass 8/9, message 27): core's spring channel --o-pl runs 1 (out)
+   → 0 (tucked under the front plate) as the group opens, and back as it closes; no fade, no swap */
+.o-stack.is-open:not(.is-gathering){--o-pl:0}
+.o-stack{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 74%,var(--w-box))}
+.o-stack-sign{width:48px;height:34px}
+.o-stack-sign>.o-pile-0{left:12px;top:13px}
+.o-stack-sign>.o-pile-1{left:26px;top:2px;transform:rotate(9deg);filter:brightness(.9) saturate(.97) drop-shadow(0 1px 1.75px rgba(var(--w-shade),.35))}
+.o-stack-sign>.o-pile-2{left:2px;top:4px;transform:rotate(-8deg);filter:brightness(.78) saturate(.94) drop-shadow(0 .75px 1.25px rgba(var(--w-shade),.25))}
+.o-stack-sign>.o-pile-0{filter:drop-shadow(0 1.5px 2.5px rgba(var(--w-shade),.5))}
+.o-stack-sign>.o-pile-0 .kil-mk{width:21px;height:21px}.o-stack-sign>.o-pile-1 .kil-mk{width:18px;height:18px}.o-stack-sign>.o-pile-2 .kil-mk{width:17px;height:17px}
+.o-stack-sign .kil-mk-r{filter:none}
+.o-stack-sign[data-n="1"]>.o-pile-0{left:12px;top:6px}
+.o-stack-sign[data-n="2"]>.o-pile-1{left:24px;top:4px}
+.o-stack-name{font-weight:620}
+.o-stack-count{font-size:13.5px;color:var(--o-fg-2)}
+/* pieces of an open group */
+.o-stack.is-open>.o-stack-body .o-thing:not(.is-quiet){border-radius:12px;background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 92%,var(--o-c));box-shadow:0 1px 1px rgba(var(--w-shade),.4),0 6px 10px -8px rgba(var(--w-shade),.8)}
+.o-stack-inner{gap:4px}
+&[data-dense] .o-stack{margin-bottom:calc(9px * var(--o-pl))}
+/* the work: today's share in front, the whole behind it, narrower and darker; tap grows the week */
+.o-work-back{background:linear-gradient(180deg,rgba(var(--w-hi),.03),rgba(var(--w-hi),0) 50%),color-mix(in oklab,var(--w-surface) 70%,var(--w-box));box-shadow:0 1px 1px rgba(var(--w-shade),.4)}
+.o-work-title{font-weight:620}
+.o-wd{background:rgba(var(--w-shade),.3);box-shadow:inset 0 1px 2px rgba(var(--w-shade),.5)}
+.o-wd.is-done{background:radial-gradient(circle at 30% 0%,rgba(255,250,242,.18),rgba(255,250,242,0) 60%),color-mix(in oklab,var(--o-c) 50%,var(--w-surface));box-shadow:0 1px 1.5px rgba(var(--w-shade),.5)}
+.o-wd.is-today{background:radial-gradient(circle at 32% 10%,rgba(255,250,242,.5),rgba(255,250,242,0) 60%),var(--o-accent);box-shadow:0 1px 1.5px rgba(var(--w-shade),.55),inset 0 -1px 1px rgba(50,24,48,.25)}
+.o-work.is-open .o-wd:not(.is-done):not(.is-today){background:rgba(var(--w-shade),.26);box-shadow:inset 0 1.5px 3px rgba(var(--w-shade),.55)}
+.o-pinned.o-work.is-open>.o-thing{border-top-left-radius:8px;border-top-right-radius:8px}
+.o-pinned.o-work .o-share{background:radial-gradient(90px 70px at 26px 50%,color-mix(in oklab,var(--o-c) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+/* the deadline strip */
+.o-dl-box{background:linear-gradient(180deg,rgba(var(--w-hi),.035),rgba(var(--w-hi),0) 40%),color-mix(in oklab,var(--w-surface) 72%,var(--w-box));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.06),0 1px 1px rgba(var(--w-shade),.4)}
+.o-dl-card{border-radius:16px;background:linear-gradient(180deg,rgba(var(--w-hi),.06),rgba(var(--w-hi),0)),color-mix(in oklab,var(--w-surface) 80%,var(--o-c));box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07),0 2px 3px rgba(var(--w-shade),.45)}
+.o-dl-more{background:rgba(var(--w-shade),.18);box-shadow:inset 0 1.5px 2.5px rgba(var(--w-shade),.6),0 1px 0 rgba(var(--w-hi),.06)}
+.o-due-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+/* the opened thing and the menu: the old Kil's buttons (cream clay parts) */
+.o-pop-card{background:linear-gradient(180deg,rgba(var(--w-hi),.04),rgba(var(--w-hi),0) 30%),var(--o-surface-2);box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 30px 60px -20px rgba(var(--w-shade),.85)}
+/* pop design A: the card has the row's own ground, so the head is the row; only its depth changes as it lifts
+   forward (is-landing = the row's lift) and settles back */
+.o-pop-a .o-pop-card{background:radial-gradient(90px 70px at 26px 32px,color-mix(in oklab,var(--o-c,var(--w-surface)) 13%,transparent),transparent),linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 88%,var(--o-c,var(--w-surface)));box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 30px 60px -20px rgba(var(--w-shade),.85),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a));transition:box-shadow var(--o-d-pop) var(--o-e-move)}
+.o-pop-a .o-pop-card.is-landing{box-shadow:0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8),inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a))}
+.o-menu{gap:3px;max-width:none;filter:drop-shadow(0 10px 14px rgba(var(--w-shade),.45))}
+.o-menu-part{min-height:54px;padding:0 22px;font-size:17px;font-weight:650;color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3);box-shadow:inset 0 -2px 3px rgba(var(--w-cshade),.15),inset 0 1px 0 rgba(255,255,255,.55)}
+.o-menu-part.is-chosen{color:var(--kil-on);background:linear-gradient(180deg,rgba(var(--w-cshade),.16),rgba(var(--w-cshade),0) 45%),#ddd0bf;box-shadow:inset 0 2px 4px rgba(var(--w-cshade),.3)}
+.o-menu-head{min-height:44px;color:#5b4a58;font-weight:650;background:linear-gradient(180deg,rgba(var(--w-cshade),.14),rgba(var(--w-cshade),0) 50%),#d8cab8;box-shadow:inset 0 2px 3px rgba(var(--w-cshade),.26)}
+@media (hover:hover){.o-menu-part:hover:not(:disabled){filter:brightness(1.04)}}
+.o-menu-or{color:var(--o-fg-3);padding-left:22px}
+.o-ctl{color:var(--o-fg-2);background:radial-gradient(circle at 34% 26%,rgba(var(--w-hi),.14),rgba(var(--w-hi),0) 60%),var(--w-ctl);box-shadow:inset 0 -2px 3px rgba(var(--w-shade),.35),inset 0 1px 0 rgba(var(--w-hi),.08),0 2px 3px rgba(var(--w-shade),.5),0 8px 12px -6px rgba(var(--w-shade),.6)}
+.o-ctl.is-on{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3)}
+.o-ctl-talk.is-on{color:var(--kil-on);background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(var(--w-cshade),0) 66%,rgba(var(--w-cshade),.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--w-cream-a),#efe4d5 60%,#e0d3c3)}
+.o-heard-row{background:linear-gradient(180deg,rgba(var(--w-hi),.034),rgba(var(--w-hi),0) 60%),color-mix(in oklab,var(--w-surface) 94%,var(--o-c,var(--w-surface)));box-shadow:inset 0 1px 0 rgba(var(--w-rimc),var(--w-rim-a)),0 1px 1px rgba(var(--w-shade),.45),0 10px 18px -12px rgba(var(--w-shade),.8)}
+.o-say.is-float{background:var(--o-surface-2);box-shadow:0 1px 1px rgba(var(--w-shade),.5),0 10px 22px -10px rgba(var(--w-shade),.7)}
+.o-shape-line{color:var(--o-fg-2)}
+.o-stage::before{background:var(--o-stage-veil)}
+
+&{--kil-hl-ground:color-mix(in oklab,color-mix(in oklab,var(--o-c,var(--o-accent)) 72%,var(--o-fg)) 40%,var(--o-surface-2));--kil-hl-word:#fffaf4;--kil-hl-dim:var(--o-fg-3)}
+.o-lyric-line.is-current{color:var(--kil-hl-dim)}
+.o-lyric-line .o-block{--o-hl-c:transparent;background:
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left calc(100% * var(--kil-p)) top 0 / calc(.72em * var(--kil-p)) 100% no-repeat,
+    linear-gradient(var(--kil-hl-ground),var(--kil-hl-ground)) left .36em top 0 / calc((100% - .72em) * var(--kil-p)) 100% no-repeat,
+    radial-gradient(closest-side,var(--kil-hl-ground) 94%,transparent) left 0 top 0 / calc(.72em * var(--kil-p)) 100% no-repeat;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.36em;padding:0 .16em;margin:0 .04em;--kil-p:0;
+  transition:--kil-p .7s cubic-bezier(.3,.75,.2,1)}
+.o-lyric-line .o-block.is-caught{--kil-p:1}
+.o-lyric-line .o-block.is-caught .o-word,.o-lyric-line:not(.is-current) .o-block.is-caught .o-word{color:var(--kil-hl-word);text-shadow:0 1px 2px rgba(20,10,24,.35)}
+.o-ex-said .o-block{--kil-p:1;transition:none}
+.o-ex-said .o-block.is-caught .o-word{color:var(--o-fg)}
+
+}
+
+</style>
+<style>
+/* ---------- per-world material fixes on top of the theme (no plum literal left in the home) ---------- */
+/* a pile of two is placed as a pair, centred in the sign (dictation 70); the app has a token for this,
+   Pile.pairSecondShift, to be checked there */
+.oli[data-theme="kil"] .o-stack-sign[data-n="2"]>.o-pile-0{left:8px;top:9px}
+.oli[data-theme="kil"] .o-stack-sign[data-n="2"]>.o-pile-1{left:22px;top:3px}
+/* container knobs (round 4); these defaults reproduce the theme */
+.oli{--w-box:var(--w-deep);--w-rimc:var(--w-hi);--w-rim-a:.065;--w-quiet-bg:transparent;--w-quiet-rim:rgba(var(--w-hi),.11)}
+.oli[data-theme="kil"] .o-dl-win{background:rgba(var(--w-hi),.08);box-shadow:inset 0 1px 0 rgba(var(--w-hi),.07)}
+.oli[data-theme="kil"] .o-wd.is-today{box-shadow:0 1px 1.5px rgba(var(--w-shade),.55),inset 0 -1px 1px rgba(var(--w-shade),.25)}
+.oli .o-home{scrollbar-width:none}
+.oli .o-home::-webkit-scrollbar{display:none}
+.oli .o-bg-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}
+.oli .o-bg-gl.is-on{opacity:1}
+.oli .o-home button,.oli .o-home [role=button],.oli .o-bot{pointer-events:none;cursor:inherit}
+.oli .o-bot{transition:none}
+
+/* ---------- the gallery page: a tool, not the app (cool grey, dashed, monospace) ---------- */
+html{background:#060708}
+body{margin:0;background:#060708;color:#d8dde2;font:13px/1.45 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 20px;background:rgba(10,12,14,.92);border-bottom:1px dashed rgba(160,175,190,.22);
+  font:12px/1.3 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bar-t{color:#e6ebf0}
+.bar-h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-b{font:inherit;color:#e6edf4;background:rgba(150,180,210,.14);border:0;border-radius:8px;min-height:34px;padding:0 14px;cursor:pointer}
+.bar-b[aria-pressed=true]{background:rgba(150,180,210,.3)}
+.bar-b:focus-visible{outline:1px solid rgba(190,210,230,.7);outline-offset:2px}
+.wrap{padding:28px 20px 80px}
+.grid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 40px}
+.sec{grid-column:1/-1;margin:14px 0 -22px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:rgba(160,175,190,.6)}
+.sec:first-child{margin-top:0}
+.sec span{text-transform:none;letter-spacing:0;font-weight:400;color:rgba(160,175,190,.48);margin-left:8px}
+.tile{display:flex;flex-direction:column;align-items:center;min-width:0}
+.ph{position:relative;border-radius:calc(44px * var(--s));overflow:hidden;cursor:zoom-in;outline:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ph:hover{transform:translateY(-2px)}
+.ph:focus-visible{box-shadow:0 0 0 2px rgba(190,210,230,.7),0 30px 80px rgba(0,0,0,.55)}
+.ph-in{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}
+.ph-in .oli{width:100%;height:100%}
+.tile .o-home{pointer-events:none;overflow:hidden}
+.cap{width:100%;max-width:calc(390px * var(--s));margin-top:14px}
+.cap-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cap-n b{font-size:15px;font-weight:600;color:#f1f3f5}
+.cap-r{font:11px ui-monospace,Menlo,monospace;color:rgba(160,175,190,.55)}
+.cap-f{margin:3px 0 6px;color:rgba(214,220,226,.78)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;font:11px/1 ui-monospace,Menlo,monospace}
+.tags i{font-style:normal;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.05);color:rgba(190,200,210,.7)}
+.tags i.new{background:rgba(150,180,210,.16);color:#dfe9f3}
+.tags i.warn{background:rgba(233,197,138,.13);color:#e9c58a}
+.sw{display:flex;gap:3px;align-items:center}
+.sw u{display:block;width:9px;height:9px;border-radius:50%;text-decoration:none}
+
+/* the full view: the same world at phone size, with the live light */
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:28px;background:rgba(4,5,6,.9);
+  opacity:0;visibility:hidden;transition:opacity .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s}
+.ov.is-open{opacity:1;visibility:visible;transition:opacity .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.ov-ph{position:relative;border-radius:44px;overflow:hidden;cursor:zoom-out;outline:none;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 40px 120px rgba(0,0,0,.7);
+  transform:scale(.94);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.ov.is-open .ov-ph{transform:none}
+.ov-ph .o-home{overflow-y:auto;touch-action:pan-y}
+.ov-cap{width:260px;font-size:13px;color:rgba(214,220,226,.8)}
+.ov-cap b{display:block;font-size:17px;color:#f2f4f6;margin-bottom:4px}
+.ov-cap .k{margin-top:12px;font:11px ui-monospace,Menlo,monospace;color:rgba(160,175,190,.6)}
+
+/* notes (Turkish): a panel at the right on a laptop, a sheet on a phone */
+.nt{position:fixed;top:56px;right:16px;bottom:16px;z-index:30;width:380px;overflow-y:auto;padding:14px 16px 24px;border-radius:12px;background:#111316;
+  border:1px dashed rgba(160,175,190,.24);font:12.5px/1.5 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:rgba(214,220,226,.84);scrollbar-width:thin;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.nt[hidden]{display:none}
+.nt h2{font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(160,175,190,.62);margin:16px 0 6px}
+.nt h2:first-of-type{margin-top:4px}
+.nt ul,.nt ol{margin:0;padding:0 0 0 16px}
+.nt li{margin:0 0 3px}
+.nt b{color:#eef1f4;font-weight:600}
+.nt .q{padding:8px 10px;border-radius:8px;background:rgba(150,180,210,.1);color:#e8eef4}
+.nt table{border-collapse:collapse;width:100%;font:10.5px/1.35 ui-monospace,Menlo,monospace}
+.nt td,.nt th{padding:2px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)}
+.nt th{color:rgba(160,175,190,.6);font-weight:500}
+.nt td:first-child,.nt th:first-child{text-align:left}
+.nt .lo{color:#e9c58a}
+.nt .sm{color:rgba(160,175,190,.7);font-size:11.5px}
+.nt-x{display:block;margin:0 0 6px auto;font:12px ui-monospace,Menlo,monospace;color:#e8eef4;background:#2a2f35;border:0;border-radius:8px;min-height:32px;padding:0 12px;cursor:pointer}
+
+@media (max-width:760px){
+  .bar{padding:8px 16px}
+  .bar-h{display:none}
+  .bar-t{flex:1}
+  .wrap{padding:20px 16px 60px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  .sec{margin-bottom:-24px}
+  .ov{flex-direction:column;gap:12px}
+  .ov-cap{width:auto;max-width:390px;padding:0 16px;text-align:center}
+  .ov-cap .k{display:none}
+  .nt{inset:0;width:auto;border-radius:0;border:0;padding:16px 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){.ph,.ov,.ov-ph,.oli .o-bg-gl{transition:none}}
+
+/* round 3b: one row per group, a palette strip above each tile, the hold button in the full view */
+body.rows .grid{max-width:1240px;grid-template-columns:minmax(0,1fr);gap:22px}
+body.rows .sec{margin:22px 0 -6px}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:20px;align-items:start}
+.swb{width:100%;max-width:calc(390px * var(--s));margin-bottom:10px}
+.swd{display:flex;gap:6px;margin-bottom:6px}
+.swd u{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.swc{display:flex;gap:6px;flex-wrap:wrap}
+.swc i{display:flex;flex-direction:column;align-items:center;gap:2px;font:10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:rgba(160,175,190,.6)}
+.swc b{display:block;width:34px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hold{display:block;margin-top:14px;font:12px ui-monospace,Menlo,monospace;color:#e6edf4;background:rgba(150,180,210,.16);border:1px dashed rgba(160,175,190,.35);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.is-on{background:rgba(150,180,210,.34)}
+@media (max-width:760px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  .swd{gap:3px}.swd u{width:15px;height:15px}
+  .swc{gap:4px}.swc b{width:26px;height:12px}.swc i{font-size:7.5px}
+  .hold{margin:8px auto 0}
+}
+
+/* round 5: the live phone with the two controls beside it (outside the phone) */
+.live{max-width:1240px;margin:0 auto 40px;display:flex;gap:32px;align-items:center;justify-content:center}
+.live-ph{position:relative;flex:none;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 40px 120px rgba(0,0,0,.7)}
+.live-ph .o-home{overflow-y:auto}
+.live-ctl{width:300px;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:#121417;border:1px dashed rgba(160,175,190,.26);font:12px/1.35 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.75)}
+.live-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(160,175,190,.55)}
+.live-l{margin-top:6px;color:#e6ebf0}
+.live-l span{color:rgba(160,175,190,.7);margin-left:6px}
+.live-seg{display:flex;gap:4px}
+.live-seg button{flex:1;font:inherit;color:rgba(215,222,230,.8);background:rgba(255,255,255,.05);border:0;border-radius:8px;min-height:40px;cursor:pointer}
+.live-seg button[aria-pressed=true]{color:#f1f5f9;background:rgba(150,180,210,.26)}
+.live-seg button:focus-visible,.live-ctl input:focus-visible{outline:1px solid rgba(190,210,230,.7);outline-offset:2px}
+.live-ctl input[type=range]{width:100%;height:32px;accent-color:#9fb4c8;cursor:pointer}
+.live-stops{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(160,175,190,.65)}
+.live-c{margin-top:4px;font-size:11px;color:rgba(200,210,220,.7)}
+.live-k{margin-top:8px;font-size:11px;color:rgba(160,175,190,.55)}
+@media (max-width:760px){
+  .live{flex-direction:column-reverse;gap:14px}
+  .live-ctl{width:auto;align-self:stretch}
+}
+
+/* ---------- round 6: wood. The live phone, then three passages of five stills ---------- */
+.live-seg{flex-direction:column}
+.live-seg button{text-align:left;padding:0 12px}
+.live-seg em,.pas-h i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#e9d7a8;margin-left:6px}
+.grid{max-width:1240px;display:block}
+.pas{margin:56px 0 0}
+.pas-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:14px}
+.pas-h b{font-size:15px;font-weight:600;color:#f1f3f5}
+.pas-h p{flex-basis:100%;margin:0;color:rgba(214,220,226,.72)}
+.pas.is-rec .pas-h b{color:#f6ecd2}
+.pas-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.pt{margin:0;min-width:0}
+.pt-ph{position:relative;width:100%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.5)}
+.pt-ph .o-home{pointer-events:none;overflow:hidden}
+.pt figcaption{margin-top:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.75)}
+.pt figcaption b{color:#e6ebf0;font-weight:600}
+.pt figcaption span{display:block;color:rgba(160,175,190,.6)}
+.nt table td.lo,.nt .lo{color:#e9c58a}
+@media (max-width:760px){
+  .wrap{padding:16px 16px 60px}
+  .pas{margin-top:40px}
+  .live-seg{flex-direction:row}
+  .live-seg button{text-align:center;padding:0 4px;font-size:11px}
+  .live-seg em{display:block;margin:2px 0 0}
+  .live-ctl{gap:4px;padding:10px 12px}
+  .live-k,.live-tag{display:none}
+  .pas-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;gap:10px;padding-bottom:8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:thin}
+  .pt{flex:0 0 44%;scroll-snap-align:start}
+}
+/* ?solo: the phone alone, at 390 x 844, for the shots */
+body.solo .bar,body.solo .live-ctl,body.solo .grid{display:none}
+body.solo .wrap{padding:0}
+body.solo .live{display:block;margin:0}
+body.solo .live-ph{box-shadow:none}
+
+</style>
+</head>
+<body>
+<header class="bar" role="group" aria-label="Prova araçları">
+  <span class="bar-t">Ortamlar · 2. tur · galeri</span>
+  <span class="bar-h">Karta dokun: tam boy, canlı ışık. Tekrar dokun ya da Esc: geri.</span>
+  <button class="bar-b" id="nb" aria-pressed="false">Notlar</button>
+</header>
+<main class="wrap"><div class="grid" id="grid"></div></main>
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="ov-ph" id="ovph" role="button" tabindex="-1" aria-label="Geri dön"></div>
+  <div class="ov-cap" id="ovcap"></div>
+</div>
+<aside class="nt" id="nt" hidden>
+  <button class="nt-x" id="nx">Kapat</button>
+<h2>Ne deneniyor</h2>
+<ul>
+  <li>Sadece Orman. Geçit: <b>Çam gölgesi → Yosun → yeni uç</b>. Zeytinlik çıktı.</li>
+  <li>Yeni uç için üç aday. Her biri bütün geçit olarak, beş noktada (0, 25, 50, 75, 100), gerçek ana ekranla aşağıda.</li>
+  <li>En üstte canlı telefon: geçidin ucunu seç, dolgunluğu sürükle. Kaydırıcı sürekli: her renk OKLab'de karışır, ışık hiç kesilmez, hiçbir şey basamakla atlamaz.</li>
+</ul>
+
+<h2>Üç aday</h2>
+<ul>
+  <li><b>A · Orman tabanı</b>: daha derin, daha koyu zümrüt; ışık az, altın. Geçidi en güvenli olan: baştan sona yeşil kalıyor.</li>
+  <li><b>B · Reçine</b> (önerim): oda koyu yeşil kalıyor; ışık lekeleri, plaka kenarları, krem ve bot kehribara dönüyor, ışık biraz çoğalıyor. Dolgunluk burada "daha çok güneş" demek, Taş'taki gibi "daha sıcak, daha dolu".</li>
+  <li><b>C · Sedir</b>: yapraktan ağacın kendisine, oda sedir kabuğu kahvesine dönüyor. Uç güzel ama 75'te oda haki-zeytin bir yerden geçiyor: tam beğenmediğin yeşil. Yeşilden kahveye düz bir çizgi bu araya düşmek zorunda. O yüzden zayıf.</li>
+</ul>
+
+<h2>Ormanın kendi karakteri</h2>
+<ul>
+  <li><b>Işık: "yaprak arası"</b>. Yaprakların arasından yere düşen küçük, yuvarlak güneş lekeleri. Her leke yumuşak kenarlı, biraz uzun; üstünden bir yaprak geçince 10–25 saniyede yavaşça söner ve geri gelir. Bütün dallar birlikte birkaç nokta sallanıyor. Lekeler açık alanlarda toplanıyor, kapalı yerde zemin bir ton koyu. Çizgi yok, parıltı yok. Taş'ın lambası, Su'yun kıvrık ışığı gibi kendi ışığı.</li>
+  <li>Telefonda maliyet: piksel başına 4 hücre (her biri bir hash, bir sin, iki smoothstep), 3 gürültü. Su'nun ışığında 11 gürültü ve 5 exp var; bu daha ucuz. Yarım çözünürlükte, saniyede 30 kare. Cihazda ölçülmedi.</li>
+  <li><b>Plaka: "reçineli kil"</b>. Mat kil, odanın kendi yeşilinde (5. turda beğendiğin çam ve yosun plakaları gibi), kenarı sıcak reçine rengi ve Taş'ınkinden biraz belirgin, krem bal rengi.</li>
+  <li><b>İşaretler</b>: ormanın kendi altı rengi, bütün geçit boyunca aynı: funda moru, reçine altını, tilki turuncusu, çan çiçeği mavisi, yaban gülü, liken yeşili.</li>
+</ul>
+
+<h2>İşaret ayarı ve kontrast</h2>
+<ul class="sm">
+  <li>En yakın iki işaret, her üç geçitte, kaydırıcının her yüzdesinde: <b>0,129</b> (Resmi/Kendim). Eşik 0,07. Bugünkü Erik'te üç çift eşiğin altında: Resmi/Kendim 0,047, Kendim/Sosyal 0,059, Ev/Sosyal 0,065. Ormanda aynı çiftler 0,129 / 0,213 / 0,130.</li>
+  <li>Yazı her plaka durumunda en az 4,5; işaret plakada en az 3. Tablo aşağıda (beş nokta).</li>
+</ul>
+<div id="nc"></div>
+
+<h2>Ne işe yaramadı</h2>
+<ul>
+  <li>İlk denemede plakalar ahşap kahvesiydi. Yeşil odada kahve plaka, aradaki noktalarda yine haki-zeytine düştü; işaret rengiyle karışınca da morumsu oldu. Bıraktım.</li>
+  <li>İlk ışıkta lekeler çok sıktı ve hepsi aynıydı: puantiye ya da yağmur gibi okundu. Seyrekleştirdim, büyüklükleri değişken yaptım, açık alanlara topladım.</li>
+</ul>
+
+<h2>Donma</h2>
+<ul>
+  <li>5. tur sayfasında kaydırıcı ya da Su'ya geçiş yeni döngü açmıyor, shader'ı da yeniden derlemiyor. Asıl yük şu: iki ayrı döngü aynı anda ışık çiziyordu (canlı telefon ve galeri kartları), her çizim WebGL'den 2D tuvale kopyalanıyordu (ana iş parçacığı ekran kartını bekler), ortam değişirken iki dünya üst üste çiziliyordu ve Su'nun ışığı en pahalısı. Her kaydırıcı karesinde de bütün ana ekranın 60 kadar rengi yeniden yazılıyordu.</li>
+  <li>Bu sayfada: tek döngü, canlı telefon kendi tuvaline doğrudan çiziyor, kopya yok; alt sıradaki 15 telefon bir kez çiziliyor, bir daha hiç; renkler sadece değer değişince yazılıyor; telefon görünmüyorsa ışık duruyor.</li>
+  <li>Bir de saat hatası buldum: ışığın saati "zaman × hız" idi. Hız duraklar arasında değişince (Taş'ta 1,12 → 1,0) kaydırıcıyı oynatmak ışığı ileri geri sıçratıyor. Burada saat birikerek ilerliyor; Orman'da hız zaten her durakta aynı.</li>
+</ul>
+
+<h2>Kendi fikirlerim</h2>
+<ul>
+  <li>Bot dinlerken ışık lekeleri onun çevresinde biraz toplanabilir: rüzgâr dinmiş gibi, sallanma durur.</li>
+  <li>Plakada çok ince bir damar (ahşap lifi) denemedim: kil dilinden çıkma riski yüksek. İstersen ayrı bir çalışma olarak bakarım.</li>
+  <li>Gece sürümü: aynı lekeler ay ışığıyla, soğuk gümüş. Üçüncü uç değil, belki saat bazlı bir şey.</li>
+</ul>
+
+<h2>Sana bir soru</h2>
+<div class="q">Orman'da "dolgunluk" daha çok güneş mi olsun (B · Reçine: ışık ve kenarlar kehribara döner), yoksa daha derin orman mı (A · Orman tabanı: koyulaşır, ışık azalır)?</div>
+
+</aside>
+<template id="tpl"><div class="oli" data-theme="kil" data-motion="springs" data-daypart="gün" data-bg="engine" data-bot-design="kil" data-bot-state="idle" data-scene="home" data-mic="off" data-quality="q3" style="--o-font-ui: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-font-display: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-font-lyric: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif;--o-fs-micro: 11.5px;--o-fs-small: 13.5px;--o-fs-body: 16px;--o-fs-title: 17px;--o-fs-lead: 20px;--o-fs-display: 31px;--o-fs-lyric: 30px;--o-fs-lyric-old: 20px;--o-fw-body: 500;--o-fw-strong: 620;--o-fw-display: 700;--o-track-display: -.022em;--o-u: 4px;--o-gutter: 16px;--o-r-thing: 18px;--o-r-work: 20px;--o-r-pop: 26px;--o-r-menu: 22px;--o-r-join: 5px;--o-blur: 16px;--o-depth-1: inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);--o-depth-2: 0 1px 1px rgba(8,4,14,.5),0 30px 60px -20px rgba(8,4,14,.85);--o-depth-3: 0 10px 22px -10px rgba(8,4,14,.7);--o-d-quick: 240ms;--o-d-pop: 340ms;--o-d-stack: 400ms;--o-d-travel: 640ms;--o-d-word: 240ms;--o-d-think: 1500ms;--o-e-move: cubic-bezier(.3,.75,.2,1);--o-e-enter: cubic-bezier(.2,.8,.2,1);--o-e-exit: cubic-bezier(.5,0,.75,.3);--o-e-spring: cubic-bezier(.3,1.35,.5,1);--o-bot-size: 56px;--o-grain: 0;--o-h: 780px;--o-w: 390px;--o-lyric-x: 75px">
+        <svg class="mk-defs" width="0" height="0" aria-hidden="true" style="position: absolute; width: 0px; height: 0px; overflow: hidden;"><defs><radialGradient id="mk-hi__K__" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"></stop><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"></stop></radialGradient><radialGradient id="mk-lo__K__" cx=".7" cy=".96" r=".78"><stop offset="0" style="stop-color:var(--w-mklo)" stop-opacity=".42"></stop><stop offset=".7" style="stop-color:var(--w-mklo)" stop-opacity="0"></stop></radialGradient><linearGradient id="mk-rim__K__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"></stop><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"></stop><stop offset="1" style="stop-color:var(--w-mklo)" stop-opacity=".35"></stop></linearGradient><linearGradient id="mk-press__K__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:rgb(var(--w-shade))" stop-opacity=".62"></stop><stop offset=".48" style="stop-color:rgb(var(--w-shade))" stop-opacity="0"></stop><stop offset=".86" stop-color="#fff0e4" stop-opacity="0"></stop><stop offset="1" stop-color="#fff0e4" stop-opacity=".16"></stop></linearGradient></defs></svg><div class="o-bg" aria-hidden="true"><canvas class="o-bg-gl"></canvas></div>
+        <div class="o-home"><div class="o-flow"><div class="o-top" aria-hidden="true"></div><header class="o-overview" data-k="over"><p class="o-date">Cumartesi, 28 Kasım</p><h1 class="o-sentence">Bugün sekiz şey sende.</h1><p class="o-sub">On iki şey daha bende.</p></header><div class="o-shape o-day" data-k="shape" data-own="1" data-act="day" role="button" tabindex="0" aria-expanded="false" aria-label="Günün çizgisi: 17:00 Grup toplantısı, 19:00 Coffs" style="height: 44px;"><div class="o-day-tx " style="transform: translate(0px, 13px) scale(1, 1); opacity: 1;"><em>17:00</em></div><div class="o-day-tx o-day-nm" style="transform: translate(43px, 13px) scale(1, 1); opacity: 1;">Grup toplantısı</div><div class="o-day-tx o-day-dt" style="transform: translate(163px, 59px) scale(1, 1); opacity: 0;">1 saat</div><div class="o-day-tx o-day-sep" style="transform: translate(142px, 13px) scale(1, 1); opacity: 1;">·</div><div class="o-day-tx " style="transform: translate(154px, 13px) scale(1, 1); opacity: 1;"><em>19:00</em></div><div class="o-day-tx o-day-nm" style="transform: translate(197px, 13px) scale(1, 1); opacity: 1;">Coffs</div><div class="o-day-tx o-day-dt" style="transform: translate(105px, 111px) scale(1, 1); opacity: 0;">3 saat</div><div class="o-day-tx o-day-sep" style="transform: translate(238px, 13px) scale(1, 1); opacity: 0;">·</div><div class="o-day-tx o-day-sep" style="transform: translate(232px, 13px) scale(1, 1); opacity: 0;"></div><div class="o-day-tx " style="transform: translate(0px, 7px) scale(1, 1); opacity: 0;"><em>14:20</em></div><div class="o-day-tx o-day-nm" style="transform: translate(62px, 7px) scale(1, 1); opacity: 0;">Şimdi</div><div class="o-day-tx o-day-fr" style="transform: translate(62px, 26px) scale(1, 1); opacity: 0;">2 sa boş</div><div class="o-day-tx o-day-fr" style="transform: translate(62px, 78px) scale(1, 1); opacity: 0;">1 sa boş</div><div class="o-day-tx " style="transform: translate(0px, 141px) scale(1, 1); opacity: 0;"><em class="is-end">22:00</em></div><div class="o-day-tx o-day-dt" style="transform: translate(62px, 141px) scale(1, 1); opacity: 0;">sonrası boş</div></div><section class="o-dl" data-k="dl" aria-label="Teslimler"><button class="o-label o-dl-label" data-k="dl:label" data-act="dl-all">Teslimler <span>5</span></button><div class="o-dl-box" data-k="dl:box"><div class="o-dl-view" data-k="dl:view"><div class="o-dl-track" data-k="dl:track" style="transform: translateX(0px);"><button class="o-dl-card" data-k="dl:fizik" data-act="dl-open" style="--o-c: var(--o-tag-lilac); scale: 1;"><span class="o-dl-top"><span class="o-due is-small"><span class="o-due-hr">23:59<span class="o-area">Okul</span></span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>CMT</b><span>28</span></span></span></span><span class="o-dl-name">Fizik lab raporu</span><span class="o-dl-area"><span class="o-area">Okul</span></span></button><button class="o-dl-card" data-k="dl:calc" data-act="dl-open" style="--o-c: var(--o-tag-lilac); scale: 1;"><span class="o-dl-top"><span class="o-due is-small"><span class="o-due-hr">2 gün<span class="o-area">Okul</span></span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>PZT</b><span>30</span></span></span></span><span class="o-dl-name">Calculus ödev seti</span><span class="o-dl-area"><span class="o-area">Okul</span></span></button><button class="o-dl-card" data-k="dl:quiz" data-act="dl-open" style="--o-c: var(--o-tag-lilac); scale: 0.965; filter: brightness(0.84);"><span class="o-dl-top"><span class="o-due is-small"><span class="o-due-hr">4 gün<span class="o-area">Okul</span></span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>ÇAR</b><span>2</span></span></span></span><span class="o-dl-name">Lineer cebir quiz</span><span class="o-dl-area"><span class="o-area">Okul</span></span></button><button class="o-dl-card" data-k="dl:kira" data-act="dl-open" style="--o-c: var(--o-tag-butter); scale: 0.965; filter: brightness(0.84);"><span class="o-dl-top"><span class="o-due is-small"><span class="o-due-hr">5 gün<span class="o-area">Resmi işler</span></span><span class="o-leaf" style="--o-c:var(--o-tag-butter)"><b>PER</b><span>3</span></span></span></span><span class="o-dl-name">Kira</span><span class="o-dl-area"><span class="o-area">Resmi işler</span></span></button><button class="o-dl-card" data-k="dl:donem" data-act="dl-open" style="--o-c: var(--o-tag-lilac); scale: 0.965; filter: brightness(0.84);"><span class="o-dl-top"><span class="o-due is-small"><span class="o-due-hr">6 gün<span class="o-area">Okul</span></span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>CUM</b><span>4</span></span></span></span><span class="o-dl-name">Dönem projesi</span><span class="o-dl-area"><span class="o-area">Okul</span></span></button><button class="o-dl-card o-dl-more" data-k="dl:more" data-act="dl-all" style="scale: 0.965; filter: brightness(0.84);"><span class="o-dl-name">Hepsi</span><span class="o-dl-area">beş teslim</span></button></div></div><div class="o-dl-bar" data-k="dl:bar"><div class="o-dl-days" style="--n: 9; transform: translateX(0px);"><i class="o-dl-win" aria-hidden="true" style="transform: translateX(0px); width: 111.33px;"></i><button class="o-dl-day has in" data-d="0" data-act="dl-day" style="--o-c:var(--o-tag-lilac)" aria-label="Bugün: Fizik lab raporu">Bgn<i></i></button><span class="o-dl-day in" data-d="1">Paz<i></i></span><button class="o-dl-day has in" data-d="2" data-act="dl-day" style="--o-c:var(--o-tag-lilac)" aria-label="Pazartesi: Calculus ödev seti">Pzt<i></i></button><span class="o-dl-day" data-d="3">Sal<i></i></span><button class="o-dl-day has" data-d="4" data-act="dl-day" style="--o-c:var(--o-tag-lilac)" aria-label="Çarşamba: Lineer cebir quiz">Çar<i></i></button><button class="o-dl-day has" data-d="5" data-act="dl-day" style="--o-c:var(--o-tag-butter)" aria-label="Perşembe: Kira">Per<i></i></button><button class="o-dl-day has" data-d="6" data-act="dl-day" style="--o-c:var(--o-tag-lilac)" aria-label="Cuma: Dönem projesi">Cum<i></i></button><span class="o-dl-day" data-d="7">Cmt<i></i></span><span class="o-dl-day" data-d="8">Paz<i></i></span></div></div></div></section><section class="o-section o-today" data-k="today" aria-label="Bugün"><p class="o-label" data-k="label:today">Bugün</p><div class="o-pinned o-work" data-k="pin:donem" data-form="open" style="--o-c:var(--o-tag-lilac)"><div class="o-work-back" data-k="pin:donem#b" data-act="work" role="button" tabindex="0" aria-expanded="false" aria-label="Dönem projesi: hafta"><span class="o-work-head"><span class="o-work-title" data-k="pin:donem#ti">Dönem projesi</span><span class="o-due is-small"><span class="o-due-hr">6 gün</span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>CUM</b><span>4</span></span></span></span><span class="o-work-days" data-k="pin:donem#days"><i class="o-wd is-done" data-k="pin:donem#prior" style="--h:6;--hh:1.000"></i><i class="o-wd is-today" data-k="pin:donem#d0" style="--h:3;--hh:0.500"></i><i class="o-wd is-later" data-k="pin:donem#d1" style="--h:4;--hh:0.667"></i><i class="o-wd is-later" data-k="pin:donem#d2" style="--h:2;--hh:0.333"></i><i class="o-wd is-later" data-k="pin:donem#d3" style="--h:2;--hh:0.333"></i><i class="o-wd is-later" data-k="pin:donem#d4" style="--h:3;--hh:0.500"></i></span><span class="o-work-labels" data-k="pin:donem#lb"><u class="is-done" style="--h:6">önce <b>6</b></u><u class="is-today" style="--h:3">bugün <b>3</b></u><u class="is-later" style="--h:4">Paz <b>4</b></u><u class="is-later" style="--h:2">Pzt <b>2</b></u><u class="is-later" style="--h:2">Sal <b>2</b></u><u class="is-later" style="--h:3">Çar <b>3</b></u></span></div><div class="o-thing o-share" data-k="share:donem" data-form="open" style="--o-c:var(--o-tag-lilac)"><button class="o-mark" data-k="share:donem#m" data-act="mark" aria-label="Literatür özeti: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="share:donem#t">Literatür özeti</span><span class="o-thing-meta"><span class="o-area">Okul</span> · Dönem projesi · bugün 3 saat</span></span></button></div></div><div class="o-thing o-share" data-k="share:fizik" data-form="open" style="--o-c:var(--o-tag-lilac)"><button class="o-mark" data-k="share:fizik#m" data-act="mark" aria-label="Sonuç bölümünü yaz: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="share:fizik#t">Sonuç bölümünü yaz</span><span class="o-thing-meta"><span class="o-area">Okul</span> · Fizik lab raporu · bugün son kısım</span></span><span class="o-due"><span class="o-due-hr">23:59</span><span class="o-leaf" style="--o-c:var(--o-tag-lilac)"><b>CMT</b><span>28</span></span></span></button></div><div class="o-thing o-small is-passed" data-k="burs" data-form="open" style="--o-c:var(--o-tag-butter)"><button class="o-mark" data-k="burs#m" data-act="mark" aria-label="Burs formu: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" style="fill:var(--o-tag-butter)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-lo__K__)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-hi__K__)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="burs#t">Burs formu</span><span class="o-thing-meta"><span class="o-area">Resmi işler</span></span></span><span class="o-due"><span class="o-due-hr">geçti</span><span class="o-leaf" style="--o-c:var(--o-tag-butter)"><b>PAZ</b><span>22</span></span></span></button></div><div class="o-thing o-small" data-k="anne" data-form="open" style="--o-c:var(--o-tag-apricot)"><button class="o-mark" data-k="anne#m" data-act="mark" aria-label="Annemi ara: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z" style="fill:var(--o-tag-apricot)"></path><path d="M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z" fill="url(#mk-lo__K__)"></path><path d="M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z" fill="url(#mk-hi__K__)"></path><path d="M4.6 19.4C3.4 11.4 8.4 4.6 19.2 4.2Q20 4.2 20 5C20.2 15.4 13.6 20.6 5.6 20.2Q4.7 20.2 4.6 19.4Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="anne#t">Annemi ara</span><span class="o-thing-meta"><span class="o-area">Sosyal</span></span></span></button></div><div class="o-stack o-stack-group" data-k="stack:g:Ev" data-stack="stack:g:Ev" data-n="3" data-count="3" data-colors="rose rose rose" style="--o-c:var(--o-tag-rose);--o-c0:var(--o-tag-rose);--o-c1:var(--o-tag-rose);--o-c2:var(--o-tag-rose);--o-cs:linear-gradient(180deg,var(--o-tag-rose),var(--o-tag-rose),var(--o-tag-rose))"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="3"><i class="o-pile-0" style="--o-c:var(--o-tag-rose)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-1" style="--o-c:var(--o-tag-rose)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-2" style="--o-c:var(--o-tag-rose)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Ev</span></span><span class="o-stack-count">3</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><div class="o-thing o-small o-pc is-full" data-k="dus" data-form="open" style="--o-c:var(--o-tag-rose);order:100"><button class="o-mark" data-k="dus#m" data-act="mark" aria-label="Duş: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="dus#t">Duş</span></span></button></div><div class="o-thing o-small o-pc is-full" data-k="masa" data-form="open" style="--o-c:var(--o-tag-rose);order:101"><button class="o-mark" data-k="masa#m" data-act="mark" aria-label="Masayı topla: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="masa#t">Masayı topla</span></span></button></div><div class="o-thing o-small o-pc is-full" data-k="camasir" data-form="open" style="--o-c:var(--o-tag-rose);order:102"><button class="o-mark" data-k="camasir#m" data-act="mark" aria-label="Çamaşır: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" style="fill:var(--o-tag-rose)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-lo__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="url(#mk-hi__K__)"></path><path d="M7.2 7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM12.34 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM10.37 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM4.03 16.77a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM2.06 10.73a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0ZM7.6 12.4a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="camasir#t">Çamaşır</span></span></button></div></div></div></div><div class="o-stack o-stack-group" data-k="stack:g:Alışveriş" data-stack="stack:g:Alışveriş" data-n="2" data-count="2" data-colors="sand sand" style="--o-c:var(--o-tag-sand);--o-c0:var(--o-tag-sand);--o-c1:var(--o-tag-sand);--o-cs:linear-gradient(180deg,var(--o-tag-sand),var(--o-tag-sand))"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="2"><i class="o-pile-0" style="--o-c:var(--o-tag-sand)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-1" style="--o-c:var(--o-tag-sand)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Alışveriş</span></span><span class="o-stack-count">2</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><div class="o-thing o-small o-pc is-full" data-k="sticker" data-form="open" style="--o-c:var(--o-tag-sand);order:100"><button class="o-mark" data-k="sticker#m" data-act="mark" aria-label="Sticker: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="sticker#t">Sticker</span></span></button></div><div class="o-thing o-small o-pc is-full" data-k="ekran" data-form="open" style="--o-c:var(--o-tag-sand);order:101"><button class="o-mark" data-k="ekran#m" data-act="mark" aria-label="Ekran koruyucu: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="ekran#t">Ekran koruyucu</span></span></button></div></div></div></div><div class="o-stack o-stack-wait" data-k="stack:wait" data-stack="stack:wait" data-n="3" data-count="4" data-colors="sky butter sand sand" style="--o-c:var(--o-tag-sky);--o-c0:var(--o-tag-sky);--o-c1:var(--o-tag-butter);--o-c2:var(--o-tag-sand);--o-c3:var(--o-tag-sand);--o-cs:linear-gradient(180deg,var(--o-tag-sky),var(--o-tag-butter),var(--o-tag-sand),var(--o-tag-sand))"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="3"><i class="o-pile-0" style="--o-c:var(--o-tag-sky)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" style="fill:var(--o-tag-sky)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-lo__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-hi__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-1" style="--o-c:var(--o-tag-butter)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" style="fill:var(--o-tag-butter)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-lo__K__)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-hi__K__)"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-2" style="--o-c:var(--o-tag-sand)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Bekleyenler</span></span><span class="o-stack-count">4</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><div class="o-thing o-small is-quiet is-waiting o-pc is-full" data-k="staj" data-form="open" style="--o-c:var(--o-tag-sky);order:100"><button class="o-mark" data-k="staj#m" data-act="mark" aria-label="Staj maili: bitti"><i class="o-mark-dot is-drawn" data-state="undated"><svg class="kil-mk kil-mk-q" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" style="fill:color-mix(in oklab,color-mix(in oklab,var(--o-tag-sky) 58%,var(--o-fg-3)) 62%,var(--w-surface))"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-lo__K__)" opacity=".7"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-hi__K__)" opacity=".45"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="staj#t">Staj maili</span><span class="o-thing-meta"><span class="o-area">İş</span> · Perşembe'den beri</span></span></button></div><div class="o-thing o-small is-quiet is-waiting o-pc is-full" data-k="pasaport" data-form="open" style="--o-c:var(--o-tag-butter);order:101"><button class="o-mark" data-k="pasaport#m" data-act="mark" aria-label="Pasaport yenile: bitti"><i class="o-mark-dot is-drawn" data-state="undated"><svg class="kil-mk kil-mk-q" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" style="fill:color-mix(in oklab,color-mix(in oklab,var(--o-tag-butter) 58%,var(--o-fg-3)) 62%,var(--w-surface))"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-lo__K__)" opacity=".7"></path><path d="M10.4 3.03A9.6 9.6 0 1 0 20.49 15.04A7.9 7.9 0 0 1 10.4 3.03Z" fill="url(#mk-hi__K__)" opacity=".45"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="pasaport#t">Pasaport yenile</span><span class="o-thing-meta"><span class="o-area">Resmi işler</span> · iki haftadır</span></span></button></div><div class="o-thing o-small is-quiet is-waiting o-pc is-full" data-k="bisiklet" data-form="open" style="--o-c:var(--o-tag-sand);order:102"><button class="o-mark" data-k="bisiklet#m" data-act="mark" aria-label="Bisiklet tamiri: bitti"><i class="o-mark-dot is-drawn" data-state="undated"><svg class="kil-mk kil-mk-q" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:color-mix(in oklab,color-mix(in oklab,var(--o-tag-sand) 58%,var(--o-fg-3)) 62%,var(--w-surface))"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)" opacity=".7"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)" opacity=".45"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="bisiklet#t">Bisiklet tamiri</span><span class="o-thing-meta"><span class="o-area">Kendim</span> · üç haftadır</span></span></button></div><div class="o-thing o-small is-quiet is-waiting o-pc is-full" data-k="dis" data-form="open" style="--o-c:var(--o-tag-sand);order:103"><button class="o-mark" data-k="dis#m" data-act="mark" aria-label="Diş randevusu al: bitti"><i class="o-mark-dot is-drawn" data-state="undated"><svg class="kil-mk kil-mk-q" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:color-mix(in oklab,color-mix(in oklab,var(--o-tag-sand) 58%,var(--o-fg-3)) 62%,var(--w-surface))"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)" opacity=".7"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)" opacity=".45"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="dis#t">Diş randevusu al</span><span class="o-thing-meta"><span class="o-area">Kendim</span></span></span></button></div></div></div></div></section><section class="o-section o-coming" data-k="coming" aria-label="Önümüzde"><p class="o-label" data-k="label:coming">Önümüzde</p><div class="o-stack o-stack-day" data-k="stack:day:1" data-stack="stack:day:1" data-n="2" data-count="2" data-colors="sand lilac" style="--o-c:var(--o-tag-sand);--o-c0:var(--o-tag-sand);--o-c1:var(--o-tag-lilac);--o-cs:linear-gradient(180deg,var(--o-tag-sand),var(--o-tag-lilac))"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="2"><i class="o-pile-0" style="--o-c:var(--o-tag-sand)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-1" style="--o-c:var(--o-tag-lilac)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Yarın</span></span><span class="o-stack-count">2</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><div class="o-thing o-small is-later o-pc is-full" data-k="haftalik" data-form="open" style="--o-c:var(--o-tag-sand);order:100"><button class="o-mark" data-k="haftalik#m" data-act="mark" aria-label="Haftalık plan: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" style="fill:var(--o-tag-sand)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-lo__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="url(#mk-hi__K__)"></path><path d="M3 14.6a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM6.5 10.8a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0ZM12.6 14.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM6.4 16.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM10.7 16.5a4.1 4.1 0 1 0 8.2 0a4.1 4.1 0 1 0 -8.2 0Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="haftalik#t">Haftalık plan</span><span class="o-thing-meta"><span class="o-area">Kendim</span></span></span></button></div><div class="o-thing o-small is-later o-pc is-full" data-k="kitap" data-form="open" style="--o-c:var(--o-tag-lilac);order:101"><button class="o-mark" data-k="kitap#m" data-act="mark" aria-label="Kitap iade: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="kitap#t">Kitap iade</span><span class="o-thing-meta"><span class="o-area">Okul</span></span></span></button></div></div></div></div><div class="o-stack o-stack-day" data-k="stack:day:2" data-stack="stack:day:2" data-n="2" data-count="2" data-colors="lilac sky" style="--o-c:var(--o-tag-lilac);--o-c0:var(--o-tag-lilac);--o-c1:var(--o-tag-sky);--o-cs:linear-gradient(180deg,var(--o-tag-lilac),var(--o-tag-sky))"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="2"><i class="o-pile-0" style="--o-c:var(--o-tag-lilac)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i><i class="o-pile-1" style="--o-c:var(--o-tag-sky)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" style="fill:var(--o-tag-sky)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-lo__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-hi__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Pazartesi</span></span><span class="o-stack-count">2</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><p class="o-stack-shape"><span><b>09:00</b>Calculus I</span><i>·</i><span><b>11:00</b>Fizik I</span><i>·</i><span><b>14:00</b>Programlamaya giriş</span></p><div class="o-thing o-small is-later o-pc is-full" data-k="kulup" data-form="open" style="--o-c:var(--o-tag-lilac);order:100"><button class="o-mark" data-k="kulup#m" data-act="mark" aria-label="Kulüp başvurusu: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="kulup#t">Kulüp başvurusu</span><span class="o-thing-meta"><span class="o-area">Okul</span></span></span></button></div><div class="o-thing o-small is-later o-pc is-full" data-k="yedek" data-form="open" style="--o-c:var(--o-tag-sky);order:101"><button class="o-mark" data-k="yedek#m" data-act="mark" aria-label="Laptop yedeği: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" style="fill:var(--o-tag-sky)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-lo__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="url(#mk-hi__K__)"></path><path d="M12 2.4C13.7 5.3 19.6 10.6 19.6 15.1A7.6 7.6 0 0 1 4.4 15.1C4.4 10.6 10.3 5.3 12 2.4Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="yedek#t">Laptop yedeği</span><span class="o-thing-meta"><span class="o-area">İş</span></span></span></button></div></div></div></div><div class="o-stack o-stack-day" data-k="stack:day:3" data-stack="stack:day:3" data-n="1" data-count="1" data-colors="lilac" style="--o-c:var(--o-tag-lilac);--o-c0:var(--o-tag-lilac);--o-cs:var(--o-tag-lilac)"><button class="o-stack-title" data-title="" data-act="stack" aria-expanded="false"><span class="o-stack-sign" data-n="1"><i class="o-pile-0" style="--o-c:var(--o-tag-lilac)"><i class="o-pile-mark is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></i></span><span class="o-stack-head"><span class="o-stack-name">Salı</span></span><span class="o-stack-count">1</span></button><div class="o-stack-body" data-body=""><div class="o-stack-inner"><p class="o-stack-shape"><span><b>10:00</b>Lineer cebir</span><i>·</i><span><b>13:00</b>Fizik lab</span></p><div class="o-thing o-small is-later o-pc is-full" data-k="kayit" data-form="open" style="--o-c:var(--o-tag-lilac);order:100"><button class="o-mark" data-k="kayit#m" data-act="mark" aria-label="Ders kaydını kontrol et: bitti"><i class="o-mark-dot is-drawn" data-state="open"><svg class="kil-mk kil-mk-r" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" style="fill:var(--o-tag-lilac)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-lo__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="url(#mk-hi__K__)"></path><path d="M11.03 3.69Q12 1.6 12.97 3.69L14.67 7.34Q15.17 8.43 16.37 8.58L20.37 9.06Q22.65 9.34 20.97 10.91L18.01 13.65Q17.14 14.47 17.37 15.65L18.14 19.6Q18.58 21.86 16.57 20.74L13.05 18.78Q12 18.2 10.95 18.78L7.43 20.74Q5.42 21.86 5.86 19.6L6.63 15.65Q6.86 14.47 5.99 13.65L3.03 10.91Q1.35 9.34 3.63 9.06L7.63 8.58Q8.83 8.43 9.33 7.34Z" fill="none" stroke="url(#mk-rim__K__)" stroke-width=".9"></path></svg></i></button><button class="o-thing-body" data-act="open"><span class="o-thing-main"><span class="o-thing-title" data-k="kayit#t">Ders kaydını kontrol et</span></span></button></div></div></div></div></section><button class="o-past-line" data-k="past" data-act="past">Dün dört şey kapandı</button><div class="o-end" aria-hidden="true"></div></div></div>
+        <button class="o-bot" data-bot="" aria-label="Asistan: dokun, konuşalım"><span class="o-bot-body" data-bot-form="clay" data-bot-design="kil" style="--b-open: 1.000; --b-gaze-x: -0.184; --b-gaze-y: 0.103; --b-tilt: 0.00deg; --b-lean: 0.00deg; --b-sx: 1.000; --b-sy: 1.000; --b-bob: -0.35px; --b-glow: 0.265; --b-level: 0.000;"><svg viewBox="0 0 100 100" aria-hidden="true" class="o-rig"><defs><radialGradient id="oli-rig-1-f__K__" cx="50%" cy="48%" r="60%"><stop offset="0" style="stop-color:var(--w-bot-hi)"></stop><stop offset=".6" style="stop-color:var(--w-bot)"></stop><stop offset="1" style="stop-color:var(--w-bot)" stop-opacity="1"></stop></radialGradient><radialGradient id="oli-rig-1-c__K__" cx="46%" cy="40%" r="62%"><stop offset="0" style="stop-color:var(--w-bot-hi2)"></stop><stop offset=".52" style="stop-color:var(--w-bot)"></stop><stop offset="1" style="stop-color:var(--w-bot-lo)"></stop></radialGradient><radialGradient id="oli-rig-1-h__K__" cx="32%" cy="22%" r="48%"><stop offset="0" stop-color="#fffaf2" stop-opacity=".46"></stop><stop offset="1" stop-color="#fffaf2" stop-opacity="0"></stop></radialGradient><radialGradient id="oli-rig-1-s__K__" cx="70%" cy="78%" r="60%"><stop offset="0" style="stop-color:var(--w-bot-sh)" stop-opacity=".4"></stop><stop offset="1" style="stop-color:var(--w-bot-sh)" stop-opacity="0"></stop></radialGradient><radialGradient id="oli-rig-1-g__K__"><stop offset="0" style="stop-color:var(--w-bot-hi2)" stop-opacity=".7"></stop><stop offset="1" style="stop-color:var(--w-bot)" stop-opacity="0"></stop></radialGradient><filter id="oli-rig-1-fz__K__" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"></feGaussianBlur></filter></defs><ellipse class="o-rig-shadow" cx="50" cy="96" rx="26" ry="3.2" fill="rgba(0,0,0,.35)" opacity="0.92"></ellipse><circle class="o-rig-glow" cx="50" cy="52" r="47.7" fill="url(#oli-rig-1-g__K__)" opacity="0.186"></circle><g class="o-rig-body" transform="translate(0 -0.35) rotate(0.00 50 60) translate(50 92) scale(1.000 1.000) translate(-50 -92) translate(50 60) rotate(0.0) scale(1.000 1.000) rotate(0.0) translate(-50 -60)"><g class="o-rig-clay"><path class="o-rig-shape" fill="url(#oli-rig-1-c__K__)" d="M6 61.559999999999995C6 35.292612 25.6988 14 50 14C74.3012 14 94 35.292612 94 61.559999999999995C94 80.581212 72.357104 96 50 96C27.642895999999997 96 6 80.581212 6 61.559999999999995Z"></path><path class="o-rig-shape2" fill="url(#oli-rig-1-s__K__)" d="M6 61.559999999999995C6 35.292612 25.6988 14 50 14C74.3012 14 94 35.292612 94 61.559999999999995C94 80.581212 72.357104 96 50 96C27.642895999999997 96 6 80.581212 6 61.559999999999995Z"></path><path class="o-rig-shape3" fill="url(#oli-rig-1-h__K__)" d="M6 61.559999999999995C6 35.292612 25.6988 14 50 14C74.3012 14 94 35.292612 94 61.559999999999995C94 80.581212 72.357104 96 50 96C27.642895999999997 96 6 80.581212 6 61.559999999999995Z"></path><ellipse cx="22" cy="66" rx="7" ry="3.6" style="fill:var(--w-bot-blush)" filter="url(#oli-rig-1-fz__K__)"></ellipse><ellipse cx="78" cy="66" rx="7" ry="3.6" style="fill:var(--w-bot-blush)" filter="url(#oli-rig-1-fz__K__)"></ellipse></g><g class="o-rig-eyes"><ellipse class="el" style="fill:var(--w-bot-eye)" cx="33.58" cy="47.46" rx="5.6" ry="9.60" transform="rotate(0.0 33.6 47.5)"></ellipse><ellipse class="er" style="fill:var(--w-bot-eye)" cx="64.58" cy="47.46" rx="5.6" ry="9.60" transform="rotate(0.0 64.6 47.5)"></ellipse><circle class="cl" r="1.7" fill="rgba(255,246,236,.9)" cx="34.98" cy="43.14" opacity="1"></circle><circle class="cr" r="1.7" fill="rgba(255,246,236,.9)" cx="65.98" cy="43.14" opacity="1"></circle></g></g></svg></span></button>
+      </div></template>
+<script>
+'use strict';
+/* Colour helpers shared by the gallery page and the node check (check_gallery.js).
+   sRGB <-> OKLab / OKLCH, mixing, WCAG contrast, and the world derivation: a world is authored in OKLCH
+   (room, light, a few surface hues, the bot, its own six mark colours); the rest is derived the same way
+   for every world so all materials adapt together. */
+(function (G) {
+  'use strict';
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const toLin = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+  const toGam = c => c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055;
+  function rgbOk(rgb) {
+    const [r, g, b] = rgb.map(toLin);
+    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+  }
+  function okRgb([L, a, b]) {
+    const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]
+      .map(c => Math.min(1, Math.max(0, toGam(Math.min(1, Math.max(0, c))))));
+  }
+  const lch = ([L, C, h]) => [L, C * Math.cos(h * Math.PI / 180), C * Math.sin(h * Math.PI / 180)];
+  const okMix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const rgbHex = c => '#' + c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  const lum = rgb => { const [r, g, b] = rgb.map(toLin); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // a colour value in a world: '#rrggbb' or [L, C, h] (OKLCH)
+  const toHex = v => typeof v === 'string' ? v : rgbHex(okRgb(lch(v)));
+
+  const AREAS = ['lilac', 'butter', 'apricot', 'sky', 'rose', 'sand'];
+  const AREA_NAME = {lilac: 'Okul', apricot: 'Sosyal', butter: 'Resmi', sky: 'İş', rose: 'Ev', sand: 'Kendim'};
+  const AREA_SHAPE = {lilac: 'yıldız', apricot: 'yaprak', butter: 'ay', sky: 'damla', rose: 'çiçek', sand: 'bulut'};
+
+  /* derive the full token set of a world from its authored part (explicit hex in w.c wins) */
+  // a world's own mark palette: its six authored colours, each hue turned part of the way toward the
+  // world's key hue (w.pull = [hue, share], at most 15°); the six stay apart (checked below)
+  // If the pull brings two closer than 0.075 (OKLab), they are nudged apart in lightness, a step at a time.
+  function marksOf(w) {
+    const v = {};
+    for (const a of AREAS) {
+      let x = w.marks[a];
+      if (Array.isArray(x)) { x = x.slice(); if (w.pull) { const d = ((w.pull[0] - x[2] + 540) % 360) - 180; x[2] += Math.max(-15, Math.min(15, d * w.pull[1])); } }   // at most 15°: a yellow never turns green
+      v[a] = x;
+    }
+    if (w.pull) for (let it = 0; it < 20; it++) {
+      let best = null;
+      for (let i = 0; i < AREAS.length; i++) for (let j = i + 1; j < AREAS.length; j++) {
+        const A = lch(v[AREAS[i]]), B = lch(v[AREAS[j]]), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
+        if (!best || d < best.d) best = {d, a: AREAS[i], b: AREAS[j]};
+      }
+      if (best.d >= .075) break;
+      const hi = v[best.a][0] >= v[best.b][0] ? best.a : best.b, lo = hi === best.a ? best.b : best.a;
+      v[hi][0] = Math.min(.92, v[hi][0] + .008); v[lo][0] = Math.max(.7, v[lo][0] - .008);
+    }
+    const m = {};
+    for (const a of AREAS) m[a] = toHex(v[a]);
+    return m;
+  }
+  function derive(w) {
+    if (w.c) return Object.assign({}, w.c, {marks: marksOf(w)});
+    const s = w.s, H = s.surfH, C = s.surfC, F = s.fgH, K = s.creamH;
+    const c = {
+      top: s.top, mid: s.mid, deep: s.deep, light: s.light, glow: s.glow,
+      ink: [.19, C * .8, H], surface: [.285, C, H], surface2: [.265, C, H], surface3: [.335, C, H],
+      fg: [.955, .014, F], fg2: [.865, .018, (F + H) / 2], fg3: [.705, .022, H], fg4: [.585, .024, H],
+      on: [.265, C * 1.1, H], accent: s.accent, ctl: [.32, C, H], mklo: [.3, Math.max(.05, C * 2.2), s.mkloH ?? H],
+      creamA: [.955, .022, K], creamB: [.885, .03, K], hi: [.975, .018, F], shade: [.1, C * .8, H], cshade: [.4, .045, K - 10],
+      bot: s.bot, botSh: [s.bot[0] - .4, s.bot[1] * 1.1 + .02, s.bot[2] - 8], botEye: [.25, .03, H], botBlush: [.72, .1, 18]
+    };
+    Object.assign(c, s.over || {});
+    const out = {};
+    for (const k in c) out[k] = toHex(c[k]);
+    out.marks = marksOf(w);
+    return out;
+  }
+
+  /* contrast of one world. Plate = the theme recipe (surface 88 % + area); at the mark the radial tint adds
+     another 13 % of the area, so the mark is measured against that brighter spot. Thresholds: mark 3:1 (a
+     shape), area name and fg / fg-2 4.5:1, fg-3 3:1. Distinctness: OKLab distance between the six marks. */
+  function check(c) {
+    const ok = k => rgbOk(hexRgb(c[k])), surf = ok('surface'), fg = hexRgb(c.fg), fg2 = hexRgb(c.fg2), fg3 = hexRgb(c.fg3);
+    const rows = AREAS.map(a => {
+      const A = rgbOk(hexRgb(c.marks[a])), plate = okMix(surf, A, .12), atMark = okMix(plate, A, .13);
+      const name = okRgb(okMix(A, rgbOk(fg), .25)), P = okRgb(plate);
+      return {a, mark: contrast(okRgb(A), okRgb(atMark)), name: contrast(name, P), fg: contrast(fg, P), fg2: contrast(fg2, P), fg3: contrast(fg3, P)};
+    });
+    let dmin = 9, pair = '', hmin = 999, hpair = '';
+    for (let i = 0; i < AREAS.length; i++) for (let j = i + 1; j < AREAS.length; j++) {
+      const A = rgbOk(hexRgb(c.marks[AREAS[i]])), B = rgbOk(hexRgb(c.marks[AREAS[j]]));
+      const d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
+      if (d < dmin) { dmin = d; pair = AREA_NAME[AREAS[i]] + '/' + AREA_NAME[AREAS[j]]; }
+    }
+    const min = k => rows.reduce((m, r) => r[k] < m.v ? {v: r[k], a: r.a} : m, {v: 99, a: ''});
+    const r = {mark: min('mark'), name: min('name'), fg: min('fg'), fg2: min('fg2'), fg3: min('fg3'), dmin, pair};
+    r.fail = [];
+    if (r.mark.v < 3) r.fail.push('işaret');
+    if (r.name.v < 4.5) r.fail.push('alan adı');
+    if (r.fg.v < 4.5 || r.fg2.v < 4.5) r.fail.push('yazı');
+    if (r.fg3.v < 3) r.fail.push('fg-3');
+    if (dmin < .07) r.fail.push('iki işaret yakın');
+    return r;
+  }
+
+  /* every plate state (round 4): text and marks on each. The recipes mirror the theme CSS: resting plate
+     surface 88 % + area, a piece of an open group 92 %, a strip card 80 %, the group stack 74 % surface +
+     26 % box, the work backing 70/30, the strip box 72/28; a quiet plate is its own fill (or the room's mid
+     colour when it has none) and its mark is the muted one (area 58 % + fg-3, then 62 % on the plate). */
+  function states(c) {
+    const ok = h => rgbOk(hexRgb(h)), S = ok(c.surface), B = ok(c.box || c.deep), Q = ok(c.quietBg || c.mid), fg = hexRgb(c.fg), F3 = ok(c.fg3);
+    const out = {};
+    const put = (name, plate, textMin, markMin, mark) => {
+      const P = okRgb(plate), t = contrast(fg, P), m = contrast(okRgb(mark), P), o = out[name] || (out[name] = {text: 99, mark: 99, a: ''});
+      if (t < o.text) o.text = t; if (m < o.mark) { o.mark = m; o.a = AREA_NAME[c._a]; }
+    };
+    for (const a of AREAS) {
+      c._a = a; const A = ok(c.marks[a]);
+      put('dinlenen', okMix(A, S, .88), 4.5, 3, A);
+      put('grup içi', okMix(A, S, .92), 4.5, 3, A);
+      put('şerit kartı', okMix(A, S, .8), 4.5, 3, A);
+      put('grup yığını', okMix(B, S, .74), 4.5, 3, A);
+      put('iş arkası', okMix(B, S, .7), 4.5, 3, A);
+      put('şerit kutusu', okMix(B, S, .72), 4.5, 3, A);
+      const qm = okMix(Q, okMix(F3, A, .58), .62);
+      put('sessiz', Q, 4.5, 2, qm);
+    }
+    delete c._a;
+    let t = {v: 99}, m = {v: 99};
+    for (const k in out) { if (out[k].text < t.v) t = {v: out[k].text, k}; if (k !== 'sessiz' && out[k].mark < m.v) m = {v: out[k].mark, k, a: out[k].a}; }
+    return {out, text: t, mark: m, quietMark: out['sessiz'].mark};
+  }
+
+  G.OKC = {states, hexRgb, rgbOk, okRgb, okMix, rgbHex, contrast, lch, toHex, AREAS, AREA_NAME, AREA_SHAPE, derive, check};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Worlds, round 6 (ledger T72#2-3): wood only. The passage runs çam gölgesi → yosun → a new full end
+   (zeytinlik is out). Three candidates for that end, each shown as the whole passage. One light for the whole
+   world ("yaprak arası": sun flecks through leaves, uMode 5, round6_src/light.glsl), one floor (flat clay), one
+   plate material ("yağlı ahşap": matte wood-toned clay, warmer than the room, a warm rim) and one mark palette,
+   so the slider changes the room and nothing jumps. The light's speed, scale and floor are the same at every
+   stop: a moving slider never scrubs the light's clock. */
+(function (G) {
+  'use strict';
+  const X = v => OKC.toHex(v);
+  const rgba = (v, a) => { const h = X(v); return `rgba(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')},${a})`; };
+  G.PAGE_TITLE = 'Ortamlar · 6. tur · orman';
+
+  // the plate material, "reçineli kil": matte clay in the room's own green (as round 5's çam and yosun plates,
+  // which he liked), with a warm resin edge a little stronger than stone's rim, a honey cream, and the box behind
+  // things pressed darker. A wood-brown plate was tried first and dropped: between a green room and a brown plate
+  // OKLab passes through khaki, the zeytinlik green he rejected (NOTES.md)
+  const WOOD = (h, L, C, rim, cream) => ({
+    over: {surface: [L, C, h]},
+    extra: {box: X([L - .15, C * .8, h + 6]), rimc: X(rim), rimA: .15, quietBg: X([L - .08, C * .8, h + 4]), quietRim: rgba(rim, .17),
+      creamA: X([.95, .03, cream]), creamB: X([.875, .045, cream - 6]), cshade: X([.42, .04, h]), mklo: X([L - .04, .06, h + 10]), shade: X([.07, .025, h + 10])}
+  });
+  // the wood world's own six marks, one set for the whole passage (calibrated in round 6: told apart on every
+  // plate along the slider; the check is in the notes and beside the live phone)
+  const MARKS = {lilac: [.76, .13, 308], butter: [.87, .13, 80], apricot: [.74, .145, 48], sky: [.77, .105, 240], rose: [.69, .15, 0], sand: [.85, .085, 150]};
+  const U = {sw: 1.05, sc: 1, speed: .8, mode: 5, warm: .15};
+  const stop = (id, name, feel, s, wood, u) => {
+    const W = WOOD(...wood);
+    return {id, name, group: 'orman', feel, why: 'Orman.', mat: 1, u: Object.assign({}, U, u || {}), s: Object.assign(s, {over: W.over}), extra: W.extra, marks: MARKS};
+  };
+
+  G.WORLDS = [
+    // the two stops he liked (round 5), rooms unchanged; plates, marks and light are wood's own now
+    stop('cam', 'Çam gölgesi', 'Alacakaranlıkta çamlar: mavi-yeşil gölge, gövdeler arasından alçak kehribar.',
+      {top: [.36, .045, 178], mid: [.24, .032, 182], deep: [.13, .02, 186], light: [.86, .085, 70], glow: [.62, .06, 200],
+        surfH: 175, surfC: .032, fgH: 85, creamH: 85, accent: [.84, .1, 70], bot: [.85, .05, 75]},
+      [172, .295, .035, [.88, .09, 72], 86]),
+    stop('yosun', 'Yosun', 'Orman tabanı, yosun: derin yeşil, yeşil-altın ışık.',
+      {top: [.33, .06, 145], mid: [.22, .04, 150], deep: [.12, .025, 155], light: [.88, .09, 112], glow: [.6, .07, 160],
+        surfH: 142, surfC: .04, fgH: 100, creamH: 100, accent: [.86, .1, 105], bot: [.86, .05, 95]},
+      [142, .3, .045, [.9, .085, 100], 98]),
+    // A: deeper, not warmer: the forest floor under old trees, humus and gold flecks
+    stop('taban', 'Orman tabanı', 'Yaşlı ağaçların altı: koyu zümrüt, toprak; ışık altın lekeler halinde.',
+      {top: [.265, .075, 168], mid: [.178, .05, 172], deep: [.095, .03, 176], light: [.87, .11, 84], glow: [.5, .1, 172],
+        surfH: 150, surfC: .042, fgH: 92, creamH: 88, accent: [.85, .11, 82], bot: [.86, .055, 80]},
+      [168, .26, .055, [.88, .1, 84], 88], {warm: .3, sw: .9}),
+    // B: the light turns to resin: the room stays deep green, the flecks and the haze go amber, the plates honey wood
+    stop('recine', 'Reçine', 'Akşamüstü güneşi gövdelerde: oda koyu yeşil kalır; ışık lekeleri, kenarlar ve krem kehribara döner.',
+      {top: [.35, .065, 148], mid: [.22, .045, 152], deep: [.115, .026, 156], light: [.9, .14, 66], glow: [.66, .12, 56],
+        surfH: 146, surfC: .04, fgH: 80, creamH: 78, accent: [.84, .13, 62], bot: [.85, .07, 66]},
+      [146, .3, .045, [.9, .13, 66], 78], {warm: .6, sw: 1.35}),
+    // C: from the leaves to the bark: the room itself turns to cedar
+    stop('sedir', 'Sedir kabuğu', 'Ağacın kendisi: sedir kabuğu, sıcak koyu kahve; ışık bal rengi.',
+      {top: [.33, .055, 48], mid: [.22, .038, 44], deep: [.12, .022, 40], light: [.88, .1, 72], glow: [.6, .085, 40],
+        surfH: 44, surfC: .036, fgH: 75, creamH: 76, accent: [.84, .11, 62], bot: [.85, .06, 62]},
+      [48, .3, .032, [.9, .09, 70], 76], {warm: .35})
+  ];
+  // the passages (the live phone's choice and the three rows); rec marks the lead's pick
+  G.FAMILIES = [
+    {id: 'orman-taban', key: 'A', name: 'Orman tabanı', stops: ['cam', 'yosun', 'taban']},
+    {id: 'orman-recine', key: 'B', name: 'Reçine', stops: ['cam', 'yosun', 'recine'], rec: true},
+    {id: 'orman-sedir', key: 'C', name: 'Sedir', stops: ['cam', 'yosun', 'sedir']}
+  ];
+  // the "extra" plate parts go on top of the derived tokens
+  G.WORLDS.forEach(w => { if (w.extra) { const c = OKC.derive(w), m = c.marks; delete c.marks; Object.assign(c, w.extra); w.c = c; w.marks = m; delete w.s; delete w.extra; } });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* the skeleton light (sketches/iskelet/themes/kil.js), copied at build time and patched in build_gallery.py */
+const SH_HEAD = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+const float W = 390., TAU = 6.2831853;
+uniform vec2 uRes, uOrig, uSpan;
+#define H (uSpan.y)
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  float a = hash(i), b = hash(i + vec2(1, 0)), c = hash(i + vec2(0, 1)), d = hash(i + vec2(1, 1)); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+vec2 ptOf(vec2 frag) { vec2 uv = frag / uRes; return uOrig + vec2(uv.x, 1. - uv.y) * uSpan; }
+`;
+const SH_LIGHT = SH_HEAD + `
+uniform float uT, uSw, uSc, uListen, uThink;
+uniform vec3 uSet;
+uniform float uMode, uDap;   // gallery copy only
+vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+// one layer of the caustic net: the gap between the nearest and second nearest of jittered, drifting cell
+// centres is small only near a cell border, so it draws thin curved filaments with soft dark cells between
+// (9 cells per layer; two layers = 18 loop steps per pixel, at half resolution)
+float cnet(vec2 x, float t) {
+  vec2 n = floor(x), f = fract(x); float F1 = 8., F2 = 8.;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 g = vec2(float(i), float(j)), o = h2(n + g); o = .5 + .42 * sin(t * (.7 + .6 * o.yx) + TAU * o);
+    vec2 r = g + o - f; float d = dot(r, r);
+    if (d < F1) { F2 = F1; F1 = d; } else if (d < F2) { F2 = d; } }
+  return sqrt(F2) - sqrt(F1); }
+void wv(vec2 p, float t, float ang, float lam, float m, float ph, inout vec2 g, inout vec3 j) {
+  vec2 d = vec2(cos(ang), sin(ang)); float k = TAU / lam, w = sqrt(k) * 2.1;
+  float a = k * dot(d, p) - w * t + ph, s = sin(a), c = cos(a); g += (m / k) * c * d; j += m * s * vec3(d.x * d.x, d.x * d.y, d.y * d.y); }
+void swell(vec2 p, float t, float sc, float m, float beat, inout vec2 g, inout vec3 j) {
+  wv(p, t, .35, 310. * sc, m * .34, 0., g, j); wv(p, t, 2.04, 240. * sc, m * .28, 1.7, g, j);
+  wv(p, t, 4.36, 410. * sc, m * .22, 4.1, g, j); wv(p, t, 1.13, 175. * sc, m * .16, 2.6, g, j);
+  if (beat > 0.) wv(p, t, .43, 283. * sc, m * beat, .9, g, j); }
+float det1(vec3 j) { return (1. - j.x) * (1. - j.z) - j.y * j.y; }
+vec2 caus2(vec2 p, float t, float sc, float m, float beat) {
+  vec2 g = vec2(0.); vec3 j = vec3(0.); swell(p, t, sc, m, beat, g, j);
+  vec2 g0 = g, gw = vec2(0.), gc = vec2(0.); vec3 jw = vec3(0.), jc = vec3(0.);
+  swell(p - g0, t, sc, m, beat, gw, jw); swell(p - g0 * .9, t, sc * 1.03, m * .9, beat, gc, jc);
+  return vec2(1. / max(det1(jw), .15), 1. / max(det1(jc), .15)); }
+float local(vec2 p) {   // a thing settling: the light gathers briefly where it happened, then calms (no ring)
+  if (uSet.z < 0.) return 1.;
+  float age = uSet.z, env = smoothstep(0., .9, age) * exp(-max(age - .9, 0.) / 1.3);
+  vec2 d = (p - uSet.xy) / (150. + age * 22.); return 1. + .9 * env * exp(-dot(d, d)); }
+void main() {
+  vec2 p = ptOf(gl_FragCoord.xy); float ty = p.y / H;
+  float sw = uSw * (1. + .3 * uListen) * (1. - .5 * uThink) * local(p), mask = mix(.15, 1., exp(-ty / .2));
+  float m = min(.44 * sw, .9), r = 9. + 16. * smoothstep(.1, .6, ty);
+  vec2 o = vec2(r, r * .4), o2 = vec2(-o.y, o.x);
+  vec2 L = vec2(0.);
+  if (uMode < .5) {
+  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p - o, uT, uSc, m, .2) + caus2(p + o2, uT, uSc, m, .2) + caus2(p - o2, uT, uSc, m, .2));
+  L = vec2(.9 * (I.x - 1.), .45 * (I.y - 1.)) * mask * (1. + .12 * uListen);
+  } else if (uMode < 1.5) {
+    // diffuse banks: two slow noise fields drifting at different angles; no lines, no axis
+    float f1 = vnoise(p / (vec2(300., 170.) * uSc) + vec2(uT * .05, uT * .017));
+    float f2 = vnoise(p / (vec2(190., 130.) * uSc) + vec2(-uT * .034, 3.1 + uT * .022));
+    float bk = f1 * .62 + f2 * .48; bk = mix(bk, smoothstep(.42, .78, bk), uDap);
+    L = vec2(1.1 * (bk - .42), .5 * (f2 - .5)) * uSw * mix(.35, 1., exp(-ty / .45));
+  } else if (uMode < 2.5) {
+    // caustic net: a warped domain (no grid, no axis), two rotated layers of drifting cells; where the
+    // two meet the filament brightens, so lines merge and split; the width breathes slowly
+    float t = uT * .3;
+    vec2 q = p / (112. * uSc);
+    // two octaves of warp bend the straight cell borders into curves and mix big cells with small ones
+    q += .75 * vec2(vnoise(q * .38 + vec2(t * .22, 1.7)), vnoise(q * .38 + vec2(4.3, -t * .2))) - .375;
+    q += .3 * vec2(vnoise(q * 1.1 + vec2(-t * .3, 7.1)), vnoise(q * 1.1 + vec2(2.9, t * .26))) - .15;
+    vec2 q2 = mat2(.8, -.6, .6, .8) * q * 1.62 + 3.1;
+    float e1 = cnet(q, t), e2 = cnet(q2, t * 1.17 + 2.);
+    float w = mix(.045, .11, vnoise(q * .5 + t * .08));
+    float along = .45 + .55 * vnoise(q * 1.7 - t * .15);   // brightness varies along a filament
+    float n1 = exp(-e1 / w) * along, n2 = exp(-e2 / (w * .85));
+    float net = n1 * .8 + n2 * .22 + n1 * n2 * .7 + .18 * exp(-e1 / (w * 4.));   // + a soft halo
+    float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);   // slow breathing
+    // broad, slow patches: the net is bright in some places and nearly gone in others, as on a real floor
+    float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
+    L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (n2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else if (uMode < 3.5) {
+    // curved net (round 3): the filaments are level lines of smooth noise, so they meander and close into
+    // round, uneven cells with no straight piece; two rotated fields cross, and where they meet it brightens
+    float t = uT * .3;
+    vec2 q = mat2(.83, -.56, .56, .83) * p / (100. * uSc);
+    q += .55 * vec2(vnoise(q * .5 + vec2(t * .2, 1.7)), vnoise(q * .5 + vec2(4.3, -t * .18))) - .275;
+    float a = vnoise(q + vec2(t * .25, -t * .1)) * .66 + vnoise(q * 2.03 + vec2(-t * .2, t * .3) + 5.) * .34;
+    float b = vnoise(mat2(.6, -.8, .8, .6) * q * 1.3 + vec2(t * .15, 2.)) * .66 + vnoise(q * 2.6 - t * .25 + 9.) * .34;
+    float w = mix(.014, .03, vnoise(q * .6 + t * .1));
+    float r1 = exp(-abs(a - .5) / w), r2 = exp(-abs(b - .5) / (w * 1.2));
+    float net = r1 * .75 + r2 * .5 + r1 * r2 * .8 + .14 * exp(-abs(a - .5) / (w * 5.));
+    float br = .86 + .14 * sin(uT * .21 + vnoise(q * .2) * 4.);
+    float patch = smoothstep(.15, .85, vnoise(p / 250. + vec2(uT * .018, -uT * .011)) * .7 + vnoise(p / 140. - vec2(uT * .014, 2.)) * .45);
+    L = vec2(1.1 * (net * (.25 + .95 * patch) - .2), .4 * (r2 - .15) + .25 * (patch - .5)) * uSw * br * mix(.45, 1., exp(-ty / .5));
+  } else if (uMode > 4.5) {
+    // sun flecks through leaves ("yaprak arası", round 6): each gap in the canopy throws a small round image of
+    // the sun on the floor. One flecks per cell of a jittered grid (only the 2 x 2 nearest cells can reach a
+    // pixel: the centre keeps a quarter cell from the border, the radius stays under .28 cell), soft edged, a
+    // little taller than wide. A leaf passing over the gap dims and returns it slowly (10 to 25 s); the whole
+    // canopy sways a few points together, with a slower gust. Broad open patches decide where flecks gather;
+    // under closed canopy the floor goes a shade darker. No lines, no sparkle, nothing sharp.
+    float t = uT;
+    float gust = .6 + .4 * sin(t * .07);
+    vec2 sway = vec2(sin(t * .31) + .5 * sin(t * .53 + 1.), cos(t * .23) + .4 * sin(t * .41)) * 4.5 * gust;
+    vec2 q = (p + sway) / (62. * uSc), n = floor(q), f = fract(q), s = step(.5, f) * 2. - 1.;
+    float fl = 0.;
+    for (int k = 0; k < 4; k++) {
+      vec2 c = n + vec2(mod(float(k), 2.), floor(float(k) / 2.)) * s;
+      vec2 h = h2(c), ctr = c + .25 + .5 * h;
+      float r = .13 + .15 * fract(h.x * 7.31 + h.y * 3.17);
+      float d = length((q - ctr) * vec2(1., .82)) / r;
+      float leaf = smoothstep(-.1, .9, sin(t * (.25 + .38 * h.y) + TAU * h.x));
+      fl += smoothstep(1., .2, d) * leaf * (.35 + .65 * fract(h.y * 5.3 + h.x));
+    }
+    float open = smoothstep(.2, .75, vnoise(p / 210. + vec2(t * .02, -t * .013)) * .65 + vnoise(p / 120. - vec2(t * .016, 4.)) * .35);
+    L = vec2(1.1 * fl * (.18 + .82 * open) + .24 * (open - .5) - .04, .26 * (open - .5)) * uSw * mix(.5, 1., exp(-ty / .6));
+  } else {
+    // leaf shade (round 5): many small soft openings in a drifting canopy, gathered in broad soft patches
+    // of open sky; no single gap is bright or sharp enough to read as a stain; a slow sway
+    float t = uT * .2;
+    vec2 q = mat2(.8, -.6, .6, .8) * p / (30. * uSc) + vec2(sin(t * .7) * .12, cos(t * .53) * .1);
+    float c1 = vnoise(q + vec2(t * .04, 0.)) * .6 + vnoise(q * 1.93 + vec2(3., -t * .05)) * .4;
+    float open = smoothstep(.25, .75, vnoise(p / 190. + vec2(t * .025, -t * .018)) * .65 + vnoise(p / 110. - vec2(t * .02, 4.)) * .35);
+    float gap = smoothstep(.52, .82, c1) * open;
+    L = vec2(.85 * (gap - .08) + .28 * (open - .5), .3 * (open - .5)) * uSw * mix(.55, 1., exp(-ty / .6));
+  }
+  // thinking: the waves settle and the light gathers into one broad pool (a Gaussian: no edge to trace)
+  vec2 dd = (p - vec2(205., 175.)) / vec2(200., 150.);
+  L = L * (1. - .55 * uThink) + vec2(.2, .06) * uThink * exp(-dot(dd, dd));
+  float n1 = vnoise(p / 480. + vec2(uT * .004, 2.7));
+  gl_FragColor = vec4(clamp(L * .4 + .35, 0., 1.), .5, n1);
+}`;
+const SH_COMP = SH_HEAD + `
+uniform sampler2D uL, uTile;
+uniform float uT, uMat, uWarm;
+uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;
+uniform float uBelow;   // gallery copy only
+uniform vec3 cSpkA, cSpkB;
+void main() {
+  // light warmth (owner's slider): from the current light toward a warmer apricot, never toward plum
+  vec3 cLight = mix(cLight0, vec3(1., .78, .56), uWarm * .45);
+  vec2 p = ptOf(gl_FragCoord.xy), uv = gl_FragCoord.xy / uRes; float ty = p.y / H;
+  vec4 l = texture2D(uL, uv); vec2 L = (l.rg - .35) / .4; float n1 = l.a;
+  vec4 T = texture2D(uTile, gl_FragCoord.xy / 512.);
+  vec3 b = mix(cTop, mix(cMid, cTop, .35), smoothstep(0., .3, ty)); b = mix(b, cMid, smoothstep(.3, .6, ty)); b = mix(b, cDeep, smoothstep(.6, 1., ty));
+  vec2 s1 = (p - vec2(270., -40.)) / vec2(330., 250.), s2 = (p - vec2(40., 240.)) / vec2(280., 230.);
+  b += cLight * .13 * exp(-dot(s1, s1)) + cGlow * .07 * exp(-dot(s2, s2));
+  // the floor (Zemin, light2): 1 flat clay, its even tooth everywhere with a trace more where the light
+  // falls (so nothing looks bare in the dark); 2 sea sand; 5 velvet
+  vec3 Lc = cLight * L.x + cGlow * L.y; float la = clamp(L.x * 1.6, 0., 1.), tooth = T.r - .5, grain = T.g - .5;
+  vec3 col;
+  if (uMat < 1.5) { col = b + Lc * (1. - b * .6); col *= 1. + tooth * (.14 + .07 * la); }
+  else if (uMat < 2.5) { col = b + Lc * (1. - b * .6); col *= 1. + grain * (.16 + .3 * la);
+    vec3 sc = mix(cSpkA, cSpkB, step(.5, T.a)); col += sc * T.b * (.05 + .65 * la) * (1. - smoothstep(.1, .7, ty) * .85); }
+  else { vec3 bd = b * .9; col = bd + Lc * (1. - bd * .6) + cLight * pow(la, 1.6) * .3; col *= 1. + grain * (.1 + .4 * la); }
+  float e = smoothstep(.26, 1., ty); col = mix(col, cDeep, .62 * (1. - .6 * uBelow) * e * e * (3. - 2. * e));
+  // glow from below: a broad warm bank under the bottom edge, breathing very slowly (no flicker)
+  vec2 s3 = (p - vec2(195., H * 1.05)) / vec2(330., H * .38);
+  float brt = .9 + .1 * sin(uT * .45) * sin(uT * .29 + 1.3);
+  col += mix(cGlow, cLight, .3) * uBelow * .42 * brt * exp(-dot(s3, s3)) * (1. + tooth * .4);
+  col += (hash(gl_FragCoord.xy) - .5) / 255.;
+  gl_FragColor = vec4(max(col, 0.), 1.);
+}`;
+function makeTile() {
+    const P = 256, rnd = new Float32Array(P * P); let s = 11;
+    const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < rnd.length; i++) rnd[i] = rand();
+    const sm = t => t * t * (3 - 2 * t);
+    const vn = (x, y, m) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, w = q => ((q % m) + m) % m;
+      const a = rnd[w(yi) * P + w(xi)], b = rnd[w(yi) * P + w(xi + 1)], c = rnd[w(yi + 1) * P + w(xi)], d = rnd[w(yi + 1) * P + w(xi + 1)];
+      const u = sm(xf), v = sm(yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+    const N = 512, Hh = new Float32Array(N * N), out = new Uint8Array(N * N * 4);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, w = vn(u * 16, v * 16, 16);
+      Hh[y * N + x] = vn(u * 256, v * 256, 256) * .5 + vn(u * 128 + w * 1.5, v * 128, 128) * .35 + vn(u * 64 + w * 2, v * 64, 64) * .15; }
+    const L = [.48, -.58, .66], wn = new Float32Array(N * N);
+    for (let i = 0; i < wn.length; i++) wn[i] = rand();
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, xm = (x + N - 1) % N, xp = (x + 1) % N, ym = (y + N - 1) % N, yp = (y + 1) % N;
+      const dx = (Hh[y * N + xp] - Hh[y * N + xm]) * 3.2, dy = (Hh[yp * N + x] - Hh[ym * N + x]) * 3.2;
+      const d = (-dx * L[0] - dy * L[1] + L[2]) / Math.hypot(dx, dy, 1);
+      out[i * 4] = Math.max(0, Math.min(255, 128 + (d - L[2]) * 230 + (wn[i] - .5) * 26));
+      // g: fine grain (sand, velvet), one or two pixels, never a pattern
+      const g = (4 * wn[i] + 2 * (wn[y * N + xm] + wn[y * N + xp] + wn[ym * N + x] + wn[yp * N + x]) + wn[ym * N + xm] + wn[ym * N + xp] + wn[yp * N + xm] + wn[yp * N + xp]) / 16;
+      out[i * 4 + 1] = Math.max(0, Math.min(255, 128 + (g - .5) * 560));
+    }
+    // b, a: sparse soft specks for the sand, warm or cool
+    const spk = new Float32Array(N * N), hue = new Uint8Array(N * N), count = Math.round(N * N * .004);
+    for (let k = 0; k < count; k++) {
+      const cx = rand() * N, cy = rand() * N, r = .55 + rand() * .7, br = .35 + rand() * .65, hu = rand() < .5 ? 0 : 255;
+      for (let yy = Math.floor(cy - 3); yy <= cy + 3; yy++) for (let xx = Math.floor(cx - 3); xx <= cx + 3; xx++) {
+        const v = br * Math.exp(-((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) / (r * r)); if (v < .02) continue;
+        const j = ((yy + N) % N) * N + ((xx + N) % N); if (v > spk[j]) { spk[j] = v; hue[j] = hu; }
+      }
+    }
+    for (let i = 0; i < N * N; i++) { out[i * 4 + 2] = Math.min(255, spk[i] * 255); out[i * 4 + 3] = hue[i]; }
+    return out;
+  }
+
+/* ---------- round 6: wood. One live phone (the slider) and, below, the three passages as rows of stills ----------
+   Built for a phone first. What round 5 did that this page does not (see NOTES.md, "the freeze"):
+   - one requestAnimationFrame loop for the whole page (round 5 ran two, each painting the light);
+   - the live phone's light is drawn straight into its own canvas: no WebGL -> 2D drawImage copy every frame,
+     which makes the main thread wait for the GPU;
+   - the stills are painted once each, one per frame, never again;
+   - the slider only moves a target; the loop reads it once per frame, re-dresses the home only when the value
+     moved, and the light's clock is integrated (a slider that changes the speed never scrubs the light);
+   - the light stops when the live phone is out of view or the tab is hidden;
+   - shaders compile once, at load; nothing is created per input (framebuffers are keyed by size and reused). */
+const FW = 390, FULL_H = 844;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (window.PAGE_TITLE) { document.querySelector('.bar-t').textContent = window.PAGE_TITLE; document.title = window.PAGE_TITLE; }
+document.querySelector('.bar-h').textContent = 'Kaydırıcıyı sürükle; aşağıda üç geçit, her biri beş noktada.';
+
+/* worlds: full token set, bot shades, the uniforms (the same block as the gallery's page.js, so the export reads
+   the same values: design/extract_worlds.js runs that one) */
+const hex3 = h => OKC.hexRgb(h);
+WORLDS.forEach(w => {
+  const c = w.col = OKC.derive(w);
+  if (!c.botHi) { const b = hex3(c.bot), W = [1, 1, 1]; c.botHi = OKC.rgbHex(b.map((v, i) => v + (W[i] - v) * .5)); c.botHi2 = OKC.rgbHex(b.map((v, i) => v + (W[i] - v) * .22)); c.botLo = OKC.rgbHex(b.map(v => v * .86)); }
+  w.u = Object.assign({sw: 1, sc: 1, speed: 1, warm: 0, mode: 0, below: 0, think: 0, dap: 0}, w.u);
+  w.spk3 = (w.spk || ['#ffd1a3', '#cbb8ff']).map(hex3);
+});
+
+const trip = h => hex3(h).map(v => Math.round(v * 255)).join(',');
+function dress(oli, w) {
+  const c = w.col, s = oli.style, set = (k, v) => s.setProperty(k, v);
+  set('--o-ink', c.ink); set('--o-fg', c.fg); set('--o-fg-2', c.fg2); set('--o-fg-3', c.fg3); set('--o-fg-4', c.fg4);
+  set('--o-surface', c.surface); set('--o-surface-2', c.surface2); set('--o-surface-3', c.surface3); set('--o-on', c.on); set('--o-accent', c.accent);
+  set('--o-line', `rgba(${trip(c.hi)},.08)`); set('--o-line-2', `rgba(${trip(c.hi)},.15)`);
+  set('--o-scrim', `rgba(${trip(c.deep)},.42)`); set('--o-stage-veil', `rgba(${trip(c.deep)},.34)`); set('--o-work-today', c.accent);
+  for (const a of OKC.AREAS) set('--o-tag-' + a, c.marks[a]);
+  set('--o-tag-peach', c.marks.apricot); set('--o-tag-sage', c.marks.sand);
+  set('--o-depth-1', `inset 0 1px 0 rgba(${trip(c.hi)},.065),0 1px 1px rgba(${trip(c.shade)},.45),0 10px 18px -12px rgba(${trip(c.shade)},.8)`);
+  set('--o-depth-2', `0 1px 1px rgba(${trip(c.shade)},.5),0 30px 60px -20px rgba(${trip(c.shade)},.85)`);
+  set('--o-depth-3', `0 10px 22px -10px rgba(${trip(c.shade)},.7)`);
+  set('--w-surface', c.surface); set('--w-deep', c.deep); set('--w-ctl', c.ctl); set('--w-mklo', c.mklo);
+  set('--w-shade', trip(c.shade)); set('--w-hi', trip(c.hi)); set('--w-cshade', trip(c.cshade));
+  set('--w-cream-a', c.creamA); set('--w-cream-b', c.creamB);
+  set('--w-bot', c.bot); set('--w-bot-hi', c.botHi); set('--w-bot-hi2', c.botHi2); set('--w-bot-lo', c.botLo); set('--w-bot-sh', c.botSh); set('--w-bot-eye', c.botEye);
+  set('--w-bot-blush', `rgba(${trip(c.botBlush)},.24)`);
+  if (c.box) set('--w-box', c.box);
+  if (c.rimc) { set('--w-rimc', trip(OKC.toHex(c.rimc))); set('--w-rim-a', c.rimA); }
+  if (c.quietBg) set('--w-quiet-bg', c.quietBg);
+  if (c.quietRim) set('--w-quiet-rim', c.quietRim);
+  s.background = `linear-gradient(180deg,${c.top},${c.mid} 45%,${c.deep})`;
+}
+
+/* one phone: the real home dressed in a world */
+const TPL = document.getElementById('tpl').innerHTML;
+let uid = 0;
+function makePhone(host, w, H) {
+  const k = '-' + (++uid);
+  const inner = document.createElement('div'); inner.className = 'ph-in'; inner.style.height = H + 'px';
+  inner.innerHTML = TPL.replaceAll('__K__', k);
+  host.appendChild(inner);
+  const oli = inner.querySelector('.oli');
+  oli.style.setProperty('--o-h', H + 'px'); oli.style.setProperty('--o-w', FW + 'px');
+  dress(oli, w);
+  oli.querySelector('.o-bot').style.transform = `translate(${FW - 72}px, ${H - 80}px)`;
+  const home = oli.querySelector('.o-home'), ov = oli.querySelector('.o-overview');
+  const place = (gap = 64) => { home.scrollTop = Math.max(0, ov.offsetTop - gap); };
+  return {inner, oli, cv: oli.querySelector('.o-bg-gl'), H, place};
+}
+
+/* ---------- a passage: colours in OKLab, numbers linearly; light and floor are the world's (one in wood) ---------- */
+const byId = id => WORLDS.find(w => w.id === id);
+const rgbaParse = s => s.match(/[\d.]+/g).map(Number);
+const okHex = (a, b, f) => OKC.rgbHex(OKC.okRgb(OKC.okMix(OKC.rgbOk(OKC.hexRgb(a)), OKC.rgbOk(OKC.hexRgb(b)), f)));
+function mix(A, B, f) {
+  if (f <= 0) return A; if (f >= 1) return B;
+  const col = {}, ka = A.col, kb = B.col;
+  for (const k of new Set([...Object.keys(ka), ...Object.keys(kb)])) {
+    const a = ka[k], b = kb[k];
+    if (k === 'marks') { col.marks = {}; for (const m of OKC.AREAS) col.marks[m] = okHex(a[m], b[m], f); continue; }
+    if (a === undefined || b === undefined) { col[k] = f < .5 ? a : b; if (col[k] === undefined) delete col[k]; continue; }
+    if (typeof a === 'number') col[k] = a + (b - a) * f;
+    else if (a.startsWith('rgba')) { const x = rgbaParse(a), y = rgbaParse(b); col[k] = 'rgba(' + x.map((v, i) => +(v + (y[i] - v) * f).toFixed(i < 3 ? 0 : 3)).join(',') + ')'; }
+    else col[k] = okHex(a, b, f);
+  }
+  const u = {};
+  for (const k in A.u) u[k] = k === 'mode' ? A.u.mode : A.u[k] + (B.u[k] - A.u[k]) * f;
+  return {col, u, mat: A.mat, spk3: A.spk3.map((c, i) => c.map((v, j) => v + (B.spk3[i][j] - v) * f))};
+}
+function at(fam, s) {
+  const st = fam.stops.map(byId), n = st.length - 1, x = Math.max(0, Math.min(1, s)) * n, i = Math.min(n - 1, Math.floor(x));
+  return mix(st[i], st[i + 1], x - i);
+}
+const POS = [0, .25, .5, .75, 1];
+function checkOf(w) { const r = OKC.check(w.col), st = OKC.states(Object.assign({}, w.col)); return {text: st.text.v, mark: Math.min(r.mark.v, st.mark.v), dmin: r.dmin, pair: r.pair, quiet: st.quietMark}; }
+
+/* ---------- the light renderer. direct: draws into the canvas it is given (the live phone); otherwise into an
+   offscreen canvas, copied once into each still ---------- */
+function makeRenderer(direct) {
+  const cv = direct || document.createElement('canvas');
+  if (!direct) { cv.width = 2; cv.height = 2; }
+  let gl;
+  try {
+    gl = cv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power'});
+    if (!gl) throw new Error('no webgl');
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return {p, U: {}}; };
+    const PL = prog(SH_LIGHT), PC = prog(SH_COMP);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tex = (w, h, data, filt, wrap) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t; };
+    const tile = tex(512, 512, makeTile(), gl.NEAREST, gl.REPEAT);
+    let fb = null;   // one light buffer, remade only when the size changes
+    const fbOf = (w, h) => { if (fb && fb.w === w && fb.h === h) return fb;
+      if (fb) { gl.deleteFramebuffer(fb.f); gl.deleteTexture(fb.t); }
+      const t = tex(w, h, null, gl.LINEAR, gl.CLAMP_TO_EDGE), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return (fb = {t, f, w, h}); };
+    const set = (pr, vals) => { for (const [n, v] of Object.entries(vals)) { if (!(n in pr.U)) pr.U[n] = gl.getUniformLocation(pr.p, n); const l = pr.U[n]; if (!l) continue;
+      if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else gl.uniform3fv(l, v); } };
+    PC.U.uL = gl.getUniformLocation(PC.p, 'uL'); PC.U.uTile = gl.getUniformLocation(PC.p, 'uTile');
+    let lost = false;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+    return {
+      // paint world w with the light's clock lt (already speed-integrated) into dst (pw x ph), scene 390 x H
+      paint(w, lt, dst, H) {
+        if (lost) return false;
+        const pw = dst.width, ph = dst.height;
+        if (!direct && (cv.width < pw || cv.height < ph)) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
+        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5)), L = fbOf(lw, lh), u = w.u, c = w.col;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, L.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
+        set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph); gl.useProgram(PC.p);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, L.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tile);
+        gl.uniform1i(PC.U.uL, 0); gl.uniform1i(PC.U.uTile, 1);
+        set(PC, {uRes: [pw, ph], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uMat: w.mat, uWarm: u.warm, uBelow: u.below,
+          cTop: hex3(c.top), cMid: hex3(c.mid), cDeep: hex3(c.deep), cLight0: hex3(c.light), cGlow: hex3(c.glow), cSpkA: w.spk3[0], cSpkB: w.spk3[1]});
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!direct) dst.getContext('2d').drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, pw, ph);
+        if (!dst.classList.contains('is-on')) dst.classList.add('is-on');
+        return true;
+      }
+    };
+  } catch (e) {
+    console.warn('Orman: WebGL yok, oda düz gradyan (' + String(e.message || e).split('\n')[0] + ')');
+    return null;
+  }
+}
+
+/* ---------- the live phone and, outside it, its test controls ---------- */
+const solo = new URLSearchParams(location.search).has('solo');
+if (solo) document.body.classList.add('solo');
+const recI = Math.max(0, FAMILIES.findIndex(f => f.rec));
+const live = document.createElement('section'); live.className = 'live';
+live.innerHTML = `<div class="live-ph" id="lph"></div>
+  <div class="live-ctl" role="group" aria-label="Prova: geçit ve dolgunluk">
+    <div class="live-tag">Prova · telefonun dışında</div>
+    <div class="live-l">Geçidin ucu</div>
+    <div class="live-seg" id="lseg">${FAMILIES.map((f, i) => `<button data-i="${i}" aria-pressed="${i === recI}">${f.key} · ${f.name}${f.rec ? ' <em>önerim</em>' : ''}</button>`).join('')}</div>
+    <div class="live-l">Dolgunluk <span id="lval"></span></div>
+    <input type="range" id="lsl" min="0" max="1000" step="1" value="0" aria-label="Dolgunluk">
+    <div class="live-stops" id="lstops"></div>
+    <div class="live-c" id="lchk"></div>
+    <div class="live-k">Sürekli: her renk OKLab'de karışır, ışık hiç kesilmez. Ok tuşları da olur.</div>
+  </div>`;
+document.querySelector('.wrap').prepend(live);
+const host = document.getElementById('lph'), seg = document.getElementById('lseg'), sl = document.getElementById('lsl'), stopsEl = document.getElementById('lstops'), val = document.getElementById('lval'), chk = document.getElementById('lchk');
+let fi = recI, target = 0, shown = 0, vel = 0, from = null, m = 1, mv = 0;
+const P = makePhone(host, byId(FAMILIES[fi].stops[0]), FULL_H);
+P.place(64);
+const RL = makeRenderer(P.cv);
+function showStops() { stopsEl.innerHTML = FAMILIES[fi].stops.map(id => `<span>${byId(id).name}</span>`).join(''); }
+function current() { const to = at(FAMILIES[fi], shown); return from && m < .999 ? mix(from, to, m) : to; }
+function setFamily(i) {
+  if (i === fi) return;
+  from = current(); fi = i; m = 0; mv = 0;
+  [...seg.children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === fi)));
+  showStops(); dirty = true;
+}
+seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFamily(+b.dataset.i); });
+sl.addEventListener('input', () => { target = sl.value / 1000; dirty = true; });
+showStops();
+
+let liveVis = true;
+new IntersectionObserver(es => { liveVis = es[0].isIntersecting; }).observe(host);
+function sizeLive() {
+  const narrow = innerWidth <= 760;
+  const s = solo ? 1 : Math.min(1, (narrow ? innerWidth - 32 : 390) / 390, (innerHeight - (narrow ? 300 : 110)) / FULL_H);
+  host.style.width = 390 * s + 'px'; host.style.height = FULL_H * s + 'px'; host.style.borderRadius = (solo ? 0 : 44 * s) + 'px';
+  P.inner.style.transform = `scale(${s})`;
+  const d = Math.min(2, devicePixelRatio || 1), pw = Math.round(390 * s * d), ph = Math.round(FULL_H * s * d);
+  if (P.cv.width !== pw || P.cv.height !== ph) { P.cv.width = pw; P.cv.height = ph; }
+  dirty = true; needPaint = true;
+}
+
+/* ---------- the three passages, five points each: stills, built when they come near the view ---------- */
+const RS = solo ? null : makeRenderer(null), stills = [];
+const grid = document.getElementById('grid');
+const pct = p => Math.round(p * 100);
+FAMILIES.forEach((f, i) => {
+  const end = byId(f.stops[2]);
+  const sec = document.createElement('section'); sec.className = 'pas' + (f.rec ? ' is-rec' : ''); sec.id = 'pas-' + f.key;
+  sec.innerHTML = `<div class="pas-h"><b>${f.key} · Çam gölgesi → Yosun → ${end.name}</b>${f.rec ? '<i>önerim</i>' : ''}<p>${end.feel}</p></div><div class="pas-row"></div>`;
+  grid.appendChild(sec);
+  const row = sec.querySelector('.pas-row');
+  const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
+    POS.forEach(p => {
+      const w = at(f, p), r = checkOf(w), cell = document.createElement('figure'); cell.className = 'pt';
+      const ph = document.createElement('div'); ph.className = 'pt-ph'; cell.appendChild(ph);
+      const nm = p === 0 ? byId(f.stops[0]).name : p === .5 ? byId(f.stops[1]).name : p === 1 ? end.name : '';
+      cell.insertAdjacentHTML('beforeend', `<figcaption><b>${pct(p)}</b>${nm ? ' · ' + nm : ''}<span>yazı ${r.text.toFixed(1)} · işaret ${r.mark.toFixed(1)} · ΔE ${r.dmin.toFixed(3)}</span></figcaption>`);
+      row.appendChild(cell);
+      const PP = makePhone(ph, w, FULL_H); PP.place(64);
+      stills.push({w, P: PP, ph, done: false});
+    });
+    sizeStills();
+  }, {rootMargin: '600px'});
+  io.observe(sec);
+});
+function sizeStills() {
+  for (const S of stills) {
+    const s = S.ph.clientWidth / FW; if (!s) continue;
+    S.ph.style.height = FULL_H * s + 'px'; S.ph.style.borderRadius = 26 * s + 'px'; S.P.inner.style.transform = `scale(${s})`;
+    const d = Math.min(2, devicePixelRatio || 1), pw = Math.round(FW * s * d), ph = Math.round(FULL_H * s * d);
+    if (S.P.cv.width !== pw || S.P.cv.height !== ph) { S.P.cv.width = pw; S.P.cv.height = ph; S.done = false; }
+  }
+}
+
+/* ---------- notes ---------- */
+const nt = document.getElementById('nt'), nb = document.getElementById('nb');
+function toggleNotes(on) { nt.hidden = !on; nb.setAttribute('aria-pressed', String(on)); }
+nb.addEventListener('click', () => toggleNotes(nt.hidden));
+document.getElementById('nx').addEventListener('click', () => toggleNotes(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !nt.hidden) toggleNotes(false); });
+(function table() {
+  const el = document.getElementById('nc'); if (!el) return;
+  const lo = (x, l) => x < l ? ' class="lo"' : '';
+  let h = '<table><tr><th>geçit</th>' + POS.map(p => `<th>${pct(p)}</th>`).join('') + '</tr>';
+  FAMILIES.forEach(f => {
+    const rs = POS.map(p => checkOf(at(f, p)));
+    h += `<tr><td>${f.key} yazı</td>${rs.map(r => `<td${lo(r.text, 4.5)}>${r.text.toFixed(1)}</td>`).join('')}</tr>`;
+    h += `<tr><td>${f.key} işaret</td>${rs.map(r => `<td${lo(r.mark, 3)}>${r.mark.toFixed(1)}</td>`).join('')}</tr>`;
+  });
+  // the closest pair along each passage, sampled every 1 %
+  const d = FAMILIES.map(f => { let b = {d: 9}; for (let k = 0; k <= 100; k++) { const r = OKC.check(at(f, k / 100).col); if (r.dmin < b.d) b = {d: r.dmin, pair: r.pair, at: k}; } return b; });
+  h += `<tr><td>en yakın iki işaret</td><td colspan="5" style="text-align:left">${d.map((b, i) => `${FAMILIES[i].key}: ${b.d.toFixed(3)} (${b.pair})`).join(' · ')}</td></tr>`;
+  el.innerHTML = h + '</table>';
+  window.__dmin = Math.min(...d.map(b => b.d));
+})();
+if (new URLSearchParams(location.search).has('notes')) toggleNotes(true);
+
+/* ---------- the one loop ---------- */
+const K = 90, D = 2 * Math.sqrt(K);
+let dirty = true, needPaint = true, last = performance.now(), lastPaint = 0, lastChk = 0, needChk = true, clock = 14, frames = 0, paints = 0, dressed = -1, liveW = null;
+function frame(now) {
+  frames++;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const a = K * (target - shown) - D * vel; vel += a * dt; shown += vel * dt;
+  if (Math.abs(target - shown) < 1e-4 && Math.abs(vel) < 1e-3) { shown = target; vel = 0; } else dirty = true;
+  if (m < 1) { const b = K * (1 - m) - D * mv; mv += b * dt; m += mv * dt; if (1 - m < 1e-3 && Math.abs(mv) < 1e-3) { m = 1; from = null; } dirty = true; }
+  if (dirty || !liveW) {
+    const key = Math.round(shown * 4000) + ':' + fi + ':' + Math.round(m * 1000);
+    if (key !== dressed) { liveW = current(); dress(P.oli, liveW); dressed = key; val.textContent = Math.round(shown * 100); needChk = true; }
+    dirty = false;
+  }
+  if (needChk && m >= 1 && vel === 0 && now - lastChk > 150) {
+    needChk = false; lastChk = now; const r = checkOf(liveW);
+    chk.textContent = `yazı ${r.text.toFixed(1)} · işaret ${r.mark.toFixed(1)} · en yakın iki işaret ${r.dmin.toFixed(3)} (${r.pair})`; window.__chk = r;
+  }
+  // the light: 30 fps while in view; its clock runs at the world's speed, integrated, so the slider never jumps it
+  if (RL && liveVis && !document.hidden && (now - lastPaint > 32 || needPaint)) {
+    if (!reduce && lastPaint) clock += Math.min(.1, (now - lastPaint) / 1000) * liveW.u.speed;
+    RL.paint(liveW, clock, P.cv, FULL_H); lastPaint = now; needPaint = false; paints++;
+  }
+  // one still per frame, once
+  if (RS) { const S = stills.find(x => !x.done && x.ph.clientWidth); if (S) { RS.paint(S.w, 40, S.P.cv, FULL_H); S.done = true; } }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { sizeLive(); sizeStills(); });
+sizeLive();
+window.__live = {setFamily, set: v => { target = shown = v; vel = 0; sl.value = Math.round(v * 1000); dirty = true; }, state: () => ({fi, shown, m, frames, paints, clock})};
+window.__ready = () => (!RL || paints > 0);
+window.__stillsDone = () => stills.length > 0 && stills.every(S => S.done);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
