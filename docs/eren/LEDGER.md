@@ -1800,3 +1800,15 @@ Verbatim: "Fixlerim. Bu sayfa doldurma, boşaltma, silme düzgün çalışmıyor
 | 5 | In the picker the page must not move; a vertical drag also scrolls the page | Mac: bug (scroll was meant to be off) |
 | 6 | He may not discover the vertical gesture. A button on the left? Not a slider: tap, tap, tap to step, like a "saturation" button. Right has Tamam, centre has the dots | §67; Mac |
 | 7 | Voice light: it rises and then stays bright for long. It must rise with his voice and fall when his voice falls: lively | Mac: fast envelope |
+
+## T92 (2026-12-01): wood by texture, not by code; green ground
+
+Verbatim: "Bu yaprakları kodla çizmek istediğimiz kaliteyi vermiyor bize bir texture üretmek lazım doğrudan, ağaç yaprağı texture'ı ve yine de arka plan bu konuştuğumuz yeşil tonlarında olsun isterim. Sence istediğim kalite çıtası mümkün ve uygulanabilir mi, dikkat bu ZOR BİR İŞ" and then: "kodla bunu bu gerçekçilikte tasarlaman texture üretmen mümkün mü yoksa iptal deyip rafa mı kaldıralım, bayılmazsak kullanılmayacak sonuç olarak, bu durumda ama hala 3. bir tema ihtiyacımız var bence. gerekirse gpt-image kullanabilirim prompt'u uygun hazırlarsan"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Code-drawn leaves do not reach the quality; a real leaf texture is needed | round 7's drawn leaves are out; texture as a shadow mask |
+| 2 | The ground in the green tones discussed (reverses T90's earth) | wood ground: green again |
+| 3 | Is the bar reachable? Hard job. If we are not thrilled it will not be used | lead's answer: yes with a generated/real texture; a still proof first |
+| 4 | A third theme is needed either way | if wood fails the proof, another third world is proposed |
+| 5 | He can use gpt-image if the prompt is prepared | sketches/worlds/texture_prompts.md |
