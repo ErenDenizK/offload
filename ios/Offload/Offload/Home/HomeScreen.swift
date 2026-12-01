@@ -64,7 +64,7 @@ struct HomeScreen: View {
     }
 
     var body: some View {
-        Group { if data.holdsNothing { ClockPage(data: data) } else { full } }
+        Group { if data.holdsNothing { ClockPage(data: data, height: height) } else { full } }
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
@@ -292,33 +292,101 @@ struct UnderStatusBar: ViewModifier {
     }
 }
 
-/// The empty home (§66, T88 #7): when he holds nothing, the page is a clock. Lower left, in the bot's band: the time
-/// (live) and the day's one line; the bot stays in its corner; the rest is the world's texture and light. No centred
-/// bot, no placeholders. When the first thing arrives the page becomes the normal home.
+/// The empty home (§66, T88 #7, T90; sketches/empty/index.html): when he holds nothing, the page is a clock; the bot
+/// stays in its corner and the rest is the world's texture and light. Two layouts for him to judge on the phone
+/// (Settings › Geliştirici › "Boş ev", default B):
+/// B "Başlığın yerinde": one line in the date's slot and role ("<date> · Bugün açık."); the clock hangs from the
+///   sentence's cap line at three times its size, weight 700, its ink on the gutter.
+/// A "Bant": the clock's digits are the bot's height, in the bot's band (digit tops on its top, baseline on its
+///   bottom); the same line 16 above the band; text stops one gutter before the bot.
+/// The time is live (HH:mm); its digits change without motion.
 /// Feeling: a clear day, nothing waiting.
 struct ClockPage: View {
     let data: HomeData
+    let height: CGFloat
+    @AppStorage(ClockPage.layoutKey) private var layout = "B"
     @Environment(\.world) private var world
+    static let layoutKey = "emptyHome.layout"
+
     var body: some View {
-        let S = Tokens.Surfaces.self
-        VStack(alignment: .leading, spacing: Tokens.Gap.Header.sentenceToSub) {
-            TimelineView(.everyMinute) { tl in
-                Text(verbatim: Self.clock.string(from: tl.date))
-                    .modifier(TextRoleModifier(role: Tokens.Text.headerSentence))
-                    .monospacedDigit()
-                    .foregroundStyle(world.resolve(S.headerSentence.text!, area: world.palette.fg).color)
-            }
-            Text(data.sentence).modifier(TextRoleModifier(role: Tokens.Text.headerSub))
-                .foregroundStyle(world.resolve(S.headerSub.text!, area: world.palette.fg).color)
-                .lineLimit(1)
+        TimelineView(.everyMinute) { tl in
+            let t = Self.clock.string(from: tl.date)
+            if layout == "A" { band(t) } else { inPlace(t) }
         }
-        .padding(.leading, Tokens.Space.gutter)
-        .padding(.bottom, BotView.bottomGap)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .accessibilityElement(children: .combine)
     }
 
+    // B: the header's own slots.
+    private func inPlace(_ t: String) -> some View {
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self
+        let f = Self.clockFont(size: T.headerSentence.size * 3)
+        let drop = Self.digitTop(f) - Self.capTop(T.headerSentence.uiFont)   // the clock's baseline below the sentence's
+        return VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(height: HeaderView.topRoom(height))
+            Text(verbatim: "\(data.date) · \(data.sentence)").modifier(TextRoleModifier(role: T.headerDate))
+                .foregroundStyle(world.resolve(S.headerDate.text!, area: world.palette.fg).color)
+                .lineLimit(1)
+            ZStack(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
+                Text(verbatim: "B").modifier(TextRoleModifier(role: T.headerSentence)).hidden()
+                clockText(t, f)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.firstTextBaseline] - drop }
+            }
+            .padding(.top, Tokens.Gap.Header.dateToSentence)
+        }
+        .padding(.horizontal, Tokens.Space.gutter)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    // A: in the bot's band.
+    private func band(_ t: String) -> some View {
+        let T = Tokens.Text.self, S = Tokens.Surfaces.self, d = BotView.diameter
+        let f = Self.clockFont(size: 100 * d / Self.digitTop(Self.clockFont(size: 100)))
+        return ZStack(alignment: .bottomLeading) {
+            // Both on their baselines (an alignment guide ignores padding: the heights go in as offsets).
+            clockText(t, f)
+                .alignmentGuide(.bottom) { v in v[.lastTextBaseline] }
+                .offset(y: -BotView.bottomGap - f.descender)   // the stack's bottom is the clock's descender line
+            Text(verbatim: "\(data.date) · \(data.sentence)").modifier(TextRoleModifier(role: T.headerDate))
+                .foregroundStyle(world.resolve(S.headerDate.text!, area: world.palette.fg).color)
+                .lineLimit(1)
+                .alignmentGuide(.bottom) { v in v[.lastTextBaseline] }
+                .offset(y: -(BotView.bottomGap + d + NativeChoices.EmptyHome.lineAboveBand) - f.descender)
+        }
+        .padding(.leading, Tokens.Space.gutter)
+        .padding(.trailing, BotView.rightGap + d + Tokens.Space.gutter)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+    }
+
+    /// The clock, its ink (not its box) on the gutter: the first digit's side bearing is taken back.
+    private func clockText(_ t: String, _ f: UIFont) -> some View {
+        Text(verbatim: t).font(Font(f)).tracking(NativeChoices.EmptyHome.clockTracking * f.pointSize)
+            .foregroundStyle(world.resolve(Tokens.Surfaces.headerSentence.text!, area: world.palette.fg).color)
+            .lineLimit(1).fixedSize()
+            .offset(x: -Self.glyph("0", f).minX)
+    }
+
     private static let clock: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
+
+    /// The header's family (SF Pro Rounded) at weight 700 with tabular digits, so the minutes change in place.
+    static func clockFont(size: CGFloat) -> UIFont {
+        let ui = UIFont.systemFont(ofSize: size, weight: .bold)
+        let d = (ui.fontDescriptor.withDesign(.rounded) ?? ui.fontDescriptor)
+            .addingAttributes([.featureSettings: [[UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+                                                   UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector]]])
+        return UIFont(descriptor: d, size: size)
+    }
+
+    /// A glyph's ink box (baseline at y 0, up is +y).
+    static func glyph(_ c: Character, _ f: UIFont) -> CGRect {
+        let ct = f as CTFont
+        var u = Array(String(c).utf16), g = [CGGlyph](repeating: 0, count: u.count)
+        CTFontGetGlyphsForCharacters(ct, &u, &g, u.count)
+        var r = CGRect.zero
+        CTFontGetBoundingRectsForGlyphs(ct, .horizontal, &g, &r, 1)
+        return r
+    }
+    static func digitTop(_ f: UIFont) -> CGFloat { glyph("0", f).maxY }
+    static func capTop(_ f: UIFont) -> CGFloat { glyph("B", f).maxY }
 }
 
 extension HomeData {

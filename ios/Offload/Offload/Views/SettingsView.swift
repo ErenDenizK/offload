@@ -515,6 +515,11 @@ extension SettingsView {
                 Text(String(localized: "settings.privacy"))
             }
             Section {
+                EmptyLayoutRow()
+            } footer: {
+                Text(verbatim: "Boş ev (T90): A bant, B başlığın yerinde. Örnek gün › Boş gün ile görünür.")
+            }
+            Section {
                 VoiceStrengthRow()
             } footer: {
                 Text(verbatim: "Konuşurken ışığın ne kadar kabaracağı (D64 #5, T87 #6). Hemen uygulanır.")
@@ -629,6 +634,20 @@ private struct VoiceStrengthRow: View {
             Spacer()
             ClaySlider(value: Binding(get: { k }, set: { k = $0; LightInputs.shared.setVoiceStrength($0) }), width: 150, range: 0...5)
             Text(verbatim: String(format: "%.1f", k)).font(.footnote.monospacedDigit()).frame(width: 30)
+        }
+    }
+}
+#endif
+
+#if DEBUG
+/// The empty home's layout (T90), for him to compare on the phone.
+private struct EmptyLayoutRow: View {
+    @AppStorage(ClockPage.layoutKey) private var layout = "B"
+    var body: some View {
+        HStack {
+            Text(verbatim: "Boş ev")
+            Spacer()
+            ClaySegment(options: ["A", "B"], selection: Binding(get: { layout == "A" ? 0 : 1 }, set: { layout = $0 == 0 ? "A" : "B" }))
         }
     }
 }

@@ -91,6 +91,14 @@ enum NativeChoices {
         static let holdToErase: Double = 1.5
     }
 
+    /// T90: the empty home's clock (sketches/empty/index.html).
+    enum EmptyHome {
+        /// Layout A: the line's baseline this far above the bot's band.
+        static let lineAboveBand: CGFloat = 16
+        /// The clock's letter spacing (em), as the study's.
+        static let clockTracking: CGFloat = -0.02
+    }
+
     /// T87 #2–3 / §65: the world picker inside the home (no prototype numbers for its one control).
     enum Picker {
         /// A drag this long decides its axis (sideways: the world; vertical: the scroll).
