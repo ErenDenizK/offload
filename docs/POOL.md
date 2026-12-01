@@ -40,7 +40,6 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | The stage past's rows still wear the before-landing ring (the prototype shows the plain mark dot) | D70#19, 79d64ac | Mac | open, small |
 | Device perf run: 120 Hz pop, strip, tour, stage, live rig; curved light GPU ms at Q2 against 2.0 ms; hitches over a 10 s scroll | NEXT.md, Worlds step 4 | Mac, Eren's yes | waiting for his yes (it drives his phone) |
 | Reduce Motion for a change of world (0.2 s dissolve) | a37125b | Mac, Eren to try | built, not run on a device |
-| BottomZoneUITests failed often under fast drags after a37125b's change (cause not found; the test now drags slowly) | NEXT.md | Mac | open, small |
 | Six TEMP values awaiting tokens (bot line gap, held scale, touch haptic, long-press hold, pop bot still, a stale row comment) | motion_coverage TEMP table | lead | open |
 | Relations between things (this, then that) shown in the picture: joined blocks, touching corners lose their roundness; variants a, b, c; model field `after` | T66#2, D70#18, T83#2 | lead; Eren's word on the variant | sketch (d9c9e1f), waits for his pick |
 
