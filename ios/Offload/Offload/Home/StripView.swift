@@ -162,7 +162,10 @@ struct StripView: View {
             let a = CGFloat(today.days(until: items[lo].day)), b = CGFloat(today.days(until: items[hi].day))
             return a + (b - a) * f
         }
-        let first = dayIndex(driver.value), last = dayIndex(driver.value + 1)
+        // Its edges stay on whole days, rounded outward: between two cards (a drag held, a slide) a fractional edge cut
+        // a day's name in half, which read as the dates spilling out of the window until release (T85 #7). At rest
+        // the positions are whole, so nothing changes there; the steps run on the strip's spring (`bar`).
+        let first = dayIndex(driver.value).rounded(.down), last = dayIndex(driver.value + 1).rounded(.up)
         return (first * dayW, (last - first + 1) * dayW)
     }
 
@@ -175,6 +178,8 @@ struct StripView: View {
             let shift = max(0, span.x + span.w - geo.size.width)
             ZStack(alignment: .topLeading) {
                 Plate(surface: S.stripWindow).frame(width: span.w, height: geo.size.height).offset(x: span.x - shift)
+                    .animation(Anim.spring(Tokens.Motion.stack), value: span.x)
+                    .animation(Anim.spring(Tokens.Motion.stack), value: span.w)
                 HStack(spacing: 0) {
                     ForEach(Array(barDays.enumerated()), id: \.offset) { i, d in
                         let inWindow = CGFloat(i) * dayW >= span.x - 0.5 && CGFloat(i + 1) * dayW <= span.x + span.w + 0.5
@@ -194,6 +199,7 @@ struct StripView: View {
                     }
                 }
                 .offset(x: -shift)
+                .animation(Anim.spring(Tokens.Motion.stack), value: shift)
             }
             .contentShape(Rectangle())
             .gesture(scrubGesture(dayW: dayW, shift: shift))

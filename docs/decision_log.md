@@ -936,3 +936,7 @@ Open on the native side: the curved light does not yet answer listening and sett
 - The bot gets the name. The user's name is not asked.
 - A refused permission is acknowledged with two choices: try again, or skip.
 - The flow's spine: he builds his app step by step (the bot arrives, gets a name, a world, then things), and the world grows with use.
+
+## §64 (2026-12-01): the mic in listening (T86#15)
+
+A mic tap with nothing heard stops dictation and stays on the stage (wait phase, past visible). With words it sends, as before. Leaving the stage stays on the bot. Decided by the lead from his description; he can overrule after trying it.
