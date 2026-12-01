@@ -3,17 +3,14 @@
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-1d7cf33 (2026-12-01 12:57, cable). Eren tested it (T85).
+7b6efec, installed 2026-12-01 14:37 over the local network, NO_LAUNCH: blocks A, B and C (T85, §60, §62, §63) on top
+of 1d7cf33, which he tested (T85).
 
-## Pushed, not installed (the phone was locked on the network at 14:13: install at his next unlock or plug-in)
-Block A (T85, §62): stage bot at rest size; no tap ring; bot canvas with room (no flat foot); pop and stage open/close
-rebuild less (measured); day window on whole days while dragging.
-Block B+C (§60, §63, T86): settings native (list + pages, entry on the stage's wait bar, long press kept, Claude key
-under Bot); world picker (full-screen, finger-driven cross-fade, vertical fullness slider, horizontal behind the
-developer switch); a mic tap with nothing heard stops and stays (wait phase).
+## Pushed, not installed
+Nothing.
 
 ## Waiting on Eren
-- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
+- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. The 14:37 pull has a spoken turn (10:34Z) followed by event-open and taps: the first data to compare (scratchpad devlog_b; not analysed yet). Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
 - Device perf run: done 2026-12-01 13:24 with his yes (ios/reports/perf/device_2026-12-01.md). UI holds 120 Hz except the pop (12 % frames > 16.7 ms, blur copy); light GPU 2.2-2.35 ms only at idle clock, 0.7-0.9 ms while moving. Tour, stage, live rig and a finger scroll still unmeasured.
 
 ## Queue, in order (what is left)

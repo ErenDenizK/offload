@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 1d7cf33 (installed 2026-12-01 12:57 by cable, stamp "1d7cf33 · 2026-12-01 12:57"; 997c7f3 + Debug perf tool).
+The phone has 7b6efec (installed 2026-12-01 14:37 over the local network, stamp "7b6efec · 2026-12-01 14:37").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -108,6 +108,14 @@ The phone has 1d7cf33 (installed 2026-12-01 12:57 by cable, stamp "1d7cf33 · 20
 | Worlds 5 RM | Reduce Motion: a change of world dissolves (0.2 s) instead of the spring | on the phone since a37125b; not run |
 | First touch | No 235 ms stall on the first touch (Feedback made after launch) | on the phone since 0ac721c |
 | Icon | App icon: the bot rising from the bottom edge, stone (provisional, single size) | on the phone since 997c7f3 |
+| T85 #1 | Stage bot keeps its rest size (D81's 1.5x withdrawn, §62) | on the phone since 7b6efec |
+| T85 #4 | No tap ring | on the phone since 7b6efec |
+| T85 #3 | Dictation opening: no flat foot or cut shadow (bot canvas with room) | on the phone since 7b6efec |
+| T85 #2 | Pop and stage open/close rebuild the home less (measured on the simulator) | on the phone since 7b6efec |
+| T85 #7 | Day window on whole days while dragging | on the phone since 7b6efec |
+| §60 | Settings native: gear on the wait bar, list + pages, Claude key under Bot | on the phone since 7b6efec |
+| §63 | World picker: full-screen, finger-driven cross-fade, vertical fullness slider | on the phone since 7b6efec |
+| T86 #15 | Mic tap with nothing heard stops and stays (wait phase) | on the phone since 7b6efec |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
