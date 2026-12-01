@@ -1,3 +1,48 @@
+# How we work now (2026-12-01)
+
+**This section is the rule. Everything below it is history: where it disagrees, this wins.** Written after Eren asked the lead to audit its own way of working (ledger T84).
+
+## What went wrong (the lead's audit of itself)
+
+- **Too many fronts at once.** Nine review pages were open for Eren at one time (worlds, bot, relations, first run, settings, icon, scenarios …). He reviews one at a time; the rest aged and some were rebuilt before he had looked.
+- **Rounds started before the last one was judged.** Three design rounds were launched on feedback he gave to an earlier version, and re-sent after he had stopped them once.
+- **Agents resumed until they were huge.** A resumed agent pays for its whole past on every round: the bot study grew from about 250 k to about 660 k tokens over five rounds; worlds to about 445 k. Cloud sub-agents used roughly five million tokens in a day and a half.
+- **Work queued behind other work without telling him.** His visual items sat for hours behind the AI migration; he believed they were lost.
+- **The Mac session waited idle** for a compact for an hour because the lead told it to.
+- **Too many tracking files** that overlap (STATE, POOL, VISUAL_ITEMS, handoff, NEXT, motion_coverage, EVALUATION) and went stale against each other.
+- **Relaying every message.** The lead answered each Mac report with a full status; most of it he did not need.
+
+## Rules
+
+1. **Phone first.** Anything Eren reports from the phone goes before any design study. The Mac session is never told to wait for something that is not a hard dependency.
+2. **At most two design studies are open for his verdict at any time.** A third starts only when he has ruled on one. The order is his last-stated priority, then what unblocks the build.
+3. **No new round on a study until he has ruled on the last round of that study.** His silence is not a verdict.
+4. **Fresh agents, not resumed ones.** Each study folder keeps `NOTES.md`: the rules, his verdicts with ledger ids, what was tried and dropped, where the build script is. A new round is a fresh agent that reads `NOTES.md`; an agent is resumed at most once, and never past about 300 k tokens.
+5. **One brief, one deliverable, one page.** A round changes one thing he asked for; it does not also re-explore.
+6. **Cheap by default.** Sonnet for audits, records, checks and mechanical edits; the strong model only for judgment code and design making. Records upkeep runs once at the end of a working day, not after each event.
+7. **Batches to the Mac session, not drips.** One message with an ordered list; reports come back per install as "on the phone since <commit>" lines. The lead does not forward each report to Eren.
+8. **The lead speaks to Eren when:** something reached his phone; something needs him (and only he can give it); he asked. Otherwise it works silently. Messages are short: a table of what changed, what is not there yet, what he must do.
+9. **Agents work in their own git worktree and remove it when done.** Nobody stages without committing. Nothing that does not build is pushed.
+10. **Design method:** skeleton form first (§59); nothing tilts or bends toward the viewer (§58); expectations before prompt rules (§55).
+11. **Nothing he says is lost:** long messages archived verbatim in `docs/eren/`, itemised in `LEDGER.md`; every open item has exactly one home (below).
+
+## One source for each thing
+
+| Question | The one file |
+|---|---|
+| What did Eren say, and where did each point go? | `docs/eren/LEDGER.md` (+ verbatim archives beside it) |
+| What was decided? | `docs/decision_log.md` |
+| What is open? | `docs/POOL.md` |
+| What is designed and not built, and what does it need? | `docs/handoff/README.md` |
+| What is on the phone, item by item? | `ios/reports/motion_coverage.md` → "Eren's open visual items" |
+| What is the Mac session doing next? | `ios/NEXT.md` |
+| Where does the whole project stand (for a session that starts cold)? | `docs/STATE.md`, top section |
+| The story, for content | `docs/JOURNEY.md`, `docs/CONTENT_LOG.md` |
+
+Files that are history only and must not be used as instructions: `docs/OPEN_FOR_EREN.md`, `docs/PLAN.md`, `ios/PORT_BRIEF.md`, `docs/VISUAL_ITEMS.md` (a pointer), `docs/eren/POOL.md` (a pointer), `docs/EVALUATION.md` (a snapshot of 2026-12-01), and every section of this file below this one.
+
+---
+
 # Work system
 
 How Offload gets built. This file is kept short on purpose and changes only

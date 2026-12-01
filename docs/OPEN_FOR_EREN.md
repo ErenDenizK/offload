@@ -1,3 +1,5 @@
+> **HISTORY ONLY (2026-12-01).** Do not use as instructions. Open questions for Eren now live in docs/STATE.md (top) and docs/handoff/README.md. See "How we work now" in docs/work_system.md.
+
 # Open for Eren
 
 Decisions that are his, shortest first. The lead asks one at a time in chat;

@@ -1,3 +1,5 @@
+> **HISTORY ONLY (2026-12-01).** Do not use as instructions. The plan is superseded by docs/STATE.md, docs/POOL.md and docs/handoff/README.md. See "How we work now" in docs/work_system.md.
+
 # Plan — from prototype to the real app (rewritten 2026-11-29 after message 30)
 
 The earlier plan (two-hour batch) is done; its history is in git.
