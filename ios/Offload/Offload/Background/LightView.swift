@@ -216,6 +216,10 @@ final class LightRenderer: NSObject, MTKViewDelegate {
             e.endEncoding()
         }
         cmd.present(drawable)
+        #if DEBUG
+        // Perf runs: the light pass and the composite share this buffer, so its GPU span is their cost together.
+        cmd.addCompletedHandler { b in GPUClock.shared.add((b.gpuEndTime - b.gpuStartTime) * 1000) }
+        #endif
         cmd.commit()
     }
 }
