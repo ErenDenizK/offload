@@ -65,6 +65,8 @@ struct HomeWithPop: View {
     var onBotLong: (() -> Void)? = nil
     /// False while the bot is away on the stage (or flying there): the home draws no resting bot.
     var restingBot = true
+    /// The world picker (§66): while its gesture runs, the home is still copies in fixed worlds (see WorldPickerState).
+    var picker: WorldPickerState? = nil
     @State private var own = PopController()
     @State private var shared = HomeShared()
     @State private var overview = false
@@ -77,6 +79,7 @@ struct HomeWithPop: View {
     private var pop: PopController { controller ?? own }
 
     var body: some View {
+        let layers = picker?.layers ?? [], still = layers.first
         GeometryReader { geo in
             // Only the small fades read p each frame; the two home copies change only when a pop opens or closes
             // (step 9: reading p here rebuilt both copies every frame: p50 49 ms on the simulator).
@@ -86,9 +89,18 @@ struct HomeWithPop: View {
                     // The sharp home gives way to the sheet's blurred copy on the sheet's own p (never at once).
                     DriverFade(driver: sheet, rising: false) {
                         home(skin: 1, bot: restingBot && !pop.isOpen ? 1 : 0, sharp: true).transformEnvironment(\.botStill) { $0 = $0 || pop.isOpen || overview || past }   // keeps a still parent (Gallery, -botStill)
+                            .transformEnvironment(\.world) { if let still { $0 = still } }
                     }
                 }
-                PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
+                // The picker's other worlds, each a still copy over the home; only their opacities move.
+                if let picker, layers.count > 1 {
+                    ForEach(1..<layers.count, id: \.self) { i in
+                        home(skin: 1, bot: 0).environment(\.world, layers[i])
+                            .modifier(StillFade(picker: picker, i: i))
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
+                PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).transformEnvironment(\.world) { if let still { $0 = still } } }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)   // a picture of the home, not a second home for VoiceOver
                 if overview || past {

@@ -46,7 +46,7 @@ final class AppModel {
     var worldID: WorldID = .stone {
         didSet {
             if !Self.worldFromArgs { UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey) }
-            if oldValue != worldID { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(oldValue, fullness: fullness)) }
+            if oldValue != worldID, !adopting { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(oldValue, fullness: fullness)) }
         }
     }
     var fullness: Double = 0 {
@@ -73,6 +73,21 @@ final class AppModel {
 
     /// The world picker is open (§65): the home itself is the editor (a sideways swipe changes the world).
     var picking = false
+    /// While the picker shows still copies, the views' world stays this one (the copies' first); only the light
+    /// follows `world` live (HomeView's LiveLight). Nil: everything follows `world`.
+    var heldWorld: World?
+    /// What the views read through the environment.
+    var shownWorld: World { heldWorld ?? world }
+    var shownFade: WorldFade? { heldWorld == nil ? fade : nil }
+
+    @ObservationIgnored private var adopting = false
+    /// The picker's swipe arrived on `id`: it is already shown, so it becomes the world at once (stored, no fade).
+    func adoptWorld(_ id: WorldID) {
+        fadeTask?.cancel()
+        adopting = true; worldID = id; adopting = false
+        fade = nil
+    }
+
     /// The picker's finger: the world mixes toward `id` by `t` (0 drops the preview), the light cross-fades with it.
     func previewWorld(_ id: WorldID, t: Double) {
         fadeTask?.cancel()

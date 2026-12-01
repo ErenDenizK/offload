@@ -60,7 +60,7 @@ struct HomeView: View {
         let now = model.now
         let state = frozen ?? model.session.state
         ZStack {
-            LightView(still: reduceMotion || lowPower || Self.stillLight, quality: QualityGovernor.shared.level).ignoresSafeArea()
+            LiveLight(still: reduceMotion || lowPower || Self.stillLight).ignoresSafeArea()
                 .onAppear { QualityGovernor.shared.start() }
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -118,7 +118,7 @@ struct HomeView: View {
                             controller: pop,
                             onBot: { model.beginListening(voice: true) },
                             onBotLong: { showSettings = true },
-                            restingBot: restingBot) }.equatable()
+                            restingBot: restingBot, picker: picker) }.equatable()
                     .environment(\.tour, tour)
                     .environment(\.picking, model.picking)
                     .modifier(PickerSwipe(picker: picker, on: model.picking))
@@ -272,8 +272,14 @@ struct HomeView: View {
                 model.worldID = .water
                 try? await Task.sleep(for: .seconds(1.5))
                 let meter = FrameMeter(); meter.start()
-                for k in 0..<(3 * 120) { model.fullness = 0.5 - 0.5 * cos(Double(k) / 120 * 2 * .pi); try? await Task.sleep(for: .milliseconds(16)) }
+                picker.debugFullness(begin: true)
+                for k in 0..<(3 * 120) { picker.debugFullness(0.5 - 0.5 * cos(Double(k) / 120 * 2 * .pi)); try? await Task.sleep(for: .milliseconds(16)) }
+                picker.debugFullness(begin: false)
                 meter.finish("pickerSweep")
+                try? await Task.sleep(for: .seconds(1))
+                let swipeMeter = FrameMeter(); swipeMeter.start()
+                for d in [-1, 1, -1, 1] { picker.step(d); try? await Task.sleep(for: .seconds(1.6)) }
+                swipeMeter.finish("pickerSwipe")
             }
         }
         #endif
@@ -715,3 +721,15 @@ private struct T80Probe: View {
     }
 }
 #endif
+
+/// The home's light, reading the world live from the model (the views may hold a still world while the picker's
+/// gesture runs, §66): only this view updates per step.
+private struct LiveLight: View {
+    let still: Bool
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        LightView(still: still, quality: QualityGovernor.shared.level)
+            .environment(\.world, model.world)
+            .environment(\.worldFade, model.fade)
+    }
+}

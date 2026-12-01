@@ -88,6 +88,9 @@ final class LightRenderer: NSObject, MTKViewDelegate {
     private var start = CACurrentMediaTime()
     /// The eased inputs (LightInputs → these, per frame).
     private var listen = 0.0, think = 0.0, level = 0.0, lastFrame: CFTimeInterval?
+    /// Each world's light phase, integrated (phase += dt × speed): a speed change (the fullness moving) never moves
+    /// the pattern, as time × speed did. Starts at time × speed, so a still picture is unchanged.
+    private var phases: [WorldID: Double] = [:], phaseAt: Double?
 
     override init() {
         super.init()
@@ -170,9 +173,18 @@ final class LightRenderer: NSObject, MTKViewDelegate {
 
         // One picture per world: its own light pass (function, numbers) into its texture, then its composite (room,
         // floor, specks). A change of world draws the world left first, then the new one over it at `fade.t`.
+        let dtp = max(0, time - (phaseAt ?? time)); phaseAt = time
+        var advanced = Set<WorldID>()
+        func lightT(_ w: World) -> Float {
+            if !advanced.contains(w.id) {
+                advanced.insert(w.id)
+                phases[w.id] = (phases[w.id] ?? time * w.light.speed) + dtp * w.light.speed
+            }
+            return Float((phases[w.id] ?? time * w.light.speed) + Tokens.Background.timeOffset)
+        }
         func lightPass(_ w: World, into tex: MTLTexture) {
             var lu = LightU(uRes: [Float(lw), Float(lh)], uOrig: [0, 0], uSpan: span,
-                            uT: w.light.lightT(time), uSw: Float(w.light.swell), uSc: Float(w.light.scale),
+                            uT: lightT(w), uSw: Float(w.light.swell), uSc: Float(w.light.scale),
                             uListen: Float(uListen), uThink: Float(uThink), uSetGain: setGain, uSet: uSet)
             let lp = MTLRenderPassDescriptor()
             lp.colorAttachments[0].texture = tex

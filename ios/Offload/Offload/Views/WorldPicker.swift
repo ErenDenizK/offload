@@ -25,6 +25,46 @@ final class WorldPickerState {
     @ObservationIgnored private var fullnessAtStart = 0.0
     @ObservationIgnored private var nudged = false
 
+    /// While a gesture or a nudge runs, the home is shown as still copies, one per world (index 0 underneath), and
+    /// only their opacities follow the finger; the light changes live. Recolouring the whole home on every step cost
+    /// ~150 ms on the simulator (T88 #3): now it recolours once, when the gesture ends. Empty: the app's world.
+    private(set) var layers: [World] = []
+    private(set) var weights: [Double] = []
+    private enum Kind: Equatable { case swipe(Int), fullness }
+    @ObservationIgnored private var kind: Kind?
+
+    private func swipeLayers(_ j: Int) {
+        guard let model else { return }
+        layers = [World.world(worlds[index], fullness: model.fullness), World.world(worlds[j], fullness: model.fullness)]
+        weights = [1, 0]; kind = .swipe(j); model.heldWorld = layers[0]
+    }
+
+    /// The current world's named stops, stacked in order: between two stops the upper one fades in (the world mixes
+    /// linearly between stops, so the picture is the same).
+    private func fullnessLayers() {
+        guard let model else { return }
+        let stops = World.stops(model.worldID)
+        layers = stops.map(\.world); kind = .fullness; model.heldWorld = layers[0]
+        fullnessWeights(model.fullness)
+    }
+
+    private func fullnessWeights(_ f: Double) {
+        guard let model else { return }
+        let at = World.stops(model.worldID).map(\.at)
+        weights = at.indices.map { k in
+            if k == 0 || f >= at[k] { return 1 }
+            return f > at[k - 1] ? (f - at[k - 1]) / (at[k] - at[k - 1]) : 0
+        }
+    }
+
+    private func clearLayers() { layers = []; weights = []; kind = nil; model?.heldWorld = nil }
+
+    #if DEBUG
+    /// Debug measurements (-pickerSweep): the fullness moved as the vertical gesture moves it.
+    func debugFullness(begin: Bool) { if begin { fullnessLayers() } else { clearLayers() } }
+    func debugFullness(_ f: Double) { model?.fullness = f; fullnessWeights(f) }
+    #endif
+
     init() { swipe.onFrame = { [weak self] _ in self?.frame() } }
 
     var worlds: [WorldID] { WorldID.allCases }
@@ -54,6 +94,7 @@ final class WorldPickerState {
         if axis == nil {
             axis = abs(t.width) > abs(t.height) ? .horizontal : .vertical
             fullnessAtStart = model.fullness
+            if axis == .vertical { fullnessLayers() }
         }
         if axis == .horizontal {
             var p = -t.width / max(1, size.width)
@@ -63,6 +104,7 @@ final class WorldPickerState {
         } else {
             let raw = fullnessAtStart - Double(t.height / (size.height * NativeChoices.Picker.fullnessSpan))
             model.fullness = min(1, max(0, raw))
+            fullnessWeights(model.fullness)
             // Past either end the home gives a little and comes back (a soft band, never past the world's range).
             let over = raw > 1 ? raw - 1 : (raw < 0 ? raw : 0)
             band = CGFloat(-over) * size.height * NativeChoices.Picker.fullnessSpan * NativeChoices.Picker.bandGive
@@ -74,13 +116,14 @@ final class WorldPickerState {
         guard let model else { return }
         if axis == .vertical {
             withAnimation(Anim.spring(Tokens.Motion.settle)) { band = 0 }
+            clearLayers()
             return
         }
         guard axis == .horizontal else { return }
         let p = swipe.value, flung = -v.predictedEndTranslation.width / max(1, size.width), dir: Double = p > 0 ? 1 : -1
         let goes = worlds.indices.contains(index + Int(dir)) && (abs(p) > 0.35 || abs(flung) > 0.6) && flung * dir > 0
         if UIAccessibility.isReduceMotionEnabled {
-            swipe.hold(at: 0); model.previewWorld(model.worldID, t: 0)
+            swipe.hold(at: 0); model.previewWorld(model.worldID, t: 0); clearLayers()
             if goes { arrive(index + Int(dir)) }
             return
         }
@@ -101,13 +144,21 @@ final class WorldPickerState {
             arrive(j)
             return
         }
-        if let j = neighbour { model.previewWorld(worlds[j], t: abs(swipe.value)) } else { model.previewWorld(model.worldID, t: 0) }
+        if let j = neighbour {
+            if kind != .swipe(j) { swipeLayers(j) }
+            weights[1] = min(1, abs(swipe.value))
+            model.previewWorld(worlds[j], t: abs(swipe.value))
+        } else {
+            model.previewWorld(model.worldID, t: 0)
+            if case .swipe = kind { clearLayers() }
+        }
     }
 
     /// The new world is his (stored at once; the preview already shows it, so nothing jumps). After the first swipe
     /// a smaller vertical nudge (the fullness up and back) teaches the second gesture.
     private func arrive(_ j: Int) {
-        model?.worldID = worlds[j]
+        model?.adoptWorld(worlds[j])
+        clearLayers()
         changedAt = Date()
         let first = !swiped
         swiped = true
@@ -118,9 +169,12 @@ final class WorldPickerState {
             try? await Task.sleep(for: .seconds(P.nudgeAfter))
             guard let model = self.model, model.picking, self.axis == nil else { return }
             let f0 = model.fullness, d = f0 < 0.5 ? P.nudgeFullness : -P.nudgeFullness
+            self.fullnessLayers()
+            defer { if self.kind == .fullness, self.axis == nil { self.clearLayers() } }
             for k in 0...24 {   // up and back on one smooth hump (~0.8 s)
                 guard self.axis == nil, model.picking else { return }
                 model.fullness = f0 + d * sin(Double(k) / 24 * .pi)
+                self.fullnessWeights(model.fullness)
                 try? await Task.sleep(for: .milliseconds(33))
             }
             model.fullness = f0
@@ -185,7 +239,7 @@ struct WorldPickerBar: View {
     /// The worlds' dots, centred: the only chrome besides Tamam (§66).
     private var bar: some View {
         let S = Tokens.Surfaces.self, P = NativeChoices.Picker.self
-        let fg = world.resolve(S.ctl.text!, area: world.palette.fg)
+        let fg = world.resolve(S.ctlKeyOn.text!, area: world.palette.fg)   // on Tamam's cream ground (legible on any home)
         return HStack(spacing: P.dot) {
             ForEach(picker.worlds.indices, id: \.self) { i in
                 Circle().fill(fg.color.opacity(i == picker.shown ? 1 : 0.35)).frame(width: P.dot, height: P.dot)
@@ -193,7 +247,7 @@ struct WorldPickerBar: View {
         }
         .padding(.horizontal, P.dot * 2)
         .frame(height: P.dot * 4)
-        .background(Plate(surface: S.ctl))
+        .background(Plate(surface: S.ctlKeyOn))
         .accessibilityElement()
         .accessibilityLabel(Text(model.worldID.name))
         .accessibilityValue(Text(World.stopName(model.worldID, model.fullness)))
@@ -229,5 +283,14 @@ struct ClaySlider: View {
             let s = (range.upperBound - range.lowerBound) / 10
             value = min(range.upperBound, max(range.lowerBound, value + (d == .increment ? s : -s)))
         }
+    }
+}
+
+/// One still copy's opacity (the only thing that changes per frame while the picker's gesture runs).
+struct StillFade: ViewModifier {
+    let picker: WorldPickerState
+    let i: Int
+    func body(content: Content) -> some View {
+        content.opacity(picker.weights.indices.contains(i) ? picker.weights[i] : 0)
     }
 }
