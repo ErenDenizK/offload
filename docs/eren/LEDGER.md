@@ -1737,3 +1737,16 @@ Verbatim: "Şimdi örneği belli ettim. Bu seçici, yani böyle küçük bir pan
 | 14 | Idea: the user creates his app step by step: the bot arrives, gets a name, a world, then things; the world grows as he uses it. Order to be re-judged | board round 2 (the spine of the flow) |
 | 15 | Possible problem: in listening, tapping the mic closes the stage at once; he may only want to stop dictation and look at the chat past or open settings. Not sure | Mac: check and make "stop dictation" and "leave the stage" two things |
 | 16 | Earlier visual bugs and the tap problem are already reported | Mac block A |
+
+## T87 (2026-12-01): settings must be our own system; the picker stays inside the app
+
+Verbatim: "Ayarlar kendi tasarım sistemimiz olmalı. Biz bir kere Apple'ın sisteminden koptuk. Tamamen kendi sistemlerimizi kullanıyoruz her yerde. Hani bu bir önceki son ayarlar şeyine yaptığım örnekten gitmeliyiz. Bir de beğenmediğim şey, evet sayfayı gösteren noktalar şeyde olmalı, ortalı olmalı. Bu doğru. İlk çizimin onu yanlış yakalamış. Ve slider size'da olabilir ama tamamı sağ yukarıda olması çok saçma geldi. Belki hani bu 3 noktayı bırakmalıyız ya da 3 noktayla slider'ı birleştirip aşağıya koymalıyız. Bot ekranın yukarısında bir yerde olur ve hani böyle çalışıyormuş gibi davranır ve tamam da parmak ucunda olur hani sağ başta. Benim asıl istediğim ama burada hala anlaşamıyorsun. Sen sayfadan zoom outlandığını düşünüyorsun. Hayır, ben diyorum ki hani ilk yaptığımız prototip var diye uygulamanın içindeyken kaydırınca değişiyordu. Onun gibi istiyorum. O konsept hani uygulamadan kopmuyorken bunlar girsin istiyorum. Gerekirse tüm UI'yi değiştir ya da slider ve hani bu noktaları, butonları çıkart. Hani öyle bir hissiyat istiyorum hani. Bir de tamamen boş sayfanın tasarımı nasıl olacak onu yapmadık. O tam slider'ı yapmadık. Konuşmaya tepki veren, hareketli live'le hissettiren arka plan ışığı yapmadık. Bunlardan haberler alamadım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Settings must use our own design system; we left Apple's. Follow the last settings example he approved (the skeleton and his picks) | §65; Mac: rebuild with the app's own components |
+| 2 | Picker: the page dots belong centred. The slider up on the right is absurd. Either drop the dots or merge dots and slider into one control at the bottom. The bot sits somewhere in the upper part and acts as if it is working. "Tamam" at the thumb, bottom right | §65; Mac |
+| 3 | The main point, still missed: NOT zoomed out. Like the first worlds prototype: you are inside the app, you swipe, it changes. It must not detach from the app. Change the whole UI or remove slider, dots and buttons if needed to get that feeling | §65 (reverses §63's zoom-out and rim); Mac |
+| 4 | The design of the completely empty page is not done | concept drawn but never judged (flow round 1; board step 10); link sent again |
+| 5 | "O tam slider'ı yapmadık" (read as: the fullness slider in its final form) | §65 control; Mac |
+| 6 | The background light that reacts to speech and feels live: no news | built (ea655ab) but too weak to notice; Mac: make it clearly readable |

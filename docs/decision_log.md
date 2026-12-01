@@ -940,3 +940,9 @@ Open on the native side: the curved light does not yet answer listening and sett
 ## §64 (2026-12-01): the mic in listening (T86#15)
 
 A mic tap with nothing heard stops dictation and stays on the stage (wait phase, past visible). With words it sends, as before. Leaving the stage stays on the bot. Decided by the lead from his description; he can overrule after trying it.
+
+## §65 (2026-12-01): picker inside the app; settings in our own system (T87)
+
+- World picker, corrected: no zoom-out, no rim, no separate editor look. He is inside his real home at full size; a horizontal swipe changes the world under the finger, as in the first worlds prototype. This reverses the zoom-out of §63; the rest of §63 stands (no sheet, no panel, no card).
+- Controls: one control at the bottom centre that joins the page dots and the fullness slider (horizontal). "Tamam" at the bottom right, under the thumb. Nothing at the top right. While the picker is open the bot sits in the upper part of the screen and behaves as if it is at work.
+- Settings uses only the app's own design system (plates, tokens, type, our own switches and sliders). No stock iOS list, form or controls. Structure stays the approved skeleton.
