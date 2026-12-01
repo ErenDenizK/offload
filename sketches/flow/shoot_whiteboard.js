@@ -14,8 +14,11 @@ const W = ms => new Promise(r => setTimeout(r, ms));
   // laptop
   let p = await page({width: 1440, height: 900});
   await shot(p, 'L00_start');
-  for (let n = 1; n <= 9; n++) { await go(p, n); await W(120); await shot(p, 'L1' + n + '_step' + n); }
-  await go(p, 5, 700); await W(120); await shot(p, 'L20_branches');
+  for (let n = 1; n <= 10; n++) { await go(p, n); await W(120); await shot(p, 'L' + String(10 + n) + '_step' + n); }
+  await go(p, 3, 0, -1000); await W(120); await shot(p, 'L13b_step3_end');
+  await go(p, 5, 0, -560); await W(120); await shot(p, 'L15b_step5_B');
+  await go(p, 6, 700); await W(120); await shot(p, 'L21_branch6');
+  await go(p, 8, 700); await W(120); await shot(p, 'L22_branch8');
   await p.evaluate(() => { document.getElementById('cv').scrollTop = 0; __W.setZoom(true); }); await W(200); await shot(p, 'L30_overview');
   await p.evaluate(() => __W.setZoom(false)); await p.click('#notesB'); await W(150); await shot(p, 'L40_notes');
   // the full board as one image, for the record
@@ -25,9 +28,10 @@ const W = ms => new Promise(r => setTimeout(r, ms));
   // phone
   p = await page({width: 390, height: 844});
   await shot(p, 'P00_start');
-  for (const n of [1, 3, 5, 7, 9]) { await go(p, n, 0, 16); await W(120); await shot(p, 'P1' + n + '_step' + n); }
-  await go(p, 9, 560, 16); await W(120); await shot(p, 'P20_step9_notes');
-  await go(p, 5, 900, 16); await W(120); await shot(p, 'P21_step5_branch');
+  for (const n of [1, 2, 3, 4, 5, 6, 8, 10]) { await go(p, n, 0, 16); await W(120); await shot(p, 'P' + String(10 + n) + '_step' + n); }
+  await go(p, 5, 0, -580); await W(120); await shot(p, 'P15b_step5_B');
+  await go(p, 8, 560, 16); await W(120); await shot(p, 'P20_step8_notes');
+  await go(p, 6, 900, 16); await W(120); await shot(p, 'P21_step6_branch');
   await p.evaluate(() => { document.getElementById('cv').scrollTop = 0; __W.setZoom(true); }); await W(200); await shot(p, 'P30_overview');
   await p.evaluate(() => __W.setZoom(false)); await p.click('#notesB'); await W(150); await shot(p, 'P40_notes');
   console.log(JSON.stringify(full));

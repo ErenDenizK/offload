@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>İlk açılış tahtası</title>
 <style>
-/* Whiteboard, greybox only: the same greys, system font, one radius and hairlines as sketches/settings/skeleton.html.
-   No clay, no light, no motion. The bot is a grey circle of ONE size in every frame. */
+/* Whiteboard round 2, greybox only: greys, system font, one radius, hairlines (sketches/settings/skeleton.html).
+   No colour, no clay, no light, no motion. The bot is a grey circle of ONE size in every frame, always facing front. */
 :root{
   --page:#101010; --page-2:#181818; --page-line:#2c2c2c; --page-t:#cfcfcf; --page-t2:#8c8c8c; --page-t3:#5e5e5e;
-  --scr:#1b1b1b; --void:#060606; --stage:#232323; --blk:#2b2b2b; --blk-2:#343434; --line:rgba(255,255,255,.09);
-  --t1:#e4e4e4; --t2:#9b9b9b; --t3:#6b6b6b; --acc:#bfbfbf; --on-acc:#161616; --bot:#7d7d7d; --dim:rgba(0,0,0,.55);
+  --scr:#1b1b1b; --void:#060606; --stage:#232323; --blk:#2b2b2b; --blk-2:#343434; --line:rgba(255,255,255,.10);
+  --t1:#e4e4e4; --t2:#9b9b9b; --t3:#6b6b6b; --acc:#bfbfbf; --bot:#7d7d7d; --dim:rgba(0,0,0,.55);
   --r:8px; --fw:260px; --fh:563px; --bd:37px;
   --font:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
 }
@@ -49,9 +49,9 @@ button{font:inherit;color:inherit}
 .fig{flex:none;width:var(--fw);display:flex;flex-direction:column;gap:8px}
 .fig-h{height:22px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--page-t)}
 .pick{font-size:12px;color:#fff;border:1px solid var(--page-t2);border-radius:6px;padding:0 6px;line-height:18px}
-.m{margin:14px 0 0;padding:0;list-style:none;font-size:13px;line-height:18px;color:var(--page-t2)}
+.m{margin:14px 0 0;padding:0;list-style:none;font-size:13px;line-height:18px;color:var(--page-t2);max-width:560px}
 .m li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--page-line)}
-.m li i{flex:none;width:50px;font-style:normal;color:var(--page-t3)}
+.m li i{flex:none;width:44px;font-style:normal;color:var(--page-t3)}
 .m li span b{color:var(--page-t);font-weight:600}
 
 /* arrows between steps: centred on the frames */
@@ -61,14 +61,17 @@ button{font:inherit;color:inherit}
 .arrow span{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;font-size:12.5px;line-height:16px;color:var(--page-t)}
 .arrow.in{width:44px;margin:calc(22px + 8px + var(--fh) / 2) -10px 0}
 .arrow.in::before{left:2px;right:6px}.arrow.in::after{right:2px}
-.arrow.in span{left:-10px;right:-10px}
+.arrow.in span{left:-14px;right:-14px}
+/* "or" between two options: a slash, as in his pen sketch */
+.or{flex:none;position:relative;width:36px;height:var(--fh);margin:30px -4px 0}
+.or::before{content:"";position:absolute;left:50%;top:34%;height:32%;width:1.5px;background:var(--page-t2);transform:rotate(18deg)}
 
 /* branches: dashed, below the notes */
 .branch{margin-top:18px;display:flex;flex-direction:column;gap:8px}
 .vl{position:relative;height:56px;margin-left:40px;border-left:1.5px dashed var(--page-t2)}
 .vl::after{content:"";position:absolute;left:-7px;bottom:-2px;border:6px solid transparent;border-top:9px solid var(--page-t2);border-bottom:0}
-.vl span{position:absolute;left:14px;top:12px;font-size:12.5px;line-height:16px;color:var(--page-t);width:200px}
-.rejoin{font-size:13px;color:var(--page-t2)}
+.vl span{position:absolute;left:14px;top:12px;font-size:12.5px;line-height:16px;color:var(--page-t);width:220px}
+.rejoin{font-size:13px;line-height:18px;color:var(--page-t2);width:var(--fw)}
 .rejoin b{color:#fff;font-weight:600}
 
 /* legend card at the start */
@@ -81,6 +84,7 @@ button{font:inherit;color:inherit}
 .lg-arr{width:18px;height:1.5px;background:var(--page-t2);margin-top:8px!important}
 .lg-dash{width:18px;height:18px;border:1.5px dashed var(--page-t2);border-radius:4px}
 .lg-dot{width:9px;height:9px;margin:4px 5px 0 4px!important;border-radius:50%;background:var(--page-t)}
+.lg-or{width:18px;height:18px;position:relative}.lg-or::before{content:"";position:absolute;left:8px;top:0;height:18px;width:1.5px;background:var(--page-t2);transform:rotate(18deg)}
 
 /* notes panel */
 .nt{position:fixed;z-index:60;right:0;top:0;bottom:0;width:min(480px,100%);overflow-y:auto;padding:20px 24px 40px;background:#0c0c0c;border-left:1px solid var(--page-line);font-size:14px}
@@ -101,23 +105,38 @@ button{font:inherit;color:inherit}
 .fr.void{background:var(--void)}
 .fr.stage{background:var(--stage)}
 .fr.dash{border:1.5px dashed #555}
+/* his world, greybox: a hatch stands for colour, palette and texture (as in his pen sketch) */
+.fr.wd,.wd{background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),var(--scr)}
 .sb{position:absolute;left:20px;top:9px;font-size:11.5px;font-weight:600;color:var(--t2)}
+/* the bot: one size, front-facing, two eyes; asleep the eyes are closed lines */
 .bot{position:absolute;width:var(--bd);height:var(--bd);border-radius:50%;background:var(--bot);z-index:5}
-.say{position:absolute;left:18px;right:18px;text-align:center;font-size:15px;line-height:20px;font-weight:600;color:var(--t1)}
-.say small{display:block;margin-top:6px;font-size:12.5px;line-height:17px;font-weight:400;color:var(--t2)}
-.say.big{font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.01em}
-.hint{position:absolute;left:0;right:0;text-align:center;font-size:11.5px;color:var(--t3)}
-.btn{position:absolute;left:16px;right:16px;height:40px;border-radius:var(--r);background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:14px;font-weight:600}
+.bot::before,.bot::after{content:"";position:absolute;top:14px;width:5px;height:7px;border-radius:3px;background:#2a2a2a}
+.bot::before{left:11px}.bot::after{right:11px}
+.bot.zz::before,.bot.zz::after{top:18px;width:8px;height:2px;border-radius:1px}
+.bot.zz::before{left:9px}.bot.zz::after{right:9px}
+.say{position:absolute;left:22px;right:22px;text-align:center;font-size:16px;line-height:21px;font-weight:600;color:var(--t1)}
+.say.one{font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.01em}
+.small{position:absolute;font-size:11.5px;line-height:15px;color:var(--t3)}
+.small.t2{color:var(--t2)}
+.hr{position:absolute;height:1px;background:var(--line)}
+.vr{position:absolute;width:1px;background:var(--line)}
+.skip{position:absolute;right:18px;top:32px;font-size:12px;color:var(--t3)}
 .tbtn{position:absolute;left:16px;right:16px;height:30px;display:grid;place-items:center;font-size:13.5px;font-weight:600;color:var(--t2)}
-.field{position:absolute;left:16px;right:16px;height:40px;border-radius:var(--r);background:var(--blk-2);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;font-size:14px;color:var(--t3)}
-.field .car{width:1.5px;height:18px;background:var(--t1);margin-left:-6px}
+/* two choices on one rule: a hairline above, a hairline between */
+.duo{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);display:flex;padding-bottom:10px;z-index:4}
+.duo span{flex:1;display:grid;place-items:center;font-size:14px;color:var(--t2)}
+.duo span+span{border-left:1px solid var(--line);color:var(--t1);font-weight:600}
+/* writing line for the name: a line to write on, not a form field */
+.wline{position:absolute;left:44px;right:44px;height:1.5px;background:#8a8a8a}
+.car{position:absolute;width:1.5px;height:22px;background:var(--t1)}
+.field{position:absolute;left:18px;right:18px;height:42px;border-bottom:1.5px solid #8a8a8a;display:flex;align-items:center;gap:8px;padding:0 0 0 2px;font-size:14px;color:var(--t3)}
 .field .chip{margin-left:auto;height:28px;padding:0 10px;border-radius:6px;background:var(--blk);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--t2)}
 .kbd{position:absolute;left:0;right:0;bottom:0;height:178px;background:#262626;padding:10px 4px 0;display:flex;flex-direction:column;gap:9px}
 .kbd div{display:flex;gap:4px;justify-content:center}
 .kbd i{width:20px;height:30px;border-radius:5px;background:#3a3a3a}
 .kbd i.w{width:110px}.kbd i.m{width:32px}
 /* whiteboard tags: dashed, small, never app copy */
-.tag{position:absolute;padding:2px 6px;border:1px dashed #6a6a6a;border-radius:4px;font-size:10.5px;line-height:14px;color:#a8a8a8;background:rgba(16,16,16,.88);z-index:8;max-width:232px}
+.tag{position:absolute;padding:2px 6px;border:1px dashed #6a6a6a;border-radius:4px;font-size:10.5px;line-height:14px;color:#a8a8a8;background:rgba(16,16,16,.9);z-index:8;max-width:232px}
 .ring{position:absolute;width:55px;height:55px;border-radius:50%;border:1.5px dashed #8a8a8a;z-index:4}
 .bub{position:absolute;right:11px;max-width:196px;padding:8px 11px;border-radius:var(--r);background:var(--blk-2);font-size:13px;line-height:17px;color:var(--t1);z-index:6}
 .dim{position:absolute;inset:0;background:var(--dim);z-index:6}
@@ -128,50 +147,48 @@ button{font:inherit;color:inherit}
 .alert div span{flex:1;padding:9px 0;font-size:13px;color:var(--t1)}
 .alert div span+span{border-left:1px solid rgba(255,255,255,.12);font-weight:600}
 /* the home, greybox, at two thirds */
-.hm{position:absolute;inset:0;padding:0 14px}
+.hm{position:absolute;inset:0;padding:0 16px}
 .hm-date{margin-top:52px;font-size:11px;color:var(--t3)}
 .hm-sent{margin-top:4px;font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.02em;color:var(--t1)}
-.hm-sub{margin-top:4px;font-size:12.5px;color:var(--t2)}
-.hm-lab{margin:18px 0 7px;font-size:9.5px;letter-spacing:.07em;font-weight:600;color:var(--t3)}
-.hm-row{display:flex;align-items:center;gap:8px;height:42px;margin-bottom:6px;padding:0 10px;border-radius:var(--r);background:var(--blk)}
-.hm-row i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--blk-2)}
-.hm-row div{display:flex;flex-direction:column;line-height:15px}
-.hm-row span{font-size:12.5px;color:var(--t1)}
-.hm-row small{font-size:10.5px;color:var(--t3)}
-.hm-row.ghost{background:none;border:1px dashed #3c3c3c}
-.hm-strip{display:flex;gap:7px}
-.hm-card{flex:none;width:98px;height:68px;border-radius:var(--r);background:var(--blk)}
-.hm-card.ghost{background:none;border:1px dashed #3c3c3c}
-/* world picker */
-.peek{position:absolute;top:0;bottom:0;background:#2a2a2a}
-.panel{position:absolute;left:0;right:0;bottom:0;height:172px;background:#141414;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 16px 0;z-index:4}
-.pw{display:flex;align-items:center;justify-content:space-between}
-.pw b{font-size:16px;font-weight:700}
-.dots{display:flex;gap:6px;align-items:center}
-.dots i{width:7px;height:7px;border-radius:50%;background:#4a4a4a}
-.dots i.on{background:var(--t1)}
-.dots i.later{background:none;border:1px dashed #666}
-.pf{margin-top:12px;display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
-.sl{position:relative;height:18px;margin-top:6px}
-.sl::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--blk-2)}
-.sl i{position:absolute;top:0;width:18px;height:18px;border-radius:50%;background:var(--t1)}
-.sl u{position:absolute;left:0;top:8px;height:3px;border-radius:2px;background:var(--acc)}
-.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:2px}
-.card{position:absolute;overflow:hidden;border-radius:14px;background:var(--scr);border:1px solid #3a3a3a}
-.card .scale{position:absolute;left:0;top:0;width:260px;height:563px;transform-origin:0 0}
+.hm-rule{height:1px;background:var(--line);margin:18px 0 0}
+.hm-row{display:flex;align-items:center;gap:10px;height:42px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t1)}
+.hm-row i{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--t3)}
+.hm-row small{margin-left:auto;font-size:11px;color:var(--t3)}
+.hm-row.bar span{display:block;height:8px;border-radius:4px;background:var(--blk-2)}
+/* the skit */
+.lyric{position:absolute;left:24px;right:24px;text-align:center;font-size:21px;line-height:27px;font-weight:700;color:var(--t1)}
+.ghost{position:absolute;border:1px dashed #555;border-radius:6px}
+.thing{position:absolute;height:26px;padding:0 10px;border-radius:13px;background:var(--blk-2);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--t1);white-space:nowrap;z-index:6}
+.fly{position:absolute;inset:0;z-index:3;pointer-events:none}
+/* the world editor: the real home, slightly zoomed out, lit bevelled edges, neighbours at the sides */
+.wv{position:absolute;left:22px;right:22px;top:70px;bottom:78px;border-radius:22px;overflow:hidden;
+  border:1px solid;border-color:#b0b0b0 #3c3c3c #2e2e2e #8a8a8a;box-shadow:inset 0 0 0 3px #101010,inset 0 0 0 4px #4a4a4a}
+.wv .hm{padding:0 14px;width:114%;height:114%;transform:scale(.88);transform-origin:0 0}.wv .hm-date{margin-top:30px}
+.nb{position:absolute;top:92px;bottom:100px;width:12px;border-radius:0 12px 12px 0;border:1px solid #3a3a3a}
+.nb.l{left:-1px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 1px,transparent 1px 7px),#161616}
+.nb.r{right:-1px;border-radius:12px 0 0 12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 6px),#161616}
+.wname{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:15px;font-weight:600;color:var(--t1)}
+.done{position:absolute;right:18px;top:37px;font-size:13px;font-weight:600;color:var(--t2)}
+.dots{position:absolute;height:28px;padding:0 12px;border-radius:14px;background:#2e2e2e;border:1px solid #444;display:flex;gap:5px;align-items:center;z-index:6}
+.dots i{width:5px;height:5px;border-radius:50%;background:#9a9a9a}
+.hsl{position:absolute;height:30px;border-radius:15px;background:#2e2e2e;border:1px solid #444;z-index:6}
+.hsl::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:2px;border-radius:1px;background:#555}
+.hsl i{position:absolute;top:4px;width:30px;height:20px;border-radius:10px;background:var(--t1)}
+.vsl{position:absolute;width:30px;border-radius:15px;background:#2e2e2e;border:1px solid #444;z-index:6}
+.vsl::before{content:"";position:absolute;top:14px;bottom:14px;left:13px;width:2px;border-radius:1px;background:#555}
+.vsl i{position:absolute;left:4px;width:20px;height:30px;border-radius:10px;background:var(--t1)}
 /* the stage */
 .st-line{position:absolute;left:60px;top:47px;font-size:15px;font-weight:600}
 .st-words{position:absolute;left:60px;right:16px;top:110px;font-size:21px;line-height:27px;font-weight:700;color:var(--t1)}
 .st-lv{position:absolute;left:0;right:0;bottom:118px;display:flex;justify-content:center;gap:4px;align-items:center;height:20px}
 .st-lv i{width:4px;border-radius:2px;background:var(--acc)}
 .pill{position:absolute;left:50%;transform:translateX(-50%);height:32px;padding:0 18px;border-radius:16px;background:var(--blk-2);display:grid;place-items:center;font-size:13px}
-.fly{position:absolute;inset:0;z-index:3;pointer-events:none}
 </style>
 </head>
 <body>
 <header class="top">
-  <b>İlk açılış · beyaz tahta</b>
-  <span>İskelet: ne olur, bot nasıl gezdirir, ne nerede durur. Tahtayı sürükle ya da kaydır; telefonda iki parmakla yakınlaş.</span>
+  <b>İlk açılış · tahta, tur 2</b>
+  <span>Bot gelir, ad alır, dünya seçilir, sonra şeyler. Sürükle ya da kaydır; telefonda iki parmakla yakınlaş.</span>
   <button class="tb" id="zoomB" aria-pressed="false">Genel bakış</button>
   <button class="tb" id="notesB" aria-pressed="false">Notlar</button>
 </header>
@@ -182,35 +199,40 @@ button{font:inherit;color:inherit}
 
 <aside class="nt" id="nt" hidden>
 <button class="tb" id="ntX">Kapat</button>
-<h3>Denenen</h3>
+<h3>Tur 2'de ne değişti</h3>
 <ul>
-  <li>İlk açılışın tamamı tek şeritte: dokuz adım, her okun üstünde adımı neyin başlattığı.</li>
-  <li><b>Bot anlatarak değil, yer değiştirerek gezdirir.</b> Ortada doğar, evi kendi yerinde oturarak gösterir, soru sormak için yukarı çıkar, dokunulmak için yerine iner ve orada kalır. Üstteki şerit bunu tek bakışta gösteriyor: orta → ev → üst → ev.</li>
-  <li>Dünya seçici evin kendisi (3A): yana kaydırınca ekranın dünyası değişir, altta dolgunluk. Ayarlar'daki Ortam aynı bileşeni açar (§62).</li>
-  <li>Her “hayır” ve “sonra” için gerçek bir yol çizildi; hiçbiri cezalı değil.</li>
+  <li><b>Her an tek satır.</b> Başlık + alt yazı çifti hiçbir yerde yok. İkinci bir yazı gerekiyorsa aşağıda, bir çizginin altında, küçük.</li>
+  <li><b>Omurga:</b> bot uyur, uyanır, ne yaptığını gösterir, adını alır, dünyası seçilir, sonra ilk şey gelir. Dünya kullandıkça büyür (10).</li>
+  <li><b>Merhaba + açıklama yerine sahne:</b> dört vuruş, neredeyse yazısız. Bir dokunuş atlatır.</li>
+  <li><b>Dünya seçici</b> §63'teki gibi: tam ekran, ev hafif uzakta, kenarlar ışıklı pah. Panel, kart, alttan çıkan menü yok. Ayarlar da aynı görünümü açar.</li>
+  <li><b>Anahtar</b> turun ortasından ihtiyaç anına taşındı: ilk sözünden sonra, o söz ham dururken.</li>
+  <li>Yapıyı yazı blokları değil ince çizgiler taşıyor: yazı çizgisi, iki seçeneği ayıran dikey çizgi.</li>
 </ul>
 <h3>İşleyen</h3>
 <ul>
-  <li>Vaat iki kez geçiyor: 2'de söylenir, 7–8'de yapılır. Anlatmak yerine yaptırmak.</li>
-  <li>Bot hiçbir karede büyümüyor; tek boy, sadece yer değiştiriyor.</li>
-  <li>Boş ev (9A) bir boşluk değil, sonuç gibi okunuyor: tek cümle, yer tutucu yok.</li>
+  <li>Sahne vaadi anlatmıyor, gösteriyor; sonra 7–9 aynısını gerçekten yapıyor.</li>
+  <li>Anahtar istenince neden istendiği ekranda: kendi sözü ham haliyle üstte duruyor.</li>
+  <li>Bot hiçbir karede büyümüyor, eğilmiyor; sadece yer değiştiriyor.</li>
 </ul>
 <h3>İşlemeyen ya da şüpheli</h3>
 <ul>
-  <li>4, 5, 6 arka arkaya üç soru: bir an form doldurur gibi.</li>
-  <li>3'ten 4'e bot alttan üste uzun bir yol gidiyor; panel yüzünden 3'te gerçek yerinin biraz üstünde.</li>
-  <li>Anahtar adımı teknik; sadece herkes kendi anahtarını kullandığı sürece var (§50). Araya bir sunucu girerse bu adım kalkar.</li>
-  <li>Ayarlar iskeletinde anahtar yalnız Geliştirici'de. “Sonra” diyen biri için Bot sayfasında bir satır gerekiyor.</li>
+  <li>Gri kutuda uyuyan bot “etkileyici” değil; bu his ancak ışık ve kilin turunda ölçülür.</li>
+  <li>A seçeneğinde yatay kaydırıcı, dünyayı değiştiren yatay kaydırmayla aynı yönde: parmak karışabilir. Önerimin B olmasının sebebi bu.</li>
+  <li>4–6 hâlâ arka arkaya üç istek (ad, dünya, mikrofon); aralarında soru cümlesi az olsa da.</li>
+</ul>
+<h3>Araştırma ile ayrıldığımız yer</h3>
+<ul>
+  <li>Araştırma ada hazır bir öneri koymayı söylüyor; sen boş bir çizgi istedin. Senin dediğin çizildi.</li>
+  <li>Araştırma anahtarı turun dışında tutuyor; sen kendi anahtarını girdiğin için turda, ama ihtiyaç anında.</li>
 </ul>
 <h3>Kendi fikirlerim</h3>
 <ul>
-  <li>Mikrofon iznini 7'ye taşımak: bot “Bana dokun, söyle” der, ilk dokunuşta iOS sorar. Bir durak eksilir ve neden istendiği o an belli olur.</li>
-  <li>4–6 boyunca zemin seçtiği dünya, kısık: ev artık onun, sorular onun evinde soruluyor.</li>
-  <li>2'nin sözü bir daha hiç gelmez. Vaat sonra hep yapılarak hatırlanır.</li>
-  <li>Anahtar yokken söylenen her şey ham haliyle tutulur, anahtar gelince düzenlenir: hiçbir şey kaybolmaz.</li>
+  <li>Tek başka sıra: ad ve dünya önce, sahne sonra, kendi dünyasında oynansın (araştırmanın sırası).</li>
+  <li>Dünya ilk şeyle bir ayrıntı kazanır (9); boş ev bir eksik değil, büyüyecek bir yer.</li>
+  <li>Adsız kalırsa bot hiç sitem etmez; ad Ayarlar › Bot'ta sonra da verilir.</li>
 </ul>
 <h3>Sana bir soru</h3>
-<div class="q">Mikrofon izni tanışmanın ortasında ayrı bir adım mı olsun (5, çizilen), yoksa ilk konuşmak için bota dokunduğun an mı sorulsun? İkincisinde üç soru ikiye iner ama ilk konuşman bir iOS penceresiyle başlar.</div>
+<div class="q">Bot uyurken: senin dokunuşunla mı uyansın, yoksa birkaç saniye sonra kendiliğinden mi?</div>
 </aside>
 
 <script>
@@ -219,170 +241,150 @@ button{font:inherit;color:inherit}
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- frame pieces (frame coordinates: 260 x 563) ---------- */
-  const BD = 37, REST = {x: 212, y: 507}, UP = {x: 112, y: 96}, MID = {x: 112, y: 218};
-  const bot = p => `<i class="bot" style="left:${p.x}px;top:${p.y}px"></i>`;
+  const BD = 37, REST = {x: 208, y: 500}, UP = {x: 112, y: 96}, MID = {x: 112, y: 236};
+  const bot = (p, cls = '') => `<i class="bot ${cls}" style="left:${p.x}px;top:${p.y}px"></i>`;
   const sb = '<div class="sb">9:41</div>';
   const tag = (t, css) => `<div class="tag" style="${css}">${t}</div>`;
-  const say = (top, t, small, cls = '') => `<div class="say ${cls}" style="top:${top}px">${t}${small ? `<small>${small}</small>` : ''}</div>`;
-  const row = (a, b, cls = '') => `<div class="hm-row ${cls}"><i></i><div><span>${a}</span><small>${b}</small></div></div>`;
+  const say = (top, t, cls = '') => `<div class="say ${cls}" style="top:${top}px">${t}</div>`;
+  const hr = (top, l = 18, r = 18) => `<i class="hr" style="top:${top}px;left:${l}px;right:${r}px"></i>`;
+  const small = (t, css, cls = '') => `<div class="small ${cls}" style="${css}">${t}</div>`;
+  const duo = (a, b) => `<div class="duo"><span>${a}</span><span>${b}</span></div>`;
   const kbd = () => `<div class="kbd"><div>${'<i></i>'.repeat(10)}</div><div>${'<i></i>'.repeat(9)}</div><div><i class="m"></i>${'<i></i>'.repeat(7)}<i class="m"></i></div><div><i class="m"></i><i class="w"></i><i class="m"></i></div></div>`;
-  const home = (date, sent, sub, body = '') => `<div class="hm">${sb.replace('class="sb"', 'class="sb" style="left:6px"')}<div class="hm-date">${date}</div><div class="hm-sent">${sent}</div>${sub ? `<div class="hm-sub">${sub}</div>` : ''}${body}</div>`;
-  const EXAMPLE = home('Pazartesi, 30 Kasım', 'Bugün üç şey sende.', 'İki şey daha bende.',
-    `<div class="hm-lab">TESLİMLER 2</div><div class="hm-strip"><div class="hm-card"></div><div class="hm-card"></div><div class="hm-card"></div></div>
-     <div class="hm-lab">BUGÜN</div>${row('Literatür özeti', 'Okul · 3 saat')}${row('Annemi ara', 'Sosyal')}${row('Market', 'Ev · dört şey')}`);
-  const picker = (world, stop, k, on) => `<div class="panel">
-      <div class="pw"><b>${world}</b><span class="dots"><i class="${on === 0 ? 'on' : ''}"></i><i class="${on === 1 ? 'on' : ''}"></i><i class="later"></i></span></div>
-      <div class="pf"><span>Dolgunluk</span><span>${stop}</span></div>
-      <div class="sl"><u style="width:${k}%"></u><i style="left:calc(${k}% - 9px)"></i></div><div class="ends"><span>Sade</span><span>Dolgun</span></div>
-      <div class="btn" style="position:relative;left:auto;right:auto;margin-top:14px">Bu olsun</div></div>`;
+  const row = (a, b) => `<div class="hm-row"><i></i><span>${a}</span><small>${b}</small></div>`;
+  const bar = w => `<div class="hm-row bar"><i></i><span style="width:${w}px"></span></div>`;
+  const home = (date, sent, body = '', status = true) => `<div class="hm">${status ? sb.replace('class="sb"', 'class="sb" style="left:6px"') : ''}<div class="hm-date">${date}</div><div class="hm-sent">${sent}</div>${body}</div>`;
+  /* the world editor (one component, also opened by Settings) */
+  const editor = ctrl => `<div class="nb l"></div><div class="nb r"></div>
+      <div class="wname">Taş</div><div class="done">Tamam</div>
+      <div class="wv wd">${home('Salı, 1 Aralık', 'Bugün açık.', '', false)}</div>${ctrl}`;
 
   /* ---------- the frames ---------- */
   const F = {
-    birth: {cls: 'void', track: 'orta', html: `${bot(MID)}
-      ${tag('boş, karanlık sayfa · hiçbir yazı yok', 'left:14px;top:40px')}
-      ${tag('nokta → toplanır → tek boyuna gelir → gözler açılır', 'left:14px;bottom:52px;white-space:normal;width:232px')}
-      ${tag('optik merkez, %42', 'left:150px;top:262px')}`},
-    hello: {cls: 'void', track: 'orta', html: `${bot(MID)}
-      ${say(276, 'Merhaba.', '', 'big')}
-      ${say(314, 'Aklındakini bana söyle, ben tutayım.', 'Sen unutabilirsin.')}
-      <div class="hint" style="bottom:34px">Devam etmek için dokun.</div>
-      ${tag('söz botun altında belirir', 'left:14px;top:40px')}`},
-    pickA: {cls: '', track: 'evdeki yeri', html: `${EXAMPLE}
-      <div class="peek" style="right:0;width:12px"></div>
-      ${tag('örnek gün', 'right:20px;top:40px')}
-      ${tag('kenarda Su görünür', 'right:20px;top:196px')}
-      <div class="bub" style="top:290px">Burası evin. Yana kaydır, dünya değişsin.</div>
-      ${bot({x: 212, y: 346})}${picker('Taş', 'Erik ve kayısı', 22, 0)}
-      ${tag('3. nokta: Orman, sonra', 'left:14px;bottom:180px')}`},
-    pickB: {cls: '', track: null, html: `<div class="fr-in" style="position:absolute;inset:0;background:#141414"></div>
-      ${bot({x: 112, y: 46})}
-      ${say(92, 'Burası evin. Yana kaydır.')}
-      <div class="card" style="left:-115px;top:128px;width:130px;height:282px;background:#262626"></div>
-      <div class="card" style="left:65px;top:128px;width:130px;height:282px"><div class="scale" style="transform:scale(.5)">${EXAMPLE}</div></div>
-      <div class="card" style="left:245px;top:128px;width:130px;height:282px;background:#262626"></div>
-      <div style="position:absolute;left:16px;right:16px;top:424px">
-        <div class="pw"><b>Taş</b><span class="dots"><i class="on"></i><i></i><i class="later"></i></span></div>
-        <div class="sl" style="margin-top:10px"><u style="width:22%"></u><i style="left:calc(22% - 9px)"></i></div><div class="ends"><span>Sade</span><span>Erik ve kayısı</span><span>Dolgun</span></div></div>
-      <div class="btn" style="bottom:16px;height:36px">Bu olsun</div>
-      ${tag('bot kartın dışında: içinde küçülürdü', 'left:14px;top:392px;z-index:9')}`},
-    nameA: {cls: '', track: 'üst', html: `${sb}${bot(UP)}
-      ${say(150, 'Bana bir ad koymak ister misin?', 'Koymasan da olur. Bana seslenirken kullanırsın.')}
-      <div class="field" style="top:232px"><span class="car"></span>Bir ad yaz</div>
-      <div class="tbtn" style="top:280px">Adsız kalsın</div>${kbd()}
-      ${tag('zemin: seçtiği dünya, kısık', 'left:14px;top:30px')}
-      ${tag('iOS klavyesi', 'right:14px;bottom:186px')}`},
-    nameB: {cls: '', track: null, html: `${sb}${bot(UP)}
-      ${say(150, 'Sana nasıl seslenmemi istersin?', 'Söylemesen de olur.')}
-      <div class="field" style="top:214px"><span class="car"></span>Adın</div>
-      <div class="tbtn" style="top:262px">Geç</div>${kbd()}
-      ${tag('bot adsız kalır', 'left:14px;top:30px')}`},
-    mic: {cls: '', track: 'üst', html: `${sb}${bot(UP)}
-      ${say(150, 'Seni duymam için mikrofon gerekiyor.', 'Konuştuğun bu telefonda yazıya döner.')}
-      <div class="btn" style="bottom:30px">Devam</div>
-      <div class="dim" style="top:236px"></div>
-      <div class="alert" style="top:290px"><p>“Offload” mikrofona erişmek istiyor<small>Konuştuğunu yazıya dökmek için.</small></p><div><span>İzin Verme</span><span>İzin Ver</span></div></div>
-      ${tag('iOS · 2 pencere: mikrofon, sonra konuşma tanıma', 'left:14px;top:252px;z-index:9')}
+    sleep: {cls: 'void', track: 'orta, uyur', html: `${bot(MID, 'zz')}
+      ${tag('yazı yok · ses yok · yalnız o', 'left:14px;top:40px')}`},
+    wake: {cls: 'void', track: 'orta', html: `${bot(MID)}${say(300, 'Merhaba.', 'one')}
+      ${tag('gözler açılır; söz tek kelime', 'left:14px;top:40px')}`},
+    sk1: {cls: 'void', track: null, html: `<div class="skip">Geç</div>${bot(MID)}
+      <div class="lyric" style="top:128px">yarın annemi aramam lazım</div>
+      ${tag('bir söz belirir, sözün kendisi', 'left:14px;bottom:40px')}`},
+    sk2: {cls: 'void', track: null, html: `<div class="skip">Geç</div>
+      <div class="ghost" style="left:30px;right:30px;top:124px;height:62px"></div>
+      <svg class="fly" viewBox="0 0 260 563"><path d="M130 190 C 140 210, 160 222, 168 240" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 5"/></svg>
+      ${bot(MID)}<div class="thing" style="left:154px;top:242px">Annemi ara</div>
+      ${tag('söz küçülür, botun yanına gelir', 'left:14px;bottom:40px')}`},
+    sk3: {cls: 'void', track: 'taşır', html: `<div class="skip">Geç</div>
+      <svg class="fly" viewBox="0 0 260 563"><path d="M130 254 C 130 200, 90 170, 70 150" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="130" cy="254" r="18" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="4 4"/></svg>
+      ${bot({x: 40, y: 112})}<div class="thing" style="left:82px;top:118px">Annemi ara</div>
+      ${tag('kesik: geldiği yol', 'left:14px;bottom:40px')}`},
+    sk4: {cls: 'void', track: 'yerine koyar', html: `<div class="skip">Geç</div>
+      <div class="hm" style="padding:0 22px"><div class="hm-rule" style="margin-top:96px"></div>${bar(120)}${row('Annemi ara', 'Yarın')}${bar(90)}${bar(140)}</div>
+      ${bot(REST)}
+      ${tag('satırlar hizaya girer: düzenler', 'left:14px;top:290px')}
+      ${tag('sahne: örnek, senin evin değil', 'left:14px;bottom:40px')}`},
+    name: {cls: '', track: 'üst', html: `${sb}${bot(UP)}${say(156, 'Bana bir isim ver.')}
+      <i class="car" style="left:46px;top:240px"></i><i class="wline" style="top:266px"></i>${kbd()}
+      ${tag('bir çizgi, kutu değil', 'right:14px;top:276px')}
+      ${tag('iOS klavyesi · Tamam ile biter', 'right:14px;bottom:186px')}`},
+    wA1: {cls: 'void', track: null, html: `${editor(`<div class="dots" style="left:105px;top:500px"><i></i><i></i><i></i></div>`)}${bot(REST)}
+      ${tag('hafif uzak · ışıklı pah', 'left:30px;top:150px')}
+      ${tag('yanlarda komşu dünyalar', 'left:30px;top:178px')}`},
+    wA2: {cls: 'void', track: null, html: `${editor(`<div class="hsl" style="left:30px;width:166px;top:499px"><i style="left:44px"></i></div>`)}${bot(REST)}
+      ${tag('nokta hapı yatay kaydırıcıya açılır', 'left:30px;top:150px')}`},
+    wB: {cls: 'void', track: 'evdeki yeri', html: `${editor(`<div class="vsl" style="left:211px;top:300px;height:186px"><i style="top:120px"></i></div>
+      <div class="dots" style="left:150px;top:504px"><i></i><i></i><i></i></div>`)}${bot(REST)}
+      ${tag('dikey kaydırıcı botun üstünde', 'left:30px;top:150px')}
+      ${tag('hap botun yanında', 'left:30px;top:178px')}`},
+    micA: {cls: '', track: 'üst', html: `${sb}${bot(UP)}${say(156, 'Seni duyabilmem için mikrofona izin verir misin?')}
+      ${hr(330)}${small('Sesin bu telefonda yazıya döner.', 'left:18px;top:338px', 't2')}
+      ${duo('Şimdi değil', 'Olur')}`},
+    micB: {cls: '', track: null, html: `${sb}${bot(UP)}${say(156, 'Seni duyabilmem için mikrofona izin verir misin?')}
+      ${duo('Şimdi değil', 'Olur')}<div class="dim" style="top:230px"></div>
+      <div class="alert" style="top:290px"><p>“Offload” mikrofona erişmek istiyor<small>Seni duyabilmem için.</small></p><div><span>İzin Verme</span><span>İzin Ver</span></div></div>
+      ${tag('iOS · ardından konuşma tanıma', 'left:14px;top:254px;z-index:9')}
       ${tag('karartma botu örtmez', 'left:14px;top:30px')}`},
-    micNo: {cls: 'dash', track: null, html: `${sb}${bot(UP)}
-      ${say(150, 'Olur. Yazarak da anlatabilirsin.', 'Mikrofonu istediğin zaman Ayarlar’dan açarsın.')}
-      <div class="btn" style="bottom:30px">Devam</div>
-      ${tag('sonra bota dokununca sahne klavyeyle açılır', 'left:14px;bottom:86px')}`},
-    key: {cls: '', track: 'üst', html: `${sb}${bot(UP)}
-      ${say(150, 'Düşünmem için bir Claude anahtarı gerekiyor.', 'Senin anahtarın. Sadece bu telefonda, Anahtar Zinciri’nde durur.')}
-      <div class="field" style="top:262px">sk-ant-…<span class="chip">Yapıştır</span></div>
-      <div class="hint" style="top:314px;color:var(--t2);font-size:12.5px">Anahtarı nereden alırım?</div>
-      <div class="btn" style="bottom:62px">Kaydet</div>
-      <div class="tbtn" style="bottom:24px">Sonra</div>
-      ${tag('Kaydet → bot “Deniyorum.” → “Bağlandım.”', 'left:14px;bottom:112px')}`},
-    keyLater: {cls: 'dash', track: null, html: `${sb}${bot(UP)}
-      ${say(150, 'Olur. Söylediklerini yine tutarım.', 'Düzenlemeyi anahtar gelince yaparım. Ayarlar’dan eklersin.')}
-      <div class="btn" style="bottom:30px">Devam</div>
-      ${tag('anahtarsız: ham söz tutulur', 'left:14px;bottom:86px')}`},
-    tapMe: {cls: '', track: 'evdeki yeri', html: `${home('Pazartesi, 30 Kasım', 'Bugün açık.', '')}
-      <div class="bub" style="bottom:66px">Bana dokun, aklındakini söyle.</div>
+    micNo: {cls: 'dash', track: null, html: `${sb}${bot(UP)}${say(156, 'Peki, mikrofon kapalı.')}
+      ${duo('Atla', 'Tekrar dene')}
+      ${tag('kesin retten sonra: Ayarlar açılır', 'right:14px;bottom:72px')}`},
+    tapMe: {cls: 'wd', track: 'evdeki yeri', html: `${home('Salı, 1 Aralık', 'Bugün açık.')}
+      <div class="bub" style="bottom:72px">Aklında ne var?</div>
       <i class="ring" style="left:${REST.x - 9}px;top:${REST.y - 9}px"></i>${bot(REST)}
-      ${tag('ilk kez: evdeki yerinde', 'left:14px;top:150px')}`},
+      ${tag('zemin: seçtiği dünya', 'left:14px;top:130px')}`},
     listen: {cls: 'stage', track: 'sahnenin başı', html: `${sb}${bot({x: 14, y: 38})}
       <div class="st-line">Dinliyorum.</div>
-      <div class="st-words">bugün annemi aramam lazım</div>
+      <div class="st-words">yarın annemi aramam lazım</div>
       <div class="st-lv">${[8, 14, 20, 12, 7].map(h => `<i style="height:${h}px"></i>`).join('')}</div>
       <div class="pill" style="bottom:52px">Bitti</div>
-      ${tag('sahne: konuşma sahnesinin kendisi', 'left:14px;bottom:16px')}`},
-    landed: {cls: '', track: 'satıra gider, döner', html: `${home('Pazartesi, 30 Kasım', 'Bugün bir şey sende.', '', `<div class="hm-lab">BUGÜN</div>${row('Annemi ara', 'Sosyal')}`)}
-      <svg class="fly" viewBox="0 0 260 563"><path d="M230 507 C 240 330, 250 200, 236 182" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="236" cy="182" r="18" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 4"/></svg>
-      <div class="bub" style="bottom:66px">Bu kadar. Aklına geldikçe bana söyle.</div>${bot(REST)}
-      ${tag('önce, satırda: “Bugüne koydum.”', 'left:14px;top:226px')}
-      ${tag('kesik: botun gidip döndüğü yol', 'left:14px;top:252px')}`},
-    emptyA: {cls: '', track: 'evdeki yeri', html: `${home('Perşembe, 3 Aralık', 'Bugün açık.', 'Şu an tuttuğum bir şey yok.')}${bot(REST)}
-      ${tag('başka hiçbir şey yok · boşluk = ferahlık', 'left:14px;top:190px')}
-      ${tag('bot bir kez göz kırpar, konuşmaz', 'right:60px;bottom:30px')}`},
-    emptyB: {cls: '', track: null, html: `${home('Perşembe, 3 Aralık', 'Bugün açık.', 'Şu an tuttuğum bir şey yok.',
-      `<div class="hm-lab">TESLİMLER</div><div class="hm-strip"><div class="hm-card ghost"></div><div class="hm-card ghost"></div><div class="hm-card ghost"></div></div>
-       <div class="hm-lab">BUGÜN</div>${row('', '', 'ghost')}${row('', '', 'ghost')}${row('', '', 'ghost')}`)}${bot(REST)}
-      ${tag('kesik yer tutucular', 'left:14px;top:330px')}`}
+      ${tag('mikrofon kapalıysa: klavye', 'left:14px;bottom:16px')}`},
+    key: {cls: '', track: 'üst', html: `${sb}
+      <div class="ghost" style="left:18px;right:18px;top:40px;height:32px"></div>${small('yarın annemi aramam lazım', 'left:28px;top:49px', 't2')}
+      ${bot(UP)}${say(156, 'Bunu düzenlemem için anahtarını verir misin?')}
+      <div class="field" style="top:222px">sk-ant-…<span class="chip">Yapıştır</span></div>
+      ${hr(340)}<i class="vr" style="left:130px;top:340px;height:26px"></i>
+      ${small('Bu telefonda kalır.', 'left:18px;top:347px', 't2')}${small('Anahtar nedir', 'left:142px;top:347px;color:var(--t1)')}
+      <div class="tbtn" style="bottom:26px">Sonra</div>
+      ${tag('ham söz', 'right:22px;top:76px')}
+      ${tag('yapıştırınca dener · Kaydet yok', 'left:14px;top:278px')}`},
+    keyLater: {cls: 'dash', track: null, html: `${sb}${bot(UP)}${say(156, 'Olur. Ham haliyle tutarım.')}
+      ${tag('kendiliğinden eve döner', 'left:14px;bottom:40px')}`},
+    landed: {cls: 'wd', track: 'satıra gider, döner', html: `${home('Salı, 1 Aralık', 'Bugün bir şey sende.', `<div class="hm-rule"></div>${row('Annemi ara', 'Yarın')}`)}
+      <svg class="fly" viewBox="0 0 260 563"><path d="M226 500 C 236 330, 246 200, 232 160" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="214" cy="42" r="12" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
+      <div class="bub" style="bottom:72px">Tuttum.</div>${bot(REST)}
+      ${tag('↑ sağ üst: dünya bir ayrıntı kazanır', 'left:14px;top:162px')}
+      ${tag('kesik: botun gidip döndüğü yol', 'left:14px;top:250px')}`},
+    empty: {cls: 'wd', track: 'evdeki yeri', html: `${home('Cuma, 4 Aralık', 'Bugün açık.')}${bot(REST)}
+      ${tag('başka hiçbir şey yok', 'left:14px;top:130px')}
+      ${tag('bir kez göz kırpar, konuşmaz', 'right:54px;bottom:24px')}`}
   };
 
-  /* ---------- the steps ---------- */
+  /* ---------- the steps: notes kept to two short lines each ---------- */
   const N = (feel, b, go) => [['Duygu', feel], ['Bot', b], ['Sapma', go]];
   const STEPS = [
-    {n: 1, t: 'Doğuş', figs: [{k: 'birth', h: 'Boş sayfada, yokluktan'}], out: 'kendiliğinden · dokunursan hızlanır',
-      m: N('Merak ve sessizlik: bir şey senin için doğuyor; senden hiçbir şey istenmiyor.',
-        'Ortada doğar, tek boyuna gelir, onu hiç aşmaz. Kameraya eğilmez. Doğduğu yerde kalır.',
-        'Sabırsız dokunuş: doğuş hızlanıp biter, atlanmaz. Hareketi azalt açıksa: bot belirir, büyümez.')},
-    {n: 2, t: 'İlk söz', figs: [{k: 'hello', h: 'Ne olduğu, iki satırda'}], out: 'dokun',
-      m: N('Güven: kim olduğunu ve ne vaat ettiğini tek nefeste duyarsın.',
-        'Ortada kalır, söz altında belirir. Dokununca sağ alttaki evdeki yerine iner; ev arkasında açılır.',
-        'Okumadan geçer: söz bir daha gelmez. Vaat 7–8’de yapılarak öğrenilir.')},
-    {n: 3, t: 'Dünya', figs: [{k: 'pickA', h: 'A · Ev tam ekran', pick: 1}, {k: 'pickB', h: 'B · Ev bir kartta'}], out: 'yana kaydır, dolgunluğu çek · “Bu olsun”',
-      m: N('Sahiplik: ev senin; gerçek haliyle, dokunarak seçersin.',
-        'A: evdeki gerçek yerinde, panel yüzünden biraz yukarıda. Dünya kayarken o kaymaz, yeni dünyaya oturur. “Bu olsun” → üste çıkar.',
-        'Örnek şeyleri kendi sanır: “örnek” etiketi; “Bu olsun”da örnekler çekilir. Seçmeden geçemez ama varsayılan hazır: Taş · Erik ve kayısı.').concat([['A / B', '<b>A</b>: “ekranın dünyası değişir”, ayarlarda da aynı. <b>B</b>: kaydırılacağı daha belli ama ev küçük ve bot kartta küçüleceği için dışarıda kalır.']])},
-    {n: 4, t: 'Ad', figs: [{k: 'nameA', h: 'A · Bota ad', pick: 1}, {k: 'nameB', h: 'B · Senin adın'}], out: 'ad yaz ya da “Adsız kalsın”',
-      m: N('Yakınlık, baskısız: ad bir davet, zorunluluk değil.',
-        'Üstte, ortada; klavyenin üstünde, hiçbir şey onu örtmez. Ad girince düzlemde küçük bir onay sıçraması.',
-        'İstemez: “Adsız kalsın”, bir daha sorulmaz. Garip ya da uzun ad: 16 harf, yorum yok. Bot kendi adını hiç söylemez.').concat([['A / B', '<b>A</b>: “Pamuk, yarını planla” diye seslenirsin; ayarlardaki Bot › Adı ile aynı. <b>B</b>: senin adın; bot onu nadiren kullanır, kişisel bir veri daha.']])},
-    {n: 5, t: 'Mikrofon', figs: [{k: 'mic', h: 'Önce bot söyler, sonra iOS sorar'}], out: 'izin cevabı',
-      branch: {k: 'micNo', label: '“İzin Verme”', h: 'Dal · reddederse', back: '→ <b>6</b>’ya geçer'},
-      m: N('Dürüstlük: neden istendiğini önce bot söyler; hayır demek de rahat.',
-        'Aynı yerde kalır. iOS penceresi altta açılır; bot görünür kalır.',
-        'Reddeder → dal. Yalnız konuşma tanımayı reddeder → aynı dal. Sonra açarsa uygulama kendiliğinden anlar.')},
-    {n: 6, t: 'Anahtar', figs: [{k: 'key', h: 'Kendi Claude anahtarı'}], out: '“Kaydet” ya da “Sonra”',
-      branch: {k: 'keyLater', label: '“Sonra”', h: 'Dal · sonra', back: '→ <b>7</b>’ye geçer'},
-      m: N('Kontrol: anahtar senin, nerede durduğu açık; “sonra” cezasız.',
-        'Aynı yerde. Kaydet’te “deniyor” hali (gözler), sonra “Bağlandım.” Ardından sağ alttaki yerine iner.',
-        'Tutmazsa: “Bu anahtarla bağlanamadım. Bir daha bak ya da sonra ekle.” Kırmızı yok, alan sallanmaz.')},
-    {n: 7, t: 'İlk şey, yaparak', figs: [{k: 'tapMe', h: 'a · Yerinde bekler'}, {k: 'listen', h: 'b · Dinler'}], inner: 'dokun', out: 'konuşur · susunca yerine konur',
-      m: N('Rahatlama: söylemek yetiyor; öğretilen tek hareket bota dokunmak.',
-        'a: sağ altta, ilk dokunuşu bekler; söz yanında bir kez. b: sahne açılır, bot başta solda dinler.',
-        'Ses gelmez: “Duyamadım. Bir daha söyle.” Mikrofon kapalıysa sahne klavyeyle açılır. Bir şey söylemezse: ev boş kalır, 9A.')},
-    {n: 8, t: 'Teslim', figs: [{k: 'landed', h: 'Neredeyse boş ev'}], out: 'çıkar · günler sonra açar',
-      m: N('Ferahlık: söyledin, yerine kondu, ev sakin.',
-        'Satırın yanına gider, şeyi koyar, sağ alta döner. Son sözü bir kez söyler ve susar. Tur burada biter.',
-        'Anahtar yoksa satır ham söz olarak durur, etiketsiz: “Tuttum. Anahtar gelince düzenlerim.”')},
-    {n: 9, t: 'Geri dönüş, boş', figs: [{k: 'emptyA', h: 'A · Sakin sayfa', pick: 1}, {k: 'emptyB', h: 'B · Yer tutucular'}],
-      m: N('Sükûnet: boş ev bir ödev gibi değil, açık bir gün gibi.',
-        'Sağ altta, dinlenme halinde. Hiçbir şey söylemez.',
-        'Günler sonra açar: gün sayısı yok, sitem yok. Anahtar hâlâ yoksa evde söylenmez, sadece konuşunca.').concat([['A / B', '<b>A</b>: ev, şeyler geldikçe büyür. <b>B</b>: boş kutular doldurulacak ödev gibi okunur.']])}
+    {n: 1, t: 'Uyku', figs: [{k: 'sleep', h: 'Yalnız o, sessiz'}], out: 'kendiliğinden ya da dokun',
+      m: N('Merak. Senden hiçbir şey istenmiyor.', 'Ortada uyur. Tek boy.', 'Dokunursa uyanır; uyku kısalır.')},
+    {n: 2, t: 'Uyanış', figs: [{k: 'wake', h: 'Tek kelime'}], out: 'kendiliğinden',
+      m: N('Bir şey senin için uyandı.', 'Gözlerini açar, yerinden oynamaz.', 'Hareketi azalt açıksa gözler hemen açık.')},
+    {n: 3, t: 'Gösteri', figs: [{k: 'sk1', h: 'a · söylenir'}, {k: 'sk2', h: 'b · alır'}, {k: 'sk3', h: 'c · taşır'}, {k: 'sk4', h: 'd · koyar, düzenler'}],
+      inner: ['', '', ''], out: 'biter ya da dokun',
+      m: N('“Ha, bunu yapıyor.” Anlatılmadan anlaşılır.', 'Sözü alır, taşır, yerine koyar, hizalar.', 'Herhangi bir yere dokunmak atlatır. Bir daha oynamaz.')},
+    {n: 4, t: 'Ad', figs: [{k: 'name', h: 'Bota ad'}], out: '“Tamam”',
+      m: N('Sahiplik: o artık senin.', 'Üstte; klavye onu örtmez.', 'Boş geçerse adsız kalır, bir daha sorulmaz.')},
+    {n: 5, t: 'Dünya', figs: [{k: 'wA1', h: 'A · kapalı hap'}, {k: 'wA2', h: 'A · hap yatay açılır'}, {k: 'wB', h: 'B · dikey, botun üstünde', pick: 1}],
+      inner: ['hapa dokun', null], out: 'kaydır, çek · “Tamam”',
+      m: N('Büyü: evin kendisi değişiyor, bir listeden seçmiyorsun.', 'Evdeki yerinde. Dünya kayar, o kaymaz.', 'Kaydırmadan Tamam: Taş kalır. Ayarlar da bu görünümü açar.')
+        .concat([['A / B', '<b>B önerim</b>: yatay kaydırma dünya için kalır, dolgunluk dikey; ikisi karışmaz.']])},
+    {n: 6, t: 'Mikrofon', figs: [{k: 'micA', h: 'a · bot sorar'}, {k: 'micB', h: 'b · iOS sorar'}], inner: ['“Olur”'], out: '“İzin Ver”',
+      branch: {k: 'micNo', label: '“İzin Verme” ya da “Şimdi değil”', h: 'Dal · reddederse', back: '<b>Tekrar dene</b> → 6b ya da Ayarlar · <b>Atla</b> → 7, yazarak'},
+      m: N('Nezaket: bir rica, hayır demek rahat.', 'Yerinde kalır; iOS penceresi onu örtmez.', 'Reddederse dal. Sonra açarsa uygulama kendi anlar.')},
+    {n: 7, t: 'İlk şey', figs: [{k: 'tapMe', h: 'a · yerinde bekler'}, {k: 'listen', h: 'b · dinler'}], inner: ['dokun'], out: 'konuşur, susar',
+      m: N('Söylemek yetiyor.', 'a: sağ altta bekler. b: sahnede, solda dinler.', 'Ses yoksa: “Duyamadım, bir daha söyler misin?”')},
+    {n: 8, t: 'Anahtar, ihtiyaç anında', figs: [{k: 'key', h: 'Söz ham dururken'}], out: 'yapıştır · bağlanır',
+      branch: {k: 'keyLater', label: '“Sonra”', h: 'Dal · sonra', back: '→ <b>9</b>, söz ham haliyle'},
+      m: N('Kontrol: anahtar senin, telefonda kalır.', 'Üstte; yapıştırınca dener, gözleri düşünür.', 'Tutmazsa: “Bu anahtarla bağlanamadım.” Kırmızı yok.')},
+    {n: 9, t: 'Teslim', figs: [{k: 'landed', h: 'İlk şey yerinde'}], out: 'çıkar · günler sonra açar',
+      m: N('Ferahlık: söyledin, yerine kondu.', 'Satıra gider, koyar, döner. Bir kez konuşur.', 'Anahtar yoksa satır ham söz olarak durur.')},
+    {n: 10, t: 'Geri dönüş, boş', figs: [{k: 'empty', h: 'Sakin sayfa'}],
+      m: N('Açık bir gün; ödev değil.', 'Sağ altta, susar.', 'Gün sayısı yok, sitem yok.')}
   ];
 
   /* ---------- build the board ---------- */
   const flow = $('#flow');
   flow.insertAdjacentHTML('beforeend', `<div class="legend"><h4>Nasıl okunur</h4>
-    <p><i class="lg-bot"></i><span>Bot. Her karede aynı boy. Kameraya eğilmez, eli yok.</span></p>
-    <p><i class="lg-dot"></i><span>Üst şerit: her adımda botun yeri.</span></p>
+    <p><i class="lg-bot"></i><span>Bot. Her karede aynı boy, hep önden. Eli yok.</span></p>
+    <p><i class="lg-dot"></i><span>Üst şerit: botun yeri.</span></p>
     <p><i class="lg-arr"></i><span>Okun üstü: adımı ne başlatır.</span></p>
-    <p><i class="lg-tag"></i><span>Kesik etiket: tahta notu. Düz yazı: uygulamada görünen söz.</span></p>
-    <p><i class="lg-dash"></i><span>Kesik çerçeve: dal, bir şey ters gidince.</span></p>
-    <p><span><b style="color:#fff">A / B</b>: gerçek bir yapı çatalı; “önerim” benim seçimim.</span></p></div>`);
-  const frameHTML = (f, k) => `<div class="fr ${F[k].cls}" data-k="${k}" ${F[k].track ? `data-track="${F[k].track}"` : ''}>${F[k].html}</div>`;
-  STEPS.forEach((s, i) => {
+    <p><i class="lg-tag"></i><span>Kesik etiket: tahta notu. Düz yazı: uygulamadaki söz.</span></p>
+    <p><i class="lg-dash"></i><span>Kesik çerçeve: dal.</span></p>
+    <p><i class="lg-or"></i><span>Eğik çizgi: ya o ya bu (tek A/B, 5'te).</span></p>
+    <p><span>Taralı zemin: seçilen dünya (renk, doku, ışık yerine).</span></p></div>`);
+  const frameHTML = k => `<div class="fr ${F[k].cls}" data-k="${k}" ${F[k].track ? `data-track="${F[k].track}"` : ''}>${F[k].html}</div>`;
+  STEPS.forEach(s => {
     let figs = '';
     s.figs.forEach((f, j) => {
-      if (j && s.inner) figs += `<div class="arrow in"><span>${s.inner}</span></div>`;
-      figs += `<div class="fig"><div class="fig-h"><span>${f.h}</span>${f.pick ? '<span class="pick">önerim</span>' : ''}</div>${frameHTML(f, f.k)}</div>`;
+      if (j) { const lab = s.inner ? s.inner[j - 1] : ''; figs += lab === null ? '<div class="or"></div>' : `<div class="arrow in"><span>${lab}</span></div>`; }
+      figs += `<div class="fig"><div class="fig-h"><span>${f.h}</span>${f.pick ? '<span class="pick">önerim</span>' : ''}</div>${frameHTML(f.k)}</div>`;
     });
     const br = s.branch ? `<div class="branch"><div class="vl"><span>${s.branch.label}</span></div>
-      <div class="fig"><div class="fig-h"><span>${s.branch.h}</span></div>${frameHTML(s.branch, s.branch.k)}</div><div class="rejoin">${s.branch.back}</div></div>` : '';
+      <div class="fig"><div class="fig-h"><span>${s.branch.h}</span></div>${frameHTML(s.branch.k)}</div><div class="rejoin">${s.branch.back}</div></div>` : '';
     flow.insertAdjacentHTML('beforeend', `<section class="col" data-n="${s.n}"><div class="col-h"><em>${s.n}</em><b>${s.t}</b></div>
       <div class="figs">${figs}</div>
       <ul class="m">${s.m.map(x => `<li><i>${x[0]}</i><span>${x[1]}</span></li>`).join('')}</ul>${br}</section>`);
@@ -420,7 +422,7 @@ button{font:inherit;color:inherit}
   const zb = $('#zoomB');
   function setZoom(on) {
     const fx = cv.scrollLeft / Math.max(1, cv.scrollWidth - cv.clientWidth);
-    const z = on ? Math.max(.22, Math.min(.6, (cv.clientWidth - 8) / wb.offsetWidth, (cv.clientHeight - 8) / wb.offsetHeight)) : 1;
+    const z = on ? Math.max(.18, Math.min(.6, (cv.clientWidth - 8) / wb.offsetWidth, (cv.clientHeight - 8) / wb.offsetHeight)) : 1;
     wb.style.zoom = z; zb.setAttribute('aria-pressed', String(on));
     cv.scrollLeft = fx * (cv.scrollWidth - cv.clientWidth);
   }
