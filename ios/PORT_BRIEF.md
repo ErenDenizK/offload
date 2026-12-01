@@ -1,3 +1,5 @@
+> **HISTORY ONLY (2026-12-01).** Do not use as instructions. The Mac session works from ios/NEXT.md and docs/handoff/. See "How we work now" in docs/work_system.md.
+
 # Port brief — for the Mac session
 
 You are the native builder. The lead (cloud session "offload-3b") directs

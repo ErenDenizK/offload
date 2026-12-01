@@ -1679,3 +1679,18 @@ Verbatim: "Ben bu arada hükümlerini verdim. Hani botun şu anki hallerini işt
 | 4 | Wood is not finished, so it does not go in yet | handoff: stone and water first |
 | 5 | "The work is yours, as long as it is not forgotten" | lead proceeds; docs/handoff/README.md is the tracking list |
 | 6 | Picking the world by sliding in onboarding: fine | handoff: onboarding row |
+
+## T84 (2026-12-01): audit your own way of working
+
+Verbatim: "Optimizasyon bütçe değerlendirmesi mantıklı işler mi yapıyorsun? Aynı anda bir sürü iş başlatmışsın. Önce istiyorsan kendini bir çek de kendi çalışma sistemini denetle. Tüm ajan yönetimlerini, optimizasyonlarını, sohbet arası geçişleri, yapılacak işleri, kendi talimatlarını ve görevlerini bir tür değerlendir. Tüm iş akışını optimize et. Seni baltalayabilecek eski yanlış kararları, yanlış belgeleri ayıkla. Çalışma ortamını genel olarak temizle böyle bir şey yapmadan önce. Sohbet de dahil."
+
+Before it, T84a: "Ama hem durum değerlendirmesi yap hem de telefona taktım. Telefona tüm bu yaptığımız logodur, tüm güncellemeler, değişiklikler hepsi bittiyse bir telefona kurulsun test edeceğim. İki oturum içinde bir değerlendirme başlatabilirsin. Bu değerlendirmeyi ucuz ajanlar yapabilir. Orkestrasyon sende."
+
+| # | What he said | Where it went |
+|---|---|---|
+| a1 | Phone is plugged in; install everything including the icon; he will test | Mac: install with the provisional icon, per-item table, Turkish test guide |
+| a2 | An evaluation across both sessions, by cheap agents | Sonnet auditor → docs/EVALUATION.md; Mac self-check |
+| 1 | Are you doing sensible things for the budget? You started many jobs at once | three design rounds stopped; audit in docs/work_system.md, first section |
+| 2 | Audit your own system: agents, optimisation, hand-offs between sessions, tasks, your own instructions | "How we work now (2026-12-01)": eleven rules, one source per question |
+| 3 | Remove old wrong decisions and documents that can undermine you | CLAUDE.md corrected; OPEN_FOR_EREN, PLAN, PORT_BRIEF marked history |
+| 4 | Clean the working environment, the chat included | NOTES.md per study so fresh agents start cheap; worktrees removed; chat: STATE is current, he can compact |

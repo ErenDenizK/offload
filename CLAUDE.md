@@ -4,14 +4,15 @@ Native iOS 26 app (SwiftUI, dark only). You speak what is in your head; the app
 turns it into a calm, clear picture and holds it for you.
 Promise: "Say it, forget it, I'm holding it."
 
-Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
-`docs/prototype_0.md`, `docs/decision_log.md`. How the work is organized:
-`docs/work_system.md`.
+Read before working: the top of `docs/STATE.md`, then `docs/design_brief.md` and
+`docs/decision_log.md` (newest sections first). How the work is organized: the first
+section of `docs/work_system.md`.
 
 ## Rules that always apply
 
 - Talk to Eren in Turkish. Code, names, comments, docs and commits are English.
-- Ask Eren one question at a time and say why you ask.
+- Do not ask Eren simple questions: decide, record the decision, and tell him. Ask only
+  for what only he can give (a taste verdict, a permission, a key, money), one at a time.
 - Feeling first, then utility, then technique. Before building any screen or
   motion, write down the feeling it serves. A feature is done only when it
   feels right.
@@ -22,9 +23,10 @@ Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
 - Ask Eren before installing anything external (non-Apple package, skill,
   plugin, MCP server), before spending money, and before creating accounts.
 - When a decision is made, record it in `docs/decision_log.md`.
-- Follow the round protocol and budget rules in `docs/work_system.md`
-  (at most four Opus runs at once). Decisions that are Eren's wait in
-  `docs/OPEN_FOR_EREN.md`; ask one at a time.
+- Follow "How we work now" at the top of `docs/work_system.md` (it overrides the
+  history below it): phone first, at most two design studies open for his verdict,
+  fresh agents, cheap models by default. What waits for Eren is listed at the top of
+  `docs/STATE.md`.
 - Commits credit both: end messages with
   `Co-Authored-By: ErenDenizK <ErenDenizK@users.noreply.github.com>` next
   to the assistant's line. Pull requests at big steps; no version numbers.
@@ -51,4 +53,6 @@ Read before working: `docs/fable_brief.md`, `docs/design_brief.md`,
 - `docs/` — briefs, decision log, research notes, ADRs, references.
 - `sketches/` — browser sketches. Throwaway design studies, never product code.
   Each sketch is one self-contained HTML file with a short rationale page.
-- `ios/` — the SwiftUI app and prototypes (not created yet).
+- `ios/` — the SwiftUI app (`ios/Offload`) and its Swift packages (`OffloadCore`,
+  `OffloadKit`). The Mac session owns `ios/Offload`; it works from `ios/NEXT.md`.
+- `design/` — tokens and goldens extracted from the frozen skeleton, and the generators.
