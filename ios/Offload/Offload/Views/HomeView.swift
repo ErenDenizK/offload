@@ -161,6 +161,9 @@ struct HomeView: View {
             GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
+        #if DEBUG
+        .background { T80Probe(pop: pop, utterance: model.session.lastChanges?.utterance) }   // T80 #1 row moves
+        #endif
         .onChange(of: isPlacing) {
             guard isPlacing, case .placing(let p) = model.session.phase else { return }
             showingHeard = true
@@ -190,6 +193,8 @@ struct HomeView: View {
                                         "bottomInset": UnderStatusBar.bottomInset, "screenH": Self.screenSize.height,
                                         "homeH": homeSize.height, "homeOriginY": homeOrigin.y, "scroll": pop.scroll,
                                         "stageOpen": stageOpen ? 1 : 0])
+            // Which source the tap fell on (pop space: the home's own origin), and every source's frame then.
+            logHit(e.location)
             #endif
             guard !reduceMotion, !lowPower else { return }
             LightInputs.shared.touch(at: e.location, in: Self.screenSize, now: CACurrentMediaTime())
@@ -229,6 +234,24 @@ struct HomeView: View {
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
     }
+
+    #if DEBUG
+    private func logHit(_ g: CGPoint) {
+        let q = CGPoint(x: g.x - homeOrigin.x, y: g.y - homeOrigin.y)
+        let hit = pop.sources.first { $0.value.contains(q) }?.key ?? "none"
+        var v = Self.frames(pop.sources)
+        v["x"] = q.x; v["y"] = q.y; v["scroll"] = pop.scroll
+        DevLog.shared.event("tap-hit-" + Self.fileSafe(hit), v)
+    }
+
+    static func fileSafe(_ k: String) -> String { k.replacingOccurrences(of: ":", with: "_").replacingOccurrences(of: "/", with: "_") }
+    /// Source frames as flat devlog values: `<key>.x/.y/.w/.h`.
+    static func frames(_ s: [String: CGRect]) -> [String: Double] {
+        var v: [String: Double] = [:]
+        for (k, r) in s { v[k + ".x"] = r.minX; v[k + ".y"] = r.minY; v[k + ".w"] = r.width; v[k + ".h"] = r.height }
+        return v
+    }
+    #endif
 
     /// The bot's gesture for an outcome (prototype botFeel): none for the others (Bugün değil, Geri al).
     static func gesture(_ a: Action) -> BotCue.Gesture? {
@@ -603,3 +626,28 @@ struct StableHome<Content: View>: View, Equatable {
     nonisolated static func == (a: Self, b: Self) -> Bool { a.key == b.key }
     var body: some View { content() }
 }
+
+#if DEBUG
+/// T80 #1 (Debug): for 40 s after a turn, every source whose frame moves, as devlog `move-<key>` events (a row
+/// sliding under a finger after an add).
+private struct T80Probe: View {
+    let pop: PopController
+    let utterance: String?
+    @State private var turnAt = Date.distantPast
+    var body: some View {
+        Color.clear
+            .onChange(of: utterance) { turnAt = Date() }
+            .onChange(of: pop.sources) { old, new in log(old, new) }
+    }
+
+    private func log(_ old: [String: CGRect], _ new: [String: CGRect]) {
+        let since = Date().timeIntervalSince(turnAt)
+        guard since < 40 else { return }
+        for (k, b) in new {
+            guard let a = old[k], abs(a.minY - b.minY) > 1 || abs(a.height - b.height) > 1 else { continue }
+            let v: [String: Double] = ["y0": a.minY, "y1": b.minY, "h0": a.height, "h1": b.height, "scroll": pop.scroll, "since": since]
+            DevLog.shared.event("move-" + HomeView.fileSafe(k), v)
+        }
+    }
+}
+#endif
