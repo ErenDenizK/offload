@@ -3,9 +3,8 @@
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-64559ab, installed 2026-12-01 17:13 by cable, NO_LAUNCH (Eren asked): blocks A, B, C (as 7b6efec) plus the developer
-Ortam controls removed and the T80 #1 capture (Debug: tap-hit-<key> with all source frames; move-<key> for 40 s after
-a turn).
+77215ee, installed 2026-12-01 18:23 by cable, NO_LAUNCH: settings in our own parts (§65), the picker by gestures inside
+the home with still copies (§66), the voice light, the clock page (first form; A/B next), integrated light phase.
 
 ## Pushed, not installed
 Nothing.
