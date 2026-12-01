@@ -128,7 +128,7 @@ struct StageLook: View {
     private var controlsOn: Bool { [.listen, .speak, .typing, .wait].contains(model.phase) }
 
     /// The text column: the theme's x (gutter + the prototype's 56 pt bot at Tokens.Stage.Bot.scale + its gap), moved
-    /// right by however much wider the native stage bot is (botGrow, NativeChoices.stageBotScale), so the gap stays.
+    /// right by however much wider the native stage bot is (botGrow; it keeps its rest size, §62), so the gap stays.
     private var x: CGFloat {
         let theme = BotView.diameter / NativeChoices.botGrow * Tokens.Stage.Bot.scale
         return (Tokens.Surfaces.stageSay.origin?.x ?? 0) + BotView.diameter * StageLayout.botScale - theme
@@ -478,7 +478,9 @@ enum StageLayout {
     /// The stage's first line: the listen hint's measured y as a share of the frame (the goldens: bot, hint, first
     /// line and the heard list all start there).
     static let lyricTop: CGFloat = (Tokens.Surfaces.stageListenHint.origin?.y ?? 0) / Tokens.Layout.frame.height
-    static let botScale: CGFloat = NativeChoices.stageBotScale   // native choice over Tokens.Stage.Bot.scale (D81)
+    /// §62 / T85 #1: the bot keeps one size everywhere, the stage included (D81's 1.5 × is withdrawn: it broke
+    /// consistency; the theme's Tokens.Stage.Bot.scale 0.8 would shrink it, so it is not used either).
+    static let botScale: CGFloat = 1
     static let askTextInset: CGFloat = Tokens.Stage.askTextInset
     static let lineMid: CGFloat = Tokens.Stage.Bot.lineMid
 }
