@@ -928,3 +928,11 @@ Open on the native side: the curved light does not yet answer listening and sett
 - The world picker is one component used by settings and by onboarding: the real home as a live preview, a horizontal swipe changes the world, a slider changes fullness. It is not a button with a list.
 - Onboarding is planned first as a black-and-white whiteboard of screens (§59), including how the bot leads.
 - Budget goes to steps that move the product. Small verification runs are done only when a step depends on them.
+
+## §63 (2026-12-01): the world picker is a full-screen editor; onboarding copy rule (T86)
+
+- World picker: like the phone's wallpaper editor. The real home fills the screen (it may sit slightly zoomed out with lit, bevelled edges); a horizontal swipe changes the world; the page's contents stay, only colour, palette, texture and light change. No bottom sheet, no panel, no card. Controls are minimal: a small dots pill; the fullness slider opens from it or stands vertical above the bot (his sketch, docs/eren/img/T86_world_picker_sketch.jpg). This replaces frame 3A's bottom panel.
+- Onboarding copy: one short line per moment. No headline-plus-subtitle pairs. If a second piece of text is needed, it lives apart from the first (lower, small), never stacked under it.
+- The bot gets the name. The user's name is not asked.
+- A refused permission is acknowledged with two choices: try again, or skip.
+- The flow's spine: he builds his app step by step (the bot arrives, gets a name, a world, then things), and the world grows with use.

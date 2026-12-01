@@ -87,3 +87,4 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | `docs/CONTENT_LOG.md` kept current at each milestone | D61#6, T75#2 | lead (cheap agent) | IP (updated 2026-11-30 evening) |
 | Tracking list of designed-and-not-built work kept current | T82#2, T83#5 | lead | IP (`docs/handoff/README.md`) |
 | His animation error list is awaited | T50#2 | Eren | waiting |
+| Settings: a visible Claude key row outside Geliştirici (someone who chose "Sonra" in onboarding needs it) | flow whiteboard, step 6 | Mac, with settings native | open |
