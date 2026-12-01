@@ -25,6 +25,7 @@
 9. **Agents work in their own git worktree and remove it when done.** Nobody stages without committing. Nothing that does not build is pushed.
 10. **Design method:** skeleton form first (§59); nothing tilts or bends toward the viewer (§58); expectations before prompt rules (§55).
 11. **Nothing he says is lost:** long messages archived verbatim in `docs/eren/`, itemised in `LEDGER.md`; every open item has exactly one home (below).
+12. **Product steps over small tests (T85, §62):** budget goes to work that moves the product (a surface built, a flow planned). A verification run happens only when the next step depends on its answer.
 
 ## One source for each thing
 

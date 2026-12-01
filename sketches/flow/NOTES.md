@@ -12,4 +12,4 @@ Birth of the bot, world by swipe, naming (3 variants; recommended: he may name t
 ## Facts found
 Bot width / screen width: first three homes 11.5 % at rest, 27 % on the stage; now 16.7 % at rest and (since the 1.5× change) larger on the stage.
 
-## Next: nothing until he reviews.
+## Next (T85#8, §62): he asked for a black-and-white whiteboard of the onboarding screens first (`whiteboard.html`). Round 1 (`index.html`) stays as reference only; its structure is not approved.

@@ -919,3 +919,12 @@ Choices made by the lead in the handoff, open to Eren:
 Known, not fixed (his call): in today's Erik three mark pairs are closer in colour than the measure allows (Resmi/Kendim 0.047, Kendim/Sosyal 0.059, Ev/Sosyal 0.065 against 0.07). Mark calibration per world is a pool item (T72#1).
 
 Open on the native side: the curved light does not yet answer listening and settling; its cost on the phone is unmeasured.
+
+## §62 (2026-12-01): product steps over small tests (T85)
+
+- The bot keeps one size everywhere. Growing on the stage is withdrawn: it breaks consistency.
+- The tap diagnosis ring is removed from builds he uses.
+- Settings is built natively now, in the approved skeleton form; its look comes later.
+- The world picker is one component used by settings and by onboarding: the real home as a live preview, a horizontal swipe changes the world, a slider changes fullness. It is not a button with a list.
+- Onboarding is planned first as a black-and-white whiteboard of screens (§59), including how the bot leads.
+- Budget goes to steps that move the product. Small verification runs are done only when a step depends on them.
