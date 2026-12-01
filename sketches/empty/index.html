@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boş ev iskeleti</title>
+<style>
+/* Greybox: structure only. Greys, the home's real numbers, hairline guides, a hatched field for the world.
+   No colour, no clay, no light, no motion. The bot is a circle. */
+:root{
+  --page:#101010; --page-2:#181818; --page-line:#2c2c2c; --page-t:#cfcfcf; --page-t2:#8c8c8c; --page-t3:#5e5e5e;
+  --scr:#141414; --hatch:#212121; --blk:#2b2b2b; --blk-2:#343434;
+  --t1:#e6e6e6; --t2:#a0a0a0; --t3:#6e6e6e; --bot:#7d7d7d;
+  --g:rgba(255,255,255,.26); --g2:rgba(255,255,255,.15); --gfill:rgba(255,255,255,.045);
+  --font:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--page-t);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+
+/* ---------- the board ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 24px;background:rgba(16,16,16,.94);border-bottom:1px solid var(--page-line)}
+.top b{font-weight:600;color:#fff}
+.top span{color:var(--page-t2);flex:1}
+.tb{padding:7px 12px;border-radius:8px;border:1px solid var(--page-line);background:var(--page-2);color:var(--page-t);cursor:pointer;white-space:nowrap}
+.tb[aria-pressed="true"]{border-color:var(--page-t2);color:#fff}
+.board{padding:8px 24px 60px}
+.row{margin-top:34px}
+.row h2{margin:0 0 4px;font-size:15px;font-weight:600;color:#fff}
+.row>p{margin:0 0 16px;color:var(--page-t2);max-width:820px}
+.frames{display:flex;flex-wrap:wrap;gap:28px 20px}
+.fig{flex:none;display:flex;flex-direction:column;gap:8px}
+.fig-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#fff;font-weight:600}
+.pick{font-size:12px;font-weight:500;color:#fff;border:1px solid var(--page-t2);border-radius:6px;padding:0 6px}
+.m{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:var(--page-t2)}
+.m li{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--page-line)}
+.m li i{flex:none;width:44px;font-style:normal;color:var(--page-t3)}
+.box{position:relative;overflow:hidden;border-radius:28px;border:1px solid #333;background:#000;cursor:zoom-in}
+.box>.ph{position:absolute;left:0;top:0;transform-origin:0 0}
+.legend{max-width:360px;font-size:13px;color:var(--page-t2)}
+.legend li{margin:6px 0}
+.sw{display:inline-block;width:26px;vertical-align:middle;margin-right:8px;border-top:1px solid var(--g)}
+.sw.d{border-top-style:dashed}.sw.o{border-top-style:dotted;border-top-width:2px}
+.sw.f{height:10px;border:0;background:var(--gfill);outline:1px dashed var(--g2)}
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;gap:28px;background:rgba(0,0,0,.88)}
+.ov.on{display:flex}
+.ov-side{display:flex;flex-direction:column;gap:10px;width:240px;color:var(--page-t2)}
+.ov-side b{color:#fff}
+.nt{position:fixed;z-index:60;right:0;top:0;bottom:0;width:min(500px,100%);overflow-y:auto;padding:20px 24px 40px;background:#0c0c0c;border-left:1px solid var(--page-line);font-size:14px}
+.nt h3{margin:22px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-t3);font-weight:600}
+.nt ul{margin:0;padding-left:18px}
+.nt li{margin:4px 0}
+.nt b{color:#fff;font-weight:600}
+.nt .q{padding:10px 12px;border:1px solid var(--page-t2);border-radius:8px;color:#fff}
+.nt .tb{float:right;position:sticky;top:0}
+@media (max-width:700px){
+  .top{padding:10px 16px;flex-wrap:wrap}.top span{flex-basis:100%;order:3}
+  .board{padding:4px 16px 60px}.frames{flex-direction:column;gap:28px}
+  .ov{flex-direction:column;gap:10px}.ov-side{width:auto;padding:0 16px}
+}
+
+/* ---------- inside a phone: 390 x 844 ---------- */
+.ph{width:390px;height:844px;overflow:hidden;position:relative;color:var(--t1);
+  background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px 10px),var(--scr)}
+.sb{position:absolute;left:0;top:0;width:390px;height:47px}
+.sb .tm{position:absolute;left:24px;top:16px;width:72px;text-align:center;font:600 16px/20px var(--font);color:var(--t2)}
+.sb .is{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000}
+.sb .ic{position:absolute;right:30px;top:20px;width:62px;height:12px;border-radius:3px;background:var(--blk-2)}
+.hi{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--t3)}
+.bot{position:absolute;left:318px;top:730px;width:56px;height:56px;border-radius:50%;background:var(--bot)}
+.tx{position:absolute;white-space:nowrap;font-family:var(--round)}
+.tx.dim{color:var(--t2)}
+.rule{position:absolute;height:1px;background:var(--t3)}
+.plate{position:absolute;border-radius:10px;background:var(--blk)}
+.plate i{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--blk-2)}
+.ghost{position:absolute;outline:1px dashed rgba(255,255,255,.35);outline-offset:0}
+.ghost span{position:absolute;right:0;top:-15px;font:500 10px/12px var(--font);color:var(--t3);white-space:nowrap}
+/* guides */
+.gd{position:absolute;inset:0;pointer-events:none;z-index:5}
+.noguides .gd,.noguides .ghost{display:none}
+.gl{position:absolute}
+.gl.v{top:0;bottom:0;width:0;border-left:1px solid var(--g)}
+.gl.h{left:0;right:0;height:0;border-top:1px solid var(--g)}
+.gl.h.head{border-top-style:dashed;border-top-color:var(--g2)}
+.gl.h.head.main{border-top-color:var(--g)}
+.gl.h.bc{border:0;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--g) 0 2px,transparent 2px 6px)}
+.gl.v.bc{border:0;width:2px;margin-left:-1px;background:repeating-linear-gradient(180deg,var(--g) 0 2px,transparent 2px 6px)}
+.gl.v.stop{border-left-style:dashed;border-left-color:var(--g2)}
+.ga{position:absolute;left:0;right:0;background:var(--gfill)}
+.ga.safe{background:rgba(255,255,255,.03);border-color:var(--g2);border-style:dashed;border-width:0}
+.lb{position:absolute;font:500 9px/11px ui-monospace,"JetBrains Mono",monospace;color:#8a8a8a;white-space:nowrap}
+/* measure mode: one frame per screen, no chrome */
+body.measure .top,body.measure .board{display:none}
+body.measure .ph{background:#000}
+body.measure .sb,body.measure .hi,body.measure .gd,body.measure .ghost,body.measure .bot,body.measure .rule,body.measure .plate{visibility:hidden}
+body.measure .tx{color:#fff}
+#mHost .ph{margin:0 0 20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>Boş ev · iskelet</b>
+  <span>Saat sayfası: evin kendi çizgileri üzerinde beş yerleşim. Bir telefona dokun, bire bir açılır.</span>
+  <button class="tb" id="gB" aria-pressed="true">Çizgiler</button>
+  <button class="tb" id="notesB" aria-pressed="false">Notlar</button>
+</header>
+<main class="board" id="board"></main>
+<div id="mHost"></div>
+<div class="ov" id="ov"><div id="ovHost"></div><div class="ov-side"><b id="ovT"></b><span id="ovA"></span><span id="ovG"></span><button class="tb" id="ovX">Kapat (Esc)</button></div></div>
+
+<aside class="nt" id="nt" hidden>
+<button class="tb" id="ntX">Kapat</button>
+<h3>Ne denendi</h3>
+<ul>
+  <li>Önce evin hizalama sistemi çizildi: kenarlar 16, başlık çizgisi 314 (güvenli yüksekliğin %35'i), tarih, cümle ve alt satırın taban çizgileri, botun bandı 730–786 ve orta çizgisi 758, botun sol kenarı 318 ve bant içinde yazının durduğu 302. Bu çizgilerin dışında hiçbir şey yok.</li>
+  <li>Beş yerleşim, aynı saat ve aynı satırla: <b>A Bant</b>, <b>B Başlığın yerinde</b>, <b>C Tam ölçü</b>, <b>D Ufuk çizgisi</b>, <b>E Sütun</b>.</li>
+  <li>Satır tek: “Salı, 1 Aralık · Bugün açık.” Tarihin rolüyle (13,5). Başlık+alt başlık çifti yok.</li>
+  <li>Büyük rakamlar mürekkebinden hizalandı: kutusu değil, rakamın görünen sol kenarı 16'da. Kutuyla hizalamak 31 puntoda 1–2 px, 93 puntoda 4–5 px, E'nin 240 puntosunda 14–20 px içeride bırakıyor.</li>
+</ul>
+<h3>Ne işe yarıyor</h3>
+<ul>
+  <li><b>B ve E aynı eve dönüyor:</b> üstteki satır tarihin tam yerinde duruyor, saat cümlenin yerinde. İlk şey gelince satır kuyruğunu bırakır (“· Bugün açık.” gider, tarih kalır), saat küçülüp cümle olur. Boş sayfa, evin eksik hâli; ayrı bir ekran değil.</li>
+  <li>B'de saat, cümlenin tam üç katı (31 → 93). Geçiş tek bir ölçek: 1/3.</li>
+  <li>E sayfanın tek büyük hareketi: saatler ve dakikalar üst üste, başlık çizgisinden botun bandına kadar. Dakikanın tabanı botun üst kenarında.</li>
+  <li>Bot hiçbir yerleşimde kıpırdamıyor; kalan alanın üçte ikisi taranmış: dünyanın dokusu ve ışığı.</li>
+</ul>
+<h3>Ne işe yaramıyor</h3>
+<ul>
+  <li><b>A Bant</b> senin ilk taslağının doğru çizilmiş hâli; hizalı ama hâlâ küçük ve köşede. Çarpıcı değil, ve eve dönüşte saat sadece kaybolur.</li>
+  <li><b>C Tam ölçü</b>: iki kenara oturması için boyu her saate göre ayarlanmalı: 16:40'ta 154, 20:08'de 142, 11:11'de 220 punto. Sabit boyda ise sağ kenar 16:40'ta 31 px, 11:11'de 130 px içeride kalıyor. Saat her dakika büyüyüp küçülemez; sakin değil.</li>
+  <li><b>D Ufuk çizgisi</b>: çizgi güzel bir eksen ama evde karşılığı olmayan yeni bir öğe. Temada ışık dikişi olabilir; iskelette süs gibi duruyor.</li>
+  <li>Durum çubuğu zaten saati gösteriyor. Saat sayfası bunu tekrar ediyor; ancak büyük ve tek hareket olursa tekrar gibi değil, sayfanın kendisi gibi okunuyor. Küçük saat (eski hâli) tam da bu yüzden zayıftı.</li>
+</ul>
+<h3>Benim fikrim · önerim B</h3>
+<ul>
+  <li><b>B</b>: en sakin ve en tutarlı. Yeni bir eksen icat etmiyor, evin kendi başlık çizgisine oturuyor; boş gün, dolu günün aynı başlığı. Çarpıcılık ölçek zıtlığından geliyor: 13,5 satır, 93 saat, altında koca boş alan.</li>
+  <li>Daha çarpıcı istersen <b>E</b>: aynı iki çizgi, aynı dönüş, ama saat sayfanın yarısını kaplıyor. Gece yarısına doğru biraz fazla “kilit ekranı” olabilir.</li>
+  <li>Saat yaşar ama hareket etmez: dakika değişince sadece rakam değişir. Saat başında sol kenar mürekkepten yeniden hizalanır (1 rakamı daha dar).</li>
+  <li>Doğal uygulamaya not: başlık şu an kutudan hizalı. 31 puntoda fark 1–2 px; büyük saatte mürekkepten hizalanmalı.</li>
+</ul>
+<h3>Ölçüm</h3>
+<ul id="mNote"><li>Beş yerleşim × beş saat (16:40, 09:05, 23:59 en uzun satırla, 11:11, 20:08) ve iki devir karesi: 59 yazı öğesi, her biri tek başına 2x ekran görüntüsünden piksel piksel ölçüldü.</li><li>Sol kenar (görünen mürekkep) ile çizgi arası en çok <b>1,0 px</b>; C'nin sağ kenarı en çok 0,5 px.</li><li>Dikeyde mürekkep, yazı ölçüsünün öngördüğü yerden en çok 2,0 px sapıyor (yuvarlak rakamların kenar yumuşatması).</li><li>Bant içindeki hiçbir yazı 302'yi geçmiyor. Konsolda hata yok.</li></ul>
+<h3>Sana bir soru</h3>
+<div class="q">Boş sayfada saat, evin başlığının yerinde mi dursun (B: ilk şey gelince cümleye dönüşür), yoksa sayfayı kaplayan tek büyük hareket mi olsun (E)?</div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- the home's real numbers (design/tokens.json, ios Header.swift, BotView) ---------- */
+  const W = 390, H = 844, SAFE_T = 47, SAFE_B = 844 - 34;                 // iPhone 16e/15 frame and insets
+  const GUT = 16, ML = GUT, MR = W - GUT;                                   // space.gutter
+  const HEAD = SAFE_T + 0.35 * (SAFE_B - SAFE_T);                           // layout.headerTopShare × safe height = 314.05
+  const BOT = {x: 318, y: SAFE_B - 24 - 56, s: 56};                         // bot 56, 16 from right, 24 above the safe bottom
+  const BAND_T = BOT.y, BAND_B = BOT.y + BOT.s, BOT_MID = BOT.y + BOT.s / 2, BOT_CX = BOT.x + BOT.s / 2;
+  const STOP = BOT.x - GUT;                                                 // text in the bot's band stops one gutter before it
+  const FAM = getComputedStyle(document.documentElement).getPropertyValue('--round').trim();
+  const ROLE = {                                                            // type.roles
+    date: {F: 13.5, L: 17.55, w: 620, ls: .04},
+    sentence: {F: 31, L: 35.34, w: 700, ls: -.022},
+    sub: {F: 16, L: 22.4, w: 500, ls: -.003},
+    label: {F: 11.5, L: 14.95, w: 620, ls: .09},
+    title: {F: 16, L: 22.4, w: 620, ls: 0},
+  };
+  const DATE_TOP = HEAD, SENT_TOP = DATE_TOP + ROLE.date.L + 10, SUB_TOP = SENT_TOP + ROLE.sentence.L + 8; // header gaps 10 / 8
+  const DAY_TOP = SUB_TOP + ROLE.sub.L + 12;                                // the day line's 44 pt slot
+
+  /* ---------- ink metrics (canvas, same font stack as the DOM) ---------- */
+  const cx = document.createElement('canvas').getContext('2d');
+  const fontOf = (F, w) => `${w} ${F}px ${FAM}`;
+  function met(text, F, w, ls) {
+    cx.font = fontOf(F, w); try { cx.letterSpacing = (ls * F) + 'px'; } catch (e) {}
+    const m = cx.measureText(text), h = cx.measureText('H'), d = cx.measureText('7');
+    return {l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, de: m.actualBoundingBoxDescent,
+      fa: m.fontBoundingBoxAscent, fd: m.fontBoundingBoxDescent, cap: h.actualBoundingBoxAscent, dig: d.actualBoundingBoxAscent};
+  }
+  const baseOff = (mm, L) => (L - (mm.fa + mm.fd)) / 2 + mm.fa;             // where the baseline sits inside a line box
+  const capOf = (text, F, w, ls) => { const mm = met(text, F, w, ls); return /^[0-9: ]+$/.test(text) ? mm.dig : mm.cap; };
+  // Sentence baseline and cap line, from the real line box.
+  let SENT_BASE, SENT_CAP, DATE_BASE, SUB_BASE;
+  function headerLines() {
+    const r = ROLE;
+    DATE_BASE = DATE_TOP + baseOff(met('S', r.date.F, r.date.w, r.date.ls), r.date.L);
+    SENT_BASE = SENT_TOP + baseOff(met('B', r.sentence.F, r.sentence.w, r.sentence.ls), r.sentence.L);
+    SENT_CAP = SENT_BASE - met('B', r.sentence.F, r.sentence.w, r.sentence.ls).cap;
+    SUB_BASE = SUB_TOP + baseOff(met('Y', r.sub.F, r.sub.w, r.sub.ls), r.sub.L);
+  }
+  // Solve a font size so one measure of the given text equals a length.
+  const solveF = (fn, target, lo = 8, hi = 600) => { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fn(m) < target) lo = m; else hi = m; } return (lo + hi) / 2; };
+
+  /* ---------- copy (fake data) ---------- */
+  const LINE = 'Salı, 1 Aralık · Bugün açık.';
+  const LINE_LONG = 'Cumartesi, 29 Ağustos · Bugün açık.';
+  const DATE = 'Salı, 1 Aralık';
+  const NOW = '16:40';
+
+  /* ---------- placing text by its ink ---------- */
+  // spec: {t, F, w, ls, x (ink left) | xr (ink right), y: baseline | cap: cap top | mid: cap centre, dim, m (measure name), gx, gy}
+  function text(ph, s) {
+    const L = Math.round(s.F * 1.25 * 100) / 100, mm = met(s.t, s.F, s.w, s.ls), cap = capOf(s.t, s.F, s.w, s.ls);
+    const base = s.y != null ? s.y : s.cap != null ? s.cap + cap : s.mid + cap / 2;
+    const left = s.x != null ? s.x + mm.l : s.xr - mm.r;
+    const e = document.createElement('div');
+    e.className = 'tx' + (s.dim ? ' dim' : '');
+    e.textContent = s.t;
+    Object.assign(e.style, {left: left + 'px', top: (base - baseOff(mm, L)) + 'px', font: fontOf(s.F, s.w), lineHeight: L + 'px', letterSpacing: (s.ls * s.F) + 'px'});
+    if (s.m) {
+      Object.assign(e.dataset, {m: s.m, base, inkL: left - mm.l, inkR: left + mm.r, inkT: base - mm.a, inkB: base + mm.de,
+        gx: s.gx || '', ex: s.x != null ? s.x : '', exr: s.xr != null ? s.xr : (s.exr != null ? s.exr : ''), gy: s.gy || '',
+        ey: s.y != null ? s.y : s.cap != null ? s.cap : s.mid, yk: s.y != null ? 'base' : s.cap != null ? 'cap' : 'mid', cap, max: s.max || ''});
+    }
+    ph.appendChild(e);
+    return {base, cap, inkL: left - mm.l, inkR: left + mm.r, inkT: base - Math.max(mm.a, cap)};
+  }
+  const role = (k, o) => Object.assign({F: ROLE[k].F, w: ROLE[k].w, ls: ROLE[k].ls}, o);
+
+  /* ---------- the five layouts ---------- */
+  const CLOCK_LS = -.02;
+  const V = {
+    A: {name: 'A · Bant', axis: 'Saatin rakam yüksekliği botun boyu (56): rakamlar 730’dan başlar, tabanı botun tabanında (786). Satır 16 üstte, aynı sol kenarda.',
+      go: 'Bot yerinde kalır; saat ve satır kaybolur, başlık 314’te belirir. Kalan öğe sadece bot.',
+      draw(ph, t, line) {
+        const F = solveF(f => capOf('0', f, 700, CLOCK_LS), BOT.s);
+        const c = text(ph, {t, F, w: 700, ls: CLOCK_LS, x: ML, cap: BAND_T, m: 'clock', gx: 'kenar 16', gy: 'bant üstü 730', max: STOP});
+        text(ph, role('date', {t: line, x: ML, y: BAND_T - 16, dim: 1, m: 'line', gx: 'kenar 16', gy: 'bant üstü − 16'}));
+        return c;
+      }},
+    B: {name: 'B · Başlığın yerinde', axis: 'Satır tarihin yerinde (314). Saat cümlenin yerinde, aynı rakam çizgisinden asılı, tam üç katı (31 → 93).',
+      go: 'Satır yerinde kalır, kuyruğu düşer: tarih olur. Saat 1/3’e küçülüp cümle olur. Boş sayfa, evin eksik hâli.',
+      draw(ph, t, line) {
+        text(ph, role('date', {t: line, x: ML, y: DATE_BASE, dim: 1, m: 'line', gx: 'kenar 16', gy: 'tarih tabanı'}));
+        return text(ph, {t, F: ROLE.sentence.F * 3, w: 700, ls: CLOCK_LS, x: ML, cap: SENT_CAP, m: 'clock', gx: 'kenar 16', gy: 'cümle rakam çizgisi'});
+      }},
+    C: {name: 'C · Tam ölçü', axis: 'İnce saat iki kenara oturur (16 ve 374), başlık çizgisinden (314) asılı. Satır 24 altında, aynı sol kenarda. Bedeli: boyu rakamlara göre değişir.',
+      go: 'Saat çözülür, başlık aynı çizgide belirir; satır yukarı, tarihin yerine kayar. Kalan öğe: çizgi, öğe değil.',
+      draw(ph, t, line) {
+        const F = solveF(f => { const m = met(t, f, 300, CLOCK_LS); return m.l + m.r; }, MR - ML);   // fitted to this time
+        const c = text(ph, {t, F, w: 300, ls: CLOCK_LS, x: ML, cap: HEAD, m: 'clock', gx: 'kenar 16', gy: 'başlık 314', exr: MR});
+        text(ph, role('date', {t: line, x: ML, cap: c.base + 24, dim: 1, m: 'line', gx: 'kenar 16', gy: 'saat tabanı + 24'}));
+        return c;
+      }},
+    D: {name: 'D · Ufuk çizgisi', axis: 'Botun orta çizgisi (758) ince bir çizgi olur, 302’de bota varır. Saat üstünde durur, satır altında asılı; satırın tabanı botun tabanı (786), boşluklar eşit.',
+      go: 'Çizgi bota çekilir, bot kalır; saat ve satır gider, başlık belirir.',
+      draw(ph, t, line) {
+        const r = document.createElement('div'); r.className = 'rule'; Object.assign(r.style, {left: ML + 'px', top: (BOT_MID - .5) + 'px', width: (STOP - ML) + 'px'}); ph.appendChild(r);
+        const lcap = capOf(line, ROLE.date.F, ROLE.date.w, ROLE.date.ls), gap = BAND_B - lcap - BOT_MID;
+        const F = solveF(f => { const m = met('00:00', f, 700, CLOCK_LS); return m.l + m.r; }, STOP - ML);
+        const c = text(ph, {t, F, w: 700, ls: CLOCK_LS, x: ML, y: BOT_MID - gap, m: 'clock', gx: 'kenar 16', gy: 'orta çizgi − boşluk', max: STOP});
+        text(ph, role('date', {t: line, x: ML, y: BAND_B, dim: 1, m: 'line', gx: 'kenar 16', gy: 'bant tabanı 786', max: STOP}));
+        return c;
+      }},
+    E: {name: 'E · Sütun', axis: 'Satır tarihin yerinde. Saatler cümlenin rakam çizgisinden asılı, dakikaların tabanı botun bandının üstünde (730): sütun evin iki ana çizgisi arasını tam doldurur.',
+      go: 'B ile aynı: satır tarih olur, saat sütunu cümlenin yerine toplanır. Bot hiç kıpırdamaz.',
+      draw(ph, t, line) {
+        const [hh, mm] = t.split(':');
+        text(ph, role('date', {t: line, x: ML, y: DATE_BASE, dim: 1, m: 'line', gx: 'kenar 16', gy: 'tarih tabanı'}));
+        const cap = (BAND_T - SENT_CAP) / 2.2;                                // two digit rows, a gap of 0.2 of their height
+        const F = solveF(f => capOf('0', f, 200, CLOCK_LS), cap);
+        const a = text(ph, {t: hh, F, w: 200, ls: CLOCK_LS, x: ML, cap: SENT_CAP, m: 'hours', gx: 'kenar 16', gy: 'cümle rakam çizgisi'});
+        const b = text(ph, {t: mm, F, w: 200, ls: CLOCK_LS, x: ML, y: BAND_T, m: 'minutes', gx: 'kenar 16', gy: 'bant üstü 730'});
+        return {inkL: Math.min(a.inkL, b.inkL), inkR: Math.max(a.inkR, b.inkR), inkT: a.inkT, base: b.base};
+      }},
+  };
+  const PICK = 'B', TWO = ['B', 'E'];
+
+  /* ---------- the phone ---------- */
+  function guides(labels) {
+    const g = document.createElement('div'); g.className = 'gd';
+    const add = (cls, st, lb, lbSt) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, st); g.appendChild(e);
+      if (labels && lb) { const l = document.createElement('div'); l.className = 'lb'; l.textContent = lb; Object.assign(l.style, lbSt); g.appendChild(l); } };
+    add('ga safe', {top: 0, height: SAFE_T + 'px', borderBottomWidth: '1px'}, 'güvenli üst 47', {left: '300px', top: (SAFE_T + 3) + 'px'});
+    add('ga safe', {top: SAFE_B + 'px', height: (H - SAFE_B) + 'px', borderTopWidth: '1px'}, 'güvenli alt 810', {left: '300px', top: (SAFE_B + 3) + 'px'});
+    add('ga', {top: BAND_T + 'px', height: BOT.s + 'px'}, 'bot bandı 730–786', {left: '20px', top: (BAND_T + 3) + 'px'});
+    add('gl v', {left: ML + 'px'}, 'kenar 16', {left: '20px', top: '60px'});
+    add('gl v', {left: MR + 'px'}, '374', {left: '350px', top: '60px'});
+    add('gl v stop', {left: STOP + 'px', top: BAND_T - 40 + 'px', bottom: (H - BAND_B - 10) + 'px'}, '302', {left: '286px', top: (BAND_T - 52) + 'px'});
+    add('gl v', {left: BOT.x + 'px', top: BAND_T - 40 + 'px', bottom: (H - BAND_B - 10) + 'px'}, '318', {left: '322px', top: (BAND_T - 52) + 'px'});
+    add('gl v bc', {left: BOT_CX + 'px', top: BAND_T - 40 + 'px', bottom: (H - BAND_B - 10) + 'px'});
+    add('gl h head main', {top: HEAD + 'px'}, 'başlık çizgisi 314 (%35)', {left: '230px', top: (HEAD - 13) + 'px'});
+    add('gl h head', {top: DATE_BASE + 'px'}, 'tarih tabanı', {left: '310px', top: (DATE_BASE + 2) + 'px'});
+    add('gl h head', {top: SENT_CAP + 'px'}, 'cümle rakam çizgisi', {left: '270px', top: (SENT_CAP + 2) + 'px'});
+    add('gl h head', {top: SENT_BASE + 'px'}, 'cümle tabanı', {left: '310px', top: (SENT_BASE + 2) + 'px'});
+    add('gl h head', {top: SUB_BASE + 'px'}, 'alt satır tabanı', {left: '296px', top: (SUB_BASE + 2) + 'px'});
+    add('gl h bc', {top: BOT_MID + 'px'}, 'bot ortası 758', {left: '20px', top: (BOT_MID + 3) + 'px'});
+    return g;
+  }
+  function phone(fill, o = {}) {
+    const ph = document.createElement('div'); ph.className = 'ph';
+    ph.innerHTML = `<div class="sb"><span class="tm">${o.time || NOW}</span><i class="is"></i><i class="ic"></i></div><div class="hi"></div><div class="bot"></div>`;
+    ph.appendChild(guides(o.labels));
+    fill(ph);
+    if (o.id) ph.dataset.id = o.id;
+    return ph;
+  }
+  function ghost(ph, r, label) {
+    const g = document.createElement('div'); g.className = 'ghost';
+    Object.assign(g.style, {left: r.inkL + 'px', top: r.inkT + 'px', width: (r.inkR - r.inkL) + 'px', height: (r.base - r.inkT) + 'px'});
+    g.innerHTML = `<span>${label}</span>`; ph.appendChild(g);
+  }
+  // The normal home with one thing in it (header y never moves; the day line's slot stays).
+  function oneThing(ph, from, t) {
+    const prev = document.createElement('div'); prev.style.display = 'none'; ph.appendChild(prev);
+    const was = V[from].draw(prev, t, LINE); prev.remove();
+    text(ph, role('date', {t: DATE, x: ML, y: DATE_BASE, dim: 1, m: 'line', gx: 'kenar 16', gy: 'tarih tabanı'}));
+    text(ph, role('sentence', {t: 'Bugün bir şey sende.', x: ML, y: SENT_BASE, m: 'sentence', gx: 'kenar 16', gy: 'cümle tabanı'}));
+    const lab = DAY_TOP + 44 + 12;
+    text(ph, role('label', {t: 'BUGÜN', x: ML + 2, cap: lab, dim: 1}));
+    const p = document.createElement('div'); p.className = 'plate'; Object.assign(p.style, {left: ML + 'px', top: (lab + 22) + 'px', width: (MR - ML) + 'px', height: '66px'}); p.innerHTML = '<i></i>'; ph.appendChild(p);
+    text(ph, role('title', {t: 'Kargoyu al', x: 60, mid: lab + 22 + 33}));
+    ghost(ph, was, 'saatin yeri');
+  }
+
+  /* ---------- the board ---------- */
+  const isPhone = () => innerWidth <= 700;
+  function fig(ph, head, items, n, pick) {
+    const f = document.createElement('div'); f.className = 'fig';
+    const avail = isPhone() ? innerWidth - 32 : (Math.min(innerWidth, 1600) - 48 - (n - 1) * 20) / n;
+    const s = Math.max(.5, Math.min(isPhone() ? 1 : .74, avail / W));
+    const box = document.createElement('div'); box.className = 'box'; box.style.width = W * s + 'px'; box.style.height = H * s + 'px';
+    ph.style.transform = `scale(${s})`; box.appendChild(ph);
+    box.addEventListener('click', () => big(ph, head, items));
+    f.innerHTML = `<div class="fig-h"><span>${head}</span>${pick ? '<span class="pick">Önerim</span>' : ''}</div>`;
+    f.appendChild(box);
+    if (items) { const ul = document.createElement('ul'); ul.className = 'm'; ul.style.width = W * s + 'px'; ul.innerHTML = items.map(([k, v]) => `<li><i>${k}</i><span>${v}</span></li>`).join(''); f.appendChild(ul); }
+    return f;
+  }
+  function row(title, sub) {
+    const r = document.createElement('section'); r.className = 'row'; r.innerHTML = `<h2>${title}</h2><p>${sub}</p><div class="frames"></div>`;
+    $('#board').appendChild(r); return $('.frames', r);
+  }
+  function build() {
+    headerLines();
+    $('#board').innerHTML = '';
+    let fr = row('0 · Evin çizgileri', 'Önce sistem: bütün yerleşimler sadece bu çizgilere oturur. 390 × 844, kenarlar 16, başlık çizgisi güvenli yüksekliğin %35’i, bot 56 köşesinde.');
+    fr.appendChild(fig(phone(() => {}, {labels: 1}), 'Sistem', null, 3));
+    const lg = document.createElement('ul'); lg.className = 'legend';
+    lg.innerHTML = `<li><i class="sw"></i>Kenarlar 16 / 374, botun sol kenarı 318</li><li><i class="sw d"></i>Başlık çizgisi 314 ve başlığın taban çizgileri</li>
+      <li><i class="sw o"></i>Botun orta çizgileri (758 ve 346)</li><li><i class="sw f"></i>Botun bandı 730–786 ve güvenli alanlar</li>
+      <li>Kesikli dikey 302: bant içinde yazı burada durur.</li><li>Taranmış alan: dünyanın dokusu ve ışığı.</li><li>Rakamlar mürekkepten hizalı: görünen kenar çizgide.</li>`;
+    fr.appendChild(lg);
+    fr = row('1 · Beş yerleşim', 'Aynı saat (16:40) ve aynı tek satır. Her biri bir eksen; altında eksen mantığı ve eve dönüş.');
+    for (const k of 'ABCDE') fr.appendChild(fig(phone(ph => V[k].draw(ph, NOW, LINE)), V[k].name, [['Eksen', V[k].axis], ['Dönüş', V[k].go]], 5, k === PICK));
+    for (const k of TWO) {
+      fr = row(`${k === PICK ? '2' : '3'} · ${V[k].name}: dayanıklılık ve devir`, 'Başka saatler, en uzun satır, ve ilk şey geldiğinde ev. Kesikli kutu saatin bıraktığı yer; satır yerinden kıpırdamaz.');
+      fr.appendChild(fig(phone(ph => V[k].draw(ph, '09:05', LINE), {time: '09:05'}), '09:05', [['', 'Sabah, sıfırla başlayan saat']], 4));
+      fr.appendChild(fig(phone(ph => V[k].draw(ph, '23:59', LINE_LONG), {time: '23:59'}), '23:59 · en uzun satır', [['', LINE_LONG]], 4));
+      fr.appendChild(fig(phone(ph => V[k].draw(ph, '11:11', LINE), {time: '11:11'}), '11:11', [['', 'En dar rakamlar: sol kenar yine çizgide']], 4));
+      fr.appendChild(fig(phone(ph => oneThing(ph, k, NOW)), 'İlk şey geldi', [['', 'Normal ev: tarih yerinde, saat cümle oldu']], 4));
+    }
+  }
+  /* ---------- measure mode: every layout at three times, scale 1 ---------- */
+  function measureMode() {
+    headerLines();
+    document.body.classList.add('measure');
+    const host = $('#mHost');
+    for (const k of 'ABCDE') for (const [t, l] of [[NOW, LINE], ['09:05', LINE], ['23:59', LINE_LONG], ['11:11', LINE], ['20:08', LINE_LONG]])
+      host.appendChild(phone(ph => V[k].draw(ph, t, l), {id: `${k}_${t.replace(':', '')}`}));
+    for (const k of TWO) host.appendChild(phone(ph => oneThing(ph, k, NOW), {id: `${k}_one`}));
+    window.__ready = true;
+  }
+
+  /* ---------- big view, notes, guides ---------- */
+  const ov = $('#ov');
+  function big(ph, head, items) {
+    const c = ph.cloneNode(true), s = Math.min(1, (innerHeight - 40) / H, (innerWidth - 32) / W);
+    const box = document.createElement('div'); box.className = 'box'; box.style.cursor = 'default'; box.style.width = W * s + 'px'; box.style.height = H * s + 'px';
+    c.style.transform = `scale(${s})`; box.appendChild(c);
+    $('#ovHost').replaceChildren(box); $('#ovT').textContent = head;
+    $('#ovA').textContent = items && items[0] ? items[0][1] : ''; $('#ovG').textContent = items && items[1] ? items[1][1] : '';
+    ov.classList.add('on');
+  }
+  const closeBig = () => ov.classList.remove('on');
+  $('#ovX').addEventListener('click', closeBig);
+  ov.addEventListener('click', e => { if (e.target === ov) closeBig(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeBig(); toggleNotes(false); } });
+  const nt = $('#nt');
+  function toggleNotes(on) { nt.hidden = !on; $('#notesB').setAttribute('aria-pressed', String(on)); }
+  $('#notesB').addEventListener('click', () => toggleNotes(nt.hidden));
+  $('#ntX').addEventListener('click', () => toggleNotes(false));
+  $('#gB').addEventListener('click', () => { const on = document.body.classList.toggle('noguides'); $('#gB').setAttribute('aria-pressed', String(!on)); });
+
+  const q = new URLSearchParams(location.search);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    if (q.has('m')) return measureMode();
+    build();
+    if (q.has('notes')) toggleNotes(true);
+    if (q.has('clean')) $('#gB').click();
+    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; build(); } });
+    window.__ready = true;
+  });
+})();
+</script>
+</body>
+</html>

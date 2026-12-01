@@ -12,6 +12,8 @@ change in kil.js fails loudly instead of silently). With the new uniforms at the
 skeleton's own. Run: python3 sketches/worlds/build_gallery.py            -> gallery.html (round 2, sources gallery_src/)
      python3 sketches/worlds/build_gallery.py round3     -> round3.html (worlds.js and notes.html from round3_src/,
                                                             page, CSS and colour code shared from gallery_src/)
+     A round's folder may also hold live.js (appended), page.js (replaces the gallery's), page.css (appended)
+     and light.glsl (a light of its own, uMode 5).
 """
 import os, re, sys
 
@@ -154,6 +156,9 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
     L = vec2(.85 * (gap - .08) + .28 * (open - .5), .3 * (open - .5)) * uSw * mix(.55, 1., exp(-ty / .6));
   }
 ''')
+# round 6: a round may bring its own light as uMode 5 (OWN/light.glsl), inserted before the leaf shade
+if os.path.exists(os.path.join(OWN, 'light.glsl')):
+    LIGHT = patch(LIGHT, '  } else {\n    // leaf shade', '  } else if (uMode > 4.5) {\n' + rd(os.path.join(OWN, 'light.glsl')).rstrip() + '\n  } else {\n    // leaf shade')
 # COMPOSITE: + uBelow (a low glow from below), cSpkA/cSpkB (sand speck colours; defaults are the skeleton's)
 COMP = patch(COMP, 'uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;\n',
              'uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;\nuniform float uBelow;   // gallery copy only\nuniform vec3 cSpkA, cSpkB;\n')
@@ -170,16 +175,20 @@ shader_js = ('/* the skeleton light (sketches/iskelet/themes/kil.js), copied at 
              + make_tile.strip() + '\n')
 
 page = rd(os.path.join(SRC, 'page.html'))
+# round 6: a round may bring its own page script (instead of the gallery's) and extra page CSS
+own = lambda n: os.path.join(OWN, n) if os.path.exists(os.path.join(OWN, n)) else None
+page_js = own('page.js') or os.path.join(SRC, 'page.js')
+page_css = rd(os.path.join(SRC, 'page.css')) + (rd(own('page.css')) if own('page.css') else '')
 out = (page
        .replace('/*CORE_CSS*/', core_css)
        .replace('/*THEME_CSS*/', theme_css)
-       .replace('/*PAGE_CSS*/', rd(os.path.join(SRC, 'page.css')))
+       .replace('/*PAGE_CSS*/', page_css)
        .replace('<!--NOTES-->', rd(os.path.join(OWN, 'notes.html')))
        .replace('<!--HOME-->', home)
        .replace('/*COLOR_JS*/', rd(os.path.join(SRC, 'color.js')))
        .replace('/*WORLDS_JS*/', rd(os.path.join(OWN, 'worlds.js')))
        .replace('/*SHADER_JS*/', shader_js)
-       .replace('/*PAGE_JS*/', rd(os.path.join(SRC, 'page.js')) + (rd(os.path.join(OWN, 'live.js')) if os.path.exists(os.path.join(OWN, 'live.js')) else '')))
+       .replace('/*PAGE_JS*/', rd(page_js) + (rd(os.path.join(OWN, 'live.js')) if os.path.exists(os.path.join(OWN, 'live.js')) else '')))
 assert not re.search(r'/\*[A-Z_]+_(CSS|JS)\*/|<!--(NOTES|HOME)-->', out)
 assert not re.search(r'(src|href)="https?:', out), 'no external requests'
 dst = os.path.join(HERE, (ROUND or 'gallery') + '.html')

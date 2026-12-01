@@ -1,0 +1,35 @@
+
+/* ---------- round 6: wood. The live phone, then three passages of five stills ---------- */
+.live-seg{flex-direction:column}
+.live-seg button{text-align:left;padding:0 12px}
+.live-seg em,.pas-h i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#e9d7a8;margin-left:6px}
+.grid{max-width:1240px;display:block}
+.pas{margin:56px 0 0}
+.pas-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:14px}
+.pas-h b{font-size:15px;font-weight:600;color:#f1f3f5}
+.pas-h p{flex-basis:100%;margin:0;color:rgba(214,220,226,.72)}
+.pas.is-rec .pas-h b{color:#f6ecd2}
+.pas-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.pt{margin:0;min-width:0}
+.pt-ph{position:relative;width:100%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.5)}
+.pt-ph .o-home{pointer-events:none;overflow:hidden}
+.pt figcaption{margin-top:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.75)}
+.pt figcaption b{color:#e6ebf0;font-weight:600}
+.pt figcaption span{display:block;color:rgba(160,175,190,.6)}
+.nt table td.lo,.nt .lo{color:#e9c58a}
+@media (max-width:760px){
+  .wrap{padding:16px 16px 60px}
+  .pas{margin-top:40px}
+  .live-seg{flex-direction:row}
+  .live-seg button{text-align:center;padding:0 4px;font-size:11px}
+  .live-seg em{display:block;margin:2px 0 0}
+  .live-ctl{gap:4px;padding:10px 12px}
+  .live-k,.live-tag{display:none}
+  .pas-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;gap:10px;padding-bottom:8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:thin}
+  .pt{flex:0 0 44%;scroll-snap-align:start}
+}
+/* ?solo: the phone alone, at 390 x 844, for the shots */
+body.solo .bar,body.solo .live-ctl,body.solo .grid{display:none}
+body.solo .wrap{padding:0}
+body.solo .live{display:block;margin:0}
+body.solo .live-ph{box-shadow:none}
