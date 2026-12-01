@@ -28,6 +28,7 @@ Sound (ambient mixing, listen before the mic, held); Reduce Motion for a change 
 -gallery parts.signs | light.only; -world / -worldFullness (app and Gallery); -worldFlip; -waitPhase; -resetSample stack9; -botStill in capture_sim.sh; ios/scripts/light_parity.py (open its page through a local server); ios/scripts/world_parity.sh.
 
 ## Standing rules
+- Before any install, pull the devlog: if it shows a tap in the last 5 minutes, do not install; wait until the phone has been quiet for 5 minutes, unless he asks (lead, 2026-12-01, after 972375d closed the app under him).
 - Two items, then install with NO_LAUNCH (ios/scripts/install_phone.sh or the same xcodebuild + devicectl), after pulling the devlog to see no turn is running; report the commit, the stamp and the transport (cable or local network).
 - After each install, one line per item to the lead ("Offload"): "on the phone since <commit>" or "not yet".
 - Never drive Eren's phone (launch, perf runs, typing) unless he asks.
