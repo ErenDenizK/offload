@@ -1,5 +1,5 @@
 
-/* ---------- round 6: wood. The live phone, then three passages of five stills ---------- */
+/* ---------- round 7: wood. The live phone, then two readings of five stills ---------- */
 .live-seg{flex-direction:column}
 .live-seg button{text-align:left;padding:0 12px}
 .live-seg em,.pas-h i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#e9d7a8;margin-left:6px}
@@ -33,3 +33,9 @@ body.solo .bar,body.solo .live-ctl,body.solo .grid{display:none}
 body.solo .wrap{padding:0}
 body.solo .live{display:block;margin:0}
 body.solo .live-ph{box-shadow:none}
+/* the light (round 7): a group screened onto the earth; in it the sun, and the shadow layers multiplied into the sun */
+.lf{position:absolute;inset:0;isolation:isolate;mix-blend-mode:screen;pointer-events:none;transition:opacity .26s ease}
+.lf>div{position:absolute;left:-45px;top:-98px;width:480px;height:1040px;will-change:transform}
+.lf-sun{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.lf-l{mix-blend-mode:multiply;background:0 0/100% 100% no-repeat}
+@media (prefers-reduced-motion:reduce){.lf{transition:none}}

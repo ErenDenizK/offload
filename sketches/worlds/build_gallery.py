@@ -12,8 +12,9 @@ change in kil.js fails loudly instead of silently). With the new uniforms at the
 skeleton's own. Run: python3 sketches/worlds/build_gallery.py            -> gallery.html (round 2, sources gallery_src/)
      python3 sketches/worlds/build_gallery.py round3     -> round3.html (worlds.js and notes.html from round3_src/,
                                                             page, CSS and colour code shared from gallery_src/)
-     A round's folder may also hold live.js (appended), page.js (replaces the gallery's), page.css (appended)
-     and light.glsl (a light of its own, uMode 5).
+     A round's folder may also hold live.js (appended), page.js (replaces the gallery's), page.css (appended),
+     light.glsl (a light of its own, uMode 5), leaves.js (prepended to the page script) and build.json
+     ({"slim": true}: only what the round's phones show, see SLIM below).
 """
 import os, re, sys
 
@@ -70,6 +71,23 @@ defs = re.sub(r'id="(mk-[a-z]+)"', r'id="\1__K__"', defs)
 # the press gradient keeps the plum shade literal in round 1: give it the world's shade
 defs = defs.replace('stop-color="#08040e"', 'style="stop-color:rgb(var(--w-shade))"')
 home = oli.replace('<div class="o-bg"', defs + '<div class="o-bg"', 1)
+
+# round 7: a round may ask for a slim page (OWN/build.json {"slim": true}): only what its phones show. The home keeps
+# the overview, the day strip and today's plates; the groups below the fold, the coming section and the past line go
+# (never on screen at the phone's resting scroll). The light keeps only the round's own branch (below).
+import json
+SLIM = os.path.exists(os.path.join(OWN, 'build.json')) and json.loads(rd(os.path.join(OWN, 'build.json'))).get('slim')
+if SLIM:
+    n0 = len(home)
+    while '<div class="o-stack ' in home:
+        i = home.find('<div class="o-stack ')
+        home = home[:i] + home[i + len(element(home, i)):]
+    i = home.find('<section class="o-section o-coming"'); j = home.find('</section>', i)
+    assert i > 0 and '<section' not in home[i + 1:j]
+    home = home[:i] + home[j + len('</section>'):]
+    home, k = re.subn(r'<button class="o-past-line".*?</button>', '', home, flags=re.S)
+    assert k == 1 and 'o-today' in home and 'o-overview' in home
+    print('slim home:', n0, '->', len(home), 'chars')
 
 # ---------- kil.js: the real shader and tile generator ----------
 def tpl(name):
@@ -157,8 +175,15 @@ LIGHT = patch(LIGHT, '''  vec2 I = .25 * (caus2(p + o, uT, uSc, m, .2) + caus2(p
   }
 ''')
 # round 6: a round may bring its own light as uMode 5 (OWN/light.glsl), inserted before the leaf shade
-if os.path.exists(os.path.join(OWN, 'light.glsl')):
+if os.path.exists(os.path.join(OWN, 'light.glsl')) and not SLIM:
     LIGHT = patch(LIGHT, '  } else {\n    // leaf shade', '  } else if (uMode > 4.5) {\n' + rd(os.path.join(OWN, 'light.glsl')).rstrip() + '\n  } else {\n    // leaf shade')
+# slim: the light pass is the skeleton's head and tail around the round's own light alone (no caustics, no other modes)
+if SLIM:
+    t0 = LIGHT.find('void main() {'); t1 = LIGHT.find('  // thinking:')
+    assert t0 > 0 and t1 > t0 and os.path.exists(os.path.join(OWN, 'light.glsl'))
+    LIGHT = ('uniform float uT, uSw, uSc, uListen, uThink;\nuniform vec3 uSet;\nuniform float uMode, uDap;   // gallery copy only\n'
+             'void main() {\n  vec2 p = ptOf(gl_FragCoord.xy); float ty = p.y / H;\n  vec2 L = vec2(0.);\n'
+             + rd(os.path.join(OWN, 'light.glsl')).rstrip() + '\n' + LIGHT[t1:])
 # COMPOSITE: + uBelow (a low glow from below), cSpkA/cSpkB (sand speck colours; defaults are the skeleton's)
 COMP = patch(COMP, 'uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;\n',
              'uniform vec3 cTop, cMid, cDeep, cLight0, cGlow;\nuniform float uBelow;   // gallery copy only\nuniform vec3 cSpkA, cSpkB;\n')
@@ -178,6 +203,7 @@ page = rd(os.path.join(SRC, 'page.html'))
 # round 6: a round may bring its own page script (instead of the gallery's) and extra page CSS
 own = lambda n: os.path.join(OWN, n) if os.path.exists(os.path.join(OWN, n)) else None
 page_js = own('page.js') or os.path.join(SRC, 'page.js')
+pre_js = rd(own('leaves.js')) if own('leaves.js') else ''   # round 7: the leaf shadow layers, before the page script
 page_css = rd(os.path.join(SRC, 'page.css')) + (rd(own('page.css')) if own('page.css') else '')
 out = (page
        .replace('/*CORE_CSS*/', core_css)
@@ -188,7 +214,7 @@ out = (page
        .replace('/*COLOR_JS*/', rd(os.path.join(SRC, 'color.js')))
        .replace('/*WORLDS_JS*/', rd(os.path.join(OWN, 'worlds.js')))
        .replace('/*SHADER_JS*/', shader_js)
-       .replace('/*PAGE_JS*/', rd(page_js) + (rd(os.path.join(OWN, 'live.js')) if os.path.exists(os.path.join(OWN, 'live.js')) else '')))
+       .replace('/*PAGE_JS*/', pre_js + rd(page_js) + (rd(os.path.join(OWN, 'live.js')) if os.path.exists(os.path.join(OWN, 'live.js')) else '')))
 assert not re.search(r'/\*[A-Z_]+_(CSS|JS)\*/|<!--(NOTES|HOME)-->', out)
 assert not re.search(r'(src|href)="https?:', out), 'no external requests'
 dst = os.path.join(HERE, (ROUND or 'gallery') + '.html')

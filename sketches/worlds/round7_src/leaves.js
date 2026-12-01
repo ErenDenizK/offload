@@ -108,7 +108,7 @@ const LEAF = (() => {
   const paint = (c, S, pick) => { for (const t of S.twigs) if (pick(t, 1)) stroke(c, t.P, t.w0, t.w1); for (const l of S.leaves) if (pick(l, 0)) leaf(c, l.x, l.y, l.a, l.L, l.W, l.tw); };
 
   // ---- the two readings ----
-  const FIRST = .3;   // the share of leaves the bare stop already has (rank below it): the rest come in with fullness
+  const FIRST = .15;   // the share of leaves the bare stop already has (rank below it): the rest come in with fullness
   const KINDS = {
     // B: one branch from the upper left, beyond the window, diagonally across the wall; a second, farther one
     duvar: {
@@ -116,7 +116,7 @@ const LEAF = (() => {
       make() {
         const R = rng(7), near = {twigs: [], leaves: []}, far = {twigs: [], leaves: []};
         const o = {bend: .0005, down: .0003, gap: 50, spray: 130, leaf: 60, tw: 2.4};
-        branch(R, near, -40, -30, .62, 640, 9, o);
+        branch(R, near, -40, 10, .66, 640, 9, o);
         branch(R, near, 40, -70, 1.15, 380, 5, Object.assign({}, o, {spray: 100, leaf: 50}));
         const R2 = rng(19), of = {bend: .0005, down: .0003, gap: 56, spray: 150, leaf: 66, tw: 3};
         branch(R2, far, 440, -70, 2.25, 680, 12, of);
@@ -136,13 +136,13 @@ const LEAF = (() => {
       pivots: {near: [195, 380], far: [195, 420]},
       make() {
         const R = rng(3), near = {twigs: [], leaves: []}, far = {twigs: [], leaves: []};
-        const o = {bend: .0007, down: 0, gap: 36, spray: 84, leaf: 34, tw: 1.6};
+        const o = {bend: .0007, down: 0, gap: 42, spray: 100, leaf: 42, tw: 2};
         branch(R, near, -50, 120, .25, 420, 6, o);
         branch(R, near, 450, 40, 2.6, 360, 5, o);
         branch(R, near, 420, 700, 3.6, 380, 6, o);
         branch(R, near, -40, 560, -.35, 300, 5, o);
         const R2 = rng(11), of = {bend: .0007, down: 0, gap: 30, spray: 90, leaf: 44, tw: 3};
-        for (let k = 0; k < 9; k++) branch(R2, far, -60 + R2() * 520, -110 + k * 120 + R2() * 60, R2() * 6.3, 260 + R2() * 160, 6, of);
+        for (let k = 0; k < 12; k++) branch(R2, far, -40 + (k % 3) * 160 + R2() * 80, -90 + Math.floor(k / 3) * 250 + R2() * 90, R2() * 6.3, 220 + R2() * 140, 6, of);
         return {
           near: [c => paint(c, near, (x, tw) => tw || x.r < FIRST), 1.3],
           leaves: [c => paint(c, near, (x, tw) => !tw && x.r >= FIRST), 1.7],

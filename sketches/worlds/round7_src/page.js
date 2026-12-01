@@ -1,17 +1,16 @@
-/* ---------- round 6: wood. One live phone (the slider) and, below, the three passages as rows of stills ----------
-   Built for a phone first. What round 5 did that this page does not (see NOTES.md, "the freeze"):
-   - one requestAnimationFrame loop for the whole page (round 5 ran two, each painting the light);
-   - the live phone's light is drawn straight into its own canvas: no WebGL -> 2D drawImage copy every frame,
-     which makes the main thread wait for the GPU;
-   - the stills are painted once each, one per frame, never again;
-   - the slider only moves a target; the loop reads it once per frame, re-dresses the home only when the value
-     moved, and the light's clock is integrated (a slider that changes the speed never scrubs the light);
-   - the light stops when the live phone is out of view or the tab is hidden;
-   - shaders compile once, at load; nothing is created per input (framebuffers are keyed by size and reused). */
+/* ---------- round 7: wood = the shadow of a tree on earth. One live phone (the slider), below it the two readings
+   as rows of five stills ----------
+   Cost, built for a phone at 120 Hz:
+   - the light is not drawn per frame. leaves.js draws a few soft shadow layers once at load (images); each frame
+     only sets a transform on three of them (the sway) and nothing else. The GL pass draws the earth (gradient and
+     grain) and is drawn again only when the slider moved;
+   - one requestAnimationFrame loop for the whole page; it stops itself when the live phone is out of view or the
+     tab is hidden and nothing else is moving, and an input, a scroll back or a return to the tab starts it again;
+   - the stills are drawn once each, one per frame; the slider only moves a target. */
 const FW = 390, FULL_H = 844;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (window.PAGE_TITLE) { document.querySelector('.bar-t').textContent = window.PAGE_TITLE; document.title = window.PAGE_TITLE; }
-document.querySelector('.bar-h').textContent = 'Kaydırıcıyı sürükle; aşağıda üç geçit, her biri beş noktada.';
+document.querySelector('.bar-h').textContent = 'Kaydırıcıyı sürükle; aşağıda iki okuma, her biri beş noktada.';
 
 /* worlds: full token set, bot shades, the uniforms (the same block as the gallery's page.js, so the export reads
    the same values: design/extract_worlds.js runs that one) */
@@ -47,7 +46,7 @@ function dress(oli, w) {
   s.background = `linear-gradient(180deg,${c.top},${c.mid} 45%,${c.deep})`;
 }
 
-/* one phone: the real home dressed in a world */
+/* one phone: the real home dressed in a world, with the leaf layers in its background (under the plates) */
 const TPL = document.getElementById('tpl').innerHTML;
 let uid = 0;
 function makePhone(host, w, H) {
@@ -61,10 +60,51 @@ function makePhone(host, w, H) {
   oli.querySelector('.o-bot').style.transform = `translate(${FW - 72}px, ${H - 80}px)`;
   const home = oli.querySelector('.o-home'), ov = oli.querySelector('.o-overview');
   const place = (gap = 64) => { home.scrollTop = Math.max(0, ov.offsetTop - gap); };
-  return {inner, oli, cv: oli.querySelector('.o-bg-gl'), H, place};
+  // the light: a group that is screened onto the earth; inside it the sun, and the shadows multiplied into the sun
+  // (so a shadow only takes away sun: where no sun falls it changes nothing)
+  const lf = document.createElement('div'); lf.className = 'lf';
+  lf.innerHTML = '<div class="lf-sun"></div><div class="lf-l"></div><div class="lf-l"></div><div class="lf-l"></div>';
+  oli.querySelector('.o-bg').appendChild(lf);
+  const [sun, far, near, leaves] = lf.children;
+  return {inner, oli, cv: oli.querySelector('.o-bg-gl'), H, place, lf: {sun, far, near, leaves, kind: null}};
 }
 
-/* ---------- a passage: colours in OKLab, numbers linearly; light and floor are the world's (one in wood) ---------- */
+/* ---------- the light: where the layers sit, and how they move ----------
+   Every motion is a sum of slow sines (no noise, no randomness): the near branch swings about its base, its
+   leaves flutter a little on top of that, the far canopy drifts. Periods in seconds, amplitudes at sway 1. */
+const MOTION = {
+  duvar: {near: {rot: [[.9, 9.1, 0], [.4, 5.3, 1.3]], tx: [[1.5, 7.7, .4]], ty: [[.8, 11.3, 2]]},
+    leaves: {tx: [[1.1, 3.1, .7]], ty: [[.8, 2.7, 0]]},
+    far: {rot: [[.5, 13.7, 2]], tx: [[3, 17.3, 0]], ty: [[2, 23.1, 1]]}},
+  zemin: {near: {rot: [[.35, 11.3, 0]], tx: [[3.2, 8.3, .4], [1.2, 4.9, 2]], ty: [[2.2, 10.1, 1.1]]},
+    leaves: {tx: [[1.2, 3.3, .7]], ty: [[1, 2.9, 0]]},
+    far: {rot: [[.2, 19.7, 2]], tx: [[5, 17.3, 0]], ty: [[4, 23.1, 1]]}}
+};
+const GUST = 31;   // the wind's own slow breath: every amplitude x (.75 .. 1)
+const wave = (W, t) => { let v = 0; if (W) for (const [a, p, ph] of W) v += a * Math.sin(2 * Math.PI * t / p + ph); return v; };
+function setKind(P, data) {
+  const L = P.lf; if (L.kind === data.kind) return; L.kind = data.kind;
+  const img = n => `url(${data.url[n]})`;
+  L.sun.style.webkitMaskImage = L.sun.style.maskImage = img('sun');
+  L.far.style.backgroundImage = img('far'); L.near.style.backgroundImage = img('near'); L.leaves.style.backgroundImage = img('leaves');
+  const org = n => `${data.pivots[n][0] - LEAF.OX}px ${data.pivots[n][1] - LEAF.OY}px`;
+  L.near.style.transformOrigin = L.leaves.style.transformOrigin = org('near'); L.far.style.transformOrigin = org('far');
+}
+// the parts that follow the slider (colour, strength, the window's place)
+function lightColour(P, w) {
+  const u = w.u, L = P.lf;
+  L.sun.style.backgroundColor = `rgba(${trip(w.col.light)},${u.sunA.toFixed(3)})`;
+  L.sun.style.transform = `translate(${u.ptx.toFixed(2)}px,${u.pty.toFixed(2)}px) rotate(${u.prot.toFixed(2)}deg) skewX(${u.pskew.toFixed(2)}deg) scale(${u.psx.toFixed(3)},${u.psy.toFixed(3)})`;
+  L.near.style.opacity = u.nearA.toFixed(3); L.leaves.style.opacity = u.leavesA.toFixed(3); L.far.style.opacity = u.farA.toFixed(3);
+}
+// the parts that follow the clock: three transforms
+function lightMotion(P, w, t) {
+  const M = MOTION[P.lf.kind], g = w.u.sway * (.875 + .125 * Math.sin(2 * Math.PI * t / GUST)), L = P.lf;
+  const tf = (m, add) => `translate(${(g * (wave(m.tx, t) + (add ? wave(add.tx, t) : 0))).toFixed(2)}px,${(g * (wave(m.ty, t) + (add ? wave(add.ty, t) : 0))).toFixed(2)}px) rotate(${(g * wave(m.rot, t)).toFixed(3)}deg)`;
+  L.near.style.transform = tf(M.near); L.leaves.style.transform = tf(M.near, M.leaves); L.far.style.transform = tf(M.far);
+}
+
+/* ---------- a passage: colours in OKLab, numbers linearly ---------- */
 const byId = id => WORLDS.find(w => w.id === id);
 const rgbaParse = s => s.match(/[\d.]+/g).map(Number);
 const okHex = (a, b, f) => OKC.rgbHex(OKC.okRgb(OKC.okMix(OKC.rgbOk(OKC.hexRgb(a)), OKC.rgbOk(OKC.hexRgb(b)), f)));
@@ -88,10 +128,21 @@ function at(fam, s) {
   return mix(st[i], st[i + 1], x - i);
 }
 const POS = [0, .25, .5, .75, 1];
-function checkOf(w) { const r = OKC.check(w.col), st = OKC.states(Object.assign({}, w.col)); return {text: st.text.v, mark: Math.min(r.mark.v, st.mark.v), dmin: r.dmin, pair: r.pair, quiet: st.quietMark}; }
+/* text on the bare earth where the sun falls fully: the room's top colour, the skeleton's warm glow as it is behind
+   the title (composite: + light x .13 x exp(-|(p - (270, -40)) / (330, 250)|^2), .7 at (270, 108)) and the sun
+   screened on at full strength (sRGB, as the browser blends). The shots measure the same on pixels (shoot_round7.js) */
+function groundLit(w) {
+  const top = hex3(w.col.top), li = hex3(w.col.light), a = w.u.sunA;
+  return top.map((v, i) => { const b = Math.min(1, v + li[i] * .13 * .7); return b + a * li[i] * (1 - b); });
+}
+function checkOf(w) {
+  const r = OKC.check(w.col), st = OKC.states(Object.assign({}, w.col)), g = groundLit(w);
+  return {text: st.text.v, mark: Math.min(r.mark.v, st.mark.v), dmin: r.dmin, pair: r.pair, quiet: st.quietMark,
+    gfg: OKC.contrast(hex3(w.col.fg), g), gfg2: OKC.contrast(hex3(w.col.fg2), g), gfg3: OKC.contrast(hex3(w.col.fg3), g)};
+}
 
-/* ---------- the light renderer. direct: draws into the canvas it is given (the live phone); otherwise into an
-   offscreen canvas, copied once into each still ---------- */
+/* ---------- the GL renderer: the earth (the skeleton's composite: gradient, grain, glow; the light pass is empty).
+   direct: draws into the canvas it is given (the live phone); otherwise into an offscreen canvas, copied once ---------- */
 function makeRenderer(direct) {
   const cv = direct || document.createElement('canvas');
   if (!direct) { cv.width = 2; cv.height = 2; }
@@ -119,12 +170,11 @@ function makeRenderer(direct) {
     let lost = false;
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
     return {
-      // paint world w with the light's clock lt (already speed-integrated) into dst (pw x ph), scene 390 x H
       paint(w, lt, dst, H) {
         if (lost) return false;
         const pw = dst.width, ph = dst.height;
         if (!direct && (cv.width < pw || cv.height < ph)) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
-        const lw = Math.max(2, Math.round(pw * .5)), lh = Math.max(2, Math.round(ph * .5)), L = fbOf(lw, lh), u = w.u, c = w.col;
+        const lw = Math.max(2, Math.round(pw * .25)), lh = Math.max(2, Math.round(ph * .25)), L = fbOf(lw, lh), u = w.u, c = w.col;
         gl.bindFramebuffer(gl.FRAMEBUFFER, L.f); gl.viewport(0, 0, lw, lh); gl.useProgram(PL.p);
         set(PL, {uRes: [lw, lh], uOrig: [0, 0], uSpan: [FW, H], uT: lt, uSw: u.sw, uSc: u.sc, uListen: 0, uThink: u.think, uSet: [0, 0, -1], uMode: u.mode, uDap: u.dap});
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -140,26 +190,26 @@ function makeRenderer(direct) {
       }
     };
   } catch (e) {
-    console.warn('Orman: WebGL yok, oda düz gradyan (' + String(e.message || e).split('\n')[0] + ')');
+    console.warn('Ağaç: WebGL yok, toprak düz gradyan (' + String(e.message || e).split('\n')[0] + ')');
     return null;
   }
 }
 
 /* ---------- the live phone and, outside it, its test controls ---------- */
-const solo = new URLSearchParams(location.search).has('solo');
+const Q = new URLSearchParams(location.search), solo = Q.has('solo');
 if (solo) document.body.classList.add('solo');
 const recI = Math.max(0, FAMILIES.findIndex(f => f.rec));
 const live = document.createElement('section'); live.className = 'live';
 live.innerHTML = `<div class="live-ph" id="lph"></div>
-  <div class="live-ctl" role="group" aria-label="Prova: geçit ve dolgunluk">
+  <div class="live-ctl" role="group" aria-label="Prova: okuma ve dolgunluk">
     <div class="live-tag">Prova · telefonun dışında</div>
-    <div class="live-l">Geçidin ucu</div>
+    <div class="live-l">Işık nasıl düşüyor</div>
     <div class="live-seg" id="lseg">${FAMILIES.map((f, i) => `<button data-i="${i}" aria-pressed="${i === recI}">${f.key} · ${f.name}${f.rec ? ' <em>önerim</em>' : ''}</button>`).join('')}</div>
     <div class="live-l">Dolgunluk <span id="lval"></span></div>
     <input type="range" id="lsl" min="0" max="1000" step="1" value="0" aria-label="Dolgunluk">
     <div class="live-stops" id="lstops"></div>
     <div class="live-c" id="lchk"></div>
-    <div class="live-k">Sürekli: her renk OKLab'de karışır, ışık hiç kesilmez. Ok tuşları da olur.</div>
+    <div class="live-k">Sürekli: renkler OKLab'de karışır, yapraklar yavaşça gelir; gölge hiç durmaz, hiç sıçramaz. Ok tuşları da olur.</div>
   </div>`;
 document.querySelector('.wrap').prepend(live);
 const host = document.getElementById('lph'), seg = document.getElementById('lseg'), sl = document.getElementById('lsl'), stopsEl = document.getElementById('lstops'), val = document.getElementById('lval'), chk = document.getElementById('lchk');
@@ -167,6 +217,7 @@ let fi = recI, target = 0, shown = 0, vel = 0, from = null, m = 1, mv = 0;
 const P = makePhone(host, byId(FAMILIES[fi].stops[0]), FULL_H);
 P.place(64);
 const RL = makeRenderer(P.cv);
+const KIND = {};   // kind -> the built layers
 function showStops() { stopsEl.innerHTML = FAMILIES[fi].stops.map(id => `<span>${byId(id).name}</span>`).join(''); }
 function current() { const to = at(FAMILIES[fi], shown); return from && m < .999 ? mix(from, to, m) : to; }
 function setFamily(i) {
@@ -174,13 +225,18 @@ function setFamily(i) {
   from = current(); fi = i; m = 0; mv = 0;
   [...seg.children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === fi)));
   showStops(); dirty = true;
+  // the other reading's layers come in under a short fade of the whole light (never a cut)
+  P.lf.lf = P.lf.sun.parentNode; P.lf.lf.style.opacity = '0';
+  setTimeout(() => { if (KIND[FAMILIES[fi].kind]) setKind(P, KIND[FAMILIES[fi].kind]); P.lf.lf.style.opacity = '1'; }, 260);
+  kick();
 }
 seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFamily(+b.dataset.i); });
-sl.addEventListener('input', () => { target = sl.value / 1000; dirty = true; });
+sl.addEventListener('input', () => { target = sl.value / 1000; dirty = true; kick(); });
 showStops();
 
 let liveVis = true;
-new IntersectionObserver(es => { liveVis = es[0].isIntersecting; }).observe(host);
+new IntersectionObserver(es => { liveVis = es[0].isIntersecting; kick(); }).observe(host);
+document.addEventListener('visibilitychange', kick);
 function sizeLive() {
   const narrow = innerWidth <= 760;
   const s = solo ? 1 : Math.min(1, (narrow ? innerWidth - 32 : 390) / 390, (innerHeight - (narrow ? 300 : 110)) / FULL_H);
@@ -188,30 +244,30 @@ function sizeLive() {
   P.inner.style.transform = `scale(${s})`;
   const d = Math.min(2, devicePixelRatio || 1), pw = Math.round(390 * s * d), ph = Math.round(FULL_H * s * d);
   if (P.cv.width !== pw || P.cv.height !== ph) { P.cv.width = pw; P.cv.height = ph; }
-  dirty = true; needPaint = true;
+  dirty = true; needPaint = true; kick();
 }
 
-/* ---------- the three passages, five points each: stills, built when they come near the view ---------- */
+/* ---------- the two readings, five points each: stills, built when they come near the view ---------- */
 const RS = solo ? null : makeRenderer(null), stills = [];
 const grid = document.getElementById('grid');
 const pct = p => Math.round(p * 100);
-FAMILIES.forEach((f, i) => {
-  const end = byId(f.stops[2]);
+FAMILIES.forEach(f => {
+  const st = f.stops.map(byId);
   const sec = document.createElement('section'); sec.className = 'pas' + (f.rec ? ' is-rec' : ''); sec.id = 'pas-' + f.key;
-  sec.innerHTML = `<div class="pas-h"><b>${f.key} · Çam gölgesi → Yosun → ${end.name}</b>${f.rec ? '<i>önerim</i>' : ''}<p>${end.feel}</p></div><div class="pas-row"></div>`;
+  sec.innerHTML = `<div class="pas-h"><b>${f.key} · ${f.name}: ${st.map(s => s.name).join(' → ')}</b>${f.rec ? '<i>önerim</i>' : ''}<p>${f.feel}</p></div><div class="pas-row"></div>`;
   grid.appendChild(sec);
   const row = sec.querySelector('.pas-row');
   const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
     POS.forEach(p => {
       const w = at(f, p), r = checkOf(w), cell = document.createElement('figure'); cell.className = 'pt';
       const ph = document.createElement('div'); ph.className = 'pt-ph'; cell.appendChild(ph);
-      const nm = p === 0 ? byId(f.stops[0]).name : p === .5 ? byId(f.stops[1]).name : p === 1 ? end.name : '';
-      cell.insertAdjacentHTML('beforeend', `<figcaption><b>${pct(p)}</b>${nm ? ' · ' + nm : ''}<span>yazı ${r.text.toFixed(1)} · işaret ${r.mark.toFixed(1)} · ΔE ${r.dmin.toFixed(3)}</span></figcaption>`);
+      const nm = p === 0 ? st[0].name : p === .5 ? st[1].name : p === 1 ? st[2].name : '';
+      cell.insertAdjacentHTML('beforeend', `<figcaption><b>${pct(p)}</b>${nm ? ' · ' + nm : ''}<span>plaka yazı ${r.text.toFixed(1)} · zemin yazı ${r.gfg.toFixed(1)} / ${r.gfg3.toFixed(1)} · ΔE ${r.dmin.toFixed(3)}</span></figcaption>`);
       row.appendChild(cell);
       const PP = makePhone(ph, w, FULL_H); PP.place(64);
-      stills.push({w, P: PP, ph, done: false});
+      stills.push({w, f, P: PP, ph, done: false});
     });
-    sizeStills();
+    sizeStills(); kick();
   }, {rootMargin: '600px'});
   io.observe(sec);
 });
@@ -233,23 +289,26 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !nt.hidden) toggleN
 (function table() {
   const el = document.getElementById('nc'); if (!el) return;
   const lo = (x, l) => x < l ? ' class="lo"' : '';
-  let h = '<table><tr><th>geçit</th>' + POS.map(p => `<th>${pct(p)}</th>`).join('') + '</tr>';
+  let h = '<table><tr><th>okuma</th>' + POS.map(p => `<th>${pct(p)}</th>`).join('') + '</tr>';
   FAMILIES.forEach(f => {
     const rs = POS.map(p => checkOf(at(f, p)));
-    h += `<tr><td>${f.key} yazı</td>${rs.map(r => `<td${lo(r.text, 4.5)}>${r.text.toFixed(1)}</td>`).join('')}</tr>`;
+    h += `<tr><td>${f.key} plaka yazı</td>${rs.map(r => `<td${lo(r.text, 4.5)}>${r.text.toFixed(1)}</td>`).join('')}</tr>`;
     h += `<tr><td>${f.key} işaret</td>${rs.map(r => `<td${lo(r.mark, 3)}>${r.mark.toFixed(1)}</td>`).join('')}</tr>`;
+    h += `<tr><td>${f.key} güneşte yazı</td>${rs.map(r => `<td${lo(r.gfg, 4.5)}>${r.gfg.toFixed(1)}</td>`).join('')}</tr>`;
+    h += `<tr><td>${f.key} güneşte tarih</td>${rs.map(r => `<td${lo(r.gfg3, 3)}>${r.gfg3.toFixed(1)}</td>`).join('')}</tr>`;
   });
-  // the closest pair along each passage, sampled every 1 %
   const d = FAMILIES.map(f => { let b = {d: 9}; for (let k = 0; k <= 100; k++) { const r = OKC.check(at(f, k / 100).col); if (r.dmin < b.d) b = {d: r.dmin, pair: r.pair, at: k}; } return b; });
   h += `<tr><td>en yakın iki işaret</td><td colspan="5" style="text-align:left">${d.map((b, i) => `${FAMILIES[i].key}: ${b.d.toFixed(3)} (${b.pair})`).join(' · ')}</td></tr>`;
   el.innerHTML = h + '</table>';
   window.__dmin = Math.min(...d.map(b => b.d));
 })();
-if (new URLSearchParams(location.search).has('notes')) toggleNotes(true);
+if (Q.has('notes')) toggleNotes(true);
 
 /* ---------- the one loop ---------- */
 const K = 90, D = 2 * Math.sqrt(K);
-let dirty = true, needPaint = true, last = performance.now(), lastPaint = 0, lastChk = 0, needChk = true, clock = 14, frames = 0, paints = 0, dressed = -1, liveW = null;
+let dirty = true, needPaint = true, last = 0, running = false, needChk = true, lastChk = 0, clock = 0, frames = 0, paints = 0, moves = 0, dressed = -1, liveW = null;
+function busy() { return dirty || m < 1 || vel !== 0 || stills.some(S => !S.done && S.ph.clientWidth) || (liveVis && !document.hidden && !reduce); }
+function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 function frame(now) {
   frames++;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -258,25 +317,30 @@ function frame(now) {
   if (m < 1) { const b = K * (1 - m) - D * mv; mv += b * dt; m += mv * dt; if (1 - m < 1e-3 && Math.abs(mv) < 1e-3) { m = 1; from = null; } dirty = true; }
   if (dirty || !liveW) {
     const key = Math.round(shown * 4000) + ':' + fi + ':' + Math.round(m * 1000);
-    if (key !== dressed) { liveW = current(); dress(P.oli, liveW); dressed = key; val.textContent = Math.round(shown * 100); needChk = true; }
+    if (key !== dressed) { liveW = current(); dress(P.oli, liveW); lightColour(P, liveW); dressed = key; val.textContent = Math.round(shown * 100); needChk = true; needPaint = true; }
     dirty = false;
   }
   if (needChk && m >= 1 && vel === 0 && now - lastChk > 150) {
     needChk = false; lastChk = now; const r = checkOf(liveW);
-    chk.textContent = `yazı ${r.text.toFixed(1)} · işaret ${r.mark.toFixed(1)} · en yakın iki işaret ${r.dmin.toFixed(3)} (${r.pair})`; window.__chk = r;
+    chk.textContent = `plaka yazı ${r.text.toFixed(1)} · işaret ${r.mark.toFixed(1)} · güneşte yazı ${r.gfg.toFixed(1)}, tarih ${r.gfg3.toFixed(1)} · en yakın iki işaret ${r.dmin.toFixed(3)} (${r.pair})`; window.__chk = r;
   }
-  // the light: 30 fps while in view; its clock runs at the world's speed, integrated, so the slider never jumps it
-  if (RL && liveVis && !document.hidden && (now - lastPaint > 32 || needPaint)) {
-    if (!reduce && lastPaint) clock += Math.min(.1, (now - lastPaint) / 1000) * liveW.u.speed;
-    RL.paint(liveW, clock, P.cv, FULL_H); lastPaint = now; needPaint = false; paints++;
-  }
-  // one still per frame, once
-  if (RS) { const S = stills.find(x => !x.done && x.ph.clientWidth); if (S) { RS.paint(S.w, 40, S.P.cv, FULL_H); S.done = true; } }
-  requestAnimationFrame(frame);
+  const vis = liveVis && !document.hidden;
+  // the earth: drawn again only when its colours moved
+  if (RL && vis && needPaint) { RL.paint(liveW, 0, P.cv, FULL_H); needPaint = false; paints++; }
+  // the light: three transforms per frame, on the integrated clock (a slider never jumps it)
+  if (vis && P.lf.kind) { if (!reduce) clock += dt * liveW.u.speed; lightMotion(P, liveW, clock); moves++; }
+  // one still per frame, once; its light stands still at the clock's zero
+  const S = stills.find(x => !x.done && x.ph.clientWidth && KIND[x.f.kind]);
+  if (S) { if (RS) RS.paint(S.w, 0, S.P.cv, FULL_H); setKind(S.P, KIND[S.f.kind]); lightColour(S.P, S.w); lightMotion(S.P, S.w, 0); S.done = true; }
+  if (busy()) requestAnimationFrame(frame); else running = false;
 }
-addEventListener('resize', () => { sizeLive(); sizeStills(); });
+addEventListener('resize', () => { sizeLive(); sizeStills(); kick(); });
 sizeLive();
-window.__live = {setFamily, set: v => { target = shown = v; vel = 0; sl.value = Math.round(v * 1000); dirty = true; }, state: () => ({fi, shown, m, frames, paints, clock})};
-window.__ready = () => (!RL || paints > 0);
+window.__live = {setFamily, set: v => { target = shown = v; vel = 0; sl.value = Math.round(v * 1000); dirty = true; kick(); }, state: () => ({fi, shown, m, frames, paints, moves, clock, running})};
+// the layers of both readings, drawn once (the live phone's first)
+let built = 0;
+const order = [FAMILIES[fi].kind, ...FAMILIES.map(f => f.kind).filter(k => k !== FAMILIES[fi].kind)];
+order.reduce((p, k) => p.then(() => LEAF.build(k)).then(d => { KIND[k] = d; built++; if (k === FAMILIES[fi].kind) setKind(P, d); kick(); }), Promise.resolve());
+window.__ready = () => built === order.length && (!RL || paints > 0) && P.lf.kind;
 window.__stillsDone = () => stills.length > 0 && stills.every(S => S.done);
-requestAnimationFrame(frame);
+kick();
