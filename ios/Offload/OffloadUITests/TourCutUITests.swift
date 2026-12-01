@@ -1,0 +1,40 @@
+import XCTest
+
+/// T80 #1 (b): a touch during the placing tour finishes it at once, and the home is then at its final layout: the
+/// new row is shown and no row moves afterwards (on his phone a row slid 56 pt down well after an add).
+@MainActor
+final class TourCutUITests: XCTestCase {
+    func testTouchMidTourLeavesTheFinalLayout() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Süt al","allow_similar":true,"span":"Süt al"}},{"type":"tool_use","name":"say","input":{"text":"Sütü ekledim."}}]]"#
+        app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.8",
+                                "-autoSay", "Yarın süt almam lazım", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        let stageBot = app.descendants(matching: .any)["stage.bot"].firstMatch
+        XCTAssertTrue(stageBot.waitForExistence(timeout: 15), "the stage did not open")
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: stageBot)
+        XCTAssertEqual(XCTWaiter().wait(for: [closed], timeout: 20), .completed, "the stage did not close")
+        // The tour runs now: a touch on a quiet part of the home cuts it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18)).tap()
+        sleep(1)
+        // Rows of the light sample (the new one lands in Bekleyenler, which a cut tour may leave closed). Their
+        // distances from one another must not change after the cut; a scroll moves them all alike.
+        let rows = ["Ev", "Staj maili", "Pasaport yenile", "Bekleyenler", "Dönem projesi", "Literatür özeti", "Süt al"]
+        func frames() -> [String: CGFloat] {
+            var f: [String: CGFloat] = [:]
+            for r in rows { let e = app.staticTexts[r].firstMatch; if e.exists { f[r] = e.frame.minY } }
+            return f
+        }
+        let after = frames()
+        XCTAssertGreaterThan(after.count, 3, "the home's rows are not found after the cut")
+        sleep(8)
+        let later = frames()
+        guard let anchor = after.keys.sorted().first(where: { later[$0] != nil }) else { return XCTFail("no row kept") }
+        for (r, a) in after {
+            guard let b = later[r] else { XCTFail("\(r) left the home after the cut"); continue }
+            let moved = (b - later[anchor]!) - (a - after[anchor]!)
+            XCTAssertEqual(moved, 0, accuracy: 1, "\(r) slid \(moved) pt against \(anchor) after the tour was cut")
+        }
+    }
+}
