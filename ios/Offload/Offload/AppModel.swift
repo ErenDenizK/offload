@@ -176,6 +176,17 @@ final class AppModel {
                 self.worldID = self.worldID == .stone ? .water : .stone
             }
         }
+        if ProcessInfo.processInfo.arguments.contains("-stageFlip") {   // perf: the stage opens and closes 5 times
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                let meter = FrameMeter(); meter.start()
+                for _ in 0..<5 {
+                    self?.send(.startListening(voice: false)); try? await Task.sleep(for: .seconds(1.2))
+                    self?.send(.cancel); try? await Task.sleep(for: .seconds(1.2))
+                }
+                meter.finish("stage")
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-waitPhase") {   // the wait phase without a microphone
             Task { @MainActor [weak self] in
                 // After an -autoSay turn has placed and toured, so the past has an exchange to show.
@@ -439,7 +450,7 @@ final class AppModel {
         }
     }
 
-    /// Native choice (the prototype has no mic): the utterance ends by itself after a silence, once at least one word
+    /// D51 #3, native choice (the prototype has no mic): the utterance ends by itself after a silence, once at least one word
     /// was heard; the talk control still ends it at once. Adaptive (lead 2026-11-30, after "Attığın zaman" was cut
     /// mid-thought): `silenceEnd` after words that look finished (at least `finishedMinWords` words and the
     /// recogniser's own final result, nothing volatile pending), else `silenceEndUnfinished`.

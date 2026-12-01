@@ -202,9 +202,11 @@ struct HomeData: Sendable {
 
 extension Words {
     /// A count in words, as the prototype says it ("dört", "üç").
+    /// One spell-out formatter (making one opens an ICU rule set: ~7 % of a stage open's main-thread spike when it was
+    /// made per call; `string(from:)` is thread-safe).
+    private static let spellOut: NumberFormatter = { let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Locale.current; return f }()
     static func spelled(_ n: Int) -> String {
-        let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Locale.current
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+        spellOut.string(from: NSNumber(value: n)) ?? "\(n)"
     }
     static func weekdayShort(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
