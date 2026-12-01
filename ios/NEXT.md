@@ -3,11 +3,12 @@
 Read this, then docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-7b6efec, installed 2026-12-01 14:37 over the local network, NO_LAUNCH: blocks A, B and C (T85, §60, §62, §63) on top
-of 1d7cf33, which he tested (T85).
+64559ab, installed 2026-12-01 17:13 by cable, NO_LAUNCH (Eren asked): blocks A, B, C (as 7b6efec) plus the developer
+Ortam controls removed and the T80 #1 capture (Debug: tap-hit-<key> with all source frames; move-<key> for 40 s after
+a turn).
 
 ## Pushed, not installed
-The old developer Ortam controls are gone (Geliştirici keeps only the picker's horizontal-slider switch): Debug only.
+Nothing.
 
 ## Waiting on Eren
 - T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. Analysed 2026-12-01 (14:37 pull, held turns 10:34Z): insets, home origin and height constant; both opens contain their tap; no global offset. Open question: the Dönem row moved 56 pt down within 3 s at a constant scroll after held-2 added a thing, and two taps just above it opened nothing. Next capture needs, per tap, the source it hit (or none) and every source's frame at that moment. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.

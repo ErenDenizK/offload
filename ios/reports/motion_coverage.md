@@ -64,7 +64,7 @@ The old table's "Settings gear at the top-right" row is gone: the gear no longer
 ## Eren's open visual items (kept current; he must never have to repeat one)
 
 State: open / built `<commit>` (pushed, simulator-checked, not on the phone) / on the phone since `<commit>`.
-The phone has 7b6efec (installed 2026-12-01 14:37 over the local network, stamp "7b6efec · 2026-12-01 14:37").
+The phone has 64559ab (installed 2026-12-01 17:13 by cable, stamp "64559ab · 2026-12-01 17:13").
 
 | Ledger | Item | State |
 |---|---|---|
@@ -116,6 +116,7 @@ The phone has 7b6efec (installed 2026-12-01 14:37 over the local network, stamp 
 | §60 | Settings native: gear on the wait bar, list + pages, Claude key under Bot | on the phone since 7b6efec |
 | §63 | World picker: full-screen, finger-driven cross-fade, vertical fullness slider | on the phone since 7b6efec |
 | T86 #15 | Mic tap with nothing heard stops and stays (wait phase) | on the phone since 7b6efec |
+| T80 #1 | Capture: the source under each tap, all source frames, row moves for 40 s after a turn (Debug) | on the phone since 64559ab |
 
 ## The placing tour, three versions (D59 #21; lead's ruling 2026-11-30)
 
