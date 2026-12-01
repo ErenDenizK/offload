@@ -54,3 +54,7 @@ Pages: `round8.html` is current (wood on green under his leaf-shadow photographs
 - Plates "yağlı ceviz": honey-walnut (OKLCH .3/.07/86-90, gamut-clipped), the Okul plate hue 65-74°, its strip card 49-58° (mauve would be < 20°). Marks: round 6's set, min ΔE .129 at every 1 %. Plate text ≥ 7.5, marks on plates ≥ 3.19.
 - 20 drags (headless, software GL, 1x): ~26 frames/s, no drag without a new frame, frames keep coming after; console clean. Own sources ~40 KB, the built page 139 KB (the shared skeleton is the rest).
 - Weak / open: the Çam gölgesi end's open patches are flat pale sage (camouflage-like at a glance); the Okul strip cards read greyish taupe next to the green although their hue is brown; not seen on a phone. Question for him: Koru's density and darkness right, or the sun flecks a little more generous?
+
+
+## Lead's review of round 8 (2026-12-01)
+Round 8's masks lost the photographs' quality: after ranking and re-cutting leaf cells the shadows read as camouflage blobs, not leaves; the brown plates fight the green. Not shown to Eren as a candidate. What holds: the photographs used nearly whole. `textures/compose_proof.py` (second pass) → `textures/proof_sheet2.jpg`: the crisp branch alone, the dense canopy (full photo rotated 90°), and the canopy with the branch over it as the near layer; dark, contrast lowered behind the header, round 6's green plates. Next step must keep whole photographs per layer (near = branch, far = canopy) and get the fullness passage from light, colour and layer opacity, not from cutting leaves.
