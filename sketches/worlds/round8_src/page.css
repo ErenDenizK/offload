@@ -1,0 +1,54 @@
+
+/* ---------- round 7: wood. The live phone, then two readings of five stills ---------- */
+.live-seg{flex-direction:column}
+.live-seg button{text-align:left;padding:0 12px}
+.live-seg em,.pas-h i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#e9d7a8;margin-left:6px}
+.grid{max-width:1240px;display:block}
+.pas{margin:56px 0 0}
+.pas-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:14px}
+.pas-h b{font-size:15px;font-weight:600;color:#f1f3f5}
+.pas-h p{flex-basis:100%;margin:0;color:rgba(214,220,226,.72)}
+.pas.is-rec .pas-h b{color:#f6ecd2}
+.pas-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.pt{margin:0;min-width:0}
+.pt-ph{position:relative;width:100%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.5)}
+.pt-ph .o-home{pointer-events:none;overflow:hidden}
+.pt figcaption{margin-top:8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:rgba(200,210,220,.75)}
+.pt figcaption b{color:#e6ebf0;font-weight:600}
+.pt figcaption span{display:block;color:rgba(160,175,190,.6)}
+.nt table td.lo,.nt .lo{color:#e9c58a}
+@media (max-width:760px){
+  .wrap{padding:16px 16px 60px}
+  .pas{margin-top:40px}
+  .live-seg{flex-direction:row}
+  .live-seg button{text-align:center;padding:0 4px;font-size:11px}
+  .live-seg em{display:block;margin:2px 0 0}
+  .live-ctl{gap:4px;padding:10px 12px}
+  .live-k,.live-tag{display:none}
+  .pas-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;gap:10px;padding-bottom:8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:thin}
+  .pt{flex:0 0 44%;scroll-snap-align:start}
+}
+/* ?solo: the phone alone, at 390 x 844, for the shots */
+body.solo .bar,body.solo .live-ctl,body.solo .grid{display:none}
+body.solo .wrap{padding:0}
+body.solo .live{display:block;margin:0}
+body.solo .live-ph{box-shadow:none}
+/* the light (round 8): a group screened onto the ground; in it the sun, and everything else multiplied into the sun */
+.lf{position:absolute;inset:0;overflow:hidden;isolation:isolate;mix-blend-mode:screen;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.lf.is-on{opacity:1}
+.lf>div{position:absolute}
+.lf-sun{inset:0;background:#000}   /* opaque: black + the light at alpha a = the light x a, which screens exactly as the light at a */
+.lf-sun>i{position:absolute;inset:0;will-change:opacity}
+.lf-g{left:-20px;top:-24px;width:430px;height:892px;isolation:isolate;mix-blend-mode:multiply;will-change:transform}
+.lf-g>i{position:absolute;inset:0;background:0 0/100% 100% no-repeat}
+.lf-g>.lf-r{mix-blend-mode:screen}
+/* the local breath: a soft field, a little lower in some places, drifting on a small circle */
+.lf-br{left:-40px;top:-40px;width:470px;height:924px;mix-blend-mode:multiply;will-change:transform;
+  background:radial-gradient(60% 34% at 30% 22%,#fff,#e9e9e9 70%,#dcdcdc),radial-gradient(40% 30% at 76% 64%,rgba(255,255,255,.9),rgba(255,255,255,0));}
+/* the plaster grain of the photographs (mirror-made tile, no seam) */
+.lf-gr{inset:0;mix-blend-mode:multiply;background:url(textures/w8_grain.jpg) 0 0/128px 128px repeat}
+/* behind text: the sun turned down (page.js textShade) */
+.lf-tx{inset:0;mix-blend-mode:multiply;background:#fff}
+.lf-tx>b{position:absolute;display:block;border-radius:24px;background:var(--tk,#888);filter:blur(14px)}
+.lf-tx>b.lf-band{left:-40px;right:-40px;border-radius:0;background:var(--tb,#bbb);filter:blur(34px)}
+@media (prefers-reduced-motion:reduce){.lf{transition:none}}

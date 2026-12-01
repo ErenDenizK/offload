@@ -1,0 +1,10 @@
+worst-spot contrast on the bare ground (p99.5 of the ground inside each text run, four moments):
+    0: date 5.33  sentence 8.99  sub 7.47
+   25: date 4.98  sentence 8.50  sub 6.99
+   50: date 4.91  sentence 8.40  sub 6.60
+   75: date 4.93  sentence 8.32  sub 7.70
+  100: date 6.16  sentence 8.29  sub 7.84
+phone page width 390
+live phone out of view (bottom -1996 px): loop running true, frames in the next 1 s: 4
+20 drags: 1121 frames in 43.3 s (25.9/s), drags without a new frame: 0, frames 1 s later: +36, slider at 0.037
+console errors: none
