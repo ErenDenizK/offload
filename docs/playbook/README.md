@@ -1,5 +1,7 @@
 # Playbook kit
 
+**New session: start with `BOOTSTRAP.md`.** It tells you how to install this kit yourself and what to do with an old `CLAUDE.md`.
+
 - `PLAYBOOK.md` — what building Offload taught us about running a project with Eren: roles, records,
   the feedback loop, design and engineering method, the mistakes and the rules they produced,
   and a plan for the first days of a new app.
