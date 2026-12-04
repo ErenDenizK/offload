@@ -1,0 +1,36 @@
+# Messages between sessions
+
+Eren cannot see what sessions send each other. From 2026-12-04 every message the lead sends to another session,
+and every report it receives, is summarised here in one or two lines, newest last. Full text is in the sessions' own chats.
+
+## Before 2026-12-01 (summary)
+Lead ↔ Mac build session ("Mac-side iOS build setup", archived 2026-12-01): port order and briefs for each surface, visual
+items from Eren's tests, AI kit migration notes, install reports. Details: `ios/NEXT.md`, `ios/reports/`, `docs/STATE.md`.
+
+## 2026-12-01
+| From → to | What |
+|---|---|
+| Mac → lead | Device perf run done (120 Hz holds; pop open/close drops frames); build 1d7cf33 on the phone |
+| Lead → Mac | One job: find the cause of the pop frame drops by measurement; batch with self-check follow-ups |
+| Lead → Mac | After T85: block A fixes (bot one size, remove tap ring, listen-open squash and flat shadow, day dates overflow, heaviness), B settings native in skeleton form, C shared world picker |
+| Lead → Mac | Add a visible Claude key row and bot name row in settings; picker to match the board |
+| Lead → Mac | §63: picker redefined as full-screen editor; check mic tap behaviour in listening |
+| Mac → lead | Block A done (causes: canvas clipping, home rebuilt 14×, fractional day window); mic finding and proposal |
+| Lead → Mac | Mic proposal accepted (§64); install A when the phone is reachable |
+| Mac → lead | 7b6efec on the phone: A, B (settings), C (picker); T80#1 log analysis; capture added; tour-cut test passes |
+| Lead → Mac | Analyse T80#1 log; remove old developer Ortam controls; add capture; one UI test for a cut tour |
+| Lead → Mac | §65: picker inside the app, no zoom; settings in our own design system; voice light readable |
+| Lead → Mac | §66: picker by gestures, self-teaching nudge; water freeze test; empty home clock page |
+| Mac → lead | Screenshots for review; recolour cost finding (156 ms per step) and a proposed fix |
+| Lead → Mac | Do the recolour fix before install; leave the clock page; fix dots legibility; integrate light phase |
+| Mac → lead | 77215ee on the phone (recolour p50 16.7 ms); 972375d on the phone (empty home A and B) |
+| Lead → Mac | New rule: no install if the phone was touched in the last 5 minutes |
+| Lead → Mac | T90: build empty home layouts A and B with a developer switch |
+| Lead → Mac | T91 batch: voice light envelope, picker (page still, bot colour follows, step button), data paths, developer page |
+| Mac → lead | 0af01e4 on the phone: all of T91, with causes and tests |
+
+## 2026-12-04
+| From → to | What |
+|---|---|
+| Lead → Mac | Tried to send the Eatmap folder set-up job; the Mac session is archived, not delivered. Eren got the prompt to paste instead |
+| (none) | No message from the "eatmap-restart" session has reached the lead. Nothing was shared with it before this date |
