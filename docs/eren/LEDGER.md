@@ -1847,3 +1847,13 @@ Verbatim: "Claude.md'si de yanlış. Ben Claude.md'yi bypasslayarak yükleyeceğ
 | 7 | Both projects should share one "brain"/subtext; details differ per project | `docs/playbook/10_shared_brain.md` |
 | 8 | Include finishing a project (70 %, 90 %, the last 10 %), how agent and UI together defined the product, defining the user and the app | `08_finishing.md`, `04_product_definition.md` |
 | 9 | "Do not restrain yourself" means breadth of thought, not budget: no fleet of strong agents; write for an AI reader | three extraction agents (two on the cheap model), the lead wrote the rest; `01_owner.md` records this reading |
+
+## T96 (2026-12-04): review of the Eatmap restart's first hours; make the fix systematic
+
+Verbatim: "ait bir iş açıyorum tüm deneyimine bakarak. Ya ben bu projeye başladığımda 2-3 mesaj bitmeden o kadar yanlış hamleler yaptı ki ve Fable 5.2 yaptı bunları. Yani Sonnet değil. Opus yapsa bile kafayı yerim. Fable 5.2 böyle bir şey nasıl yaptı? Nasıl proje başlar başlamaz çok yanlış yönlere sattı. Ben promptlar boyunca önemli detayları verdim. Tasarım konusunda uzun konuştum ve hiçbiri kale alınmadan bana jenerik bir şey Fable çıkarttı. Bana böyle bir app yap desen Fable böyle bir şey çıkarır mı kendi başına emin değilim. Yani bir bak ne oluyor lütfen. Yani tabii buradaki konteksti etkilememeye çalış da lütfen bir hani review'le ya da bir ajanına review'le et bir şey yap. Neden kötü yola saptı orası? Yani daha 1 saattir falan çalışıyorum. Ne oldu?" and: "Doğru, tasarım yönünde hiç konuşulmadı. Şu an bu arada oradan da bir düzeltme istediğim için. Dur gibi bir mesaj değil, hani devam eden seansa hani bak review'u geldi, neden böyle hatalar olmuş, hani bunları kalıcı olarak çözelim ve hani sistematik bir şekilde bir daha yapmayacak şekilde geri bildirimimizi alalım şeklinde değerlendir ve ona şeyi ver, nasıl konuşacağını."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Review why the new session went wrong within an hour, without loading this chat's context | independent review agent; summary in chat; `docs/METHOD_NOTES.md` |
+| 2 | He confirms: the design direction was never discussed | handbook chapter `11_design_conversation.md` |
+| 3 | Not a "stop": the running session should take the review as feedback and fix the causes permanently and systematically; give it how to talk | message to eatmap-restart (logged); handbook v2.1 |
