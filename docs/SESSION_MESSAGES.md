@@ -35,3 +35,4 @@ items from Eren's tests, AI kit migration notes, install reports. Details: `ios/
 | Lead → Mac | Tried to send the Eatmap folder set-up job; the Mac session is archived, not delivered. Eren got the prompt to paste instead |
 | (none) | No message from the "eatmap-restart" session has reached the lead. Nothing was shared with it before this date |
 | Lead → eatmap-restart | Delivered: where the handbook is (`docs/playbook/`, commit 97f6cfa or later), reading order, three first steps, the shared-method arrangement (method notes, logging messages), and that its earlier question never reached this session |
+| Lead → eatmap-restart | Method note after the independent review of its first two hours: where the handbook misled it (corrected in v2.1, 87403e4), what the review found on its side, what Eren had asked for, and the reviewer's suggested order. Marked as peer information; Eren decides |
