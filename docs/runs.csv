@@ -69,3 +69,13 @@ date,role,model,piece,tokens_k,minutes,outcome,kept_by_eren
 2026-11-30,lead,fable,records upkeep: JOURNEY #22-32; STATE top section rewritten,,,docs only; entries from commits ledger and BUILD_LOG,
 2026-11-30,records,sonnet,records upkeep: JOURNEY #33-47; CONTENT_LOG milestones numbers story beats; STATE top section rewritten,,,docs only; evidence from git log ledger decision_log ios/reports; 2.3/3.3 s figures not found in repo,
 2026-11-30,records,sonnet,records upkeep evening pass: JOURNEY #48-61; CONTENT_LOG milestones numbers beats; STATE top section rewritten; POOL trimmed to D70-T83,,,docs only; evidence from git log ledger decision_log handoff ios/reports NEXT; no separate sound report found in repo,
+2026-12-01,maker,fable,onboarding whiteboard r1,185,8,published,superseded by r2
+2026-12-01,research,sonnet,onboarding research note,93,1,docs/research/onboarding.md,used for r2
+2026-12-01,maker,fable,onboarding whiteboard r2,171,6,published,pending
+2026-12-01,maker,fable,wood round 6,289,31,sheets sent,rejected (T90)
+2026-12-01,maker,fable,empty home skeleton,219,13,published,A and B built (T90)
+2026-12-01,maker,fable,"wood round 7 (earth, drawn leaves)",284,26,sheets sent,rejected (T92)
+2026-12-01,maker,fable,wood round 8 (texture cells),271,30,withheld by lead: regressed,no
+2026-12-04,extract,sonnet,playbook 06 engineering,142,2,chapter kept,
+2026-12-04,extract,sonnet,playbook 02 orchestration,143,2,"chapter kept, two slips fixed",
+2026-12-04,extract,fable,playbook 04 product + 05 design,234,6,chapters kept,

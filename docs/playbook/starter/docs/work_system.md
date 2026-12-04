@@ -20,6 +20,13 @@
 11. **Nothing he says is lost.** Verbatim in the ledger, itemised, every open item with exactly one home.
 12. **Product steps over small tests.** A verification run happens only when the next step depends on it.
 
+13. **Built, seen, settled.** Every item carries three states; "installed" is never reported as "tested".
+14. **A spoken "fine" is provisional** until he has used the thing. Build it reversible, behind a switch.
+15. **Restate before building.** A central concept or a spatial instruction is restated in one line (or a small drawing) and confirmed; when he names an earlier artefact as the reference, open it first.
+16. **Change the medium, not the variant.** Three rounds without convergence, or one failed procedural round on natural imagery, means a different tool (an asset, a photograph, a device test).
+17. **Every message between sessions is logged** in `docs/SESSION_MESSAGES.md`; what this project learns about method goes to `docs/METHOD_NOTES.md` the same day.
+18. **The lead audits itself on day two and then weekly:** what is open at once, tokens per agent, stale files, items without a home.
+
 ## One source for each thing
 
 | Question | The one file |
@@ -30,3 +37,6 @@
 | Where does the project stand (cold start)? | `docs/STATE.md`, top section |
 | What is on the phone, item by item? | `docs/ON_PHONE.md` |
 | Per study: state, rules, verdicts, next | `sketches/<study>/NOTES.md` |
+| His taste, written as tests | `docs/owner/EYE.md` |
+| What sessions told each other | `docs/SESSION_MESSAGES.md` |
+| What we learned about method | `docs/METHOD_NOTES.md` |

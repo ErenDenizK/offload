@@ -5,6 +5,8 @@ It is not about Offload's product. It is about how the work was run: what held, 
 
 **How to use it.** Read it once, whole. Then read the old Eatmap session's own handoff. Where the two disagree about Eatmap's facts, the Eatmap handoff wins; where they disagree about method, this file wins unless the owner says otherwise. Copy `starter/` into the new repository and adapt the names. Your first conversation with the owner is about the concept, not about code (section 12).
 
+This file is the overview. Depth, numbers and the per-method verdicts are in the chapters listed in `00_INDEX.md`.
+
 Everything here was learned the expensive way. The section "Mistakes" (8) is the most valuable one.
 
 ---

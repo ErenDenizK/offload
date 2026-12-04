@@ -26,6 +26,14 @@
 10. **Design method:** skeleton form first (§59); nothing tilts or bends toward the viewer (§58); expectations before prompt rules (§55).
 11. **Nothing he says is lost:** long messages archived verbatim in `docs/eren/`, itemised in `LEDGER.md`; every open item has exactly one home (below).
 12. **Product steps over small tests (T85, §62):** budget goes to work that moves the product (a surface built, a flow planned). A verification run happens only when the next step depends on its answer.
+13. **Built, seen, settled (2026-12-04 review).** Every item carries three states: built (code), seen (on his phone since a commit), settled (he tried it and has no open remark). "Installed" is never reported as "tested".
+14. **A spoken "fine" is provisional** until he has used the thing. Build it reversible, behind a developer switch (the stage bot's growth was approved in words, built, and rejected on the phone).
+15. **Restate before building.** A central concept or spatial instruction is restated in one line or a small drawing first; when he names an earlier artefact as the reference, open it (the world picker was built three times on a misreading).
+16. **Change the medium, not the variant.** Three rounds without convergence, or one failed procedural round on natural imagery, means another tool: an asset, a photograph, a test on the phone. Prove with one still before motion.
+17. **Every message between sessions is logged** in `docs/SESSION_MESSAGES.md`. What we learn about method goes to `docs/METHOD_NOTES.md` the same day and into `docs/playbook/` at a pause.
+18. **The lead audits itself weekly**, not when Eren is already annoyed: what is open at once, tokens per agent (one line per run in `docs/runs.csv`, written when the run reports), stale files, items without a home.
+19. **The lead reads what it distributes.** A file too large to read is not published; frames are sent instead. A round that regressed is not shown as a candidate.
+20. **Secondary surfaces are listed with an order** in `docs/STATE.md` (first run, empty state, settings look, third world, icon, sounds), each with skeleton / look / built / settled, and counted against the definition of complete weekly.
 
 ## One source for each thing
 
@@ -39,6 +47,8 @@
 | What is the Mac session doing next? | `ios/NEXT.md` |
 | Where does the whole project stand (for a session that starts cold)? | `docs/STATE.md`, top section |
 | The story, for content | `docs/JOURNEY.md`, `docs/CONTENT_LOG.md` |
+| What sessions told each other | `docs/SESSION_MESSAGES.md` |
+| What we learned about method; the handbook shared with other projects | `docs/METHOD_NOTES.md`, `docs/playbook/` |
 
 Files that are history only and must not be used as instructions: `docs/OPEN_FOR_EREN.md`, `docs/PLAN.md`, `ios/PORT_BRIEF.md`, `docs/VISUAL_ITEMS.md` (a pointer), `docs/eren/POOL.md` (a pointer), `docs/EVALUATION.md` (a snapshot of 2026-12-01), and every section of this file below this one.
 

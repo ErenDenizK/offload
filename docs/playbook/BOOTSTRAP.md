@@ -7,7 +7,7 @@ files by hand: you set up your own system. Do the steps in order and report at t
 even though it was loaded into your context automatically. The owner's instruction to you, and this file,
 replace it. You are asked to rewrite it (step 3); that is the owner's explicit request, not a self-edit.
 
-1. **Read** `PLAYBOOK.md` in this kit, whole. Then read the old session's handoff file if one exists in the
+1. **Read** `00_INDEX.md`, then `PLAYBOOK.md` whole, `09_VERDICTS.md` and `01_owner.md`. The other chapters are read when their topic comes up (the index says when). Then read the old session's handoff file if one exists in the
    project (ask the owner for its name only if you cannot find it).
 2. **Look at what is here**: list the folder, check whether it is a git repository and whether it has a remote.
    Do not delete anything. If it is not a repository, create one locally (`git init`); do not create a remote,
