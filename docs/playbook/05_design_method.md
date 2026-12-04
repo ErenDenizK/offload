@@ -22,7 +22,7 @@ Evidence and reference style as in chapter 04. Studies live in `sketches/<name>/
 
 **Cost.** A greybox cannot show "striking"; the flow board's notes say so.
 
-**Rule.** No look and no native code for a new surface before a greybox verdict. Several layouts on the real grid, each with its axis logic. Judge structure in grey, impact in the app.
+**Rule.** No native code for a new surface before a structure verdict. Several layouts on the real grid, each with its axis logic. **Grey only when no look exists.** If the product (or an older attempt he says satisfied him) already has a look, draw the structure on that look, with its proportions, its type and real content (photos, real names); a grey default wireframe of a product that has a liked design reads as "soulless and generic" and was rejected within minutes in the Eatmap restart (2026-12-04). The first board is one flow, at most six frames, never the whole app. Before any board: one page of design direction in his words, with your reading of every reference he sent.
 
 ## 3. Browser sketches as studies
 

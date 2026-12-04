@@ -1,6 +1,6 @@
 # Bootstrap: set yourself up from this kit
 
-You are the new lead session of a project that restarts from zero. The owner (Eren) does not touch git or
+You are the new lead session of a project that is being restarted. "Restart" is about the way of working and the code's structure; it does NOT mean the old design is discarded. Before anything else you must find out from the owner what survives from the old attempt. The owner (Eren) does not touch git or
 files by hand: you set up your own system. Do the steps in order and report at the end, in Turkish, short.
 
 **About any `CLAUDE.md` already in this folder:** it is from the old attempt and is wrong. Do not follow it,
@@ -19,15 +19,23 @@ replace it. You are asked to rewrite it (step 3); that is the owner's explicit r
    - Copy `starter/.claude/agents/` to `.claude/agents/`, and the files under `starter/docs/` and `starter/sketches/`
      to their places. Keep this kit at `docs/playbook/`.
    - Adjust model names in the agent files to the models this environment offers.
-   - Old code and documents of the first attempt: do not use them as a base. Move nothing yet; list them in
-     `docs/STATE.md` under "From the old attempt" so the owner can say what to keep.
+   - The first attempt: move nothing, and assume nothing about it. Open it and LOOK: its screens, its prototypes, its
+     assets. List what exists in `docs/STATE.md` under "From the old attempt". Whether its look, its screens or its
+     code are the base of the new work is the owner's call: ask him "what survives, in look and in code?" as your
+     first question. If he says the old design satisfied him, that design is the starting point, not a reference.
 4. **Open the records**: the owner's first message(s) of this session go into `docs/owner/LEDGER.md` verbatim as T1;
    write `docs/STATE.md`; record in `docs/decision_log.md` §1 that the project restarts with this way of working.
 5. **Commit** locally with a clear message (credit both, as the new `CLAUDE.md` says). Push only if a remote
    already exists and the owner has said this branch is yours to push.
 6. **Report** to the owner in Turkish: what you set up (a short table), what you found from the old attempt,
-   and that you are ready for the concept conversation. Then stop and listen: no feature code, no project
-   scaffolding, no Xcode project until the concept, the design brief and the skeleton of the core flow exist
-   (PLAYBOOK section 12).
+   and that you are ready to listen. Then stop and listen.
+7. **Your first deliverable after he has talked is one page, not a board and not code:** the design direction in his
+   own words; for every image or prototype he pointed at, the one thing you take from it (look at each yourself,
+   do not hand them to a sub-agent unseen); what survives from the old attempt; one question. Only after his yes:
+   ONE flow or ONE surface, at most six frames, drawn on the look he already approved if one exists, reviewed by you
+   before he can see it. No feature code until then (PLAYBOOK section 12).
+
+His long first messages are a design conversation. Do not turn musings into numbered decisions: record them in the
+ledger as said; a decision exists only after he has ruled on something he has seen.
 
 The new `CLAUDE.md` takes effect by itself from the next session; in this one, follow it as if it were loaded.

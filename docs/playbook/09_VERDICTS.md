@@ -37,6 +37,9 @@ The condensed judgment of the whole project. Each chapter ends with its own "Met
 | Feel judged on the simulator | A light response he never noticed | Phone, with a strength control |
 | Relaying every report to him; asking him simple questions | He stopped reading; he said so | Speak on arrival, need, or request |
 | An idle builder | Hours | A queue always exists |
+| Applying "start from zero, greybox, no look" to a restart whose old design he liked | A rejected first board and lost trust in two hours | Ask what survives; structure on the approved look; one flow first |
+| Turning his musings into numbered decisions | 23 decisions he then had to soften | Working positions until he rules on something seen |
+| Letting him open a maker's half-done work | "Rezil" on an unreviewed draft | Makers work out of his sight; the lead reviews first |
 
 ## Painful but needed (budget for them)
 - The lead reviewing every frame before he sees it, and withholding a regressed round.

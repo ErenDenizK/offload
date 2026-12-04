@@ -10,6 +10,8 @@ For an AI lead. This is a model built from about 95 archived messages over six d
 | "Beğenmedim" / "özensiz" / "saçma geldi" | A verdict, final for that version | Stop that direction; do not defend it; find what principle it broke |
 | "Olabilir", "neden olmasın", "bilmiyorum" | Not a verdict. An opening | Decide yourself, tell him, keep it reversible |
 | "Denemek lazım, uygulama içinde görmek lazım" | He cannot judge from a picture | Build both behind a switch in the app |
+| "Bu proje zaten tasarımsal olarak beni mutlu ediyor" / "prototipleri var, bakınca anlarsın" | The old design is the base | Open it, look yourself, build on it; do not redraw from grey |
+| "Kararlarıma kesin şeyle bakma" | You formalised his thinking too early | Keep working positions; decide after he has seen something |
 | "Hani ilk yaptığımız prototip gibi" | He is pointing at a concrete earlier artefact | Open that artefact before designing anything |
 | "Bunlardan haber alamadım" | He believes something he asked for was dropped | Answer item by item: where each stands, with evidence |
 | "Kendini kısıtlama" | Do not limit the breadth or depth of thinking | It does NOT mean spend more: no fleets of parallel strong agents |

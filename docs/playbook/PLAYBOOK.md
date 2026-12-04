@@ -100,7 +100,7 @@ A build stamp in the app (commit + time, bottom of Settings) made "which version
 
 **Feeling first.** Before a screen or a motion, write the feeling it serves in one line. A feature is done when it feels right, not when it works.
 
-**Skeleton first.** A new surface is drawn as a greybox on the app's real grid: real margins, real type sizes, visible guide lines, no colour, no material, no motion. Several layouts side by side, each with its axis logic in one line and how it hands over to the neighbouring state. He chooses, then it gets its look. The two times this step was skipped (a themed settings concept, a clock page built straight in the app) were rejected in one sentence. Flows are planned the same way: a black-and-white whiteboard of frames with arrows, the trigger on each arrow, the copy real.
+**Skeleton first, on what already exists.** A new surface is drawn as a structure study on the app's real grid: real margins, real type sizes, visible guide lines. *When no look exists yet* (Offload's case) that means a greybox: no colour, no material, no motion. *When an approved look or an older design he likes exists* (a restart, a new surface in a mature app), the structure is drawn on that look, with its proportions, type and real content; a grey default wireframe then reads as generic and soulless and is rejected (this happened in the Eatmap restart within two hours). Several layouts side by side, each with its axis logic in one line and how it hands over to the neighbouring state. He chooses, then it gets its look. The two times this step was skipped (a themed settings concept, a clock page built straight in the app) were rejected in one sentence. Flows are planned the same way: a black-and-white whiteboard of frames with arrows, the trigger on each arrow, the copy real.
 
 **Browser sketches are throwaway studies.** One self-contained HTML page per study, built by a maker, screenshot-verified by the maker at phone and laptop size, with a notes view (what was tried, what works, what does not, the maker's ideas, one question). They are for his verdict, never product code. Once he approves, the result is handed to the build in a written shape (tokens, a schema, exact numbers).
 
@@ -169,6 +169,7 @@ A build stamp in the app (commit + time, bottom of Settings) made "which version
 | A session waited idle for an hour because the lead told it to wait | Lost time | Never make work wait for something that is not a hard dependency |
 | Agent output published without the lead reading it | Not shown, but nearly | The lead reads what it distributes; if a file is too large to read, send frames instead |
 | The lead asked him questions it could decide | He said so | Decide, record, tell |
+| (Eatmap restart, first two hours) The handbook's "from zero / old work is not a base / greybox with no look" was applied to a project whose old design he liked; a whole-app grey board with a line-drawn map and a default tab bar reached him unreviewed | "Rezil, ruhsuz, jenerik"; trust lost in an hour | Ask what survives first; one page of design direction in his words before any board; structure drawn on the approved look; one flow, six frames; makers work where he cannot open half-done work; his musings are not decisions |
 
 ---
 
@@ -209,11 +210,12 @@ A build stamp in the app (commit + time, bottom of Settings) made "which version
 
 1. **Read** this file, the old Eatmap handoff, and whatever of the old project he keeps.
 2. **Set up the records** from `starter/` before any feature work: `CLAUDE.md`, the agents, the ledger, the decision log, `STATE.md`, `POOL.md`, `work_system.md`.
-3. **Concept conversation.** He says the concept has changed. Let him talk; archive it verbatim; give back one page: the promise in one sentence, the one core feature, what is cut, what is unknown. Use the thinker for a hard product question and the critic on the result before he sees it. No code yet.
-4. **Write the design brief**: the feelings the app serves, in his words.
-5. **Skeleton of the core flow** as a greybox board; his verdict.
-6. **Decide the architecture once**: logic in testable packages, a thin app target, tokens generated from one source, the developer surface, the install script, the build stamp.
-7. **The smallest thing on his phone**, early. Everything after is his test → ledger → fix or next step.
-8. **Then the look**, on the approved skeleton, proven by one still before anything moves.
+3. **Ask what survives.** If there is an earlier attempt, open it and look at its screens and prototypes yourself, then ask him what survives in look and in code. A design he says satisfied him is the base, not a reference.
+4. **Concept and design conversation.** Let him talk; archive it verbatim; read every image he sends yourself and say what you take from each; do not convert his musings into decisions. Give back one page: the promise in one sentence, the one core feature, what is cut, what is unknown. Use the thinker for a hard product question and the critic on the result before he sees it. No code yet.
+5. **Write the design brief**: the feelings the app serves, in his words.
+6. **One flow or one surface first** (at most six frames), on the look he approved if one exists, reviewed by you before he sees it; his verdict.
+7. **Decide the architecture once**: logic in testable packages, a thin app target, tokens generated from one source, the developer surface, the install script, the build stamp.
+8. **The smallest thing on his phone**, early. Everything after is his test → ledger → fix or next step.
+9. **Then the look**, on the approved skeleton (if no look existed), proven by one still before anything moves.
 
 Keep the core feature the only thing in play until it feels right on his phone.

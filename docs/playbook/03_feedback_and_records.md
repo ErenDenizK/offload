@@ -23,6 +23,9 @@ after work ──► ON_PHONE line ("since <commit>") ──► his next test �
 
 Cost: about five minutes of lead time per long message. It replaced hours of rework.
 
+## Words are not decisions
+A long first message about taste is a design conversation. Record it verbatim and itemise it, but do not mint numbered decisions and rules from it (the Eatmap restart produced 23 decision sections and 21 rules from two hours of musing; he had to say "kararlarıma kesin şeyle bakma"). A decision needs either his explicit ruling or his verdict on something he has seen. Until then it is a "working position", marked as such.
+
 ## Decision log: the exact shape
 - `## §n (date): title (ledger id)`, then bullets: the decision, one line of reason, what it replaces.
 - Decisions made by the lead from his description say so: "decided by the lead; he can overrule after trying it".

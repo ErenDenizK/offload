@@ -1,6 +1,6 @@
 # Playbook index
 
-Version 2 · 2026-12-04 · written by the Offload lead session for other AI sessions working with the same owner.
+Version 2.1 · 2026-12-04 (corrected after the Eatmap restart's first two hours: see PLAYBOOK section 8, last row) · written by the Offload lead session for other AI sessions working with the same owner.
 Evidence base: one app (Offload), 2026-11-28 → 12-04, about 560 commits, one owner, a cloud lead, a builder session on his Mac, some 90 sub-agent runs. Chapters cite the repository; "(inference)" marks a reading, not a recorded fact.
 
 ## Reading order for a session that starts a new project
