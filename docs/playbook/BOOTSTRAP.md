@@ -29,7 +29,7 @@ replace it. You are asked to rewrite it (step 3); that is the owner's explicit r
    already exists and the owner has said this branch is yours to push.
 6. **Report** to the owner in Turkish: what you set up (a short table), what you found from the old attempt,
    and that you are ready to listen. Then stop and listen.
-7. **Your first deliverable after he has talked is one page, not a board and not code:** the design direction in his
+7. **Hold the design conversation by `11_design_conversation.md`.** Your first deliverable after he has talked is one page, not a board and not code: the design direction in his
    own words; for every image or prototype he pointed at, the one thing you take from it (look at each yourself,
    do not hand them to a sub-agent unseen); what survives from the old attempt; one question. Only after his yes:
    ONE flow or ONE surface, at most six frames, drawn on the look he already approved if one exists, reviewed by you

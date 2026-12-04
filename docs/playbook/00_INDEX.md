@@ -12,6 +12,7 @@ Evidence base: one app (Offload), 2026-11-28 → 12-04, about 560 commits, one o
 
 | When you are about to… | Read |
 |---|---|
+| talk design with him, before any board or brief | `11_design_conversation.md` |
 | define the app, the user, the core feature | `04_product_definition.md` |
 | design a surface or a flow, present work to him | `05_design_method.md`, `EYE_offload.md` |
 | set up agents, briefs, budgets, reviews | `02_orchestration.md` |
