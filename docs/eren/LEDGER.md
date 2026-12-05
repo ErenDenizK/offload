@@ -1868,3 +1868,15 @@ Verbatim: "Sana vereceğim ufak bir görev, bir botun hareketleri konuşma modu 
 | 2 | The bot does not move and place the things; they are added directly | same file, item 2 (four hypotheses from the code; the first: a new plain row is skipped by the tour; not yet proven) |
 | 3 | Work on it as a system without waiting for his feedback | brief written for the native builder; needs a local session on the Mac (the cloud cannot attach to it) |
 | 4 | More feedback will follow | waiting |
+
+## T98 (2026-12-05): use the existing Mac session; independent review of why the other session's quality fell again
+
+Verbatim: "Mac'te neden yeni bir şey açıyorum abi? Benim oturumum burada var gözüküyor. Ona yapayım mı? Bir de ikinci bir görev lütfen. Tekrar şunu istiyorum senden. Git bağımsız bir ajan gitsin. Yine aynı ajan olabilir. Hani tüm promptları okumasına gerek var mı bilmiyorum hani. İhtiyacını duyarsa gitsin. Opus da olabilir, Fable da olabilir. Gitsin abi. Neden bok olduğunu anlasın. Her şey düzgün gidiyordu. Hani iki günlük yorumlardan sonra. Son birkaç versiyonda tekrar bir sıçış, bir özensizlik, bir bug'ın sürekli çözülememesi, çok basit bir bug'ın. Çok basit bir scroll özelliğinin yapılamaması. Hani zor olan bir iş de olsa hani ya ne kadar zor olabilir? Hani uğraştığında yapamayacağın olmaması gereken bir olayı sürekli problemli geri döndürüyor. Yani bu test etmesiyle falan da alakalı bir şey mi emin değilim. Hani şey de olmaz çünkü bir şey iyi yapabilmek için 900 kere de test edemezsin yani zekice bir şey yapacaksın ki çok zeki ve pahalı modelsin abi. Hani sen zaten o işi halledebileceğin ve adım kadar eminim hani. Halledemiyorsan sende bir sıkıntı var. Bir şeyde sıkıntı var. Neyse çok inanılmaz sinirliyim şu an. Yan oturumdan kaynaklı. Lütfen bir AB olarak git konuş." (dictated; "AB olarak" read as "abi olarak": talk to it as an older peer)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Why open a new Mac session; his existing one is visible; should he paste there | answered in chat: yes, the existing session is fine (the cloud saw it as archived and could not message it) |
+| 2 | Send an independent agent (Opus or Fable; reads the prompts only if it needs) to find why the other session went bad again | independent review agent on the eatmap-restart transcript; report kept outside this repository |
+| 3 | A simple scroll bug keeps coming back unsolved; sloppiness in the last few versions | the review's main question |
+| 4 | More testing is not the answer; a smart, expensive model should solve it intelligently | given to the reviewer as his view; the review must name the cause, not prescribe more test rounds |
+| 5 | Go and talk to that session | message to eatmap-restart after the review; logged in `docs/SESSION_MESSAGES.md` |
