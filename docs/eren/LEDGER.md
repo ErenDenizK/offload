@@ -1881,3 +1881,12 @@ Verbatim: "Mac'te neden yeni bir şey açıyorum abi? Benim oturumum burada var 
 | 4 | More testing is not the answer; a smart, expensive model should solve it intelligently | given to the reviewer as his view; the review must name the cause, not prescribe more test rounds |
 | 5 | Go and talk to that session | message to eatmap-restart after the review; logged in `docs/SESSION_MESSAGES.md` |
 | 6 | Follow-up, verbatim: "Durum nedir? Gereksiz maliyetli bir iş olmasın ama gerekli bir iş sonuç olarak. Sadece Fable'a amelelik yaptırmak istemem. Gerçekten zekasını kullanmak isterim." | one reviewer only, no fleet; the strong model does the judging (cause, comparison of periods), not bulk work; the lead reads the report itself before talking to the other session |
+
+## T99 (2026-12-05): keep the review files; why is feedback not taken up
+
+Verbatim: "Tamam. Bir de şunu istiyorum. Bu kayıtlar, dosyalar kaybolmasın repo dışında durduğu için. Hani gerekirse de hani öbür oturuma bir şekilde iletelim. Bilmiyorum yapabilir miyiz? Ama önemli olan sen bir hani ajanlarınla da alakalı abi aynı anda ajan çalıştırmak, hepsini yeniden başlatmak mantıklı değil diye bir hani hadi benim verdiğim feedbackler siklenmiyor, senin verdiğin feedbackler neden siklenmiyor? Hani bizim bu pool sistemimiz mi hatalı, prompt tutma sistemimiz mi hatalı, pool'umuz mu hatalı? Neden olmuyor? Neden? Hani belki de olmuştur bu arada, bilmiyorum hani. Sadece şu an fazla pesimist davranıyorum artık."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The review files must not be lost because they sit outside the repository; pass them to the other session if possible | the other session already stored a condensed copy in its own repository (seen in its record); the full report was sent to him as a file; the lessons are in `docs/METHOD_NOTES.md` |
+| 2 | Why is feedback (his, and the lead's about parallel agents and restarting them) not acted on; is the pool or the prompt-keeping system at fault; maybe it has been acted on | checked in the other session's record after the message; answer in chat; `docs/METHOD_NOTES.md` |

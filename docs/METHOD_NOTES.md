@@ -30,3 +30,17 @@ instrument that shows the fault is the owner's thumb on the phone. Lessons for b
 - The lead never adds a rule to the owner's requirement; the requirement is written once in his words.
 - What works on his phone stays the default until he says otherwise.
 - A "good period" judged with a mouse in the simulator says nothing about the phone.
+
+## 2026-12-05: why feedback was written down and still not acted on (T99)
+
+Eren asked whether the pool or the prompt-keeping is at fault. From the other session's own audit and the review:
+the archive worked (his words were kept); the loss happened after it.
+
+- A request was recorded but its pool row had no owner, so nobody built it (the largest group).
+- A row was closed on a simulator result, never shown on the phone.
+- A row was given to an agent whose box ended first; the remainder was carried, not finished.
+- Advice from a peer was "adopted" by writing rules. Rules in prose are not checked; several were broken within
+  hours. A rule only holds when something mechanical fails without it (a script, a test, a gate in the brief).
+
+For Offload this means: a ledger row is not finished at "POOL"; it needs an owner and a way he checks it, and it
+closes on the phone. Check `docs/POOL.md` for ownerless rows at the next quiet point.
