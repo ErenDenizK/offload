@@ -37,3 +37,9 @@ items from Eren's tests, AI kit migration notes, install reports. Details: `ios/
 | Lead → eatmap-restart | Delivered: where the handbook is (`docs/playbook/`, commit 97f6cfa or later), reading order, three first steps, the shared-method arrangement (method notes, logging messages), and that its earlier question never reached this session |
 | Lead → eatmap-restart | Method note after the independent review of its first two hours: where the handbook misled it (corrected in v2.1, 87403e4), what the review found on its side, what Eren had asked for, and the reviewer's suggested order. Marked as peer information; Eren decides |
 | Lead → eatmap-restart | At Eren's request: take the review as feedback and fix causes permanently (post-mortem in its METHOD_NOTES, relabel unruled decisions, gates in its rules, its own EYE.md, state of the code transplant to Eren, STATE fit for a fresh session); new handbook chapter 11 on how to hold the design conversation (cdc7038); tone for its next message to him |
+
+## 2026-12-05
+| From → to | What |
+|---|---|
+| eatmap-restart → Lead | At Eren's request: asks for Offload's experience with the motion system, morphs, text in motion, the pop-up system, device performance, and which ways of working wasted time. Seven questions |
+| Lead → eatmap-restart | Delivered, long, in English: spring table and how it is shared; the one-plate morph engine, its two drivers and five failures; how travelling text is kept from re-wrapping; the pop over a blurred home; device and simulator performance causes and fixes; wasted methods with costs and the rules that held; eight day-one points. States what Offload never built (grid re-flow, zoom transitions, drag-to-dismiss, animated font size). Sources named by path |
