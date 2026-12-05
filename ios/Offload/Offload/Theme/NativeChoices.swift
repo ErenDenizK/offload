@@ -71,6 +71,8 @@ enum NativeChoices {
         static let besideJitter: [CGFloat] = [-6, -3, 0, 3, 6]
         /// (a) While the home moves under it (a stack opening, a scroll), the flight re-aims at this rate.
         static let reaim = 1.0 / 30
+        /// T97 #2: how long a visit waits for a just-placed thing to be laid out and report its frame (s).
+        static let frameWait = 0.6
     }
 
     /// T87 #1 / §65: settings in the app's own parts. Rows, boxes, type and colours are tokens (the open group's box

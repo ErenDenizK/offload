@@ -1,39 +1,54 @@
-# Mac build session: where it stands (2026-12-01 14:35)
+# Mac build session: where it stands (2026-12-06 00:40)
 
-Read this, then docs/STATE.md, before anything else after a compact.
+Read this, then the top of docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-0af01e4, installed 2026-12-01 19:42 over the local network, NO_LAUNCH (phone quiet since 15:29Z): T91 batch: the
-voice light's fast envelope, the picker (page still, bot follows, step button), the data paths (sample, blank, back,
-erase) fixed with DataPathsUITests, Geliştirici in our parts.
+0af01e4 (2026-12-01 19:42, local network, NO_LAUNCH): the T91 batch.
 
-## Pushed, not installed
-Nothing.
+## In progress: T97 (docs/handoff/T97_bot_motion_and_tour.md), pushed, NOT installed
+- 3cafe9d T97 #1: the rig draws at the display's rate (TimelineView .animation, no 1/30 minimum); Geliştirici ›
+  "Bot 30 Hz" switch (off) for his comparison, delete after his word. FrameMeter reports botPosesPerSec;
+  `-idleMeter` meters the home at rest 5 s (Documents/perf_idleHome.json).
+- dc36346 T97 #2: runTour waits for a just-placed thing's frame (awaitFrame, NativeChoices.Tour.frameWait 0.6 s)
+  instead of skipping the visit. Debug devlog events tour-start / tour-visit-<id> / tour-cut / tour-end;
+  `-tourMeter` (perf_tour.json); `-tourProbe` (accessibility line "visit:<id> … swept:<n>") for TourVisitUITests.
+  The T80 row-move capture now skips moves that only come from scrolling.
+- Second cause looked at (reading only, not proven): flight(to:) re-aims every 1/30 s only when the place moved
+  > 1.5 pt, and a withAnimation spring retargets keeping its velocity, so it should not restart.
+- Hypothesis 2 (a touch during the heard hold cuts the tour) cannot happen: the home takes no touches while the
+  stage is open (allowsHitTesting(!stageOpen)), and the hold runs with the stage open.
+
+### Void, retake before install
+Every simulator run of 2026-12-06 00:00-00:36 is void: simulator 8D39622F (iPhone 18 Pro) was rebooted and used by
+another project's agent 00:05-00:20, and the load was 107-138. That covers: the rig rate before/after (16.8 →
+~56-60 poses/s), idle-home p50, the tour runs' frame numbers, the four canned tour cases (before: today / two /
+later skipped with swept 1/2/1, stack visited; after: all visited, swept 0), the recordings, and a full UI-test run
+(4 failures in Settings/Picker/DataPaths tests).
+
+### Next steps
+1. Wait until `uptime` load is low (well under 10). Create an own simulator (never boot, reboot or shut one this
+   session did not create): `xcrun simctl create "Offload Mac 18 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro <runtime>`
+   and write its UDID here. Use only it.
+2. Retake: -idleMeter before (Bot 30 Hz on: `-bot.30hz YES`) and after; the four canned tour cases with
+   scratchpad tourrun.sh (light sample, today = 2026-11-28; later = 2026-12-04; stack = no day); TourVisitUITests,
+   TourCutUITests; then the full suite.
+3. Install both items together, NO_LAUNCH, only after the phone has been quiet 5 minutes (pull the devlog first).
+4. Report per item "on the phone since <commit>" and rewrite this file.
+
+## Phone's devlog (pulled 2026-12-06 00:02)
+Only 301 row-move events from his last talk (2026-12-05 16:33Z): all within 3.4-3.8 s of the turn while the scroll
+moved 130 → 287 (the tour scrolling, so a tour did start). His turn records were pushed out by the capture's flood
+(fixed in dc36346). Nothing from device logs goes into messages or the repository.
 
 ## Waiting on Eren
-- T80 #1 taps land low after a spoken talk: the ring is removed (§62); the event-tap / event-open-* devlog events stay. Analysed 2026-12-01 (14:37 pull, held turns 10:34Z): insets, home origin and height constant; both opens contain their tap; no global offset. Open question: the Dönem row moved 56 pt down within 3 s at a constant scroll after held-2 added a thing, and two taps just above it opened nothing. Next capture needs, per tap, the source it hit (or none) and every source's frame at that moment. Then pull the devlog and compare tap y with the source rects and insets. A pull at 12:50 had 11 tap events (2026-11-30 23:15Z) with no talk before them, so they don't show the bug.
-- Device perf run: done 2026-12-01 13:24 with his yes (ios/reports/perf/device_2026-12-01.md). UI holds 120 Hz except the pop (12 % frames > 16.7 ms, blur copy); light GPU 2.2-2.35 ms only at idle clock, 0.7-0.9 ms while moving. Tour, stage, live rig and a finger scroll still unmeasured.
-
-## Queue, in order (what is left)
-Next: his look at blocks A-C on the phone. Waiting for his word on:
-1. The rest-rig proposal (ios/reports/rest_rig.md): no change until he rules on the sketch's "Varlık" section.
-2. His music keeps playing when a tick sounds (a37125b): his check on the phone.
-Small opens: the light keeps one settle impulse at a time (prototype: a ring of eight).
-Resolved: BottomZoneUITests' fast drags passed only thanks to Feedback's 235 ms lazy creation stalling the first touch;
-Feedback is now made 0.4 s after launch and the test drags slowly (0ac721c's own commit, 2026-12-01).
-
-## Done today (since 2ceb85d), all on the phone
-Sound (ambient mixing, listen before the mic, held); Reduce Motion for a change of world; rest-rig and sound reports; media_log + record_flows.sh; VISUAL_ITEMS points at motion_coverage. Two-pile sign; deadline pop keeps its touches (PopDragUITests); squares in open stacks + -resetSample stack9; stage bot 1.5x with the text column; Worlds 1-5 (stone(0) parity, fullness slider, water + sand, curved light with GLSL parity p95 4.45 / 3.95, change of world on one spring); repeatable parity captures; the bot's line sideways out of the bot; the stage's wait phase (StageWaitUITests); the line leaves after 8 s (BotLineUITests); the light settles on events; marks on their centroid; the stage past's times, days and rows.
-
-## Debug tools added today
--gallery parts.signs | light.only; -world / -worldFullness (app and Gallery); -worldFlip; -waitPhase; -resetSample stack9; -botStill in capture_sim.sh; ios/scripts/light_parity.py (open its page through a local server); ios/scripts/world_parity.sh.
+- T80 #1 taps landing low after a talk: open; the capture (tap-hit-<key>, moves) is on the phone.
+- The empty home's layout A or B (Geliştirici › Boş ev).
+- The rest-rig proposal (ios/reports/rest_rig.md) and his music check.
 
 ## Standing rules
-- Before any install, pull the devlog: if it shows a tap in the last 5 minutes, do not install; wait until the phone has been quiet for 5 minutes, unless he asks (lead, 2026-12-01, after 972375d closed the app under him).
-- Two items, then install with NO_LAUNCH (ios/scripts/install_phone.sh or the same xcodebuild + devicectl), after pulling the devlog to see no turn is running; report the commit, the stamp and the transport (cable or local network).
-- After each install, one line per item to the lead ("Offload"): "on the phone since <commit>" or "not yet".
-- Never drive Eren's phone (launch, perf runs, typing) unless he asks.
-- Native choices live in Offload/Theme/NativeChoices.swift with their ledger ids; values otherwise from Tokens; a missing one is a marked TEMP.
-- Nothing tilts toward the z-axis; no hands.
-- git: pull --no-rebase before push, never force, rebase or reset; commit trailer: ErenDenizK + Claude.
-- Talk to Eren in Turkish, plainly; code, comments, commits in English.
+- Install only after the phone has been quiet 5 minutes (pull the devlog first); NO_LAUNCH; report the commit,
+  stamp and transport; never drive his phone.
+- The Mac is shared: check `uptime` before a measured run, use an own simulator, discard runs under heavy load.
+- Native choices in Theme/NativeChoices.swift with ledger ids; values otherwise from Tokens.
+- git: pull --no-rebase before push; never force, rebase or reset; commit trailer ErenDenizK + Claude.
+- Talk to Eren in Turkish; code, comments, commits in English.

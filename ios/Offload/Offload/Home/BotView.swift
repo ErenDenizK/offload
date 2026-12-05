@@ -17,9 +17,10 @@ struct BotView: View {
             if still {
                 Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: .rest, world: w) }
             } else {
-                // The rig's life is slow (a 160 ms blink, breaths of seconds): 30 updates a second are enough, and a
-                // full-rate Canvas over the pop's blur cost ~30 ms a frame on the simulator.
-                TimelineView(.animation(minimumInterval: BotRig.interval)) { tl in
+                // T97 #1: at the display's rate (at 30 a second the breath, blink, crouch and squash stepped against the
+                // bot's own 120 Hz moves). The old reason (a full-rate Canvas under the pop's blur) is gone: the pop's
+                // bot is held still and the blurred copies draw no bot. Geliştirici › "Bot 30 Hz" compares the old rate.
+                TimelineView(.animation(minimumInterval: BotRig.slow ? BotRig.interval : nil)) { tl in
                     let pose = rig.pose(at: tl.date.timeIntervalSinceReferenceDate, mood: mood, calm: reduceMotion)
                     Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: pose, world: w) }
                 }
@@ -105,7 +106,10 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
 
 /// The rig's clock-driven state (prototype bot rig `frame`): blink schedule, drift target, eased gaze and size.
 @MainActor final class BotRig {
+    /// The old rate, only behind Geliştirici's "Bot 30 Hz" switch (to be deleted after his word, T97 #1).
     static let interval: Double = 1.0 / 30
+    static let slowKey = "bot.30hz"
+    static var slow: Bool { UserDefaults.standard.bool(forKey: slowKey) }
     private var last: Double?
     private var nextBlink = 2 + Double.random(in: 0..<3), blinkT = -1.0, double = false
     private var driftT = 0.0, drift = (x: 0.0, y: 0.0)
@@ -120,7 +124,15 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         return (n(x) * 0.67 + n(x * 2.1 + 17) * 0.33) * 2 - 1
     }
 
+    #if DEBUG
+    /// Perf runs: how many poses the rigs drew (the rig's draw rate, T97 #1).
+    nonisolated(unsafe) static var poses = 0
+    #endif
+
     func pose(at t: Double, mood m: BotMood, calm: Bool) -> BotPose {
+        #if DEBUG
+        Self.poses += 1
+        #endif
         let dt = min(0.1, last.map { t - $0 } ?? 0); last = t
         func ease(_ a: Double, _ b: Double, _ k: Double) -> Double { a + (b - a) * min(1, k) }
         driftT -= dt

@@ -513,6 +513,7 @@ extension SettingsView {
                 }
                 SetLine(title: "Ses ışığı") { VoiceStrengthRow() }
                 SetLine(title: "Boş ev") { EmptyLayoutRow() }
+                SetLine(title: "Bot 30 Hz") { Bot30Row() }
             }
             SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")
                     + (model.session.queue.waiting.isEmpty ? "" : " " + String(localized: "settings.held \(Words.number(Double(model.session.queue.waiting.count)))")))
@@ -627,5 +628,13 @@ private struct EmptyLayoutRow: View {
     var body: some View {
         ClaySegment(options: ["A", "B"], selection: Binding(get: { layout == "A" ? 0 : 1 }, set: { layout = $0 == 0 ? "A" : "B" }))
     }
+}
+#endif
+
+#if DEBUG
+/// T97 #1: the bot's rig at its old 30 Hz, for him to compare in his hand (off by default; deleted after his word).
+private struct Bot30Row: View {
+    @AppStorage(BotRig.slowKey) private var slow = false
+    var body: some View { ClaySwitch(isOn: $slow) }
 }
 #endif
