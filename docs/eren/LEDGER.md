@@ -1857,3 +1857,14 @@ Verbatim: "ait bir iş açıyorum tüm deneyimine bakarak. Ya ben bu projeye ba�
 | 1 | Review why the new session went wrong within an hour, without loading this chat's context | independent review agent; summary in chat; `docs/METHOD_NOTES.md` |
 | 2 | He confirms: the design direction was never discussed | handbook chapter `11_design_conversation.md` |
 | 3 | Not a "stop": the running session should take the review as feedback and fix the causes permanently and systematically; give it how to talk | message to eatmap-restart (logged); handbook v2.1 |
+
+## T97 (2026-12-05): the bot's motion looks low-frame; the placing tour is missing
+
+Verbatim: "Sana vereceğim ufak bir görev, bir botun hareketleri konuşma modu dışında kesiliyor gibi hissettiriyor, frame'i düşük gibi. Bunun dışında botun hareket ederek testleri yerine yerleştirmesi bizim versiyonda yok. Direkt otomatik ekleniyor. Bunu sistem olarak çalışabilirsin ben feedback'imi vermeden. Bu bir eksik. Diğerlerini sonra vereceğim." (dictated; "testleri" read as "task'leri / şeyleri")
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Outside the talk mode the bot's movements feel cut, as if at a low frame rate | `docs/handoff/T97_bot_motion_and_tour.md` item 1 (found in code: the rig is drawn at 30 Hz; not yet built) |
+| 2 | The bot does not move and place the things; they are added directly | same file, item 2 (four hypotheses from the code; the first: a new plain row is skipped by the tour; not yet proven) |
+| 3 | Work on it as a system without waiting for his feedback | brief written for the native builder; needs a local session on the Mac (the cloud cannot attach to it) |
+| 4 | More feedback will follow | waiting |
