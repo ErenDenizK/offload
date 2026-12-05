@@ -30,6 +30,10 @@ struct HomeView: View {
     @State private var pop = PopController()
     /// The world picker (§65): the home itself is the editor while it is open.
     @State private var picker = WorldPickerState()
+    #if DEBUG
+    /// -tourProbe (TourVisitUITests): the last tour's visits with a frame and how many arrived in the sweep.
+    @State private var tourProbe = ""
+    #endif
     @State private var homeSize: CGSize = .zero
     @State private var stageBow: CGSize = .zero
     @State private var lineOn = true
@@ -164,6 +168,12 @@ struct HomeView: View {
             }
             // Above the blur and the stage: the one bot in flight.
             GeometryReader { geo in travellingBot(geo) }.allowsHitTesting(false).ignoresSafeArea(.keyboard)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-tourProbe") {
+                Text(verbatim: tourProbe.isEmpty ? "none" : tourProbe).font(.system(size: 1)).opacity(0.01)
+                    .accessibilityIdentifier("tour.probe").allowsHitTesting(false)
+            }
+            #endif
             if model.picking {
                 WorldPickerBar(picker: picker, onDone: closePicker).transition(.opacity)
             }
@@ -354,6 +364,14 @@ struct HomeView: View {
         let cutAt = tour.cut
         var alive: Bool { tour.cut == cutAt }
         let d = BotView.diameter
+        #if DEBUG
+        tourProbe = ""
+        DevLog.shared.event("tour-start", ["added": Double(added.count), "changed": Double(changed.count), "fromStage": fromStage ? 1 : 0,
+                                           "pending": Double(tour.pending.count)])
+        let meter: FrameMeter? = ProcessInfo.processInfo.arguments.contains("-tourMeter") ? FrameMeter() : nil
+        meter?.start()
+        defer { meter?.finish("tour") }
+        #endif
         // Out from the stage: the tour bot starts where the stage's bot is, at the stage's scale (else from its rest).
         tour.bot = fromStage ? stagePoint : rest
         tour.botScale = fromStage ? StageLayout.botScale : 1
@@ -412,7 +430,17 @@ struct HomeView: View {
             } else {
                 tour.focus = id   // opens its stack if closed (Reduce Motion, late stops), during the flight
             }
-            guard alive, frame(of: id) != nil else { continue }
+            #if DEBUG
+            DevLog.shared.event("tour-visit-" + Self.fileSafe(id), ["frame": frame(of: id) != nil ? 1 : 0, "alive": alive ? 1 : 0,
+                                                                     "pending": tour.pending.contains(id) ? 1 : 0, "i": Double(i)])
+            #endif
+            // T97 #2: a thing the home has just taken (frozen = nil above, or its stack opening on `focus`) is not laid
+            // out yet: wait for its frame, a frame at a time, instead of skipping the visit (it then arrived in the
+            // sweep with no bot: a new thing for today never had a visit).
+            guard alive, await awaitFrame(of: id, alive: { alive }) != nil else { continue }
+            #if DEBUG
+            tourProbe += "visit:" + id + " "
+            #endif
             // (a) Scroll during the flight when the thing is outside the comfortable band.
             if let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
                 tour.scroll = pop.sources.contains { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") } ? id : "dl:" + id
@@ -443,6 +471,11 @@ struct HomeView: View {
             }
         }
         // The rest (and everything left on a touch) arrive together.
+        #if DEBUG
+        if !alive { DevLog.shared.event("tour-cut", ["swept": Double(tour.pending.count)]) }
+        DevLog.shared.event("tour-end", ["swept": Double(tour.pending.count), "ids": Double(ids.count)])
+        tourProbe += "swept:\(tour.pending.count)"
+        #endif
         withAnimation(Anim.spring(Tokens.Motion.land)) {
             for id in tour.pending { tour.glowAt[id] = Date() }
             tour.pending = []
@@ -457,6 +490,16 @@ struct HomeView: View {
         } completion: {
             tour.bot = nil; tour.active = false
         }
+    }
+
+    /// A thing's frame as soon as the home reports it (bounded by NativeChoices.Tour.frameWait), nil if it never comes.
+    private func awaitFrame(of id: String, alive: () -> Bool) async -> CGRect? {
+        let end = Date().addingTimeInterval(NativeChoices.Tour.frameWait)
+        while alive(), Date() < end {
+            if let r = frame(of: id) { return r }
+            try? await Task.sleep(for: .seconds(1.0 / 60))
+        }
+        return frame(of: id)
     }
 
     /// One bot flight (prototype botTo → motion.travel): the crouch as it pushes off, the move on `travel`, the path
@@ -711,9 +754,12 @@ private struct T80Probe: View {
             .onChange(of: pop.sources) { old, new in log(old, new) }
     }
 
+    @State private var lastScroll: CGFloat = 0
     private func log(_ old: [String: CGRect], _ new: [String: CGRect]) {
         let since = Date().timeIntervalSince(turnAt)
-        guard since < 40 else { return }
+        // A scroll moves every source alike: not a row sliding, and it flooded the log (300 files in a second).
+        defer { lastScroll = pop.scroll }
+        guard since < 40, abs(pop.scroll - lastScroll) < 0.5 else { return }
         for (k, b) in new {
             guard let a = old[k], abs(a.minY - b.minY) > 1 || abs(a.height - b.height) > 1 else { continue }
             let v: [String: Double] = ["y0": a.minY, "y1": b.minY, "h0": a.height, "h1": b.height, "scroll": pop.scroll, "since": since]
