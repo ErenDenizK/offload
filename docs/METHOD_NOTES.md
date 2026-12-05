@@ -11,3 +11,8 @@ What this project learns about how to work. Folded into `docs/playbook/` at a pa
 - Evidence: an independent review of the "eatmap-restart" session's first two hours (191 events read). The handbook said "from zero", "old work is not a base" and "greybox, no look"; that project had an old design the owner liked. The first board was a whole-app grey wireframe and reached him unreviewed: "rezil, ruhsuz, jenerik". Shares the reviewer assigned: handbook wording about 30 %, the session not weighing his design language about 25 %, the session not following rules it had read about 25 %.
 - Rule now: ask what survives before anything; first deliverable is one page of design direction in his words with a reading of every image; structure is drawn on an approved look when one exists; one flow, at most six frames; his musings are working positions, not decisions; makers work where he cannot open half-done work. Handbook v2.1 carries these (BOOTSTRAP, PLAYBOOK §5/§8/§12, 01, 02, 03, 05, 09).
 - Applies to other projects: yes.
+
+## 2026-12-05: "fresh agent every round" was stated too widely
+- Evidence: the eatmap-restart session applied it to a native code base and reported re-reading, re-deriving, four copies of one component and 97 debug switches after about 35 sub-agents in 14 hours. Offload's own data for the rule is from design studies; its code had one writer (skeleton passes 65–85k resumed against 250–435k fresh).
+- Rule now: fresh agents for studies that branch on his verdict and for independent review; one standing owner per code subsystem; a rule is passed on with its evidence and its scope, never as a slogan. Handbook 02 §3 and 09 corrected.
+- Applies to other projects: yes.

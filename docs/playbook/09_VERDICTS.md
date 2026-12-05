@@ -24,7 +24,8 @@ The condensed judgment of the whole project. Each chapter ends with its own "Met
 | Practice | What it cost | Do instead |
 |---|---|---|
 | Parallel strong agents on variants of one question | About 1.2 M tokens, one survivor | One study, small sample first |
-| Resuming an agent for round after round | 250 k → 660 k tokens on one study | Fresh agent that reads `NOTES.md` |
+| Resuming an agent for round after round on a design study | 250 k → 660 k tokens on one study | Fresh agent that reads `NOTES.md` |
+| A fresh agent every round on product code | Re-reading, re-deriving, layers beside layers (four copies, 97 switches in a sister project) | One standing owner per subsystem; fresh agents only to read, review, verify or delete |
 | Building full things before a cheap study | About 1.1 M tokens abandoned on day one | Study before build |
 | More than two things waiting for his verdict | Stale studies, re-sent links, rounds on old versions | Cap at two |
 | Many tracking files | Contradictions; "installed" read as "tested" | One file per question; three states per item |
