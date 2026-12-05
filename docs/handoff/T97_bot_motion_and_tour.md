@@ -76,3 +76,11 @@ Do:
 - Install once, both items together, `NO_LAUNCH=1`, only after the phone has been quiet for five minutes.
 - Report per item: "on the phone since <commit>" or "not yet", what was proven, what is still a guess.
 - Then rewrite `ios/NEXT.md`.
+
+## Added 2026-12-06: the Mac is shared
+
+Another project's agents run simulators on the same Mac. One of them rebooted simulator iPhone 18 Pro
+(8D39622F) and tapped inside Offload around 00:05-00:20 on 2026-12-06; any run on it in that window is void.
+Before a measured run: check `uptime` (the load was 90-150), use a simulator nobody else uses and name its UDID
+in `ios/NEXT.md`, and discard a run whose touches or frames were taken under heavy load. Never boot, reboot or
+shut a simulator this session did not create.
