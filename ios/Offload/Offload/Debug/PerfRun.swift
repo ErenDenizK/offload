@@ -29,12 +29,14 @@ final class GPUClock: @unchecked Sendable {
 final class FrameMeter {
     private var link: CADisplayLink?
     private var stamps: [CFTimeInterval] = []
+    private var posesAt = (0, 0.0)
     private final class Proxy: NSObject { var tick: (CADisplayLink) -> Void = { _ in }; @objc func t(_ l: CADisplayLink) { tick(l) } }
     private let proxy = Proxy()
 
     func start() {
         stamps = []
         GPUClock.shared.reset()
+        posesAt = (BotRig.poses, CACurrentMediaTime())
         proxy.tick = { [weak self] l in MainActor.assumeIsolated { self?.stamps.append(l.timestamp) } }
         let l = CADisplayLink(target: proxy, selector: #selector(Proxy.t(_:)))
         l.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
@@ -51,6 +53,7 @@ final class FrameMeter {
         let out: [String: Any] = ["id": id, "frames": d.count, "p50ms": pct(0.5), "p95ms": pct(0.95), "maxms": d.last ?? 0,
                                   "over16_7": d.filter { $0 > 16.7 }.count, "over33": d.filter { $0 > 33.4 }.count, "footprintMB": mb]
             .merging(extra) { a, _ in a }.merging(GPUClock.shared.summary()) { a, _ in a }
+            .merging(["botPosesPerSec": Double(BotRig.poses - posesAt.0) / max(0.001, CACurrentMediaTime() - posesAt.1)]) { a, _ in a }
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("perf_\(id).json")
         if let data = try? JSONSerialization.data(withJSONObject: out) { try? data.write(to: url) }
     }

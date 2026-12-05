@@ -203,6 +203,12 @@ final class AppModel {
                 self.worldID = self.worldID == .stone ? .water : .stone
             }
         }
+        if ProcessInfo.processInfo.arguments.contains("-idleMeter") {   // the home at rest, 5 s, metered (T97 #1)
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(4))
+                let m = FrameMeter(); m.start(); try? await Task.sleep(for: .seconds(5)); m.finish("idleHome")
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-eraseAfter") {   // erase 3 s after launch (data path checks)
             Task { @MainActor [weak self] in try? await Task.sleep(for: .seconds(3)); self?.eraseAll() }
         }
