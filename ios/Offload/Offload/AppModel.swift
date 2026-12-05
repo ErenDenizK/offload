@@ -309,10 +309,37 @@ final class AppModel {
             if case .held = session.phase, !wasHeld { Feedback.shared.play(.held) }
         }
         if !logPrimed { logMeta = session.log.map { _ in LogMeta(at: nil) }; logPrimed = true }   // lines from before
+        #if DEBUG
+        turnTiming(event)
+        #endif
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
         syncLog()
     }
+
+    #if DEBUG
+    /// T101: the parts of a turn the request records cannot show, as two devlog events (timestamps only, no words):
+    /// `speech-end` when the utterance finishes (sinceLastWordMs: the silence wait and the transcript finalising), and
+    /// `turn-shown` when the agent's result reaches the screen (since the last word, the speech end and the request).
+    @ObservationIgnored private var turnLastWordAt: Date?
+    @ObservationIgnored private var turnSpeechEndAt: Date?
+    @ObservationIgnored private var turnSentAt: Date?
+
+    private func turnTiming(_ event: Session.Event) {
+        func ms(_ d: Date?) -> Double { d.map { (Date().timeIntervalSince($0) * 1000).rounded() } ?? -1 }
+        switch event {
+        case .words:
+            turnLastWordAt = Date()
+        case .finish:
+            DevLog.shared.event("speech-end", ["sinceLastWordMs": ms(turnLastWordAt), "typed": typing ? 1 : 0])
+            turnSpeechEndAt = Date(); turnSentAt = nil
+        case .assisted:
+            DevLog.shared.event("turn-shown", ["sinceLastWordMs": ms(turnLastWordAt), "sinceSpeechEndMs": ms(turnSpeechEndAt),
+                                               "sinceSentMs": ms(turnSentAt)])
+        default: break
+        }
+    }
+    #endif
 
     /// What the app keeps beside each line of the Session's log (the core's log has no clock): when it came, and for
     /// his words, the things that turn placed (the stage's past shows the time, the day and the rows: prototype
@@ -446,6 +473,9 @@ final class AppModel {
             if let k = cannedKey { key = k }
             #endif
             let agent = agent
+            #if DEBUG
+            turnSentAt = Date()
+            #endif
             Task {
                 let result = await agent.turn(call, key: key)
                 self.send(.assisted(token: call.token, result))
