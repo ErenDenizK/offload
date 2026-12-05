@@ -16,3 +16,17 @@ What this project learns about how to work. Folded into `docs/playbook/` at a pa
 - Evidence: the eatmap-restart session applied it to a native code base and reported re-reading, re-deriving, four copies of one component and 97 debug switches after about 35 sub-agents in 14 hours. Offload's own data for the rule is from design studies; its code had one writer (skeleton passes 65–85k resumed against 250–435k fresh).
 - Rule now: fresh agents for studies that branch on his verdict and for independent review; one standing owner per code subsystem; a rule is passed on with its evidence and its scope, never as a slogan. Handbook 02 §3 and 09 corrected.
 - Applies to other projects: yes.
+
+## 2026-12-05: thirteen changes, zero observations
+
+An independent review of the other project's session found one pattern worth keeping here. A touch-feel fault was
+"fixed" many times; every fix came from reading code and was checked with scripted simulator drags, while the only
+instrument that shows the fault is the owner's thumb on the phone. Lessons for both projects:
+
+- For anything felt under a finger, the first step is one recording of the failure on the device with its log,
+  made cheap for the owner (always-on log, one gesture to mark "wrong"). No code before that.
+- A different named cause every round is the signature of guessing.
+- A simulator result is not reported when the bench is overloaded.
+- The lead never adds a rule to the owner's requirement; the requirement is written once in his words.
+- What works on his phone stays the default until he says otherwise.
+- A "good period" judged with a mouse in the simulator says nothing about the phone.
