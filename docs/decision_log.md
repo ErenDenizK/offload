@@ -958,3 +958,11 @@ A mic tap with nothing heard stops dictation and stays on the stage (wait phase,
 
 - Picker bottom row: left a small button that steps the fullness through the world's named stops on each tap (and wraps), centre the dots, right "Tamam". The vertical drag stays as the fine control. The page itself never moves while the picker is open.
 - The light's response to his voice follows the level both ways: it rises with his voice and falls as soon as the voice falls (fast release), over a low floor while listening.
+
+## §68 (2026-12-06): install before measuring; one route to a complete version (T101)
+
+- Plain corrections are installed without waiting for a simulator measurement; the phone is the judge. Measurements are retaken when the Mac's load is low and are not a gate. (An install still needs the phone quiet for 5 minutes and, when he has told a session to wait, his own word to that session.)
+- The plan to a complete version is `docs/ROUTE.md`: four gates (the loop feels right; the app is whole for him; a stranger can start; it holds over days), then other people, then improvement from their evidence. The file is rewritten after every install and verdict, never appended.
+- Reminders for things with a time are part of the complete version (the promise is "I'm holding it"); their shape waits for his word. Long-term memory, widgets and relations are cut from this version.
+- The slow turn (4-5 s) is worked as one observation then one change: numbers from his phone's log first. Two Debug timestamps (end of speech, first visible change) are added so the whole chain can be read.
+- Anything only he can give for a release (developer membership, how other people get an AI key, the production model) is asked one at a time and not before the "stranger can start" gate.
