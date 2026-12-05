@@ -1880,3 +1880,4 @@ Verbatim: "Mac'te neden yeni bir şey açıyorum abi? Benim oturumum burada var 
 | 3 | A simple scroll bug keeps coming back unsolved; sloppiness in the last few versions | the review's main question |
 | 4 | More testing is not the answer; a smart, expensive model should solve it intelligently | given to the reviewer as his view; the review must name the cause, not prescribe more test rounds |
 | 5 | Go and talk to that session | message to eatmap-restart after the review; logged in `docs/SESSION_MESSAGES.md` |
+| 6 | Follow-up, verbatim: "Durum nedir? Gereksiz maliyetli bir iş olmasın ama gerekli bir iş sonuç olarak. Sadece Fable'a amelelik yaptırmak istemem. Gerçekten zekasını kullanmak isterim." | one reviewer only, no fleet; the strong model does the judging (cause, comparison of periods), not bulk work; the lead reads the report itself before talking to the other session |
