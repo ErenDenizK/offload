@@ -1890,3 +1890,12 @@ Verbatim: "Tamam. Bir de şunu istiyorum. Bu kayıtlar, dosyalar kaybolmasın re
 |---|---|---|
 | 1 | The review files must not be lost because they sit outside the repository; pass them to the other session if possible | the other session already stored a condensed copy in its own repository (seen in its record); the full report was sent to him as a file; the lessons are in `docs/METHOD_NOTES.md` |
 | 2 | Why is feedback (his, and the lead's about parallel agents and restarting them) not acted on; is the pool or the prompt-keeping system at fault; maybe it has been acted on | checked in the other session's record after the message; answer in chat; `docs/METHOD_NOTES.md` |
+
+## T100 (2026-12-06): the Mac session was never archived; try once more, else a new local session under the lead
+
+Verbatim: "Bu oturumu kontrol edemiyorsan bir manası yok. Şu an aktif çalıştığı için bir tur daha tekrar et. Hani öyle bir arşiv durum yok. Hiç de olmadı. Hani haberin olsun. Bir tur daha dene, yoksa artık farklı bir lokal oturum gerçekten açacağız. Yani senin yönetiminde."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Try the Mac session once more; it is active and was never archived | checked: running, connected, accepts messages; T97 and the shared-Mac notice delivered (`docs/SESSION_MESSAGES.md`). The lead's "archived" claim was wrong: it rested on an old failed send and was not re-checked |
+| 2 | If it cannot be controlled, a different local session will be opened under the lead's management | not needed now; kept as the fallback |
