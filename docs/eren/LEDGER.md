@@ -1899,3 +1899,16 @@ Verbatim: "Bu oturumu kontrol edemiyorsan bir manası yok. Şu an aktif çalış
 |---|---|---|
 | 1 | Try the Mac session once more; it is active and was never archived | checked: running, connected, accepts messages; T97 and the shared-Mac notice delivered (`docs/SESSION_MESSAGES.md`). The lead's "archived" claim was wrong: it rested on an old failed send and was not re-checked |
 | 2 | If it cannot be controlled, a different local session will be opened under the lead's management | not needed now; kept as the fallback |
+
+## T101 (2026-12-06): close the plain gaps before measuring; a full route to a complete version; the AI is slow
+
+Verbatim: "yük ölçme önceliği nedir, ölçüm öncesi direkt bu bariz eksiklikleri kapatıp tamamen hazır olmaya ne dersin soru bir, full bir sürüm haline getirmek için elimizdeki app'i çok kapsamlı bir değerlendirme ve rota olarak fable olarak tüm zekanı kullanarak ve en uyarlanabilir şekilde bunu rotaya dizelim ve adım adım gidelim
+
+ikinci bir topic şu anki testlerimde ai başarılı ama bence yavaş 4-5 saniye bekliyorum, ufak bir feedback sonnet ise hele normal ama belirtmek istedim, şu anlık öncekilere ek vereceğim tek feedback budur" (typed)
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | What is the priority of measuring load; close the plain gaps directly before measuring | decision log §68; message to the Mac session. The Mac session holds because he told it "Şimdilik bekle"; the install waits for his word there |
+| 2 | A very thorough evaluation of the app and a route to a full version, adaptable, step by step, by the lead itself | `docs/ROUTE.md` |
+| 3 | The AI is right but slow: he waits 4-5 seconds; if it is Sonnet that may be normal | `docs/ROUTE.md` stage 1.1 and "The slow turn"; `docs/POOL.md` AI system |
+| 4 | This is the only feedback to add for now | noted |

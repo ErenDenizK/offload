@@ -1,5 +1,7 @@
 # POOL: what is still open from Eren's messages
 
+Every row belongs to a stage in `docs/ROUTE.md` (the plan, since 2026-12-06).
+
 Rewritten 2026-11-30 after audit A62 (`docs/eren/LEDGER.md`), from D49 to D61; visual, motion, touch and bot rows extended to T67 by pool check A68; brought up to D70 to T83 on the evening of 2026-11-30: rows now on the phone per `ios/reports/motion_coverage.md` ("Eren's open visual items") are removed, rows from D70 to T83 that were missing are added. Open items only; done items are removed.
 Source ids: D59#18 = dictation 59, row 18; A62-04 = audit row. Owner: Mac (native session), lead (cloud), Eren's taste, Eren to try.
 Status: open = not started; IP = in progress; built = on the build, his hand or check pending; parked.
@@ -16,6 +18,7 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | Questioner agent keeps asking (what can go wrong, gains and losses, what to measure, root causes) | D61#8, A62-12 | lead | IP (chains in `docs/research/ai_questions.md`; design doc v2 still to come) |
 | Processes after the architecture: testing, logging, improvement by evidence | D60#5 | lead | IP |
 | Re-test "anlamadım" and the talking assistant on the agent; evidence.json never read | D51#1, D51#5 | Eren to try | open |
+| A turn is slow: he waits 4-5 s. Numbers from his phone's log first (requests per turn, time per request, the wait before the request), then one change; two Debug timestamps to be added | T101#3 | lead; Mac for the numbers | open (`docs/ROUTE.md` 1.1) |
 | The 23 scenario items marked EREN DECIDES: the lead reads his choices from the page | D70#21, T66#1 | lead | open |
 
 ## Dictation

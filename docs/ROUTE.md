@@ -1,0 +1,145 @@
+# ROUTE: from today's app to a complete version
+
+Written 2026-12-06 by the lead at Eren's request (ledger T101). This file is REWRITTEN, never appended: after
+every install and every verdict the lead re-ranks it. It replaces "The one goal now" in `docs/STATE.md` as the
+plan; `docs/POOL.md` stays the list of single open items, each of which belongs to one stage here.
+
+## What "complete" means
+
+A person who is not Eren installs the app, starts it without help, speaks, sees the bot hold what was said, comes
+back the next day and finds it held, and never needs the developer page. Four sentences, each a gate:
+
+1. **The loop feels right** (speak → the bot places it → it is there). His daily use, on his phone.
+2. **The app is whole for him**: everything he needs is reachable without the developer page.
+3. **A stranger can start**: first run, permissions, a key, an empty home, things going wrong.
+4. **It holds over days**: nothing lost, a thing with a time comes back to him, his data is safe.
+
+After those four: other people (stage 5), then improvement from their evidence (stage 6).
+
+## Where the app is (built / seen on his phone / settled)
+
+| Surface | Built | Seen | Settled | What keeps it from settled |
+|---|---|---|---|---|
+| Home: things, stacks, days, overview | yes | yes | mostly | taps landing low after a talk (T80 #1, needs his answer) |
+| Pop (a thing opened) | yes | yes | no | drops frames on the device; the sentences inside need a copy pass |
+| Talk: stage, voice, the agent's tools | yes | yes | no | slow, 4-5 s a turn (T101); the placing tour missing (T97, fixed in code, not installed) |
+| Bot: rig, line, light | yes | yes | no | looked low-frame (T97, fixed in code, not installed); presence proposal unanswered; reactions are sketches |
+| Motion system | yes | yes | mostly | small rows in the pool |
+| Worlds: stone, water | yes | in the developer page | no | no real picker; wood unfinished |
+| Empty home | two layouts | yes | no | his pick, A or B |
+| Settings | no (structure approved) | no | no | the look is not drawn |
+| First run | no (a board exists) | no | no | his verdict on the board; one step is outdated |
+| App icon | no (direction chosen) | no | no | refinement, then into the app |
+| Things going wrong: no network, no key, mic refused | partly | no | no | never walked through as a user |
+| Reminders for things with a time | no | no | no | not designed |
+| Release: other people's key, privacy text, test group | no | no | no | needs decisions only he can make (money, accounts) |
+
+Read as layers (`docs/playbook/08_finishing.md`): definition, structure, port and behaviour are done; feel is
+two thirds done; completeness is one third done; release is not started.
+
+## The stages
+
+Each stage is one or two batches, each batch one install. A stage ends on what he sees on the phone, not on what
+was built. Work inside a stage is ordered; stages 1 and 2 overlap because their owners differ.
+
+### Stage 0 · tonight: close the two plain gaps
+- T97: the bot drawn at the display's rate; the tour waits for a new thing's place. Install without waiting for
+  the measurement retake (decision §68). Owner: Mac.
+- Gate: he opens the app, the bot moves smoothly at rest, and a new thing is carried to its place.
+
+### Stage 1 · the loop feels right
+| # | Item | Owner | First step |
+|---|---|---|---|
+| 1.1 | A turn answers fast (T101) | lead (the agent is the lead's code) | numbers from his phone's log, then one change; see "The slow turn" below |
+| 1.2 | The tour holds in all four cases (today, two things, later day, into a stack) | Mac | already coded; his eye after stage 0 |
+| 1.3 | The pop keeps its frames | Mac | the queued fix (the blurred copy of the home is the suspect); measured on the device |
+| 1.4 | Taps landing low after a talk | Mac, Eren | his one answer: is the ring under his finger |
+| 1.5 | His failed sentences pass as cases with fake things | lead | finish the cases already in progress; run on Sonnet and Haiku |
+| 1.6 | The sentences inside a thing's pop | lead | one copy pass in the header's voice, sent as tokens |
+- Gate: for two days of his normal use he reports nothing against speaking, placing, opening and closing.
+- Not in this stage: new bot gestures, new worlds, relations.
+
+### Stage 2 · the app is whole for him
+| # | Item | Owner | First step |
+|---|---|---|---|
+| 2.1 | Settings look on the approved structure | lead (one maker) | ONE study, one variant, to his phone; this unblocks 2.2-2.4 |
+| 2.2 | Settings native: entry on the stage's resting bar, short list, sub-pages | Mac | after his word on 2.1 |
+| 2.3 | The real world picker and fullness slider inside settings (stone, water) | Mac | with 2.2 |
+| 2.4 | The key row outside the developer page; "delete everything" reachable | Mac | with 2.2 |
+| 2.5 | Empty home: A or B, the other deleted | Eren, then Mac | his pick (already on the phone) |
+| 2.6 | The icon: refinement, then asset catalog | lead, then Mac | one sheet to his phone, after 2.1 is answered |
+- Gate: he uses the app for a day with the developer page closed and misses nothing.
+- At most two of 2.1, 2.5, 2.6 wait for him at once.
+
+### Stage 3 · a stranger can start
+| # | Item | Owner | First step |
+|---|---|---|---|
+| 3.1 | First run: his verdict on the board, the outdated step redrawn, the "bot wakes" question | lead, Eren | show the board once stage 2's study is answered |
+| 3.2 | First run native, with the picker from 2.3 | Mac | after 3.1 |
+| 3.3 | Things going wrong, walked as a user: no network (the queue), wrong or missing key, mic or speech refused, a turn that fails, a long silence | lead writes the table, Mac builds | a one-page table: what he sees, what the bot says, what he can do |
+| 3.4 | Access basics: Reduce Motion everywhere, text that grows, VoiceOver names on the main controls | Mac | an audit list first |
+| 3.5 | Turkish and English both complete | lead | string audit against the tokens |
+- Gate: a cold install on a clean phone (his, after "delete everything") reaches a first held thing with no help.
+
+### Stage 4 · it holds over days
+| # | Item | Owner | First step |
+|---|---|---|---|
+| 4.1 | A thing with a time comes back to him: the smallest reminder that fits "no guilt" | lead (thinker), Eren's word | one proposal in text, then his word; this is the promise ("I'm holding it"), so it is in, but its shape is his |
+| 4.2 | Days roll over correctly; what was not done is carried without red or blame | lead, Mac | scenario run over seven fake days |
+| 4.3 | His data survives: update, reinstall, a full disk; an export he can keep | Mac | tests on the destructive paths first |
+| 4.4 | His many-day free test read from the log (numbers and failures, on the Mac) | Mac, lead | when he has used it a week |
+- Gate: a week of his use with no thing lost and no moment of "where did it go".
+- Cut from this version: long-term memory of what he said weeks ago, widgets, relations between things.
+
+### Stage 5 · other people (needs him: money and accounts)
+| # | Item | Why it needs him |
+|---|---|---|
+| 5.1 | Apple Developer Program | money; without it no one else can install |
+| 5.2 | How other people get an AI key: each brings their own, or a small relay with his key and a limit | money and an account; the single biggest release decision |
+| 5.3 | Production model: Haiku against Sonnet on the same cases, cost per day of use | the lead measures; he decides |
+| 5.4 | Privacy text, what leaves the phone, a feedback channel | the lead drafts; his approval |
+| 5.5 | Five first testers and what to ask them | his people |
+- These are asked one at a time, and not before stage 3's gate, except 5.1, which has a waiting time and can be
+  bought earlier if he wants.
+
+### Stage 6 · after the tests
+Improve from evidence. The waiting list, in the order the lead would take it: bot presence and reactions
+(round 6), the wood world, relations between things, sound at first run, widgets, alternate icons.
+
+## The slow turn (1.1): what is known and the order of work
+
+Known from the code (`ios/OffloadKit/Sources/OffloadKit/Agent.swift`): the model is Sonnet 5.5, thinking is on at
+effort "medium", the answer is not streamed, and one turn can take several requests (a request that calls tools,
+then another that speaks). Tools and system prompt are cached. Unknown: how his 4-5 seconds divide between the
+wait for silence, the number of requests, and each request's time.
+
+Order (the rule from 2026-12-05: one observation, then one change):
+1. Numbers from his phone's log (asked from the Mac session; aggregates only).
+2. Depending on where the time is:
+   - most turns take two requests → let the model act and speak in one message, so a plain "add this" is one request;
+   - a single request is slow → lower effort for plain turns, keeping it for unclear ones; verify on the eval cases;
+   - the wait before the request is long → shorten the silence threshold or send on the final transcript;
+   - none of these is enough → stream, so the bot starts moving on the first tool call instead of the last byte.
+3. Haiku on the same cases is the larger lever and belongs to 5.3; it is measured now, decided later.
+- Target: the bot visibly reacts within one second of the end of speech, and the thing is placed within about
+  two and a half. The first reaction is what he feels; it does not need the model.
+- Before any change to request parameters the lead reads the current API documentation (model ids, effort,
+  streaming); nothing from memory.
+
+## How the route stays adaptable
+
+- After every install: his remarks are archived, each gets a stage and an owner here, and this file is rewritten.
+  A remark about the loop always outranks later stages.
+- A stage's gate is his use, so a stage can reopen. That is expected, not a failure.
+- One install per working day when there is something; never an install to prove activity.
+- At most two things wait for his verdict. The next one is shown only when one is answered.
+- Every row closes on the phone with a commit ("on the phone since"), never on a simulator result.
+- Nothing felt under a finger is changed before the fault is observed on the device.
+- New ideas go to stage 6's list unless he says otherwise.
+
+## What waits for Eren now, in order (one at a time)
+
+1. Stage 0 on his phone: is the bot smooth, does it carry things.
+2. Empty home: A or B.
+3. Is the ring under his finger when a tap lands low (only if it happens again).
+Next to be shown: the settings look (2.1).
