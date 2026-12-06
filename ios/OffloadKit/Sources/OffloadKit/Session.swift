@@ -24,6 +24,21 @@ public struct Snapshot: Hashable, Codable, Sendable {
         self.shownOffers = shownOffers
         self.trace = trace
     }
+
+    /// Only the state (versioned, with migrations) must decode. Every part around it falls back to its
+    /// default when a build wrote it in another shape, so his things never become unreadable with it.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        state = try c.decode(OffloadState.self, forKey: .state)
+        queue = (try? c.decode(OfflineQueue.self, forKey: .queue)) ?? .init()
+        // A queue that lost its counter never hands out the id of a turn already applied.
+        queue.reserveIDs(through: state.appliedUtterances.compactMap { $0.hasPrefix("held-") ? Int($0.dropFirst(5)) : nil }.max() ?? 0)
+        usage = (try? c.decode(UsageLog.self, forKey: .usage)) ?? .init()
+        line = try? c.decode(BotLine.self, forKey: .line)
+        lastOpened = try? c.decode(Date.self, forKey: .lastOpened)
+        shownOffers = try? c.decode([String].self, forKey: .shownOffers)
+        trace = try? c.decode(TraceLog.self, forKey: .trace)
+    }
 }
 
 /// The slice as a pure state machine: idle → listening (partial words) → thinking → placing (undo
