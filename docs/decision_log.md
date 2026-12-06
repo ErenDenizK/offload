@@ -977,4 +977,5 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - "Bütün verileri sil" leaves nothing: no export copy, no late answer applied afterwards, no log written after it.
 - Words that are held are tried again by themselves after a short wait, and what is held is visible outside the developer page (how it looks: later, with the failure states, `docs/SCREENS.md` S5).
 - A half-typed sentence is not sent when he leaves the app; it stays on the stage.
+- How a rolled thing reads: its passed time as a plain fact in the same style as any detail: "dün 15:00" for yesterday, the weekday and time for two to six days back, the date and time beyond; a part of day reads "dün akşam". Never "gecikti" or "overdue", never red. His eye decides after it is on the phone.
 - Open, not decided here: the app follows Istanbul's time zone whatever the phone's; and three sources of language (the app's, the speech setting, the phone's locale) can disagree. Both belong to "a stranger can start" (ROUTE stage 3).
