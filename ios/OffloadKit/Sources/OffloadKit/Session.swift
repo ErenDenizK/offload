@@ -204,6 +204,14 @@ public struct Session: Sendable {
     /// The held words the stage is waiting for.
     private var stageHeldID: Int?
     private var token = 0
+    /// Turn tokens are unique in the process, not per Session: the app replaces its Session (erase, a
+    /// sample day) while a turn may be in flight, and that turn's late answer must match no later call.
+    private final class Tokens: @unchecked Sendable {
+        private let lock = NSLock()
+        private var last = 0
+        func next() -> Int { lock.withLock { last += 1; return last } }
+    }
+    private static let tokens = Tokens()
     public var calendar: Calendar = .offload
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
@@ -352,7 +360,10 @@ public struct Session: Sendable {
             }
 
         case .eraseAll:
+            // Held ids go on after an erase: a turn still in flight keeps its own id to itself.
+            let lastID = queue.lastID
             self = Session()
+            queue.reserveIDs(through: lastID)
             return [.erase]
         }
     }
@@ -382,7 +393,7 @@ public struct Session: Sendable {
             if item.id == stageHeldID { stageHeldID = nil; phase = .idle }
             return [.persist] + startNextCall()
         }
-        token += 1
+        token = Self.tokens.next()
         queue.markAttempt(item.id)
         callStartedAt = eventDate
         let now = Now(item.saidAt, calendar: calendar)
@@ -544,7 +555,7 @@ public struct Session: Sendable {
         state = out.state
         lastUndo = [out]
         if let id = p.traceID { lastPlacedTrace = (id, date) }
-        token += 1
+        token = Self.tokens.next()
         let added = out.state.things.map(\.id).filter { !before.contains($0) }
         phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target), caught: out.applied.compactMap(\.span)))
         line = .placed(PlacedSummary(out.applied))

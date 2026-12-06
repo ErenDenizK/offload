@@ -283,6 +283,45 @@ private let cinema: [[JSONValue]] = [
     #expect(rig.session.state.things.isEmpty && rig.session.usage.calls == 0)
 }
 
+private func assistCall(_ effects: [Session.Effect]) -> Session.AssistCall? {
+    for case .assist(let call) in effects { return call }
+    return nil
+}
+
+@Test func anAnswerFromBeforeAnEraseNeverApplies() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]])
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let old = assistCall(rig.session.handle(.finish("duşu sil"), at: rig.clock)) else { Issue.record("no turn"); return }
+    let oldResult = await rig.agent.turn(old, key: "k")
+    // He erases everything while that turn is in flight, then speaks again before it returns.
+    #expect(rig.session.handle(.eraseAll, at: rig.clock) == [.erase])
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let new = assistCall(rig.session.handle(.finish("süt al"), at: rig.clock)) else { Issue.record("no new turn"); return }
+    #expect(new.token != old.token && new.heldID != old.heldID)
+
+    #expect(rig.session.handle(.assisted(token: old.token, oldResult), at: rig.clock).isEmpty, "the old answer matches nothing")
+    #expect(rig.session.state.things.isEmpty && rig.session.queue.waiting.map(\.text) == ["süt al"])
+    #expect(rig.session.phase == .thinking(words: "süt al"))
+    _ = rig.session.handle(.assisted(token: new.token, await rig.agent.turn(new, key: "k")), at: rig.clock)
+    #expect(rig.titles() == ["Süt al"] && rig.session.queue.isEmpty)
+}
+
+/// The app also replaces its Session by a fresh one (after erase, for a sample day): an answer meant
+/// for the Session before must not match a turn of the new one.
+@Test func anAnswerMeantForAnotherSessionNeverApplies() async throws {
+    var before = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)]])
+    _ = before.session.handle(.startListening(voice: false), at: before.clock)
+    guard let old = assistCall(before.session.handle(.finish("duşu sil"), at: before.clock)) else { Issue.record("no turn"); return }
+    let oldResult = await before.agent.turn(old, key: "k")
+    var fresh = Session(Snapshot(state: try fakeDay()))
+    _ = fresh.handle(.startListening(voice: false), at: before.clock)
+    guard let new = assistCall(fresh.handle(.finish("süt al"), at: before.clock)) else { Issue.record("no new turn"); return }
+    #expect(new.token != old.token)
+    #expect(fresh.handle(.assisted(token: old.token, oldResult), at: before.clock).isEmpty)
+    #expect(fresh.state["n2"]?.state == .open && fresh.queue.waiting.map(\.text) == ["süt al"])
+}
+
 @Test func thingsChangedUnderTheTurnNeverShowAClaimThatDidNotHold() async throws {
     var rig = Rig(try fakeDay())
     _ = rig.session.handle(.startListening(voice: false), at: rig.clock)

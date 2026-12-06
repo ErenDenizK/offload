@@ -49,6 +49,9 @@ public struct OfflineQueue: Hashable, Codable, Sendable {
         reserveIDs(through: (waiting + setAside).map(\.id).max() ?? 0)
     }
 
+    /// The last id handed out (0 before the first).
+    var lastID: Int { nextID - 1 }
+
     /// Ids up to and including `id` are never handed out (again).
     mutating func reserveIDs(through id: Int) {
         nextID = max(nextID, id + 1)
