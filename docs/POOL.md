@@ -41,7 +41,7 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | The light's response to his voice is not yet heard on the phone; the tilt reaction is not built | D64#5, A68-02 | Mac, Eren to try | built (ea655ab), his check |
 | The light keeps one settle impulse at a time (the prototype keeps a ring of eight) | NEXT.md, a21f90d | Mac | open, small |
 | The stage past's rows still wear the before-landing ring (the prototype shows the plain mark dot) | D70#19, 79d64ac | Mac | open, small |
-| Device perf, first run done (ios/reports/perf/device_2026-12-01.md): 120 Hz holds in light, idle, scroll, strip. Open: pop open/close drops frames (83 of 670 over 16.7 ms, p95 25 ms; the blur copy of the home is the suspect); tour, stage, live rig, finger scroll and fullness-slider drag not measured | NEXT.md, Worlds step 4 | Mac | pop fix queued; rest open |
+| Device perf: 120 Hz holds in light, idle, scroll, strip. Pop open/close fixed and proven on the phone (48cf747). Open: one 30-40 ms frame at each pop open (briefed); tour, stage, live rig, finger scroll and fullness-slider drag not measured | NEXT.md, ROUTE 1.3, 1.3b | Mac | pop his check; rest open |
 | Reduce Motion for a change of world (0.2 s dissolve) | a37125b | Mac, Eren to try | built, not run on a device |
 | Six TEMP values awaiting tokens (bot line gap, held scale, touch haptic, long-press hold, pop bot still, a stale row comment) | motion_coverage TEMP table | lead | open |
 | Relations between things (this, then that) shown in the picture: joined blocks, touching corners lose their roundness; variants a, b, c; model field `after` | T66#2, D70#18, T83#2 | lead; Eren's word on the variant | sketch (d9c9e1f), waits for his pick |
