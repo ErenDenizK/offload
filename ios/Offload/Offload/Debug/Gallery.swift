@@ -284,7 +284,6 @@ struct PartsLeaves: View {
         .padding(Tokens.Space.gutter)
     }
 }
-#endif
 
 /// Closed stacks with one, two and three piles in their signs (T80 #3: Eren's two-pile sign against the others).
 struct PartsSigns: View {
@@ -300,3 +299,4 @@ struct PartsSigns: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
+#endif
