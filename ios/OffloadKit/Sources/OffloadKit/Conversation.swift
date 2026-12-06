@@ -320,11 +320,37 @@ public struct Conversation: Hashable, Sendable {
             let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
             switch decode(name, o, now: now) {
             case .failure(let e): return error("bad_input", "\(name): \(Self.describe(e))")
-            case .success(let op): return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
+            case .success(let op):
+                if let (field, word) = unheard(op, dates: dates) {
+                    return error("not_his_words", "\"\(word)\" in \(field.rawValue)_said is not a word he said, and nothing was applied. A _said field takes his own words only: use only his words, as he said them. If the reading is unclear, ask him.")
+                }
+                return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
             }
         default:
             return error("unknown_tool", "there is no tool named \(name)")
         }
+    }
+
+    /// His words in this conversation: every <words> block he sent, this turn's included (an answer to a
+    /// question comes in a later turn than the words it answers).
+    var heard: [String] {
+        messages.flatMap { m -> [String] in
+            guard case .object(let o) = m, o["role"] == .string("user"), case .array(let content)? = o["content"] else { return [] }
+            return content.compactMap { b -> String? in
+                guard case .object(let x) = b, case .string(let t)? = x["text"], let a = t.range(of: "<words>\n"),
+                      let z = t.range(of: "\n</words>", options: .backwards), a.upperBound <= z.lowerBound else { return nil }
+                return String(t[a.upperBound..<z.lowerBound])
+            }
+        }
+    }
+
+    /// The first said field with a word he did not say, and that word.
+    func unheard(_ op: Op, dates: any DateResolver) -> (DateField, String)? {
+        let his = heard
+        for field in [DateField.when, .deadline] {
+            if let said = op.said[field], let word = dates.unheard(said, in: his).first { return (field, word) }
+        }
+        return nil
     }
 
     private mutating func unknown(_ id: ThingID, hint: String?, now: Now) -> ToolResult {
@@ -426,8 +452,18 @@ public struct Conversation: Hashable, Sendable {
         case .isAWork: reason = "\(title) is a work the app plans over days: it takes a day only (no time, no part), a new deadline (edit), or not_today"
         case .fixedEntry: reason = "\(title) is a fixed entry: it passes by itself and is never closed or skipped. Move it to a new time, or drop it."
         case .notForFixedEntry(let what):
-            reason = what == "weekly" ? "only a fixed entry repeats weekly; send kind fixed with weekly and time"
-                : "a fixed entry needs a clock time (day and time, or weekly and time) and takes no deadline, hours or steps; without a clock time it is a plain thing"
+            switch what {
+            case "weekly": reason = "only a fixed entry repeats weekly; send kind fixed with weekly and time"
+            case "deadline": reason = "a fixed entry takes no deadline; without a clock time it is a plain thing"
+            case "measure": reason = "a fixed entry takes no hours or steps; a thing with hours or steps is a work"
+            default:
+                if let words = op.said[.when] {
+                    // His words win over the time sent: a reading with a day only leaves the entry without a time.
+                    reason = "\"\(words)\" holds no clock time as read, and his words win over the time sent, so nothing was applied. If he said a time, put all his words for it in when_said; if he did not, ask him the time or hold it as a plain thing."
+                } else {
+                    reason = "a fixed entry needs a clock time (day and time, or weekly and time); without a clock time it is a plain thing"
+                }
+            }
         case .noOpenShareToday: reason = "\(title) has no open share today"
         case .dayInPast(let d): reason = "\(d.iso) is in the past; use today or a later day from the date table"
         case .dayTooFar(let d): reason = "\(d.iso) is too far away"
@@ -452,6 +488,9 @@ public struct Conversation: Hashable, Sendable {
         }
         if e.newlyUnplaced > 0 { parts.append("\(e.newlyUnplaced) hours of work would no longer fit before their deadlines") }
         if e.newOverlap { parts.append("two fixed entries would overlap") }
+        for id in e.spread {
+            parts.append("today's hours of " + (state[id].map { "\"\($0.title)\"" } ?? "the work") + " would be spread over other days he did not choose")
+        }
         return parts.joined(separator: "; ")
     }
 
@@ -506,6 +545,9 @@ public struct Conversation: Hashable, Sendable {
                     case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
                     case .success(let op):
                         if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }
+                        if let (field, word) = unheard(op, dates: dates) {
+                            problems.append("change \(i) \(tool): \"\(word)\" in \(field.rawValue)_said is not a word he said; use only his words, and if the reading is unclear, ask him")
+                        }
                         ops.append(op)
                     }
                 }

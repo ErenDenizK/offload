@@ -57,6 +57,9 @@ private let cases: [DateCase] = [
     .init(text: "öğleden sonra 3'te", now: saturday, expect: ["2026-11-28 15:00"]),
     .init(text: "on birde", now: saturday, expect: ["2026-11-28 23:00", "2026-11-29 11:00"]),
     .init(text: "pazartesi dörtte randevum var, diş hekimi", now: saturday, expect: ["2026-11-30 16:00"]),
+    // An hour said as a starting point ("from 13").
+    .init(text: "bugün 13'ten", now: saturday, expect: ["2026-11-28 13:00"]),
+    .init(text: "yarın dörtten sonra", now: saturday, expect: ["2026-11-29 16:00"]),
     .init(text: "bugün akşam yedide Coffs'ta ders çalışırım ya", now: saturday, expect: ["2026-11-28 19:00"]),
     .init(text: "yarın akşam Mert'le meeting var saat sekizde, online", now: saturday, expect: ["2026-11-29 20:00"]),
     .init(text: "ayın 3'ü", now: saturday, expect: ["2026-12-03"]),

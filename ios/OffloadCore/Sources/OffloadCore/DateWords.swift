@@ -36,7 +36,7 @@ public struct DateWords: Sendable {
     var deadlineWords: [W] = []
     var hourMarkers: [W] = []
     var halfWords: [W] = []
-    /// Suffixes after an hour number that make it a clock hour ("dörtte", "10'da").
+    /// Suffixes after an hour number that make it a clock hour ("dörtte", "10'da", "13'ten").
     var hourSuffixes: Set<String> = []
     var ordinalSuffixes: Set<String> = []
     /// Between an ordinal and a month ("3rd of December").
@@ -78,7 +78,8 @@ public struct DateWords: Sendable {
         t.deadlineWords = [W("kadar", 0), W("teslim", 3), W("deadline", 3)]
         t.hourMarkers = [W("saat", 0)]
         t.halfWords = [W("bucuk", 3)]
-        t.hourSuffixes = ["de", "da", "te", "ta"]
+        // At an hour ("10'da") or from an hour ("13'ten").
+        t.hourSuffixes = ["de", "da", "te", "ta", "den", "dan", "ten", "tan"]
         t.dayOfMonthMarkers = [W("ayin", 0)]
         t.units = [(W("gun", 2), days: 1), (W("hafta", 2), days: 7)]
         t.laterWords = [W("sonra", 3)]
