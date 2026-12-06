@@ -67,6 +67,10 @@ public enum EvalRunner {
         public var rounds: [Int]
         public var usage: Usage
         public var skipped: Bool
+        /// The model's tool calls, visible text and the tool results it got, for each run that failed (live only).
+        public var transcripts: [[String]]? = nil
+        /// Thinking blocks seen in the responses, over all runs.
+        public var thinkingBlocks: Int? = nil
     }
 
     public struct Scorecard: Hashable, Codable, Sendable {
@@ -219,6 +223,8 @@ public enum EvalRunner {
                 let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock)
                 score.runs += 1
                 if r.failures.isEmpty { score.passes += 1 } else if score.failures.isEmpty { score.failures = r.failures }
+                if !r.failures.isEmpty, key != nil { score.transcripts = (score.transcripts ?? []) + [r.failures.map { "fail: " + $0 } + r.transcript] }
+                score.thinkingBlocks = (score.thinkingBlocks ?? 0) + r.thinkingBlocks
                 score.latenciesMs = r.latencies
                 score.rounds = r.rounds
                 score.usage.input += r.usage.input; score.usage.output += r.usage.output
@@ -236,6 +242,8 @@ public enum EvalRunner {
         var rounds: [Int] = []
         var usage = Usage()
         var end = OffloadState()
+        var transcript: [String] = []
+        var thinkingBlocks = 0
     }
 
     /// One run of one case through a real Session and Agent.
@@ -294,6 +302,8 @@ public enum EvalRunner {
             }
         }
         r.usage = await transport.usage
+        r.transcript = await transport.transcript
+        r.thinkingBlocks = await transport.thinkingBlocks
         r.end = session.state
         r.failures += check(c.expect, start: c.start, end: session.state, now: c.now)
         return r
@@ -461,6 +471,9 @@ actor Metered: Transport {
     let clock: @Sendable () -> TimeInterval
     private(set) var count = 0
     private(set) var usage = Usage()
+    /// Request bodies' latest tool results and the responses' content, as short lines. Never headers.
+    private(set) var transcript: [String] = []
+    private(set) var thinkingBlocks = 0
 
     init(_ base: any Transport, clock: @escaping @Sendable () -> TimeInterval) {
         self.base = base
@@ -469,9 +482,31 @@ actor Metered: Transport {
 
     func send(_ request: HTTPRequest) async throws(TransportError) -> HTTPResponse {
         count += 1
+        func short(_ v: JSONValue?) -> String {
+            guard let v else { return "" }
+            if case .string(let t) = v { return String(t.prefix(400)) }
+            return String(decoding: Agent.encode(v), as: UTF8.self).prefix(400).description
+        }
+        if let b = request.body, case .object(let req)? = JSONValue.parse(b), case .array(let ms)? = req["messages"],
+           case .object(let last)? = ms.last, case .array(let blocks)? = last["content"] {
+            for case .object(let x) in blocks where x["type"] == .string("tool_result") { transcript.append("  result: " + short(x["content"])) }
+        }
+        transcript.append("request \(count)")
         let r = try await base.send(request)
-        if case .object(let root)? = JSONValue.parse(r.body), let u = Usage.from(root["usage"]) {
-            usage.input += u.input; usage.output += u.output; usage.cacheRead += u.cacheRead; usage.cacheWrite += u.cacheWrite
+        if case .object(let root)? = JSONValue.parse(r.body) {
+            if let u = Usage.from(root["usage"]) {
+                usage.input += u.input; usage.output += u.output; usage.cacheRead += u.cacheRead; usage.cacheWrite += u.cacheWrite
+            }
+            if case .array(let blocks)? = root["content"] {
+                for case .object(let x) in blocks {
+                    switch x["type"] {
+                    case .string("text")?: transcript.append("  text: " + short(x["text"]))
+                    case .string("tool_use")?: transcript.append("  call \(short(x["name"])) " + short(x["input"]))
+                    case .string("thinking")?, .string("redacted_thinking")?: thinkingBlocks += 1
+                    default: break
+                    }
+                }
+            }
         }
         return r
     }

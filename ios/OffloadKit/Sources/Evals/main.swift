@@ -7,6 +7,8 @@ import OffloadKit
 //   ANTHROPIC_API_KEY=... swift run Evals --live     the real API with the key from the environment
 // Options: --cases <file.jsonl> (default Evals/cases.jsonl), --json <out.json> (the scorecard as JSON),
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
+//   --effort low|medium|high (default medium), --transcripts <file> (live: the failed runs' tool calls and text;
+//   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model).
 // The key is read from the environment only, passed to the request header, and never printed or written.
 
@@ -51,6 +53,7 @@ case nil, "sonnet"?: break
 case "haiku"?: config.models = .haiku
 case let id?: config.models.agent.id = id
 }
+if let e = value("--effort") { config.models.agent.effort = e }
 
 func environmentKey() -> String {
     guard let k = ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"], !k.isEmpty else {
@@ -100,3 +103,14 @@ let runs = value("--runs").flatMap { Int($0) } ?? (measured ? 3 : 1)
 let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock)
 print(card.text, terminator: "")
 if let out = value("--json") { try? encoder.encode(card).write(to: URL(fileURLWithPath: out)) }
+let thinking = card.cases.compactMap(\.thinkingBlocks).reduce(0, +)
+if measured { print("thinking blocks in responses: \(thinking)") }
+let failedRuns = card.cases.compactMap { c in c.transcripts.map { (c.id, $0) } }
+if measured, !failedRuns.isEmpty {
+    let out = value("--transcripts").map { URL(fileURLWithPath: $0) }
+        ?? packageDir.appendingPathComponent("Evals/out/transcripts_\(config.models.agent.id)_\(config.models.agent.effort).txt")
+    try? FileManager.default.createDirectory(at: out.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let text = failedRuns.flatMap { id, runs in runs.enumerated().flatMap { ["== \(id) failed run \($0.offset + 1)"] + $0.element } }
+    try? (text.joined(separator: "\n") + "\n").write(to: out, atomically: true, encoding: .utf8)
+    print("failed runs' transcripts: \(out.path)")
+}

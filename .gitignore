@@ -35,3 +35,6 @@ __pycache__/
 ios/.build-sim/
 ios/OffloadKit/card.json
 .claude/worktrees/
+
+# Eval transcripts of failed live runs (Mac build session)
+ios/OffloadKit/Evals/out/
