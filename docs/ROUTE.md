@@ -53,7 +53,7 @@ was built. Work inside a stage is ordered; stages 1 and 2 overlap because their 
 |---|---|---|---|
 | 1.1 | A turn answers fast (T101) | lead (the agent is the lead's code) | numbers from his phone's log, then one change; see "The slow turn" below |
 | 1.2 | The tour holds in all four cases (today, two things, later day, into a stack) | Mac | already coded; his eye after stage 0 |
-| 1.3 | The pop keeps its frames | Mac | briefed 2026-12-06: prove the suspect (the blurred copy of the home), one fix, look unchanged; proof is a device run with his yes |
+| 1.3 | The pop keeps its frames | Mac, Eren's yes for a device run | the device figure (83 of 670) predates a fix (556d58b), so the current pop was never measured on the phone. A proof switch is ready (80d828b: copy blurred, sharp or absent); three device runs decide: blur is the cause, the second copy is the cause, or nothing is left to fix |
 | 1.4 | Taps landing low after a talk | Mac, Eren | his one answer: is the ring under his finger |
 | 1.5 | His failed sentences pass as cases with fake things | lead | finish the cases already in progress; run on Sonnet and Haiku |
 | 1.6 | The sentences inside a thing's pop | lead | one copy pass in the header's voice, sent as tokens |
