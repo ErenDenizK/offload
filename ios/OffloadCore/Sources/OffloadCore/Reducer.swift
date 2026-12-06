@@ -173,6 +173,11 @@ public enum Reducer {
             return nil
         }
         func when(given: When) -> When?? {
+            // "on buçuğa kadar", "until 10:30": a clock time that ends something is not when it happens.
+            if let words = op.said[.when], let r = dates.resolve(words, now: now), r.isDeadline, r.candidates.contains(where: { $0.time != nil }) {
+                questions.append(DateQuestion(op: index, field: .when, phrase: words, candidates: []))
+                return nil
+            }
             let g: When? = given == .none ? nil : given
             guard let v = settle(.when, given: g, givenDay: g?.day, week: { _ in nil },
                                  from: { m in m.time.map { .time(m.day, $0) } ?? .day(m.day, part: m.part) }) else { return nil }
@@ -189,6 +194,11 @@ public enum Reducer {
             if let w = when(given: n.when) { n.when = w! } else {
                 if n.kind == .fixed { return (nil, questions) }
                 n.when = .none
+            }
+            // A spoken range ("13'ten 15'e kadar"): end minus start wins over the minutes the model sent.
+            if case .time(_, let start) = n.when, let words = op.said[.when], let end = dates.resolve(words, now: now)?.end {
+                let length = (end.minutes - start.minutes + 1440) % 1440
+                if length > 0 { n.minutes = length }
             }
             if let d = deadline(given: n.deadline) { n.deadline = d } else { n.deadline = nil }
             out.action = .add(n)

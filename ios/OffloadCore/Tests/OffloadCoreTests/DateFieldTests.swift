@@ -17,6 +17,29 @@ private func add(_ n: NewThing, when: String? = nil, deadline: String? = nil) ->
     #expect(out.questions.isEmpty)
 }
 
+@Test func aSpokenRangeGivesTheStartAndTheLength() {
+    // Live, 2026-12-06: the end of the range was taken as the time (22:00). The start is the time;
+    // end minus start wins over the model's minutes.
+    for (words, when, minutes) in [("bugün 13'ten akşam on buçuğa kadar", When.time(day("2026-11-28"), time("13:00")), 570),
+                                   ("tomorrow from 2 to 4", When.time(day("2026-11-29"), time("14:00")), 120)] {
+        let out = reduce([add(NewThing(title: "Sinema", kind: .fixed, when: .time(day("2026-11-28"), time("13:00")), minutes: 60), when: words)])
+        #expect(out.questions.isEmpty, "\(words)")
+        #expect(out.state.things.first?.when == when, "\(words)")
+        #expect(out.state.things.first?.minutes == minutes, "\(words)")
+    }
+    // With no end in his words, the model's minutes stay.
+    let out = reduce([add(NewThing(title: "Sinema", kind: .fixed, when: .time(day("2026-11-28"), time("13:00")), minutes: 90), when: "13'ten sonra")])
+    #expect(out.state.things.first?.minutes == 90)
+}
+
+@Test(arguments: ["on buçuğa kadar", "until 10:30 pm"])
+func anEndAloneIsNeverTheStartOfAnEntry(_ words: String) {
+    // "Until 10:30" says when it ends, not when it starts: nothing is placed and the words count as not settling a time.
+    let out = reduce([add(NewThing(title: "Sinema", kind: .fixed, when: .time(day("2026-11-28"), time("22:30"))), when: words)])
+    #expect(out.state.things.isEmpty)
+    #expect(out.questions == [DateQuestion(op: 0, field: .when, phrase: words, candidates: [])])
+}
+
 @Test func resolvedDeadlineWordsInMixedSpeech() {
     let out = reduce([add(NewThing(title: "Lab report"), deadline: "Friday'e kadar 5 pm")])
     #expect(out.state.things[0].deadline == Deadline(day: day("2026-12-04"), time: time("17:00")))

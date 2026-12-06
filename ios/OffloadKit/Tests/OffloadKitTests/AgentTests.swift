@@ -203,10 +203,11 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
 
 @Test func saidWordsHeDidNotSayAreRefusedAndNothingIsApplied() async throws {
     // Live, 2026-12-06: "yarın 11'de" was refused as unclear and the model resent words he never said.
-    let (r, t) = await run("yarın 11'de dişçi", OffloadState(), [
-        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de"}"#)],
-        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın sabah 11'de"}"#)],
-        [use("ask", #"{"question":"Sabah 11 mi, akşam 11 mi?","answers":["Sabah 11","Akşam 11"]}"#)],
+    // A bare 11 is now the morning one, so the case uses 8, which keeps two readings.
+    let (r, t) = await run("yarın 8'de dişçi", OffloadState(), [
+        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"08:00","when_said":"yarın 8'de"}"#)],
+        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"08:00","when_said":"yarın sabah 8'de"}"#)],
+        [use("ask", #"{"question":"Sabah 8 mi, akşam 8 mi?","answers":["Sabah 8","Akşam 8"]}"#)],
     ])
     #expect(t.sent(1).contains("date_unclear"))
     let back = t.sent(2)
@@ -220,6 +221,16 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
         [text("Sabah mı akşam mı?")],
     ])
     #expect(pt.sent(1).contains("is not a word he said") && p.applied.isEmpty)
+}
+
+@Test func aBareElevenIsTheMorningAndIsPlacedWithoutAQuestion() async throws {
+    // Live, 2026-12-06: "yarın 11'de bölüm toplantısı" was refused as 11:00 or 23:00 and the bot asked.
+    let (r, t) = await run("yarın 11'de bölüm toplantısı", OffloadState(), [
+        [use("add", #"{"title":"Bölüm toplantısı","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de"}"#),
+         use("say", #"{"text":"Bölüm toplantısı yarın 11:00'de."}"#)],
+    ])
+    #expect(t.seen.count == 1 && r.toolErrors.isEmpty)
+    #expect(r.conversation.workingState.things.first?.when == .time(day("2026-11-29"), time("11:00")))
 }
 
 @Test func hisAnswerInALaterTurnAndHisOwnSpellingsAreHisWords() async throws {
@@ -250,6 +261,20 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     ])
     #expect(t.seen.count == 1 && r.toolErrors.isEmpty)
     #expect(r.conversation.workingState.things.first?.when == .time(day("2026-11-28"), time("13:00")))
+}
+
+@Test func aSpokenRangeIsPlacedAtItsStartWithItsLength() async throws {
+    // Live, 2026-12-06: with the whole range in when_said the entry was placed at 22:00, the end read as the time.
+    let (r, t) = await run("bugün 13'ten akşam on buçuğa kadar sinemadayım", OffloadState(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":600,"when_said":"bugün 13'ten akşam on buçuğa kadar"}"#)],
+        [use("say", #"{"text":"Sinema 13:00'te."}"#)],
+    ])
+    #expect(r.toolErrors.isEmpty)
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.when == .time(day("2026-11-28"), time("13:00")))
+    #expect(thing.minutes == 570)  // 13:00 to 22:30, not the 600 sent
+    let back = t.sent(1)
+    #expect(back.contains("date_note") && back.contains("570 minutes"), "\(back.suffix(400))")
 }
 
 @Test func whenHisWordsHoldNoClockTimeTheErrorSaysSo() async throws {

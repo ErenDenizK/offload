@@ -8,6 +8,8 @@ struct DateCase: CustomTestStringConvertible, Sendable {
     /// Expected candidates as "YYYY-MM-DD[ HH:MM][ part]"; empty = undated; nil = nothing understood.
     let expect: [String]?
     var deadline = false
+    /// The end of a spoken range ("13'ten 15'e kadar") as "HH:MM"; nil when no end was read.
+    var end: String? = nil
     var testDescription: String { "\(text) @ \(now.day) \(now.time)" }
 }
 
@@ -50,7 +52,19 @@ private let cases: [DateCase] = [
     .init(text: "saat 5", now: saturday, expect: ["2026-11-28 17:00"]),
     .init(text: "dört buçukta", now: saturday, expect: ["2026-11-28 16:30"]),
     .init(text: "saat 10'da", now: saturday, expect: ["2026-11-28 22:00", "2026-11-29 10:00"]),
-    .init(text: "salı 10'da", now: saturday, expect: ["2026-12-01 10:00", "2026-12-01 22:00"]),
+    // A bare 9, 10 or 11 is the morning one; 7 and 8 keep two readings; a passed morning today leaves the evening.
+    .init(text: "salı 10'da", now: saturday, expect: ["2026-12-01 10:00"]),
+    .init(text: "yarın 11'de", now: saturday, expect: ["2026-11-29 11:00"]),
+    .init(text: "yarın saat 9", now: saturday, expect: ["2026-11-29 09:00"]),
+    .init(text: "yarın on birde", now: saturday, expect: ["2026-11-29 11:00"]),
+    .init(text: "11'de", now: now("2026-11-28", "08:00"), expect: ["2026-11-28 11:00"]),
+    .init(text: "bugün 11'de", now: saturday, expect: ["2026-11-28 23:00"]),
+    .init(text: "yarın gece 11'de", now: saturday, expect: ["2026-11-29 23:00"]),
+    .init(text: "yarın akşam 10'da", now: saturday, expect: ["2026-11-29 22:00"]),
+    .init(text: "yarın 8'de", now: saturday, expect: ["2026-11-29 08:00", "2026-11-29 20:00"]),
+    .init(text: "yarın 7'de", now: saturday, expect: ["2026-11-29 07:00", "2026-11-29 19:00"]),
+    .init(text: "yarın 9'dan 11'e kadar", now: saturday, expect: ["2026-11-29 09:00"], end: "11:00"),
+    .init(text: "yarın 9'dan akşama kadar", now: saturday, expect: ["2026-11-29 09:00", "2026-11-29 21:00"]),
     .init(text: "yarın sabah 9'da", now: saturday, expect: ["2026-11-29 09:00"]),
     .init(text: "akşam 7", now: saturday, expect: ["2026-11-28 19:00"]),
     .init(text: "gece 11'de", now: saturday, expect: ["2026-11-28 23:00"]),
@@ -60,6 +74,22 @@ private let cases: [DateCase] = [
     // An hour said as a starting point ("from 13").
     .init(text: "bugün 13'ten", now: saturday, expect: ["2026-11-28 13:00"]),
     .init(text: "yarın dörtten sonra", now: saturday, expect: ["2026-11-29 16:00"]),
+    // A spoken range: the start is the time; the end is read (with its own part of day) for the length.
+    .init(text: "bugün 13'ten akşam on buçuğa kadar", now: saturday, expect: ["2026-11-28 13:00"], end: "22:30"),
+    .init(text: "13'ten on buçuğa kadar", now: saturday, expect: ["2026-11-28 13:00"], end: "22:30"),
+    .init(text: "yarın 14'ten 16'ya kadar", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
+    .init(text: "yarın 2'den akşam 8'e kadar", now: saturday, expect: ["2026-11-29 14:00"], end: "20:00"),
+    .init(text: "yarın 9'dan akşam 8'e kadar", now: saturday, expect: ["2026-11-29 09:00"], end: "20:00"),
+    .init(text: "yarın 13-15 arası", now: saturday, expect: ["2026-11-29 13:00"], end: "15:00"),
+    .init(text: "yarın 13 ile 15 arası", now: saturday, expect: ["2026-11-29 13:00"], end: "15:00"),
+    .init(text: "yarın 13:00-15:30", now: saturday, expect: ["2026-11-29 13:00"], end: "15:30"),
+    .init(text: "bugün 22'den 1'e kadar", now: saturday, expect: ["2026-11-28 22:00"], end: "01:00"),
+    .init(text: "2-3 gün sonra", now: saturday, expect: ["2026-12-01"]),
+    // One end only: "after 13" is read from 13:00; "until 10:30" is a deadline, never a start.
+    .init(text: "13'ten sonra", now: saturday, expect: ["2026-11-28 13:00"]),
+    .init(text: "on buçuğa kadar", now: saturday, expect: ["2026-11-28 22:30", "2026-11-29 10:30"], deadline: true),
+    .init(text: "akşam on buçuğa kadar", now: saturday, expect: ["2026-11-28 22:30"], deadline: true),
+    .init(text: "beşe kadar", now: saturday, expect: ["2026-11-28 17:00"], deadline: true),
     .init(text: "bugün akşam yedide Coffs'ta ders çalışırım ya", now: saturday, expect: ["2026-11-28 19:00"]),
     .init(text: "yarın akşam Mert'le meeting var saat sekizde, online", now: saturday, expect: ["2026-11-29 20:00"]),
     .init(text: "ayın 3'ü", now: saturday, expect: ["2026-12-03"]),
@@ -97,6 +127,7 @@ func resolvesTurkishDate(_ c: DateCase) {
     }
     #expect(r?.candidates.map(\.description) == expect)
     #expect(r?.isDeadline == c.deadline)
+    #expect(r?.end?.hhmm == c.end)
 }
 
 @Test func ambiguityIsReportedNotGuessed() {
