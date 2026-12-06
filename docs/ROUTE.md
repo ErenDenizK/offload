@@ -142,6 +142,13 @@ Order (the rule from 2026-12-05: one observation, then one change):
 - Nothing felt under a finger is changed before the fault is observed on the device.
 - New ideas go to stage 6's list unless he says otherwise.
 
+## A date that matters
+
+The app is signed with a free Personal Team: each profile lasts 7 days. The current one ends 2026-12-06 23:55
+local; after that the app does not open until a build made after that moment is installed (his data stays, same
+container). Until the paid developer programme exists (stage 5.1) this repeats every 7 days: the Mac session
+reinstalls on his yes. Next expiry after a reinstall on 12-07: about 12-14.
+
 ## What waits for Eren now, in order (one at a time)
 
 1. Stage 0 on his phone: is the bot smooth, does it carry things.
