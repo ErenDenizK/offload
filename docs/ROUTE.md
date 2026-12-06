@@ -42,17 +42,18 @@ two thirds done; completeness is one third done; release is not started.
 Each stage is one or two batches, each batch one install. A stage ends on what he sees on the phone, not on what
 was built. Work inside a stage is ordered; stages 1 and 2 overlap because their owners differ.
 
-### Stage 0 · tonight: close the two plain gaps
-- T97: the bot drawn at the display's rate; the tour waits for a new thing's place. Install without waiting for
-  the measurement retake (decision §68). Owner: Mac.
-- Gate: he opens the app, the bot moves smoothly at rest, and a new thing is carried to its place.
+### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59), waits for his eye
+- T97 #1: the bot drawn at the display's rate; developer switch "Bot 30 Hz" for comparison (delete after his word).
+- T97 #2: the tour waits for a new thing's place instead of skipping the visit.
+- T101: two Debug timestamps (end of speech, first visible change) for the slow-turn numbers.
+- Gate, still open: he opens the app, the bot moves smoothly at rest, and a new thing is carried to its place.
 
 ### Stage 1 · the loop feels right
 | # | Item | Owner | First step |
 |---|---|---|---|
 | 1.1 | A turn answers fast (T101) | lead (the agent is the lead's code) | numbers from his phone's log, then one change; see "The slow turn" below |
 | 1.2 | The tour holds in all four cases (today, two things, later day, into a stack) | Mac | already coded; his eye after stage 0 |
-| 1.3 | The pop keeps its frames | Mac | the queued fix (the blurred copy of the home is the suspect); measured on the device |
+| 1.3 | The pop keeps its frames | Mac | briefed 2026-12-06: prove the suspect (the blurred copy of the home), one fix, look unchanged; proof is a device run with his yes |
 | 1.4 | Taps landing low after a talk | Mac, Eren | his one answer: is the ring under his finger |
 | 1.5 | His failed sentences pass as cases with fake things | lead | finish the cases already in progress; run on Sonnet and Haiku |
 | 1.6 | The sentences inside a thing's pop | lead | one copy pass in the header's voice, sent as tokens |
@@ -114,7 +115,7 @@ then another that speaks). Tools and system prompt are cached. Unknown: how his 
 wait for silence, the number of requests, and each request's time.
 
 Order (the rule from 2026-12-05: one observation, then one change):
-1. Numbers from his phone's log (asked from the Mac session; aggregates only).
+1. Numbers from his phone's log (aggregates only). The log had no turns left; the timestamps are on the phone since a976363, so the numbers come after about 20 of his turns and a pull on his word.
 2. Depending on where the time is:
    - most turns take two requests → let the model act and speak in one message, so a plain "add this" is one request;
    - a single request is slow → lower effort for plain turns, keeping it for unclear ones; verify on the eval cases;
