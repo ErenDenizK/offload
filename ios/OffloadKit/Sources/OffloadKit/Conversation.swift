@@ -452,8 +452,18 @@ public struct Conversation: Hashable, Sendable {
         case .isAWork: reason = "\(title) is a work the app plans over days: it takes a day only (no time, no part), a new deadline (edit), or not_today"
         case .fixedEntry: reason = "\(title) is a fixed entry: it passes by itself and is never closed or skipped. Move it to a new time, or drop it."
         case .notForFixedEntry(let what):
-            reason = what == "weekly" ? "only a fixed entry repeats weekly; send kind fixed with weekly and time"
-                : "a fixed entry needs a clock time (day and time, or weekly and time) and takes no deadline, hours or steps; without a clock time it is a plain thing"
+            switch what {
+            case "weekly": reason = "only a fixed entry repeats weekly; send kind fixed with weekly and time"
+            case "deadline": reason = "a fixed entry takes no deadline; without a clock time it is a plain thing"
+            case "measure": reason = "a fixed entry takes no hours or steps; a thing with hours or steps is a work"
+            default:
+                if let words = op.said[.when] {
+                    // His words win over the time sent: a reading with a day only leaves the entry without a time.
+                    reason = "\"\(words)\" holds no clock time as read, and his words win over the time sent, so nothing was applied. If he said a time, put all his words for it in when_said; if he did not, ask him the time or hold it as a plain thing."
+                } else {
+                    reason = "a fixed entry needs a clock time (day and time, or weekly and time); without a clock time it is a plain thing"
+                }
+            }
         case .noOpenShareToday: reason = "\(title) has no open share today"
         case .dayInPast(let d): reason = "\(d.iso) is in the past; use today or a later day from the date table"
         case .dayTooFar(let d): reason = "\(d.iso) is too far away"

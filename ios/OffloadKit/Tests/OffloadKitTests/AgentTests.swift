@@ -242,6 +242,27 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     }
 }
 
+@Test func aClockTimeSaidAsAStartingPointIsATime() async throws {
+    // Live, 2026-12-06: "13'ten" (from 13) was not read as a time, so the fixed entry was refused for having none.
+    let (r, t) = await run("bugün 13'ten akşam on buçuğa kadar sinemadayım", OffloadState(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570,"when_said":"bugün 13'ten"}"#),
+         use("say", #"{"text":"Sinema 13:00'te."}"#)],
+    ])
+    #expect(t.seen.count == 1 && r.toolErrors.isEmpty)
+    #expect(r.conversation.workingState.things.first?.when == .time(day("2026-11-28"), time("13:00")))
+}
+
+@Test func whenHisWordsHoldNoClockTimeTheErrorSaysSo() async throws {
+    // The time sent is not used when the words he said hold none; the error names that, not a missing time.
+    let (r, t) = await run("bugün sinema var, 13 gibi", OffloadState(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","when_said":"bugün"}"#)],
+        [text("Saat kaçta?")],
+    ])
+    let back = t.sent(1)
+    #expect(back.contains("not_for_fixed_entry") && back.contains(#"bugün\\\" holds no clock time"#) && !back.contains("a fixed entry needs a clock time"), "\(back.suffix(400))")
+    #expect(r.applied.isEmpty)
+}
+
 // MARK: - Memory: a spoken answer to its own question
 
 @Test func aThingOnTodayThroughItsDeadlineIsAskedAboutAndTheSpokenAnswerIsUnderstood() async throws {
