@@ -166,7 +166,12 @@ struct HomeData: Sendable {
         case .dropped: form = .dropped; note = String(localized: "row.note.dropped")
         default: break
         }
-        return RowModel(id: t.id.rawValue, area: area, title: t.title, facts: "", form: form,
+        // A time or part of day that passed on an earlier day: when it was, after the area word (decision log §69).
+        let passed = Home.detail(t, now: now).compactMap { d -> String? in
+            if case .passed(let day, let offset, let time, let part) = d { return Words.passed(day, offset: offset, time: time, part: part) }
+            return nil
+        }.first ?? ""
+        return RowModel(id: t.id.rawValue, area: area, title: t.title, facts: passed, form: form,
                         hour: t.deadline.map { dueWord($0, now: now) },
                         leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }, note: note)
     }

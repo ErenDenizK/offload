@@ -73,6 +73,7 @@ private func words(_ s: Home.Say) -> String {
     case .shareClosed: return "Bugünkü kısım kapandı."
     case .closed: return "Kapanmıştı."
     case .dropped: return "Bırakmıştın."
+    case .passed(let d, let o, let t, let p): return "\(o == -1 ? "Dün" : d.iso) \(t?.hhmm ?? p.map { "\($0)" } ?? "")."
     case .closeIfDone: return "Yaptıysan kapatayım."
     case .closeWhenDone: return "Bitince kapatayım."
     case .bringToday: return "İstersen bugüne alayım."
