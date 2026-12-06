@@ -90,3 +90,9 @@ secret filter on (it is off by default). Optional parts that reach outside the v
 "Kapı" and the global bridge (edit the global client settings; they write nothing into a project repository),
 "Yakala" (a launch agent and a global hotkey), "Jev" (sends prompts and note snippets to an outside service).
 Sync is plain git to a private remote. Verdict: installable with those settings; start without the optional parts.
+Audit record, by his own install-audit rule (2026-12-06): AvenoxBeyin, a local memory tool with hooks and skills,
+source github.com/avenoxai/avenoxbeyin, audited version 3.21.0 at commit 5f74de8 (2026-12-05). The base install
+registers one script (`.claude/scripts/beyin_v3_hook.py`) on six events (SessionStart, UserPromptSubmit, Stop,
+PostToolUse on edits, PreCompact, SessionEnd) in the vault's own `settings.local.json`, so it acts only in sessions
+opened in the vault folder. Not done: a read of every file (about 62k lines installed); publisher signals could not
+be checked from the cloud session (he knows the author). Approval and install are his, on the Mac.
