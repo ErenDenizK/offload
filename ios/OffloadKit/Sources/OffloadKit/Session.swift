@@ -266,6 +266,8 @@ public struct Session: Sendable {
             switch phase {
             case .listening, .thinking: return []
             default:
+                // Leaving a held stage: its words are placed quietly when their turn goes through.
+                stageHeldID = nil
                 phase = .listening(words: "")
                 return voice ? [.startSpeech] : []
             }
@@ -352,6 +354,7 @@ public struct Session: Sendable {
         case .dismiss:
             switch phase {
             case .held, .notPlaced, .unclear, .assistant:
+                stageHeldID = nil
                 phase = .idle
                 return []
             case .proposal:
@@ -436,7 +439,14 @@ public struct Session: Sendable {
                 // Stays in the queue; the next try comes with `.appeared` or `.retryHeld`.
                 // Turns run oldest first and nothing runs after a hold, so words the stage waits for behind
                 // this item are held by the same failure: the stage never thinks with no call in flight.
-                if stageHeldID != nil, case .thinking(let words) = phase { phase = .held(words: words, reason: f); stageHeldID = nil }
+                // The stage keeps its item through the hold (until he dismisses it or speaks again): a retry
+                // while it is still open places, asks or proposes on the stage instead of behind it.
+                if stageHeldID != nil {
+                    switch phase {
+                    case .thinking(let words), .held(let words, _): phase = .held(words: words, reason: f)
+                    default: break
+                    }
+                }
                 line = .failure(f)
                 return [.persist]
             case .keepOnStage:

@@ -199,6 +199,66 @@ private func tightDay() -> OffloadState {
     Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-11-29")), hours: 4)))], now: saturday).state
 }
 
+@Test func aHeldTurnRetriedWhileItsStageIsOpenLeavesTheHeldStage() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    // Placed by the retry: the stage places, it does not keep saying "held".
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .timeout))
+    rig.transport.add([milk])
+    let effects = await rig.send(.retryHeld, settle: false)
+    guard case .placing(let p) = rig.session.phase else { Issue.record("still \(rig.session.phase)"); return }
+    #expect(p.added == ["n1"] && effects.contains(.settle(token: p.token, after: Session.placingSeconds)))
+
+    // A question from the retry reaches him.
+    rig = Rig(try fakeDay())
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("kira dekontunu bugünden kaldır")
+    rig.transport.add([[use("ask", #"{"question":"Ne yapalım?","answers":["Yeni tarih","Bırak"]}"#)]])
+    await rig.send(.retryHeld)
+    #expect(rig.session.phase == .assistant(.init(words: "kira dekontunu bugünden kaldır", text: "Ne yapalım?", answers: ["Yeni tarih", "Bırak"])))
+
+    // And so does a proposal.
+    rig = Rig(tightDay())
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("bugün 13'te sinema")
+    rig.transport.add(cinema)
+    await rig.send(.retryHeld)
+    guard case .proposal(let card) = rig.session.phase else { Issue.record("no card: \(rig.session.phase)"); return }
+    #expect(card.draft != nil && rig.session.trace.records.last?.proposal == "shown")
+
+    // A second hold while the stage is open keeps the stage, with the newer reason.
+    rig = Rig()
+    rig.transport.add([.failure(.timeout), .failure(.offline)])
+    await rig.say("süt al")
+    await rig.send(.retryHeld)
+    #expect(rig.session.phase == .held(words: "süt al", reason: .offline))
+}
+
+@Test func aHeldTurnRetriedAfterHeLeftTheStageIsPlacedQuietly() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    // Dismissed: the retry places off-stage, with no placing phase.
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    _ = rig.session.handle(.dismiss, at: rig.clock)
+    rig.transport.add([milk])
+    let effects = await rig.send(.retryHeld, settle: false)
+    #expect(rig.session.phase == .idle && rig.titles() == ["Süt al"] && rig.session.line == .said("Süt listede."))
+    #expect(!effects.contains { if case .settle = $0 { return true } else { return false } })
+
+    // Speaking again from the held stage: the retry of the older words does not take the stage from him.
+    rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    _ = rig.session.handle(.startListening(voice: true), at: rig.clock)
+    _ = rig.session.handle(.words("yarın"), at: rig.clock)
+    rig.transport.add([milk])
+    await rig.send(.retryHeld, settle: false)
+    #expect(rig.session.phase == .listening(words: "yarın") && rig.titles() == ["Süt al"])
+}
+
 private let cinema: [[JSONValue]] = [
     [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#), use("say", #"{"text":"Sinema 13:00'e yazıldı."}"#)],
     [use("propose", #"{"draft_id":"held-1-d1","line":"Sinema bugünü dolduruyor; rapor yarına kayıyor. Öyle yapayım mı?"}"#)],
