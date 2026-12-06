@@ -47,7 +47,10 @@ Never boot, reboot or shut 8D39622F or any other simulator this session did not 
 ## Standing rules
 - Install only after the phone has been quiet 5 minutes (pull the devlog first); NO_LAUNCH; report the commit,
   stamp and transport; never drive his phone.
-- The Mac is shared: check `uptime` before a measured run, use an own simulator, discard runs under heavy load.
+- The Mac is shared (docs/playbook/10_shared_brain.md, "Sharing one Mac between two projects"): only simulator
+  4EB3200C; one build plus one test run at once; no simulator timing above a 1-minute load of 5; before a timed run
+  announce a window of at most 10 minutes to the Eatmap session (session_01GwfTHRnYtYK2RQAQqfScT1). Never touch
+  their simulators or the unclaimed 8D39622F / 54FF96FC.
 - Native choices in Theme/NativeChoices.swift with ledger ids; values otherwise from Tokens.
 - git: pull --no-rebase before push; never force, rebase or reset; commit trailer ErenDenizK + Claude.
 - Talk to Eren in Turkish; code, comments, commits in English.
