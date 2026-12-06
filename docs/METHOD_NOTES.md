@@ -96,3 +96,11 @@ registers one script (`.claude/scripts/beyin_v3_hook.py`) on six events (Session
 PostToolUse on edits, PreCompact, SessionEnd) in the vault's own `settings.local.json`, so it acts only in sessions
 opened in the vault folder. Not done: a read of every file (about 62k lines installed); publisher signals could not
 be checked from the cloud session (he knows the author). Approval and install are his, on the Mac.
+
+## 2026-12-06 · Three prompt rules at once traded three failures for three new ones
+
+Prompt .2 added three rules in one step. The pass count stayed at 70 of 73, but the failures moved to worse kinds
+(a proposal while he vents, a duplicate next to the thing he named). The count alone would have said "install".
+Lessons: a prompt rule written for one failing case is too wide until it names the situation it is for; an eval
+gate needs the kinds of failure, not only the count; the session that ran the evals judged better than the lead's
+written rule and said so, which is what it should do.
