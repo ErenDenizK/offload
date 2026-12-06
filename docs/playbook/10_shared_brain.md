@@ -27,3 +27,26 @@ The owner runs more than one project with the same way of working. He does not w
 - Never include secrets, keys, personal data or device logs.
 - Keep it short: what was learned, the evidence, the file to read.
 - If the other project asks for something that changes this project's files, the owner must have asked for it or it is reported to him first.
+
+## Sharing one Mac between two projects (agreed 2026-12-06 by both Mac-side sessions)
+
+Why: on one night six simulators, three builds and 60 fps video capture ran together; the load reached 90-395 on
+ten cores, one session rebooted a simulator the other was using, and both threw away a night of measurements.
+Building in parallel works. Measuring in parallel does not.
+
+1. **Ownership.** A session uses only simulators it created, named with its project and listed by UDID in its
+   state file. It never boots, reboots, shuts or erases another's. A simulator nobody claims is left alone and
+   reported to the owner.
+2. **Budget.** Per project: two bench simulators (booted only while an agent runs) and at most two builds or test
+   runs at once, the lead's own merge build included. One idle viewing simulator for the owner may stay booted.
+   Simulators are shut when the work finishes.
+3. **Quiet window.** Before a timed measurement (frame times, touch timing, perf files) the session sends the
+   other "measuring for N minutes", N at most 10. The other starts no new build, test run or video capture until
+   "done" or N minutes pass. A simulator timing is not reported if the 1-minute load is above half the core count.
+   Looking at the content of frames in slow motion is not a measurement and needs no window.
+4. **Heavy batch jobs** (video to frames, full UI suites) run one at a time across both projects, announced at
+   start and end.
+5. **The owner's phone.** One session installs at a time; each touches only its own app and announces the install
+   to him; the phone must have been quiet for five minutes.
+6. **Blocked** by the other for more than 15 minutes: say so to the other session first, then to the lead, then
+   to the owner.
