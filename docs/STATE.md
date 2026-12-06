@@ -8,7 +8,7 @@ the sessions can decide"). Decisions that are his wait in OPEN_FOR_EREN.md.
 He said of the design work: "it is yours, as long as it is not forgotten" (T83 #5).
 
 ### The one goal now
-**Since 2026-12-06 the plan is `docs/ROUTE.md` (stages, gates, what waits for him). Read it before the paragraph below.** Ledger is at T101, decision log at §68. The Mac session is reachable by message and holds installs until Eren tells it himself.
+**Since 2026-12-06 the plan is `docs/ROUTE.md` (stages, gates, what waits for him). Read it before the paragraph below.** Ledger is at T101, decision log at §68. The Mac session is reachable by message and holds installs until Eren tells it himself. The Eatmap lead's session id is session_01GwfTHSQnUobc2oMcf29nvp since 2026-12-06 (the older ...RnYtYK2RQAQqfScT1 is dead); the two projects share the Mac under `docs/playbook/10_shared_brain.md`.
 
 A complete version of the app, then user tests (T74 #8); after that, improve
 every aspect from those tests. "Complete" means: the agent works on the phone,

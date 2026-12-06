@@ -50,3 +50,8 @@ Building in parallel works. Measuring in parallel does not.
    to him; the phone must have been quiet for five minutes.
 6. **Blocked** by the other for more than 15 minutes: say so to the other session first, then to the lead, then
    to the owner.
+7. **Build slots (added the same day, proposed by the other project's lead).** The budget is enforced by the
+   machine, not by memory: at most two xcodebuild runs at once across both projects, through a slot directory in
+   /tmp that every build script takes with an atomic `mkdir` and frees when done; a slot whose process is gone is
+   taken over. Each project tries its own home slot first and borrows the other's only when it is free. No script
+   calls xcodebuild outside the wrapper. A rule that a script enforces holds; a rule in prose did not.
