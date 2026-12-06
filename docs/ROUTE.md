@@ -129,9 +129,10 @@ Measured 2026-12-06 on the Mac (live evals, 73 fake cases, three runs each; not 
 What it says: a turn is mostly one request of about 2.6 seconds, so "two requests" is not the cause. Haiku is a
 quarter faster per request, takes more requests, and ends at the same turn time: it is the cost lever (twelve
 times cheaper), not the speed lever. His 4 to 5 seconds are therefore about 2.8 of model plus what comes before
-the request (the wait for silence) and after it; the phone's own numbers will divide that. Next observation: the
-same run at effort "low". Eleven cases fail on Sonnet; seven are a missing add and may be the cases' clock, being
-checked.
+the request (the wait for silence) and after it; the phone's own numbers will divide that. The same run at
+effort "low" gave equal quality and equal time, so effort is not the lever either: one request of about 2.6 s is
+the floor, and the work is what he perceives (the bot's first reaction, the wait before the request, streaming).
+What the failing cases showed, with the order of fixes: `docs/research/evals_2026-12-06.md`.
 
 Order (the rule from 2026-12-05: one observation, then one change):
 1. Numbers from his phone's log (aggregates only). None yet: the log ring was filled by another probe's events and held no turns; fixed in 2f45eb8 (on the phone since 2026-12-06 14:34), so the numbers come from his next turns and a pull.
