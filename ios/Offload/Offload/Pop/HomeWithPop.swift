@@ -100,9 +100,11 @@ struct HomeWithPop: View {
                             .allowsHitTesting(false).accessibilityHidden(true)
                     }
                 }
-                PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).transformEnvironment(\.world) { if let still { $0 = still } } }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)   // a picture of the home, not a second home for VoiceOver
+                if Self.copy != "none" {
+                    PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Self.copy == "plain" ? 0 : Tokens.Blur.scrim).transformEnvironment(\.world) { if let still { $0 = still } } }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)   // a picture of the home, not a second home for VoiceOver
+                }
                 if overview || past {
                     // Over the blurred home (its copy present from the first frame at opacity p); a tap outside closes.
                     DriverFade(driver: sheet, rising: true) {
@@ -157,6 +159,16 @@ struct HomeWithPop: View {
             MainActor.assumeIsolated { overview = false; past = false; sheet.onFrame = nil }
         }
     }
+
+    /// ROUTE 1.3 proof (Debug): `-popCopy blur|plain|none` draws the pop's home copy blurred (the app), sharp, or not
+    /// at all, so a device run can tell the blur's cost from the second copy's. Release always draws it blurred.
+    static let copy: String = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "popCopy") ?? "blur"
+        #else
+        return "blur"
+        #endif
+    }()
 
     /// Gallery only: opens a sub-menu path on the kit's menu.
     var menuOverride: ((PopContent) -> PopContent)? = nil
