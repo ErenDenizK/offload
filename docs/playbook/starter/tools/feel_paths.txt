@@ -1,0 +1,7 @@
+# Feel paths: the files that decide what is felt under a finger (gestures, motion, haptics).
+# One glob per line. "*" also matches "/". No spaces in a pattern. Lines starting with # are ignored.
+# A commit that touches a matching file must carry an "Observed:" line (see tools/README.md).
+# Ships empty. List the project's files as soon as they exist, for example:
+#   ios/*/Gestures/*
+#   ios/*Haptics*.swift
+# A project with no device (no touch, no motion) leaves this list empty.

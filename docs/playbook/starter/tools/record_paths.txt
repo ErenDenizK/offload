@@ -1,0 +1,9 @@
+# Record files: appended to, never cut. One path or glob per line. Lines starting with # are ignored.
+# The pre-commit hook refuses a record that shrinks to under a third of its lines, and a
+# date-time in a record that lies in the future.
+docs/owner/LEDGER.md
+docs/decision_log.md
+docs/STATE.md
+docs/SESSION_MESSAGES.md
+docs/POOL.md
+docs/METHOD_NOTES.md
