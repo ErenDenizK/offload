@@ -31,6 +31,12 @@ Never boot, reboot or shut 8D39622F or any other simulator this session did not 
   blur (before) 52, 27; flatpost 16. Flat is at the no-copy level (14-22): the copy's cost is gone. What is left is
   the one 30-40 ms frame at each open (the pop's own build), outside this brief's cause; told the lead.
 
+## Waiting for his yes: ROUTE 1.3b, the one 30-40 ms frame at each pop open
+- Probe pushed (831b688): `-popSkip head,talk,bot,hide` (Debug) and main-thread busy stretches > 8 ms in perf runs.
+- Device run (he said "sonra", 2026-12-06): install HEAD, then perf.pop with -popSkip "" / hide / talk / head / bot /
+  head,talk,bot,hide; read "slow" and "busy" at the opens (~1.4, 2.8, 4.2, 5.6 s). Then one fix, or explain and stop.
+- After that: idle until his eye on the tour and the bot, or the T101 numbers.
+
 ## Later, not a gate (when `uptime` load is well under 10)
 - Retake on the own simulator: -idleMeter with `-bot.30hz YES` and without; the four canned tour cases (scratchpad
   tourrun.sh: light sample, today = 2026-11-28; later = 2026-12-04; stack = no day); then the full UI suite.
