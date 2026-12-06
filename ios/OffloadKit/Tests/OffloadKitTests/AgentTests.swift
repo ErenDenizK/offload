@@ -252,6 +252,20 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(r.conversation.workingState.things.first?.when == .time(day("2026-11-28"), time("13:00")))
 }
 
+@Test func aSpokenRangeIsPlacedAtItsStartWithItsLength() async throws {
+    // Live, 2026-12-06: with the whole range in when_said the entry was placed at 22:00, the end read as the time.
+    let (r, t) = await run("bugün 13'ten akşam on buçuğa kadar sinemadayım", OffloadState(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":600,"when_said":"bugün 13'ten akşam on buçuğa kadar"}"#)],
+        [use("say", #"{"text":"Sinema 13:00'te."}"#)],
+    ])
+    #expect(r.toolErrors.isEmpty)
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.when == .time(day("2026-11-28"), time("13:00")))
+    #expect(thing.minutes == 570)  // 13:00 to 22:30, not the 600 sent
+    let back = t.sent(1)
+    #expect(back.contains("date_note") && back.contains("570 minutes"), "\(back.suffix(400))")
+}
+
 @Test func whenHisWordsHoldNoClockTimeTheErrorSaysSo() async throws {
     // The time sent is not used when the words he said hold none; the error names that, not a missing time.
     let (r, t) = await run("bugün sinema var, 13 gibi", OffloadState(), [

@@ -57,6 +57,17 @@ private let cases: [DateCase] = [
     .init(text: "the 3rd", now: saturday, expect: ["2026-12-03"]),
     .init(text: "jan 12", now: saturday, expect: ["2027-01-12"]),
     .init(text: "someday", now: saturday, expect: []),
+    // A spoken range: the start is the time, the end gives the length.
+    .init(text: "from 1 pm to 10:30 pm", now: saturday, expect: ["2026-11-28 13:00"], end: "22:30"),
+    .init(text: "tomorrow from 2 to 4", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
+    .init(text: "tomorrow 2 until 4", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
+    .init(text: "tomorrow between 2 and 4", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
+    .init(text: "tomorrow 14:00-16:00", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
+    .init(text: "tomorrow from 9 am to 8 in the evening", now: saturday, expect: ["2026-11-29 09:00"], end: "20:00"),
+    .init(text: "2 to 3 days later", now: saturday, expect: ["2026-12-01"]),
+    // One end only.
+    .init(text: "after 1 pm", now: saturday, expect: ["2026-11-28 13:00"]),
+    .init(text: "until 10:30 pm", now: saturday, expect: ["2026-11-28 22:30"], deadline: true),
     // Mixed, inside one phrase
     .init(text: "meeting yarın 3 pm", now: saturday, expect: ["2026-11-29 15:00"]),
     .init(text: "Friday akşam", now: saturday, expect: ["2026-12-04 evening"]),
@@ -100,6 +111,7 @@ func resolvesMixedDate(_ c: DateCase) {
     }
     #expect(r?.candidates.map(\.description) == expect)
     #expect(r?.isDeadline == c.deadline)
+    #expect(r?.end?.hhmm == c.end)
 }
 
 @Test(arguments: ["haftaya", "gelecek hafta", "next week"])

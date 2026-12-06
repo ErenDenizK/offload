@@ -38,6 +38,14 @@ public struct DateWords: Sendable {
     var halfWords: [W] = []
     /// Suffixes after an hour number that make it a clock hour ("dörtte", "10'da", "13'ten").
     var hourSuffixes: Set<String> = []
+    /// Hour suffixes that open a range: the hour is its start ("13'ten").
+    var fromSuffixes: Set<String> = []
+    /// Suffixes that make an hour the end of a range ("16'ya", "beşe"): read only inside a range or before a deadline word.
+    var toSuffixes: Set<String> = []
+    /// "from", "between": a bare number after it is the start of a range.
+    var rangeStarts: [W] = []
+    /// Between the start and the end of a range ("ile", "-", "to", "until"); `afterStart` = only after a `rangeStarts` word ("and").
+    var rangeLinks: [(W, afterStart: Bool)] = []
     var ordinalSuffixes: Set<String> = []
     /// Between an ordinal and a month ("3rd of December").
     var linkWords: [W] = []
@@ -77,9 +85,13 @@ public struct DateWords: Sendable {
         t.weekendPhrases = [[W("hafta", 0), W("sonu", 3)]]
         t.deadlineWords = [W("kadar", 0), W("teslim", 3), W("deadline", 3)]
         t.hourMarkers = [W("saat", 0)]
-        t.halfWords = [W("bucuk", 3)]
+        // "buçuk" and its softened stem ("buçuğa").
+        t.halfWords = [W("bucuk", 3), W("bucug", 2)]
         // At an hour ("10'da") or from an hour ("13'ten").
         t.hourSuffixes = ["de", "da", "te", "ta", "den", "dan", "ten", "tan"]
+        t.fromSuffixes = ["den", "dan", "ten", "tan"]
+        t.toSuffixes = ["a", "e", "ya", "ye"]
+        t.rangeLinks = [(W("ile", 0), afterStart: false), (W("-", 0), afterStart: false)]
         t.dayOfMonthMarkers = [W("ayin", 0)]
         t.units = [(W("gun", 2), days: 1), (W("hafta", 2), days: 7)]
         t.laterWords = [W("sonra", 3)]
@@ -121,6 +133,9 @@ public struct DateWords: Sendable {
         e.deadlineWords = [W("by", 0), W("until", 0), W("till", 0), W("due", 0), W("deadline", 3), W("before", 0)]
         e.hourMarkers = [W("at", 0)]
         e.hourSuffixes = ["oclock"]
+        e.rangeStarts = [W("from", 0), W("between", 0)]
+        e.rangeLinks = [(W("to", 0), afterStart: false), (W("until", 0), afterStart: false), (W("till", 0), afterStart: false),
+                        (W("-", 0), afterStart: false), (W("and", 0), afterStart: true)]
         e.ordinalSuffixes = ["st", "nd", "rd", "th"]
         e.linkWords = [W("of", 0)]
         e.meridiem = [(W("am", 0), pm: false), (W("a.m", 0), pm: false), (W("pm", 0), pm: true), (W("p.m", 0), pm: true)]
@@ -160,6 +175,10 @@ public struct DateWords: Sendable {
         m.hourMarkers += o.hourMarkers
         m.halfWords += o.halfWords
         m.hourSuffixes.formUnion(o.hourSuffixes)
+        m.fromSuffixes.formUnion(o.fromSuffixes)
+        m.toSuffixes.formUnion(o.toSuffixes)
+        m.rangeStarts += o.rangeStarts
+        m.rangeLinks += o.rangeLinks
         m.ordinalSuffixes.formUnion(o.ordinalSuffixes)
         m.linkWords += o.linkWords
         m.meridiem += o.meridiem

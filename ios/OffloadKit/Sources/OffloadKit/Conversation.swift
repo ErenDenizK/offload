@@ -418,6 +418,10 @@ public struct Conversation: Hashable, Sendable {
         if let words = asked.said[.when], let a = when(asked.action), let b = when(applied.action), a != b, a != .none {
             notes.append("\"\(words)\" was read as \(AgentView.when(b))")
         }
+        // The end of a spoken range sets the length: name it when it differs from the minutes sent.
+        if let words = asked.said[.when], case .add(let a) = asked.action, case .add(let b) = applied.action, let m = b.minutes, a.minutes != m {
+            notes.append("\"\(words)\" lasts \(m) minutes by its end, used instead of the minutes sent")
+        }
         if let words = asked.said[.deadline], let a = deadline(asked.action), let b = deadline(applied.action), a != b {
             notes.append("\"\(words)\" was read as \(b.day.iso)" + (b.time.map { " \($0.hhmm)" } ?? ""))
         }

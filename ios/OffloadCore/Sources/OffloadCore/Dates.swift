@@ -33,6 +33,9 @@ public struct DateReading: Hashable, Sendable {
     /// "her salı", "every Tuesday": a repetition. The candidates are only the next occurrence.
     public var isRepeating: Bool = false
     public var candidates: [Moment]
+    /// The end of a spoken range ("13'ten 15'e kadar", "from 2 to 4"); the candidates hold its start.
+    /// Set only when the start is one clock time. It may fall after midnight (22:00 to 01:00).
+    public var end: ClockTime? = nil
     public var isAmbiguous: Bool { candidates.count > 1 }
 }
 
@@ -90,7 +93,14 @@ public struct TableDateResolver: DateResolver {
             var s = String(t)
             while s.hasSuffix(".") { s.removeLast() }
             return s
-        }.filter { !$0.isEmpty }
+        }.filter { !$0.isEmpty }.flatMap(splitRange)
+    }
+
+    /// "13-15" and "13:00-15:30" as three tokens, the dash between them a range link; an ISO day stays whole.
+    static func splitRange(_ s: String) -> [String] {
+        guard Day(iso: s) == nil, let h = s.firstIndex(of: "-"), h != s.startIndex, s[s.index(before: h)].isNumber,
+              s.index(after: h) < s.endIndex, s[s.index(after: h)].isNumber else { return [s] }
+        return [String(s[..<h]), "-", String(s[s.index(after: h)...])]
     }
 }
 
@@ -211,6 +221,14 @@ private struct Reader {
     var deadline = false
     var undated = false
     var repeating = false
+    // A spoken range. Once it is open, a later hour and part of day are its end, never the start.
+    var range = false
+    var rangeStart = false
+    var linkEnd: Int?
+    var hourEnd: Int?
+    var endHour: (h: Int, minute: Int, pm: Bool?)?
+    var endExact: ClockTime?
+    var endPart: PartOfDay?
 
     init(tokens: [String], now: Now, w: DateWords) {
         self.tokens = tokens
@@ -292,12 +310,36 @@ private struct Reader {
         self.week = week
     }
 
-    mutating func setHour(_ h: Int) {
-        hour = h
-        minute = 0
-        if any(at(i), w.halfWords) { i += 1; minute = 30 }
-        if let m = meridiem(at(i)) { i += 1; pm = m }
-        if let t = at(i), w.hourSuffixes.contains(t.replacingOccurrences(of: "'", with: "")) { i += 1 }
+    /// An hour, with a following "buçuk", am/pm or split suffix. `suffix` is the one on the number itself ("13'ten").
+    mutating func setHour(_ h: Int, pm given: Bool? = nil, suffix: String = "") {
+        var m = 0, mer = given, from = w.fromSuffixes.contains(suffix)
+        if let t = at(i), let half = w.halfWords.lazy.compactMap({ rest(t, $0) }).first {
+            i += 1; m = 30; from = from || w.fromSuffixes.contains(half)
+        }
+        if let x = meridiem(at(i)) { i += 1; mer = x }
+        if let t = at(i)?.replacingOccurrences(of: "'", with: ""), w.hourSuffixes.contains(t) { i += 1; from = from || w.fromSuffixes.contains(t) }
+        if isEnd { endHour = (h, m, mer); endExact = nil } else { hour = h; minute = m; pm = mer ?? pm; range = range || from }
+        hourEnd = i
+    }
+
+    mutating func setExact(_ t: ClockTime, from: Bool = false) {
+        if isEnd { endExact = t; endHour = nil } else { exact = t; range = range || from }
+        hourEnd = i
+    }
+
+    /// A range is open and its start was read: the next time is its end.
+    var isEnd: Bool { range && (hour != nil || exact != nil) }
+
+    /// An hour suffix, or a "to" suffix where it can only be an end ("16'ya kadar", "beşe kadar").
+    func isHourSuffix(_ r: String, before k: Int) -> Bool {
+        w.hourSuffixes.contains(r) || w.toSuffixes.contains(r) && (range || any(at(k), w.deadlineWords))
+    }
+
+    /// A bare number at `k` opens a range: a link and another number follow, and not a unit or month ("2-3 gün").
+    func opensRange(_ k: Int) -> Bool {
+        guard let link = first(at(k + 1), w.rangeLinks.map { ($0.0, $0.afterStart) }), !link || rangeStart,
+              number(at(k + 2)) != nil else { return false }
+        return first(at(k + 3), w.units) == nil && first(at(k + 3), w.months) == nil
     }
 
     enum Marker { case next, coming, this }
@@ -330,11 +372,22 @@ private struct Reader {
             let t = tokens[i]
             let k = i
             i += 1
-            if any(t, w.deadlineWords) { deadline = true; continue }
+            if any(t, w.rangeStarts) { rangeStart = true; continue }
+            // A link right after an hour opens a range ("13 ile 15", "2 until 4"); "until Monday" stays a deadline.
+            if hourEnd == k, let link = first(t, w.rangeLinks.map { ($0.0, $0.afterStart) }), !link || rangeStart {
+                range = true; linkEnd = i; continue
+            }
+            // "kadar" closing a range ("13'ten 15'e kadar") is its end, not a deadline.
+            if any(t, w.deadlineWords) { if !range { deadline = true }; continue }
             if any(t, w.repeatWords) { repeating = true; continue }
             if let n = phrase(w.undatedPhrases, at: k) { i = k + n; undated = true; continue }
-            if let m = matched(w.exactPhrases, at: k) { i = k + m.0; exact = m.1; part = nil; continue }
-            if let m = matched(w.partPhrases, at: k) { i = k + m.0; part = m.1; continue }
+            if let m = matched(w.exactPhrases, at: k) {
+                i = k + m.0
+                if !isEnd { part = nil }
+                setExact(m.1)
+                continue
+            }
+            if let m = matched(w.partPhrases, at: k) { i = k + m.0; if range { endPart = m.1 } else { part = m.1 }; continue }
             if let m = matched(w.offsetPhrases, at: k) { i = k + m.0; setDays([today.adding(days: m.1)]); continue }
             if let n = phrase(w.weekendPhrases, at: k) { i = k + n; setDays(weekendDays(next: false), weekend: true); continue }
             if let alone = first(t, w.nextMarkers.map { ($0.0, $0.alone) }) {
@@ -360,17 +413,17 @@ private struct Reader {
             }
             if let d = first(t, w.weekdays) { setDays(next(d, includeToday: true)); continue }
             if any(t, w.weekendWords) { setDays(weekendDays(next: false), weekend: true); continue }
-            if let p = first(t, w.parts) { part = p; continue }
+            // A part of day said after the start of a range belongs to the end ("13'ten akşam on buçuğa").
+            if let p = first(t, w.parts) { if range { endPart = p } else { part = p }; continue }
             if let m = first(t, w.months), let x = number(at(k + 1)), x.1.isEmpty || w.ordinalSuffixes.contains(x.1), let d = date(month: m, day: x.0) {
                 i = k + 2; setDays([d]); continue
             }
             if let d = Day(iso: t) { setDays([d]); continue }
             if clock(t) { continue }
             if any(t, w.hourMarkers), let x = number(at(k + 1)), x.0 <= 23,
-               x.1.isEmpty || w.hourSuffixes.contains(x.1) || isMeridiemSuffix(x.1) != nil {
+               x.1.isEmpty || isHourSuffix(x.1, before: k + 2) || isMeridiemSuffix(x.1) != nil {
                 i = k + 2
-                setHour(x.0)
-                if let m = isMeridiemSuffix(x.1) { pm = m }
+                setHour(x.0, pm: isMeridiemSuffix(x.1), suffix: x.1)
                 continue
             }
             guard let num = number(t) else { continue }
@@ -384,11 +437,13 @@ private struct Reader {
             }
             if w.ordinalSuffixes.contains(r), let d = dayOfMonth(n) { setDays([d]); continue }
             guard n <= 23 else { continue }
-            if let m = isMeridiemSuffix(r) { setHour(n); pm = m; continue }
-            let suffixed = w.hourSuffixes.contains(r)
+            if let m = isMeridiemSuffix(r) { setHour(n, pm: m); continue }
+            let suffixed = isHourSuffix(r, before: i)
             let followed = meridiem(at(i)) != nil || any(at(i), w.halfWords) || at(i).map { w.hourSuffixes.contains($0.replacingOccurrences(of: "'", with: "")) } ?? false
             let afterPart = r.isEmpty && first(at(k - 1), w.parts) != nil  // "akşam 5"
-            if suffixed || (r.isEmpty && (followed || afterPart)) { setHour(n); continue }
+            // In a range: "13-15", "from 2", "between 2 and 4", "until 4" after a start.
+            let inRange = linkEnd == k || rangeStart && hour == nil && exact == nil || opensRange(i - 1)
+            if suffixed || (r.isEmpty && (followed || afterPart || inRange)) { setHour(n, suffix: r); continue }
         }
         return compose()
     }
@@ -404,7 +459,15 @@ private struct Reader {
         guard p.count == 2, (1...2).contains(p[0].count), p[1].count == 2, p.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
               let h = Int(p[0]), let m = Int(p[1]), h <= 23, m <= 59 else { return false }
         if mer == nil, let next = meridiem(at(i)) { i += 1; mer = next }
-        if p[0].count == 2 && mer == nil || h >= 13 { exact = ClockTime(hour: h, minute: m) } else { hour = h; minute = m; pm = mer }
+        let suffix = token.split(separator: "'").dropFirst().first.map(String.init) ?? ""
+        if p[0].count == 2 && mer == nil || h >= 13 {
+            setExact(ClockTime(hour: h, minute: m)!, from: w.fromSuffixes.contains(suffix))
+        } else if isEnd {
+            endHour = (h, m, mer); endExact = nil; hourEnd = i
+        } else {
+            hour = h; minute = m; pm = mer; hourEnd = i
+            range = range || w.fromSuffixes.contains(suffix)
+        }
         return true
     }
 
@@ -412,6 +475,18 @@ private struct Reader {
     func times() -> [ClockTime] {
         if let exact { return [exact] }
         guard let h = hour else { return [] }
+        return Self.times(h, minute, pm: pm, part: part)
+    }
+
+    /// The end of a range: with no am/pm or part of day, both halves of the day; the one after the start is taken.
+    func endTimes() -> [ClockTime] {
+        if let endExact { return [endExact] }
+        guard let e = endHour else { return [] }
+        if e.pm == nil, endPart == nil, (1...11).contains(e.h) { return [e.h, e.h + 12].compactMap { ClockTime(hour: $0, minute: e.minute) } }
+        return Self.times(e.h, e.minute, pm: e.pm, part: endPart)
+    }
+
+    static func times(_ h: Int, _ minute: Int, pm: Bool?, part: PartOfDay?) -> [ClockTime] {
         let hours: [Int]
         if let pm {
             hours = [pm ? (h < 12 ? h + 12 : h) : (h == 12 ? 0 : h)]
@@ -425,6 +500,14 @@ private struct Reader {
             }
         }
         return hours.compactMap { ClockTime(hour: $0 % 24, minute: minute) }
+    }
+
+    /// Minutes from a start forward to the nearest end (an end after midnight counts from the start's day).
+    static func span(_ start: ClockTime, _ ends: [ClockTime]) -> (minutes: Int, end: ClockTime)? {
+        ends.map { e -> (minutes: Int, end: ClockTime) in
+            let d = (e.minutes - start.minutes + 1440) % 1440
+            return (d == 0 ? 1440 : d, e)
+        }.min { $0.minutes < $1.minutes }
     }
 
     static func partEnd(_ p: PartOfDay) -> Int {
@@ -445,7 +528,13 @@ private struct Reader {
 
     func composeOnce() -> DateReading? {
         if week, let d = days?.first { return DateReading(isDeadline: deadline, isUndated: false, isWeek: true, candidates: [Moment(d)]) }
-        let times = times()
+        var times = times()
+        let ends = endTimes()
+        if times.count > 1, !ends.isEmpty {
+            // "9'dan akşam 8'e": the start that makes the shorter span (09:00, not 21:00). A tie stays two readings.
+            let best = times.compactMap { Self.span($0, ends)?.minutes }.min()
+            times = times.filter { Self.span($0, ends)?.minutes == best }
+        }
         var moments: [Moment]
         if let days, !days.isEmpty {
             let ds = weekend && deadline ? [days.last!] : days  // "hafta sonuna kadar", "by the weekend" = by Sunday
@@ -461,6 +550,8 @@ private struct Reader {
         } else {
             return nil
         }
-        return DateReading(isDeadline: deadline, isUndated: false, candidates: Array(Set(moments)).sorted())
+        let starts = Set(moments.compactMap(\.time))
+        let end = starts.count == 1 ? Self.span(starts.first!, ends)?.end : nil
+        return DateReading(isDeadline: deadline, isUndated: false, candidates: Array(Set(moments)).sorted(), end: end)
     }
 }
