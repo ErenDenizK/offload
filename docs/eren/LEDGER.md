@@ -1920,3 +1920,14 @@ Verbatim: "burada şöyle bir şey var aynı anda iki oturum verimli çalışabi
 | # | What he said | Where it went |
 |---|---|---|
 | 1 | Can the two sessions (Offload and eatmap-restart) work efficiently at the same time; communicate openly and make sure there is no problem | the same message to both Mac-side sessions: four fact questions and a six-point sharing protocol to accept or amend (`docs/SESSION_MESSAGES.md`); the agreed version goes into `docs/playbook/` |
+
+## T103 (2026-12-06): back to Offload; what can move without his testing, toward TestFlight, quality first
+
+Verbatim: "Şimdi bu oturuma geri dönelim, test etmeden yapabileceğimiz neler var özellik bazında boşta durmayalım DİKKAT amaç boş durmamak değil gerçekten anlamlı işleri saptayıp doğru gereklilikte ileri taşımak ve test flight'a hazırlamak. Önce tam kalite tüm özellikler müthiş şekilde çalışmalı ve entegre olmalı, şimdi ne yapmamızı önerirsin, ben bir süre ara verdiğim için günceldeki vaziyetten koptum ve büyük resimde ve ince detaylarda neler yaptığımızı unuttum, ipleri sağlam bir şekilde elimize alalım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | What can be done without his testing, per feature; the aim is not to stay busy but to find the meaningful work and carry it forward at the right depth | two audits that change nothing he sees: release readiness (Mac, brief in `docs/SESSION_MESSAGES.md`) and integration seams (`docs/research/integration_seams_2026-12-06.md`, in progress); proposal in chat |
+| 2 | Prepare for TestFlight | `docs/ROUTE.md` stage 5; the release checklist follows the Mac's facts report |
+| 3 | Full quality first: every feature must work superbly and be integrated | the integration audit; faults before new surfaces |
+| 4 | He lost the thread of the big picture and the details; take the reins firmly | orientation in chat; `docs/ROUTE.md` is the one plan |
