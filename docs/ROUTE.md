@@ -118,6 +118,21 @@ effort "medium", the answer is not streamed, and one turn can take several reque
 then another that speaks). Tools and system prompt are cached. Unknown: how his 4-5 seconds divide between the
 wait for silence, the number of requests, and each request's time.
 
+Measured 2026-12-06 on the Mac (live evals, 73 fake cases, three runs each; not his phone yet):
+| | Sonnet 5.5 (production) | Haiku 5.5 |
+|---|---|---|
+| Cases passed | 62 of 73 | 60 of 73 |
+| Requests per turn | 1.25 (max 4) | 1.44 (max 5) |
+| One request, median | 2.6 s (worst 6.0) | 1.9 s (worst 5.6) |
+| A turn, median / p95 | 2.8 s / 6.7 s | 2.5 s / 6.6 s |
+| Cost of the run | 1.09 dollars | 0.09 dollars |
+What it says: a turn is mostly one request of about 2.6 seconds, so "two requests" is not the cause. Haiku is a
+quarter faster per request, takes more requests, and ends at the same turn time: it is the cost lever (twelve
+times cheaper), not the speed lever. His 4 to 5 seconds are therefore about 2.8 of model plus what comes before
+the request (the wait for silence) and after it; the phone's own numbers will divide that. Next observation: the
+same run at effort "low". Eleven cases fail on Sonnet; seven are a missing add and may be the cases' clock, being
+checked.
+
 Order (the rule from 2026-12-05: one observation, then one change):
 1. Numbers from his phone's log (aggregates only). None yet: the log ring was filled by another probe's events and held no turns; fixed in 2f45eb8 (on the phone since 2026-12-06 14:34), so the numbers come from his next turns and a pull.
 2. Depending on where the time is:
