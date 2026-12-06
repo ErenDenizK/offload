@@ -1170,6 +1170,23 @@
         }
       }
     },
+    "failure.openKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the key"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı aç"
+          }
+        }
+      }
+    },
     "failure.refusal": {
       "extractionState": "manual",
       "localizations": {
@@ -2893,13 +2910,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Microphone access is off. You can turn it on in Settings, or type."
+            "value": "The microphone is off. You can turn it on in the phone's settings, or type."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mikrofon izni kapalı. Ayarlar'dan açabilir ya da yazabilirsin."
+            "value": "Mikrofon izni kapalı. Telefonun ayarlarından açabilir ya da yazabilirsin."
           }
         }
       }
@@ -2910,13 +2927,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speech recognition is off. You can turn it on in Settings, or type."
+            "value": "Speech recognition is off. You can turn it on in the phone's settings, or type."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konuşma tanıma izni kapalı. Ayarlar'dan açabilir ya da yazabilirsin."
+            "value": "Konuşma tanıma izni kapalı. Telefonun ayarlarından açabilir ya da yazabilirsin."
+          }
+        }
+      }
+    },
+    "speech.settingsTarget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the phone's settings"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonun ayarlarından"
           }
         }
       }

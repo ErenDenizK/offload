@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSettings = false
+    @State private var settingsStart: SetPage?
     /// The one bot flies between its rest and the stage on `travel` (recorded stage.open / stage.close).
     @State private var travelling = false
     @State private var atStage = false
@@ -163,7 +164,8 @@ struct HomeView: View {
             .allowsHitTesting(!stageOpen)
 
             if stageOpen {
-                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true })
+                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true },
+                          onKeyPage: { settingsStart = .key; showSettings = true })
                     .transition(.opacity)
             }
             // Above the blur and the stage: the one bot in flight.
@@ -252,7 +254,8 @@ struct HomeView: View {
         // §60: the stage becomes settings, full height (from its resting bar, or a long press on the bot).
         .overlay {
             if showSettings {
-                SettingsView(onClose: { showSettings = false }, onPicker: { showSettings = false; openPicker() })
+                SettingsView(onClose: { showSettings = false; settingsStart = nil }, onPicker: { showSettings = false; settingsStart = nil; openPicker() },
+                             start: settingsStart)
                     .transition(.opacity)
             }
         }

@@ -16,6 +16,8 @@ struct StageModel {
     var ask: [MenuItem] = []
     /// A quiet line under the block (a speech problem, the Turkish model downloading).
     var note: String? = nil
+    /// The words in `note` that open the app's page in the phone's settings (a refused permission).
+    var noteLink: String? = nil
     var talkLit = false
     var keyLit = false
     /// The lyric dimmed while the bot thinks and asks (Surfaces.lyricDim).
@@ -183,9 +185,7 @@ struct StageLook: View {
                 if let note = model.note {
                     // Under the listen hint when it shows (the hint takes the first line's place).
                     if model.phase == .listen { Color.clear.frame(height: Tokens.Stage.Hint.role.lineHeight ?? Tokens.Stage.Hint.role.size) }
-                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                        .foregroundStyle(world.repaint(St.Hint.color).color)
-                        .fixedSize(horizontal: false, vertical: true)
+                    noteText(note).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(width: size.width - x - Tokens.Space.gutter, alignment: .leading)
@@ -349,14 +349,29 @@ struct StageLook: View {
                         .foregroundStyle(world.resolve(Tokens.Surfaces.menuOr.text!, area: world.palette.fg).color)
                         .frame(minHeight: Tokens.Surfaces.menuOr.size[2].pt)
                 }
-                if let note = model.note {
-                    Text(verbatim: note).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).foregroundStyle(world.repaint(St.Hint.color).color)
-                }
+                if let note = model.note { noteText(note) }
             }
             .padding(.top, max(0, d / 2 - lineH / 2))
         }
         .padding(.top, U * 8)
         .padding(.bottom, U * 2)
+    }
+
+    /// The quiet line under the block. Under the typed field (a speech problem, the model downloading) it is a helper
+    /// at the bot line's size and tone; on the wait it stays the small hint under the bot's line. `noteLink` is
+    /// underlined and opens the app's page in the phone's settings.
+    private func noteText(_ note: String) -> some View {
+        let St = Tokens.Stage.self
+        let helper = model.phase != .wait
+        var a = AttributedString(note)
+        if let words = model.noteLink, let r = a.range(of: words) {
+            a[r].link = URL(string: UIApplication.openSettingsURLString)
+            a[r].underlineStyle = .single
+        }
+        let color = world.repaint(helper ? St.botLine.color : St.Hint.color).color
+        return Text(a).modifier(TextRoleModifier(role: helper ? St.botLine.role : Tokens.Text.rowMeta))
+            .foregroundStyle(color)
+            .tint(color)
     }
 
     /// Prototype .o-stage-past bottom: 84 px above the safe bottom (the controls' strip).

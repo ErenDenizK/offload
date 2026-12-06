@@ -11,6 +11,8 @@ struct StageView: View {
     var drawsBot = true
     var onBotCenter: (CGPoint) -> Void = { _ in }
     var onSettings: (() -> Void)? = nil
+    /// Opens settings on the key page (a missing, refused or spent key).
+    var onKeyPage: () -> Void = {}
     @FocusState private var fieldFocused: Bool
     @State private var draft = ""
     /// The last words heard (the placing phase carries only the caught spans; the transcript is these).
@@ -63,6 +65,10 @@ struct StageView: View {
         func ask(_ items: [(String, () -> Void)]) -> [MenuItem] { items.map { MenuItem(label: $0.0, tap: $0.1) } }
         let close = (String(localized: "stage.close"), { model.send(.dismiss) })
         let again = (String(localized: "stage.again"), { model.resend(draft) })
+        let keyPage = (String(localized: "failure.openKey"), { onKeyPage() })
+        func keyFirst(_ f: InterpretFailure) -> [(String, () -> Void)] {
+            switch f { case .noKey, .keyRejected, .spendLimit: return [keyPage]; default: return [] }
+        }
         var m: StageModel
         switch model.session.phase {
         case .listening(let words):
@@ -73,10 +79,10 @@ struct StageView: View {
             else { m = StageModel(phase: .speak, current: w, talkLit: true) }
         case .thinking:
             m = StageModel(phase: .think, current: w, dim: true)
-        case .held:
-            m = StageModel(phase: .ask, earlier: [w], botLine: line, ask: ask([close]))
-        case .notPlaced:
-            m = StageModel(phase: .ask, botLine: line, ask: ask([again, close]))
+        case .held(_, let f):
+            m = StageModel(phase: .ask, earlier: [w], botLine: line, ask: ask(keyFirst(f) + [close]))
+        case .notPlaced(_, let f):
+            m = StageModel(phase: .ask, botLine: line, ask: ask(keyFirst(f) + [again, close]))
         case .unclear(_, let question, let choices):
             m = StageModel(phase: .ask, botLine: question ?? line,
                            ask: ask(choices.map { c in (c, { model.send(.answer(c)) }) } + [again, close]))
@@ -107,7 +113,10 @@ struct StageView: View {
         for (i, d) in StageLook.dayHeads(m.past, now: model.now).enumerated() { m.past[i].day = d }
         if onScreen { m.saidNow = all.last?.said ?? (phaseWords.isEmpty ? nil : phaseWords) }
         if model.speechDownloading { m.note = String(localized: "speech.downloading") }
-        else if let p = model.speechProblem { m.note = Words.speech(p) }
+        else if let p = model.speechProblem {
+            m.note = Words.speech(p)
+            if p == .microphoneDenied || p == .recognitionDenied { m.noteLink = String(localized: "speech.settingsTarget") }
+        }
         return m
     }
 
@@ -147,7 +156,7 @@ struct StageView: View {
             .foregroundStyle(world.repaint(L.color).color)
             .tint(world.palette.accent.color)
             .focused($fieldFocused)
-            .submitLabel(.done)
+            .submitLabel(.return)   // the system tints .done blue; the keyboard's key takes no app tint
             .onChange(of: draft) {
                 // Return sends (a vertical field turns it into a line break).
                 if draft.hasSuffix("\n") { draft.removeLast(); finishTyped(); return }

@@ -9,6 +9,8 @@ import OffloadKit
 struct SettingsView: View {
     var onClose: () -> Void = {}
     var onPicker: () -> Void = {}
+    /// The page to open on (the stage's key failures open the key page).
+    var start: SetPage? = nil
     @Environment(AppModel.self) var model
     @Environment(\.world) private var world
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -36,6 +38,7 @@ struct SettingsView: View {
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.settle), value: stack)
+        .onAppear { if let start, stack.isEmpty { stack = [start] } }
         #if DEBUG
         .onAppear {   // -open settings.<bot|key|knows|notify|sound|data>
             let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data, "developer": .developer]
