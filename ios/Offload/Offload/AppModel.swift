@@ -250,6 +250,22 @@ final class AppModel {
                 self.stopEngine(); self.typing = false; self.waiting = true
             }
         }
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-speechProblem"), i + 1 < ProcessInfo.processInfo.arguments.count {
+            // The cold walk: the stage opens with one speech state, as if the engine had failed or were downloading.
+            let p = ProcessInfo.processInfo.arguments[i + 1]
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard let self else { return }
+                self.beginListening(voice: false)
+                switch p {
+                case "micDenied": self.speechProblem = .microphoneDenied
+                case "recognitionDenied": self.speechProblem = .recognitionDenied
+                case "turkishUnsupported": self.speechProblem = .turkishUnsupported
+                case "downloading": self.speechDownloading = true
+                default: self.speechProblem = .unavailable("walk")
+                }
+            }
+        }
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))

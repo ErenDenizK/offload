@@ -42,8 +42,31 @@ struct CannedTransport: Transport {
         return a[i + 1]
     }
 
+    /// `-cannedFail <offline|timeout|refusal|truncated|status>` (the cold walk): every request fails that way, so each
+    /// failure line can be seen without a network or a key (a number is an HTTP status with an API error body).
+    static var fail: String? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-cannedFail"), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
+
     func send(_ request: HTTPRequest) async throws(TransportError) -> HTTPResponse {
         try? await Task.sleep(for: .seconds(delay))
+        if let f = Self.fail {
+            switch f {
+            case "offline": throw .offline
+            case "timeout": throw .timeout
+            case "refusal", "truncated":
+                let body: [String: Any] = ["id": "msg_canned", "type": "message", "role": "assistant", "model": "canned", "content": [],
+                                           "stop_reason": f == "refusal" ? "refusal" : "max_tokens", "stop_sequence": NSNull(),
+                                           "usage": ["input_tokens": 0, "output_tokens": 0]]
+                return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: (try? JSONSerialization.data(withJSONObject: body)) ?? Data())
+            default:
+                let status = Int(f) ?? 500
+                let body: [String: Any] = ["type": "error", "error": ["type": "api_error", "message": "canned \(status)"]]
+                return HTTPResponse(status: status, headers: ["content-type": "application/json"], body: (try? JSONSerialization.data(withJSONObject: body)) ?? Data())
+            }
+        }
         let messages = (request.body.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["messages"] as? [[String: Any]] ?? []
         let (round, today) = Self.read(messages)
         let rounds = (try? JSONSerialization.jsonObject(with: script)) as? [[Any]] ?? []
