@@ -383,8 +383,9 @@ public enum Reducer {
                 return store(t, replan: false)
             }
             switch t.when {
-            case .day(let d, let part) where d == today: t.when = .day(today.adding(days: 1), part: part)
-            case .time(let d, let time) where d == today: t.when = .time(today.adding(days: 1), time)
+            // `<=`: a time or part of day that passed on an earlier day is on today too (`DayView.things`).
+            case .day(let d, let part) where d <= today: t.when = .day(today.adding(days: 1), part: part)
+            case .time(let d, let time) where d <= today: t.when = .time(today.adding(days: 1), time)
             default: throw OpError.notOnToday(id)
             }
             store(t, replan: false)

@@ -83,13 +83,14 @@ public enum DayView {
     }
 
     /// Open things that are on you on `day`: a work's open share that day, a thing picked for that day,
-    /// a deadline that day. On `today`, a picked day or a deadline that passed rolls in as a fact, never as overdue.
+    /// a deadline that day. On `today`, a picked day, a time, a part of day or a deadline that passed on an earlier
+    /// day rolls in as a fact, never as overdue (the thing's `when` still says the time that passed).
     public static func things(_ state: OffloadState, on day: Day, today: Day) -> [Thing] {
         let on = { (d: Day?) in d.map { day == today ? $0 <= day : $0 == day } ?? false }
         return state.things.filter { t in
             guard t.state == .open, t.kind == .thing else { return false }
             if t.work?.share(on: day)?.status == .open || on(t.deadline?.day) { return true }
-            return t.work == nil && (on(t.pickedFor) || t.when.day == day)
+            return t.work == nil && (on(t.pickedFor) || on(t.when.day))
         }
     }
 

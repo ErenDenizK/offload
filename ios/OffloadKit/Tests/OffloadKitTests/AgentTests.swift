@@ -65,6 +65,33 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
 
 // MARK: - The view as he sees it
 
+/// Decision log §69: a time or part of day that passed on an earlier day is on today, as a fact.
+@Test func aPassedTimeIsInTheAgentsViewOfTodayAsAFact() throws {
+    let friday = now("2026-11-27", "09:00")
+    var state = Reducer.reduce(OffloadState(), [
+        Op(.add(NewThing(title: "Annemi ara", when: .time(friday.day, time("15:00"))))),
+        Op(.add(NewThing(title: "Spor", when: .day(friday.day, part: .evening)))),
+        Op(.add(NewThing(title: "Ekmek al", when: .time(friday.day, time("10:00"))))),
+        Op(.add(NewThing(title: "Çöpü at", when: .day(friday.day, part: .morning)))),
+    ], now: friday).state
+    state = Reducer.reduce(state, [Op(.close("n3")), Op(.drop("n4"))], now: friday).state
+
+    let view = AgentView.render(state, now: saturday)
+    let today = Array(view.prefix { !$0.hasPrefix("COMING DAYS") })
+    #expect(today.contains { $0.contains("Annemi ara") && $0.contains(#""time":"15:00""#) && $0.contains(#""on_today":"set for 2026-11-27 15:00, which passed; carried to today""#) })
+    #expect(today.contains { $0.contains("Spor") && $0.contains(#""on_today":"set for 2026-11-27 evening, which passed; carried to today""#) })
+    #expect(!view.contains { $0.contains("Ekmek al") || $0.contains("Çöpü at") }, "done and dropped things do not roll")
+    #expect(!view.joined().lowercased().contains("overdue"))
+    #expect(!today.contains { $0.contains(#""fixed":"Annemi ara""#) }, "no clock slot on today")
+    #expect(AgentView.sits(state["n1"]!, now: saturday).contains("shows on today"))
+
+    // The home's data holds it on today, and the pop offers what it offers for a thing planned today.
+    #expect(Home.sections(state, now: saturday).today.map(\.title) == ["Annemi ara", "Spor"])
+    #expect(Home.choices(state["n1"]!, now: saturday).map(\.kind) == [.done, .notToday, .drop])
+    #expect(Home.sentence(state["n1"]!, in: state, now: saturday).last?.say == .closeIfDone)
+    #expect(Home.facts(state["n1"]!, now: saturday) == [.at(friday.day, offset: -1, time("15:00"))], "the passed time, as data")
+}
+
 @Test func theViewMarksWhyEachThingIsOnToday() async throws {
     let (_, t) = await run("bugün ne var", try fakeDay(), [[text("Bugün duş ve çamaşır var.")]])
     let sent = t.sent(0)

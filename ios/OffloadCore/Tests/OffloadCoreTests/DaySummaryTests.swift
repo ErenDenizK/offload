@@ -48,6 +48,41 @@ private func saturdayState(small: Int = 2) -> OffloadState {
     #expect(s.weight == .full)
 }
 
+/// Decision log §69: an open thing whose time or part of day passed on an earlier day rolls into
+/// today, as a bare-day pick does. A fact, never "overdue"; done, dropped and fixed things do not roll.
+@Test func aPassedTimeOrPartOfDayRollsIntoTodayAsAFact() {
+    let today = afternoon.day, yesterday = today.adding(days: -1)
+    let st = OffloadState(things: [
+        Thing(id: "anne", title: "Annemi ara", when: .time(yesterday, time("15:00"))),
+        Thing(id: "spor", title: "Spor", when: .day(today.adding(days: -3), part: .evening)),
+        Thing(id: "bitti", title: "Bitti", state: .done, when: .time(yesterday, time("10:00")), closedOn: yesterday),
+        Thing(id: "birak", title: "Bırakıldı", state: .dropped, when: .day(yesterday, part: .morning), closedOn: yesterday),
+        Thing(id: "ders", title: "Ders", kind: .fixed, when: .time(yesterday, time("09:00"))),
+        Thing(id: "yarin", title: "Yarın", when: .time(today.adding(days: 1), time("09:00"))),
+    ])
+    #expect(DayView.things(st, on: today, today: today).map(\.id) == ["anne", "spor"])
+    #expect(DayView.things(st, on: today.adding(days: 1), today: today).map(\.id) == ["yarin"], "rolled into today only")
+    #expect(DayView.summary(st, on: today, now: afternoon).thingCount == 2)
+    // The passed time is still the thing's own data for the views; it holds no clock slot today.
+    #expect(st["anne"]?.when == .time(yesterday, time("15:00")) && st["spor"]?.when == .day(today.adding(days: -3), part: .evening))
+    #expect(DayView.entries(st, on: today).isEmpty)
+    #expect(Views.mark(st["anne"]!, today: today) == .open && Views.waiting(st).isEmpty)
+}
+
+@Test func notTodayMovesARolledThingToTomorrowWithItsTimeOrPart() {
+    let today = afternoon.day, yesterday = today.adding(days: -1)
+    let st = OffloadState(things: [
+        Thing(id: "anne", title: "Annemi ara", when: .time(yesterday, time("15:00"))),
+        Thing(id: "spor", title: "Spor", when: .day(yesterday, part: .evening)),
+        Thing(id: "yarin", title: "Yarın", when: .time(today.adding(days: 1), time("09:00"))),
+    ])
+    let out = Reducer.reduce(st, [Op(.notToday("anne")), Op(.notToday("spor")), Op(.notToday("yarin"))], now: afternoon)
+    #expect(out.state["anne"]?.when == .time(today.adding(days: 1), time("15:00")))
+    #expect(out.state["spor"]?.when == .day(today.adding(days: 1), part: .evening))
+    #expect(out.rejected.count == 1, "a thing on a later day is still not on today")
+    #expect(DayView.things(out.state, on: today, today: today).isEmpty)
+}
+
 @Test func shortGapsAreNotNamed() {
     let st = OffloadState(things: [
         Thing(id: "a", title: "A", kind: .fixed, when: .time(afternoon.day, time("15:00"))),
