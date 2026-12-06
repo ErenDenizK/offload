@@ -54,7 +54,7 @@ was built. Work inside a stage is ordered; stages 1 and 2 overlap because their 
 | 1.1 | A turn answers fast (T101) | lead (the agent is the lead's code) | numbers from his phone's log, then one change; see "The slow turn" below |
 | 1.2 | The tour holds in all four cases (today, two things, later day, into a stack) | Mac | already coded; his eye after stage 0 |
 | 1.3 | The pop keeps its frames | Mac | DONE in code and proven on the phone, on the phone since 48cf747 (2026-12-06 04:07): slow frames 52 and 27 before, 14 and 10 after (of about 800), p95 from 13.8-22.3 ms to 8.3 ms; cause was the second home copy during the motion, fix flattens it before its blur. Waits for his eye that the look is unchanged |
-| 1.3b | One 30-40 ms frame at each pop open (the pop's own build) | Mac | briefed 2026-12-06: name what is built in that frame, one fix, the start must not feel later; acceptable to leave if the cause has no clean fix |
+| 1.3b | One 30-40 ms frame at each pop open (the pop's own build) | Mac, Eren's yes for a device run | probe ready (831b688); he said "sonra" to the run, so it waits for his word. Acceptable to leave if the cause has no clean fix |
 | 1.4 | Taps landing low after a talk | Mac, Eren | his one answer: is the ring under his finger |
 | 1.5 | His failed sentences pass as cases with fake things | lead | finish the cases already in progress; run on Sonnet and Haiku |
 | 1.6 | The sentences inside a thing's pop | lead | one copy pass in the header's voice, sent as tokens |
