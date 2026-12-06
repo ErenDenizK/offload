@@ -118,8 +118,8 @@ struct PerfRun: View {
                 try? await Task.sleep(for: .seconds(5))
             }
             let g = QualityGovernor.shared
-            // A pop run under -popCopy writes its own file (perf_pop-plain.json, perf_pop-none.json).
-            let id = scenario == "pop" && HomeWithPop.copy != "blur" ? "pop-" + HomeWithPop.copy : scenario
+            // A pop run writes perf_pop-<copy>.json (flat, blur, plain, none).
+            let id = scenario == "pop" ? "pop-" + HomeWithPop.copy : scenario
             meter.finish(id, extra: scenario == "light"
                 ? ["level": g.level, "steps": g.steps.map { ["t": $0.t, "level": $0.level, "meanMs": $0.meanMs] }] : ["popCopy": HomeWithPop.copy])
         }

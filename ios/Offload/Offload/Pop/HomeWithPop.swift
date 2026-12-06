@@ -101,7 +101,7 @@ struct HomeWithPop: View {
                     }
                 }
                 if Self.copy != "none" {
-                    PFade(pop: pop, rising: true) { home(skin: 1, bot: 0).blur(radius: Self.copy == "plain" ? 0 : Tokens.Blur.scrim).transformEnvironment(\.world) { if let still { $0 = still } } }   // no bot under the blur: its own blur filter made every frame cost ~45 ms
+                    PFade(pop: pop, rising: true) { blurredCopy(still) }
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)   // a picture of the home, not a second home for VoiceOver
                 }
@@ -160,13 +160,33 @@ struct HomeWithPop: View {
         }
     }
 
-    /// ROUTE 1.3 proof (Debug): `-popCopy blur|plain|none` draws the pop's home copy blurred (the app), sharp, or not
-    /// at all, so a device run can tell the blur's cost from the second copy's. Release always draws it blurred.
+    /// The blurred copy under a pop, flattened into one layer before its blur (ROUTE 1.3): its opacity changes every
+    /// frame of an open or close, and on a tree of many layers that was costly (device 2026-12-06: with the copy, closes
+    /// ran at 20-25 ms a frame; without it, at 8.3). Flattened first, the copy is drawn once per open or close and the
+    /// blur works on one texture. Flattening before the blur keeps the blur itself unchanged (simulator screenshots
+    /// match within the run-to-run noise; flattening after it brightened the blurred marks).
+    /// No bot under the blur: its own blur filter made every frame cost ~45 ms.
+    @ViewBuilder private func blurredCopy(_ still: World?) -> some View {
+        switch Self.copy {
+        case "blur", "plain":
+            home(skin: 1, bot: 0).blur(radius: Self.copy == "plain" ? 0 : Tokens.Blur.scrim)
+                .transformEnvironment(\.world) { if let still { $0 = still } }
+        case "flatpost":
+            home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).drawingGroup()
+                .transformEnvironment(\.world) { if let still { $0 = still } }
+        default:
+            home(skin: 1, bot: 0).drawingGroup().blur(radius: Tokens.Blur.scrim)
+                .transformEnvironment(\.world) { if let still { $0 = still } }
+        }
+    }
+
+    /// ROUTE 1.3 (Debug): `-popCopy flat|flatpost|blur|plain|none`: the copy flattened then blurred (the app), blurred
+    /// then flattened, blurred as a live tree (before the fix), sharp, or not drawn. Release always draws it flat.
     static let copy: String = {
         #if DEBUG
-        return UserDefaults.standard.string(forKey: "popCopy") ?? "blur"
+        return UserDefaults.standard.string(forKey: "popCopy") ?? "flat"
         #else
-        return "blur"
+        return "flat"
         #endif
     }()
 
