@@ -226,7 +226,7 @@ extension Words {
     /// The first letter upper-cased in the app's locale ("beş teslim" → "Beş teslim").
     static func capitalized(_ s: String) -> String {
         guard let f = s.first else { return s }
-        return String(f).uppercased(with: Locale.current) + s.dropFirst()
+        return String(f).uppercased(with: Words.textLocale) + s.dropFirst()
     }
     static func dayNumber(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }

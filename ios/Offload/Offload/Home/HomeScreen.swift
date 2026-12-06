@@ -162,7 +162,7 @@ struct HomeScreen: View {
     private var today: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
         return VStack(alignment: .leading, spacing: G.rowToRow) {
-            Text(String(localized: "section.today").uppercased(with: Locale.current))
+            Text(String(localized: "section.today").uppercased(with: Words.textLocale))
                 .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
                 .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
                 .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
@@ -222,7 +222,7 @@ struct HomeScreen: View {
 
     private func label(_ s: String) -> some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
-        return Text(verbatim: s.uppercased(with: Locale.current))
+        return Text(verbatim: s.uppercased(with: Words.textLocale))
             .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
             .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
             .padding(EdgeInsets(top: Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))

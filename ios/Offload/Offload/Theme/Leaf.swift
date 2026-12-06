@@ -23,7 +23,7 @@ struct LeafView: View {
         let dayText = Self.role(L.smallDayText, T.leafDay, t)
         let daySurface = Surface.morph(S.leafSmallDay, a, S.leafDay, a, t, in: w)
         VStack(spacing: 0) {
-            Text(verbatim: weekday.uppercased(with: Locale(identifier: "tr_TR")))
+            Text(verbatim: weekday.uppercased(with: Words.textLocale))
                 .font(bandText.font).tracking(bandText.tracking)
                 .foregroundStyle(w.resolve(S.leafBand.text ?? .fixed(w.palette.ink), area: a).color)
                 .frame(width: size.width, height: band)

@@ -10,7 +10,7 @@
 # the meter must grow by exactly one call per step and the developer log by one request and one turn file.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-UDID="8D39622F-F582-4B30-9416-1C68395EC3E5"
+UDID="4EB3200C-9BCD-483B-AA05-29CC0E62FB3D"
 while getopts "d:" o; do case $o in d) UDID="$OPTARG";; *) exit 2;; esac; done
 BID="com.example.offload"
 APP="$ROOT/ios/.build-sim/sim/Build/Products/Debug-iphonesimulator/Offload.app"
