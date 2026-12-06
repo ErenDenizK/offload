@@ -33,8 +33,27 @@ final class FrameMeter {
     private final class Proxy: NSObject { var tick: (CADisplayLink) -> Void = { _ in }; @objc func t(_ l: CADisplayLink) { tick(l) } }
     private let proxy = Proxy()
 
+    /// Main-thread busy stretches over 8 ms (seconds since start, ms): tells a slow frame's main-thread work (SwiftUI
+    /// building and laying out) from render-server or GPU work (ROUTE 1.3b).
+    private var busy: [[Double]] = []
+    private var woke: CFTimeInterval = 0
+    private var observer: CFRunLoopObserver?
+
     func start() {
         stamps = []
+        busy = []
+        let t0 = CACurrentMediaTime()
+        let o = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.afterWaiting.rawValue | CFRunLoopActivity.beforeWaiting.rawValue, true, 0) { [weak self] _, act in
+            let now = CACurrentMediaTime()
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if act == .afterWaiting { self.woke = now }
+                else if self.woke > 0, (now - self.woke) * 1000 > 8 {
+                    self.busy.append([((self.woke - t0) * 1000).rounded() / 1000, ((now - self.woke) * 10000).rounded() / 10])
+                }
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), o, .commonModes); observer = o
         GPUClock.shared.reset()
         posesAt = (BotRig.poses, CACurrentMediaTime())
         proxy.tick = { [weak self] l in MainActor.assumeIsolated { self?.stamps.append(l.timestamp) } }
@@ -45,6 +64,7 @@ final class FrameMeter {
 
     func finish(_ id: String, extra: [String: Any] = [:]) {
         link?.invalidate(); link = nil
+        if let o = observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), o, .commonModes); observer = nil }
         let gaps = zip(stamps.dropFirst(), stamps).map { (at: $1 - (stamps.first ?? 0), ms: ($0 - $1) * 1000) }
         let d = gaps.map(\.ms).sorted()
         // Where the slow frames fall (seconds since the meter started, ms): ROUTE 1.3 places them against the pop's opens.
@@ -55,7 +75,7 @@ final class FrameMeter {
         let mb = kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
         let out: [String: Any] = ["id": id, "frames": d.count, "p50ms": pct(0.5), "p95ms": pct(0.95), "maxms": d.last ?? 0,
                                   "over16_7": d.filter { $0 > 16.7 }.count, "over33": d.filter { $0 > 33.4 }.count, "footprintMB": mb]
-            .merging(["slow": slow]) { a, _ in a }
+            .merging(["slow": slow, "busy": busy, "popSkip": UserDefaults.standard.string(forKey: "popSkip") ?? ""]) { a, _ in a }
             .merging(extra) { a, _ in a }.merging(GPUClock.shared.summary()) { a, _ in a }
             .merging(["botPosesPerSec": Double(BotRig.poses - posesAt.0) / max(0.001, CACurrentMediaTime() - posesAt.1)]) { a, _ in a }
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("perf_\(id).json")
@@ -119,7 +139,8 @@ struct PerfRun: View {
             }
             let g = QualityGovernor.shared
             // A pop run writes perf_pop-<copy>.json (flat, blur, plain, none).
-            let id = scenario == "pop" ? "pop-" + HomeWithPop.copy : scenario
+            let skip = UserDefaults.standard.string(forKey: "popSkip").map { "-" + $0.replacingOccurrences(of: ",", with: "+") } ?? ""
+            let id = scenario == "pop" ? "pop-" + HomeWithPop.copy + skip : scenario
             meter.finish(id, extra: scenario == "light"
                 ? ["level": g.level, "steps": g.steps.map { ["t": $0.t, "level": $0.level, "meanMs": $0.meanMs] }] : ["popCopy": HomeWithPop.copy])
         }

@@ -216,7 +216,7 @@ struct HomeWithPop: View {
         HomeScreen(data: data, height: height, stripPosition: stripPosition, fixedScroll: sharp ? fixedScroll : (fixedScroll ?? shared.scrollY), botOpacity: bot,
                    onOpen: { s, t in pop.open(source: s, thing: t) },
                    // The source is the pop's plate while the pop is open (core.js `is-lifted`): hidden in both copies.
-                   popSource: pop.sourceKey, popSkin: 0,
+                   popSource: PopLayer.skips("hide") ? nil : pop.sourceKey, popSkin: 0,
                    onSources: { v in
                        // Only a real change is written: the sheet reads the sources, and an equal write would still
                        // notify it (an endless layout loop).

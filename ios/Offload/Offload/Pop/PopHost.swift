@@ -178,12 +178,12 @@ struct PopLayer: View {
                             .offset(x: r.minX, y: r.minY)
                             .opacity(Morph.fadeOut(p))
                     }
-                    PopHead(content: c, plated: false, bodyOpacity: R.ramp(p, R.cardContentIn))
+                    if !Self.skips("head") { PopHead(content: c, plated: false, bodyOpacity: R.ramp(p, R.cardContentIn))
                         .frame(width: card.width, height: card.height)
                         .coordinateSpace(.named(PopPartKey.space))
                         .environment(\.popParts, carried ? PopParts(side: "dst", shared: shared) : nil)
                         .offset(x: r.minX, y: r.minY)
-                        .opacity(headOpacity(c, p))
+                        .opacity(headOpacity(c, p)) }
                     // The parts the source and the head share (title, hour, leaf; a piece's mark and title) are one
                     // element each: drawn once in the head's style, moving from the source's place to the head's on
                     // the plate's p, scaled by width (D59 #14: nothing fades out for a copy to fade in).
@@ -222,7 +222,7 @@ struct PopLayer: View {
                     .offset(x: r.minX, y: r.minY)
                     .onTapGesture {}
                     .accessibilityHidden(true)
-                talk(c)
+                if !Self.skips("talk") { talk(c)
                     .background(Color.clear.contentShape(Rectangle()).onTapGesture {})
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("pop.talk")   // UI tests: a pop is open
@@ -231,9 +231,9 @@ struct PopLayer: View {
                     // y follows the plate's travel (core.js: the talk moves by the plate's offset from the card).
                     .offset(x: Tokens.Space.gutter, y: card.maxY + Tokens.Gap.Pop.cardToTalk + (r.minY - card.minY))
                     .opacity(R.ramp(p, R.talkIn))
-                    .allowsHitTesting(p > 0.5 && arrived)
+                    .allowsHitTesting(p > 0.5 && arrived) }
                 // Above everything in the pop (the card, the sentence, the options), at rest and in flight.
-                travellingBot(card: card, p: pop.bot.value)
+                if !Self.skips("bot") { travellingBot(card: card, p: pop.bot.value) }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -273,6 +273,17 @@ struct PopLayer: View {
             .position(x: rest.x + (slot.x - rest.x) * px, y: rest.y + (slot.y - rest.y) * py)
             .allowsHitTesting(false)
     }
+
+    /// ROUTE 1.3b (Debug): `-popSkip head,talk,bot,hide` leaves parts of the pop out of a perf run, to find what the
+    /// open's one slow frame builds. Release skips nothing.
+    static func skips(_ part: String) -> Bool { skipped.contains(part) }
+    private static let skipped: Set<String> = {
+        #if DEBUG
+        return Set((UserDefaults.standard.string(forKey: "popSkip") ?? "").split(separator: ",").map(String.init))
+        #else
+        return []
+        #endif
+    }()
 
     /// TEMP: the pop's bot is held still (a live rig over the blur doubled the frame time on the simulator);
     /// `-popBotLive` runs it live, to measure the cost on the phone.
