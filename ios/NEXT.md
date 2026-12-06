@@ -3,8 +3,8 @@
 Read this, then the top of docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-73b6eae (2026-12-06 03:32, installed for the pop runs): a976363's app plus the pop proof switch. Before that
-a976363 (built 2026-12-06 02:58, installed 02:59, NO_LAUNCH; the phone was quiet since 2026-12-05 16:33Z):
+48cf747 (built 2026-12-06 04:06, installed 04:07 with his yes, local network): a976363 plus e885f00 (the pop's
+flattened copy) and the Debug pop meter. Before that a976363 (built 2026-12-06 02:58, installed 02:59, NO_LAUNCH; the phone was quiet since 2026-12-05 16:33Z):
 - 3cafe9d T97 #1: the rig draws at the display's rate; Geliştirici › "Bot 30 Hz" switch (off) for his comparison,
   delete after his word.
 - dc36346 T97 #2: runTour waits for a just-placed thing's frame (NativeChoices.Tour.frameWait 0.6 s) instead of
@@ -27,9 +27,9 @@ Never boot, reboot or shut 8D39622F or any other simulator this session did not 
 - Cause proven: the second home copy during the motion. The blur's own share is not clear (sharp copy ≈ blurred).
 - Fix e885f00: the copy is flattened (drawingGroup) before its blur. Look: simulator screenshots match the old copy
   within run-to-run noise. Flattening after the blur, or in linear colour, brightened the blurred marks: rejected.
-- NOT yet proven on the device. Next: with his yes, install HEAD and run perf.pop with -popCopy flat, blur, flatpost
-  (files perf_pop-<copy>.json, with "slow" times). If flat is not clearly better, report to the lead before more.
-- Phone has 73b6eae (Debug runs only changed: the meter and the switch); the app he sees is a976363's plus those.
+- Proven on the device 2026-12-06 04:07-04:09 (48cf747, his yes), frames > 16.7 ms of ~800: flat 14, 10;
+  blur (before) 52, 27; flatpost 16. Flat is at the no-copy level (14-22): the copy's cost is gone. What is left is
+  the one 30-40 ms frame at each open (the pop's own build), outside this brief's cause; told the lead.
 
 ## Later, not a gate (when `uptime` load is well under 10)
 - Retake on the own simulator: -idleMeter with `-bot.30hz YES` and without; the four canned tour cases (scratchpad
