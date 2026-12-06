@@ -71,6 +71,10 @@ public enum EvalRunner {
         public var transcripts: [[String]]? = nil
         /// Thinking blocks seen in the responses, over all runs.
         public var thinkingBlocks: Int? = nil
+        /// Tool calls with a `_said` field and a span, over all runs: [said words inside the span, not inside].
+        public var saidInSpan: [Int]? = nil
+        /// The calls whose said words are not inside their span, as "said | span" (live only).
+        public var saidOutside: [String]? = nil
     }
 
     public struct Scorecard: Hashable, Codable, Sendable {
@@ -225,6 +229,9 @@ public enum EvalRunner {
                 if r.failures.isEmpty { score.passes += 1 } else if score.failures.isEmpty { score.failures = r.failures }
                 if !r.failures.isEmpty, key != nil { score.transcripts = (score.transcripts ?? []) + [r.failures.map { "fail: " + $0 } + r.transcript] }
                 score.thinkingBlocks = (score.thinkingBlocks ?? 0) + r.thinkingBlocks
+                let sis = score.saidInSpan ?? [0, 0]
+                score.saidInSpan = [sis[0] + r.saidInSpan.0, sis[1] + r.saidOutside.count]
+                if key != nil, !r.saidOutside.isEmpty { score.saidOutside = (score.saidOutside ?? []) + r.saidOutside }
                 score.latenciesMs = r.latencies
                 score.rounds = r.rounds
                 score.usage.input += r.usage.input; score.usage.output += r.usage.output
@@ -244,6 +251,8 @@ public enum EvalRunner {
         var end = OffloadState()
         var transcript: [String] = []
         var thinkingBlocks = 0
+        var saidInSpan = (0, 0)
+        var saidOutside: [String] = []
     }
 
     /// One run of one case through a real Session and Agent.
@@ -304,6 +313,8 @@ public enum EvalRunner {
         r.usage = await transport.usage
         r.transcript = await transport.transcript
         r.thinkingBlocks = await transport.thinkingBlocks
+        r.saidInSpan = (await transport.saidInside, 0)
+        r.saidOutside = await transport.saidOutside
         r.end = session.state
         r.failures += check(c.expect, start: c.start, end: session.state, now: c.now)
         return r
@@ -474,6 +485,9 @@ actor Metered: Transport {
     /// Request bodies' latest tool results and the responses' content, as short lines. Never headers.
     private(set) var transcript: [String] = []
     private(set) var thinkingBlocks = 0
+    /// For calls that carry a span and `when_said` / `deadline_said`: how many said phrases sit inside the span.
+    private(set) var saidInside = 0
+    private(set) var saidOutside: [String] = []
 
     init(_ base: any Transport, clock: @escaping @Sendable () -> TimeInterval) {
         self.base = base
@@ -501,7 +515,14 @@ actor Metered: Transport {
                 for case .object(let x) in blocks {
                     switch x["type"] {
                     case .string("text")?: transcript.append("  text: " + short(x["text"]))
-                    case .string("tool_use")?: transcript.append("  call \(short(x["name"])) " + short(x["input"]))
+                    case .string("tool_use")?:
+                        transcript.append("  call \(short(x["name"])) " + short(x["input"]))
+                        if case .object(let input)? = x["input"], case .string(let span)? = input["span"] {
+                            for f in ["when_said", "deadline_said"] {
+                                guard case .string(let said)? = input[f] else { continue }
+                                if span.lowercased().contains(said.lowercased()) { saidInside += 1 } else { saidOutside.append("\(said) | \(span)") }
+                            }
+                        }
                     case .string("thinking")?, .string("redacted_thinking")?: thinkingBlocks += 1
                     default: break
                     }

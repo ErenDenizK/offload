@@ -105,6 +105,9 @@ print(card.text, terminator: "")
 if let out = value("--json") { try? encoder.encode(card).write(to: URL(fileURLWithPath: out)) }
 let thinking = card.cases.compactMap(\.thinkingBlocks).reduce(0, +)
 if measured { print("thinking blocks in responses: \(thinking)") }
+let inside = card.cases.compactMap { $0.saidInSpan?[0] }.reduce(0, +), outside = card.cases.compactMap { $0.saidInSpan?[1] }.reduce(0, +)
+print("said words inside the call's span: \(inside) yes, \(outside) no")
+for c in card.cases { for o in c.saidOutside ?? [] { print("  not inside \(c.id): \(o)") } }
 let failedRuns = card.cases.compactMap { c in c.transcripts.map { (c.id, $0) } }
 if measured, !failedRuns.isEmpty {
     let out = value("--transcripts").map { URL(fileURLWithPath: $0) }
