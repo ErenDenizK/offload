@@ -8,7 +8,7 @@
 # on the Ev title (-resetSample stack9): record it by hand into the same folder.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-UDID="8D39622F-F582-4B30-9416-1C68395EC3E5"; BID="com.example.offload"
+UDID="4EB3200C-9BCD-483B-AA05-29CC0E62FB3D"; BID="com.example.offload"
 OUTROOT="$HOME/OffloadMedia"
 while getopts "o:" o; do case $o in o) OUTROOT="$OPTARG";; *) exit 2;; esac; done
 C=$(git -C "$ROOT" rev-parse --short HEAD)

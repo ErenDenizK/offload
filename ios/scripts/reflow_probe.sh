@@ -6,7 +6,7 @@
 #   ios/scripts/reflow_probe.sh [-s slow] [-o out.json]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-UDID="8D39622F-F582-4B30-9416-1C68395EC3E5"; BID="com.example.offload"; SLOW=1; OUT="$ROOT/ios/.shots/motion/reflow.json"
+UDID="4EB3200C-9BCD-483B-AA05-29CC0E62FB3D"; BID="com.example.offload"; SLOW=1; OUT="$ROOT/ios/.shots/motion/reflow.json"
 while getopts "s:o:" o; do case $o in s) SLOW="$OPTARG";; o) OUT="$OPTARG";; *) exit 2;; esac; done
 mkdir -p "$(dirname "$OUT")"
 DOCS="$(xcrun simctl get_app_container "$UDID" "$BID" data)/Documents"

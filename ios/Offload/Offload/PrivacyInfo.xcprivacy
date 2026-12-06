@@ -8,8 +8,10 @@
     understand it; not linked to an identity by the app, not used for tracking.
   - Audio is NOT declared as collected: Apple's on-device speech turns it into text on the phone and it never leaves
     the device. If a cloud speech engine is added later, add NSPrivacyCollectedDataTypeAudioData here.
-  - Required-reason API: UserDefaults (the chosen speech engine), reason CA92.1 (read and write information
-    accessible only to the app itself). No file timestamp, boot time, disk space or keyboard APIs are used.
+  - Required-reason APIs: UserDefaults (the chosen speech engine), reason CA92.1 (read and write information
+    accessible only to the app itself); system boot time (OffloadKit's agent clock, ProcessInfo.systemUptime, times
+    the gaps between its own requests), reason 35F9.1 (time elapsed between events in the app). No disk space or
+    keyboard APIs are used. The developer log reads file sizes (attributesOfItem) and is off in Release.
 -->
 <plist version="1.0">
 <dict>
@@ -40,6 +42,14 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
 			</array>
 		</dict>
 	</array>

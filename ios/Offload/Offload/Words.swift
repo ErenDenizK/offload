@@ -63,10 +63,14 @@ enum Words {
         usd.formatted(.currency(code: "USD").precision(.fractionLength(2...4)))
     }
 
+    /// The language the app's words are shown in (not the region): upper case follows it, so English words never get
+    /// the Turkish dotted İ ("FRİ") and Turkish words keep it.
+    static let textLocale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "tr")
+
     /// First letter in upper case, for sentences that start with a filled-in word.
     static func sentence(_ s: String) -> String {
         guard let f = s.first else { return s }
-        return String(f).uppercased(with: .current) + s.dropFirst()
+        return String(f).uppercased(with: textLocale) + s.dropFirst()
     }
 
     // MARK: Areas and parts of the day

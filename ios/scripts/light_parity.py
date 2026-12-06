@@ -21,7 +21,7 @@ import argparse, base64, json, os, subprocess, sys, tempfile, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GEN = os.path.join(ROOT, "ios/Offload/Offload/Generated")
 ASSETS = os.path.join(ROOT, "design/reference/assets")
-UDID = "8D39622F-F582-4B30-9416-1C68395EC3E5"
+UDID = "4EB3200C-9BCD-483B-AA05-29CC0E62FB3D"
 BID = "com.example.offload"
 APP = os.path.join(ROOT, "ios/.build-sim/sim/Build/Products/Debug-iphonesimulator/Offload.app")
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Capture Gallery states from the simulator for design/compare.py (docs/native_parity.md §4.4).
 #
-#   ios/scripts/capture_sim.sh [-d "iPhone 18 Pro"] [-o out_dir] [-b] [state ...]
+#   ios/scripts/capture_sim.sh [-d "Offload Mac 18 Pro"] [-o out_dir] [-b] [state ...]
 #
 # -b builds the app first. With no states, captures every id the Gallery lists in design/reference/manifest.json
 # that the app knows (others render "not ported yet" and are captured too, so the report shows them).
@@ -9,7 +9,7 @@
 # Then crop with compare.py: the canvas is the top-left 390 × 780 pt (× the device scale).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-DEVICE="iPhone 18 Pro"; OUT="$ROOT/ios/.shots/gallery"; BUILD=0
+DEVICE="Offload Mac 18 Pro"; OUT="$ROOT/ios/.shots/gallery"; BUILD=0
 DD="${DERIVED_DATA:-$ROOT/ios/.build-sim}"
 while getopts "d:o:b" o; do case $o in d) DEVICE="$OPTARG";; o) OUT="$OPTARG";; b) BUILD=1;; *) exit 2;; esac; done
 shift $((OPTIND - 1))

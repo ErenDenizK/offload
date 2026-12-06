@@ -7,7 +7,7 @@
 # <out_dir>/<id>.<run>.json. The app must be installed (capture_sim.sh -b, or xcrun simctl install).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-UDID="8D39622F-F582-4B30-9416-1C68395EC3E5"; RUNS=2; OUT="$ROOT/ios/.shots/motion"; EXTRA=""
+UDID="4EB3200C-9BCD-483B-AA05-29CC0E62FB3D"; RUNS=2; OUT="$ROOT/ios/.shots/motion"; EXTRA=""
 BID="com.example.offload"
 while getopts "d:n:o:a:" o; do case $o in d) UDID="$OPTARG";; n) RUNS="$OPTARG";; o) OUT="$OPTARG";; a) EXTRA="$OPTARG";; *) exit 2;; esac; done
 shift $((OPTIND - 1))
