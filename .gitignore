@@ -34,3 +34,4 @@ design/reference/frames/
 __pycache__/
 ios/.build-sim/
 ios/OffloadKit/card.json
+.claude/worktrees/
