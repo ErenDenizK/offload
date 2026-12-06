@@ -320,11 +320,37 @@ public struct Conversation: Hashable, Sendable {
             let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
             switch decode(name, o, now: now) {
             case .failure(let e): return error("bad_input", "\(name): \(Self.describe(e))")
-            case .success(let op): return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
+            case .success(let op):
+                if let (field, word) = unheard(op, dates: dates) {
+                    return error("not_his_words", "\"\(word)\" in \(field.rawValue)_said is not a word he said, and nothing was applied. A _said field takes his own words only: use only his words, as he said them. If the reading is unclear, ask him.")
+                }
+                return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
             }
         default:
             return error("unknown_tool", "there is no tool named \(name)")
         }
+    }
+
+    /// His words in this conversation: every <words> block he sent, this turn's included (an answer to a
+    /// question comes in a later turn than the words it answers).
+    var heard: [String] {
+        messages.flatMap { m -> [String] in
+            guard case .object(let o) = m, o["role"] == .string("user"), case .array(let content)? = o["content"] else { return [] }
+            return content.compactMap { b -> String? in
+                guard case .object(let x) = b, case .string(let t)? = x["text"], let a = t.range(of: "<words>\n"),
+                      let z = t.range(of: "\n</words>", options: .backwards), a.upperBound <= z.lowerBound else { return nil }
+                return String(t[a.upperBound..<z.lowerBound])
+            }
+        }
+    }
+
+    /// The first said field with a word he did not say, and that word.
+    func unheard(_ op: Op, dates: any DateResolver) -> (DateField, String)? {
+        let his = heard
+        for field in [DateField.when, .deadline] {
+            if let said = op.said[field], let word = dates.unheard(said, in: his).first { return (field, word) }
+        }
+        return nil
     }
 
     private mutating func unknown(_ id: ThingID, hint: String?, now: Now) -> ToolResult {
@@ -506,6 +532,9 @@ public struct Conversation: Hashable, Sendable {
                     case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
                     case .success(let op):
                         if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }
+                        if let (field, word) = unheard(op, dates: dates) {
+                            problems.append("change \(i) \(tool): \"\(word)\" in \(field.rawValue)_said is not a word he said; use only his words, and if the reading is unclear, ask him")
+                        }
                         ops.append(op)
                     }
                 }

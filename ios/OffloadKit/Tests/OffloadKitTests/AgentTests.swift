@@ -184,7 +184,7 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(r.conversation.workingState.things.first?.when == .day(day("2026-11-29"), part: .evening))
     #expect(t.sent(1).contains(#"\"yarın akşam\" was read as tomorrow 2026-11-29 evening"#) || t.sent(1).contains("was read as 2026-11-29 evening"), "\(t.sent(1).suffix(300))")
     // Words in no table: the model's value is used.
-    let (r2, _) = await run("x", OffloadState(), [[use("add", #"{"title":"Kontrol","day":"2026-12-10","when_said":"karnelerin verildiği gün"}"#), use("say", #"{"text":"Yazdım."}"#)]])
+    let (r2, _) = await run("karnelerin verildiği gün kontrol", OffloadState(), [[use("add", #"{"title":"Kontrol","day":"2026-12-10","when_said":"karnelerin verildiği gün"}"#), use("say", #"{"text":"Yazdım."}"#)]])
     #expect(r2.conversation.workingState.things.first?.pickedFor == day("2026-12-10"))
 }
 
@@ -197,6 +197,49 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(t.sent(1).contains("date_unclear"))
     #expect(r.applied.isEmpty)
     #expect(end(r) == .ask(question: "Cumartesi mi, pazar mı?", answers: ["Cumartesi", "Pazar"]))
+}
+
+// MARK: - Said words are his words
+
+@Test func saidWordsHeDidNotSayAreRefusedAndNothingIsApplied() async throws {
+    // Live, 2026-12-06: "yarın 11'de" was refused as unclear and the model resent words he never said.
+    let (r, t) = await run("yarın 11'de dişçi", OffloadState(), [
+        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de"}"#)],
+        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın sabah 11'de"}"#)],
+        [use("ask", #"{"question":"Sabah 11 mi, akşam 11 mi?","answers":["Sabah 11","Akşam 11"]}"#)],
+    ])
+    #expect(t.sent(1).contains("date_unclear"))
+    let back = t.sent(2)
+    #expect(back.contains("not_his_words") && back.contains(#"sabah\\\" in when_said is not a word he said"#) && back.contains("use only his words") && back.contains("ask him"), "\(back.suffix(400))")
+    #expect(r.applied.isEmpty && r.conversation.workingState.things.isEmpty)
+    #expect(r.toolErrors == ["date_unclear", "not_his_words"])
+
+    // The same holds for a draft: he would be asked to agree to a reading he did not say.
+    let (p, pt) = await run("yarın 11'de dişçi", OffloadState(), [
+        [use("propose", #"{"line":"Dişçi yarın sabah 11'de.","changes":[{"do":"add","title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın sabah 11'de"}]}"#)],
+        [text("Sabah mı akşam mı?")],
+    ])
+    #expect(pt.sent(1).contains("is not a word he said") && p.applied.isEmpty)
+}
+
+@Test func hisAnswerInALaterTurnAndHisOwnSpellingsAreHisWords() async throws {
+    // He answers the question in the next turn: the words of the whole exchange count.
+    let (r1, _) = await run("yarın 11'de dişçi", OffloadState(), [
+        [use("ask", #"{"question":"Sabah 11 mi, akşam 11 mi?","answers":["Sabah 11","Akşam 11"]}"#)],
+    ])
+    let (r2, t2) = await run("sabah", OffloadState(), [
+        [use("add", #"{"title":"Dişçi","kind":"fixed","day":"2026-11-29","time":"11:00","when_said":"yarın sabah 11'de"}"#), use("say", #"{"text":"Dişçi yarın 11:00'de."}"#)],
+    ], conv: r1.conversation, held: 2)
+    #expect(r2.applied.count == 1 && t2.seen.count == 1)
+    #expect(r2.conversation.workingState.things.first?.when == .time(day("2026-11-29"), time("11:00")))
+
+    // Dictation without Turkish letters, a split suffix, number words, an English day word: no refusal.
+    for (words, said) in [("yarin aksam 7 de spor", "yarın akşam 7'de"), ("yarın akşam yedide spor", "yarın akşam 7'de"),
+                          ("tomorrow akşam 7'de spor", "yarın akşam 7'de"), ("lab report friday e kadar", "Friday'e kadar")] {
+        let field = said.contains("kadar") ? #""deadline":"2026-12-04","deadline_said":"\#(said)""# : #""day":"2026-11-29","time":"19:00","when_said":"\#(said)""#
+        let (r, t) = await run(words, OffloadState(), [[use("add", #"{"title":"Spor",\#(field)}"#), use("say", #"{"text":"Yazdım."}"#)]])
+        #expect(r.applied.count == 1 && t.seen.count == 1, "\(words) / \(said)")
+    }
 }
 
 // MARK: - Memory: a spoken answer to its own question

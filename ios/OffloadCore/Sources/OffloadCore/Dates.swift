@@ -46,6 +46,8 @@ public protocol DateResolver: Sendable {
     var language: DateLanguage { get }
     func resolve(_ text: String, now: Now) -> DateReading?
     func promptTable(now: Now, days: Int) -> [String]
+    /// The words of `said` that he did not say in `heard` (empty when every word is his).
+    func unheard(_ said: String, in heard: [String]) -> [String]
 }
 
 /// The one resolver: generic code over a language's `DateWords` table.
@@ -89,6 +91,78 @@ public struct TableDateResolver: DateResolver {
             while s.hasSuffix(".") { s.removeLast() }
             return s
         }.filter { !$0.isEmpty }
+    }
+}
+
+// MARK: - His words
+
+extension TableDateResolver {
+    /// Case endings dictation and typing split off with an apostrophe or a space ("11'de", "11 de").
+    static let endings: Set<String> = ["a", "e", "ya", "ye", "da", "de", "ta", "te", "dan", "den", "tan", "ten", "na", "ne", "nda", "nde",
+                                       "i", "u", "yi", "yu", "in", "un", "nin", "nun"]
+
+    /// A said field is made of his words: each word of `said` must occur in `heard` (his messages),
+    /// after folding case and Turkish letters, apostrophes and split endings, a stem with its suffix
+    /// ("yarına", "yarın"), and the same table meaning ("11" and "on bir", "yarın" and "tomorrow").
+    /// Two words with different table meanings never match by spelling ("pazar", "pazartesi").
+    public func unheard(_ said: String, in heard: [String]) -> [String] {
+        func pieces(_ s: String) -> [String] { s.split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let his = heard.flatMap(pieces).map(Self.fold)
+        var meanings = Set(his.compactMap(meaning))
+        for (a, b) in zip(his, his.dropFirst()) { if let n = composite(a, b) { meanings.insert("n:\(n)") } }
+        let words = pieces(said)
+        let folded = words.map(Self.fold)
+        var ok = folded.map { p in
+            let m = meaning(p)
+            if let m, meanings.contains(m) { return true }
+            if Self.endings.contains(p), his.contains(where: { $0.hasSuffix(p) }) { return true }
+            return his.contains { h in
+                if p == h { return true }
+                if let m, let n = meaning(h), m != n { return false }
+                return Self.stem(p, h)
+            }
+        }
+        for i in folded.indices.dropLast() {
+            if let n = composite(folded[i], folded[i + 1]), meanings.contains("n:\(n)") { ok[i] = true; ok[i + 1] = true }
+        }
+        return zip(words, ok).filter { !$0.1 }.map(\.0)
+    }
+
+    /// The same word with another suffix: one a prefix of the other, a shared stem of four letters,
+    /// or a stem whose last consonant softens before a suffix ("buçuk", "buçuğa"); or two words written
+    /// as one ("haftasonu").
+    static func stem(_ a: String, _ b: String) -> Bool {
+        let (short, long) = a.count <= b.count ? (a, b) : (b, a)
+        guard short.count >= 3 else { return false }
+        if long.hasPrefix(short) || short.count >= 4 && long.contains(short) { return true }
+        let shared = zip(short, long).prefix { $0 == $1 }.count
+        if shared >= 4 { return true }
+        return short.count >= 4 && "kptc".contains(short.last!) && long.hasPrefix(short.dropLast())
+    }
+
+    /// What a folded word means in the table ("o:1" tomorrow, "w:tue", "p:evening", "n:11"), if anything.
+    func meaning(_ t: String) -> String? {
+        let digits = t.prefix { $0.isASCII && $0.isNumber }
+        if !digits.isEmpty { return Int(digits).map { "n:\($0)" } }
+        func hit(_ w: DateWords.W) -> Bool { rest(t, w) != nil }
+        if let o = words.dayOffsets.first(where: { hit($0.0) }) { return "o:\(o.1)" }
+        if let d = words.weekdays.first(where: { hit($0.0) }) { return "w:\(d.1)" }
+        if let m = words.months.first(where: { hit($0.0) }) { return "m:\(m.1)" }
+        if words.nextMarkers.contains(where: { hit($0.0) }) { return "x:next" }
+        if words.comingMarkers.contains(where: hit) { return "x:coming" }
+        if words.thisMarkers.contains(where: hit) { return "x:this" }
+        if words.weekendWords.contains(where: hit) { return "x:weekend" }
+        if words.weekWords.contains(where: hit) { return "x:week" }
+        if let p = words.parts.first(where: { hit($0.0) }) { return "p:\(p.1)" }
+        if let n = words.numbers.first(where: { t.hasPrefix($0.0.stem) && t.count - $0.0.stem.count <= 3 }) { return "n:\(n.1)" }
+        return nil
+    }
+
+    /// "on bir", "twenty one": tens and a unit, as the reader adds them.
+    func composite(_ a: String, _ b: String) -> Int? {
+        guard a.first?.isNumber == false, let x = meaning(a), let y = meaning(b), x.hasPrefix("n:"), y.hasPrefix("n:"),
+              let tens = Int(x.dropFirst(2)), let unit = Int(y.dropFirst(2)), [10, 20, 30].contains(tens), (1...9).contains(unit) else { return nil }
+        return tens + unit
     }
 }
 
