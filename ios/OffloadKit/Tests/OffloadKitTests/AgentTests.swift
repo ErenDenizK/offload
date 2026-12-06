@@ -313,6 +313,24 @@ private func tightDay() -> OffloadState {
     #expect(r.conversation.shownDraft == "held-1-d1")
 }
 
+@Test func takingAWorkOffTodaySpreadsItsHoursAndNeedsHisYes() async throws {
+    // Live, 2026-12-06: "yapamadım raporu" moved today's share of a work to later days without his word.
+    let state = Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-12-02")), hours: 8)))], now: saturday).state
+    let (r, t) = await run("yapamadım raporu", state, [
+        [use("not_today", #"{"id":"n1"}"#), use("say", #"{"text":"Rapor ilerideki günlere kaydı."}"#)],
+        [use("propose", #"{"draft_id":"held-1-d1","line":"Raporun bugünkü kısmını sonraki günlere dağıtayım mı?","answers":["Dağıt","Kalsın"]}"#)],
+    ])
+    let back = t.sent(1)
+    #expect(back.contains("needs_consent") && back.contains("held-1-d1") && back.contains("over other days"), "\(back.suffix(500))")
+    #expect(r.applied.isEmpty && r.conversation.workingState["n1"] == state["n1"])
+    guard case .proposal(let draft, _, _)? = end(r) else { Issue.record("expected a draft"); return }
+    #expect(draft.ops.map(\.action) == [.notToday("n1")])
+
+    // A plain thing has one obvious next day: not_today still applies at once.
+    let (p, _) = await run("duşu bugün yapamadım", try fakeDay(), [[use("not_today", #"{"id":"n2"}"#), use("say", #"{"text":"Duş yarında."}"#)]])
+    #expect(p.applied.map(\.action) == [.notToday("n2")])
+}
+
 @Test func aPlanAcrossSeveralThingsIsProposedWithItsChanges() async throws {
     let (r, t) = await run("bugün yetişmiyor", try fakeDay(), [
         [use("propose", #"{"line":"Duşu ve çamaşırı yarına alayım mı?","changes":[{"do":"not_today","id":"n2"},{"do":"move","id":"n3","day":"2026-11-29","part":"evening"},{"do":"fly","id":"n1"},{"do":"close","id":"n99"}]}"#)],

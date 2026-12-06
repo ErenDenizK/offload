@@ -488,6 +488,9 @@ public struct Conversation: Hashable, Sendable {
         }
         if e.newlyUnplaced > 0 { parts.append("\(e.newlyUnplaced) hours of work would no longer fit before their deadlines") }
         if e.newOverlap { parts.append("two fixed entries would overlap") }
+        for id in e.spread {
+            parts.append("today's hours of " + (state[id].map { "\"\($0.title)\"" } ?? "the work") + " would be spread over other days he did not choose")
+        }
         return parts.joined(separator: "; ")
     }
 

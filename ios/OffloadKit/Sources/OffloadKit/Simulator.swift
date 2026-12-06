@@ -25,9 +25,11 @@ public struct Effect: Hashable, Sendable {
     public var newlyUnplaced: Double
     /// A fixed entry that now overlaps another on its day.
     public var newOverlap: Bool
+    /// Works taken off today (not_today) whose hours the app spread over other days he did not choose.
+    public var spread: [ThingID] = []
 
     /// The effect gate: a capture that would do more than he said becomes a proposal.
-    public var needsConsent: Bool { !unnamed.isEmpty || newlyUnplaced > 0 || newOverlap }
+    public var needsConsent: Bool { !unnamed.isEmpty || newlyUnplaced > 0 || newOverlap || !spread.isEmpty }
 }
 
 public struct EffectRow: Hashable, Sendable {
@@ -74,8 +76,17 @@ public enum Simulator {
         let unplaced = { (s: OffloadState) in
             s.things.filter { $0.state == .open }.compactMap(\.work).reduce(0) { $0 + $1.unplaced(from: now.day) }
         }
+        // not_today on a work: the app, not he, picks the days its hours go to (decision log §54: code decides by effect).
+        let spread = out.applied.compactMap { op -> ThingID? in
+            guard case .notToday(let id) = op.action, before[id]?.work != nil else { return nil }
+            return rows.contains { r in
+                if r.id == id, case .shares(_, let to) = r.change { return to.keys.contains { $0 > now.day } }
+                return false
+            } ? id : nil
+        }
         let effect = Effect(rows: rows, days: days, unnamed: unnamed, newlyUnplaced: max(0, unplaced(after) - unplaced(before)),
-                            newOverlap: overlaps(after, now: now, settings: settings) > overlaps(before, now: now, settings: settings))
+                            newOverlap: overlaps(after, now: now, settings: settings) > overlaps(before, now: now, settings: settings),
+                            spread: spread)
         return Draft(id: id, ops: ops, stateHash: hash(state), effect: effect, rejected: out.rejected, questions: out.questions)
     }
 
