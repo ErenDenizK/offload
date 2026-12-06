@@ -992,3 +992,11 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - "Yapamadım" about a work with hours spread over days: the redistribution is a proposal he accepts, not something applied at once. A plain thing still moves to tomorrow at once, and his own tap on "Bugün değil" is unchanged. This is the lead's conservative reading of §54.
 - Known and open: the bot can still send a day and time with no "said" words at all, which no gate checks; requiring said words whenever a date is sent is a separate decision. The end of a spoken range ("on buçuğa kadar") is not read yet.
 - In code since 088fb17, 1e92497, b5ddf48 (core 94 tests, kit 117). Not verified live yet; not on the phone.
+
+## §72 (2026-12-06): spoken ranges and bare hours
+
+- In a spoken range ("13'ten akşam on buçuğa kadar", "X ile Y arası", "from X to Y", "between X and Y") the start is the time and the end gives the length; a part-of-day word before the end belongs to the end. An end alone ("on buçuğa kadar") is never a start time: the bot asks.
+- A bare 9, 10 or 11 with no part-of-day word is the morning (one reading). 7 and 8 still have two readings and the bot asks; 1 to 6 are the afternoon and 12 is noon, as before. Reason: a needless question costs his attention; the bot says back the time it placed; someone who means the night says "gece 11". Eren was told; he can reverse it.
+- Correction of the lead's earlier claim: the 22:00 placement was not caused by 1e92497; the reader always kept the last hour of a range. The live run only made it visible.
+- Known gaps, not fixed: "dörde" as an end, "13'le 15 arası", and a count such as "5 ile 6 kişi" could be read as a range.
+- In code since 0ee2594, 5217b59 (core 96 tests, kit 119). Not verified live yet; not on the phone.
