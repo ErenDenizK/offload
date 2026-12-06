@@ -657,6 +657,7 @@ struct HomeView: View {
 struct BotLineView: View {
     @Environment(\.world) private var world
     @Environment(AppModel.self) private var model
+    @State private var undoGone = false
     var on = true
     /// A finger came down on the line (true) or left it (false).
     var onHold: (Bool) -> Void = { _ in }
@@ -665,7 +666,7 @@ struct BotLineView: View {
         if let line = model.session.line, on {
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {
-                if model.session.canUndo {
+                if model.session.canUndo && !undoGone {
                     Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(world.palette.accent.color)
@@ -690,6 +691,14 @@ struct BotLineView: View {
             #endif
             // The plate itself comes with the transition: at rest its identity, FromBot(p: 1), draws it.
             .transition(.modifier(active: FromBot(p: 0), identity: FromBot(p: 1)))
+            // "Geri al" leaves when its window ends (Session.undoExpiresAt), not only at the next event.
+            .task(id: model.session.undoExpiresAt) {
+                undoGone = false
+                guard let until = model.session.undoExpiresAt else { return }
+                let wait = until.timeIntervalSince(model.date)
+                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                if !Task.isCancelled { withAnimation(Anim.spring(Tokens.Motion.settle)) { undoGone = true } }
+            }
         }
     }
 

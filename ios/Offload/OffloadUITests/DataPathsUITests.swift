@@ -5,7 +5,7 @@ import XCTest
 /// paths run over real data, not a fresh install.
 @MainActor
 final class DataPathsUITests: XCTestCase {
-    private let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Kendi şeyim","day":"2026-12-01","allow_similar":true,"span":"Kendi şeyim"}},{"type":"tool_use","name":"say","input":{"text":"Ekledim."}}]]"#
+    private let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Kendi şeyim","day":"{{today}}","allow_similar":true,"span":"Kendi şeyim"}},{"type":"tool_use","name":"say","input":{"text":"Ekledim."}}]]"#
     private let tr = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
 
     private func launch(_ args: [String]) -> XCUIApplication {
@@ -45,7 +45,7 @@ final class DataPathsUITests: XCTestCase {
         continueAfterFailure = false
         // 1. His own data, with a thing said in.
         var app = launch(["-removeSample", "-cannedAI", canned, "-cannedDelay", "0.5", "-autoSay", "Kendi şeyim"])
-        sleep(12)   // the canned turn places it and the tour ends
+        sleep(25)   // the canned turn places it and the tour ends (12 s was too short on a loaded Mac)
         app.terminate()
         app = launch([])
         XCTAssertTrue(hasOwnThing(app), "the talked-in thing is not in his own data")

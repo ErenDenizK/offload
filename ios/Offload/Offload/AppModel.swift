@@ -125,6 +125,12 @@ final class AppModel {
     }
 
     private let store: SnapshotStore?
+    /// His file exists but could not be read yet (protected data unavailable): no empty session is saved over it.
+    @ObservationIgnored private var waitingForData = false
+    @ObservationIgnored private var protectedObserver: NSObjectProtocol?
+    /// The agent turn in flight and the one automatic retry of held words, cancelled by "Bütün verileri sil".
+    @ObservationIgnored private var agentTask: Task<Void, Never>?
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
     #if DEBUG
     /// A sample day from design/fixtures, kept in its own file (never mixed with his data) with its own clock.
     private(set) var sample: SampleDay?
@@ -150,9 +156,16 @@ final class AppModel {
     init() {
         let store = try? SnapshotStore.appDefault()
         self.store = store
-        // An unreadable file is moved aside by the store (never overwritten); the app starts empty.
+        // An unreadable file is moved aside by the store (never overwritten); the app starts empty. A file that is
+        // there but not readable yet (the phone locked, protected data unavailable, e.g. a prewarmed launch) is not
+        // an empty start: nothing is saved until it loads (`reloadIfWaiting`).
         var snapshot = Snapshot()
-        if case .loaded(let s)? = store?.load() { snapshot = s }
+        let loaded = store?.load()
+        switch loaded {
+        case .loaded(let s)?: snapshot = s
+        case .notYetReadable?: waitingForData = true
+        default: break
+        }
         // The meter (usage, trace) lives in its own file, not in whichever snapshot is active.
         let meter = Meter.load() ?? {
             var found = [snapshot]
@@ -165,6 +178,10 @@ final class AppModel {
             return m
         }()
         session = Session(snapshot, usage: meter.usage, trace: meter.trace)
+        let launchResult: Double = { switch loaded { case .loaded?: 1; case .empty?: 0; case .unreadable?: 2; case .notYetReadable?: 3; case nil: -1 } }()
+        Task { @MainActor in   // after launch, when UIApplication exists: does a locked launch ever happen on his phone
+            DevLog.shared.event("launch-load", ["result": launchResult, "protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
+        }
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         let config = AgentConfig(language: language)
         #if DEBUG
@@ -188,6 +205,9 @@ final class AppModel {
         #endif
         watcher = NetworkWatcher { [weak self] in
             Task { @MainActor in self?.send(.retryHeld) }
+        }
+        protectedObserver = NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reloadIfWaiting() }
         }
         session.pricing = config.models.agent.pricing
         // Feedback (the haptic engine and five audio players) costs ~235 ms on the main thread to create (simulator,
@@ -492,12 +512,27 @@ final class AppModel {
             #if DEBUG
             turnSentAt = Date()
             #endif
-            Task {
+            agentTask = Task {
                 let result = await agent.turn(call, key: key)
+                guard !Task.isCancelled else { return }
                 self.send(.assisted(token: call.token, result))
             }
+        case .retryHeld(let after):
+            retryTask?.cancel()
+            retryTask = Task {
+                try? await Task.sleep(for: .seconds(after))
+                guard !Task.isCancelled else { return }
+                self.send(.retryHeld)
+            }
         case .persist:
-            try? activeStore?.save(session.snapshot)
+            if waitingForData {
+                DevLog.shared.event("save-skipped", ["notYetReadable": 1])
+            } else {
+                do { try activeStore?.save(session.snapshot) } catch {
+                    // ExistingFileNotReadable: the store refuses to write over a file it cannot read; logged only.
+                    DevLog.shared.event("save-failed", ["notReadable": error is SnapshotStore.ExistingFileNotReadable ? 1 : 0])
+                }
+            }
             Meter.save(usage: session.usage, trace: session.trace)
             Evidence.write(session.trace)
         case .settle(let token, let seconds):
@@ -508,7 +543,13 @@ final class AppModel {
         case .erase:
             // "Bütün verileri sil", and nothing else, removes all of it: his things, the developer log, evidence,
             // request facts and the usage meter (and the key, and a sample day). The app starts clean.
+            // A turn still in flight is cancelled first, so its request and turn never reach the developer log after
+            // the erase; the export file in tmp goes too.
             stopEngine()
+            agentTask?.cancel(); agentTask = nil
+            retryTask?.cancel(); retryTask = nil
+            waitingForData = false
+            try? FileManager.default.removeItem(at: Self.exportURL)
             let pricing = session.pricing
             #if DEBUG
             if sample != nil { removeSample() }
@@ -630,9 +671,30 @@ final class AppModel {
 
     func eraseAll() { send(.eraseAll) }
 
+    private static var exportURL: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Offload.json") }
+
+    /// His file was not readable at launch (protected data unavailable): load it now that it may be. Called when
+    /// protected data becomes available and on every return to the front. Still not readable: keep waiting.
+    func reloadIfWaiting() {
+        guard waitingForData, let store else { return }
+        switch store.load() {
+        case .notYetReadable: return
+        case .loaded(let s):
+            waitingForData = false
+            #if DEBUG
+            if sample != nil { return }   // a sample day is on screen; his file is read again when it is removed
+            #endif
+            session = carryingMeter(s)
+            dataGeneration += 1
+        case .empty, .unreadable:
+            waitingForData = false
+        }
+        DevLog.shared.event("reload-load", ["protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
+    }
+
     /// Settings › Verin › Dışa aktar: everything he has (the snapshot) as one JSON file for the share sheet.
     func exportFile() -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Offload.json")
+        let url = Self.exportURL
         let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
         try? e.encode(session.snapshot).write(to: url, options: .atomic)
         return url
@@ -713,7 +775,11 @@ extension AppModel {
         clockOffset = 0
         UserDefaults.standard.removeObject(forKey: Self.sampleKey)
         var snapshot = Snapshot()
-        if case .loaded(let s)? = store?.load() { snapshot = s }
+        switch store?.load() {
+        case .loaded(let s)?: snapshot = s
+        case .notYetReadable?: waitingForData = true
+        default: break
+        }
         session = carryingMeter(snapshot)
         dataGeneration += 1
     }
@@ -733,7 +799,9 @@ extension AppModel {
         }
         guard let raw = UserDefaults.standard.string(forKey: Self.sampleKey), let day = SampleDay(rawValue: raw) else { return }
         let store = SnapshotStore(url: Self.sampleURL)
-        guard case .loaded(let s) = store.load() else { loadSample(day); return }
+        let result = store.load()
+        if case .notYetReadable = result { return }   // not readable yet: the sample comes back at the next launch
+        guard case .loaded(let s) = result else { loadSample(day); return }
         sampleStore = store
         sample = day
         clockOffset = Self.sampleOffset()
@@ -745,7 +813,10 @@ extension AppModel {
         var c = DateComponents()
         c.year = n.day.year; c.month = n.day.month; c.day = n.day.day; c.hour = n.time.hour; c.minute = n.time.minute
         guard let d = Calendar.offload.date(from: c) else { return 0 }
-        return d.timeIntervalSinceNow
+        // `-sampleShiftDays N`: the sample's clock N days on (times that passed on an earlier day; RolledRowUITests).
+        let a = ProcessInfo.processInfo.arguments
+        let shift = a.firstIndex(of: "-sampleShiftDays").flatMap { a.indices.contains($0 + 1) ? Double(a[$0 + 1]) : nil } ?? 0
+        return d.timeIntervalSinceNow + shift * 86_400
     }
 }
 #endif
