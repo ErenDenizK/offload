@@ -118,3 +118,24 @@ private func state(_ json: String, _ n: Now = saturday) throws -> OffloadState {
     #expect(DateTables.table(for: DateLanguage.english).dayTable(saturday)[0] == "2026-11-28 Sat 28 Nov (today)")
     #expect(DateTables.table(for: DateLanguage.mixed).dayTable(saturday)[1] == "2026-11-29 Paz/Sun 29 Kas/Nov (yarın/tomorrow)")
 }
+
+/// Decision log §69, the lead's copy decision: a time or part of day that passed on an earlier day shows when it was,
+/// as a plain fact, in the row's detail and in the pop's sentence before the request; never for a closed thing, a
+/// bare day, or a time today.
+@Test func aPassedTimeOrPartIsShownAsWhenItWas() throws {
+    let friday = now("2026-11-27", "09:00"), monday = now("2026-11-30", "09:00")
+    let state = Reducer.reduce(OffloadState(), [
+        Op(.add(NewThing(title: "Annemi ara", when: .time(friday.day, time("15:00"))))),
+        Op(.add(NewThing(title: "Spor", when: .day(friday.day, part: .evening)))),
+        Op(.add(NewThing(title: "Kitap", when: .day(friday.day, part: nil)))),
+        Op(.add(NewThing(title: "Ekmek al", when: .time(friday.day, time("10:00"))))),
+    ], now: friday).state
+    let closed = Reducer.reduce(state, [Op(.close("n4"))], now: friday).state
+    #expect(Home.detail(state["n1"]!, now: saturday).contains(.passed(friday.day, offset: -1, time: time("15:00"), part: nil)))
+    #expect(Home.detail(state["n2"]!, now: monday).contains(.passed(friday.day, offset: -3, time: nil, part: .evening)))
+    #expect(!Home.detail(state["n3"]!, now: saturday).contains { if case .passed = $0 { true } else { false } }, "a bare day")
+    #expect(!Home.detail(closed["n4"]!, now: saturday).contains { if case .passed = $0 { true } else { false } }, "closed")
+    #expect(!Home.detail(state["n1"]!, now: friday).contains { if case .passed = $0 { true } else { false } }, "today")
+    let said = Home.sentence(state["n1"]!, in: state, now: saturday).map(\.say)
+    #expect(said == [.passed(friday.day, offset: -1, time: time("15:00"), part: nil), .closeIfDone])
+}

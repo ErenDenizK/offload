@@ -110,6 +110,9 @@ public enum Home {
         case time(ClockTime)
         case part(PartOfDay)
         case deadline(Deadline, DeadlineFact)
+        /// An open thing whose time or part of day passed on an earlier day (it sits in today's list, decision log
+        /// §69): when that was, as a plain fact ("dün 15:00", "dün akşam"); `offset` is negative.
+        case passed(Day, offset: Int, time: ClockTime?, part: PartOfDay?)
         case done
         case dropped
     }
@@ -122,12 +125,21 @@ public enum Home {
         switch t.when {
         case .time(let d, let time) where d == now.day: out.append(.time(time))
         case .day(let d, let p?) where d == now.day: out.append(.part(p))
-        default: break
+        default: if t.state == .open, let p = passedWhen(t, now: now) { out.append(p) }
         }
         if let d = t.deadline { out.append(.deadline(d, Views.deadlineFact(d, now: now))) }
         if t.state == .done { out.append(.done) }
         if t.state == .dropped { out.append(.dropped) }
         return out
+    }
+
+    /// A time or part of day on an earlier day, as `.passed` (nil for anything else, a bare day included).
+    static func passedWhen(_ t: Thing, now: Now) -> Detail? {
+        switch t.when {
+        case .time(let d, let time) where d < now.day: return .passed(d, offset: now.day.days(until: d), time: time, part: nil)
+        case .day(let d, let p?) where d < now.day: return .passed(d, offset: now.day.days(until: d), time: nil, part: p)
+        default: return nil
+        }
     }
 
     // MARK: Pop (design A reduced: head, one sentence of facts, choices)
@@ -353,6 +365,8 @@ public enum Home {
         case closed
         /// "Bırakmıştın."
         case dropped
+        /// When a time or part of day that passed on an earlier day was: "Dün 15:00." (`Detail.passed`).
+        case passed(Day, offset: Int, time: ClockTime?, part: PartOfDay?)
         // requests
         /// "Yaptıysan kapatayım."
         case closeIfDone
@@ -396,7 +410,12 @@ public enum Home {
             return say(note + free, .closeWhenDone)
         }
         if passed(t, now: now) { return say(note + [.deadlinePassed], .newDate) }
-        if plannedToday(t, today: today) || t.deadline.map({ $0.day <= today }) == true { return say(note, .closeIfDone) }
+        if plannedToday(t, today: today) || t.deadline.map({ $0.day <= today }) == true {
+            if case .passed(let d, let o, let time, let part)? = passedWhen(t, now: now) {
+                return say(note + [.passed(d, offset: o, time: time, part: part)], .closeIfDone)
+            }
+            return say(note, .closeIfDone)
+        }
         if let d = t.schedule.day, d > today { return say(note + [.holding(d, offset: today.days(until: d))], .bringToday) }
         if let d = t.deadline { return say(note + (d.time.map { [.lastHour($0)] } ?? []), .bringToday) }
         let light = [.light, .open].contains(weight(state, on: today, now: now, settings: settings))

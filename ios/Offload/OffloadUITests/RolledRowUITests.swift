@@ -1,42 +1,54 @@
 import XCTest
 
-/// Decision log §69: a thing whose time passed on an earlier day sits in today's list as a plain fact. On the light
-/// sample (today 28 Nov) a canned turn adds "Kargo al" today at 15:00 and the app opens again one or two days later,
-/// in Turkish and English: the row is on the home, its pop opens, and no row or pop says "gecikti" / "overdue". The
-/// texts and screenshots are attached and printed (ROLLED lines) for the wording check. (Fixed things, like the
-/// sample's classes, never roll.)
+/// Decision log §69: a thing whose time or part of day passed on an earlier day sits in today's list, and says when
+/// that was as a plain fact. On the light sample (today Saturday 28 Nov) a canned turn adds "Kargo al" today at 15:00
+/// and "Çiçek sula" this evening; the app then opens 1, 3 and 8 days later (the sample's clock moved on), in Turkish
+/// and English. The row reads "dün 15:00" / weekday / date, the part "dün akşam", the pop starts "Dün 15:00.", and no
+/// row or pop says "gecikti" / "overdue". Texts are printed (ROLLED lines) and screenshots attached.
 @MainActor
 final class RolledRowUITests: XCTestCase {
-    private func check(lang: String, locale: String, shift: Int) {
-        // Today (the sample's 28 Nov) at 15:00, placed by a canned turn; then the app again, the sample's clock
-        // `shift` days on.
-        let add = #"[[{"type":"tool_use","name":"add","input":{"title":"Kargo al","day":"{{today}}","time":"15:00","allow_similar":true,"span":"kargo al"}},{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#
+    private struct Expect { let shift: Int; let row: String; let part: String?; let pop: String }
+
+    private func check(lang: String, locale: String, _ cases: [Expect]) {
+        let add = #"[[{"type":"tool_use","name":"add","input":{"title":"Kargo al","day":"{{today}}","time":"15:00","allow_similar":true,"span":"kargo al"}},{"type":"tool_use","name":"add","input":{"title":"Çiçek sula","day":"{{today}}","part":"evening","allow_similar":true,"span":"çiçek sula"}},{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#
         let langArgs = ["-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         let first = XCUIApplication()
-        first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "kargo al"] + langArgs
+        first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "kargo al çiçek sula"] + langArgs
         first.launch()
-        sleep(20)   // the canned turn places and the tour ends
+        sleep(25)   // the canned turn places both and the tour ends
         first.terminate()
-        let app = XCUIApplication()
-        app.launchArguments += ["-stillLight", "-sampleShiftDays", "\(shift)"] + langArgs
-        app.launch()
-        // A full day may offer a move first (the plan re-made on arrival): decline it.
-        let no = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Hayır", "No")).firstMatch
-        if no.waitForExistence(timeout: 8) { no.tap(); sleep(2) }
-        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Kargo al")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 8), "\(lang) +\(shift): the passed thing is not on the home")
-        print("ROLLED \(lang) +\(shift) row: \(row.label)")
-        for _ in 0..<4 where row.frame.maxY > app.frame.maxY - 140 {   // under the fold: bring it up past the bot
-            app.swipeUp(velocity: .slow); sleep(1)
-        }
-        shot("\(lang)_shift\(shift)_home")
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: row.frame.midX, dy: row.frame.midY)).tap()
-        sleep(2)
-        let texts = app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }
-        print("ROLLED \(lang) +\(shift) pop: \(texts.joined(separator: " | "))")
-        shot("\(lang)_shift\(shift)_pop")
-        for t in texts + [row.label] {
-            XCTAssertFalse(t.lowercased().contains("gecik") || t.lowercased().contains("overdue"), "guilt word in: \(t)")
+        for e in cases {
+            let app = XCUIApplication()
+            app.launchArguments += ["-stillLight", "-sampleShiftDays", "\(e.shift)"] + langArgs
+            app.launch()
+            // A full day may offer a move first (the plan re-made on arrival): decline it.
+            let no = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Hayır", "No")).firstMatch
+            if no.waitForExistence(timeout: 8) { no.tap(); sleep(2) }
+            let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Kargo al")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 8), "\(lang) +\(e.shift): the passed thing is not on the home")
+            print("ROLLED \(lang) +\(e.shift) row: \(row.label)")
+            XCTAssertTrue(row.label.contains(e.row), "\(lang) +\(e.shift): row \"\(row.label)\" lacks \"\(e.row)\"")
+            if let p = e.part {
+                let r2 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Çiçek sula")).firstMatch
+                XCTAssertTrue(r2.waitForExistence(timeout: 5), "\(lang) +\(e.shift): the passed evening thing is not on the home")
+                print("ROLLED \(lang) +\(e.shift) part row: \(r2.label)")
+                XCTAssertTrue(r2.label.contains(p), "\(lang) +\(e.shift): row \"\(r2.label)\" lacks \"\(p)\"")
+            }
+            for _ in 0..<4 where row.frame.maxY > app.frame.maxY - 140 {   // under the fold: bring it up past the bot
+                app.swipeUp(velocity: .slow); sleep(1)
+            }
+            shot("\(lang)_shift\(e.shift)_home")
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: row.frame.midX, dy: row.frame.midY)).tap()
+            sleep(2)
+            let texts = app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }
+            print("ROLLED \(lang) +\(e.shift) pop: \(texts.joined(separator: " | "))")
+            shot("\(lang)_shift\(e.shift)_pop")
+            XCTAssertTrue(texts.contains { $0.contains(e.pop) }, "\(lang) +\(e.shift): the pop does not say \"\(e.pop)\"")
+            for t in texts + [row.label] {
+                let l = t.lowercased()
+                XCTAssertFalse(l.contains("gecik") || l.contains("overdue") || l.contains(" late"), "guilt word in: \(t)")
+            }
+            app.terminate()
         }
     }
 
@@ -44,6 +56,19 @@ final class RolledRowUITests: XCTestCase {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
 
-    func testPassedTimeIsAPlainFactTurkish() { check(lang: "tr", locale: "tr_TR", shift: 1); check(lang: "tr", locale: "tr_TR", shift: 2) }
-    func testPassedTimeIsAPlainFactEnglish() { check(lang: "en", locale: "en_US", shift: 1); check(lang: "en", locale: "en_US", shift: 2) }
+    func testPassedTimeIsAPlainFactTurkish() {
+        check(lang: "tr", locale: "tr_TR", [
+            Expect(shift: 1, row: "dün 15:00", part: "dün akşam", pop: "Dün 15:00."),
+            Expect(shift: 3, row: "cumartesi 15:00", part: nil, pop: "Cumartesi 15:00."),
+            Expect(shift: 8, row: "28 Kasım 15:00", part: nil, pop: "28 Kasım 15:00."),
+        ])
+    }
+
+    func testPassedTimeIsAPlainFactEnglish() {
+        check(lang: "en", locale: "en_US", [
+            Expect(shift: 1, row: "yesterday 3:00", part: "yesterday evening", pop: "Yesterday 3:00"),
+            Expect(shift: 3, row: "Saturday 3:00", part: nil, pop: "Saturday 3:00"),
+            Expect(shift: 8, row: "November 28 3:00", part: nil, pop: "November 28 3:00"),
+        ])
+    }
 }

@@ -145,10 +145,25 @@ enum Words {
             case .time(let t): return time(t, on: now.day)
             case .part(let p): return part(p)
             case .deadline(let dl, let fact): return deadline(dl, fact, now: now)
+            case .passed(let d, let offset, let t, let p): return passed(d, offset: offset, time: t, part: p)
             case .done: return String(localized: "detail.done")
             case .dropped: return String(localized: "detail.dropped")
             }
         }.joined(separator: " · ")
+    }
+
+    /// When a time or part of day that passed on an earlier day was, as a plain fact (decision log §69): "dün 15:00",
+    /// "dün akşam"; two to six days back the weekday ("cumartesi 15:00"), older the date ("26 Kasım 15:00").
+    static func passed(_ d: Day, offset: Int, time t: ClockTime?, part p: PartOfDay?) -> String {
+        let day: String
+        switch offset {
+        case -1: day = String(localized: "day.yesterday").lowercased(with: textLocale)   // the key starts a line elsewhere
+        case -6 ... -2: day = textLocale.language.languageCode == .turkish ? weekday(d).lowercased(with: textLocale) : weekday(d)
+        default: day = dayMonth(d)
+        }
+        if let t { return day + " " + time(t, on: d) }
+        if let p { return day + " " + part(p) }
+        return day
     }
 
     /// A deadline as a plain fact, never as lateness.
@@ -228,6 +243,7 @@ enum Words {
         case .shareClosed: return String(localized: "say.shareClosed")
         case .closed: return String(localized: "say.closed")
         case .dropped: return String(localized: "say.dropped")
+        case .passed(let d, let offset, let t, let p): return sentence(passed(d, offset: offset, time: t, part: p)) + "."
         case .closeIfDone: return String(localized: "say.closeIfDone")
         case .closeWhenDone: return String(localized: "say.closeWhenDone")
         case .bringToday: return String(localized: "say.bringToday")
