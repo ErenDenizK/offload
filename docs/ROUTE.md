@@ -44,7 +44,7 @@ Every surface and menu, with its gaps and its own route (S1 to S9): `docs/SCREEN
 Each stage is one or two batches, each batch one install. A stage ends on what he sees on the phone, not on what
 was built. Work inside a stage is ordered; stages 1 and 2 overlap because their owners differ.
 
-### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 48cf747), waits for his eye
+### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 2f45eb8), waits for his eye
 - T97 #1: the bot drawn at the display's rate; developer switch "Bot 30 Hz" for comparison (delete after his word).
 - T97 #2: the tour waits for a new thing's place instead of skipping the visit.
 - T101: two Debug timestamps (end of speech, first visible change) for the slow-turn numbers.
@@ -119,7 +119,7 @@ then another that speaks). Tools and system prompt are cached. Unknown: how his 
 wait for silence, the number of requests, and each request's time.
 
 Order (the rule from 2026-12-05: one observation, then one change):
-1. Numbers from his phone's log (aggregates only). The log had no turns left; the timestamps are on the phone since a976363, so the numbers come after about 20 of his turns and a pull on his word.
+1. Numbers from his phone's log (aggregates only). None yet: the log ring was filled by another probe's events and held no turns; fixed in 2f45eb8 (on the phone since 2026-12-06 14:34), so the numbers come from his next turns and a pull.
 2. Depending on where the time is:
    - most turns take two requests → let the model act and speak in one message, so a plain "add this" is one request;
    - a single request is slow → lower effort for plain turns, keeping it for unclear ones; verify on the eval cases;

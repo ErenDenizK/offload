@@ -80,3 +80,13 @@ with a commit and carrying an expiry; the core page has a budget (one page, ten 
 capped at ten lines; curation at milestones by a fresh session; his words and anything personal never enter; the
 test is the first real project start, counted in questions the new lead had to ask him; the build is bounded to one
 working session so it does not become a third project.
+
+## 2026-12-06 · AvenoxBeyin read as the brain's container (T107)
+
+Read-only review by an agent (code not run, not line by line; about 62k lines of Python installed). Default install
+writes inside the vault plus one state directory with the search index; hooks are project-local; injected context
+is 2,000 to 5,000 characters; no telemetry found; no hidden binaries. To set: the daily release check off, the
+secret filter on (it is off by default). Optional parts that reach outside the vault and are a separate decision:
+"Kapı" and the global bridge (edit the global client settings; they write nothing into a project repository),
+"Yakala" (a launch agent and a global hotkey), "Jev" (sends prompts and note snippets to an outside service).
+Sync is plain git to a private remote. Verdict: installable with those settings; start without the optional parts.
