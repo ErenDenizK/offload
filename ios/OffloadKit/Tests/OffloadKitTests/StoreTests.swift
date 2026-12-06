@@ -125,3 +125,100 @@ private func tempStore() -> SnapshotStore {
     try bytes.write(to: store.url)
     guard case .unreadable = store.load() else { Issue.record("expected unreadable"); return }
 }
+
+// MARK: - A stored file from another build: only the state must decode; every part around it falls back to its default.
+
+/// A full snapshot (things, held words, set-aside words, usage, trace, line) as JSON, changed by `change`.
+private func storedFile(_ change: (inout [String: JSONValue]) -> Void) throws -> (Snapshot, Data) {
+    var queue = OfflineQueue()
+    queue.hold("yarın bankaya", at: date("2026-11-28", "12:40"))
+    queue.hold("şunu yap", at: date("2026-11-28", "12:41"))
+    queue.setAside(2)
+    var usage = UsageLog()
+    usage.record(Usage(input: 1000, output: 100), at: date("2026-11-28", "12:41"))
+    var trace = TraceLog(salt: "s")
+    trace.begin("held-1", words: "x", at: date("2026-11-28", "12:40"), versions: ["v"])
+    let snap = Snapshot(state: try sampleState(), queue: queue, usage: usage, line: .failure(.offline),
+                        lastOpened: date("2026-11-28", "12:00"), trace: trace)
+    guard case .object(var o)? = JSONValue.parse(try JSONEncoder.offload.encode(snap)) else { throw CocoaError(.coderInvalidValue) }
+    change(&o)
+    return (snap, Agent.encode(.object(o)))
+}
+
+private func object(_ v: JSONValue?) -> [String: JSONValue] { if case .object(let o)? = v { return o } else { return [:] } }
+
+@Test func anUnknownExtraFieldChangesNothing() throws {
+    let (snap, data) = try storedFile { o in
+        o["somethingNew"] = .object(["a": .number(1)])
+        var q = object(o["queue"]); q["later"] = .string("x"); o["queue"] = .object(q)
+        var u = object(o["usage"]); u["currency"] = .string("USD"); o["usage"] = .object(u)
+    }
+    #expect(try JSONDecoder.offload.decode(Snapshot.self, from: data) == snap)
+}
+
+@Test func aMissingNonStateFieldFallsBackAndTheThingsAndWordsSurvive() throws {
+    let (snap, data) = try storedFile { o in
+        o["usage"] = nil
+        var q = object(o["queue"])
+        q["nextID"] = nil
+        if case .array(let items)? = q["waiting"] {
+            q["waiting"] = .array(items.map { var i = object($0); i["attempts"] = nil; return .object(i) } + [.object(["id": .number(9)])])
+        }
+        o["queue"] = .object(q)
+    }
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: store.url)
+    guard case .loaded(var back) = store.load() else { Issue.record("not loaded: the whole file was given up"); return }
+    #expect(back.state == snap.state && back.line == snap.line && back.trace == snap.trace && back.lastOpened == snap.lastOpened)
+    #expect(back.queue.waiting.map(\.text) == ["yarın bankaya"] && back.queue.setAside.map(\.text) == ["şunu yap"])
+    #expect(back.usage == UsageLog())
+    #expect(back.queue.hold("yeni", at: date("2026-11-28", "13:00")).id == 3, "ids go on after the ones that were read")
+}
+
+@Test func aMalformedTraceLineOrQueueFallsBackAndTheThingsSurvive() throws {
+    let (snap, data) = try storedFile { o in
+        o["trace"] = .object(["records": .string("oops")])
+        o["line"] = .number(42)
+        o["lastOpened"] = .string("yesterday")
+        o["shownOffers"] = .number(1)
+    }
+    let back = try JSONDecoder.offload.decode(Snapshot.self, from: data)
+    #expect(back.state == snap.state && back.queue == snap.queue && back.usage == snap.usage)
+    #expect(back.trace == nil && back.line == nil && back.lastOpened == nil && back.shownOffers == nil)
+
+    // A queue that cannot be read at all: the things survive, and a new utterance never takes an id already applied.
+    var applied = try sampleState()
+    applied = Reducer.reduce(applied, [Op(.add(NewThing(title: "Süt al")))], now: saturday, utterance: "held-7").state
+    var raw = object(JSONValue.parse(try JSONEncoder.offload.encode(Snapshot(state: applied))))
+    raw["queue"] = .string("gone")
+    var lost = try JSONDecoder.offload.decode(Snapshot.self, from: Agent.encode(.object(raw)))
+    #expect(lost.state == applied && lost.queue.isEmpty)
+    #expect(lost.queue.hold("yeni", at: date("2026-11-28", "13:00")).id == 8)
+    // The state itself is the one part that must decode.
+    raw["state"] = .string("gone")
+    #expect(throws: (any Error).self) { try JSONDecoder.offload.decode(Snapshot.self, from: Agent.encode(.object(raw))) }
+}
+
+/// A file that is there but cannot be read (protected data while the phone is locked) is not "no file":
+/// here a directory stands in for it, which cannot be read as a file either.
+@Test func aFileThatExistsButCannotBeReadIsNotEmpty() throws {
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url, withIntermediateDirectories: true)
+    guard case .notYetReadable = store.load() else { Issue.record("expected notYetReadable"); return }
+    #expect(FileManager.default.fileExists(atPath: store.url.path), "nothing was moved aside")
+}
+
+@Test func nothingIsSavedOverAFileThatCannotBeRead() throws {
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url, withIntermediateDirectories: true)
+    #expect(throws: SnapshotStore.ExistingFileNotReadable.self) { try store.save(Snapshot()) }
+    var isDir: ObjCBool = false
+    #expect(FileManager.default.fileExists(atPath: store.url.path, isDirectory: &isDir) && isDir.boolValue, "still what it was")
+    // A readable file, and no file, are saved over as before.
+    let other = tempStore()
+    try other.save(Snapshot())
+    try other.save(Snapshot(lastOpened: date("2026-11-28", "12:40")))
+    guard case .loaded(let back) = other.load() else { Issue.record("not loaded"); return }
+    #expect(back.lastOpened == date("2026-11-28", "12:40"))
+}

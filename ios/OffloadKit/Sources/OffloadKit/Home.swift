@@ -306,7 +306,7 @@ public enum Home {
 
     /// On today by its own day or time (what the core's "bugün değil" moves on).
     static func plannedToday(_ t: Thing, today: Day) -> Bool {
-        t.pickedFor.map { $0 <= today } == true || t.when.day == today
+        t.pickedFor.map { $0 <= today } == true || t.when.day.map { $0 <= today } == true
     }
 
     // MARK: Pop sentence (design A: the facts once, then one request the UI draws strong)

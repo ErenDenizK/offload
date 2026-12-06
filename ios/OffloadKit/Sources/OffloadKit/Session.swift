@@ -24,6 +24,21 @@ public struct Snapshot: Hashable, Codable, Sendable {
         self.shownOffers = shownOffers
         self.trace = trace
     }
+
+    /// Only the state (versioned, with migrations) must decode. Every part around it falls back to its
+    /// default when a build wrote it in another shape, so his things never become unreadable with it.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        state = try c.decode(OffloadState.self, forKey: .state)
+        queue = (try? c.decode(OfflineQueue.self, forKey: .queue)) ?? .init()
+        // A queue that lost its counter never hands out the id of a turn already applied.
+        queue.reserveIDs(through: state.appliedUtterances.compactMap { $0.hasPrefix("held-") ? Int($0.dropFirst(5)) : nil }.max() ?? 0)
+        usage = (try? c.decode(UsageLog.self, forKey: .usage)) ?? .init()
+        line = try? c.decode(BotLine.self, forKey: .line)
+        lastOpened = try? c.decode(Date.self, forKey: .lastOpened)
+        shownOffers = try? c.decode([String].self, forKey: .shownOffers)
+        trace = try? c.decode(TraceLog.self, forKey: .trace)
+    }
 }
 
 /// The slice as a pure state machine: idle → listening (partial words) → thinking → placing (undo
@@ -154,9 +169,29 @@ public struct Session: Sendable {
         case settle(token: Int, after: TimeInterval)
         /// Remove every stored file (and the key).
         case erase
+        /// Send `.retryHeld` after this many seconds: the one automatic retry of held words after a
+        /// failure that may pass soon (timeout, server error, overloaded, rate limited). Sending it late,
+        /// twice or not at all is harmless; the next `.appeared` retries anyway.
+        case retryHeld(after: TimeInterval)
     }
 
     public static let placingSeconds: TimeInterval = 2.6
+    /// The back-off before the automatic retry of held words.
+    public static let retryBackOff: TimeInterval = 5
+    /// A rate limit that asks for a longer wait than this is left to the next `.appeared`.
+    public static let retryBackOffMax: TimeInterval = 60
+
+    /// How long to wait before the automatic retry; nil for failures that waiting does not cure
+    /// (no network, no key, a rejected key, a spend limit: those retry on `.appeared` or `.retryHeld`).
+    static func retryDelay(_ f: InterpretFailure) -> TimeInterval? {
+        switch f {
+        case .timeout, .server, .overloaded: return retryBackOff
+        case .rateLimited(let after):
+            let wait = max(retryBackOff, after ?? 0)
+            return wait <= retryBackOffMax ? wait : nil
+        case .noKey, .offline, .keyRejected, .spendLimit, .badRequest, .refusal, .truncated, .malformed: return nil
+        }
+    }
 
     public private(set) var state: OffloadState
     public private(set) var queue: OfflineQueue
@@ -166,7 +201,12 @@ public struct Session: Sendable {
     /// The bot's one line.
     public private(set) var line: BotLine?
     /// Everything one turn (or one tap) changed, undone together.
-    private var lastUndo: [Outcome]?
+    private var lastUndo: [Outcome]? {
+        didSet { undoExpiresAt = lastUndo == nil ? nil : eventDate.addingTimeInterval(TraceLog.undoWindow) }
+    }
+    /// Undo is for the moment after a placing: after this time `.undo` takes nothing back (nil when
+    /// there is nothing to undo). `canUndo` turns false with the first event after it.
+    public private(set) var undoExpiresAt: Date?
     /// What the last turn, tap or accepted draft changed, thing by thing (nil before the first one, and after an undo).
     public private(set) var lastChanges: Changes?
     /// Reads his date words (Turkish with English words); used when a draft is applied.
@@ -188,7 +228,18 @@ public struct Session: Sendable {
     private var lastPlacedTrace: (id: String, at: Date)?
     /// The held words the stage is waiting for.
     private var stageHeldID: Int?
+    /// One automatic retry, never a loop: spent by the retry it asks for, and given back only by new
+    /// words, by `.appeared` or by a turn that went through.
+    private var mayRetrySoon = true
     private var token = 0
+    /// Turn tokens are unique in the process, not per Session: the app replaces its Session (erase, a
+    /// sample day) while a turn may be in flight, and that turn's late answer must match no later call.
+    private final class Tokens: @unchecked Sendable {
+        private let lock = NSLock()
+        private var last = 0
+        func next() -> Int { lock.withLock { last += 1; return last } }
+    }
+    private static let tokens = Tokens()
     public var calendar: Calendar = .offload
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
@@ -222,11 +273,13 @@ public struct Session: Sendable {
     public mutating func handle(_ event: Event, at date: Date) -> [Effect] {
         let now = Now(date, calendar: calendar)
         eventDate = date
+        if let until = undoExpiresAt, date > until { lastUndo = nil }
         switch event {
         case .appeared:
             state = Reducer.settle(state, now: now)
             let seen = lastOpened.map { Now($0, calendar: calendar) }
             lastOpened = date
+            mayRetrySoon = true
             shownOffers = shownOffers.filter { $0.hasSuffix(now.day.iso) }
             if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso) {
                 trace.begin(offer.key + "@" + now.day.iso, words: "", at: date, versions: [])
@@ -243,6 +296,8 @@ public struct Session: Sendable {
             switch phase {
             case .listening, .thinking: return []
             default:
+                // Leaving a held stage: its words are placed quietly when their turn goes through.
+                stageHeldID = nil
                 phase = .listening(words: "")
                 return voice ? [.startSpeech] : []
             }
@@ -275,16 +330,19 @@ public struct Session: Sendable {
             }
             if let id = p.traceID { trace.update(id) { $0.proposal = "declined" } }
             closeOffer(p, now: now)
+            lastUndo = nil
             phase = .idle
             return [.persist]
 
         case .cancel:
             switch phase {
             case .listening:
+                lastUndo = nil
                 phase = .idle
                 return [.stopSpeech]
             case .thinking:
                 // The words are already held; the turn still runs, quietly.
+                lastUndo = nil
                 stageHeldID = nil
                 phase = .idle
                 return []
@@ -329,6 +387,7 @@ public struct Session: Sendable {
         case .dismiss:
             switch phase {
             case .held, .notPlaced, .unclear, .assistant:
+                stageHeldID = nil
                 phase = .idle
                 return []
             case .proposal:
@@ -337,7 +396,10 @@ public struct Session: Sendable {
             }
 
         case .eraseAll:
+            // Held ids go on after an erase: a turn still in flight keeps its own id to itself.
+            let lastID = queue.lastID
             self = Session()
+            queue.reserveIDs(through: lastID)
             return [.erase]
         }
     }
@@ -354,6 +416,7 @@ public struct Session: Sendable {
         // Held before the call: nothing he says is lost, even if the app closes now.
         let item = queue.hold(words, at: date)
         stageHeldID = item.id
+        mayRetrySoon = true
         trace.begin("held-\(item.id)", words: words, at: date, versions: [PromptVersions.agent])
         phase = .thinking(words: words)
         return [.persist] + startNextCall()
@@ -367,7 +430,7 @@ public struct Session: Sendable {
             if item.id == stageHeldID { stageHeldID = nil; phase = .idle }
             return [.persist] + startNextCall()
         }
-        token += 1
+        token = Self.tokens.next()
         queue.markAttempt(item.id)
         callStartedAt = eventDate
         let now = Now(item.saidAt, calendar: calendar)
@@ -408,9 +471,20 @@ public struct Session: Sendable {
             switch f.policy {
             case .hold:
                 // Stays in the queue; the next try comes with `.appeared` or `.retryHeld`.
-                if onStage { phase = .held(words: call.words, reason: f); stageHeldID = nil }
+                // Turns run oldest first and nothing runs after a hold, so words the stage waits for behind
+                // this item are held by the same failure: the stage never thinks with no call in flight.
+                // The stage keeps its item through the hold (until he dismisses it or speaks again): a retry
+                // while it is still open places, asks or proposes on the stage instead of behind it.
+                if stageHeldID != nil {
+                    switch phase {
+                    case .thinking(let words), .held(let words, _): phase = .held(words: words, reason: f)
+                    default: break
+                    }
+                }
                 line = .failure(f)
-                return [.persist]
+                guard mayRetrySoon, let after = Self.retryDelay(f) else { return [.persist] }
+                mayRetrySoon = false
+                return [.persist, .retryHeld(after: after)]
             case .keepOnStage:
                 queue.setAside(call.heldID)
                 if onStage { phase = .notPlaced(words: call.words, reason: f); line = .failure(f); stageHeldID = nil }
@@ -420,16 +494,20 @@ public struct Session: Sendable {
         }
 
         queue.remove(call.heldID)
+        mayRetrySoon = true
         if onStage { stageHeldID = nil }
         var undone = false
-        if result.undid, let outcomes = lastUndo {
+        // The undo the agent used is the one it saw. If the last change is another one by now (a tap
+        // while it worked), nothing is taken back, and what the turn built on that undo is not applied.
+        let undoMissed = result.undid && lastUndo != call.undo
+        if result.undid, !undoMissed, let outcomes = lastUndo {
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
             lastPlacedTrace = nil
             undone = true
         }
         let before = Set(state.things.map(\.id))
-        let out = Reducer.reduce(state, result.applied, now: call.now, source: call.words, utterance: tid, dates: dates)
+        let out = Reducer.reduce(state, undoMissed ? [] : result.applied, now: call.now, source: call.words, utterance: tid, dates: dates)
         if out.replayed {
             if onStage { phase = .idle }
             return [.persist] + startNextCall()
@@ -441,10 +519,13 @@ public struct Session: Sendable {
         if !out.applied.isEmpty {
             lastUndo = [out]
             lastPlacedTrace = (tid, date)
+        } else if (lastUndo ?? []) == call.undo {
+            // A turn that applied nothing ends the moment for undo (unless he changed something by touch meanwhile).
+            lastUndo = nil
         }
         // His things changed under the turn (a tap while it ran) and an action no longer applied:
         // the agent's sentence may claim it, so the code's own summary stands in.
-        let diverged = !out.rejected.isEmpty
+        let diverged = !out.rejected.isEmpty || undoMissed
         trace.update(tid) { r in
             r.ops = Dictionary(grouping: out.applied, by: { $0.action.name }).mapValues(\.count)
             r.rejections += out.rejected.values.map(TraceLog.code)
@@ -529,7 +610,7 @@ public struct Session: Sendable {
         state = out.state
         lastUndo = [out]
         if let id = p.traceID { lastPlacedTrace = (id, date) }
-        token += 1
+        token = Self.tokens.next()
         let added = out.state.things.map(\.id).filter { !before.contains($0) }
         phase = .placing(Placing(token: token, added: added, changed: out.applied.compactMap(\.action.target), caught: out.applied.compactMap(\.span)))
         line = .placed(PlacedSummary(out.applied))
