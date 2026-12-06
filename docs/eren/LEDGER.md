@@ -1941,3 +1941,31 @@ Verbatim: "Sen formu açabilirsin, bunlarla beraber eksik ekranları menüler ü
 | 1 | The lead may open the key form | opened once; it could not be shown where he was. He will enter it from the computer; the lead opens the form again when he says he is there |
 | 2 | Work on the missing screens and menus as well | `docs/SCREENS.md` (inventory A to G); first-run board round 3 (maker, in progress); interaction map from the code (in progress); screenshots of every surface asked from the Mac session |
 | 3 | If there is no thorough route for all of them, make one; straight to the goal, no detail or nuance skipped | `docs/SCREENS.md` "The route for the screens" (S1 to S9), linked from `docs/ROUTE.md` |
+
+## T105 (2026-12-06): the phone is connected; the API key
+
+Verbatim, four short messages: "Telefonu getirdim. Lokalde kuracak bir şey varsa haberin olsun. 1 saat falan herhalde takılı kalır." · "verirsen girerim api key" · "ben bu arayüzü anlamadım help me" (with a screenshot of the environment's "Add secret" dialog) · "Ha, bunu telefonda mı test edeceğiz yani? Ya da bilmiyorum, otomatik olarak Claude'un API'ine sen bağlayamazsın değil mi? Ya chat'te de paylaşayım lan, zaten $20'lık API ki anasını satayım. Ay başı yenileniyor zaten, $200 var. Basayım gitsin mi yani, ne olacak diye."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The phone is connected to the Mac for about an hour; install if there is something | told to the Mac session with an order for the hour (`docs/SESSION_MESSAGES.md`); the install waits for his go-ahead in that session |
+| 2 | He will enter the API key if given a form | the form failed three times; the environment cannot hold a secret for this host. Answer in chat: the key stays out of the cloud, the chat and the repo |
+| 3 | He did not understand the "Add secret" dialog | explained; not needed, see 2 |
+| 4 | Is the slow turn tested on the phone; can the lead connect to the API itself; shall he paste the key into the chat | yes, on the phone from real use; no; do not paste. Proposal: the key in `~/.zshenv` on his Mac, the Mac session runs the evals and sends only results. Open until he does it |
+
+## T106 (2026-12-06): systematize what the two sessions learned; a second brain
+
+Verbatim: `docs/eren/2026-12-06_dictation_106_second_brain_systematize.md`
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He wants to talk in this chat; the Mac session and Eatmap are busy with their own work | this conversation |
+| 2 | This session's way of working was built step by step from his own failures and improved itself; Eatmap reached the same level after the two sessions talked. The model is strong and must be fed correctly, sub-agents and leads alike | premise of the design; answered in chat |
+| 3 | Can this be systematized and partly automated for future work | the lead's design proposal in chat (2026-12-06); to be recorded in the decision log when he gives his word |
+| 4 | Forms it could take: a working documentation; knowledge that adapts to anything; a developer guide of recurring bugs and how they were solved (example: the blur and animation fault Eatmap asked about and found identical) | proposal: field notes indexed by symptom, device-proven only |
+| 5 | A second working brain that lives on his computer: documents, a file system, a worktree | proposal: one private repository, cloned on the Mac and attachable to cloud sessions. Needs him: creating that repository |
+| 6 | Told to the other session, repeated here so it is not missing: all code and documents are read only by models, Opus 5.5 at worst, and they are very capable; so always go to root causes with comprehensive, intelligently designed code and systems | accepted with one amendment (root cause yes; "comprehensive" only as far as the fault needs), answered in chat; goes into the brain's core page when it exists; `docs/METHOD_NOTES.md` |
+| 7 | Perhaps skills for recurring development routines | proposal: procedures as skills, loaded at their moment |
+| 8 | The task is given to this session; it may talk to the other session; the intelligence should come from inside, not from a third chat | question sent to the Eatmap lead (`docs/SESSION_MESSAGES.md`); the lead adds a fresh agent only as the acceptance test |
+| 9 | He may be wrong; be critical | four objections in chat |
+| 10 | Evaluate everything that can be done; remember everything is for agents | the proposal's layers are ordered by an agent's cost of reading |

@@ -64,3 +64,19 @@ Asked to judge another project's new rules for the owner's attention. What gener
 - A queue of forty questions is a missing triage: decide and tell, turn into a switch, drop, or keep. Few survive.
 - A rule budget: about ten in prose; a new rule replaces one or becomes a script. His attention is also spent
   when he has to read about the process.
+
+## 2026-12-06 · Who reads the code and the documents (Eren, T106)
+
+Everything written here is read by models, and capable ones. Consequences: write what a capable reader cannot
+derive (the decision, the reason, what was tried and failed, the invariant), not what it can; fix the cause, not
+the symptom. The lead's amendment: "comprehensive" means as far as the fault reaches, never further; a capable
+reader is also capable of building too much.
+
+## 2026-12-06 · The brain: design points accepted from the Eatmap lead (T106)
+
+Accepted by the lead, all of them: a starter kit of WORKING tools (hooks, wrappers, lints) before any notes; every
+commit that changes what he sees says so in one line and the install prints the list; entries proven by an incident
+with a commit and carrying an expiry; the core page has a budget (one page, ten rules, one in one out); the inbox is
+capped at ten lines; curation at milestones by a fresh session; his words and anything personal never enter; the
+test is the first real project start, counted in questions the new lead had to ask him; the build is bounded to one
+working session so it does not become a third project.
