@@ -62,14 +62,14 @@ screenshots (`ios/reports/walk_2026-12-06/`, in progress) confirms or corrects t
 | World: wood | proof sheet | the third stop | his pick on the sheet |
 | The nudge that teaches the swipe; "Tamam" only after one swipe in the first run | (to confirm) | | no |
 
-## E · The first run (board, round 2 unjudged; round 3 in progress to match §65 to §67; nothing native)
+## E · The first run (board round 3, published 2026-12-06 at https://claude.ai/artifact/DhSB9WXCjKKtNc69t8SLsK, unjudged; nothing native)
 
 | Step | Decided | Open | Needs him |
 |---|---|---|---|
 | 1 Asleep, 2 Waking | §63 | does the bot wake at his touch or by itself | this one question |
 | 3 The wordless show (said, taken, carried, placed) | T86 | | verdict on the board |
 | 4 A name for the bot | §63: the bot gets the name; the user's is not asked; a blank, no suggestion | naming later in Settings › Bot (exists) | verdict |
-| 5 The world | §65 to §67 | being redrawn now | verdict |
+| 5 The world | §65 to §67 | redrawn in round 3 (three frames: opens with a nudge, sideways, vertical or the step button) | verdict |
 | 6 Microphone, then speech recognition | §63: refusal has two choices | recognition is a second, separate permission; Turkish model may need a download | verdict |
 | 7 The first thing | | | verdict |
 | 8 The key, right after the first sentence, "Sonra" loses nothing | board | depends on the release decision (own key or relay): with a relay this step disappears | stage 5 |
@@ -90,8 +90,8 @@ screenshots (`ios/reports/walk_2026-12-06/`, in progress) confirms or corrects t
 
 ## G · Menus and gestures (the interaction map)
 
-No file existed. A map of every touch the app answers today is being extracted from the code
-(`docs/research/interaction_map_2026-12-06.md`, in progress): each element, its gesture, what it does, and three
+A map of every touch the app answers today was extracted from the code
+(`docs/research/interaction_map_2026-12-06.md`, with the lead's five rules and eleven plain faults): each element, its gesture, what it does, and three
 lists: inconsistencies, things that look tappable and are not or act without a visible sign, and gestures that
 compete. From it the lead writes the rules (what a tap means, what a hold means, everywhere) and the fixes.
 
