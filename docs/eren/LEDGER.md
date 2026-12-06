@@ -2005,3 +2005,14 @@ Verbatim (dictated): "Doğru. Sen bu kasaya erişemiyorsun bulutta olduğun içi
 | 2 | He will paste the install prompt into that session | waits for his word that it is installed |
 | 3 | The vault is two things: his second brain (its own management) and the place for the project setup system, documents, rules, skills | accepted: the starter kit and its tools move into the vault as the template; projects get a copy |
 | 4 | He reviewed his account's skills, revised them, deleted the unneeded | noted |
+
+## T110 (2026-12-06): are we doing the wrong thing with the brain; a small app idea; Apple membership; going out
+
+Verbatim (dictated): "Biz beyinle yanlış bir iş mi yapıyoruz? Aklımda ufak bir proje fikri var. Hani onu gerçekleştiremiyorum şu an. Hani hızlıca yapabilirim. Hani aklımda birkaç tasarım referansı var. Hani onu uygulamayı yapmak için çok basit, tek bir amacı olan bir uygulama. Hızlıca alıp telefona kurmak istiyordum. Zaten Apple üyeliğini alırken de sıkıntı çıkıyor. Hani şu an bir şekilde gönderdiğim formu iletişime geçin diyor. Bilmiyorum ne yaşandı. Onu çözmeye çalışıyorum. Onu da yapabiliriz. Şu an işte en güncel versiyonları telefona build'liyim, ikisinde de dışarı çıkacağım. Mac'imi herhalde yanıma almam bu sefer. Evde çalışır ben uzaktan remote kontrollerimle."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Are we doing the wrong thing with the brain | answered in chat: the design is done and bounded; more design would be the wrong work. The small app is its first real test |
+| 2 | A small single-purpose app idea with a few design references; he wants it on the phone fast | proposal in chat: a new session on its own repository, started from the starter kit; the count of what it has to ask him is the brain's acceptance test |
+| 3 | The Apple developer membership form answers "contact us"; he is trying to solve it | noted; ROUTE stage 5.1 stays his; one hint in chat |
+| 4 | He will put the newest builds on the phone and go out, the Mac stays home and runs; he works by remote control | told: Offload's signing ends 23:55 tonight and the app will not open after that until the phone is next on the Mac |
