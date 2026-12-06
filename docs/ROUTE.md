@@ -60,7 +60,7 @@ was built. Work inside a stage is ordered; stages 1 and 2 overlap because their 
 | 1.4 | Taps landing low after a talk | Mac, Eren | his one answer: is the ring under his finger |
 | 1.5 | His failed sentences pass as cases with fake things | lead | finish the cases already in progress; run on Sonnet and Haiku |
 | 1.6 | The sentences inside a thing's pop | lead | one copy pass in the header's voice, sent as tokens |
-| 1.7 | Integration faults (`docs/research/integration_seams_2026-12-06.md`, decision §69): losing his data when the phone is locked or the stored format changed; a passed timed thing vanishing; a stale "Geri al"; erase during a turn; stuck on "thinking"; held words invisible | lead (kit and core, in progress: each fault reproduced by a test first), then Mac (app side) | no |
+| 1.7 | Integration faults (`docs/research/integration_seams_2026-12-06.md`, decision §69) | kit and core DONE (8 commits, each fault reproduced by a failing test first; core 93 tests, kit 111): no empty save over an unreadable file, lenient reading of an older file, no late answer after an erase, no stuck "thinking", held retries, undo only for its moment, a passed time rolls into today. App side briefed to the Mac session (the app must follow two new cases to compile) | no; his eye later on how a rolled thing reads |
 - Gate: for two days of his normal use he reports nothing against speaking, placing, opening and closing.
 - Not in this stage: new bot gestures, new worlds, relations.
 
