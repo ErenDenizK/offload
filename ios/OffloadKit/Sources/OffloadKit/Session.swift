@@ -434,7 +434,9 @@ public struct Session: Sendable {
             switch f.policy {
             case .hold:
                 // Stays in the queue; the next try comes with `.appeared` or `.retryHeld`.
-                if onStage { phase = .held(words: call.words, reason: f); stageHeldID = nil }
+                // Turns run oldest first and nothing runs after a hold, so words the stage waits for behind
+                // this item are held by the same failure: the stage never thinks with no call in flight.
+                if stageHeldID != nil, case .thinking(let words) = phase { phase = .held(words: words, reason: f); stageHeldID = nil }
                 line = .failure(f)
                 return [.persist]
             case .keepOnStage:

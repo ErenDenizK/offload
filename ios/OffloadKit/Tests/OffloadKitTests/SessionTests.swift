@@ -124,6 +124,20 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
     #expect(rig.session.phase == .idle && rig.session.line == .said("Ekmek yarına yazıldı."))
 }
 
+@Test func newWordsBehindAnOlderHeldItemAreHeldNotLeftThinking() async throws {
+    var rig = Rig()
+    rig.transport.add([.failure(.offline), .failure(.offline)])
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .offline))
+    // Still offline: the oldest item runs first and fails again; nothing else is in flight.
+    await rig.say("yarın ekmek al")
+    #expect(rig.session.assistInFlight == nil && rig.transport.seen.count == 2)
+    #expect(rig.session.phase == .held(words: "yarın ekmek al", reason: .offline), "not thinking with no call in flight")
+    #expect(rig.session.queue.waiting.map(\.text) == ["süt al", "yarın ekmek al"])
+    // He can speak again from there.
+    #expect(rig.session.handle(.startListening(voice: true), at: rig.clock) == [.startSpeech])
+}
+
 @Test func aFailureAfterActionsAppliesNothingAndTheRetryStartsClean() async throws {
     var rig = Rig()
     rig.transport.add([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.timeout)])
