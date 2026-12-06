@@ -550,6 +550,13 @@ private struct Reader {
         } else {
             return nil
         }
+        if let h = hour, (9...11).contains(h), exact == nil, pm == nil, part == nil, endPart != .evening, endPart != .night {
+            // A bare 9, 10 or 11 with no evening or night word is the morning one: a needless question costs
+            // more than a wrong reading he sees said back, and 23:00 is said as "gece 11". On a day whose morning
+            // time has passed (today), the evening one is left.
+            let mornings = Set(moments.filter { ($0.time?.hour ?? 12) < 12 }.map(\.day))
+            moments = moments.filter { ($0.time?.hour ?? 0) < 12 || !mornings.contains($0.day) }
+        }
         let starts = Set(moments.compactMap(\.time))
         let end = starts.count == 1 ? Self.span(starts.first!, ends)?.end : nil
         return DateReading(isDeadline: deadline, isUndated: false, candidates: Array(Set(moments)).sorted(), end: end)

@@ -65,6 +65,13 @@ private let cases: [DateCase] = [
     .init(text: "tomorrow 14:00-16:00", now: saturday, expect: ["2026-11-29 14:00"], end: "16:00"),
     .init(text: "tomorrow from 9 am to 8 in the evening", now: saturday, expect: ["2026-11-29 09:00"], end: "20:00"),
     .init(text: "2 to 3 days later", now: saturday, expect: ["2026-12-01"]),
+    // A bare 9, 10 or 11 is the morning one; 7 and 8 keep two readings.
+    .init(text: "tomorrow at 11", now: saturday, expect: ["2026-11-29 11:00"]),
+    .init(text: "tomorrow at 10", now: saturday, expect: ["2026-11-29 10:00"]),
+    .init(text: "at 9", now: now("2026-11-28", "08:00"), expect: ["2026-11-28 09:00"]),
+    .init(text: "tomorrow night at 11", now: saturday, expect: ["2026-11-29 23:00"]),
+    .init(text: "tomorrow at 8", now: saturday, expect: ["2026-11-29 08:00", "2026-11-29 20:00"]),
+    .init(text: "tomorrow 9 to 5", now: saturday, expect: ["2026-11-29 09:00"], end: "17:00"),
     // One end only.
     .init(text: "after 1 pm", now: saturday, expect: ["2026-11-28 13:00"]),
     .init(text: "until 10:30 pm", now: saturday, expect: ["2026-11-28 22:30"], deadline: true),
