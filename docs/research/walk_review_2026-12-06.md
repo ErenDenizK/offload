@@ -9,8 +9,8 @@ three loads, the gallery, English. Nothing here is a taste verdict; those stay h
 |---|---|---|---|
 | W1 | "No key", "key rejected" and "spend limit" say "Ayarlar'dan ekleyince / bakabilirsin" and offer only "Kapat" | settings has no visible entry (a long press on the bot); the line points to a place he cannot find | a second choice on these three lines that opens the key page ("Anahtarı aç"); "Kapat" stays |
 | W2 | Speech refused: "Konuşma tanıma izni kapalı. Ayarlar'dan açabilir ya da yazabilirsin." as small grey text, nothing to tap | "Ayarlar" here is the phone's settings, not the app's; same word, two places; no way there | the phrase becomes a tap target that opens the app's page in the phone's settings; wording "Telefonun ayarlarından" (lead writes the tokens) |
-| W3 | `tr_light_speech-micDenied` shows the plain home with no message | either the capture missed the state or a refused microphone shows nothing | Mac checks which; if nothing is shown, it gets the same line and target as W2 |
-| W4 | `tr_light_picker` shows the plain home, no dots, no step button, no "Tamam" | either the capture missed the picker or its controls are not visible at rest | Mac checks which and re-shoots |
+| W3 | `tr_light_speech-micDenied` showed the plain home | CLOSED: the capture was early; the line exists and gets W2's wording and target | re-shot in fad543d |
+| W4 | `tr_light_picker` showed the plain home | CLOSED: the capture was early; the controls fade in after the bot rises | re-shot in fad543d |
 | W5 | The helper lines under "Yaz" (speech states) are small and low in contrast against the ground | they are the only explanation of why he cannot speak | same size and tone as the bot's line; lead confirms on the re-shoot |
 | W6 | The keyboard's return key is system blue | the only blue on a warm dark app | tint the stage's field with the world's accent |
 | W7 | Bildirimler: a switch and two faded example cards with buttons | nothing is behind it (known, `docs/SCREENS.md` C); the faded buttons look tappable | hide the row until reminders exist: waits for his yes (already asked for in S4) |
