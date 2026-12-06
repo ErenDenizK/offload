@@ -1912,3 +1912,11 @@ ikinci bir topic şu anki testlerimde ai başarılı ama bence yavaş 4-5 saniye
 | 2 | A very thorough evaluation of the app and a route to a full version, adaptable, step by step, by the lead itself | `docs/ROUTE.md` |
 | 3 | The AI is right but slow: he waits 4-5 seconds; if it is Sonnet that may be normal | `docs/ROUTE.md` stage 1.1 and "The slow turn"; `docs/POOL.md` AI system |
 | 4 | This is the only feedback to add for now | noted |
+
+## T102 (2026-12-06): can the two sessions work at the same time on one Mac
+
+Verbatim: "burada şöyle bir şey var aynı anda iki oturum verimli çalışabiliyor mu offload ve eatmap-restart bunu iletişim kurup bir problem olmadığından emin olur musunuz, açık iletişim"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Can the two sessions (Offload and eatmap-restart) work efficiently at the same time; communicate openly and make sure there is no problem | the same message to both Mac-side sessions: four fact questions and a six-point sharing protocol to accept or amend (`docs/SESSION_MESSAGES.md`); the agreed version goes into `docs/playbook/` |
