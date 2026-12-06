@@ -44,7 +44,7 @@ Every surface and menu, with its gaps and its own route (S1 to S9): `docs/SCREEN
 Each stage is one or two batches, each batch one install. A stage ends on what he sees on the phone, not on what
 was built. Work inside a stage is ordered; stages 1 and 2 overlap because their owners differ.
 
-### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 2f45eb8), waits for his eye
+### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 752e949), waits for his eye
 - T97 #1: the bot drawn at the display's rate; developer switch "Bot 30 Hz" for comparison (delete after his word).
 - T97 #2: the tour waits for a new thing's place instead of skipping the visit.
 - T101: two Debug timestamps (end of speech, first visible change) for the slow-turn numbers.
