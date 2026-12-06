@@ -2016,3 +2016,12 @@ Verbatim (dictated): "Biz beyinle yanlış bir iş mi yapıyoruz? Aklımda ufak 
 | 2 | A small single-purpose app idea with a few design references; he wants it on the phone fast | proposal in chat: a new session on its own repository, started from the starter kit; the count of what it has to ask him is the brain's acceptance test |
 | 3 | The Apple developer membership form answers "contact us"; he is trying to solve it | noted; ROUTE stage 5.1 stays his; one hint in chat |
 | 4 | He will put the newest builds on the phone and go out, the Mac stays home and runs; he works by remote control | told: Offload's signing ends 23:55 tonight and the app will not open after that until the phone is next on the Mac |
+
+## T111 (2026-12-06): the small app is a side quest in a local session; sessions feeding each other
+
+Verbatim (dictated): "yeni proje de lokal oturum olacak. Bu gece eve dönünce çalıştırırım. Sıkıntı olmaz. Hani rakip bir proje değil. Hani kafanı karıştırmayacağım. Sadece bir günlük ya da weekly side quest yapı. Tamamen side quest gireceksin. Yapınca sana ödül verecek. Bu. Tamamen simple bir app. Hani yine ben üzerine özeneceğim ama bu kadar basit yani. Hiç dikkat dağınıklığı olmaz. Yani da benim için de bir side quest olur bu app yapmak. Sadece belirttim. Hani çünkü belki o oturuma hani sen katkıda bulunursun. Bilmiyorum. Hani yeni oturum alırken ya farklı oturumların bu oturumlardan beslenmesi konsepti hoşuma gidiyor. Umarım çok sistem karışmaz."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The new project will be a local session on the Mac, started tonight; a one-day or weekly side quest, a simple app he will still take care over; not a rival project | noted; the opening text for that session given in chat |
+| 2 | This session may contribute to it; he likes sessions feeding from each other; he hopes the system does not get tangled | rule in chat: the new session asks when it wants, this session answers and logs; nothing is pushed at it. Its questions to him are counted as the brain's test |
