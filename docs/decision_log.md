@@ -984,3 +984,11 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 
 - Eren, in the Mac session, as that session reports: "Kurabilirsin her zaman, sıkıntı yok". Installs to his phone no longer wait for a word each time. Unchanged: launching the app, perf runs and typing on the phone need his word each time, and no install while he is using the app (five quiet minutes).
 - His test key for the Claude API is in the Mac's environment, with a 20 dollar cap he set himself. It is read from the environment only; it never enters the repo, a log, a message between sessions or the cloud. Live evals run on the Mac; only results travel.
+
+## §71 (2026-12-06): date words must be his own; taking a work off today needs his yes (from the live evals)
+
+- A date or time the bot records as "said" must be made of words he said in the conversation (compared with tolerance for speech-to-text spellings, suffixes, number words and mixed language). An invented word applies nothing and the bot is told to use his words or ask. Reason: the bot was seen adding "sabah" to "yarın 11'de" to avoid asking him.
+- A day or time belongs to the thing it was said about (prompt rule; cannot be checked by code).
+- "Yapamadım" about a work with hours spread over days: the redistribution is a proposal he accepts, not something applied at once. A plain thing still moves to tomorrow at once, and his own tap on "Bugün değil" is unchanged. This is the lead's conservative reading of §54.
+- Known and open: the bot can still send a day and time with no "said" words at all, which no gate checks; requiring said words whenever a date is sent is a separate decision. The end of a spoken range ("on buçuğa kadar") is not read yet.
+- In code since 088fb17, 1e92497, b5ddf48 (core 94 tests, kit 117). Not verified live yet; not on the phone.
