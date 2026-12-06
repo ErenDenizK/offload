@@ -1969,3 +1969,16 @@ Verbatim: `docs/eren/2026-12-06_dictation_106_second_brain_systematize.md`
 | 8 | The task is given to this session; it may talk to the other session; the intelligence should come from inside, not from a third chat | question sent to the Eatmap lead (`docs/SESSION_MESSAGES.md`); the lead adds a fresh agent only as the acceptance test |
 | 9 | He may be wrong; be critical | four objections in chat |
 | 10 | Evaluate everything that can be done; remember everything is for agents | the proposal's layers are ordered by an agent's cost of reading |
+
+## T107 (2026-12-06): the brain as a folder system; a second brain he likes; projects inside it
+
+Verbatim (dictated): "Bir şey diyeceğim. Ben buraya acaba bir workspace gibi yapabilirim. İkinci beyin gibi. İkinci beyin sistemini anlatsana. İkinci beyin sistemi zaten her seferinde okunan dosyalar değil. Bir aslında dosya klasör sistemi aslında ikinci beyin. Ve bunun üzerine çalışıyor. Hatta benim sevdiğim bir ikinci beyin var. Sevdiğim bir adamın yaptığı. https://github.com/avenoxai/avenoxbeyin Bu tür bir sistem olabilir. Tüm projeleri de bu beynin içine de taşıyabiliriz eğer Git konusunda bir sıkıntı yaratmayacaksa. Hani benim böylece gündelik çalışma ortamımda lokal olarak proje olarak da burada durur. Hani belki paylaşım noktasında bir takım dataları private olarak GitHub'da ya da başka bir yerde kullanılabilir, bulunabilir. Bir incelensin. Tamam, itirazlarının ikincisi üzerine bence bu beyin kısmı iyi bir cevap oluyor. Üçüncü kısımda sana katılıyorum. 13 kez değiştirdi kısmı işte o bizim bu istediğimiz beyne mentaliteye sahip çalışmadan biz aslında bu konteksti, bu soğulu, bu çalışma davranışını disiplinli bir şekilde aktarmak isteriz. Ve dördüncü de bununla mantıklı. Evet, tek başına sistem yetmez. Benim düzeltmelerim, gözlemim her zaman iyi ama hani buradaki tüm düzeltmelerim, iyileştirmelerime bakarak bir takım paternler, bir takım şeyler bariz ve evet senin dediğin gibi hani burada amaç söylediğin gibi olabilir. Onun dışında bu repo kısmını konuşuruz tekrardan. Bu hesabımdaki skill'leri de aslında hiçbirini kullanmıyorum. O yüzden ben bir gideyim. Dışarıdan başka bir sohbette bu elimdeki skill'leri bir düzenleteyim uygunsa."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Explain the second-brain system; it is a folder system worked on, not files read every time | explained in chat |
+| 2 | A second brain he likes: AvenoxBeyin; ours could be of this kind; have it examined | read (README, install guide, project workflow); a safety read of its installer and hooks by an agent; verdict in chat |
+| 3 | Move all projects inside the brain if Git allows; his daily local workspace; some data private on GitHub | answer: no, projects stay their own repositories next to it and are linked; the tool's own guide says the same. Reasons in chat |
+| 4 | Objection 2 is answered by such a brain; agrees with 3; on 1: the aim is to carry the mentality and discipline; 4 makes sense, patterns in his corrections are plain | noted; the lead's remaining point (retrieval does not replace the mechanical tools) in chat |
+| 5 | The repository question is to be talked over again | open |
+| 6 | He uses none of the skills in his account; he will have them tidied in another chat | noted; nothing for this session |
