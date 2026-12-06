@@ -12,7 +12,7 @@ mkdir -p "$(dirname "$OUT")"
 DOCS="$(xcrun simctl get_app_container "$UDID" "$BID" data)/Documents"
 rm -f "$DOCS/motion_reflow.json"
 TEST_RUNNER_OFFLOAD_PROBE_RUN=1 TEST_RUNNER_OFFLOAD_SLOW="$SLOW" \
-  xcodebuild -project "$ROOT/ios/Offload/Offload.xcodeproj" -scheme Offload -configuration Debug \
+  "$ROOT/ios/scripts/xcode_slot.sh" xcodebuild -project "$ROOT/ios/Offload/Offload.xcodeproj" -scheme Offload -configuration Debug \
   -destination "id=$UDID" -derivedDataPath "$ROOT/ios/.build-sim/sim" test \
   -only-testing:OffloadUITests/ReflowProbeUITests 2>&1 | grep -E "error:|passed|failed|skipped" | tail -3
 DOCS="$(xcrun simctl get_app_container "$UDID" "$BID" data)/Documents"

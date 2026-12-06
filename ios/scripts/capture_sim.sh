@@ -25,7 +25,7 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 
 APP="$DD/Build/Products/Debug-iphonesimulator/Offload.app"
 if [ "$BUILD" = 1 ] || [ ! -d "$APP" ]; then
-  xcodebuild -project "$ROOT/ios/Offload/Offload.xcodeproj" -scheme Offload -configuration Debug \
+  "$ROOT/ios/scripts/xcode_slot.sh" xcodebuild -project "$ROOT/ios/Offload/Offload.xcodeproj" -scheme Offload -configuration Debug \
     -destination "id=$UDID" -derivedDataPath "$DD" build -quiet
 fi
 BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
