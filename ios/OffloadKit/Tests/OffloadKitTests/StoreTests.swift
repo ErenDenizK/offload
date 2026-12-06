@@ -125,3 +125,26 @@ private func tempStore() -> SnapshotStore {
     try bytes.write(to: store.url)
     guard case .unreadable = store.load() else { Issue.record("expected unreadable"); return }
 }
+
+/// A file that is there but cannot be read (protected data while the phone is locked) is not "no file":
+/// here a directory stands in for it, which cannot be read as a file either.
+@Test func aFileThatExistsButCannotBeReadIsNotEmpty() throws {
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url, withIntermediateDirectories: true)
+    guard case .notYetReadable = store.load() else { Issue.record("expected notYetReadable"); return }
+    #expect(FileManager.default.fileExists(atPath: store.url.path), "nothing was moved aside")
+}
+
+@Test func nothingIsSavedOverAFileThatCannotBeRead() throws {
+    let store = tempStore()
+    try FileManager.default.createDirectory(at: store.url, withIntermediateDirectories: true)
+    #expect(throws: SnapshotStore.ExistingFileNotReadable.self) { try store.save(Snapshot()) }
+    var isDir: ObjCBool = false
+    #expect(FileManager.default.fileExists(atPath: store.url.path, isDirectory: &isDir) && isDir.boolValue, "still what it was")
+    // A readable file, and no file, are saved over as before.
+    let other = tempStore()
+    try other.save(Snapshot())
+    try other.save(Snapshot(lastOpened: date("2026-11-28", "12:40")))
+    guard case .loaded(let back) = other.load() else { Issue.record("not loaded"); return }
+    #expect(back.lastOpened == date("2026-11-28", "12:40"))
+}

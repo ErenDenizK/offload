@@ -22,10 +22,22 @@ public struct SnapshotStore: Sendable {
         case loaded(Snapshot)
         /// The file exists but cannot be read; it is kept aside, never overwritten silently.
         case unreadable(keptAt: URL)
+        /// The file is there but could not be read now (protected data while the phone is locked).
+        /// Nothing was moved and nothing may be saved over it: load again later.
+        case notYetReadable
+    }
+
+    /// `save` refuses to write over a file that is there and cannot be read.
+    public struct ExistingFileNotReadable: Error, Hashable, Sendable {}
+
+    /// Only a definite "no such file" counts as no file; any other read error means the file may be there.
+    private static func isMissing(_ error: Error) -> Bool {
+        (error as? CocoaError)?.code == .fileReadNoSuchFile
     }
 
     public func load() -> LoadResult {
-        guard let data = try? Data(contentsOf: url) else { return .empty }
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch { return Self.isMissing(error) ? .empty : .notYetReadable }
         do {
             // Checked by the core's strict parser first: Foundation's decoder traps on some damaged bytes on Linux.
             if case .failure(let problem) = JSONValue.read(data, maxBytes: .max) { throw problem }
@@ -38,6 +50,9 @@ public struct SnapshotStore: Sendable {
     }
 
     public func save(_ snapshot: Snapshot) throws {
+        // Never over a file that cannot be read now (mapped: the file is opened, not read through).
+        do { _ = try Data(contentsOf: url, options: .alwaysMapped) } catch where !Self.isMissing(error) { throw ExistingFileNotReadable() }
+        catch {}
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let data = try JSONEncoder.offload.encode(snapshot)
         #if os(iOS)
