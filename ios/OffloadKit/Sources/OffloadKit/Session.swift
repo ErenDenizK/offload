@@ -181,7 +181,12 @@ public struct Session: Sendable {
     /// The bot's one line.
     public private(set) var line: BotLine?
     /// Everything one turn (or one tap) changed, undone together.
-    private var lastUndo: [Outcome]?
+    private var lastUndo: [Outcome]? {
+        didSet { undoExpiresAt = lastUndo == nil ? nil : eventDate.addingTimeInterval(TraceLog.undoWindow) }
+    }
+    /// Undo is for the moment after a placing: after this time `.undo` takes nothing back (nil when
+    /// there is nothing to undo). `canUndo` turns false with the first event after it.
+    public private(set) var undoExpiresAt: Date?
     /// What the last turn, tap or accepted draft changed, thing by thing (nil before the first one, and after an undo).
     public private(set) var lastChanges: Changes?
     /// Reads his date words (Turkish with English words); used when a draft is applied.
@@ -245,6 +250,7 @@ public struct Session: Sendable {
     public mutating func handle(_ event: Event, at date: Date) -> [Effect] {
         let now = Now(date, calendar: calendar)
         eventDate = date
+        if let until = undoExpiresAt, date > until { lastUndo = nil }
         switch event {
         case .appeared:
             state = Reducer.settle(state, now: now)
@@ -300,16 +306,19 @@ public struct Session: Sendable {
             }
             if let id = p.traceID { trace.update(id) { $0.proposal = "declined" } }
             closeOffer(p, now: now)
+            lastUndo = nil
             phase = .idle
             return [.persist]
 
         case .cancel:
             switch phase {
             case .listening:
+                lastUndo = nil
                 phase = .idle
                 return [.stopSpeech]
             case .thinking:
                 // The words are already held; the turn still runs, quietly.
+                lastUndo = nil
                 stageHeldID = nil
                 phase = .idle
                 return []
@@ -460,14 +469,17 @@ public struct Session: Sendable {
         queue.remove(call.heldID)
         if onStage { stageHeldID = nil }
         var undone = false
-        if result.undid, let outcomes = lastUndo {
+        // The undo the agent used is the one it saw. If the last change is another one by now (a tap
+        // while it worked), nothing is taken back, and what the turn built on that undo is not applied.
+        let undoMissed = result.undid && lastUndo != call.undo
+        if result.undid, !undoMissed, let outcomes = lastUndo {
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
             lastUndo = nil
             lastPlacedTrace = nil
             undone = true
         }
         let before = Set(state.things.map(\.id))
-        let out = Reducer.reduce(state, result.applied, now: call.now, source: call.words, utterance: tid, dates: dates)
+        let out = Reducer.reduce(state, undoMissed ? [] : result.applied, now: call.now, source: call.words, utterance: tid, dates: dates)
         if out.replayed {
             if onStage { phase = .idle }
             return [.persist] + startNextCall()
@@ -479,10 +491,13 @@ public struct Session: Sendable {
         if !out.applied.isEmpty {
             lastUndo = [out]
             lastPlacedTrace = (tid, date)
+        } else if (lastUndo ?? []) == call.undo {
+            // A turn that applied nothing ends the moment for undo (unless he changed something by touch meanwhile).
+            lastUndo = nil
         }
         // His things changed under the turn (a tap while it ran) and an action no longer applied:
         // the agent's sentence may claim it, so the code's own summary stands in.
-        let diverged = !out.rejected.isEmpty
+        let diverged = !out.rejected.isEmpty || undoMissed
         trace.update(tid) { r in
             r.ops = Dictionary(grouping: out.applied, by: { $0.action.name }).mapValues(\.count)
             r.rejections += out.rejected.values.map(TraceLog.code)

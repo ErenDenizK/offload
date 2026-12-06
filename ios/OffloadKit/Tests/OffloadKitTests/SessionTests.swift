@@ -83,6 +83,69 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
     #expect(rig.session.state["n2"]?.pickedFor == day("2026-11-28") && rig.session.state["n2"]?.state == .open)
 }
 
+// "Geri al" is for the moment after a placing.
+
+@Test func aTurnThatAppliedNothingEndsTheMomentForUndo() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [text("Bugün fizik dersi ve çamaşır var.")]])
+    await rig.say("duşu sil")
+    #expect(rig.session.canUndo)
+    await rig.say("bugün ne var?")
+    #expect(rig.session.line == .said("Bugün fizik dersi ve çamaşır var."))
+    #expect(!rig.session.canUndo, "the answer is not a placing: nothing to take back beside it")
+    #expect(rig.session.handle(.undo, at: rig.clock).isEmpty && rig.session.state["n2"]?.state == .dropped)
+}
+
+@Test func declineAndCancelEndTheMomentForUndo() async throws {
+    // "Hayır" on a card.
+    var rig = Rig(tightDay(), script: cinema)
+    await rig.say("bugün 13'te sinema")
+    _ = rig.session.handle(.choose("n1", .notToday("n1")), at: rig.clock)
+    #expect(rig.session.canUndo)
+    _ = rig.session.handle(.decline, at: rig.clock)
+    #expect(!rig.session.canUndo)
+    // A talk he cancelled, while listening and while thinking.
+    for thinking in [false, true] {
+        rig = Rig(try fakeDay())
+        _ = rig.session.handle(.choose("n2", .notToday("n2")), at: rig.clock)
+        #expect(rig.session.canUndo)
+        _ = rig.session.handle(.startListening(voice: true), at: rig.clock)
+        if thinking { _ = rig.session.handle(.finish("şey"), at: rig.clock) }
+        _ = rig.session.handle(.cancel, at: rig.clock)
+        #expect(!rig.session.canUndo && rig.session.phase == .idle)
+    }
+}
+
+@Test func undoIsOnlyThereForAWhile() throws {
+    var s = Session(Snapshot(state: try fakeDay()))
+    let t0 = date("2026-11-28", "12:40")
+    _ = s.handle(.choose("n2", .drop("n2")), at: t0)
+    var soon = s
+    #expect(soon.handle(.undo, at: t0.addingTimeInterval(TraceLog.undoWindow)) == [.persist] && soon.state["n2"]?.state == .open)
+    // Hours later the same tap takes nothing back.
+    #expect(s.canUndo && s.undoExpiresAt == t0.addingTimeInterval(TraceLog.undoWindow))
+    #expect(s.handle(.undo, at: t0.addingTimeInterval(TraceLog.undoWindow + 1)).isEmpty)
+    #expect(!s.canUndo && s.undoExpiresAt == nil && s.state["n2"]?.state == .dropped)
+}
+
+@Test func aSpokenUndoNeverTakesBackATapMadeWhileTheAgentWorked() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [use("undo"), use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Geri aldım, süt de listede."}"#)]])
+    await rig.say("duşu sil")
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let call = assistCall(rig.session.handle(.finish("geri al, süt de al"), at: rig.clock)) else { Issue.record("no turn"); return }
+    #expect(!call.undo.isEmpty)
+    // While the agent works he closes the laundry by touch: "the last change" is now his tap.
+    _ = rig.session.handle(.choose("n3", .close("n3")), at: rig.clock)
+    _ = rig.session.handle(.assisted(token: call.token, await rig.agent.turn(call, key: "k")), at: rig.clock)
+    #expect(rig.session.state["n3"]?.state == .done, "his tap stands")
+    #expect(rig.session.state["n2"]?.state == .dropped && rig.thing("Süt al") == nil, "what was built on the undo is not applied either")
+    #expect(rig.session.line != .said("Geri aldım, süt de listede.") && rig.session.lastChanges?.undid == false)
+    #expect(rig.session.canUndo, "the tap can still be taken back")
+    _ = rig.session.handle(.undo, at: rig.clock)
+    #expect(rig.session.state["n3"]?.state == .open)
+}
+
 @Test func aTurnIsNeverAppliedTwice() async throws {
     // The app closed after applying held-1 but before the queue was saved: the words are still held.
     var first = Rig(script: [addLaundry])
