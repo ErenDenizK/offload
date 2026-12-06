@@ -18,6 +18,18 @@ passed on the own simulator at 03:03 (correctness only; load was 140-395).
 4EB3200C-9BCD-483B-AA05-29CC0E62FB3D "Offload Mac 18 Pro" (iOS 27.2), created by this session. Use only it.
 Never boot, reboot or shut 8D39622F or any other simulator this session did not create.
 
+## In progress: ROUTE 1.3, the pop without dropped frames on the device (lead's brief 2026-12-06)
+- The only device evidence (ios/reports/perf/device_2026-12-01.md, 83 of 670 frames > 16.7 ms) was taken on 1d7cf33
+  (12-01 12:57), BEFORE 556d58b (13:47: the home copies built once per open/close, not every frame). The current pop
+  has never been measured on the device.
+- 80d828b adds `-popCopy blur|plain|none` (Debug): the copy blurred (as the app), sharp, or absent.
+- Proof run (needs his yes each time; it opens the app on his phone for ~1 minute): install, then
+  `-gallery perf.pop -world stone -worldFullness 0.5` with -popCopy blur, plain, none; pull Documents/perf_pop*.json.
+  blur ≫ plain ≈ none → the blur; plain ≫ none → the second copy; all clean → already fixed by 556d58b.
+- Then one fix that keeps the look (same blur, scrim, morph); if only a look change fixes it, stop and give the lead
+  the options. Bundle its install with the next thing for his phone.
+- Not in scope: tour, bot, settings (they wait for his eye on a976363).
+
 ## Later, not a gate (when `uptime` load is well under 10)
 - Retake on the own simulator: -idleMeter with `-bot.30hz YES` and without; the four canned tour cases (scratchpad
   tourrun.sh: light sample, today = 2026-11-28; later = 2026-12-04; stack = no day); then the full UI suite.
