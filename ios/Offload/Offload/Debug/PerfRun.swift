@@ -45,13 +45,17 @@ final class FrameMeter {
 
     func finish(_ id: String, extra: [String: Any] = [:]) {
         link?.invalidate(); link = nil
-        let d = zip(stamps.dropFirst(), stamps).map { ($0 - $1) * 1000 }.sorted()
+        let gaps = zip(stamps.dropFirst(), stamps).map { (at: $1 - (stamps.first ?? 0), ms: ($0 - $1) * 1000) }
+        let d = gaps.map(\.ms).sorted()
+        // Where the slow frames fall (seconds since the meter started, ms): ROUTE 1.3 places them against the pop's opens.
+        let slow = gaps.filter { $0.ms > 16.7 }.map { [($0.at * 1000).rounded() / 1000, ($0.ms * 10).rounded() / 10] }
         func pct(_ p: Double) -> Double { d.isEmpty ? 0 : d[min(d.count - 1, Int(Double(d.count) * p))] }
         var info = task_vm_info_data_t(); var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
         let kr = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) } }
         let mb = kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
         let out: [String: Any] = ["id": id, "frames": d.count, "p50ms": pct(0.5), "p95ms": pct(0.95), "maxms": d.last ?? 0,
                                   "over16_7": d.filter { $0 > 16.7 }.count, "over33": d.filter { $0 > 33.4 }.count, "footprintMB": mb]
+            .merging(["slow": slow]) { a, _ in a }
             .merging(extra) { a, _ in a }.merging(GPUClock.shared.summary()) { a, _ in a }
             .merging(["botPosesPerSec": Double(BotRig.poses - posesAt.0) / max(0.001, CACurrentMediaTime() - posesAt.1)]) { a, _ in a }
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("perf_\(id).json")
