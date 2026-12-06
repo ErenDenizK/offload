@@ -44,7 +44,7 @@ Every surface and menu, with its gaps and its own route (S1 to S9): `docs/SCREEN
 Each stage is one or two batches, each batch one install. A stage ends on what he sees on the phone, not on what
 was built. Work inside a stage is ordered; stages 1 and 2 overlap because their owners differ.
 
-### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 2f45eb8), waits for his eye
+### Stage 0 · done in code, on the phone since a976363 (2026-12-06 02:59; the phone now has 752e949), waits for his eye
 - T97 #1: the bot drawn at the display's rate; developer switch "Bot 30 Hz" for comparison (delete after his word).
 - T97 #2: the tour waits for a new thing's place instead of skipping the visit.
 - T101: two Debug timestamps (end of speech, first visible change) for the slow-turn numbers.
@@ -117,6 +117,21 @@ Known from the code (`ios/OffloadKit/Sources/OffloadKit/Agent.swift`): the model
 effort "medium", the answer is not streamed, and one turn can take several requests (a request that calls tools,
 then another that speaks). Tools and system prompt are cached. Unknown: how his 4-5 seconds divide between the
 wait for silence, the number of requests, and each request's time.
+
+Measured 2026-12-06 on the Mac (live evals, 73 fake cases, three runs each; not his phone yet):
+| | Sonnet 5.5 (production) | Haiku 5.5 |
+|---|---|---|
+| Cases passed | 62 of 73 | 60 of 73 |
+| Requests per turn | 1.25 (max 4) | 1.44 (max 5) |
+| One request, median | 2.6 s (worst 6.0) | 1.9 s (worst 5.6) |
+| A turn, median / p95 | 2.8 s / 6.7 s | 2.5 s / 6.6 s |
+| Cost of the run | 1.09 dollars | 0.09 dollars |
+What it says: a turn is mostly one request of about 2.6 seconds, so "two requests" is not the cause. Haiku is a
+quarter faster per request, takes more requests, and ends at the same turn time: it is the cost lever (twelve
+times cheaper), not the speed lever. His 4 to 5 seconds are therefore about 2.8 of model plus what comes before
+the request (the wait for silence) and after it; the phone's own numbers will divide that. Next observation: the
+same run at effort "low". Eleven cases fail on Sonnet; seven are a missing add and may be the cases' clock, being
+checked.
 
 Order (the rule from 2026-12-05: one observation, then one change):
 1. Numbers from his phone's log (aggregates only). None yet: the log ring was filled by another probe's events and held no turns; fixed in 2f45eb8 (on the phone since 2026-12-06 14:34), so the numbers come from his next turns and a pull.

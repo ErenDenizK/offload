@@ -91,3 +91,4 @@ Status: open = not started; IP = in progress; built = on the build, his hand or 
 | Tracking list of designed-and-not-built work kept current | T82#2, T83#5 | lead | IP (`docs/handoff/README.md`) |
 | His animation error list is awaited | T50#2 | Eren | waiting |
 | Settings: a visible Claude key row outside Geliştirici (someone who chose "Sonra" in onboarding needs it) | flow whiteboard, step 6 | Mac, with settings native | open |
+| On a weekend, "haftaya salı" is treated as two readings and the bot asks; is the coming week's Tuesday the plain reading (no question)? | evals 2026-12-06 (c04, n07) | lead, then Eren if it changes what he hears | open |

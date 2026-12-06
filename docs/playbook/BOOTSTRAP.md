@@ -19,6 +19,9 @@ replace it. You are asked to rewrite it (step 3); that is the owner's explicit r
    - Copy `starter/.claude/agents/` to `.claude/agents/`, and the files under `starter/docs/` and `starter/sketches/`
      to their places. Keep this kit at `docs/playbook/`.
    - Adjust model names in the agent files to the models this environment offers.
+   - Copy `starter/tools/` to `tools/` and `starter/.claude/settings.json` to `.claude/settings.json`
+     (merge if one exists), run `tools/setup.sh`, then run `tools/test_kit.sh` once; it must end with
+     "All cases passed." `tools/README.md` says what each tool refuses and the honest way through.
    - The first attempt: move nothing, and assume nothing about it. Open it and LOOK: its screens, its prototypes, its
      assets. List what exists in `docs/STATE.md` under "From the old attempt". Whether its look, its screens or its
      code are the base of the new work is the owner's call: ask him "what survives, in look and in code?" as your

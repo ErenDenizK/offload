@@ -1994,3 +1994,14 @@ Verbatim (dictated): "Dolayısıyla işte disiplini de sistematize etmeliyiz. Ö
 | 3 | Install the system on his Mac | steps in chat; the install is his paste into a session in the new folder |
 | 4 | He has no "Jev" membership; cost unknown; is it needed. He does not know what Kapı, the global bridge and Yakala are | explained in chat; Jev not needed and stays off; the other two later, if wanted |
 | 5 | The folder's name: something like edkOS? | decided: `edkOS` |
+
+## T109 (2026-12-06): the vault's host session as the way in; what the vault is for; his skills tidied
+
+Verbatim (dictated): "Doğru. Sen bu kasaya erişemiyorsun bulutta olduğun için. Ama direkt kasaya ev sahipliği yapan oturumla iletişime geçebilir artık her oturum. Teknik olarak. Tamam. Verdiğin prompt'u gireceğim yine oturuma. Bu hem bir ikinci beyin kurulumu, onun işi ayrı olacak zaten yönetimi. Biz şu an ikinci beyni aynı zamanda bir proje setup sistemi, gerekirse dokümantasyon, kurallar, skill'leri oturtabilmek için yapıyoruz. Bir de senin bahsettiğin skill'leri, hesabımdakileri değerlendirdim. Revize ettim, gereksizleri sildim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | A cloud session cannot read the vault, but any session can talk to the session that hosts it | accepted: the edkOS session is the vault's keeper; other sessions ask it and send it lesson candidates by message (logged as always). Limit told in chat: it answers only while it runs |
+| 2 | He will paste the install prompt into that session | waits for his word that it is installed |
+| 3 | The vault is two things: his second brain (its own management) and the place for the project setup system, documents, rules, skills | accepted: the starter kit and its tools move into the vault as the template; projects get a copy |
+| 4 | He reviewed his account's skills, revised them, deleted the unneeded | noted |
