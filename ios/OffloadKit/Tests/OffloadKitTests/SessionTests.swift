@@ -83,6 +83,69 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
     #expect(rig.session.state["n2"]?.pickedFor == day("2026-11-28") && rig.session.state["n2"]?.state == .open)
 }
 
+// "Geri al" is for the moment after a placing.
+
+@Test func aTurnThatAppliedNothingEndsTheMomentForUndo() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [text("Bugün fizik dersi ve çamaşır var.")]])
+    await rig.say("duşu sil")
+    #expect(rig.session.canUndo)
+    await rig.say("bugün ne var?")
+    #expect(rig.session.line == .said("Bugün fizik dersi ve çamaşır var."))
+    #expect(!rig.session.canUndo, "the answer is not a placing: nothing to take back beside it")
+    #expect(rig.session.handle(.undo, at: rig.clock).isEmpty && rig.session.state["n2"]?.state == .dropped)
+}
+
+@Test func declineAndCancelEndTheMomentForUndo() async throws {
+    // "Hayır" on a card.
+    var rig = Rig(tightDay(), script: cinema)
+    await rig.say("bugün 13'te sinema")
+    _ = rig.session.handle(.choose("n1", .notToday("n1")), at: rig.clock)
+    #expect(rig.session.canUndo)
+    _ = rig.session.handle(.decline, at: rig.clock)
+    #expect(!rig.session.canUndo)
+    // A talk he cancelled, while listening and while thinking.
+    for thinking in [false, true] {
+        rig = Rig(try fakeDay())
+        _ = rig.session.handle(.choose("n2", .notToday("n2")), at: rig.clock)
+        #expect(rig.session.canUndo)
+        _ = rig.session.handle(.startListening(voice: true), at: rig.clock)
+        if thinking { _ = rig.session.handle(.finish("şey"), at: rig.clock) }
+        _ = rig.session.handle(.cancel, at: rig.clock)
+        #expect(!rig.session.canUndo && rig.session.phase == .idle)
+    }
+}
+
+@Test func undoIsOnlyThereForAWhile() throws {
+    var s = Session(Snapshot(state: try fakeDay()))
+    let t0 = date("2026-11-28", "12:40")
+    _ = s.handle(.choose("n2", .drop("n2")), at: t0)
+    var soon = s
+    #expect(soon.handle(.undo, at: t0.addingTimeInterval(TraceLog.undoWindow)) == [.persist] && soon.state["n2"]?.state == .open)
+    // Hours later the same tap takes nothing back.
+    #expect(s.canUndo && s.undoExpiresAt == t0.addingTimeInterval(TraceLog.undoWindow))
+    #expect(s.handle(.undo, at: t0.addingTimeInterval(TraceLog.undoWindow + 1)).isEmpty)
+    #expect(!s.canUndo && s.undoExpiresAt == nil && s.state["n2"]?.state == .dropped)
+}
+
+@Test func aSpokenUndoNeverTakesBackATapMadeWhileTheAgentWorked() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [use("undo"), use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Geri aldım, süt de listede."}"#)]])
+    await rig.say("duşu sil")
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let call = assistCall(rig.session.handle(.finish("geri al, süt de al"), at: rig.clock)) else { Issue.record("no turn"); return }
+    #expect(!call.undo.isEmpty)
+    // While the agent works he closes the laundry by touch: "the last change" is now his tap.
+    _ = rig.session.handle(.choose("n3", .close("n3")), at: rig.clock)
+    _ = rig.session.handle(.assisted(token: call.token, await rig.agent.turn(call, key: "k")), at: rig.clock)
+    #expect(rig.session.state["n3"]?.state == .done, "his tap stands")
+    #expect(rig.session.state["n2"]?.state == .dropped && rig.thing("Süt al") == nil, "what was built on the undo is not applied either")
+    #expect(rig.session.line != .said("Geri aldım, süt de listede.") && rig.session.lastChanges?.undid == false)
+    #expect(rig.session.canUndo, "the tap can still be taken back")
+    _ = rig.session.handle(.undo, at: rig.clock)
+    #expect(rig.session.state["n3"]?.state == .open)
+}
+
 @Test func aTurnIsNeverAppliedTwice() async throws {
     // The app closed after applying held-1 but before the queue was saved: the words are still held.
     var first = Rig(script: [addLaundry])
@@ -122,6 +185,76 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
     #expect(rig.thing("Ekmek al")?.pickedFor == day("2026-11-29"), "tomorrow is counted from when he said it")
     #expect(rig.transport.sent(3).contains("now: Cumartesi 28 Kasım 2026"))
     #expect(rig.session.phase == .idle && rig.session.line == .said("Ekmek yarına yazıldı."))
+}
+
+@Test func newWordsBehindAnOlderHeldItemAreHeldNotLeftThinking() async throws {
+    var rig = Rig()
+    rig.transport.add([.failure(.offline), .failure(.offline)])
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .offline))
+    // Still offline: the oldest item runs first and fails again; nothing else is in flight.
+    await rig.say("yarın ekmek al")
+    #expect(rig.session.assistInFlight == nil && rig.transport.seen.count == 2)
+    #expect(rig.session.phase == .held(words: "yarın ekmek al", reason: .offline), "not thinking with no call in flight")
+    #expect(rig.session.queue.waiting.map(\.text) == ["süt al", "yarın ekmek al"])
+    // He can speak again from there.
+    #expect(rig.session.handle(.startListening(voice: true), at: rig.clock) == [.startSpeech])
+}
+
+private func retryDelay(_ effects: [Session.Effect]) -> TimeInterval? {
+    for case .retryHeld(let after) in effects { return after }
+    return nil
+}
+
+@Test func aFailureWorthRetryingGetsOneAutomaticRetryNeverALoop() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout), .failure(.timeout), .failure(.timeout)])
+    #expect(retryDelay(await rig.say("süt al")) == Session.retryBackOff, "the app sends .retryHeld after the back-off")
+    // The automatic retry fails too: nothing more is asked for, the words wait for the next foreground.
+    let again = await rig.send(.retryHeld)
+    #expect(rig.transport.seen.count == 2 && retryDelay(again) == nil)
+    #expect(rig.session.phase == .held(words: "süt al", reason: .timeout) && rig.session.queue.waiting.count == 1)
+    // Coming back to the app tries again, and that try may ask for one retry of its own.
+    #expect(retryDelay(await rig.send(.appeared)) == Session.retryBackOff)
+    rig.transport.add([milk])
+    #expect(retryDelay(await rig.send(.retryHeld)) == nil)
+    #expect(rig.titles() == ["Süt al"] && rig.session.queue.isEmpty)
+}
+
+@Test func onlyFailuresThatMayPassSoonAreRetriedAutomatically() async throws {
+    let cases: [(FakeTransport.Reply, TimeInterval?)] = [
+        (.failure(.timeout), Session.retryBackOff),
+        (.response(errorResponse(500, type: "api_error")), Session.retryBackOff),
+        (.response(errorResponse(529, type: "overloaded_error")), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error")), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "20"])), 20),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "1"])), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "600"])), nil),
+        (.failure(.offline), nil),
+        (.response(errorResponse(401, type: "authentication_error")), nil),
+        (.response(errorResponse(402, type: "billing_error")), nil),
+    ]
+    for (reply, expected) in cases {
+        var rig = Rig()
+        rig.transport.add([reply])
+        #expect(retryDelay(await rig.say("süt al")) == expected, "\(reply)")
+        guard case .held = rig.session.phase else { Issue.record("not held: \(rig.session.phase)"); continue }
+    }
+    var rig = Rig()
+    rig.key = nil
+    #expect(retryDelay(await rig.say("süt al")) == nil)
+}
+
+/// What the app can show: the held words (`queue.waiting`) and the words set aside (`queue.setAside`).
+@Test func whatIsHeldAndWhatIsSetAsideCanBeRead() async throws {
+    var rig = Rig()
+    rig.transport.add([.response(answer([text("x")], stop: "refusal")), .failure(.offline), .failure(.offline)])
+    await rig.say("şunu yap")
+    await rig.say("süt al")
+    await rig.say("yarın ekmek al")
+    #expect(rig.session.queue.waiting.map(\.text) == ["süt al", "yarın ekmek al"])
+    #expect(rig.session.queue.setAside.map(\.text) == ["şunu yap"])
 }
 
 @Test func aFailureAfterActionsAppliesNothingAndTheRetryStartsClean() async throws {
@@ -183,6 +316,66 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
 /// A work that fills today; a long fixed entry pushes its hours to other days: a change he did not name.
 private func tightDay() -> OffloadState {
     Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Rapor", deadline: Deadline(day: day("2026-11-29")), hours: 4)))], now: saturday).state
+}
+
+@Test func aHeldTurnRetriedWhileItsStageIsOpenLeavesTheHeldStage() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    // Placed by the retry: the stage places, it does not keep saying "held".
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    #expect(rig.session.phase == .held(words: "süt al", reason: .timeout))
+    rig.transport.add([milk])
+    let effects = await rig.send(.retryHeld, settle: false)
+    guard case .placing(let p) = rig.session.phase else { Issue.record("still \(rig.session.phase)"); return }
+    #expect(p.added == ["n1"] && effects.contains(.settle(token: p.token, after: Session.placingSeconds)))
+
+    // A question from the retry reaches him.
+    rig = Rig(try fakeDay())
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("kira dekontunu bugünden kaldır")
+    rig.transport.add([[use("ask", #"{"question":"Ne yapalım?","answers":["Yeni tarih","Bırak"]}"#)]])
+    await rig.send(.retryHeld)
+    #expect(rig.session.phase == .assistant(.init(words: "kira dekontunu bugünden kaldır", text: "Ne yapalım?", answers: ["Yeni tarih", "Bırak"])))
+
+    // And so does a proposal.
+    rig = Rig(tightDay())
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("bugün 13'te sinema")
+    rig.transport.add(cinema)
+    await rig.send(.retryHeld)
+    guard case .proposal(let card) = rig.session.phase else { Issue.record("no card: \(rig.session.phase)"); return }
+    #expect(card.draft != nil && rig.session.trace.records.last?.proposal == "shown")
+
+    // A second hold while the stage is open keeps the stage, with the newer reason.
+    rig = Rig()
+    rig.transport.add([.failure(.timeout), .failure(.offline)])
+    await rig.say("süt al")
+    await rig.send(.retryHeld)
+    #expect(rig.session.phase == .held(words: "süt al", reason: .offline))
+}
+
+@Test func aHeldTurnRetriedAfterHeLeftTheStageIsPlacedQuietly() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    // Dismissed: the retry places off-stage, with no placing phase.
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    _ = rig.session.handle(.dismiss, at: rig.clock)
+    rig.transport.add([milk])
+    let effects = await rig.send(.retryHeld, settle: false)
+    #expect(rig.session.phase == .idle && rig.titles() == ["Süt al"] && rig.session.line == .said("Süt listede."))
+    #expect(!effects.contains { if case .settle = $0 { return true } else { return false } })
+
+    // Speaking again from the held stage: the retry of the older words does not take the stage from him.
+    rig = Rig()
+    rig.transport.add([.failure(.timeout)])
+    await rig.say("süt al")
+    _ = rig.session.handle(.startListening(voice: true), at: rig.clock)
+    _ = rig.session.handle(.words("yarın"), at: rig.clock)
+    rig.transport.add([milk])
+    await rig.send(.retryHeld, settle: false)
+    #expect(rig.session.phase == .listening(words: "yarın") && rig.titles() == ["Süt al"])
 }
 
 private let cinema: [[JSONValue]] = [
@@ -281,6 +474,45 @@ private let cinema: [[JSONValue]] = [
     #expect(rig.session.phase == .idle && rig.titles() == ["Çamaşırları as"] && !after.contains { if case .settle = $0 { return true } else { return false } })
     _ = rig.session.handle(.eraseAll, at: rig.clock)
     #expect(rig.session.state.things.isEmpty && rig.session.usage.calls == 0)
+}
+
+private func assistCall(_ effects: [Session.Effect]) -> Session.AssistCall? {
+    for case .assist(let call) in effects { return call }
+    return nil
+}
+
+@Test func anAnswerFromBeforeAnEraseNeverApplies() async throws {
+    var rig = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)],
+                                           [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]])
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let old = assistCall(rig.session.handle(.finish("duşu sil"), at: rig.clock)) else { Issue.record("no turn"); return }
+    let oldResult = await rig.agent.turn(old, key: "k")
+    // He erases everything while that turn is in flight, then speaks again before it returns.
+    #expect(rig.session.handle(.eraseAll, at: rig.clock) == [.erase])
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    guard let new = assistCall(rig.session.handle(.finish("süt al"), at: rig.clock)) else { Issue.record("no new turn"); return }
+    #expect(new.token != old.token && new.heldID != old.heldID)
+
+    #expect(rig.session.handle(.assisted(token: old.token, oldResult), at: rig.clock).isEmpty, "the old answer matches nothing")
+    #expect(rig.session.state.things.isEmpty && rig.session.queue.waiting.map(\.text) == ["süt al"])
+    #expect(rig.session.phase == .thinking(words: "süt al"))
+    _ = rig.session.handle(.assisted(token: new.token, await rig.agent.turn(new, key: "k")), at: rig.clock)
+    #expect(rig.titles() == ["Süt al"] && rig.session.queue.isEmpty)
+}
+
+/// The app also replaces its Session by a fresh one (after erase, for a sample day): an answer meant
+/// for the Session before must not match a turn of the new one.
+@Test func anAnswerMeantForAnotherSessionNeverApplies() async throws {
+    var before = Rig(try fakeDay(), script: [[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Duşu bıraktım."}"#)]])
+    _ = before.session.handle(.startListening(voice: false), at: before.clock)
+    guard let old = assistCall(before.session.handle(.finish("duşu sil"), at: before.clock)) else { Issue.record("no turn"); return }
+    let oldResult = await before.agent.turn(old, key: "k")
+    var fresh = Session(Snapshot(state: try fakeDay()))
+    _ = fresh.handle(.startListening(voice: false), at: before.clock)
+    guard let new = assistCall(fresh.handle(.finish("süt al"), at: before.clock)) else { Issue.record("no new turn"); return }
+    #expect(new.token != old.token)
+    #expect(fresh.handle(.assisted(token: old.token, oldResult), at: before.clock).isEmpty)
+    #expect(fresh.state["n2"]?.state == .open && fresh.queue.waiting.map(\.text) == ["süt al"])
 }
 
 @Test func thingsChangedUnderTheTurnNeverShowAClaimThatDidNotHold() async throws {

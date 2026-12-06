@@ -966,3 +966,15 @@ A mic tap with nothing heard stops dictation and stays on the stage (wait phase,
 - Reminders for things with a time are part of the complete version (the promise is "I'm holding it"); their shape waits for his word. Long-term memory, widgets and relations are cut from this version.
 - The slow turn (4-5 s) is worked as one observation then one change: numbers from his phone's log first. Two Debug timestamps (end of speech, first visible change) are added so the whole chain can be read.
 - Anything only he can give for a release (developer membership, how other people get an AI key, the production model) is asked one at a time and not before the "stranger can start" gate.
+
+## §69 (2026-12-06): decisions from the integration audit (T103, T104)
+
+From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; each fault is reproduced by a test before it is fixed). Decided by the lead; Eren can overrule.
+
+- An open thing whose time or part of day passed on an earlier day rolls into today, like a bare-day pick does. It is shown as a fact, never as "overdue". Done or dropped things do not roll.
+- "Geri al" is for the moment after a placing: it is cleared when a turn applies nothing, on decline and cancel, and after a short window.
+- The stored file is never replaced by an empty one because it could not be read (a locked phone). A file from an older build keeps its things even when a part around them cannot be decoded.
+- "Bütün verileri sil" leaves nothing: no export copy, no late answer applied afterwards, no log written after it.
+- Words that are held are tried again by themselves after a short wait, and what is held is visible outside the developer page (how it looks: later, with the failure states, `docs/SCREENS.md` S5).
+- A half-typed sentence is not sent when he leaves the app; it stays on the stage.
+- Open, not decided here: the app follows Istanbul's time zone whatever the phone's; and three sources of language (the app's, the speech setting, the phone's locale) can disagree. Both belong to "a stranger can start" (ROUTE stage 3).

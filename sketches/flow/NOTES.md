@@ -1,33 +1,36 @@
 # First-run flow and empty home: state for the next agent
 
 Pages:
-- `whiteboard.html`: the black-and-white onboarding whiteboard, **round 2** (answers T86, §63). Waits for his verdict.
+- `whiteboard.html`: the black-and-white onboarding whiteboard, **round 3** (a correction pass on round 2 to match §65 to §67). Round 2 was never judged; round 3 replaces it. Waits for his verdict. It is one hand-written file: `build.py` builds `index.html` only, not the whiteboard.
 - `index.html` (artifact https://claude.ai/artifact/FcptxxQQM7hCAKyn7S57J9): round 1, themed and animated, never reviewed. Reference for ideas only; its structure is not approved.
 
-## Round 2 state
-Same board mechanics (pannable canvas, bot track along the top, arrows with triggers, Duygu / Bot / Sapma under each step, Turkish notes panel, "Genel bakış").
+## Round 3 state
+Same board mechanics (pannable canvas, bot track along the top, arrows with triggers, Duygu / Bot / Sapma under each step, Turkish notes panel, "Genel bakış"). Same steps and order as round 2:
 
-1 Uyku (bot asleep, nothing else) · 2 Uyanış ("Merhaba.") · 3 Gösteri (four wordless beats: söylenir, alır, taşır, koyar/düzenler; a tap skips) · 4 Ad ("Bana bir isim ver." on a line to write on) · 5 Dünya (full-screen editor, the only A/B) · 6 Mikrofon (bot asks "… izin verir misin?", then iOS; refusal branch "Atla" / "Tekrar dene") · 7 İlk şey · 8 Anahtar, at the moment of need (+ "Sonra" branch) · 9 Teslim · 10 Geri dönüş, boş.
+1 Uyku · 2 Uyanış ("Merhaba.") · 3 Gösteri (four wordless beats) · 4 Ad ("Bana bir isim ver.") · 5 Dünya · 6 Mikrofon (bot asks, then iOS) · 7 İlk şey · 8 Anahtar, at the moment of need · 9 Teslim · 10 Geri dönüş, boş.
 
-## What changed and why
-- One line per moment; no headline + subtitle pairs. A second text sits lower under a hairline, small (T86#2, §63).
-- Hairlines carry structure: a writing line for the name, two choices split by a vertical rule (T86#7).
-- The skit replaces "Merhaba + explanation" and comes before the name, so he knows what the creature does before he names it (T86#4). Alternative noted once: name and world first, skit after, in his world (the research order).
-- World picker is §63 exactly: real home slightly zoomed out, lit bevelled edges, neighbour worlds at the sides, no sheet/panel/card. A = dots pill opens into a horizontal slider; **B = vertical slider above the bot, pill beside it (recommended)**: the horizontal swipe stays for the world, fullness goes vertical, the two gestures never compete. Settings opens the same view.
-- Claude key moved from mid-tour to right after the first utterance, while that sentence is held raw at the top: the need is visible and "Sonra" loses nothing. One bot line, one field (underline, Yapıştır), "Bu telefonda kalır. | Anahtar nedir" on a rule, "Sonra". No Kaydet: pasting tries the key.
-- Name: user's name is not asked; no B. Research suggested a pre-filled name; he asked for a blank, he wins (noted on the board). Research also kept the key out of the tour; he enters his own key, so it stays in, at need.
-- Empty-home placeholder variant dropped. Steps 7 and 9 kept but lighter; he judges them later.
-- Bot: one size, two front-facing eyes (closed lines when asleep), no tilt, no hands.
+### What changed in round 3 and why
+- **5 Dünya follows §65, §66, §67 and `ios/.../Views/WorldPicker.swift`.** He is in his real home at full size: no zoom-out, no rim, no sheet, panel or card. Three frames: a (opens; one soft nudge toward the neighbour and back; "Tamam" not there yet), b (sideways drag: the world changes under the finger, contents stay; the world's name shows for a moment; "Tamam" appears), c (vertical drag or the left step button: fullness; the page never moves). Bottom row only: step button (three growing dots, reached ones lit) left, the worlds' dots centre (two worlds today, as native), "Tamam" right. The bot sits up top "at work". The A/B and the old "or" legend are gone.
+- **"Later" pointers** (hairline + one line, not steps): under 4 "Sonra da: Ayarlar › Bot › Adı"; under 8's "Sonra" branch "Sonra da: Ayarlar › Bot › Claude anahtarı" (both exist natively in `SettingsView.swift`).
+- **What goes wrong, as branches** drawn like the mic refusal (dashed line with its trigger, then the app's one line in a dashed box with its string key, then where it rejoins): 6 speech recognition refused (`speech.recognitionDenied`); 7 no on-device Turkish (`speech.turkishUnsupported`) and Turkish downloading (`speech.downloading`); 8 key rejected (`check.rejected`) and no network while the key is tested (`check.offline`); 9 no network when the first sentence is sent (`failure.offline`). In this flow the first sentence first leaves the phone after the key, so the "first sentence" offline case sits at 9. Every case had a native line; no "(metin yok)" was needed (the renderer supports it).
+- **Beyond the three points, to avoid contradicting §66:** the empty home (7a, 10, and the home behind 5) is drawn as the clock page (day line, large clock, bot in its corner), the layout the empty-home study picked; A/B stays his call on the phone. Two invented lines in the notes were replaced by native ones (7: "Bir şey duymadım." `bot.nothingHeard`; 8: the rejected-key line is now the branch).
+
+### Still as in round 2
+One line per moment; second text lower under a hairline, small. The skit before the name. Key right after the first sentence, "Sonra" loses nothing. Name blank, no suggestion; user's name not asked. Bot: one size, two front-facing eyes, no hands, no tilt.
 
 ## Gaps noticed (not patched here)
-- Settings needs a user-visible key row (Bot page) for someone who taps "Sonra" in 8.
-- The empty-name case ("adsız kalır") needs a place in Settings › Bot to name it later.
+- The native speech and failure lines are two sentences; longer than the onboarding one-line rule. Designing them as one set is S5 in `docs/SCREENS.md`.
+- The mic refusal branch still says "Peki, mikrofon kapalı." (board copy); the app's line is `speech.micDenied`.
+- No native strings yet for the onboarding's own lines ("Atla", "Tekrar dene", the bot's asks).
 
 ## Open question for Eren
 Bot uyurken: senin dokunuşunla mı uyansın, yoksa birkaç saniye sonra kendiliğinden mi?
 
 ## Shots
-`node sketches/flow/shoot_whiteboard.js` writes `shots_whiteboard/` (390×844 and 1440×900, plus the full board) and reports console errors (none on 2026-12-01, round 2).
+`node sketches/flow/shoot_whiteboard.js` writes `shots_whiteboard/` (390×844 and 1440×900, plus the full board) and reports console errors (none on 2026-12-06, round 3). Step 5 at phone width: `P15_step5_pkA/pkB/pkC.jpg`; branches: `P2_branch_*.jpg`; later pointers: `P14_step4_later.jpg`, `P2_branch_keyLater_later.jpg`.
 
 
-Whiteboard artifact: https://claude.ai/artifact/DhSB9WXCjKKtNc69t8SLsK (holds round 1; round 2 is not republished there yet).
+Whiteboard artifact: https://claude.ai/artifact/DhSB9WXCjKKtNc69t8SLsK (holds round 1; rounds 2 and 3 are not republished there yet).
+
+
+Published 2026-12-06: round 3 is live at https://claude.ai/artifact/DhSB9WXCjKKtNc69t8SLsK (checked by the lead: step 5 frames and the branches at phone and desktop width). Waits for Eren's verdict and the waking question.

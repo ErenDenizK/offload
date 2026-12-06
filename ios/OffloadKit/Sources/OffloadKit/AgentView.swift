@@ -52,7 +52,7 @@ public enum AgentView {
     static func reason(_ t: Thing, today: Day) -> String {
         if t.work?.share(on: today)?.status == .open { return "today's share of a work" }
         if let p = t.pickedFor, t.work == nil, p <= today { return p == today ? "picked for today" : "picked for \(p.iso), carried to today" }
-        if t.when.day == today { return "set for today" }
+        if let d = t.when.day, d <= today { return d == today ? "set for today" : "set for \(when(t.when)), which passed; carried to today" }
         if let d = t.deadline { return d.day == today ? "deadline is today (no day of its own)" : "deadline passed on \(d.day.iso) (no day of its own)" }
         return "on today"
     }
@@ -113,7 +113,9 @@ public enum AgentView {
         if t.work != nil {
             return "a work planned by the app" + (t.pickedFor.map { ", from \(dayWord($0, today: now.day))" } ?? "") + due
         }
-        if t.schedule != .none { return when(t.schedule, today: now.day) + due }
+        if t.schedule != .none {
+            return when(t.schedule, today: now.day) + (t.schedule.day.map { $0 < now.day } == true ? "; shows on today because that day passed" : "") + due
+        }
         if let d = t.deadline {
             return "deadline strip" + due + (d.day <= now.day ? "; shows on today because the deadline \(d.day == now.day ? "is today" : "passed")" : "")
         }
