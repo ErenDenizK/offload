@@ -3,6 +3,7 @@
 Read this, then the top of docs/STATE.md, before anything else after a compact.
 
 ## On the phone
+73b6eae (2026-12-06 03:32, installed for the pop runs): a976363's app plus the pop proof switch. Before that
 a976363 (built 2026-12-06 02:58, installed 02:59, NO_LAUNCH; the phone was quiet since 2026-12-05 16:33Z):
 - 3cafe9d T97 #1: the rig draws at the display's rate; Geliştirici › "Bot 30 Hz" switch (off) for his comparison,
   delete after his word.
@@ -19,16 +20,16 @@ passed on the own simulator at 03:03 (correctness only; load was 140-395).
 Never boot, reboot or shut 8D39622F or any other simulator this session did not create.
 
 ## In progress: ROUTE 1.3, the pop without dropped frames on the device (lead's brief 2026-12-06)
-- The only device evidence (ios/reports/perf/device_2026-12-01.md, 83 of 670 frames > 16.7 ms) was taken on 1d7cf33
-  (12-01 12:57), BEFORE 556d58b (13:47: the home copies built once per open/close, not every frame). The current pop
-  has never been measured on the device.
-- 80d828b adds `-popCopy blur|plain|none` (Debug): the copy blurred (as the app), sharp, or absent.
-- Proof run (needs his yes each time; it opens the app on his phone for ~1 minute): install, then
-  `-gallery perf.pop -world stone -worldFullness 0.5` with -popCopy blur, plain, none; pull Documents/perf_pop*.json.
-  blur ≫ plain ≈ none → the blur; plain ≫ none → the second copy; all clean → already fixed by 556d58b.
-- Then one fix that keeps the look (same blur, scrim, morph); if only a look change fixes it, stop and give the lead
-  the options. Bundle its install with the next thing for his phone.
-- Not in scope: tour, bot, settings (they wait for his eye on a976363).
+- Device runs 2026-12-06 03:29-03:36 (perf.pop, stone 0.5, his yes; files in the scratchpad only), frames > 16.7 ms:
+  copy blurred 54/731, 41/750, 46/736; copy sharp 34/760, 40/753; no copy 14/805, 17/808, 22/790.
+  Slow-frame times (73b6eae): with the copy, each close runs 0.2-0.3 s at 20-25 ms a frame; without it, not. One
+  35-42 ms frame at each open is there with or without the copy (the pop's own build: not this brief's cause).
+- Cause proven: the second home copy during the motion. The blur's own share is not clear (sharp copy ≈ blurred).
+- Fix e885f00: the copy is flattened (drawingGroup) before its blur. Look: simulator screenshots match the old copy
+  within run-to-run noise. Flattening after the blur, or in linear colour, brightened the blurred marks: rejected.
+- NOT yet proven on the device. Next: with his yes, install HEAD and run perf.pop with -popCopy flat, blur, flatpost
+  (files perf_pop-<copy>.json, with "slow" times). If flat is not clearly better, report to the lead before more.
+- Phone has 73b6eae (Debug runs only changed: the meter and the switch); the app he sees is a976363's plus those.
 
 ## Later, not a gate (when `uptime` load is well under 10)
 - Retake on the own simulator: -idleMeter with `-bot.30hz YES` and without; the four canned tour cases (scratchpad
