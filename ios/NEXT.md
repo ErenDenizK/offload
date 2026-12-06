@@ -1,19 +1,22 @@
-# Mac build session: where it stands (2026-12-06 03:00)
+# Mac build session: where it stands (2026-12-06 14:35)
 
 Read this, then the top of docs/STATE.md, before anything else after a compact.
 
 ## On the phone
-48cf747 (built 2026-12-06 04:06, installed 04:07 with his yes, local network): a976363 plus e885f00 (the pop's
-flattened copy) and the Debug pop meter. Before that a976363 (built 2026-12-06 02:58, installed 02:59, NO_LAUNCH; the phone was quiet since 2026-12-05 16:33Z):
-- 3cafe9d T97 #1: the rig draws at the display's rate; Geliştirici › "Bot 30 Hz" switch (off) for his comparison,
-  delete after his word.
-- dc36346 T97 #2: runTour waits for a just-placed thing's frame (NativeChoices.Tour.frameWait 0.6 s) instead of
-  skipping the visit; devlog events tour-start / tour-visit-<id> / tour-cut / tour-end; the T80 row-move capture
-  skips moves that only come from scrolling (the flood that pushed his turns out of the 300-file ring).
-- 67da5a8 T101: devlog events speech-end {sinceLastWordMs, typed} and turn-shown {sinceLastWordMs,
-  sinceSpeechEndMs, sinceSentMs}. Timestamps only.
-Decision §68: installed before the measurement retake; the phone is the judge. TourVisitUITests and TourCutUITests
-passed on the own simulator at 03:03 (correctness only; load was 140-395).
+2f45eb8 (built 2026-12-06 14:33, installed 14:34, cable, NO_LAUNCH; the phone was quiet since 08:40Z). Eren gave a
+standing yes for installs on 2026-12-06 ("Kurabilirsin her zaman"); the 5-quiet-minutes check and NO_LAUNCH still
+hold, and driving the phone (launches, perf runs) still needs his word. Since 48cf747:
+- bfd1028 the new kit: no empty session is saved over a file not readable yet (locked phone); reload on protected
+  data / foreground; devlog launch-load, reload-load, save-skipped, save-failed. One timed retry of held words.
+  Erase cancels the turn in flight and removes tmp/Offload.json. "Geri al" leaves after 2 minutes. A thing whose time
+  passed on an earlier day is on today's list (row: title and area; pop "Yaptıysan kapatayım.").
+- 95954a4 boot-time reason in the privacy manifest; upper case in the app's language ("FRI", not "FRİ").
+- 2f45eb8 at most 20 row-move events per turn in the devlog (the flood had left 0 turns in the ring: T101 had
+  nothing to read; pulled 14:28, 294 move + 6 tap files).
+- 24e32b6 Release builds again (PartsSigns was outside #if DEBUG).
+SIGNING: Personal Team, 7-day profile, expires 2026-12-06 20:55Z (23:55 TR). Builds made today still carry it, so
+the app stops opening tonight until a build made after 20:55Z is installed (data stays). Do that at the first chance.
+The ANTHROPIC_API_KEY is in the environment (his $20-capped test key): read from the environment only, never write it.
 
 ## Own simulator
 4EB3200C-9BCD-483B-AA05-29CC0E62FB3D "Offload Mac 18 Pro" (iOS 27.2), created by this session. Use only it.
