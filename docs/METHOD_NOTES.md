@@ -44,3 +44,23 @@ the archive worked (his words were kept); the loss happened after it.
 
 For Offload this means: a ledger row is not finished at "POOL"; it needs an owner and a way he checks it, and it
 closes on the phone. Check `docs/POOL.md` for ownerless rows at the next quiet point.
+
+## 2026-12-06: cap what reaches the phone, not what is said about it
+
+Asked to judge another project's new rules for the owner's attention. What generalises, also for Offload:
+
+- A limit on the lines of an install message hides the rest of the install. The limit belongs on the visible
+  changes an install may carry (about three, one system), and the message lists all of them.
+- Something he raised twice ships as the only visible change of the next install.
+- He answers by free dictation about what he noticed. The lead maps that onto the items; a reply format is an
+  offer, never a dependency.
+- An a/b question needs both states on the phone behind a switch whose default is the last state he confirmed.
+  A picture of one state beside a build of the other gets pictures taken for builds.
+- "Unjudged" needs a way down or every count becomes noise: built, seen (he opened that screen on that build),
+  settled (his word, or seen on two days of use with no remark); and a shelf life after which an unseen visible
+  change is switched off.
+- Taste is not a list of geometric properties. Test: would he notice it, and could he reasonably prefer it the
+  other way? Behaviour rules invented by the lead fail this test most expensively.
+- A queue of forty questions is a missing triage: decide and tell, turn into a switch, drop, or keep. Few survive.
+- A rule budget: about ten in prose; a new rule replaces one or becomes a script. His attention is also spent
+  when he has to read about the process.
