@@ -759,18 +759,23 @@ private struct T80Probe: View {
     @State private var turnAt = Date.distantPast
     var body: some View {
         Color.clear
-            .onChange(of: utterance) { turnAt = Date() }
+            .onChange(of: utterance) { turnAt = Date(); logged = 0 }
             .onChange(of: pop.sources) { old, new in log(old, new) }
     }
 
     @State private var lastScroll: CGFloat = 0
+    /// Move events since the last turn: the tour after a turn moved rows hundreds of times and the ring (300 files)
+    /// lost every turn bundle, so T101 had nothing to read. The first `maxPerTurn` are enough to see a slide.
+    @State private var logged = 0
+    private static let maxPerTurn = 20
     private func log(_ old: [String: CGRect], _ new: [String: CGRect]) {
         let since = Date().timeIntervalSince(turnAt)
         // A scroll moves every source alike: not a row sliding, and it flooded the log (300 files in a second).
         defer { lastScroll = pop.scroll }
         guard since < 40, abs(pop.scroll - lastScroll) < 0.5 else { return }
-        for (k, b) in new {
+        for (k, b) in new where logged < Self.maxPerTurn {
             guard let a = old[k], abs(a.minY - b.minY) > 1 || abs(a.height - b.height) > 1 else { continue }
+            logged += 1
             let v: [String: Double] = ["y0": a.minY, "y1": b.minY, "h0": a.height, "h1": b.height, "scroll": pop.scroll, "since": since]
             DevLog.shared.event("move-" + HomeView.fileSafe(k), v)
         }
