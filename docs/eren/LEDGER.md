@@ -1931,3 +1931,13 @@ Verbatim: "Şimdi bu oturuma geri dönelim, test etmeden yapabileceğimiz neler 
 | 2 | Prepare for TestFlight | `docs/ROUTE.md` stage 5; the release checklist follows the Mac's facts report |
 | 3 | Full quality first: every feature must work superbly and be integrated | the integration audit; faults before new surfaces |
 | 4 | He lost the thread of the big picture and the details; take the reins firmly | orientation in chat; `docs/ROUTE.md` is the one plan |
+
+## T104 (2026-12-06): open the key form; work on the missing screens and menus too; one thorough route for all
+
+Verbatim: "Sen formu açabilirsin, bunlarla beraber eksik ekranları menüler üzerine de çalışalım. Hepsi için kapsamlı bir rotamız yoksa oluşturulsun doğrudan hedefe doğru gidiyoruz hiç bir detayı önemli nüansı atlamadan." and then: "şu an bilgisayar başında değilim az sonra geçince oradan girmem lazım sanırsam."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The lead may open the key form | opened once; it could not be shown where he was. He will enter it from the computer; the lead opens the form again when he says he is there |
+| 2 | Work on the missing screens and menus as well | `docs/SCREENS.md` (inventory A to G); first-run board round 3 (maker, in progress); interaction map from the code (in progress); screenshots of every surface asked from the Mac session |
+| 3 | If there is no thorough route for all of them, make one; straight to the goal, no detail or nuance skipped | `docs/SCREENS.md` "The route for the screens" (S1 to S9), linked from `docs/ROUTE.md` |

@@ -25,9 +25,9 @@ After those four: other people (stage 5), then improvement from their evidence (
 | Talk: stage, voice, the agent's tools | yes | yes | no | slow, 4-5 s a turn (T101); the placing tour missing (T97, fixed in code, not installed) |
 | Bot: rig, line, light | yes | yes | no | looked low-frame (T97, fixed in code, not installed); presence proposal unanswered; reactions are sketches |
 | Motion system | yes | yes | mostly | small rows in the pool |
-| Worlds: stone, water | yes | in the developer page | no | no real picker; wood unfinished |
+| Worlds: stone, water; the picker by gestures | yes | on the phone since 0af01e4 | no | he has not reported on the picker; wood unfinished |
 | Empty home | two layouts | yes | no | his pick, A or B |
-| Settings | no (structure approved) | no | no | the look is not drawn |
+| Settings | yes, in its structure and the app's own controls | on the phone since 0af01e4 | no | he has not judged the native pages; two rows promise what is not built (memory, reminders); no "about" page |
 | First run | no (a board exists) | no | no | his verdict on the board; one step is outdated |
 | App icon | no (direction chosen) | no | no | refinement, then into the app |
 | Things going wrong: no network, no key, mic refused | partly | no | no | never walked through as a user |
@@ -36,6 +36,8 @@ After those four: other people (stage 5), then improvement from their evidence (
 
 Read as layers (`docs/playbook/08_finishing.md`): definition, structure, port and behaviour are done; feel is
 two thirds done; completeness is one third done; release is not started.
+
+Every surface and menu, with its gaps and its own route (S1 to S9): `docs/SCREENS.md`.
 
 ## The stages
 
@@ -64,9 +66,9 @@ was built. Work inside a stage is ordered; stages 1 and 2 overlap because their 
 ### Stage 2 · the app is whole for him
 | # | Item | Owner | First step |
 |---|---|---|---|
-| 2.1 | Settings look on the approved structure | lead (one maker) | ONE study, one variant, to his phone; this unblocks 2.2-2.4 |
-| 2.2 | Settings native: entry on the stage's resting bar, short list, sub-pages | Mac | after his word on 2.1 |
-| 2.3 | The real world picker and fullness slider inside settings (stone, water) | Mac | with 2.2 |
+| 2.1 | Settings: his eye on the native pages (they exist in the app's own controls); a look pass only if he asks | Eren, then lead | three small decisions with it: hide Bildiklerim, Bildirimler until reminders exist, add Hakkında (`docs/SCREENS.md` C) |
+| 2.2 | Settings: whatever his eye and the walk find; the entry confirmed on the stage's resting bar | Mac | after 2.1 |
+| 2.3 | The world picker (native since 0af01e4): his report | Eren | his eye |
 | 2.4 | The key row outside the developer page; "delete everything" reachable | Mac | with 2.2 |
 | 2.5 | Empty home: A or B, the other deleted | Eren, then Mac | his pick (already on the phone) |
 | 2.6 | The icon: refinement, then asset catalog | lead, then Mac | one sheet to his phone, after 2.1 is answered |
