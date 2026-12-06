@@ -169,9 +169,29 @@ public struct Session: Sendable {
         case settle(token: Int, after: TimeInterval)
         /// Remove every stored file (and the key).
         case erase
+        /// Send `.retryHeld` after this many seconds: the one automatic retry of held words after a
+        /// failure that may pass soon (timeout, server error, overloaded, rate limited). Sending it late,
+        /// twice or not at all is harmless; the next `.appeared` retries anyway.
+        case retryHeld(after: TimeInterval)
     }
 
     public static let placingSeconds: TimeInterval = 2.6
+    /// The back-off before the automatic retry of held words.
+    public static let retryBackOff: TimeInterval = 5
+    /// A rate limit that asks for a longer wait than this is left to the next `.appeared`.
+    public static let retryBackOffMax: TimeInterval = 60
+
+    /// How long to wait before the automatic retry; nil for failures that waiting does not cure
+    /// (no network, no key, a rejected key, a spend limit: those retry on `.appeared` or `.retryHeld`).
+    static func retryDelay(_ f: InterpretFailure) -> TimeInterval? {
+        switch f {
+        case .timeout, .server, .overloaded: return retryBackOff
+        case .rateLimited(let after):
+            let wait = max(retryBackOff, after ?? 0)
+            return wait <= retryBackOffMax ? wait : nil
+        case .noKey, .offline, .keyRejected, .spendLimit, .badRequest, .refusal, .truncated, .malformed: return nil
+        }
+    }
 
     public private(set) var state: OffloadState
     public private(set) var queue: OfflineQueue
@@ -208,6 +228,9 @@ public struct Session: Sendable {
     private var lastPlacedTrace: (id: String, at: Date)?
     /// The held words the stage is waiting for.
     private var stageHeldID: Int?
+    /// One automatic retry, never a loop: spent by the retry it asks for, and given back only by new
+    /// words, by `.appeared` or by a turn that went through.
+    private var mayRetrySoon = true
     private var token = 0
     /// Turn tokens are unique in the process, not per Session: the app replaces its Session (erase, a
     /// sample day) while a turn may be in flight, and that turn's late answer must match no later call.
@@ -256,6 +279,7 @@ public struct Session: Sendable {
             state = Reducer.settle(state, now: now)
             let seen = lastOpened.map { Now($0, calendar: calendar) }
             lastOpened = date
+            mayRetrySoon = true
             shownOffers = shownOffers.filter { $0.hasSuffix(now.day.iso) }
             if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso) {
                 trace.begin(offer.key + "@" + now.day.iso, words: "", at: date, versions: [])
@@ -392,6 +416,7 @@ public struct Session: Sendable {
         // Held before the call: nothing he says is lost, even if the app closes now.
         let item = queue.hold(words, at: date)
         stageHeldID = item.id
+        mayRetrySoon = true
         trace.begin("held-\(item.id)", words: words, at: date, versions: [PromptVersions.agent])
         phase = .thinking(words: words)
         return [.persist] + startNextCall()
@@ -457,7 +482,9 @@ public struct Session: Sendable {
                     }
                 }
                 line = .failure(f)
-                return [.persist]
+                guard mayRetrySoon, let after = Self.retryDelay(f) else { return [.persist] }
+                mayRetrySoon = false
+                return [.persist, .retryHeld(after: after)]
             case .keepOnStage:
                 queue.setAside(call.heldID)
                 if onStage { phase = .notPlaced(words: call.words, reason: f); line = .failure(f); stageHeldID = nil }
@@ -467,6 +494,7 @@ public struct Session: Sendable {
         }
 
         queue.remove(call.heldID)
+        mayRetrySoon = true
         if onStage { stageHeldID = nil }
         var undone = false
         // The undo the agent used is the one it saw. If the last change is another one by now (a tap

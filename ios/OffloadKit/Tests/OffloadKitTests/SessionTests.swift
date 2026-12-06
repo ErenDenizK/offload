@@ -201,6 +201,62 @@ private let addLaundry: [JSONValue] = [use("add", #"{"title":"Çamaşırları as
     #expect(rig.session.handle(.startListening(voice: true), at: rig.clock) == [.startSpeech])
 }
 
+private func retryDelay(_ effects: [Session.Effect]) -> TimeInterval? {
+    for case .retryHeld(let after) in effects { return after }
+    return nil
+}
+
+@Test func aFailureWorthRetryingGetsOneAutomaticRetryNeverALoop() async throws {
+    let milk: [JSONValue] = [use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]
+    var rig = Rig()
+    rig.transport.add([.failure(.timeout), .failure(.timeout), .failure(.timeout)])
+    #expect(retryDelay(await rig.say("süt al")) == Session.retryBackOff, "the app sends .retryHeld after the back-off")
+    // The automatic retry fails too: nothing more is asked for, the words wait for the next foreground.
+    let again = await rig.send(.retryHeld)
+    #expect(rig.transport.seen.count == 2 && retryDelay(again) == nil)
+    #expect(rig.session.phase == .held(words: "süt al", reason: .timeout) && rig.session.queue.waiting.count == 1)
+    // Coming back to the app tries again, and that try may ask for one retry of its own.
+    #expect(retryDelay(await rig.send(.appeared)) == Session.retryBackOff)
+    rig.transport.add([milk])
+    #expect(retryDelay(await rig.send(.retryHeld)) == nil)
+    #expect(rig.titles() == ["Süt al"] && rig.session.queue.isEmpty)
+}
+
+@Test func onlyFailuresThatMayPassSoonAreRetriedAutomatically() async throws {
+    let cases: [(FakeTransport.Reply, TimeInterval?)] = [
+        (.failure(.timeout), Session.retryBackOff),
+        (.response(errorResponse(500, type: "api_error")), Session.retryBackOff),
+        (.response(errorResponse(529, type: "overloaded_error")), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error")), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "20"])), 20),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "1"])), Session.retryBackOff),
+        (.response(errorResponse(429, type: "rate_limit_error", headers: ["retry-after": "600"])), nil),
+        (.failure(.offline), nil),
+        (.response(errorResponse(401, type: "authentication_error")), nil),
+        (.response(errorResponse(402, type: "billing_error")), nil),
+    ]
+    for (reply, expected) in cases {
+        var rig = Rig()
+        rig.transport.add([reply])
+        #expect(retryDelay(await rig.say("süt al")) == expected, "\(reply)")
+        guard case .held = rig.session.phase else { Issue.record("not held: \(rig.session.phase)"); continue }
+    }
+    var rig = Rig()
+    rig.key = nil
+    #expect(retryDelay(await rig.say("süt al")) == nil)
+}
+
+/// What the app can show: the held words (`queue.waiting`) and the words set aside (`queue.setAside`).
+@Test func whatIsHeldAndWhatIsSetAsideCanBeRead() async throws {
+    var rig = Rig()
+    rig.transport.add([.response(answer([text("x")], stop: "refusal")), .failure(.offline), .failure(.offline)])
+    await rig.say("şunu yap")
+    await rig.say("süt al")
+    await rig.say("yarın ekmek al")
+    #expect(rig.session.queue.waiting.map(\.text) == ["süt al", "yarın ekmek al"])
+    #expect(rig.session.queue.setAside.map(\.text) == ["şunu yap"])
+}
+
 @Test func aFailureAfterActionsAppliesNothingAndTheRetryStartsClean() async throws {
     var rig = Rig()
     rig.transport.add([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.timeout)])
