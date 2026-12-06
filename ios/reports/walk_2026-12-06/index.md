@@ -13,6 +13,7 @@ File name: `<lang>_<load>_<surface>.png`. Canned model answers (`-cannedAI`), ca
 
 - In the `empty` load the stage acts target the one fixed entry (a timed class on a later day). `move` with a day only, `close` and `not_today` on it end `unclear` in both languages: a fixed entry needs a time to move and is not closed or skipped ahead of its day. A choice of the walk script, not an app fault.
 - `en_full_stage-drop` caught the stage before the drop applied, and `en_full_stage-not_today` ended `unclear`, while the same steps passed in tr. The Mac's load average was far above 5 during the walk, so these two are timing, not confirmed faults.
+- Reshot later with longer waits (the first captures were taken too early under load): `tr_light_speech-micDenied` (the walk's first shot showed the plain home; a refused microphone does show its line) and both `*_light_picker` (the walk caught the bot risen but before the dots, the step button and `Tamam` faded in; they are there at 24 s).
 - The passed-time shots `*_light_rolled-shift{1,3,8}-{home,pop}` come from RolledRowUITests (commit 0b6f718).
 
 ## Shots
