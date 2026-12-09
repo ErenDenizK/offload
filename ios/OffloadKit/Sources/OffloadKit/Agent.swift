@@ -55,11 +55,14 @@ public struct ModelConfig: Hashable, Sendable {
     public struct Model: Hashable, Sendable {
         public var id: String
         public var effort: String
-        /// Thinking is on by default and counts toward this cap.
+        /// Thinking is on by default and counts toward this cap. 4000: the evals of 2026-12-06 (73 cases x 3
+        /// runs, thinking on) never came near it (the largest output of one request averaged 853 tokens, and no
+        /// single request can have passed 2,558); only the tokens written are billed, and a runaway request now
+        /// costs at most 4000 output tokens. Hitting it ends the turn as `.truncated` (kept on the stage).
         public var maxTokens: Int
         public var pricing: Pricing
 
-        public init(id: String, effort: String = "medium", maxTokens: Int = 16000, pricing: Pricing) {
+        public init(id: String, effort: String = "medium", maxTokens: Int = 4000, pricing: Pricing) {
             self.id = id
             self.effort = effort
             self.maxTokens = maxTokens
