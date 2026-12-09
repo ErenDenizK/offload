@@ -31,6 +31,8 @@ public enum EvalRunner {
         public var deadline: String?
         public var kind: String?
         public var area: String?
+        /// His reminder choice (`remind_minutes`): minutes, 0 at its hour, -1 never.
+        public var remind: Int?
     }
 
     public struct Expect: Hashable, Sendable {
@@ -166,6 +168,7 @@ public enum EvalRunner {
                         x.state = s(to, "state") ?? "open"
                         x.day = s(to, "day"); x.part = s(to, "part"); x.time = s(to, "time")
                         x.deadline = s(to, "deadline"); x.kind = s(to, "kind"); x.area = s(to, "area")
+                        if case .number(let n)? = to["remind_minutes"] { x.remind = Int(n) }
                         return x
                     }
                 }
@@ -370,6 +373,7 @@ public enum EvalRunner {
                 }
                 if let k = x.kind, t.kind.rawValue != k { p.append("kind \(t.kind.rawValue), expected \(k)") }
                 if let a = x.area, t.area.rawValue != a { p.append("area \(t.area.rawValue), expected \(a)") }
+                if let m = x.remind, t.remindMinutes != m { p.append("remind_minutes \(t.remindMinutes.map(String.init) ?? "default"), expected \(m)") }
                 return p
             }
             let all = found.map(problems)
@@ -411,6 +415,7 @@ public enum EvalRunner {
             if o.schedule != t.schedule { return "\(t.id) \(when(t.schedule))" }
             if o.deadline != t.deadline { return "\(t.id) due \(t.deadline?.day.iso ?? "none")" }
             if let s = t.work?.share(on: today), o.work?.share(on: today) != s { return "\(t.id) today \(s.status.rawValue) \(s.done)" }
+            if o.remindMinutes != t.remindMinutes { return "\(t.id) remind \(t.remindMinutes.map(String.init) ?? "default")" }
             return nil
         }
     }

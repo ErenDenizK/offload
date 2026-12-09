@@ -21,6 +21,9 @@ private let valid: [String] = [
     #"{"op":"say","text":"Duydum."}"#,
     #"{"op":"unclear","question":"Hangi rapor bitti?","choices":["Fizik lab report'u","Veri yapıları raporu"]}"#,
     #"{"op":"unclear"}"#,
+    #"{"op":"add","title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","remind_minutes":30,"remind_said":"yarım saat önce"}"#,
+    #"{"op":"edit","id":"t1","remind_minutes":-1,"remind_said":"haber verme"}"#,
+    #"{"op":"edit","id":"t1","remind_minutes":null,"remind_said":"her zamanki gibi"}"#,
 ]
 
 @Test(arguments: valid)
@@ -39,6 +42,11 @@ func decodesAndRoundTrips(_ s: String) throws {
     #expect(p.group == .clear)
     #expect(p.note == .set("x"))
     #expect(p.deadline == .unchanged)
+    let r = try op(#"{"op":"add","title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","remind_minutes":0,"remind_said":"saatinde"}"#)
+    #expect(r.said == [.remind: "saatinde"])
+    guard case .add(let n) = r.action, n.remindMinutes == 0 else { Issue.record(); return }
+    guard case .edit(_, let q) = try op(#"{"op":"edit","id":"t1","remind_minutes":null,"remind_said":"her zamanki gibi"}"#).action else { Issue.record(); return }
+    #expect(q.remind == .clear)
 }
 
 struct BadOp: CustomTestStringConvertible, Sendable {
@@ -76,6 +84,15 @@ private let bad: [BadOp] = [
     .init(json: #"{"op":"add","title":"x","steps":["a",2]}"#, error: .wrongType(op: "add", field: "steps", expected: "array of strings")),
     .init(json: #"{"op":"add","title":"x","deadline_time":"17:00"}"#, error: .badValue(op: "add", field: "deadline_time", reason: "without deadline")),
     .init(json: #"{"op":"add","title":"x","note":null}"#, error: .wrongType(op: "add", field: "note", expected: "a value, not null")),
+    .init(json: #"{"op":"add","title":"x","remind_minutes":30}"#, error: .badValue(op: "add", field: "remind_minutes", reason: "send with remind_said")),
+    .init(json: #"{"op":"add","title":"x","remind_said":"yarım saat önce"}"#, error: .badValue(op: "add", field: "remind_said", reason: "send with remind_minutes")),
+    .init(json: #"{"op":"edit","id":"t1","remind_minutes":null}"#, error: .badValue(op: "edit", field: "remind_minutes", reason: "send with remind_said")),
+    .init(json: #"{"op":"add","title":"x","remind_minutes":-2,"remind_said":"x"}"#,
+          error: .badValue(op: "add", field: "remind_minutes", reason: "-1 (never), 0 (at its hour) or whole minutes up to 1440")),
+    .init(json: #"{"op":"add","title":"x","remind_minutes":2.5,"remind_said":"x"}"#,
+          error: .badValue(op: "add", field: "remind_minutes", reason: "-1 (never), 0 (at its hour) or whole minutes up to 1440")),
+    .init(json: #"{"op":"add","title":"x","remind_minutes":"30","remind_said":"x"}"#, error: .wrongType(op: "add", field: "remind_minutes", expected: "number, got string")),
+    .init(json: #"{"op":"move","id":"t1","day":"2026-11-29","remind_said":"x"}"#, error: .unknownField(op: "move", field: "remind_said")),
     .init(json: #"{"op":"close"}"#, error: .missingField(op: "close", field: "id")),
     .init(json: #"{"op":"close","id":5}"#, error: .wrongType(op: "close", field: "id", expected: "string, got number")),
     .init(json: #"{"op":"close","id":"t1","hours":1}"#, error: .unknownField(op: "close", field: "hours")),
@@ -125,6 +142,7 @@ func rejectsBadEnvelope(_ text: String, _ error: DecodeError) {
     }
     #expect(Set(names) == Set(["add", "edit", "close", "close_part", "not_today", "move", "drop", "restore", "close_work", "say", "unclear"].map(JSONValue.string)))
     let expected: Set<String> = ["op", "span", "id", "title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes",
-                                 "deadline", "deadline_time", "note", "hours", "steps", "amount", "text", "question", "choices", "when_said", "deadline_said"]
+                                 "deadline", "deadline_time", "note", "hours", "steps", "amount", "text", "question", "choices", "when_said", "deadline_said",
+                                 "remind_minutes", "remind_said"]
     #expect(Set(fields.keys) == expected)
 }

@@ -18,6 +18,7 @@ public enum Prompt {
             if let time = d.time { o["deadline_time"] = .string(time.hhmm) }
         }
         if let g = t.group { o["group"] = .string(g) }
+        if let r = t.remindMinutes { o["remind_minutes"] = .number(Double(r)) }
         if let w = t.work {
             var wo: [String: JSONValue] = ["unit": .string(w.unit.rawValue), "total": .number(w.total), "done": .number(w.done)]
             if let s = w.share(on: today) {

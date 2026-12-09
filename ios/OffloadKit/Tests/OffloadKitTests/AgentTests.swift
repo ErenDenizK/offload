@@ -557,3 +557,32 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     #expect(t.body(0)["messages"] == .array(bundle.messages), "the same conversation is sent, word for word")
     #expect(again.conversation.workingState.things == first.conversation.workingState.things, "another route, the same end state")
 }
+
+// MARK: - His reminder choice (decision log §74)
+
+@Test func remindSaidThatAreNotHisWordsAreRefusedLikeDates() async throws {
+    let (r, t) = await run("yarın 11'de dişçiyi ara", OffloadState(), [
+        [use("add", #"{"title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de","remind_minutes":30,"remind_said":"yarım saat önce"}"#)],
+        [text("Dişçi yarın 11:00'de.")],
+    ])
+    let back = t.sent(1)
+    #expect(back.contains("not_his_words") && back.contains(#"in remind_said is not a word he said"#), "\(back.suffix(400))")
+    #expect(r.applied.isEmpty && r.toolErrors == ["not_his_words"])
+}
+
+@Test func hisReminderWordsSetTheChoiceAndTheViewShowsItOnlyWhenSet() async throws {
+    let (r, t) = await run("yarın 11'de dişçiyi ara, yarım saat önce haber ver", OffloadState(), [
+        [use("add", #"{"title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de","remind_minutes":30,"remind_said":"yarım saat önce haber ver"}"#),
+         use("say", #"{"text":"Dişçi yarın 11:00'de; yarım saat önce haber vereceğim."}"#)],
+    ])
+    #expect(t.seen.count == 1 && r.toolErrors.isEmpty)
+    let s = r.conversation.workingState
+    #expect(s.things.first?.remindMinutes == 30)
+    #expect(AgentView.render(s, now: saturday).joined().contains(#""remind_minutes":30"#))
+    // "buna haber verme" on it; a thing he said nothing about shows no such field.
+    let (r2, _) = await run("dişçiye haber verme", s, [
+        [use("edit", #"{"id":"n1","remind_minutes":-1,"remind_said":"haber verme"}"#), use("say", #"{"text":"Dişçi için haber vermeyeceğim."}"#)],
+    ])
+    #expect(r2.conversation.workingState.things.first?.remindMinutes == -1 && r2.toolErrors.isEmpty)
+    #expect(!AgentView.render(try sampleState(), now: saturday).joined().contains("remind"))
+}

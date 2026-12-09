@@ -347,7 +347,7 @@ public struct Conversation: Hashable, Sendable {
     /// The first said field with a word he did not say, and that word.
     func unheard(_ op: Op, dates: any DateResolver) -> (DateField, String)? {
         let his = heard
-        for field in [DateField.when, .deadline] {
+        for field in [DateField.when, .deadline, .remind] {
             if let said = op.said[field], let word = dates.unheard(said, in: his).first { return (field, word) }
         }
         return nil

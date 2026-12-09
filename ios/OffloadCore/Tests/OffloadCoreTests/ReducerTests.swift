@@ -300,3 +300,17 @@ func undoRoundTrips(_ a: Action) throws {
     // A work still gets no time or part of day.
     #expect(run(picked.state, .move(id, .time(saturday.day, time("20:00")))).rejected == [0: .isAWork(id)])
 }
+
+/// His choice of reminder for one thing (decision log §74): set by add and edit, cleared by null.
+@Test func addAndEditCarryHisReminderChoice() throws {
+    let added = Reducer.reduce(base(), [try op(#"{"op":"add","title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","remind_minutes":30,"remind_said":"yarım saat önce"}"#)], now: saturday)
+    let id = try #require(added.state.things.last?.id)
+    #expect(added.state[id]?.remindMinutes == 30 && added.rejected.isEmpty)
+    let never = Reducer.reduce(added.state, [Op(.edit(id, ThingPatch(remind: .set(-1))))], now: saturday).state
+    #expect(never[id]?.remindMinutes == -1)
+    #expect(Reducer.reduce(never, [Op(.edit(id, ThingPatch(remind: .clear)))], now: saturday).state[id]?.remindMinutes == nil)
+    // Other edits leave it as it is.
+    #expect(Reducer.reduce(never, [Op(.edit(id, ThingPatch(note: .set("x"))))], now: saturday).state[id]?.remindMinutes == -1)
+    // A value the decoder would refuse is refused by the reducer too.
+    #expect(Reducer.reduce(never, [Op(.edit(id, ThingPatch(remind: .set(-5))))], now: saturday).rejected == [0: .badAmount(-5)])
+}

@@ -9,14 +9,14 @@ private func caseFile() throws -> [EvalRunner.Case] {
 
 @Test func theScriptedEvalRunPassesEveryCase() async throws {
     let cases = try caseFile()
-    #expect(cases.count == 73)
+    #expect(cases.count == 75)
     #expect(cases.filter { $0.id.hasPrefix("l") }.count == 28, "the cases modelled on the live failures")
     let card = await EvalRunner.run(cases)
-    #expect(card.total == 72 && card.cases.filter(\.skipped).map(\.id) == ["l28"], "a case without a script runs live only")
+    #expect(card.total == 74 && card.cases.filter(\.skipped).map(\.id) == ["l28"], "a case without a script runs live only")
     for c in card.cases where !c.pass && !c.skipped { Issue.record("\(c.id): \(c.failures)") }
-    #expect(card.passed == 72 && card.passRate == 1 && card.mode == "scripted" && card.promptVersion == PromptVersions.agent)
+    #expect(card.passed == 74 && card.passRate == 1 && card.mode == "scripted" && card.promptVersion == PromptVersions.agent)
     #expect(card.roundsPerTurn >= 1 && card.tokens.input > 0 && card.costUSD > 0)
-    #expect(card.text.contains("passed 72/72 (100%)") && card.text.contains("rounds per turn"))
+    #expect(card.text.contains("passed 74/74 (100%)") && card.text.contains("rounds per turn"))
     // The card is JSON with the numbers a comparison needs.
     guard case .object(let o)? = JSONValue.parse(try JSONEncoder().encode(card)) else { Issue.record(); return }
     for key in ["passRate", "latencyP50Ms", "latencyP95Ms", "tokens", "costUSD", "roundsPerTurn", "model", "cases"] { #expect(o[key] != nil, "\(key)") }
