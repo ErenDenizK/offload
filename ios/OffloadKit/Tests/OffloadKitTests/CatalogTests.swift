@@ -59,7 +59,7 @@ private func usedKeys() throws -> Set<String> {
 }
 
 private func placeholders(_ s: String) -> Int {
-    s.components(separatedBy: "%@").count - 1 + s.components(separatedBy: "%lld").count - 1 + (try! NSRegularExpression(pattern: #"%\d\$@"#)).numberOfMatches(in: s, range: NSRange(s.startIndex..., in: s))
+    s.components(separatedBy: "%@").count - 1 + s.components(separatedBy: "%lld").count - 1 + (try! NSRegularExpression(pattern: #"%\d\$(@|lld)"#)).numberOfMatches(in: s, range: NSRange(s.startIndex..., in: s))
 }
 
 @Test func everyUsedKeyIsInTheCatalogInBothLanguages() throws {
@@ -70,7 +70,9 @@ private func placeholders(_ s: String) -> Int {
     // reads every interpolation as "%@", so a used key may match in either form.
     var matched: Set<String> = []
     for key in used.sorted() {
-        let catalogKey = strings[key] != nil ? key : key.replacingOccurrences(of: "%@", with: "%lld")
+        // A key may mix both ("%@ %@ %lld"), so fall back to the catalog key that is equal once every "%lld" reads "%@".
+        let catalogKey = strings[key] != nil ? key
+            : strings.keys.first { $0.replacingOccurrences(of: "%lld", with: "%@") == key } ?? key.replacingOccurrences(of: "%@", with: "%lld")
         matched.insert(catalogKey)
         let values = try #require(strings[catalogKey], "missing in Localizable.xcstrings: \(key)")
         #expect(values["tr"] != nil && values["en"] != nil, "\(key) needs tr and en")
