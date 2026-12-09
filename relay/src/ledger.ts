@@ -70,7 +70,8 @@ interface Counts {
   usd: number;
 }
 interface TokenRecord {
-  name: string;
+  /** Optional; whatever the owner chose to tell tokens apart (a number will do). Not needed by the relay. */
+  label?: string;
   issued: string;
   revoked?: string;
 }
@@ -127,12 +128,14 @@ export class Ledger {
   // Owner's operations (the /admin routes).
 
   /** A new tester token. It is returned once; only its hash is kept. */
-  async issue(name: string, now: number): Promise<{ token: string; id: string; name: string }> {
+  async issue(label: string | undefined, now: number): Promise<{ token: string; id: string; label?: string }> {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const token = "ofl_" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const hash = await sha256hex(token);
-    await this.store.put(`token:${hash}`, { name, issued: new Date(now).toISOString() } satisfies TokenRecord);
-    return { token, id: tokenId(hash), name };
+    const record: TokenRecord = { issued: new Date(now).toISOString() };
+    if (label) record.label = label;
+    await this.store.put(`token:${hash}`, record);
+    return { token, id: tokenId(hash), ...(label ? { label } : {}) };
   }
 
   async revoke(id: string, now: number): Promise<boolean> {
@@ -145,7 +148,7 @@ export class Ledger {
     return false;
   }
 
-  async tokens(): Promise<{ id: string; name: string; issued: string; revoked?: string }[]> {
+  async tokens(): Promise<{ id: string; label?: string; issued: string; revoked?: string }[]> {
     const out = [];
     for (const [key, t] of await this.store.list<TokenRecord>({ prefix: "token:" })) out.push({ id: tokenId(key.slice(6)), ...t });
     return out;
@@ -153,11 +156,12 @@ export class Ledger {
 
   async today(now: number) {
     const day = istanbulDay(now);
-    const names = new Map((await this.tokens()).map((t) => [t.id, t.name]));
+    const labels = new Map((await this.tokens()).map((t) => [t.id, t.label]));
     const perToken = [];
     for (const [key, c] of await this.store.list<Counts>({ prefix: `day:${day}:` })) {
       const id = key.slice(`day:${day}:`.length);
-      perToken.push({ id, name: names.get(id) ?? "?", ...c });
+      const label = labels.get(id);
+      perToken.push({ id, ...(label ? { label } : {}), ...c });
     }
     return {
       day,

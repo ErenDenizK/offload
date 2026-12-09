@@ -217,6 +217,13 @@ async function messages(request: Request, deps: Deps): Promise<Response> {
     return apiError(502, "api_error", "The Claude API could not be reached.");
   }
 
+  if (upstream.status === 401 || upstream.status === 403) {
+    // The owner's key was refused, not the tester's token: the app must not show "key not accepted".
+    await upstream.body?.cancel();
+    deps.waitUntil(finish(upstream.status, {}));
+    return apiError(502, "api_error", "The relay could not use its Claude API key.");
+  }
+
   const headers = new Headers();
   for (const h of PASSED_BACK) {
     const v = upstream.headers.get(h);
@@ -252,9 +259,13 @@ async function admin(request: Request, pathname: string, deps: Deps): Promise<Re
   const now = deps.now();
   const route = `${request.method} ${pathname}`;
   if (route === "POST /admin/tokens") {
-    const { name } = (await request.json().catch(() => ({}))) as { name?: unknown };
-    if (typeof name !== "string" || !name.trim()) return apiError(400, "invalid_request_error", 'Send {"name": "..."}.');
-    return Response.json(await ledger.issue(name.trim(), now));
+    // An optional label the owner chooses to tell tokens apart ("1", "Ayşe"); the relay needs no name.
+    const { label } = ((await request.json().catch(() => ({}))) ?? {}) as { label?: unknown };
+    if (label !== undefined && label !== null && typeof label !== "string" && typeof label !== "number") {
+      return apiError(400, "invalid_request_error", 'Send {} or {"label": "..."}.');
+    }
+    const text = label === undefined || label === null ? "" : String(label).trim();
+    return Response.json(await ledger.issue(text || undefined, now));
   }
   if (route === "GET /admin/tokens") return Response.json(await ledger.tokens());
   const revoke = /^POST \/admin\/tokens\/([0-9a-f]{12})\/revoke$/.exec(route);

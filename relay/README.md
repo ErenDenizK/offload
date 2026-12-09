@@ -56,9 +56,13 @@ export RELAY_ADMIN_SECRET=<the admin password from step 4>
 
 ## Testers' tokens
 
-- Issue one: `npm run admin -- issue "Ayşe"`. It prints a token starting with `ofl_` and an `id`. The token is shown
-  only this once (the relay keeps only a fingerprint of it); send it to Ayşe privately.
-- See all: `npm run admin -- tokens` (id, name, when issued, when revoked).
+- Issue one: `npm run admin -- issue` or `npm run admin -- issue 3`. It prints a token starting with `ofl_` and an
+  `id`. The token is shown only this once (the relay keeps only a fingerprint of it); send it to the tester
+  privately.
+- The label after `issue` is optional and yours to choose, only so you can tell tokens apart in the lists: a number
+  ("1" to "5") is enough. The relay does not need a tester's name and works the same without a label. Keep who has
+  which number in your own notes, not on the relay.
+- See all: `npm run admin -- tokens` (id, label if you gave one, when issued, when revoked).
 - Revoke one: `npm run admin -- revoke <id>` with the 12-character id from the list. From that moment her app is
   refused (it shows the calm "key not accepted" state and keeps her words).
 
@@ -97,10 +101,12 @@ page shows the real bill.
 
 ## When the agent's prompt changes
 
-The relay only accepts the app's own system prompt and tools (so your key cannot be used for anything else). When a
-new app build changes `agent_system.txt` or `agent_tools.json`:
+The relay only accepts the app's own system prompt and tools (so your key cannot be used for anything else). The app
+sends one of four: Turkish or English, each with reminders off (the app's default today, prompt version ending in
+`+no-reminders`) or on (once the app sends notifications). All four must be accepted. When a new app build changes
+`agent_system.txt`, `agent_tools.json`, or how `Agent.swift` builds them:
 
-1. `npm run prompt-hash` prints the new fingerprints.
+1. `npm run prompt-hash` prints the four new fingerprints.
 2. Add them to `PROMPT_HASHES` in `wrangler.jsonc` (comma separated). Keep the old ones while testers still have
    the old build; remove them later.
 3. `npx wrangler@4 deploy`, before testers get the new build.
@@ -124,9 +130,9 @@ Exactly what the relay does, for checking the text above:
 
 - **Passes through, not stored:** the request body (the app's prompt, his words, the view of his things, the date
   and time, the conversation so far) and Claude's answer, streamed or whole.
-- **Kept in the relay's storage:** for each token, a SHA-256 fingerprint of it, the name you gave it and when it was
-  issued or revoked; for each day and each token, the number of requests and the estimated dollars; the same two
-  numbers for the day in total; and whether you pressed stop. No bodies, no IP addresses, no model answers.
+- **Kept in the relay's storage:** for each token, a SHA-256 fingerprint of it, the label you gave it if any (your
+  choice, a number will do; no name is needed) and when it was issued or revoked; for each day and each token, the
+  number of requests and the estimated dollars; the same two numbers for the day in total; and whether you pressed stop. No bodies, no IP addresses, no model answers.
 - **Logged** (one line per request, visible only live with `npx wrangler@4 tail`, not stored by this code): the
   token's 12-character id, the status code, the time taken in milliseconds, and the four token counts.
 - **Never logged or returned:** the API key, the token itself.
@@ -143,14 +149,17 @@ Before anything reaches Claude, as `RELAY_CONTRACT.md` asks:
 | missing, unknown or revoked token | 401 `authentication_error` |
 | any path other than `POST /v1/messages` and `GET /v1/models/{model}` | 404 `not_found_error` |
 | a model other than `claude-sonnet-5-5` or `claude-haiku-5-5`; `max_tokens` above 4000; a top-level field the app does not send; a system prompt and tools whose fingerprint is not in `PROMPT_HASHES`; a body that is not JSON | 400 `invalid_request_error` |
-| a body over 512 KB | 413 `request_too_large` |
+| a body over 512 KB (524,288 bytes; checked on `content-length` and on the bytes received) | 413 `request_too_large` |
 | a tester's daily requests or dollars used up | 429 `rate_limit_error`, `retry-after` = seconds to Istanbul midnight |
 | the day's total dollars used up, or stopped by you | 402 `billing_error` |
 
 The relay sends the app's body to Claude byte for byte, with your key and API version `ANTHROPIC_VERSION` as the only
 headers; nothing else the app sent is forwarded. Claude's answers and errors come back with their own status, and
-only the `content-type`, `retry-after` and `request-id` headers. If Claude cannot be reached the answer is 502
-`api_error`.
+only the `content-type`, `retry-after` and `request-id` headers, with two exceptions answered 502 `api_error`: Claude
+cannot be reached, or Claude answers 401 or 403. A 401 or 403 from Claude means your key is wrong, revoked or out of
+its workspace, not the tester's token, so the tester sees a passing server trouble and never "key not accepted". The
+real status is in the relay's log (`npx wrangler@4 tail`); if every request shows 401 or 403 there, put a working
+key in with `npx wrangler@4 secret put ANTHROPIC_API_KEY`.
 
 ## For developers
 
@@ -160,6 +169,13 @@ only the `content-type`, `retry-after` and `request-id` headers. If Claude canno
   Object), `scripts/` the admin and prompt-hash commands.
 - The prompt fingerprint is SHA-256 over `{"system": ..., "tools": ...}` re-encoded with keys sorted at every level,
   so it depends on the content, not on how the app formatted the JSON.
+- `scripts/prompt-hash.ts` rebuilds `system` and `tools` from the prompt files the way `Agent.swift` does, including
+  what reminders off removes (the system line starting "- The app reminds him by itself"; `remind_minutes` and
+  `remind_said` in every tool's schema; two phrases in the tool descriptions). On 2026-12-09 its four hashes were
+  checked against the `system` and `tools` that the Swift code itself built (`Agent.body` with `AgentConfig`,
+  compiled with the Swift toolchain on Linux): all four equal. If `Agent.tools(reminders:)` or
+  `Agent.system(_:reminders:)` changes, change the script with it; `npm test` checks that nothing with "remind" is
+  left in the off prompt.
 
 ## Unverified
 
@@ -182,6 +198,6 @@ search result summaries):
 - Every Cloudflare price and limit above.
 - The code has never run inside Cloudflare's runtime: the project rules require Eren's yes before installing
   Cloudflare's local runtime (wrangler or its test pool), so the tests run in plain Node against the same handler.
-- That the fingerprint matches what the app really sends: computed from the same prompt files, built the same way
-  as `Agent.swift` does, but not checked against a body captured from the app (no Swift here). A captured body from
+- That the fingerprint matches what the app really sends from a phone: it matches what the kit's Swift code builds
+  (checked on Linux, see "For developers"), but not a body captured from the app on a device. A captured body from
   the developer log would settle it.

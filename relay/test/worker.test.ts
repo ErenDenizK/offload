@@ -27,7 +27,7 @@ test("the Worker entry issues a token, admits a request and counts it through th
   globalThis.fetch = async () => message({ output_tokens: 1000 });
   try {
     const issued = await worker.fetch(
-      new Request("https://relay.test/admin/tokens", { method: "POST", headers: { authorization: `Bearer ${ADMIN}` }, body: '{"name":"E"}' }),
+      new Request("https://relay.test/admin/tokens", { method: "POST", headers: { authorization: `Bearer ${ADMIN}` }, body: '{"label":"E"}' }),
       env,
       ctx,
     );

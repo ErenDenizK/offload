@@ -122,6 +122,22 @@ test("upstream errors pass through with their status, type and retry-after", asy
   }
 });
 
+test("an upstream 401 or 403 (the owner's key refused) reaches the app as 502 api_error, never as a refused key", async () => {
+  for (const [status, type] of [[401, "authentication_error"], [403, "permission_error"]] as const) {
+    for (const stream of [false, true]) {
+      const r = await setup({ upstream: async () => Response.json({ type: "error", error: { type, message: "invalid x-api-key" } }, { status }) });
+      const res = await r.send("/v1/messages", post(await r.issue(), appBody({ stream })));
+      assert.equal(res.status, 502, `${status} stream ${stream}`);
+      const text = await res.text();
+      assert.equal((JSON.parse(text) as { error: { type: string } }).error.type, "api_error");
+      assert.ok(!text.includes("x-api-key"), "the upstream message is not passed on");
+      await r.settle();
+      assert.equal(r.logs.at(-1)!.status, status, "the owner sees the real status in the log");
+      assert.equal((await r.today()).total.usd, 0);
+    }
+  }
+});
+
 test("an unreachable upstream is 502 api_error", async () => {
   const r = await setup({
     upstream: async () => {
