@@ -211,3 +211,50 @@ private func with(_ t: Thing, remind: Int?) -> Thing {
     let c = plan(renamed)
     #expect(c[0].id != a[0].id && c[0].id.hasPrefix("t-f1-2026-11-28-1830-") && c.dropFirst().map(\.id) == a.dropFirst().map(\.id))
 }
+
+// MARK: - After a save
+
+@Test func closingDroppingOrMovingAThingChangesThePlan() throws {
+    let start = Reducer.reduce(OffloadState(), try ops("""
+    {"ops":[
+     {"op":"add","title":"Dişçiyi ara","day":"2026-11-29","time":"11:00"},
+     {"op":"add","title":"Kahve buluşması","kind":"fixed","day":"2026-11-29","time":"19:00"},
+     {"op":"add","title":"Rapor","deadline":"2026-11-30"}
+    ]}
+    """), now: saturday).state
+    let before = ReminderPlan.plan(start, now: saturday)
+    #expect(before.map(\.things) == [["n3"], ["n1"], ["n2"], ["n3"]], "a morning line, the thing at its hour, the entry, the next morning")
+    let closed = ReminderPlan.plan(Reducer.reduce(start, [Op(.close("n1"))], now: saturday).state, now: saturday)
+    #expect(closed.map(\.id) == before.filter { $0.things != ["n1"] }.map(\.id))
+    let dropped = ReminderPlan.plan(Reducer.reduce(start, [Op(.drop("n2")), Op(.drop("n3"))], now: saturday).state, now: saturday)
+    #expect(dropped.map(\.things) == [["n1"]])
+    // Moved: the old id is gone and a new one takes its place.
+    let moved = ReminderPlan.plan(Reducer.reduce(start, [Op(.move("n2", .time(day("2026-11-30"), time("18:00"))))], now: saturday).state, now: saturday)
+    let entry = try #require(moved.first { $0.things == ["n2"] })
+    #expect(entry.id.hasPrefix("t-n2-2026-11-30-1730-") && !before.map(\.id).contains(entry.id))
+    #expect(moved.filter { $0.things != ["n2"] }.map(\.id) == before.filter { $0.things != ["n2"] }.map(\.id))
+}
+
+// MARK: - The calendar
+
+private func instant(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
+
+/// Fire instants come from Core's calendar (Europe/Istanbul, no daylight saving since 2016), never from
+/// the device's zone: these hold on a machine in UTC as on a phone anywhere, around Europe's clock changes too.
+@Test(arguments: [("2026-03-29", "2026-03-29T15:30:00Z"), ("2026-07-15", "2026-07-15T15:30:00Z"),
+                  ("2026-10-25", "2026-10-25T15:30:00Z"), ("2026-12-31", "2026-12-31T15:30:00Z")])
+func fireInstantsFollowIstanbulAllYear(_ entryDay: String, _ utc: String) {
+    let entry = fixed("f1", "Kahve buluşması", entryDay, "19:00")
+    let r = ReminderPlan.plan(OffloadState(things: [entry]), now: Now(day: day(entryDay).adding(days: -1), time: time("12:00")))
+    #expect(r.map(\.fireDate) == [instant(utc)])
+}
+
+/// When the open note of §69 is decided, only the calendar changes: the plan follows the one it is given.
+@Test func anotherCalendarGivesThatZonesWallClock() {
+    var ny = Calendar(identifier: .gregorian)
+    ny.timeZone = TimeZone(identifier: "America/New_York")!
+    let things = [fixed("a", "Kahve", "2026-03-07", "19:00"), fixed("b", "Kahve", "2026-03-09", "19:00")]
+    let r = ReminderPlan.plan(OffloadState(things: things), now: now("2026-03-06", "12:00"), calendar: ny)
+    #expect(r.map(\.fireDate) == [instant("2026-03-07T23:30:00Z"), instant("2026-03-09T22:30:00Z")])
+    #expect(r.map(\.time) == [time("18:30"), time("18:30")], "the wall-clock reading is the same; the instant moves with the zone")
+}
