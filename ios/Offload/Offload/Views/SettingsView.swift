@@ -1,5 +1,6 @@
 import SwiftUI
 import OffloadKit
+import OffloadCore
 
 /// Settings (§60, §65, D81 #1–3, T87 #1; structure and copy from sketches/settings/skeleton.html): the stage becomes
 /// settings, full height, over the blurred home and its light. Built only from the app's own parts (no stock list,
@@ -100,7 +101,10 @@ struct SettingsView: View {
                 SetRow(title: String(localized: "settings.bot"), value: botName.isEmpty ? String(localized: "settings.bot.unnamed") : botName) { push(.bot) }
                 SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
                 SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
-                // Bildiklerim (memory, ROUTE G) and Bildirimler (the reminders batch) come back when they do something.
+                SetRow(title: String(localized: "settings.notify"),
+                       value: model.reminderSettings.enabled && model.notifyStatus != .denied ? String(localized: "settings.notify.on") : String(localized: "settings.notify.off")) { push(.notify) }
+                    .accessibilityIdentifier("settings.notify")
+                // Bildiklerim (memory, ROUTE G) comes back when it does something.
                 SetRow(title: String(localized: "settings.about"), value: AboutPage.shortVersion) { push(.about) }
                     .accessibilityIdentifier("settings.about")
                 #if DEBUG
@@ -132,7 +136,6 @@ enum SetPage: Hashable {
 enum SettingsKey {
     static let botName = "settings.botName"
     static let botTalk = "settings.botTalk"
-    static let notifyAsk = "settings.notifyAsk"
     static let speechLanguage = "settings.speechLanguage"
     static let sounds = "settings.sounds"
     static let haptics = "settings.haptics"
@@ -219,22 +222,44 @@ private struct KnowsPage: View {
     }
 }
 
-/// Notifications: off to begin with; the two examples show how it would ask. Stored; nothing sends one yet.
+/// Bildirimler (§74 point 6): one switch, how long before, what it sends (two examples built from the real lines,
+/// following the lead chosen). With iOS's permission off: the way to the phone's settings.
 private struct NotifyPage: View {
-    @AppStorage(SettingsKey.notifyAsk) private var notifyAsk = false
+    @Environment(AppModel.self) private var model
     var body: some View {
+        let s = model.reminderSettings, blocked = model.notifyStatus == .denied
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetGroup {
-                SetLine(title: String(localized: "settings.notify.ask")) { ClaySwitch(isOn: $notifyAsk) }
+                SetLine(title: String(localized: "settings.notify.switch")) {
+                    ClaySwitch(isOn: Binding(get: { s.enabled && !blocked }, set: { model.turnRemindersOn($0) }))
+                        .accessibilityIdentifier("settings.notify.switch")
+                }
+                SetLine(title: String(localized: "settings.notify.lead")) {
+                    ClaySegment(options: [String(localized: "settings.notify.lead15"), String(localized: "settings.notify.lead30"),
+                                          String(localized: "settings.notify.lead60")],
+                                selection: Binding(get: { ReminderSettings.leads.firstIndex(of: s.leadMinutes) ?? 1 },
+                                                   set: { model.setReminders(ReminderSettings(enabled: s.enabled, leadMinutes: ReminderSettings.leads[$0])) }))
+                }
             }
-            SetNote(text: String(localized: "settings.notify.note"))
+            if blocked {
+                SetNote(text: String(localized: "settings.notify.blocked"))
+                SetButton(title: String(localized: "settings.notify.openSettings"), lit: false) {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .accessibilityIdentifier("settings.notify.openSettings")
+            } else {
+                SetNote(text: String(localized: "settings.notify.note"))
+            }
             VStack(spacing: Tokens.Surfaces.groupInner.gap) {
-                SetExample(time: "18:40", line: String(localized: "settings.notify.ex1"),
-                           choices: [String(localized: "settings.notify.ex1.yes"), String(localized: "settings.notify.later")])
-                SetExample(time: "08:55", line: String(localized: "settings.notify.ex2"),
-                           choices: [String(localized: "settings.notify.ex2.yes"), String(localized: "settings.notify.keep")])
+                let entry = ClockTime(hour: 19, minute: 0)!, lead = s.leadMinutes
+                let fire = ClockTime(hour: (entry.minutes - lead) / 60, minute: (entry.minutes - lead) % 60)!
+                SetExample(time: fire.hhmm,
+                           line: Words.reminder(.before(time: entry, title: String(localized: "settings.notify.exTitle1"), minutes: lead)),
+                           choices: [])
+                SetExample(time: "10:59", line: Words.reminder(.now(title: String(localized: "settings.notify.exTitle2"))),
+                           choices: [String(localized: "reminder.close"), String(localized: "reminder.later")])
             }
-            .opacity(notifyAsk ? 1 : NativeChoices.Settings.dimmed)
+            .opacity(s.enabled && !blocked ? 1 : NativeChoices.Settings.dimmed)
         }
     }
 }
@@ -472,14 +497,14 @@ private struct SetExample: View {
             Text(line).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                 .foregroundStyle(world.resolve(S.piece.text!, area: world.palette.fg).color)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: S.groupInner.gap * 2) {
+            if !choices.isEmpty { HStack(spacing: S.groupInner.gap * 2) {
                 ForEach(choices, id: \.self) { c in
                     Text(c).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                         .foregroundStyle(world.resolve(S.ctl.text!, area: world.palette.fg).color)
                         .padding(.horizontal, S.heardRow.padding[1]).frame(height: NativeChoices.Settings.chip)
                         .background(Plate(surface: S.ctl))
                 }
-            }
+            } }
         }
         .padding(S.heardRow.padding[1])
         .frame(maxWidth: .infinity, alignment: .leading)

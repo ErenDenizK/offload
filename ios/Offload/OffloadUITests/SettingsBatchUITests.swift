@@ -34,7 +34,7 @@ final class SettingsBatchUITests: XCTestCase {
             let app = launch(["-open", "settings"], lang)
             XCTAssertTrue(app.descendants(matching: .any)["settings.about"].waitForExistence(timeout: 10), "no About row")
             XCTAssertFalse(row(app, "Bildiklerim").exists || row(app, "What I know").exists, "the memory row is shown")
-            XCTAssertFalse(row(app, "Bildirimler").exists || row(app, "Notifications").exists, "the notifications row is shown")
+            XCTAssertTrue(row(app, "Bildirimler").exists || row(app, "Notifications").exists, "no notifications row (reminders batch)")
             shot("settings_root_\(lang[1])", app)
             app.descendants(matching: .any)["settings.about"].firstMatch
                 .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1)

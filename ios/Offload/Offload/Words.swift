@@ -294,6 +294,32 @@ enum Words {
         }
     }
 
+    /// A reminder's one line (§74): times as "19:00" in both languages; never a count.
+    static func reminder(_ line: ReminderLine) -> String {
+        switch line {
+        case .before(let t, let title, let m):
+            switch m {
+            case 30: return String(localized: "reminder.before30 \(t.hhmm) \(title)")
+            case 15: return String(localized: "reminder.before15 \(t.hhmm) \(title)")
+            case 60: return String(localized: "reminder.before60 \(t.hhmm) \(title)")
+            default: return String(localized: "reminder.before \(t.hhmm) \(title) \(m)")
+            }
+        case .now(let title): return String(localized: "reminder.now \(title)")
+        case .merged(let items):
+            return items.map { String(localized: "reminder.item \($0.time.hhmm) \($0.title)") }.joined(separator: ", ") + "."
+        case .morning(let dues):
+            return dues.map { d in
+                switch (d.tomorrow, d.time) {
+                case (false, nil): return String(localized: "reminder.today \(d.title)")
+                case (false, let t?): return String(localized: "reminder.todayAt \(d.title) \(t.hhmm)")
+                case (true, nil): return String(localized: "reminder.tomorrow \(d.title)")
+                case (true, let t?): return String(localized: "reminder.tomorrowAt \(d.title) \(t.hhmm)")
+                }
+            }.joined(separator: " ")
+        case .again(let title): return String(localized: "reminder.again \(title)")
+        }
+    }
+
     static func failure(_ f: InterpretFailure) -> String {
         switch f {
         case .offline: return String(localized: "failure.offline")

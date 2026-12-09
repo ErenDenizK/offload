@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UIKit
+import UserNotifications
 import OffloadCore
 import OffloadKit
 
@@ -16,7 +17,7 @@ enum EngineChoice: String, CaseIterable, Identifiable {
 /// returns: speech, the Claude call, saving, timers. All decisions live in OffloadKit.
 @MainActor @Observable
 final class AppModel {
-    private(set) var session: Session
+    private(set) var session: Session { didSet { applyRemindersFlag() } }   // a new session keeps the reminders prompt
     /// A problem starting speech; the stage offers typing instead.
     private(set) var speechProblem: SpeechFailure?
     private(set) var keyCheck: KeyCheck?
@@ -76,6 +77,36 @@ final class AppModel {
     /// Bumped whenever the whole data set is replaced (a sample loaded or removed, everything erased): the home is
     /// rebuilt from scratch then (T91 #1: it kept showing the old things until the app was relaunched).
     private(set) var dataGeneration = 0
+
+    // Reminders (AppModel+Reminders.swift).
+    var reminderSettings = AppModel.loadReminderSettings() { didSet { applyRemindersFlag() } }
+    /// iOS's answer, read on every open (the Bildirimler page shows the way to the phone's settings when it is no).
+    var notifyStatus: UNAuthorizationStatus = .notDetermined { didSet { applyRemindersFlag() } }
+
+    /// Reminders can really arrive: his switch is on and iOS allows it. Only then does the agent hear about reminders
+    /// (tools and prompt), so the bot never says the app will tell him when it cannot (lead, 2026-12-10).
+    var remindersLive: Bool {
+        reminderSettings.enabled && [.authorized, .provisional, .ephemeral].contains(notifyStatus)
+    }
+
+    func applyRemindersFlag() {
+        let on = remindersLive
+        guard agent.config.reminders != on || session.promptVersion != PromptVersions.agent(reminders: on) else { return }
+        agent.config.reminders = on
+        session.promptVersion = PromptVersions.agent(reminders: on)
+    }
+    /// The one question waits for the home to settle; then it is on the stage.
+    var notifyAskPending = false
+    var notifyAsk: NotifyAsk?
+    /// A reminder was tapped: the home shows this thing (bumped per tap).
+    var openFromReminder: ThingID?
+    var openFromReminderTick = 0
+    @ObservationIgnored var reminderSync: Task<Void, Never>?
+    @ObservationIgnored private var clockObservers: [NSObjectProtocol] = []
+    #if DEBUG
+    var pendingProbe = ""
+    var sampleLoaded: Bool { sample != nil }
+    #endif
 
     /// While the picker shows still copies, the views' world stays this one (the copies' first); only the light
     /// follows `world` live (HomeView's LiveLight). Nil: everything follows `world`.
@@ -139,7 +170,7 @@ final class AppModel {
     private var clockOffset: TimeInterval = 0
     #endif
     /// The one agent: every utterance is a Messages API tool loop whose tools act on a working copy of his things.
-    private let agent: Agent
+    private var agent: Agent
     private let keychain = Keychain()
     #if DEBUG
     /// A stand-in key while `-cannedAI` answers (never sent anywhere: the canned transport has no network).
@@ -183,7 +214,7 @@ final class AppModel {
             DevLog.shared.event("launch-load", ["result": launchResult, "protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
         }
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
-        let config = AgentConfig(language: language)
+        let config = AgentConfig(language: language)   // reminders off until they can arrive (applyRemindersFlag)
         #if DEBUG
         let canned = CannedTransport.fromArguments
         cannedKey = canned == nil ? nil : "canned"
@@ -210,6 +241,16 @@ final class AppModel {
             MainActor.assumeIsolated { self?.reloadIfWaiting() }
         }
         session.pricing = config.models.agent.pricing
+        session.promptVersion = PromptVersions.agent(reminders: false)
+        Notifier.shared.model = self
+        Notifier.shared.start()
+        Notifier.shared.flush()
+        // Day change and a time-zone change re-plan (the plan's days and instants move).
+        for name in [Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
+            clockObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.rescheduleReminders() }
+            })
+        }
         // Feedback (the haptic engine and five audio players) costs ~235 ms on the main thread to create (simulator,
         // 2026-12-01). Created lazily it landed on his first touch and stalled that gesture; it is made here, after the
         // first frame, where nothing is being touched yet.
@@ -286,6 +327,7 @@ final class AppModel {
                 }
             }
         }
+        debugCloseTwice()
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
@@ -355,6 +397,12 @@ final class AppModel {
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
         syncLog()
+        switch event {
+        case .appeared: remindersOnForeground()
+        case .assisted: considerAskingToNotify()
+        case .startListening: notifyAsk = nil
+        default: break
+        }
     }
 
     #if DEBUG
@@ -539,6 +587,7 @@ final class AppModel {
             }
             Meter.save(usage: session.usage, trace: session.trace)
             Evidence.write(session.trace)
+            rescheduleReminders()
         case .settle(let token, let seconds):
             Task {
                 try? await Task.sleep(for: .seconds(seconds))
@@ -573,6 +622,9 @@ final class AppModel {
             if let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
             adoptWorld(.stone)
             fullness = 0
+            Notifier.shared.removeAll()
+            reminderSettings = Self.loadReminderSettings()
+            notifyAsk = nil; notifyAskPending = false
             session = Session()
             session.pricing = pricing
             dataGeneration += 1

@@ -103,7 +103,17 @@ struct StageView: View {
             let said = lastWords.isEmpty ? draft : lastWords
             m = StageModel(phase: .heard, current: Lyric(text: said, caught: Self.ranges(of: p.caught, in: said)), botLine: line, heard: heard)
         case .idle:
-            m = StageModel(phase: .heard)
+            switch model.notifyAsk {
+            case .question?:   // §74 point 7: the one question, after the first timed thing is held
+                m = StageModel(phase: .ask, botLine: String(localized: "notify.ask"),
+                               ask: ask([(String(localized: "notify.yes"), { model.answerNotifyAsk(true) }),
+                                         (String(localized: "notify.no"), { model.answerNotifyAsk(false) })]))
+            case .refused?:
+                m = StageModel(phase: .ask, botLine: String(localized: "notify.refused"),
+                               ask: ask([(String(localized: "stage.close"), { model.closeNotifyAsk() })]))
+            case nil:
+                m = StageModel(phase: .heard)
+            }
         }
         let onScreen: Bool = { if case .listening = model.session.phase { return false }
                                if case .thinking = model.session.phase { return false }
@@ -195,6 +205,7 @@ struct StageView: View {
             if model.typing { draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? model.cancelListening() : finishTyped() }
             else if words.isEmpty { model.cancelListening() } else { model.finishListening() }
         case .thinking: break
+        case .idle where model.notifyAsk != nil: model.closeNotifyAsk()
         default: model.send(.dismiss)
         }
     }

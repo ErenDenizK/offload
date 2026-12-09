@@ -50,7 +50,7 @@ struct HomeView: View {
 
     private var stageOpen: Bool {
         switch model.session.phase {
-        case .idle: return false
+        case .idle: return model.notifyAsk != nil
         case .placing: return showingHeard
         default: return true
         }
@@ -202,6 +202,26 @@ struct HomeView: View {
             }
         }
         .onChange(of: stageOpen) { releaseOrFreeze() }
+        // §74 point 7: the one question comes once the home has settled (no talk, no tour, no pop).
+        .onChange(of: tour.active) { askToNotifyWhenSettled() }
+        .onChange(of: model.notifyAskPending) { askToNotifyWhenSettled() }
+        // A reminder tapped: the bot shows that thing on the home (its day, the thing lit), as a tour of one.
+        .onChange(of: model.openFromReminderTick, initial: true) {
+            guard let id = model.openFromReminder?.rawValue else { return }
+            Task {
+                try? await Task.sleep(for: .seconds(0.8))   // a cold launch: the home lays out first
+                guard model.openFromReminder?.rawValue == id, !stageOpen, !tour.active, !pop.isOpen else { return }
+                model.openFromReminder = nil
+                tour.pending = []; tour.glowAt = [:]; tour.active = true
+                await runTour(added: [], changed: [id], fromStage: false)
+            }
+        }
+        #if DEBUG
+        .overlay(alignment: .topLeading) {   // the pending reminders, for the UI tests (they cannot read iOS's list)
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("debug.pending").accessibilityValue(model.pendingProbe)
+        }
+        #endif
         // The light answers him: it listens while he speaks (his level swells it), calms into one pool while the bot
         // thinks (LightInputs → LightRenderer).
         .onChange(of: lightPhase, initial: true) { LightInputs.shared.set(listening: lightPhase == 1, thinking: lightPhase == 2) }
@@ -342,6 +362,15 @@ struct HomeView: View {
         case .close, .closePart, .closeWork: return .settled
         case .drop: return .nod
         default: return nil
+        }
+    }
+
+    private func askToNotifyWhenSettled() {
+        guard model.notifyAskPending else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(0.8))
+            guard !stageOpen, !tour.active, !pop.isOpen else { return }
+            model.showNotifyAskIfPending()
         }
     }
 
