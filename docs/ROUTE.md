@@ -54,21 +54,13 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 | B6 | Integration faults, app side: a half-typed draft on leaving, a phone call during talk, day change while open, one tour at a time, a visible "held" mark | Mac | OPEN, to brief |
 | B7 | Offline: what he sees while words wait, and when they land | lead designs, Mac builds | OPEN (with A3's "held" mark) |
 
-### C · The plain world "Sade" (§73)
-| # | Item | Owner | State |
-|---|---|---|---|
-| C1 | Study: rounds 1 and 2 rejected by him (pastel accents, a clay-like bot; T113). Round 3 follows his four reference screenshots (T114): pure black or white ground, type-led, dark glass controls, one accent taken from a characterful 3D bot | lead (maker) | round 3 shown to him 2026-12-09 at https://claude.ai/artifact/V55cgwZgp4E7veQYtxtPZe; waits for his eye |
-| C2 | References and principles (`docs/research/plain_theme_refs_2026-12-09.md`): Liquid Glass from Apple's pages is solid; the voice-visual references are thin because the network is closed to those sites | lead | DONE as far as the network allows |
-| C3 | The lead's review of round 1, a round 2 if needed, then tokens: light and dark sets, the accent rule, contrast table | lead | after C1 |
-| C4 | The world in the app: appearance following the phone, system materials on the control layer only, default on a new install; the picker gains it; bot colour and form in Settings › Bot | Mac | after C3 |
-| C5 | His eye on the phone | Eren | after C4 |
-- Contradiction resolved here: settings stay in the app's own controls in the textured worlds (§65) and use
-  near-native grouped lists in Sade. One structure, two skins.
+### C · (removed) The plain world
+Cut on 2026-12-09 (§77) after three rejected rounds. The app stays dark with its worlds. No work here.
 
 ### D · A stranger can start (gate 3)
 | # | Item | Owner | State |
 |---|---|---|---|
-| D1 | (BRIEFED: `docs/handoff/first_run_native.md`) First run, native, from board round 3 with §73's decisions (wakes at his touch; plays again after "delete everything"); steps: asleep, waking, the wordless show, a name for the bot, the world (Sade first), microphone and speech, the first thing, the AI step, the home that grows | lead writes the build brief, Mac builds | OPEN, brief next |
+| D1 | (BRIEFED: `docs/handoff/first_run_native.md`) First run, native, from board round 3 with §73's decisions (wakes at his touch; plays again after "delete everything"); steps: asleep, waking, the wordless show, a name for the bot, the world (stone first), microphone and speech, the first thing, the AI step, the home that grows | lead writes the build brief, Mac builds | OPEN, brief next |
 | D2 | The AI step: for now "own key" with a guided page (what a key is, where it comes from, test, "Sonra" loses nothing); becomes "nothing to do" when a relay exists | lead texts, Mac | OPEN, in D1's brief |
 | D3 | Access: Reduce Motion, Reduce Transparency, text size, VoiceOver names on the main controls | Mac, audit list first | OPEN |
 | D4 | Turkish and English complete; display language against speech language stated in Ses ve dil | lead audit, Mac | OPEN |
@@ -98,7 +90,7 @@ things, widgets, long-term memory with its page, notifications that ask. None is
 version. A thing moves up only on his word.
 
 ## Order of work (the lead's next steps, top first)
-1. Kit: reminders (running). 2. Plain world: review round 1 (running). 3. The first-run build brief (D1, D2).
+1. Kit: reminders (running). 3. The first-run build brief (D1, D2).
 4. One brief to the Mac with A6, B3, B5, B6 in install-sized batches. 5. Kit: the switchable transport and the
 "held" reaction (A3, F1). 6. Texts: Hakkında, privacy, permissions, pop sentences. 7. Icon round. 8. Seven-day run.
 Background, never blocking: A2, F2.
@@ -156,5 +148,4 @@ Order (the rule from 2026-12-05: one observation, then one change):
 | 1 | Open the Offload session on the Mac again (it has been unreachable since 12-07) and put the phone on the cable once | nothing reaches the phone without it; the signing ended 12-06 |
 | 2 | Apple Developer Program (the enrolment that answered "contact us") | money and identity; ends the 7-day signing and is required for TestFlight |
 | 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
-| 4 | If he wants them used: screenshots of ChatGPT's voice dots and Grok's bot | the network here cannot reach those sites; he offered |
-| 5 | His eye, when things reach the phone: the plain world, the first run, a reminder arriving | taste, on the device |
+| 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |

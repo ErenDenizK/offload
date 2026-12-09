@@ -111,3 +111,6 @@ when he contradicts a line, change the line and note the date.
 
 ## 2026-12-09 · Plain theme, round 1 (rejected)
 Pastel accents chosen by a model (apricot, sky, sage) read to him as "Claude's made-up colours": ugly, no character. A flattened clay bot is still "clay children". For a plain theme he wants the restraint of ChatGPT's and Grok's products: their neutrality and their bot's design language. Lesson: do not derive a palette from first principles for him; start from what he points at.
+
+## 2026-12-09 · Plain theme, round 3 (rejected, the idea dropped)
+Following his reference screenshots closely still produced something he found very ugly: soulless, nothing in proportion, a bad 3D bot. Lesson for the lead: a browser study by an agent cannot reach the finish of a shipped product's visual language, and three rounds in one day cost his mood. A new visual language is not something to attempt from a brief; the app's own frozen look is the asset.

@@ -1037,3 +1037,8 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - One connection setting: direct (his own key, the default) or relay (the same request to a configurable address with an install token and no key on the device). The relay's server does not exist yet; its contract is `ios/OffloadKit/RELAY_CONTRACT.md`. Hosting it needs his account.
 - Streaming exists behind a flag that is OFF: when on, the app is told the moment the first tool call's name is known; the turn is still applied once at its end. It stays off until the Mac builds the Apple-only part (not compiled on Linux) and a live run shows equal results and a real gain.
 - In code since 4c3a4be, d306eff, a197570 (kit 153 tests). App side: `ios/handoff_streaming_app_side.md`.
+
+## §77 (2026-12-09): the plain world is cut (T116)
+
+- "Sade" is dropped entirely after three rejected rounds; no further work or thought on it. This reverses the parts of §73 about it: the app stays dark only, with its textured worlds; the default world on a new install is stone; settings stay in the app's own controls (§65).
+- `sketches/plain/` stays in the repository as a record only. The first-run brief's world step already falls back to stone.
