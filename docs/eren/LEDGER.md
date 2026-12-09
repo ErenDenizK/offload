@@ -2087,3 +2087,15 @@ Verbatim (dictated): "Ya sade dünya beklediğimden aşırı çirkin çıktı ya
 | 2 | Evaluate every conversation about the brain; why does he want it; which project talk gave the idea; build it for that purpose | answered in chat from T106 to T115; the purpose sent to kurulum_01 as the test of what may enter |
 | 3 | He hopes nothing needless or unrelated was loaded into the brain | answered: this session loaded nothing; it sent a list of pointers; that list is now sorted and two items withdrawn |
 | 4 | General knowledge that adapts to anything is kept apart; what is specific to this project is stored separately | three shelves proposed to kurulum_01: general, iOS technique, one page per project with pointers only |
+
+## T117 (2026-12-09): is the real work of the main project being done; work on all of A to G
+
+Verbatim (dictated): "Ana projede gerçekten yapılacak işler, işte bu onboarding'tir vesaire, performans sistemleridir, eksik özelliklerdir. Bunlar üzerine konuştum. Bunlar üzerine çalıştım mı? Bunlar yarım mı kaldı? Hani bu A, B, C, D, E, F, G diye çıkardığım bunlar lütfen hepsi konusunda çalışabiliriz. Telefonu şu an uygulamanın girip gitmemesi önemli değil. Apple geliştirici üyeliği için ben de mail bekliyorum. Yapabileceğim bir şey yok. Aracı sunucunun ne olduğunu bilmiyorum. Ama API key verebilirim o tarz bir şeyse. Ortam ayarlarını bu arada ben değiştirdim. Buna izin gelmedi, yanlış ya da eski bilgi olabilir. Neyse o pro planlanmış açtık."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The real work of the main project (first run, performance, missing features): was it worked on or left half done; work on all of A to G | honest state table in chat; the remaining cloud-side work started in parallel (relay server code, seven-day run and time zone, texts) |
+| 2 | Whether the app opens on the phone right now does not matter | noted: batch 0 is no longer urgent |
+| 3 | He waits for an email about the Apple developer membership; nothing he can do | noted (ROUTE "For Eren" 2) |
+| 4 | He does not know what a relay is; he can give an API key if it is that kind of thing | explained in chat |
+| 5 | He changed the environment's settings himself; the permission prompt never reached him | noted; the network is re-tested before the next fetch |
