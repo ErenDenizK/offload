@@ -1019,3 +1019,12 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Permission is asked after the first placing of a timed thing, in the bot's words, never at first run; a refusal is remembered and never asked again.
 - Local notifications only. The plan is pure logic in the kit (`ReminderPlan`); the app schedules the difference after every save.
 - Weakest points, to watch in his use: the 30 minute default; weekly entries being silent.
+
+## §75 (2026-12-09): contradictions closed while writing the roadmap (from the inventory's list)
+
+- Settings: one structure, two skins: the app's own controls in the textured worlds (§65 stands), near-native grouped lists in the plain world.
+- Memory, relations, widgets, notifications that ask, hands on the bot: kept as later work (ROUTE G), not in the finished version; none is given up.
+- The reminder's shape is decided by the lead (§74), superseding "its shape is his word" (§68).
+- The first run's waking question is closed (§73): at his touch. `docs/SCREENS.md` E and the board's note are out of date on this until their next rewrite.
+- Hold: exactly two places (the bot, and the erase sentence), as the interaction map's rule 3 says; the long press on the bot remains the quiet way into settings.
+- Asking him: questions are collected in ROUTE's "For Eren" and never block work; "one at a time" still governs how they are put to him.
