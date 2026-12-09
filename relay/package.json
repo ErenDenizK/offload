@@ -1,0 +1,12 @@
+{
+  "name": "offload-relay",
+  "private": true,
+  "type": "module",
+  "description": "Offload's relay: holds the owner's Anthropic key and forwards only the app's requests.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "prompt-hash": "node scripts/prompt-hash.ts",
+    "admin": "node scripts/admin.ts"
+  }
+}

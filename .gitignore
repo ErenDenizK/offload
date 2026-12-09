@@ -36,5 +36,9 @@ ios/.build-sim/
 ios/OffloadKit/card.json
 .claude/worktrees/
 
+# Relay: wrangler's local state and local secrets
+relay/.wrangler/
+relay/.dev.vars
+
 # Eval transcripts of failed live runs (Mac build session)
 ios/OffloadKit/Evals/out/
