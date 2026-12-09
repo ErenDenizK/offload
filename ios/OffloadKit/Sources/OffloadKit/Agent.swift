@@ -85,8 +85,21 @@ public struct ModelConfig: Hashable, Sendable {
     public init() { self = .testing }
 }
 
+/// Where the agent's requests go, and what authenticates them. Both send the same request body over the
+/// same `Transport`; only the base URL and one header differ. The relay's side: `RELAY_CONTRACT.md`.
+public enum Connection: Hashable, Sendable {
+    /// Straight to the API at `AgentConfig.baseURL`, with his own key in `x-api-key`.
+    case direct
+    /// Through Offload's relay at `baseURL`, with an opaque install token in `offload-install-token`.
+    /// No key is on the device: the relay adds it.
+    case relay(baseURL: URL)
+}
+
 public struct AgentConfig: Hashable, Sendable {
+    /// The API, for `.direct`.
     public var baseURL = URL(string: "https://api.anthropic.com")!
+    /// Direct by default.
+    public var connection: Connection = .direct
     public var models = ModelConfig()
     /// The API version header (platform.claude.com/docs, read 2026-11-29).
     public var apiVersion = "2026-10-21"
@@ -211,7 +224,8 @@ public struct Agent: Sendable {
     }
 
     /// Runs one turn. On a failure nothing was applied and the caller keeps its own conversation,
-    /// so the same words can run again later from the start.
+    /// so the same words can run again later from the start. `key` is the connection's credential:
+    /// his API key (`.direct`) or the install token (`.relay`).
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
@@ -260,7 +274,7 @@ public struct Agent: Sendable {
             let last = round > config.maxRounds
             if last { conv.closeTools() }
             let body = Self.encode(Self.body(conv, config: config, tools: !last))
-            let request = HTTPRequest(url: config.baseURL.appendingPathComponent("v1/messages"), method: "POST",
+            let request = HTTPRequest(url: Self.base(config).appendingPathComponent("v1/messages"), method: "POST",
                                       headers: Self.headers(key: key, config: config), body: body, timeout: config.timeout)
             let t0 = clock()
             var entry = DeveloperLogEntry(turn: utterance, round: round, requestBody: String(decoding: body, as: UTF8.self), status: nil,
@@ -287,11 +301,11 @@ public struct Agent: Sendable {
         }
     }
 
-    /// "Sına": one tiny call that costs no tokens (GET /v1/models/{model}).
+    /// "Sına": one tiny call that costs no tokens (GET /v1/models/{model}). On the relay it checks the install token.
     public func check(key: String) async -> KeyCheck {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .failed(.noKey) }
-        let request = HTTPRequest(url: config.baseURL.appendingPathComponent("v1/models/\(config.models.agent.id)"), method: "GET",
+        let request = HTTPRequest(url: Self.base(config).appendingPathComponent("v1/models/\(config.models.agent.id)"), method: "GET",
                                   headers: Self.headers(key: trimmed, config: config), body: nil, timeout: 15)
         do {
             let r = try await transport.send(request)
@@ -305,7 +319,19 @@ public struct Agent: Sendable {
     // MARK: - Request (pure)
 
     static func headers(key: String, config: AgentConfig) -> [String: String] {
-        ["x-api-key": key, "anthropic-version": config.apiVersion, "content-type": "application/json"]
+        let auth: String
+        switch config.connection {
+        case .direct: auth = "x-api-key"
+        case .relay: auth = "offload-install-token"
+        }
+        return [auth: key, "anthropic-version": config.apiVersion, "content-type": "application/json"]
+    }
+
+    static func base(_ config: AgentConfig) -> URL {
+        switch config.connection {
+        case .direct: return config.baseURL
+        case .relay(let url): return url
+        }
     }
 
     /// The tools, frozen bytes (`Prompts/agent_tools.json`). No strict mode: a compiled grammar for the
