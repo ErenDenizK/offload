@@ -2099,3 +2099,11 @@ Verbatim (dictated): "Ana projede gerçekten yapılacak işler, işte bu onboard
 | 3 | He waits for an email about the Apple developer membership; nothing he can do | noted (ROUTE "For Eren" 2) |
 | 4 | He does not know what a relay is; he can give an API key if it is that kind of thing | explained in chat |
 | 5 | He changed the environment's settings himself; the permission prompt never reached him | noted; the network is re-tested before the next fetch |
+
+## T118 (2026-12-09): the Xcode account is set up
+
+Verbatim: "kurdum hesabı"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He added his Apple ID in Xcode | told to the Mac session: retry the signed build and install batch 0 (`docs/SESSION_MESSAGES.md`); ROUTE "For Eren" row removed |
