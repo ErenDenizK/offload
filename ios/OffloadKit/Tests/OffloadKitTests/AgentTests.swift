@@ -407,7 +407,7 @@ private func tightDay() -> OffloadState {
     for ok in ["Süt listede.", "Görevli memura sorarım.", "Süpermarket yarına yazıldı.", "Uzun bir gün olmuş. Bugünden iki küçük şey kaldı; istersen yarına alırım. Nasıl istersin?"] {
         #expect(Voice.problem(ok) == nil, "\(ok)")
     }
-    for bad in ["", "Ekledim!", "Harika gidiyor.", "Bu görev yarına kaldı.", "Geride kaldın biraz.", "Hadi başlayalım.", "Hangisi? Bu mu?", "Tamam 🎉", String(repeating: "a", count: 601)] {
+    for bad in ["", "Ekledim!", "Harika gidiyor.", "Bu görev yarına kaldı.", "Geride kaldın biraz.", "Hadi başlayalım.", "Hangisi? Bu mu?", "Rapor tamam. Güzel bir iş.", "Nice work, it is closed.", "Tamam 🎉", String(repeating: "a", count: 601)] {
         #expect(Voice.problem(bad) != nil, "\(bad)")
     }
 }

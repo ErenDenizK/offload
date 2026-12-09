@@ -660,7 +660,7 @@ public enum Voice {
     /// Whole words (with their endings) that never appear.
     static let forbiddenStems = ["gecikmiş", "kaçırdın", "odaklan", "aferin", "tebrik", "mükemmel"]
     static let forbiddenWords = ["hadi", "görev", "görevin", "görevler", "görevlerin", "görevi", "harika", "süper", "bravo", "helal"]
-    static let forbiddenPhrases = ["geride kal", "yetişmen lazım", "iyi gidiyorsun", "great job", "well done", "you're behind", "overdue", "hurry"]
+    static let forbiddenPhrases = ["geride kal", "yetişmen lazım", "iyi gidiyorsun", "güzel bir iş", "güzel iş", "iyi iş", "eline sağlık", "great job", "good job", "nice work", "nice job", "well done", "you're behind", "overdue", "hurry"]
     /// Room for four unhurried sentences; past this the stage cannot hold it.
     public static let maxCharacters = 600
 
