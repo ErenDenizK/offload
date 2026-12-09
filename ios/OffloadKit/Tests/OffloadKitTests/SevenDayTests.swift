@@ -323,20 +323,21 @@ private struct Week {
     #expect(rig.session.state.things.count == 1 && !rig.session.canUndo)
 }
 
-/// Known fault (found by the seven-day run, not fixed here): a work's shares on days that passed keep
-/// the status "open" forever, and the `thing` tool sends every share with its day and status, so the
-/// model can count them as missed days. Nothing on his screen shows them, but the data is a count of
-/// misses. The fix is a product choice (leave past open shares out of the detail, or mark them as
-/// passed), so it stays a known issue.
+/// Found by the seven-day run: a work's shares on passed days keep the status "open" in the stored data.
+/// The `thing` tool lists only today's and coming shares with the plain totals (done, left, deadline), so
+/// the model has nothing to count as missed days. Stored data and his screen are unchanged.
 @Test func aWorksPassedDaysDoNotReadAsMisses() throws {
-    let mon = now("2026-11-30", "08:41"), fri = now("2026-12-04", "09:30")
+    let mon = now("2026-11-30", "08:41"), wed = now("2026-12-02", "09:30")
     let added = Reducer.reduce(OffloadState(), [Op(.add(NewThing(title: "Dönem projesi", area: .school,
-                                                                  deadline: Deadline(day: day("2026-12-03")), hours: 6)))], now: mon)
-    let s = Reducer.settle(added.state, now: fri)
+                                                                  deadline: Deadline(day: day("2026-12-04")), hours: 6)))], now: mon)
+    let s = Reducer.settle(added.state, now: wed)
     let t = try #require(s.things.first)
-    let detail = AgentView.detail(t, now: fri)
-    withKnownIssue("past shares stay open and are sent to the model") {
-        #expect(!t.work!.shares.contains { $0.day < fri.day && $0.status == .open })
-        #expect(!detail.contains(#""status":"open""#))
-    }
+    #expect(t.work!.shares.contains { $0.day < wed.day && $0.status == .open }, "stored data is unchanged")
+    let detail = AgentView.detail(t, now: wed)
+    guard case .object(let o)? = JSONValue.parse(Data(detail.utf8)), case .array(let shares)? = o["shares"],
+          case .object(let work)? = o["work"] else { Issue.record("shape: \(detail)"); return }
+    let days = shares.compactMap { s -> String? in if case .object(let x) = s, case .string(let d)? = x["day"] { return d } else { return nil } }
+    #expect(!days.isEmpty && days.allSatisfy { $0 >= wed.day.iso }, "only today's and coming shares: \(days)")
+    #expect(!detail.contains("2026-11-30") && !detail.contains("2026-12-01"))
+    #expect(work["done"] == .number(0) && work["left"] == .number(6) && work["total"] == .number(6) && o["deadline"] == .string("2026-12-04"))
 }
