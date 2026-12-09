@@ -136,4 +136,7 @@ enum PromptFile {
 /// The prompt version in use (system prompt + tools), recorded with every trace record and scorecard.
 public enum PromptVersions {
     public static var agent: String { PromptFile.version("agent_system") + "+" + PromptFile.jsonVersion("agent_tools") }
+
+    /// The version the model was sent: `agent` with reminders on, marked "+no-reminders" without them.
+    public static func agent(reminders: Bool) -> String { agent + (reminders ? "" : "+no-reminders") }
 }

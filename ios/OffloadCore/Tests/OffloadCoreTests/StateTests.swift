@@ -158,8 +158,10 @@ func monthYearAndWeekEdges(_ text: String, _ today: String, _ expected: String) 
     #expect(TableDateResolver(.mixed).resolve(text, now: now(today, "12:00"))?.candidates == [Moment(day(expected))])
 }
 
-@Test func haftayaOnASundayIsAmbiguous() {
-    #expect(TurkishDates.resolve("haftaya pazartesi", now: now("2026-11-29", "12:00"))?.candidates.map(\.day)
+@Test func haftayaOnASundayIsTheNextCalendarWeek() {
+    // Weeks start on Monday: on a Sunday, next week's Monday is the next day.
+    #expect(TurkishDates.resolve("haftaya pazartesi", now: now("2026-11-29", "12:00"))?.candidates.map(\.day) == [day("2026-11-30")])
+    #expect(TurkishDates.resolve("gelecek pazartesi", now: now("2026-11-29", "12:00"))?.candidates.map(\.day)
         == [day("2026-11-30"), day("2026-12-07")])
 }
 

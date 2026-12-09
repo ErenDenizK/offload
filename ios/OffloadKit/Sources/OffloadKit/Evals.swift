@@ -54,6 +54,8 @@ public enum EvalRunner {
         /// The model's answers for an offline run, one list of content blocks per request, in order. nil: live only.
         public var script: [[JSONValue]]?
         public var expect: Expect
+        /// Runs with `AgentConfig.reminders` on (`"reminders": true` in the case file), whatever the run's config.
+        public var reminders = false
     }
 
     public struct CaseScore: Hashable, Codable, Sendable {
@@ -125,7 +127,7 @@ public enum EvalRunner {
 
         init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil) {
             self.stoppedAtCapUSD = stoppedAtCapUSD
-            promptVersion = PromptVersions.agent
+            promptVersion = PromptVersions.agent(reminders: config.reminders)
             self.mode = mode
             model = config.models.agent.id
             effort = config.models.agent.effort
@@ -213,7 +215,8 @@ public enum EvalRunner {
                 if e["unchanged"] == .bool(true) { expect.unchanged = true }
                 if case .object(let r)? = e["reference"], case .array(let items)? = r["ops"] { expect.reference = items.compactMap { try? Op(json: $0) } }
             }
-            return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect)
+            return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect,
+                        reminders: o["reminders"] == .bool(true))
         }
     }
 
@@ -319,9 +322,12 @@ public enum EvalRunner {
     }
 
     /// One run of one case through a real Session and Agent.
-    static func once(_ c: Case, transport: Metered, key: String, config: AgentConfig, clock: @escaping @Sendable () -> TimeInterval) async -> RunResult {
+    static func once(_ c: Case, transport: Metered, key: String, config base: AgentConfig, clock: @escaping @Sendable () -> TimeInterval) async -> RunResult {
         var r = RunResult()
+        var config = base
+        if c.reminders { config.reminders = true }
         var session = Session(Snapshot(state: c.start))
+        session.promptVersion = PromptVersions.agent(reminders: config.reminders)
         session.pricing = config.models.agent.pricing
         var agent = Agent(transport: transport, config: config)
         agent.clock = clock

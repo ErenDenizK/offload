@@ -112,6 +112,10 @@ public struct AgentConfig: Hashable, Sendable {
     /// Stage 1 of the speed study, off until it is verified live: requests are streamed, the first tool's
     /// name is told at once (`Agent.firstToolSeen`), and the turn is still applied once, at its end.
     public var streaming = false
+    /// Off until the app schedules notifications: the bot is not told that the app reminds him, the tools
+    /// offer no remind_minutes or remind_said, the view shows no remind_minutes, and a stray remind field
+    /// is ignored. On: exactly the behaviour of decision log §74. The prompt version differs between the two.
+    public var reminders = false
 
     public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
         self.language = language
@@ -251,6 +255,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
+        conv.reminders = config.reminders
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -262,7 +267,8 @@ public struct Agent: Sendable {
         guard let day = Day(iso: bundle.day), let time = ClockTime(hhmm: bundle.time) else {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
-        let conv = Conversation(replaying: bundle)
+        var conv = Conversation(replaying: bundle)
+        conv.reminders = config.reminders
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 
@@ -284,7 +290,7 @@ public struct Agent: Sendable {
                 case .failure(let f): end = "failure:" + TraceLog.code(f)
                 }
                 turnLog(TurnBundle(utterance: utterance, words: words, day: now.day.iso, time: now.time.hhmm, model: config.models.agent.id,
-                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent, language: config.language.rawValue,
+                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent(reminders: config.reminders), language: config.language.rawValue,
                                    startState: start, messages: sent, requests: entries, toolCalls: conv.toolCalls, applied: conv.applied,
                                    undid: conv.undid, end: end, finalWords: final, endState: conv.workingState, usage: usage))
             }
@@ -410,8 +416,33 @@ public struct Agent: Sendable {
     /// operations took about 25 s live (2026-11-29); every input is checked by the core's decoder instead.
     public static var tools: JSONValue { PromptFile.json("agent_tools") }
 
-    public static func system(_ language: AppLanguage) -> String {
-        PromptFile.text("agent_system") + "\n\nLANGUAGE: write every line, question and ready answer in \(language.promptName)."
+    /// The tools; without reminders, no tool offers or names remind_minutes or remind_said.
+    public static func tools(reminders: Bool) -> JSONValue {
+        guard !reminders, case .array(let all) = tools else { return tools }
+        return .array(all.map { tool in
+            guard case .object(var t) = tool else { return tool }
+            if case .string(let d)? = t["description"] {
+                t["description"] = .string(d.replacingOccurrences(of: ", size, reminder.", with: ", size.")
+                    .replacingOccurrences(of: "minutes, remind_minutes or deadline", with: "minutes or deadline"))
+            }
+            if case .object(var schema)? = t["input_schema"], case .object(var props)? = schema["properties"] {
+                props["remind_minutes"] = nil
+                props["remind_said"] = nil
+                schema["properties"] = .object(props)
+                if case .array(let req)? = schema["required"] { schema["required"] = .array(req.filter { $0 != .string("remind_minutes") && $0 != .string("remind_said") }) }
+                t["input_schema"] = .object(schema)
+            }
+            return .object(t)
+        })
+    }
+
+    public static func system(_ language: AppLanguage, reminders: Bool = true) -> String {
+        var text = PromptFile.text("agent_system")
+        if !reminders {
+            text = text.split(separator: "\n", omittingEmptySubsequences: false)
+                .filter { !$0.hasPrefix("- The app reminds him by itself") }.joined(separator: "\n")
+        }
+        return text + "\n\nLANGUAGE: write every line, question and ready answer in \(language.promptName)."
     }
 
     /// Prompt caching (platform.claude.com/docs/en/build-with-claude/prompt-caching, read 2026-11-29):
@@ -432,11 +463,11 @@ public struct Agent: Sendable {
             "model": .string(config.models.agent.id),
             "max_tokens": .number(Double(config.models.agent.maxTokens)),
             "cache_control": .object(["type": .string("ephemeral")]),
-            "tools": Self.tools,
+            "tools": Self.tools(reminders: config.reminders),
             "tool_choice": .object(["type": .string(tools ? "auto" : "none")]),
             "system": .array([.object([
                 "type": .string("text"),
-                "text": .string(system(config.language)),
+                "text": .string(system(config.language, reminders: config.reminders)),
                 "cache_control": .object(["type": .string("ephemeral")]),
             ])]),
             "messages": .array(conv.messages),

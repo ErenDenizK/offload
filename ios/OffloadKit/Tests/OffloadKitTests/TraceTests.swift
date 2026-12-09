@@ -57,7 +57,7 @@ func languageGuess(_ words: String, _ expected: String) {
     ])
     await rig.say("duşu yarına al")
     let r = try #require(rig.session.trace.records.first)
-    #expect(r.utterance == "held-1" && r.route == "agent" && r.promptVersions == [PromptVersions.agent])
+    #expect(r.utterance == "held-1" && r.route == "agent" && r.promptVersions == [PromptVersions.agent(reminders: false)])
     #expect(r.ops == ["move": 1] && r.rejections == ["similar_exists"] && r.tools == ["add": 1, "move": 1, "say": 1])
     #expect(r.model == "claude-sonnet-5-5" && r.effort == "medium")
     #expect(r.calls.count == 2 && r.calls.allSatisfy { $0.path == "agent" && $0.costUSD > 0 })

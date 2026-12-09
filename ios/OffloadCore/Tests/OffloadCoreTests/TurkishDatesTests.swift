@@ -33,14 +33,20 @@ private let cases: [DateCase] = [
     .init(text: "pazara kadar", now: saturday, expect: ["2026-11-29"], deadline: true),
     .init(text: "cumaya kadar bitirmem lazım", now: saturday, expect: ["2026-12-04"], deadline: true),
     .init(text: "perşembeye kadar", now: saturday, expect: ["2026-12-03"], deadline: true),
-    .init(text: "haftaya salı", now: saturday, expect: ["2026-12-01", "2026-12-08"]),
+    // "haftaya <gün>": that weekday in next calendar week (weeks start on Monday), one reading every day.
+    .init(text: "haftaya salı", now: saturday, expect: ["2026-12-01"]),
+    .init(text: "haftaya salı", now: now("2026-11-29", "12:00"), expect: ["2026-12-01"]),
     .init(text: "haftaya salı", now: monday, expect: ["2026-12-08"]),
+    .init(text: "haftaya salı", now: now("2026-12-01", "12:00"), expect: ["2026-12-08"]),
+    .init(text: "haftaya salı", now: wednesday, expect: ["2026-12-08"]),
+    .init(text: "haftaya salı", now: friday, expect: ["2026-12-08"]),
+    .init(text: "haftaya cuma", now: friday, expect: ["2026-12-11"]),
     .init(text: "haftaya pazar", now: saturday, expect: ["2026-12-06"]),
     .init(text: "haftaya bugün", now: saturday, expect: ["2026-12-05"]),
     .init(text: "gelecek cuma", now: saturday, expect: ["2026-12-04", "2026-12-11"]),
     .init(text: "önümüzdeki cuma", now: saturday, expect: ["2026-12-04"]),
     .init(text: "bu cuma", now: saturday, expect: ["2026-12-04"]),
-    .init(text: "lab report'un deadline'ı haftaya salı", now: saturday, expect: ["2026-12-01", "2026-12-08"], deadline: true),
+    .init(text: "lab report'un deadline'ı haftaya salı", now: saturday, expect: ["2026-12-01"], deadline: true),
     .init(text: "akşam", now: saturday, expect: ["2026-11-28 evening"]),
     .init(text: "sabah", now: saturday, expect: ["2026-11-29 morning"]),
     .init(text: "öğlen", now: saturday, expect: ["2026-11-28 noon"]),
@@ -131,8 +137,19 @@ func resolvesTurkishDate(_ c: DateCase) {
 }
 
 @Test func ambiguityIsReportedNotGuessed() {
-    #expect(TurkishDates.resolve("haftaya salı", now: saturday)!.isAmbiguous)
-    #expect(!TurkishDates.resolve("haftaya salı", now: now("2026-11-30", "09:00"))!.isAmbiguous)
+    #expect(TurkishDates.resolve("gelecek salı", now: saturday)!.isAmbiguous)
+    #expect(!TurkishDates.resolve("gelecek salı", now: now("2026-11-30", "09:00"))!.isAmbiguous)
+}
+
+@Test func haftayaHasOneReadingOnEveryDayOfTheWeek() {
+    for k in 0..<7 {
+        let today = day("2026-11-30").adding(days: k)
+        for d in Weekday.allCases {
+            let r = TurkishDates.resolve("haftaya \(["pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar"][d.index])",
+                                         now: Now(day: today, time: time("12:00")))
+            #expect(r?.candidates == [Moment(day("2026-12-07").adding(days: d.index))], "\(today) \(d)")
+        }
+    }
 }
 
 @Test func istanbulClockIsInjected() throws {
@@ -143,6 +160,16 @@ func resolvesTurkishDate(_ c: DateCase) {
     #expect(n.time == time("00:30"))
     #expect(n.day.weekday == .sun)
     #expect(Calendar.offload.firstWeekday == 2)
+}
+
+@Test func theDevicesZoneCanBePassedIn() throws {
+    // The same instant: Sunday 00:30 in Istanbul, still Saturday 16:30 in New York.
+    let instant = Date(timeIntervalSince1970: 1_795_901_400)
+    let ny = Calendar.offload(in: TimeZone(identifier: "America/New_York")!)
+    #expect(Now(instant, calendar: ny) == now("2026-11-28", "16:30"))
+    #expect(ny.firstWeekday == 2 && ny.identifier == .gregorian)
+    #expect(Calendar.offload == Calendar.offload(in: TimeZone(identifier: "Europe/Istanbul")!), "the default stays Istanbul")
+    #expect(Now(instant) == now("2026-11-29", "00:30"), "no zone passed: Istanbul")
 }
 
 @Test func promptTableStartsToday() {
