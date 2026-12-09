@@ -2141,3 +2141,13 @@ Verbatim (dictated): "Yani önemli olan bu uygulamayı olur da satışa koyarsak
 | 3 | Will Haiku be enough | the Haiku run on today's prompt moved to the front of the Mac's queue; answer when it is back |
 | 4 | The lead may work on the bot | queue rows 8 and 10 joined: make the bot pass on Haiku |
 | 5 | If budget becomes a problem he will raise the token limit | noted; eval spend stays small (a Haiku run is about 0.1 dollars) |
+
+## T122 (2026-12-09): speed is the second most important heading; cheaper models as an open question
+
+Verbatim: "buradaki en önemli ikinci başlık hız, en hızlı nasıl oluru zorlamamız lazım, bir de bunu başarabilecek daha ucuz model alternatifleri var mıdır sence, bence gerek yok sadece açık bir soru, bence hedefteki tablo gayet güzel"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Speed is the second most important heading here; push for the fastest possible | ROUTE queue row 9 rewritten as a speed ladder, each step measured on Haiku |
+| 2 | Are there cheaper models that could do this; he thinks there is no need; an open question | answered in chat: not needed for cost; another provider is a possible lever for speed only, and only by the same eval cases; recorded as a last step of the ladder, not started |
+| 3 | The target table looks fine to him | §80 stands |
