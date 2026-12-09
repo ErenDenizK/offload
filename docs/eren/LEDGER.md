@@ -2055,3 +2055,15 @@ Verbatim (dictated): "Sade tema çok çirkin. Renkleri de tamamen şey gibi olmu
 | 2 | In such a design the bot must be in Grok's bot's design language, not like the clay children | new brief waits for his images |
 | 3 | The buttons' colours are ugly | noted for the new brief: no pastel accents |
 | 4 | OpenAI (ChatGPT) and Grok each have a design language; he sent an example photo; "copy them directly"; ChatGPT's new look is beautiful; "Dotman"; he will send images from his phone | no image has arrived in this session yet (told in chat); the lead waits for them and does not guess a third time. Answer in chat on "copy": their language closely, not their marks |
+
+## T114 (2026-12-09): four screenshots of ChatGPT's new look (home, menu, cards, the "Dot" chat with "dotman")
+
+No words; four images from his phone, kept outside the public repository (another product's screens). What the lead takes from each (told to him in chat before drawing):
+
+| # | Image | Taken |
+|---|---|---|
+| 1 | Home: pure black ground, a centred greeting in white and grey, one card, an input capsule, round dark glass controls, a three-item bar with the active item as a capsule | the ground and the restraint: no colour in the frame; a sentence in two tones; controls as dark glass with a hairline light edge |
+| 2 | Menu: a large plain list with much air, a small section label, one blue action, search and settings in one glass capsule | lists as large type on the ground, not boxed rows; exactly one accent, on the primary action only |
+| 3 | Cards: raised near-black cards with a large radius and hairline edge, bold title and regular body, an outlined capsule button, one small 3D object as the only colour | things and pops as such cards; answer pills as outlined capsules; colour only in small objects |
+| 4 | The "Dot" chat: a small soft 3D character (blue, fuzzy, glasses) with a name capsule; dark bubbles; the user's bubble in the character's blue | the bot stays a character with material and a face; the one accent is the bot's colour; the bot's look is his to change |
+Where it went: new brief for the plain world (`sketches/plain/`, round 3), replacing rounds 1 and 2.
