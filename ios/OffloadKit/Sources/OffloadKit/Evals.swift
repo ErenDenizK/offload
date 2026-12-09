@@ -225,6 +225,13 @@ public enum EvalRunner {
         }
     }
 
+    /// `--only n04,a04`: the named cases, in the file's order (nil: all), so unstable ones can be re-run cheaply.
+    public static func select(_ cases: [Case], only: String?) -> [Case] {
+        guard let only else { return cases }
+        let ids = Set(only.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
+        return cases.filter { ids.contains($0.id) }
+    }
+
     /// The starting things of a case, by explicit fields (fake content only).
     static func state(_ v: JSONValue?, now: Now) -> OffloadState {
         guard case .array(let items)? = v else { return OffloadState() }

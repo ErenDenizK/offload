@@ -103,3 +103,12 @@ private func scripted(_ c: EvalRunner.Case, _ script: [[JSONValue]]) -> EvalRunn
     ])])
     #expect(!applied.cases[0].pass)
 }
+
+@Test func onlyTheNamedCasesRun() async throws {
+    let all = try caseFile()
+    let some = EvalRunner.select(all, only: "n04, a04,nope")
+    #expect(some.map(\.id) == ["n04", "a04"], "in the file's order; an unknown id selects nothing")
+    #expect(EvalRunner.select(all, only: nil).count == all.count)
+    let card = await EvalRunner.run(some, runs: 5)
+    #expect(card.text.contains("n04   5/5") && card.text.contains("passed 2/2"), "\(card.text)")
+}
