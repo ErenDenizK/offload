@@ -3720,6 +3720,35 @@
         }
       }
     },
+    "settings.data.held %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "One thing you said is waiting; I'll place it as soon as I can."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things you said are waiting; I'll place them as soon as I can."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söylediğin %lld şey bekliyor; yapabildiğimde yerleştiririm."
+          }
+        }
+      }
+    },
     "settings.data.here": {
       "extractionState": "manual",
       "localizations": {
@@ -3743,13 +3772,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything stays on this phone. A sentence you say leaves it for a moment, to be understood."
+            "value": "Everything stays on this phone. When you say something, your sentence and how your list stands go to Claude (Anthropic) so I can put it in its place."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her şey bu telefonda durur. Söylediğin cümle, anlamak için bir an dışarı çıkar."
+            "value": "Her şey bu telefonda durur. Bir şey söylediğinde, onu yerine koymam için cümlen ve listenin o anki hâli Claude'a (Anthropic) gider."
           }
         }
       }
@@ -3862,13 +3891,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything on this phone is deleted: things, days, what I know and these settings. I cannot bring it back. The app opens as on the first day."
+            "value": "Everything on this phone is deleted: your things, days, words waiting to be placed, the Claude key and these settings. I cannot bring it back. The app opens as on the first day."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefondaki her şey silinir: şeyler, günler, bildiklerim ve bu ayarlar. Geri getiremem. Uygulama ilk günkü gibi açılır."
+            "value": "Bu telefondaki her şey silinir: şeyler, günler, bekleyen sözlerin, Claude anahtarı ve bu ayarlar. Geri getiremem. Uygulama ilk günkü gibi açılır."
           }
         }
       }
@@ -4005,6 +4034,295 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dolgunluk"
+          }
+        }
+      }
+    },
+    "settings.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakkında"
+          }
+        }
+      }
+    },
+    "settings.about.build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapı"
+          }
+        }
+      }
+    },
+    "settings.about.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings › Your data › Delete all data: hold, and everything is deleted, the key too. Deleting the app from the phone also deletes your data. To keep a copy first: Settings › Your data › Export."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar › Verin › Bütün verileri sil: basılı tutunca her şey silinir, anahtar da. Uygulamayı telefondan silmek de verilerini siler. Önce bir kopyasını saklamak istersen: Ayarlar › Verin › Dışa aktar."
+          }
+        }
+      }
+    },
+    "settings.about.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to delete it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl silinir"
+          }
+        }
+      }
+    },
+    "settings.about.devlog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In this developer build, while the developer log is on, a log of requests and answers is also kept, on this phone only. Delete all data removes it too."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu geliştirici yapısında, geliştirici kaydı açıkken isteklerin ve cevapların bir kaydı da tutulur, yalnızca bu telefonda. Bütün verileri sil onu da siler."
+          }
+        }
+      }
+    },
+    "settings.about.feedback %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If something went wrong or you have an idea, write to the person who makes the app: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey ters gittiyse ya da bir fikrin varsa, uygulamayı yapana yaz: %@"
+          }
+        }
+      }
+    },
+    "settings.about.feedback.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri bildirim"
+          }
+        }
+      }
+    },
+    "settings.about.key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your key is kept in the Keychain on this phone only; it does not go into backups or to other devices."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarın Anahtar Zinciri'nde, yalnızca bu telefonda durur; yedeğe ve başka cihazlara geçmez."
+          }
+        }
+      }
+    },
+    "settings.about.keyCheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you test your key, I only ask whether it is valid; nothing you said goes with it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarını sınadığında yalnızca anahtarın geçerli mi diye sorarım; içinde senin bir sözün olmaz."
+          }
+        }
+      }
+    },
+    "settings.about.leaves.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What leaves the phone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefondan ne çıkar"
+          }
+        }
+      }
+    },
+    "settings.about.nothingElse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing else leaves: no ads, no analytics, no tracking."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka hiçbir şey çıkmaz: reklam yok, analiz yok, izleme yok."
+          }
+        }
+      }
+    },
+    "settings.about.terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long Anthropic keeps them is set out in its API terms."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic'in bunları ne kadar tuttuğu kendi API koşullarında yazar."
+          }
+        }
+      }
+    },
+    "settings.about.version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüm"
+          }
+        }
+      }
+    },
+    "settings.about.voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your voice: I turn what you say into text on this phone, with Apple's on-device speech recognition. The audio does not leave the phone. If the recognition model for your language is not on the phone yet, it is downloaded once from Apple; if the phone has no on-device recognition, I ask you to type."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesin: Söylediğini bu telefonda, Apple'ın cihaz üstü konuşma tanımasıyla yazıya çeviririm. Ses telefondan çıkmaz. Konuştuğun dilin tanıma modeli telefonda yoksa Apple'dan bir kez indirilir; telefonda cihaz üstü tanıma yoksa yazmanı isterim."
+          }
+        }
+      }
+    },
+    "settings.about.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your things, days and settings stay only on this phone, in the app's own space; while the phone is locked, your file stays encrypted. If your phone's backup (iCloud or a computer) is on, it is included like other apps' data."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şeylerin, günlerin ve ayarların yalnızca bu telefonda, uygulamanın kendi alanında durur; telefon kilitliyken dosyan şifreli kalır. Telefonunun yedeği (iCloud ya da bilgisayar) açıksa, başka uygulamaların verisi gibi bu da yedeğe girer."
+          }
+        }
+      }
+    },
+    "settings.about.where.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where your data is"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verin nerede"
+          }
+        }
+      }
+    },
+    "settings.about.words": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you say: to understand it, I send the sentence you said or typed, what you said earlier in this talk, and a summary of the things on your list (their names, days and times) to Anthropic's Claude API. It goes with your own key; with the answer, I place things."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söylediklerin: Anlamak için söylediğin ya da yazdığın cümleyi, bu konuşmada az önce söylediklerini ve listendeki şeylerin bir özetini (adları, günleri, saatleri) Anthropic'in Claude API'sine gönderirim. Senin anahtarınla gider; gelen cevapla şeyleri yerleştiririm."
           }
         }
       }

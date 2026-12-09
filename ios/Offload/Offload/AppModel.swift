@@ -309,7 +309,7 @@ final class AppModel {
     }
 
     /// The device's time zone decides what "now" is (decision §78); weeks start on Monday as before.
-    var calendar: Calendar { var c = Calendar.offload; c.timeZone = .current; return c }
+    var calendar: Calendar { .offload(in: .current) }
 
     var now: Now { Now(date, calendar: calendar) }
 
@@ -553,7 +553,7 @@ final class AppModel {
             agentTask?.cancel(); agentTask = nil
             retryTask?.cancel(); retryTask = nil
             waitingForData = false
-            try? FileManager.default.removeItem(at: Self.exportURL)
+            Self.removeExports()
             let pricing = session.pricing
             #if DEBUG
             if sample != nil { removeSample() }
@@ -568,6 +568,11 @@ final class AppModel {
             keychain.delete()
             hasKey = false
             keyCheck = nil
+            // The app's settings go too (bot name, speech language, sounds, haptics, world, developer switches): the
+            // app opens as on the first day (§69, §73, §75).
+            if let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
+            adoptWorld(.stone)
+            fullness = 0
             session = Session()
             session.pricing = pricing
             dataGeneration += 1
@@ -663,6 +668,7 @@ final class AppModel {
 
     /// "Sına": one free call with the stored key.
     func checkKey() {
+        guard !isChecking else { return }
         guard let key = keychain.read() else { keyCheck = .failed(.noKey); return }
         isChecking = true
         let agent = agent
@@ -675,7 +681,20 @@ final class AppModel {
 
     func eraseAll() { send(.eraseAll) }
 
-    private static var exportURL: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Offload.json") }
+    /// The export copy, named with the day it was made (ISO, not localized): written only when he shares it.
+    private static func exportURL(on date: Date) -> URL {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return FileManager.default.temporaryDirectory.appendingPathComponent("Offload-\(f.string(from: date)).json")
+    }
+
+    /// Export copies left in tmp (any day's).
+    static var exportCopies: [URL] {
+        let tmp = FileManager.default.temporaryDirectory
+        return ((try? FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("Offload") && $0.pathExtension == "json" }
+    }
+
+    static func removeExports() { for u in exportCopies { try? FileManager.default.removeItem(at: u) } }
 
     /// His file was not readable at launch (protected data unavailable): load it now that it may be. Called when
     /// protected data becomes available and on every return to the front. Still not readable: keep waiting.
@@ -697,10 +716,11 @@ final class AppModel {
     }
 
     /// Settings › Verin › Dışa aktar: everything he has (the snapshot) as one JSON file for the share sheet.
-    func exportFile() -> URL {
-        let url = Self.exportURL
+    /// Writes the export copy now (the share sheet asks for it when he taps "Dışa aktar").
+    func writeExport() throws -> URL {
+        let url = Self.exportURL(on: date)
         let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
-        try? e.encode(session.snapshot).write(to: url, options: .atomic)
+        try e.encode(session.snapshot).write(to: url, options: .atomic)
         return url
     }
 }

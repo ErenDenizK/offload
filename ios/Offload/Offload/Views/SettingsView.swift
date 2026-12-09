@@ -41,7 +41,7 @@ struct SettingsView: View {
         .onAppear { if let start, stack.isEmpty { stack = [start] } }
         #if DEBUG
         .onAppear {   // -open settings.<bot|key|knows|notify|sound|data>
-            let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data, "developer": .developer]
+            let pages: [String: SetPage] = ["bot": .bot, "key": .key, "knows": .knows, "notify": .notify, "sound": .sound, "data": .data, "about": .about, "developer": .developer]
             if let o = UserDefaults.standard.string(forKey: "open"), o.hasPrefix("settings."), let p = pages[String(o.dropFirst(9))] { stack = [p] }
         }
         #endif
@@ -76,6 +76,7 @@ struct SettingsView: View {
                 case .notify: NotifyPage()
                 case .sound: SoundPage()
                 case .data: DataPage(onErased: onClose)
+                case .about: AboutPage()
                 #if DEBUG
                 case .developer: developerPage
                 #else
@@ -89,7 +90,6 @@ struct SettingsView: View {
     }
 
     @AppStorage(SettingsKey.botName) private var botName = ""
-    @AppStorage(SettingsKey.notifyAsk) private var notifyAsk = false
     @AppStorage(SettingsKey.speechLanguage) private var speechLanguage = SettingsKey.turkish
 
     private var root: some View {
@@ -98,10 +98,11 @@ struct SettingsView: View {
                 SetRow(title: String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))", action: onPicker)
                     .accessibilityIdentifier("settings.ortam")
                 SetRow(title: String(localized: "settings.bot"), value: botName.isEmpty ? String(localized: "settings.bot.unnamed") : botName) { push(.bot) }
-                SetRow(title: String(localized: "settings.knows"), value: String(localized: "settings.knows.none")) { push(.knows) }
-                SetRow(title: String(localized: "settings.notify"), value: notifyAsk ? String(localized: "settings.notify.on") : String(localized: "settings.notify.off")) { push(.notify) }
                 SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
                 SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
+                // Bildiklerim (memory, ROUTE G) and Bildirimler (the reminders batch) come back when they do something.
+                SetRow(title: String(localized: "settings.about"), value: AboutPage.shortVersion) { push(.about) }
+                    .accessibilityIdentifier("settings.about")
                 #if DEBUG
                 SetRow(title: String(localized: "settings.developer"), value: model.engine == .typed ? "typed" : "speech") { push(.developer) }
                 #endif
@@ -112,7 +113,7 @@ struct SettingsView: View {
 }
 
 enum SetPage: Hashable {
-    case bot, key, knows, notify, sound, data, developer
+    case bot, key, knows, notify, sound, data, about, developer
     var title: String {
         switch self {
         case .bot: return String(localized: "settings.bot")
@@ -121,6 +122,7 @@ enum SetPage: Hashable {
         case .notify: return String(localized: "settings.notify")
         case .sound: return String(localized: "settings.sound")
         case .data: return String(localized: "settings.data")
+        case .about: return String(localized: "settings.about")
         case .developer: return String(localized: "settings.developer")
         }
     }
@@ -157,6 +159,7 @@ private struct BotPage: View {
                         .multilineTextAlignment(.trailing)
                         .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                         .foregroundStyle(world.palette.fg2.color)
+                        .submitLabel(.done)
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
                 }
                 SetLine(title: String(localized: "settings.bot.talk")) {
@@ -181,14 +184,14 @@ private struct KeyPage: View {
                 SetLine(title: String(localized: "settings.key.label")) {
                     SecureField("", text: $keyText, prompt: Text(verbatim: "sk-ant-…").foregroundStyle(world.palette.fg3.color))
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit(save)
+                        .accessibilityIdentifier("settings.key.field")
                         .multilineTextAlignment(.trailing)
                         .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                         .foregroundStyle(world.palette.fg2.color)
                 }
-                SetRow(title: String(localized: "settings.key.save"), value: "", chevron: false) {
-                    guard !keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-                    model.saveKey(keyText); keyText = ""
-                }
+                SetRow(title: String(localized: "settings.key.save"), value: "", chevron: false, action: save)
                 if model.hasKey {
                     SetRow(title: String(localized: "settings.key.test"), value: model.isChecking ? "…" : (model.keyCheck.map { Words.check($0) } ?? ""), chevron: false) {
                         model.checkKey()
@@ -198,6 +201,11 @@ private struct KeyPage: View {
             }
             SetNote(text: model.hasKey ? String(localized: "settings.key.saved") : String(localized: "settings.key.missing"))
         }
+    }
+
+    private func save() {
+        guard !keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        model.saveKey(keyText); keyText = ""
     }
 }
 
@@ -263,11 +271,18 @@ private struct DataPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetNote(text: String(localized: "settings.data.note"))
+            let held = model.session.queue.waiting.count
+            if held > 0 {
+                SetNote(text: String(localized: "settings.data.held \(held)")).accessibilityIdentifier("settings.data.held")
+            }
             SetGroup {
-                ShareLink(item: model.exportFile(), preview: SharePreview(String(localized: "settings.data.file"))) {
+                ShareLink(item: ExportCopy(model: model), preview: SharePreview(String(localized: "settings.data.file"))) {
                     SetRowFace(title: String(localized: "settings.data.export"), value: String(localized: "settings.data.export.action"), chevron: false)
                 }
                 .buttonStyle(.plain)
+                #if DEBUG
+                .accessibilityValue(AppModel.exportCopies.isEmpty ? "no copy" : "copy")   // UI tests: nothing written by looking
+                #endif
                 SetRow(title: String(localized: "settings.data.erase"),
                        value: erasing ? String(localized: "settings.data.erase.cancel") : String(localized: "settings.data.erase.action"), chevron: false) {
                     erasing.toggle()
@@ -278,6 +293,66 @@ private struct DataPage: View {
                 }
             }
         }
+    }
+}
+
+/// The export copy for the share sheet: written when he shares it, not when the page is drawn.
+private struct ExportCopy: Transferable {
+    let model: AppModel
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { copy in
+            SentTransferredFile(try await MainActor.run { try copy.model.writeExport() })
+        }
+    }
+}
+
+/// Hakkında: the version, what leaves the phone, where the data is, how to delete it (docs/handoff batch 1, 1.3).
+private struct AboutPage: View {
+    /// The feedback address; empty until there is one, and then the block shows.
+    static let feedbackAddress = ""
+    static var shortVersion: String { (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0" }
+    @Environment(\.world) private var world
+    var body: some View {
+        let i = Bundle.main.infoDictionary ?? [:]
+        let build = (i["CFBundleVersion"] as? String) ?? "1"
+        let commit = (i["OffloadCommit"] as? String) ?? "", built = (i["OffloadBuilt"] as? String) ?? ""
+        VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+            SetGroup {
+                SetLine(title: String(localized: "settings.about.version")) { value("\(Self.shortVersion) (\(build))") }
+                if !commit.isEmpty { SetLine(title: String(localized: "settings.about.build")) { value("\(commit) · \(built)") } }
+            }
+            heading("settings.about.leaves.title")
+            SetNote(text: String(localized: "settings.about.voice"))
+            SetNote(text: String(localized: "settings.about.words"))
+            SetNote(text: String(localized: "settings.about.terms"))
+            SetNote(text: String(localized: "settings.about.keyCheck"))
+            SetNote(text: String(localized: "settings.about.nothingElse"))
+            heading("settings.about.where.title")
+            SetNote(text: String(localized: "settings.about.where"))
+            SetNote(text: String(localized: "settings.about.key"))
+            heading("settings.about.delete.title")
+            SetNote(text: String(localized: "settings.about.delete"))
+            #if DEBUG
+            if DevLog.enabled { SetNote(text: String(localized: "settings.about.devlog")) }
+            #endif
+            if !Self.feedbackAddress.isEmpty {
+                heading("settings.about.feedback.title")
+                SetNote(text: String(localized: "settings.about.feedback \(Self.feedbackAddress)"))
+            }
+        }
+    }
+
+    private func value(_ s: String) -> some View {
+        Text(verbatim: s).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).foregroundStyle(world.palette.fg2.color).lineLimit(1)
+    }
+
+    /// A topic's short heading in the row title type, inset like the notes.
+    private func heading(_ key: String.LocalizationValue) -> some View {
+        Text(String(localized: key)).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+            .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
+            .padding(.horizontal, Tokens.Surfaces.groupInner.padding[3] + Tokens.Surfaces.heardRow.padding[1])
+            .padding(.top, NativeChoices.Settings.noteGap)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
