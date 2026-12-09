@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sade Dünya</title>
+<meta name="description" content="Offload'un sade dünyası: siyah zemin, iki tonlu yazı, tek vurgu rengi ve kendi botu. Yedi ekran, koyu ve açık.">
+<style>
+/* ---------- page chrome (outside the frames being judged) ---------- */
+:root{
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --page:#141415; --page-ink:#f2f2f7; --page-ink2:#a1a1a6; --page-hair:rgba(255,255,255,.12); --page-ctl:#232325; --page-ctl-on:#3a3a3c;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){ --page:#e9e9ee; --page-ink:#1c1c1e; --page-ink2:#5b5b60; --page-hair:rgba(0,0,0,.12); --page-ctl:#ffffff; --page-ctl-on:#d1d1d6; }
+}
+:root[data-theme="light"]{ --page:#e9e9ee; --page-ink:#1c1c1e; --page-ink2:#5b5b60; --page-hair:rgba(0,0,0,.12); --page-ctl:#ffffff; --page-ctl-on:#d1d1d6; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page);color:var(--page-ink);font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.ctl{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:var(--page);border-bottom:1px solid var(--page-hair)}
+.ctl .grp{display:flex;align-items:center;gap:6px}
+.ctl .lbl{font-size:13px;color:var(--page-ink2);margin-right:2px}
+.seg{display:flex;background:var(--page-ctl);border-radius:999px;padding:3px;border:1px solid var(--page-hair)}
+.seg button{border:0;background:transparent;height:38px;min-width:44px;padding:0 13px;border-radius:999px;font-size:15px;color:var(--page-ink2);transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--page-ctl-on);color:var(--page-ink)}
+.sw{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.sw i{display:block;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px var(--page-hair)}
+.sw[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--page-ink)}
+.ctl a{color:var(--page-ink);font-size:15px;text-decoration:none;padding:0 6px;height:44px;display:flex;align-items:center}
+
+.intro{padding:22px 16px 6px;max-width:760px}
+.intro h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.intro p{color:var(--page-ink2);font-size:15px;line-height:1.45;margin-top:6px}
+
+.row{display:flex;gap:28px;padding:18px 28px 40px;overflow-x:auto;align-items:flex-start;scroll-snap-type:x proximity;scroll-padding:0 28px}
+.cell{flex:0 0 auto;scroll-snap-align:start}
+.cap{font-size:13px;color:var(--page-ink2);margin:0 4px 10px;height:18px;white-space:nowrap}
+.cap b{color:var(--page-ink);font-weight:600}
+body[data-ap="dark"] .cell.l, body[data-ap="light"] .cell.d{display:none}
+
+@media (max-width:600px){
+  .row{flex-direction:column;padding:8px 0 24px;gap:22px;overflow:visible}
+  .cap{margin:0 16px 8px}
+  .phone{width:100vw !important;border-radius:0 !important;box-shadow:none !important}
+}
+
+/* ---------- the phone (the component being judged) ---------- */
+.phone{position:relative;width:390px;height:844px;overflow:hidden;border-radius:46px;background:var(--ground);color:var(--ink);
+  box-shadow:0 0 0 1px var(--page-hair), 0 30px 60px -30px rgba(0,0,0,.5);font-family:var(--font);isolation:isolate}
+.ap-dark{
+  --ground:#000; --card:#1c1c1e; --card2:#2c2c2e; --ink:#fff; --ink2:#98989d; --ink3:#86868b;
+  --hair:rgba(255,255,255,.09); --edge:rgba(255,255,255,.13); --glass:rgba(30,30,32,.86);
+  --contact:rgba(0,0,0,.85); --veil:rgba(0,0,0,.62); --island:#000; --eye:#0b0d12; --ring:rgba(255,255,255,.55);
+}
+.ap-light{
+  --ground:#fff; --card:#f2f2f7; --card2:#e5e5ea; --ink:#000; --ink2:#636366; --ink3:#6e6e73;
+  --hair:rgba(0,0,0,.07); --edge:rgba(255,255,255,1); --glass:rgba(242,242,247,.92);
+  --contact:rgba(30,32,40,.35); --veil:rgba(255,255,255,.72); --island:#000; --eye:#0b0d12; --ring:rgba(0,0,0,.45);
+}
+/* the one accent follows the bot colour */
+body[data-bot="blue"] .phone{--acc:#1E6FF0;--on-acc:#fff}
+body[data-bot="graphite"] .ap-dark{--acc:#f2f2f2;--on-acc:#000}
+body[data-bot="graphite"] .ap-light{--acc:#1c1c1e;--on-acc:#fff}
+body[data-bot="lime"] .phone{--acc:#B6F02C;--on-acc:#000}
+.phone{--mark:var(--acc)}
+body[data-bot="lime"] .ap-light{--mark:#5E8C00}
+
+/* bot body fill per colour (graphite inverts with the appearance) */
+body{--bot-fill:url(#g-blue)}
+body[data-bot="blue"]{--bot-fill:url(#g-blue)}
+body[data-bot="lime"]{--bot-fill:url(#g-lime)}
+body[data-bot="graphite"]{--bot-fill:url(#g-gd)}
+body[data-bot="graphite"] .ap-light{--bot-fill:url(#g-gl);--eye:#f4f4f6}
+
+.sb{position:absolute;inset:0 0 auto 0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 42px;font-size:17px;font-weight:600;z-index:5}
+.sb .isl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:var(--island)}
+.sb svg{display:block}
+.sb .ic{display:flex;gap:6px;align-items:center}
+
+/* type */
+.t-date{font-size:15px;font-weight:600;color:var(--ink2);letter-spacing:.005em}
+.t-head{font-size:28px;line-height:34px;font-weight:400;letter-spacing:-.015em}
+.t-head .two{color:var(--ink2)}
+.t-sec{font-size:17px;font-weight:600}
+.t-sec .n{color:var(--ink2);font-weight:400;margin-left:6px}
+.g2{color:var(--ink2)}
+
+/* surfaces */
+.card{background:var(--card);border-radius:28px;box-shadow:inset 0 1px 0 var(--edge), 0 0 0 1px var(--hair)}
+.glass{background:var(--glass);box-shadow:inset 0 1px 0 var(--edge), 0 0 0 1px var(--hair);border-radius:999px;display:grid;place-items:center}
+.cal{width:36px;height:38px;border-radius:10px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
+.cal small{font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--ink2);margin-bottom:3px}
+.cal b{font-size:17px;font-weight:600}
+.pill{height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;border:0}
+.pill.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ring);color:var(--ink)}
+.pill.pri{background:var(--acc);color:var(--on-acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px var(--hair)}
+.glyph{width:22px;height:22px;flex:0 0 auto;color:var(--ink2)}
+.glyph *{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 1 home ---------- */
+.home{position:absolute;inset:0;padding:0 20px}
+.home .top{padding-top:168px}
+.home .t-head{margin-top:10px}
+.dayline{margin-top:16px;font-size:15px;color:var(--ink2)}
+.dayline b{color:var(--ink);font-weight:600;margin-right:5px}
+.home .t-sec{margin:34px 0 14px}
+.dl{display:flex;gap:10px;margin-right:-20px;overflow:hidden}
+.dl .card{flex:0 0 164px;height:118px;padding:16px 16px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.dl .meta{display:flex;gap:10px;align-items:center}
+.dl .meta div{font-size:14px;line-height:18px}
+.dl .meta .w{color:var(--ink);font-weight:600}
+.dl .ttl{font-size:17px;font-weight:600;line-height:21px}
+.week{display:flex;justify-content:space-between;margin:14px -4px 0;font-size:14px;color:var(--ink2)}
+.week span{position:relative;width:38px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:999px}
+.week span.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 1px 0 var(--edge)}
+.week i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--ink2)}
+.week .on i{background:var(--ink)}
+.work{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.bar{display:flex;gap:3px;margin-top:10px}
+.bar i{height:4px;flex:1;border-radius:2px;background:var(--card2)}
+.bar i.d{background:var(--ink)}
+.bar i.h{background:var(--ink2)}
+.list{margin-top:8px}
+.it{display:flex;align-items:center;gap:14px;min-height:64px}
+.it .tx{flex:1;min-width:0}
+.it .a{font-size:19px;line-height:24px}
+.it .b{font-size:15px;line-height:20px;color:var(--ink2)}
+.it .r{font-size:15px;color:var(--ink2)}
+.it .r2{display:flex;align-items:center;gap:10px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(to bottom, transparent, var(--ground) 80%);pointer-events:none}
+.corner{position:absolute;right:20px;bottom:30px;width:44px;height:44px;z-index:3}
+
+/* ---------- 2 empty home ---------- */
+.clock{position:absolute;left:20px;right:20px;bottom:40px}
+.clock .big{font-size:92px;line-height:1;font-weight:400;letter-spacing:-.045em;margin-top:6px;font-variant-numeric:tabular-nums}
+.clock + .corner{bottom:52px}
+
+/* ---------- 3 stage ---------- */
+.stage{position:absolute;inset:0;padding:0 24px}
+.stage .who{position:absolute;left:20px;top:196px;display:flex;align-items:center;gap:18px}
+.bot96{width:96px;height:96px}
+.lvl{display:flex;align-items:center;gap:5px;height:30px}
+.lvl i{display:block;width:6px;height:6px;border-radius:3px;background:var(--mark)}
+.lvl.quiet i{opacity:.8;animation:qb 3.2s ease-in-out infinite}
+.lvl.quiet i:nth-child(2){animation-delay:.3s}.lvl.quiet i:nth-child(3){animation-delay:.6s}.lvl.quiet i:nth-child(4){animation-delay:.9s}.lvl.quiet i:nth-child(5){animation-delay:1.2s}
+@keyframes qb{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.35)}}
+.lvl.loud i{height:var(--h);animation:lb .9s ease-in-out infinite alternate}
+.lvl.loud i:nth-child(1){--h:10px;animation-delay:-.2s}.lvl.loud i:nth-child(2){--h:22px;animation-delay:-.5s}.lvl.loud i:nth-child(3){--h:28px}.lvl.loud i:nth-child(4){--h:16px;animation-delay:-.7s}.lvl.loud i:nth-child(5){--h:8px;animation-delay:-.35s}
+@keyframes lb{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+.lyric{position:absolute;left:24px;right:24px;bottom:236px}
+.lyric p{font-size:30px;line-height:37px;font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
+.lyric .o3{color:var(--ink3);font-size:24px;line-height:30px;font-weight:400}
+.lyric .o2{color:var(--ink2);font-size:26px;line-height:32px;font-weight:400}
+.lyric .now{color:var(--ink)}
+.caret{display:inline-block;width:3px;height:28px;margin-left:3px;vertical-align:-4px;border-radius:2px;background:var(--mark);animation:car 1.1s steps(1) infinite}
+@keyframes car{50%{opacity:0}}
+.dock{position:absolute;right:20px;bottom:34px;display:flex;gap:12px}
+.dock .c{width:56px;height:56px;border:0}
+.dock .c svg{width:24px;height:24px}
+.dock .c.pri{background:var(--acc);color:var(--on-acc);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+
+/* ---------- 4 placed ---------- */
+.said{position:absolute;left:24px;right:24px;top:248px}
+.said .t-head{font-size:28px}
+.placed{position:absolute;left:24px;right:24px;top:356px}
+.placed .it{min-height:58px}
+.placed .it .a{font-size:19px}
+.ringm{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2);flex:0 0 auto}
+.answers{position:absolute;left:20px;right:20px;bottom:34px;display:flex;gap:10px}
+.answers .pill{flex:1}
+
+/* ---------- 5 pop ---------- */
+.under{position:absolute;inset:0;filter:blur(9px) saturate(.8);transform:scale(1.04);opacity:.9}
+.veil{position:absolute;inset:0;background:var(--veil)}
+.pop{position:absolute;left:16px;right:16px;top:232px;padding:22px 20px 22px 22px;display:flex;align-items:center;gap:16px}
+.pop .tx{flex:1}
+.pop .a{font-size:21px;font-weight:600;line-height:26px}
+.pop .b{font-size:16px;color:var(--ink2);margin-top:3px}
+.pop .glyph{width:26px;height:26px;color:var(--ink)}
+.pop-bot{position:absolute;left:22px;top:354px;width:44px;height:44px}
+
+/* ---------- 6 settings ---------- */
+.set{position:absolute;inset:0;padding:0 24px}
+.navb{position:absolute;left:16px;right:16px;top:62px;display:flex;justify-content:space-between}
+.navb .glass{height:48px;min-width:48px;padding:0 18px;font-size:17px;font-weight:600;border:0;color:var(--ink)}
+.navb .glass.round{padding:0;width:48px}
+.set h2{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:132px}
+.srow{display:flex;align-items:center;justify-content:space-between;height:62px;font-size:23px;letter-spacing:-.01em}
+.srows{margin-top:22px}
+.srow .v{font-size:17px;color:var(--ink2);letter-spacing:0;display:flex;align-items:center;gap:10px}
+.srow .mini{width:30px;height:30px}
+.foot{font-size:15px;line-height:20px;color:var(--ink2);margin-top:22px}
+
+/* ---------- 7 settings > bot ---------- */
+.bset .hero{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center}
+.bset .hero .bot96{width:104px;height:104px}
+.namecap{margin-top:-6px;height:44px;min-width:120px;padding:0 22px;border-radius:999px;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--hair);
+  border:0;text-align:center;font-size:19px;font-weight:600;color:var(--ink);width:150px;outline:none}
+.namecap:focus-visible{box-shadow:inset 0 1px 0 var(--edge),0 0 0 2px var(--ink2)}
+.bset .pane{position:absolute;left:24px;right:24px;top:316px}
+.bset .t-sec{margin-bottom:12px}
+.choices{display:flex;gap:12px;margin-bottom:28px}
+.colr{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:7px;width:68px}
+.colr .dot{width:44px;height:44px;border-radius:50%;transition:box-shadow .2s}
+.ap-dark .colr .dot.gr{background:radial-gradient(circle at 36% 30%,#fff,#E6E6EA 38%,#A9A9B0 80%,#6C6C73)}
+.ap-light .colr .dot.gr{background:radial-gradient(circle at 36% 30%,#8A8A90,#4A4A4F 38%,#28282B 80%,#121214)}
+.colr span{font-size:14px;color:var(--ink2)}
+.colr[aria-pressed="true"] .dot{box-shadow:0 0 0 3px var(--ground),0 0 0 4.5px var(--ink)}
+.colr[aria-pressed="true"] span{color:var(--ink)}
+.shape{border:0;width:84px;height:72px;border-radius:22px;background:transparent;display:grid;place-items:center;color:var(--ink2);transition:background .2s,color .2s}
+.shape svg{width:40px;height:40px}
+.shape[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--hair)}
+.mseg{display:flex;background:var(--card);border-radius:999px;padding:3px;box-shadow:inset 0 1px 0 var(--edge)}
+.mseg button{border:0;background:transparent;height:36px;padding:0 15px;border-radius:999px;font-size:15px;color:var(--ink2);transition:background .2s,color .2s}
+.mseg button[aria-pressed="true"]{background:var(--card2);color:var(--ink);font-weight:600}
+.bset .srow{font-size:19px;height:56px}
+
+/* ---------- the bot ---------- */
+.bot{display:block;overflow:visible}
+.bot .body{fill:var(--bot-fill)}
+.bot .eye{fill:var(--eye)}
+.bot .cs{fill:var(--contact)}
+body[data-sil="a"] .bot .sb-b, body[data-sil="b"] .bot .sb-a{display:none}
+.bot.fa .sb-b, .bot.fb .sb-a{display:none !important}
+.bot.fa .sb-a, .bot.fb .sb-b{display:inline !important}
+.bot .lid{transform-box:fill-box;transform-origin:center;animation:blink 7s infinite}
+.bot .float{animation:float 5.5s ease-in-out infinite}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+
+/* ---------- sheet + notes ---------- */
+.sheet{display:flex;gap:28px;flex-wrap:wrap;padding:8px 28px 30px}
+.spec{border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;gap:18px}
+.spec .r{display:flex;align-items:flex-end;gap:22px}
+.spec .lb{font-size:13px}
+.notes{max-width:720px;padding:10px 28px 40px;font-size:16px;line-height:1.55}
+.notes h2{font-size:20px;font-weight:600;margin:26px 0 8px}
+.notes p,.notes li{color:var(--page-ink)}
+.notes ul{padding-left:20px}
+.notes .q{border-left:2px solid var(--page-ink2);padding-left:14px;margin-top:8px}
+.aa{font-size:13px;border-collapse:collapse;margin:8px 28px 60px;font-variant-numeric:tabular-nums}
+.aa th,.aa td{padding:6px 10px;border-bottom:1px solid var(--page-hair);text-align:left;white-space:nowrap}
+.aa th{color:var(--page-ink2);font-weight:600}
+.aa .sw2{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;box-shadow:0 0 0 1px var(--page-hair)}
+@media (max-width:600px){.aa{margin:8px 16px 60px;display:block;overflow-x:auto}.notes,.sheet{padding-left:16px;padding-right:16px}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body data-bot="blue" data-sil="a" data-ap="both">
+
+<!-- shared defs for the bot: gradients per colour, the felt filter -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g-blue" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#8CC2FF"/><stop offset=".35" stop-color="#3D86FF"/><stop offset=".78" stop-color="#1A4FD6"/><stop offset="1" stop-color="#0E2D8A"/>
+    </radialGradient>
+    <radialGradient id="g-lime" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#F2FFB0"/><stop offset=".35" stop-color="#C4F43A"/><stop offset=".78" stop-color="#7DBA12"/><stop offset="1" stop-color="#3F6A06"/>
+    </radialGradient>
+    <radialGradient id="g-gd" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#E6E6EA"/><stop offset=".8" stop-color="#A9A9B0"/><stop offset="1" stop-color="#6C6C73"/>
+    </radialGradient>
+    <radialGradient id="g-gl" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#8A8A90"/><stop offset=".38" stop-color="#4A4A4F"/><stop offset=".8" stop-color="#28282B"/><stop offset="1" stop-color="#121214"/>
+    </radialGradient>
+    <linearGradient id="g-occ" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/>
+    </linearGradient>
+    <radialGradient id="g-spec" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="felt" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="2" seed="11" result="n2"/>
+      <feDiffuseLighting in="n2" surfaceScale="1.1" diffuseConstant="1" lighting-color="#fff" result="lit">
+        <feDistantLight azimuth="235" elevation="58"/>
+      </feDiffuseLighting>
+      <feComposite in="d" in2="lit" operator="arithmetic" k1="0.34" k2="0.74" k3="0" k4="0" result="t"/>
+      <feComposite in="t" in2="d" operator="in"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <!-- silhouette A: a leaning pebble with one tuft; B: a soft block that sits low -->
+    <path id="sil-a" d="M55 13 C60 6 69 5 71 12 C84 18 91 36 89 58 C87 80 71 91 48 90 C25 89 10 77 11 55 C12 31 29 12 55 13Z"/>
+    <path id="sil-b" d="M33 18 H67 C83 18 89 25 89 41 V70 C89 84 82 89 67 89 H33 C18 89 11 84 11 70 V41 C11 25 17 18 33 18Z"/>
+  </defs>
+</svg>
+
+<div class="ctl" role="toolbar" aria-label="Deneme ayarları">
+  <div class="grp"><span class="lbl">Görünüm</span>
+    <div class="seg" data-k="ap">
+      <button data-v="both" aria-pressed="true">İkisi</button><button data-v="dark" aria-pressed="false">Koyu</button><button data-v="light" aria-pressed="false">Açık</button>
+    </div></div>
+  <div class="grp"><span class="lbl">Bot</span>
+    <button class="sw" data-k="bot" data-v="blue" aria-pressed="true" aria-label="Mavi"><i style="background:#2F7BFF"></i></button>
+    <button class="sw" data-k="bot" data-v="graphite" aria-pressed="false" aria-label="Grafit"><i style="background:linear-gradient(90deg,#e6e6ea 50%,#3a3a3c 50%)"></i></button>
+    <button class="sw" data-k="bot" data-v="lime" aria-pressed="false" aria-label="Yeşil"><i style="background:#B6F02C"></i></button>
+  </div>
+  <div class="grp"><span class="lbl">Biçim</span>
+    <div class="seg" data-k="sil"><button data-v="a" aria-pressed="true">Çakıl</button><button data-v="b" aria-pressed="false">Blok</button></div>
+  </div>
+  <a href="#notlar">Notlar</a>
+</div>
+
+<div class="intro">
+  <h1>Sade dünya</h1>
+  <p>Yedi ekran; her biri önce koyu, sonra açık. Zemin düz, yazı iki tonlu, düğmeler renksiz. Tek renk botun rengi: yalnızca ana eylemde ve senin sesine ait olanda görünür. Üstteki satır bütün sayfayı değiştirir.</p>
+</div>
+
+<div class="row" id="frames"></div>
+
+<div class="intro"><h1>Bot, üç renk ve iki biçim</h1><p>Köşede 44 pt, sahnede 96 pt. Koyu ve açık zeminde.</p></div>
+<div class="sheet" id="sheet"></div>
+
+<section class="notes" id="notlar">
+  <h2>Notlar</h2>
+  <p><b>Duygu.</b> Kafandakini bıraktığın yer, sessiz ve düz bir masa gibi dursun. Ekranda renkli tek şey seni dinleyen küçük yaratık olsun; gerisi yazı ve hava.</p>
+  <h2>Ne denendi</h2>
+  <ul>
+    <li>Saf siyah zemin, açıkta saf beyaz; kartlar çok koyu gri (açıkta çok açık gri), üst kenarda cam gibi ince ışık.</li>
+    <li>Başlık cümlesi iki tonda: önemli kısım beyaz, devamı gri. Liste kutusuz, doğrudan zeminde, bol boşlukla.</li>
+    <li>Düğmeler renksiz: çizgili kapsül ya da koyu cam. Tek vurgu botun rengi; ana eylemde, mikrofonda ve sesinin seviye noktalarında.</li>
+    <li>Bot: keçe gibi mat, tüylü kenarlı, üstten ışık alan, altında temas gölgesi olan küçük bir nesne. İki biçim: eğik bir çakıl (tepesinde tek tutam) ve alçak oturan yumuşak bir blok. Gözler iki kısa dikey hap.</li>
+  </ul>
+  <h2>Ne işe yarıyor, ne yaramıyor</h2>
+  <ul>
+    <li>Yarıyor: siyah zeminde bot gerçekten tek renkli şey; göz ona gidiyor. Ayarlar listesi büyük yazıyla hafif ve sakin.</li>
+    <li>Yaramıyor olabilir: keçe dokusu tarayıcıda çizilmiş bir taklit; telefonda gerçek bir 3B malzeme daha iyi durur. Yeşil bot açık zeminde kenarını kaybediyor.</li>
+    <li>Ana ekranda alan renkleri (Okul, Resmi işler) kalktı; ayrım artık yalnızca yazıda. Bunun bir şey kaybettirip kaybettirmediğini telefonda görmek lazım.</li>
+  </ul>
+  <h2>Lead'in fikri</h2>
+  <p>Grafit bot görünümle birlikte döner: koyuda beyaz keçe, açıkta kömür keçe. Böylece "renksiz" seçen biri de tek vurguyu kaybetmez.</p>
+  <h2>Senin gözüne bir soru</h2>
+  <p class="q">Bot bu tüylü mat yüzeyle mi kalsın, yoksa aynı biçimde pürüzsüz ve parlak mı olsun?</p>
+</section>
+
+<div class="intro"><h1>Okunurluk (WCAG AA)</h1><p id="aa-sum">Hesaplanıyor…</p></div>
+<table class="aa" id="aa"></table>
+
+<script>
+(function(){
+"use strict";
+/* ---------- the bot ---------- */
+function bot(cls, extra){
+  return '<svg class="bot '+(cls||'')+'" viewBox="0 0 100 100" aria-hidden="true" '+(extra||'')+'>'+
+    '<ellipse class="cs" cx="50" cy="95.5" rx="29" ry="3.6" filter="url(#soft)"/>'+
+    '<g class="float">'+
+      '<g class="sb-a"><g filter="url(#felt)"><use href="#sil-a" class="body"/><use href="#sil-a" fill="url(#g-occ)"/>'+
+        '<ellipse cx="40" cy="32" rx="17" ry="11" fill="url(#g-spec)" filter="url(#soft2)"/></g>'+
+        '<g class="lid"><rect class="eye" x="36.5" y="44" width="9" height="17" rx="4.5"/><rect class="eye" x="55.5" y="42.5" width="9" height="17" rx="4.5"/>'+
+        '<circle cx="40.2" cy="48.5" r="1.7" fill="#fff" opacity=".85"/><circle cx="59.2" cy="47" r="1.7" fill="#fff" opacity=".85"/></g></g>'+
+      '<g class="sb-b"><g filter="url(#felt)"><use href="#sil-b" class="body"/><use href="#sil-b" fill="url(#g-occ)"/>'+
+        '<ellipse cx="40" cy="34" rx="20" ry="10" fill="url(#g-spec)" filter="url(#soft2)"/></g>'+
+        '<g class="lid"><rect class="eye" x="34.5" y="46" width="9" height="17" rx="4.5"/><rect class="eye" x="56.5" y="46" width="9" height="17" rx="4.5"/>'+
+        '<circle cx="38.2" cy="50.5" r="1.7" fill="#fff" opacity=".85"/><circle cx="60.2" cy="50.5" r="1.7" fill="#fff" opacity=".85"/></g></g>'+
+    '</g></svg>';
+}
+/* ---------- small glyphs (monochrome) ---------- */
+var G={
+  star:'<svg class="glyph" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  moon:'<svg class="glyph" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
+  box:'<svg class="glyph" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  stack:'<svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="11" rx="3"/><path d="M8 6h9a3 3 0 0 1 3 3v8"/></svg>',
+  wait:'<svg class="glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  kb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5l-7 7 7 7"/></svg>'
+};
+function sb(t){
+  return '<div class="sb"><span>'+t+'</span><span class="isl" aria-hidden="true"></span><span class="ic" aria-hidden="true">'+
+   '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>'+
+   '<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4a6.6 6.6 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.4l-2-2.1a2.9 2.9 0 0 1 4 0z"/></svg>'+
+   '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>'+
+   '</span></div>';
+}
+/* ---------- screens ---------- */
+function homeBody(){
+  return '<div class="home"><div class="top">'+
+   '<div class="t-date">Cumartesi, 28 Kasım</div>'+
+   '<p class="t-head">Fizik lab raporu bu gece teslim. <span class="two">17:00 Grup toplantısı ve 19:00 Coffs.</span></p>'+
+   '<div class="dayline"><b>17:00</b>Grup toplantısı · <b>19:00</b>Coffs</div>'+
+   '<div class="t-sec">Teslimler<span class="n">3</span></div>'+
+   '<div class="dl">'+
+     '<div class="card"><div class="meta"><div class="cal"><small>CMT</small><b>28</b></div><div><div class="w">23:59</div><div class="g2">Okul</div></div></div><div class="ttl">Fizik lab raporu</div></div>'+
+     '<div class="card"><div class="meta"><div class="cal"><small>PER</small><b>3</b></div><div><div class="w">5 gün</div><div class="g2">Resmi işler</div></div></div><div class="ttl">Kira</div></div>'+
+     '<div class="card"><div class="meta"><div class="cal"><small>PZT</small><b>30</b></div><div><div class="w">2 gün</div><div class="g2">Okul</div></div></div><div class="ttl">Calculus ödev seti</div></div>'+
+   '</div>'+
+   '<div class="week"><span class="on">Bgn<i></i></span><span>Paz</span><span>Pzt<i></i></span><span>Sal</span><span>Çar</span><span>Per<i></i></span><span>Cum</span><span>Cmt</span><span>Paz</span></div>'+
+   '<div class="t-sec">Bugün</div>'+
+   '<div class="work"><span>Dönem projesi</span><span class="g2" style="font-size:15px">6 gün</span></div>'+
+   '<div class="bar"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i><i></i><i></i><i></i></div>'+
+   '<div class="list">'+
+     '<div class="it">'+G.star+'<div class="tx"><div class="a">Literatür özeti</div><div class="b">Okul · Dönem projesi · bugün 4 saat</div></div></div>'+
+     '<div class="it">'+G.moon+'<div class="tx"><div class="a">Burs formu</div><div class="b">Resmi işler</div></div><div class="r2"><span class="r">geçti</span><div class="cal"><small>PAZ</small><b>22</b></div></div></div>'+
+     '<div class="it">'+G.box+'<div class="tx"><div class="a">Kargo al</div><div class="b">Kendim · dün 15:00</div></div></div>'+
+     '<div class="it">'+G.stack+'<div class="tx"><div class="a">Ev</div></div><span class="r">2</span></div>'+
+     '<div class="it">'+G.wait+'<div class="tx"><div class="a">Bekleyenler</div></div><span class="r">2</span></div>'+
+   '</div></div></div>';
+}
+var S={
+ home:function(){return sb('15:00')+homeBody()+'<div class="fade"></div><div class="corner">'+bot()+'</div>';},
+ empty:function(){return sb('15:13')+'<div class="clock"><div class="t-date">Cumartesi, 28 Kasım · Bugün açık.</div><div class="big">15:13</div></div><div class="corner">'+bot()+'</div>';},
+ quiet:function(){return sb('15:16')+'<div class="stage"><div class="who"><div class="bot96">'+bot()+'</div><div class="lvl quiet" aria-label="Ses seviyesi"><i></i><i></i><i></i><i></i><i></i></div></div>'+
+   '<div class="lyric"><p class="o3">Yarın annemi aramam lazım,</p><p class="o2">bir de pil almam gerek,</p><p class="now">akşam çöpü <span style="white-space:nowrap">çıkarayım<span class="caret"></span></span></p></div>'+
+   '<div class="dock"><button class="c glass" aria-label="Yaz">'+G.kb+'</button><button class="c pri" aria-label="Dinlemeyi bitir">'+G.mic+'</button></div></div>';},
+ loud:function(){return sb('15:16')+'<div class="stage"><div class="who"><div class="bot96">'+bot()+'</div><div class="lvl loud" aria-label="Ses seviyesi"><i></i><i></i><i></i><i></i><i></i></div></div>'+
+   '<div class="lyric"><p class="o3">bir de pil almam gerek,</p><p class="o2">akşam çöpü çıkarayım,</p><p class="now">saçımı da kestirmem lazım ama bu hafta <span style="white-space:nowrap">değil<span class="caret"></span></span></p></div>'+
+   '<div class="dock"><button class="c glass" aria-label="Yaz">'+G.kb+'</button><button class="c pri" aria-label="Dinlemeyi bitir">'+G.mic+'</button></div></div>';},
+ placed:function(){return sb('15:17')+'<div class="stage"><div class="who" style="top:132px"><div class="bot96">'+bot()+'</div></div>'+
+   '<div class="said"><p class="t-head">Beşini yerleştirdim. <span class="two">Saç kestirmeyi cumartesiye koyayım mı?</span></p></div>'+
+   '<div class="placed list">'+
+     '<div class="it"><span class="ringm"></span><div class="tx"><div class="a">Algoritma ödevi</div></div><span class="r">bugün</span></div>'+
+     '<div class="it"><span class="ringm"></span><div class="tx"><div class="a">Annemi ara</div></div><span class="r">yarın</span></div>'+
+     '<div class="it"><span class="ringm"></span><div class="tx"><div class="a">Pil al</div></div><span class="r">Ev</span></div>'+
+     '<div class="it"><span class="ringm"></span><div class="tx"><div class="a">Çöpü çıkar</div></div><span class="r">bu akşam</span></div>'+
+     '<div class="it"><span class="ringm"></span><div class="tx"><div class="a">Saç kestir</div></div><span class="r">cumartesi?</span></div>'+
+   '</div>'+
+   '<div class="answers"><button class="pill out">Başka gün</button><button class="pill pri">Olur</button></div></div>';},
+ pop:function(){return '<div class="under" data-decor aria-hidden="true">'+sb('15:00')+homeBody()+'</div><div class="veil"></div>'+sb('15:00')+
+   '<div class="pop card">'+G.moon+'<div class="tx"><div class="a">Burs formu</div><div class="b">Resmi işler · tarihi geçti</div></div><div class="cal"><small>PAZ</small><b>22</b></div></div>'+
+   '<div class="pop-bot">'+bot()+'</div>';},
+ settings:function(){return sb('15:04')+'<div class="set"><div class="navb"><span></span><button class="glass">Bitti</button></div>'+
+   '<h2>Ayarlar</h2><div class="srows">'+
+   '<div class="srow">Ortam<span class="v">Sade</span></div>'+
+   '<div class="srow">Bot<span class="v"><span class="bn">Pamuk</span><span class="mini">'+bot()+'</span></span></div>'+
+   '<div class="srow">Bildirimler<span class="v">Yarım saat önce</span></div>'+
+   '<div class="srow">Ses ve dil<span class="v">Türkçe</span></div>'+
+   '<div class="srow">Verin<span class="v">Bu telefonda</span></div>'+
+   '<div class="srow">Hakkında<span class="v"></span></div>'+
+   '</div><p class="foot">Buraya bota basılı tutarak da gelebilirsin.</p></div>';},
+ botset:function(){return sb('15:05')+'<div class="set bset"><div class="navb"><button class="glass round" aria-label="Geri">'+G.back+'</button><button class="glass">Bitti</button></div>'+
+   '<div class="hero"><div class="bot96">'+bot()+'</div><input class="namecap" value="Pamuk" aria-label="Botun adı" maxlength="14"></div>'+
+   '<div class="pane">'+
+     '<div class="t-sec">Renk</div><div class="choices">'+
+       '<button class="colr" data-k="bot" data-v="blue"><span class="dot" style="background:radial-gradient(circle at 36% 30%,#8CC2FF,#3D86FF 35%,#1A4FD6 78%,#0E2D8A)"></span><span>Mavi</span></button>'+
+       '<button class="colr" data-k="bot" data-v="graphite"><span class="dot gr"></span><span>Grafit</span></button>'+
+       '<button class="colr" data-k="bot" data-v="lime"><span class="dot" style="background:radial-gradient(circle at 36% 30%,#F2FFB0,#C4F43A 35%,#7DBA12 78%,#3F6A06)"></span><span>Yeşil</span></button>'+
+     '</div>'+
+     '<div class="t-sec">Biçim</div><div class="choices">'+
+       '<button class="shape" data-k="sil" data-v="a" aria-label="Çakıl"><svg viewBox="0 0 100 100"><use href="#sil-a" fill="none" stroke="currentColor" stroke-width="5"/></svg></button>'+
+       '<button class="shape" data-k="sil" data-v="b" aria-label="Blok"><svg viewBox="0 0 100 100"><use href="#sil-b" fill="none" stroke="currentColor" stroke-width="5"/></svg></button>'+
+     '</div>'+
+     '<div class="srow">Ne kadar konuşsun<div class="mseg"><button aria-pressed="false">Az</button><button aria-pressed="true">Olağan</button></div></div>'+
+     '<div class="srow">Claude anahtarı<span class="v">Var</span></div>'+
+     '<p class="foot">Ad isteğe bağlı. Bot kendi adını söylemez; sen “Pamuk, yarını planla” dersin.</p>'+
+   '</div></div>';}
+};
+var FR=[["home","1","Ana ekran, olağan gün"],["empty","2","Boş ana ekran (saat)"],["quiet","3a","Sahne, dinliyor: sessiz"],["loud","3b","Sahne, dinliyor: yüksek"],
+        ["placed","4","Yerleştirdikten sonra"],["pop","5","Bir şeyin kartı"],["settings","6","Ayarlar"],["botset","7","Ayarlar › Bot"]];
+var row=document.getElementById('frames'), h='';
+FR.forEach(function(f){
+  [["dark","d","koyu"],["light","l","açık"]].forEach(function(a){
+    h+='<div class="cell '+a[1]+'"><div class="cap"><b>'+f[1]+'</b> · '+f[2]+' · '+a[2]+'</div>'+
+       '<div class="phone ap-'+a[0]+'" data-frame="'+f[1]+'" data-ap="'+a[2]+'" id="f-'+f[0]+'-'+a[1]+'">'+S[f[0]]()+'</div></div>';
+  });
+});
+row.innerHTML=h;
+/* bot sheet */
+var sh='';
+[["dark","koyu"],["light","açık"]].forEach(function(a){
+  sh+='<div class="spec phone ap-'+a[0]+'" style="width:auto;height:auto;border-radius:28px">';
+  [["blue","Mavi"],["graphite","Grafit"],["lime","Yeşil"]].forEach(function(c){
+    var st=c[0]==="blue"?"--bot-fill:url(#g-blue)":c[0]==="lime"?"--bot-fill:url(#g-lime)":(a[0]==="dark"?"--bot-fill:url(#g-gd)":"--bot-fill:url(#g-gl);--eye:#f4f4f6");
+    sh+='<div class="r" style="'+st+'"><div style="width:96px;height:96px">'+bot('fa')+'</div><div style="width:44px;height:44px">'+bot('fa')+'</div>'+
+        '<div style="width:96px;height:96px">'+bot('fb')+'</div><div style="width:44px;height:44px">'+bot('fb')+'</div><span class="lb g2">'+c[1]+'</span></div>';
+  });
+  sh+='</div>';
+});
+document.getElementById('sheet').innerHTML=sh;
+
+/* ---------- controls ---------- */
+var B=document.body;
+function setK(k,v){
+  B.setAttribute('data-'+k,v);
+  document.querySelectorAll('[data-k="'+k+'"] button, button[data-k="'+k+'"]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v')===v)); });
+  try{ localStorage.setItem('plain.'+k,v); }catch(e){}
+  if(k==='bot') requestAnimationFrame(checkAA);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-v]'); if(!b) return;
+  var k=b.getAttribute('data-k')||(b.parentNode&&b.parentNode.getAttribute('data-k')); if(!k) return;
+  setK(k,b.getAttribute('data-v'));
+});
+document.querySelectorAll('.mseg').forEach(function(m){
+  m.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+    m.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); });
+});
+document.querySelectorAll('.namecap').forEach(function(inp){
+  inp.addEventListener('input',function(){ var v=inp.value.trim()||'Adsız';
+    document.querySelectorAll('.namecap').forEach(function(o){ if(o!==inp) o.value=inp.value; });
+    document.querySelectorAll('.bn').forEach(function(n){ n.textContent=v; }); });
+});
+var q={};
+try{ location.search.slice(1).split('&').forEach(function(p){var kv=p.split('=');if(kv[0])q[kv[0]]=decodeURIComponent(kv[1]||'');}); }catch(e){}
+["ap","bot","sil"].forEach(function(k){
+  var v=q[k]; if(!v){ try{ v=localStorage.getItem('plain.'+k); }catch(e){} }
+  if(v) setK(k,v); else setK(k,B.getAttribute('data-'+k));
+});
+
+/* ---------- WCAG AA check over every text in every phone ---------- */
+function parse(c){ var m=c.match(/rgba?\(([^)]+)\)/); if(!m) return null; var p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0],p[1],p[2],p.length>3?p[3]:1]; }
+function over(t,b){ var a=t[3]; return [t[0]*a+b[0]*(1-a),t[1]*a+b[1]*(1-a),t[2]*a+b[2]*(1-a),1]; }
+function lum(c){ var s=c.slice(0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}); return .2126*s[0]+.7152*s[1]+.0722*s[2]; }
+function ratio(a,b){ var x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function hex(c){ return '#'+c.slice(0,3).map(function(v){return ('0'+Math.round(v).toString(16)).slice(-2);}).join(''); }
+function checkAA(){
+  var rows={}, fails=0, n=0;
+  document.querySelectorAll('.row .phone').forEach(function(ph){
+    var walker=document.createTreeWalker(ph,NodeFilter.SHOW_TEXT,null), t;
+    while((t=walker.nextNode())){
+      if(!t.nodeValue.trim()) continue;
+      var el=t.parentElement; if(el.closest('[data-decor]')) continue;
+      var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden') continue;
+      var chain=[], e=el, op=1;
+      while(e){ var s=getComputedStyle(e); op*=parseFloat(s.opacity); var bg=parse(s.backgroundColor); if(bg&&bg[3]>0) chain.push(bg); if(e===ph) break; e=e.parentElement; }
+      var base=[0,0,0,1]; if(ph.classList.contains('ap-light')) base=[255,255,255,1];
+      for(var i=chain.length-1;i>=0;i--) base=over(chain[i],base);
+      if(ph.querySelector('.veil') && !el.closest('.pop') ){ /* text on the veiled layer */ }
+      var fg=parse(cs.color); fg[3]*=op; var f=over(fg,base);
+      var size=parseFloat(cs.fontSize), w=parseInt(cs.fontWeight,10);
+      var large=size>=24||(size>=18.66&&w>=700); var need=large?3:4.5;
+      var r=ratio(f,base), key=ph.dataset.ap+'|'+hex(f)+'|'+hex(base)+'|'+(large?'L':'N');
+      n++;
+      if(!rows[key]||rows[key].r>r) rows[key]={ap:ph.dataset.ap,fg:hex(f),bg:hex(base),r:r,need:need,size:size,txt:t.nodeValue.trim().slice(0,28),fr:ph.dataset.frame};
+    }
+  });
+  var keys=Object.keys(rows).sort(function(a,b){return rows[a].r-rows[b].r;});
+  var html='<tr><th>Görünüm</th><th>Örnek</th><th>Ekran</th><th>Yazı</th><th>Zemin</th><th>Boyut</th><th>Oran</th><th>Gereken</th><th>Sonuç</th></tr>';
+  keys.forEach(function(k){ var o=rows[k], ok=o.r>=o.need; if(!ok) fails++;
+    html+='<tr><td>'+o.ap+'</td><td>'+o.txt+'</td><td>'+o.fr+'</td><td><span class="sw2" style="background:'+o.fg+'"></span>'+o.fg+'</td><td><span class="sw2" style="background:'+o.bg+'"></span>'+o.bg+'</td><td>'+o.size+'px</td><td>'+o.r.toFixed(2)+'</td><td>'+o.need+'</td><td>'+(ok?'geçti':'kaldı')+'</td></tr>'; });
+  document.getElementById('aa').innerHTML=html;
+  var bn={blue:'Mavi',graphite:'Grafit',lime:'Yeşil'}[B.getAttribute('data-bot')];
+  document.getElementById('aa-sum').textContent=n+' yazı, '+keys.length+' farklı renk çifti, bot rengi '+bn+'. '+(fails?fails+' çift kaldı.':'Hepsi AA geçiyor.')+' Bulanık arka plan (5. ekranın altındaki ana ekran) süs sayıldı ve hesaba katılmadı.';
+  window.__aa={fails:fails,pairs:keys.length,texts:n};
+  console.log('AA', B.getAttribute('data-bot'), 'fails', fails, 'pairs', keys.length);
+}
+checkAA();
+})();
+</script>
+</body>
+</html>
