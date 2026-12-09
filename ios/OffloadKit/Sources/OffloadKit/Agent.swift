@@ -109,6 +109,9 @@ public struct AgentConfig: Hashable, Sendable {
     public var maxRounds = 8
     /// The language the agent's words come back in.
     public var language: AppLanguage = .turkish
+    /// Stage 1 of the speed study, off until it is verified live: requests are streamed, the first tool's
+    /// name is told at once (`Agent.firstToolSeen`), and the turn is still applied once, at its end.
+    public var streaming = false
 
     public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
         self.language = language
@@ -133,7 +136,23 @@ public struct DeveloperLogEntry: Hashable, Codable, Sendable {
     public var responseBody: String?
     /// The transport's failure, when there was no answer.
     public var transportError: String?
+    /// From sending to the end of the answer.
     public var latencyMs: Int
+    /// Streamed requests only: from sending to the first event, and to the turn's first tool name (nil
+    /// when this request did not bring the turn's first tool call).
+    public var firstEventMs: Int?
+    public var firstToolMs: Int?
+}
+
+/// The turn's first tool call, known as soon as its block starts (streamed requests only). Nothing is
+/// applied yet: the bot may react (placing, looking, asking); the turn still ends and applies as one step.
+public struct ToolSeen: Hashable, Sendable {
+    /// The turn's utterance id ("held-12"), as `Session.AssistCall.utterance`.
+    public var turn: String
+    /// The tool's name: "add", "move", "view", "ask", "say" and so on.
+    public var name: String
+    /// The request of the turn it came in (1 for the first).
+    public var round: Int
 }
 
 /// One whole turn, self-contained, so it can be read later or run again on another model
@@ -213,6 +232,9 @@ public struct Agent: Sendable {
     public var developerLog: (@Sendable (DeveloperLogEntry) -> Void)?
     /// Off unless set: receives one self-contained bundle per turn, also for a turn that failed.
     public var turnLog: (@Sendable (TurnBundle) -> Void)?
+    /// Off unless set, and only with `AgentConfig.streaming`: told once per turn, the moment the first tool
+    /// call's name is known. Called on the turn's task, not on the main actor.
+    public var firstToolSeen: (@Sendable (ToolSeen) -> Void)?
     /// Reads his date words (Turkish with English words); its reading wins over the model's value.
     public var dates: any DateResolver = TableDateResolver(.mixed)
     /// For the log's latencies only.
@@ -269,6 +291,7 @@ public struct Agent: Sendable {
             return result
         }
         var round = 0
+        var toldTool = false
         while true {
             round += 1
             let last = round > config.maxRounds
@@ -280,12 +303,32 @@ public struct Agent: Sendable {
             var entry = DeveloperLogEntry(turn: utterance, round: round, requestBody: String(decoding: body, as: UTF8.self), status: nil,
                                           responseBody: nil, transportError: nil, latencyMs: 0)
             let response: HTTPResponse
-            do { response = try await transport.send(request) } catch {
-                entry.transportError = String(describing: error)
-                entry.latencyMs = Int((clock() - t0) * 1000)
-                developerLog?(entry)
-                entries.append(entry)
-                return finish(.failure(Self.map(error)))
+            if config.streaming {
+                let got = await streamed(request) { name in
+                    guard !toldTool else { return }
+                    toldTool = true
+                    entry.firstToolMs = Int((clock() - t0) * 1000)
+                    firstToolSeen?(ToolSeen(turn: utterance, name: name, round: round))
+                }
+                entry.firstEventMs = got.firstEvent.map { Int(($0 - t0) * 1000) }
+                switch got.result {
+                case .success(let r): response = r
+                case .failure(let f):
+                    entry.status = got.status
+                    entry.transportError = "stream: " + TraceLog.code(f)
+                    entry.latencyMs = Int((clock() - t0) * 1000)
+                    developerLog?(entry)
+                    entries.append(entry)
+                    return finish(.failure(f))
+                }
+            } else {
+                do { response = try await transport.send(request) } catch {
+                    entry.transportError = String(describing: error)
+                    entry.latencyMs = Int((clock() - t0) * 1000)
+                    developerLog?(entry)
+                    entries.append(entry)
+                    return finish(.failure(Self.map(error)))
+                }
             }
             entry.status = response.status
             entry.responseBody = String(decoding: response.body, as: UTF8.self)
@@ -298,6 +341,35 @@ public struct Agent: Sendable {
             case .done(let end): return finish(.success(end))
             case .failed(let f): return finish(.failure(f))
             }
+        }
+    }
+
+    /// One streamed request, read to its end. A whole answer comes back as the non-streamed one would
+    /// (the rebuilt message, or an error status with its body), so `Conversation.receive` reads it as
+    /// today; a stream that breaks, errs or is cancelled is a failure, and nothing of it is kept.
+    private func streamed(_ request: HTTPRequest, tool: (String) -> Void)
+        async -> (result: Result<HTTPResponse, InterpretFailure>, status: Int?, firstEvent: TimeInterval?) {
+        let s: HTTPStream
+        do { s = try await transport.stream(request) } catch { return (.failure(Self.map(error)), nil, nil) }
+        var firstEvent: TimeInterval?
+        var body = Data()
+        var assembler = StreamAssembler()
+        do {
+            for try await chunk in s.chunks {
+                guard (200..<300).contains(s.status) else { body.append(chunk); continue }
+                let fed = assembler.feed(chunk)
+                if fed.event, firstEvent == nil { firstEvent = clock() }
+                fed.tools.forEach(tool)
+                if fed.end != nil { break }
+            }
+        } catch {
+            return (.failure(Self.map(error)), s.status, firstEvent)
+        }
+        guard (200..<300).contains(s.status) else { return (.success(HTTPResponse(status: s.status, headers: s.headers, body: body)), s.status, firstEvent) }
+        switch assembler.finish() {
+        case .message(let m): return (.success(HTTPResponse(status: s.status, headers: s.headers, body: Self.encode(m))), s.status, firstEvent)
+        case .whole(let d): return (.success(HTTPResponse(status: s.status, headers: s.headers, body: d)), s.status, firstEvent)
+        case .failed(let f): return (.failure(f), s.status, firstEvent)
         }
     }
 
@@ -349,6 +421,13 @@ public struct Agent: Sendable {
     /// `tools: false` is the turn's last request past the step limit: the tools stay in the request
     /// (the cached prefix is the same) but none may be called.
     public static func body(_ conv: Conversation, config: AgentConfig, tools: Bool = true) -> JSONValue {
+        var body = messageBody(conv, config: config, tools: tools)
+        // Streaming is a property of the request, not of the cached prefix.
+        if config.streaming, case .object(var o) = body { o["stream"] = .bool(true); body = .object(o) }
+        return body
+    }
+
+    private static func messageBody(_ conv: Conversation, config: AgentConfig, tools: Bool) -> JSONValue {
         .object([
             "model": .string(config.models.agent.id),
             "max_tokens": .number(Double(config.models.agent.maxTokens)),
