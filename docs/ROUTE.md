@@ -24,6 +24,12 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 13 | Data safety tests: update, reinstall, full disk; export | M | open | tests on the destructive paths | tests pass; full disk tells him |
 | 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
 | 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
+| 16 | Bot presence at rest: float, livelier eyes, softer shadow (the proposal's numbers; decided by the lead, §73) | M | designed, never built | build behind the existing rig; he judges on the phone | on the phone |
+| 17 | Thinking state: the bot's thinking gestures (magnifier, thinking cloud, laptop, coffee for a long wait) as what he sees while he waits (T123) | L designs round 6 (entrances and exits), then M builds a prop system | sketches at round 5; nothing in the app | round 6 after the first run is on the phone; a trigger table (which gesture when) | a wait of more than a second shows a gesture, on the phone |
+| 18 | Wood world | L | proof sheet, one end rejected | next round; lowest priority | his pick |
+| 19 | Sounds for the first run and world change | M reports what plays today, L decides | asked, never answered | with the first-run batch | a recorded decision |
+| 20 | Things in order as joined blocks (relations) | later (G) | three variants drawn | not in the finished version | - |
+Open question, his (T123), no work started: whether the app's distinctive look (textured worlds, the clay bot) helps or limits it for a wide audience, and whether to simplify or add another direction. The lead's view: finish in the present look, show five people, decide from their reaction; the worlds system already lets a new skin be added later without touching the structure.
 Blocked on Eren (collected at the end of this file): the developer membership, a Cloudflare account for the relay, a quiet Mac for the full suites, his eye on what reached the phone.
 
 ## What "finished" means

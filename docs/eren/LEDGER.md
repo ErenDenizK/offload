@@ -2151,3 +2151,14 @@ Verbatim: "buradaki en önemli ikinci başlık hız, en hızlı nasıl oluru zor
 | 1 | Speed is the second most important heading here; push for the fastest possible | ROUTE queue row 9 rewritten as a speed ladder, each step measured on Haiku |
 | 2 | Are there cheaper models that could do this; he thinks there is no need; an open question | answered in chat: not needed for cost; another provider is a possible lever for speed only, and only by the same eval cases; recorded as a last step of the ladder, not started |
 | 3 | The target table looks fine to him | §80 stands |
+
+## T123 (2026-12-09): 1.5 s is great; better thinking visuals; were the bot reactions ported; what else was prepared and never built; a worry about the style
+
+Verbatim (dictated): "1,5 saniye harika bir süre. Benim eski testlerde, bak çok eski bir testte söylüyordum ve birkaç saniye bekliyordum hani. 1, 2, 3 falan diye bekliyordum hani. Bayağı geç geldiği oluyordu. Yani bu harika bir süre zaten tepki. Yani onun testini de daha sonra yaparız. Yani şu an lokal test başlatmıyoruz ama eski bir sürümdü yani. Bir de hani düşünme için bir tık daha iyi animasyonlar ya da modlar yapılabilir. Bunun dışında işte karaktere tepki testleri yapmıştık. İşte büyüteç, gözlük, bilgisayar, bunlar port edildi mi böyle gözden kaçan, hazırladığımız ama uygulama implement edilmeyen neler var. Bunları da listeye ekleyelim. Zaten sanırsam hani seans çalışıyor arka planda, problem yok. Tek kaygım şu anki uygulamanın stili global olarak bir iyilik yapar mı, yoksa bu tasarım sistemi bir tık bizi kısıtlar mı ikili olması? Bundan bir tık korkuyorum. O yüzden tek bir aklımda basitleştirme ya da farklı bir tasarım yönleri ekleme konsepti var. Dolayısıyla bilemiyorum."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | 1.5 seconds is a great time; in an old test he waited "1, 2, 3"; the test comes later, no local test now | the target stands (ROUTE queue 9); measured on his phone later |
+| 2 | Better animations or modes for thinking | ROUTE queue 17: the bot's thinking gestures become the thinking state |
+| 3 | Were the bot reaction studies (magnifier, glasses, laptop) ported; what was prepared and never implemented; add them to the list | answered in chat: not ported; ROUTE queue 16 to 20 lists every designed-and-not-built study |
+| 4 | His one worry: does the current style help globally, or does the design system restrict us; he has a notion of simplifying or adding other design directions; he does not know | the lead's view in chat; recorded as an open question in ROUTE (not decided, no work started) |
