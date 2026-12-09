@@ -2107,3 +2107,11 @@ Verbatim: "kurdum hesabı"
 | # | What he said | Where it went |
 |---|---|---|
 | 1 | He added his Apple ID in Xcode | told to the Mac session: retry the signed build and install batch 0 (`docs/SESSION_MESSAGES.md`); ROUTE "For Eren" row removed |
+
+## T119 (2026-12-09): list everything done and everything missing
+
+Verbatim: "neler yapıldı neler eksik her şeyi bana listele"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | A full list of what was done and what is missing | answered in chat from `docs/ROUTE.md` (the standing list); nothing new decided |
