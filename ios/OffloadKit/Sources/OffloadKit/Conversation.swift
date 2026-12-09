@@ -344,7 +344,11 @@ public struct Conversation: Hashable, Sendable {
                 if let (field, word) = unheard(op, dates: dates) {
                     return error("not_his_words", "\"\(word)\" in \(field.rawValue)_said is not a word he said, and nothing was applied. A _said field takes his own words only: use only his words, as he said them. If the reading is unclear, ask him.")
                 }
-                return act(op, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates)
+                let (gated, note) = Self.withoutDatelessDates(op, dates: dates)
+                guard let gated else {
+                    return error("no_date_words", "\"\(op.said[.when] ?? "")\" in when_said holds no day or time, so nothing was moved. If he named a day, send his words for it; if he did not, leave it where it is or ask him.")
+                }
+                return act(gated, hint: string("title") ?? string("span"), allowSimilar: allowSimilar, now: now, dates: dates, note: note)
             }
         default:
             return error("unknown_tool", "there is no tool named \(name)")
@@ -373,13 +377,44 @@ public struct Conversation: Hashable, Sendable {
         return nil
     }
 
+    /// A said field whose words hold no date or time word at all cannot carry a day, a time or a deadline
+    /// (c01: the whole sentence sent as when_said with today). The op goes on without that date, and the
+    /// note says so in the result; a refusal would cost a round and could become a needless question.
+    /// nil: nothing is left to apply (a move has only its day).
+    static func withoutDatelessDates(_ op: Op, dates: any DateResolver) -> (op: Op?, note: String?) {
+        let empty = [DateField.when, .deadline].filter { f in op.said[f].map { !dates.holdsDateWord($0) } ?? false }
+        guard !empty.isEmpty else { return (op, nil) }
+        var out = op
+        for f in empty { out.said[f] = nil }
+        switch op.action {
+        case .add(var n):
+            if empty.contains(.when) {
+                n.when = .none
+                // A fixed entry without its time is a plain thing.
+                if n.kind == .fixed { n.kind = .thing }
+            }
+            if empty.contains(.deadline) { n.deadline = nil }
+            out.action = .add(n)
+            return (out, "his words hold no day or time; it was added without one")
+        case .edit(let id, var p):
+            guard empty.contains(.deadline) else { return (op, nil) }
+            p.deadline = .unchanged
+            out.action = .edit(id, p)
+            return (out, "his words hold no day or time; the deadline was left as it was")
+        case .move:
+            return empty.contains(.when) ? (nil, nil) : (out, nil)
+        default:
+            return (out, nil)
+        }
+    }
+
     private mutating func unknown(_ id: ThingID, hint: String?, now: Now) -> ToolResult {
         error("unknown_id", "no thing has the id \(id); use an id from the view", matches: matches(for: hint, now: now), now: now)
     }
 
     /// One action through the core: checked, dry-run for its effect, then applied to the working copy,
     /// or held as a draft when it would change things he did not name.
-    private mutating func act(_ op: Op, hint: String?, allowSimilar: Bool, now: Now, dates: any DateResolver) -> ToolResult {
+    private mutating func act(_ op: Op, hint: String?, allowSimilar: Bool, now: Now, dates: any DateResolver, note: String? = nil) -> ToolResult {
         let name = op.action.name
         if let id = op.action.target, work.state[id] == nil { return unknown(id, hint: hint, now: now) }
         if case .add(let n) = op.action, !allowSimilar {
@@ -414,7 +449,9 @@ public struct Conversation: Hashable, Sendable {
             o["title"] = .string(t.title)
             o["sits"] = .string(AgentView.sits(t, now: now))
         }
-        if let note = Self.dateNote(asked: op, applied: applied) { o["date_note"] = .string(note) }
+        if let n = [note, Self.dateNote(asked: op, applied: applied)].compactMap({ $0 }).joined(separator: "; ") as String?, !n.isEmpty {
+            o["date_note"] = .string(n)
+        }
         return ToolResult(text: Prompt.encodeLine(.object(o)))
     }
 

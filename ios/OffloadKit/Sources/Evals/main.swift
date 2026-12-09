@@ -11,7 +11,8 @@ import OffloadKit
 //   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
 //   --stream (stream the requests and print time to first event, to the first tool name and to the end),
-//   --max-usd <dollars> (start no further run once the cost so far has reached it).
+//   --max-usd <dollars> (start no further run once the cost so far has reached it),
+//   --only <id,id> (only these cases; with --runs 5 an unstable case is re-run cheaply; each line shows passes/runs).
 // The key is read from the environment only, passed to the request header, and never printed or written.
 
 #if canImport(FoundationNetworking)
@@ -93,7 +94,7 @@ guard let text = try? String(contentsOf: casesURL, encoding: .utf8) else {
     print("cannot read \(casesURL.path)")
     exit(2)
 }
-let cases = EvalRunner.load(text)
+let cases = EvalRunner.select(EvalRunner.load(text), only: value("--only"))
 
 var key: String?
 if args.contains("--live") {

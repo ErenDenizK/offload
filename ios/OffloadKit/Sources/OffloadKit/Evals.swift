@@ -8,8 +8,8 @@ import OffloadCore
 /// answers come from the case's script, with `--live` from the API. Run: `swift run Evals` (README).
 public enum EvalRunner {
     public enum Step: Hashable, Sendable {
-        /// His words, with what is expected of the turn: `end` is "reply", "ask" or "proposal";
-        /// `changes` says whether his things may differ after it.
+        /// His words, with what is expected of the turn: `end` is "reply", "ask" or "proposal", or several
+        /// joined by "|" when either is right ("proposal|ask"); `changes` says whether his things may differ after it.
         case say(String, end: String?, changes: Bool?)
         /// "yes", "no" (on a draft), "undo", or "answer:<text>" (a ready answer).
         case tap(String)
@@ -43,6 +43,8 @@ public enum EvalRunner {
         public var unchanged = false
         /// Operations whose effect on the start state is the expected change (title-free facts).
         public var reference: [Op]?
+        /// Other changes that are equally right (`"or"` beside `"ops"`): the case passes if any one matches.
+        public var orReference: [[Op]] = []
     }
 
     public struct Case: Hashable, Sendable {
@@ -214,10 +216,20 @@ public enum EvalRunner {
                 if case .number(let n)? = e["added"] { expect.added = Int(n) }
                 if e["unchanged"] == .bool(true) { expect.unchanged = true }
                 if case .object(let r)? = e["reference"], case .array(let items)? = r["ops"] { expect.reference = items.compactMap { try? Op(json: $0) } }
+                if case .object(let r)? = e["reference"], case .array(let alts)? = r["or"] {
+                    expect.orReference = alts.compactMap { if case .array(let items) = $0 { return items.compactMap { try? Op(json: $0) } } else { return nil } }
+                }
             }
             return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect,
                         reminders: o["reminders"] == .bool(true))
         }
+    }
+
+    /// `--only n04,a04`: the named cases, in the file's order (nil: all), so unstable ones can be re-run cheaply.
+    public static func select(_ cases: [Case], only: String?) -> [Case] {
+        guard let only else { return cases }
+        let ids = Set(only.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
+        return cases.filter { ids.contains($0.id) }
     }
 
     /// The starting things of a case, by explicit fields (fake content only).
@@ -376,7 +388,7 @@ public enum EvalRunner {
                 default: got = "reply"
                 }
                 if got.hasPrefix("failure") || got == "unclear" { r.failures.append("turn \(i + 1): \(got)") }
-                else if let end, end != got { r.failures.append("turn \(i + 1): expected \(end), got \(got)") }
+                else if let end, !end.split(separator: "|").contains(Substring(got)) { r.failures.append("turn \(i + 1): expected \(end), got \(got)") }
                 if let changes, changes != (session.state.things != before) {
                     r.failures.append("turn \(i + 1): expected \(changes ? "a change" : "no change"), got \(changes ? "none" : "a change")")
                 }
@@ -453,11 +465,17 @@ public enum EvalRunner {
         if let n = e.added, open(end) - open(start) != n { out.append("expected \(n) more open things, got \(open(end) - open(start))") }
         if e.unchanged, end.things != start.things { out.append("expected no change; changed: " + facts(from: start, to: end, today: now.day).joined(separator: ", ")) }
         if let ops = e.reference {
-            let want = facts(from: start, to: Reducer.reduce(start, ops, now: now).state, today: now.day)
             let got = facts(from: start, to: end, today: now.day)
-            var rest = got
-            for w in want { if let i = rest.firstIndex(of: w) { rest.remove(at: i) } else { out.append("missing: \(w)") } }
-            out += rest.map { "extra: \($0)" }
+            func differences(_ ops: [Op]) -> [String] {
+                var rest = got, d: [String] = []
+                for w in facts(from: start, to: Reducer.reduce(start, ops, now: now).state, today: now.day) {
+                    if let i = rest.firstIndex(of: w) { rest.remove(at: i) } else { d.append("missing: \(w)") }
+                }
+                return d + rest.map { "extra: \($0)" }
+            }
+            // Measured against the first reference; an equally right alternative that matches clears it.
+            let first = differences(ops)
+            if !first.isEmpty, !e.orReference.contains(where: { differences($0).isEmpty }) { out += first }
         }
         return out
     }

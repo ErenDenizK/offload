@@ -51,10 +51,13 @@ public enum AgentView {
 
     /// Why a thing is on today's list. `not_today` works for the first three; a thing that is there
     /// only through its deadline has no day of its own to move.
+    /// A carried thing names its stored day twice over: shown on today is not the same as being today's
+    /// (l02: a pull to today was answered "it is already on today" and its day stayed yesterday).
     static func reason(_ t: Thing, today: Day) -> String {
         if t.work?.share(on: today)?.status == .open { return "today's share of a work" }
-        if let p = t.pickedFor, t.work == nil, p <= today { return p == today ? "picked for today" : "picked for \(p.iso), carried to today" }
-        if let d = t.when.day, d <= today { return d == today ? "set for today" : "set for \(when(t.when)), which passed; carried to today" }
+        let still = { (d: Day) in "; its day is still \(d.iso) until it is moved" }
+        if let p = t.pickedFor, t.work == nil, p <= today { return p == today ? "picked for today" : "picked for \(p.iso), carried to today" + still(p) }
+        if let d = t.when.day, d <= today { return d == today ? "set for today" : "set for \(when(t.when)), which passed; carried to today" + still(d) }
         if let d = t.deadline { return d.day == today ? "deadline is today (no day of its own)" : "deadline passed on \(d.day.iso) (no day of its own)" }
         return "on today"
     }
