@@ -2025,3 +2025,22 @@ Verbatim (dictated): "yeni proje de lokal oturum olacak. Bu gece eve dönünce �
 |---|---|---|
 | 1 | The new project will be a local session on the Mac, started tonight; a one-day or weekly side quest, a simple app he will still take care over; not a rival project | noted; the opening text for that session given in chat |
 | 2 | This session may contribute to it; he likes sessions feeding from each other; he hopes the system does not get tangled | rule in chat: the new session asks when it wants, this session answers and logs; nothing is pushed at it. Its questions to him are counted as the brain's test |
+
+## T112 (2026-12-09): finish the app; a plain theme; a large goal with nothing left for him
+
+Verbatim: `docs/eren/2026-12-09_dictation_112_finish_the_app_plain_theme.md`
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He has never finished a project, does not know what finishing is, feels stuck | the lead owns "what finished means": `docs/ROUTE.md` is rewritten as the roadmap to a complete app and worked through without waiting for him (§73) |
+| 2 | Every feature we may need; the parts of the app that show something and do nothing (the timed entries such as "Coffs") must become useful; general use features | reminders are in scope now (proposal in `docs/research/reminders_proposal_2026-12-09.md`, then built); dead controls in settings resolved (§73) |
+| 3 | The API key: can it really be made possible; he will raise the budget; measure, optimise, make it cheaper | study `docs/research/key_cost_speed_2026-12-09.md` (cost per user, caching, streaming, a relay, what needs his account); the Mac session measures |
+| 4 | Close every gap; make the app shippable even if we do not ship; every step of the first run complete and flawless | first run goes native from board round 3 with the lead's decisions on its open questions (§73); inventory of every open item `docs/research/open_items_2026-12-09.md` |
+| 5 | He wants to return to a plain theme: closer to native, not clay; Liquid Glass or plain standard components; may take from Eatmap's new design system (menus, glass, grain and light in the ground) | a new world "Sade" (plain), study in `sketches/plain/`; references `docs/research/plain_theme_refs_2026-12-09.md`; Eatmap's system asked from its lead as principles only |
+| 6 | The bot of Grok as a hint (plain, a design language), then: it does not fit us, it is a chat app; ChatGPT's dots as a hint; research them, collect every image, use his computer's Chrome if needed | research agent (web); images kept outside the public repository; his computer cannot be attached from the cloud today (told in chat) |
+| 7 | Perhaps: each design mode customises its ground while the clay stays fixed; in the plain mode he customises everything: the bot's colour and shape | part of the plain world's study: bot colour and form are choices there |
+| 8 | The app fully usable; the technical side improved continuously in the background; if it gets stuck somewhere, fine; not an endless loop, sensible steps | standing rule in §73; the slow turn, cost and eval failures continue as background work |
+| 9 | Do not leave him work; a big goal, the lead works | §73: the lead decides everything except money, accounts and what only his eye can judge; those are collected, not asked one by one in the middle of work |
+| 10 | A normal plain white and black theme; it is the app's first look on opening; follows the phone's light and dark mode; not pure black and white; the components take the bot's colours; then our other worlds | §73: the app is no longer dark only; "Sade" is the default world and follows the phone's appearance |
+| 11 | The whole first run; nothing missing in the app; look at all past prompts and the pool; everything not given up goes into a roadmap; execute it; improve it with new findings | the auditor's inventory, then `docs/ROUTE.md` rewritten |
+| 12 | Run parallel agents; give hard work to Opus or Fable without hesitating, by scope | done from this turn on |
