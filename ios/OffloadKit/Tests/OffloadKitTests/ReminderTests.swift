@@ -1,0 +1,174 @@
+import Foundation
+import Testing
+import OffloadCore
+@testable import OffloadKit
+
+// Reminders (decision log §74, docs/research/reminders_proposal_2026-12-09.md). Fake things only.
+
+private func fixed(_ id: String, _ title: String, _ d: String, _ t: String) -> Thing {
+    Thing(id: ThingID(id), title: title, kind: .fixed, when: .time(day(d), time(t)))
+}
+
+private func plain(_ id: String, _ title: String, _ d: String, _ t: String) -> Thing {
+    Thing(id: ThingID(id), title: title, when: .time(day(d), time(t)))
+}
+
+private func due(_ id: String, _ title: String, _ d: String, _ t: String? = nil) -> Thing {
+    Thing(id: ThingID(id), title: title, deadline: Deadline(day: day(d), time: t.map(time)))
+}
+
+private func plan(_ things: [Thing], _ n: Now = saturday, settings: ReminderSettings = .init(), day: DaySettings = .init()) -> [PlannedReminder] {
+    ReminderPlan.plan(OffloadState(things: things), now: n, settings: settings, day: day)
+}
+
+// MARK: - What gets one, and when
+
+@Test func aFixedEntryIsRemindedThirtyMinutesBefore() throws {
+    let r = plan([fixed("f1", "Kahve buluşması", "2026-11-28", "19:00")])
+    #expect(r.count == 1)
+    let x = try #require(r.first)
+    #expect(x.kind == .before && x.day == day("2026-11-28") && x.time == time("18:30") && x.things == ["f1"])
+    #expect(x.line == .before(time: time("19:00"), title: "Kahve buluşması", minutes: 30))
+    #expect(x.fireDate == date("2026-11-28", "18:30"))
+    #expect(!x.passive && !x.closable)
+    #expect(x.id.hasPrefix("t-f1-2026-11-28-1830-"))
+}
+
+@Test(arguments: [(15, "18:45"), (30, "18:30"), (60, "18:00")])
+func theDefaultLeadIsTheSettingsChoice(_ lead: Int, _ at: String) {
+    let r = plan([fixed("f1", "Kahve buluşması", "2026-11-28", "19:00")], settings: ReminderSettings(leadMinutes: lead))
+    #expect(r.map(\.time) == [time(at)])
+    #expect(r.first?.line == .before(time: time("19:00"), title: "Kahve buluşması", minutes: lead))
+}
+
+@Test func aPlainThingWithAnHourIsRemindedAtTheHour() throws {
+    let r = plan([plain("t1", "Dişçiyi ara", "2026-11-29", "11:00")])
+    let x = try #require(r.first)
+    #expect(r.count == 1 && x.kind == .atHour && x.day == day("2026-11-29") && x.time == time("11:00"))
+    #expect(x.line == .now(title: "Dişçiyi ara") && x.closable && !x.passive)
+    #expect(x.id.hasPrefix("t-t1-2026-11-29-1100-"))
+}
+
+@Test func aLeadCanCrossMidnight() {
+    let r = plan([fixed("f1", "Gece treni", "2026-11-29", "00:15")])
+    #expect(r.map(\.day) == [day("2026-11-28")] && r.map(\.time) == [time("23:45")])
+}
+
+@Test func nothingForThingsWithoutAClockTimeOrNotOpen() {
+    var closed = plain("c1", "Kapanan", "2026-11-29", "10:00")
+    closed.state = .done
+    var dropped = fixed("c2", "Bırakılan", "2026-11-29", "12:00")
+    dropped.state = .dropped
+    let things = [
+        Thing(id: "d1", title: "Bir gün", pickedFor: day("2026-11-29")),
+        Thing(id: "d2", title: "Akşam", when: .day(day("2026-11-29"), part: .evening)),
+        Thing(id: "d3", title: "Bekleyen"),
+        Thing(id: "w1", title: "Ders", kind: .fixed, when: .weekly(.sun, time("10:00"))),
+        Thing(id: "k1", title: "Proje", work: Work(unit: .hours, total: 4)),
+        closed, dropped,
+        plain("p1", "Geçti", "2026-11-28", "09:00"),
+        fixed("p2", "Az sonra", "2026-11-28", "12:50"),  // its 12:20 reminder time passed already
+    ]
+    #expect(plan(things).isEmpty)
+}
+
+@Test func switchedOffPlansNothing() {
+    let things = [fixed("f1", "Kahve buluşması", "2026-11-28", "19:00"), due("d1", "Rapor", "2026-11-29")]
+    #expect(plan(things, settings: ReminderSettings(enabled: false)).isEmpty)
+    #expect(!plan(things).isEmpty)
+}
+
+@Test func theHorizonIsSevenDays() {
+    let r = plan([plain("a", "Bir", "2026-12-04", "10:00"), plain("b", "İki", "2026-12-05", "10:00")])
+    #expect(r.map(\.things) == [["a"]])
+}
+
+// MARK: - The morning line
+
+@Test func theMorningLineHoldsOpenDeadlinesDueTodayOrTomorrowNearestFirstAtMostTwo() throws {
+    let early = now("2026-11-28", "07:30")
+    var closed = due("c", "Kapanan form", "2026-11-28")
+    closed.state = .done
+    let things = [
+        due("d3", "Burs formu", "2026-11-29"),
+        due("d1", "Lab raporu", "2026-11-28", "23:59"),
+        due("d2", "Kira", "2026-11-29", "12:00"),
+        due("d4", "Sonraki", "2026-11-30"),
+        closed,
+    ]
+    let mornings = plan(things, early).filter { $0.kind == .morning }
+    let first = try #require(mornings.first)
+    #expect(first.day == day("2026-11-28") && first.time == time("09:00") && first.passive && !first.closable)
+    #expect(first.line == .morning([.init(title: "Lab raporu", tomorrow: false, time: time("23:59")),
+                                    .init(title: "Kira", tomorrow: true, time: time("12:00"))]))
+    #expect(first.things == ["d1", "d2"])
+    #expect(first.id.hasPrefix("m-2026-11-28-"))
+    // The next morning: due that day and the day after.
+    #expect(mornings.dropFirst().first?.things == ["d2", "d3"])
+    // A day with nothing due today or tomorrow has no morning line.
+    #expect(!mornings.contains { $0.day == day("2026-12-01") })
+}
+
+@Test func theMorningLineFollowsTheDayStartAndSkipsWhatPassed() {
+    let things = [due("d1", "Lab raporu", "2026-11-28", "08:30"), due("d2", "Burs formu", "2026-11-28")]
+    let day7 = DaySettings(dayStart: time("07:00"))
+    let early = now("2026-11-28", "06:00")
+    // Day start 07:00: the line is at 08:00 and both are still open then.
+    #expect(plan(things, early, day: day7).filter { $0.kind == .morning && $0.day == day("2026-11-28") }.map(\.time) == [time("08:00")])
+    #expect(plan(things, early, day: day7).first?.things == ["d1", "d2"])
+    // Day start 08:00: at 09:00 the 08:30 deadline has passed, so only the other is named.
+    #expect(plan(things, early).first?.things == ["d2"])
+    // Once the morning time is behind, that day's line is not planned.
+    #expect(plan(things, saturday).filter { $0.day == day("2026-11-28") }.isEmpty)
+    // A passed deadline never makes a morning line.
+    #expect(plan([due("p", "Geçen", "2026-11-27")], early).isEmpty)
+}
+
+// MARK: - Merging and caps
+
+@Test func remindersWithinThirtyMinutesMergeIntoOne() throws {
+    let r = plan([fixed("a", "Danışman", "2026-11-28", "14:00"), fixed("b", "Lab", "2026-11-28", "14:30")])
+    let x = try #require(r.first)
+    #expect(r.count == 1 && x.kind == .merged && x.time == time("13:30") && x.things == ["a", "b"] && !x.closable)
+    #expect(x.line == .merged([.init(time: time("14:00"), title: "Danışman"), .init(time: time("14:30"), title: "Lab")]))
+    #expect(x.id.hasPrefix("t-a-2026-11-28-1330-"))
+    // A fixed entry and a plain thing at its hour merge too.
+    #expect(plan([fixed("a", "Danışman", "2026-11-28", "14:30"), plain("b", "Dişçiyi ara", "2026-11-28", "14:10")]).map(\.things) == [["b", "a"]])
+    // 31 minutes apart: two reminders.
+    #expect(plan([fixed("a", "Danışman", "2026-11-28", "14:00"), fixed("b", "Lab", "2026-11-28", "14:31")]).count == 2)
+}
+
+@Test func atMostFourADayEarliestKept() {
+    let classes = (0..<6).map { fixed("f\($0)", "Ders \($0)", "2026-11-29", String(format: "%02d:00", 9 + 2 * $0)) }
+    let r = plan(classes)
+    #expect(r.map(\.things) == [["f0"], ["f1"], ["f2"], ["f3"]])
+    // The next day is counted on its own.
+    let two = classes + [fixed("g", "Ertesi", "2026-11-30", "10:00")]
+    #expect(plan(two).count == 5)
+}
+
+@Test func theHardLimitKeepsTheEarliest() {
+    let things = (0..<7).flatMap { i in (0..<4).map { k in plain("t\(i)-\(k)", "Şey \(i) \(k)", day("2026-11-29").adding(days: i).iso, String(format: "%02d:00", 9 + 2 * k)) } }
+    let all = ReminderPlan.plan(OffloadState(things: things), now: saturday)
+    #expect(all.count == 24, "four a day on the six days inside the horizon")
+    let few = ReminderPlan.plan(OffloadState(things: things), now: saturday, limit: 5)
+    #expect(few == Array(all.prefix(5)))
+    #expect(ReminderPlan.limit == 40)
+}
+
+// MARK: - Ids
+
+@Test func anUnchangedStateGivesTheSameIds() throws {
+    let things = [fixed("f1", "Kahve buluşması", "2026-11-28", "19:00"), plain("t1", "Dişçiyi ara", "2026-11-29", "11:00"), due("d1", "Rapor", "2026-11-29")]
+    let a = plan(things), b = plan(things)
+    #expect(a == b && Set(a.map(\.id)).count == a.count)
+    // Something unrelated changes: the ids stay.
+    #expect(plan(things + [Thing(id: "x", title: "Bekleyen")]).map(\.id) == a.map(\.id))
+    // A later minute of the same day changes nothing either.
+    #expect(plan(things, now("2026-11-28", "12:41")).map(\.id) == a.map(\.id))
+    // Changed words get a new id.
+    var renamed = things
+    renamed[0].title = "Kahve"
+    let c = plan(renamed)
+    #expect(c[0].id != a[0].id && c[0].id.hasPrefix("t-f1-2026-11-28-1830-") && c.dropFirst().map(\.id) == a.dropFirst().map(\.id))
+}
