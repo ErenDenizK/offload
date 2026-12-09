@@ -69,14 +69,15 @@ export async function setup(opts: { upstream?: Upstream; env?: Partial<Env> } = 
     send: (path: string, init: RequestInit = {}) => handle(new Request("https://relay.test" + path, init), deps),
     /** Waits for the work done after an answer (the spend count). */
     settle: () => Promise.all(pending),
-    issue: async (name = "Tester") => (await ledger.issue(name, now)).token,
+    issue: async (label?: string) => (await ledger.issue(label, now)).token,
     today: () => ledger.today(now),
   };
 }
 
-/** A request body as the app builds it (Agent.messageBody), encoded with sorted keys as the app does. */
-export function appBody(extra: Record<string, unknown> = {}, language = "Turkish"): string {
-  const p = appPrompt(language);
+/** A request body as the app builds it (Agent.messageBody), encoded with sorted keys as the app does; reminders off
+ *  unless asked, as the app's default. */
+export function appBody(extra: Record<string, unknown> = {}, language = "Turkish", reminders = false): string {
+  const p = appPrompt(language, reminders);
   return canonical({
     model: "claude-sonnet-5-5",
     max_tokens: 4000,

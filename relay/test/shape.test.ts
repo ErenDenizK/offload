@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { appPromptHashes } from "../scripts/prompt-hash.ts";
+import { appPrompt, appPromptHashes } from "../scripts/prompt-hash.ts";
 import { MAX_BODY_BYTES } from "../src/relay.ts";
 import { appBody, post, setup } from "./helpers.ts";
 
@@ -49,12 +49,15 @@ test("bodies the app would not send get 400 invalid_request_error before anythin
   assert.equal((await r.today()).total.requests, 0);
 });
 
-test("both languages and both allowed models are accepted, streamed or not", async () => {
-  const r = await setup({ env: { DAILY_REQUESTS_PER_TOKEN: "10" } });
+test("both languages, reminders off (the app's default) and on, and both allowed models are accepted", async () => {
+  const r = await setup({ env: { DAILY_REQUESTS_PER_TOKEN: "20" } });
   const token = await r.issue();
-  for (const language of ["Turkish", "English"]) {
-    for (const model of ["claude-sonnet-5-5", "claude-haiku-5-5"]) {
-      assert.equal((await r.send("/v1/messages", post(token, appBody({ model }, language)))).status, 200);
+  for (const reminders of [false, true]) {
+    for (const language of ["Turkish", "English"]) {
+      for (const model of ["claude-sonnet-5-5", "claude-haiku-5-5"]) {
+        const res = await r.send("/v1/messages", post(token, appBody({ model }, language, reminders)));
+        assert.equal(res.status, 200, `${language} reminders ${reminders} ${model}`);
+      }
     }
   }
   // The turn's last request: tool_choice none, the same cached prefix.
@@ -69,8 +72,25 @@ test("a body over the size limit gets 413 request_too_large", async () => {
   assert.equal(r.calls.length, 0);
 });
 
-test("wrangler.jsonc accepts the app's current prompts (fails when a prompt changes until the hash is published)", async () => {
+test("wrangler.jsonc accepts the app's current prompts, reminders off and on (fails when a prompt changes until the hash is published)", async () => {
   const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
   const published = /"PROMPT_HASHES":\s*"([^"]*)"/.exec(config)![1].split(",");
-  for (const [language, hash] of Object.entries(await appPromptHashes())) assert.ok(published.includes(hash), `${language} prompt hash not in wrangler.jsonc`);
+  const hashes = await appPromptHashes();
+  assert.deepEqual(Object.keys(hashes).sort(), ["English, reminders off", "English, reminders on", "Turkish, reminders off", "Turkish, reminders on"]);
+  assert.equal(new Set(Object.values(hashes)).size, 4, "the four variants differ");
+  for (const [variant, hash] of Object.entries(hashes)) assert.ok(published.includes(hash), `${variant} prompt hash not in wrangler.jsonc`);
+});
+
+test("the reminders-off prompt is stripped as Agent.swift strips it, and only that", () => {
+  for (const language of ["Turkish", "English"]) {
+    const off = appPrompt(language, false);
+    const on = appPrompt(language, true);
+    // The Swift tests ask the same of what the app sends (AgentTests: withRemindersOffTheModelHearsNothingOfThem).
+    assert.ok(!JSON.stringify(off).includes("remind"), `${language}: a reminder word is left`);
+    assert.ok(JSON.stringify(on).includes("The app reminds him by itself"));
+    const lines = (p: typeof off) => (p.system as { text: string }[])[0].text.split("\n");
+    assert.deepEqual(lines(on).filter((l) => !l.startsWith("- The app reminds him by itself")), lines(off));
+    const names = (p: typeof off) => (p.tools as { name: string }[]).map((t) => t.name);
+    assert.deepEqual(names(off), names(on), "no tool is dropped");
+  }
 });

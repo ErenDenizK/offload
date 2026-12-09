@@ -18,8 +18,9 @@
     "DAILY_USD_PER_TOKEN": "1.00",
     // All testers together: past this many dollars in a day the relay answers "spend limit" until midnight.
     "GLOBAL_DAILY_USD": "5.00",
-    // The prompt versions accepted (agent-2026-12-09.1 + agent-tools-2026-12-09.1, Turkish and English).
+    // The prompt versions accepted (agent-2026-12-09.1 + agent-tools-2026-12-09.1): Turkish and English with
+    // reminders off (the app's default, "+no-reminders"), then Turkish and English with reminders on.
     // `npm run prompt-hash` prints the current ones; keep older ones while testers still run older builds.
-    "PROMPT_HASHES": "52201a2ed29ae7395b3fb5005a8167e590b02e470fdb54d631ab2cbe9f476c8a,80dd5df7c5aa6c912bea72d8b7ef1ba6d8e516e5f6538821ffc2fc908b562e2c"
+    "PROMPT_HASHES": "529882e4d09350d999703f104894fd32cfb91d75c10f76366fc3d32fba8756d9,28216e531bcb980af58df3b6e8009d73d4db3c1ccfd784e0fb4ac90339da3bb6,52201a2ed29ae7395b3fb5005a8167e590b02e470fdb54d631ab2cbe9f476c8a,80dd5df7c5aa6c912bea72d8b7ef1ba6d8e516e5f6538821ffc2fc908b562e2c"
   }
 }
