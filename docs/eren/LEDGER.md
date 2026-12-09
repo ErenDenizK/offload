@@ -2044,3 +2044,14 @@ Verbatim: `docs/eren/2026-12-09_dictation_112_finish_the_app_plain_theme.md`
 | 10 | A normal plain white and black theme; it is the app's first look on opening; follows the phone's light and dark mode; not pure black and white; the components take the bot's colours; then our other worlds | §73: the app is no longer dark only; "Sade" is the default world and follows the phone's appearance |
 | 11 | The whole first run; nothing missing in the app; look at all past prompts and the pool; everything not given up goes into a roadmap; execute it; improve it with new findings | the auditor's inventory, then `docs/ROUTE.md` rewritten |
 | 12 | Run parallel agents; give hard work to Opus or Fable without hesitating, by scope | done from this turn on |
+
+## T113 (2026-12-09): the plain study is ugly; follow ChatGPT's and Grok's design language; images coming
+
+Verbatim (dictated): "Sade tema çok çirkin. Renkleri de tamamen şey gibi olmuş abi. Hani Claude'un uyduruk kendi renkleri gibi olmuş. Hiçbir şeyliği de kalmamış. Bir kere böyle bir tasarımda ben sana söyleyeyim. Ya botlar bir kere birebir Grok bot o tasarım dilinde olmalı. Hani bu kil çocuklar gibi olmamalı. Butonların böyle renkleri çirkin olmuş ya. OpenAI'nin bir tasarım dili var mesela işte ChatGPT. Grok'un bir tasarım dili var. Sana örnek fotoğrafta attım. Direkt onları kopyalasana. Oha ne kadar güzel olmuş lan. ChatGPT'nin yeni görünümü. Vay. Sana atacağım. Dotman. Onları sana göndereceğim az sonra telefonumdan."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The plain study is very ugly; the colours look like Claude's own made-up colours; it has no character left | round 1 rejected (worktree commit a4410dd kept as a record, not merged); round 2 stopped; `docs/eren/EYE.md` |
+| 2 | In such a design the bot must be in Grok's bot's design language, not like the clay children | new brief waits for his images |
+| 3 | The buttons' colours are ugly | noted for the new brief: no pastel accents |
+| 4 | OpenAI (ChatGPT) and Grok each have a design language; he sent an example photo; "copy them directly"; ChatGPT's new look is beautiful; "Dotman"; he will send images from his phone | no image has arrived in this session yet (told in chat); the lead waits for them and does not guess a third time. Answer in chat on "copy": their language closely, not their marks |

@@ -108,3 +108,6 @@ when he contradicts a line, change the line and note the date.
 - The bot's eye may change (blink, a brief reaction). What is wrong is the eye STAYING squinted. The lead over-read this as "never changes".
 - The bot wants a simpler system, not a "very real character": less rendering, less acting.
 - Lesson for the lead: when he corrects a detail, change that detail only; do not turn it into a wider rule. If a sentence can be read two ways, restate it back in one line before building on it.
+
+## 2026-12-09 · Plain theme, round 1 (rejected)
+Pastel accents chosen by a model (apricot, sky, sage) read to him as "Claude's made-up colours": ugly, no character. A flattened clay bot is still "clay children". For a plain theme he wants the restraint of ChatGPT's and Grok's products: their neutrality and their bot's design language. Lesson: do not derive a palette from first principles for him; start from what he points at.
