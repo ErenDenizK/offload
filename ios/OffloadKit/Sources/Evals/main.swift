@@ -52,8 +52,8 @@ func value(_ flag: String) -> String? { args.firstIndex(of: flag).flatMap { $0 +
 
 var config = AgentConfig()
 switch value("--model") {
-case nil, "sonnet"?: break
-case "haiku"?: config.models = .haiku
+case nil, "haiku"?: config.models = .haiku
+case "sonnet"?: config.models = .testing
 case let id?: config.models.agent.id = id
 }
 if let e = value("--effort") { config.models.agent.effort = e }

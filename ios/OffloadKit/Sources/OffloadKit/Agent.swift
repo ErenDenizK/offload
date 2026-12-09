@@ -76,13 +76,13 @@ public struct ModelConfig: Hashable, Sendable {
     /// The one model that takes every utterance.
     public var agent: Model
 
-    /// The default while testing: right first, cheaper later.
+    /// The larger model the loop was first made right on; kept to measure against.
     public static let testing = ModelConfig(agent: .sonnet)
-    /// The same loop on Haiku 5.5, to measure against the same cases.
+    /// Haiku 5.5: the model that ships (decision log 82): 73 of 75 cases at a twelfth of the cost.
     public static let haiku = ModelConfig(agent: .haiku)
 
     public init(agent: Model) { self.agent = agent }
-    public init() { self = .testing }
+    public init() { self = .haiku }
 }
 
 /// Where the agent's requests go, and what authenticates them. Both send the same request body over the

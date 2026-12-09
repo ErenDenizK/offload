@@ -1076,3 +1076,10 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Prompt agent-2026-12-10.1: when his words fit two open things equally, the bot asks which one and never acts on both.
 - Two eval expectations accept the other right outcome: a gym visit at an hour may be a plain thing or a fixed entry; "yapamadım" may end in a proposal or one question, provided nothing changed without his yes.
 - In code since c3c2130, 1c0dc79, 191ace9, 000a406 (core 101 tests, kit 173). Not verified live yet. Known gap: the no-date check does not cover said fields inside a proposal.
+
+## §82 (2026-12-10): Haiku 5.5 is the model that ships
+
+- After §81's fixes Haiku passed 73 of 75 fake cases (97%) for about 0.10 dollars a run; seven of the nine cases that had ever failed passed five runs of five. Sonnet's best was 70 of 73. Turn time is the same (about 2.9 s median), so speed is a separate work (the ladder in ROUTE).
+- The kit's default model is now Haiku 5.5; Sonnet stays selectable for measuring (`--model sonnet`).
+- Known and accepted: once in five, "duş al işini yarına alalım" is read as another thing's work; nothing changes without his yes, because the consent gate holds it. An overview question ("haftamı planla") answered in words when the week fits now counts as right.
+- Cost at this model, from eval token counts and an assumed pattern of use: about 0.6 dollars a month for a normal user. His phone's real numbers correct this.

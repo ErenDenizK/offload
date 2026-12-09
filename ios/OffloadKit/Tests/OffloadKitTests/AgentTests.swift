@@ -43,7 +43,7 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     let req = t.seen[0], body = t.body(0)
     #expect(req.url.absoluteString == "https://api.anthropic.com/v1/messages" && req.method == "POST" && req.timeout == 90)
     #expect(req.headers == ["x-api-key": "k", "anthropic-version": "2026-10-21", "content-type": "application/json"])
-    #expect(body["model"] == .string("claude-sonnet-5-5"))
+    #expect(body["model"] == .string("claude-haiku-5-5"))
     #expect(body["output_config"] == .object(["effort": .string("medium")]))
     #expect(body["max_tokens"] == .number(4000), "about 8 times the largest turn seen in the evals, thinking included")
     #expect(body["tool_choice"] == .object(["type": .string("auto")]), "several tool calls may come in one message")
@@ -59,7 +59,7 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     let again = FakeTransport([[text("Buradayım.")]])
     _ = await Agent(transport: again).turn(call("merhaba", try fakeDay()), key: "k")
     #expect(again.seen[0].body == req.body)
-    #expect(Agent(transport: again).config.models == .testing && ModelConfig.haiku.agent.id == "claude-haiku-5-5")
+    #expect(Agent(transport: again).config.models == .haiku && ModelConfig.testing.agent.id == "claude-sonnet-5-5")
     #expect(PromptVersions.agent.hasPrefix("agent-") && PromptVersions.agent.contains("+agent-tools-"))
 }
 
@@ -576,7 +576,7 @@ func httpErrorsMapToCalmStates(_ status: Int, _ type: String, _ code: String?, _
     #expect(await agent.check(key: "bad") == .failed(.keyRejected))
     #expect(await agent.check(key: "  ") == .failed(.noKey))
     let seen = t.seen
-    #expect(seen[0].method == "GET" && seen[0].url.path == "/v1/models/claude-sonnet-5-5" && seen[0].body == nil)
+    #expect(seen[0].method == "GET" && seen[0].url.path == "/v1/models/claude-haiku-5-5" && seen[0].body == nil)
     #expect(seen[0].headers["x-api-key"] == "sk-test")
 }
 
@@ -602,7 +602,7 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     #expect(bundles.all.count == 1)
     let stored = String(decoding: try JSONEncoder().encode(b), as: UTF8.self) + entries.all.map(\.requestBody).joined()
     #expect(!stored.contains("sk-ant-secret-key") && !stored.contains("x-api-key"))
-    #expect(b.words == "süt al" && b.day == "2026-11-28" && b.time == "12:40" && b.model == "claude-sonnet-5-5" && b.promptVersion == PromptVersions.agent(reminders: false))
+    #expect(b.words == "süt al" && b.day == "2026-11-28" && b.time == "12:40" && b.model == "claude-haiku-5-5" && b.promptVersion == PromptVersions.agent(reminders: false))
     #expect(b.startState == (try fakeDay()) && b.endState == r.conversation.workingState && b.applied == r.applied)
     #expect(b.toolCalls.map(\.name) == ["add", "say"] && b.toolCalls[0].result.contains(#""ok":"add""#))
     #expect(b.requests.count == 2 && b.usage.count == 2 && b.end == "reply" && b.finalWords == "Süt listede.")

@@ -39,7 +39,7 @@ private let relayURL = URL(string: "https://relay.example.test")!
     let agent = Agent(transport: t, config: config)
     #expect(await agent.check(key: "install-token-fake") == .valid)
     #expect(await agent.check(key: "revoked") == .failed(.keyRejected))
-    #expect(t.seen[0].url.absoluteString == "https://relay.example.test/v1/models/claude-sonnet-5-5")
+    #expect(t.seen[0].url.absoluteString == "https://relay.example.test/v1/models/claude-haiku-5-5")
     #expect(t.seen[0].headers["offload-install-token"] == "install-token-fake" && t.seen[0].headers["x-api-key"] == nil)
 }
 
