@@ -78,8 +78,8 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
 
     let view = AgentView.render(state, now: saturday)
     let today = Array(view.prefix { !$0.hasPrefix("COMING DAYS") })
-    #expect(today.contains { $0.contains("Annemi ara") && $0.contains(#""time":"15:00""#) && $0.contains(#""on_today":"set for 2026-11-27 15:00, which passed; carried to today""#) })
-    #expect(today.contains { $0.contains("Spor") && $0.contains(#""on_today":"set for 2026-11-27 evening, which passed; carried to today""#) })
+    #expect(today.contains { $0.contains("Annemi ara") && $0.contains(#""time":"15:00""#) && $0.contains(#""on_today":"set for 2026-11-27 15:00, which passed; carried to today; its day is still 2026-11-27 until it is moved""#) })
+    #expect(today.contains { $0.contains("Spor") && $0.contains(#""on_today":"set for 2026-11-27 evening, which passed; carried to today; its day is still 2026-11-27 until it is moved""#) })
     #expect(!view.contains { $0.contains("Ekmek al") || $0.contains("Çöpü at") }, "done and dropped things do not roll")
     #expect(!view.joined().lowercased().contains("overdue"))
     #expect(!today.contains { $0.contains(#""fixed":"Annemi ara""#) }, "no clock slot on today")
@@ -107,6 +107,30 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(view.contains("WAITING (no day, no deadline):") && view.contains("DEADLINES (the strip, nearest first):"))
     #expect(sent.contains("deadline passed on 2026-11-26"))
     #expect(sent.contains("<words>\\nbugün ne var\\n</words>"))
+}
+
+@Test func aCarriedThingKeepsItsOwnDayInTheViewAndAMoveToTodayChangesIt() async throws {
+    // l02, live 2026-12-10: "dünden kalan duşu bugüne çek" was answered "it is already on today", and its day stayed yesterday.
+    let monday = now("2026-11-30", "10:00")
+    let state = Reducer.reduce(OffloadState(), [
+        Op(.add(NewThing(title: "Duş", when: .day(day("2026-11-29"), part: nil)))),
+        Op(.add(NewThing(title: "Market alışverişi", when: .day(monday.day, part: nil)))),
+    ], now: now("2026-11-29", "09:00")).state
+    #expect(state["n1"]?.pickedFor == day("2026-11-29"))
+    let view = AgentView.render(state, now: monday)
+    let today = Array(view.prefix { !$0.hasPrefix("COMING DAYS") })
+    let line = try #require(today.first { $0.contains("Duş") })
+    #expect(line.contains(#""day":"2026-11-29""#), "the stored day is in the line")
+    #expect(line.contains(#""on_today":"picked for 2026-11-29, carried to today; its day is still 2026-11-29 until it is moved""#), "\(line)")
+
+    let (r, t) = await run("dünden kalan duşu bugüne çek", state, [
+        [use("move", #"{"id":"n1","day":"2026-11-30","when_said":"bugüne"}"#), use("say", #"{"text":"Duş artık bugünün."}"#)],
+    ], at: monday)
+    #expect(r.toolErrors.isEmpty && t.seen.count == 1, "a move to today on a carried thing is applied, not refused")
+    #expect(r.conversation.workingState["n1"]?.pickedFor == monday.day, "its day becomes today")
+    #expect(r.conversation.toolCalls.first?.result.contains(#""sits":"today""#) == true)
+    let after = AgentView.render(r.conversation.workingState, now: monday)
+    #expect(after.contains { $0.contains("Duş") && $0.contains(#""on_today":"picked for today""#) })
 }
 
 // MARK: - Errors go back and are corrected
