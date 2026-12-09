@@ -282,6 +282,9 @@ public enum Reducer {
         func checkMinutes(_ m: Int?) throws {
             if let m, !(1...1440).contains(m) { throw OpError.badAmount(Double(m)) }
         }
+        func checkRemind(_ m: Int?) throws {
+            if let m, !(-1...1440).contains(m) { throw OpError.badAmount(Double(m)) }
+        }
         func finish(_ t: inout Thing, _ state: ThingState) {
             t.state = state
             t.closedOn = today
@@ -309,6 +312,7 @@ public enum Reducer {
             if n.steps.count > Limits.maxSteps { throw OpError.badAmount(Double(n.steps.count)) }
             try checkDeadline(n.deadline)
             try checkMinutes(n.minutes)
+            try checkRemind(n.remindMinutes)
             var id: ThingID
             repeat {
                 id = ThingID("n\(s.nextNumber)")
@@ -316,7 +320,8 @@ public enum Reducer {
             } while s[id] != nil
             let w = measured ? Work(unit: n.hours != nil ? .hours : .steps, total: n.hours ?? Double(n.steps.count), stepNames: n.steps) : nil
             s.things.append(Thing(id: id, title: n.title, area: n.area ?? .myself, group: n.group, kind: n.kind, when: when,
-                                  deadline: n.deadline, pickedFor: picked, minutes: n.minutes, note: n.note, source: source, work: w))
+                                  deadline: n.deadline, pickedFor: picked, minutes: n.minutes, note: n.note, source: source, work: w,
+                                  remindMinutes: n.remindMinutes))
             s = replan(id, in: s, now: now, settings: settings)
 
         case .edit(let id, let p):
@@ -330,7 +335,9 @@ public enum Reducer {
             t.note = p.note.apply(to: t.note)
             t.minutes = p.minutes.apply(to: t.minutes)
             t.deadline = p.deadline.apply(to: t.deadline)
+            t.remindMinutes = p.remind.apply(to: t.remindMinutes)
             try checkMinutes(t.minutes)
+            try checkRemind(t.remindMinutes)
             if case .set(let d) = p.deadline { try checkDeadline(d) }
             if t.kind == .fixed, t.deadline != nil { throw OpError.notForFixedEntry("deadline") }
             if let h = p.hours {

@@ -1,5 +1,5 @@
 {
-  "version": "agent-tools-2026-11-30.1",
+  "version": "agent-tools-2026-12-09.1",
   "tools": [
     {
       "name": "add",
@@ -20,6 +20,8 @@
           "deadline_time": { "type": "string", "description": "HH:MM, only with deadline." },
           "deadline_said": { "type": "string", "description": "His own words for the deadline (\"cumaya kadar\"). Send with deadline; same rule as when_said." },
           "minutes": { "type": "integer", "description": "Length of a timed entry, only if said." },
+          "remind_minutes": { "type": "integer", "description": "Only when he speaks about being told: minutes before (\"yarım saat önce\": 30), 0 at its hour, -1 never. Send with remind_said." },
+          "remind_said": { "type": "string", "description": "His own words about being told (\"yarım saat önce haber ver\", \"buna haber verme\"), as said; only his words are accepted." },
           "note": { "type": "string" },
           "hours": { "type": "number", "description": "The whole size of a work in hours, only if said (half hours). The app plans it over the days to its deadline; send no day." },
           "steps": { "type": "array", "items": { "type": "string" }, "description": "The parts of a work, only if said." },
@@ -31,7 +33,7 @@
     },
     {
       "name": "edit",
-      "description": "Change fields of an existing thing: title, area, group, note, deadline, length, size. null clears group, note, minutes or deadline (a thing whose deadline is cleared and that has no day waits without a day).",
+      "description": "Change fields of an existing thing: title, area, group, note, deadline, length, size, reminder. null clears group, note, minutes, remind_minutes or deadline (a thing whose deadline is cleared and that has no day waits without a day).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -45,6 +47,8 @@
           "deadline_said": { "type": "string", "description": "His own words for the new deadline." },
           "minutes": { "type": ["integer", "null"] },
           "hours": { "type": "number", "description": "Sets the size of a work in hours." },
+          "remind_minutes": { "type": ["integer", "null"], "description": "Same as in add; null goes back to the app's default. Send with remind_said." },
+          "remind_said": { "type": "string", "description": "His own words about being told; same rule as in add." },
           "span": { "type": "string" }
         },
         "required": ["id"]

@@ -50,6 +50,28 @@ private let batch = [Op(.add(NewThing(title: "Süt al"))), Op(.add(NewThing(titl
     #expect(s.appliedUtterances.isEmpty)
 }
 
+/// `remindMinutes` (decision log §74) came after version 2 without a version bump: a file without it loads
+/// with the default, a file with it round-trips, and a value that cannot be read falls back to the default
+/// while the thing and everything else on it survive.
+@Test func aThingsReminderChoiceIsOptionalAndLenient() throws {
+    let old = #"{"version":2,"things":[{"id":"t1","title":"Duş","area":"home","kind":"thing","state":"open","when":{"none":{}}}],"nextNumber":2}"#
+    let s = try JSONDecoder().decode(OffloadState.self, from: Data(old.utf8))
+    #expect(s.things.map(\.title) == ["Duş"] && s.things[0].remindMinutes == nil)
+
+    var newer = s
+    newer.things.append(Thing(id: "t2", title: "Kahve", kind: .fixed, when: .time(day("2026-11-28"), time("19:00")), remindMinutes: 0))
+    newer.things.append(Thing(id: "t3", title: "Ders", kind: .fixed, when: .weekly(.tue, time("10:00")), remindMinutes: -1))
+    newer.things[0].remindMinutes = 45
+    let data = try JSONEncoder().encode(newer)
+    #expect(try JSONDecoder().decode(OffloadState.self, from: data) == newer)
+    // Unset is not written, so a file from before stays byte-for-byte what it was.
+    #expect(!String(decoding: try JSONEncoder().encode(s), as: UTF8.self).contains("remindMinutes"))
+
+    let odd = old.replacingOccurrences(of: #""state":"open","#, with: #""state":"open","remindMinutes":"yarım saat","note":"x","#)
+    let back = try JSONDecoder().decode(OffloadState.self, from: Data(odd.utf8))
+    #expect(back.things.count == 1 && back.things[0].remindMinutes == nil && back.things[0].note == "x")
+}
+
 @Test func aNewerVersionIsRefusedNotGuessed() {
     let newer = #"{"version":3,"things":[],"nextNumber":1}"#
     #expect(throws: StateDecodingError.newerVersion(3)) { try JSONDecoder().decode(OffloadState.self, from: Data(newer.utf8)) }

@@ -222,3 +222,17 @@ private func object(_ v: JSONValue?) -> [String: JSONValue] { if case .object(le
     guard case .loaded(let back) = other.load() else { Issue.record("not loaded"); return }
     #expect(back.lastOpened == date("2026-11-28", "12:40"))
 }
+
+/// A file from before reminders loads with every thing on the default; a reminder choice survives the store.
+@Test func aReminderChoiceIsStoredAndAnOlderFileLoadsWithout() throws {
+    let old = try JSONDecoder.offload.decode(Snapshot.self, from: try Data(contentsOf: fixtures.appendingPathComponent("snapshot_pre_agent.json")))
+    #expect(!old.state.things.isEmpty && old.state.things.allSatisfy { $0.remindMinutes == nil })
+    var state = try sampleState()
+    state.things[1].remindMinutes = 15
+    state.things[2].remindMinutes = -1
+    let store = tempStore()
+    try store.save(Snapshot(state: state))
+    guard case .loaded(let back) = store.load() else { Issue.record("not loaded"); return }
+    #expect(back.state == state && back.state.things.map(\.remindMinutes) == [nil, 15, -1, nil, nil, nil])
+    try store.erase()
+}

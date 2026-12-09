@@ -14,7 +14,9 @@ public enum AgentView {
         let s = DayView.summary(state, on: today, now: now, settings: settings)
         var lines = ["TODAY \(today.iso) (\(s.weight.rawValue), \(round2(s.freeHours)) free hours left):"]
         lines += s.entries.map { e in
-            Prompt.encodeLine(.object(["fixed": .string(e.title), "id": .string(e.id.rawValue), "start": .string(e.start.hhmm), "end": .string(clock(e.end))]))
+            var o: [String: JSONValue] = ["fixed": .string(e.title), "id": .string(e.id.rawValue), "start": .string(e.start.hhmm), "end": .string(clock(e.end))]
+            if let r = state[e.id]?.remindMinutes { o["remind_minutes"] = .number(Double(r)) }
+            return Prompt.encodeLine(.object(o))
         }
         let onToday = DayView.things(state, on: today, today: today)
         lines += onToday.prefix(maxThings).map { t in
@@ -72,7 +74,9 @@ public enum AgentView {
                                           "free_hours": .number(round2(s.freeHours)), "share_hours": .number(s.shareHours)]
             if !s.entries.isEmpty {
                 o["fixed"] = .array(s.entries.map { e in
-                    .object(["id": .string(e.id.rawValue), "title": .string(e.title), "start": .string(e.start.hhmm), "end": .string(clock(e.end))])
+                    var f: [String: JSONValue] = ["id": .string(e.id.rawValue), "title": .string(e.title), "start": .string(e.start.hhmm), "end": .string(clock(e.end))]
+                    if let r = state[e.id]?.remindMinutes { f["remind_minutes"] = .number(Double(r)) }
+                    return .object(f)
                 })
             }
             if !things.isEmpty, left > 0 {

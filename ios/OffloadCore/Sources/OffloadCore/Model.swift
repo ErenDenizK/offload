@@ -161,10 +161,13 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
     public var work: Work?
     /// The day it was closed (done or dropped); the history is read from this.
     public var closedOn: Day?
+    /// His own choice of reminder for this thing: nil is the default, 0 at its hour, -1 never,
+    /// otherwise this many minutes before (decision log §74).
+    public var remindMinutes: Int?
 
     public init(id: ThingID, title: String, area: Area = .myself, group: String? = nil, kind: Kind = .thing,
                 state: ThingState = .open, when: When = .none, deadline: Deadline? = nil, pickedFor: Day? = nil, minutes: Int? = nil,
-                note: String? = nil, source: String? = nil, work: Work? = nil, closedOn: Day? = nil) {
+                note: String? = nil, source: String? = nil, work: Work? = nil, closedOn: Day? = nil, remindMinutes: Int? = nil) {
         self.id = id
         self.title = title
         self.area = area
@@ -179,10 +182,34 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
         self.source = source
         self.work = work
         self.closedOn = closedOn
+        self.remindMinutes = remindMinutes
     }
 
     /// The day or time as operations write it: a picked day reads as a day without a part.
     public var schedule: When { pickedFor.map { .day($0, part: nil) } ?? when }
+}
+
+extension Thing {
+    /// As synthesized, except that a reminder choice that cannot be read falls back to the default
+    /// instead of making the whole file unreadable.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(ThingID.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        area = try c.decode(Area.self, forKey: .area)
+        group = try c.decodeIfPresent(String.self, forKey: .group)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        state = try c.decode(ThingState.self, forKey: .state)
+        when = try c.decode(When.self, forKey: .when)
+        deadline = try c.decodeIfPresent(Deadline.self, forKey: .deadline)
+        pickedFor = try c.decodeIfPresent(Day.self, forKey: .pickedFor)
+        minutes = try c.decodeIfPresent(Int.self, forKey: .minutes)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        source = try c.decodeIfPresent(String.self, forKey: .source)
+        work = try c.decodeIfPresent(Work.self, forKey: .work)
+        closedOn = try c.decodeIfPresent(Day.self, forKey: .closedOn)
+        remindMinutes = (try? c.decodeIfPresent(Int.self, forKey: .remindMinutes)) ?? nil
+    }
 }
 
 /// Everything the app holds. Things keep their capture order.

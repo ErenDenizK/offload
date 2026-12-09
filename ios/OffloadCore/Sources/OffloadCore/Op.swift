@@ -24,9 +24,12 @@ public struct NewThing: Hashable, Sendable {
     public var note: String?
     public var hours: Double?
     public var steps: [String] = []
+    /// His reminder choice (`Thing.remindMinutes`), only when he spoke about being told.
+    public var remindMinutes: Int?
 
     public init(title: String, kind: Kind = .thing, area: Area? = nil, group: String? = nil, when: When = .none,
-                deadline: Deadline? = nil, minutes: Int? = nil, note: String? = nil, hours: Double? = nil, steps: [String] = []) {
+                deadline: Deadline? = nil, minutes: Int? = nil, note: String? = nil, hours: Double? = nil, steps: [String] = [],
+                remindMinutes: Int? = nil) {
         self.title = title
         self.kind = kind
         self.area = area
@@ -37,6 +40,7 @@ public struct NewThing: Hashable, Sendable {
         self.note = note
         self.hours = hours
         self.steps = steps
+        self.remindMinutes = remindMinutes
     }
 }
 
@@ -49,9 +53,11 @@ public struct ThingPatch: Hashable, Sendable {
     public var minutes: Patch<Int> = .unchanged
     /// Sets the size of a work in hours (turns a small thing into a work).
     public var hours: Double?
+    /// His reminder choice (`Thing.remindMinutes`); clear goes back to the default.
+    public var remind: Patch<Int> = .unchanged
 
     public init(title: String? = nil, area: Area? = nil, group: Patch<String> = .unchanged, note: Patch<String> = .unchanged,
-                deadline: Patch<Deadline> = .unchanged, minutes: Patch<Int> = .unchanged, hours: Double? = nil) {
+                deadline: Patch<Deadline> = .unchanged, minutes: Patch<Int> = .unchanged, hours: Double? = nil, remind: Patch<Int> = .unchanged) {
         self.title = title
         self.area = area
         self.group = group
@@ -59,6 +65,7 @@ public struct ThingPatch: Hashable, Sendable {
         self.deadline = deadline
         self.minutes = minutes
         self.hours = hours
+        self.remind = remind
     }
 }
 
@@ -116,6 +123,8 @@ public enum DateField: String, Hashable, Codable, Sendable {
     case when
     /// `deadline` / `deadline_time` (add, edit).
     case deadline
+    /// `remind_minutes` (add, edit): his words about being told, checked as his like the dates, never read by a table.
+    case remind
 }
 
 /// An action plus the words it came from (used to draw the caught meaning).
@@ -187,8 +196,9 @@ public enum OpDecoder {
 
 private let fieldsByOp: [String: Set<String>] = [
     "add": ["title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes", "deadline", "deadline_time", "note", "hours", "steps",
-            "when_said", "deadline_said"],
-    "edit": ["id", "title", "area", "group", "note", "deadline", "deadline_time", "minutes", "hours", "deadline_said"],
+            "when_said", "deadline_said", "remind_minutes", "remind_said"],
+    "edit": ["id", "title", "area", "group", "note", "deadline", "deadline_time", "minutes", "hours", "deadline_said",
+             "remind_minutes", "remind_said"],
     "close": ["id"], "not_today": ["id"], "drop": ["id"], "restore": ["id"], "close_work": ["id"],
     "close_part": ["id", "amount"],
     "move": ["id", "day", "time", "part", "when_said"],
@@ -252,6 +262,19 @@ private struct Fields {
         return Int(m)
     }
 
+    /// -1 (never), 0 (at its hour) or whole minutes before, up to a day.
+    func remind() throws -> Int? {
+        switch o["remind_minutes"] {
+        case nil: return nil
+        case .number(let n)?:
+            guard n.rounded() == n, (-1...1440).contains(n) else {
+                throw DecodeError.badValue(op: op, field: "remind_minutes", reason: "-1 (never), 0 (at its hour) or whole minutes up to 1440")
+            }
+            return Int(n)
+        case let v?: throw DecodeError.wrongType(op: op, field: "remind_minutes", expected: "number, got \(v.typeName)")
+        }
+    }
+
     func strings(_ k: String) throws -> [String] {
         switch o[k] {
         case nil: return []
@@ -304,10 +327,13 @@ extension Op {
         if let extra = o.keys.sorted().first(where: { !allowed.contains($0) }) { throw DecodeError.unknownField(op: op, field: extra) }
         let f = Fields(op: op, o: o)
         var said: [DateField: String] = [:]
-        for field in [DateField.when, .deadline] {
+        for field in [DateField.when, .deadline, .remind] {
             let k = field.rawValue + "_said"
             if f.has(k), !f.isNull(k) { said[field] = try f.string(k) }
         }
+        // A reminder choice is made only of his words about being told: the two come together.
+        if f.has("remind_minutes"), said[.remind] == nil { throw DecodeError.badValue(op: op, field: "remind_minutes", reason: "send with remind_said") }
+        if said[.remind] != nil, !f.has("remind_minutes") { throw DecodeError.badValue(op: op, field: "remind_said", reason: "send with remind_minutes") }
         // A null is only meaningful in `edit` (it clears a field).
         if op != "edit", let k = o.keys.sorted().first(where: { o[$0] == .null }) {
             throw DecodeError.wrongType(op: op, field: k, expected: "a value, not null")
@@ -327,13 +353,15 @@ extension Op {
             if deadlineTime != nil, deadline == nil { throw DecodeError.badValue(op: op, field: "deadline_time", reason: "without deadline") }
             action = .add(NewThing(title: try f.string("title", required: true)!, kind: kind, area: try f.area(),
                                    group: try f.string("group"), when: when, deadline: deadline, minutes: try f.minutes(),
-                                   note: try f.string("note"), hours: try f.hours(), steps: try f.strings("steps")))
+                                   note: try f.string("note"), hours: try f.hours(), steps: try f.strings("steps"),
+                                   remindMinutes: try f.remind()))
         case "edit":
             let id = try f.id()
             var p = ThingPatch(title: try f.string("title"), area: try f.area(), hours: try f.hours())
             p.group = try f.patch("group") { try f.string("group") }
             p.note = try f.patch("note") { try f.string("note") }
             p.minutes = try f.patch("minutes") { try f.minutes() }
+            p.remind = try f.patch("remind_minutes") { try f.remind() }
             let deadlineTime = f.isNull("deadline_time") ? nil : try f.time("deadline_time")
             p.deadline = try f.patch("deadline") { try f.day("deadline").map { Deadline(day: $0, time: deadlineTime) } }
             if f.has("deadline_time"), case .unchanged = p.deadline {
@@ -402,12 +430,14 @@ extension Op {
             if let m = n.minutes { o["minutes"] = .number(Double(m)) }
             if let h = n.hours { o["hours"] = .number(h) }
             if !n.steps.isEmpty { o["steps"] = .array(n.steps.map(JSONValue.string)) }
+            if let r = n.remindMinutes { o["remind_minutes"] = .number(Double(r)) }
         case .edit(_, let p):
             put("title", p.title); put("area", p.area?.rawValue)
             if let h = p.hours { o["hours"] = .number(h) }
             putPatch("group", p.group) { .string($0) }
             putPatch("note", p.note) { .string($0) }
             putPatch("minutes", p.minutes) { .number(Double($0)) }
+            putPatch("remind_minutes", p.remind) { .number(Double($0)) }
             putPatch("deadline", p.deadline) { .string($0.day.iso) }
             if case .set(let d) = p.deadline, let t = d.time { put("deadline_time", t.hhmm) }
         case .closePart(_, let amount): o["amount"] = .number(amount)
