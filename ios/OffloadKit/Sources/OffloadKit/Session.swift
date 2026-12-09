@@ -246,6 +246,9 @@ public struct Session: Sendable {
         func next() -> Int { lock.withLock { last += 1; return last } }
     }
     private static let tokens = Tokens()
+    /// The device's clock: `Calendar.offload(in: <device zone>)`, set by the app before every event so a
+    /// zone change takes effect with the next one. Istanbul when nothing is passed. It decides "now" and
+    /// midnight; stored days and times have no zone and never move with it. Kept through "erase everything".
     public var calendar: Calendar = .offload
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
@@ -403,9 +406,10 @@ public struct Session: Sendable {
 
         case .eraseAll:
             // Held ids go on after an erase: a turn still in flight keeps its own id to itself.
-            let lastID = queue.lastID
+            let lastID = queue.lastID, calendar = calendar
             self = Session()
             queue.reserveIDs(through: lastID)
+            self.calendar = calendar
             return [.erase]
         }
     }

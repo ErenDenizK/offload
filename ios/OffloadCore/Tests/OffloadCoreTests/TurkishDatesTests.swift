@@ -145,6 +145,16 @@ func resolvesTurkishDate(_ c: DateCase) {
     #expect(Calendar.offload.firstWeekday == 2)
 }
 
+@Test func theDevicesZoneCanBePassedIn() throws {
+    // The same instant: Sunday 00:30 in Istanbul, still Saturday 16:30 in New York.
+    let instant = Date(timeIntervalSince1970: 1_795_901_400)
+    let ny = Calendar.offload(in: TimeZone(identifier: "America/New_York")!)
+    #expect(Now(instant, calendar: ny) == now("2026-11-28", "16:30"))
+    #expect(ny.firstWeekday == 2 && ny.identifier == .gregorian)
+    #expect(Calendar.offload == Calendar.offload(in: TimeZone(identifier: "Europe/Istanbul")!), "the default stays Istanbul")
+    #expect(Now(instant) == now("2026-11-29", "00:30"), "no zone passed: Istanbul")
+}
+
 @Test func promptTableStartsToday() {
     let lines = TurkishDates.promptTable(now: saturday)
     #expect(lines.count == 14)
