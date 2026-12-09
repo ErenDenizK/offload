@@ -26,6 +26,18 @@ private let rows: [(said: String, heard: [String], unheard: [String])] = [
     // His answer to a question, in a later message of the same exchange.
     ("yarın sabah 11'de", ["yarın 11'de dişçi", "sabah"], []),
     ("yarın 23:00", ["yarın 11'de dişçi", "23:00"], []),
+    // A unit of time in the other language (n12, live 2026-12-10), and the number words with it.
+    ("in two gün", ["in two days report review"], []),
+    ("iki gün", ["in 2 days report review"], []),
+    ("3 days", ["3 gün sonra"], []),
+    ("iki hafta", ["in two weeks"], []),
+    ("bir ay", ["in one month"], []),
+    ("iki saat", ["two hours of reading"], []),
+    ("on dakika", ["ten minutes"], []),
+    ("2 months", ["iki aya kadar"], []),
+    // Different units never match each other.
+    ("iki hafta", ["in two days"], ["hafta"]),
+    ("bir saat", ["one minute"], ["saat"]),
     // A word from another clause is his word: this check cannot see which thing it was said about.
     ("bugün", ["bugün market, bir de dişçiyi ara"], []),
 ]

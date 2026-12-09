@@ -150,7 +150,7 @@ extension TableDateResolver {
         return short.count >= 4 && "kptc".contains(short.last!) && long.hasPrefix(short.dropLast())
     }
 
-    /// What a folded word means in the table ("o:1" tomorrow, "w:tue", "p:evening", "n:11"), if anything.
+    /// What a folded word means in the table ("o:1" tomorrow, "w:tue", "p:evening", "n:11", "u:7" a week), if anything.
     func meaning(_ t: String) -> String? {
         let digits = t.prefix { $0.isASCII && $0.isNumber }
         if !digits.isEmpty { return Int(digits).map { "n:\($0)" } }
@@ -162,6 +162,9 @@ extension TableDateResolver {
         if words.comingMarkers.contains(where: hit) { return "x:coming" }
         if words.thisMarkers.contains(where: hit) { return "x:this" }
         if words.weekendWords.contains(where: hit) { return "x:weekend" }
+        // A unit of time before "week" as a marker: "hafta", "week" and "weeks" are one meaning.
+        if let u = words.units.first(where: { hit($0.0) }) { return "u:\(u.days)" }
+        if let u = words.otherUnits.first(where: { hit($0.0) }) { return "u:\(u.1)" }
         if words.weekWords.contains(where: hit) { return "x:week" }
         if let p = words.parts.first(where: { hit($0.0) }) { return "p:\(p.1)" }
         if let n = words.numbers.first(where: { t.hasPrefix($0.0.stem) && t.count - $0.0.stem.count <= 3 }) { return "n:\(n.1)" }
