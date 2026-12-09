@@ -2067,3 +2067,12 @@ No words; four images from his phone, kept outside the public repository (anothe
 | 3 | Cards: raised near-black cards with a large radius and hairline edge, bold title and regular body, an outlined capsule button, one small 3D object as the only colour | things and pops as such cards; answer pills as outlined capsules; colour only in small objects |
 | 4 | The "Dot" chat: a small soft 3D character (blue, fuzzy, glasses) with a name capsule; dark bubbles; the user's bubble in the character's blue | the bot stays a character with material and a face; the one accent is the bot's colour; the bot's look is his to change |
 Where it went: new brief for the plain world (`sketches/plain/`, round 3), replacing rounds 1 and 2.
+
+## T115 (2026-12-09): send what this session produced for the brain to edkOS's main session
+
+Verbatim (dictated): "Şunu da söyleyeceğim. Yeni proje için, hani, beyni biraz kurduk. Beyinle alakalı arkada çalışmalar duruyor ama, hani, bir istemin varsa onu, eee, önceden belirlediğimiz unutmadan bu EDKOS altında kurulum 01'e gönderebilirsin. Ana oturumu o. Yan oturumu da kurulum 02 olması lazım. Yani kurulum 01 genelde işi yönetiyor. En azından ona gönder. O gerektiğinde, hani, onunla bir tur daha konuşayım. Hani, bir oraya taşınsın en azından. Yani senin elinden çıkan somut bir şey varsa, bir takım kurallar, bilgiler, dosyalar, hani direkt iletişime geçebilirsin. Sıraya girmiş olur."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The brain is partly set up (edkOS); its main session is "kurulum 01", the side one "kurulum 02" | noted: kurulum_01 is session_01GwfTHPgoJse1eP88PuCfic; the vault runs AvenoxBeyin 3.21.0 |
+| 2 | Send what was decided and whatever concrete came out of this session (rules, knowledge, files) to kurulum 01 so it is queued there | sent: the starter kit, the six tools and their test state, the handbook, the dated lessons, the agreed design of the brain, six field-note candidates with commits (`docs/SESSION_MESSAGES.md`) |

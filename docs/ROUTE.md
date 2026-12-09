@@ -46,8 +46,8 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 ### B · Whole, no placeholders (gate 2)
 | # | Item | Owner | State |
 |---|---|---|---|
-| B1 | Reminders, first version (§74): the plan as pure logic, the per-thing override by speaking | lead (kit) | being built |
-| B2 | Reminders in the app: scheduling, actions, the permission moment, the Bildirimler page | Mac | brief comes with B1 |
+| B1 | Reminders, first version (§74): the plan as pure logic, the per-thing override by speaking | lead (kit) | BUILT (core 98, kit 142 tests); not live |
+| B2 | Reminders in the app: scheduling, actions, the permission moment, the Bildirimler page | Mac | BRIEFED (`ios/handoff_reminders_app_side.md`) |
 | B3 | Settings: hide Bildiklerim; add Hakkında (version, what leaves the phone, feedback); key row and "delete everything" reachable without the developer page | Mac, texts by the lead | OPEN, to brief |
 | B4 | Failure and speech states as one set; W1, W2, W5, W6 done in a5fb820 | Mac | BUILT |
 | B5 | Empty home: the clock page (§66); the second layout deleted | Mac | OPEN, to brief |
@@ -57,7 +57,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 ### C · The plain world "Sade" (§73)
 | # | Item | Owner | State |
 |---|---|---|---|
-| C1 | Study round 1: six screens in light and dark, bot colour and form choices (`sketches/plain/`) | lead (maker) | DESIGN, running |
+| C1 | Study: rounds 1 and 2 rejected by him (pastel accents, a clay-like bot; T113). Round 3 follows his four reference screenshots (T114): pure black or white ground, type-led, dark glass controls, one accent taken from a characterful 3D bot | lead (maker) | DESIGN, round 3 running |
 | C2 | References and principles (`docs/research/plain_theme_refs_2026-12-09.md`): Liquid Glass from Apple's pages is solid; the voice-visual references are thin because the network is closed to those sites | lead | DONE as far as the network allows |
 | C3 | The lead's review of round 1, a round 2 if needed, then tokens: light and dark sets, the accent rule, contrast table | lead | after C1 |
 | C4 | The world in the app: appearance following the phone, system materials on the control layer only, default on a new install; the picker gains it; bot colour and form in Settings › Bot | Mac | after C3 |
@@ -68,7 +68,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 ### D · A stranger can start (gate 3)
 | # | Item | Owner | State |
 |---|---|---|---|
-| D1 | First run, native, from board round 3 with §73's decisions (wakes at his touch; plays again after "delete everything"); steps: asleep, waking, the wordless show, a name for the bot, the world (Sade first), microphone and speech, the first thing, the AI step, the home that grows | lead writes the build brief, Mac builds | OPEN, brief next |
+| D1 | (BRIEFED: `docs/handoff/first_run_native.md`) First run, native, from board round 3 with §73's decisions (wakes at his touch; plays again after "delete everything"); steps: asleep, waking, the wordless show, a name for the bot, the world (Sade first), microphone and speech, the first thing, the AI step, the home that grows | lead writes the build brief, Mac builds | OPEN, brief next |
 | D2 | The AI step: for now "own key" with a guided page (what a key is, where it comes from, test, "Sonra" loses nothing); becomes "nothing to do" when a relay exists | lead texts, Mac | OPEN, in D1's brief |
 | D3 | Access: Reduce Motion, Reduce Transparency, text size, VoiceOver names on the main controls | Mac, audit list first | OPEN |
 | D4 | Turkish and English complete; display language against speech language stated in Ses ve dil | lead audit, Mac | OPEN |

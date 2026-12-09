@@ -1028,3 +1028,4 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - The first run's waking question is closed (§73): at his touch. `docs/SCREENS.md` E and the board's note are out of date on this until their next rewrite.
 - Hold: exactly two places (the bot, and the erase sentence), as the interaction map's rule 3 says; the long press on the bot remains the quiet way into settings.
 - Asking him: questions are collected in ROUTE's "For Eren" and never block work; "one at a time" still governs how they are put to him.
+- §74 addendum, same day: the kit part is built and merged (702aa79, 769689a, d4c617a, 88be570; core 98 tests, kit 142; prompt agent-2026-12-09.1 with `remind_said`). App side briefed in `ios/handoff_reminders_app_side.md`. Not live, not on the phone.
