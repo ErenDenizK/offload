@@ -46,11 +46,11 @@ func anEndAloneIsNeverTheStartOfAnEntry(_ words: String) {
 }
 
 @Test func ambiguousWordsAskAndKeepTheRest() {
-    let out = reduce([add(NewThing(title: "Lab report", deadline: Deadline(day: day("2026-12-01"))), deadline: "haftaya salı"),
+    let out = reduce([add(NewThing(title: "Lab report", deadline: Deadline(day: day("2026-12-01"))), deadline: "gelecek salı"),
                       Op(.add(NewThing(title: "Süt al")))])
     #expect(out.state.things.map(\.title) == ["Lab report", "Süt al"])
     #expect(out.state.things[0].deadline == nil)  // even though the model's value is one of the candidates
-    #expect(out.questions == [DateQuestion(op: 0, field: .deadline, phrase: "haftaya salı",
+    #expect(out.questions == [DateQuestion(op: 0, field: .deadline, phrase: "gelecek salı",
                                            candidates: [Moment(day("2026-12-01")), Moment(day("2026-12-08"))])])
 }
 
@@ -84,7 +84,7 @@ func unknownWordsWithAnImplausibleValueAskForThatFieldOnly(_ given: String) {
 @Test func aMoveThatCannotBeSettledIsNotAppliedButAsked() {
     let s = OffloadState(things: [Thing(id: "t1", title: "Duş", when: .day(saturday.day, part: nil)),
                                   Thing(id: "t2", title: "Masa", when: .day(saturday.day, part: nil))])
-    let out = reduce([Op(.move("t1", .none), said: [.when: "haftaya salı"]), Op(.close("t2"))], s)
+    let out = reduce([Op(.move("t1", .none), said: [.when: "gelecek salı"]), Op(.close("t2"))], s)
     #expect(out.state["t1"] == s["t1"])
     #expect(out.state["t2"]!.state == .done)
     #expect(out.questions.count == 1 && out.questions[0].candidates.count == 2)
@@ -93,7 +93,7 @@ func unknownWordsWithAnImplausibleValueAskForThatFieldOnly(_ given: String) {
 }
 
 @Test func aFixedEntryWithoutAResolvableTimeIsNotAdded() {
-    let out = reduce([add(NewThing(title: "Toplantı", kind: .fixed), when: "haftaya salı 10'da")])
+    let out = reduce([add(NewThing(title: "Toplantı", kind: .fixed), when: "gelecek salı 10'da")])
     #expect(out.state.things.isEmpty)
     #expect(out.rejected.isEmpty)
     #expect(out.questions.count == 1)
