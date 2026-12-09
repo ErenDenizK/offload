@@ -136,13 +136,23 @@ public enum ReminderPlan {
         let end: Minute = now.day.adding(days: horizonDays).ordinal * 1440
         func inside(_ m: Minute) -> Bool { m > start && m < end }
 
-        // 1. Things at a clock time: a fixed entry its lead before, a plain thing at its hour.
+        // 1. Things at a clock time: a fixed entry its lead before, a plain thing at its hour, unless he
+        // chose otherwise for that thing. A weekly entry only when he asked for it.
         var hits: [Hit] = []
         for t in state.things where t.state == .open && t.work == nil {
-            guard case .time(let d, let clock) = t.when else { continue }
-            let lead = t.kind == .fixed ? settings.leadMinutes : 0
-            let at = d.ordinal * 1440 + clock.minutes - lead
-            if inside(at) { hits.append(Hit(at: at, item: .init(time: clock, title: t.title), thing: t, lead: lead)) }
+            let lead = t.remindMinutes ?? (t.kind == .fixed ? settings.leadMinutes : 0)
+            guard lead >= 0 else { continue }
+            var times: [(Day, ClockTime)] = []
+            switch t.when {
+            case .time(let d, let clock): times = [(d, clock)]
+            case .weekly(let w, let clock) where t.remindMinutes != nil:
+                times = (0...horizonDays).map { now.day.adding(days: $0) }.filter { $0.weekday == w }.map { ($0, clock) }
+            default: break
+            }
+            for (d, clock) in times {
+                let at = d.ordinal * 1440 + clock.minutes - lead
+                if inside(at) { hits.append(Hit(at: at, item: .init(time: clock, title: t.title), thing: t, lead: lead)) }
+            }
         }
         hits.sort { ($0.at, $0.item.time, $0.thing.id) < ($1.at, $1.item.time, $1.thing.id) }
 
@@ -163,7 +173,7 @@ public enum ReminderPlan {
 
         // 3. The morning line: open deadlines due that day or the next, not passed by then, at most two.
         let morning = min(1439, day.dayStart.minutes + morningAfterDayStart)
-        let deadlines = Views.deadlines(state)
+        let deadlines = Views.deadlines(state).filter { ($0.remindMinutes ?? 0) >= 0 }
         for k in 0..<horizonDays {
             let d = now.day.adding(days: k)
             let at = d.ordinal * 1440 + morning

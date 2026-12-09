@@ -83,6 +83,45 @@ func theDefaultLeadIsTheSettingsChoice(_ lead: Int, _ at: String) {
     #expect(r.map(\.things) == [["a"]])
 }
 
+// MARK: - His own choice for one thing (remindMinutes)
+
+private func with(_ t: Thing, remind: Int?) -> Thing {
+    var t = t
+    t.remindMinutes = remind
+    return t
+}
+
+@Test func overrideZeroIsAtTheHour() throws {
+    let x = try #require(plan([with(fixed("f1", "Kahve buluşması", "2026-11-28", "19:00"), remind: 0)]).first)
+    #expect(x.kind == .atHour && x.time == time("19:00") && x.line == .now(title: "Kahve buluşması"))
+    #expect(!x.closable, "a fixed entry is not closed by a button")
+}
+
+@Test func overrideMinusOneIsNever() {
+    #expect(plan([with(fixed("f1", "Kahve buluşması", "2026-11-28", "19:00"), remind: -1),
+                  with(plain("t1", "Dişçiyi ara", "2026-11-29", "11:00"), remind: -1)]).isEmpty)
+    // Never also keeps a deadline out of the morning line.
+    let early = now("2026-11-28", "07:30")
+    #expect(plan([with(due("d1", "Rapor", "2026-11-28"), remind: -1), due("d2", "Form", "2026-11-29")], early).first?.things == ["d2"])
+}
+
+@Test func overrideMinutesBeforeWorksForAPlainThingToo() {
+    let r = plan([with(plain("t1", "Dişçiyi ara", "2026-11-29", "11:00"), remind: 45), with(fixed("f1", "Kahve buluşması", "2026-11-28", "19:00"), remind: 60)],
+                 settings: ReminderSettings(leadMinutes: 15))
+    #expect(r.map(\.line) == [.before(time: time("19:00"), title: "Kahve buluşması", minutes: 60), .before(time: time("11:00"), title: "Dişçiyi ara", minutes: 45)])
+    #expect(r.map(\.time) == [time("18:00"), time("10:15")] && r.allSatisfy { $0.kind == .before && !$0.closable })
+}
+
+@Test func aWeeklyEntryIsRemindedOnlyWhenHeAskedForIt() {
+    let weekly = Thing(id: "w1", title: "Ders", kind: .fixed, when: .weekly(.tue, time("10:00")))
+    #expect(plan([weekly]).isEmpty)
+    #expect(plan([with(weekly, remind: -1)]).isEmpty)
+    let r = plan([with(weekly, remind: 30)], settings: ReminderSettings(leadMinutes: 60))
+    #expect(r.map(\.day) == [day("2026-12-01")] && r.map(\.time) == [time("09:30")])
+    #expect(r.first?.line == .before(time: time("10:00"), title: "Ders", minutes: 30))
+    #expect(plan([with(weekly, remind: 0)], now("2026-11-24", "08:00")).map(\.day) == [day("2026-11-24")], "the next tuesday is past the horizon")
+}
+
 // MARK: - The morning line
 
 @Test func theMorningLineHoldsOpenDeadlinesDueTodayOrTomorrowNearestFirstAtMostTwo() throws {
