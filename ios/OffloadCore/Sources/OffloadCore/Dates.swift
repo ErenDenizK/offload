@@ -275,11 +275,14 @@ private struct Reader {
         return [today.adding(days: delta)]
     }
 
-    /// "haftaya salı", "next Tuesday": next calendar week's, or a week after the coming one. Both when they differ.
-    func nextWeek(_ d: Weekday) -> [Day] {
-        let calendarWeek = today.weekStart.adding(days: 7 + d.index)
+    /// "haftaya salı", "next Tuesday": that weekday in the next calendar week (weeks start on Monday),
+    /// one reading on every day of the week.
+    func nextWeek(_ d: Weekday) -> [Day] { [today.weekStart.adding(days: 7 + d.index)] }
+
+    /// "gelecek cuma": next calendar week's, or a week after the coming one. Both when they differ.
+    func nextWeekOrAfter(_ d: Weekday) -> [Day] {
         let comingPlusWeek = next(d, includeToday: false).last!.adding(days: 7)
-        return Array(Set([calendarWeek, comingPlusWeek])).sorted()
+        return Array(Set(nextWeek(d) + [comingPlusWeek])).sorted()
     }
 
     func weekendDays(next: Bool) -> [Day] {
@@ -345,12 +348,13 @@ private struct Reader {
     enum Marker { case next, coming, this }
 
     /// Weekday, weekend or week after a marker word ("haftaya salı", "this weekend", "next week").
-    mutating func afterMarker(_ k: Int, _ marker: Marker) -> Bool {
+    /// `twoReadings`: a next-week word whose weekday keeps both readings ("gelecek cuma").
+    mutating func afterMarker(_ k: Int, _ marker: Marker, twoReadings: Bool = false) -> Bool {
         let nextWeekend = marker == .next
         if let d = first(at(k), w.weekdays) {
             i = k + 1
             switch marker {
-            case .next: setDays(nextWeek(d))
+            case .next: setDays(twoReadings ? nextWeekOrAfter(d) : nextWeek(d))
             case .coming: setDays(next(d, includeToday: false))
             case .this: setDays([next(d, includeToday: true)[0]])
             }
@@ -391,7 +395,7 @@ private struct Reader {
             if let m = matched(w.offsetPhrases, at: k) { i = k + m.0; setDays([today.adding(days: m.1)]); continue }
             if let n = phrase(w.weekendPhrases, at: k) { i = k + n; setDays(weekendDays(next: false), weekend: true); continue }
             if let alone = first(t, w.nextMarkers.map { ($0.0, $0.alone) }) {
-                if afterMarker(k + 1, .next) { continue }
+                if afterMarker(k + 1, .next, twoReadings: any(t, w.twoReadingNextMarkers)) { continue }
                 if let o = first(at(k + 1), w.dayOffsets.map { ($0.0, $0.1) }), o == 0 { i = k + 2; setDays([today.adding(days: 7)]); continue }
                 if alone { setDays([nextMonday], week: true) }
                 continue

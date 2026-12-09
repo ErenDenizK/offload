@@ -26,6 +26,8 @@ public struct DateWords: Sendable {
     var exactPhrases: [([W], ClockTime)] = []
     /// "haftaya", "next": before a weekday = next week's; `alone` = the word itself means next week.
     var nextMarkers: [(W, alone: Bool)] = []
+    /// Next-week words whose weekday keeps two readings ("gelecek cuma": the coming one or the one after).
+    var twoReadingNextMarkers: [W] = []
     /// "önümüzdeki", "coming": the next one strictly after today.
     var comingMarkers: [W] = []
     /// "bu", "this": the next one, today included.
@@ -79,6 +81,7 @@ public struct DateWords: Sendable {
         t.partPhrases = [([W("ogleden", 0), W("sonra", 0)], .afternoon)]
         t.exactPhrases = [([W("gece", 0), W("yarisi", 2)], ClockTime(hour: 23, minute: 59)!)]
         t.nextMarkers = [(W("haftaya", 0), alone: true), (W("gelecek", 0), alone: false)]
+        t.twoReadingNextMarkers = [W("gelecek", 0)]
         t.comingMarkers = [W("onumuzdeki", 0)]
         t.thisMarkers = [W("bu", 0)]
         t.weekWords = [W("hafta", 2)]
@@ -166,6 +169,7 @@ public struct DateWords: Sendable {
         m.partPhrases += o.partPhrases
         m.exactPhrases += o.exactPhrases
         m.nextMarkers += o.nextMarkers
+        m.twoReadingNextMarkers += o.twoReadingNextMarkers
         m.comingMarkers += o.comingMarkers
         m.thisMarkers += o.thisMarkers
         m.weekWords += o.weekWords

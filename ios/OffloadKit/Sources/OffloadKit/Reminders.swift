@@ -86,7 +86,8 @@ public struct PlannedReminder: Hashable, Sendable {
     /// The fire day and wall-clock time in Core's calendar.
     public var day: Day
     public var time: ClockTime
-    /// The fire instant, from Core's calendar (Europe/Istanbul), whatever the phone's zone.
+    /// The fire instant: the wall-clock day and time in the calendar passed to `plan` (the device's
+    /// zone in the app, Istanbul when none is passed).
     public var fireDate: Date
     /// The things it is about, in the order the line names them.
     public var things: [ThingID]

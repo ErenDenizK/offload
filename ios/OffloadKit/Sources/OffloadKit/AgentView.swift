@@ -96,7 +96,13 @@ public enum AgentView {
             o["sits"] = .string(sits(t, now: now))
             if let n = t.note { o["note"] = .string(n) }
             if let w = t.work {
-                o["shares"] = .array(w.shares.map { .object(["day": .string($0.day.iso), "amount": .number($0.amount),
+                // Only today's and coming shares, and the plain totals: a passed day that was not done is
+                // simply part of "left" (the planner spreads it), never a status that reads as a miss.
+                if case .object(var wo)? = o["work"] {
+                    wo["left"] = .number(w.remaining)
+                    o["work"] = .object(wo)
+                }
+                o["shares"] = .array(w.shares.filter { $0.day >= now.day }.map { .object(["day": .string($0.day.iso), "amount": .number($0.amount),
                                                              "done": .number($0.done), "status": .string($0.status.rawValue)]) })
                 if !w.stepNames.isEmpty { o["steps"] = .array(w.stepNames.map(JSONValue.string)) }
             }

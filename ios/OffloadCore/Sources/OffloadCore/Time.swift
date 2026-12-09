@@ -152,10 +152,16 @@ public struct Now: Hashable, Sendable {
 }
 
 extension Calendar {
-    /// Gregorian, Europe/Istanbul, week starting Monday.
-    public static var offload: Calendar {
+    /// Gregorian, Europe/Istanbul, week starting Monday: the default wherever no zone is passed in
+    /// (tests, eval cases). The app passes the device's zone with `offload(in:)`.
+    public static var offload: Calendar { offload(in: TimeZone(identifier: "Europe/Istanbul")!) }
+
+    /// Gregorian in `zone`, week starting Monday. Things are stored as a calendar day and a wall-clock
+    /// time with no zone, so a zone only decides which instant is "now" and when a reminder fires:
+    /// "yarın 11'de" stays 11:00 on the clock wherever he is when the day comes.
+    public static func offload(in zone: TimeZone) -> Calendar {
         var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        c.timeZone = zone
         c.firstWeekday = 2
         return c
     }
