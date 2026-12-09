@@ -3448,23 +3448,6 @@
         }
       }
     },
-    "settings.knows.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiçbir şey"
-          }
-        }
-      }
-    },
     "settings.knows.note": {
       "extractionState": "manual",
       "localizations": {
@@ -3550,23 +3533,6 @@
         }
       }
     },
-    "settings.notify.ask": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I may ask you"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sana sorabilirim"
-          }
-        }
-      }
-    },
     "settings.notify.note": {
       "extractionState": "manual",
       "localizations": {
@@ -3580,40 +3546,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saati olan şeylerde ve teslimi yaklaşanlarda, bir kez."
-          }
-        }
-      }
-    },
-    "settings.notify.ex1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The scholarship form is Friday. Shall I put a small part of it this evening?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burs formu cuma. Bu akşama küçük bir parçasını koyayım mı?"
-          }
-        }
-      }
-    },
-    "settings.notify.ex2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The physics lab report is today at 23:59. Shall I take it into the evening gap?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fizik lab raporu bugün 23:59. Akşamki boşluğa alayım mı?"
           }
         }
       }
@@ -4374,74 +4306,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapalı"
-          }
-        }
-      }
-    },
-    "settings.notify.ex1.yes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Put it"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koy"
-          }
-        }
-      }
-    },
-    "settings.notify.later": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Later"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonra"
-          }
-        }
-      }
-    },
-    "settings.notify.ex2.yes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Take it"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al"
-          }
-        }
-      }
-    },
-    "settings.notify.keep": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leave it"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalsın"
           }
         }
       }

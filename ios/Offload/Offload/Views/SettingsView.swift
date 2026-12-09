@@ -346,22 +346,22 @@ private struct AboutPage: View {
                 SetLine(title: String(localized: "settings.about.version")) { value("\(Self.shortVersion) (\(build))") }
                 if !commit.isEmpty { SetLine(title: String(localized: "settings.about.build")) { value("\(commit) · \(built)") } }
             }
-            heading("settings.about.leaves.title")
+            heading(String(localized: "settings.about.leaves.title"))
             SetNote(text: String(localized: "settings.about.voice"))
             SetNote(text: String(localized: "settings.about.words"))
             SetNote(text: String(localized: "settings.about.terms"))
             SetNote(text: String(localized: "settings.about.keyCheck"))
             SetNote(text: String(localized: "settings.about.nothingElse"))
-            heading("settings.about.where.title")
+            heading(String(localized: "settings.about.where.title"))
             SetNote(text: String(localized: "settings.about.where"))
             SetNote(text: String(localized: "settings.about.key"))
-            heading("settings.about.delete.title")
+            heading(String(localized: "settings.about.delete.title"))
             SetNote(text: String(localized: "settings.about.delete"))
             #if DEBUG
             if DevLog.enabled { SetNote(text: String(localized: "settings.about.devlog")) }
             #endif
             if !Self.feedbackAddress.isEmpty {
-                heading("settings.about.feedback.title")
+                heading(String(localized: "settings.about.feedback.title"))
                 SetNote(text: String(localized: "settings.about.feedback \(Self.feedbackAddress)"))
             }
         }
@@ -372,8 +372,8 @@ private struct AboutPage: View {
     }
 
     /// A topic's short heading in the row title type, inset like the notes.
-    private func heading(_ key: String.LocalizationValue) -> some View {
-        Text(String(localized: key)).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+    private func heading(_ text: String) -> some View {
+        Text(verbatim: text).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
             .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
             .padding(.horizontal, Tokens.Surfaces.groupInner.padding[3] + Tokens.Surfaces.heardRow.padding[1])
             .padding(.top, NativeChoices.Settings.noteGap)
