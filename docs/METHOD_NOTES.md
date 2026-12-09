@@ -104,3 +104,12 @@ Prompt .2 added three rules in one step. The pass count stayed at 70 of 73, but 
 Lessons: a prompt rule written for one failing case is too wide until it names the situation it is for; an eval
 gate needs the kinds of failure, not only the count; the session that ran the evals judged better than the lead's
 written rule and said so, which is what it should do.
+
+## 2026-12-10 · On a small model, move rules from the prompt into code
+
+Haiku passed 69 of 75; one added prompt rule fixed its case and the count fell to 67, with failures elsewhere
+that the rule did not cause: the small model varies between runs more than a single 3-run pass can show. Lessons:
+a count from one run is not a verdict on a small model (re-run the unstable cases several times); every failure
+that a gate, a clearer view or a tolerant reader can prevent is fixed in code, where it holds for every model;
+the prompt keeps only what code cannot know; and an eval expectation stricter than the product needs is itself a
+fault.
