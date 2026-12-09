@@ -202,10 +202,16 @@ public struct Session: Sendable {
     public private(set) var line: BotLine?
     /// Everything one turn (or one tap) changed, undone together.
     private var lastUndo: [Outcome]? {
-        didSet { undoExpiresAt = lastUndo == nil ? nil : eventDate.addingTimeInterval(TraceLog.undoWindow) }
+        didSet {
+            guard lastUndo != nil else { undoExpiresAt = nil; return }
+            let window = eventDate.addingTimeInterval(TraceLog.undoWindow)
+            // Never into the next day: the last instant before local midnight at the latest.
+            let midnight = calendar.date(Now(eventDate, calendar: calendar).day.adding(days: 1), ClockTime(hour: 0, minute: 0)!)
+            undoExpiresAt = min(window, midnight.map { $0.addingTimeInterval(-0.001) } ?? window)
+        }
     }
-    /// Undo is for the moment after a placing: after this time `.undo` takes nothing back (nil when
-    /// there is nothing to undo). `canUndo` turns false with the first event after it.
+    /// Undo is for the moment after a placing, and never crosses midnight: after this time `.undo`
+    /// takes nothing back (nil when there is nothing to undo). `canUndo` turns false with the first event after it.
     public private(set) var undoExpiresAt: Date?
     /// What the last turn, tap or accepted draft changed, thing by thing (nil before the first one, and after an undo).
     public private(set) var lastChanges: Changes?
