@@ -19,8 +19,8 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 8 | Which model ships: Haiku on today's prompt | M runs, L decides | not run | one live run (about 0.1 dollars), table beside Sonnet's 70 of 73 | a recorded decision |
 | 9 | Streaming measured, then the bot reacting at the first tool name | M | kit ready, flag off | the two live runs in `ios/handoff_streaming_app_side.md` | timing table; flag on if equal results and a real gain |
 | 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
-| 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | open | small change with tests | relay tests green; README updated |
-| 12 | TestFlight checklist from the facts | L | open | write `docs/handoff/testflight_checklist.md` | every line is checked or has an owner |
+| 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | DONE (eac9a9e, 26 tests) | deploying is Eren's | relay tests green; README updated |
+| 12 | TestFlight checklist from the facts | L | WRITTEN (`docs/handoff/testflight_checklist.md`); Apple-side requirements unverified (network) | verify the Apple rows when the membership exists | every line is checked or has an owner |
 | 13 | Data safety tests: update, reinstall, full disk; export | M | open | tests on the destructive paths | tests pass; full disk tells him |
 | 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
 | 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
