@@ -9,7 +9,9 @@ import OffloadKit
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
 //   --effort low|medium|high (default medium), --transcripts <file> (live: the failed runs' tool calls and text;
 //   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
-//   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model).
+//   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
+//   --stream (stream the requests and print time to first event, to the first tool name and to the end),
+//   --max-usd <dollars> (start no further run once the cost so far has reached it).
 // The key is read from the environment only, passed to the request header, and never printed or written.
 
 #if canImport(FoundationNetworking)
@@ -54,6 +56,8 @@ case "haiku"?: config.models = .haiku
 case let id?: config.models.agent.id = id
 }
 if let e = value("--effort") { config.models.agent.effort = e }
+config.streaming = args.contains("--stream")
+let maxUSD = value("--max-usd").flatMap(Double.init)
 
 func environmentKey() -> String {
     guard let k = ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"], !k.isEmpty else {
@@ -100,7 +104,7 @@ let live: (any Transport)? = key == nil ? nil : URLSessionTransport()
 let measured = key != nil
 let clock: @Sendable () -> TimeInterval = { measured ? ProcessInfo.processInfo.systemUptime : 0 }
 let runs = value("--runs").flatMap { Int($0) } ?? (measured ? 3 : 1)
-let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock)
+let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock, maxCostUSD: maxUSD)
 print(card.text, terminator: "")
 if let out = value("--json") { try? encoder.encode(card).write(to: URL(fileURLWithPath: out)) }
 let thinking = card.cases.compactMap(\.thinkingBlocks).reduce(0, +)

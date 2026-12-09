@@ -77,6 +77,28 @@ public enum EvalRunner {
         public var saidInSpan: [Int]? = nil
         /// The calls whose said words are not inside their span, as "said | span" (live only).
         public var saidOutside: [String]? = nil
+        /// Streamed requests only, over all runs: ms from sending to the first event, to the turn's first
+        /// tool name (requests that brought it), and to the end of the request.
+        public var firstEventMs: [Int]? = nil
+        public var firstToolMs: [Int]? = nil
+        public var requestMs: [Int]? = nil
+        /// Not run: the run had reached its spend cap.
+        public var pastCap: Bool? = nil
+    }
+
+    /// Percentiles of one timing, over every streamed request that had it.
+    public struct Timing: Hashable, Codable, Sendable {
+        public var p50Ms: Int
+        public var p95Ms: Int
+        public var count: Int
+
+        init?(_ values: [Int]) {
+            guard !values.isEmpty else { return nil }
+            let s = values.sorted()
+            p50Ms = TraceReport.percentile(s, 0.5)
+            p95Ms = TraceReport.percentile(s, 0.95)
+            count = s.count
+        }
     }
 
     public struct Scorecard: Hashable, Codable, Sendable {
@@ -94,8 +116,15 @@ public enum EvalRunner {
         public var tokens: Usage
         public var costUSD: Double
         public var roundsPerTurn: Double
+        /// Streamed runs only (nil otherwise).
+        public var firstEvent: Timing?
+        public var firstTool: Timing?
+        public var request: Timing?
+        /// The run stopped before every case ran: the cost had reached this cap.
+        public var stoppedAtCapUSD: Double?
 
-        init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore]) {
+        init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil) {
+            self.stoppedAtCapUSD = stoppedAtCapUSD
             promptVersion = PromptVersions.agent
             self.mode = mode
             model = config.models.agent.id
@@ -114,13 +143,16 @@ public enum EvalRunner {
             costUSD = config.models.agent.pricing.cost(tokens)
             let rounds = ran.flatMap(\.rounds)
             roundsPerTurn = rounds.isEmpty ? 0 : Double(rounds.reduce(0, +)) / Double(rounds.count)
+            firstEvent = Timing(ran.flatMap { $0.firstEventMs ?? [] })
+            firstTool = Timing(ran.flatMap { $0.firstToolMs ?? [] })
+            request = Timing(ran.flatMap { $0.requestMs ?? [] })
         }
 
         /// The printed scorecard.
         public var text: String {
             var lines = ["Offload evals · \(mode) · \(model) effort \(effort) · prompt \(promptVersion)" + (runs > 1 ? " · \(runs) runs each" : ""), ""]
             for c in cases {
-                if c.skipped { lines.append("skip  \(c.id)  (no script; live only)"); continue }
+                if c.skipped { lines.append("skip  \(c.id)  " + (c.pastCap == true ? "(not run: spend cap)" : "(no script; live only)")); continue }
                 var line = "\(c.pass ? "pass" : "FAIL")  \(c.id.padding(toLength: 5, withPad: " ", startingAt: 0))"
                 if c.runs > 1 { line += " \(c.passes)/\(c.runs)" }
                 line += "  rounds \(c.rounds.map(String.init).joined(separator: "+"))  \(c.latenciesMs.reduce(0, +)) ms  in \(c.usage.input) out \(c.usage.output) cached \(c.usage.cacheRead)"
@@ -130,6 +162,11 @@ public enum EvalRunner {
             lines += ["", "passed \(passed)/\(total) (\(String(format: "%.0f%%", passRate * 100))) · turn latency p50 \(latencyP50Ms) ms p95 \(latencyP95Ms) ms"
                         + " · rounds per turn \(String(format: "%.2f", roundsPerTurn))",
                       "tokens in \(tokens.input) out \(tokens.output) cached \(tokens.cacheRead) · cost about $" + String(format: "%.4f", costUSD) + " (\(model) prices)"]
+            if let e = firstEvent {
+                func t(_ x: Timing?) -> String { x.map { "p50 \($0.p50Ms) p95 \($0.p95Ms) ms (\($0.count))" } ?? "none" }
+                lines.append("streamed: first event \(t(e)) · first tool name \(t(firstTool)) · request total \(t(request))")
+            }
+            if let cap = stoppedAtCapUSD { lines.append("stopped at the spend cap of $" + String(format: "%.2f", cap) + ": the cases marked skip did not run") }
             return lines.joined(separator: "\n") + "\n"
         }
     }
@@ -219,13 +256,21 @@ public enum EvalRunner {
 
     /// `key` nil runs each case on its script (cases without one are skipped); a key runs on `live`.
     /// A case passes only if it passes every one of `runs` runs. The key goes to the request header only.
+    /// `maxCostUSD`: no run starts once the cost so far has reached it (so the bill passes it by one run at most).
     public static func run(_ cases: [Case], key: String? = nil, live: (any Transport)? = nil, config: AgentConfig = .init(), runs: Int = 1,
-                           clock: @escaping @Sendable () -> TimeInterval = { 0 }) async -> Scorecard {
+                           clock: @escaping @Sendable () -> TimeInterval = { 0 }, maxCostUSD: Double? = nil) async -> Scorecard {
         var scores: [CaseScore] = []
+        var capped = false
+        func spent(_ current: Usage) -> Double {
+            let all = scores.reduce(current) { Usage(input: $0.input + $1.usage.input, output: $0.output + $1.usage.output,
+                                                     cacheWrite: $0.cacheWrite + $1.usage.cacheWrite, cacheRead: $0.cacheRead + $1.usage.cacheRead) }
+            return config.models.agent.pricing.cost(all)
+        }
         for c in cases {
             var score = CaseScore(id: c.id, pass: false, passes: 0, runs: 0, failures: [], latenciesMs: [], rounds: [], usage: Usage(), skipped: false)
             if key == nil || live == nil, c.script == nil { score.skipped = true; scores.append(score); continue }
             for _ in 0..<max(1, runs) {
+                if let cap = maxCostUSD, spent(score.usage) >= cap { capped = true; break }
                 let base: any Transport = (key != nil ? live : nil) ?? ScriptedTransport(c.script ?? [])
                 let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock)
                 score.runs += 1
@@ -239,11 +284,17 @@ public enum EvalRunner {
                 score.rounds = r.rounds
                 score.usage.input += r.usage.input; score.usage.output += r.usage.output
                 score.usage.cacheRead += r.usage.cacheRead; score.usage.cacheWrite += r.usage.cacheWrite
+                if !r.requests.isEmpty {
+                    score.firstEventMs = (score.firstEventMs ?? []) + r.requests.compactMap(\.firstEventMs)
+                    score.firstToolMs = (score.firstToolMs ?? []) + r.requests.compactMap(\.firstToolMs)
+                    score.requestMs = (score.requestMs ?? []) + r.requests.map(\.latencyMs)
+                }
             }
-            score.pass = score.passes == score.runs
+            if score.runs == 0 { score.skipped = true; score.pastCap = true }
+            score.pass = score.runs > 0 && score.passes == score.runs
             scores.append(score)
         }
-        return Scorecard(mode: key == nil ? "scripted" : "live", config: config, runs: max(1, runs), cases: scores)
+        return Scorecard(mode: key == nil ? "scripted" : "live", config: config, runs: max(1, runs), cases: scores, stoppedAtCapUSD: capped ? maxCostUSD : nil)
     }
 
     struct RunResult {
@@ -256,6 +307,15 @@ public enum EvalRunner {
         var thinkingBlocks = 0
         var saidInSpan = (0, 0)
         var saidOutside: [String] = []
+        /// The streamed requests that got at least one event, with their timings.
+        var requests: [DeveloperLogEntry] = []
+    }
+
+    private final class Entries: @unchecked Sendable {
+        private let lock = NSLock()
+        private var items: [DeveloperLogEntry] = []
+        func add(_ e: DeveloperLogEntry) { lock.withLock { items.append(e) } }
+        var all: [DeveloperLogEntry] { lock.withLock { items } }
     }
 
     /// One run of one case through a real Session and Agent.
@@ -263,7 +323,10 @@ public enum EvalRunner {
         var r = RunResult()
         var session = Session(Snapshot(state: c.start))
         session.pricing = config.models.agent.pricing
-        let agent = Agent(transport: transport, config: config)
+        var agent = Agent(transport: transport, config: config)
+        agent.clock = clock
+        let entries = Entries()
+        agent.developerLog = { if $0.firstEventMs != nil { entries.add($0) } }
         var date = Calendar.offload.date(c.now.day, c.now.time) ?? Date(timeIntervalSince1970: 0)
 
         func drive(_ event: Session.Event) async {
@@ -319,6 +382,7 @@ public enum EvalRunner {
         r.saidInSpan = (await transport.saidInside, 0)
         r.saidOutside = await transport.saidOutside
         r.end = session.state
+        r.requests = entries.all
         r.failures += check(c.expect, start: c.start, end: session.state, now: c.now)
         return r
     }
@@ -500,19 +564,54 @@ actor Metered: Transport {
     }
 
     func send(_ request: HTTPRequest) async throws(TransportError) -> HTTPResponse {
+        sent(request)
+        let r = try await base.send(request)
+        note(r.body)
+        return r
+    }
+
+    /// Passes the pieces on as they come, and reads the whole answer once the stream has ended.
+    func stream(_ request: HTTPRequest) async throws(TransportError) -> HTTPStream {
+        sent(request)
+        let s = try await base.stream(request)
+        let ok = (200..<300).contains(s.status)
+        let pieces = s.chunks
+        return HTTPStream(status: s.status, headers: s.headers, chunks: AsyncThrowingStream { c in
+            let reading = Task {
+                var assembler = StreamAssembler()
+                do {
+                    for try await piece in pieces {
+                        // Counted before the agent sees the last event: it stops reading there.
+                        if ok, case .message(let m)? = assembler.feed(piece).end { self.note(Agent.encode(m)) }
+                        c.yield(piece)
+                    }
+                    if ok, case .whole(let d) = assembler.finish() { self.note(d) }
+                    c.finish()
+                } catch {
+                    c.finish(throwing: error)
+                }
+            }
+            c.onTermination = { _ in reading.cancel() }
+        })
+    }
+
+    private func short(_ v: JSONValue?) -> String {
+        guard let v else { return "" }
+        if case .string(let t) = v { return String(t.prefix(400)) }
+        return String(decoding: Agent.encode(v), as: UTF8.self).prefix(400).description
+    }
+
+    private func sent(_ request: HTTPRequest) {
         count += 1
-        func short(_ v: JSONValue?) -> String {
-            guard let v else { return "" }
-            if case .string(let t) = v { return String(t.prefix(400)) }
-            return String(decoding: Agent.encode(v), as: UTF8.self).prefix(400).description
-        }
         if let b = request.body, case .object(let req)? = JSONValue.parse(b), case .array(let ms)? = req["messages"],
            case .object(let last)? = ms.last, case .array(let blocks)? = last["content"] {
             for case .object(let x) in blocks where x["type"] == .string("tool_result") { transcript.append("  result: " + short(x["content"])) }
         }
         transcript.append("request \(count)")
-        let r = try await base.send(request)
-        if case .object(let root)? = JSONValue.parse(r.body) {
+    }
+
+    private func note(_ body: Data) {
+        if case .object(let root)? = JSONValue.parse(body) {
             if let u = Usage.from(root["usage"]) {
                 usage.input += u.input; usage.output += u.output; usage.cacheRead += u.cacheRead; usage.cacheWrite += u.cacheWrite
             }
@@ -534,6 +633,5 @@ actor Metered: Transport {
                 }
             }
         }
-        return r
     }
 }

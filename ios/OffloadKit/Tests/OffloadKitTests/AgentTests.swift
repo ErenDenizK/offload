@@ -45,7 +45,7 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(req.headers == ["x-api-key": "k", "anthropic-version": "2026-10-21", "content-type": "application/json"])
     #expect(body["model"] == .string("claude-sonnet-5-5"))
     #expect(body["output_config"] == .object(["effort": .string("medium")]))
-    #expect(body["max_tokens"] == .number(16000))
+    #expect(body["max_tokens"] == .number(4000), "about 8 times the largest turn seen in the evals, thinking included")
     #expect(body["tool_choice"] == .object(["type": .string("auto")]), "several tool calls may come in one message")
     #expect(body["cache_control"] == .object(["type": .string("ephemeral")]))
     guard case .array(let sys)? = body["system"], case .object(let block) = sys[0], case .string(let system)? = block["text"],

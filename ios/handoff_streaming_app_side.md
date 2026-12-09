@@ -1,0 +1,143 @@
+# Streaming, relay and the held reaction: the app side (handoff, 2026-12-09)
+
+For the Mac session that owns `ios/Offload`. The study is `docs/research/key_cost_speed_2026-12-09.md`
+(sections 1 to 3; route rows A3, F1, F2). The kit side is done and tested on Linux. Nothing here changes
+behaviour until a flag is turned on: the app compiles and runs as before with no edit. Feeling to keep:
+the moment he stops talking, the bot has heard him and is holding it; when it knows what it is about to
+do, it shows that, calmly, and nothing lands until the turn is whole.
+
+## 1. What changed in the kit
+
+| Change | Default | Where |
+|---|---|---|
+| `max_tokens` 4000 (was 16000); thinking counts toward it | on | `ModelConfig.Model.maxTokens` |
+| `AgentConfig.connection: Connection` (`.direct` or `.relay(baseURL:)`) | `.direct` | `Agent.swift`, contract in `OffloadKit/RELAY_CONTRACT.md` |
+| `AgentConfig.streaming: Bool` | `false` | `Agent.swift`, `Stream.swift` |
+| `Agent.firstToolSeen: (@Sendable (ToolSeen) -> Void)?` | nil | `Agent.swift` |
+| `Transport.stream(_:)` with a default (the whole body as one piece) | | `Wire.swift` |
+| `DeveloperLogEntry.firstEventMs`, `.firstToolMs` (nil unless streamed) | | `Agent.swift` |
+| Evals `--stream` and `--max-usd <dollars>` | | `Sources/Evals/main.swift` |
+
+```swift
+public enum Connection: Hashable, Sendable { case direct; case relay(baseURL: URL) }
+public struct ToolSeen: Hashable, Sendable { public var turn: String; public var name: String; public var round: Int }
+public struct HTTPStream: Sendable { public var status: Int; public var headers: [String: String]; public var chunks: AsyncThrowingStream<Data, any Error> }
+```
+
+No public name was renamed or removed, and no enum the app switches over gained a case.
+
+## 2. Stage 0: the reaction with no model (A3)
+
+Nothing new in the kit: the Session already gives it. On `.finish(words)` (and `.answer`) the phase
+becomes `.thinking(words:)` in the same call, and the words are already in `session.queue.waiting`
+before any request (test `happyPathIdleListeningThinkingPlacingIdle`). So the stage can react at once:
+
+- On the transition into `.thinking`: the bot's small "heard it" gesture and the held mark ("bende") on
+  his words. No sound beyond what exists, no text.
+- Empty words go to `.idle` with `line == .nothingHeard`: no reaction.
+- The held mark stays until the phase leaves `.thinking` (placing, assistant, proposal, held, not
+  placed). A `.held` phase keeps the mark as it is today.
+
+Target: under 300 ms from end of speech to the first visible reaction.
+
+## 3. Stage 1: streaming (off until verified live)
+
+Turn it on behind a developer toggle only (Settings, Tanılama), default off:
+
+```swift
+var config = AgentConfig(language: language)
+config.streaming = UserDefaults.standard.bool(forKey: "devStreaming")
+```
+
+What the kit then does: the request carries `"stream": true`; the events are read as they arrive; the
+moment the turn's first `tool_use` block starts, `agent.firstToolSeen` is called once with its name;
+the answer is rebuilt to exactly the message a non-streamed request returns and the turn goes on as
+today. The turn is still applied once, at its end, as one undoable step. A stream that errs, drops or
+is cancelled is the same failure kind as today (`overloaded`, `offline`, `timeout` and so on), and
+nothing of it is applied.
+
+What the app must add:
+
+1. **`RecordingTransport.stream(_:)`.** Today it implements only `send`, so with streaming on it gets the
+   protocol's default (correct, but the whole body at the end: no early name). Forward to
+   `base.stream(request)`, keep the hard deadline (a task that finishes the stream with
+   `TransportError.timeout` after `request.timeout + margin`), and record the facts from the stream's
+   status; token counts are in the developer log's request entry (the rebuilt answer is its
+   `responseBody`).
+2. **The callback.** Set it once where `developerLog` and `turnLog` are set:
+   ```swift
+   agent.firstToolSeen = { seen in Task { @MainActor in self.toolSeen(seen) } }
+   ```
+   It runs on the turn's task, not the main actor. In `toolSeen`, ignore it unless
+   `session.assistInFlight?.utterance == seen.turn` (a turn from before an erase must not move the bot),
+   and unless the phase is still `.thinking`. It changes presentation only, never the Session.
+3. **What the bot does by name** (study section 2): `add`, `move`, `edit`, `close`, `close_work`,
+   `drop`, `restore`, `not_today`: a placing gesture; `view`, `thing`: a looking gesture; `ask`: a
+   question face; `propose`: a draft forming; `say`: speaking; `undo`, `apply`: nothing new (keep
+   thinking). One gesture per turn; the end of the turn then plays exactly as today.
+4. **A failure after the name.** The turn can still fail (held) after the bot reacted: the held state
+   simply replaces the gesture. Never show a preview of the thing in stage 1.
+5. **`CannedTransport`** keeps working unchanged (the default `stream` returns its whole JSON, read as
+   today; the name is then told only at the end). To see the gesture on the simulator, give it a
+   `stream` that returns its rounds as events (the test helper `events(_:)` in
+   `OffloadKitTests/StreamTests.swift` shows the exact event text).
+6. **Build check.** `URLSessionTransport.stream` uses `URLSession.bytes(for:)` and is compiled only on
+   Apple platforms; Linux could not compile it. Build it first. If Swift 6 complains that
+   `URLSession.AsyncBytes` is captured by the reading task, move the `bytes(for:)` call inside that
+   task and keep everything else.
+
+## 4. Relay (F1): only a toggle for now
+
+`config.connection = .relay(baseURL: URL(string: "<relay url>")!)` sends the same body to the relay with
+the install token in `offload-install-token` and no key. The `key:` argument of `agent.turn` and
+`agent.check` is then the install token. The relay does not exist yet: leave this off until it does;
+when it does, a developer toggle plus a separate Keychain item for the token is enough. Error answers
+from the relay map to the failure kinds the app already shows (table in `RELAY_CONTRACT.md`).
+
+## 5. How to measure on the device
+
+The developer log already writes, per request, `<turn>-rN.request.json` with the `DeveloperLogEntry`. Its
+new fields: `firstEventMs` (sending to the first event) and `firstToolMs` (sending to the turn's first
+tool name; only on the request that brought it), beside `latencyMs` (sending to the end). Existing
+events: `event-speech-end` (`sinceLastWordMs`) and `event-turn-shown` (`sinceLastWordMs`,
+`sinceSpeechEndMs`, `sinceSentMs`). Add two (Debug, timestamps only, no words):
+
+| Event | When | Values |
+|---|---|---|
+| `bot-react` | the stage 0 gesture starts | `sinceSpeechEndMs` |
+| `first-tool` | `toolSeen` accepted a name | `sinceSpeechEndMs`, `sinceSentMs`, `round` |
+
+From these: end of speech to first reaction (stage 0, target under 300 ms), end of speech to the
+first tool gesture (stage 1), and end of speech to the turn shown, for the same turns. Run a normal
+day with streaming off, then one with it on; compare `turn-shown.sinceSpeechEndMs` too (streaming
+should not make the whole turn slower).
+
+## 6. Live evals: streaming off and on (cap 1.5 dollars in all)
+
+From `ios/OffloadKit`, with the test key in the environment only. Sonnet medium, the current prompt,
+one run of every case each (about 0.37 dollars each at the 2026-12-06 prices). `--max-usd` starts no
+further run once the run's own cost has reached it, so each command can pass its cap by one case at
+most; 0.70 each keeps the pair under 1.5.
+
+```sh
+ANTHROPIC_API_KEY=... swift run Evals --live --runs 1 --max-usd 0.70 \
+  --json ../reports/evals_<date>/sonnet_medium_plain.json
+ANTHROPIC_API_KEY=... swift run Evals --live --runs 1 --max-usd 0.70 --stream \
+  --json ../reports/evals_<date>/sonnet_medium_stream.json
+```
+
+The streamed card prints one more line: `streamed: first event p50 .. p95 .. ms · first tool name
+p50 .. p95 .. ms · request total p50 .. p95 .. ms`, and the JSON has `firstEvent`, `firstTool` and
+`request`. Check, in this order: the pass count is the same in both (streaming must not change a
+result: the turn is assembled to the same message); no `failure:offline` or `failure:truncated` in the
+streamed run that the plain one lacks; then how much earlier the first tool name comes than the
+request's end. If a card says `stopped at the spend cap`, the cases marked skip did not run; do not
+rerun past the cap without the owner's word. The harness runs the two one after the other, not
+interleaved, so a few minutes of API weather sit between them.
+
+## 7. Not confirmed (marked in code)
+
+- The field name of `signature_delta` (assumed `signature`); the assembler adds every string field a
+  delta carries to the block's field of the same name, so it holds whatever the name is, as long as
+  it matches the block's field. The equality test uses this assumption.
+- Whether a relay host forwards a streamed body unbuffered (in `RELAY_CONTRACT.md`).
