@@ -533,7 +533,7 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     #expect(bundles.all.count == 1)
     let stored = String(decoding: try JSONEncoder().encode(b), as: UTF8.self) + entries.all.map(\.requestBody).joined()
     #expect(!stored.contains("sk-ant-secret-key") && !stored.contains("x-api-key"))
-    #expect(b.words == "süt al" && b.day == "2026-11-28" && b.time == "12:40" && b.model == "claude-sonnet-5-5" && b.promptVersion == PromptVersions.agent)
+    #expect(b.words == "süt al" && b.day == "2026-11-28" && b.time == "12:40" && b.model == "claude-sonnet-5-5" && b.promptVersion == PromptVersions.agent(reminders: false))
     #expect(b.startState == (try fakeDay()) && b.endState == r.conversation.workingState && b.applied == r.applied)
     #expect(b.toolCalls.map(\.name) == ["add", "say"] && b.toolCalls[0].result.contains(#""ok":"add""#))
     #expect(b.requests.count == 2 && b.usage.count == 2 && b.end == "reply" && b.finalWords == "Süt listede.")
@@ -558,13 +558,15 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     #expect(again.conversation.workingState.things == first.conversation.workingState.things, "another route, the same end state")
 }
 
-// MARK: - His reminder choice (decision log §74)
+// MARK: - His reminder choice (decision log §74), with reminders on
+
+private let remindersOn: AgentConfig = { var c = AgentConfig(); c.reminders = true; return c }()
 
 @Test func remindSaidThatAreNotHisWordsAreRefusedLikeDates() async throws {
     let (r, t) = await run("yarın 11'de dişçiyi ara", OffloadState(), [
         [use("add", #"{"title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de","remind_minutes":30,"remind_said":"yarım saat önce"}"#)],
         [text("Dişçi yarın 11:00'de.")],
-    ])
+    ], config: remindersOn)
     let back = t.sent(1)
     #expect(back.contains("not_his_words") && back.contains(#"in remind_said is not a word he said"#), "\(back.suffix(400))")
     #expect(r.applied.isEmpty && r.toolErrors == ["not_his_words"])
@@ -574,7 +576,7 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     let (r, t) = await run("yarın 11'de dişçiyi ara, yarım saat önce haber ver", OffloadState(), [
         [use("add", #"{"title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de","remind_minutes":30,"remind_said":"yarım saat önce haber ver"}"#),
          use("say", #"{"text":"Dişçi yarın 11:00'de; yarım saat önce haber vereceğim."}"#)],
-    ])
+    ], config: remindersOn)
     #expect(t.seen.count == 1 && r.toolErrors.isEmpty)
     let s = r.conversation.workingState
     #expect(s.things.first?.remindMinutes == 30)
@@ -582,7 +584,58 @@ private final class Box<T: Sendable>: @unchecked Sendable {
     // "buna haber verme" on it; a thing he said nothing about shows no such field.
     let (r2, _) = await run("dişçiye haber verme", s, [
         [use("edit", #"{"id":"n1","remind_minutes":-1,"remind_said":"haber verme"}"#), use("say", #"{"text":"Dişçi için haber vermeyeceğim."}"#)],
-    ])
+    ], config: remindersOn)
     #expect(r2.conversation.workingState.things.first?.remindMinutes == -1 && r2.toolErrors.isEmpty)
     #expect(!AgentView.render(try sampleState(), now: saturday).joined().contains("remind"))
+}
+
+// MARK: - Reminders off (the default until the app schedules notifications)
+
+private func sentParts(_ t: FakeTransport) -> (system: String, tools: String) {
+    let body = t.body(0)
+    guard case .array(let sys)? = body["system"], case .object(let block) = sys[0], case .string(let system)? = block["text"],
+          let tools = body["tools"] else { return ("", "") }
+    return (system, String(decoding: Agent.encode(tools), as: UTF8.self))
+}
+
+@Test func withRemindersOffTheModelHearsNothingOfThem() async throws {
+    #expect(AgentConfig().reminders == false, "off until the app's notification side lands")
+    var s = try fakeDay()
+    s[s.things[0].id]?.remindMinutes = 30  // a choice stored earlier stays stored, unseen
+    let (r, t) = await run("merhaba", s, [[text("Buradayım.")]])
+    let (system, tools) = sentParts(t)
+    #expect(!system.contains("remind"), "no promise that the app reminds him")
+    #expect(!tools.contains("remind_minutes") && !tools.contains("remind_said") && !tools.contains("reminder"))
+    #expect(!t.sent(0).contains("remind_minutes"), "the view shows no reminder choice")
+    #expect(r.conversation.workingState.things[0].remindMinutes == 30, "stored data is untouched")
+    #expect(system.hasSuffix("in Turkish.") && Agent.system(.turkish, reminders: false) == system)
+    #expect(Agent.system(.turkish).count > system.count)
+}
+
+@Test func withRemindersOffAStrayRemindFieldIsIgnoredNotApplied() async throws {
+    let (r, t) = await run("yarın 11'de dişçiyi ara", OffloadState(), [
+        [use("add", #"{"title":"Dişçiyi ara","day":"2026-11-29","time":"11:00","when_said":"yarın 11'de","remind_minutes":30,"remind_said":"yarım saat önce"}"#),
+         use("say", #"{"text":"Dişçi yarın 11:00'de."}"#)],
+    ])
+    #expect(t.seen.count == 1 && r.toolErrors.isEmpty, "not refused either: the field is dropped")
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.title == "Dişçiyi ara" && thing.when == .time(day("2026-11-29"), time("11:00")) && thing.remindMinutes == nil)
+    let (r2, _) = await run("dişçiye haber verme", r.conversation.workingState, [
+        [use("edit", #"{"id":"n1","remind_minutes":-1,"remind_said":"haber verme"}"#), use("say", #"{"text":"Tamam."}"#)],
+    ])
+    #expect(r2.conversation.workingState.things.first?.remindMinutes == nil)
+}
+
+@Test func withRemindersOnTheRequestIsExactlyTodays() async throws {
+    let (_, on) = await run("merhaba", try fakeDay(), [[text("Buradayım.")]], config: remindersOn)
+    let (system, tools) = sentParts(on)
+    #expect(system == Agent.system(.turkish) && system.contains("The app reminds him by itself"))
+    #expect(tools == String(decoding: Agent.encode(Agent.tools), as: UTF8.self))
+    #expect(Agent.tools(reminders: true) == Agent.tools)
+}
+
+@Test func thePromptVersionTellsTheTwoApart() {
+    #expect(PromptVersions.agent(reminders: true) == PromptVersions.agent)
+    #expect(PromptVersions.agent(reminders: false) != PromptVersions.agent && PromptVersions.agent(reminders: false).hasPrefix(PromptVersions.agent))
+    #expect(Session().promptVersion == PromptVersions.agent(reminders: false), "the trace's default matches AgentConfig()")
 }

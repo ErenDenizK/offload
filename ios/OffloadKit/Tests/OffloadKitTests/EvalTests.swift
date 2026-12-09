@@ -14,7 +14,7 @@ private func caseFile() throws -> [EvalRunner.Case] {
     let card = await EvalRunner.run(cases)
     #expect(card.total == 74 && card.cases.filter(\.skipped).map(\.id) == ["l28"], "a case without a script runs live only")
     for c in card.cases where !c.pass && !c.skipped { Issue.record("\(c.id): \(c.failures)") }
-    #expect(card.passed == 74 && card.passRate == 1 && card.mode == "scripted" && card.promptVersion == PromptVersions.agent)
+    #expect(card.passed == 74 && card.passRate == 1 && card.mode == "scripted" && card.promptVersion == PromptVersions.agent(reminders: false))
     #expect(card.roundsPerTurn >= 1 && card.tokens.input > 0 && card.costUSD > 0)
     #expect(card.text.contains("passed 74/74 (100%)") && card.text.contains("rounds per turn"))
     // The card is JSON with the numbers a comparison needs.

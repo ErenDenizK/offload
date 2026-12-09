@@ -35,6 +35,26 @@ public struct Conversation: Hashable, Sendable {
     private var notes: [String] = []
     private var viewHash: UInt64?
     private var work = Work()
+    /// Set by the agent from `AgentConfig.reminders`. Off: no remind_minutes in what the model reads, and a
+    /// remind field it sends anyway is ignored.
+    var reminders = true
+
+    /// His things as the model may read them: without his reminder choices when reminders are off.
+    private func shown(_ s: OffloadState) -> OffloadState {
+        guard !reminders else { return s }
+        var c = s
+        c.things = c.things.map { var t = $0; t.remindMinutes = nil; return t }
+        return c
+    }
+
+    /// A remind field the model sent although the tools offer none is dropped, not applied.
+    private func withoutStrayRemind(_ o: [String: JSONValue]) -> [String: JSONValue] {
+        guard !reminders else { return o }
+        var o = o
+        o["remind_minutes"] = nil
+        o["remind_said"] = nil
+        return o
+    }
 
     struct Owed: Hashable, Sendable {
         var id: String
@@ -113,7 +133,7 @@ public struct Conversation: Hashable, Sendable {
         let h = Self.viewHash(call.state, day: now.day)
         if h != viewHash {
             viewHash = h
-            text += "view:\n\(AgentView.render(call.state, now: now).joined(separator: "\n"))\n\n"
+            text += "view:\n\(AgentView.render(shown(call.state), now: now).joined(separator: "\n"))\n\n"
         }
         text += "<words>\n\(call.words)\n</words>"
         var content: [JSONValue] = pending.map(toolResult)
@@ -292,10 +312,10 @@ public struct Conversation: Hashable, Sendable {
                 return error("bad_input", "from and to must be dates YYYY-MM-DD")
             }
             guard f <= t, f.days(until: t) <= 61 else { return error("bad_input", "from must not be after to; at most 62 days") }
-            return ToolResult(text: AgentView.days(work.state, now: now, from: f, through: t).joined(separator: "\n"))
+            return ToolResult(text: AgentView.days(shown(work.state), now: now, from: f, through: t).joined(separator: "\n"))
         case "thing":
             guard let raw = string("id") else { return error("bad_input", "id is required") }
-            guard let t = work.state[ThingID(raw)] else { return unknown(ThingID(raw), hint: nil, now: now) }
+            guard let t = shown(work.state)[ThingID(raw)] else { return unknown(ThingID(raw), hint: nil, now: now) }
             return ToolResult(text: AgentView.detail(t, now: now))
         case "apply":
             guard let id = string("draft_id") else { return error("bad_input", "draft_id is required") }
@@ -318,7 +338,7 @@ public struct Conversation: Hashable, Sendable {
             return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("undo"), "undone": .string("everything the last turn changed")])))
         case _ where Self.actingTools.contains(name):
             let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
-            switch decode(name, o, now: now) {
+            switch decode(name, withoutStrayRemind(o), now: now) {
             case .failure(let e): return error("bad_input", "\(name): \(Self.describe(e))")
             case .success(let op):
                 if let (field, word) = unheard(op, dates: dates) {
@@ -545,7 +565,7 @@ public struct Conversation: Hashable, Sendable {
                     }
                     c["do"] = nil
                     c["allow_similar"] = nil
-                    switch decode(tool, c, now: now) {
+                    switch decode(tool, withoutStrayRemind(c), now: now) {
                     case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
                     case .success(let op):
                         if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }

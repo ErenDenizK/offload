@@ -250,6 +250,9 @@ public struct Session: Sendable {
     /// zone change takes effect with the next one. Istanbul when nothing is passed. It decides "now" and
     /// midnight; stored days and times have no zone and never move with it. Kept through "erase everything".
     public var calendar: Calendar = .offload
+    /// The prompt version the agent sends, for the trace: set it with the agent's config
+    /// (`PromptVersions.agent(reminders: config.reminders)`). The default matches `AgentConfig()`.
+    public var promptVersion = PromptVersions.agent(reminders: AgentConfig().reminders)
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
     /// trace in a file of their own (one that outlives sample days and reinstalls) and hand them to
@@ -427,7 +430,7 @@ public struct Session: Sendable {
         let item = queue.hold(words, at: date)
         stageHeldID = item.id
         mayRetrySoon = true
-        trace.begin("held-\(item.id)", words: words, at: date, versions: [PromptVersions.agent])
+        trace.begin("held-\(item.id)", words: words, at: date, versions: [promptVersion])
         phase = .thinking(words: words)
         return [.persist] + startNextCall()
     }
@@ -459,7 +462,7 @@ public struct Session: Sendable {
     private mutating func receive(_ call: AssistCall, _ result: AssistResult, at date: Date) -> [Effect] {
         for u in result.usage { usage.record(u, at: date, pricing: pricing) }
         let tid = call.utterance
-        trace.begin(tid, words: call.words, at: date, versions: [PromptVersions.agent])
+        trace.begin(tid, words: call.words, at: date, versions: [promptVersion])
         // One latency for the whole turn, shared out over its requests; tokens per request.
         let turnMs = callStartedAt.map { max(0, Int(date.timeIntervalSince($0) * 1000)) } ?? 0
         for (k, u) in result.usage.enumerated() {
