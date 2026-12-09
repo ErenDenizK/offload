@@ -37,7 +37,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 |---|---|---|---|
 | A1 | The agent places what he says: 70 of 73 fake cases on Sonnet (§71, §72, prompt agent-2026-12-06.3) | lead | DONE-LIVE, head e28b877, not confirmed on the phone |
 | A2 | Remaining agent faults: a day taken from another clause; an offer without a draft one run in three; "haftaya salı" asking on most days | lead | OPEN, background |
-| A3 | Perceived speed: a reaction at end of speech and a "held" mark with no model; then streaming so the bot moves at the first tool call (study: `docs/research/key_cost_speed_2026-12-09.md`) | lead (kit), Mac (stage) | OPEN, next kit job after reminders |
+| A3 | Perceived speed: a reaction at end of speech and a "held" mark with no model; then streaming so the bot moves at the first tool call (study: `docs/research/key_cost_speed_2026-12-09.md`) | lead (kit), Mac (stage) | kit BUILT behind a flag that is off (§76); the Mac must compile the Apple-only part and measure live |
 | A4 | Numbers from his phone (speech end to sent to shown) | Mac | waits for his turns and a pull |
 | A5 | Bot at display rate, the placing tour, pop frames, taps landing low, one slow frame at pop open | Mac | BUILT, waits for his eye; taps-low only if it recurs |
 | A6 | Interaction faults I1 to I11 and the five rules (`docs/research/interaction_map_2026-12-06.md`); a tap on an overview row opens the thing (§73) | Mac | OPEN, to brief |
@@ -85,7 +85,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 ### F · Could be shipped (gate 5)
 | # | Item | Owner | State |
 |---|---|---|---|
-| F1 | Whose key (study done): a small relay holding his key, per-tester tokens for the first testers, device attestation and daily caps for a public release; the app's transport switchable between direct and relay behind one protocol; the relay's code and tests | lead builds the transport and the relay code; hosting needs his account | OPEN: code now, hosting is his |
+| F1 | Whose key (study done): a small relay holding his key, per-tester tokens for the first testers, device attestation and daily caps for a public release; the app's transport switchable between direct and relay behind one protocol; the relay's code and tests | lead builds the transport and the relay code; hosting needs his account | client side BUILT (§76, contract written); the relay's server code next; hosting is his |
 | F2 | Cost: about 10 dollars a month for a normal user on Sonnet, 0.6 on Haiku (assumed bursts; a turn after five quiet minutes misses the cache and costs about five times more). Next: one Haiku run on the current prompt decides the model; max_tokens to 4000 | lead, Mac measures | OPEN, next live run |
 | F3 | App icon: refinement, then the asset catalog, light, dark and tinted | lead (maker), Mac | OPEN |
 | F4 | Launch screen matching the first frame; privacy manifest; Release build; warnings | Mac | partly done (24e32b6, 95954a4) |

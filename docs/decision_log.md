@@ -1030,3 +1030,10 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Asking him: questions are collected in ROUTE's "For Eren" and never block work; "one at a time" still governs how they are put to him.
 - §74 addendum, same day: the kit part is built and merged (702aa79, 769689a, d4c617a, 88be570; core 98 tests, kit 142; prompt agent-2026-12-09.1 with `remind_said`). App side briefed in `ios/handoff_reminders_app_side.md`. Not live, not on the phone.
 - §73 addendum (2026-12-09, from the Mac batches brief): the empty home keeps layout B and A is deleted (this departs from §66's "bot lower left"; B is the one that reads as a clock page in the app today); "delete everything" also resets every setting, as its sentence already promises; on the stage a placing plays the tick, the drop, or the whole tour, never two at once.
+
+## §76 (2026-12-09): speed and relay groundwork in the kit (from `docs/research/key_cost_speed_2026-12-09.md`)
+
+- The agent's requests are capped at 4000 output tokens (was 16000); the largest request seen in the scorecards was under 2600.
+- One connection setting: direct (his own key, the default) or relay (the same request to a configurable address with an install token and no key on the device). The relay's server does not exist yet; its contract is `ios/OffloadKit/RELAY_CONTRACT.md`. Hosting it needs his account.
+- Streaming exists behind a flag that is OFF: when on, the app is told the moment the first tool call's name is known; the turn is still applied once at its end. It stays off until the Mac builds the Apple-only part (not compiled on Linux) and a live run shows equal results and a real gain.
+- In code since 4c3a4be, d306eff, a197570 (kit 153 tests). App side: `ios/handoff_streaming_app_side.md`.
