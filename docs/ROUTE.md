@@ -77,7 +77,7 @@ Cut on 2026-12-09 (§77) after three rejected rounds. The app stays dark with it
 ### F · Could be shipped (gate 5)
 | # | Item | Owner | State |
 |---|---|---|---|
-| F1 | Whose key (study done): a small relay holding his key, per-tester tokens for the first testers, device attestation and daily caps for a public release; the app's transport switchable between direct and relay behind one protocol; the relay's code and tests | lead builds the transport and the relay code; hosting needs his account | client side BUILT (§76, contract written); the relay's server code next; hosting is his |
+| F1 | Whose key (study done): a small relay holding his key, per-tester tokens for the first testers, device attestation and daily caps for a public release; the app's transport switchable between direct and relay behind one protocol; the relay's code and tests | lead builds the transport and the relay code; hosting needs his account | client side and the relay's server BUILT (`relay/`, 23 tests, never run in Cloudflare); deploying is his, steps in `relay/README.md` |
 | F2 | Cost: about 10 dollars a month for a normal user on Sonnet, 0.6 on Haiku (assumed bursts; a turn after five quiet minutes misses the cache and costs about five times more). Next: one Haiku run on the current prompt decides the model; max_tokens to 4000 | lead, Mac measures | OPEN, next live run |
 | F3 | App icon: refinement, then the asset catalog, light, dark and tinted | lead (maker), Mac | OPEN |
 | F4 | Launch screen matching the first frame; privacy manifest; Release build; warnings | Mac | partly done (24e32b6, 95954a4) |
