@@ -51,6 +51,14 @@ public protocol DateResolver: Sendable {
     func promptTable(now: Now, days: Int) -> [String]
     /// The words of `said` that he did not say in `heard` (empty when every word is his).
     func unheard(_ said: String, in heard: [String]) -> [String]
+    /// Whether `text` holds any date or time word at all (a day, a weekday, a month, a number, a part of
+    /// day, a unit, a deadline word). False means the words cannot carry a day, a time or a deadline.
+    func holdsDateWord(_ text: String) -> Bool
+}
+
+public extension DateResolver {
+    /// A resolver that cannot tell keeps every date it is given.
+    func holdsDateWord(_ text: String) -> Bool { true }
 }
 
 /// The one resolver: generic code over a language's `DateWords` table.
@@ -136,6 +144,22 @@ extension TableDateResolver {
             if let n = composite(folded[i], folded[i + 1]), meanings.contains("n:\(n)") { ok[i] = true; ok[i + 1] = true }
         }
         return zip(words, ok).filter { !$0.1 }.map(\.0)
+    }
+
+    /// Generous on purpose: a word the reader knows in any role counts (a number, "kadar"; "bu" excepted),
+    /// and so does a longer form of a day, weekday, month or part-of-day word ("sabahleyin", "akşamüstü").
+    /// Only words with nothing of the tables in them are dateless ("ya şey, çamaşırları asmam lazım").
+    public func holdsDateWord(_ text: String) -> Bool {
+        if resolve(text, now: Now(day: Day(year: 2026, month: 1, day: 1)!, time: ClockTime(hour: 12, minute: 0)!)) != nil { return true }
+        let stems = (words.dayOffsets.map(\.0) + words.weekdays.map(\.0) + words.months.map(\.0) + words.parts.map(\.0))
+            .map(\.stem).filter { $0.count >= 4 }
+        let markers = words.deadlineWords + words.halfWords + words.dayOfMonthMarkers + words.meridiem.map(\.0)
+        return Self.tokenize(text).contains { t in
+            if t.first?.isNumber == true { return true }
+            if let m = meaning(t), m != "x:this" { return true }
+            if stems.contains(where: t.hasPrefix) { return true }
+            return markers.contains { rest(t, $0) != nil }
+        }
     }
 
     /// The same word with another suffix: one a prefix of the other, a shared stem of four letters,

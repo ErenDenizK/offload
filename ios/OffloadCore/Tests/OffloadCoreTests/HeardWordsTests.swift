@@ -48,3 +48,19 @@ private let rows: [(said: String, heard: [String], unheard: [String])] = [
         #expect(r.unheard(row.said, in: row.heard) == row.unheard, "\(row.said) / \(row.heard)")
     }
 }
+
+/// A said field with no date or time word in it cannot carry a day (c01, live 2026-12-10: "ya şey,
+/// çamaşırları asmam lazım" was sent as when_said with today). Any word the tables know keeps the date.
+@Test func aSaidFieldWithNoDateWordIsDateless() {
+    let r = TableDateResolver(.mixed)
+    let dated = ["yarın", "YARIN", "yarin", "tomorrow", "bugün", "tonight", "akşam 7'de", "7'de", "on birde", "beşte", "yedide",
+                 "saat beş", "cumaya kadar", "Friday'e kadar", "by friday", "haftaya", "next week", "in two days", "2 gün sonra",
+                 "iki hafta sonra", "hafta sonu", "this weekend", "öğleden sonra", "gece yarısı", "noon", "bir ara", "someday",
+                 "ayın sonunda", "5 Aralık", "aralığın beşi", "3rd of December", "17.30'da", "5pm", "2026-12-03", "sabahleyin",
+                 "akşamüstü", "yarınki", "pazartesiye", "salı akşamı", "morning", "teslim", "buçukta", "her salı", "iki saat",
+                 "bir ay içinde", "önümüzdeki cuma"]
+    for w in dated { #expect(r.holdsDateWord(w), "\(w)") }
+    let dateless = ["ya şey, çamaşırları asmam lazım", "çamaşırları as", "annemi ara", "market alışverişi", "report review",
+                    "I need to call mom", "dişçiye git", "şu işi hallet"]
+    for w in dateless { #expect(!r.holdsDateWord(w), "\(w)") }
+}

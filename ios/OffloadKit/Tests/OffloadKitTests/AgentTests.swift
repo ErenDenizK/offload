@@ -288,6 +288,51 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(r.applied.isEmpty)
 }
 
+// MARK: - Said words with no date in them carry no date
+
+@Test func saidWordsWithNoDateWordAddTheThingWithoutADay() async throws {
+    // c01, live 2026-12-10: no day in his words, yet the model sent today with the whole sentence as when_said.
+    let (r, t) = await run("ya şey, çamaşırları asmam lazım", OffloadState(), [
+        [use("add", #"{"title":"Çamaşırları as","day":"2026-11-28","when_said":"ya şey, çamaşırları asmam lazım"}"#), use("say", #"{"text":"Çamaşırlar listede."}"#)],
+    ])
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.schedule == .none && thing.deadline == nil, "the thing waits, undated")
+    #expect(r.toolErrors.isEmpty && t.seen.count == 1, "applied in the same request, not refused")
+    #expect(end(r) == .reply("Çamaşırlar listede."))
+    let results = r.conversation.toolCalls.map(\.result).joined()
+    #expect(results.contains("his words hold no day or time; it was added without one"), "\(results)")
+}
+
+@Test func aDatelessSaidFieldDropsOnlyItsOwnField() async throws {
+    // The deadline's words hold no date; the day's words do. A fixed entry without its time is a plain thing.
+    let (r, _) = await run("yarın rapor, bitirmem lazım, bir de sinemaya gideriz", OffloadState(), [
+        [use("add", #"{"title":"Rapor","day":"2026-11-29","when_said":"yarın","deadline":"2026-11-30","deadline_said":"bitirmem lazım"}"#),
+         use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"20:00","when_said":"sinemaya gideriz"}"#),
+         use("say", #"{"text":"Yazdım."}"#)],
+    ])
+    let things = r.conversation.workingState.things
+    let report = try #require(things.first { $0.title == "Rapor" })
+    #expect(report.pickedFor == day("2026-11-29") && report.deadline == nil)
+    let cinema = try #require(things.first { $0.title == "Sinema" })
+    #expect(cinema.kind == .thing && cinema.schedule == .none)
+    #expect(r.toolErrors.isEmpty)
+}
+
+@Test func aDatelessSaidFieldOnEditOrMoveChangesNoDate() async throws {
+    let state = try fakeDay()
+    let (r, t) = await run("raporu şey yapalım", state, [
+        [use("edit", #"{"id":"n5","deadline":"2026-11-29","deadline_said":"şey yapalım"}"#),
+         use("move", #"{"id":"n6","day":"2026-11-29","when_said":"şey yapalım"}"#)],
+        [use("say", #"{"text":"Bir şey değişmedi."}"#)],
+    ])
+    let ws = r.conversation.workingState
+    #expect(ws["n5"]?.deadline == state["n5"]?.deadline, "the deadline stays as it was")
+    #expect(ws["n6"]?.schedule == state["n6"]?.schedule, "nothing was moved")
+    let back = t.sent(1)
+    #expect(back.contains("his words hold no day or time; the deadline was left as it was"), "\(back.suffix(600))")
+    #expect(back.contains("no_date_words") && back.contains("nothing was moved"), "\(back.suffix(600))")
+}
+
 // MARK: - Memory: a spoken answer to its own question
 
 @Test func aThingOnTodayThroughItsDeadlineIsAskedAboutAndTheSpokenAnswerIsUnderstood() async throws {
