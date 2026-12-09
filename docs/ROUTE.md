@@ -142,7 +142,6 @@ Order (the rule from 2026-12-05: one observation, then one change):
 
 | # | What | Why only he can |
 |---|---|---|
-| 1 | Xcode on the Mac: Settings, Accounts, add his Apple ID once (it lost the sign-in) | nothing can be installed on the phone without it |
 | 2 | Apple Developer Program (the enrolment that answered "contact us") | money and identity; ends the 7-day signing and is required for TestFlight |
 | 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
