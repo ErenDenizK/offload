@@ -1043,3 +1043,13 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - "Sade" is dropped entirely after three rejected rounds; no further work or thought on it. This reverses the parts of §73 about it: the app stays dark only, with its textured worlds; the default world on a new install is stone; settings stay in the app's own controls (§65).
 - `sketches/plain/` stays in the repository as a record only. The first-run brief's world step already falls back to stone.
 - §76 addendum (2026-12-09): the relay's server exists as code in `relay/` (a Cloudflare Worker, no dependencies, 23 tests pass in Node; never run inside Cloudflare; its documentation could not be read from here). It accepts only the app's own requests (the prompt's hash must be on its list, so a changed prompt must publish its hash: a test fails until it does), holds per-tester tokens and daily caps, and stores counts only. Open: map an upstream 401/403 to 502 so a tester never sees "key not accepted" for the owner's key; check one request body captured from the real app against the hash. Deploying needs his Cloudflare account; steps are in `relay/README.md`.
+
+## §78 (2026-12-09): days, zones and "haftaya" (from the seven-day run; ROUTE E2, E4, A2)
+
+- The app follows the device's time zone (it was fixed to Istanbul). A thing keeps the day and hour he said; the zone only decides what "now" is and when a reminder fires. The app passes the zone in at one place; until it does, behaviour is unchanged.
+- "Haftaya <gün>" and "next <weekday>" have one reading on every day: that weekday of the next calendar week (weeks start on Monday). "Gelecek <gün>" still has two readings and the bot asks. Weakest point: "haftaya pazartesi" said on a Sunday is the next day; the bot says the date back.
+- "Geri al" never crosses midnight (it could undo a change after the day turned).
+- A work's unfinished shares on passed days are not shown to the model as open items; only today's and coming shares and the plain totals. Nothing reads as a miss.
+- "Delete everything" keeps the device's zone.
+- A seven-day scripted run is now a kit test: nothing he said is lost, no blame word reaches the model, the reminder plan holds its caps, ids are stable across reloads.
+- The reminder sentence in the bot's prompt and the reminder fields of its tools are behind a setting that is off until the app can actually send notifications, so the bot cannot promise what the app does not do.
