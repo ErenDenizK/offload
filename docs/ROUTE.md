@@ -22,7 +22,7 @@ his eye on the phone can judge. Those are in "For Eren" at the end and never blo
 
 ## The native side
 The Mac session is back since 2026-12-09 19:18Z and has the whole work order (batch 0 and 1, reminders, the first
-run, batches 2 to 5, strings, speed). The phone held 752e949 with an expired profile; batch 0 renews it.
+run, batches 2 to 5, strings, speed). On the phone since 2026-12-09 22:50: 9c880e2 (batches 0 and 1), signed with a fresh 7-day profile (ends about 12-16). Next on the Mac: reminders, the first run, batches 2 to 5.
 
 ## Workstreams
 
@@ -45,8 +45,8 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 |---|---|---|---|
 | B1 | Reminders, first version (§74): the plan as pure logic, the per-thing override by speaking | lead (kit) | BUILT (core 98, kit 142 tests); not live |
 | B2 | Reminders in the app: scheduling, actions, the permission moment, the Bildirimler page | Mac | BRIEFED (`ios/handoff_reminders_app_side.md`) |
-| B3 | Settings: hide Bildiklerim; add Hakkında (version, what leaves the phone, feedback); key row and "delete everything" reachable without the developer page | Mac, texts by the lead | OPEN, to brief |
-| B4 | Failure and speech states as one set; W1, W2, W5, W6 done in a5fb820 | Mac | BUILT |
+| B3 | Settings: hide Bildiklerim; add Hakkında (version, what leaves the phone, feedback); key row and "delete everything" reachable without the developer page | Mac, texts by the lead | ON THE PHONE since 9c880e2, waits for his eye |
+| B4 | Failure and speech states as one set; W1, W2, W5, W6 done in a5fb820 | Mac | ON THE PHONE since 8dc2e5c |
 | B5 | Empty home: the clock page (§66); the second layout deleted | Mac | OPEN, to brief |
 | B6 | Integration faults, app side: a half-typed draft on leaving, a phone call during talk, day change while open, one tour at a time, a visible "held" mark | Mac | OPEN, to brief |
 | B7 | Offline: what he sees while words wait, and when they land | lead designs, Mac builds | OPEN (with A3's "held" mark) |
