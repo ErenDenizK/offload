@@ -57,7 +57,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 ### C · The plain world "Sade" (§73)
 | # | Item | Owner | State |
 |---|---|---|---|
-| C1 | Study: rounds 1 and 2 rejected by him (pastel accents, a clay-like bot; T113). Round 3 follows his four reference screenshots (T114): pure black or white ground, type-led, dark glass controls, one accent taken from a characterful 3D bot | lead (maker) | DESIGN, round 3 running |
+| C1 | Study: rounds 1 and 2 rejected by him (pastel accents, a clay-like bot; T113). Round 3 follows his four reference screenshots (T114): pure black or white ground, type-led, dark glass controls, one accent taken from a characterful 3D bot | lead (maker) | round 3 shown to him 2026-12-09 at https://claude.ai/artifact/V55cgwZgp4E7veQYtxtPZe; waits for his eye |
 | C2 | References and principles (`docs/research/plain_theme_refs_2026-12-09.md`): Liquid Glass from Apple's pages is solid; the voice-visual references are thin because the network is closed to those sites | lead | DONE as far as the network allows |
 | C3 | The lead's review of round 1, a round 2 if needed, then tokens: light and dark sets, the accent rule, contrast table | lead | after C1 |
 | C4 | The world in the app: appearance following the phone, system materials on the control layer only, default on a new install; the picker gains it; bot colour and form in Settings › Bot | Mac | after C3 |
