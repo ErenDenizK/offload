@@ -62,3 +62,44 @@ private func caseFile() throws -> [EvalRunner.Case] {
     let other = await EvalRunner.replay(bundle, key: "k", transport: FakeTransport([[use("drop", #"{"id":"n2"}"#), use("say", #"{"text":"Bıraktım."}"#)]]))
     #expect(!other.matches && other.missing == ["n2 day 2026-11-29"] && other.extra == ["n2 dropped"])
 }
+
+private func scripted(_ c: EvalRunner.Case, _ script: [[JSONValue]]) -> EvalRunner.Case {
+    var c = c
+    c.script = script
+    return c
+}
+
+@Test func n04AcceptsAPlainThingOrAFixedEntryAtSevenInTheEvening() async throws {
+    let n04 = try #require(try caseFile().first { $0.id == "n04" })
+    func passes(_ calls: [JSONValue]) async -> (Bool, [String]) {
+        let card = await EvalRunner.run([scripted(n04, [calls + [use("say", #"{"text":"Gym bu akşam 19:00'da."}"#)]])])
+        return (card.cases[0].pass, card.cases[0].failures)
+    }
+    let plain = await passes([use("add", #"{"title":"Gym","day":"2026-11-28","time":"19:00","when_said":"akşam 7'de"}"#)])
+    #expect(plain.0, "\(plain.1)")
+    let fixed = await passes([use("add", #"{"title":"Gym","kind":"fixed","day":"2026-11-28","time":"19:00","when_said":"akşam 7'de"}"#)])
+    #expect(fixed.0, "\(fixed.1)")
+    // Nothing else is loosened: another hour, or a second thing, still fails.
+    let late = await passes([use("add", #"{"title":"Gym","kind":"fixed","day":"2026-11-28","time":"20:00","when_said":"akşam 8'de"}"#)])
+    #expect(!late.0)
+    let twice = await passes([use("add", #"{"title":"Gym","kind":"fixed","day":"2026-11-28","time":"19:00","when_said":"akşam 7'de"}"#),
+                              use("add", #"{"title":"Spor","allow_similar":true}"#)])
+    #expect(!twice.0)
+}
+
+@Test func a04AcceptsAProposalOrOneQuestionWhileNothingChanges() async throws {
+    let a04 = try #require(try caseFile().first { $0.id == "a04" })
+    let proposal = await EvalRunner.run([a04])
+    #expect(proposal.cases[0].pass, "\(proposal.cases[0].failures)")
+    let question = await EvalRunner.run([scripted(a04, [
+        [use("ask", #"{"question":"Raporun bugünkü payını başka günlere mi yayayım, bugün mü kalsın?","answers":["Yay","Kalsın"]}"#)],
+    ])])
+    #expect(question.cases[0].pass, "\(question.cases[0].failures)")
+    // A plain reply is neither; and anything applied without his yes fails.
+    let reply = await EvalRunner.run([scripted(a04, [[use("say", #"{"text":"Rapor duruyor."}"#)]])])
+    #expect(!reply.cases[0].pass && reply.cases[0].failures.contains("turn 1: expected proposal|ask, got reply"), "\(reply.cases[0].failures)")
+    let applied = await EvalRunner.run([scripted(a04, [
+        [use("not_today", #"{"id":"t1"}"#), use("ask", #"{"question":"Raporu da kaydırayım mı?","answers":["Evet","Hayır"]}"#)],
+    ])])
+    #expect(!applied.cases[0].pass)
+}
