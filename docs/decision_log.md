@@ -1009,3 +1009,13 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - **Decided now by the lead, from the records, to unblock the first run:** the bot wakes at his touch (it teaches that the bot is what you touch to talk); the first run plays again after "delete everything"; "Bildiklerim" is hidden until memory exists; "Bildirimler" becomes real with reminders and is hidden until then; a page "Hakkında" is added (version, what leaves the phone, feedback); empty home is the clock page of §66, the other layout is deleted; a tap on an overview row opens the thing.
 - **Background work continues without asking:** the slow turn, cost, the remaining eval failures. A branch of work that stops improving is recorded and left; no loop for its own sake.
 - **Spending:** live evals stay inside his test key's cap; anything that needs a new account or a recurring cost (a relay host, the developer programme) is his and is asked once, with the numbers.
+
+## §74 (2026-12-09): reminders, the first version (T112 #2; proposal `docs/research/reminders_proposal_2026-12-09.md`, accepted whole by the lead)
+
+- Only what he pinned to the clock, or what is due, gets a notification: a fixed entry 30 minutes before; a plain thing with an hour at that hour; open deadlines due today or tomorrow as one silent morning line (09:00, at most two titles). Never: days without an hour, parts of day, work shares, passed dates, weekly entries unless he asks.
+- One reminder per thing, no second nag; reminders within 30 minutes merge; at most four a day. "Kapat" and one "Sonra" only on a thing at its hour.
+- He can change one thing by speaking ("yarım saat önce haber ver", "buna haber verme"); the page offers 15, 30 or 60 minutes as the default.
+- "Sana sorabilirim" and its two example cards are cut for this version; the page "Bildirimler" becomes the reminder page.
+- Permission is asked after the first placing of a timed thing, in the bot's words, never at first run; a refusal is remembered and never asked again.
+- Local notifications only. The plan is pure logic in the kit (`ReminderPlan`); the app schedules the difference after every save.
+- Weakest points, to watch in his use: the 30 minute default; weekly entries being silent.
