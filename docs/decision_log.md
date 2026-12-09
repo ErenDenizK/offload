@@ -1054,3 +1054,9 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - A seven-day scripted run is now a kit test: nothing he said is lost, no blame word reaches the model, the reminder plan holds its caps, ids are stable across reloads.
 - The reminder sentence in the bot's prompt and the reminder fields of its tools are behind a setting that is off until the app can actually send notifications, so the bot cannot promise what the app does not do.
 - §78 addendum: in code since 2979488, 7787697, 93feb4d, 314d5ce, 87775d2 (core 100 tests, kit 166). Open for the relay: its accepted prompt hashes cover only the reminders-on prompt; the default (off) prompt's hashes must be added before a relay build is used.
+
+## §79 (2026-12-09): the queue; words that wait, on the home (T120)
+
+- `docs/ROUTE.md` opens with one numbered queue (owner, state, next action, done when). It is the working list; the workstream tables below it are the map. Every report from a session updates the queue in the same commit that logs the report.
+- Words that wait (no network, no key, a busy service): the home shows one quiet line under the day line, in the second tone: "1 söz bekliyor; bağlanınca yerleştiririm." / "1 thing you said is waiting; I'll place it when I'm connected." (plural by count: "3 söz bekliyor"). No badge, no colour, no button. It goes when the words are placed, and the placing plays as usual.
+- Correction: the app icon is not "not started". The chosen icon has been in the app's asset catalog; what remains is the dark and tinted variants, kept for later.

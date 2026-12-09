@@ -4,6 +4,28 @@ Rewritten 2026-12-09 by the lead after T112 (decision §73). This file is REWRIT
 plan. The row-level inventory behind it (244 items, each with its source) is `docs/research/open_items_2026-12-09.md`;
 every surface is in `docs/SCREENS.md`; single small items live in `docs/POOL.md`.
 
+## The queue (work it top to bottom; updated at every report)
+
+M = the Mac session (app code, installs). L = the lead and its agents (kit, core, relay, docs, texts).
+| # | Work | Who | State | Next action | Done when |
+|---|---|---|---|---|---|
+| 1 | Reminders in the app (§74) | M | in progress | notifications, the permission moment, the Bildirimler page; then set the reminders flag on | a thing with a time notifies on his phone; UI tests pass |
+| 2 | The first run, native (nine steps) | M | briefed | build from `docs/handoff/first_run_native.md`; check the launch screen matches the first frame | a cold walk after "delete everything" reaches a first held thing, both languages |
+| 3 | Home and sheets (batch 2): overview row opens the thing; one empty home; I1, I2, I6 | M | briefed | build | on the phone with its list |
+| 4 | Words that wait shown on the home (§79) | M | decided | add to batch 2 or 3 | offline sentence shows the line, lands when online |
+| 5 | Interruptions (batch 3) | M | briefed | build | on the phone |
+| 6 | One press, one contact (batch 4) | M | briefed | build | on the phone |
+| 7 | Access and language (batch 5) with the strings work orders (`docs/texts/`) | M | briefed | audit list first | on the phone |
+| 8 | Which model ships: Haiku on today's prompt | M runs, L decides | not run | one live run (about 0.1 dollars), table beside Sonnet's 70 of 73 | a recorded decision |
+| 9 | Streaming measured, then the bot reacting at the first tool name | M | kit ready, flag off | the two live runs in `ios/handoff_streaming_app_side.md` | timing table; flag on if equal results and a real gain |
+| 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
+| 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | open | small change with tests | relay tests green; README updated |
+| 12 | TestFlight checklist from the facts | L | open | write `docs/handoff/testflight_checklist.md` | every line is checked or has an owner |
+| 13 | Data safety tests: update, reinstall, full disk; export | M | open | tests on the destructive paths | tests pass; full disk tells him |
+| 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
+| 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
+Blocked on Eren (collected at the end of this file): the developer membership, a Cloudflare account for the relay, a quiet Mac for the full suites, his eye on what reached the phone.
+
 ## What "finished" means
 
 A person who is not Eren installs the app, starts it without help, speaks, sees the bot hold what was said, is
@@ -76,7 +98,7 @@ Cut on 2026-12-09 (§77) after three rejected rounds. The app stays dark with it
 |---|---|---|---|
 | F1 | Whose key (study done): a small relay holding his key, per-tester tokens for the first testers, device attestation and daily caps for a public release; the app's transport switchable between direct and relay behind one protocol; the relay's code and tests | lead builds the transport and the relay code; hosting needs his account | client side and the relay's server BUILT (`relay/`, 23 tests, never run in Cloudflare); deploying is his, steps in `relay/README.md` |
 | F2 | Cost: about 10 dollars a month for a normal user on Sonnet, 0.6 on Haiku (assumed bursts; a turn after five quiet minutes misses the cache and costs about five times more). Next: one Haiku run on the current prompt decides the model; max_tokens to 4000 | lead, Mac measures | OPEN, next live run |
-| F3 | App icon: refinement, then the asset catalog, light, dark and tinted | lead (maker), Mac | OPEN |
+| F3 | App icon: in the app (the chosen direction); dark and tinted variants later | lead, Mac | DONE for the default icon |
 | F4 | Launch screen matching the first frame; privacy manifest; Release build; warnings | Mac | partly done (24e32b6, 95954a4) |
 | F5 | Privacy text, Hakkında's texts, the store page drafts | lead | DRAFTED (`docs/texts/privacy_and_store_2026-12-09.md`); retention facts unverified |
 | F6 | TestFlight checklist from the audit facts | lead | OPEN |
@@ -145,3 +167,4 @@ Order (the rule from 2026-12-05: one observation, then one change):
 | 2 | Apple Developer Program (the enrolment that answered "contact us") | money and identity; ends the 7-day signing and is required for TestFlight |
 | 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
+| 6 | A time when the Mac is quiet, for the full unit and UI suites | they need the machine under low load |
