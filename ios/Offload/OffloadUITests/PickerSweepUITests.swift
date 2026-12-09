@@ -8,7 +8,7 @@ final class PickerSweepUITests: XCTestCase {
     func testWaterFullnessSweepsNeverHang() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-world", "stone", "-worldFullness", "0", "-open", "picker", "-pickerMeter", "YES"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-world", "stone", "-worldFullness", "0", "-open", "picker", "-pickerMeter", "YES"]
         app.launch()
         let name = app.descendants(matching: .any)["picker.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 20), "the picker did not open")

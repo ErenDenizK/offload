@@ -9,7 +9,7 @@ final class TourVisitUITests: XCTestCase {
         continueAfterFailure = false
         let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Süt al","day":"2026-11-28","allow_similar":true,"span":"Süt al"}},{"type":"tool_use","name":"say","input":{"text":"Ekledim."}}]]"#
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.8",
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.8",
                                 "-autoSay", "Süt al", "-tourProbe"]
         app.launch()
         var probe = ""

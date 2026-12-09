@@ -7,7 +7,7 @@ final class StageRoundTripUITests: XCTestCase {
     func testTapsLandWhereTheyAreDrawnAfterTheStage() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight"]
         app.launch()
         let label = app.descendants(matching: .any)["strip.label"].firstMatch
         XCTAssertTrue(label.waitForExistence(timeout: 10))

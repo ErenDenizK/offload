@@ -8,7 +8,7 @@ final class StageWaitUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         // -waitPhase: the stage opens and goes straight to waiting (the simulator has no microphone).
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-waitPhase"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-waitPhase"]
         app.launch()
         let bot = app.descendants(matching: .any)["stage.bot"].firstMatch
         XCTAssertTrue(bot.waitForExistence(timeout: 10), "the stage did not open")

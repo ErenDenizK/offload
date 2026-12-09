@@ -9,7 +9,7 @@ final class StageHelpUITests: XCTestCase {
 
     func testMissingKeyOpensTheKeyPage() {
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-autoSay", "walk"] + tr
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-autoSay", "walk"] + tr
         app.launch()
         let open = app.buttons["Anahtarı aç"]
         XCTAssertTrue(open.waitForExistence(timeout: 25), "no key choice on the stage")
@@ -24,7 +24,7 @@ final class StageHelpUITests: XCTestCase {
 
     func testRefusedSpeechLinksToThePhonesSettings() {
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-speechProblem", "recognitionDenied"] + tr
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-speechProblem", "recognitionDenied"] + tr
         app.launch()
         let link = app.links["Telefonun ayarlarından"]
         XCTAssertTrue(link.waitForExistence(timeout: 20), "no settings link in the helper line")

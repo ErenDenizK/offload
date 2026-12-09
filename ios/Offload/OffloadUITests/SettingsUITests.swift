@@ -8,7 +8,7 @@ final class SettingsUITests: XCTestCase {
     func testSettingsFromTheStagesRestingBar() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-waitPhase"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-waitPhase"]
         app.launch()
         let gear = app.descendants(matching: .any)["stage.settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 10), "no settings control on the resting bar")
@@ -21,7 +21,7 @@ final class SettingsUITests: XCTestCase {
     func testPickerSwipeChangesTheWorld() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-open", "picker"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-open", "picker"]
         app.launch()
         let name = app.descendants(matching: .any)["picker.name"].firstMatch
         if !name.waitForExistence(timeout: 30) {

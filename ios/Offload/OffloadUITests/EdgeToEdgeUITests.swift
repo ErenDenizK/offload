@@ -9,7 +9,7 @@ final class EdgeToEdgeUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-stillLight"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight"]
         app.launch()
     }
 

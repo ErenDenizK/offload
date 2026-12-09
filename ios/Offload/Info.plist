@@ -7,6 +7,12 @@
 	<true/>
 	<!-- Which build is on the phone: the short commit and build time, passed by ios/scripts/install_phone.sh as build
 	     settings (empty in other builds). Shown at the bottom of Settings → Tanılama. Nothing secret. -->
+	<!-- The launch screen is the first frame's ground (the stone world's ink), so the start does not flash. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchGround</string>
+	</dict>
 	<key>OffloadCommit</key>
 	<string>$(OFFLOAD_COMMIT)</string>
 	<key>OffloadBuilt</key>

@@ -8,7 +8,7 @@ final class RowWidthUITests: XCTestCase {
     func testEveryRowOnTheHomeIsOneWidth() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light"]
         app.launch()
         let rows = app.descendants(matching: .any).matching(identifier: "row.plate")
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "no row on the home")

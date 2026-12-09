@@ -9,7 +9,7 @@ final class ReflowProbeUITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         try XCTSkipUnless(env["OFFLOAD_PROBE_RUN"] != nil, "probe run only (ios/scripts/reflow_probe.sh)")
         let app = XCUIApplication()
-        app.launchArguments += ["-resetSample", "light", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
                                 "-probeRun", "motion.reflow", "-probeFor", env["OFFLOAD_PROBE_FOR"] ?? "3"]
         if let k = env["OFFLOAD_SLOW"] { app.launchArguments += ["-slowMotion", k] }
         app.launch()

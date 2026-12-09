@@ -55,7 +55,11 @@ struct BotView: View {
 /// The rig's moods (prototype MOODS): openness, gaze target, drift, size, breath period (s) and how much it breathes.
 struct BotMood: Equatable, Sendable {
     var open = 1.0, gx = 0.0, gy = 0.0, drift = 1.0, grow = 1.0, breath = 5.5, bobK = 0.45
+    /// False: the eyes stay where `open` puts them (asleep: shut, no blink).
+    var blinks = true
     static let idle = BotMood()
+    /// The first run's step 1: eyes held at the closed line, no blink, a slower breath, no drift.
+    static let asleep = BotMood(open: 0.06, gx: 0, gy: 0.4, drift: 0, grow: 0.98, breath: 9, bobK: 0.35, blinks: false)
     static let attend = BotMood(open: 1.05, gx: -0.55, gy: 0.1, drift: 0.3, grow: 1.02, breath: 4.5, bobK: 0.5)
     static let listen = BotMood(open: 1.18, gx: 0.6, gy: -0.05, drift: 0, grow: 1.1, breath: 2.4, bobK: 0.7)
     static let wait = BotMood(open: 0.95, gx: 0.2, gy: -0.7, drift: 0.4, grow: 0.97, breath: 5, bobK: 0.4)
@@ -140,7 +144,7 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         let d = calm ? 0 : m.drift
         gaze = (ease(gaze.x, m.gx + drift.x * d, dt * 5), ease(gaze.y, m.gy + drift.y * d, dt * 5))
         var blink = 1.0
-        if blinkT < 0 { nextBlink -= dt; if nextBlink <= 0 { blinkT = 0 } }
+        if blinkT < 0, m.blinks { nextBlink -= dt; if nextBlink <= 0 { blinkT = 0 } }
         if blinkT >= 0 {
             blinkT += dt
             let q = blinkT / 0.16

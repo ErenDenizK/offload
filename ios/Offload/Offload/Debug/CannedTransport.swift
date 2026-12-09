@@ -67,6 +67,8 @@ struct CannedTransport: Transport {
                 return HTTPResponse(status: status, headers: ["content-type": "application/json"], body: (try? JSONSerialization.data(withJSONObject: body)) ?? Data())
             }
         }
+        // The key check (`GET /v1/models/<id>`, free): a 200 that uses no script round (after -cannedFail above).
+        if request.method == "GET" { return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: Data("{}".utf8)) }
         let messages = (request.body.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["messages"] as? [[String: Any]] ?? []
         let (round, today) = Self.read(messages)
         let rounds = (try? JSONSerialization.jsonObject(with: script)) as? [[Any]] ?? []

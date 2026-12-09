@@ -8,7 +8,7 @@ final class TourCutUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Süt al","allow_similar":true,"span":"Süt al"}},{"type":"tool_use","name":"say","input":{"text":"Sütü ekledim."}}]]"#
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.8",
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.8",
                                 "-autoSay", "Yarın süt almam lazım", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launch()
         let stageBot = app.descendants(matching: .any)["stage.bot"].firstMatch

@@ -13,13 +13,13 @@ final class RolledRowUITests: XCTestCase {
         let add = #"[[{"type":"tool_use","name":"add","input":{"title":"Kargo al","day":"{{today}}","time":"15:00","allow_similar":true,"span":"kargo al"}},{"type":"tool_use","name":"add","input":{"title":"Çiçek sula","day":"{{today}}","part":"evening","allow_similar":true,"span":"çiçek sula"}},{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#
         let langArgs = ["-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         let first = XCUIApplication()
-        first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "kargo al çiçek sula"] + langArgs
+        first.launchArguments += ["-firstRun", "done"]; first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "kargo al çiçek sula"] + langArgs
         first.launch()
         sleep(25)   // the canned turn places both and the tour ends
         first.terminate()
         for e in cases {
             let app = XCUIApplication()
-            app.launchArguments += ["-stillLight", "-sampleShiftDays", "\(e.shift)"] + langArgs
+            app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-stillLight", "-sampleShiftDays", "\(e.shift)"] + langArgs
             app.launch()
             // A full day may offer a move first (the plan re-made on arrival): decline it.
             let no = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Hayır", "No")).firstMatch

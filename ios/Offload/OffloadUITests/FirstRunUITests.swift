@@ -1,0 +1,190 @@
+import XCTest
+
+/// The first run (docs/handoff/first_run_native.md §6.1), on the simulator with fake permissions (`-permissions`),
+/// the canned agent and no key (`-cannedNoKey`). The step is read from `firstRun.probe`.
+@MainActor
+final class FirstRunUITests: XCTestCase {
+    private let tr = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+    private let en = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    private let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Annemi ara","day":"{{today}}","when_said":"bugün","allow_similar":true,"span":"annemi ara bugün"}},{"type":"tool_use","name":"say","input":{"text":"Bugüne koydum."}}]]"#
+
+    private func launch(_ args: [String], _ lang: [String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = args + lang + ["-stillLight", "-cannedDelay", "0.5"]
+        app.launch()
+        return app
+    }
+
+    /// No data, no key, no stored step: the erase path (it also clears the Keychain).
+    private func clean(_ lang: [String]) {
+        let app = launch(["-firstRun", "done", "-removeSample", "-eraseAfter"], lang)
+        sleep(6); app.terminate()
+    }
+
+    private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
+    private func step(_ app: XCUIApplication) -> String { (el(app, "firstRun.probe").value as? String) ?? "" }
+
+    private func waitStep(_ app: XCUIApplication, _ s: String, _ timeout: Double = 15) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end { if step(app) == s { return true }; usleep(250_000) }
+        return false
+    }
+
+    private func shot(_ name: String, _ app: XCUIApplication) {
+        let a = XCTAttachment(screenshot: app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+
+    private func press(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1) }
+
+    /// The whole run in one language: asleep, waking, the show, a name, the world, the microphone refused and skipped,
+    /// a typed first sentence, the key step, a key, the row on the home.
+    private func walk(_ lang: [String], _ tag: String, name: String, said: String, words: [String: String]) {
+        continueAfterFailure = false
+        clean(lang)
+        let app = launch(["-firstRun", "intro", "-removeSample", "-permissions", "mic=refuse,speech=unknown", "-cannedAI", canned, "-cannedNoKey"], lang)
+        XCTAssertTrue(el(app, "firstRun.asleep").waitForExistence(timeout: 15), "not asleep")
+        XCTAssertEqual(step(app), "intro")
+        shot("\(tag)_01_asleep", app)
+        press(el(app, "firstRun.asleep"))
+        XCTAssertTrue(el(app, "firstRun.wake").waitForExistence(timeout: 5), "no word on waking")
+        shot("\(tag)_02_waking", app)
+        XCTAssertTrue(el(app, "firstRun.show").waitForExistence(timeout: 8), "no show")
+        sleep(2); shot("\(tag)_03_show", app)
+        press(el(app, "firstRun.skip"))
+        XCTAssertTrue(waitStep(app, "name"), "not at the name: \(step(app))")
+        let field = el(app, "firstRun.name.field")
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        sleep(1); shot("\(tag)_04_name", app)
+        field.typeText(name + "\n")
+        XCTAssertTrue(waitStep(app, "world"), "not at the world: \(step(app))")
+        XCTAssertTrue(el(app, "picker.name").waitForExistence(timeout: 10), "the picker did not open")
+        sleep(1)
+        XCTAssertFalse(el(app, "picker.done").exists, "Tamam before a swipe")
+        shot("\(tag)_05a_picker", app)
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        mid.press(forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: -260, dy: 0)), withVelocity: 300, thenHoldForDuration: 1.0)
+        XCTAssertTrue(el(app, "picker.done").waitForExistence(timeout: 5), "no Tamam after a swipe")
+        shot("\(tag)_05b_swiped", app)
+        el(app, "picker.done").tap()
+        XCTAssertTrue(waitStep(app, "voice"), "not at the voice: \(step(app))")
+        XCTAssertTrue(el(app, "firstRun.mic.ask").waitForExistence(timeout: 5))
+        shot("\(tag)_06a_ask", app)
+        press(el(app, "firstRun.mic.yes"))
+        XCTAssertTrue(el(app, "firstRun.mic.denied").waitForExistence(timeout: 5), "no refusal line")
+        shot("\(tag)_06c_micDenied", app)
+        press(el(app, "firstRun.skipStep"))
+        XCTAssertTrue(waitStep(app, "firstThing"), "not at the first thing: \(step(app))")
+        XCTAssertTrue(app.staticTexts[words["first"]!].waitForExistence(timeout: 8), "no first question by the bot")
+        sleep(1); shot("\(tag)_07a_home", app)
+        press(el(app, "home.bot"))
+        sleep(2)
+        shot("\(tag)_07b_typing", app)
+        app.typeText(said + "\n")
+        XCTAssertTrue(waitStep(app, "key", 20), "not at the key: \(step(app))")
+        XCTAssertTrue(el(app, "firstRun.key.ask").waitForExistence(timeout: 5))
+        shot("\(tag)_08a_key", app)
+        press(el(app, "firstRun.key.what"))
+        sleep(1); shot("\(tag)_08b_what", app)
+        let key = el(app, "firstRun.key.field")
+        press(key)
+        key.typeText("sk-ant-fake-for-tests\n")
+        XCTAssertTrue(waitStep(app, "done", 25), "not done: \(step(app))")
+        sleep(8)
+        XCTAssertTrue(app.staticTexts[words["thing"]!].waitForExistence(timeout: 20), "the thing is not on the home")
+        shot("\(tag)_09c_home", app)
+        for t in words["never"]!.split(separator: "|") {
+            XCTAssertFalse(app.debugDescription.contains(String(t)), "\(t) shown in \(tag)")
+        }
+    }
+
+    func testFreshRunTurkish() {
+        walk(tr, "tr", name: "Pamuk", said: "annemi ara bugün",
+             words: ["first": "Aklında ne var?", "thing": "Annemi ara", "never": "What's on your mind"])
+    }
+
+    func testFreshRunEnglish() {
+        walk(en, "en", name: "Pip", said: "call mom annemi ara bugün",
+             words: ["first": "What's on your mind?", "thing": "Annemi ara", "never": "Aklında|Merhaba|Bana bir isim"])
+    }
+
+    func testWakesOnlyAtTouch() {
+        let app = launch(["-firstRun", "intro", "-removeSample"], tr)
+        XCTAssertTrue(el(app, "firstRun.asleep").waitForExistence(timeout: 15))
+        sleep(10)
+        XCTAssertFalse(el(app, "firstRun.wake").exists, "woke by itself")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).press(forDuration: 0.1)
+        sleep(2)
+        XCTAssertFalse(el(app, "firstRun.wake").exists, "a touch elsewhere woke it")
+        press(el(app, "firstRun.asleep"))
+        XCTAssertTrue(el(app, "firstRun.wake").waitForExistence(timeout: 5), "the touch on the bot did not wake it")
+    }
+
+    func testShowSkipResumesAtName() {
+        var app = launch(["-firstRun", "intro", "-removeSample"], tr)
+        press(el(app, "firstRun.asleep"))
+        XCTAssertTrue(el(app, "firstRun.skip").waitForExistence(timeout: 8))
+        press(el(app, "firstRun.skip"))
+        XCTAssertTrue(waitStep(app, "name"))
+        app.terminate()
+        app = launch(["-removeSample"], tr)
+        XCTAssertTrue(el(app, "firstRun.name.field").waitForExistence(timeout: 15), "did not resume at the name")
+        // A blank Return: stays unnamed, the world opens.
+        el(app, "firstRun.name.field").typeText("\n")
+        XCTAssertTrue(waitStep(app, "world"), "a blank name did not move on")
+    }
+
+    /// From step 7 with no key: the key step; "Sonra" says the promise, closes, the run is done, the home is empty.
+    func testKeyLaterHoldsWords() {
+        clean(tr)
+        let app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedNoKey"], tr)
+        XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
+        sleep(1); press(el(app, "home.bot")); sleep(2)
+        app.typeText("annemi ara bugün\n")
+        XCTAssertTrue(waitStep(app, "key", 20), "not at the key: \(step(app))")
+        press(el(app, "firstRun.key.later"))
+        XCTAssertTrue(el(app, "firstRun.key.laterLine").waitForExistence(timeout: 5), "no promise")
+        shot("tr_08e_later", app)
+        XCTAssertTrue(waitStep(app, "done", 10))
+        sleep(3)
+        XCTAssertTrue(app.staticTexts["Olur. Söylediğin bende; anahtar gelince yerleştiririm."].waitForExistence(timeout: 5), "the promise is not by the bot")
+        XCTAssertFalse(app.staticTexts["Annemi ara"].exists, "placed without a key")
+        shot("tr_08e_home", app)
+    }
+
+    /// A rejected key: the line under the field, the field empty, the key gone, still the key step.
+    func testWrongKey() {
+        clean(tr)
+        let app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedNoKey", "-cannedFail", "401"], tr)
+        XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
+        sleep(1); press(el(app, "home.bot")); sleep(2)
+        app.typeText("annemi ara bugün\n")
+        XCTAssertTrue(waitStep(app, "key", 20), "not at the key: \(step(app))")
+        let key = el(app, "firstRun.key.field")
+        press(key); key.typeText("sk-ant-wrong\n")
+        XCTAssertTrue(el(app, "firstRun.key.under").waitForExistence(timeout: 10), "no line under the field")
+        XCTAssertEqual(el(app, "firstRun.key.under").label, "Anahtar kabul edilmedi.")
+        shot("tr_08c_rejected", app)
+        XCTAssertEqual(step(app), "key")
+    }
+
+    /// The key flag off: no key step; the first sentence is held, the run is done.
+    func testKeyFlagOff() {
+        clean(tr)
+        let app = launch(["-firstRun", "firstThing", "-firstRunKeyStep", "NO", "-removeSample", "-permissions", "mic=denied,speech=denied",
+                          "-cannedAI", canned, "-cannedNoKey"], tr)
+        XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
+        sleep(1); press(el(app, "home.bot")); sleep(2)
+        app.typeText("annemi ara bugün\n")
+        XCTAssertTrue(waitStep(app, "done", 20), "not done: \(step(app))")
+        XCTAssertFalse(el(app, "firstRun.key.ask").exists, "a key step with the flag off")
+    }
+
+    /// After a finished run, "Bütün verileri sil": the bot is asleep again at once.
+    func testEraseReplays() {
+        let app = launch(["-firstRun", "done", "-removeSample", "-eraseAfter"], tr)
+        XCTAssertTrue(el(app, "firstRun.asleep").waitForExistence(timeout: 15), "erase did not bring the first run back")
+        XCTAssertEqual(step(app), "intro")
+        shot("tr_11_afterErase", app)
+    }
+}

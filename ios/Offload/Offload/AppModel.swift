@@ -78,6 +78,47 @@ final class AppModel {
     /// rebuilt from scratch then (T91 #1: it kept showing the old things until the app was relaunched).
     private(set) var dataGeneration = 0
 
+    /// Where the first run is (docs/handoff/first_run_native.md §4); `done` on a phone that ran the app before.
+    private(set) var firstRun: FirstRunStep = .done
+    static let firstRunKey = "firstRun.step"
+    /// A line by the resting bot that is not the Session's: step 7's question (sticky: no line clock) or "Sonra"'s
+    /// promise (once, on the normal clock). A new turn's line replaces it.
+    var botLineOverride: (text: String, sticky: Bool)?
+
+    func advanceFirstRun(to step: FirstRunStep) {
+        guard firstRun != step else { return }
+        firstRun = step
+        UserDefaults.standard.set(step.rawValue, forKey: Self.firstRunKey)
+        switch step {
+        case .firstThing: botLineOverride = (String(localized: "firstRun.first.ask"), true)
+        case .done, .key: if botLineOverride?.sticky == true { botLineOverride = nil }
+        default: break
+        }
+    }
+
+    /// The stored step, or (absent, once) `done` when this phone has his file already and `intro` when not.
+    private static func loadFirstRun(hasFile: Bool) -> FirstRunStep {
+        #if DEBUG
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-firstRun"), i + 1 < ProcessInfo.processInfo.arguments.count,
+           let s = FirstRunStep(rawValue: ProcessInfo.processInfo.arguments[i + 1]) {
+            UserDefaults.standard.set(s.rawValue, forKey: firstRunKey)
+            return s
+        }
+        if Gallery.requested != nil { return .done }
+        #endif
+        if let s = UserDefaults.standard.string(forKey: firstRunKey).flatMap(FirstRunStep.init(rawValue:)) { return s }
+        let s: FirstRunStep = hasFile ? .done : .intro
+        UserDefaults.standard.set(s.rawValue, forKey: firstRunKey)
+        return s
+    }
+
+    /// §7.10: a new install speaks the phone's display language (English display: en-US, anything else Turkish).
+    private static func defaultSpeechLanguage() {
+        guard UserDefaults.standard.string(forKey: SettingsKey.speechLanguage) == nil else { return }
+        let english = Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true
+        UserDefaults.standard.set(english ? SettingsKey.english : SettingsKey.turkish, forKey: SettingsKey.speechLanguage)
+    }
+
     // Reminders (AppModel+Reminders.swift).
     var reminderSettings = AppModel.loadReminderSettings() { didSet { applyRemindersFlag() } }
     /// iOS's answer, read on every open (the Bildirimler page shows the way to the phone's settings when it is no).
@@ -209,6 +250,11 @@ final class AppModel {
             return m
         }()
         session = Session(snapshot, usage: meter.usage, trace: meter.trace)
+        let hasFile: Bool = { switch loaded { case .loaded?, .notYetReadable?: true; default: false } }()
+        let step = Self.loadFirstRun(hasFile: hasFile)
+        firstRun = step
+        if step == .intro { Self.defaultSpeechLanguage() }
+        if step == .firstThing { botLineOverride = (String(localized: "firstRun.first.ask"), true) }
         let launchResult: Double = { switch loaded { case .loaded?: 1; case .empty?: 0; case .unreadable?: 2; case .notYetReadable?: 3; case nil: -1 } }()
         Task { @MainActor in   // after launch, when UIApplication exists: does a locked launch ever happen on his phone
             DevLog.shared.event("launch-load", ["result": launchResult, "protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
@@ -217,7 +263,7 @@ final class AppModel {
         let config = AgentConfig(language: language)   // reminders off until they can arrive (applyRemindersFlag)
         #if DEBUG
         let canned = CannedTransport.fromArguments
-        cannedKey = canned == nil ? nil : "canned"
+        cannedKey = canned == nil || ProcessInfo.processInfo.arguments.contains("-cannedNoKey") ? nil : "canned"   // -cannedNoKey: the first run's key step
         var agent = Agent(transport: RecordingTransport(base: canned.map { $0 as any Transport } ?? URLSessionTransport()), config: config)
         #else
         var agent = Agent(transport: RecordingTransport(base: URLSessionTransport()), config: config)
@@ -387,7 +433,7 @@ final class AppModel {
         defer {
             // A placing held (offline, or the agent unreachable): the "held" sound (Feedback turns it into a tick late
             // at night), once as the phase begins.
-            if case .held = session.phase, !wasHeld { Feedback.shared.play(.held) }
+            if case .held = session.phase, !wasHeld, firstRun != .key { Feedback.shared.play(.held) }
         }
         if !logPrimed { logMeta = session.log.map { _ in LogMeta(at: nil) }; logPrimed = true }   // lines from before
         #if DEBUG
@@ -397,6 +443,8 @@ final class AppModel {
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
         syncLog()
+        firstRunFollows()
+        if case .assisted = event, session.line != nil, botLineOverride?.sticky != true { botLineOverride = nil }
         switch event {
         case .appeared: remindersOnForeground()
         case .assisted: considerAskingToNotify()
@@ -625,6 +673,11 @@ final class AppModel {
             Notifier.shared.removeAll()
             reminderSettings = Self.loadReminderSettings()
             notifyAsk = nil; notifyAskPending = false
+            // The app opens as on the first day: the first run plays again (brief 3.11).
+            botLineOverride = nil
+            firstRun = .intro
+            UserDefaults.standard.set(FirstRunStep.intro.rawValue, forKey: Self.firstRunKey)
+            Self.defaultSpeechLanguage()
             session = Session()
             session.pricing = pricing
             dataGeneration += 1
@@ -699,6 +752,27 @@ final class AppModel {
     }
 
     // MARK: Settings
+
+    /// The first sentence decides steps 8 and 9 (brief §2, 3.4): held for want of a key opens the key step; held for any
+    /// other reason, or placed, ends the first run.
+    private func firstRunFollows() {
+        guard firstRun == .firstThing || firstRun == .key else { return }
+        switch session.phase {
+        case .held(_, .noKey) where NativeChoices.FirstRun.asksForKey: advanceFirstRun(to: .key)
+        case .held: advanceFirstRun(to: .done)
+        case .placing: advanceFirstRun(to: .done)
+        default: break
+        }
+    }
+
+    /// Step 8: the key is stored and checked first; only a valid key places the held words.
+    func saveKeyForFirstRun(_ key: String) {
+        let trimmed = key.filter { !$0.isWhitespace && !$0.isNewline }
+        guard !trimmed.isEmpty else { return }
+        hasKey = keychain.save(trimmed)
+        keyCheck = nil
+        if hasKey { checkKey() }
+    }
 
     func saveKey(_ key: String) {
         // Pasted keys may carry spaces or line breaks anywhere: a key never contains whitespace, so all of it goes.

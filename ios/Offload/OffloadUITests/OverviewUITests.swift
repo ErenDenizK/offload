@@ -10,7 +10,7 @@ final class OverviewUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         // A fresh sample day at every launch (Debug): nothing left from an earlier run changes the home.
-        app.launchArguments += ["-resetSample", "light"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light"]
         app.launch()
     }
 

@@ -75,6 +75,7 @@ struct HomeScreen: View {
                 .allowsHitTesting(onBot != nil)
                 .accessibilityElement()
                 .accessibilityLabel(String(localized: "home.speak"))
+                .accessibilityIdentifier("home.bot")
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction(named: Text(String(localized: "home.settings"))) { onBotLong?() }   // the long press
                 .accessibilityHidden(onBot == nil)

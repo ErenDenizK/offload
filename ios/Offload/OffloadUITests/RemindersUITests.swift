@@ -9,7 +9,7 @@ final class RemindersUITests: XCTestCase {
 
     private func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = args + tr + ["-stillLight"]
+        app.launchArguments = ["-firstRun", "done"] + args + tr + ["-stillLight"]
         app.launch()
         return app
     }

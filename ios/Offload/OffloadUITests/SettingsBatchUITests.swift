@@ -10,7 +10,7 @@ final class SettingsBatchUITests: XCTestCase {
 
     private func launch(_ args: [String], _ lang: [String]? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = args + (lang ?? tr) + ["-stillLight"]
+        app.launchArguments = ["-firstRun", "done"] + args + (lang ?? tr) + ["-stillLight"]
         app.launch()
         return app
     }

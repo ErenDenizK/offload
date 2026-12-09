@@ -8,7 +8,7 @@ final class BotLineUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Süt al","allow_similar":true,"span":"Süt al"}},{"type":"tool_use","name":"say","input":{"text":"Sütü ekledim."}}]]"#
-        app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.5", "-autoSay", "Süt al"]
+        app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", canned, "-cannedDelay", "0.5", "-autoSay", "Süt al"]
         app.launch()
         let line = app.descendants(matching: .any)["bot.line"].firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 30), "the bot's line did not come")

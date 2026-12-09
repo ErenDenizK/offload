@@ -58,7 +58,7 @@ struct HomeView: View {
 
     var body: some View {
         // Re-read the clock each minute: the day turns over while the app stays open (midnight rollover).
-        TimelineView(.everyMinute) { _ in content }
+        firstRunLayer(TimelineView(.everyMinute) { _ in content })
     }
 
     @ViewBuilder private var content: some View {
@@ -121,7 +121,8 @@ struct HomeView: View {
                                 }
                             },
                             controller: pop,
-                            onBot: { model.beginListening(voice: true) },
+                            // Step 7 after "Atla" (no microphone): the stage opens on the keyboard.
+                            onBot: { model.beginListening(voice: model.firstRun != .firstThing || Permissions.mic == .granted) },
                             onBotLong: { showSettings = true },
                             restingBot: restingBot, picker: picker) }.equatable()
                     .id(model.dataGeneration)   // a new data set: a new home, built from scratch
@@ -141,12 +142,13 @@ struct HomeView: View {
                 // left, in the bot's own band (the bottom the fade leaves free): its right end `lineToBot` from the
                 // bot, its bottom so that two lines reach the bot's top and never above it. It opens only while the
                 // bot rests where he can see it (not travelling, no tour, no pop, no stage).
-                let d = BotView.diameter, shown = lineOn && !stageOpen && !pop.isOpen && !travelling && tour.bot == nil
+                let sticky = model.botLineOverride?.sticky == true
+                let d = BotView.diameter, shown = (lineOn || sticky) && !stageOpen && !pop.isOpen && !travelling && tour.bot == nil
                 BotLineView(on: shown, onHold: { lineHeld = $0 })
                     // D51 #11 / D53 #7: "Geri al" never left; the line leaves by itself after lineLife of being in
                     // view, its clock paused while a finger is on it or a tour runs.
                     .task(id: shown ? lineAt : nil) {
-                        guard shown else { return }
+                        guard shown, !sticky else { return }
                         var seen = 0.0
                         while seen < BotLineView.lineLife {
                             try? await Task.sleep(for: .seconds(0.25))
@@ -154,16 +156,19 @@ struct HomeView: View {
                             if !lineHeld && !tour.active { seen += 0.25 }
                         }
                         lineOn = false
+                        if model.botLineOverride != nil { model.botLineOverride = nil }   // "Sonra"'s promise, once
                     }
                     .animation(Anim.spring(Tokens.Motion.quick), value: shown)
                     .padding(.leading, Tokens.Space.gutter)
                     .padding(.trailing, BotView.rightGap + d + BotLineView.lineToBot)
                     .padding(.bottom, BotView.bottomGap + max(0, d - BotLineView.twoLines))
             }
-            .blur(radius: stageOpen || showSettings ? Tokens.Blur.scrim : 0)
+            .blur(radius: stageOpen || showSettings || model.firstRun == .voice ? Tokens.Blur.scrim : 0)
             .allowsHitTesting(!stageOpen)
 
-            if stageOpen {
+            if stageOpen, model.firstRun == .key, case .held(let words, _) = model.session.phase {
+                FirstRunKey(words: words).transition(.opacity)   // step 8 in place of the stage's held line
+            } else if stageOpen {
                 StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true },
                           onKeyPage: { settingsStart = .key; showSettings = true })
                     .transition(.opacity)
@@ -282,6 +287,44 @@ struct HomeView: View {
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
     }
 
+    /// The first run's layers over the home (split out of `content` for the type checker).
+    private func firstRunLayer<V: View>(_ v: V) -> some View {
+        v
+        // The first run (docs/handoff/first_run_native.md): the void for steps 1 to 4, the veil for step 6; what is
+        // under them is out of VoiceOver's reach.
+        .accessibilityHidden(firstRunCovers)
+        .overlay {
+            switch model.firstRun {
+            case .intro, .name: FirstRunVoid().transition(.opacity)
+            case .voice: FirstRunVoice().transition(.opacity)
+            default: EmptyView()
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: model.firstRun)
+        // Step 5: the home is the world picker; "Tamam" only after one swipe (not under VoiceOver).
+        .onChange(of: model.firstRun, initial: true) {
+            guard model.firstRun == .world else { return }
+            Task {
+                // As the void leaves, the home lays out; open once it has (a few tries, never twice).
+                for _ in 0..<10 {
+                    try? await Task.sleep(for: .seconds(0.6))
+                    guard model.firstRun == .world, !model.picking else { return }
+                    guard homeSize.width > 0 else { continue }
+                    picker.requiresSwipeBeforeConfirm = !UIAccessibility.isVoiceOverRunning && WorldID.allCases.count > 1
+                    openPicker()
+                }
+            }
+        }
+        #if DEBUG
+        .overlay(alignment: .topTrailing) {   // the first run's step, for the UI tests
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("firstRun.probe").accessibilityValue(model.firstRun.rawValue)
+        }
+        #endif
+    }
+
+    private var firstRunCovers: Bool { [.intro, .name, .voice].contains(model.firstRun) }
+
     // MARK: The world picker (§65)
 
     /// The home becomes the editor: rows and pops rest, the bot goes up to work (think), the bar comes in.
@@ -335,6 +378,10 @@ struct HomeView: View {
             guard !model.picking else { return }
             tour.bot = nil; tour.mood = nil
             BotCue.play(.settle)
+        }
+        if model.firstRun == .world {
+            picker.requiresSwipeBeforeConfirm = false
+            model.advanceFirstRun(to: .voice)
         }
     }
 
@@ -695,16 +742,17 @@ struct BotLineView: View {
     var onHold: (Bool) -> Void = { _ in }
 
     var body: some View {
-        if let line = model.session.line, on {
+        if let text = model.botLineOverride?.text ?? model.session.line.map(Words.bot), on {
+            let override = model.botLineOverride != nil
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {
-                if model.session.canUndo && !undoGone {
+                if model.session.canUndo && !undoGone && !override {
                     Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(world.palette.accent.color)
                         .fixedSize()
                 }
-                Text(Words.bot(line))
+                Text(text)
                     .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                     .foregroundStyle(world.resolve(s.text!, area: world.palette.fg).color)
                     .lineLimit(2)
