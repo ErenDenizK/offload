@@ -10,7 +10,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | # | Work | Who | State | Next action | Done when |
 |---|---|---|---|---|---|
 | 1 | Reminders in the app (§74) | M | ON THE PHONE since 73dbd8c (2026-12-10 01:01); UI tests 3 of 3 | his eye: a reminder arriving | a thing with a time notifies on his phone |
-| 2 | The first run, native (nine steps) | M | briefed | build from `docs/handoff/first_run_native.md`; check the launch screen matches the first frame | a cold walk after "delete everything" reaches a first held thing, both languages |
+| 2 | The first run, native (nine steps) | M | ON THE PHONE since eac57cc (2026-12-10 01:50); UI tests 8 of 8; seen by the lead on screenshots | two small faults (helper size, the "Geç" target) in the next batch; five tests and the access shots still owed; his eye after a "delete everything" | a cold walk on his phone reaches a first held thing |
 | 3 | Home and sheets (batch 2): overview row opens the thing; one empty home; I1, I2, I6 | M | briefed | build | on the phone with its list |
 | 4 | Words that wait shown on the home (§79) | M | decided | add to batch 2 or 3 | offline sentence shows the line, lands when online |
 | 5 | Interruptions (batch 3) | M | briefed | build | on the phone |
@@ -50,7 +50,7 @@ his eye on the phone can judge. Those are in "For Eren" at the end and never blo
 
 ## The native side
 The Mac session is back since 2026-12-09 19:18Z and has the whole work order (batch 0 and 1, reminders, the first
-run, batches 2 to 5, strings, speed). On the phone since 2026-12-10 01:01: 73dbd8c (batches 0 and 1, reminders), signed with a fresh 7-day profile (ends about 12-16). Next on the Mac: reminders, the first run, batches 2 to 5.
+run, batches 2 to 5, strings, speed). On the phone since 2026-12-10 01:50: eac57cc (batches 0 and 1, reminders, the first run), signed with a fresh 7-day profile (ends about 12-16). Next on the Mac: reminders, the first run, batches 2 to 5.
 
 ## Workstreams
 
