@@ -1060,3 +1060,9 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - `docs/ROUTE.md` opens with one numbered queue (owner, state, next action, done when). It is the working list; the workstream tables below it are the map. Every report from a session updates the queue in the same commit that logs the report.
 - Words that wait (no network, no key, a busy service): the home shows one quiet line under the day line, in the second tone: "1 söz bekliyor; bağlanınca yerleştiririm." / "1 thing you said is waiting; I'll place it when I'm connected." (plural by count: "3 söz bekliyor"). No badge, no colour, no button. It goes when the words are placed, and the placing plays as usual.
 - Correction: the app icon is not "not started". The chosen icon has been in the app's asset catalog; what remains is the dark and tinted variants, kept for later.
+
+## §80 (2026-12-09): the cost target follows the price (T121)
+
+- If the app is sold, the price he has in mind is under 5 dollars a month. After the store's share that leaves about 3.5 to 4.25 dollars. So the AI cost of a normal user must stay near 1 dollar a month or below, and a heavy user must not cost more than the price.
+- On the measured numbers that rules out Sonnet for every turn (about 10 dollars a month for a normal user) and makes Haiku the target model (about 0.6; a heavy user about 1.5). The bot's prompt and tools are therefore tuned until Haiku passes the cases without the worse kinds of failure; Sonnet stays only as a measured fallback for the kinds of turn Haiku cannot do, if any.
+- These cost figures rest on eval token counts and an assumed pattern of use; his phone's real numbers correct them.

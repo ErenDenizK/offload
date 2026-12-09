@@ -16,7 +16,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 5 | Interruptions (batch 3) | M | briefed | build | on the phone |
 | 6 | One press, one contact (batch 4) | M | briefed | build | on the phone |
 | 7 | Access and language (batch 5) with the strings work orders (`docs/texts/`) | M | briefed | audit list first | on the phone |
-| 8 | Which model ships: Haiku on today's prompt | M runs, L decides | not run | one live run (about 0.1 dollars), table beside Sonnet's 70 of 73 | a recorded decision |
+| 8 | The bot on Haiku (§80: a price under 5 dollars needs it) | M runs, L tunes | FIRST after the reminders install | one live Haiku run with failure transcripts; then one prompt or tool change at a time | Haiku passes as many cases as Sonnet with no worse kinds of failure, or a recorded reason why not |
 | 9 | Streaming measured, then the bot reacting at the first tool name | M | kit ready, flag off | the two live runs in `ios/handoff_streaming_app_side.md` | timing table; flag on if equal results and a real gain |
 | 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
 | 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | DONE (eac9a9e, 26 tests) | deploying is Eren's | relay tests green; README updated |

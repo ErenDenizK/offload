@@ -2129,3 +2129,15 @@ Verbatim (dictated): "Telefonu kurmakta problem yaratmayacaklar. Hem versiyonlar
 | 5 | He did not understand "10 dollars against 0.6" | explained in chat |
 | 6 | The remaining faults get done; list everything not started; do everything that sensibly can be done | ROUTE "The queue" |
 | 7 | Put the roadmap into a format that can be worked through step by step; the project must never stand idle | `docs/ROUTE.md` now opens with a numbered queue: owner, state, next action, done when; updated at every report |
+
+## T121 (2026-12-09): a price under 5 dollars a month; is Haiku enough; work on the bot
+
+Verbatim (dictated): "Yani önemli olan bu uygulamayı olur da satışa koyarsak aylık bence $5'ın altı iyi bir hedef. Ama bilmiyorum, hani bölgeye göre de değişir. Belki globalde buna aylık $10 verecek adam da çıkar, yani bilemezsin onun şeyini. Gerçekten hani onun kıstası, hani bütçeyi düşük tutabilirsek bunu operasyonel olarak gerçekten bir uygulama olarak satışa çıkarmayı düşünebiliriz. Tabii Haiku bize yetecek mi burada? Sen botlar üzerine çalışabilirsin. Eğer bütçe konusunda da eğer problem yaşarsak ben dediğim gibi token'ın altını açarım."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | If the app is ever sold, under 5 dollars a month is a good target; it varies by region; someone may pay 10 | §80: the cost target per user follows from this price |
+| 2 | If the running cost can be kept low, selling it as a real app becomes thinkable | §80 |
+| 3 | Will Haiku be enough | the Haiku run on today's prompt moved to the front of the Mac's queue; answer when it is back |
+| 4 | The lead may work on the bot | queue rows 8 and 10 joined: make the bot pass on Haiku |
+| 5 | If budget becomes a problem he will raise the token limit | noted; eval spend stays small (a Haiku run is about 0.1 dollars) |
