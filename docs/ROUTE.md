@@ -20,12 +20,9 @@ does nothing. Gates, each closed on his phone:
 The lead decides everything the records support and tells him after. His only: money, accounts, and what only
 his eye on the phone can judge. Those are in "For Eren" at the end and never block other work.
 
-## The blocker today
-
-The Mac session (the only one that builds the app and installs to the phone) has been unreachable since
-2026-12-07. The signing profile ended 2026-12-06 23:55, so the app most likely does not open on his phone. Until
-that session answers, everything below marked Mac waits as a written brief; the lead's own work (design, kit,
-core, records) continues. What is on the phone: 752e949 (unless e28b877 was installed on 12-06 night, unconfirmed).
+## The native side
+The Mac session is back since 2026-12-09 19:18Z and has the whole work order (batch 0 and 1, reminders, the first
+run, batches 2 to 5, strings, speed). The phone held 752e949 with an expired profile; batch 0 renews it.
 
 ## Workstreams
 
@@ -41,7 +38,7 @@ decided) · BRIEFED (written for the Mac) · OPEN.
 | A4 | Numbers from his phone (speech end to sent to shown) | Mac | waits for his turns and a pull |
 | A5 | Bot at display rate, the placing tour, pop frames, taps landing low, one slow frame at pop open | Mac | BUILT, waits for his eye; taps-low only if it recurs |
 | A6 | Interaction faults I1 to I11 and the five rules (`docs/research/interaction_map_2026-12-06.md`); a tap on an overview row opens the thing (§73) | Mac | OPEN, to brief |
-| A7 | The sentences inside a thing's pop: one copy pass | lead | OPEN |
+| A7 | The sentences inside a thing's pop: one copy pass | lead, Mac applies | WRITTEN (`docs/texts/pop_sentences_2026-12-09.md`) |
 
 ### B · Whole, no placeholders (gate 2)
 | # | Item | Owner | State |
@@ -63,16 +60,16 @@ Cut on 2026-12-09 (§77) after three rejected rounds. The app stays dark with it
 | D1 | (BRIEFED: `docs/handoff/first_run_native.md`) First run, native, from board round 3 with §73's decisions (wakes at his touch; plays again after "delete everything"); steps: asleep, waking, the wordless show, a name for the bot, the world (stone first), microphone and speech, the first thing, the AI step, the home that grows | lead writes the build brief, Mac builds | OPEN, brief next |
 | D2 | The AI step: for now "own key" with a guided page (what a key is, where it comes from, test, "Sonra" loses nothing); becomes "nothing to do" when a relay exists | lead texts, Mac | OPEN, in D1's brief |
 | D3 | Access: Reduce Motion, Reduce Transparency, text size, VoiceOver names on the main controls | Mac, audit list first | OPEN |
-| D4 | Turkish and English complete; display language against speech language stated in Ses ve dil | lead audit, Mac | OPEN |
+| D4 | Turkish and English complete; voice and truth breaks in the strings | lead audit, Mac applies | AUDITED (`docs/texts/strings_audit_2026-12-09.md`): 14 English fixes, 10 voice breaks, 7 lines that say what the code does not do |
 | D5 | Permission texts read as a stranger, both languages | lead | OPEN |
 
 ### E · Holds over days (gate 4)
 | # | Item | Owner | State |
 |---|---|---|---|
 | E1 | A passed time rolls into today as a fact (§69), wording on the phone | Mac | BUILT |
-| E2 | Seven fake days run through the kit: carry-over, deadlines, reminders plan, no red anywhere | lead (kit test) | OPEN, after B1 |
+| E2 | Seven fake days run through the kit: carry-over, deadlines, reminders plan, no blame word | lead (kit test) | DONE as a kit test (§78); two faults found and fixed |
 | E3 | Data survives update, reinstall, a full disk; export he can keep; tests on the destructive paths | Mac | OPEN (full disk is silent today) |
-| E4 | Time zone: the app follows Istanbul whatever the phone says; decide and fix | lead | OPEN |
+| E4 | Time zone: the app follows the device (§78) | lead; one line in the app | kit BUILT; the app passes the zone in |
 
 ### F · Could be shipped (gate 5)
 | # | Item | Owner | State |
@@ -81,7 +78,7 @@ Cut on 2026-12-09 (§77) after three rejected rounds. The app stays dark with it
 | F2 | Cost: about 10 dollars a month for a normal user on Sonnet, 0.6 on Haiku (assumed bursts; a turn after five quiet minutes misses the cache and costs about five times more). Next: one Haiku run on the current prompt decides the model; max_tokens to 4000 | lead, Mac measures | OPEN, next live run |
 | F3 | App icon: refinement, then the asset catalog, light, dark and tinted | lead (maker), Mac | OPEN |
 | F4 | Launch screen matching the first frame; privacy manifest; Release build; warnings | Mac | partly done (24e32b6, 95954a4) |
-| F5 | Privacy text, Hakkında's texts, the store page drafts | lead | OPEN |
+| F5 | Privacy text, Hakkında's texts, the store page drafts | lead | DRAFTED (`docs/texts/privacy_and_store_2026-12-09.md`); retention facts unverified |
 | F6 | TestFlight checklist from the audit facts | lead | OPEN |
 
 ### G · Kept, after the finished app
@@ -145,7 +142,6 @@ Order (the rule from 2026-12-05: one observation, then one change):
 
 | # | What | Why only he can |
 |---|---|---|
-| 1 | Open the Offload session on the Mac again (it has been unreachable since 12-07) and put the phone on the cable once | nothing reaches the phone without it; the signing ended 12-06 |
 | 2 | Apple Developer Program (the enrolment that answered "contact us") | money and identity; ends the 7-day signing and is required for TestFlight |
 | 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
