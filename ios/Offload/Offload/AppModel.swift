@@ -308,7 +308,10 @@ final class AppModel {
         #endif
     }
 
-    var now: Now { Now(date, calendar: .offload) }
+    /// The device's time zone decides what "now" is (decision §78); weeks start on Monday as before.
+    var calendar: Calendar { var c = Calendar.offload; c.timeZone = .current; return c }
+
+    var now: Now { Now(date, calendar: calendar) }
 
     /// A session for another snapshot (a sample loaded, reset or removed) keeps the running meter.
     private func carryingMeter(_ snapshot: Snapshot) -> Session {
@@ -348,6 +351,7 @@ final class AppModel {
         #if DEBUG
         turnTiming(event)
         #endif
+        session.calendar = calendar
         let effects = session.handle(event, at: date)
         for effect in effects { run(effect) }
         syncLog()
