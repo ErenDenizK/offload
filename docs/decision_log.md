@@ -1066,3 +1066,13 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - If the app is sold, the price he has in mind is under 5 dollars a month. After the store's share that leaves about 3.5 to 4.25 dollars. So the AI cost of a normal user must stay near 1 dollar a month or below, and a heavy user must not cost more than the price.
 - On the measured numbers that rules out Sonnet for every turn (about 10 dollars a month for a normal user) and makes Haiku the target model (about 0.6; a heavy user about 1.5). The bot's prompt and tools are therefore tuned until Haiku passes the cases without the worse kinds of failure; Sonnet stays only as a measured fallback for the kinds of turn Haiku cannot do, if any.
 - These cost figures rest on eval token counts and an assumed pattern of use; his phone's real numbers correct them.
+
+## §81 (2026-12-10): rules in code for the small model (from the Haiku runs)
+
+- A "said" date field in which the reader finds no date or time word cannot carry a day, time or deadline: the thing is added without one and the bot is told so. (He said no day; "today" was being stamped.)
+- Units of time match across Turkish and English in the said-words check (gün and days, hafta and week, saat and hour, dakika and minute, ay and month).
+- A carried thing's own day is stated plainly in the bot's view ("its day is still ... until it is moved").
+- The voice check in code refuses praise phrases; a line with one goes back to the bot.
+- Prompt agent-2026-12-10.1: when his words fit two open things equally, the bot asks which one and never acts on both.
+- Two eval expectations accept the other right outcome: a gym visit at an hour may be a plain thing or a fixed entry; "yapamadım" may end in a proposal or one question, provided nothing changed without his yes.
+- In code since c3c2130, 1c0dc79, 191ace9, 000a406 (core 101 tests, kit 173). Not verified live yet. Known gap: the no-date check does not cover said fields inside a proposal.

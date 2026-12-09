@@ -78,8 +78,8 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
 
     let view = AgentView.render(state, now: saturday)
     let today = Array(view.prefix { !$0.hasPrefix("COMING DAYS") })
-    #expect(today.contains { $0.contains("Annemi ara") && $0.contains(#""time":"15:00""#) && $0.contains(#""on_today":"set for 2026-11-27 15:00, which passed; carried to today""#) })
-    #expect(today.contains { $0.contains("Spor") && $0.contains(#""on_today":"set for 2026-11-27 evening, which passed; carried to today""#) })
+    #expect(today.contains { $0.contains("Annemi ara") && $0.contains(#""time":"15:00""#) && $0.contains(#""on_today":"set for 2026-11-27 15:00, which passed; carried to today; its day is still 2026-11-27 until it is moved""#) })
+    #expect(today.contains { $0.contains("Spor") && $0.contains(#""on_today":"set for 2026-11-27 evening, which passed; carried to today; its day is still 2026-11-27 until it is moved""#) })
     #expect(!view.contains { $0.contains("Ekmek al") || $0.contains("Çöpü at") }, "done and dropped things do not roll")
     #expect(!view.joined().lowercased().contains("overdue"))
     #expect(!today.contains { $0.contains(#""fixed":"Annemi ara""#) }, "no clock slot on today")
@@ -107,6 +107,30 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     #expect(view.contains("WAITING (no day, no deadline):") && view.contains("DEADLINES (the strip, nearest first):"))
     #expect(sent.contains("deadline passed on 2026-11-26"))
     #expect(sent.contains("<words>\\nbugün ne var\\n</words>"))
+}
+
+@Test func aCarriedThingKeepsItsOwnDayInTheViewAndAMoveToTodayChangesIt() async throws {
+    // l02, live 2026-12-10: "dünden kalan duşu bugüne çek" was answered "it is already on today", and its day stayed yesterday.
+    let monday = now("2026-11-30", "10:00")
+    let state = Reducer.reduce(OffloadState(), [
+        Op(.add(NewThing(title: "Duş", when: .day(day("2026-11-29"), part: nil)))),
+        Op(.add(NewThing(title: "Market alışverişi", when: .day(monday.day, part: nil)))),
+    ], now: now("2026-11-29", "09:00")).state
+    #expect(state["n1"]?.pickedFor == day("2026-11-29"))
+    let view = AgentView.render(state, now: monday)
+    let today = Array(view.prefix { !$0.hasPrefix("COMING DAYS") })
+    let line = try #require(today.first { $0.contains("Duş") })
+    #expect(line.contains(#""day":"2026-11-29""#), "the stored day is in the line")
+    #expect(line.contains(#""on_today":"picked for 2026-11-29, carried to today; its day is still 2026-11-29 until it is moved""#), "\(line)")
+
+    let (r, t) = await run("dünden kalan duşu bugüne çek", state, [
+        [use("move", #"{"id":"n1","day":"2026-11-30","when_said":"bugüne"}"#), use("say", #"{"text":"Duş artık bugünün."}"#)],
+    ], at: monday)
+    #expect(r.toolErrors.isEmpty && t.seen.count == 1, "a move to today on a carried thing is applied, not refused")
+    #expect(r.conversation.workingState["n1"]?.pickedFor == monday.day, "its day becomes today")
+    #expect(r.conversation.toolCalls.first?.result.contains(#""sits":"today""#) == true)
+    let after = AgentView.render(r.conversation.workingState, now: monday)
+    #expect(after.contains { $0.contains("Duş") && $0.contains(#""on_today":"picked for today""#) })
 }
 
 // MARK: - Errors go back and are corrected
@@ -286,6 +310,51 @@ private func end(_ r: AssistResult) -> TurnEnd? { try? r.outcome.get() }
     let back = t.sent(1)
     #expect(back.contains("not_for_fixed_entry") && back.contains(#"bugün\\\" holds no clock time"#) && !back.contains("a fixed entry needs a clock time"), "\(back.suffix(400))")
     #expect(r.applied.isEmpty)
+}
+
+// MARK: - Said words with no date in them carry no date
+
+@Test func saidWordsWithNoDateWordAddTheThingWithoutADay() async throws {
+    // c01, live 2026-12-10: no day in his words, yet the model sent today with the whole sentence as when_said.
+    let (r, t) = await run("ya şey, çamaşırları asmam lazım", OffloadState(), [
+        [use("add", #"{"title":"Çamaşırları as","day":"2026-11-28","when_said":"ya şey, çamaşırları asmam lazım"}"#), use("say", #"{"text":"Çamaşırlar listede."}"#)],
+    ])
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.schedule == .none && thing.deadline == nil, "the thing waits, undated")
+    #expect(r.toolErrors.isEmpty && t.seen.count == 1, "applied in the same request, not refused")
+    #expect(end(r) == .reply("Çamaşırlar listede."))
+    let results = r.conversation.toolCalls.map(\.result).joined()
+    #expect(results.contains("his words hold no day or time; it was added without one"), "\(results)")
+}
+
+@Test func aDatelessSaidFieldDropsOnlyItsOwnField() async throws {
+    // The deadline's words hold no date; the day's words do. A fixed entry without its time is a plain thing.
+    let (r, _) = await run("yarın rapor, bitirmem lazım, bir de sinemaya gideriz", OffloadState(), [
+        [use("add", #"{"title":"Rapor","day":"2026-11-29","when_said":"yarın","deadline":"2026-11-30","deadline_said":"bitirmem lazım"}"#),
+         use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"20:00","when_said":"sinemaya gideriz"}"#),
+         use("say", #"{"text":"Yazdım."}"#)],
+    ])
+    let things = r.conversation.workingState.things
+    let report = try #require(things.first { $0.title == "Rapor" })
+    #expect(report.pickedFor == day("2026-11-29") && report.deadline == nil)
+    let cinema = try #require(things.first { $0.title == "Sinema" })
+    #expect(cinema.kind == .thing && cinema.schedule == .none)
+    #expect(r.toolErrors.isEmpty)
+}
+
+@Test func aDatelessSaidFieldOnEditOrMoveChangesNoDate() async throws {
+    let state = try fakeDay()
+    let (r, t) = await run("raporu şey yapalım", state, [
+        [use("edit", #"{"id":"n5","deadline":"2026-11-29","deadline_said":"şey yapalım"}"#),
+         use("move", #"{"id":"n6","day":"2026-11-29","when_said":"şey yapalım"}"#)],
+        [use("say", #"{"text":"Bir şey değişmedi."}"#)],
+    ])
+    let ws = r.conversation.workingState
+    #expect(ws["n5"]?.deadline == state["n5"]?.deadline, "the deadline stays as it was")
+    #expect(ws["n6"]?.schedule == state["n6"]?.schedule, "nothing was moved")
+    let back = t.sent(1)
+    #expect(back.contains("his words hold no day or time; the deadline was left as it was"), "\(back.suffix(600))")
+    #expect(back.contains("no_date_words") && back.contains("nothing was moved"), "\(back.suffix(600))")
 }
 
 // MARK: - Memory: a spoken answer to its own question

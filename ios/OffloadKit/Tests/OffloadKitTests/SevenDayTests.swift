@@ -214,7 +214,7 @@ private struct Week {
     let call = try #require(w.rig.session.state[mother])
     #expect(DayView.things(w.rig.session.state, on: thu.day, today: thu.day).contains { $0.id == mother }, "Tuesday's call is on today")
     #expect(call.when == .time(day("2026-12-01"), time("20:00")) && call.state == .open, "carried as it was said, nothing added to it")
-    #expect(AgentView.reason(call, today: thu.day) == "set for 2026-12-01 20:00, which passed; carried to today")
+    #expect(AgentView.reason(call, today: thu.day) == "set for 2026-12-01 20:00, which passed; carried to today; its day is still 2026-12-01 until it is moved")
     #expect(!ReminderPlan.plan(w.rig.session.state, now: thu).contains { $0.things.contains(mother) }, "no reminder for a time that passed")
     w.at("2026-12-03", "10:05")
     await w.say("fizik ödevini bitirdim", [use("close", #"{"id":"\#(w.id("Fizik ödevi"))"}"#), use("say", #"{"text":"Fizik ödevi kapandı."}"#)])

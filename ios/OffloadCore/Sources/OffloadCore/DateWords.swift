@@ -54,6 +54,9 @@ public struct DateWords: Sendable {
     var meridiem: [(W, pm: Bool)] = []
     var dayOfMonthMarkers: [W] = []
     var units: [(W, days: Int)] = []
+    /// Lengths of time the reader does not compute ("iki saat", "ten minutes", "bir ay"): only so that
+    /// his words and the said words match across the two languages. Keyed by a name shared by both tables.
+    var otherUnits: [(W, String)] = []
     /// "sonra", "later": after "number unit".
     var laterWords: [W] = []
     /// "in": before "number unit".
@@ -97,6 +100,7 @@ public struct DateWords: Sendable {
         t.rangeLinks = [(W("ile", 0), afterStart: false), (W("-", 0), afterStart: false)]
         t.dayOfMonthMarkers = [W("ayin", 0)]
         t.units = [(W("gun", 2), days: 1), (W("hafta", 2), days: 7)]
+        t.otherUnits = [(W("saat", 3), "hour"), (W("dakika", 3), "minute"), (W("ay", 3), "month")]
         t.laterWords = [W("sonra", 3)]
         t.undatedPhrases = [[W("bir", 0), W("ara", 0)]]
         t.repeatWords = [W("her", 0)]
@@ -143,6 +147,7 @@ public struct DateWords: Sendable {
         e.linkWords = [W("of", 0)]
         e.meridiem = [(W("am", 0), pm: false), (W("a.m", 0), pm: false), (W("pm", 0), pm: true), (W("p.m", 0), pm: true)]
         e.units = [(W("day", 1), days: 1), (W("week", 1), days: 7)]
+        e.otherUnits = [(W("hour", 1), "hour"), (W("hr", 1), "hour"), (W("minute", 1), "minute"), (W("min", 1), "minute"), (W("month", 1), "month")]
         e.laterWords = [W("later", 0)]
         e.inWords = [W("in", 0)]
         e.undatedPhrases = [[W("someday", 0)], [W("sometime", 0)], [W("at", 0), W("some", 0), W("point", 0)]]
@@ -188,6 +193,7 @@ public struct DateWords: Sendable {
         m.meridiem += o.meridiem
         m.dayOfMonthMarkers += o.dayOfMonthMarkers
         m.units = byLength(units + o.units)
+        m.otherUnits = byLength(otherUnits + o.otherUnits)
         m.laterWords += o.laterWords
         m.inWords += o.inWords
         m.undatedPhrases += o.undatedPhrases
