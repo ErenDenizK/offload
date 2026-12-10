@@ -150,6 +150,7 @@ struct PopLayer: View {
                 .contentShape(Rectangle())
                 .onTapGesture { pop.close() }
                 .allowsHitTesting(pop.isOpen)
+                .accessibilityHidden(true)   // access A5: a tap-to-close surface, not an element (VoiceOver closes with escape)
                 // Edge to edge (D64 #2): every full-screen layer covers the status bar and the home indicator, as the stage's
                 // veil does; only the content keeps to the safe area.
                 .ignoresSafeArea()
