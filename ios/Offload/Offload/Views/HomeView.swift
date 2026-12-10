@@ -69,6 +69,7 @@ struct HomeView: View {
         let state = frozen ?? model.session.state
         ZStack {
             LiveLight(still: reduceMotion || lowPower || Self.stillLight).ignoresSafeArea()
+                .accessibilityHidden(true)   // access A5: the light is not an element
                 .onAppear { QualityGovernor.shared.start() }
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -81,7 +82,9 @@ struct HomeView: View {
                 // HomeView's body runs ~7 times per stage open or close (phase, travel, bow); the home is rebuilt only
                 // when what it shows changes (2026-12-01: 14 HomeScreen bodies a transition before, 2 now).
                 let restingBot = !stageOpen && !travelling && tour.bot == nil
-                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion, model.picking]) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
+                // §84.3: while the bot's line shows at the bottom, the past line under the list gives way.
+                let lineShown = (lineOn || model.botLineOverride?.sticky == true) && restingBot && !pop.isOpen
+                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion, model.picking, lineShown], pastHidden: lineShown) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
                             choose: { id, action in
                                 // A move: the thing waits unseen in its new place, the pop closes into its old place,
                                 // and the bot carries it over (runTour `carry`).
@@ -259,6 +262,10 @@ struct HomeView: View {
         .overlay(alignment: .bottomTrailing) {   // batch 4.6: the last placing's contact
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.contact").accessibilityValue(model.lastContact)
+        }
+        .overlay(alignment: .topTrailing) {   // W3: the file an unreadable snapshot was kept aside as
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("debug.aside").accessibilityValue(model.debugKeptAside)
         }
         #endif
         // The light answers him: it listens while he speaks (his level swells it), calms into one pool while the bot
@@ -462,6 +469,15 @@ struct HomeView: View {
         tour.botScale = fromStage ? StageLayout.botScale : 1
         frozen = nil   // the talk is over: the home takes what it changed as the stage leaves (new things wait clear)
         showingHeard = false
+        if reduceMotion {   // access A7: no flight and no scroll; the things fade into their places, lit, with one contact
+            withAnimation(.easeInOut(duration: Tokens.Motion.reducedMotionFade)) {
+                for id in tour.pending { tour.glowAt[id] = Date() }
+                tour.pending = []; tour.carried = nil
+            }
+            Feedback.shared.play(.land)
+            tour.focus = nil; tour.bot = nil; tour.active = false
+            return
+        }
         if let c = carry, alive {
             // Pick up (D53 #8): the bot goes to the thing where its pop closed, the thing rises into the bot's hold
             // on `carry`, and rides there to its new place (the visit below lands it from the bot).
@@ -842,9 +858,10 @@ struct FromBot: ViewModifier {
 /// state through references (model, pop, tour), so skipping them while the key holds changes nothing they do.
 struct StableHome<Content: View>: View, Equatable {
     let key: [AnyHashable]
+    var pastHidden = false
     @ViewBuilder let content: () -> Content
     nonisolated static func == (a: Self, b: Self) -> Bool { a.key == b.key }
-    var body: some View { content() }
+    var body: some View { content().environment(\.pastLineHidden, pastHidden) }
 }
 
 #if DEBUG

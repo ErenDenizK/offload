@@ -2014,7 +2014,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added."
+            "value": "I added it."
           }
         },
         "tr": {
@@ -2031,7 +2031,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changed."
+            "value": "I changed it."
           }
         },
         "tr": {
@@ -2048,7 +2048,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Closed."
+            "value": "I closed it."
           }
         },
         "tr": {
@@ -2065,7 +2065,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Let go."
+            "value": "I let it go."
           }
         },
         "tr": {
@@ -2082,7 +2082,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heard."
+            "value": "I heard you."
           }
         },
         "tr": {
@@ -2116,7 +2116,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved."
+            "value": "I moved it."
           }
         },
         "tr": {
@@ -2133,7 +2133,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taken off today."
+            "value": "I took it off today."
           }
         },
         "tr": {
@@ -2150,7 +2150,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noted what you did."
+            "value": "I noted what you did."
           }
         },
         "tr": {

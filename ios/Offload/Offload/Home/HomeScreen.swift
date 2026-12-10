@@ -5,6 +5,7 @@ import OffloadCore
 /// rows). Laid out from `HomeData`; scrolls natively. Groups, the waiting stack and later days join in step 7.
 struct HomeScreen: View {
     @Environment(\.world) private var world
+    @Environment(\.pastLineHidden) private var pastLineHidden
     @Environment(\.picking) private var picking
     let data: HomeData
     /// The height the header's top room is a share of.
@@ -200,6 +201,10 @@ struct HomeScreen: View {
             }
             if let c = data.closedYesterday {
                 Self.pastLine(c, in: world)
+                    .opacity(pastLineHidden ? 0 : 1)   // §84.3: gives way to the bot's line
+                    .animation(Anim.spring(Tokens.Motion.quick), value: pastLineHidden)
+                    .allowsHitTesting(!pastLineHidden)
+                    .accessibilityHidden(pastLineHidden)
                     .contentShape(Rectangle())
                     .popSource("past")   // the past grows out of this line
                     .pressTap(onPast)
@@ -372,4 +377,10 @@ extension HomeData {
         dayEntries.isEmpty && deadlines.isEmpty && pinned == nil && today.isEmpty && groups.isEmpty && picks.isEmpty
             && waiting == nil && ahead.isEmpty
     }
+}
+
+private struct PastLineHiddenKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// §84.3: the bot's line shows at the bottom; the past line under the list gives way to it.
+    var pastLineHidden: Bool { get { self[PastLineHiddenKey.self] } set { self[PastLineHiddenKey.self] = newValue } }
 }

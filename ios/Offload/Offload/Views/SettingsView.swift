@@ -90,7 +90,6 @@ struct SettingsView: View {
         }
     }
 
-    @AppStorage(SettingsKey.botTalk) private var botTalk = 1
     @AppStorage(SettingsKey.speechLanguage) private var speechLanguage = SettingsKey.turkish
 
     private var root: some View {
@@ -98,7 +97,8 @@ struct SettingsView: View {
             SetGroup {
                 SetRow(title: String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))", action: onPicker)
                     .accessibilityIdentifier("settings.ortam")
-                SetRow(title: String(localized: "settings.bot"), value: botTalk == 0 ? String(localized: "settings.bot.talk.less") : String(localized: "settings.bot.talk.usual")) { push(.bot) }
+                // §84: the name and the talk level are hidden until they reach the bot; the page keeps the Claude key.
+                SetRow(title: String(localized: "settings.bot"), value: model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")) { push(.bot) }
                 SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
                 SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
                 SetRow(title: String(localized: "settings.notify"),
@@ -154,7 +154,8 @@ private struct BotPage: View {
     @Environment(\.world) private var world
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.botTalk) private var botTalk = 1
-    /// Strings audit (b): the name is never sent to the agent, so its line and note stay hidden until it is.
+    /// Strings audit (b), §84.2: neither the name nor the talk level reaches the agent; their lines and the note stay
+    /// hidden until they do.
     static let nameReachesAgent = false
     var body: some View {
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
@@ -167,9 +168,9 @@ private struct BotPage: View {
                         .submitLabel(.done)
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
                 } }
-                SetLine(title: String(localized: "settings.bot.talk")) {
+                if Self.nameReachesAgent { SetLine(title: String(localized: "settings.bot.talk")) {   // §84.2: hidden until it reaches the bot
                     ClaySegment(options: [String(localized: "settings.bot.talk.less"), String(localized: "settings.bot.talk.usual")], selection: $botTalk)
-                }
+                } }
                 SetRow(title: String(localized: "settings.key.section"),
                        value: model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")) { push(.key) }
             }
@@ -431,7 +432,7 @@ struct SetRowFace: View {
     @Environment(\.world) private var world
     var body: some View {
         SetPiece {
-            HStack(spacing: Tokens.Surfaces.heardRow.gap ?? 12) {
+            HStack(spacing: Tokens.Surfaces.heardRow.gap) {
                 Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(1)
                     .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
                 Spacer(minLength: 0)
@@ -453,7 +454,7 @@ private struct SetLine<Trailing: View>: View {
     @Environment(\.world) private var world
     var body: some View {
         SetPiece {
-            HStack(spacing: Tokens.Surfaces.heardRow.gap ?? 12) {
+            HStack(spacing: Tokens.Surfaces.heardRow.gap) {
                 Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(1)
                     .foregroundStyle(quiet ? world.palette.fg2.color : world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
                 Spacer(minLength: 0)

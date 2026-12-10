@@ -4,7 +4,7 @@
 #include <metal_stdlib>
 using namespace metal;
 
-constant float W = 390., TAU = 6.2831853;
+constant float TAU = 6.2831853;
 
 struct VOut { float4 position [[position]]; };
 

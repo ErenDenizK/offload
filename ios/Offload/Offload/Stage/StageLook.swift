@@ -80,6 +80,9 @@ struct HighlightRenderer: TextRenderer, Animatable {
 }
 
 struct StageLook: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The bot's line and the heard rows rise in; with Reduce Motion they only fade (access A7).
+    private var riseIn: AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)) }
     @Environment(\.world) private var world
     let model: StageModel
     let size: CGSize
@@ -169,14 +172,14 @@ struct StageLook: View {
                     Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
                         .foregroundStyle(world.repaint(St.botLine.color).color)
                         .fixedSize(horizontal: false, vertical: true)
-                        .transition(.opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)))
+                        .transition(riseIn)
                 }
                 if !model.heard.isEmpty {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
                         ForEach(Array(model.heard.enumerated()), id: \.offset) { _, h in heardRow(h) }
                     }
                     .padding(.leading, Tokens.Space.gutter - x)
-                    .transition(.opacity.combined(with: .offset(y: Tokens.Motion.MenuStep.rise)))
+                    .transition(riseIn)
                 }
                 if !model.ask.isEmpty {
                     MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)

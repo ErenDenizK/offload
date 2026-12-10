@@ -122,6 +122,7 @@ struct PopContent {
 /// slot and sentence, the menu and "ya da söyle". Everything reads one progress p (Tokens.Motion.Pop ramps).
 struct PopLayer: View {
     @Environment(\.world) private var world
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pop: PopController
     let content: PopContent?
     let size: CGSize
@@ -139,11 +140,13 @@ struct PopLayer: View {
     static let menuAfterSay = NativeChoices.popMenuAfterSay
 
     var body: some View {
-        let p = pop.p.value, R = Tokens.Motion.Pop.self
+        // Reduce Motion (access A7): nothing travels; the card, its sentence and the bot are drawn in their places and
+        // the whole pop fades on the same spring.
+        let p0 = pop.p.value, p = reduceMotion ? 1 : p0, R = Tokens.Motion.Pop.self
         ZStack(alignment: .topLeading) {
             // The scrim is in the hierarchy from the first frame at opacity p (never inserted late).
             world.resolve(Tokens.Surfaces.scrim.ground!, area: world.palette.fg).color
-                .opacity(p)
+                .opacity(reduceMotion ? 1 : p)
                 .contentShape(Rectangle())
                 .onTapGesture { pop.close() }
                 .allowsHitTesting(pop.isOpen)
@@ -233,11 +236,12 @@ struct PopLayer: View {
                     .opacity(R.ramp(p, R.talkIn))
                     .allowsHitTesting(p > 0.5 && arrived) }
                 // Above everything in the pop (the card, the sentence, the options), at rest and in flight.
-                if !Self.skips("bot") { travellingBot(card: card, p: pop.bot.value) }
+                if !Self.skips("bot") { travellingBot(card: card, p: reduceMotion ? 1 : pop.bot.value) }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .onChange(of: p) { MotionProbe.shared.log(".o-scrim", CGRect(x: p, y: 0, width: 0, height: 0)) }
+        .opacity(reduceMotion ? p0 : 1)
+        .onChange(of: p0) { MotionProbe.shared.log(".o-scrim", CGRect(x: p0, y: 0, width: 0, height: 0)) }
         .onChange(of: pop.bot.value) { _, v in
             if pop.bot.target == 1, v >= Self.arriveAt, !arrived { arrived = true }
         }
@@ -442,6 +446,7 @@ struct PopHead: View {
                         Text(verbatim: w.dueLine).foregroundStyle(world.resolve(S.popBandLine.text!, area: a).color)
                     }
                     .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                    .accessibilityElement(children: .combine)   // access A4: one line read once, not three small targets
                 }
                 .padding(EdgeInsets(top: 0, leading: S.popBand.padding[3], bottom: S.popBand.padding[2], trailing: S.popBand.padding[1]))
                 .opacity(bodyOpacity)

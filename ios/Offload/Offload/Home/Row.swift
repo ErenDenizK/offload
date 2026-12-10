@@ -35,9 +35,9 @@ struct RowView: View {
     private var parts: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) { Self.parts(row.form) }
 
     /// The plate a row of this form stands on (a morph starts or ends on it).
-    static func plate(_ form: RowModel.Form) -> Surface { parts(form).plate }
+    nonisolated static func plate(_ form: RowModel.Form) -> Surface { parts(form).plate }
 
-    private static func parts(_ form: RowModel.Form) -> (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
+    nonisolated private static func parts(_ form: RowModel.Form) -> (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook) {
         let S = Tokens.Surfaces.self
         switch form {
         case .open: return (S.row, S.rowTitle, S.rowMeta, S.rowArea, .open)

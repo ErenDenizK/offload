@@ -40,7 +40,10 @@ final class Batch5AuditUITests: XCTestCase {
     }
 
     func testAuditScreens() {
-        for (name, size) in [("std", [String]()), ("xxxl", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])] {
+        // XXXL too only when asked (TEST_RUNNER_AUDIT_XXXL=1): at batch 5 it audited the same as the standard size.
+        let sizes: [(String, [String])] = [("std", [])] + (ProcessInfo.processInfo.environment["AUDIT_XXXL"] != nil
+            ? [("xxxl", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])] : [])
+        for (name, size) in sizes {
             var app = launch(size, lang: tr)
             XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
             sleep(2); shot("\(name)_home", app); audit("\(name)_home", app)

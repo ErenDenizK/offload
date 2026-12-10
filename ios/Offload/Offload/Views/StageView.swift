@@ -23,7 +23,7 @@ struct StageView: View {
     var body: some View {
         ZStack {
             world.resolve(Tokens.Surfaces.stageVeil.ground!, area: world.palette.fg).color.ignoresSafeArea()
-            GeometryReader { g in Color.clear.onGeometryChange(for: CGFloat.self, of: { _ in g.size.height }) { available = $0 } }
+            Color.clear.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { available = $0 }
             GeometryReader { geo in
                 StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
                           onKey: key, onTalk: talk, onBot: bot, onSettings: onSettings, drawsBot: drawsBot, onBotCenter: onBotCenter,

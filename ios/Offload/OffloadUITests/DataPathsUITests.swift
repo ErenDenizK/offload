@@ -100,4 +100,32 @@ final class DataPathsUITests: XCTestCase {
         XCTAssertFalse(hasOwnThing(app), "his thing came back after erase and a relaunch")
         XCTAssertFalse(text(app, "Fizik lab raporu").exists, "a sample came back after erase and a relaunch")
     }
+
+    /// W2 (§69): erase while a turn is in flight: the slow answer (8 s) comes after the erase and places nothing, and
+    /// a relaunch shows nothing either.
+    func testEraseWithATurnInFlightLeavesNothing() {
+        let slow = #"[[{"type":"tool_use","name":"add","input":{"title":"Silme denemesi","day":"{{today}}","allow_similar":true,"span":"silme denemesi"}},{"type":"tool_use","name":"say","input":{"text":"Ekledim."}}]]"#
+        var app = launch(["-removeSample", "-cannedAI", slow, "-cannedDelay", "8", "-autoSay", "silme denemesi", "-eraseAfter"])
+        sleep(14)   // the words at 2 s, the erase at 3 s, the answer due at ~10 s
+        let a = XCTAttachment(screenshot: app.screenshot()); a.name = "W2_after_answer"; a.lifetime = .keepAlways; add(a)
+        XCTAssertFalse(text(app, "Silme denemesi").exists, "the late answer placed its thing after the erase")
+        app.terminate()
+        app = launch([])
+        XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15), "no home")
+        sleep(2)
+        XCTAssertFalse(text(app, "Silme denemesi").exists, "the thing came back after a relaunch")
+        let waiting = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Bekleyenler")).firstMatch
+        if waiting.exists { waiting.tap(); sleep(1); XCTAssertFalse(text(app, "Silme denemesi").exists, "the thing waits after a relaunch") }
+    }
+
+    /// W3: an unreadable snapshot is kept aside and the app starts empty.
+    func testUnreadableFileIsKeptAside() {
+        let app = launch(["-removeSample", "-corruptSnapshot"])
+        XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15), "the app did not start")
+        let aside = app.descendants(matching: .any)["debug.aside"].firstMatch
+        XCTAssertTrue(aside.waitForExistence(timeout: 5))
+        let name = aside.value as? String ?? ""
+        XCTAssertTrue(name.hasPrefix("snapshot-unreadable-") && name.hasSuffix(".json"), "no file kept aside: '\(name)'")
+        let a = XCTAttachment(screenshot: app.screenshot()); a.name = "W3_started"; a.lifetime = .keepAlways; add(a)
+    }
 }

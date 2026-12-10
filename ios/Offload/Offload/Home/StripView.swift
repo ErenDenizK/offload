@@ -7,6 +7,7 @@ import OffloadCore
 /// to it; a tap on a card opens it; a drag never opens.
 struct StripView: View {
     @Environment(\.picking) private var picking
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.world) private var world
     let items: [StripItem]
     let barDays: [Day]
@@ -60,14 +61,18 @@ struct StripView: View {
             HStack(spacing: S.stripLabel.gap) {
                 Text(String(localized: "strip.label")).modifier(TextRoleModifier(role: T.stripLabel))
                     .foregroundStyle(world.resolve(S.stripLabel.text!, area: world.palette.fg).color)
-                    .accessibilityIdentifier("strip.label")   // UI tests: opens the overview
                 Text(verbatim: "\(items.count)").modifier(TextRoleModifier(role: T.stripLabel))
                     .foregroundStyle(world.resolve(S.stripLabelCount.text!, area: world.palette.fg).color)
             }
             .padding(.horizontal, S.stripLabel.padding[1])
             .frame(height: S.stripLabel.size[1].pt)
+            // Access A3: the touch and VoiceOver area reaches 44 pt; the layout keeps the label's own height.
+            .padding(.vertical, Self.labelReach)
             .contentShape(Rectangle())
             .pressTap(enabled: !items.isEmpty) { onAll() }   // 4.2: no press when there is nothing to open
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("strip.label")   // UI tests: opens the overview
+            .padding(.vertical, -Self.labelReach)
             if items.isEmpty {
                 Text(String(localized: "strip.none")).modifier(TextRoleModifier(role: T.rowMeta))
                     .foregroundStyle(world.resolve(S.stripNone.text!, area: world.palette.fg).color)
@@ -292,9 +297,13 @@ struct StripView: View {
         if i < driver.value - 0.01 || i > driver.value + 1.01 { slide(to: i, velocity: nil) }
     }
 
+    /// How far the strip label's touch area reaches above and below it, to 44 pt (access A3).
+    static let labelReach = max(0, (Tokens.Hit.min - Tokens.Surfaces.stripLabel.size[1].pt) / 2)
+
     private func slide(to target: Double, velocity: Double?) {
         let t = max(0, min(maxPos, target))
-        driver.go(to: t, velocity: velocity)
+        // Reduce Motion (access A7): the strip does not slide; it is at the card at once.
+        if reduceMotion { driver.hold(at: t) } else { driver.go(to: t, velocity: velocity) }
         onPosition?(t)
     }
 

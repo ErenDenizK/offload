@@ -29,6 +29,8 @@ final class AppModel {
     /// Batch 3.2: a call, Siri or an alarm cut in while the voice listened; the words wait in the field, unsent.
     private(set) var interrupted = false
     #if DEBUG
+    /// W3: the name of the file an unreadable snapshot was kept aside as (the UI test reads it).
+    var debugKeptAside = ""
     /// Batch 4.6: the last placing's contact (the UI test reads it).
     var lastContact = ""
     /// Batch 3.3: how many times the app was told it appeared (the UI test of the day change reads it).
@@ -241,7 +243,17 @@ final class AppModel {
         // there but not readable yet (the phone locked, protected data unavailable, e.g. a prewarmed launch) is not
         // an empty start: nothing is saved until it loads (`reloadIfWaiting`).
         var snapshot = Snapshot()
+        #if DEBUG
+        // W3: `-corruptSnapshot` writes junk over his snapshot before it is read (the unreadable-file path).
+        if ProcessInfo.processInfo.arguments.contains("-corruptSnapshot"), let url = store?.url {
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? Data("{ not a snapshot".utf8).write(to: url)
+        }
+        #endif
         let loaded = store?.load()
+        #if DEBUG
+        if case .unreadable(let keptAt)? = loaded { debugKeptAside = keptAt.lastPathComponent }
+        #endif
         switch loaded {
         case .loaded(let s)?: snapshot = s
         case .notYetReadable?: waitingForData = true
