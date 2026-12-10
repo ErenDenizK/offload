@@ -230,8 +230,8 @@ final class FirstRunUITests: XCTestCase {
         shot("tr_07_offlineWithKey", app)
     }
 
-    /// Step 4: a name moves on to the world; a relaunch at step 4 is an empty line (3.8: stored only on Return). Where
-    /// the name shows (Settings › Bot) is hidden while it does not reach the agent (§84), so the stored value is not read here.
+    /// Step 4: a name moves on to the world; a relaunch at step 4 is an empty line (3.8: stored only on Return), and a
+    /// blank Return there moves on too. Settings › Bot shows the name given.
     func testNameStoredOrBlank() {
         clean(tr)
         var app = launch(["-firstRun", "name", "-removeSample"], tr)
@@ -244,6 +244,11 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(el(app, "firstRun.name.field").waitForExistence(timeout: 15))
         el(app, "firstRun.name.field").typeText("\n")
         XCTAssertTrue(waitStep(app, "world"), "a blank name did not move on")
+        app.terminate()
+        // §86: the name line is back in Settings › Bot; the blank Return kept the name given before it.
+        app = launch(["-firstRun", "done", "-removeSample", "-open", "settings.bot"], tr)
+        XCTAssertTrue(app.textFields["settings.bot.name.field"].waitForExistence(timeout: 10), "no name in Settings")
+        XCTAssertEqual(app.textFields["settings.bot.name.field"].value as? String, "Pamuk", "the name is not the one given")
     }
 
     /// 3.8: killed at world, voice (both granted), firstThing and key: each relaunch resumes where the table says.
@@ -273,5 +278,48 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
         XCTAssertTrue(waitStep(app, "done", 5), "an update started the first run: \(step(app))")
         XCTAssertFalse(el(app, "firstRun.asleep").exists)
+    }
+
+    // MARK: Step 6 and the speech states (brief §6.1)
+
+    /// The microphone granted, recognition refused: its own line; "Atla" reaches step 7.
+    func testRecognitionRefused() {
+        clean(tr)
+        let app = launch(["-firstRun", "voice", "-removeSample", "-permissions", "mic=unknown,speech=refuse"], tr)
+        XCTAssertTrue(el(app, "firstRun.mic.yes").waitForExistence(timeout: 15))
+        press(el(app, "firstRun.mic.yes"))
+        XCTAssertTrue(el(app, "firstRun.recognition.denied").waitForExistence(timeout: 5), "no recognition line")
+        XCTAssertTrue(app.staticTexts["Peki, konuşma tanıma kapalı."].exists)
+        shot("tr_06d_recognitionDenied", app)
+        press(el(app, "firstRun.skipStep"))
+        XCTAssertTrue(waitStep(app, "firstThing"), "Atla did not reach step 7: \(step(app))")
+    }
+
+    /// "Şimdi değil", then "Bir daha dene": the permission is asked again (granted now) and the run goes on.
+    func testMicNotNowThenAgain() {
+        clean(tr)
+        let app = launch(["-firstRun", "voice", "-removeSample", "-permissions", "mic=unknown,speech=unknown"], tr)
+        XCTAssertTrue(el(app, "firstRun.mic.notNow").waitForExistence(timeout: 15))
+        press(el(app, "firstRun.mic.notNow"))
+        XCTAssertTrue(el(app, "firstRun.mic.denied").waitForExistence(timeout: 5), "no line after Şimdi değil")
+        XCTAssertEqual(step(app), "voice")
+        press(el(app, "firstRun.again"))
+        XCTAssertTrue(waitStep(app, "firstThing"), "Bir daha dene did not ask again: \(step(app))")
+    }
+
+    /// Step 7 with Turkish recognition missing, then with it downloading: the note shows, typing still works, and
+    /// the typed sentence reaches the key step.
+    func testSpeechStatesAtFirstThing() {
+        for (problem, note) in [("turkishUnsupported", "Bu telefonda bu dil için konuşma tanıma yok. Şimdilik yazabilirsin."),
+                                ("downloading", "Konuşma tanıma bu telefona iniyor…")] {
+            clean(tr)
+            let app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=granted,speech=granted",
+                              "-speechProblem", problem, "-cannedAI", canned, "-cannedNoKey"], tr)
+            XCTAssertTrue(app.staticTexts[note].waitForExistence(timeout: 12), "\(problem): no note")
+            shot("tr_07_\(problem)", app)
+            app.typeText("annemi ara bugün\n")
+            XCTAssertTrue(waitStep(app, "key", 20), "\(problem): typing did not reach the key: \(step(app))")
+            app.terminate()
+        }
     }
 }
