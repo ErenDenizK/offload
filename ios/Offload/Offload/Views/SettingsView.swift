@@ -433,7 +433,7 @@ struct SetRowFace: View {
     var body: some View {
         SetPiece {
             HStack(spacing: Tokens.Surfaces.heardRow.gap) {
-                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(TypeStudy.on ? 2 : 1)   // the study: a long title wraps
+                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(2)   // larger text: a long title wraps
                     .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
                 Spacer(minLength: 0)
                 Text(value).modifier(TextRoleModifier(role: Tokens.Text.rowMeta)).lineLimit(1)
@@ -455,7 +455,7 @@ private struct SetLine<Trailing: View>: View {
     var body: some View {
         SetPiece {
             HStack(spacing: Tokens.Surfaces.heardRow.gap) {
-                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(TypeStudy.on ? 2 : 1)   // the study: a long title wraps
+                Text(title).modifier(TextRoleModifier(role: Tokens.Text.pieceFull)).lineLimit(2)   // larger text: a long title wraps
                     .foregroundStyle(quiet ? world.palette.fg2.color : world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
                 Spacer(minLength: 0)
                 trailing()
@@ -467,13 +467,13 @@ private struct SetLine<Trailing: View>: View {
 /// One piece: the open group's piece plate, one height for every row (Surfaces.piece), the one-line row's inset.
 private struct SetPiece<Content: View>: View {
     @ViewBuilder var content: () -> Content
-    static var studyInset: CGFloat { 8 }
+    static var textInset: CGFloat { 8 }
     var body: some View {
         let S = Tokens.Surfaces.self
         content()
             .padding(.horizontal, S.heardRow.padding[1])
-            .padding(.vertical, TypeStudy.on ? Self.studyInset : 0)   // the study: larger text grows the piece
-            .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: TypeStudy.on ? .infinity : S.piece.size[1].pt)
+            .padding(.vertical, Self.textInset)   // larger text grows the piece; at the standard size the height holds
+            .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt)
             .background(Plate(surface: S.piece))
             .contentShape(RoundedRectangle(cornerRadius: S.piece.corners?.topLeft ?? 12, style: .continuous))   // the whole piece takes the touch, not only its words
     }

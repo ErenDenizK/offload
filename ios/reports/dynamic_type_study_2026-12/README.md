@@ -1,7 +1,8 @@
-# Text-size study (2026-12-10), behind `-dynamicTypeStudy`
+# Text-size study (2026-12-10)
 
-Not shipped: it stays behind the flag until Eren has seen these sheets. Each sheet is one screen at the standard
-size (L), XXL and Accessibility Large, side by side. Shot by `OffloadUITests/DynamicTypeStudyUITests` (TYPE_OUT,
+**§88: shipped as the default** (the flag is gone; `TypeScale` in Theme/Leaf.swift). The sheets were shot with the
+flag, before it went. Each sheet is one screen at the standard
+size (L), XXL and Accessibility Large, side by side. Re-run with `OffloadUITests/DynamicTypeUITests` (TYPE_OUT,
 TYPE_ARGS, TYPE_SIZES), stone world, still light, still bot.
 
 ## What it does
@@ -17,6 +18,10 @@ TYPE_ARGS, TYPE_SIZES), stone world, still light, still bot.
   stage's heard rows and the first run's steps all grow with their text.
 - Seen but left: at XXL and up, the home's lower rows sit further down, so less of the day fits above the bot; the
   strip's card titles grow only to 1.15, by the brief.
+
+## The chip at the work row (asked by the lead)
+The small "CUM 4" at the right of "Dönem projesi · 6 gün" on the larger sizes is the work's own deadline leaf. It is
+there at every size; at the standard size the bot covers it, at larger sizes the row moves down below the bot.
 
 ## Standard size unchanged
 At the standard size, flag on against flag off, two runs each: overview, pop, Settings and Settings › Bot are

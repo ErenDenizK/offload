@@ -1,12 +1,12 @@
 import XCTest
 
-/// The text-size study (docs/handoff/access_type_contrast_2026-12-10.md, part 2): the same screens at three text
-/// sizes with `-dynamicTypeStudy`, written to TYPE_OUT (a folder on the Mac) as <size>_<screen>.png. TYPE_ARGS adds
-/// arguments to every launch (e.g. none, to shoot the standard size without the flag for the pixel check).
+/// Text size (§88; ios/reports/dynamic_type_study_2026-12): the same screens at three text sizes, written to TYPE_OUT
+/// (a folder on the Mac) as <size>_<screen>.png, to re-run after a layout change. TYPE_ARGS adds arguments to every
+/// launch; TYPE_SIZES picks the sizes (std xxl axl).
 @MainActor
-final class DynamicTypeStudyUITests: XCTestCase {
+final class DynamicTypeUITests: XCTestCase {
     private let out = ProcessInfo.processInfo.environment["TYPE_OUT"] ?? "/private/tmp/typestudy"
-    private let flag = (ProcessInfo.processInfo.environment["TYPE_ARGS"] ?? "-dynamicTypeStudy").split(separator: " ").map(String.init)
+    private let flag = (ProcessInfo.processInfo.environment["TYPE_ARGS"] ?? "").split(separator: " ").map(String.init)
     private let sizes = (ProcessInfo.processInfo.environment["TYPE_SIZES"] ?? "std xxl axl").split(separator: " ").map(String.init)
     private let canned = #"[[{"type":"tool_use","name":"add","input":{"title":"Annemi ara","day":"{{today}}","when_said":"bugün","allow_similar":true,"span":"annemi ara bugün"}},{"type":"tool_use","name":"add","input":{"title":"Kira için bankaya uğra ve dekontu sakla","day":"{{tomorrow}}","allow_similar":true,"span":"kira için bankaya uğra"}},{"type":"tool_use","name":"say","input":{"text":"Bugüne ve yarına koydum."}}]]"#
 

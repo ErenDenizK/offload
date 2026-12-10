@@ -55,17 +55,16 @@ struct TextRoleModifier: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.typeScaleCap) private var cap
     func body(content: Content) -> some View {
-        let k = TypeStudy.factor(typeSize, cap: cap)
+        let k = TypeScale.factor(typeSize, cap: cap)
         let r = Tokens.TextRole(size: (size ?? role.size) * k, cssWeight: role.cssWeight, lineHeight: (lineHeight ?? role.lineHeight).map { $0 * k }, tracking: role.tracking)
         r.apply(content)
     }
 }
 
-/// The text-size study (docs/handoff/access_type_contrast_2026-12-10.md, part 2), behind `-dynamicTypeStudy`: text
-/// roles follow the system's text size from the standard size up, never below it, the scale capped at `maxScale`
-/// (Accessibility Large and above sit at the cap). Off, or at the standard size, the factor is exactly 1.
-enum TypeStudy {
-    static let on = ProcessInfo.processInfo.arguments.contains("-dynamicTypeStudy")
+/// Text size (§88; study in ios/reports/dynamic_type_study_2026-12): text roles follow the system's text size from
+/// the standard size up, never below it, the scale capped at `maxScale` (Accessibility Large and above sit at the
+/// cap). At the standard size and below the factor is exactly 1, so the look is unchanged there.
+enum TypeScale {
     static let maxScale: CGFloat = 1.35
     /// The system body size per text size (Apple's HIG table), over the standard size's 17.
     private static func body(_ s: DynamicTypeSize) -> CGFloat {
@@ -79,12 +78,11 @@ enum TypeStudy {
         }
     }
     static func factor(_ s: DynamicTypeSize, cap: CGFloat = maxScale) -> CGFloat {
-        guard on else { return 1 }
-        return min(cap, maxScale, body(s) / 17)
+        min(cap, maxScale, body(s) / 17)
     }
 }
 
-private struct TypeScaleCapKey: EnvironmentKey { static let defaultValue: CGFloat = TypeStudy.maxScale }
+private struct TypeScaleCapKey: EnvironmentKey { static let defaultValue: CGFloat = TypeScale.maxScale }
 extension EnvironmentValues {
     /// Chrome read as a shape keeps its text at most this much larger (the day bar 1, the strip's cards 1.15).
     var typeScaleCap: CGFloat { get { self[TypeScaleCapKey.self] } set { self[TypeScaleCapKey.self] = newValue } }
