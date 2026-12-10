@@ -426,7 +426,7 @@ private struct DataPage: View {
                     erasing.toggle()
                 }
                 if erasing {
-                    SetNote(text: String(localized: model.memoryOn ? "settings.data.erase.sentence.knows" : "settings.data.erase.sentence")).padding(.vertical, Tokens.Surfaces.groupInner.gap)
+                    SetNote(text: (model.memoryOn ? String(localized: "settings.data.erase.sentence.knows") : String(localized: "settings.data.erase.sentence"))).padding(.vertical, Tokens.Surfaces.groupInner.gap)
                     HoldToErase { model.eraseAll(); onErased() }
                 }
             }
