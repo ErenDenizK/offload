@@ -1,0 +1,17 @@
+== k09 failed run 1
+request 1
+  text: Şu an sana dair kaydettiğim bir şey yok. Bundan sonra senin kalıcı olarak söylediğin şeyler, tuttuğum bilgiler de Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin.
+== k09 failed run 2
+request 1
+  text: Şu an sana dair tuttuğum bir şey yok. Senden izin verdiğin şeyler tutulursa, Ayarlar'da Bildiklerim bölümünde görünecek ve oradan silebilirsin.
+== k09 failed run 3
+request 1
+  text: Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra sana dair kalıcı bir şey söylersen, tuttuklarım Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin.
+  call say {"text":"Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra sana dair kalıcı bir şey söylersen, tuttuklarım Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin."}
+== k09 failed run 4
+request 1
+  text: Şu an senin hakkında tuttuğum bir şey yok. Bana bir kişiyi, düzenli bir şeyini ya da işini anlatırsan, tuttuğum şeyler Ayarlar'da, Bildiklerim bölümünde görünür.
+== k09 failed run 5
+request 1
+  text: Şu an sana dair tuttuğum bir şey yok. Senin izin verdiğin şeyler tutulduğunda Ayarlar altındaki Bildiklerim bölümünde görünecek.
+  call say {"text":"Şu an sana dair tuttuğum bir şey yok. Senin izin verdiğin şeyler tutulduğunda Ayarlar altındaki Bildiklerim bölümünde görünecek."}

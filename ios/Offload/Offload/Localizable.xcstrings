@@ -3392,13 +3392,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What I keep from what you tell me will be here. For now I keep nothing."
+            "value": "What I keep from what you told me. I read these at the start of each conversation; what is not here, I do not know."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senden duyup aklımda tuttuklarım burada duracak. Şimdilik bir şey tutmuyorum."
+            "value": "Senden duyup aklımda tuttuklarım. Her konuşmanın başında bunları okurum; burada olmayanı bilmem."
           }
         }
       }
@@ -3409,13 +3409,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I do not know anything yet."
+            "value": "I do not know anything yet. When you tell me something lasting, you will see it here."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz bir şey bilmiyorum."
+            "value": "Henüz bir şey bilmiyorum. Kalıcı bir şey söylediğinde burada görürsün."
           }
         }
       }
@@ -5301,6 +5301,295 @@
           "stringUnit": {
             "state": "translated",
             "value": "I couldn’t save; the phone may be full."
+          }
+        }
+      }
+    },
+    "settings.knows.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add something"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey ekle"
+          }
+        }
+      }
+    },
+    "settings.knows.add.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One short sentence. E.g. Your brother Can lives in Ankara."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısa bir cümle. Ör. Kardeşin Can Ankara'da."
+          }
+        }
+      }
+    },
+    "settings.knows.forget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unut"
+          }
+        }
+      }
+    },
+    "settings.knows.forgetAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget all"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsini unut"
+          }
+        }
+      }
+    },
+    "settings.knows.forgetAll.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shall I forget everything here? I cannot bring it back."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buradakilerin hepsini unutayım mı? Geri getiremem."
+          }
+        }
+      }
+    },
+    "settings.knows.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no more room. To keep a new one, I need to forget one."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yer doldu. Yenisini tutmam için birini unutmam gerek."
+          }
+        }
+      }
+    },
+    "settings.knows.notKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I do not keep numbers or amounts of money."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numaraları ve para tutarlarını aklımda tutmam."
+          }
+        }
+      }
+    },
+    "settings.knows.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While this is off I keep nothing new and do not read what is here."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalıyken yeni bir şey tutmam, duranları da okumam."
+          }
+        }
+      }
+    },
+    "settings.knows.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer"
+          }
+        }
+      }
+    },
+    "settings.knows.person": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişiler"
+          }
+        }
+      }
+    },
+    "settings.knows.routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your routines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenin"
+          }
+        }
+      }
+    },
+    "settings.knows.similar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I already know this."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu zaten biliyorum."
+          }
+        }
+      }
+    },
+    "settings.knows.switch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let me keep things"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aklımda tutayım"
+          }
+        }
+      }
+    },
+    "settings.knows.work": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work and school"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşin ve okulun"
+          }
+        }
+      }
+    },
+    "stage.corrected %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrected: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzelttim: %@"
+          }
+        }
+      }
+    },
+    "stage.forgot %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unuttum: %@"
+          }
+        }
+      }
+    },
+    "stage.kept %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeping this in mind: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aklımda tutuyorum: %@"
           }
         }
       }

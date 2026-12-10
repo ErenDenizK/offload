@@ -146,10 +146,30 @@ final class AppModel {
 
     func applyRemindersFlag() {
         let on = remindersLive
-        guard agent.config.reminders != on || session.promptVersion != PromptVersions.agent(reminders: on) else { return }
+        let version = PromptVersions.agent(reminders: on, memory: agent.config.memory)
+        guard agent.config.reminders != on || session.promptVersion != version else { return }
         agent.config.reminders = on
-        session.promptVersion = PromptVersions.agent(reminders: on)
+        session.promptVersion = version
     }
+
+    /// §90: the bot's memory about him (Bildiklerim). The build's flag, not his switch (that is session.knows.on): a
+    /// developer switch (Geliştirici, or `-memory`) until the lead has read the screenshots; never on in a release build.
+    static let memoryKey = "debug.memory"
+    static var memoryFlag: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-memory") || UserDefaults.standard.bool(forKey: memoryKey)
+        #else
+        false
+        #endif
+    }
+    var memoryOn: Bool { agent.config.memory }
+    #if DEBUG
+    func setMemoryFlag(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: Self.memoryKey)
+        agent.config.memory = on
+        session.promptVersion = PromptVersions.agent(reminders: agent.config.reminders, memory: on)
+    }
+    #endif
     /// The one question waits for the home to settle; then it is on the stage.
     var notifyAskPending = false
     var notifyAsk: NotifyAsk?
@@ -287,7 +307,8 @@ final class AppModel {
             DevLog.shared.event("launch-load", ["result": launchResult, "protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
         }
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
-        let config = AgentConfig(language: language)   // reminders off until they can arrive (applyRemindersFlag)
+        var config = AgentConfig(language: language)   // reminders off until they can arrive (applyRemindersFlag)
+        config.memory = Self.memoryFlag
         #if DEBUG
         let canned = CannedTransport.fromArguments
         cannedKey = canned == nil || ProcessInfo.processInfo.arguments.contains("-cannedNoKey") ? nil : "canned"   // -cannedNoKey: the first run's key step
@@ -314,7 +335,7 @@ final class AppModel {
             MainActor.assumeIsolated { self?.reloadIfWaiting() }
         }
         session.pricing = config.models.agent.pricing
-        session.promptVersion = PromptVersions.agent(reminders: false)
+        session.promptVersion = PromptVersions.agent(reminders: false, memory: config.memory)
         Notifier.shared.model = self
         Notifier.shared.start()
         Notifier.shared.flush()
@@ -1063,13 +1084,8 @@ final class AppModel {
         return url
     }
 
-    static func exportData(_ s: Snapshot) throws -> Data {
-        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
-        return try e.encode(ExportFile(state: s.state, queue: s.queue))
-    }
-
-    /// The export's two parts; a Snapshot decodes it (every part but the state falls back to its default).
-    private struct ExportFile: Encodable { let state: OffloadState; let queue: OfflineQueue }
+    /// The kit's export (§90): state and queue, and what the bot keeps about him when there is any.
+    static func exportData(_ s: Snapshot) throws -> Data { try s.exportData() }
 
     #if DEBUG
     /// The export test's probe (`-exportProbe`): the export's top-level keys, whether it holds anything shaped like a

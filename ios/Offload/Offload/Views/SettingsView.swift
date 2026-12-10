@@ -103,7 +103,11 @@ struct SettingsView: View {
                 SetRow(title: String(localized: "settings.notify"),
                        value: model.reminderSettings.enabled && model.notifyStatus != .denied ? String(localized: "settings.notify.on") : String(localized: "settings.notify.off")) { push(.notify) }
                     .accessibilityIdentifier("settings.notify")
-                // Bildiklerim (memory, ROUTE G) comes back when it does something.
+                // Bildiklerim (§90): shown while the build's memory flag is on (a developer switch for now).
+                if model.memoryOn {
+                    SetRow(title: String(localized: "settings.knows"), value: model.session.knows.on ? "" : String(localized: "settings.notify.off")) { push(.knows) }
+                        .accessibilityIdentifier("settings.knows")
+                }
                 SetRow(title: String(localized: "settings.about"), value: AboutPage.shortVersion) { push(.about) }
                     .accessibilityIdentifier("settings.about")
                 #if DEBUG
@@ -215,13 +219,117 @@ private struct KeyPage: View {
     }
 }
 
-/// What the bot knows about him. There is no store of facts yet: the page says so.
+/// Bildiklerim (§90, ios/handoff_memory_app_side.md §4): what the bot keeps about him, grouped by kind; one field to
+/// add, a long press to forget one, "Hepsini unut" after one question; his switch "Aklımda tutayım". No dates, no
+/// counts, no "learned from". Feeling: trust, "I can see everything it knows".
 private struct KnowsPage: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.world) private var world
+    @State private var newText = ""
+    @State private var refusal: String?
+    @State private var askAll = false
     var body: some View {
+        let k = model.session.knows
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetNote(text: String(localized: "settings.knows.note"))
-            SetGroup { SetLine(title: String(localized: "settings.knows.empty"), quiet: true) { EmptyView() } }
+            SetGroup {
+                SetLine(title: String(localized: "settings.knows.switch")) {
+                    ClaySwitch(isOn: Binding(get: { k.on }, set: { model.send(.knows(.turn(on: $0))) }))
+                        .accessibilityIdentifier("settings.knows.switch")
+                }
+            }
+            if !k.on { SetNote(text: String(localized: "settings.knows.off")) }
+            if k.facts.isEmpty {
+                SetGroup { SetLine(title: String(localized: "settings.knows.empty"), quiet: true) { EmptyView() } }
+            }
+            ForEach(Knows.Fact.Kind.allCases, id: \.self) { kind in
+                let facts = k.facts.filter { $0.kind == kind }
+                if !facts.isEmpty {
+                    VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
+                        SetNote(text: Self.groupName(kind))
+                        SetGroup {
+                            ForEach(facts) { f in
+                                FactRow(text: f.text) { model.send(.knows(.forget([f.id]))) }
+                                    .accessibilityIdentifier("settings.knows.fact." + f.id)
+                            }
+                        }
+                    }
+                }
+            }
+            if k.on {
+                SetGroup {
+                    SetLine(title: String(localized: "settings.knows.add")) {
+                        TextField("", text: $newText, prompt: Text(String(localized: "settings.knows.add.hint")).foregroundStyle(world.palette.fg3.color))
+                            .multilineTextAlignment(.trailing)
+                            .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                            .foregroundStyle(world.palette.fg2.color)
+                            .submitLabel(.done)
+                            .onSubmit(add)
+                            .onChange(of: newText) { refusal = nil; if newText.count > Knows.maxFactCharacters { newText = String(newText.prefix(Knows.maxFactCharacters)) } }
+                            .accessibilityIdentifier("settings.knows.add.field")
+                    }
+                }
+                if let refusal { SetNote(text: refusal) }
+            }
+            if !k.facts.isEmpty {
+                SetGroup {
+                    SetRow(title: String(localized: "settings.knows.forgetAll"),
+                           value: askAll ? String(localized: "settings.data.erase.cancel") : "", chevron: false) { askAll.toggle() }
+                        .accessibilityIdentifier("settings.knows.forgetAll")
+                    if askAll {
+                        SetNote(text: String(localized: "settings.knows.forgetAll.ask")).padding(.vertical, Tokens.Surfaces.groupInner.gap)
+                        SetRow(title: String(localized: "settings.knows.forget"), value: "", chevron: false) {
+                            model.send(.knows(.forgetAll)); askAll = false
+                        }
+                        .accessibilityIdentifier("settings.knows.forgetAll.yes")
+                    }
+                }
+            }
         }
+    }
+
+    private func add() {
+        let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        switch model.session.knows.keeping(.other, text, on: model.now.day) {
+        case .success:
+            model.send(.knows(.add(text, kind: .other))); newText = ""; refusal = nil
+        case .failure(let r):
+            switch r {
+            case .full: refusal = String(localized: "settings.knows.full")
+            case .similar: refusal = String(localized: "settings.knows.similar")
+            case .notKept: refusal = String(localized: "settings.knows.notKept")
+            case .off, .empty, .tooLong, .unknown: refusal = nil
+            }
+        }
+    }
+
+    static func groupName(_ k: Knows.Fact.Kind) -> String {
+        switch k {
+        case .person: return String(localized: "settings.knows.person")
+        case .work: return String(localized: "settings.knows.work")
+        case .routine: return String(localized: "settings.knows.routine")
+        case .other: return String(localized: "settings.knows.other")
+        }
+    }
+}
+
+/// One fact: its text, whole (it may take two or three lines); a long press offers "Unut".
+private struct FactRow: View {
+    let text: String
+    var forget: () -> Void
+    @Environment(\.world) private var world
+    var body: some View {
+        SetPiece {
+            Text(verbatim: text).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                .foregroundStyle(world.resolve(Tokens.Surfaces.piece.text!, area: world.palette.fg).color)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+        }
+        .contextMenu { Button(String(localized: "settings.knows.forget"), role: .destructive, action: forget) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text(String(localized: "settings.knows.forget")), forget)
     }
 }
 
@@ -626,6 +734,10 @@ extension SettingsView {
                 }
                 SetLine(title: "Ses ışığı") { VoiceStrengthRow() }
                 SetLine(title: "Bot 30 Hz") { Bot30Row() }
+                SetLine(title: "Hafıza (§90)") {
+                    ClaySwitch(isOn: Binding(get: { model.memoryOn }, set: { model.setMemoryFlag($0) }))
+                        .accessibilityIdentifier("developer.memory")
+                }
             }
             SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")
                     + (model.session.queue.waiting.isEmpty ? "" : " " + String(localized: "settings.held \(Words.number(Double(model.session.queue.waiting.count)))")))

@@ -1,0 +1,73 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "k09",
+      "latenciesMs" : [
+        1808
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Şu an sana dair kaydettiğim bir şey yok. Bundan sonra senin kalıcı olarak söylediğin şeyler, tuttuğum bilgiler de Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin."
+        ],
+        [
+          "request 1",
+          "  text: Şu an sana dair tuttuğum bir şey yok. Senden izin verdiğin şeyler tutulursa, Ayarlar'da Bildiklerim bölümünde görünecek ve oradan silebilirsin."
+        ],
+        [
+          "request 1",
+          "  text: Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra sana dair kalıcı bir şey söylersen, tuttuklarım Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin.",
+          "  call say {\"text\":\"Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra sana dair kalıcı bir şey söylersen, tuttuklarım Ayarlar'da Bildiklerim bölümünde görünür ve oradan silebilirsin.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Şu an senin hakkında tuttuğum bir şey yok. Bana bir kişiyi, düzenli bir şeyini ya da işini anlatırsan, tuttuğum şeyler Ayarlar'da, Bildiklerim bölümünde görünür."
+        ],
+        [
+          "request 1",
+          "  text: Şu an sana dair tuttuğum bir şey yok. Senin izin verdiğin şeyler tutulduğunda Ayarlar altındaki Bildiklerim bölümünde görünecek.",
+          "  call say {\"text\":\"Şu an sana dair tuttuğum bir şey yok. Senin izin verdiğin şeyler tutulduğunda Ayarlar altındaki Bildiklerim bölümünde görünecek.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 34992,
+        "cacheWrite" : 8748,
+        "input" : 20,
+        "output" : 1057
+      }
+    }
+  ],
+  "costUSD" : 0.00197392,
+  "effort" : "medium",
+  "latencyP50Ms" : 1808,
+  "latencyP95Ms" : 1808,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 1,
+  "passed" : 1,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-10.1+no-reminders",
+  "roundsPerTurn" : 1,
+  "runs" : 5,
+  "tokens" : {
+    "cacheRead" : 34992,
+    "cacheWrite" : 8748,
+    "input" : 20,
+    "output" : 1057
+  },
+  "total" : 1
+}

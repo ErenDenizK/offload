@@ -115,6 +115,20 @@ struct StageView: View {
                 m = StageModel(phase: .heard)
             }
         }
+        // §90: the lines of what the turn kept about him, with the placing, a question or a draft. A turn that only kept
+        // or forgot shows them instead of the heard line, so the stage never looks like nothing happened.
+        switch model.session.phase {
+        case .placing, .proposal, .assistant:
+            m.kept = (model.session.lastChanges?.kept ?? []).map { c in
+                switch c {
+                case .kept(let f): return (String(localized: "stage.kept \(f.text)"), { model.send(.knows(.forget([f.id]))) })
+                case .corrected(let f, _): return (String(localized: "stage.corrected \(f.text)"), { model.send(.knows(.forget([f.id]))) })
+                case .forgot(let f): return (String(localized: "stage.forgot \(f.text)"), nil)
+                }
+            }
+            if case .placing = model.session.phase, !m.kept.isEmpty, m.heard.isEmpty { m.botLine = nil }
+        default: break
+        }
         // 5.1: the bot's name says what touching it does (bot()): speaking, it sends ("Tamam"); typing with words,
         // "Gönder"; thinking, nothing (hidden); everywhere else it closes.
         switch m.phase {

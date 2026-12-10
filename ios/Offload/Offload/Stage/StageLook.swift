@@ -13,6 +13,9 @@ struct StageModel {
     var current: Lyric? = nil
     var botLine: String? = nil
     var heard: [(area: Tokens.AreaKey, title: String, place: String)] = []
+    /// §90: what the turn kept, corrected or forgot about him, one line each in the app's own words; "Unut" on the
+    /// first two.
+    var kept: [(text: String, forget: (() -> Void)?)] = []
     var ask: [MenuItem] = []
     /// A quiet line under the block (a speech problem, the Turkish model downloading).
     var note: String? = nil
@@ -173,6 +176,12 @@ struct StageLook: View {
                         .foregroundStyle(world.repaint(St.botLine.color).color)
                         .fixedSize(horizontal: false, vertical: true)
                         .transition(riseIn)
+                }
+                if !model.kept.isEmpty {
+                    VStack(alignment: .leading, spacing: Tokens.Gap.Today.rowToRow) {
+                        ForEach(Array(model.kept.enumerated()), id: \.offset) { _, k in keptLine(k) }
+                    }
+                    .transition(riseIn)
                 }
                 if !model.heard.isEmpty {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
@@ -449,6 +458,31 @@ struct StageLook: View {
                     x: shadow?.x ?? 0, y: shadow?.y ?? 0)
             .opacity(l.opacity ?? Tokens.Stage.lyricOpacity(distance: distance))
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// One kept line: the words, quiet, and "Unut" as a small plate he can touch (44 pt high).
+    private func keptLine(_ k: (text: String, forget: (() -> Void)?)) -> some View {
+        let S = Tokens.Surfaces.self
+        return HStack(alignment: .center, spacing: S.heardRow.gap) {
+            Text(verbatim: k.text).modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
+                .foregroundStyle(world.palette.fg2.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let forget = k.forget {
+                Button(action: forget) {
+                    Text(String(localized: "settings.knows.forget")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                        .foregroundStyle(world.palette.fg.color)
+                        .padding(.horizontal, S.heardRow.padding[1])
+                        .frame(minHeight: 32)
+                        .background(Plate(surface: S.heardRow))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("stage.kept.forget")
+            }
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private func heardRow(_ h: (area: Tokens.AreaKey, title: String, place: String), landed: Bool = false) -> some View {
