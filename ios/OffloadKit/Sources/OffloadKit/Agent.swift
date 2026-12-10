@@ -120,6 +120,9 @@ public struct AgentConfig: Hashable, Sendable {
     /// offer no remind_minutes or remind_said, the view shows no remind_minutes, and a stray remind field
     /// is ignored. On: exactly the behaviour of decision log §74. The prompt version differs between the two.
     public var reminders = false
+    /// A measurement switch for the speed ladder, off by default: a first message of plain captures or changes
+    /// that all went through ends the turn there (`Conversation.quietEnd`), saving the second request.
+    public var quietEnd = false
 
     public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
         self.language = language
@@ -259,7 +262,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
-        conv.reminders = config.reminders
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -272,7 +275,7 @@ public struct Agent: Sendable {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
         var conv = Conversation(replaying: bundle)
-        conv.reminders = config.reminders
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 
