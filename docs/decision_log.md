@@ -1108,3 +1108,9 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Waking the sleeping bot gave the selection haptic twice; fixed to once by the Mac session.
 - Sounds as a whole (a second pass on the set itself) stay on the list of things kept for later.
 
+## §86 (2026-12-10): the name he gives the bot reaches the bot
+
+- The kit sends the name once, at the start of each conversation, in the turn's own text (one line, at most 40 characters, never in the cached system prompt). The prompt already says what a name is for: the bot answers to it and never says it itself.
+- The app sets it from the stored name and shows the name line in Settings again. The talk level stays hidden until it is wired the same way.
+- In code: kit 177 tests. Not verified live yet.
+

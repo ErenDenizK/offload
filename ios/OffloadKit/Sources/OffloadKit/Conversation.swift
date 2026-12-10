@@ -42,6 +42,9 @@ public struct Conversation: Hashable, Sendable {
     /// changes that went through, with nothing the model must read, ends the turn without a second request;
     /// the app's own summary line stands in for the say the model would have added after reading the results.
     var quietEnd = true
+    /// Set by the agent from `AgentConfig.botName`: told once, at the start of a conversation, in the turn's
+    /// own text (never in the cached system prompt).
+    var botName: String?
 
     /// His things as the model may read them: without his reminder choices when reminders are off.
     private func shown(_ s: OffloadState) -> OffloadState {
@@ -132,6 +135,7 @@ public struct Conversation: Hashable, Sendable {
         text += "now: \(dates.nowLine(now))\n\n"
         if messages.isEmpty {
             startDay = now.day
+            if let botName { text += "the name he gave you: \(botName)\n\n" }
             text += "dates:\n\(dates.dayTable(now).joined(separator: "\n"))\n\n"
         }
         let h = Self.viewHash(call.state, day: now.day)

@@ -124,6 +124,15 @@ public struct AgentConfig: Hashable, Sendable {
     /// (`Conversation.quietEnd`), saving the second request; the Session's summary line stands in. On since
     /// decision log 83 (Haiku, 75 x 3: requests per turn 1.41 to 1.10, turn p50 about 500 ms shorter).
     public var quietEnd = true
+    /// The name he gave the bot, if any. It reaches the bot at the start of each conversation; the prompt
+    /// already says what a name is for ("answer to it, never say it yourself").
+    public var botName: String?
+    /// One line, at most 40 characters; nil when nothing is left.
+    var cleanBotName: String? {
+        guard let n = botName?.split(whereSeparator: \.isNewline).first.map(String.init)?
+            .trimmingCharacters(in: .whitespaces).prefix(40), !n.isEmpty else { return nil }
+        return String(n)
+    }
 
     public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
         self.language = language
@@ -263,7 +272,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -276,7 +285,7 @@ public struct Agent: Sendable {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
         var conv = Conversation(replaying: bundle)
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 
