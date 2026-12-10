@@ -56,7 +56,7 @@ final class RemindersUITests: XCTestCase {
         let l = later()
         let app = placeOne("Coffs", kind: "fixed", time: l.time, day: l.day)
         let lines = pending(app).filter { !$0.hasPrefix("done:") }
-        XCTAssertEqual(lines.filter { $0.contains("|") }, ["\(l.fire30)|\(l.time) Coffs, yarım saat sonra."], "pending: \(lines)")
+        XCTAssertEqual(lines.filter { $0.contains("|") && !$0.hasPrefix("thing|") && !$0.hasPrefix("ask ") }, ["\(l.fire30)|\(l.time) Coffs, yarım saat sonra."], "pending: \(lines)")
         XCTAssertTrue(lines.contains("flag:11"), "allowed and on, but the agent does not hear about reminders: \(lines)")
     }
 
@@ -74,7 +74,7 @@ final class RemindersUITests: XCTestCase {
         sleep(2)
         var lines = pending(app)
         XCTAssertTrue(lines.contains("flag:00"), "switch off, flag still on: \(lines)")
-        XCTAssertFalse(lines.contains { $0.contains("|") }, "switch off, still pending: \(lines)")
+        XCTAssertFalse(lines.contains { $0.contains("|") && !$0.hasPrefix("thing|") }, "switch off, still pending: \(lines)")
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = "notify_page_off"; a.lifetime = .keepAlways; add(a)
         sw.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1)
         sleep(2)

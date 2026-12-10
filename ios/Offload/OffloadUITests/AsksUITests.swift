@@ -74,7 +74,8 @@ final class AsksUITests: XCTestCase {
         sleep(2)
         let after = pending(app)
         XCTAssertTrue(after.contains("11:00|Şimdi: Dişçiyi ara."), "no reminder tomorrow: \(after)")
-        XCTAssertEqual(after.filter { $0.contains("Dişçiyi ara") }.count, 1, "moved more than once: \(after)")
+        XCTAssertEqual(after.filter { $0.contains("Dişçiyi ara") && !$0.hasPrefix("thing|") }.count, 1, "moved more than once: \(after)")
+        XCTAssertTrue(after.contains("thing|Dişçiyi ara|+1") && after.contains("askSaved:1"), "not moved once to tomorrow: \(after)")
         XCTAssertTrue(after.filter { $0.hasPrefix("ask ") }.isEmpty, "an ask still pending: \(after)")
         shot(app, "asks_home_line")
         let undo = app.descendants(matching: .any)["home.askNotice.undo"].firstMatch

@@ -16,13 +16,14 @@ final class DataPathsUITests: XCTestCase {
     }
 
     private func text(_ app: XCUIApplication, _ s: String) -> XCUIElement {
-        app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", s)).firstMatch
+        // Any element: since §87 a row is one element (a button labelled with its title), not a static text.
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch
     }
 
     /// His thing is on his home: in today's rows, or in the waiting stack (opened to look).
     private func hasOwnThing(_ app: XCUIApplication) -> Bool {
         if text(app, "Kendi şeyim").waitForExistence(timeout: 5) { return true }
-        let waiting = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Bekleyenler")).firstMatch
+        let waiting = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Bekleyenler")).firstMatch   // §87: "Bekleyenler, 1"
         guard waiting.waitForExistence(timeout: 5) else { return false }
         waiting.tap()
         return text(app, "Kendi şeyim").waitForExistence(timeout: 5)
@@ -90,7 +91,7 @@ final class DataPathsUITests: XCTestCase {
         // From a tree snapshot (an element query's state can lag on the iOS 26 simulator, as OverviewUITests notes).
         var cleared = false
         for _ in 0..<30 where !cleared {
-            cleared = !app.debugDescription.contains("'Bekleyenler'") && !app.debugDescription.contains("'Kendi şeyim'")
+            cleared = !app.debugDescription.contains("'Bekleyenler") && !app.debugDescription.contains("Kendi şeyim")
             if !cleared { usleep(200_000) }
         }
         XCTAssertTrue(cleared, "his things are still there after erase")
@@ -114,7 +115,7 @@ final class DataPathsUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15), "no home")
         sleep(2)
         XCTAssertFalse(text(app, "Silme denemesi").exists, "the thing came back after a relaunch")
-        let waiting = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Bekleyenler")).firstMatch
+        let waiting = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Bekleyenler")).firstMatch   // §87: "Bekleyenler, 1"
         if waiting.exists { waiting.tap(); sleep(1); XCTAssertFalse(text(app, "Silme denemesi").exists, "the thing waits after a relaunch") }
     }
 
