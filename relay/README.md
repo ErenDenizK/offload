@@ -108,13 +108,14 @@ page shows the real bill.
 ## When the agent's prompt changes
 
 The relay only accepts the app's own system prompt and tools (so your key cannot be used for anything else). The app
-sends one of eight: Turkish or English, each with reminders off (the app's default today, prompt version ending in
-`+no-reminders`) or on (once the app sends notifications), and each of those with the bot's memory off (the default)
-or on (version ending in `+memory-...+memory-tools-...`, once "Bildiklerim" ships). All eight must be accepted. When
-a new app build changes `agent_system.txt`, `agent_tools.json`, `agent_memory.txt`, `agent_memory_tools.json`, or how
-`Agent.swift` builds them:
+sends one of sixteen: Turkish or English, each with reminders off (the app's default today, prompt version ending in
+`+no-reminders`) or on (once the app sends notifications), each of those with the bot's memory off (the default)
+or on (version ending in `+memory-...+memory-tools-...`, once "Bildiklerim" ships), and each of those with things
+said in order off (the default) or on (version ending in `+relations-...+relations-tools-...`). All sixteen must be
+accepted. When a new app build changes `agent_system.txt`, `agent_tools.json`, `agent_memory.txt`,
+`agent_memory_tools.json`, `agent_relations.txt`, `agent_relations_tools.json`, or how `Agent.swift` builds them:
 
-1. `npm run prompt-hash` prints the eight new fingerprints.
+1. `npm run prompt-hash` prints the sixteen new fingerprints.
 2. Add them to `PROMPT_HASHES` in `wrangler.jsonc` (comma separated). Keep the old ones while testers still have
    the old build; remove them later.
 3. `npx wrangler@4 deploy`, before testers get the new build.
@@ -188,6 +189,11 @@ key in with `npx wrangler@4 secret put ANTHROPIC_API_KEY`.
   and `agent_memory.txt` after the system text, before the language line, and the tools of `agent_memory_tools.json`
   after the others. On 2026-12-10 all eight hashes were checked against what the Swift code built: equal, and the
   four without memory are the ones published before.
+- With things said in order on (`AgentConfig.relations`, off by default) the script adds what `Agent.swift` adds: a
+  newline and `agent_relations.txt` after the memory section (or after the system text when memory is off), before
+  the language line, and the fields of `agent_relations_tools.json` (`after`) in the schemas of `add` and `edit`. On
+  2026-12-10 all sixteen hashes were checked against what the Swift code built: equal, and the eight without
+  relations are the ones published before.
 
 ## Unverified
 

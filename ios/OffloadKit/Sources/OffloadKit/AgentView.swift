@@ -59,6 +59,7 @@ public enum AgentView {
         if let p = t.pickedFor, t.work == nil, p <= today { return p == today ? "picked for today" : "picked for \(p.iso), carried to today" + still(p) }
         if let d = t.when.day, d <= today { return d == today ? "set for today" : "set for \(when(t.when)), which passed; carried to today" + still(d) }
         if let d = t.deadline { return d.day == today ? "deadline is today (no day of its own)" : "deadline passed on \(d.day.iso) (no day of its own)" }
+        if !Order.hasPlace(t) { return "said in order with a thing on today (no day of its own)" }
         return "on today"
     }
 

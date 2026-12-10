@@ -105,15 +105,17 @@ test("bodies the app would not send get 400 invalid_request_error before anythin
   assert.equal((await r.today()).total.requests, 0);
 });
 
-test("both languages, reminders and memory off (the app's default) and on, and both allowed models are accepted", async () => {
-  const r = await setup({ env: { DAILY_REQUESTS_PER_TOKEN: "20" } });
+test("both languages, reminders, memory and relations off (the app's default) and on, and both allowed models are accepted", async () => {
+  const r = await setup({ env: { DAILY_REQUESTS_PER_TOKEN: "40" } });
   const token = await r.issue();
-  for (const memory of [false, true]) {
-    for (const reminders of [false, true]) {
-      for (const language of ["Turkish", "English"]) {
-        for (const model of ["claude-sonnet-5-5", "claude-haiku-5-5"]) {
-          const res = await r.send("/v1/messages", post(token, appBody({ model }, language, reminders, memory)));
-          assert.equal(res.status, 200, `${language} reminders ${reminders} memory ${memory} ${model}`);
+  for (const relations of [false, true]) {
+    for (const memory of [false, true]) {
+      for (const reminders of [false, true]) {
+        for (const language of ["Turkish", "English"]) {
+          for (const model of ["claude-sonnet-5-5", "claude-haiku-5-5"]) {
+            const res = await r.send("/v1/messages", post(token, appBody({ model }, language, reminders, memory, relations)));
+            assert.equal(res.status, 200, `${language} reminders ${reminders} memory ${memory} relations ${relations} ${model}`);
+          }
         }
       }
     }
@@ -130,13 +132,14 @@ test("a body over the size limit gets 413 request_too_large", async () => {
   assert.equal(r.calls.length, 0);
 });
 
-test("wrangler.jsonc accepts the app's current prompts, reminders and memory off and on (fails when a prompt changes until the hash is published)", async () => {
+test("wrangler.jsonc accepts the app's current prompts, reminders, memory and relations off and on (fails when a prompt changes until the hash is published)", async () => {
   const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
   const published = /"PROMPT_HASHES":\s*"([^"]*)"/.exec(config)![1].split(",");
   const hashes = await appPromptHashes();
   const four = ["English, reminders off", "English, reminders on", "Turkish, reminders off", "Turkish, reminders on"];
-  assert.deepEqual(Object.keys(hashes).sort(), [...four, ...four.map((v) => v + ", memory on")].sort());
-  assert.equal(new Set(Object.values(hashes)).size, 8, "the eight variants differ");
+  const eight = [...four, ...four.map((v) => v + ", memory on")];
+  assert.deepEqual(Object.keys(hashes).sort(), [...eight, ...eight.map((v) => v + ", relations on")].sort());
+  assert.equal(new Set(Object.values(hashes)).size, 16, "the sixteen variants differ");
   for (const [variant, hash] of Object.entries(hashes)) assert.ok(published.includes(hash), `${variant} prompt hash not in wrangler.jsonc`);
 });
 
@@ -168,6 +171,30 @@ test("the memory-on prompt is the memory-off prompt plus its section and two too
       const names = (p: typeof off) => (p.tools as { name: string }[]).map((t) => t.name);
       assert.deepEqual(names(on), [...names(off), "keep", "forget"]);
       assert.deepEqual((on.tools as unknown[]).slice(0, names(off).length), off.tools, "the other tools are the same");
+    }
+  }
+});
+
+test("the relations-on prompt is the relations-off prompt plus its section and the after field on add and edit, and only that", () => {
+  for (const language of ["Turkish", "English"]) {
+    for (const reminders of [false, true]) {
+      for (const memory of [false, true]) {
+        const off = appPrompt(language, reminders, memory);
+        const on = appPrompt(language, reminders, memory, true);
+        // The Swift tests ask the same of what the app sends (RelationsTests: withRelationsOnThePromptGainsItsSectionAndTheAfterFieldAndNothingElse).
+        assert.deepEqual(off, appPrompt(language, reminders, memory, false), "relations off is the default, unchanged");
+        const text = (p: typeof off) => (p.system as { text: string }[])[0].text;
+        const language_line = text(off).slice(text(off).lastIndexOf("\n\nLANGUAGE:"));
+        assert.ok(text(on).startsWith(text(off).slice(0, -language_line.length)) && text(on).endsWith(language_line));
+        assert.ok(text(on).includes("THINGS SAID IN ORDER") && !JSON.stringify(off).includes("THINGS SAID IN ORDER"));
+        type Tool = { name: string; input_schema: { properties: Record<string, unknown> } };
+        const stripped = (on.tools as Tool[]).map((t) => {
+          const { after, ...rest } = t.input_schema.properties;
+          assert.equal(after !== undefined, t.name === "add" || t.name === "edit", t.name);
+          return { ...t, input_schema: { ...t.input_schema, properties: rest } };
+        });
+        assert.deepEqual(stripped, off.tools, "nothing else in the tools differs");
+      }
     }
   }
 });

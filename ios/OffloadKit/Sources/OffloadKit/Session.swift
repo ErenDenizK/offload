@@ -323,8 +323,8 @@ public struct Session: Sendable {
     /// midnight; stored days and times have no zone and never move with it. Kept through "erase everything".
     public var calendar: Calendar = .offload
     /// The prompt version the agent sends, for the trace: set it with the agent's config
-    /// (`PromptVersions.agent(reminders: config.reminders, memory: config.memory)`). The default matches `AgentConfig()`.
-    public var promptVersion = PromptVersions.agent(reminders: AgentConfig().reminders, memory: AgentConfig().memory)
+    /// (`PromptVersions.agent(reminders: config.reminders, memory: config.memory, relations: config.relations)`). The default matches `AgentConfig()`.
+    public var promptVersion = PromptVersions.agent(reminders: AgentConfig().reminders, memory: AgentConfig().memory, relations: AgentConfig().relations)
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
     /// trace in a file of their own (one that outlives sample days and reinstalls) and hand them to

@@ -28,9 +28,10 @@ public enum Views {
         return order.compactMap { ids[$0]!.count >= 2 ? ThingGroup(name: $0, ids: ids[$0]!) : nil }
     }
 
-    /// "Bekleyenler": open things with no day, no deadline and no measure, in capture order.
+    /// "Bekleyenler": open things with no day, no deadline and no measure, in capture order. One that was said
+    /// in order with a thing that has a place is shown there instead (`Order.carrier`).
     public static func waiting(_ state: OffloadState) -> [Thing] {
-        state.things.filter { $0.state == .open && $0.kind == .thing && $0.schedule == .none && $0.deadline == nil && $0.work == nil }
+        state.things.filter { $0.state == .open && $0.kind == .thing && !Order.hasPlace($0) && Order.carrier(of: $0, in: state) == nil }
     }
 
     /// Open things with a deadline, nearest first (the strip).

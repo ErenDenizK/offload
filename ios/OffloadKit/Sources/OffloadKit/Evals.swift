@@ -4,7 +4,8 @@ import OffloadCore
 /// Evals that grade the end state. A case is starting things (fake data), one or more steps in order
 /// (his words, or a tap), and what must be true afterwards: things present or absent with their day,
 /// part, time, deadline, kind and area, counts, and how each turn behaved (asked, proposed, replied,
-/// changed nothing). A case may also turn the bot's memory on and say which facts are kept at the end. Each case runs through the real `Session` and `Agent`; offline the model's
+/// changed nothing). A case may also turn the bot's memory on and say which facts are kept at the end, or turn
+/// relations on and say which thing each thing comes after. Each case runs through the real `Session` and `Agent`; offline the model's
 /// answers come from the case's script, with `--live` from the API. Run: `swift run Evals` (README).
 public enum EvalRunner {
     public enum Step: Hashable, Sendable {
@@ -33,6 +34,8 @@ public enum EvalRunner {
         public var area: String?
         /// His reminder choice (`remind_minutes`): minutes, 0 at its hour, -1 never.
         public var remind: Int?
+        /// A part of the title of the open thing it comes after (`Order.earlier`), or "none".
+        public var after: String?
     }
 
     /// One expected fact among what the bot keeps about him: found by its text.
@@ -80,6 +83,9 @@ public enum EvalRunner {
         /// objects with id, kind and text; fake content only).
         public var memory = false
         public var knows = Knows()
+        /// Runs with `AgentConfig.relations` on (`"relations": true`). A starting thing may name the thing it
+        /// comes after (`"after"`: an id).
+        public var relations = false
     }
 
     public struct CaseScore: Hashable, Codable, Sendable {
@@ -171,7 +177,7 @@ public enum EvalRunner {
         init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil, warm: WarmReport? = nil) {
             self.stoppedAtCapUSD = stoppedAtCapUSD
             self.warm = warm
-            promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory)
+            promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory, relations: config.relations)
             self.mode = mode
             model = config.models.agent.id
             effort = config.models.agent.effort + (config.models.agent.thinking ? "" : " no-thinking")
@@ -259,6 +265,7 @@ public enum EvalRunner {
                         x.day = s(to, "day"); x.part = s(to, "part"); x.time = s(to, "time")
                         x.deadline = s(to, "deadline"); x.kind = s(to, "kind"); x.area = s(to, "area")
                         if case .number(let n)? = to["remind_minutes"] { x.remind = Int(n) }
+                        x.after = s(to, "after")
                         return x
                     }
                 }
@@ -296,7 +303,8 @@ public enum EvalRunner {
                 }
             }
             return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect,
-                        reminders: o["reminders"] == .bool(true), memory: o["memory"] == .bool(true), knows: Knows(facts: facts))
+                        reminders: o["reminders"] == .bool(true), memory: o["memory"] == .bool(true), knows: Knows(facts: facts),
+                        relations: o["relations"] == .bool(true))
         }
     }
 
@@ -337,6 +345,7 @@ public enum EvalRunner {
             if let d = rel(s("deadline")) { t.deadline = Deadline(day: d) }
             if case .number(let h)? = o["hours"] { t.work = Work(unit: .hours, total: h) }
             if case .number(let m)? = o["minutes"] { t.minutes = Int(m) }
+            t.after = s("after").map { ThingID($0) }
             return t
         }
         return Reducer.settle(OffloadState(things: things, nextNumber: 1), now: now)
@@ -373,6 +382,7 @@ public enum EvalRunner {
                         var caseConfig = config
                         if c.reminders { caseConfig.reminders = true }
                         if c.memory { caseConfig.memory = true }
+                        if c.relations { caseConfig.relations = true }
                         var warmer = Agent(transport: live, config: caseConfig)
                         warmer.warmth = warmth
                         switch await warmer.warm(key: key) {
@@ -446,8 +456,9 @@ public enum EvalRunner {
         var config = base
         if c.reminders { config.reminders = true }
         if c.memory { config.memory = true }
+        if c.relations { config.relations = true }
         var session = Session(Snapshot(state: c.start, knows: c.knows == Knows() ? nil : c.knows))
-        session.promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory)
+        session.promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory, relations: config.relations)
         session.pricing = config.models.agent.pricing
         var agent = Agent(transport: transport, config: config)
         agent.clock = clock
@@ -568,6 +579,10 @@ public enum EvalRunner {
                 if let k = x.kind, t.kind.rawValue != k { p.append("kind \(t.kind.rawValue), expected \(k)") }
                 if let a = x.area, t.area.rawValue != a { p.append("area \(t.area.rawValue), expected \(a)") }
                 if let m = x.remind, t.remindMinutes != m { p.append("remind_minutes \(t.remindMinutes.map(String.init) ?? "default"), expected \(m)") }
+                if let a = x.after {
+                    let got = Order.earlier(of: t, in: end)?.title
+                    if a == "none" ? got != nil : !(got.map { fold($0).contains(fold(a)) } ?? false) { p.append("comes after \(got ?? "nothing"), expected \(a)") }
+                }
                 return p
             }
             let all = found.map(problems)
@@ -629,6 +644,7 @@ public enum EvalRunner {
                 var s = "add \(t.kind.rawValue) \(when(t.schedule))"
                 if let d = t.deadline { s += " due \(d.day.iso)" + (d.time.map { " \($0.hhmm)" } ?? "") }
                 if let w = t.work { s += " \(w.unit.rawValue) \(Int(w.total))" }
+                if let a = t.after { s += " after \(a)" }
                 return s
             }
             guard let o = before[t.id], o != t else { return nil }
@@ -637,6 +653,7 @@ public enum EvalRunner {
             if o.deadline != t.deadline { return "\(t.id) due \(t.deadline?.day.iso ?? "none")" }
             if let s = t.work?.share(on: today), o.work?.share(on: today) != s { return "\(t.id) today \(s.status.rawValue) \(s.done)" }
             if o.remindMinutes != t.remindMinutes { return "\(t.id) remind \(t.remindMinutes.map(String.init) ?? "default")" }
+            if o.after != t.after { return "\(t.id) after \(t.after?.rawValue ?? "none")" }
             return nil
         }
     }

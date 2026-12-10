@@ -164,10 +164,14 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
     /// His own choice of reminder for this thing: nil is the default, 0 at its hour, -1 never,
     /// otherwise this many minutes before (decision log §74).
     public var remindMinutes: Int?
+    /// The thing he said this one comes after ("önce X, sonra Y": Y's `after` is X). Order only: it sets no
+    /// day and holds nothing back. Read it through `Order`, which skips closed things (decision log §93).
+    public var after: ThingID?
 
     public init(id: ThingID, title: String, area: Area = .myself, group: String? = nil, kind: Kind = .thing,
                 state: ThingState = .open, when: When = .none, deadline: Deadline? = nil, pickedFor: Day? = nil, minutes: Int? = nil,
-                note: String? = nil, source: String? = nil, work: Work? = nil, closedOn: Day? = nil, remindMinutes: Int? = nil) {
+                note: String? = nil, source: String? = nil, work: Work? = nil, closedOn: Day? = nil, remindMinutes: Int? = nil,
+                after: ThingID? = nil) {
         self.id = id
         self.title = title
         self.area = area
@@ -183,6 +187,7 @@ public struct Thing: Identifiable, Hashable, Codable, Sendable {
         self.work = work
         self.closedOn = closedOn
         self.remindMinutes = remindMinutes
+        self.after = after
     }
 
     /// The day or time as operations write it: a picked day reads as a day without a part.
@@ -209,6 +214,7 @@ extension Thing {
         work = try c.decodeIfPresent(Work.self, forKey: .work)
         closedOn = try c.decodeIfPresent(Day.self, forKey: .closedOn)
         remindMinutes = (try? c.decodeIfPresent(Int.self, forKey: .remindMinutes)) ?? nil
+        after = try c.decodeIfPresent(ThingID.self, forKey: .after)
     }
 }
 
@@ -292,7 +298,7 @@ extension OffloadState: Codable {
         }
         let current = try Self.migrate(raw, from: version)
         let stored = try JSONDecoder().decode(Stored.self, from: try JSONEncoder().encode(current))
-        self.init(things: stored.things, nextNumber: stored.nextNumber, appliedUtterances: stored.appliedUtterances ?? [])
+        self.init(things: Order.cleaned(stored.things), nextNumber: stored.nextNumber, appliedUtterances: stored.appliedUtterances ?? [])
     }
 
     public func encode(to encoder: Encoder) throws {

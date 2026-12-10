@@ -36,6 +36,7 @@
           "deadline_said": { "type": "string", "description": "add, edit. Always sent with every deadline: the user's own words, verbatim (cumaya kadar, by Friday 5 pm). Always send deadline/deadline_time as well; same rule as when_said." },
           "remind_minutes": { "type": ["integer", "null"], "description": "add, edit (null goes back to the default). Only when he spoke about being told: minutes before, 0 at its hour, -1 never. Sent with remind_said." },
           "remind_said": { "type": "string", "description": "add, edit. His own words about being told (yarım saat önce haber ver, buna haber verme), verbatim; only his words are accepted." },
+          "after": { "type": ["string", "null"], "description": "add, edit (null clears). The id of the thing he said this one comes after (önce X, sonra Y). Order only: it sets no day and holds nothing back." },
           "note": { "type": ["string", "null"], "description": "add, edit (null clears). Details that are not the title." },
           "hours": { "type": "number", "description": "add, edit. The whole size of a work in hours, only if said; half hours." },
           "steps": { "type": "array", "items": { "type": "string" }, "description": "add. The parts of a work, only if said." },

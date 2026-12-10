@@ -26,10 +26,12 @@ public struct NewThing: Hashable, Sendable {
     public var steps: [String] = []
     /// His reminder choice (`Thing.remindMinutes`), only when he spoke about being told.
     public var remindMinutes: Int?
+    /// The thing he said this one comes after (`Thing.after`).
+    public var after: ThingID?
 
     public init(title: String, kind: Kind = .thing, area: Area? = nil, group: String? = nil, when: When = .none,
                 deadline: Deadline? = nil, minutes: Int? = nil, note: String? = nil, hours: Double? = nil, steps: [String] = [],
-                remindMinutes: Int? = nil) {
+                remindMinutes: Int? = nil, after: ThingID? = nil) {
         self.title = title
         self.kind = kind
         self.area = area
@@ -41,6 +43,7 @@ public struct NewThing: Hashable, Sendable {
         self.hours = hours
         self.steps = steps
         self.remindMinutes = remindMinutes
+        self.after = after
     }
 }
 
@@ -55,9 +58,12 @@ public struct ThingPatch: Hashable, Sendable {
     public var hours: Double?
     /// His reminder choice (`Thing.remindMinutes`); clear goes back to the default.
     public var remind: Patch<Int> = .unchanged
+    /// The thing this one comes after (`Thing.after`); clear takes it out of the order.
+    public var after: Patch<ThingID> = .unchanged
 
     public init(title: String? = nil, area: Area? = nil, group: Patch<String> = .unchanged, note: Patch<String> = .unchanged,
-                deadline: Patch<Deadline> = .unchanged, minutes: Patch<Int> = .unchanged, hours: Double? = nil, remind: Patch<Int> = .unchanged) {
+                deadline: Patch<Deadline> = .unchanged, minutes: Patch<Int> = .unchanged, hours: Double? = nil, remind: Patch<Int> = .unchanged,
+                after: Patch<ThingID> = .unchanged) {
         self.title = title
         self.area = area
         self.group = group
@@ -66,6 +72,7 @@ public struct ThingPatch: Hashable, Sendable {
         self.minutes = minutes
         self.hours = hours
         self.remind = remind
+        self.after = after
     }
 }
 
@@ -196,9 +203,9 @@ public enum OpDecoder {
 
 private let fieldsByOp: [String: Set<String>] = [
     "add": ["title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes", "deadline", "deadline_time", "note", "hours", "steps",
-            "when_said", "deadline_said", "remind_minutes", "remind_said"],
+            "when_said", "deadline_said", "remind_minutes", "remind_said", "after"],
     "edit": ["id", "title", "area", "group", "note", "deadline", "deadline_time", "minutes", "hours", "deadline_said",
-             "remind_minutes", "remind_said"],
+             "remind_minutes", "remind_said", "after"],
     "close": ["id"], "not_today": ["id"], "drop": ["id"], "restore": ["id"], "close_work": ["id"],
     "close_part": ["id", "amount"],
     "move": ["id", "day", "time", "part", "when_said"],
@@ -354,7 +361,7 @@ extension Op {
             action = .add(NewThing(title: try f.string("title", required: true)!, kind: kind, area: try f.area(),
                                    group: try f.string("group"), when: when, deadline: deadline, minutes: try f.minutes(),
                                    note: try f.string("note"), hours: try f.hours(), steps: try f.strings("steps"),
-                                   remindMinutes: try f.remind()))
+                                   remindMinutes: try f.remind(), after: try f.string("after").map { ThingID($0) }))
         case "edit":
             let id = try f.id()
             var p = ThingPatch(title: try f.string("title"), area: try f.area(), hours: try f.hours())
@@ -362,6 +369,7 @@ extension Op {
             p.note = try f.patch("note") { try f.string("note") }
             p.minutes = try f.patch("minutes") { try f.minutes() }
             p.remind = try f.patch("remind_minutes") { try f.remind() }
+            p.after = try f.patch("after") { try f.string("after").map { ThingID($0) } }
             let deadlineTime = f.isNull("deadline_time") ? nil : try f.time("deadline_time")
             p.deadline = try f.patch("deadline") { try f.day("deadline").map { Deadline(day: $0, time: deadlineTime) } }
             if f.has("deadline_time"), case .unchanged = p.deadline {
@@ -431,6 +439,7 @@ extension Op {
             if let h = n.hours { o["hours"] = .number(h) }
             if !n.steps.isEmpty { o["steps"] = .array(n.steps.map(JSONValue.string)) }
             if let r = n.remindMinutes { o["remind_minutes"] = .number(Double(r)) }
+            put("after", n.after?.rawValue)
         case .edit(_, let p):
             put("title", p.title); put("area", p.area?.rawValue)
             if let h = p.hours { o["hours"] = .number(h) }
@@ -438,6 +447,7 @@ extension Op {
             putPatch("note", p.note) { .string($0) }
             putPatch("minutes", p.minutes) { .number(Double($0)) }
             putPatch("remind_minutes", p.remind) { .number(Double($0)) }
+            putPatch("after", p.after) { .string($0.rawValue) }
             putPatch("deadline", p.deadline) { .string($0.day.iso) }
             if case .set(let d) = p.deadline, let t = d.time { put("deadline_time", t.hhmm) }
         case .closePart(_, let amount): o["amount"] = .number(amount)
