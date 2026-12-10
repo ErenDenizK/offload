@@ -37,6 +37,9 @@ struct OffloadApp: App {
             #endif
         }
         .onChange(of: scenePhase) {
+            #if DEBUG
+            if scenePhase == .active { VoiceOverProbe.runIfAsked() }
+            #endif
             if scenePhase == .active, ProcessInfo.processInfo.arguments.contains("-speechDiag") {
                 Task { for (k, v) in await SpeechDiagnostics.report() { print("SPEECHDIAG \(k): \(v)") } }
             }
