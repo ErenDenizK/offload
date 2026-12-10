@@ -6,7 +6,9 @@ public enum TurnEnd: Hashable, Sendable {
     /// nil only past the step limit, when the last words could not be shown: the app's own line stands in.
     case reply(String?)
     case ask(question: String, answers: [String])
-    case proposal(Draft, line: String, answers: [String])
+    /// `line` is nil when code ended the turn on a held draft (`AgentConfig.proposeHeld`): the app's own
+    /// line stands in, over the effect rows it draws from the draft.
+    case proposal(Draft, line: String?, answers: [String])
 }
 
 /// The agent's conversation as pure data: the append-only messages (his words, the tool calls and
@@ -42,6 +44,10 @@ public struct Conversation: Hashable, Sendable {
     /// changes that went through, with nothing the model must read, ends the turn without a second request;
     /// the app's own summary line stands in for the say the model would have added after reading the results.
     var quietEnd = true
+    /// Set by the agent from `AgentConfig.proposeHeld`. On: a message whose one acting call was held for his
+    /// yes ends the turn as a proposal of that draft, without the second request in which the model would
+    /// call `propose` with the draft's id.
+    var proposeHeld = false
     /// Set by the agent from `AgentConfig.botName`: told once, at the start of a conversation, in the turn's
     /// own text (never in the cached system prompt).
     var botName: String?
@@ -219,9 +225,11 @@ public struct Conversation: Hashable, Sendable {
         var results: [String: Owed] = [:]
         var blocked = false
         var quiet = true
+        var held: [(call: String, draft: String)] = []
         for c in calls where !Self.endingTools.contains(c.name) {
             work.tools[c.name, default: 0] += 1
             let res = execute(c.name, c.input, now: now, dates: dates)
+            if let d = res.draft { held.append((c.id, d)) }
             if res.isError || res.held { blocked = true }
             if res.isError || res.held || !res.plain { quiet = false }
             results[c.id] = Owed(id: c.id, text: res.text, isError: res.isError)
@@ -233,7 +241,20 @@ public struct Conversation: Hashable, Sendable {
         let rank = ["propose": 0, "ask": 1, "say": 2]
         let endings = calls.enumerated().filter { Self.endingTools.contains($0.element.name) }
             .sorted { (rank[$0.element.name] ?? 3, $0.offset) < (rank[$1.element.name] ?? 3, $1.offset) }.map(\.element)
-        for c in endings {
+        // The message's one action was held for his yes, and all the model would do next is call propose
+        // with that draft: code shows the draft now. A say beside it was written as if the change had gone
+        // through and is never shown; a question or a draft of the model's own is left to the model.
+        if proposeHeld, !final, let h = held.first, calls.count - endings.count == 1, endings.allSatisfy({ $0.name == "say" }),
+           let d = drafts[h.draft], d.effect.showsItsReasons, d.effect.rows.count <= Self.maxShownRows {
+            results[h.call] = Owed(id: h.call, text: Self.shownAsDraft(results[h.call]?.text ?? ""))
+            for c in endings {
+                work.tools[c.name, default: 0] += 1
+                results[c.id] = Owed(id: c.id, text: "not shown to him: the change needs his yes, so the draft was shown to him instead", isError: true)
+            }
+            end = .proposal(d, line: nil, answers: [])
+            shown = d.id
+        }
+        for c in (end == nil ? endings : []) {
             work.tools[c.name, default: 0] += 1
             guard end == nil else {
                 results[c.id] = Owed(id: c.id, text: "ignored: a turn ends with one of say, ask or propose")
@@ -266,6 +287,15 @@ public struct Conversation: Hashable, Sendable {
     }
 
     static let endingTools: Set<String> = ["say", "ask", "propose"]
+    /// The card shows this many effect rows; a draft with more is proposed by the model, whose line sums it up.
+    static let maxShownRows = 5
+
+    /// A held call's result, once code has shown its draft: the model reads it with his next words.
+    static func shownAsDraft(_ result: String) -> String {
+        guard case .object(var o)? = JSONValue.parse(Data(result.utf8)) else { return result }
+        o["next"] = .string("shown to him as a draft, with the app's own line; nothing changes until he says yes")
+        return Prompt.encodeLine(.object(o))
+    }
     static let actingTools: Set<String> = ["add", "edit", "move", "close", "drop", "restore", "not_today", "close_work"]
 
     private func toolResult(_ r: Owed) -> JSONValue {
@@ -281,6 +311,8 @@ public struct Conversation: Hashable, Sendable {
         var isError = false
         /// Not applied because it needs his yes: a `say` in the same message is held back.
         var held = false
+        /// The draft a held call was kept as.
+        var draft: String?
         /// An acting call that went through with nothing the model has to read (no date note).
         var plain = false
         var end: TurnEnd?
@@ -368,7 +400,7 @@ public struct Conversation: Hashable, Sendable {
                 if let (field, word) = unheard(op, dates: dates) {
                     return error("not_his_words", "\"\(word)\" in \(field.rawValue)_said is not a word he said, and nothing was applied. A _said field takes his own words only: use only his words, as he said them. If the reading is unclear, ask him.")
                 }
-                let (gated, note) = Self.withoutDatelessDates(op, dates: dates)
+                let (gated, note) = Self.withoutDatelessDates(op, words: work.words, dates: dates)
                 guard let gated else {
                     return error("no_date_words", "\"\(op.said[.when] ?? "")\" in when_said holds no day or time, so nothing was moved. If he named a day, send his words for it; if he did not, leave it where it is or ask him.")
                 }
@@ -405,8 +437,21 @@ public struct Conversation: Hashable, Sendable {
     /// (c01: the whole sentence sent as when_said with today). The op goes on without that date, and the
     /// note says so in the result; a refusal would cost a round and could become a needless question.
     /// nil: nothing is left to apply (a move has only its day).
-    static func withoutDatelessDates(_ op: Op, dates: any DateResolver) -> (op: Op?, note: String?) {
-        let empty = [DateField.when, .deadline].filter { f in op.said[f].map { !dates.holdsDateWord($0) } ?? false }
+    ///
+    /// An add that sends a day or a deadline with no said words for it is held to the same rule only where
+    /// code can know he named none (c01 with thinking off: "çamaşırları asmam lazım" put on today): the add's
+    /// span is made of this turn's words, and this turn's words (`words`) hold no date word at all. A day
+    /// that comes without said words in any other way stays: his answer to a question about an earlier
+    /// thing, a span from another turn, no span.
+    static func withoutDatelessDates(_ op: Op, words: String = "", dates: any DateResolver) -> (op: Op?, note: String?) {
+        var empty = [DateField.when, .deadline].filter { f in op.said[f].map { !dates.holdsDateWord($0) } ?? false }
+        if case .add(let n) = op.action, let span = op.span.map(Similar.tokens), !span.isEmpty {
+            let his = Similar.tokens(words)
+            if span.allSatisfy(his.contains), !dates.holdsDateWord(words), !his.contains(where: { w in Self.nowWords.contains { w.hasPrefix($0) } }) {
+                if op.said[.when] == nil, n.when != .none { empty.append(.when) }
+                if op.said[.deadline] == nil, n.deadline != nil { empty.append(.deadline) }
+            }
+        }
         guard !empty.isEmpty else { return (op, nil) }
         var out = op
         for f in empty { out.said[f] = nil }
@@ -431,6 +476,9 @@ public struct Conversation: Hashable, Sendable {
             return (out, nil)
         }
     }
+
+    /// Words for "at once" that the date tables do not hold: with one of them, today may be what he meant.
+    static let nowWords = ["şimdi", "hemen", "birazdan", "now"]
 
     private mutating func unknown(_ id: ThingID, hint: String?, now: Now) -> ToolResult {
         error("unknown_id", "no thing has the id \(id); use an id from the view", matches: matches(for: hint, now: now), now: now)
@@ -459,7 +507,7 @@ public struct Conversation: Hashable, Sendable {
             if case .object(let rows) = Self.describe(d, state: work.state) { o.merge(rows) { a, _ in a } }
             o["why"] = .string(Self.consentReason(d.effect, state: work.state))
             o["next"] = .string("nothing changed yet. propose this draft_id with one line, or do something smaller.")
-            return ToolResult(text: Prompt.encodeLine(.object(o)), held: true)
+            return ToolResult(text: Prompt.encodeLine(.object(o)), held: true, draft: draftID)
         }
         let before = Set(work.state.things.map(\.id))
         let out = Reducer.reduce(work.state, [op], now: now, source: work.words, dates: dates)
@@ -608,6 +656,7 @@ public struct Conversation: Hashable, Sendable {
             }
             if let p = Voice.problem(line) { return error("voice", "not shown to him: \(p). Write it again.") }
             let draft: Draft
+            var shownNote = ""
             if let id = string("draft_id") {
                 guard o["changes"] == nil || o["changes"] == .null else { return error("bad_input", "propose: send draft_id or changes, not both") }
                 guard let d = drafts[id] else { return error("unknown_draft", "there is no draft \(id); send the changes themselves") }
@@ -619,6 +668,7 @@ public struct Conversation: Hashable, Sendable {
                 guard case .array(let items)? = o["changes"], !items.isEmpty else { return error("bad_input", "propose: send draft_id, or changes with at least one item") }
                 var ops: [Op] = []
                 var problems: [String] = []
+                var notes: [String] = []
                 for (i, item) in items.enumerated() {
                     guard case .object(var c) = item, case .string(let tool)? = c["do"], Self.actingTools.contains(tool) else {
                         problems.append("change \(i): \"do\" must be one of \(Self.actingTools.sorted().joined(separator: ", "))")
@@ -633,7 +683,13 @@ public struct Conversation: Hashable, Sendable {
                         if let (field, word) = unheard(op, dates: dates) {
                             problems.append("change \(i) \(tool): \"\(word)\" in \(field.rawValue)_said is not a word he said; use only his words, and if the reading is unclear, ask him")
                         }
-                        ops.append(op)
+                        // The same gate as a call of its own: a draft cannot stamp a day his words do not hold.
+                        let (gated, note) = Self.withoutDatelessDates(op, words: work.words, dates: dates)
+                        if gated == nil {
+                            problems.append("change \(i) \(tool): \"\(op.said[.when] ?? "")\" in when_said holds no day or time, so it moves nothing; send his words for the day, or leave the change out")
+                        }
+                        if let note { notes.append("change \(i) \(tool): \(note)") }
+                        ops.append(gated ?? op)
                     }
                 }
                 guard problems.isEmpty else { return error("bad_input", problems.joined(separator: "; ")) }
@@ -649,9 +705,10 @@ public struct Conversation: Hashable, Sendable {
                 guard !d.effect.rows.isEmpty else { return error("no_change", "these changes would change nothing") }
                 work.nextDraft += 1
                 draft = d
+                if !notes.isEmpty { shownNote = ". The draft differs from what you sent: " + notes.joined(separator: "; ") }
             }
             drafts[draft.id] = draft
-            return ToolResult(text: "shown to him; nothing changes until he says yes", end: .proposal(draft, line: line, answers: Array(answers.prefix(4))))
+            return ToolResult(text: "shown to him; nothing changes until he says yes" + shownNote, end: .proposal(draft, line: line, answers: Array(answers.prefix(4))))
         default:
             return error("unknown_tool", "there is no tool named \(name)")
         }

@@ -403,7 +403,7 @@ private func tightDay() -> OffloadState {
     #expect(back.contains("needs_consent") && back.contains("held-1-d1") && back.contains(#"it also changes \\\"Rapor\\\""#))
     #expect(r.applied.isEmpty, "nothing is applied before his yes")
     guard case .proposal(let draft, let line, let answers)? = end(r) else { Issue.record("expected a draft"); return }
-    #expect(draft.id == "held-1-d1" && line.hasPrefix("Sinema bugünü") && answers == ["Evet", "Kalsın"])
+    #expect(draft.id == "held-1-d1" && line?.hasPrefix("Sinema bugünü") == true && answers == ["Evet", "Kalsın"])
     #expect(draft.effect.rows.map(\.title).sorted() == ["Rapor", "Sinema"])
     #expect(r.conversation.shownDraft == "held-1-d1")
 }
@@ -456,6 +456,119 @@ private func tightDay() -> OffloadState {
         [text("Duşu yarına alabilirim, ister misin?")],
     ])
     #expect(t3.sent(2).contains("not_allowed") && r3.applied.isEmpty)
+}
+
+// MARK: - A held draft is shown by code (AgentConfig.proposeHeld)
+
+private var proposing: AgentConfig { var c = AgentConfig(); c.proposeHeld = true; return c }
+
+@Test func aHeldActionEndsTheTurnAsAProposalWithoutASecondRequest() async throws {
+    // The message's one action needs his yes: code shows the draft; the say beside it claimed a change and is dropped.
+    let (r, t) = await run("bugün 13'te sinema", tightDay(), [
+        [use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#, id: "tu_a"), use("say", #"{"text":"Sinema 13:00'e yazıldı."}"#, id: "tu_s")],
+    ], config: proposing)
+    #expect(t.seen.count == 1 && r.applied.isEmpty, "one request, and nothing is applied before his yes")
+    guard case .proposal(let draft, let line, let answers)? = end(r) else { Issue.record("expected a draft: \(String(describing: end(r)))"); return }
+    #expect(draft.id == "held-1-d1" && line == nil && answers.isEmpty, "the app's own line and its yes and no stand in")
+    #expect(draft.effect.rows.map(\.title).sorted() == ["Rapor", "Sinema"])
+    #expect(r.conversation.shownDraft == "held-1-d1" && r.conversation.awaitsAnswer)
+    let calls = r.conversation.toolCalls
+    #expect(calls[0].result.contains("needs_consent") && calls[0].result.contains("shown to him as a draft") && !calls[0].result.contains("propose this draft_id"))
+    #expect(calls[1].isError && calls[1].result.contains("not shown to him"))
+
+    // His spoken yes in the next turn applies that draft: the model reads its id in the owed result.
+    let (r2, t2) = await run("evet", tightDay(), [
+        [use("apply", #"{"draft_id":"held-1-d1"}"#), use("say", #"{"text":"Sinema yazıldı, rapor yarında."}"#)],
+    ], config: proposing, conv: r.conversation, held: 2)
+    #expect(t2.sent(0).contains("shown to him as a draft") && t2.sent(0).contains("held-1-d1"))
+    #expect(r2.applied.count == 1 && r2.conversation.workingState.things.map(\.title) == ["Rapor", "Sinema"])
+}
+
+@Test func aHeldDraftIsLeftToTheModelWhenCodeCannotShowItWhole() async throws {
+    let cinema = #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#
+    let propose = use("propose", #"{"draft_id":"held-1-d1","line":"Öyle yapayım mı?"}"#)
+    // Off by default: the result goes back and the model proposes.
+    let (off, t0) = await run("bugün 13'te sinema", tightDay(), [[use("add", cinema)], [propose]])
+    #expect(t0.seen.count == 2 && t0.sent(1).contains("propose this draft_id"))
+    guard case .proposal(_, let line, _)? = end(off) else { Issue.record("expected a draft"); return }
+    #expect(line == "Öyle yapayım mı?")
+
+    // An overlap is in no effect row: only the model's line can tell him, so the turn goes on.
+    let (r1, t1) = await run("dörtte toplantı", try sampleState(), [
+        [use("add", #"{"title":"Toplantı","kind":"fixed","day":"2026-11-28","time":"16:00"}"#)], [propose],
+    ], config: proposing)
+    #expect(t1.seen.count == 2 && t1.sent(1).contains("two fixed entries would overlap"), "\(t1.sent(1).suffix(400))")
+    guard case .proposal(_, let l1, _)? = end(r1) else { Issue.record("expected the model's draft"); return }
+    #expect(l1 == "Öyle yapayım mı?")
+
+    // A question of the model's own beside the held action, a second call, a read: the model goes on.
+    for extra in [use("ask", #"{"question":"Rapor ne olsun?","answers":["Yarına","Kalsın"]}"#), use("add", #"{"title":"Süt al"}"#), use("thing", #"{"id":"n1"}"#)] {
+        let (_, t) = await run("bugün 13'te sinema", tightDay(), [[use("add", cinema), extra], [propose]], config: proposing)
+        #expect(t.seen.count == 2)
+    }
+}
+
+@Test func aProposalMadeByCodeReachesTheStageAndHisYesAppliesIt() async throws {
+    var rig = Rig(tightDay(), script: [[use("add", #"{"title":"Sinema","kind":"fixed","day":"2026-11-28","time":"13:00","minutes":570}"#)]])
+    rig.agent.config.proposeHeld = true
+    await rig.say("bugün 13'te sinema")
+    guard case .proposal(let p) = rig.session.phase else { Issue.record("expected a card: \(rig.session.phase)"); return }
+    #expect(p.source == .assistant(line: nil) && p.draft?.effect.rows.count == 2)
+    #expect(rig.titles() == ["Rapor"] && rig.transport.seen.count == 1 && rig.session.trace.records.last?.proposal == "shown")
+    await rig.send(.accept)
+    #expect(rig.titles() == ["Rapor", "Sinema"] && rig.session.canUndo)
+}
+
+// MARK: - No date words, no date: inside a proposal, and with no said field
+
+@Test func aChangeInsideAProposalCannotStampADayFromDatelessWords() async throws {
+    // Decision 81's known gap: the gate of add, edit and move also reads the changes of a propose.
+    let (r, t) = await run("raporu şey yapalım, bir de çamaşır var", try fakeDay(), [
+        [use("propose", #"{"line":"Böyle yapayım mı?","changes":[{"do":"move","id":"n6","day":"2026-11-29","when_said":"şey yapalım"}]}"#)],
+        [use("propose", #"{"line":"Böyle yapayım mı?","changes":[{"do":"add","title":"Çamaşır","day":"2026-11-28","when_said":"çamaşır var","deadline":"2026-11-30","deadline_said":"şey yapalım"},{"do":"edit","id":"n5","deadline":"2026-11-29","deadline_said":"şey yapalım","title":"Rapor"}]}"#)],
+    ])
+    #expect(t.sent(1).contains("change 0 move") && t.sent(1).contains("holds no day or time, so it moves nothing"), "\(t.sent(1).suffix(500))")
+    guard case .proposal(let draft, _, _)? = end(r) else { Issue.record("expected a draft"); return }
+    guard case .add(let n) = draft.ops[0].action, case .edit(_, let patch) = draft.ops[1].action else { Issue.record("\(draft.ops)"); return }
+    #expect(n.when == .none && n.deadline == nil && patch.deadline == .unchanged && patch.title == "Rapor")
+    #expect(draft.ops.allSatisfy { $0.said.isEmpty })
+    let result = r.conversation.toolCalls.last?.result ?? ""
+    #expect(result.contains("The draft differs from what you sent: change 0 add: his words hold no day or time; it was added without one"), "\(result)")
+    // His words for a day keep the day, as before.
+    let (ok, _) = await run("kitap iadesini yarına alalım mı", try fakeDay(), [
+        [use("propose", #"{"line":"Yarına alayım mı?","changes":[{"do":"move","id":"n6","day":"2026-11-29","when_said":"yarına"}]}"#)],
+    ])
+    guard case .proposal(let d, _, _)? = end(ok) else { Issue.record("expected a draft"); return }
+    #expect(d.ops.map(\.action) == [.move("n6", .day(day("2026-11-29"), part: nil))])
+}
+
+@Test func anAddWithADayButNoDateWordInHisWordsIsAddedWithoutTheDay() async throws {
+    // c01 with thinking off: today sent with no said field at all. His words this turn hold no date word
+    // and the span is made of them, so code knows he named no day.
+    let (r, t) = await run("ya şey, çamaşırları asmam lazım", OffloadState(), [
+        [use("add", #"{"title":"Çamaşırları as","day":"2026-11-28","deadline":"2026-11-29","span":"çamaşırları asmam lazım"}"#), use("say", #"{"text":"Çamaşırlar listede."}"#)],
+    ])
+    let thing = try #require(r.conversation.workingState.things.first)
+    #expect(thing.schedule == .none && thing.deadline == nil && r.toolErrors.isEmpty && t.seen.count == 1)
+    #expect(r.conversation.toolCalls[0].result.contains("his words hold no day or time; it was added without one"))
+}
+
+@Test func aDayWithoutSaidWordsStaysWhereCodeCannotKnow() async throws {
+    let today = When.day(day("2026-11-28"), part: nil)
+    func placed(_ words: String, _ input: String, conv: Conversation = Conversation(id: "a1"), held: Int = 1) async -> (When?, AssistResult) {
+        let (r, _) = await run(words, OffloadState(), [[use("add", input), use("say", #"{"text":"Yazdım."}"#)]], conv: conv, held: held)
+        return (r.conversation.workingState.things.last?.schedule, r)
+    }
+    // His words hold a date word (for this thing or another: code cannot tell whose it is).
+    #expect(await placed("bugün çamaşırları asmam lazım", #"{"title":"Çamaşırları as","day":"2026-11-28","span":"çamaşırları asmam lazım"}"#).0 == today)
+    // No span, or a span that is not this turn's words.
+    #expect(await placed("çamaşırları asmam lazım", #"{"title":"Çamaşırları as","day":"2026-11-28"}"#).0 == today)
+    #expect(await placed("çamaşırları asmam lazım", #"{"title":"Çamaşırları as","day":"2026-11-28","span":"çamaşır işi"}"#).0 == today)
+    // "At once" is not in the date tables, and may mean today.
+    #expect(await placed("şimdi çamaşırları asacağım", #"{"title":"Çamaşırları as","day":"2026-11-28","span":"şimdi çamaşırları asacağım"}"#).0 == today)
+    // His yes to a question about an earlier thing: the span is from the turn before.
+    let (asked, _) = await run("çamaşırları asmam lazım", OffloadState(), [[use("ask", #"{"question":"Bugüne mi yazayım?","answers":["Evet","Kalsın"]}"#)]])
+    #expect(await placed("evet", #"{"title":"Çamaşırları as","day":"2026-11-28","span":"çamaşırları asmam lazım"}"#, conv: asked.conversation, held: 2).0 == today)
 }
 
 // MARK: - The voice is feedback, never a template
