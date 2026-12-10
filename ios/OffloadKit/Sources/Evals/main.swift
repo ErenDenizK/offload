@@ -7,7 +7,8 @@ import OffloadKit
 //   ANTHROPIC_API_KEY=... swift run Evals --live     the real API with the key from the environment
 // Options: --cases <file.jsonl> (default Evals/cases.jsonl), --json <out.json> (the scorecard as JSON),
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
-//   --effort low|medium|high (default medium), --no-thinking (sends thinking disabled; a measurement), --no-quiet-end (the results of plain
+//   --effort low|medium|high (default medium), --no-thinking (sends thinking disabled; a measurement), --says-less (his talk level "Az"),
+//   --bot-name <name> (the name he gave the bot), --no-quiet-end (the results of plain
 //   captures go back to the model for a line, as before decision log 83), --transcripts <file> (live: the failed runs' tool calls and text;
 //   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
@@ -60,6 +61,8 @@ case let id?: config.models.agent.id = id
 if let e = value("--effort") { config.models.agent.effort = e }
 if args.contains("--no-thinking") { config.models.agent.thinking = false }
 config.streaming = args.contains("--stream")
+config.saysLess = args.contains("--says-less")
+if let n = value("--bot-name") { config.botName = n }
 if args.contains("--no-quiet-end") { config.quietEnd = false }
 let maxUSD = value("--max-usd").flatMap(Double.init)
 
