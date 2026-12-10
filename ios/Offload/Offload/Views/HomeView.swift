@@ -199,7 +199,7 @@ struct HomeView: View {
                     .accessibilityIdentifier("tour.probe").allowsHitTesting(false)
             }
             #endif
-            if model.picking {
+            if model.picking, !pickerBarDropped {
                 WorldPickerBar(picker: picker, onDone: closePicker).transition(.opacity)
                     .environment(\.picking, false)   // the picker's own controls answer while the home does not (batch 2.4)
             }
@@ -352,6 +352,14 @@ struct HomeView: View {
     }
 
     // MARK: The world picker (§65)
+
+    private var pickerBarDropped: Bool {
+        #if DEBUG
+        return picker.dropBarOnce
+        #else
+        return false
+        #endif
+    }
 
     /// The home becomes the editor: rows and pops rest, the bot goes up to work (think), the bar comes in.
     private func openPicker() {
@@ -956,9 +964,19 @@ private struct FirstRunLayer: ViewModifier {
                 // Step 5: as the void leaves, the home lays out; the picker opens ("Tamam" only after one swipe, not
                 // under VoiceOver), and opens again if anything closed it before "Tamam" moved the run on.
                 guard model.firstRun == .world else { return }
-                for _ in 0..<40 {
+                while true {   // for as long as the step lasts: it must always have a way forward
                     try? await Task.sleep(for: .seconds(0.5))
                     guard model.firstRun == .world, !Task.isCancelled else { return }
+                    // The guard (lead 2026-12-10): picking but no bar after a second is a dead end (no Tamam); close it
+                    // quietly (the step stays) and open it again on this loop.
+                    if model.picking, !picker.barShown, Date().timeIntervalSince(picker.openedAt) > 1 {
+                        DevLog.shared.event("picker-reopen", [:])
+                        #if DEBUG
+                        picker.dropBarOnce = false
+                        #endif
+                        model.picking = false
+                        continue
+                    }
                     if !model.picking {
                         picker.requiresSwipeBeforeConfirm = !UIAccessibility.isVoiceOverRunning && WorldID.allCases.count > 1
                         openPicker()

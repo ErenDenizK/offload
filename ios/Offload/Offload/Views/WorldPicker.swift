@@ -19,6 +19,14 @@ final class WorldPickerState {
     /// When the world last changed: its name shows for a moment.
     var changedAt = Date.distantPast
     var canConfirm: Bool { !requiresSwipeBeforeConfirm || swiped }
+    /// The bar is on screen (its onAppear), and when the picker last opened: the first run's world step reopens a
+    /// picker whose bar never came (a dead end without Tamam; cause open, lead 2026-12-10).
+    @ObservationIgnored var barShown = false
+    @ObservationIgnored var openedAt = Date.distantPast
+    #if DEBUG
+    /// `-dropPickerBarOnce`: the first opening draws no bar (the guard's test).
+    var dropBarOnce = ProcessInfo.processInfo.arguments.contains("-dropPickerBarOnce")
+    #endif
     @ObservationIgnored private var axis: Axis?
     @ObservationIgnored private var fullnessAtStart = 0.0
     @ObservationIgnored private var nudged = false
@@ -73,7 +81,7 @@ final class WorldPickerState {
 
     /// Opening: one soft nudge toward the neighbour and back teaches the sideways swipe (§66), no words.
     func opened() {
-        swiped = false; nudged = false
+        swiped = false; nudged = false; openedAt = Date()
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let d: Double = worlds.indices.contains(index + 1) ? 1 : -1, P = NativeChoices.Picker.self
         Task { @MainActor in
@@ -259,6 +267,8 @@ struct WorldPickerBar: View {
         .onAppear { DevLog.shared.event("picker-bar", ["on": 1]) }
         .onDisappear { DevLog.shared.event("picker-bar", ["on": 0]) }
         #endif
+        .onAppear { picker.barShown = true }
+        .onDisappear { picker.barShown = false }
     }
 
     /// §67: the fullness step, quiet clay like the stage's controls; three growing dots, the reached ones lit.
