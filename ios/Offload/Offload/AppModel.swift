@@ -152,12 +152,17 @@ final class AppModel {
         session.promptVersion = version
     }
 
-    /// §90: the bot's memory about him (Bildiklerim). The build's flag, not his switch (that is session.knows.on): a
-    /// developer switch (Geliştirici, or `-memory`) until the lead has read the screenshots; never on in a release build.
+    /// §90: the bot's memory about him (Bildiklerim). The build's flag, not his switch (that is session.knows.on): on by
+    /// default in debug builds (lead, 2026-12-10), off with the developer switch (Geliştirici) or `-noMemory`; never on
+    /// in a release build until he has used it.
     static let memoryKey = "debug.memory"
+    /// How long the stage stays after a turn that kept, corrected or forgot something about him (a capture: 2.6 s).
+    static let keptLineSeconds: TimeInterval = 6
     static var memoryFlag: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-memory") || UserDefaults.standard.bool(forKey: memoryKey)
+        let a = ProcessInfo.processInfo.arguments
+        if a.contains("-noMemory") { return false }
+        return a.contains("-memory") || (UserDefaults.standard.object(forKey: memoryKey) as? Bool ?? true)
         #else
         false
         #endif
@@ -761,8 +766,10 @@ final class AppModel {
             Evidence.write(session.trace)
             rescheduleReminders()
         case .settle(let token, let seconds):
+            // §90: a kept line carries "Unut"; it stays long enough to read two lines and reach the button.
+            let hold = session.lastChanges?.kept.isEmpty == false ? max(seconds, Self.keptLineSeconds) : seconds
             Task {
-                try? await Task.sleep(for: .seconds(seconds))
+                try? await Task.sleep(for: .seconds(hold))
                 self.send(.settled(token: token))
             }
         case .erase:

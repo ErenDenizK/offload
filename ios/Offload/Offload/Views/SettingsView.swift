@@ -426,7 +426,7 @@ private struct DataPage: View {
                     erasing.toggle()
                 }
                 if erasing {
-                    SetNote(text: String(localized: "settings.data.erase.sentence")).padding(.vertical, Tokens.Surfaces.groupInner.gap)
+                    SetNote(text: String(localized: model.memoryOn ? "settings.data.erase.sentence.knows" : "settings.data.erase.sentence")).padding(.vertical, Tokens.Surfaces.groupInner.gap)
                     HoldToErase { model.eraseAll(); onErased() }
                 }
             }
@@ -450,6 +450,7 @@ private struct AboutPage: View {
     static let feedbackAddress = ""
     static var shortVersion: String { (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0" }
     @Environment(\.world) private var world
+    @Environment(AppModel.self) private var model
     var body: some View {
         let i = Bundle.main.infoDictionary ?? [:]
         let build = (i["CFBundleVersion"] as? String) ?? "1"
@@ -462,14 +463,17 @@ private struct AboutPage: View {
             heading(String(localized: "settings.about.leaves.title"))
             SetNote(text: String(localized: "settings.about.voice"))
             SetNote(text: String(localized: "settings.about.words"))
+            if model.memoryOn { SetNote(text: String(localized: "settings.about.words.knows")) }   // §90 privacy text
             SetNote(text: String(localized: "settings.about.terms"))
             SetNote(text: String(localized: "settings.about.keyCheck"))
             SetNote(text: String(localized: "settings.about.nothingElse"))
             heading(String(localized: "settings.about.where.title"))
             SetNote(text: String(localized: "settings.about.where"))
+            if model.memoryOn { SetNote(text: String(localized: "settings.about.where.knows")) }
             SetNote(text: String(localized: "settings.about.key"))
             heading(String(localized: "settings.about.delete.title"))
             SetNote(text: String(localized: "settings.about.delete"))
+            if model.memoryOn { SetNote(text: String(localized: "settings.about.delete.knows")) }
             #if DEBUG
             if DevLog.enabled { SetNote(text: String(localized: "settings.about.devlog")) }
             #endif

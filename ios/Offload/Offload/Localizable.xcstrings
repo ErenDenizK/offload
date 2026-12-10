@@ -5593,6 +5593,74 @@
           }
         }
       }
+    },
+    "settings.about.words.knows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At the start of each conversation I also send what you let me keep in Bildiklerim."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildiklerim'de aklımda tutmama izin verdiklerini de her konuşmanın başında gönderirim."
+          }
+        }
+      }
+    },
+    "settings.about.where.knows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I keep about you (Bildiklerim) also stays only on this phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senin hakkında aklımda tuttuklarım (Bildiklerim) da yalnızca bu telefonda durur."
+          }
+        }
+      }
+    },
+    "settings.about.delete.knows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Bildiklerim you can see and delete each thing I keep, or turn keeping off. Delete all and Export include them too."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildiklerim'de aklımda tuttuğum her şeyi görebilir, tek tek silebilir ya da tutmayı kapatabilirsin. Bütün verileri sil ve Dışa aktar bunları da kapsar."
+          }
+        }
+      }
+    },
+    "settings.data.erase.sentence.knows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything on this phone is deleted: your things, days, words waiting to be placed, what I keep about you, the Claude key and these settings. I cannot bring it back. The app opens as on the first day."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefondaki her şey silinir: şeyler, günler, bekleyen sözlerin, aklımda tuttuklarım, Claude anahtarı ve bu ayarlar. Geri getiremem. Uygulama ilk günkü gibi açılır."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

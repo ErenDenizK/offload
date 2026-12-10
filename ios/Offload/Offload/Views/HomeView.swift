@@ -239,7 +239,9 @@ struct HomeView: View {
             let visits = !(added + changed).isEmpty, busy = tour.active
             if !busy { tour.pending = Set(added); tour.glowAt = [:]; tour.active = visits }
             Task {
-                try? await Task.sleep(for: .seconds(Self.heardHold(rows: added.count + changed.count)))
+                // §90: a kept line carries "Unut"; it stays long enough to read and reach (AppModel.keptLineSeconds).
+                let kept = model.session.lastChanges?.kept.isEmpty == false
+                try? await Task.sleep(for: .seconds(max(Self.heardHold(rows: added.count + changed.count), kept ? AppModel.keptLineSeconds : 0)))
                 if busy && visits {   // another tour still runs: it is cut, this one waits for it to end
                     await waitForTourSlot()
                     tour.pending = Set(added); tour.glowAt = [:]; tour.active = true

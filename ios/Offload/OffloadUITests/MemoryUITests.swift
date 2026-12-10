@@ -11,10 +11,10 @@ final class MemoryUITests: XCTestCase {
         #"[[{"type":"tool_use","name":"keep","input":{"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}}]]"#
     }
 
-    private func launch(_ args: [String]) -> XCUIApplication {
+    private func launch(_ args: [String], reset: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-firstRun", "done", "-stillLight", "-botStill", "-world", "stone", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
-                               "-memory", "-resetSample", "light"] + args
+                               "-memory"] + (reset ? ["-resetSample", "light"] : []) + args
         app.launch()
         return app
     }
@@ -34,8 +34,11 @@ final class MemoryUITests: XCTestCase {
         var app = launch(["-cannedAI", keep, "-cannedDelay", "1", "-autoSay", said])
         let line = text(app, "Aklımda tutuyorum: Annen Ayşe")
         XCTAssertTrue(line.waitForExistence(timeout: 20), "no kept line on the stage")
+        Thread.sleep(forTimeInterval: 1.5)   // past the old heard hold (it holds 6 s)
         save("stage_kept", app, settle: 0.4)
-        el(app, "stage.kept.forget").tap()
+        let forget = el(app, "stage.kept.forget").exists ? el(app, "stage.kept.forget") : app.buttons["Unut"].firstMatch
+        XCTAssertTrue(forget.waitForExistence(timeout: 3), "no Unut on the stage")
+        forget.tap()
         XCTAssertTrue(line.waitForNonExistence(timeout: 5), "Unut left the line")
         app.terminate()
 
@@ -77,5 +80,24 @@ final class MemoryUITests: XCTestCase {
         XCTAssertTrue(text(app, "Kapalıyken").exists)
         XCTAssertFalse(el(app, "settings.knows.add.field").exists)
         save("page_off", app)
+    }
+
+    /// The page with its groups filled from kept turns (one canned turn keeps a person, a work and a routine).
+    func testPageGroupsFromKeptTurns() {
+        let three = #"[[{"type":"tool_use","name":"keep","input":{"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}},{"type":"tool_use","name":"keep","input":{"kind":"work","said":"tez danışmanım Selin Hoca","text":"Tez danışmanın Selin Hoca."}},{"type":"tool_use","name":"keep","input":{"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}}]]"#
+        var app = launch(["-cannedAI", three, "-cannedDelay", "1", "-autoSay", "annem Ayşe, her pazar arıyorum, tez danışmanım Selin Hoca, salı perşembe spora gidiyorum"])
+        XCTAssertTrue(text(app, "Aklımda tutuyorum: Salı").waitForExistence(timeout: 20), "the three were not kept")
+        save("stage_kept_three", app, settle: 0.4)
+        sleep(4); app.terminate()
+        app = launch(["-open", "settings.knows"], reset: false)
+        XCTAssertTrue(text(app, "Kişiler").waitForExistence(timeout: 10), "no person group")
+        XCTAssertTrue(text(app, "İşin ve okulun").exists && text(app, "Düzenin").exists, "a group is missing")
+        save("page_groups", app)
+        app.terminate()
+        app = launch(["-open", "settings.about"], reset: false)
+        XCTAssertTrue(text(app, "Bildiklerim'de aklımda tutmama").waitForExistence(timeout: 10), "no privacy line")
+        app.terminate()
+        app = launch(["-open", "settings.knows"], reset: false)   // leave nothing kept for the other tests
+        let all = el(app, "settings.knows.forgetAll"); if all.waitForExistence(timeout: 5) { all.tap(); el(app, "settings.knows.forgetAll.yes").tap() }
     }
 }
