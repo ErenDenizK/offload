@@ -6,13 +6,15 @@ import SwiftUI
 /// Motion (the blink stays).
 struct BotView: View {
     var mood: BotMood = .idle
+    /// The thinking state's wait (round 6, behind `-thinkingProps`): the body's moves, the cloud and the props.
+    var thinking: ThinkingWait? = nil
     @Environment(\.botStill) private var still
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rig = BotRig()
     @Environment(\.world) private var world
 
     var body: some View {
-        let w = world, d = Self.diameter, m = d * Self.bleed
+        let w = world, d = Self.diameter, m = d * (thinking == nil ? Self.bleed : Self.thinkingBleed)
         Group {
             if still {
                 Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: .rest, world: w) }
@@ -21,8 +23,29 @@ struct BotView: View {
                 // bot's own 120 Hz moves). The old reason (a full-rate Canvas under the pop's blur) is gone: the pop's
                 // bot is held still and the blurred copies draw no bot. Geliştirici › "Bot 30 Hz" compares the old rate.
                 TimelineView(.animation(minimumInterval: BotRig.slow ? BotRig.interval : nil)) { tl in
-                    let pose = rig.pose(at: tl.date.timeIntervalSinceReferenceDate, mood: mood, calm: reduceMotion)
-                    Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: pose, world: w) }
+                    let now = tl.date.timeIntervalSinceReferenceDate
+                    let wait = thinking.flatMap { $0.finished ? nil : $0 }
+                    let pose: BotPose = {
+                        var p = rig.pose(at: now, mood: mood, calm: reduceMotion)
+                        if let wait { wait.tick(now); wait.apply(to: &p, rig: rig) }
+                        return p
+                    }()
+                    let frame = wait?.frame()
+                    Canvas { ctx, _ in
+                        ctx.translateBy(x: m, y: m)
+                        if let wait = frame {
+                            var u = ctx; u.scaleBy(x: d / 100, y: d / 100)
+                            ThinkingDrawing.props(wait, front: false, in: &u, world: w)
+                            BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: pose, world: w)
+                            ThinkingDrawing.props(wait, front: true, in: &u, world: w)
+                            ThinkingDrawing.cloud(wait, in: &u, world: w)
+                            #if DEBUG
+                            ThinkingDrawing.clock(wait, in: &u)
+                            #endif
+                        } else {
+                            BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: pose, world: w)
+                        }
+                    }
                 }
             }
         }
@@ -39,6 +62,8 @@ struct BotView: View {
     static let grow = NativeChoices.botGrow
     /// Drawing room around the frame, as a share of the diameter (grow 1.1 plus the shadow's blur needs ~0.08).
     static let bleed: CGFloat = 0.2
+    /// With the thinking props: room below for the prop's floor and above for the cloud (the frame stays the diameter).
+    static let thinkingBleed: CGFloat = 1.0
     /// The bot's diameter at rest on the home (56 × 1.2 = 67.2).
     static let diameter = Tokens.Surfaces.bot.size[0].pt * grow
     /// The pop's bot slot (40 × 1.2 = 48).
@@ -108,6 +133,8 @@ struct BotMood: Equatable, Sendable {
 
 /// One frame of the rig: eye openness (mood × blink), gaze, breath bob (viewBox units) and size.
 struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0, sx = 1.0, sy = 1.0
+    /// The thinking state's body (round 6): a turn about the foot (degrees), a shift (bot units), the screen's light.
+    var rot = 0.0, px = 0.0, py = 0.0, glow = 0.0
     /// The shadow on the ground under a floating body: its scale and opacity (1 at rest on the ground).
     var shadow = 1.0
     static let rest = BotPose() }
@@ -138,6 +165,9 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
     /// Perf runs: how many poses the rigs drew (the rig's draw rate, T97 #1).
     nonisolated(unsafe) static var poses = 0
     #endif
+
+    /// The thinking state hands the gaze and size back where it left them, so the rig eases on from there.
+    func adopt(gazeX: Double, gazeY: Double, grow g: Double) { gaze = (gazeX, gazeY); grow = g }
 
     func pose(at t: Double, mood m: BotMood, calm: Bool) -> BotPose {
         #if DEBUG
@@ -224,6 +254,9 @@ enum BotDrawing {
             sh["opacity"] = "\(num(sh, "opacity") * pose.shadow)"
             draw(sh, world: w, in: &s)
         }
+        if pose.rot != 0 || pose.px != 0 || pose.py != 0 {   // the thinking state: about the foot (viewBox 50, 96)
+            ctx.translateBy(x: (50 + pose.px) * k, y: (96 + pose.py) * k); ctx.rotate(by: .degrees(pose.rot)); ctx.translateBy(x: -50 * k, y: -96 * k)
+        }
         ctx.translateBy(x: size.width / 2, y: size.height / 2)
         ctx.scaleBy(x: pose.grow, y: pose.grow)
         ctx.translateBy(x: -size.width / 2, y: -size.height / 2 + pose.bob * k)
@@ -246,6 +279,7 @@ enum BotDrawing {
             }
             draw(e, world: w, in: &ctx)
         }
+        ThinkingDrawing.faceLight(pose.glow, in: &ctx, world: w)
     }
 
     static func num(_ e: [String: String], _ k: String) -> CGFloat { CGFloat(Double(e[k] ?? "") ?? 0) }

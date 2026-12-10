@@ -105,6 +105,8 @@ struct StageLook: View {
     /// The caught grounds' growth: 0 → 1 on `stack` whenever the current line's caught runs change.
     @State private var grow: Double = 1
     @State private var hintIn = false
+    /// Round 6's thinking state (behind `-thinkingProps`): one wait per think, kept after the answer while its prop goes home.
+    @State private var wait: ThinkingWait?
     @State private var blockHeight: CGFloat = 0
     /// The current line's top inside the block (the bot drops to it, not to the block's end).
     @State private var currentTop: CGFloat = 0
@@ -183,7 +185,8 @@ struct StageLook: View {
                     }
                     .transition(riseIn)
                 }
-                if !model.heard.isEmpty {
+                // The lead's layout (e): the rows wait while a thinking prop is still in the bot's column.
+                if !model.heard.isEmpty, wait?.gate.clear ?? true {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
                         ForEach(Array(model.heard.enumerated()), id: \.offset) { _, h in heardRow(h) }
                     }
@@ -214,8 +217,12 @@ struct StageLook: View {
             if columnMode { askColumn }
 
             // The bot at the left, level with the line being said (the first line when nothing is said yet).
-            BotView(mood: botMood)
+            BotView(mood: botMood, thinking: wait)
                 .scaleEffect(StageLayout.botScale)
+                .onChange(of: model.phase == .think, initial: true) { _, thinking in
+                    guard ThinkingWait.enabled else { return }
+                    if thinking { wait = ThinkingWait(reduceMotion: reduceMotion) } else { wait?.answer() }
+                }
                 .opacity(drawsBot ? 1 : 0)
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
                 .pressTap(enabled: model.phase != .think, onBot)   // 4.4: no press while it thinks

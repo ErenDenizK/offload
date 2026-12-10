@@ -325,6 +325,7 @@ final class AppModel {
         let devlog = DevLog.shared
         agent.developerLog = { devlog.request($0) }
         agent.turnLog = { devlog.turn($0) }
+        agent.firstToolSeen = { seen in Task { @MainActor in ThinkingWait.firstTool(seen.name) } }   // round 6: magnifier or laptop
         self.agent = agent
         engine = UserDefaults.standard.string(forKey: Self.engineKey).flatMap(EngineChoice.init(rawValue:)) ?? .appleSpeech
         worldID = UserDefaults.standard.string(forKey: Self.worldKey).flatMap(WorldID.init(rawValue:)) ?? .stone
