@@ -113,3 +113,9 @@ a count from one run is not a verdict on a small model (re-run the unstable case
 that a gate, a clearer view or a tolerant reader can prevent is fixed in code, where it holds for every model;
 the prompt keeps only what code cannot know; and an eval expectation stricter than the product needs is itself a
 fault.
+
+## 2026-12-10: a fault seen only under load was not caused by load
+
+- The picker bar that never appeared showed up while the Mac was heavily loaded, and load was the easy story. It reproduced at load 5 to 15. The cause was structural: a SwiftUI view wrapped in `if ... { content.modifier } else { content }` is two different views, so each change of the condition built a second home and faded the first out, and anything that opened during the fade opened in both.
+- Rules kept: never branch a whole screen on state to add a modifier (apply the modifier with a value instead); a timing fault gets a log of appear and disappear events before a theory; "it only fails under load" is a place to look, not a cause; a dead end for the user gets a guard at once, and the cause is still found.
+
