@@ -46,7 +46,9 @@ final class DynamicTypeStudyUITests: XCTestCase {
             XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
             save("\(size)_home", app)
             // A work's pop: its share row (under the work), scrolled clear of the bottom fade.
-            app.swipeUp(); sleep(1)
+            // A slow drag held at its end: no momentum, so the same scroll every run (the pixel check compares runs).
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)), to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            from.press(forDuration: 0.2, thenDragTo: to, withVelocity: 300, thenHoldForDuration: 0.6); sleep(1)
             let share = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Literatür özeti")).firstMatch
             if share.exists { share.tap(); save("\(size)_pop_work", app) }
             app.terminate(); app = launch(size, ["-resetSample", "light"])
