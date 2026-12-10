@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Düşünürken</title>
+<!--
+  Offload sketch, bot reactions round 6: the thinking state.
+  Feeling: while he waits he sees that the bot is on it, calmly. The wait feels held: never a spinner, never a show.
+  What is new over round 5:
+  - one family of entrances and exits: everything the bot uses it keeps behind itself. A prop slides out from behind
+    the ball in one flat arc and lands on the floor beside it; it goes back the same way, on the same spring. Nothing
+    lies down, folds, fades in or grows out of nothing (D81 #9). The coffee arrives already made (D81 #8: no pour).
+  - a trigger table driven by elapsed time and the first tool name, and a cut that works at any moment.
+  Rig, props and springs are copied from round 5 (sketches/bot_reactions/index.html), which takes them from the
+  skeleton (k = (2π/d)², c = 4π(1−bounce)/d, 1/240 s sub-steps). Rules (DL §58): no hands, no accessory, nothing
+  tilts toward the viewer; props are drawn in a fixed three-quarter view and only move in the plane.
+-->
+<style>
+:root{
+  --bg-top:#5c3651; --bg-mid:#2b1e2c; --bg-deep:#0f0a11;
+  --surface:#2e2531; --surface-2:#2a2130; --surface-3:#3a3040;
+  --fg:#f7eee4; --fg-2:#ddd0d4; --fg-3:#ad9fae; --fg-4:#857889;
+  --line:rgba(255,240,228,.08); --line-2:rgba(255,240,228,.15);
+  --apricot:#f4b08e; --lilac:#c8acef; --sand:#e3c8a3; --butter:#efd28d; --sky:#a9c4ec;
+  --hl-ground:#4a3a44;
+  --bot-hi:#f7c6ae; --bot:#f4b08e; --bot-lo:#d18d71; --bot-shade:#8c422c; --bot-gloss:#fffaf2;
+  --bot-ink:#3b2431; --bot-catch:#fff6ec; --bot-blush:#ec8c8a;
+  --cream-hi:#fbf4ea; --cream:#eadccb; --cream-lo:#c4ad9b; --cream-in:#a88f80;
+  --coffee:#4a2c2a; --coffee-hi:#7a4a3e;
+  --plum-hi:#5a4b62; --plum:#3d3344; --plum-lo:#241d28;
+  --screen:#1d1b2b; --screen-light:#d6e2fb;
+  --sand-hi:#f6e6cf; --sand-lo:#b39474;
+  --lilac-hi:#e6d8fa; --lilac-lo:#9a7fc4;
+  --floor-light:#ffbf9e; --halo:#ffe6d2;
+  --bench:#161118; --bench-line:rgba(214,226,251,.22); --bench-fg:#b9c3d8;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg-deep);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+.backdrop{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(90% 60% at 70% 0%,rgba(92,54,81,.85),rgba(92,54,81,0) 70%),
+  radial-gradient(70% 50% at 10% 20%,rgba(255,191,158,.07),rgba(255,191,158,0) 70%),
+  linear-gradient(180deg,var(--bg-mid),var(--bg-deep) 70%)}
+h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0}
+.lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0;max-width:720px}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+nav.jump a{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--surface-3)}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:48px 0 4px;scroll-margin-top:16px}
+.sub{color:var(--fg-3);font-size:13.5px;margin:0 0 16px;max-width:720px}
+h3.part{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:24px 0 10px}
+
+/* the component being judged */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.stage{position:relative;border-radius:26px;overflow:hidden;padding:8px 0 22px;background:
+  radial-gradient(70% 70% at 60% 105%,rgba(255,191,158,.13),rgba(255,191,158,0) 70%),
+  radial-gradient(90% 90% at 75% 0%,rgba(92,54,81,.9),rgba(92,54,81,0) 75%),
+  linear-gradient(180deg,#3a2638,#1a121c);
+  box-shadow:inset 0 1px 0 rgba(255,240,228,.06),0 30px 60px -30px rgba(8,4,14,.9)}
+.stage svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.said{color:var(--fg-4);font-size:16px;text-align:center;margin:6px 24px 0;min-height:22px}
+.answer{color:var(--fg);font-size:20px;font-weight:620;letter-spacing:-.01em;text-align:center;margin:4px 24px 0;min-height:28px;
+  opacity:0;transform:translateY(6px);transition:opacity .28s ease-out,transform .32s cubic-bezier(.2,.8,.2,1)}
+.answer.on{opacity:1;transform:none}
+.answer.still{transition:opacity .28s ease-out;transform:none}
+
+/* test bench: outside the component, a different look on purpose */
+.bench{background:var(--bench);border:1px dashed var(--bench-line);border-radius:14px;padding:12px 14px 14px;font-family:var(--mono);color:var(--bench-fg);font-size:12.5px}
+.bench .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8e98ae;margin:0 0 8px}
+.bench .grp{margin:0 0 12px}
+.bench .grp > span{display:block;color:#8e98ae;margin:0 0 6px}
+.bench .btns{display:flex;flex-wrap:wrap;gap:6px}
+.tb{font:inherit;font-size:12.5px;color:var(--bench-fg);background:transparent;border:1px solid var(--bench-line);border-radius:8px;padding:7px 10px;cursor:pointer;min-height:34px}
+.tb[aria-pressed="true"]{background:rgba(214,226,251,.12);color:#e6ecf8;border-color:rgba(214,226,251,.45)}
+.tb:focus-visible{outline:2px solid rgba(214,226,251,.6);outline-offset:2px}
+.track{position:relative;height:34px;margin:6px 0 4px}
+.track .rail{position:absolute;left:0;right:0;top:14px;height:4px;border-radius:2px;background:rgba(214,226,251,.12)}
+.track .zone{position:absolute;top:14px;height:4px;border-radius:2px}
+.track .mk{position:absolute;top:6px;width:1px;height:20px;background:rgba(214,226,251,.35)}
+.track .mk i{position:absolute;top:22px;left:-20px;width:40px;text-align:center;font-style:normal;font-size:10.5px;color:#8e98ae}
+.track .head{position:absolute;top:8px;width:2px;height:16px;border-radius:1px;background:#e6ecf8;transform:translateX(-1px)}
+.track .ans{position:absolute;top:4px;width:8px;height:8px;border-radius:50%;background:#e6ecf8;transform:translateX(-4px)}
+.readout{margin:20px 0 0;color:#c9d2e4;min-height:36px}
+
+/* trigger table */
+.tt{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+.tt th{font-size:12px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);text-align:left;padding:0 12px}
+.tt td{background:var(--surface-2);padding:10px 12px;vertical-align:top;color:var(--fg-2)}
+.tt td:first-child{border-radius:14px 0 0 14px;color:var(--fg);font-weight:620;white-space:nowrap}
+.tt td:last-child{border-radius:0 14px 14px 0;color:var(--fg-3)}
+.chip{display:inline-block;font-size:12px;font-weight:620;padding:2px 8px;border-radius:999px;margin:0 4px 2px 0;color:#2d2030}
+.chip.c{background:var(--cream)}.chip.l{background:var(--lilac)}.chip.s{background:var(--sand)}.chip.a{background:var(--apricot)}
+
+/* frames */
+.frow{margin:0 0 18px}
+.frow h4{font-size:15px;font-weight:620;margin:0 0 8px}
+.frow h4 span{color:var(--fg-3);font-weight:400;font-size:13.5px}
+.frames{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.fr{border-radius:14px;overflow:hidden;background:radial-gradient(70% 80% at 60% 110%,rgba(255,191,158,.1),rgba(255,191,158,0) 70%),linear-gradient(180deg,#30202f,#1a121c)}
+.fr svg{display:block;width:100%;height:auto}
+.fr p{margin:0;padding:2px 8px 7px;font-size:12px;color:var(--fg-3)}
+.fr p b{color:var(--fg-2);font-weight:620}
+.fr.cut p b{color:var(--apricot)}
+
+.notes{background:var(--surface-2);border-radius:26px;padding:8px 22px 22px;box-shadow:inset 0 1px 0 rgba(255,240,228,.05)}
+.notes h3{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 8px}
+.notes p,.notes li{font-size:16px;color:var(--fg-2);margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes li b{color:var(--fg);font-weight:620}
+.notes .q{color:var(--fg);font-size:17px;font-weight:620}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .frames{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tt td:first-child{white-space:normal}
+  h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="page">
+  <header>
+    <h1>Düşünürken</h1>
+    <p class="lede">Altıncı tur. Sen beklerken bot işin üstünde: sakin, gösterisiz. Kullandığı her şeyi arkasında tutuyor; eşya arkasından kayıp yanına iner, aynı yoldan geri döner. Cevap ne zaman gelirse gelsin, o an bırakır.</p>
+    <nav class="jump"><a href="#oyna">Oyna</a><a href="#tablo">Ne zaman ne</a><a href="#kareler">Kareler</a><a href="#notlar">Notlar</a></nav>
+  </header>
+
+  <h2 id="oyna">Oyna</h2>
+  <p class="sub">Büyük kutu uygulamadaki sahne gibi. Kesik çizgili kutu yalnızca deneme düğmeleri; tasarımın parçası değil.</p>
+  <section class="hero">
+    <div class="stage">
+      <div id="bot"></div>
+      <p class="said" id="said">annemi yarın sabah ara, akşam da faturayı öde</p>
+      <p class="answer" id="answer"></p>
+    </div>
+    <aside class="bench" aria-label="Deneme düğmeleri">
+      <p class="lbl">Deneme</p>
+      <div class="grp"><span>Cevap ne zaman gelsin</span><div class="btns" id="cases"></div></div>
+      <div class="grp"><span>Uzun beklemede ne çıkarsın</span><div class="btns" id="kinds"></div></div>
+      <div class="grp"><span>Ayar</span><div class="btns">
+        <button class="tb" type="button" id="rm" aria-pressed="false">Hareketi azalt</button>
+        <button class="tb" type="button" id="slow" aria-pressed="false">Yarım hız</button>
+        <button class="tb" type="button" id="now">Cevap şimdi gelsin</button>
+      </div></div>
+      <div class="track" id="track"><div class="rail"></div></div>
+      <p class="readout" id="readout">&nbsp;</p>
+    </aside>
+  </section>
+
+  <h2 id="tablo">Ne zaman ne</h2>
+  <p class="sub">Uygulama yalnızca üç şey biliyor: söylediğin gönderildi, akıştan gelen ilk araç adı (varsa) ve geçen süre. Tablo bunlarla kuruldu; başka bir şey uydurmuyor.</p>
+  <table class="tt">
+    <thead><tr><th>Ne zaman</th><th>Ne görürsün</th><th>Neden</th></tr></thead>
+    <tbody>
+      <tr><td>0 sn</td><td>Konuşman biter bitmez başını bir kez sallar.</td><td>Duydum. Bugünkü uygulamada da böyle.</td></tr>
+      <tr><td>0 – 1 sn</td><td>Düşünme duruşu: gözler yukarı sola, biraz içine çekilir, çok yavaş salınır. Eşya yok.</td><td>Normal bir tur ortalama 2,2 sn sürüyor; burada bir eşya çıkarsa turların çoğunda hemen geri dönmesi gerekir, bu da gösteri olur.</td></tr>
+      <tr><td>1 sn'den</td><td><span class="chip c">bulut</span> Başından küçük kabarcıklar yükselir, kil bulut toplanır; gözler arada buluta bakar.</td><td>Her tur aynı ve sessiz. Kafasının içinde olan bir şey; yere bir şey koymuyor, kesilince yukarı doğru incelip dağılır.</td></tr>
+      <tr><td>5,5 sn'den</td><td>Bulut incelir; bot arkasından bir eşya çıkarır ve onunla çalışır.<br><span class="chip l">dizüstü</span> ilk araç <i>propose</i>, yazan bir araç ya da henüz ad yok.<br><span class="chip s">büyüteç</span> ilk araç <i>view</i> ya da <i>thing</i>: bir şeye bakıyor.</td><td>Normal bir turun %95'i 5,3 sn'de biter; eşik onun hemen üstünde, böylece eşya çoğunlukla yalnızca öneri turlarında (6 – 9 sn) görünür. Seçim bir kez yapılır, bekleme boyunca değişmez.</td></tr>
+      <tr><td>Cevap gelince</td><td>Ne yapıyorsa bırakır: kapak kapanır, eşya arkasına döner, bulut dağılır; gözler sana gelir, küçük bir nefes verir.</td><td>Cevap hiçbir zaman çıkışı beklemez; ikisi aynı anda olur.</td></tr>
+      <tr><td>Hareketi azalt</td><td>Tek, durgun bir düşünme duruşu. Bulut yok, eşya yok.</td><td>Hiçbir şey yer değiştirmez.</td></tr>
+      <tr><td>Bu durum değil</td><td>Çevrimdışı ya da tutulan cümle.</td><td>Ayrı bir durum; bot orada düşünmüyor, bekletiyor.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="kareler">Kareler</h2>
+  <p class="sub">Her durum yan yana. Turuncu yazılı kare cevabın geldiği an.</p>
+  <div id="rows"></div>
+
+  <h2 id="notlar">Notlar</h2>
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+var NOTES = `<h3>Duygu</h3>
+<p>Sen beklerken botun işin üstünde olduğunu görüyorsun, sakin bir şekilde. Bekleme tutulmuş gibi hissettiriyor: dönen bir çark değil, bir gösteri de değil.</p>
+<h3>Bu turda denenen</h3>
+<ul>
+<li><b>Tek bir giriş çıkış ailesi:</b> bot kullandığı her şeyi arkasında tutuyor. Eşya topun arkasından yan tarafa kayar, düz bir yay çizip yanına iner, hafifçe ezilerek oturur. Dönerken aynı yay, aynı yay sabiti. Hiçbir şey yatarak, katlanarak ya da hiçlikten büyüyerek gelmiyor.</li>
+<li><b>Her hareketin bir sebebi var:</b> eşya çıkarken bot gövdesiyle küçük bir itiş yapar; geri giderken ona doğru eğilir; eşya arkasına varınca bot hafifçe sarsılır.</li>
+<li><b>Kesme:</b> eşya havadayken cevap gelirse aynı yoldan geri döner, yere hiç inmez. Kapak açıksa önce kapanır. Büyüteç önündeyse bot önce geri çekilir; büyüteç ancak topla çakışmadığı an arkaya geçer, böylece katman değişimi hiç görünmez.</li>
+<li><b>Kahve dökülmüyor:</b> fincan hazır, dolu ve tüterek geliyor. Hiçlikten akan kahve sorunu böyle çözüldü.</li>
+</ul>
+<h3>İşe yarayan</h3>
+<ul>
+<li>0,6 ve 2,2 saniyelik turlar sakin kalıyor: ya yalnızca duruş, ya duruş ve bulut. Eşya hiç çıkmıyor.</li>
+<li>Eşyanın arkadan gelmesi "nereden çıktı" sorusunu kapatıyor; bot onları tutuyor, tıpkı senin söylediklerini tuttuğu gibi.</li>
+<li>Havada kesme yumuşak: eşya yarı yoldan geri dönüyor, hiçbir karede sıçramıyor.</li>
+</ul>
+<h3>İşe yaramayan ya da zayıf</h3>
+<ul>
+<li>Büyüteçte bot sola doğru oldukça uzun bir yol gidiyor; cevap gelince bu yolu geri dönmesi gerekiyor ve büyüteç ancak ondan sonra arkaya geçiyor. Çıkış yaklaşık bir saniye sürüyor, diğerlerinden uzun.</li>
+<li>Dizüstü 5,5 saniyede çıkıp 6 saniyede cevap gelirse yarı yoldan dönüyor: doğru ama boşa bir hareket. Bu turların sıklığı telefonda ölçülmeli.</li>
+<li>Eşya arkadayken küçülmüş duruyor (yaklaşık %70) ki topun ardında tamamen gizlensin; uçuşta büyüyor. Gözle fark edilmiyor ama dürüst olmak gerekirse bu bir hile.</li>
+</ul>
+<h3>Benim fikirlerim</h3>
+<ul>
+<li>Benim seçimim: ikinci aşamada <b>dizüstü</b>, ilk araç bir şeye bakmaksa <b>büyüteç</b>. Kahve bekleme için tatlı ama "mola veriyor" gibi okunabilir; sen beklerken botun mola vermesi vaat ile çelişebilir.</li>
+<li>Kahve için daha iyi bir yer: her şey yerine oturduktan sonraki boş an (5. turdaki gibi), düşünme değil.</li>
+<li>Uzun dikteler daha uzun sürüyorsa, söz sayısı ileride ikinci aşamayı biraz öne çekebilir. Şimdilik ölçüm yok, bu yüzden kullanmadım.</li>
+</ul>
+<h3>Soru</h3>
+<p class="q">5,5 saniyeden uzun beklemede bot dizüstünü mü çıkarsın, kahvesini mi: hangisi sana "işin üstünde, sakin" gibi geliyor?</p>`;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- springs (the skeleton's model; d = response in s, b = bounce, as SwiftUI .spring(duration:bounce:)) ---------------- */
+  const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], glide: [.5, .06], soft: [.6, 0], slow: [1.0, 0], heavy: [.55, .2],
+    leave: [.42, 0], wob: [.5, .34], snap: [.2, .05], hop: [.34, 0], carry: [.2, .12], lag: [.32, .3], drift: [1.6, 0],
+    roll: [.95, .1], bub: [1.4, .1], toss: [.7, .2]};
+  const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
+  class Ch {
+    constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
+    set(n) { const s = springOf(n); this.k = s.k; this.c = s.c; }
+    to(t, n) { this.t = t; if (n) this.set(n); }
+    step(dt) { for (let s = dt; s > 1e-7; s -= 1 / 240) { const h = Math.min(1 / 240, s), a = -this.k * (this.x - this.t) - this.c * this.v; this.v += a * h; this.x += this.v * h; } }
+    snap(x) { this.x = this.t = x; this.v = 0; }
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+  const f2 = x => (+x).toFixed(2);
+  const rad = d => d * Math.PI / 180;
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noise(seed) { const r = rng(seed), tab = Array.from({length: 64}, r); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return tab[i & 63] * (1 - u) + tab[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; }
+
+  const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
+  // the ball in its own units: centre line y = 61.56, half width 44, 47.56 above and 34.44 below
+  const BODY = {cx: 50, cy: 14 + 82 * .58, a: 44, top: 82 * .58, bot: 82 * .42};
+  const inBall = (x, y) => { const dx = (x - BODY.cx) / BODY.a, dy = (y - BODY.cy) / (y < BODY.cy ? BODY.top : BODY.bot); return dx * dx + dy * dy < 1; };
+
+  const HX = 170, FY = 116;
+  const REST = {px: 0, py: 0, rot: 0, sq: 0, grow: 1, gx: 0, gy: 0, lid: 1, glow: 0};
+  const CUPK = 1.45;
+
+  /* ---------------- the trigger table, in seconds after his speech ends ---------------- */
+  const TH = {pose: .36, cloud: 1.0, second: 5.5};
+
+  /* ---------------- props: where each lives behind the ball, where it lands, how it flies ----------------
+     home: the stow point behind the ball (base of the prop), s0: its scale there (so the ball hides it whole),
+     spot: where it lands on the floor (x), lift: arc height, spin: in-plane turn at mid-flight (deg),
+     front: may sit in front of the ball once landed (only ever switched while nothing overlaps),
+     box: its outline at scale 1, for the overlap test [x0, x1, y0, y1] around its base. */
+  const PD = {
+    lap: {home: [173, 93], s0: .7, spot: 98, lift: 14, spin: -12, front: false, box: [-44, 36, -24, 2]},
+    cup: {home: [170, 95], s0: .7, spot: 108, lift: 16, spin: 6, front: true, box: [-26, 16, -30, 2]},
+    lens: {home: [170, 108], s0: .64, spot: 98, lift: 10, spin: -8, front: true, box: [-25, 25, -72, 2]}
+  };
+  const LENS_R = 20, LENS_L = 47;
+  const LAPD = {H1: [-28, -8], H2: [-19, -14.8], F1: [14, -3], F2: [23, -9.8], th: 3.4, open: [-10, -30]};
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const add2 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  const pts = a => a.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ');
+  const dP = (u, v) => { const {H1, H2, F1} = LAPD; return [H1[0] + (F1[0] - H1[0]) * u + (H2[0] - H1[0]) * v, H1[1] + (F1[1] - H1[1]) * u + (H2[1] - H1[1]) * v]; };
+  const quadUV = (u0, u1, v0, v1) => [dP(u0, v0), dP(u0, v1), dP(u1, v1), dP(u1, v0)];
+  const LAPKEYS = (() => { const out = [];
+    for (let r = 0; r < 5; r++) { const u0 = .08 + r * .092, u1 = u0 + .07;
+      const widths = r < 4 ? [1, 1, 1, 1, 1, 1, 1] : [1, 1, 3.4, 1, 1], tot = widths.reduce((a, b) => a + b, 0), gap = .022, span = .84 - gap * (widths.length - 1);
+      let v = .08; widths.forEach(w => { const dv = span * w / tot; out.push(quadUV(u0, u1, v, v + dv)); v += dv + gap; }); }
+    return out; })();
+  const PAD = quadUV(.6, .86, .3, .7);
+  const CLOUD = [[-10, 2, 8], [0, -3.5, 10], [10, 1, 8], [4, 5.5, 7], [-5, 6, 6.5]];
+
+  let PN = 0;
+  const PUPS = [];
+  function makePuppet(host, opt = {}) {
+    const id = 'q' + (++PN), vb = opt.vb || '36 -24 204 146';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', vb); svg.setAttribute('aria-hidden', 'true');
+    const g = (o, s) => `<stop offset="${o}" style="stop-color:var(${s})"/>`;
+    const ga = (o, s, a) => `<stop offset="${o}" style="stop-color:var(${s});stop-opacity:${a}"/>`;
+    const clay = (n, hi, mid, lo) => `<radialGradient id="${id}${n}" cx="34%" cy="22%" r="88%">${g(0, hi)}${g(.5, mid)}${g(1, lo)}</radialGradient>`;
+    const RO = LENS_R + 4.4, LC = LENS_L;
+    const {H1, H2, F1, F2, th} = LAPD;
+    svg.innerHTML = `<defs>
+      <radialGradient id="${id}c" cx="46%" cy="40%" r="62%">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}h" cx="32%" cy="22%" r="48%">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
+      <radialGradient id="${id}s" cx="70%" cy="78%" r="60%">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
+      <radialGradient id="${id}fl" cx="50%" cy="50%" r="50%">${ga(0, '--screen-light', .95)}${ga(1, '--screen-light', 0)}</radialGradient>
+      <radialGradient id="${id}fll" cx="50%" cy="50%" r="50%">${ga(0, '--floor-light', .16)}${ga(1, '--floor-light', 0)}</radialGradient>
+      <radialGradient id="${id}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".6" stop-color="#08040e" stop-opacity=".3"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}cl" class="clg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="26">${g(0, '--cream-hi')}${g(.6, '--cream')}${g(1, '--cream-lo')}</radialGradient>
+      ${clay('pl', '--plum-hi', '--plum', '--plum-lo')}${clay('sd', '--sand-hi', '--sand', '--sand-lo')}
+      <linearGradient id="${id}sdl" x1="0" y1="0" x2="1" y2="0">${g(0, '--sand-lo')}${g(.35, '--sand-hi')}${g(1, '--sand')}</linearGradient>
+      <linearGradient id="${id}cupv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--cream)"/><stop offset=".3" style="stop-color:var(--cream-hi)"/><stop offset=".75" style="stop-color:var(--cream)"/><stop offset="1" style="stop-color:var(--cream-lo)"/></linearGradient>
+      <linearGradient id="${id}cupin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a292"/><stop offset=".6" stop-color="#9c8678"/><stop offset="1" stop-color="#d6c6b6"/></linearGradient>
+      <radialGradient id="${id}scrg" cx="55%" cy="45%" r="70%"><stop offset="0" stop-color="#eef3ff"/><stop offset=".7" stop-color="#b8c8ea"/><stop offset="1" stop-color="#7f8fb4"/></radialGradient>
+      <linearGradient id="${id}deck" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a4b62"/><stop offset="1" stop-color="#463a4e"/></linearGradient>
+      <radialGradient id="${id}cf" cx="40%" cy="35%" r="70%">${g(0, '--coffee-hi')}${g(1, '--coffee')}</radialGradient>
+      <linearGradient id="${id}stm" x1="0" y1="1" x2="0" y2="0">${ga(0, '--cream-hi', 0)}${ga(.25, '--cream-hi', .36)}${ga(1, '--cream-hi', 0)}</linearGradient>
+      <filter id="${id}fz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <filter id="${id}st" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation=".8"/></filter>
+      <filter id="${id}lb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="${id}sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
+      <clipPath id="${id}bc"><path d="${CLAY}"/></clipPath>
+      <clipPath id="${id}lc" clipPathUnits="userSpaceOnUse"><circle class="lc" r="${LENS_R}"/></clipPath>
+      <clipPath id="${id}cc"><ellipse cx="0" cy="-16.9" rx="8.9" ry="2.85"/></clipPath>
+    </defs>
+    <ellipse cx="${HX - 30}" cy="${FY}" rx="96" ry="11" fill="url(#${id}fll)"/>
+    <ellipse class="bsh" cy="${FY}" ry="4.2" fill="url(#${id}sh)"/>
+    <ellipse class="ash" cy="${FY}" rx="40" ry="3.2" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="csh" cy="${FY}" rx="19" ry="3" fill="url(#${id}sh)" opacity="0"/>
+    <ellipse class="lsh" cy="${FY}" rx="20" ry="2.6" fill="url(#${id}sh)" opacity="0"/>
+    <g class="backL">
+    <g class="lap" display="none">
+      <ellipse cx="-2" cy=".2" rx="30" ry="2.2" fill="#08040e" opacity=".35" filter="url(#${id}fz)"/>
+      <polygon fill="url(#${id}pl)" points="${pts([H1, F1, add2(F1, [0, th]), add2(H1, [0, th])])}"/>
+      <polygon fill="#2c2433" points="${pts([F1, F2, add2(F2, [0, th]), add2(F1, [0, th])])}"/>
+      <polygon fill="url(#${id}deck)" points="${pts([H1, F1, F2, H2])}"/>
+      <polyline fill="none" stroke="rgba(255,240,228,.16)" stroke-width=".5" stroke-linejoin="round" points="${pts([H1, F1, F2])}"/>
+      <g class="keys">${LAPKEYS.map(k => `<polygon points="${pts(k)}" fill="#2d2533" stroke="#2d2533" stroke-width=".7" stroke-linejoin="round"/><polyline points="${pts([k[0], k[1]])}" fill="none" stroke="rgba(255,240,228,.13)" stroke-width=".35"/>`).join('')}</g>
+      <polygon points="${pts(PAD)}" fill="#4d4056" stroke="rgba(255,240,228,.12)" stroke-width=".4" stroke-linejoin="round"/>
+      <polygon class="lidback" fill="#241d29"/>
+      <polygon class="lidf" fill="url(#${id}pl)"/>
+      <polygon class="lids" fill="var(--screen)"/>
+      <polygon class="lidg" fill="url(#${id}scrg)" opacity="0"/>
+      <line x1="${f2(H1[0])}" y1="${f2(H1[1])}" x2="${f2(H2[0])}" y2="${f2(H2[1])}" stroke="#211a26" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="${f2(H1[0] + .3)}" y1="${f2(H1[1] - .6)}" x2="${f2(H2[0] + .3)}" y2="${f2(H2[1] - .6)}" stroke="rgba(255,240,228,.12)" stroke-width=".4" stroke-linecap="round"/>
+      <polygon class="beam" fill="var(--screen-light)" opacity="0" filter="url(#${id}lb)" style="mix-blend-mode:screen"/>
+    </g>
+    <g class="cup" display="none"><g class="cupin">
+      <ellipse cx="0" cy="-.4" rx="8.4" ry="1.8" fill="#08040e" opacity=".42" filter="url(#${id}sb)"/>
+      <path d="M-9.4 -14.6 C-16.4 -15.6 -17.4 -5.4 -8.2 -5.2 L-8.4 -7.8 C-13.6 -8.2 -13.4 -12.8 -9.8 -12.2Z" fill="url(#${id}cupv)"/>
+      <path d="M-9.4 -14.6 C-16.4 -15.6 -17.4 -5.4 -8.2 -5.2 L-8.4 -7.8 C-13.6 -8.2 -13.4 -12.8 -9.8 -12.2Z" fill="none" stroke="rgba(80,50,60,.2)" stroke-width=".4" stroke-linejoin="round"/>
+      <path d="M-10 -17 C-10 -9 -8.2 -4 -7 -2.4 A7 2.2 0 0 0 7 -2.4 C8.2 -4 10 -9 10 -17 A10 3.4 0 0 1 -10 -17Z" fill="url(#${id}cupv)"/>
+      <path d="M-5.8 -14.2 C-6 -9 -5.2 -5.6 -4.4 -3.6" fill="none" stroke="rgba(255,252,246,.5)" stroke-width="1.6" stroke-linecap="round" filter="url(#${id}sb)"/>
+      <path d="M-10 -17 C-10 -9 -8.2 -4 -7 -2.4 A7 2.2 0 0 0 7 -2.4 C8.2 -4 10 -9 10 -17" fill="none" stroke="rgba(80,50,60,.2)" stroke-width=".45"/>
+      <path d="M-7.2 -2.9 A7.2 1.9 0 0 0 7.2 -2.9" fill="none" stroke="rgba(80,50,60,.22)" stroke-width=".45"/>
+      <ellipse cx="0" cy="-17" rx="10" ry="3.4" fill="var(--cream-hi)"/>
+      <ellipse cx="0" cy="-17" rx="10" ry="3.4" fill="none" stroke="rgba(80,50,60,.16)" stroke-width=".4"/>
+      <ellipse cx="0" cy="-16.9" rx="8.9" ry="2.85" fill="url(#${id}cupin)"/>
+      <g clip-path="url(#${id}cc)"><g class="cofg">
+        <ellipse class="cof" cx="0" cy="-16.6" rx="8.6" ry="2.7" fill="url(#${id}cf)"/>
+        <ellipse class="cofh" cx="-3" cy="-17.4" rx="3.2" ry=".8" fill="rgba(255,226,206,.28)" filter="url(#${id}sb)"/></g></g>
+    </g></g>
+    <g class="lens" display="none">
+      <g class="mag" clip-path="url(#${id}lc)"><use href="#${id}ball" class="magu"/></g>
+      <g class="lb">
+        <ellipse cx="0" cy="-.2" rx="12" ry="1.6" fill="#08040e" opacity=".4" filter="url(#${id}sb)"/>
+        <path d="M-13 -2.2 L-13 -1.4 C-13 .6 13 .6 13 -1.4 L13 -2.2Z" fill="url(#${id}sdl)"/>
+        <ellipse cx="0" cy="-2.2" rx="13" ry="3" fill="url(#${id}sd)"/>
+        <ellipse cx="0" cy="-2.6" rx="4.4" ry="1.1" fill="rgba(120,90,60,.25)"/>
+        <path d="M-13 -2.2 C-13 .6 13 .6 13 -1.4" fill="none" stroke="rgba(120,90,60,.3)" stroke-width=".45"/>
+        <path d="M-3.2 -2.6 L-2.4 -${LC - RO - 4.6} L2.4 -${LC - RO - 4.6} L3.2 -2.6Z" fill="url(#${id}sdl)"/>
+        <rect x="-5.6" y="-${LC - RO + .4}" width="11.2" height="5.4" rx="2" fill="url(#${id}sd)"/>
+        <path d="M-5 -${LC - RO - 2.2} L5 -${LC - RO - 2.2}" stroke="rgba(120,90,60,.35)" stroke-width=".5"/>
+        <path d="M-4.6 -${LC - RO + .2} L4.6 -${LC - RO + .2}" stroke="rgba(255,250,240,.5)" stroke-width=".45"/>
+        <circle cy="-${LC}" r="${LENS_R}" fill="rgba(220,235,255,.13)"/>
+        <path d="M0 -${LC + RO}a${RO} ${RO} 0 1 0 .01 0Zm0 4.4a${LENS_R} ${LENS_R} 0 1 1 -.01 0Z" fill="url(#${id}sd)" fill-rule="evenodd"/>
+        <circle cy="-${LC}" r="${LENS_R + .7}" fill="none" stroke="rgba(120,90,60,.3)" stroke-width=".5"/>
+        <circle cy="-${LC}" r="${RO - .3}" fill="none" stroke="rgba(120,90,60,.2)" stroke-width=".45"/>
+      </g>
+      <path class="glint" fill="none" stroke="rgba(255,252,246,.62)" stroke-width="1.8" stroke-linecap="round"/>
+      <path class="glint2" fill="none" stroke="rgba(255,252,246,.3)" stroke-width="1" stroke-linecap="round"/>
+    </g>
+    </g>
+    <g class="ball" id="${id}ball">
+      <path d="${CLAY}" fill="url(#${id}c)"/><path d="${CLAY}" fill="url(#${id}s)"/><path d="${CLAY}" fill="url(#${id}h)"/>
+      <g clip-path="url(#${id}bc)"><ellipse class="fl" cx="12" cy="58" rx="34" ry="40" fill="url(#${id}fl)" opacity="0" style="mix-blend-mode:screen"/></g>
+      <g class="blush"><ellipse cx="22" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/></g>
+      <ellipse class="el" fill="var(--bot-ink)"/><ellipse class="er" fill="var(--bot-ink)"/>
+      <circle class="cl" r="1.7" fill="var(--bot-catch)" opacity=".9"/><circle class="cr" r="1.7" fill="var(--bot-catch)" opacity=".9"/>
+    </g>
+    <g class="frontL"></g>
+    <g class="steam" opacity="0" filter="url(#${id}st)"><path class="s0" fill="none" stroke="url(#${id}stm)" stroke-width="2.6" stroke-linecap="round"/><path class="s1" fill="none" stroke="url(#${id}stm)" stroke-width="2.1" stroke-linecap="round"/></g>
+    <g class="cloud" opacity="0"><circle class="pf0" fill="url(#${id}cl)"/><circle class="pf1" fill="url(#${id}cl)"/><circle class="rb0" fill="url(#${id}cl)"/><circle class="rb1" fill="url(#${id}cl)"/>
+      ${[0, 1, 2, 3, 4].map(i => `<circle class="lo${i}" fill="url(#${id}cl)"/>`).join('')}</g>`;
+    host.appendChild(svg);
+    const q = s => svg.querySelector(s);
+    const E = {ball: q('.ball'), el: q('.el'), er: q('.er'), cl: q('.cl'), cr: q('.cr'), blush: q('.blush'), fl: q('.fl'), bsh: q('.bsh'),
+      backL: q('.backL'), frontL: q('.frontL'),
+      lap: q('.lap'), ash: q('.ash'), lidback: q('.lidback'), lidf: q('.lidf'), lids: q('.lids'), lidg: q('.lidg'), beam: q('.beam'), keys: [...svg.querySelectorAll('.keys polygon')],
+      cup: q('.cup'), cof: q('.cof'), cof2: q('.cofh'), csh: q('.csh'), steam: q('.steam'), s0: q('.s0'), s1: q('.s1'),
+      lens: q('.lens'), lb: q('.lb'), lc: q('.lc'), magu: q('.magu'), lsh: q('.lsh'), glint: q('.glint'), glint2: q('.glint2'),
+      cloud: q('.cloud'), clg: q('.clg'), pf: [q('.pf0'), q('.pf1')], rb: [q('.rb0'), q('.rb1')], lobes: [0, 1, 2, 3, 4].map(i => q('.lo' + i))};
+    const PEL = {lap: E.lap, cup: E.cup, lens: E.lens};
+
+    let C, PR, rand, nz, T, blinkS, nextBlink, cloudUp, layer, TS;
+    const leave = {ba: 1, k: [0, 0, 0, 0, 0]};   // the cloud's size at the moment it starts leaving
+    function reset() {
+      C = {}; for (const [k, v] of Object.entries(REST)) C[k] = new Ch(v);
+      const prop = k => ({u: new Ch(0, 'toss'), sq: new Ch(0, 'wob'), landed: false, want: null, homing: false});
+      PR = {
+        lap: Object.assign(prop('lap'), {open: new Ch(0), light: new Ch(0), key: new Ch(0, 'leave'), kx: new Ch(0)}),
+        cup: Object.assign(prop('cup'), {rot: new Ch(0), lvl: new Ch(1), stm: new Ch(0), wind: new Ch(0)}),
+        lens: Object.assign(prop('lens'), {fx: new Ch(PD.lens.spot), rot: new Ch(0), gl: new Ch(0, 'slow'), ride: false}),
+        bub: {a: new Ch(0), x: new Ch(HX), y: new Ch(30)}
+      };
+      layer = {lap: 'back', cup: 'back', lens: 'back'};
+      for (const k of ['lap', 'cup', 'lens']) { E.backL.appendChild(PEL[k]); PEL[k].setAttribute('display', 'none'); }
+      rand = rng(opt.seed || 7); nz = noise((opt.seed || 7) + 3); T = opt.phase || 0; blinkS = null; cloudUp = true;
+      nextBlink = 1.5 + rand() * 2; TS = null; leave.ba = 1; leave.k = [0, 0, 0, 0, 0];
+    }
+    reset();
+
+    const P = {
+      to(o) { for (const [k, [v, n]] of Object.entries(o)) C[k].to(v, n); },
+      kick(o) { for (const [k, v] of Object.entries(o)) { if (k === 'py') C.py.set('hop'); if (k === 'sq') C.sq.set('wob'); if (k === 'rot') C.rot.set('move'); if (k === 'glow') C.glow.set('wob'); C[k].v += v; } },
+      pkick(p, o) { for (const [k, v] of Object.entries(o)) PR[p][k].v += v; },
+      prop(p, o) { for (const [k, v] of Object.entries(o)) { if (typeof v === 'string') PR[p][k].snap(+v.split(':')[1]); else PR[p][k].to(v[0], v[1]); } },
+      blink(c, h, o) { blinkS = {t: 0, c, h, o}; }
+    };
+    const nod = (t, d = 1) => [[t, () => P.to({gy: [.45 * d + .3, 'eye']})], [t + .07, () => P.kick({sq: 1.35 * d})], [t + .34, () => P.to({gy: [.3, 'look']})]];
+
+    /* ---------- the thinking state: a queue of cues on its own clock; any cue may be cancelled by the answer ---------- */
+    const at = (dt, fn) => { TS.q.push([TS.t + dt, fn]); TS.q.sort((a, b) => a[0] - b[0]); };
+    const cues = list => list.forEach(([t, fn]) => at(t, fn));
+
+    function start(kind, rm) {
+      reset();
+      TS = {t: 0, q: [], kind, rm, stage: 0, sway: false, rb: 0, answered: false, answeredAt: null};
+      if (rm) {
+        // Reduce Motion: one still pose, reached on a slow spring; nothing travels, no prop, no cloud
+        at(0, () => P.to({gx: [-.6, 'slow'], gy: [-.8, 'slow'], rot: [-3, 'slow'], grow: [.97, 'slow']}));
+        return;
+      }
+      cues(nod(0, 1));
+      // the existing think mood: eyes up and left, drawn in a little, a very slow sway
+      at(TH.pose, () => P.to({gx: [-.75, 'look'], gy: [-.9, 'look'], grow: [.93, 'slow'], rot: [-5, 'slow'], px: [-1, 'slow']}));
+      at(TH.pose + .5, () => { TS.sway = true; TS.rb = -5; });
+      at(TH.cloud, stageCloud);
+      at(TH.second, stageSecond);
+    }
+
+    function stageCloud() {
+      TS.stage = 1;
+      P.prop('bub', {a: [1, 'bub']});
+      at(.7, () => P.to({gx: [.45, 'slow'], gy: [-1.15, 'slow']}));
+      at(1.4, () => P.blink(.12, .06, .18));
+      const look = n => { // eyes go between the cloud and inward, slowly
+        at(0, () => P.to(n % 2 ? {gx: [.45, 'slow'], gy: [-1.15, 'slow']} : {gx: [-.55, 'slow'], gy: [-.85, 'slow']}));
+        if (n % 3 === 2) at(.9, () => P.blink(.1, .04, .14));
+        at(2.4, () => look(n + 1));
+      };
+      at(2.9, () => look(0));
+    }
+
+    function stageSecond() {
+      TS.stage = 2; TS.sway = false;
+      TS.q = [];   // the cloud's looks stop
+      const k = TS.kind;
+      P.prop('bub', {a: [0, 'slow']});            // the thought becomes work: the cloud thins away upward
+      P.to({gx: [-.85, 'eye'], gy: [.55, 'eye'], rot: [0, 'move'], grow: [.97, 'soft']});
+      at(.2, () => bring(k));
+    }
+
+    // out from behind: a small shove of the body sends it along a flat arc to the floor beside it
+    function bring(k) {
+      const p = PR[k]; p.want = null; p.homing = false;
+      if (k === 'lens') { p.fx.snap(PD.lens.spot); p.ride = false; }
+      if (k === 'cup') { p.lvl.snap(1); p.stm.snap(0); }
+      P.to({rot: [3.5, 'snap'], sq: [.04, 'snap']});
+      at(.12, () => { p.u.to(1, 'toss'); P.kick({rot: -40, sq: .6}); P.to({rot: [0, 'heavy'], sq: [0, 'move'], gx: [-1.1, 'look'], gy: [.75, 'look']}); });
+      at(.75, () => { if (k === 'lap') lapIn(); if (k === 'cup') cupIn(); if (k === 'lens') lensIn(); });
+    }
+    // back behind: waits until the lid is shut and nothing overlaps, then leans to it and it slides home on the same spring
+    function stow(k) { const p = PR[k]; if (p.u.t > 0 || p.u.x > .02) p.want = 'home';
+      if (k === 'lap') P.prop('lap', {open: [0, 'move'], light: [0, 'soft']});
+      if (k === 'cup') P.prop('cup', {stm: [0, 'move'], wind: [0, 'soft'], rot: [0, 'move']});
+      if (k === 'lens') p.ride = false; }
+
+    // laptop: opens, the light reaches its face; it reads three lines, types a few keys, a calm pause; again
+    function lapIn() {
+      P.prop('lap', {open: [1, 'heavy']});
+      at(.26, () => P.prop('lap', {light: [1, 'soft']}));
+      at(.36, () => P.to({glow: [1, 'slow'], rot: [-4, 'heavy'], px: [-2, 'move'], gx: [-1, 'look'], gy: [-.1, 'look']}));
+      at(.9, lapCycle);
+    }
+    function lapCycle() {
+      cues([[0, () => P.to({gx: [-1.15, 'eye'], gy: [-.35, 'eye']})], [.3, () => P.to({gx: [-.9, 'eye']})], [.55, () => P.to({gx: [-.66, 'eye']})],
+        [.85, () => P.to({gx: [-1.15, 'look'], gy: [-.05, 'eye']})], [1.1, () => P.to({gx: [-.88, 'eye']})], [1.35, () => P.to({gx: [-.64, 'eye']})],
+        [1.6, () => P.to({gx: [-.95, 'look'], gy: [.6, 'look'], rot: [-5, 'move'], px: [-4, 'move']})],
+        ...[1.9, 2.12, 2.36, 2.52].map((t, i) => [t, () => { P.kick({rot: -22, sq: .18}); P.pkick('lap', {key: 10}); P.prop('lap', {kx: `snap:${(i * 5 + Math.floor(TS.t * 3)) % 21}`}); P.kick({glow: -3}); }]),
+        [2.8, () => P.to({rot: [-3.5, 'soft'], px: [-2, 'soft'], gx: [-1.05, 'look'], gy: [-.25, 'look']})],
+        [3.05, () => P.blink(.08, .03, .12)],
+        [3.5, lapCycle]]);
+    }
+    // coffee: arrives made and steaming (no pour); it blows, waits beside it, sips, breathes out; long pauses
+    function cupIn() {
+      P.pkick('cup', {rot: 26});
+      at(.2, () => P.prop('cup', {stm: [1, 'slow']}));
+      at(.3, () => P.to({gx: [-.8, 'look'], gy: [.55, 'look']}));
+      at(1.0, cupCycle);
+    }
+    function cupCycle() {
+      cues([[0, () => P.to({rot: [-8, 'heavy'], px: [-3, 'heavy'], gx: [-.95, 'look'], gy: [.9, 'look']})],
+        [.3, () => P.to({sq: [-.05, 'snap']})], [.5, () => { P.to({sq: [.06, 'snap']}); P.prop('cup', {wind: [1, 'snap']}); }],
+        [.64, () => { P.to({sq: [0, 'move']}); P.prop('cup', {wind: [0, 'slow']}); }],
+        [1.2, () => P.to({rot: [0, 'heavy'], px: [0, 'heavy'], gx: [-.4, 'slow'], gy: [-.75, 'slow']})],
+        [2.6, () => P.to({rot: [3.5, 'move'], sq: [.035, 'move'], gx: [-.8, 'eye'], gy: [.6, 'eye']})],
+        [2.84, () => P.to({rot: [-15, 'heavy'], px: [-7, 'heavy'], sq: [0, 'move'], gy: [.95, 'look'], gx: [-.95, 'look']})],
+        [3.1, () => P.prop('cup', {rot: [18, 'move']})],
+        [3.18, () => P.blink(.2, .3, .3)], [3.22, () => P.kick({sq: .8})],
+        [3.6, () => { P.prop('cup', {rot: [0, 'wob'], lvl: [Math.max(.45, PR.cup.lvl.t - .12), 'slow']}); }],
+        [3.66, () => P.to({rot: [0, 'heavy'], px: [0, 'heavy'], gx: [-.5, 'look'], gy: [.4, 'look']})],
+        [4.2, () => P.to({sq: [-.05, 'slow'], py: [-1.6, 'slow'], gy: [-.25, 'slow'], gx: [-.2, 'slow']})],
+        [4.8, () => P.to({sq: [.03, 'slow'], py: [.3, 'slow']})],
+        [5.3, () => P.to({sq: [0, 'soft'], py: [0, 'soft'], gx: [-.5, 'slow'], gy: [-.8, 'slow']})],
+        [6.2, cupCycle]]);
+    }
+    // magnifier: it rolls over to the lens it set down, leans its eye into the glass and searches, nudging it along
+    function lensIn() {
+      PR.lens.sq.v += 1;
+      at(.1, () => P.to({gx: [-.9, 'eye'], gy: [.5, 'eye']}));
+      at(.35, () => P.to({px: [-54, 'roll'], rot: [-5, 'move'], gx: [-.3, 'look'], gy: [0, 'look']}));
+      at(.5, () => P.kick({sq: .4}));
+      at(1.25, () => { P.to({rot: [-5, 'heavy'], gx: [0, 'look'], gy: [0, 'look']}); PR.lens.ride = true; });
+      at(1.45, () => PR.lens.sq.v += 1.2);
+      at(1.6, lensCycle);
+    }
+    function lensCycle() {
+      cues([[0, () => P.to({gx: [-.5, 'look'], gy: [.5, 'look']})],
+        [.3, () => P.kick({sq: .3})], [.38, () => P.kick({sq: -.25})],
+        [1.0, () => P.to({px: [-62, 'slow'], rot: [-7, 'slow'], gx: [-.2, 'look'], gy: [.1, 'look']})],
+        [1.6, () => P.to({gx: [.4, 'look'], gy: [-.2, 'look']})],
+        [1.9, () => P.blink(.08, .03, .12)],
+        [2.4, () => P.to({px: [-52, 'slow'], rot: [-5, 'slow'], gx: [-.3, 'look'], gy: [.4, 'look']})],
+        [3.2, () => P.to({gx: [0, 'look'], gy: [.1, 'look']})],
+        [4.0, lensCycle]]);
+    }
+
+    // the answer: whatever it is doing, it lets go at once; the answer never waits for the exit
+    function answer() {
+      if (!TS || TS.answered) return;
+      TS.answered = true; TS.answeredAt = TS.t; TS.q = []; TS.sway = false;
+      if (TS.rm) { P.to({gx: [.15, 'slow'], gy: [.3, 'slow'], rot: [0, 'slow'], grow: [1, 'slow']}); return; }
+      P.prop('bub', {a: [0, 'slow']});
+      for (const k of ['lap', 'cup', 'lens']) stow(k);
+      P.to({gx: [0, 'eye'], gy: [.15, 'eye'], rot: [0, 'move'], px: [0, 'roll'], grow: [1, 'soft'], glow: [0, 'soft']});
+      at(.06, () => P.to({sq: [-.045, 'snap'], py: [-1.4, 'snap'], lid: [1.07, 'snap']}));
+      at(.3, () => P.to({sq: [.03, 'slow'], py: [.2, 'slow']}));
+      at(.75, () => P.to({sq: [0, 'soft'], py: [0, 'soft'], lid: [1, 'soft'], gx: [.15, 'slow'], gy: [.35, 'slow']}));
+    }
+
+    const ballMatrix = () => {
+      const br = nz(T * .3), sq = C.sq.x + br * .012, sy = 1 - sq, sx = 1 + sq * .75, g2 = C.grow.x;
+      return new DOMMatrix().translateSelf(HX + C.px.x, FY + Math.min(C.py.x + br * .5, 1.6)).rotateSelf(C.rot.x).scaleSelf(g2 * sx, g2 * sy).translateSelf(-50, -96);
+    };
+    const W = (M, x, y) => M.transformPoint(new DOMPoint(x, y));
+    const eyeHome = (M, side) => W(M, 50 + side * 15.5, 47);
+    // where a prop is along its arc: u = 0 behind the ball, 1 on the floor; past 1 it slides a little on the floor
+    function propPos(k) {
+      const p = PR[k], d = PD[k], u = p.u.x, uc = cl(u), sx = k === 'lens' ? p.fx.x : d.spot;
+      return {x: d.home[0] + (sx - d.home[0]) * u, y: Math.min(FY, d.home[1] + (FY - d.home[1]) * uc - d.lift * Math.sin(Math.PI * uc)),
+        s: d.s0 + (1 - d.s0) * sm(uc), r: d.spin * Math.sin(Math.PI * uc), uc};
+    }
+    // does the prop's outline touch the ball? sampled on a grid, tested in the ball's own units
+    function overlaps(k, M) {
+      const pp = propPos(k), [x0, x1, y0, y1] = PD[k].box, inv = M.inverse();
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) {
+        const lx = (x0 + (x1 - x0) * i / 6) * pp.s, ly = (y0 + (y1 - y0) * j / 6) * pp.s, c = Math.cos(rad(pp.r)), s = Math.sin(rad(pp.r));
+        const b = inv.transformPoint(new DOMPoint(pp.x + lx * c - ly * s, pp.y + lx * s + ly * c));
+        if (inBall(b.x, b.y)) return true; }
+      return false;
+    }
+    function setLayer(k, l) { if (layer[k] === l) return; layer[k] = l; (l === 'front' ? E.frontL : E.backL).appendChild(PEL[k]); }
+
+    function tick(dt, noDraw) {
+      T += dt;
+      if (TS) {
+        TS.t += dt;
+        while (TS.q.length && TS.q[0][0] <= TS.t) TS.q.shift()[1]();
+        if (TS.sway) C.rot.to(TS.rb + 2.4 * nz(T * .33 + 21), 'slow');
+      }
+      if (!blinkS && (nextBlink -= dt) <= 0) { P.blink(.07, .02, .1); nextBlink = rand() < .15 ? .28 : 3 + rand() * 4; }
+      for (const c of Object.values(C)) c.step(dt);
+      if (C.py.x > 1.6 && C.py.v > 0) { C.py.x = 1.6; C.py.v = 0; }
+      const M = ballMatrix();
+      // the lens, while the eye leans in it, is pushed along the floor with the eye (never lifted)
+      const L = PR.lens;
+      if (L.ride) { const e = eyeHome(M, -1); L.fx.to(e.x, 'carry'); L.rot.to(cl(-L.fx.v * .025, -6, 6), 'lag'); } else { L.fx.to(L.fx.x, 'move'); L.rot.to(0, 'wob'); }
+      const hd = W(M, 50, 14); PR.bub.x.to(hd.x, 'lag'); PR.bub.y.to(hd.y, 'lag');
+      for (const p of Object.values(PR)) for (const c of Object.values(p)) if (c instanceof Ch) c.step(dt);
+      if (cloudUp) for (let i = 0; i < 5; i++) leave.k[i] = sm((Math.max(0, PR.bub.a.x) - .35 - i * .07) / .3);
+      if (PR.bub.a.v < -.05) { if (cloudUp) leave.ba = Math.max(0, PR.bub.a.x); cloudUp = false; } else if (PR.bub.a.v > .05) cloudUp = true;
+      for (const k of ['lap', 'cup', 'lens']) {
+        const p = PR[k], d = PD[k];
+        if (!p.landed && p.u.t === 1 && p.u.x > .97 && p.u.v > 0) { p.landed = true; p.sq.v += 2.4; }
+        if (p.landed && d.front && layer[k] === 'back' && !p.want && p.u.t === 1 && !overlaps(k, M)) setLayer(k, 'front');
+        if (p.want === 'home' && (k !== 'lap' || p.open.x < .3) && (layer[k] === 'back' || !overlaps(k, M))) {
+          setLayer(k, 'back'); p.want = null; p.landed = false; p.homing = true; p.u.to(0, 'toss'); P.kick({rot: -26, sq: .3});
+        }
+        if (p.homing && p.u.x < .06 && p.u.v < 0) { p.homing = false; P.kick({sq: .5}); }
+      }
+      let bl = 1;
+      if (blinkS) { const b = blinkS; b.t += dt; const u = b.t;
+        bl = u < b.c ? 1 - sm(u / b.c) : u < b.c + b.h ? 0 : u < b.c + b.h + b.o ? sm((u - b.c - b.h) / b.o) : 1;
+        if (u >= b.c + b.h + b.o) blinkS = null; }
+      if (!noDraw) draw(M, bl);
+    }
+
+    const mat = M => `matrix(${[M.a, M.b, M.c, M.d, M.e, M.f].map(v => v.toFixed(4)).join(' ')})`;
+    const sqs = s => `scale(${f2(1 + s * .55)} ${f2(1 - s)})`;
+    function shadow(el, pp, rx0) { el.setAttribute('cx', f2(pp.x)); el.setAttribute('rx', f2(rx0 * pp.s)); el.setAttribute('opacity', f2(cl(pp.uc * 4) * cl(1 - (FY - pp.y) / 22) * .9)); }
+    function draw(M, bl) {
+      E.ball.setAttribute('transform', mat(M));
+      const gx = C.gx.x, gy = C.gy.x;
+      const o = Math.max(.07, C.lid.x * bl);
+      [[E.el, E.cl, -1], [E.er, E.cr, 1]].forEach(([el, c, side]) => {
+        const cx = 50 + side * 15.5 + gx * 5, ry = 9.6 * o, cy = 47 + gy * 4.5 + 9.6 * (1 - Math.min(1, o)) * .45;
+        el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', f2(5.6 * Math.max(1, C.lid.x * .9 + .1))); el.setAttribute('ry', f2(ry));
+        c.setAttribute('cx', f2(cx + 1.4)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
+      });
+      E.blush.setAttribute('transform', `translate(${f2(gx * 1.2)} 0)`);
+      E.fl.setAttribute('opacity', f2(cl(C.glow.x) * .85));
+      const base = W(M, 50, 96), lift = Math.max(0, FY - base.y - .5), w = 31 * C.grow.x * (1 + C.sq.x * .75);
+      E.bsh.setAttribute('cx', f2(HX + C.px.x + Math.sin(rad(C.rot.x)) * 14)); E.bsh.setAttribute('rx', f2(w * (1 - lift * .022)));
+      E.bsh.setAttribute('opacity', f2(cl(1 - lift * .035, .25, 1)));
+      const vis = k => { const p = PR[k], on = p.u.x > .012 || p.u.t > 0; PEL[k].setAttribute('display', on ? 'inline' : 'none'); return on; };
+
+      // laptop: the drawn lid unfolds about its hinge; the screen is a sliver, its light falls on the face
+      const lp = PR.lap;
+      if (vis('lap')) {
+        const pp = propPos('lap'), op = cl(lp.open.x, 0, 1.12), ph = op * Math.PI / 2, ks = 1.5 * pp.s;
+        shadow(E.ash, pp, 40);
+        const cvec = [(F1x - H1x) * .95, (F1y - H1y) * .95 - 1.5], ov = LAPD.open, vec = [cvec[0] * Math.cos(ph) + ov[0] * Math.sin(ph), cvec[1] * Math.cos(ph) + ov[1] * Math.sin(ph)];
+        E.lap.setAttribute('transform', `translate(${f2(pp.x)} ${f2(pp.y)}) rotate(${f2(pp.r)}) scale(${f2(ks * (1 + lp.sq.x * .03))} ${f2(ks * (1 - lp.sq.x * .05))})`);
+        const A1 = LAPD.H1, A2 = LAPD.H2, B2 = add2(A2, vec), B1 = add2(A1, vec);
+        E.lidback.setAttribute('points', pts([add2(A1, [-1.2, .4]), add2(A2, [-1.2, .4]), add2(B2, [-1.2, .4]), add2(B1, [-1.2, .4])]));
+        E.lidf.setAttribute('points', pts([A1, A2, B2, B1]));
+        const S = [lerp2(A1, B1, .08), lerp2(A2, B2, .08), lerp2(A2, B2, .93), lerp2(A1, B1, .93)].map((p, i, a) => lerp2(p, lerp2(a[0], a[2], .5), .1));
+        E.lids.setAttribute('points', pts(S)); E.lids.setAttribute('opacity', f2(cl((op - .25) * 3)));
+        const li = lp.light.x * cl((op - .3) * 3);
+        E.lidg.setAttribute('points', pts(S)); E.lidg.setAttribute('opacity', f2(li * (.7 + .3 * cl(lp.key.x / 4))));
+        E.beam.setAttribute('points', pts([S[1], S[2], [62, -42], [46, -10]])); E.beam.setAttribute('opacity', f2(li * .1 * (1 + cl(lp.key.x / 6) * .6)));
+        const ki = Math.round(lp.kx.x) % E.keys.length, kd = cl(lp.key.x / 4);
+        E.keys.forEach((k, i) => { const on = i === ki ? kd : 0; k.setAttribute('transform', on ? `translate(0 ${f2(on * .6)})` : ''); k.setAttribute('fill', on ? `rgb(${Math.round(45 + on * 90)},${Math.round(37 + on * 95)},${Math.round(51 + on * 120)})` : '#2d2533'); });
+      } else E.ash.setAttribute('opacity', 0);
+
+      // cup: arrives full; the coffee surface stays level whatever the cup does
+      const cu = PR.cup;
+      if (vis('cup')) {
+        const pp = propPos('cup'), rt = pp.r + cu.rot.x;
+        shadow(E.csh, pp, 19);
+        E.cup.setAttribute('transform', `translate(${f2(pp.x)} ${f2(pp.y)}) rotate(${f2(pp.r)}) scale(${f2(CUPK * pp.s)}) rotate(${f2(cu.rot.x)} 9 0) ${sqs(cu.sq.x * .06)}`);
+        const lv = cl(cu.lvl.x), depth = (1 - lv) * 12, cfy = -16.6 + depth, crx = 8.6 - depth * .13;
+        E.cof.setAttribute('cy', f2(cfy)); E.cof.setAttribute('rx', f2(crx)); E.cof.setAttribute('ry', f2(crx * .32));
+        E.cof2.setAttribute('cy', f2(cfy - .8)); E.cof2.setAttribute('cx', f2(-crx * .35));
+        E.cof.parentNode.setAttribute('transform', `rotate(${f2(-rt * .8)} 0 ${f2(cfy)})`);
+        const cm = new DOMMatrix().translateSelf(pp.x, pp.y).rotateSelf(pp.r).scaleSelf(CUPK * pp.s).translateSelf(9, 0).rotateSelf(cu.rot.x).translateSelf(-9, 0), rim = cm.transformPoint(new DOMPoint(0, -17));
+        const steamK = cu.stm.x * cl(1 - Math.abs(rt) / 26) * cl(pp.uc * 2 - 1);
+        if (steamK > .01) {
+          [E.s0, E.s1].forEach((p, i) => { let d = '';
+            for (let k = 0; k <= 9; k++) { const h = k / 9, y = rim.y - 4 - h * 24 * (1 - cu.wind.x * .3);
+              const x = rim.x + (i ? 3.6 : -3) + nz(T * .9 + h * 1.6 + i * 9) * 3.6 * h - rt * .15 * h - cu.wind.x * 16 * h * h;
+              d += (k ? 'L' : 'M') + f2(x) + ' ' + f2(y); }
+            p.setAttribute('d', d); });
+          E.steam.setAttribute('opacity', f2(steamK * .95));
+        } else E.steam.setAttribute('opacity', 0);
+      } else { E.csh.setAttribute('opacity', 0); E.steam.setAttribute('opacity', 0); }
+
+      // lens: stands on its foot; the glass magnifies only when the eye sits in it
+      if (vis('lens')) {
+        const pp = propPos('lens'), L = PR.lens;
+        shadow(E.lsh, pp, 20);
+        const lm = new DOMMatrix().translateSelf(pp.x, pp.y).rotateSelf(pp.r + L.rot.x).scaleSelf(pp.s * (1 + L.sq.x * .03), pp.s * (1 - L.sq.x * .05));
+        E.lb.setAttribute('transform', mat(lm));
+        const rc = lm.transformPoint(new DOMPoint(0, -LENS_L)), rr = LENS_R * pp.s, eL = eyeHome(M, -1);
+        E.lc.setAttribute('cx', f2(rc.x)); E.lc.setAttribute('cy', f2(rc.y)); E.lc.setAttribute('r', f2(rr));
+        const mk = 1 + .4 * sm(1 - Math.hypot(eL.x - rc.x, eL.y - rc.y) / 6) * (layer.lens === 'front' ? 1 : 0);
+        E.magu.setAttribute('transform', `translate(${f2(rc.x)} ${f2(rc.y)}) scale(${f2(mk)}) translate(${f2(-rc.x)} ${f2(-rc.y)})`);
+        const ga0 = rad(-140 + L.rot.x + pp.r + nz(T * .5 + 30) * 6), gr = rr - 3.2 * pp.s, garc = (a0, a1, r) => `M${f2(rc.x + Math.cos(a0) * r)} ${f2(rc.y + Math.sin(a0) * r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(rc.x + Math.cos(a1) * r)} ${f2(rc.y + Math.sin(a1) * r)}`;
+        E.glint.setAttribute('d', garc(ga0, ga0 + rad(42), gr)); E.glint2.setAttribute('d', garc(ga0 + rad(58), ga0 + rad(70), gr));
+      } else E.lsh.setAttribute('opacity', 0);
+
+      // thinking cloud (round 5): puffs rise from the head and gather; bubbles keep joining it; it thins away upward
+      const bb2 = PR.bub, ba = Math.max(0, bb2.a.x);
+      if (ba > .01) {
+        const hx = bb2.x.x, hy = bb2.y.x, up = cloudUp ? 0 : (1 - cl(ba / Math.max(.01, leave.ba))) * 10, cx = hx + 16 + nz(T * .2 + 3) * 3, cy = hy - 27 - up, CK = 1.22;
+        E.clg.setAttribute('cx', f2(cx - 8)); E.clg.setAttribute('cy', f2(cy - 9)); E.clg.setAttribute('r', 32);
+        [[0, .5, 3.2], [.16, .62, 2.4]].forEach(([a0, a1, r], i) => { const k = cloudUp ? cl((ba - a0) / (a1 - a0)) : 1, vis2 = cloudUp && ba < a1 + .12;
+          const x = hx + 4 + (cx - hx - 4) * sm(k), y = hy - 3 + (cy - hy + 3) * sm(k);
+          E.pf[i].setAttribute('cx', f2(x + nz(T + i) * 1)); E.pf[i].setAttribute('cy', f2(y)); E.pf[i].setAttribute('r', f2(vis2 ? r * (.4 + .6 * k) * cl((a1 + .12 - ba) * 8) : 0)); });
+        let join = 0;
+        E.rb.forEach((b, i) => { const ph = ((T * .52) + i * .5) % 1, on = cloudUp && ba > .9;
+          const x = hx + 2 + (cx - 4 - hx - 2) * sm(ph) + Math.sin(ph * 6 + i) * 1.6, y = hy - 1 + (cy + 8 - hy + 1) * ph;
+          b.setAttribute('cx', f2(x)); b.setAttribute('cy', f2(y)); b.setAttribute('r', f2(on ? (1.2 + 1.3 * Math.sin(Math.PI * Math.min(1, ph * 1.15))) : 0));
+          if (on && ph > .85) join = Math.max(join, (ph - .85) / .15); });
+        // leaving (round 6): the cloud shrinks and rises as ONE whole and is gone before it is small; no lone dots
+        // g runs 1 → 0 from the moment it starts leaving, whatever it had grown to, so a cut while forming never pops
+        const g = cloudUp ? 1 : cl(ba / Math.max(.01, leave.ba)), kOut = .55 + .45 * sm(g);
+        E.lobes.forEach((c, i) => { const L2 = CLOUD[i];
+          const k = cloudUp ? sm((ba - .35 - i * .07) / .3) : leave.k[i] * kOut, r = L2[2] * CK * k * (1 + .12 * nz(T * .5 + i * 3) + (i === 4 || i === 1 ? .06 * Math.sin(Math.PI * join) : 0));
+          c.setAttribute('cx', f2(cx + (L2[0] * CK * (1 + .06 * nz(T * .4 + i)) + nz(T * .35 + i * 5) * 1.3) * kOut)); c.setAttribute('cy', f2(cy + (L2[1] * CK + nz(T * .3 + i * 7) * 1.1) * kOut));
+          c.setAttribute('r', f2(Math.max(0, r))); });
+        E.cloud.setAttribute('opacity', f2(cloudUp ? 1 : sm(g * 1.25)));
+      } else E.cloud.setAttribute('opacity', 0);
+    }
+    const H1x = LAPD.H1[0], H1y = LAPD.H1[1], F1x = LAPD.F1[0], F1y = LAPD.F1[1];
+
+    // a case from the start: his speech ends at 0, the answer comes at `ans` (null: never), seen at time t
+    function seekCase(ans, kind, rm, t) {
+      start(kind, rm); const h = 1 / 120;
+      for (let s = 0; s < t - 1e-9; s += h) { if (ans != null && !TS.answered && TS.t >= ans) answer(); tick(Math.min(h, t - s), true); }
+      if (ans != null && !TS.answered && TS.t >= ans) answer();
+      tick(0);
+    }
+    tick(0);
+    const self = {svg, start, answer, tick, seekCase, get t() { return TS ? TS.t : 0; }, get answered() { return TS && TS.answered; },
+      probe() { const M = ballMatrix(); const o = {}; for (const k of ['lap', 'cup', 'lens']) o[k] = {u: +PR[k].u.x.toFixed(3), layer: layer[k], overlap: overlaps(k, M), want: PR[k].want, open: PR.lap.open.x}; o.bub = +PR.bub.a.x.toFixed(3); o.px = +C.px.x.toFixed(2); o.gx = +C.gx.x.toFixed(2); o.gy = +C.gy.x.toFixed(2); o.q = TS ? TS.q.length : 0; return o; }};
+    PUPS.push(self);
+    return self;
+  }
+
+  /* ---------------- page ---------------- */
+  const $ = id => document.getElementById(id);
+  const bot = makePuppet($('bot'), {seed: 11});
+  const CASES = [
+    {id: 'c06', label: '0,6 sn', at: .6, text: 'Tamam, ikisi de yarında.'},
+    {id: 'c22', label: '2,2 sn', at: 2.2, text: 'Tamam: annen sabah, fatura akşam.'},
+    {id: 'c5', label: '5 sn', at: 5, text: 'Tamam: annen sabah, fatura akşam.'},
+    {id: 'c6', label: '6 sn · havada kesilir', at: 6.0, text: 'Yarın için bir öneri hazırladım.'},
+    {id: 'c9', label: '9 sn', at: 9, text: 'Yarın için bir öneri hazırladım.'},
+    {id: 'cx', label: 'Gelmesin', at: null, text: ''}];
+  const KINDS = [['lap', 'Dizüstü'], ['lens', 'Büyüteç'], ['cup', 'Kahve']];
+  const KIND_WHY = {lap: 'ilk araç propose ya da yok', lens: 'ilk araç view ya da thing', cup: 'öneri değil, karşılaştırma için'};
+  let run = null, kind = 'lap', rm = false, speed = 1, lastCase = CASES[4];
+  const TMAX = 12;
+  const track = $('track');
+  const mk = (sec, label) => { const m = document.createElement('div'); m.className = 'mk'; m.style.left = (sec / TMAX * 100) + '%'; m.innerHTML = `<i>${label}</i>`; track.appendChild(m); };
+  const zone = (a, b, col) => { const z = document.createElement('div'); z.className = 'zone'; z.style.left = (a / TMAX * 100) + '%'; z.style.width = ((b - a) / TMAX * 100) + '%'; z.style.background = col; track.appendChild(z); };
+  zone(TH.cloud, TH.second, 'rgba(234,220,203,.35)'); zone(TH.second, TMAX, 'rgba(200,172,239,.35)');
+  mk(0, '0'); mk(TH.cloud, '1'); mk(TH.second, '5,5'); mk(10, '10');
+  const head = document.createElement('div'); head.className = 'head'; track.appendChild(head);
+  const ansDot = document.createElement('div'); ansDot.className = 'ans'; track.appendChild(ansDot);
+
+  function setPressed(host, sel) { [...host.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sel ? 'true' : 'false')); }
+  CASES.forEach(c => { const b = document.createElement('button'); b.className = 'tb'; b.type = 'button'; b.dataset.k = c.id; b.textContent = c.label; b.addEventListener('click', () => play(c)); $('cases').appendChild(b); });
+  KINDS.forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'tb'; b.type = 'button'; b.dataset.k = k; b.textContent = n; b.addEventListener('click', () => { kind = k; setPressed($('kinds'), k); play(lastCase); }); $('kinds').appendChild(b); });
+  setPressed($('kinds'), kind);
+  $('rm').addEventListener('click', () => { rm = !rm; $('rm').setAttribute('aria-pressed', rm ? 'true' : 'false'); play(lastCase); });
+  $('slow').addEventListener('click', () => { speed = speed === 1 ? .5 : 1; $('slow').setAttribute('aria-pressed', speed !== 1 ? 'true' : 'false'); });
+  $('now').addEventListener('click', () => { if (run && !run.done) arrive(); });
+
+  const ansEl = $('answer');
+  function arrive() { run.done = true; bot.answer(); ansEl.textContent = run.c.text || 'Tamam.'; ansEl.classList.toggle('still', rm); ansEl.classList.add('on'); ansDot.style.left = (Math.min(bot.t, TMAX) / TMAX * 100) + '%'; ansDot.style.opacity = 1; }
+  function play(c) {
+    lastCase = c; setPressed($('cases'), c.id);
+    run = {c, done: false}; bot.start(kind, rm);
+    ansEl.classList.remove('on'); ansDot.style.opacity = c.at == null ? 0 : .35; if (c.at != null) ansDot.style.left = (c.at / TMAX * 100) + '%';
+  }
+  function readout() {
+    if (!run) return;
+    const t = bot.t, st = rm ? 'tek duruş (hareketi azalt)' : run.done ? 'cevap geldi: bırakıyor' : t < TH.cloud ? 'düşünme duruşu' : t < TH.second ? 'bulut' : KINDS.find(k => k[0] === kind)[1].toLowerCase() + ' · ' + KIND_WHY[kind];
+    $('readout').textContent = t.toFixed(1).replace('.', ',') + ' sn · ' + st;
+    head.style.left = (Math.min(t, TMAX) / TMAX * 100) + '%';
+  }
+
+  // frames, side by side
+  const ROWS = [
+    {title: '0,6 sn', sub: 'yalnızca duruş', at: .6, kind: 'lap', times: [.1, .3, .6, .75, 1.0, 1.5, 2.2]},
+    {title: '2,2 sn', sub: 'duruş ve bulut', at: 2.2, kind: 'lap', times: [.4, 1.2, 1.7, 2.2, 2.5, 2.9, 3.6]},
+    {title: '5 sn', sub: 'bulut, eşya yok', at: 5, kind: 'lap', times: [1.5, 3, 4.4, 5, 5.3, 5.7, 6.4]},
+    {title: '6 sn, dizüstü', sub: 'havada kesilir, yarı yoldan döner', at: 6.0, kind: 'lap', times: [5.5, 5.8, 5.95, 6.0, 6.15, 6.35, 6.8]},
+    {title: '9 sn, dizüstü', sub: 'öneri turu', at: 9, kind: 'lap', times: [5.6, 5.9, 6.2, 6.8, 8.4, 9.2, 10.1]},
+    {title: '9 sn, büyüteç', sub: 'ilk araç view ya da thing', at: 9, kind: 'lens', times: [5.9, 6.2, 6.8, 7.4, 9.0, 9.4, 10.2]},
+    {title: '9 sn, kahve', sub: 'karşılaştırma için', at: 9, kind: 'cup', times: [5.9, 6.2, 7.0, 8.6, 9.0, 9.25, 9.9]},
+    {title: 'Hareketi azalt', sub: 'tek durgun duruş', at: 9, kind: 'lap', rm: true, times: [0, .5, 1.5, 5, 8.9, 9.6, 10.5]}];
+  const rowsHost = $('rows'), FRAMES = [];
+  ROWS.forEach(r => {
+    const row = document.createElement('div'); row.className = 'frow';
+    row.innerHTML = `<h4>${r.title} <span>· ${r.sub}</span></h4><div class="frames"></div>`;
+    rowsHost.appendChild(row);
+    r.times.forEach(t => {
+      const fr = document.createElement('div'); fr.className = 'fr' + (Math.abs(t - r.at) < .01 ? ' cut' : ''); row.querySelector('.frames').appendChild(fr);
+      const host = document.createElement('div'); fr.appendChild(host);
+      fr.insertAdjacentHTML('beforeend', `<p><b>${t.toFixed(t * 10 % 1 ? 2 : 1).replace('.', ',')} sn</b>${Math.abs(t - r.at) < .01 ? ' · cevap' : ''}</p>`);
+      const p = makePuppet(host, {seed: 11}); p.still = true; p.seekCase(r.at, r.kind, !!r.rm, t);
+      FRAMES.push({r, t, p});
+    });
+  });
+
+  let last = 0;
+  function frame(now) {
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    if (run) {
+      const d = dt * speed;
+      if (!run.done && run.c.at != null && bot.t + d >= run.c.at) { const a = Math.max(0, run.c.at - bot.t); bot.tick(a); arrive(); bot.tick(d - a); }
+      else bot.tick(d);
+      readout();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  $('notes').innerHTML = NOTES;
+  setTimeout(() => play(CASES[4]), 500);
+
+  // for the screenshot script
+  window.__bot = bot; window.__play = id => play(CASES.find(c => c.id === id)); window.__kind = k => { kind = k; setPressed($('kinds'), k); };
+  window.__rm = v => { rm = v; $('rm').setAttribute('aria-pressed', v ? 'true' : 'false'); };
+  window.__seekMain = (id, k, t, r = false) => { run = null; const c = CASES.find(x => x.id === id); bot.seekCase(c.at, k, r, t); return bot.probe(); };
+  window.__frames = FRAMES;
+})();
+</script>
+</body>
+</html>
