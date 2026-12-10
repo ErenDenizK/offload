@@ -7,7 +7,7 @@ import OffloadKit
 //   ANTHROPIC_API_KEY=... swift run Evals --live     the real API with the key from the environment
 // Options: --cases <file.jsonl> (default Evals/cases.jsonl), --json <out.json> (the scorecard as JSON),
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
-//   --effort low|medium|high (default medium), --transcripts <file> (live: the failed runs' tool calls and text;
+//   --effort low|medium|high (default medium), --no-thinking (sends thinking disabled; a measurement), --transcripts <file> (live: the failed runs' tool calls and text;
 //   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
 //   --stream (stream the requests and print time to first event, to the first tool name and to the end),
@@ -57,6 +57,7 @@ case "sonnet"?: config.models = .testing
 case let id?: config.models.agent.id = id
 }
 if let e = value("--effort") { config.models.agent.effort = e }
+if args.contains("--no-thinking") { config.models.agent.thinking = false }
 config.streaming = args.contains("--stream")
 let maxUSD = value("--max-usd").flatMap(Double.init)
 

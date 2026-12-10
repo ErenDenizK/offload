@@ -17,7 +17,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 6 | One press, one contact (batch 4) | M | briefed | build | on the phone |
 | 7 | Access and language (batch 5) with the strings work orders (`docs/texts/`) | M | briefed | audit list first | on the phone |
 | 8 | The bot on Haiku (§80) | L, M | DONE: 73 of 75 live; Haiku is the kit default (§82) | on the phone with the next install; his use decides if it is good enough | he reports nothing against the bot for two days on Haiku |
-| 9 | Speed ladder (T122), each step measured on Haiku before the next: (a) the bot reacts at the end of his speech, no model; (b) streaming, the bot moves at the first tool name; (c) fewer output tokens on plain captures (thinking off or minimal, shorter lines); (d) the wait for silence before sending; (e) keeping the cache warm; (f) only if the floor is still above about 1.5 s: other providers or fast-inference hosts, judged by the same eval cases | M measures, L changes the kit | kit ready for (a) and (b), flag off | after the Haiku run: the two streaming runs on Haiku | he sees the bot react at once and the thing placed in about 1.5 s; numbers from his phone |
+| 9 | Speed ladder (T122), each step measured on Haiku before the next: (a) the bot reacts at the end of his speech, no model; (b) streaming, the bot moves at the first tool name; (c) fewer output tokens on plain captures (thinking off or minimal, shorter lines); (d) the wait for silence before sending; (e) keeping the cache warm; (f) only if the floor is still above about 1.5 s: other providers or fast-inference hosts, judged by the same eval cases | M measures, L changes the kit | measured on Haiku: (b) streaming buys about 150 ms, stays off; effort low keeps quality (74 of 75) but the request is not faster (1932 ms against 1926), only tails and 14% fewer output tokens; default stays medium | (c) thinking off, measured with `--no-thinking` (75 × 3); then (a) wired to the stage after batch 3 | he sees the bot react at once and the thing placed in about 1.5 s; numbers from his phone |
 | 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
 | 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | DONE (eac9a9e, 26 tests) | deploying is Eren's | relay tests green; README updated |
 | 12 | TestFlight checklist from the facts | L | WRITTEN (`docs/handoff/testflight_checklist.md`); Apple-side requirements unverified (network) | verify the Apple rows when the membership exists | every line is checked or has an owner |
@@ -125,7 +125,8 @@ Background, never blocking: A2, F2.
 Measured 2026-12-10 on Haiku (the shipping model), streamed, 75 fake cases: first event after about 1.0 s,
 first tool name after about 1.8 s, the request done after about 1.9 s (p95 4.0 s); a turn about 2.7 s at 1.4
 requests. So streaming by itself gives the bot only about 150 ms of head start; the second of waiting before the
-first event and the 0.8 s before the tool name are the time to attack (effort low is being measured). What needs no
+first event and the 0.8 s before the tool name are the time to attack. Effort low did not shorten it (three runs: 1785 ms
+to the first tool name, thinking still in about 95% of turns), so the next measurement turns thinking off. What needs no
 model (the bot reacting at the end of his speech) remains the largest change in what he feels.
 
 Measured 2026-12-06 on the Mac (live evals, 73 fake cases, three runs each; not his phone yet):

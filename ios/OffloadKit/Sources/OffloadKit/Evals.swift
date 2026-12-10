@@ -132,7 +132,7 @@ public enum EvalRunner {
             promptVersion = PromptVersions.agent(reminders: config.reminders)
             self.mode = mode
             model = config.models.agent.id
-            effort = config.models.agent.effort
+            effort = config.models.agent.effort + (config.models.agent.thinking ? "" : " no-thinking")
             self.runs = runs
             self.cases = cases
             let ran = cases.filter { !$0.skipped }

@@ -60,11 +60,15 @@ public struct ModelConfig: Hashable, Sendable {
         /// single request can have passed 2,558); only the tokens written are billed, and a runaway request now
         /// costs at most 4000 output tokens. Hitting it ends the turn as `.truncated` (kept on the stage).
         public var maxTokens: Int
+        /// False sends `thinking: {type: disabled}` (accepted on Haiku 5.5 at effort high or below). A
+        /// measurement switch for the speed ladder: true, the default, leaves the request as it was.
+        public var thinking: Bool
         public var pricing: Pricing
 
-        public init(id: String, effort: String = "medium", maxTokens: Int = 4000, pricing: Pricing) {
+        public init(id: String, effort: String = "medium", maxTokens: Int = 4000, thinking: Bool = true, pricing: Pricing) {
             self.id = id
             self.effort = effort
+            self.thinking = thinking
             self.maxTokens = maxTokens
             self.pricing = pricing
         }
@@ -459,7 +463,7 @@ public struct Agent: Sendable {
     }
 
     private static func messageBody(_ conv: Conversation, config: AgentConfig, tools: Bool) -> JSONValue {
-        .object([
+        var body: [String: JSONValue] = [
             "model": .string(config.models.agent.id),
             "max_tokens": .number(Double(config.models.agent.maxTokens)),
             "cache_control": .object(["type": .string("ephemeral")]),
@@ -472,7 +476,9 @@ public struct Agent: Sendable {
             ])]),
             "messages": .array(conv.messages),
             "output_config": .object(["effort": .string(config.models.agent.effort)]),
-        ])
+        ]
+        if !config.models.agent.thinking { body["thinking"] = .object(["type": .string("disabled")]) }
+        return .object(body)
     }
 
     /// Sorted keys, so the same input always gives the same bytes (snapshot tests, prompt caching).
