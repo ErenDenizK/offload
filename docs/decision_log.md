@@ -1126,3 +1126,10 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Fixed at once, no look change: things in the accessibility tree that are not drawn ("+0", "·", the stack counter, the closed stack's back copies) are hidden from VoiceOver.
 - Addendum (study f1039d5, read by the lead on the before-and-after crops): the lift is barely visible and the ladder holds, so it becomes the default. Stone third tone #ad9fae to #bbacbc (worst case 3.87 to 4.51); water third tone #99b4b4 to #a0bcbc (4.14 to 4.52) and second tone #c7dad6 to #cfe2de (4.72 to 5.09); off-state reminder examples at opacity 0.6. Two parts of the decision fell away on the facts: no word is drawn in the fourth tone (the dim work row is the second tone under the home's bottom fade), and the undrawn items are not VoiceOver stops (a test-tool artifact). The worlds shown in the picker and the first run must take the same lift.
 
+## §88 (2026-12-10): text follows the system's text size, up to a cap
+
+- Study by the Mac session (a716c4c, `ios/reports/dynamic_type_study_2026-12/`), read by the lead on the sheets of the home, a work's pop and the stage: text roles scale with the system size from the standard size up to Accessibility Large (XXL 1.24, cap 1.35), never below standard; rows, the pop and settings pieces grow with their text; the day bar stays at 1 and the strip cards stop at 1.15; marks and the bot do not scale. Nothing truncates or overlaps; the standard size is pixel-identical.
+- Decided: it ships as the default (the flag goes). A person at the standard size sees no change, so this does not wait for his verdict; he is shown the sheets.
+- To check before the flag goes: on the home at XXL and above a small calendar chip shows beside the dim work row, partly under the bot; it is not there at the standard size.
+- Known and accepted: at larger sizes less of the day fits above the bot. Sizes above Accessibility Large are capped, not supported further.
+
