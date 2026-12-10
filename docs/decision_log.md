@@ -1163,3 +1163,5 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
   - The export function is now in the kit (`Snapshot.exportData`); it carries the stored `knows` object, not a bare array, so the file still reads back as a snapshot. The app switches to it with the page.
   - No new case in `Session.Phase`, `Session.Effect` or `BotLine`: the app compiles unchanged. The turn bundle of the developer log does not hold the facts, so a replayed turn sees none.
   - App side: `ios/handoff_memory_app_side.md`, which also lists what to check live before the flag goes on.
+- Addendum to §89, measured live (Haiku, seven cases × 5, 0.04 dollars): `proposeHeld` stays OFF. Requests per run 1.66 against 1.63; the slow proposal turns (a03, a08) keep their two to four requests because the extra ones are look-ups, not the held path; turn p50 falls 0.5 s but p95 rises; and the known misread (l03, "duş al işini yarına alalım" read as the work) is shown at once as a wrong card (pass 4 of 5 to 2 of 5). The date gates stay. The lever for slow proposal turns is the look-ups: what the bot has to read before it can propose.
+
