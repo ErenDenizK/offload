@@ -709,3 +709,19 @@ private func sentParts(_ t: FakeTransport) -> (system: String, tools: String) {
     #expect(PromptVersions.agent(reminders: false) != PromptVersions.agent && PromptVersions.agent(reminders: false).hasPrefix(PromptVersions.agent))
     #expect(Session().promptVersion == PromptVersions.agent(reminders: false), "the trace's default matches AgentConfig()")
 }
+
+// MARK: - Quiet end (a measurement switch)
+
+@Test func aPlainCaptureEndsWithoutASecondRequestWhenQuietEndIsOn() async throws {
+    var config = AgentConfig()
+    config.quietEnd = true
+    let add = use("add", #"{"title":"Çamaşırları as","span":"çamaşırları asmam lazım"}"#)
+    let (r, t) = await run("çamaşırları asmam lazım", OffloadState(), [[add]], config: config)
+    #expect(end(r) == .reply(nil) && t.seen.count == 1 && r.applied.count == 1)
+    // A refused call still goes back to the model.
+    let (r2, t2) = await run("bunu taşı", OffloadState(), [[use("move", #"{"id":"n9","day":"2026-11-29","when_said":"yarın"}"#)], [text("Bulamadım.")]], config: config)
+    #expect(t2.seen.count == 2 && r2.applied.isEmpty)
+    // Off, the default: the results go back and the model speaks.
+    let (_, t3) = await run("çamaşırları asmam lazım", OffloadState(), [[add], [text("Yazdım.")]])
+    #expect(t3.seen.count == 2)
+}

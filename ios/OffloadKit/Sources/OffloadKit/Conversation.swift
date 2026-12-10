@@ -38,6 +38,10 @@ public struct Conversation: Hashable, Sendable {
     /// Set by the agent from `AgentConfig.reminders`. Off: no remind_minutes in what the model reads, and a
     /// remind field it sends anyway is ignored.
     var reminders = true
+    /// Set by the agent from `AgentConfig.quietEnd`. On: a message whose calls are all plain captures or
+    /// changes that went through, with nothing the model must read, ends the turn without a second request;
+    /// the app's own summary line stands in for the say the model would have added after reading the results.
+    var quietEnd = false
 
     /// His things as the model may read them: without his reminder choices when reminders are off.
     private func shown(_ s: OffloadState) -> OffloadState {
@@ -207,10 +211,12 @@ public struct Conversation: Hashable, Sendable {
         // Actions and reads first, in order; the turn-ending call is judged after them.
         var results: [String: Owed] = [:]
         var blocked = false
+        var quiet = true
         for c in calls where !Self.endingTools.contains(c.name) {
             work.tools[c.name, default: 0] += 1
             let res = execute(c.name, c.input, now: now, dates: dates)
             if res.isError || res.held { blocked = true }
+            if res.isError || res.held || !res.plain { quiet = false }
             results[c.id] = Owed(id: c.id, text: res.text, isError: res.isError)
         }
         var end: TurnEnd?
@@ -239,6 +245,10 @@ public struct Conversation: Hashable, Sendable {
             pending = ordered
             return .done(end)
         }
+        if quietEnd, !final, quiet, calls.allSatisfy({ Self.actingTools.contains($0.name) }) {
+            pending = ordered
+            return .done(.reply(nil))
+        }
         messages.append(.object(["role": .string("user"), "content": .array(ordered.map(toolResult))]))
         return .again
     }
@@ -259,6 +269,8 @@ public struct Conversation: Hashable, Sendable {
         var isError = false
         /// Not applied because it needs his yes: a `say` in the same message is held back.
         var held = false
+        /// An acting call that went through with nothing the model has to read (no date note).
+        var plain = false
         var end: TurnEnd?
     }
 
@@ -452,7 +464,7 @@ public struct Conversation: Hashable, Sendable {
         if let n = [note, Self.dateNote(asked: op, applied: applied)].compactMap({ $0 }).joined(separator: "; ") as String?, !n.isEmpty {
             o["date_note"] = .string(n)
         }
-        return ToolResult(text: Prompt.encodeLine(.object(o)))
+        return ToolResult(text: Prompt.encodeLine(.object(o)), plain: o["date_note"] == nil)
     }
 
     /// His words won over the value the model sent: say so, so its line names the right day.
