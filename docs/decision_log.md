@@ -1117,3 +1117,11 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - The export holds his things and his waiting words only; it used to carry the cost log, the turn trace and the bot's line too (never the key). Fixed by the Mac session with a test (queue 13).
 - Addendum: "Az" measured live on five speaking cases, three runs each: about 13 words a line against about 33 for the usual level, 15 of 15 passes, in the bot's voice. Its sentence was then given "answering what he said first" (one run had skipped his tiredness); that wording is not verified live. Open for his eye: whether the usual level, at about 33 words, is longer than the bot should be.
 
+## §87 (2026-12-10): contrast, from the measured table
+
+- Measured by the Mac session on both shipping worlds (`ios/reports/contrast_2026-12.md`): the first and second tones pass everywhere (worst 5.6 and 4.7); the third is at the edge (3.9 to 4.1 on words under 18 pt); the fourth carries words in a few places at 3.0 to 4.2.
+- Rule: words he has to read reach 4.5 to 1 under 18 pt; a tone is never lifted so far that it meets the tone above it.
+- Decided, as a before-and-after study first (nothing ships until seen): the third tone is lifted in its own hue until its worst case is 4.5 in each world; words now drawn in the fourth tone (a dim work's title and its days, the example reminders) move to the third; the fourth tone stays for what repeats a shape (day-bar letters beyond this week) at 3 to 1 or more. If the lifted third tone comes within 0.4 of the second in a world, the second is lifted by the same step.
+- Exempt by design: the block of example reminders while reminders are off (a disabled state, but its dimming is raised until the hours reach 3 to 1), the faint copy in the day line's open form, and a row under the bottom fade.
+- Fixed at once, no look change: things in the accessibility tree that are not drawn ("+0", "·", the stack counter, the closed stack's back copies) are hidden from VoiceOver.
+
