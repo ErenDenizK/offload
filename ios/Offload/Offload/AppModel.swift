@@ -697,6 +697,7 @@ final class AppModel {
             #if DEBUG
             if let k = cannedKey { key = k }
             #endif
+            agent.config.botName = Self.storedBotName   // §86: the name he gave it, read at each turn (Settings may change it)
             let agent = agent
             #if DEBUG
             turnSentAt = Date()
@@ -833,6 +834,12 @@ final class AppModel {
         false
         #endif
     }()
+    /// §86: the bot's name as stored (Settings › Bot, the first run's step 4); empty is none.
+    static var storedBotName: String? {
+        let n = UserDefaults.standard.string(forKey: SettingsKey.botName)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return n.isEmpty ? nil : n
+    }
+
     /// How old his last partial is when the turn leaves early (s). The windows above do not change.
     static let earlyAfter: Double = 0.7
     /// The early turn: the call `.finish` would start, and its request in flight.
@@ -850,6 +857,7 @@ final class AppModel {
         #if DEBUG
         if let k = cannedKey { key = k }
         #endif
+        agent.config.botName = Self.storedBotName
         let agent = agent
         early = (call, words, Task { await agent.turn(call, key: key) })
         #if DEBUG

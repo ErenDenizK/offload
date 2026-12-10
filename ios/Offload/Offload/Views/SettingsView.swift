@@ -97,7 +97,6 @@ struct SettingsView: View {
             SetGroup {
                 SetRow(title: String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))", action: onPicker)
                     .accessibilityIdentifier("settings.ortam")
-                // §84: the name and the talk level are hidden until they reach the bot; the page keeps the Claude key.
                 SetRow(title: String(localized: "settings.bot"), value: model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")) { push(.bot) }
                 SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
                 SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
@@ -146,7 +145,7 @@ enum SettingsKey {
 
 // MARK: Pages
 
-/// Bot: a name (optional; nothing uses it yet), how much it talks (stored; the assistant does not read it yet), and
+/// Bot: a name (optional; told to the agent once per conversation, §86), how much it talks (stored; the assistant does not read it yet), and
 /// the Claude key outside the developer section (the onboarding's "Sonra" branch needs a way in).
 private struct BotPage: View {
     var push: (SetPage) -> Void
@@ -154,9 +153,9 @@ private struct BotPage: View {
     @Environment(\.world) private var world
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.botTalk) private var botTalk = 1
-    /// Strings audit (b), §84.2: neither the name nor the talk level reaches the agent; their lines and the note stay
-    /// hidden until they do.
-    static let nameReachesAgent = false
+    /// §86: the name reaches the agent (AgentConfig.botName); the talk level does not yet, so its line stays hidden.
+    static let nameReachesAgent = true
+    static let talkReachesAgent = false
     var body: some View {
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetGroup {
@@ -166,9 +165,10 @@ private struct BotPage: View {
                         .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                         .foregroundStyle(world.palette.fg2.color)
                         .submitLabel(.done)
+                        .accessibilityIdentifier("settings.bot.name.field")
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
                 } }
-                if Self.nameReachesAgent { SetLine(title: String(localized: "settings.bot.talk")) {   // §84.2: hidden until it reaches the bot
+                if Self.talkReachesAgent { SetLine(title: String(localized: "settings.bot.talk")) {   // §84.2: hidden until it reaches the bot
                     ClaySegment(options: [String(localized: "settings.bot.talk.less"), String(localized: "settings.bot.talk.usual")], selection: $botTalk)
                 } }
                 SetRow(title: String(localized: "settings.key.section"),

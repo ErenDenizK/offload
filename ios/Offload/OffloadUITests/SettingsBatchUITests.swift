@@ -79,8 +79,18 @@ final class SettingsBatchUITests: XCTestCase {
     }
 
     func testEraseResetsTheSettings() {
-        // The name and talk lines are hidden until they reach the agent (§84): the speech language stands for the settings.
-        var app = launch(["-open", "settings.sound"])
+        // The name reaches the agent (§86) and shows again; the talk level stays hidden, so the speech language joins it.
+        var app = launch(["-open", "settings.bot"])
+        let name = app.textFields["settings.bot.name.field"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "no name field")
+        name.tap()
+        let old = (name.value as? String).map { $0 == "Adsız" ? "" : $0 } ?? ""   // a name left by an earlier test
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "Pamuk\n")
+        app.terminate()
+        app = launch(["-open", "settings.bot"])
+        XCTAssertEqual(app.textFields["settings.bot.name.field"].value as? String, "Pamuk", "the name was not stored")
+        app.terminate()
+        app = launch(["-open", "settings.sound"])
         let english = app.buttons["English"].firstMatch
         XCTAssertTrue(english.waitForExistence(timeout: 10), "no language choice")
         english.tap()
@@ -101,5 +111,10 @@ final class SettingsBatchUITests: XCTestCase {
         XCTAssertTrue(row(app, "Bot").waitForExistence(timeout: 10))
         XCTAssertTrue(app.debugDescription.contains("Türkçe") && !app.debugDescription.contains("English"), "the language survived erase")
         shot("settings_after_erase", app)
+        app.terminate()
+        app = launch(["-open", "settings.bot"])
+        let after = app.textFields["settings.bot.name.field"]
+        XCTAssertTrue(after.waitForExistence(timeout: 10))
+        XCTAssertNotEqual(after.value as? String, "Pamuk", "the name survived erase")
     }
 }
