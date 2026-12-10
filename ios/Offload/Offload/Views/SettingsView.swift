@@ -345,6 +345,13 @@ private struct NotifyPage: View {
                     ClaySwitch(isOn: Binding(get: { s.enabled && !blocked }, set: { model.turnRemindersOn($0) }))
                         .accessibilityIdentifier("settings.notify.switch")
                 }
+                // §91: off by default; dimmed and inactive while reminders are off (the stored value stays).
+                SetLine(title: String(localized: "settings.notify.ask")) {
+                    ClaySwitch(isOn: Binding(get: { model.session.asking }, set: { model.setAsking($0) }))
+                        .accessibilityIdentifier("settings.notify.ask")
+                        .disabled(!(s.enabled && !blocked))
+                }
+                .opacity(s.enabled && !blocked ? 1 : NativeChoices.Settings.dimmed)
                 SetLine(title: String(localized: "settings.notify.lead")) {
                     ClaySegment(options: [String(localized: "settings.notify.lead15"), String(localized: "settings.notify.lead30"),
                                           String(localized: "settings.notify.lead60")],
@@ -371,6 +378,12 @@ private struct NotifyPage: View {
                            choices: [String(localized: "reminder.close"), String(localized: "reminder.later")])
             }
             .opacity(s.enabled && !blocked ? 1 : NativeChoices.Settings.dimmed)
+            // §91: what an ask looks like, through the same line; the slot from the kit.
+            SetNote(text: String(localized: "settings.notify.ask.note"))
+            SetExample(time: (AskPlan.slot() ?? ClockTime(hour: 20, minute: 30)!).hhmm,
+                       line: Words.ask(.stillHere(title: String(localized: "settings.notify.exTitle2"), time: ClockTime(hour: 11, minute: 0)!)),
+                       choices: PlannedAsk.Kind.passed.actions.map(Words.askAction))
+                .opacity(s.enabled && !blocked && model.session.asking ? 1 : NativeChoices.Settings.dimmed)
         }
     }
 }

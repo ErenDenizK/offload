@@ -32,6 +32,7 @@ struct HeaderView: View {
                 .foregroundStyle(world.resolve(S.headerSub.text!, area: world.palette.fg2).color)
                 .padding(.top, Tokens.Gap.Header.sentenceToSub)
             WaitingWordsLine()
+            AskNoticeLine()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Tokens.Space.gutter)

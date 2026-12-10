@@ -334,6 +334,7 @@ struct ClockPage: View {
             }
             .padding(.top, Tokens.Gap.Header.dateToSentence)
             WaitingWordsLine()   // §79, under the clock on the empty home
+            AskNoticeLine()      // §91
         }
         .padding(.horizontal, Tokens.Space.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

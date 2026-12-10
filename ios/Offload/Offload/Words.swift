@@ -295,6 +295,33 @@ enum Words {
         }
     }
 
+    /// An ask's one line (§91).
+    static func ask(_ line: AskLine) -> String {
+        switch line {
+        case .stillHere(let title, let time): return String(localized: "ask.stillHere \(title) \(time.hhmm)")
+        case .tomorrowDoesNotFit(let moving): return String(localized: "ask.tomorrowFull \(moving)")
+        }
+    }
+
+    /// An ask's buttons.
+    static func askAction(_ a: AskAction) -> String {
+        switch a {
+        case .tomorrow: return String(localized: "ask.action.tomorrow")
+        case .close: return String(localized: "reminder.close")
+        case .move: return String(localized: "ask.action.move")
+        case .leave: return String(localized: "ask.leave")
+        }
+    }
+
+    /// The line at the next open about an answer given from a notification.
+    static func askNotice(_ n: AskNotice) -> String {
+        switch n.result {
+        case .closed: return String(localized: "ask.notice.closed \(n.title)")
+        case .moved: return String(localized: "ask.notice.moved \(n.title)")
+        case .stale: return String(localized: "ask.notice.stale \(n.title)")
+        }
+    }
+
     /// A reminder's one line (§74): times as "19:00" in both languages; never a count.
     static func reminder(_ line: ReminderLine) -> String {
         switch line {

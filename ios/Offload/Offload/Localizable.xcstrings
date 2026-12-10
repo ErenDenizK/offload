@@ -120,6 +120,125 @@
         }
       }
     },
+    "ask.stillHere %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is still here. Tomorrow %2$@?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ duruyor. Yarın %2$@ olsun mu?"
+          }
+        }
+      }
+    },
+    "ask.tomorrowFull %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not all of it fits tomorrow. Shall I move %@ to the next day?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarına hepsi sığmıyor. %@ ertesi güne alayım mı?"
+          }
+        }
+      }
+    },
+    "ask.action.tomorrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarına al"
+          }
+        }
+      }
+    },
+    "ask.action.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ertesi güne al"
+          }
+        }
+      }
+    },
+    "ask.notice.closed %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I closed %@ from the notification."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: bildirimden kapattım."
+          }
+        }
+      }
+    },
+    "ask.notice.moved %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I moved %@ from the notification."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: bildirimden taşıdım."
+          }
+        }
+      }
+    },
+    "ask.notice.stale %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The question about %@ had gone out of date; I changed nothing."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için bildirimdeki soru eskimişti; bir şey değiştirmedim."
+          }
+        }
+      }
+    },
     "assistant.fallback": {
       "extractionState": "manual",
       "localizations": {
@@ -4601,6 +4720,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ne kadar önce"
+          }
+        }
+      }
+    },
+    "settings.notify.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can ask you"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sana sorabilirim"
+          }
+        }
+      }
+    },
+    "settings.notify.ask.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the evening, at most once; you answer from the notification."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akşam, en çok bir kez; cevabı bildirimden verirsin."
           }
         }
       }

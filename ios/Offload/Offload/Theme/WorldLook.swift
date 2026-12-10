@@ -122,6 +122,36 @@ struct WaitingWordsLine: View {
     }
 }
 
+/// §91: after an answer given from a notification, one line in the second tone under the day line, with "Geri al"
+/// while the Session allows it. Nothing for an ask he did not answer, or for "Kalsın".
+struct AskNoticeLine: View {
+    @Environment(\.world) private var world
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let n = model.session.askNotice {
+            HStack(alignment: .firstTextBaseline, spacing: Tokens.Gap.Header.sentenceToSub * 2) {
+                Text(Words.askNotice(n))
+                    .modifier(TextRoleModifier(role: Tokens.Text.headerSub))
+                    .foregroundStyle(world.palette.fg2.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("home.askNotice")
+                if model.session.canUndoAsk {
+                    Text(String(localized: "bot.undo"))
+                        .modifier(TextRoleModifier(role: Tokens.Text.headerSub))
+                        .foregroundStyle(world.palette.accent.color)
+                        .fixedSize()
+                        .contentShape(Rectangle())
+                        .pressTap { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("home.askNotice.undo")
+                }
+            }
+            .padding(.top, Tokens.Gap.Header.sentenceToSub)
+            .transition(.opacity)
+        }
+    }
+}
+
 private struct PickingKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// The world picker is open (§65): the home's own sideways drags (the strip) give way to the world's swipe.

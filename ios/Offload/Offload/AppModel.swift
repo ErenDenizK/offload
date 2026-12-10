@@ -449,6 +449,17 @@ final class AppModel {
             }
         }
         debugCloseTwice()
+        // Notifications that ask (§91): `-clockAt HH:mm` puts today's clock there (the asks' tests need an evening).
+        let args = ProcessInfo.processInfo.arguments
+        let day = args.firstIndex(of: "-clockDay").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 0
+        if let i = args.firstIndex(of: "-clockAt"), i + 1 < args.count, let t = ClockTime(hhmm: args[i + 1]),
+           let base = Calendar.current.date(byAdding: .day, value: day, to: Date()),
+           let at = Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: base) {
+            clockOffset = at.timeIntervalSinceNow
+        }
+        tellSessionReminders()
+        debugAskingOn()
+        debugAnswerAskTwice()
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
@@ -954,6 +965,32 @@ final class AppModel {
     /// Queue 13: a save that fails (a full disk) tells him, calmly, after each change that was not saved; the file on disk stays the last good one (the
     /// store writes atomically), and the next change or the next foreground tries again.
     @ObservationIgnored private var saveFailing = false
+
+    /// An event whose only effect is a save (§91: the reminder settings told, an ask answered in the background, a
+    /// "Sonra"), handled outside `send` so nothing else runs; true when it saved.
+    @discardableResult
+    func handleQuietly(_ event: Session.Event, refresh: Bool = false) -> Bool {
+        session.calendar = calendar
+        let saved = session.handle(event, at: date).contains { if case .persist = $0 { return true } else { return false } }
+        if saved { persistQuietly(); if refresh { dataGeneration += 1 } }
+        return saved
+    }
+
+    /// A save outside `send` (the Session told the reminder settings, an ask answered in the background).
+    func persistQuietly() {
+        guard !waitingForData else { return }
+        saveNow()
+        Meter.save(usage: session.usage, trace: session.trace)
+    }
+
+    /// The debug clock's shift from the phone's (0 in a release build): what iOS is asked to fire is on the phone's clock.
+    var debugClockOffset: TimeInterval {
+        #if DEBUG
+        return clockOffset
+        #else
+        return 0
+        #endif
+    }
 
     private func saveNow() {
         do {

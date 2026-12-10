@@ -822,7 +822,7 @@ struct BotLineView: View {
             let override = model.botLineOverride != nil
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {
-                if model.session.canUndo && !undoGone && !override {
+                if model.session.canUndo && !model.session.canUndoAsk && !undoGone && !override {   // §91: the ask's undo sits on its own line
                     Text(String(localized: "bot.undo"))
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(world.palette.accent.color)

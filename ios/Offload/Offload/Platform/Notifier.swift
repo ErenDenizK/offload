@@ -28,15 +28,30 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     /// The "Sonra" repeat comes this long after the tap.
     static let againAfter: TimeInterval = 3600
     static let againSuffix = "-again"
+    /// Every ask's request identifier starts with this (`PlannedAsk.id`).
+    static let askPrefix = "a-"
+
+    /// The one ask to have pending (§91): its words and its fire instant on the phone's clock.
+    struct AskRequest {
+        var ask: PlannedAsk
+        var body: String
+        var fireAt: Date
+    }
 
     func start() {
         center.delegate = self
         let close = UNNotificationAction(identifier: ActionID.close, title: String(localized: "reminder.close"), options: [.authenticationRequired])
         let later = UNNotificationAction(identifier: ActionID.later, title: String(localized: "reminder.later"), options: [.authenticationRequired])
-        center.setNotificationCategories([
+        // §91: the two kinds of ask; applied in the background (no `.foreground`), after the phone is unlocked (§69).
+        let askCategories = PlannedAsk.Kind.allCases.map { kind in
+            UNNotificationCategory(identifier: kind.category, actions: kind.actions.map {
+                UNNotificationAction(identifier: $0.rawValue, title: Words.askAction($0), options: [.authenticationRequired])
+            }, intentIdentifiers: [])
+        }
+        center.setNotificationCategories(Set([
             UNNotificationCategory(identifier: Category.closable, actions: [close, later], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.again, actions: [close], intentIdentifiers: []),
-        ])
+        ] + askCategories))
     }
 
     // MARK: Permission
@@ -52,10 +67,11 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     /// Makes the pending requests exactly `plan` (plus a live "Sonra" repeat whose thing is still open): removes what is
     /// not planned, adds what is not pending. A changed line has a new id, so nothing is edited in place.
-    func sync(_ plan: [PlannedReminder], title: String, openThings: Set<ThingID>, calendar: Calendar) async {
+    func sync(_ plan: [PlannedReminder], ask: AskRequest? = nil, title: String, openThings: Set<ThingID>, calendar: Calendar) async {
         let pending = await center.pendingNotificationRequests()
         let planned = Set(plan.map(\.id))
         let stale = pending.filter { r in
+            if r.identifier.hasPrefix(Self.askPrefix) { return r.identifier != ask?.ask.id }   // at most one ask pending
             if r.identifier.hasSuffix(Self.againSuffix) { return !Self.things(r.content.userInfo).allSatisfy(openThings.contains) }
             return !planned.contains(r.identifier)
         }.map(\.identifier)
@@ -64,6 +80,27 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         for p in plan where !have.contains(p.id) {
             try? await center.add(request(p, title: title, calendar: calendar))
         }
+        // One that fired already waits for his answer: never scheduled again.
+        if let ask, !have.contains(ask.ask.id), ask.fireAt > Date() {
+            try? await center.add(request(ask, title: title, calendar: calendar))
+        }
+    }
+
+    private func request(_ r: AskRequest, title: String, calendar: Calendar) -> UNNotificationRequest {
+        let c = UNMutableNotificationContent()
+        c.title = title
+        c.body = r.body
+        c.interruptionLevel = .passive   // silent, no sound
+        c.categoryIdentifier = r.ask.kind.category
+        c.userInfo = ["thing": r.ask.thing.rawValue, "kind": r.ask.kind.rawValue, "day": r.ask.day.iso, "time": r.ask.time.hhmm]
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: r.fireAt)
+        return UNNotificationRequest(identifier: r.ask.id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+    }
+
+    /// At an open (after `.appeared`): delivered asks go, answered or not.
+    func clearAsks() async {
+        let ids = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.askPrefix) }
+        if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
     }
 
     private func request(_ p: PlannedReminder, title: String, calendar: Calendar) -> UNNotificationRequest {

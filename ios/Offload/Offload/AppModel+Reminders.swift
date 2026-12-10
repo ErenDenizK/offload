@@ -47,11 +47,12 @@ extension AppModel {
 
     /// The plan becomes what iOS holds.
     func rescheduleReminders() {
+        tellSessionReminders()   // §91: the Session re-plans its one ask first
         let plan = remindersPaused ? [] : plan()
-        let title = reminderTitle, open = openThings, calendar = calendar
+        let title = reminderTitle, open = openThings, calendar = calendar, ask = askToSchedule
         reminderSync?.cancel()
         reminderSync = Task { @MainActor in
-            await Notifier.shared.sync(plan, title: title, openThings: open, calendar: calendar)
+            await Notifier.shared.sync(plan, ask: ask, title: title, openThings: open, calendar: calendar)
             #if DEBUG
             await self.refreshPendingProbe()
             #endif
@@ -64,7 +65,10 @@ extension AppModel {
         let open = openThings, now = now
         Task { @MainActor in
             await Notifier.shared.clearEnded(openThings: open, now: now)
+            await Notifier.shared.clearAsks()   // §91: after `.appeared`, every delivered ask goes
+            let was = notifyStatus
             notifyStatus = await Notifier.shared.status()
+            if was != notifyStatus { rescheduleReminders() }   // the Session hears whether reminders can arrive
             #if DEBUG
             await refreshPendingProbe()
             #endif
@@ -140,12 +144,14 @@ extension AppModel {
     /// thing's day with the thing shown (product logic 59).
     func notificationResponse(id: String, action: String, info: [AnyHashable: Any]) {
         reloadIfWaiting()
+        if let ask = AskAction(rawValue: action) { answerAsk(id: id, ask); return }
         let things = Notifier.things(info)
         switch action {
         case Notifier.ActionID.close:
             closeFromReminder(things.first)
         case Notifier.ActionID.later:
             let title = reminderTitle
+            remindedLater(things)   // §91: "Sonra" answers; that thing is not asked about this evening
             Task { @MainActor in await Notifier.shared.scheduleAgain(after: id, info: info, title: title) }
         case UNNotificationDefaultActionIdentifier:
             if let first = things.first(where: { id in session.state.things.contains { $0.id == id } }) {
@@ -168,6 +174,10 @@ extension AppModel {
         let pending = await Notifier.shared.center.pendingNotificationRequests()
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         pendingProbe = pending.compactMap { r -> (Date, String)? in
+            if r.identifier.hasPrefix(Notifier.askPrefix) {   // an ask: its planned slot on the app's (debug) clock
+                let d = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture
+                return (d, "ask " + ((r.content.userInfo["time"] as? String) ?? "?") + "|" + r.content.body + "|" + r.content.categoryIdentifier)
+            }
             guard let d = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()
                     ?? (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate() else { return nil }
             return (d, f.string(from: d) + "|" + r.content.body)
