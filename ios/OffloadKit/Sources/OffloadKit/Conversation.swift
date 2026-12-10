@@ -53,6 +53,12 @@ public struct Conversation: Hashable, Sendable {
     var botName: String?
     /// Set by the agent from `AgentConfig.saysLess` ("Ne kadar konuşsun": Az). Told like the name.
     var saysLess = false
+    /// Set by the agent from `AgentConfig.memory`. Off: nothing of what the bot keeps about him is told,
+    /// and `keep` and `forget` are unknown tools.
+    var memory = false
+    /// What he did to the list by touch since the last turn (the page, "Unut"). Kept apart from `notes` so
+    /// that nothing of it is told while memory is off.
+    private var knowsNotes: [String] = []
 
     /// His things as the model may read them: without his reminder choices when reminders are off.
     private func shown(_ s: OffloadState) -> OffloadState {
@@ -92,6 +98,11 @@ public struct Conversation: Hashable, Sendable {
         var errors: [String] = []
         var tools: [String: Int] = [:]
         var calls: [TurnBundle.ToolCall] = []
+        /// What the bot keeps about him as the turn's tools have changed it so far, and those changes in order.
+        var knows = Knows()
+        var kept: [Knows.Change] = []
+        /// What the `undo` tool would also take back: what the last turn kept, corrected or forgot.
+        var knowsUndo: [Knows.Change] = []
     }
 
     public init(id: String) { self.id = id }
@@ -113,6 +124,8 @@ public struct Conversation: Hashable, Sendable {
     public var undid: Bool { work.undid }
     public var toolErrors: [String] { work.errors }
     public var toolCounts: [String: Int] { work.tools }
+    /// What the turn kept, corrected or forgot about him, in order (the Session applies it to the real list).
+    public var kept: [Knows.Change] { work.kept }
     /// His things as the turn left them (the Session re-applies `applied` to the real state).
     public var workingState: OffloadState { work.state }
     /// The last turn ended with a question or a draft he has not answered yet.
@@ -136,8 +149,12 @@ public struct Conversation: Hashable, Sendable {
         // The Session applies the turn under this id; the working copy carries it too, so a draft made
         // here is simulated on exactly the state the Session will hold.
         work.state.appliedUtterances.append(call.utterance)
+        work.knows = call.knows
+        work.knowsUndo = call.knowsUndo
         let now = call.now
         let dates = DateTables.table(for: language)
+        if memory { notes += knowsNotes }
+        knowsNotes = []
         var text = notes.isEmpty ? "" : "since your last turn: " + notes.joined(separator: "; ") + "\n\n"
         notes = []
         text += "now: \(dates.nowLine(now))\n\n"
@@ -145,6 +162,8 @@ public struct Conversation: Hashable, Sendable {
             startDay = now.day
             if let botName { text += "the name he gave you: \(botName)\n\n" }
             if saysLess { text += "he asked you to say less: one short line when you speak, answering what he said first, and no remarks of your own.\n\n" }
+            // Like the name: his data goes in the turn's own text, and the cached system prompt stays the app's.
+            if memory { text += call.knows.block + "\n\n" }
             text += "dates:\n\(dates.dayTable(now).joined(separator: "\n"))\n\n"
         }
         let h = Self.viewHash(call.state, day: now.day)
@@ -161,6 +180,9 @@ public struct Conversation: Hashable, Sendable {
 
     /// Something that happened by touch (a yes, a no, an undo, a tap in a pop), told at his next words.
     public mutating func note(_ text: String) { notes.append(text) }
+
+    /// What he did to the list of what the bot keeps (the page, "Unut" on the stage line), told at his next words.
+    public mutating func noteKnows(_ text: String) { knowsNotes.append(text) }
 
     /// The draft left his screen (accepted, declined or replaced).
     public mutating func clearShown() { shownDraft = nil }
@@ -278,7 +300,9 @@ public struct Conversation: Hashable, Sendable {
             pending = ordered
             return .done(end)
         }
-        if quietEnd, !final, quiet, calls.allSatisfy({ Self.actingTools.contains($0.name) }) {
+        // A keep or a forget that went through ends quietly too: the app shows the line ("Aklımda tutuyorum: ...",
+        // with "Unut") from the turn's result, so the model has nothing to add after reading its own result.
+        if quietEnd, !final, quiet, calls.allSatisfy({ Self.actingTools.contains($0.name) || memory && Self.memoryTools.contains($0.name) }) {
             pending = ordered
             return .done(.reply(nil))
         }
@@ -297,6 +321,8 @@ public struct Conversation: Hashable, Sendable {
         return Prompt.encodeLine(.object(o))
     }
     static let actingTools: Set<String> = ["add", "edit", "move", "close", "drop", "restore", "not_today", "close_work"]
+    /// Not acting tools: they change what the bot keeps about him, never his things, and never go into a draft.
+    static let memoryTools: Set<String> = ["keep", "forget"]
 
     private func toolResult(_ r: Owed) -> JSONValue {
         var o: [String: JSONValue] = ["type": .string("tool_result"), "tool_use_id": .string(r.id), "content": .string(r.text)]
@@ -387,11 +413,43 @@ public struct Conversation: Hashable, Sendable {
             shownDraft = nil
             return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("apply"), "changed": .array(d.effect.rows.map { .string($0.title) })])))
         case "undo":
-            guard !work.undo.isEmpty else { return error("nothing_to_undo", "nothing was changed in the turn before this one") }
-            guard work.applied.isEmpty, !work.undid else { return error("not_allowed", "undo comes first in a turn, once") }
+            guard !work.undo.isEmpty || !work.knowsUndo.isEmpty else { return error("nothing_to_undo", "nothing was changed in the turn before this one") }
+            guard work.applied.isEmpty, work.kept.isEmpty, !work.undid else { return error("not_allowed", "undo comes first in a turn, once") }
             work.state = work.undo.reversed().reduce(work.state) { Reducer.undo($1, in: $0) }
+            for c in work.knowsUndo.reversed() { work.knows.revert(c) }
             work.undid = true
             return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("undo"), "undone": .string("everything the last turn changed")])))
+        case "keep" where memory:
+            guard let kind = string("kind").flatMap(Knows.Fact.Kind.init(rawValue:)), let text = string("text") else {
+                return error("bad_input", "keep: kind (person, routine, work or other) and text are required")
+            }
+            // The guard against invention, and against text that did not come from him: the same tolerant
+            // matcher as for date words (decision log §71).
+            let said = string("said")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !Similar.tokens(said).isEmpty else { return error("not_his_words", "said is required: his own words this fact came from, as he said them. Nothing was kept.") }
+            if let word = dates.unheard(said, in: heard).first {
+                return error("not_his_words", "\"\(word)\" in said is not a word he said, and nothing was kept. Keep only what he said himself, with his own words in said.")
+            }
+            switch work.knows.keeping(kind, text, said: said, replaces: string("replaces"), on: now.day) {
+            case .failure(let r): return refused(r)
+            case .success(let change):
+                work.knows.apply(change)
+                work.kept.append(change)
+                var o: [String: JSONValue] = ["ok": .string("keep"), "id": .string(change.fact.id), "text": .string(change.fact.text)]
+                if case .corrected(_, let was) = change { o["replaced"] = .string(was.text) }
+                return ToolResult(text: Prompt.encodeLine(.object(o)), plain: true)
+            }
+        case "forget" where memory:
+            guard case .array(let items)? = o["ids"], !items.isEmpty else { return error("bad_input", "forget: ids is required, with at least one fact id") }
+            let ids = items.compactMap { v -> String? in if case .string(let s) = v { return s } else { return nil } }
+            guard ids.count == items.count else { return error("bad_input", "forget: ids are strings (\"k1\")") }
+            switch work.knows.forgetting(ids) {
+            case .failure(let r): return refused(r)
+            case .success(let changes):
+                for c in changes { work.knows.apply(c) }
+                work.kept += changes
+                return ToolResult(text: Prompt.encodeLine(.object(["ok": .string("forget"), "forgot": .array(changes.map { .string($0.fact.id) })])), plain: true)
+            }
         case _ where Self.actingTools.contains(name):
             let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
             switch decode(name, withoutStrayRemind(o), now: now) {
@@ -409,6 +467,14 @@ public struct Conversation: Hashable, Sendable {
         default:
             return error("unknown_tool", "there is no tool named \(name)")
         }
+    }
+
+    /// A fact that was not kept (or forgotten), as a typed error like the acting tools'.
+    private mutating func refused(_ r: Knows.Refusal) -> ToolResult {
+        work.errors.append(r.code)
+        var o: [String: JSONValue] = ["error": .string(r.code), "reason": .string(r.reason)]
+        if case .similar(let f) = r { o["fact"] = .object(["id": .string(f.id), "kind": .string(f.kind.rawValue), "text": .string(f.text)]) }
+        return ToolResult(text: Prompt.encodeLine(.object(o)), isError: true)
     }
 
     /// His words in this conversation: every <words> block he sent, this turn's included (an answer to a

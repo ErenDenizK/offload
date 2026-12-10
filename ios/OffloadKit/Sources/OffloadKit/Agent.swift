@@ -135,6 +135,12 @@ public struct AgentConfig: Hashable, Sendable {
     /// to one short line and make no remarks of its own. False is the usual voice.
     public var saysLess = false
     public var botName: String?
+    /// The bot's memory about him ("Bildiklerim", decision log §90). Off until it is verified live and the
+    /// page exists: the request, the prompt and the tools are exactly what they are without it, and `keep`
+    /// and `forget` are unknown tools. On: the first turn of a conversation carries what he let the bot keep
+    /// (`Knows.block`), the prompt gains its memory section, and the two tools act on a working copy of the
+    /// list. The prompt version differs between the two.
+    public var memory = false
     /// One line, at most 40 characters; nil when nothing is left.
     var cleanBotName: String? {
         guard let n = botName?.split(whereSeparator: \.isNewline).first.map(String.init)?
@@ -232,6 +238,9 @@ public struct AssistResult: Hashable, Sendable {
     public var applied: [Op]
     /// The turn undid the turn before it (the `undo` tool), before anything in `applied`.
     public var undid: Bool
+    /// What the turn kept, corrected or forgot about him (`AgentConfig.memory`), in order. The Session applies
+    /// the same changes to the real list, as part of the turn's one undoable step.
+    public var kept: [Knows.Change]
     /// Tool error codes of the turn ("unknown_id", "similar_exists"), for the trace.
     public var toolErrors: [String]
     /// Tool name → calls, for the trace.
@@ -248,6 +257,7 @@ public struct AssistResult: Hashable, Sendable {
         undid = conversation.undid
         toolErrors = conversation.toolErrors
         tools = conversation.toolCounts
+        kept = conversation.kept
     }
 }
 
@@ -280,7 +290,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -293,7 +303,7 @@ public struct Agent: Sendable {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
         var conv = Conversation(replaying: bundle)
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 
@@ -315,7 +325,7 @@ public struct Agent: Sendable {
                 case .failure(let f): end = "failure:" + TraceLog.code(f)
                 }
                 turnLog(TurnBundle(utterance: utterance, words: words, day: now.day.iso, time: now.time.hhmm, model: config.models.agent.id,
-                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent(reminders: config.reminders), language: config.language.rawValue,
+                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent(reminders: config.reminders, memory: config.memory), language: config.language.rawValue,
                                    startState: start, messages: sent, requests: entries, toolCalls: conv.toolCalls, applied: conv.applied,
                                    undid: conv.undid, end: end, finalWords: final, endState: conv.workingState, usage: usage))
             }
@@ -461,12 +471,22 @@ public struct Agent: Sendable {
         })
     }
 
-    public static func system(_ language: AppLanguage, reminders: Bool = true) -> String {
+    /// With memory, `keep` and `forget` come after the rest, so the list without them is what it was.
+    public static func tools(reminders: Bool, memory: Bool) -> JSONValue {
+        guard memory, case .array(let base) = tools(reminders: reminders), case .array(let more) = PromptFile.json("agent_memory_tools") else {
+            return tools(reminders: reminders)
+        }
+        return .array(base + more)
+    }
+
+    public static func system(_ language: AppLanguage, reminders: Bool = true, memory: Bool = false) -> String {
         var text = PromptFile.text("agent_system")
         if !reminders {
             text = text.split(separator: "\n", omittingEmptySubsequences: false)
                 .filter { !$0.hasPrefix("- The app reminds him by itself") }.joined(separator: "\n")
         }
+        // A section of its own after the rest, so the text without it is byte for byte what it was.
+        if memory { text += "\n" + PromptFile.text("agent_memory") }
         return text + "\n\nLANGUAGE: write every line, question and ready answer in \(language.promptName)."
     }
 
@@ -488,11 +508,11 @@ public struct Agent: Sendable {
             "model": .string(config.models.agent.id),
             "max_tokens": .number(Double(config.models.agent.maxTokens)),
             "cache_control": .object(["type": .string("ephemeral")]),
-            "tools": Self.tools(reminders: config.reminders),
+            "tools": Self.tools(reminders: config.reminders, memory: config.memory),
             "tool_choice": .object(["type": .string(tools ? "auto" : "none")]),
             "system": .array([.object([
                 "type": .string("text"),
-                "text": .string(system(config.language, reminders: config.reminders)),
+                "text": .string(system(config.language, reminders: config.reminders, memory: config.memory)),
                 "cache_control": .object(["type": .string("ephemeral")]),
             ])]),
             "messages": .array(conv.messages),

@@ -74,6 +74,25 @@ public struct SnapshotStore: Sendable {
     }
 }
 
+extension Snapshot {
+    /// The parts "Hepsini bir dosyaya al" holds: his things, his waiting words, and what the bot keeps about
+    /// him when there is any. Nothing else: no cost log, no turn trace, no bot line (the key is never in a snapshot).
+    private struct Export: Encodable {
+        let state: OffloadState
+        let queue: OfflineQueue
+        let knows: Knows?
+    }
+
+    /// The export file. It has the snapshot's shape, so it reads back as one; without anything kept about
+    /// him it holds `state` and `queue` only.
+    public func exportData() throws -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        e.dateEncodingStrategy = .iso8601
+        return try e.encode(Export(state: state, queue: queue, knows: knows))
+    }
+}
+
 extension JSONEncoder {
     static var offload: JSONEncoder {
         let e = JSONEncoder()

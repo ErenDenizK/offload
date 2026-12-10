@@ -1149,4 +1149,17 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - It reaches the model like the name (§86): in the first turn's text of a conversation, never the cached system prompt. A fact never acts by itself. Asked what it knows, the bot answers only from the page.
 - Stored in the snapshot, so "Bütün verileri sil" and export cover it.
 - Built in the kit first, behind `AgentConfig.memory`, off by default, with its own prompt version suffix; the page ("Bildiklerim") comes after the kit is verified live. The two points the proposal was least sure of are accepted for now and watched: keeping without asking first, and refusing at the cap.
-
+- Addendum, same day: the kit part is in code (kit 212 tests, 86 scripted eval cases of 87; relay 27), nothing verified live, the flag is off. Choices made while building, where the proposal was open or did not fit:
+  - The prompt section and the two tools live in files of their own (`agent_memory.txt`, `agent_memory_tools.json`) and are added after the rest, so the default prompt and its four relay hashes are unchanged; with the flag on the version gains "+memory-2026-12-10.1+memory-tools-2026-12-10.1" (no bump of the two base files). Four more hashes are published.
+  - The section is about 340 words, not about 120: what to keep, the never-list, corrections, "the app shows it" and the honesty rule did not fit in less.
+  - A corrected fact keeps its id and its place. `kept` is a day, not a time. A fact typed on the page has no `said`.
+  - "Six or more digits" also counts digits written in groups with single spaces (a phone number as people write it); hours and year ranges ("18.30-20.00", "2024-2026") are not counted. Money is a currency word or sign next to a number or a number word ("bin lira"); "40 bin" alone is invisible to code and rests on the prompt.
+  - The duplicate check is the title check as it is (every word of the shorter text found in the longer): a rephrased repeat passes code, and the bot has to see it in its list. A wider match was not built, because it would also take two facts that differ in one word (two people in the same town) for one.
+  - The 2,000 characters are counted over the facts' texts. The block told to the bot is cut to the caps even if a stored file holds more.
+  - `forget` with one unknown id forgets nothing. With his switch off, `keep` and `forget` are both refused, also from the page.
+  - A message of only `keep` or `forget` calls that went through ends the turn without a second request, as the proposal says; the stage then shows a placing with no rows and the app's own lines from `Session.lastChanges.kept`. A keep beside an action held for his yes goes back to the model (`proposeHeld` shows a draft by code only when the held action is the message's one call).
+  - Undo: the turn's facts are taken back with its things, by his tap and by the bot's `undo`; a turn that changed only facts can be undone too. A fact he forgot by hand in between stays forgotten. "Unut" on a corrected fact forgets it whole.
+  - He changes the list on the page while a turn is running: a change of the turn that no longer fits is left out and the bot is told; its sentence is not shown.
+  - The export function is now in the kit (`Snapshot.exportData`); it carries the stored `knows` object, not a bare array, so the file still reads back as a snapshot. The app switches to it with the page.
+  - No new case in `Session.Phase`, `Session.Effect` or `BotLine`: the app compiles unchanged. The turn bundle of the developer log does not hold the facts, so a replayed turn sees none.
+  - App side: `ios/handoff_memory_app_side.md`, which also lists what to check live before the flag goes on.
