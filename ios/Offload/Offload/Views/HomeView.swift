@@ -277,6 +277,15 @@ struct HomeView: View {
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.contact").accessibilityValue(model.lastContact)
         }
+        .overlay(alignment: .topTrailing) {   // the contrast study: the world's text tones as drawn now (-paletteProbe)
+            if ProcessInfo.processInfo.arguments.contains("-paletteProbe") {
+                let P = model.world.palette
+                let hex = { (c: RGBA) in c.bytes.map { String(format: "%02x", $0) }.joined() }
+                Color.clear.frame(width: 1, height: 1)
+                    .accessibilityElement().accessibilityIdentifier("debug.palette")
+                    .accessibilityValue(Text(verbatim: "fg=\(hex(P.fg)) fg2=\(hex(P.fg2)) fg3=\(hex(P.fg3)) fg4=\(hex(P.fg4)) surface=\(hex(P.surface)) ink=\(hex(P.ink))"))
+            }
+        }
         .overlay(alignment: .bottomLeading) {   // queue 13: what an export would hold (-exportProbe <title>)
             if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-exportProbe"), i + 1 < ProcessInfo.processInfo.arguments.count {
                 let _ = model.session.state   // re-read on every change
