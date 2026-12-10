@@ -5287,6 +5287,23 @@
         }
       },
       "comment": "A named stop of the surroundings (World.stopName)."
+    },
+    "failure.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedemedim; yer kalmamış olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t save; the phone may be full."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

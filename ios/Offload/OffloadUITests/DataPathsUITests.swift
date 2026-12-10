@@ -128,4 +128,23 @@ final class DataPathsUITests: XCTestCase {
         XCTAssertTrue(name.hasPrefix("snapshot-unreadable-") && name.hasSuffix(".json"), "no file kept aside: '\(name)'")
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = "W3_started"; a.lifetime = .keepAlways; add(a)
     }
+
+    /// Queue 13: a full disk. A thing said and saved; then saves fail: the calm line shows once; after a relaunch the
+    /// saved thing is still there (the store writes atomically; the failed write lost nothing already saved).
+    func testFullDiskTellsHimAndLosesNothingSaved() {
+        let second = #"[[{"type":"tool_use","name":"add","input":{"title":"Dolu disk denemesi","day":"{{today}}","allow_similar":true,"span":"dolu disk denemesi"}},{"type":"tool_use","name":"say","input":{"text":"Ekledim."}}]]"#
+        var app = launch(["-removeSample", "-cannedAI", canned, "-cannedDelay", "0.5", "-autoSay", "Kendi şeyim"])
+        XCTAssertTrue(text(app, "Kendi şeyim").waitForExistence(timeout: 20), "the first thing was not placed")
+        sleep(3); app.terminate()
+        app = launch(["-cannedAI", second, "-cannedDelay", "0.5", "-autoSay", "dolu disk denemesi", "-failSave"])
+        let line = text(app, "Kaydedemedim; yer kalmamış olabilir.")
+        XCTAssertTrue(text(app, "Dolu disk denemesi").waitForExistence(timeout: 25), "the second thing was not placed")
+        sleep(4)   // after the tour: the turn's own line must not hide that it was not saved
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no line about the failed save after the turn")
+        let a = XCTAttachment(screenshot: app.screenshot()); a.name = "Q13_full_disk"; a.lifetime = .keepAlways; add(a)
+        app.terminate()
+        app = launch([])
+        XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15), "no home")
+        XCTAssertTrue(hasOwnThing(app), "the thing saved before the full disk is gone")
+    }
 }

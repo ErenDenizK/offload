@@ -502,6 +502,7 @@ final class AppModel {
         switch event {
         case .appeared:
             remindersOnForeground()
+            if saveFailing, !waitingForData { saveNow() }
             #if DEBUG
             appearedCount += 1
             #endif
@@ -728,10 +729,7 @@ final class AppModel {
             if waitingForData {
                 DevLog.shared.event("save-skipped", ["notYetReadable": 1])
             } else {
-                do { try activeStore?.save(session.snapshot) } catch {
-                    // ExistingFileNotReadable: the store refuses to write over a file it cannot read; logged only.
-                    DevLog.shared.event("save-failed", ["notReadable": error is SnapshotStore.ExistingFileNotReadable ? 1 : 0])
-                }
+                saveNow()
             }
             Meter.save(usage: session.usage, trace: session.trace)
             Evidence.write(session.trace)
@@ -903,6 +901,30 @@ final class AppModel {
                 guard !Task.isCancelled, case .listening = self.session.phase, !self.typing else { return }
             }
             self.finishListening()
+        }
+    }
+
+    /// Queue 13: a save that fails (a full disk) tells him, calmly, after each change that was not saved; the file on disk stays the last good one (the
+    /// store writes atomically), and the next change or the next foreground tries again.
+    @ObservationIgnored private var saveFailing = false
+
+    private func saveNow() {
+        do {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-failSave") {
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
+            #endif
+            try activeStore?.save(session.snapshot)
+            saveFailing = false
+        } catch {
+            // ExistingFileNotReadable: the store refuses to write over a file it cannot read; logged only (W3).
+            let notReadable = error is SnapshotStore.ExistingFileNotReadable
+            DevLog.shared.event("save-failed", ["notReadable": notReadable ? 1 : 0])
+            // After the event that saved (a turn's own line would replace it): not being saved matters more.
+            // Every change that is not saved says so (a turn's own line would replace it, so it comes after the event).
+            if !notReadable { Task { @MainActor in self.botLineOverride = (String(localized: "failure.save"), false) } }
+            saveFailing = !notReadable
         }
     }
 
