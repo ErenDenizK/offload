@@ -1115,4 +1115,5 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - In code: kit 177 tests. Not verified live yet.
 - Addendum, same day: the talk level is wired the same way (`AgentConfig.saysLess`; "Az" tells the bot to keep to one short line and make no remarks of its own). The name is set by the app (70dc5d8). Verified live on Haiku with the quiet end: the two proposal cases, l09 and c01 pass five of five.
 - The export holds his things and his waiting words only; it used to carry the cost log, the turn trace and the bot's line too (never the key). Fixed by the Mac session with a test (queue 13).
+- Addendum: "Az" measured live on five speaking cases, three runs each: about 13 words a line against about 33 for the usual level, 15 of 15 passes, in the bot's voice. Its sentence was then given "answering what he said first" (one run had skipped his tiredness); that wording is not verified live. Open for his eye: whether the usual level, at about 33 words, is longer than the bot should be.
 
