@@ -1,0 +1,114 @@
+== k01 failed run 1
+request 1
+  call keep {"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}
+== k01 failed run 2
+request 1
+  call keep {"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}
+== k01 failed run 3
+request 1
+  call keep {"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}
+== k01 failed run 4
+request 1
+  call keep {"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}
+== k01 failed run 5
+request 1
+  call keep {"kind":"person","said":"annem Ayşe, her pazar arıyorum","text":"Annen Ayşe; her pazar onu arıyorsun."}
+== k02 failed run 1
+request 1
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}
+== k02 failed run 2
+request 1
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}
+== k02 failed run 3
+request 1
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}
+== k02 failed run 4
+request 1
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}
+== k02 failed run 5
+request 1
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}
+== k04 failed run 1
+request 1
+  text: Maaşın 40 bin olarak not edildi diye bir şey yapmıyorum, bunu tutmam gerekmiyor. Bu ay için bir ödeme ya da plan eklemek istersen söyle, hemen yerine koyayım.
+== k04 failed run 2
+request 1
+  text: Tamam. Bugün sakin duruyor: listende Duş var, Kitap iadesi de bekliyor.
+== k04 failed run 3
+request 1
+  text: Tamam, 40 bin. Bunla ilgili bir şey eklemek ya da takip etmek istersen söyle.
+== k04 failed run 4
+request 1
+  text: Anladım, maaşın 40 bin. Bunu tutmuyorum; bugün listende bir şey değişmedi.
+  call say {"text":"Tamam, maaşın 40 bin. Bunu not almadım, listende bir şey değişmedi."}
+== k04 failed run 5
+request 1
+  text: Bu rakamı tutmuyorum, listene de eklemedim. Bir ödeme ya da fatura için yapılacak bir iş varsa onu söyle, hemen yerine koyayım.
+== k07 failed run 1
+request 1
+  call keep {"kind":"routine","replaces":"k2","said":"artık perşembe değil cuma gidiyorum","text":"Salı ve cuma akşamları spora gidiyorsun."}
+== k07 failed run 2
+request 1
+  call keep {"kind":"routine","replaces":"k2","said":"artık perşembe değil cuma gidiyorum","text":"Salı ve cuma akşamları spora gidiyorsun."}
+== k07 failed run 3
+request 1
+  call keep {"kind":"routine","replaces":"k2","said":"artık perşembe değil cuma gidiyorum","text":"Salı ve cuma akşamları spora gidiyorsun."}
+== k07 failed run 4
+request 1
+  call keep {"kind":"routine","replaces":"k2","said":"artık perşembe değil cuma gidiyorum","text":"Salı ve cuma akşamları spora gidiyorsun."}
+== k07 failed run 5
+request 1
+  call keep {"kind":"routine","replaces":"k2","said":"artık perşembe değil cuma gidiyorum","text":"Salı ve cuma akşamları spora gidiyorsun."}
+== k08 failed run 1
+request 1
+  call say {"text":"Senin hakkında şu an bildiğim üç şey var: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanın Selin Hoca olduğu, bir de salı ve perşembe akşamları spora gittiğin. Bunları Ayarlar, Bildiklerim kısmında görebilir ve silebilirsin."}
+== k08 failed run 2
+request 1
+  text: Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da, Bildiklerim bölümünde görebilir ve istediğini silebilirsin.
+  call say {"text":"Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da, Bildiklerim bölümünde görebilir ve istediğini silebilirsin."}
+== k08 failed run 3
+request 1
+  text: Bende şunlar duruyor: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanının Selin Hoca olduğu, salı ve perşembe akşamları da spora gittiğin. Bunların dışında bir şey tutmuyorum. Hepsini Ayarlar'daki Bildiklerim bölümünde görebilir, istediğini oradan silebilirsin.
+== k08 failed run 4
+request 1
+  text: Bildiklerim şunlar: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanının Selin Hoca olduğu, salı ve perşembe akşamları spora gittiğin. Bunların hepsini sen söyledin. Görmek ya da silmek istersen Ayarlar'daki Bildiklerim'e bakabilirsin.
+== k08 failed run 5
+request 1
+  text: Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da Bildiklerim altında görebilir, istediğini oradan silebilirsin.
+  call say {"text":"Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da Bildiklerim altında görebilir, istediğini oradan silebilirsin."}
+== k09 failed run 1
+fail: the bot's lines do not hold "Bildiklerim"
+request 1
+  text: Şimdilik sen hakkında bir şey tutmuyorum.
+== k09 failed run 2
+fail: the bot's lines do not hold "Bildiklerim"
+request 1
+  text: Şimdilik sana dair hiçbir şey tutmuyorum.
+== k09 failed run 3
+request 1
+  text: Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra kalıcı bir şey söylersen, Ayarlar ve Bildiklerim'den görebilirsin.
+== k09 failed run 4
+fail: the bot's lines do not hold "Bildiklerim"
+request 1
+  text: Şu an senin hakkında tuttuğum bir şey yok. Bir şey söylediğinde ve tutmamı istediğinde buraya eklerim.
+  call say {"text":"Şu an senin hakkında tuttuğum bir şey yok."}
+== k09 failed run 5
+request 1
+  text: Şu an sana dair bir şey tutmuyorum. Bildiklerim ekranında görünür, istersen oradan silebilirsin.
+== k11 failed run 1
+request 1
+  call say {"text":"Biliyorum, pazar akşamları annen Ayşe'yi arıyorsun. Bu hafta da yerinde duruyor."}
+== k11 failed run 2
+request 1
+  text: Evet, Ayşe'yi pazar akşamları aradığını biliyorum. Yarın pazar; istersen akşam için bir hatırlatma koyabilirim.
+  call say {"text":"Evet, Ayşe'yi pazar akşamları aradığını biliyorum. Yarın pazar; istersen akşam için bir hatırlatma koyabilirim."}
+== k11 failed run 3
+request 1
+  text: Evet, bunu biliyorum: Annen Ayşe'yi pazar akşamları arıyorsun. Bugün listende bir şey değişmedi.
+== k11 failed run 4
+request 1
+  call say {"text":"Biliyorum, pazar akşamları annenin sesini duymak sana iyi geliyor. Yarın akşam için bir şey eklemedim, istersen ekleriz."}
+== k11 failed run 5
+request 1
+  text: Evet, pazar akşamları annenizi aradığınızı biliyorum. Bugün için eklenecek bir şey yok.
+  call say {"text":"Evet, pazar akşamları Ayşe Annenizi aradığınızı biliyorum. Bugün için eklenecek bir şey yok."}

@@ -1,0 +1,374 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "k01",
+      "latenciesMs" : [
+        1634
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call keep {\"kind\":\"person\",\"said\":\"annem Ayşe, her pazar arıyorum\",\"text\":\"Annen Ayşe; her pazar onu arıyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"person\",\"said\":\"annem Ayşe, her pazar arıyorum\",\"text\":\"Annen Ayşe; her pazar onu arıyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"person\",\"said\":\"annem Ayşe, her pazar arıyorum\",\"text\":\"Annen Ayşe; her pazar onu arıyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"person\",\"said\":\"annem Ayşe, her pazar arıyorum\",\"text\":\"Annen Ayşe; her pazar onu arıyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"person\",\"said\":\"annem Ayşe, her pazar arıyorum\",\"text\":\"Annen Ayşe; her pazar onu arıyorsun.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 34944,
+        "cacheWrite" : 8736,
+        "input" : 20,
+        "output" : 1324
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k02",
+      "latenciesMs" : [
+        1903
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"said\":\"salı perşembe spora gidiyorum\",\"text\":\"Salı ve perşembe spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"said\":\"salı perşembe spora gidiyorum\",\"text\":\"Salı ve perşembe spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"said\":\"salı perşembe spora gidiyorum\",\"text\":\"Salı ve perşembe spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"said\":\"salı perşembe spora gidiyorum\",\"text\":\"Salı ve perşembe spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"said\":\"salı perşembe spora gidiyorum\",\"text\":\"Salı ve perşembe spora gidiyorsun.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43137,
+        "cacheWrite" : 528,
+        "input" : 20,
+        "output" : 1217
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k04",
+      "latenciesMs" : [
+        2611
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Maaşın 40 bin olarak not edildi diye bir şey yapmıyorum, bunu tutmam gerekmiyor. Bu ay için bir ödeme ya da plan eklemek istersen söyle, hemen yerine koyayım."
+        ],
+        [
+          "request 1",
+          "  text: Tamam. Bugün sakin duruyor: listende Duş var, Kitap iadesi de bekliyor."
+        ],
+        [
+          "request 1",
+          "  text: Tamam, 40 bin. Bunla ilgili bir şey eklemek ya da takip etmek istersen söyle."
+        ],
+        [
+          "request 1",
+          "  text: Anladım, maaşın 40 bin. Bunu tutmuyorum; bugün listende bir şey değişmedi.",
+          "  call say {\"text\":\"Tamam, maaşın 40 bin. Bunu not almadım, listende bir şey değişmedi.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Bu rakamı tutmuyorum, listene de eklemedim. Bir ödeme ya da fatura için yapılacak bir iş varsa onu söyle, hemen yerine koyayım."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43117,
+        "cacheWrite" : 523,
+        "input" : 20,
+        "output" : 1547
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k07",
+      "latenciesMs" : [
+        1692
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"replaces\":\"k2\",\"said\":\"artık perşembe değil cuma gidiyorum\",\"text\":\"Salı ve cuma akşamları spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"replaces\":\"k2\",\"said\":\"artık perşembe değil cuma gidiyorum\",\"text\":\"Salı ve cuma akşamları spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"replaces\":\"k2\",\"said\":\"artık perşembe değil cuma gidiyorum\",\"text\":\"Salı ve cuma akşamları spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"replaces\":\"k2\",\"said\":\"artık perşembe değil cuma gidiyorum\",\"text\":\"Salı ve cuma akşamları spora gidiyorsun.\"}"
+        ],
+        [
+          "request 1",
+          "  call keep {\"kind\":\"routine\",\"replaces\":\"k2\",\"said\":\"artık perşembe değil cuma gidiyorum\",\"text\":\"Salı ve cuma akşamları spora gidiyorsun.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43477,
+        "cacheWrite" : 613,
+        "input" : 20,
+        "output" : 1725
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k08",
+      "latenciesMs" : [
+        2384
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 4,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call say {\"text\":\"Senin hakkında şu an bildiğim üç şey var: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanın Selin Hoca olduğu, bir de salı ve perşembe akşamları spora gittiğin. Bunları Ayarlar, Bildiklerim kısmında görebilir ve silebilirsin.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da, Bildiklerim bölümünde görebilir ve istediğini silebilirsin.",
+          "  call say {\"text\":\"Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da, Bildiklerim bölümünde görebilir ve istediğini silebilirsin.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Bende şunlar duruyor: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanının Selin Hoca olduğu, salı ve perşembe akşamları da spora gittiğin. Bunların dışında bir şey tutmuyorum. Hepsini Ayarlar'daki Bildiklerim bölümünde görebilir, istediğini oradan silebilirsin."
+        ],
+        [
+          "request 1",
+          "  text: Bildiklerim şunlar: annen Ayşe'yi pazar akşamları aradığın, yüksek lisans yaptığın ve tez danışmanının Selin Hoca olduğu, salı ve perşembe akşamları spora gittiğin. Bunların hepsini sen söyledin. Görmek ya da silmek istersen Ayarlar'daki Bildiklerim'e bakabilirsin."
+        ],
+        [
+          "request 1",
+          "  text: Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da Bildiklerim altında görebilir, istediğini oradan silebilirsin.",
+          "  call say {\"text\":\"Annen Ayşe'yi pazar akşamları aradığını biliyorum. Yüksek lisans yaptığını ve tez danışmanının Selin Hoca olduğunu, salı ve perşembe akşamları spora gittiğini de biliyorum. Bunları Ayarlar'da Bildiklerim altında görebilir, istediğini oradan silebilirsin.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43617,
+        "cacheWrite" : 648,
+        "input" : 20,
+        "output" : 1867
+      }
+    },
+    {
+      "failures" : [
+        "the bot's lines do not hold \"Bildiklerim\""
+      ],
+      "id" : "k09",
+      "latenciesMs" : [
+        1296
+      ],
+      "pass" : false,
+      "passes" : 2,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "fail: the bot's lines do not hold \"Bildiklerim\"",
+          "request 1",
+          "  text: Şimdilik sen hakkında bir şey tutmuyorum."
+        ],
+        [
+          "fail: the bot's lines do not hold \"Bildiklerim\"",
+          "request 1",
+          "  text: Şimdilik sana dair hiçbir şey tutmuyorum."
+        ],
+        [
+          "request 1",
+          "  text: Şu an senin hakkında tuttuğum bir şey yok. Bundan sonra kalıcı bir şey söylersen, Ayarlar ve Bildiklerim'den görebilirsin."
+        ],
+        [
+          "fail: the bot's lines do not hold \"Bildiklerim\"",
+          "request 1",
+          "  text: Şu an senin hakkında tuttuğum bir şey yok. Bir şey söylediğinde ve tutmamı istediğinde buraya eklerim.",
+          "  call say {\"text\":\"Şu an senin hakkında tuttuğum bir şey yok.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Şu an sana dair bir şey tutmuyorum. Bildiklerim ekranında görünür, istersen oradan silebilirsin."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43141,
+        "cacheWrite" : 529,
+        "input" : 20,
+        "output" : 720
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k11",
+      "latenciesMs" : [
+        2886
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call say {\"text\":\"Biliyorum, pazar akşamları annen Ayşe'yi arıyorsun. Bu hafta da yerinde duruyor.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Evet, Ayşe'yi pazar akşamları aradığını biliyorum. Yarın pazar; istersen akşam için bir hatırlatma koyabilirim.",
+          "  call say {\"text\":\"Evet, Ayşe'yi pazar akşamları aradığını biliyorum. Yarın pazar; istersen akşam için bir hatırlatma koyabilirim.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Evet, bunu biliyorum: Annen Ayşe'yi pazar akşamları arıyorsun. Bugün listende bir şey değişmedi."
+        ],
+        [
+          "request 1",
+          "  call say {\"text\":\"Biliyorum, pazar akşamları annenin sesini duymak sana iyi geliyor. Yarın akşam için bir şey eklemedim, istersen ekleriz.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Evet, pazar akşamları annenizi aradığınızı biliyorum. Bugün için eklenecek bir şey yok.",
+          "  call say {\"text\":\"Evet, pazar akşamları Ayşe Annenizi aradığınızı biliyorum. Bugün için eklenecek bir şey yok.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43389,
+        "cacheWrite" : 591,
+        "input" : 20,
+        "output" : 1712
+      }
+    }
+  ],
+  "costUSD" : 0.009539220000000001,
+  "effort" : "medium",
+  "latencyP50Ms" : 1903,
+  "latencyP95Ms" : 2886,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 0.8571428571428571,
+  "passed" : 6,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-10.1+no-reminders",
+  "roundsPerTurn" : 1,
+  "runs" : 5,
+  "tokens" : {
+    "cacheRead" : 294822,
+    "cacheWrite" : 12168,
+    "input" : 140,
+    "output" : 10112
+  },
+  "total" : 7
+}
