@@ -188,7 +188,7 @@ extension AppModel {
             return "thing|\(t.title)|" + (off.map { $0 >= 0 ? "+\($0)" : "\($0)" } ?? "-")
         }.sorted().joined(separator: "\n")
         pendingProbe = "askSaved:\(askSavedCount)\n" + placed + "\n" + pendingProbe
-        pendingProbe = "done:\(session.state.things.filter { $0.state == .done }.count)\nstatus:\(notifyStatus.rawValue) asked:\(UserDefaults.standard.bool(forKey: Self.notifyAskedKey) ? 1 : 0) on:\(reminderSettings.enabled ? 1 : 0) plan:\(plan(enabled: true).count) paused:\(remindersPaused ? 1 : 0) things:\(session.state.things.count)\nflag:\(remindersLive ? 1 : 0)\(session.promptVersion == PromptVersions.agent(reminders: true) ? 1 : 0)\n" + pendingProbe
+        pendingProbe = "done:\(session.state.things.filter { $0.state == .done }.count)\nstatus:\(notifyStatus.rawValue) asked:\(UserDefaults.standard.bool(forKey: Self.notifyAskedKey) ? 1 : 0) on:\(reminderSettings.enabled ? 1 : 0) plan:\(plan(enabled: true).count) paused:\(remindersPaused ? 1 : 0) things:\(session.state.things.count)\nflag:\(remindersLive ? 1 : 0)\(session.promptVersion == PromptVersions.agent(reminders: true, memory: memoryOn) ? 1 : 0)\n" + pendingProbe
     }
 
     /// Debug: `-reminderCloseTwice <title>`: "Kapat" on that thing's reminder, delivered twice (the app's idempotence).
