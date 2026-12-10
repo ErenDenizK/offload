@@ -255,7 +255,7 @@ struct World: Sendable, Equatable {
         switch World.key(c) {
         case 0xf7eee4: w = palette.fg
         case 0xddd0d4: w = palette.fg2
-        case 0xad9fae: w = palette.fg3
+        case 0xbbacbc: w = palette.fg3
         case 0x857889: w = palette.fg4
         case 0x1b151d: w = palette.ink
         case 0x2e2531: w = palette.surface
@@ -325,9 +325,9 @@ struct World: Sendable, Equatable {
     // MARK: Stops (design/worlds.json; src: hand, each from the sketch line named)
     /// Taş: light seafloor, floor kil. decision log §57; ledger D70#1, T72.
     static let stoneStops: [Stop] = [
-        // Erik ve kayısı (sketches/worlds/round5_src/worlds.js:49); pinned to today: plates.highlightBase, material.rim, plates.dayBarWindow, plates.workTodayInset, cream.shadeSoft, bot.glow
+        // Erik ve kayısı (sketches/worlds/round5_src/worlds.js:54); pinned to today: plates.highlightBase, material.rim, plates.dayBarWindow, plates.workTodayInset, cream.shadeSoft, bot.glow
         Stop(at: 0, name: "Erik ve kayısı", world: World(id: .stone, fullness: 0,
-            palette: Palette(ink: RGBA(27, 21, 29, 1), surface: RGBA(46, 37, 49, 1), surface2: RGBA(42, 33, 48, 1), surface3: RGBA(58, 48, 64, 1), fg: RGBA(247, 238, 228, 1), fg2: RGBA(221, 208, 212, 1), fg3: RGBA(173, 159, 174, 1), fg4: RGBA(133, 120, 137, 1), on: RGBA(45, 32, 48, 1), accent: RGBA(244, 176, 142, 1), control: RGBA(55, 48, 61, 1), line: RGBA(255, 240, 228, 0.08), line2: RGBA(255, 240, 228, 0.15), scrim: RGBA(15, 10, 17, 0.42), stageVeil: RGBA(15, 10, 17, 0.34)),
+            palette: Palette(ink: RGBA(27, 21, 29, 1), surface: RGBA(46, 37, 49, 1), surface2: RGBA(42, 33, 48, 1), surface3: RGBA(58, 48, 64, 1), fg: RGBA(247, 238, 228, 1), fg2: RGBA(221, 208, 212, 1), fg3: RGBA(187, 172, 188, 1), fg4: RGBA(133, 120, 137, 1), on: RGBA(45, 32, 48, 1), accent: RGBA(244, 176, 142, 1), control: RGBA(55, 48, 61, 1), line: RGBA(255, 240, 228, 0.08), line2: RGBA(255, 240, 228, 0.15), scrim: RGBA(15, 10, 17, 0.42), stageVeil: RGBA(15, 10, 17, 0.34)),
             room: Room(top: RGBA(92, 54, 81, 1), mid: RGBA(43, 30, 44, 1), deep: RGBA(15, 10, 17, 1), light: RGBA(255, 191, 158, 1), glow: RGBA(181, 138, 214, 1)),
             material: Material(highlight: RGBA(255, 240, 228, 1), shade: RGBA(8, 4, 14, 1), rim: RGBA(255, 240, 228, 0.067), markLow: RGBA(58, 26, 54, 1), speckWarm: RGBA(255, 209, 163, 1), speckCool: RGBA(203, 184, 255, 1)),
             plates: Plates(box: RGBA(15, 10, 17, 1), quietGround: RGBA(0, 0, 0, 0), quietRim: RGBA(255, 240, 228, 0.11), dayBarWindow: RGBA(247, 238, 228, 0.08), highlightBase: RGBA(42, 31, 44, 1), workTodayInset: RGBA(50, 24, 48, 1)),
@@ -335,9 +335,9 @@ struct World: Sendable, Equatable {
             marks: Marks(ev: RGBA(235, 162, 173, 1), is: RGBA(169, 196, 236, 1), kendim: RGBA(227, 200, 163, 1), okul: RGBA(200, 172, 239, 1), resmi: RGBA(239, 210, 141, 1), sosyal: RGBA(244, 176, 142, 1)),
             bot: Bot(body: RGBA(244, 176, 142, 1), highlight: RGBA(250, 219, 204, 1), highlight2: RGBA(247, 198, 174, 1), low: RGBA(209, 141, 113, 1), shadow: RGBA(140, 66, 44, 1), eye: RGBA(59, 36, 49, 1), blush: RGBA(236, 140, 138, 0.24), glow: RGBA(247, 200, 176, 1)),
             light: Light(function: .seafloor, floor: .kil, swell: 1.12, scale: 0.95, speed: 1.12, warm: 0))),
-        // Lamba (sketches/worlds/round5_src/worlds.js:50)
+        // Lamba (sketches/worlds/round5_src/worlds.js:55)
         Stop(at: 0.5, name: "Lamba", world: World(id: .stone, fullness: 0.5,
-            palette: Palette(ink: RGBA(30, 15, 16, 1), surface: RGBA(57, 35, 38, 1), surface2: RGBA(52, 30, 33, 1), surface3: RGBA(71, 47, 50, 1), fg: RGBA(246, 239, 230, 1), fg2: RGBA(222, 207, 202, 1), fg3: RGBA(173, 155, 156, 1), fg4: RGBA(137, 118, 120, 1), on: RGBA(53, 29, 32, 1), accent: RGBA(255, 175, 118, 1), control: RGBA(66, 44, 46, 1), line: RGBA(255, 245, 234, 0.08), line2: RGBA(255, 245, 234, 0.15), scrim: RGBA(20, 7, 9, 0.42), stageVeil: RGBA(20, 7, 9, 0.34)),
+            palette: Palette(ink: RGBA(30, 15, 16, 1), surface: RGBA(57, 35, 38, 1), surface2: RGBA(52, 30, 33, 1), surface3: RGBA(71, 47, 50, 1), fg: RGBA(246, 239, 230, 1), fg2: RGBA(222, 207, 202, 1), fg3: RGBA(187, 168, 169, 1), fg4: RGBA(137, 118, 120, 1), on: RGBA(53, 29, 32, 1), accent: RGBA(255, 175, 118, 1), control: RGBA(66, 44, 46, 1), line: RGBA(255, 245, 234, 0.08), line2: RGBA(255, 245, 234, 0.15), scrim: RGBA(20, 7, 9, 0.42), stageVeil: RGBA(20, 7, 9, 0.34)),
             room: Room(top: RGBA(112, 59, 68, 1), mid: RGBA(57, 29, 36, 1), deep: RGBA(20, 7, 9, 1), light: RGBA(255, 192, 131, 1), glow: RGBA(206, 129, 113, 1)),
             material: Material(highlight: RGBA(255, 245, 234, 1), shade: RGBA(9, 1, 2, 1), rim: RGBA(255, 245, 234, 0.065), markLow: RGBA(76, 27, 36, 1), speckWarm: RGBA(255, 209, 163, 1), speckCool: RGBA(203, 184, 255, 1)),
             plates: Plates(box: RGBA(20, 7, 9, 1), quietGround: RGBA(0, 0, 0, 0), quietRim: RGBA(255, 245, 234, 0.11), dayBarWindow: RGBA(255, 245, 234, 0.08), highlightBase: RGBA(52, 30, 33, 1), workTodayInset: RGBA(9, 1, 2, 1)),
@@ -345,9 +345,9 @@ struct World: Sendable, Equatable {
             marks: Marks(ev: RGBA(236, 145, 151, 1), is: RGBA(166, 190, 236, 1), kendim: RGBA(225, 192, 157, 1), okul: RGBA(212, 163, 223, 1), resmi: RGBA(254, 211, 130, 1), sosyal: RGBA(246, 161, 113, 1)),
             bot: Bot(body: RGBA(246, 169, 122, 1), highlight: RGBA(251, 212, 189, 1), highlight2: RGBA(248, 188, 151, 1), low: RGBA(212, 145, 105, 1), shadow: RGBA(129, 34, 0, 1), eye: RGBA(46, 28, 30, 1), blush: RGBA(220, 139, 141, 0.24), glow: RGBA(248, 188, 151, 1)),
             light: Light(function: .seafloor, floor: .kil, swell: 1.3, scale: 0.95, speed: 1, warm: 0.55))),
-        // Mücevher (sketches/worlds/round5_src/worlds.js:56)
+        // Mücevher (sketches/worlds/round5_src/worlds.js:61)
         Stop(at: 1, name: "Mücevher", world: World(id: .stone, fullness: 1,
-            palette: Palette(ink: RGBA(31, 14, 17, 1), surface: RGBA(70, 37, 41, 1), surface2: RGBA(61, 32, 36, 1), surface3: RGBA(87, 53, 55, 1), fg: RGBA(246, 239, 230, 1), fg2: RGBA(222, 207, 202, 1), fg3: RGBA(194, 167, 158, 1), fg4: RGBA(154, 127, 122, 1), on: RGBA(54, 29, 33, 1), accent: RGBA(255, 163, 113, 1), control: RGBA(77, 46, 49, 1), line: RGBA(255, 245, 234, 0.08), line2: RGBA(255, 245, 234, 0.15), scrim: RGBA(11, 2, 4, 0.42), stageVeil: RGBA(11, 2, 4, 0.34)),
+            palette: Palette(ink: RGBA(31, 14, 17, 1), surface: RGBA(70, 37, 41, 1), surface2: RGBA(61, 32, 36, 1), surface3: RGBA(87, 53, 55, 1), fg: RGBA(246, 239, 230, 1), fg2: RGBA(222, 207, 202, 1), fg3: RGBA(208, 180, 171, 1), fg4: RGBA(154, 127, 122, 1), on: RGBA(54, 29, 33, 1), accent: RGBA(255, 163, 113, 1), control: RGBA(77, 46, 49, 1), line: RGBA(255, 245, 234, 0.08), line2: RGBA(255, 245, 234, 0.15), scrim: RGBA(11, 2, 4, 0.42), stageVeil: RGBA(11, 2, 4, 0.34)),
             room: Room(top: RGBA(95, 37, 41, 1), mid: RGBA(45, 15, 22, 1), deep: RGBA(11, 2, 4, 1), light: RGBA(255, 198, 152, 1), glow: RGBA(185, 101, 88, 1)),
             material: Material(highlight: RGBA(255, 245, 234, 1), shade: RGBA(4, 0, 0, 1), rim: RGBA(253, 215, 172, 0.12), markLow: RGBA(63, 25, 26, 1), speckWarm: RGBA(255, 209, 163, 1), speckCool: RGBA(203, 184, 255, 1)),
             plates: Plates(box: RGBA(26, 6, 8, 1), quietGround: RGBA(46, 22, 25, 1), quietRim: RGBA(253, 215, 172, 0.16), dayBarWindow: RGBA(255, 245, 234, 0.08), highlightBase: RGBA(61, 32, 36, 1), workTodayInset: RGBA(4, 0, 0, 1)),
@@ -358,9 +358,9 @@ struct World: Sendable, Equatable {
     ]
     /// Su: light curved, floor kum. decision log §57; ledger D70#3-4, D59#26.
     static let waterStops: [Stop] = [
-        // Lagün (sketches/worlds/round5_src/worlds.js:64)
+        // Lagün (sketches/worlds/round5_src/worlds.js:69)
         Stop(at: 0, name: "Lagün", world: World(id: .water, fullness: 0,
-            palette: Palette(ink: RGBA(15, 26, 30, 1), surface: RGBA(0, 58, 62, 1), surface2: RGBA(0, 51, 54, 1), surface3: RGBA(7, 73, 76, 1), fg: RGBA(238, 246, 241, 1), fg2: RGBA(199, 218, 214, 1), fg3: RGBA(153, 180, 180, 1), fg4: RGBA(111, 137, 138, 1), on: RGBA(2, 36, 42, 1), accent: RGBA(147, 221, 208, 1), control: RGBA(33, 68, 69, 1), line: RGBA(236, 250, 244, 0.08), line2: RGBA(236, 250, 244, 0.15), scrim: RGBA(4, 14, 18, 0.42), stageVeil: RGBA(4, 14, 18, 0.34)),
+            palette: Palette(ink: RGBA(15, 26, 30, 1), surface: RGBA(0, 58, 62, 1), surface2: RGBA(0, 51, 54, 1), surface3: RGBA(7, 73, 76, 1), fg: RGBA(238, 246, 241, 1), fg2: RGBA(207, 226, 222, 1), fg3: RGBA(160, 188, 188, 1), fg4: RGBA(111, 137, 138, 1), on: RGBA(2, 36, 42, 1), accent: RGBA(147, 221, 208, 1), control: RGBA(33, 68, 69, 1), line: RGBA(236, 250, 244, 0.08), line2: RGBA(236, 250, 244, 0.15), scrim: RGBA(4, 14, 18, 0.42), stageVeil: RGBA(4, 14, 18, 0.34)),
             room: Room(top: RGBA(29, 90, 98, 1), mid: RGBA(14, 42, 49, 1), deep: RGBA(4, 14, 18, 1), light: RGBA(166, 241, 225, 1), glow: RGBA(79, 159, 196, 1)),
             material: Material(highlight: RGBA(236, 250, 244, 1), shade: RGBA(0, 2, 4, 1), rim: RGBA(183, 242, 236, 0.12), markLow: RGBA(0, 45, 57, 1), speckWarm: RGBA(244, 236, 216, 1), speckCool: RGBA(185, 239, 230, 1)),
             plates: Plates(box: RGBA(0, 18, 22, 1), quietGround: RGBA(8, 34, 37, 1), quietRim: RGBA(151, 221, 216, 0.16), dayBarWindow: RGBA(236, 250, 244, 0.08), highlightBase: RGBA(0, 51, 54, 1), workTodayInset: RGBA(0, 2, 4, 1)),
@@ -368,9 +368,9 @@ struct World: Sendable, Equatable {
             marks: Marks(ev: RGBA(246, 110, 176, 1), is: RGBA(109, 193, 123, 1), kendim: RGBA(240, 227, 203, 1), okul: RGBA(204, 147, 238, 1), resmi: RGBA(239, 217, 86, 1), sosyal: RGBA(255, 134, 91, 1)),
             bot: Bot(body: RGBA(239, 205, 176, 1), highlight: RGBA(247, 230, 216, 1), highlight2: RGBA(242, 216, 194, 1), low: RGBA(205, 176, 151, 1), shadow: RGBA(127, 74, 52, 1), eye: RGBA(28, 44, 48, 1), blush: RGBA(230, 154, 140, 0.24), glow: RGBA(242, 216, 194, 1)),
             light: Light(function: .curved, floor: .kum, swell: 0.75, scale: 1, speed: 0.9, warm: 0))),
-        // Derin deniz (sketches/worlds/round5_src/worlds.js:66)
+        // Derin deniz (sketches/worlds/round5_src/worlds.js:71)
         Stop(at: 1, name: "Derin deniz", world: World(id: .water, fullness: 1,
-            palette: Palette(ink: RGBA(13, 21, 28, 1), surface: RGBA(0, 56, 70, 1), surface2: RGBA(1, 49, 61, 1), surface3: RGBA(14, 71, 85, 1), fg: RGBA(230, 243, 247, 1), fg2: RGBA(200, 213, 221, 1), fg3: RGBA(153, 179, 185, 1), fg4: RGBA(112, 136, 143, 1), on: RGBA(6, 35, 46, 1), accent: RGBA(141, 223, 223, 1), control: RGBA(35, 66, 75, 1), line: RGBA(234, 250, 255, 0.08), line2: RGBA(234, 250, 255, 0.15), scrim: RGBA(0, 3, 10, 0.42), stageVeil: RGBA(0, 3, 10, 0.34)),
+            palette: Palette(ink: RGBA(13, 21, 28, 1), surface: RGBA(0, 56, 70, 1), surface2: RGBA(1, 49, 61, 1), surface3: RGBA(14, 71, 85, 1), fg: RGBA(230, 243, 247, 1), fg2: RGBA(208, 221, 229, 1), fg3: RGBA(160, 187, 193, 1), fg4: RGBA(112, 136, 143, 1), on: RGBA(6, 35, 46, 1), accent: RGBA(141, 223, 223, 1), control: RGBA(35, 66, 75, 1), line: RGBA(234, 250, 255, 0.08), line2: RGBA(234, 250, 255, 0.15), scrim: RGBA(0, 3, 10, 0.42), stageVeil: RGBA(0, 3, 10, 0.34)),
             room: Room(top: RGBA(18, 43, 64, 1), mid: RGBA(5, 20, 33, 1), deep: RGBA(0, 3, 10, 1), light: RGBA(136, 211, 219, 1), glow: RGBA(81, 113, 172, 1)),
             material: Material(highlight: RGBA(234, 250, 255, 1), shade: RGBA(0, 1, 5, 1), rim: RGBA(182, 241, 248, 0.12), markLow: RGBA(0, 43, 63, 1), speckWarm: RGBA(169, 241, 255, 1), speckCool: RGBA(201, 180, 255, 1)),
             plates: Plates(box: RGBA(0, 17, 26, 1), quietGround: RGBA(11, 33, 41, 1), quietRim: RGBA(151, 219, 230, 0.16), dayBarWindow: RGBA(234, 250, 255, 0.08), highlightBase: RGBA(1, 49, 61, 1), workTodayInset: RGBA(0, 1, 5, 1)),

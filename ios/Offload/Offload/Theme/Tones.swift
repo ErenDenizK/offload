@@ -8,12 +8,12 @@ import Foundation
 /// their own hue (OKLab lightness only) so the third tone's worst measured case reads 4.5 to 1 (stone 3.87, water
 /// 4.14 before; ios/reports/contrast_2026-12_study.md); in water the second by the same step, so the ladder stays
 /// apart. Every world the app draws is made through `Tones.world` or lifted with `Tones.lifted`, so the picker's other
-/// worlds and the first run carry it too. To move into the sketch and tokens (round5.html, tokens.json fg-3) at the
-/// next extract; then these steps go to zero.
+/// worlds and the first run carry it too. §87 second addendum: the lift moved into the design source (worlds.json,
+/// tokens.json) and the generated Worlds.swift, so the steps are zero; the path stays for a later study.
 enum Tones {
     /// OKLab lightness added per world: (fg3, fg2).
     static func lift(_ id: WorldID) -> (fg3: Double, fg2: Double) {
-        switch id { case .stone: return (0.043, 0); case .water: return (0.024, 0.024) }
+        switch id { case .stone: return (0, 0); case .water: return (0, 0) }   // §87 second addendum: the lift is in design/worlds.json now
     }
 
     static func world(_ id: WorldID, fullness: Double) -> World { lifted(World.world(id, fullness: fullness)) }
