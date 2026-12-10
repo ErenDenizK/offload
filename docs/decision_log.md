@@ -1132,4 +1132,5 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Decided: it ships as the default (the flag goes). A person at the standard size sees no change, so this does not wait for his verdict; he is shown the sheets.
 - To check before the flag goes: on the home at XXL and above a small calendar chip shows beside the dim work row, partly under the bot; it is not there at the standard size.
 - Known and accepted: at larger sizes less of the day fits above the bot. Sizes above Accessibility Large are capped, not supported further.
+- Addendum: default since d106cc8. The chip was the work's own deadline leaf, correct at every size (at the standard size the resting bot covers it).
 
