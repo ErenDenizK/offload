@@ -193,4 +193,5 @@ or three requests (6 to 9 s).
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
 | 6 | A time when the Mac is quiet, for the full unit and UI suites | they need the machine under low load |
 | 7 | The phone reachable by the Mac (cable, unlocked): ten finished pieces wait for one install (early sending, rest life, the picker fix, the save line, name and talk level, export, strip cards) | only he holds the phone |
+| 9 | A yes to one new App ID on his Apple account, for the widget (free; the Personal Team allows 10 in 7 days). Until then the widget lives on the simulator only | his account |
 | 8 | The bot's usual length: about 33 words a line when it speaks ("Az" is about 13). Too long, or right | taste; he reads it on the phone |
