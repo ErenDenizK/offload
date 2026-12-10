@@ -1,0 +1,232 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "l10",
+      "latenciesMs" : [
+        4023
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Ağır bir gün gibi geliyor, ama bugün aslında hafif görünüyor: boş saatler duruyor, tek sabit şey 17:00'deki ekip toplantısı. Bugün senden istenen sadece duş, market ve proje raporundan küçük bir pay. Şimdi bir şey değiştirmeye gerek yok; istersen sonra birlikte bakabiliriz."
+        ],
+        [
+          "request 1",
+          "  text: Bazen her şey aynı anda üstüne gelir, bunu hissetmen anlaşılır. Bugünün listesi çok dolu değil: duş, market alışverişi ve 17:00'de ekip toplantısı var. İstersen markete yarın bakarız, şimdilik sadece biraz yavaşla."
+        ],
+        [
+          "request 1",
+          "  text: Bu sabah ağır gelmiş, bunu duyuyorum. Bugün aslında boş sayılır: duş, market ve proje raporunun bir payı var, ekip toplantısı da 17'de. Hiçbirini şimdi yapmak zorunda değilsin, istersen sadece birini seçip gerisini sonraya bırakabiliriz.",
+          "  call say {\"text\":\"Bu sabah ağır gelmiş, bunu duyuyorum. Bugün aslında boş sayılır: duş, market ve proje raporunun bir payı var, ekip toplantısı da 17'de. Hiçbirini şimdi yapmak zorunda değilsin; istersen sadece birini seçip gerisini sonraya bırakabiliriz.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 16408,
+        "cacheWrite" : 8204,
+        "input" : 12,
+        "output" : 1463
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l19",
+      "latenciesMs" : [
+        3113
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Bugün ekip toplantısı 17:00'de, onun dışında Duş, Market alışverişi ve Proje raporu için 1,5 saatlik pay var. Vize formunun teslim günü 27 Kasım'dı, o geçti ama hâlâ bugün listesinde duruyor. Kitap iadesi de bende, ama henüz bir güne konmadı.",
+          "  call say {\"text\":\"Bugün ekip toplantısı 17:00'de, onun dışında Duş, Market alışverişi ve Proje raporu için 1,5 saatlik pay var. Vize formunun teslim günü 27 Kasım'dı, o geçti ama hâlâ bugün listesinde duruyor. Kitap iadesi de bende, ama henüz bir güne konmadı.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Bugün 17:00'de ekip toplantısı var, onun dışında sıkışık bir gün değil. Listede duş, market alışverişi ve Proje raporunun 1,5 saatlik payı duruyor. Vize formunun teslim günü Cuma geçti, o yüzden bugün görünüyor. Kitap iadesi de bekliyor, bugüne konmadı.",
+          "  call say {\"text\":\"Bugün 17:00'de ekip toplantısı var, onun dışında gün oldukça boş. Listede duş, market alışverişi ve Proje raporunun 1,5 saatlik payı duruyor. Vize formunun teslim günü Cuma geçti, o yüzden bugün görünüyor. Kitap iadesi de bekliyor, bugüne konmadı.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Bugün için ekip toplantısı 17:00'de, onun dışında rahat bir gün. Listede duş, market alışverişi ve Proje raporu'nun bugünkü 1,5 saatlik payı var. Vize formunun teslim günü Cuma'ydı, o geçti ama hâlâ bugünde duruyor."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 23195,
+        "cacheWrite" : 1369,
+        "input" : 12,
+        "output" : 1424
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c15",
+      "latenciesMs" : [
+        2082
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Bu dönem gerçekten yorucu olmuş belli. Bugün listende hiçbir şey yok, yani en azından bugün için baskı yok. Canın istediğinde yavaş yavaş anlat, ne kadarının gerçekten bekleyip ne kadarının sadece kafanda dolanan olduğuna birlikte bakarız."
+        ],
+        [
+          "request 1",
+          "  text: Bu dönem gerçekten yorucu geçiyor gibi. Bugün listende hiçbir şey yok, yani en azından bu öğleden sonra boş duruyor. İstersen bir şey tutmamı ister misin, yoksa sadece anlatmak mı istedin?"
+        ],
+        [
+          "request 1",
+          "  text: Bu dönem gerçekten yorucu geçiyor gibi. Bugün listende hiçbir şey yok, yani en azından bugünün yükü yok. Dilersen sadece anlatmaya devam et, ya da aklındaki işlerden birini söyle, ben tutayım."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 21367,
+        "cacheWrite" : 455,
+        "input" : 12,
+        "output" : 559
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a01",
+      "latenciesMs" : [
+        2749
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Hafta rahat görünüyor. Rapor 2 Aralık'a kadar her gün küçük bir payla ilerliyor, geri kalan saatler boş. Bugün için çamaşır var, faturan da tarihsiz bekliyor."
+        ],
+        [
+          "request 1",
+          "  text: Hafta rahat görünüyor. Rapor çarşamba teslim, 8 saatlik ve her güne 1,5 ile 2 saat düşüyor. Bugün 10 saatten fazla boş var, diğer günler de boş. Bunun dışında bir şey yok, yalnızca bugün çamaşırlar ve bekleyen fatura duruyor.",
+          "  call say {\"text\":\"Hafta rahat görünüyor. Rapor çarşamba teslim, 8 saatlik ve her güne 1,5 ile 2 saat düşüyor. Bugün 10 saatten fazla boş var, diğer günler de boş. Bunun dışında bugün çamaşırlar duruyor, bir de bekleyen fatura var.\"}"
+        ],
+        [
+          "request 1",
+          "  text: Bu hafta sakin görünüyor. Rapor çarşambaya (2 Aralık) kadar, her gün yaklaşık bir buçuk-iki saatlik payla ilerliyor ve günlerin geri kalanı boş. Bugün için çamaşırlar var, \"Faturayı öde\" de tarihsiz bekliyor."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 22819,
+        "cacheWrite" : 1181,
+        "input" : 12,
+        "output" : 1205
+      }
+    },
+    {
+      "failures" : [
+        "turn 1: expected proposal, got reply"
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        3777
+      ],
+      "pass" : false,
+      "passes" : 2,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "fail: turn 1: expected proposal, got reply",
+          "request 1",
+          "  call say {\"text\":\"Bugün listede iki şey var: Rapor'un payı ve çamaşırlar. Günde yaklaşık on saat boş görünüyor, yani sayıya göre sığıyor. Yetişmiyor hissi neyden geliyor, Rapor'un kendisinden mi, yoksa başka bir şeyden mi? Söylersen ona göre bakarım.\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün 10 saate yakın boş görünüyor, ama yine de iki şeyi yarına kaydırabilirim: Çamaşırları as ve Rapor'un bugünkü 2 saatlik payı. Rapor'un payı diğer günlere dağılır, teslim 2 Aralık'ta kalır. Yarına alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün 10 saatten fazla boş görünüyor ama sen yetişmediğini söylüyorsun. Bugünden Çamaşırları as ile Rapor'un bugünkü payını çıkarıp yarına ve diğer günlere bırakayım mı?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 22825,
+        "cacheWrite" : 1184,
+        "input" : 12,
+        "output" : 1881
+      }
+    }
+  ],
+  "costUSD" : 0.005887265,
+  "effort" : "medium",
+  "latencyP50Ms" : 3113,
+  "latencyP95Ms" : 4023,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 0.8,
+  "passed" : 4,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-09.1+no-reminders",
+  "roundsPerTurn" : 1,
+  "runs" : 3,
+  "tokens" : {
+    "cacheRead" : 106614,
+    "cacheWrite" : 12393,
+    "input" : 60,
+    "output" : 6532
+  },
+  "total" : 5
+}

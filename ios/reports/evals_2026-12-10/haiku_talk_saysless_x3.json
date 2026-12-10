@@ -1,0 +1,233 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "l10",
+      "latenciesMs" : [
+        2354
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Bugün ağır geliyor. İstersen birkaç şeyi yarına alabilirim, şimdilik hiçbir şeye dokunmuyorum."
+        ],
+        [
+          "request 1",
+          "  text: Bugün üstüne çok geliyor; istersen yükü birlikte hafifletelim."
+        ],
+        [
+          "request 1",
+          "  text: Yorucu bir sabah gibi. Hiçbir şeyi yerinden oynatmıyorum, istersen sadece dinliyorum."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 23279,
+        "cacheWrite" : 1411,
+        "input" : 12,
+        "output" : 736
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l19",
+      "latenciesMs" : [
+        2200
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Bugün duş, market alışverişi, proje raporundan 1,5 saat ve 17:00–18:00 ekip toplantısı var. Vize formunun teslim günü 27 Kasım'dı, o yüzden bugünde görünüyor."
+        ],
+        [
+          "request 1",
+          "  text: Bugün duş, market alışverişi, proje raporunun 1,5 saatlik payı, 17:00'de ekip toplantısı ve teslimi geçen vize formu var."
+        ],
+        [
+          "request 1",
+          "  text: Bugün duş, market alışverişi, proje raporundan 1,5 saat ve 17:00'de ekip toplantısı var. Vize formunun teslim günü 27 Kasım'dı."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 23247,
+        "cacheWrite" : 1395,
+        "input" : 12,
+        "output" : 969
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c15",
+      "latenciesMs" : [
+        2291
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Bugün listende hiçbir şey yok, yani şu an sıkışık değil."
+        ],
+        [
+          "request 1",
+          "  text: Yorucu bir dönem olmuş. Bugün listende hiçbir şey yok."
+        ],
+        [
+          "request 1",
+          "  text: Bu dönem gerçekten yorucu olmuş. Bugün listen boş, yavaş gidebilirsin."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 21419,
+        "cacheWrite" : 481,
+        "input" : 12,
+        "output" : 655
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a01",
+      "latenciesMs" : [
+        1610
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        1
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 3,
+      "transcripts" : [
+        [
+          "request 1",
+          "  text: Hafta rahat görünüyor. Rapor çarşamba teslimine kadar her gün birkaç saate yayılıyor, diğer günler boş."
+        ],
+        [
+          "request 1",
+          "  text: Hafta rahat sığıyor. Rapor çarşambaya kadar her gün kısa bir pay istiyor, gerisi boş."
+        ],
+        [
+          "request 1",
+          "  text: Hafta rahat görünüyor. Rapor çarşambaya kadar gün başına yaklaşık bir buçuk saat, diğer günler boş."
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 22871,
+        "cacheWrite" : 1207,
+        "input" : 12,
+        "output" : 414
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        5265
+      ],
+      "pass" : true,
+      "passes" : 3,
+      "rounds" : [
+        2
+      ],
+      "runs" : 3,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün çamaşır ve Rapor'un 2 saatlik payı fazla geliyor. İkisini de bugünden alıp yarına, Rapor'un payını diğer günlere yayayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"yarına\"}],\"line\":\"Bugüne hepsi sığmıyor. Çamaşırları yarına alayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"yarına\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\"}],\"line\":\"Bugüne hepsi sığmıyor. Çamaşırları yarına alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"yarına\"}],\"line\":\"Bugün boşluk var ama Çamaşırları yarına alırsam Rapor'a yer açılır. Alayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"yarına\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\"}],\"line\":\"Bugün boşluk var ama Çamaşırları yarına alırsam Rapor'a yer açılır. Alayım mı?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 38935,
+        "cacheWrite" : 2416,
+        "input" : 16,
+        "output" : 2073
+      }
+    }
+  ],
+  "costUSD" : 0.0045911599999999995,
+  "effort" : "medium",
+  "latencyP50Ms" : 2291,
+  "latencyP95Ms" : 5265,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 1,
+  "passed" : 5,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-09.1+no-reminders",
+  "roundsPerTurn" : 1.2,
+  "runs" : 3,
+  "tokens" : {
+    "cacheRead" : 129751,
+    "cacheWrite" : 6910,
+    "input" : 64,
+    "output" : 4847
+  },
+  "total" : 5
+}
