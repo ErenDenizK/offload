@@ -108,4 +108,38 @@ final class AsksUITests: XCTestCase {
         XCTAssertFalse(sw.isEnabled, "the ask switch works while reminders are off")
         shot(app, "asks_settings_dimmed")
     }
+
+    /// The other kind: tomorrow holds a long fixed entry and five things, so one small thing should move on. At 19:00
+    /// one pending ask at 20:30 in `ask.full`; "Ertesi güne al" delivered twice moves it once, and the open says so.
+    func testFullTomorrowAsksToMoveOne() {
+        var app = launch(["-eraseAfter"])
+        sleep(6); app.terminate()
+        let things = ["Duş", "Masa", "Çamaşır", "Market", "Kargo"].map {
+            #"{"type":"tool_use","name":"add","input":{"title":"\#($0)","day":"{{day+1}}","when_said":"yarın","allow_similar":true,"span":"\#($0.lowercased())"}}"#
+        }
+        let prova = #"{"type":"tool_use","name":"add","input":{"title":"Prova","kind":"fixed","day":"{{day+1}}","time":"08:30","minutes":840,"when_said":"yarın 08:30","allow_similar":true,"span":"prova"}}"#
+        let script = "[[" + ([prova] + things).joined(separator: ",") + #",{"type":"tool_use","name":"say","input":{"text":"Koydum."}}]]"#
+        app = launch(["-clockAt", "10:00", "-cannedAI", script, "-cannedDelay", "0.5",
+                      "-autoSay", "yarın 08:30 prova, yarın duş masa çamaşır market kargo"])
+        let ask = app.buttons["Ver"].firstMatch
+        if ask.waitForExistence(timeout: 40) {
+            ask.tap()
+            let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
+                .matching(NSPredicate(format: "label IN %@", ["Allow", "İzin Ver"])).firstMatch
+            if allow.waitForExistence(timeout: 8) { allow.tap() }
+        }
+        sleep(3); app.terminate()
+        app = launch(["-clockAt", "19:00", "-asking"])
+        sleep(4)
+        let asks = pending(app).filter { $0.hasPrefix("ask ") }
+        XCTAssertEqual(asks.count, 1, "pending: \(pending(app))")
+        XCTAssertTrue(asks.first?.hasPrefix("ask 20:30|Yarına hepsi sığmıyor. ") == true && asks.first?.hasSuffix(" ertesi güne alayım mı?|ask.full") == true,
+                      "not the full-day ask: \(asks)")
+        app.terminate()
+        app = launch(["-clockAt", "20:35", "-askAnswerTwice", "ask.move"])
+        let notice = app.staticTexts["home.askNotice"].firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 10), "no line at the open")
+        XCTAssertTrue(notice.label.hasSuffix(": bildirimden taşıdım."), notice.label)
+        shot(app, "asks_home_full_moved")
+    }
 }

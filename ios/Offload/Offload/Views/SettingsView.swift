@@ -605,6 +605,14 @@ private struct SetPiece<Content: View>: View {
 }
 
 /// A note under or above a group: the row's meta type, inset to the pieces' text.
+#if DEBUG
+/// Geliştirici: the thinking props (round 6), on by default in debug builds.
+private struct ThinkingPropsRow: View {
+    @AppStorage(ThinkingWait.enabledKey) private var on = true
+    var body: some View { ClaySwitch(isOn: $on).accessibilityIdentifier("developer.thinkingProps") }
+}
+#endif
+
 private struct SetNote: View {
     let text: String
     @Environment(\.world) private var world
@@ -754,6 +762,9 @@ extension SettingsView {
                 SetLine(title: "Hafıza (§90)") {
                     ClaySwitch(isOn: Binding(get: { model.memoryOn }, set: { model.setMemoryFlag($0) }))
                         .accessibilityIdentifier("developer.memory")
+                }
+                SetLine(title: "Düşünürken eşyalar") {
+                    ThinkingPropsRow()
                 }
             }
             SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")

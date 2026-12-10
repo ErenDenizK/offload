@@ -17,9 +17,14 @@ import os
 @MainActor final class ThinkingWait {
     // MARK: The flag and the first tool
 
+    /// On by default in debug builds (lead, 2026-12-10), off with the developer switch or `-noThinkingProps`; always
+    /// off in a release build until Eren's verdict.
+    static let enabledKey = "debug.thinkingProps"
     static var enabled: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-thinkingProps")
+        let a = ProcessInfo.processInfo.arguments
+        if a.contains("-noThinkingProps") { return false }
+        return a.contains("-thinkingProps") || (UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true)
         #else
         false
         #endif
@@ -435,6 +440,12 @@ enum ThinkingDrawing {
         let ks = ThinkingWait.lapK * pp.s
         shadow(&ctx, x: pp.x, rx: 40 * pp.s, opacity: min(1, pp.uc * 4) * min(1, max(0, 1 - (ThinkingWait.floorY - pp.y) / 22)) * 0.9)
         var l = ctx
+        // The bot's column only: the light fades out between x 62 and 100 (bot units), so the beam never lights his words.
+        l.clipToLayer { m in
+            m.fill(Path(CGRect(x: -400, y: -400, width: 500, height: 1000)),
+                   with: .linearGradient(Gradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.924), .init(color: .clear, location: 1)]),
+                                         startPoint: CGPoint(x: -400, y: 0), endPoint: CGPoint(x: 100, y: 0)))
+        }
         l.translateBy(x: pp.x, y: pp.y); l.rotate(by: .degrees(pp.r))
         l.scaleBy(x: ks * (1 + w.lapSq * 0.03), y: ks * (1 - w.lapSq * 0.05))
         // the sketch's lighter plum (hi / mid / lo), made from the world's own surfaces lifted toward fg4

@@ -56,3 +56,8 @@ What changed:
 - **Gaze:** the downward gaze to a prop is 1.9 times the sketch's (`Column.gazeDown`). The upward look at the cloud is unchanged.
 - **Magnifier:** not built in this pass. It comes only with streaming, which is off.
 - **Reduce Motion:** one still pose, no cloud, no prop. The rows come when the answer arrives.
+
+## On by default in debug builds (lead, 2026-12-10)
+
+- **Default:** `ThinkingWait.enabled` is on in debug builds. It turns off with the Geliştirici switch "Düşünürken eşyalar" or `-noThinkingProps`. A release build never shows the props.
+- **The beam:** before this change it reached toward the start of his dimmed words. The laptop's drawing is now masked to the bot's column: its light fades out between x 62 and 100 in bot units. See `pass2_beam_before_after.png` (top: before, bottom: after).
