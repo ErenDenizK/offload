@@ -273,7 +273,7 @@ public enum EvalRunner {
     /// A case passes only if it passes every one of `runs` runs. The key goes to the request header only.
     /// `maxCostUSD`: no run starts once the cost so far has reached it (so the bill passes it by one run at most).
     public static func run(_ cases: [Case], key: String? = nil, live: (any Transport)? = nil, config: AgentConfig = .init(), runs: Int = 1,
-                           clock: @escaping @Sendable () -> TimeInterval = { 0 }, maxCostUSD: Double? = nil) async -> Scorecard {
+                           clock: @escaping @Sendable () -> TimeInterval = { 0 }, maxCostUSD: Double? = nil, keepTranscripts: Bool = false) async -> Scorecard {
         var scores: [CaseScore] = []
         var capped = false
         func spent(_ current: Usage) -> Double {
@@ -290,7 +290,8 @@ public enum EvalRunner {
                 let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock)
                 score.runs += 1
                 if r.failures.isEmpty { score.passes += 1 } else if score.failures.isEmpty { score.failures = r.failures }
-                if !r.failures.isEmpty, key != nil { score.transcripts = (score.transcripts ?? []) + [r.failures.map { "fail: " + $0 } + r.transcript] }
+                // Failed live runs keep their transcript; with `keepTranscripts` every live run does (to read the bot's lines).
+                if !r.failures.isEmpty || keepTranscripts, key != nil { score.transcripts = (score.transcripts ?? []) + [r.failures.map { "fail: " + $0 } + r.transcript] }
                 score.thinkingBlocks = (score.thinkingBlocks ?? 0) + r.thinkingBlocks
                 let sis = score.saidInSpan ?? [0, 0]
                 score.saidInSpan = [sis[0] + r.saidInSpan.0, sis[1] + r.saidOutside.count]

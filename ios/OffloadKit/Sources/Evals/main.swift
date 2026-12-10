@@ -9,7 +9,8 @@ import OffloadKit
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
 //   --effort low|medium|high (default medium), --no-thinking (sends thinking disabled; a measurement), --says-less (his talk level "Az"),
 //   --bot-name <name> (the name he gave the bot), --no-quiet-end (the results of plain
-//   captures go back to the model for a line, as before decision log 83), --transcripts <file> (live: the failed runs' tool calls and text;
+//   captures go back to the model for a line, as before decision log 83), --keep-transcripts (live: every run's transcript, not only the failed ones),
+//   --transcripts <file> (live: the failed runs' tool calls and text;
 //   default Evals/out/transcripts_<model>_<effort>.txt, gitignored),
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
 //   --stream (stream the requests and print time to first event, to the first tool name and to the end),
@@ -111,7 +112,7 @@ let live: (any Transport)? = key == nil ? nil : URLSessionTransport()
 let measured = key != nil
 let clock: @Sendable () -> TimeInterval = { measured ? ProcessInfo.processInfo.systemUptime : 0 }
 let runs = value("--runs").flatMap { Int($0) } ?? (measured ? 3 : 1)
-let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock, maxCostUSD: maxUSD)
+let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock, maxCostUSD: maxUSD, keepTranscripts: args.contains("--keep-transcripts"))
 print(card.text, terminator: "")
 if let out = value("--json") { try? encoder.encode(card).write(to: URL(fileURLWithPath: out)) }
 let thinking = card.cases.compactMap(\.thinkingBlocks).reduce(0, +)
@@ -126,5 +127,5 @@ if measured, !failedRuns.isEmpty {
     try? FileManager.default.createDirectory(at: out.deletingLastPathComponent(), withIntermediateDirectories: true)
     let text = failedRuns.flatMap { id, runs in runs.enumerated().flatMap { ["== \(id) failed run \($0.offset + 1)"] + $0.element } }
     try? (text.joined(separator: "\n") + "\n").write(to: out, atomically: true, encoding: .utf8)
-    print("failed runs' transcripts: \(out.path)")
+    print("transcripts: \(out.path)")
 }
