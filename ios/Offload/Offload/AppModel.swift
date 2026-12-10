@@ -98,6 +98,9 @@ final class AppModel {
 
     func advanceFirstRun(to step: FirstRunStep) {
         guard firstRun != step else { return }
+        #if DEBUG
+        DevLog.shared.event("first-run-step", ["to": Double(FirstRunStep.allCases.firstIndex(of: step) ?? -1)])
+        #endif
         firstRun = step
         UserDefaults.standard.set(step.rawValue, forKey: Self.firstRunKey)
         switch step {

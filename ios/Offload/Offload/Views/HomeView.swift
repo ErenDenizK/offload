@@ -66,7 +66,13 @@ struct HomeView: View {
 
     var body: some View {
         // Re-read the clock each minute: the day turns over while the app stays open (midnight rollover).
-        TimelineView(.everyMinute) { _ in content }
+        TimelineView(.everyMinute) { _ in
+            content
+            #if DEBUG
+                .onAppear { DevLog.shared.event("home-content", ["on": 1]) }   // picker-open diagnosis: identity changes
+                .onDisappear { DevLog.shared.event("home-content", ["on": 0]) }
+            #endif
+        }
             .modifier(FirstRunLayer(model: model, picker: picker, openPicker: openPicker))
     }
 
@@ -949,13 +955,15 @@ private struct FirstRunLayer: ViewModifier {
     func body(content: Content) -> some View {
         // Hidden only while covered: an `.accessibilityHidden(false)` here un-hid the blurred copies of the home
         // below it, and the UI tests' first match became a copy that takes no tap.
-        Group {
-            if [.intro, .name, .voice].contains(model.firstRun) { content.accessibilityHidden(true) } else { content }
-        }
+        // No branch on the step here: an `if` around `content` gave the whole home a new identity at every step change,
+        // and for the step's ~0.9 s transition two homes lived at once; the world step's picker opened into both and
+        // lost its bar with the old one (the picker-open fault, 2026-12-10). The covering layers are modal instead, so
+        // VoiceOver and the UI tests read only them while they cover the home.
+        content
             .overlay {
                 switch model.firstRun {
-                case .intro, .name: FirstRunVoid().transition(.opacity)
-                case .voice: FirstRunVoice().transition(.opacity)
+                case .intro, .name: FirstRunVoid().accessibilityAddTraits(.isModal).transition(.opacity)
+                case .voice: FirstRunVoice().accessibilityAddTraits(.isModal).transition(.opacity)
                 default: EmptyView()
                 }
             }

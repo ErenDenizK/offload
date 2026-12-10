@@ -10,7 +10,7 @@ final class PickerOpenUITests: XCTestCase {
     func testWorldStepOpensAndConfirms() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-firstRun", "world", "-removeSample", "-stillLight", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launchArguments = ["-firstRun", "world", "-world", "stone", "-removeSample", "-stillLight", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launch()
         let opened = el(app, "picker.name").waitForExistence(timeout: 10)
         if !opened { print("PICKDIAG open-fail step=\(v(app, "firstRun.probe")) picking=\(v(app, "debug.picking"))\n\(app.debugDescription)") }
@@ -21,10 +21,10 @@ final class PickerOpenUITests: XCTestCase {
         XCTAssertTrue(el(app, "picker.done").waitForExistence(timeout: 5), "no Tamam after a swipe")
         el(app, "picker.done").tap()
         let end = Date().addingTimeInterval(8)
-        while Date() < end, v(app, "firstRun.probe") != "voice" { usleep(250_000) }
+        while Date() < end, !["voice", "firstThing"].contains(v(app, "firstRun.probe")) { usleep(250_000) }
         let step = v(app, "firstRun.probe")
-        if step != "voice" { print("PICKDIAG done-fail step=\(step) picking=\(v(app, "debug.picking")) doneExists=\(el(app, "picker.done").exists)") }
-        XCTAssertEqual(step, "voice", "Tamam did not move on")
+        if !["voice", "firstThing"].contains(step) { print("PICKDIAG done-fail step=\(step) picking=\(v(app, "debug.picking")) doneExists=\(el(app, "picker.done").exists)") }
+        XCTAssertTrue(["voice", "firstThing"].contains(step), "Tamam did not move on: \(step)")   // granted permissions skip the voice step
     }
 
     /// The guard: the first opening draws no bar (-dropPickerBarOnce); the world step closes and reopens the picker,
@@ -32,7 +32,7 @@ final class PickerOpenUITests: XCTestCase {
     func testWorldStepReopensAPickerWithoutItsBar() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-firstRun", "world", "-removeSample", "-stillLight", "-dropPickerBarOnce",
+        app.launchArguments = ["-firstRun", "world", "-world", "stone", "-removeSample", "-stillLight", "-dropPickerBarOnce",
                                "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launch()
         XCTAssertTrue(el(app, "firstRun.probe").waitForExistence(timeout: 15))
@@ -44,7 +44,7 @@ final class PickerOpenUITests: XCTestCase {
         XCTAssertTrue(el(app, "picker.done").waitForExistence(timeout: 5), "no Tamam after a swipe")
         el(app, "picker.done").tap()
         let end = Date().addingTimeInterval(8)
-        while Date() < end, v(app, "firstRun.probe") != "voice" { usleep(250_000) }
-        XCTAssertEqual(v(app, "firstRun.probe"), "voice", "Tamam did not move on")
+        while Date() < end, !["voice", "firstThing"].contains(v(app, "firstRun.probe")) { usleep(250_000) }
+        XCTAssertTrue(["voice", "firstThing"].contains(v(app, "firstRun.probe")), "Tamam did not move on")
     }
 }
