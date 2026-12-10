@@ -74,10 +74,10 @@ export async function setup(opts: { upstream?: Upstream; env?: Partial<Env> } = 
   };
 }
 
-/** A request body as the app builds it (Agent.messageBody), encoded with sorted keys as the app does; reminders and
- *  memory off unless asked, as the app's default. */
-export function appBody(extra: Record<string, unknown> = {}, language = "Turkish", reminders = false, memory = false): string {
-  const p = appPrompt(language, reminders, memory);
+/** A request body as the app builds it (Agent.messageBody), encoded with sorted keys as the app does; reminders,
+ *  memory and relations off unless asked, as the app's default. */
+export function appBody(extra: Record<string, unknown> = {}, language = "Turkish", reminders = false, memory = false, relations = false): string {
+  const p = appPrompt(language, reminders, memory, relations);
   return canonical({
     model: "claude-sonnet-5-5",
     max_tokens: 4000,

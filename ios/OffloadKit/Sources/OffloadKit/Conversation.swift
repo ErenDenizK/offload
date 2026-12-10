@@ -56,24 +56,41 @@ public struct Conversation: Hashable, Sendable {
     /// Set by the agent from `AgentConfig.memory`. Off: nothing of what the bot keeps about him is told,
     /// and `keep` and `forget` are unknown tools.
     var memory = false
+    /// Set by the agent from `AgentConfig.relations`. Off: no `after` in what the model reads, and one it
+    /// sends anyway is dropped.
+    var relations = false
     /// What he did to the list by touch since the last turn (the page, "Unut"). Kept apart from `notes` so
     /// that nothing of it is told while memory is off.
     private var knowsNotes: [String] = []
 
-    /// His things as the model may read them: without his reminder choices when reminders are off.
+    /// His things as the model may read them: without his reminder choices when reminders are off, and with
+    /// each `after` naming the open thing it comes after (closed ones in between skipped), or none when
+    /// relations are off.
     private func shown(_ s: OffloadState) -> OffloadState {
-        guard !reminders else { return s }
         var c = s
-        c.things = c.things.map { var t = $0; t.remindMinutes = nil; return t }
+        if !reminders { c.things = c.things.map { var t = $0; t.remindMinutes = nil; return t } }
+        if s.things.contains(where: { $0.after != nil }) {
+            c.things = c.things.map { var t = $0; t.after = relations && t.state == .open ? Order.earlier(of: $0, in: s)?.id : nil; return t }
+        }
         return c
     }
 
-    /// A remind field the model sent although the tools offer none is dropped, not applied.
-    private func withoutStrayRemind(_ o: [String: JSONValue]) -> [String: JSONValue] {
-        guard !reminders else { return o }
+    /// A tool's fields as the tools offer them: a remind field the model sent although the tools offer none
+    /// is dropped, not applied. So is `after` without relations; with them, an `after` that is the exact
+    /// title of one open thing (a thing added earlier in the same message has no id the model could know)
+    /// becomes that thing's id.
+    private func asOffered(_ o: [String: JSONValue]) -> [String: JSONValue] {
         var o = o
-        o["remind_minutes"] = nil
-        o["remind_said"] = nil
+        if !reminders {
+            o["remind_minutes"] = nil
+            o["remind_said"] = nil
+        }
+        if !relations {
+            o["after"] = nil
+        } else if case .string(let name)? = o["after"], work.state[ThingID(name)] == nil {
+            let named = work.state.things.filter { $0.state == .open && $0.kind == .thing && Similar.tokens($0.title) == Similar.tokens(name) }
+            if named.count == 1 { o["after"] = .string(named[0].id.rawValue) }
+        }
         return o
     }
 
@@ -369,9 +386,10 @@ public struct Conversation: Hashable, Sendable {
 
     /// Open things (and things closed today) whose titles are nearest to `text`; with no text, what is on today.
     func matches(for text: String?, now: Now) -> [Thing] {
-        let pool = work.state.things.filter { $0.state == .open || $0.closedOn == now.day }
+        let state = shown(work.state)
+        let pool = state.things.filter { $0.state == .open || $0.closedOn == now.day }
         guard let text, !text.isEmpty else {
-            return Array((DayView.things(work.state, on: now.day, today: now.day) + pool).uniqued().prefix(Self.maxMatches))
+            return Array((DayView.things(state, on: now.day, today: now.day) + pool).uniqued().prefix(Self.maxMatches))
         }
         let scored = pool.map { ($0, Similar.score($0.title, text)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
         return Array((scored.map(\.0) + (scored.isEmpty ? pool : [])).prefix(Self.maxMatches))
@@ -465,7 +483,7 @@ public struct Conversation: Hashable, Sendable {
             }
         case _ where Self.actingTools.contains(name):
             let allowSimilar = o.removeValue(forKey: "allow_similar") == .bool(true)
-            switch decode(name, withoutStrayRemind(o), now: now) {
+            switch decode(name, asOffered(o), now: now) {
             case .failure(let e): return error("bad_input", "\(name): \(Self.describe(e))")
             case .success(let op):
                 if let (field, word) = unheard(op, dates: dates) {
@@ -568,6 +586,7 @@ public struct Conversation: Hashable, Sendable {
     private mutating func act(_ op: Op, hint: String?, allowSimilar: Bool, now: Now, dates: any DateResolver, note: String? = nil) -> ToolResult {
         let name = op.action.name
         if let id = op.action.target, work.state[id] == nil { return unknown(id, hint: hint, now: now) }
+        if let id = Self.earlier(op), work.state[id] == nil { return unknown(id, hint: id.rawValue, now: now) }
         if case .add(let n) = op.action, !allowSimilar {
             let near = work.state.things.filter { $0.state == .open && Similar.alike($0.title, n.title) }
             if !near.isEmpty {
@@ -595,15 +614,25 @@ public struct Conversation: Hashable, Sendable {
         work.applied.append(applied)
         let id = op.action.target ?? out.state.things.map(\.id).first { !before.contains($0) }
         var o: [String: JSONValue] = ["ok": .string(name)]
-        if let id, let t = out.state[id] {
+        if let id, let t = shown(out.state)[id] {
             o["id"] = .string(id.rawValue)
             o["title"] = .string(t.title)
             o["sits"] = .string(AgentView.sits(t, now: now))
+            if let a = t.after { o["after"] = .string(a.rawValue) }
         }
         if let n = [note, Self.dateNote(asked: op, applied: applied)].compactMap({ $0 }).joined(separator: "; ") as String?, !n.isEmpty {
             o["date_note"] = .string(n)
         }
         return ToolResult(text: Prompt.encodeLine(.object(o)), plain: o["date_note"] == nil)
+    }
+
+    /// The thing an add or an edit says its thing comes after.
+    static func earlier(_ op: Op) -> ThingID? {
+        switch op.action {
+        case .add(let n): return n.after
+        case .edit(_, let p): if case .set(let id) = p.after { return id } else { return nil }
+        default: return nil
+        }
     }
 
     /// His words won over the value the model sent: say so, so its line names the right day.
@@ -655,10 +684,13 @@ public struct Conversation: Hashable, Sendable {
             if let d = thing?.deadline, d.day <= now.day {
                 let fact = d.day == now.day ? "its deadline is today" : "its deadline (\(d.day.iso)) passed"
                 reason = "\(title) has no day of its own: it shows on today only because \(fact). It can get a new deadline (edit deadline), lose its deadline (edit deadline null, then it waits without a day), or be dropped. If he did not say which, ask him."
+            } else if let seen = thing.flatMap({ shown(work.state)[$0.id] }), Order.carrier(of: seen, in: shown(work.state)) != nil {
+                reason = "\(title) has no day of its own: it shows where it does only because it was said in order with a thing that sits there. Use move to give it a day of its own."
             } else {
                 reason = "\(title) is not on today's list; it sits: \(thing.map { AgentView.sits($0, now: now) } ?? "elsewhere"). Use move for a chosen day."
             }
-        case .alreadyClosed: reason = "\(title) is already closed; restore reopens it"
+        case .alreadyClosed(let id): reason = "\(work.state[id].map { "\"\($0.title)\"" } ?? title) is already closed; restore reopens it"
+        case .afterItself: reason = "\(title) would come after itself, so the order was left as it was. Set after on the thing that comes later, naming the one before it."
         case .notClosed: reason = "\(title) is open; there is nothing to restore"
         case .notAWork: reason = "\(title) has no hours or steps; close it without an amount"
         case .isAWork: reason = "\(title) is a work the app plans over days: it takes a day only (no time, no part), a new deadline (edit), or not_today"
@@ -668,6 +700,7 @@ public struct Conversation: Hashable, Sendable {
             case "weekly": reason = "only a fixed entry repeats weekly; send kind fixed with weekly and time"
             case "deadline": reason = "a fixed entry takes no deadline; without a clock time it is a plain thing"
             case "measure": reason = "a fixed entry takes no hours or steps; a thing with hours or steps is a work"
+            case "order": reason = "after takes plain things only; a fixed entry has its clock time, and nothing was applied. Send it again without after."
             default:
                 if let words = op.said[.when] {
                     // His words win over the time sent: a reading with a day only leaves the entry without a time.
@@ -755,10 +788,11 @@ public struct Conversation: Hashable, Sendable {
                     }
                     c["do"] = nil
                     c["allow_similar"] = nil
-                    switch decode(tool, withoutStrayRemind(c), now: now) {
+                    switch decode(tool, asOffered(c), now: now) {
                     case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
                     case .success(let op):
                         if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }
+                        if let id = Self.earlier(op), work.state[id] == nil { problems.append("change \(i) \(tool): after names no thing (\(id)); use an id from the view") }
                         // A draft may hold a day the bot chose itself ("hafta sonunu boşalt" → Monday): he sees it and
                         // nothing changes without his yes. So words he did not say are dropped from the said field
                         // and the value stays, where a call of its own would be refused (a03, a08: six lost requests).

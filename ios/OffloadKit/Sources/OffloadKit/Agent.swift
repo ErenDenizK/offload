@@ -141,6 +141,11 @@ public struct AgentConfig: Hashable, Sendable {
     /// (`Knows.block`), the prompt gains its memory section, and the two tools act on a working copy of the
     /// list. The prompt version differs between the two.
     public var memory = false
+    /// Things said in order (decision log §93). Off until it is verified live and the home draws it: the
+    /// request, the prompt and the tools are exactly what they are without it, the bot reads no `after`, and
+    /// one it sends anyway is dropped. On: the prompt gains its order section, `add` and `edit` take `after`,
+    /// and the view names what each thing comes after. The prompt version differs between the two.
+    public var relations = false
     /// Speed ladder rung e, off until it is measured live: `Agent.warm` (called when he starts listening)
     /// sends one request that asks for no answer, so the tools and system prompt are in the prompt cache
     /// before his words arrive. Off: `warm` sends nothing and no request is noted. The real requests are
@@ -298,7 +303,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory; conv.relations = config.relations
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -311,7 +316,7 @@ public struct Agent: Sendable {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
         var conv = Conversation(replaying: bundle)
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.proposeHeld = config.proposeHeld; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess; conv.memory = config.memory; conv.relations = config.relations
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 
@@ -333,7 +338,7 @@ public struct Agent: Sendable {
                 case .failure(let f): end = "failure:" + TraceLog.code(f)
                 }
                 turnLog(TurnBundle(utterance: utterance, words: words, day: now.day.iso, time: now.time.hhmm, model: config.models.agent.id,
-                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent(reminders: config.reminders, memory: config.memory), language: config.language.rawValue,
+                                   effort: config.models.agent.effort, promptVersion: PromptVersions.agent(reminders: config.reminders, memory: config.memory, relations: config.relations), language: config.language.rawValue,
                                    startState: start, messages: sent, requests: entries, toolCalls: conv.toolCalls, applied: conv.applied,
                                    undid: conv.undid, end: end, finalWords: final, endState: conv.workingState, usage: usage))
             }
@@ -484,14 +489,24 @@ public struct Agent: Sendable {
     }
 
     /// With memory, `keep` and `forget` come after the rest, so the list without them is what it was.
-    public static func tools(reminders: Bool, memory: Bool) -> JSONValue {
-        guard memory, case .array(let base) = tools(reminders: reminders), case .array(let more) = PromptFile.json("agent_memory_tools") else {
-            return tools(reminders: reminders)
+    /// With relations, `add` and `edit` gain the `after` field of `agent_relations_tools.json`, and nothing else differs.
+    public static func tools(reminders: Bool, memory: Bool, relations: Bool = false) -> JSONValue {
+        var base = tools(reminders: reminders)
+        if relations, case .array(let all) = base, case .object(let fields) = PromptFile.json("agent_relations_tools") {
+            base = .array(all.map { tool in
+                guard case .object(var t) = tool, case .string(let name)? = t["name"], case .object(let more)? = fields[name],
+                      case .object(var schema)? = t["input_schema"], case .object(var props)? = schema["properties"] else { return tool }
+                props.merge(more) { _, new in new }
+                schema["properties"] = .object(props)
+                t["input_schema"] = .object(schema)
+                return .object(t)
+            })
         }
-        return .array(base + more)
+        guard memory, case .array(let all) = base, case .array(let more) = PromptFile.json("agent_memory_tools") else { return base }
+        return .array(all + more)
     }
 
-    public static func system(_ language: AppLanguage, reminders: Bool = true, memory: Bool = false) -> String {
+    public static func system(_ language: AppLanguage, reminders: Bool = true, memory: Bool = false, relations: Bool = false) -> String {
         var text = PromptFile.text("agent_system")
         if !reminders {
             text = text.split(separator: "\n", omittingEmptySubsequences: false)
@@ -499,6 +514,7 @@ public struct Agent: Sendable {
         }
         // A section of its own after the rest, so the text without it is byte for byte what it was.
         if memory { text += "\n" + PromptFile.text("agent_memory") }
+        if relations { text += "\n" + PromptFile.text("agent_relations") }
         return text + "\n\nLANGUAGE: write every line, question and ready answer in \(language.promptName)."
     }
 
@@ -520,11 +536,11 @@ public struct Agent: Sendable {
             "model": .string(config.models.agent.id),
             "max_tokens": .number(Double(config.models.agent.maxTokens)),
             "cache_control": .object(["type": .string("ephemeral")]),
-            "tools": Self.tools(reminders: config.reminders, memory: config.memory),
+            "tools": Self.tools(reminders: config.reminders, memory: config.memory, relations: config.relations),
             "tool_choice": .object(["type": .string(tools ? "auto" : "none")]),
             "system": .array([.object([
                 "type": .string("text"),
-                "text": .string(system(config.language, reminders: config.reminders, memory: config.memory)),
+                "text": .string(system(config.language, reminders: config.reminders, memory: config.memory, relations: config.relations)),
                 "cache_control": .object(["type": .string("ephemeral")]),
             ])]),
             "messages": .array(conv.messages),

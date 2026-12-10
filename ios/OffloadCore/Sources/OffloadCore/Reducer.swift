@@ -20,6 +20,8 @@ public enum OpError: Error, Hashable, Sendable {
     case duplicate(String)
     /// A day more than ten years away (or a deadline more than ten years back).
     case dayTooFar(Day)
+    /// The order asked for would put a thing after itself, straight or through others.
+    case afterItself(ThingID)
 }
 
 /// A date the code could not settle: the session asks one short question about this field only.
@@ -118,6 +120,11 @@ public enum Reducer {
 
     public static func undo(_ undo: Undo, in state: OffloadState) -> OffloadState {
         var s = state
+        // A thing that goes hands what came after it to the thing it came after: no `after` names a thing that is gone.
+        for id in undo.added {
+            guard let gone = s[id] else { continue }
+            for i in s.things.indices where s.things[i].after == id { s.things[i].after = gone.after }
+        }
         s.things.removeAll { undo.added.contains($0.id) }
         for t in undo.before { s[t.id] = t }
         s.nextNumber = undo.nextNumber
@@ -303,6 +310,22 @@ public enum Reducer {
             s[t.id] = t
             if replan { s = Reducer.replan(t.id, in: s, now: now, settings: settings) }
         }
+        /// Where a thing said to come after `earlier` goes: the end of that run, so every thing has one later
+        /// thing at most. Only open plain things are in an order; `id` is the thing being placed, nil for a new one.
+        func ordered(after earlier: ThingID, _ id: ThingID?) throws -> ThingID {
+            let e = try open(earlier)
+            if e.kind == .fixed { throw OpError.notForFixedEntry("order") }
+            guard let id else { return Order.tail(of: earlier, in: s) }
+            var seen: Set<ThingID> = []
+            var up: ThingID? = earlier
+            while let u = up, seen.insert(u).inserted {
+                if u == id { throw OpError.afterItself(id) }
+                up = s[u]?.after
+            }
+            var without = s
+            without[id]?.after = nil
+            return Order.tail(of: earlier, in: without)
+        }
 
         switch action {
         case .add(let n):
@@ -322,6 +345,8 @@ public enum Reducer {
             try checkDeadline(n.deadline)
             try checkMinutes(n.minutes)
             try checkRemind(n.remindMinutes)
+            if n.kind == .fixed, n.after != nil { throw OpError.notForFixedEntry("order") }
+            let after = try n.after.map { try ordered(after: $0, nil) }
             var id: ThingID
             repeat {
                 id = ThingID("n\(s.nextNumber)")
@@ -330,7 +355,7 @@ public enum Reducer {
             let w = measured ? Work(unit: n.hours != nil ? .hours : .steps, total: n.hours ?? Double(n.steps.count), stepNames: n.steps) : nil
             s.things.append(Thing(id: id, title: n.title, area: n.area ?? .myself, group: n.group, kind: n.kind, when: when,
                                   deadline: n.deadline, pickedFor: picked, minutes: n.minutes, note: n.note, source: source, work: w,
-                                  remindMinutes: n.remindMinutes))
+                                  remindMinutes: n.remindMinutes, after: after))
             s = replan(id, in: s, now: now, settings: settings)
 
         case .edit(let id, let p):
@@ -349,6 +374,13 @@ public enum Reducer {
             try checkRemind(t.remindMinutes)
             if case .set(let d) = p.deadline { try checkDeadline(d) }
             if t.kind == .fixed, t.deadline != nil { throw OpError.notForFixedEntry("deadline") }
+            switch p.after {
+            case .unchanged: break
+            case .clear: t.after = nil
+            case .set(let earlier):
+                if t.kind == .fixed { throw OpError.notForFixedEntry("order") }
+                t.after = try ordered(after: earlier, id)
+            }
             if let h = p.hours {
                 if t.kind == .fixed { throw OpError.notForFixedEntry("measure") }
                 guard validHours(h) else { throw OpError.badAmount(h) }

@@ -56,7 +56,7 @@ extension Agent {
         var h = Hasher()
         h.combine(base(config)); h.combine(key)
         h.combine(config.models.agent.id); h.combine(config.models.agent.effort); h.combine(config.models.agent.thinking)
-        h.combine(config.language); h.combine(config.reminders); h.combine(config.memory)
+        h.combine(config.language); h.combine(config.reminders); h.combine(config.memory); h.combine(config.relations)
         return h.finalize()
     }
 

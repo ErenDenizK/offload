@@ -73,7 +73,10 @@ and question cases, converted. k01–k12 are the bot's memory about him (decisio
 `"memory": true` (the case runs with `AgentConfig.memory` on, as `"reminders": true` does for reminders), may start
 with kept facts (`"knows"`: id, kind, text), and may expect facts at the end (`expect.knows` matched by text with
 count and kind; `kept`, the change in their number; `knows_unchanged`) and parts of the bot's lines (`says`,
-`says_not`). `--memory` runs every case with the memory on. Each case runs through the real `Session` and `Agent`.
+`says_not`). `--memory` runs every case with the memory on. o01–o08 are things said in order (decision log §93):
+each carries `"relations": true` (`AgentConfig.relations`), a starting thing may name the thing it comes after
+(`"after"`: an id), and an expected thing may say what it comes after (`"after"`: a part of that thing's title, or
+`"none"`). `--relations` runs every case with it on. Each case runs through the real `Session` and `Agent`.
 From `ios/OffloadKit`:
 
     swift run Evals                                   # scripted answers, no network (as in CI)

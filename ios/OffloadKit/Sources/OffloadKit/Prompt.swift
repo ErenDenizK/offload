@@ -19,6 +19,7 @@ public enum Prompt {
         }
         if let g = t.group { o["group"] = .string(g) }
         if let r = t.remindMinutes { o["remind_minutes"] = .number(Double(r)) }
+        if let a = t.after { o["after"] = .string(a.rawValue) }
         if let w = t.work {
             var wo: [String: JSONValue] = ["unit": .string(w.unit.rawValue), "total": .number(w.total), "done": .number(w.done)]
             if let s = w.share(on: today) {
@@ -143,7 +144,9 @@ public enum PromptVersions {
     /// With `AgentConfig.memory` the memory section and its two tools are added, each from a file with a
     /// version of its own, named after the rest ("...+memory-...+memory-tools-..."). Without it the string
     /// is the one above, unchanged.
-    public static func agent(reminders: Bool, memory: Bool) -> String {
+    /// `AgentConfig.relations` adds its section and its tool fields the same way ("...+relations-...+relations-tools-...").
+    public static func agent(reminders: Bool, memory: Bool, relations: Bool = false) -> String {
         agent(reminders: reminders) + (memory ? "+" + PromptFile.version("agent_memory") + "+" + PromptFile.jsonVersion("agent_memory_tools") : "")
+            + (relations ? "+" + PromptFile.version("agent_relations") + "+" + PromptFile.jsonVersion("agent_relations_tools") : "")
     }
 }

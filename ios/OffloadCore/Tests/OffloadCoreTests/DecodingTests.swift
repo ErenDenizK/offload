@@ -143,6 +143,6 @@ func rejectsBadEnvelope(_ text: String, _ error: DecodeError) {
     #expect(Set(names) == Set(["add", "edit", "close", "close_part", "not_today", "move", "drop", "restore", "close_work", "say", "unclear"].map(JSONValue.string)))
     let expected: Set<String> = ["op", "span", "id", "title", "kind", "area", "group", "day", "time", "part", "weekly", "minutes",
                                  "deadline", "deadline_time", "note", "hours", "steps", "amount", "text", "question", "choices", "when_said", "deadline_said",
-                                 "remind_minutes", "remind_said"]
+                                 "remind_minutes", "remind_said", "after"]
     #expect(Set(fields.keys) == expected)
 }

@@ -1,0 +1,11 @@
+{
+  "version": "relations-tools-2026-12-10.1",
+  "tools": {
+    "add": {
+      "after": { "type": "string", "description": "Only when he said this comes after another thing: that thing's id, or the exact title of a thing added earlier in this same message. Order only; it sets no day." }
+    },
+    "edit": {
+      "after": { "type": ["string", "null"], "description": "The id of the thing he said this comes after; null takes it out of the order." }
+    }
+  }
+}

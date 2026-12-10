@@ -25,6 +25,10 @@ An op that means nothing without its date (a move, a fixed entry) is skipped and
 
 On today (`DayView.things(_:on:today:)`): an open thing picked for today or an earlier day, an open thing whose deadline is today or passed, a work's open share. A passed day is only a fact; no state changes. A work without a deadline is planned only on its picked day (one share; from today if that day passed); with a deadline, a later picked day starts the plan.
 
+## Things said in order
+
+`Thing.after` is the thing he said this one comes after (decision log §93). It is order only: no day, no lock. `add` and `edit` carry it (`"after"`: an id; null in `edit` clears it); a thing has one later thing, so a new one goes to the end of the run; a loop, a fixed entry and a closed or unknown earlier thing are refused. Nothing is rewritten when another thing closes or moves: `Order` reads the links and skips closed things (`earlier`, `later`), says which thing a thing with no place of its own is shown with (`carrier`; `DayView.things` and `Views.waiting` follow it), and lays one list out with its runs together (`rows`). The field is optional and written only when set, so older files load unchanged.
+
 ## Deliberately out
 
 UI, speech, network, persistence (SwiftData), notifications, sound and haptics.
