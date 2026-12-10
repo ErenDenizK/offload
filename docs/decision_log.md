@@ -1101,3 +1101,10 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - A closed or dropped thing's pop says the request alone; the head row already says its state.
 - From the access audit: Reduce Motion, unnamed elements and small strip targets are fixed in code by the Mac session. Dynamic Type (ignored on every screen) and the contrast of the second and third tones over the water touch the look, so they are designed first, not patched.
 
+## §85 (2026-12-10): sounds in the first run and on a world change
+
+- From the Mac session's report (`ios/reports/sound_firstrun_world_2026-12.md`): a first run makes one sound (listening starts); placing is felt, not heard; a world change is silent.
+- Decided: it stays so. The first run is a quiet meeting and a world change is something he looks at; a sound there would be decoration. No sound is made per world.
+- Waking the sleeping bot gave the selection haptic twice; fixed to once by the Mac session.
+- Sounds as a whole (a second pass on the set itself) stay on the list of things kept for later.
+
