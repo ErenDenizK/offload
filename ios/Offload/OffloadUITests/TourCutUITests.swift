@@ -20,10 +20,17 @@ final class TourCutUITests: XCTestCase {
         sleep(1)
         // Rows of the light sample (the new one lands in Bekleyenler, which a cut tour may leave closed). Their
         // distances from one another must not change after the cut; a scroll moves them all alike.
-        let rows = ["Ev", "Staj maili", "Pasaport yenile", "Bekleyenler", "Dönem projesi", "Literatür özeti", "Süt al"]
+        let rows = ["Literatür özeti", "Sonuç bölümünü yaz", "Burs formu", "Staj maili", "Pasaport yenile", "Bekleyenler", "Süt al"]
+        // Pinned to the home's own rows (row.plate) so a deadline card in the strip with the same title (one combined
+        // element or not) is never the match; "Bekleyenler" is the stack's own text, not a row.
+        let plates = app.descendants(matching: .any).matching(identifier: "row.plate")
         func frames() -> [String: CGFloat] {
             var f: [String: CGFloat] = [:]
-            for r in rows { let e = app.staticTexts[r].firstMatch; if e.exists { f[r] = e.frame.minY } }
+            for r in rows {
+                let e = r == "Bekleyenler" ? app.staticTexts[r].firstMatch
+                    : plates.matching(NSPredicate(format: "label BEGINSWITH %@", r)).firstMatch
+                if e.exists { f[r] = e.frame.minY }
+            }
             return f
         }
         let after = frames()
