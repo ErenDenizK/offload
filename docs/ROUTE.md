@@ -29,6 +29,8 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 18 | Wood world | L | proof sheet, one end rejected | next round; lowest priority | his pick |
 | 19 | Sounds for the first run and world change | M reports what plays today, L decides | DONE: reported and decided (§85): no new sounds in the first run or on a world change | the double haptic on waking the bot (M) | a recorded decision |
 | 20 | Things in order as joined blocks (relations) | later (G) | three variants drawn | not in the finished version | - |
+Owed by the lead (design source): the contrast lift lives in the app (`Theme/Tones.swift`); the frozen sketch and `design/tokens.json` still hold the old third tone. Put the lift into the sketch's theme, re-extract, check the goldens, then `Tones.lift` goes to zero (values in `docs/SESSION_MESSAGES.md`, 2026-12-10). Not urgent: the app is right either way.
+
 Open question, his (T123), no work started: whether the app's distinctive look (textured worlds, the clay bot) helps or limits it for a wide audience, and whether to simplify or add another direction. The lead's view: finish in the present look, show five people, decide from their reaction; the worlds system already lets a new skin be added later without touching the structure.
 Blocked on Eren (collected at the end of this file): the developer membership, a Cloudflare account for the relay, a quiet Mac for the full suites, his eye on what reached the phone.
 
