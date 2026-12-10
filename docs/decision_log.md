@@ -1134,3 +1134,11 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Known and accepted: at larger sizes less of the day fits above the bot. Sizes above Accessibility Large are capped, not supported further.
 - Addendum: default since d106cc8. The chip was the work's own deadline leaf, correct at every size (at the standard size the resting bot covers it).
 
+## §89 (2026-12-10): proposal turns in one request (behind a flag); two date gaps closed
+
+- `AgentConfig.proposeHeld`, off by default (`--propose-held` in the eval tool): when a message's one acting call is held for his yes, the kit ends the turn as a proposal built from that draft, with the app's own neutral line ("Böyle yapayım mı?"), instead of a second request in which the model calls propose. A say beside the held call is dropped (it claimed a change that did not happen). Drafts whose reason no row shows (hours that stop fitting, an overlap of fixed entries) and drafts of more than five rows still go back to the model.
+- It stays off until checked live: requests and time on a03, a08, l03 and the "yapamadım" cases; whether the neutral line reads well enough without the model's explanation (his eye); and l03's known misread, which with the flag shows a wrong card at once (nothing changes without his yes).
+- The no-date check (§81) now also covers changes inside a proposal.
+- An add that carries a day or deadline with no said words for it loses that date only when it has a span made of this turn's words and this turn holds no date word and no "at once" word (şimdi, hemen, birazdan, now). A date word meant for another thing in the same breath still lets it through; code cannot tell whose word it is.
+- In code: kit 183 tests, core 101. Nothing verified live.
+
