@@ -259,6 +259,7 @@ private func retryDelay(_ effects: [Session.Effect]) -> TimeInterval? {
 
 @Test func aFailureAfterActionsAppliesNothingAndTheRetryStartsClean() async throws {
     var rig = Rig()
+    rig.agent.config.quietEnd = false
     rig.transport.add([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.timeout)])
     await rig.say("süt al")
     #expect(rig.session.state.things.isEmpty && rig.session.phase == .held(words: "süt al", reason: .timeout))

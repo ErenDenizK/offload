@@ -41,7 +41,7 @@ public struct Conversation: Hashable, Sendable {
     /// Set by the agent from `AgentConfig.quietEnd`. On: a message whose calls are all plain captures or
     /// changes that went through, with nothing the model must read, ends the turn without a second request;
     /// the app's own summary line stands in for the say the model would have added after reading the results.
-    var quietEnd = false
+    var quietEnd = true
 
     /// His things as the model may read them: without his reminder choices when reminders are off.
     private func shown(_ s: OffloadState) -> OffloadState {
@@ -221,7 +221,12 @@ public struct Conversation: Hashable, Sendable {
         }
         var end: TurnEnd?
         var shown: String?
-        for c in calls where Self.endingTools.contains(c.name) {
+        // One ending call counts. A draft or a question outranks a line beside it, whatever their order
+        // (a03, a08: "propose" with a "say" in the same message must end as the proposal).
+        let rank = ["propose": 0, "ask": 1, "say": 2]
+        let endings = calls.enumerated().filter { Self.endingTools.contains($0.element.name) }
+            .sorted { (rank[$0.element.name] ?? 3, $0.offset) < (rank[$1.element.name] ?? 3, $1.offset) }.map(\.element)
+        for c in endings {
             work.tools[c.name, default: 0] += 1
             guard end == nil else {
                 results[c.id] = Owed(id: c.id, text: "ignored: a turn ends with one of say, ask or propose")

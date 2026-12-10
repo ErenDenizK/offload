@@ -13,6 +13,13 @@ private func turnCall(_ words: String, _ state: OffloadState = OffloadState()) -
 private var streaming: AgentConfig {
     var c = AgentConfig()
     c.streaming = true
+    c.quietEnd = false   // these turns are scripted as two requests: an add, then a say
+    return c
+}
+
+private var loud: AgentConfig {
+    var c = AgentConfig()
+    c.quietEnd = false
     return c
 }
 
@@ -147,7 +154,7 @@ private let addThenSay: [HTTPResponse] = [
 func aStreamedTurnIsTheSameTurnAsAWholeOne(_ size: Int) async throws {
     let state = try fakeDay()
     let whole = FakeTransport(addThenSay.map { .response($0) })
-    let one = await Agent(transport: whole).turn(turnCall("yarın Şükrü'yü ara", state), key: "k")
+    let one = await Agent(transport: whole, config: loud).turn(turnCall("yarın Şükrü'yü ara", state), key: "k")
     for crlf in [false, true] {
         let t = StreamingTransport(addThenSay.map { .init(pieces: pieces(events($0, crlf: crlf), size)) })
         let two = await Agent(transport: t, config: streaming).turn(turnCall("yarın Şükrü'yü ara", state), key: "k")
@@ -161,7 +168,7 @@ func aStreamedTurnIsTheSameTurnAsAWholeOne(_ size: Int) async throws {
 
 @Test func aStreamThatIsNotAStreamIsReadWhole() async throws {
     // A transport without streaming (the default `stream`) hands back the whole JSON answer: the turn is the same.
-    let a = await Agent(transport: FakeTransport(addThenSay.map { .response($0) })).turn(turnCall("yarın Şükrü'yü ara", try fakeDay()), key: "k")
+    let a = await Agent(transport: FakeTransport(addThenSay.map { .response($0) }), config: loud).turn(turnCall("yarın Şükrü'yü ara", try fakeDay()), key: "k")
     let b = await Agent(transport: FakeTransport(addThenSay.map { .response($0) }), config: streaming).turn(turnCall("yarın Şükrü'yü ara", try fakeDay()), key: "k")
     #expect(a == b)
 }
@@ -191,7 +198,7 @@ func aStreamedTurnIsTheSameTurnAsAWholeOne(_ size: Int) async throws {
     #expect(e[1].firstToolMs == nil, "only the turn's first tool")
     #expect(e[0].responseBody.flatMap { JSONValue.parse(Data($0.utf8)) } == JSONValue.parse(addThenSay[0].body), "the log keeps the rebuilt answer")
     // Not streamed: no first-event timings, and no tool told early.
-    var plain = Agent(transport: FakeTransport(addThenSay.map { .response($0) }))
+    var plain = Agent(transport: FakeTransport(addThenSay.map { .response($0) }), config: loud)
     let quiet = Box<ToolSeen>(), plainEntries = Box<DeveloperLogEntry>()
     plain.firstToolSeen = { quiet.add($0) }
     plain.developerLog = { plainEntries.add($0) }

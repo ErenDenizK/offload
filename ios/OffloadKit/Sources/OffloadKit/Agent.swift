@@ -120,9 +120,10 @@ public struct AgentConfig: Hashable, Sendable {
     /// offer no remind_minutes or remind_said, the view shows no remind_minutes, and a stray remind field
     /// is ignored. On: exactly the behaviour of decision log §74. The prompt version differs between the two.
     public var reminders = false
-    /// A measurement switch for the speed ladder, off by default: a first message of plain captures or changes
-    /// that all went through ends the turn there (`Conversation.quietEnd`), saving the second request.
-    public var quietEnd = false
+    /// A message of plain captures or changes that all went through ends the turn there
+    /// (`Conversation.quietEnd`), saving the second request; the Session's summary line stands in. On since
+    /// decision log 83 (Haiku, 75 x 3: requests per turn 1.41 to 1.10, turn p50 about 500 ms shorter).
+    public var quietEnd = true
 
     public init(language: AppLanguage = .turkish, models: ModelConfig = .init()) {
         self.language = language

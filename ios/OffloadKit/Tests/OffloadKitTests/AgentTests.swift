@@ -487,6 +487,7 @@ private func tightDay() -> OffloadState {
 @Test func pastTheStepLimitTheAgentSaysWhereItStandsWithoutTools() async throws {
     var config = AgentConfig()
     config.maxRounds = 2
+    config.quietEnd = false
     let (r, t) = await run("süt al, haftayı da toparla", OffloadState(), [
         [use("add", #"{"title":"Süt al"}"#)],
         [use("view", #"{"from":"2026-12-01","to":"2026-12-05"}"#)],
@@ -554,7 +555,9 @@ func httpErrorsMapToCalmStates(_ status: Int, _ type: String, _ code: String?, _
     #expect(await Agent(transport: retry).turn(call("x", OffloadState()), key: "k").outcome == .failure(.rateLimited(retryAfter: 12)))
     // A failure in a later request discards what the earlier ones did.
     let late = FakeTransport([.response(answer([use("add", #"{"title":"Süt al"}"#)])), .failure(.offline)])
-    let r = await Agent(transport: late).turn(call("süt al", OffloadState()), key: "k")
+    var loud = AgentConfig()
+    loud.quietEnd = false
+    let r = await Agent(transport: late, config: loud).turn(call("süt al", OffloadState()), key: "k")
     #expect(r.outcome == .failure(.offline))
 }
 
@@ -592,7 +595,9 @@ private final class Box<T: Sendable>: @unchecked Sendable {
 
 @Test func theDeveloperLogGetsEveryBodyAndNeverTheKey() async throws {
     let t = FakeTransport([[use("add", #"{"title":"Süt al"}"#)], [use("say", #"{"text":"Süt listede."}"#)]])
-    var agent = Agent(transport: t)
+    var loud = AgentConfig()
+    loud.quietEnd = false
+    var agent = Agent(transport: t, config: loud)
     let entries = Box<DeveloperLogEntry>(), bundles = Box<TurnBundle>()
     agent.developerLog = { entries.add($0) }
     agent.turnLog = { bundles.add($0) }
@@ -712,16 +717,25 @@ private func sentParts(_ t: FakeTransport) -> (system: String, tools: String) {
 
 // MARK: - Quiet end (a measurement switch)
 
-@Test func aPlainCaptureEndsWithoutASecondRequestWhenQuietEndIsOn() async throws {
-    var config = AgentConfig()
-    config.quietEnd = true
+@Test func aPlainCaptureEndsWithoutASecondRequest() async throws {
+    let config = AgentConfig()
     let add = use("add", #"{"title":"Çamaşırları as","span":"çamaşırları asmam lazım"}"#)
     let (r, t) = await run("çamaşırları asmam lazım", OffloadState(), [[add]], config: config)
     #expect(end(r) == .reply(nil) && t.seen.count == 1 && r.applied.count == 1)
     // A refused call still goes back to the model.
     let (r2, t2) = await run("bunu taşı", OffloadState(), [[use("move", #"{"id":"n9","day":"2026-11-29","when_said":"yarın"}"#)], [text("Bulamadım.")]], config: config)
     #expect(t2.seen.count == 2 && r2.applied.isEmpty)
-    // Off, the default: the results go back and the model speaks.
-    let (_, t3) = await run("çamaşırları asmam lazım", OffloadState(), [[add], [text("Yazdım.")]])
+    // Off: the results go back and the model speaks.
+    var loud = AgentConfig()
+    loud.quietEnd = false
+    let (_, t3) = await run("çamaşırları asmam lazım", OffloadState(), [[add], [text("Yazdım.")]], config: loud)
     #expect(t3.seen.count == 2)
+}
+
+@Test func aQuestionOutranksALineBesideItWhateverTheOrder() async throws {
+    let (r, _) = await run("şunu bir ara yap", OffloadState(), [[
+        use("say", #"{"text":"Bekliyorum."}"#),
+        use("ask", #"{"question":"Hangisi?","answers":["Rapor","Sunum"]}"#),
+    ]])
+    #expect(end(r) == .ask(question: "Hangisi?", answers: ["Rapor", "Sunum"]))
 }

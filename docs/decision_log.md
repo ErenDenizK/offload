@@ -1083,3 +1083,14 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - The kit's default model is now Haiku 5.5; Sonnet stays selectable for measuring (`--model sonnet`).
 - Known and accepted: once in five, "duş al işini yarına alalım" is read as another thing's work; nothing changes without his yes, because the consent gate holds it. An overview question ("haftamı planla") answered in words when the week fits now counts as right.
 - Cost at this model, from eval token counts and an assumed pattern of use: about 0.6 dollars a month for a normal user. His phone's real numbers correct this.
+
+## §83 (2026-12-10): speed: model settings are not the lever; the second request is
+
+- Measured on Haiku, streamed, 75 cases: effort low keeps quality (74 of 75) and does not shorten the request (1932 ms against 1926). Thinking off shortens the request to 1645 ms but loses cases (71 of 75) and raises second requests to 62% of turns, so the turn is no faster. Effort stays medium and thinking stays on. Streaming buys about 150 ms and stays off in the app.
+- Quiet end is on by default in the kit: a message whose calls are all captures or changes that went through, with no date note and no say, ends the turn there; the app's own summary line stands in. Measured 75 x 3: requests per turn 1.41 to 1.10, turn p50 2696 to 2195 ms; the four failures (one run in three each) were not caused by it. `--no-quiet-end` measures the old path.
+- A proposal or a question outranks a say in the same message, whatever their order (a03, a08 ended as a reply).
+- The bot nods the moment his speech ends (on the phone, 331829a). No held chip: the thinking state is designed as one piece (ROUTE queue 17).
+- Recorded, not changed: the app waits 1800 ms of silence before sending (3000 ms under four words). The lever there is sending early while still listening and discarding if he goes on; it needs a kit design.
+- Known gap kept: an add that carries a day with no said words at all is not stopped by §81's check (closing it breaks the path where a day comes without said words).
+- In code: kit 175 tests. The quiet end is not yet on the phone.
+
