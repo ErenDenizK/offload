@@ -502,6 +502,6 @@ func hoursYearsAndPlainWordsAreNotMistakenForThem(_ text: String) {
     #expect(PromptVersions.agent(reminders: false, memory: false) == PromptVersions.agent(reminders: false))
     #expect(PromptVersions.agent(reminders: true, memory: false) == PromptVersions.agent)
     let on = PromptVersions.agent(reminders: false, memory: true)
-    #expect(on == PromptVersions.agent(reminders: false) + "+memory-2026-12-10.2+memory-tools-2026-12-10.1")
+    #expect(on == PromptVersions.agent(reminders: false) + "+memory-2026-12-10.3+memory-tools-2026-12-10.1")
     #expect(Session().promptVersion == PromptVersions.agent(reminders: false), "the trace's default matches AgentConfig()")
 }
