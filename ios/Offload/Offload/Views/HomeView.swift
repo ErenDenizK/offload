@@ -277,6 +277,14 @@ struct HomeView: View {
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.contact").accessibilityValue(model.lastContact)
         }
+        .overlay(alignment: .bottomLeading) {   // queue 13: what an export would hold (-exportProbe <title>)
+            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-exportProbe"), i + 1 < ProcessInfo.processInfo.arguments.count {
+                let _ = model.session.state   // re-read on every change
+                Color.clear.frame(width: 1, height: 1)
+                    .accessibilityElement().accessibilityIdentifier("debug.export")
+                    .accessibilityValue(Text(verbatim: model.exportProbe(title: ProcessInfo.processInfo.arguments[i + 1])))
+            }
+        }
         .overlay(alignment: .topLeading) {   // rung d: early sent, used, dropped; ms from .finish to placed
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.early")

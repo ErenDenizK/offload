@@ -147,4 +147,24 @@ final class DataPathsUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15), "no home")
         XCTAssertTrue(hasOwnThing(app), "the thing saved before the full disk is gone")
     }
+
+    /// Queue 13: the export holds his things and his waiting words, nothing else: no cost log, no trace, no line,
+    /// no key (a fake key is stored first and a turn made, so there is a trace and a cost to leave out).
+    func testExportHoldsHisThingsOnly() {
+        var app = launch(["-open", "settings.key"])
+        let field = app.secureTextFields["settings.key.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "no key field")
+        field.tap(); field.typeText("sk-ant-fake-for-export-test\n")
+        sleep(2); app.terminate()
+        app = launch(["-removeSample", "-cannedAI", canned, "-cannedDelay", "0.5", "-autoSay", "Kendi şeyim", "-exportProbe", "Kendi şeyim"])
+        XCTAssertTrue(text(app, "Kendi şeyim").waitForExistence(timeout: 20), "the thing was not placed")
+        sleep(3)
+        let v = app.descendants(matching: .any)["debug.export"].firstMatch.value as? String ?? ""
+        print("EXPORT \(v)")
+        XCTAssertEqual(v, "keys=queue,state key=0 title=1", "the export holds more than his things, or not them")
+        app.terminate()
+        app = launch(["-open", "settings.key"])   // leave the simulator without a key for the other tests
+        let remove = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Anahtarı sil")).firstMatch
+        if remove.waitForExistence(timeout: 5) { remove.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1) }
+    }
 }

@@ -1045,14 +1045,35 @@ final class AppModel {
         DevLog.shared.event("reload-load", ["protectedData": UIApplication.shared.isProtectedDataAvailable ? 1 : 0])
     }
 
-    /// Settings › Verin › Dışa aktar: everything he has (the snapshot) as one JSON file for the share sheet.
+    /// Settings › Verin › Dışa aktar: his things and his words still waiting, as one JSON file for the share sheet
+    /// (the snapshot's shape, so it reads back). Nothing else (queue 13): no cost log, no turn trace, no bot line; the
+    /// key lives in the Keychain and never in the snapshot.
     /// Writes the export copy now (the share sheet asks for it when he taps "Dışa aktar").
     func writeExport() throws -> URL {
         let url = Self.exportURL(on: date)
-        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
-        try e.encode(session.snapshot).write(to: url, options: .atomic)
+        try Self.exportData(session.snapshot).write(to: url, options: .atomic)
         return url
     }
+
+    static func exportData(_ s: Snapshot) throws -> Data {
+        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
+        return try e.encode(ExportFile(state: s.state, queue: s.queue))
+    }
+
+    /// The export's two parts; a Snapshot decodes it (every part but the state falls back to its default).
+    private struct ExportFile: Encodable { let state: OffloadState; let queue: OfflineQueue }
+
+    #if DEBUG
+    /// The export test's probe (`-exportProbe`): the export's top-level keys, whether it holds anything shaped like a
+    /// key or the stored key itself, and whether a given title is in it.
+    func exportProbe(title: String) -> String {
+        guard let d = try? Self.exportData(session.snapshot), let text = String(data: d, encoding: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return "error" }
+        let key = keychain.read() ?? ""
+        let leaks = text.contains("sk-ant") || (!key.isEmpty && text.contains(key))
+        return "keys=\(obj.keys.sorted().joined(separator: ",")) key=\(leaks ? 1 : 0) title=\(text.contains(title) ? 1 : 0)"
+    }
+    #endif
 }
 
 #if DEBUG
