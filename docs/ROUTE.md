@@ -178,3 +178,5 @@ Order (the rule from 2026-12-05: one observation, then one change):
 | 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
 | 6 | A time when the Mac is quiet, for the full unit and UI suites | they need the machine under low load |
+| 7 | The phone reachable by the Mac (cable, unlocked): ten finished pieces wait for one install (early sending, rest life, the picker fix, the save line, name and talk level, export, strip cards) | only he holds the phone |
+| 8 | The bot's usual length: about 33 words a line when it speaks ("Az" is about 13). Too long, or right | taste; he reads it on the phone |
