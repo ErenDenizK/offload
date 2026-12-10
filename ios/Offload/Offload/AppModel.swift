@@ -29,6 +29,8 @@ final class AppModel {
     /// Batch 3.2: a call, Siri or an alarm cut in while the voice listened; the words wait in the field, unsent.
     private(set) var interrupted = false
     #if DEBUG
+    /// Batch 4.6: the last placing's contact (the UI test reads it).
+    var lastContact = ""
     /// Batch 3.3: how many times the app was told it appeared (the UI test of the day change reads it).
     private(set) var appearedCount = 0
     #endif

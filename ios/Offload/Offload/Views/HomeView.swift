@@ -197,7 +197,19 @@ struct HomeView: View {
         .onChange(of: isPlacing) {
             guard isPlacing, case .placing(let p) = model.session.phase else { return }
             showingHeard = true
-            Feedback.shared.play(.land)
+            // 4.6: the outcome's contact, as the pop plays it: a closed thing or part ticks (a work closes whole),
+            // a dropped one drops; anything else lands. One contact per placing.
+            let rows = model.session.lastChanges?.rows ?? []
+            let contact: Contact = {
+                if let c = rows.first(where: { $0.change == .closed }) {
+                    return model.session.state.things.first { $0.id == c.id }?.work != nil ? .whole : .tick
+                }
+                return rows.contains { $0.change == .dropped } ? .drop : .land
+            }()
+            Feedback.shared.play(contact)
+            #if DEBUG
+            model.lastContact = "\(contact)"
+            #endif
             let placed = model.placed(p)
             var added = placed.added.map(\.rawValue), changed = placed.changed.map(\.rawValue)
             // The earlier turns of this talk: their changes are visited too.
@@ -240,6 +252,10 @@ struct HomeView: View {
         .overlay(alignment: .bottomLeading) {   // batch 3.3: how often the app was told it appeared
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.appeared").accessibilityValue("\(model.appearedCount)")
+        }
+        .overlay(alignment: .bottomTrailing) {   // batch 4.6: the last placing's contact
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("debug.contact").accessibilityValue(model.lastContact)
         }
         #endif
         // The light answers him: it listens while he speaks (his level swells it), calms into one pool while the bot
@@ -742,10 +758,13 @@ struct BotLineView: View {
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {
                 if model.session.canUndo && !undoGone && !override {
-                    Button(String(localized: "bot.undo")) { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }
+                    Text(String(localized: "bot.undo"))
                         .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))
                         .foregroundStyle(world.palette.accent.color)
                         .fixedSize()
+                        .contentShape(Rectangle())
+                        .pressTap { withAnimation(Anim.spring(Tokens.Motion.settle)) { model.send(.undo) } }   // the common press (4.1)
+                        .accessibilityIdentifier("bot.undo")
                 }
                 Text(text)
                     .modifier(TextRoleModifier(role: Tokens.Text.sayFloat))

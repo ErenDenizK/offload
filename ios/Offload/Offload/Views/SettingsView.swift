@@ -304,7 +304,7 @@ private struct DataPage: View {
                 ShareLink(item: ExportCopy(model: model), preview: SharePreview(String(localized: "settings.data.file"))) {
                     SetRowFace(title: String(localized: "settings.data.export"), value: String(localized: "settings.data.export.action"), chevron: false)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressButtonStyle())   // 4.1: the common press
                 #if DEBUG
                 .accessibilityValue(AppModel.exportCopies.isEmpty ? "no copy" : "copy")   // UI tests: nothing written by looking
                 #endif
@@ -594,7 +594,10 @@ private struct HoldToErase: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: S.piece.corners?.topLeft ?? 12, style: .continuous))
         }
-        .onLongPressGesture(minimumDuration: d, pressing: { held = $0 }, perform: onDone)
+        .onLongPressGesture(minimumDuration: d, pressing: { down in
+            if down && !held { Feedback.shared.play(.selection) }   // 4.1: the touch-down haptic
+            held = down
+        }, perform: onDone)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

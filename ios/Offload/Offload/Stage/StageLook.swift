@@ -204,7 +204,7 @@ struct StageLook: View {
                 .scaleEffect(StageLayout.botScale)
                 .opacity(drawsBot ? 1 : 0)
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
-                .pressTap(onBot)
+                .pressTap(enabled: model.phase != .think, onBot)   // 4.4: no press while it thinks
                 .accessibilityLabel(String(localized: "stage.done"))
                 .accessibilityIdentifier("stage.bot")   // UI tests: the stage's bot
                 .offset(x: columnMode ? slotOrigin.x : botOrigin.x, y: columnMode ? slotOrigin.y : botOrigin.y)

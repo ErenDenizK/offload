@@ -459,7 +459,15 @@ struct PressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? Tokens.Press.scale : 1)
             .animation(Anim.spring(Tokens.Motion.press), value: configuration.isPressed)
+            // 4.3: the touch-down haptic every press has (selection has no sound, so minRepeat does not hold back
+            // the outcome's tick that follows).
+            .onChange(of: configuration.isPressed) { _, down in if down { Feedback.shared.play(.selection) } }
     }
+}
+
+/// The common press for a system button (a ShareLink): the squash and the touch-down haptic (batch 4.1).
+struct PressButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { PressStyle().makeBody(configuration: configuration) }
 }
 
 /// D59 #14: the parts a pop's source and head share move as one element. Inside a pop, a tagged part (`popPart`) of

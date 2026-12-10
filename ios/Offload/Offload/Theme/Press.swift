@@ -26,7 +26,11 @@ struct PressTap: ViewModifier {
             .animation(Anim.spring(Tokens.Motion.press), value: pressed)
             .onTapGesture { if live { action() } }
             .onLongPressGesture(minimumDuration: hold == nil ? .infinity : Self.holdDuration, maximumDistance: Self.slop,
-                                perform: { if live { hold?() } }) { down in
+                                perform: {
+                                    guard live, let hold else { return }
+                                    Feedback.shared.play(.selection)   // 4.5: one haptic at the mark
+                                    hold()
+                                }) { down in
                 guard live || !down else { return }
                 // TEMP haptic at touch-down: the spec's contact moments have none for a plain press; the lightest
                 // (selection) until the lead names one.
