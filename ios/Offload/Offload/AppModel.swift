@@ -935,6 +935,7 @@ final class AppModel {
             #endif
             try activeStore?.save(session.snapshot)
             saveFailing = false
+            WidgetFeed.update(session.state, now: now, world: Tones.world(worldID, fullness: fullness), clockOffset: clockOffset)   // a no-op without the widget
         } catch {
             // ExistingFileNotReadable: the store refuses to write over a file it cannot read; logged only (W3).
             let notReadable = error is SnapshotStore.ExistingFileNotReadable

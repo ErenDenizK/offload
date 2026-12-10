@@ -22,11 +22,22 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0FF10AD00000000000000401 /* OffloadWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OffloadWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FF10AD00000000000000301 /* OffloadUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OffloadUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FF10AD000000000000000A1 /* Offload.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Offload.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		0FF10AD00000000000000402 /* OffloadWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OffloadWidget;
+			sourceTree = "<group>";
+		};
+		0FF10AD00000000000000403 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		0FF10AD000000000000000A2 /* Offload */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Offload;
@@ -40,6 +51,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0FF10AD00000000000000404 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0FF10AD000000000000000C1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -63,6 +81,8 @@
 			isa = PBXGroup;
 			children = (
 				0FF10AD000000000000000A2 /* Offload */,
+				0FF10AD00000000000000403 /* Shared */,
+				0FF10AD00000000000000402 /* OffloadWidget */,
 				0FF10AD00000000000000302 /* OffloadUITests */,
 				0FF10AD000000000000000E2 /* Products */,
 			);
@@ -73,6 +93,7 @@
 			children = (
 				0FF10AD000000000000000A1 /* Offload.app */,
 				0FF10AD00000000000000301 /* OffloadUITests.xctest */,
+				0FF10AD00000000000000401 /* OffloadWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,6 +101,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0FF10AD00000000000000407 /* OffloadWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0FF10AD00000000000000408 /* Build configuration list for PBXNativeTarget "OffloadWidget" */;
+			buildPhases = (
+				0FF10AD00000000000000405 /* Sources */,
+				0FF10AD00000000000000404 /* Frameworks */,
+				0FF10AD00000000000000406 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0FF10AD00000000000000402 /* OffloadWidget */,
+				0FF10AD00000000000000403 /* Shared */,
+			);
+			name = OffloadWidget;
+			packageProductDependencies = (
+			);
+			productName = OffloadWidget;
+			productReference = 0FF10AD00000000000000401 /* OffloadWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		0FF10AD000000000000000F1 /* Offload */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0FF10AD00000000000000102 /* Build configuration list for PBXNativeTarget "Offload" */;
@@ -88,6 +132,7 @@
 				0FF10AD000000000000000C1 /* Frameworks */,
 				0FF10AD000000000000000C3 /* Resources */,
 				0FF10AD000000000000000C4 /* Bundle reference (debug) */,
+				0FF10AD0000000000000040B /* Embed widget (OFFLOAD_WITH_WIDGET) */,
 			);
 			buildRules = (
 			);
@@ -95,6 +140,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				0FF10AD000000000000000A2 /* Offload */,
+				0FF10AD00000000000000403 /* Shared */,
 			);
 			name = Offload;
 			packageProductDependencies = (
@@ -145,6 +191,9 @@
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = 0FF10AD000000000000000F1;
 					};
+					0FF10AD00000000000000407 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = 0FF10AD00000000000000101 /* Build configuration list for PBXProject "Offload" */;
@@ -168,11 +217,19 @@
 			targets = (
 				0FF10AD000000000000000F1 /* Offload */,
 				0FF10AD00000000000000306 /* OffloadUITests */,
+				0FF10AD00000000000000407 /* OffloadWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0FF10AD00000000000000406 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0FF10AD000000000000000C3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -190,6 +247,27 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		0FF10AD0000000000000040B /* Embed widget (OFFLOAD_WITH_WIDGET) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(OFFLOAD_WIDGET_IN_$(OFFLOAD_WITH_WIDGET))",
+			);
+			name = "Embed widget (OFFLOAD_WITH_WIDGET)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(PLUGINS_FOLDER_PATH)/OffloadWidget.appex",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The widget rides only when OFFLOAD_WITH_WIDGET=YES (the OffloadWithWidget scheme builds it first). Off by default, so\n# the app-only build and the phone install never depend on the widget's signing (ios/reports/widget_2026-12).\n# Off, it does nothing (the sandbox would refuse a delete): a derived-data folder that once held a widget build keeps\n# the copy, so the phone's app-only build has its own folder (install_phone.sh: .build-sim/device).\ndst=\"$TARGET_BUILD_DIR/$PLUGINS_FOLDER_PATH/OffloadWidget.appex\"\nif [ \"$OFFLOAD_WITH_WIDGET\" = \"YES\" ]; then\n  rm -rf \"$dst\"\n  mkdir -p \"$TARGET_BUILD_DIR/$PLUGINS_FOLDER_PATH\"\n  cp -R \"$BUILT_PRODUCTS_DIR/OffloadWidget.appex\" \"$dst\"\nfi\n";
+		};
 		0FF10AD000000000000000C4 /* Bundle reference (debug) */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -233,6 +311,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0FF10AD00000000000000405 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0FF10AD000000000000000C2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -258,6 +343,64 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0FF10AD00000000000000409 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OffloadWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "OffloadWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Offload;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OFFLOAD_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0FF10AD0000000000000040A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OffloadWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "OffloadWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Offload;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OFFLOAD_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		0FF10AD00000000000000111 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -279,6 +422,9 @@
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				OFFLOAD_BUNDLE_ID = com.example.offload;
+				OFFLOAD_SHARE_GROUP_YES = "$(AppIdentifierPrefix)$(OFFLOAD_BUNDLE_ID).shared";
+				OFFLOAD_WITH_WIDGET = NO;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -302,6 +448,9 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				OFFLOAD_BUNDLE_ID = com.example.offload;
+				OFFLOAD_SHARE_GROUP_YES = "$(AppIdentifierPrefix)$(OFFLOAD_BUNDLE_ID).shared";
+				OFFLOAD_WITH_WIDGET = NO;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -314,6 +463,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "$(OFFLOAD_ENTITLEMENTS_$(OFFLOAD_WITH_WIDGET))";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -334,7 +484,13 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.offload;
+				ENABLE_USER_SCRIPT_SANDBOXING = "$(OFFLOAD_SCRIPT_SANDBOX_$(OFFLOAD_WITH_WIDGET))";
+				OFFLOAD_ENTITLEMENTS_YES = "Offload-Shared.entitlements";
+				OFFLOAD_SCRIPT_SANDBOX_NO = YES;
+				OFFLOAD_SCRIPT_SANDBOX_YES = NO;
+				OFFLOAD_SHARE_GROUP = "$(OFFLOAD_SHARE_GROUP_$(OFFLOAD_WITH_WIDGET))";
+				OFFLOAD_WIDGET_IN_YES = "$(BUILT_PRODUCTS_DIR)/OffloadWidget.appex";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OFFLOAD_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -352,6 +508,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "$(OFFLOAD_ENTITLEMENTS_$(OFFLOAD_WITH_WIDGET))";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -372,7 +529,13 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.offload;
+				ENABLE_USER_SCRIPT_SANDBOXING = "$(OFFLOAD_SCRIPT_SANDBOX_$(OFFLOAD_WITH_WIDGET))";
+				OFFLOAD_ENTITLEMENTS_YES = "Offload-Shared.entitlements";
+				OFFLOAD_SCRIPT_SANDBOX_NO = YES;
+				OFFLOAD_SCRIPT_SANDBOX_YES = NO;
+				OFFLOAD_SHARE_GROUP = "$(OFFLOAD_SHARE_GROUP_$(OFFLOAD_WITH_WIDGET))";
+				OFFLOAD_WIDGET_IN_YES = "$(BUILT_PRODUCTS_DIR)/OffloadWidget.appex";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OFFLOAD_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -430,6 +593,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0FF10AD00000000000000408 /* Build configuration list for PBXNativeTarget "OffloadWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0FF10AD00000000000000409 /* Debug */,
+				0FF10AD0000000000000040A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		0FF10AD00000000000000101 /* Build configuration list for PBXProject "Offload" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

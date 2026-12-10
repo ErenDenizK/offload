@@ -13,6 +13,9 @@
 		<key>UIColorName</key>
 		<string>LaunchGround</string>
 	</dict>
+	<!-- The widget's shared Keychain group, empty unless OFFLOAD_WITH_WIDGET=YES (WidgetShare). -->
+	<key>OffloadShareGroup</key>
+	<string>$(OFFLOAD_SHARE_GROUP)</string>
 	<key>OffloadCommit</key>
 	<string>$(OFFLOAD_COMMIT)</string>
 	<key>OffloadBuilt</key>
