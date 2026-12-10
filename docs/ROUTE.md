@@ -10,7 +10,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | # | Work | Who | State | Next action | Done when |
 |---|---|---|---|---|---|
 | 1 | Reminders in the app (§74) | M | ON THE PHONE since 73dbd8c (2026-12-10 01:01); UI tests 3 of 3 | his eye: a reminder arriving | a thing with a time notifies on his phone |
-| 2 | The first run, native (nine steps) | M | ON THE PHONE since eac57cc (2026-12-10 01:50); UI tests 8 of 8; seen by the lead on screenshots | two small faults (helper size, the "Geç" target) in the next batch; five tests and the access shots still owed; his eye after a "delete everything" | a cold walk on his phone reaches a first held thing |
+| 2 | The first run, native (nine steps) | M | ON THE PHONE since eac57cc; UI tests 13 of 13 at 7d27482 (a fault after a kill at the key step fixed, not yet installed) | the picker sometimes does not open in the Turkish walk (2 of 5 on the simulator): a fault M is finding; VoiceOver shots need the phone; his eye after a "delete everything" | a cold walk on his phone reaches a first held thing |
 | 3 | Home and sheets (batch 2): overview row opens the thing; one empty home; I1, I2, I6 | M | ON THE PHONE since 8b8f1ec (2026-12-10 04:18) | his eye | on the phone with its list |
 | 4 | Words that wait shown on the home (§79) | M | ON THE PHONE since 8b8f1ec | his eye, when offline | offline sentence shows the line, lands when online |
 | 5 | Interruptions (batch 3) | M | ON THE PHONE (ec24525); the tour wait has no test | his eye | on the phone |
@@ -21,7 +21,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
 | 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | DONE (eac9a9e, 26 tests) | deploying is Eren's | relay tests green; README updated |
 | 12 | TestFlight checklist from the facts | L | WRITTEN (`docs/handoff/testflight_checklist.md`); Apple-side requirements unverified (network) | verify the Apple rows when the membership exists | every line is checked or has an owner |
-| 13 | Data safety tests: update, reinstall, full disk; export | M | update, erase in flight and unreadable file TESTED (4ffbe9b); Release builds clean | full disk; export | tests pass; full disk tells him |
+| 13 | Data safety tests: update, reinstall, full disk; export | M | DONE in tests: update, erase in flight, unreadable file, a failed save tells him and keeps what was saved (7d27482) | export; install | tests pass; full disk tells him |
 | 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
 | 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
 | 16 | Bot presence at rest: float, livelier eyes, softer shadow (the proposal's numbers; decided by the lead, §73) | M | BUILT (581dff8) with the proposal's numbers; not installed, the phone is offline to the Mac | install when the phone is back; he judges | on the phone |
