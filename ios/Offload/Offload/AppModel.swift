@@ -698,6 +698,7 @@ final class AppModel {
             if let k = cannedKey { key = k }
             #endif
             agent.config.botName = Self.storedBotName   // §86: the name he gave it, read at each turn (Settings may change it)
+            agent.config.saysLess = Self.storedSaysLess
             let agent = agent
             #if DEBUG
             turnSentAt = Date()
@@ -840,6 +841,11 @@ final class AppModel {
         return n.isEmpty ? nil : n
     }
 
+    /// §86 addendum: "Ne kadar konuşsun" set to Az (settings.botTalk 0; absent is Olağan).
+    static var storedSaysLess: Bool {
+        UserDefaults.standard.object(forKey: SettingsKey.botTalk) != nil && UserDefaults.standard.integer(forKey: SettingsKey.botTalk) == 0
+    }
+
     /// How old his last partial is when the turn leaves early (s). The windows above do not change.
     static let earlyAfter: Double = 0.7
     /// The early turn: the call `.finish` would start, and its request in flight.
@@ -858,6 +864,7 @@ final class AppModel {
         if let k = cannedKey { key = k }
         #endif
         agent.config.botName = Self.storedBotName
+        agent.config.saysLess = Self.storedSaysLess
         let agent = agent
         early = (call, words, Task { await agent.turn(call, key: key) })
         #if DEBUG

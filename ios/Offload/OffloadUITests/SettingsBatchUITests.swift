@@ -86,9 +86,13 @@ final class SettingsBatchUITests: XCTestCase {
         name.tap()
         let old = (name.value as? String).map { $0 == "Adsız" ? "" : $0 } ?? ""   // a name left by an earlier test
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "Pamuk\n")
+        let less = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Az")).firstMatch
+        XCTAssertTrue(less.waitForExistence(timeout: 5), "no talk level")
+        less.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1)
         app.terminate()
         app = launch(["-open", "settings.bot"])
         XCTAssertEqual(app.textFields["settings.bot.name.field"].value as? String, "Pamuk", "the name was not stored")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Az")).firstMatch.isSelected, "Az was not stored")
         app.terminate()
         app = launch(["-open", "settings.sound"])
         let english = app.buttons["English"].firstMatch
@@ -116,5 +120,6 @@ final class SettingsBatchUITests: XCTestCase {
         let after = app.textFields["settings.bot.name.field"]
         XCTAssertTrue(after.waitForExistence(timeout: 10))
         XCTAssertNotEqual(after.value as? String, "Pamuk", "the name survived erase")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Olağan")).firstMatch.isSelected, "the talk level survived erase")
     }
 }

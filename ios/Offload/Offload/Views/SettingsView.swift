@@ -153,9 +153,9 @@ private struct BotPage: View {
     @Environment(\.world) private var world
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.botTalk) private var botTalk = 1
-    /// §86: the name reaches the agent (AgentConfig.botName); the talk level does not yet, so its line stays hidden.
+    /// §86: the name and the talk level reach the agent (AgentConfig.botName, .saysLess).
     static let nameReachesAgent = true
-    static let talkReachesAgent = false
+    static let talkReachesAgent = true
     var body: some View {
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetGroup {
@@ -168,7 +168,7 @@ private struct BotPage: View {
                         .accessibilityIdentifier("settings.bot.name.field")
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
                 } }
-                if Self.talkReachesAgent { SetLine(title: String(localized: "settings.bot.talk")) {   // §84.2: hidden until it reaches the bot
+                if Self.talkReachesAgent { SetLine(title: String(localized: "settings.bot.talk")) {
                     ClaySegment(options: [String(localized: "settings.bot.talk.less"), String(localized: "settings.bot.talk.usual")], selection: $botTalk)
                 } }
                 SetRow(title: String(localized: "settings.key.section"),
