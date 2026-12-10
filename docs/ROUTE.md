@@ -122,10 +122,11 @@ Background, never blocking: A2, F2.
 
 ## The slow turn (1.1): what is known and the order of work
 
-Known from the code (`ios/OffloadKit/Sources/OffloadKit/Agent.swift`): the model is Sonnet 5.5, thinking is on at
-effort "medium", the answer is not streamed, and one turn can take several requests (a request that calls tools,
-then another that speaks). Tools and system prompt are cached. Unknown: how his 4-5 seconds divide between the
-wait for silence, the number of requests, and each request's time.
+Measured 2026-12-10 on Haiku (the shipping model), streamed, 75 fake cases: first event after about 1.0 s,
+first tool name after about 1.8 s, the request done after about 1.9 s (p95 4.0 s); a turn about 2.7 s at 1.4
+requests. So streaming by itself gives the bot only about 150 ms of head start; the second of waiting before the
+first event and the 0.8 s before the tool name are the time to attack (effort low is being measured). What needs no
+model (the bot reacting at the end of his speech) remains the largest change in what he feels.
 
 Measured 2026-12-06 on the Mac (live evals, 73 fake cases, three runs each; not his phone yet):
 | | Sonnet 5.5 (production) | Haiku 5.5 |
