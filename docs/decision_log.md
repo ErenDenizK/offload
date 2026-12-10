@@ -1142,3 +1142,11 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - An add that carries a day or deadline with no said words for it loses that date only when it has a span made of this turn's words and this turn holds no date word and no "at once" word (şimdi, hemen, birazdan, now). A date word meant for another thing in the same breath still lets it through; code cannot tell whose word it is.
 - In code: kit 183 tests, core 101. Nothing verified live.
 
+## §90 (2026-12-10): the bot's memory about him is built, behind a flag
+
+- From `docs/research/memory_proposal_2026-12-10.md`, accepted as written for a first version: four kinds of short facts in his own words (people, routines, work and school, lasting preferences); never mood or distress, health, money, identifying numbers, other people's private matters, belief or politics, or anything inferred.
+- A fact gets in only where he sees it: the bot's `keep` call shows "Aklımda tutuyorum: …" with "Unut" at once (the turn's undo removes it too), or he types it on the page. `forget` removes. Code checks: his own words (the §71 matcher), at most 80 characters, no long digit runs or money, near-duplicates, a cap of 30 facts.
+- It reaches the model like the name (§86): in the first turn's text of a conversation, never the cached system prompt. A fact never acts by itself. Asked what it knows, the bot answers only from the page.
+- Stored in the snapshot, so "Bütün verileri sil" and export cover it.
+- Built in the kit first, behind `AgentConfig.memory`, off by default, with its own prompt version suffix; the page ("Bildiklerim") comes after the kit is verified live. The two points the proposal was least sure of are accepted for now and watched: keeping without asking first, and refusing at the cap.
+
