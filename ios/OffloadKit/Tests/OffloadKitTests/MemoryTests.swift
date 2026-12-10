@@ -354,7 +354,7 @@ func hoursYearsAndPlainWordsAreNotMistakenForThem(_ text: String) {
         [use("propose", #"{"line":"Böyle yapayım mı?","changes":[{"do":"keep","kind":"person","text":"Annen Ayşe.","said":"annem Ayşe"}]}"#)],
         [text("Tamam.")],
     ])
-    #expect(t.sent(1).contains("must be one of") && r.kept.isEmpty)
+    #expect(t.sent(1).contains("is the action's name alone") && r.kept.isEmpty)
     // With proposeHeld, a held action alone is shown by code; with a keep beside it the message is not "one
     // action", so the model reads both results and proposes itself. The fact is kept either way.
     var config = memoryOn

@@ -310,6 +310,19 @@ public struct Conversation: Hashable, Sendable {
         return .again
     }
 
+    /// A change whose "do" came as the action and its fields in one string (`"not_today {\"id\":\"w1\"}"`,
+    /// seen often on the small model): the fields are taken out to sit beside "do". Anything else is left as sent.
+    static func unpackedChange(_ item: JSONValue) -> JSONValue {
+        guard case .object(var c) = item, case .string(let packed)? = c["do"], !actingTools.contains(packed),
+              let space = packed.firstIndex(of: " ") else { return item }
+        let name = String(packed[..<space])
+        guard actingTools.contains(name),
+              case .object(let fields)? = JSONValue.parse(Data(packed[space...].trimmingCharacters(in: .whitespaces).utf8)) else { return item }
+        c.merge(fields) { mine, _ in mine }
+        c["do"] = .string(name)
+        return .object(c)
+    }
+
     static let endingTools: Set<String> = ["say", "ask", "propose"]
     /// The card shows this many effect rows; a draft with more is proposed by the model, whose line sums it up.
     static let maxShownRows = 5
@@ -736,8 +749,8 @@ public struct Conversation: Hashable, Sendable {
                 var problems: [String] = []
                 var notes: [String] = []
                 for (i, item) in items.enumerated() {
-                    guard case .object(var c) = item, case .string(let tool)? = c["do"], Self.actingTools.contains(tool) else {
-                        problems.append("change \(i): \"do\" must be one of \(Self.actingTools.sorted().joined(separator: ", "))")
+                    guard case .object(var c) = Self.unpackedChange(item), case .string(let tool)? = c["do"], Self.actingTools.contains(tool) else {
+                        problems.append("change \(i): \"do\" is the action's name alone (one of \(Self.actingTools.sorted().joined(separator: ", "))), with its fields beside it, like {\"do\":\"move\",\"id\":\"t1\",\"day\":\"2026-11-30\"}")
                         continue
                     }
                     c["do"] = nil
@@ -746,8 +759,21 @@ public struct Conversation: Hashable, Sendable {
                     case .failure(let e): problems.append("change \(i) \(tool): \(Self.describe(e))")
                     case .success(let op):
                         if let id = op.action.target, work.state[id] == nil { problems.append("change \(i) \(tool): no thing has the id \(id)") }
-                        if let (field, word) = unheard(op, dates: dates) {
-                            problems.append("change \(i) \(tool): \"\(word)\" in \(field.rawValue)_said is not a word he said; use only his words, and if the reading is unclear, ask him")
+                        // A draft may hold a day the bot chose itself ("hafta sonunu boşalt" → Monday): he sees it and
+                        // nothing changes without his yes. So words he did not say are dropped from the said field
+                        // and the value stays, where a call of its own would be refused (a03, a08: six lost requests).
+                        // Only when none of the said words are his: his own words with one added ("yarın sabah 11'de"
+                        // for "yarın 11'de") are still refused, or he would agree to a reading he did not say.
+                        var op = op
+                        for field in [DateField.when, .deadline, .remind] {
+                            guard let said = op.said[field] else { continue }
+                            let strangers = dates.unheard(said, in: heard)
+                            guard let word = strangers.first else { continue }
+                            if strangers.count == said.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).count {
+                                op.said[field] = nil
+                            } else {
+                                problems.append("change \(i) \(tool): \"\(word)\" in \(field.rawValue)_said is not a word he said; use only his words, and if the reading is unclear, ask him")
+                            }
                         }
                         // The same gate as a call of its own: a draft cannot stamp a day his words do not hold.
                         let (gated, note) = Self.withoutDatelessDates(op, words: work.words, dates: dates)

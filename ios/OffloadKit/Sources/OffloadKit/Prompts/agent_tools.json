@@ -1,5 +1,5 @@
 {
-  "version": "agent-tools-2026-12-09.1",
+  "version": "agent-tools-2026-12-10.1",
   "tools": [
     {
       "name": "add",
@@ -142,13 +142,13 @@
     },
     {
       "name": "propose",
-      "description": "Show him a draft to say yes or no to; nothing changes until he does. Ends your turn. Use it for a plan across several things he did not name one by one, and for a change that came back needs_consent (send its draft_id). Otherwise send changes: each item is one action with \"do\" naming it (add, edit, move, close, drop, restore, not_today, close_work) and that action's fields.",
+      "description": "Show him a draft to say yes or no to; nothing changes until he does. Ends your turn. Use it for a plan across several things he did not name one by one, and for a change that came back needs_consent (send its draft_id). Otherwise send changes: each item is one action, with \"do\" holding only its name (add, edit, move, close, drop, restore, not_today, close_work) and that action's fields beside it, never inside \"do\": {\"do\":\"move\",\"id\":\"t1\",\"day\":\"2026-11-30\"}. For a day you chose yourself, send the day and no when_said.",
       "input_schema": {
         "type": "object",
         "properties": {
           "line": { "type": "string", "description": "What you would do and why, in your own words; may end with one question." },
           "draft_id": { "type": "string", "description": "From a needs_consent result." },
-          "changes": { "type": "array", "items": { "type": "object", "properties": { "do": { "type": "string" } }, "required": ["do"] } },
+          "changes": { "type": "array", "items": { "type": "object", "properties": { "do": { "type": "string", "enum": ["add", "edit", "move", "close", "drop", "restore", "not_today", "close_work"] }, "id": { "type": "string" }, "title": { "type": "string" }, "day": { "type": "string" }, "time": { "type": "string" } }, "required": ["do"] } },
           "answers": { "type": "array", "items": { "type": "string" }, "description": "Optional short names for yes and no in this case (\"Yarına al\", \"Kalsın\")." }
         },
         "required": ["line"]

@@ -866,3 +866,20 @@ private func sentParts(_ t: FakeTransport) -> (system: String, tools: String) {
     let (_, t4) = await run("merhaba", OffloadState(), [[text("Buradayım.")]], config: config)
     #expect(t4.sent(0).contains("he asked you to say less"))
 }
+
+@Test func aDraftReadsAPackedChangeAndKeepsADayTheBotChose() async throws {
+    var state = OffloadState()
+    state.things.append(Thing(id: "t1", title: "Çamaşırları as", when: .day(try #require(Day(iso: "2026-11-28")), part: nil)))
+    // The action and its fields in one string, and a day in words he never said: one request, a proposal.
+    let (r, t) = await run("hafta sonunu boşalt", state, [[
+        use("propose", #"{"line":"Çamaşırı pazartesiye alayım mı?","changes":[{"do":"move {\"id\":\"t1\",\"day\":\"2026-11-30\",\"when_said\":\"pazartesiye\"}"}]}"#),
+    ]])
+    guard case .proposal(let d, _, _)? = end(r) else { Issue.record("end: \(String(describing: end(r)))"); return }
+    #expect(t.seen.count == 1 && r.applied.isEmpty && d.effect.rows.map(\.title) == ["Çamaşırları as"])
+    // A string that is not an action with a JSON object is still refused, with the shape spelled out.
+    let (_, t2) = await run("hafta sonunu boşalt", state, [
+        [use("propose", #"{"line":"Çamaşırı pazartesiye alayım mı?","changes":[{"do":"move t1 to 2026-11-30"}]}"#)],
+        [text("Olmadı.")],
+    ])
+    #expect(t2.sent(1).contains("is the action's name alone"))
+}
