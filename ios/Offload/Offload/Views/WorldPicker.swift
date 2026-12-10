@@ -255,6 +255,10 @@ struct WorldPickerBar: View {
             .transition(.opacity) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        #if DEBUG
+        .onAppear { DevLog.shared.event("picker-bar", ["on": 1]) }
+        .onDisappear { DevLog.shared.event("picker-bar", ["on": 0]) }
+        #endif
     }
 
     /// §67: the fullness step, quiet clay like the stage's controls; three growing dots, the reached ones lit.

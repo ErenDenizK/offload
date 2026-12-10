@@ -969,6 +969,9 @@ private struct FirstRunLayer: ViewModifier {
             .overlay(alignment: .topTrailing) {   // the first run's step, for the UI tests
                 Color.clear.frame(width: 1, height: 1)
                     .accessibilityElement().accessibilityIdentifier("firstRun.probe").accessibilityValue(model.firstRun.rawValue)
+                Color.clear.frame(width: 1, height: 1)   // the picker-open diagnosis: is it picking, and is the bar there
+                    .accessibilityElement().accessibilityIdentifier("debug.picking")
+                    .accessibilityValue(Text(verbatim: "\(model.picking ? 1 : 0)"))
             }
             #endif
     }

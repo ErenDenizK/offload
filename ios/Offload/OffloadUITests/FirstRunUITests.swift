@@ -58,7 +58,11 @@ final class FirstRunUITests: XCTestCase {
         sleep(1); shot("\(tag)_04_name", app)
         field.typeText(name + "\n")
         XCTAssertTrue(waitStep(app, "world"), "not at the world: \(step(app))")
-        XCTAssertTrue(el(app, "picker.name").waitForExistence(timeout: 10), "the picker did not open")
+        if !el(app, "picker.name").waitForExistence(timeout: 10) {   // diagnosis of the picker-open failure
+            shot("\(tag)_FAIL_picker", app)
+            print("PICKFAIL step=\(step(app)) picking=\(el(app, "debug.picking").value as? String ?? "?") tree:\n\(app.debugDescription)")
+            XCTFail("the picker did not open")
+        }
         sleep(1)
         XCTAssertFalse(el(app, "picker.done").exists, "Tamam before a swipe")
         shot("\(tag)_05a_picker", app)
