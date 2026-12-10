@@ -21,7 +21,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 10 | Remaining bot faults: a day from another clause; an offer without a draft | L writes, M runs live | open | one prompt change at a time, each verified live | the case passes three of three with no new failure kind |
 | 11 | Relay: accept the default (reminders off) prompt; map an upstream 401 to 502; name stored with a token made optional | L | DONE (eac9a9e, 26 tests) | deploying is Eren's | relay tests green; README updated |
 | 12 | TestFlight checklist from the facts | L | WRITTEN (`docs/handoff/testflight_checklist.md`); Apple-side requirements unverified (network) | verify the Apple rows when the membership exists | every line is checked or has an owner |
-| 13 | Data safety tests: update, reinstall, full disk; export | M | DONE in tests: update, erase in flight, unreadable file, a failed save tells him and keeps what was saved (7d27482) | export; install | tests pass; full disk tells him |
+| 13 | Data safety tests: update, reinstall, full disk; export | M | DONE in tests: update, erase in flight, unreadable file, a failed save, export holds his things only (2117ed7) | install | tests pass; full disk tells him |
 | 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
 | 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
 | 16 | Bot presence at rest: float, livelier eyes, softer shadow (the proposal's numbers; decided by the lead, §73) | M | BUILT (581dff8) with the proposal's numbers; not installed, the phone is offline to the Mac | install when the phone is back; he judges | on the phone |

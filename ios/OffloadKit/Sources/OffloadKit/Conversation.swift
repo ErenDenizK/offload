@@ -45,6 +45,8 @@ public struct Conversation: Hashable, Sendable {
     /// Set by the agent from `AgentConfig.botName`: told once, at the start of a conversation, in the turn's
     /// own text (never in the cached system prompt).
     var botName: String?
+    /// Set by the agent from `AgentConfig.saysLess` ("Ne kadar konuşsun": Az). Told like the name.
+    var saysLess = false
 
     /// His things as the model may read them: without his reminder choices when reminders are off.
     private func shown(_ s: OffloadState) -> OffloadState {
@@ -136,6 +138,7 @@ public struct Conversation: Hashable, Sendable {
         if messages.isEmpty {
             startDay = now.day
             if let botName { text += "the name he gave you: \(botName)\n\n" }
+            if saysLess { text += "he asked you to say less: one short line when you speak, and no remarks of your own.\n\n" }
             text += "dates:\n\(dates.dayTable(now).joined(separator: "\n"))\n\n"
         }
         let h = Self.viewHash(call.state, day: now.day)

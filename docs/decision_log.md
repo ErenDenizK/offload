@@ -1113,4 +1113,6 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - The kit sends the name once, at the start of each conversation, in the turn's own text (one line, at most 40 characters, never in the cached system prompt). The prompt already says what a name is for: the bot answers to it and never says it itself.
 - The app sets it from the stored name and shows the name line in Settings again. The talk level stays hidden until it is wired the same way.
 - In code: kit 177 tests. Not verified live yet.
+- Addendum, same day: the talk level is wired the same way (`AgentConfig.saysLess`; "Az" tells the bot to keep to one short line and make no remarks of its own). The name is set by the app (70dc5d8). Verified live on Haiku with the quiet end: the two proposal cases, l09 and c01 pass five of five.
+- The export holds his things and his waiting words only; it used to carry the cost log, the turn trace and the bot's line too (never the key). Fixed by the Mac session with a test (queue 13).
 

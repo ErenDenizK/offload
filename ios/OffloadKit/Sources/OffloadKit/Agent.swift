@@ -126,6 +126,9 @@ public struct AgentConfig: Hashable, Sendable {
     public var quietEnd = true
     /// The name he gave the bot, if any. It reaches the bot at the start of each conversation; the prompt
     /// already says what a name is for ("answer to it, never say it yourself").
+    /// His choice "Az" under "Ne kadar konuşsun": the bot is told, at the start of each conversation, to keep
+    /// to one short line and make no remarks of its own. False is the usual voice.
+    public var saysLess = false
     public var botName: String?
     /// One line, at most 40 characters; nil when nothing is left.
     var cleanBotName: String? {
@@ -272,7 +275,7 @@ public struct Agent: Sendable {
     public func turn(_ call: Session.AssistCall, key: String?) async -> AssistResult {
         var conv = call.conversation
         guard let key, !key.isEmpty else { return AssistResult(conversation: conv, outcome: .failure(.noKey)) }
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess
         conv.begin(call, language: config.language)
         return await run(conv, utterance: call.utterance, words: call.words, start: call.state, now: call.now, key: key)
     }
@@ -285,7 +288,7 @@ public struct Agent: Sendable {
             return AssistResult(conversation: Conversation(id: "replay"), outcome: .failure(.malformed("bundle: bad day or time")))
         }
         var conv = Conversation(replaying: bundle)
-        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName
+        conv.reminders = config.reminders; conv.quietEnd = config.quietEnd; conv.botName = config.cleanBotName; conv.saysLess = config.saysLess
         return await run(conv, utterance: bundle.utterance, words: bundle.words, start: bundle.startState, now: Now(day: day, time: time), key: key)
     }
 

@@ -748,5 +748,8 @@ private func sentParts(_ t: FakeTransport) -> (system: String, tools: String) {
     let (_, t2) = await run("orada mısın", OffloadState(), [[text("Buradayım.")]], config: config, conv: r.conversation, held: 2)
     #expect(t2.sent(0).components(separatedBy: "the name he gave you").count == 2, "told once per conversation")
     let (_, t3) = await run("merhaba", OffloadState(), [[text("Buradayım.")]])
-    #expect(!t3.sent(0).contains("the name he gave you"))
+    #expect(!t3.sent(0).contains("the name he gave you") && !t3.sent(0).contains("say less"))
+    config.saysLess = true
+    let (_, t4) = await run("merhaba", OffloadState(), [[text("Buradayım.")]], config: config)
+    #expect(t4.sent(0).contains("he asked you to say less"))
 }
