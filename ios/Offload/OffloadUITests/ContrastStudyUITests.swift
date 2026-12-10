@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class ContrastStudyUITests: XCTestCase {
     private let out = ProcessInfo.processInfo.environment["CONTRAST_OUT"] ?? "/private/tmp/contrast"
-    /// More launch arguments for the whole run (CONTRAST_ARGS, space-separated), e.g. `-contrastStudy`.
+    /// More launch arguments for the whole run (CONTRAST_ARGS, space-separated), e.g. `-world water`.
     private let extra = (ProcessInfo.processInfo.environment["CONTRAST_ARGS"] ?? "").split(separator: " ").map(String.init)
 
     private func launch(_ world: String, _ args: [String]) -> XCUIApplication {

@@ -70,6 +70,8 @@ struct GroupView: View {
         }
         .padding(EdgeInsets(top: S.groupTitle.padding[0], leading: G.titleToSign, bottom: S.groupTitle.padding[2], trailing: G.countToEnd))
         .frame(height: S.groupTitle.size[1].pt)
+        .accessibilityElement(children: .combine)   // §87: one VoiceOver stop, "Ev, 2"
+        .accessibilityAddTraits(.isButton)
     }
 
     static let loneShift = Tokens.Pile.loneShift

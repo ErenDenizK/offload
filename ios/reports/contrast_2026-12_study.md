@@ -1,7 +1,10 @@
-# Contrast study (§87): before and after, behind `-contrastStudy` (2026-12-10)
+# Contrast study (§87): before and after (2026-12-10)
 
-Nothing here ships until Eren has seen it. Off, the app is unchanged. Code: `Offload/Theme/ContrastStudy.swift`
-(the world's palette is lifted in `AppModel.world`; the Bildirimler examples read `examplesDimmed`).
+**§87 addendum: the lift is now the default** (no flag). Code: `Offload/Theme/Tones.swift`, applied at every place the
+app makes a world (the model, its fade, the picker's layers, the environment default, the gallery); the examples'
+opacity is `NativeChoices.Settings.dimmed` = 0.6. The sketch (round5.html) and tokens.json still hold the old
+tones: when they are lifted there and re-extracted, `Tones.lift` goes to zero. Re-run with the default build: fg3
+worst 4.51 (stone), 4.52 (water); no fg3 case under 4.5; the example hours 3.2 to 3.5.
 
 ## What the flag does
 

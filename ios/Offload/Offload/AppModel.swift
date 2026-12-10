@@ -58,14 +58,14 @@ final class AppModel {
     var worldID: WorldID = .stone {
         didSet {
             if !Self.worldFromArgs { UserDefaults.standard.set(worldID.rawValue, forKey: Self.worldKey) }
-            if oldValue != worldID, !adopting { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(oldValue, fullness: fullness)) }
+            if oldValue != worldID, !adopting { changeWorld(from: fade.map { World.mix($0.from, $0.to, $0.t) } ?? Tones.world(oldValue, fullness: fullness)) }
         }
     }
     var fullness: Double = 0 {
         didSet { if !Self.worldFromArgs { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) } }
     }
     /// Every colour and light value the views read, through the environment (`\.world`).
-    var world: World { ContrastStudy.apply(fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(worldID, fullness: fullness)) }
+    var world: World { fade.map { World.mix($0.from, $0.to, $0.t) } ?? Tones.world(worldID, fullness: fullness) }
     /// A change of world in progress (Worlds step 5): the colours mix, the light cross-fades two pictures.
     private(set) var fade: WorldFade?
     private var fadeTask: Task<Void, Never>?
@@ -181,12 +181,12 @@ final class AppModel {
     /// The picker's finger: the world mixes toward `id` by `t` (0 drops the preview), the light cross-fades with it.
     func previewWorld(_ id: WorldID, t: Double) {
         fadeTask?.cancel()
-        fade = t <= 0 ? nil : WorldFade(from: World.world(worldID, fullness: fullness), to: World.world(id, fullness: fullness), t: min(1, t))
+        fade = t <= 0 ? nil : WorldFade(from: Tones.world(worldID, fullness: fullness), to: Tones.world(id, fullness: fullness), t: min(1, t))
     }
 
     private func changeWorld(from: World) {
         fadeTask?.cancel()
-        fade = WorldFade(from: from, to: World.world(worldID, fullness: fullness), t: 0)
+        fade = WorldFade(from: from, to: Tones.world(worldID, fullness: fullness), t: 0)
         // Reduce Motion: nothing moves in a change of world, but a spring is still a motion curve; the colours and the
         // two lights dissolve on the theme's reduced-motion fade instead (eased, no overshoot either way).
         let reduced = UIAccessibility.isReduceMotionEnabled, start = Date().timeIntervalSinceReferenceDate
@@ -204,7 +204,7 @@ final class AppModel {
                     v += (-k * (x - 1) - c * v) * dt; x += v * dt
                     if abs(1 - x) < 0.002, abs(v) < 0.02 { self.fade = nil; return }
                 }
-                f.to = World.world(self.worldID, fullness: self.fullness)   // the slider may move meanwhile
+                f.to = Tones.world(self.worldID, fullness: self.fullness)   // the slider may move meanwhile
                 f.t = min(1, max(0, x)); self.fade = f
             }
         }

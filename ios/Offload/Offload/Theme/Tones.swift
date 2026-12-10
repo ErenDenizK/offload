@@ -4,17 +4,21 @@ import Foundation
 /// lifted in each world, in its own hue (OKLab lightness only), until its worst measured case reaches 4.5 to 1; in
 /// water the second tone by the same step, so the ladder stays apart; the off-state reminder examples less dim.
 /// Steps from ios/reports/contrast_2026-12.md. Off: nothing changes.
-enum ContrastStudy {
-    static let on = ProcessInfo.processInfo.arguments.contains("-contrastStudy")
+/// §87 addendum: the second and third text tones as drawn, lifted from the worlds' values (design/worlds.json) in
+/// their own hue (OKLab lightness only) so the third tone's worst measured case reads 4.5 to 1 (stone 3.87, water
+/// 4.14 before; ios/reports/contrast_2026-12_study.md); in water the second by the same step, so the ladder stays
+/// apart. Every world the app draws is made through `Tones.world` or lifted with `Tones.lifted`, so the picker's other
+/// worlds and the first run carry it too. To move into the sketch and tokens (round5.html, tokens.json fg-3) at the
+/// next extract; then these steps go to zero.
+enum Tones {
     /// OKLab lightness added per world: (fg3, fg2).
     static func lift(_ id: WorldID) -> (fg3: Double, fg2: Double) {
         switch id { case .stone: return (0.043, 0); case .water: return (0.024, 0.024) }
     }
-    /// The example reminders while reminders are off (NativeChoices.Settings.dimmed is 0.4): their hours reach 3 to 1.
-    static let examplesDimmed = 0.6
 
-    static func apply(_ w: World) -> World {
-        guard on else { return w }
+    static func world(_ id: WorldID, fullness: Double) -> World { lifted(World.world(id, fullness: fullness)) }
+
+    static func lifted(_ w: World) -> World {
         let l = lift(w.id), P = w.palette
         let p = World.Palette(ink: P.ink, surface: P.surface, surface2: P.surface2, surface3: P.surface3, fg: P.fg,
                               fg2: P.fg2.lifted(l.fg2), fg3: P.fg3.lifted(l.fg3), fg4: P.fg4, on: P.on, accent: P.accent,

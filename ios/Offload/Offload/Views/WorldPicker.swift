@@ -41,7 +41,7 @@ final class WorldPickerState {
 
     private func swipeLayers(_ j: Int) {
         guard let model else { return }
-        layers = [World.world(worlds[index], fullness: model.fullness), World.world(worlds[j], fullness: model.fullness)]
+        layers = [Tones.world(worlds[index], fullness: model.fullness), Tones.world(worlds[j], fullness: model.fullness)]
         weights = [1, 0]; kind = .swipe(j); model.heldWorld = layers[0]
     }
 
@@ -50,7 +50,7 @@ final class WorldPickerState {
     private func fullnessLayers() {
         guard let model else { return }
         let stops = World.stops(model.worldID)
-        layers = stops.map(\.world); kind = .fullness; model.heldWorld = layers[0]
+        layers = stops.map { Tones.lifted($0.world) }; kind = .fullness; model.heldWorld = layers[0]
         fullnessWeights(model.fullness)
     }
 

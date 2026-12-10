@@ -120,9 +120,10 @@ struct StripView: View {
                     let over = max(0, x + card - w)
                     let o = min(1, over / (0.6 * pitch))
                     Group {
-                        if clone { cardView(it) }
+                        if clone { cardView(it).environment(\.typeScaleCap, 1.15) }
                         else {
                             cardView(it)
+                                .environment(\.typeScaleCap, 1.15)   // a card is read as a shape beyond 1.15
                                 .motionProbe("[data-k=\"dl:\(it.id)\"]")
                                 .popSource("dl:" + it.id)
                                 .accessibilityElement(children: .combine)   // access A3: one card, one element
@@ -213,6 +214,7 @@ struct StripView: View {
             .gesture(scrubGesture(dayW: dayW, shift: shift))
         }
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.stripBar))
+        .environment(\.typeScaleCap, 1)   // the day bar is read as a shape: its letters keep their size
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("strip.bar")   // UI tests: the scrub
         #if DEBUG

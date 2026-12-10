@@ -107,8 +107,8 @@ enum NativeChoices {
         /// Our switch: the groove and the knob's inset in it.
         static let switchSize = CGSize(width: 52, height: 32)
         static let switchInset: CGFloat = 3
-        /// The examples while the switch is off.
-        static let dimmed: Double = 0.4
+        /// The examples while the switch is off (§87: 0.4 → 0.6, so their hours read 3 to 1).
+        static let dimmed: Double = 0.6
         /// "Silmek için basılı tut" (s).
         static let holdToErase: Double = 1.5
     }

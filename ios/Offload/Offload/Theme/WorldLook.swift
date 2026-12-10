@@ -3,7 +3,7 @@ import SwiftUI
 /// The current world in the environment (docs/handoff/WORLDS.md §4.1): every colour a view draws is read from it.
 /// The app model owns the choice and sets it at the root; anything without a model (the Gallery, previews) gets
 /// stone at fullness 0, which is today's app value for value.
-private struct WorldKey: EnvironmentKey { static let defaultValue = World.stone(0) }
+private struct WorldKey: EnvironmentKey { static let defaultValue = Tones.lifted(World.stone(0)) }
 
 private struct WorldFadeKey: EnvironmentKey { static let defaultValue: WorldFade? = nil }
 

@@ -235,8 +235,12 @@ private struct WorkFrame: View, @preconcurrency Animatable {
             view.parts(view.open)
                 .frame(width: view.open ? w : closedW, alignment: .topLeading)
                 .contentShape(Rectangle()).pressTap(view.onBack)
+                // §87: one VoiceOver stop for the work ("Dönem projesi, 6 gün"); the drawn texts below are its picture.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: view.work.title + ", " + view.work.due))
+                .accessibilityAddTraits(.isButton)
                 .offset(x: view.open ? 0 : (w - closedW) / 2)
-            view.movingParts(q)
+            Group { view.movingParts(q) }.accessibilityHidden(true)
             RowView(row: view.work.share, plated: false)
                 .background(MorphSkin(from: shareFrom, to: S.shareAttached, area: a, progress: q))
                 .popSource(view.work.share.id)

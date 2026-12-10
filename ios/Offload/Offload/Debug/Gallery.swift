@@ -25,7 +25,7 @@ enum Gallery {
     static var world: World {
         let a = ProcessInfo.processInfo.arguments
         func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { a.indices.contains($0 + 1) ? a[$0 + 1] : nil } }
-        return World.world(arg("-world").flatMap(WorldID.init(rawValue:)) ?? .stone, fullness: arg("-worldFullness").flatMap(Double.init) ?? 0)
+        return Tones.world(arg("-world").flatMap(WorldID.init(rawValue:)) ?? .stone, fullness: arg("-worldFullness").flatMap(Double.init) ?? 0)
     }
 
     /// The state id passed with `-gallery`, if any.
