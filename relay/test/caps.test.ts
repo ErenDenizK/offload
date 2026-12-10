@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cost, istanbulDay, secondsToNextDay } from "../src/ledger.ts";
-import { NOON, appBody, message, post, setup } from "./helpers.ts";
+import { NOON, appBody, message, post, setup, warmBody } from "./helpers.ts";
 
 const errorType = async (res: Response) => ((await res.json()) as { error: { type: string } }).error.type;
 
@@ -59,6 +59,16 @@ test("counters start again at midnight in Istanbul (21:00 UTC), not at UTC midni
   r.setNow(Date.UTC(2026, 11, 9, 21, 0, 0)); // 00:00 Istanbul, 10 December
   assert.equal((await r.send("/v1/messages", post(token, appBody()))).status, 200);
   assert.equal((await r.today()).day, "2026-12-10");
+});
+
+test("a cache warm-up counts against the request cap and is refused past it like any request", async () => {
+  const r = await setup({ env: { DAILY_REQUESTS_PER_TOKEN: "2" } });
+  const token = await r.issue();
+  assert.equal((await r.send("/v1/messages", post(token, warmBody()))).status, 200);
+  assert.equal((await r.send("/v1/messages", post(token, appBody()))).status, 200);
+  assert.equal((await r.send("/v1/messages", post(token, warmBody()))).status, 429);
+  assert.equal((await r.send("/v1/messages", post(token, appBody()))).status, 429);
+  assert.equal(r.calls.length, 2);
 });
 
 test("day and price arithmetic", () => {

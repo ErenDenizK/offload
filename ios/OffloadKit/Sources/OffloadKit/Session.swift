@@ -184,6 +184,9 @@ public struct Session: Sendable {
         /// His own hand on what the bot keeps about him: the page's add, forget, forget all and switch, and
         /// "Unut" on the stage line. Never part of a turn's undo; the bot is told once, with his next words.
         case knows(Knows.Edit)
+        /// A cache warm-up went through (`Agent.warm` returned `.sent`): its cost joins the usage meter like
+        /// any request's. Nothing else changes: no phase, no words, no conversation, no trace record.
+        case warmed(Usage)
     }
 
     public enum Effect: Hashable, Sendable {
@@ -476,6 +479,10 @@ public struct Session: Sendable {
                 conversation?.noteKnows(on ? "he turned keeping on again; " + knows.block
                                            : "he turned keeping off: keep nothing, and treat what you kept about him as unknown")
             }
+            return [.persist]
+
+        case .warmed(let u):
+            usage.record(u, at: date, pricing: pricing)
             return [.persist]
         }
     }

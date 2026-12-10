@@ -91,6 +91,22 @@ export function appBody(extra: Record<string, unknown> = {}, language = "Turkish
   });
 }
 
+/** The cache warm-up as the app builds it (Agent.warmBody): the same model, tools, system and effort, `max_tokens` 0,
+ *  the placeholder message, and neither the top-level `cache_control` nor `stream`. */
+export function warmBody(extra: Record<string, unknown> = {}, language = "Turkish", reminders = false, memory = false): string {
+  const p = appPrompt(language, reminders, memory);
+  return canonical({
+    model: "claude-haiku-5-5",
+    max_tokens: 0,
+    tools: p.tools,
+    tool_choice: { type: "auto" },
+    system: p.system,
+    messages: [{ role: "user", content: "warmup" }],
+    output_config: { effort: "medium" },
+    ...extra,
+  });
+}
+
 /** The app's request: its three headers, plus any extra ones a test adds. */
 export const post = (token: string | null, body: string, headers: Record<string, string> = {}): RequestInit => ({
   method: "POST",

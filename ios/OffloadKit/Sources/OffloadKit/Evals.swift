@@ -108,8 +108,22 @@ public enum EvalRunner {
         public var firstEventMs: [Int]? = nil
         public var firstToolMs: [Int]? = nil
         public var requestMs: [Int]? = nil
+        /// Streamed runs only, one value per run: the run's first request, the one a cold cache slows. Ms to
+        /// its first event, and the tokens it read from the cache (0: it found the cache cold).
+        public var firstRequestEventMs: [Int]? = nil
+        public var firstRequestCacheRead: [Int]? = nil
         /// Not run: the run had reached its spend cap.
         public var pastCap: Bool? = nil
+    }
+
+    /// The cache warm-ups of a run with `AgentConfig.warmCache` (one `Agent.warm` before each run of a case).
+    public struct WarmReport: Hashable, Codable, Sendable {
+        public var sent = 0
+        public var failed = 0
+        /// Not sent: the prefix had been sent less than `Agent.warmInterval` before.
+        public var skipped = 0
+        public var usage = Usage()
+        public var costUSD = 0.0
     }
 
     /// Percentiles of one timing, over every streamed request that had it.
@@ -146,11 +160,17 @@ public enum EvalRunner {
         public var firstEvent: Timing?
         public var firstTool: Timing?
         public var request: Timing?
+        /// Streamed runs only: the first request of every run, and how many of them found the cache cold.
+        public var firstRequestEvent: Timing?
+        public var firstRequestsCold: Int?
+        /// Only with `AgentConfig.warmCache`. Its cost is not part of `costUSD`.
+        public var warm: WarmReport?
         /// The run stopped before every case ran: the cost had reached this cap.
         public var stoppedAtCapUSD: Double?
 
-        init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil) {
+        init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil, warm: WarmReport? = nil) {
             self.stoppedAtCapUSD = stoppedAtCapUSD
+            self.warm = warm
             promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory)
             self.mode = mode
             model = config.models.agent.id
@@ -172,6 +192,8 @@ public enum EvalRunner {
             firstEvent = Timing(ran.flatMap { $0.firstEventMs ?? [] })
             firstTool = Timing(ran.flatMap { $0.firstToolMs ?? [] })
             request = Timing(ran.flatMap { $0.requestMs ?? [] })
+            firstRequestEvent = Timing(ran.flatMap { $0.firstRequestEventMs ?? [] })
+            if firstRequestEvent != nil { firstRequestsCold = ran.flatMap { $0.firstRequestCacheRead ?? [] }.filter { $0 == 0 }.count }
         }
 
         /// The printed scorecard.
@@ -191,6 +213,11 @@ public enum EvalRunner {
             if let e = firstEvent {
                 func t(_ x: Timing?) -> String { x.map { "p50 \($0.p50Ms) p95 \($0.p95Ms) ms (\($0.count))" } ?? "none" }
                 lines.append("streamed: first event \(t(e)) · first tool name \(t(firstTool)) · request total \(t(request))")
+                if let f = firstRequestEvent { lines.append("first request of each run: first event \(t(f)) · found the cache cold \(firstRequestsCold ?? 0) of \(f.count)") }
+            }
+            if let w = warm {
+                lines.append("warm-ups: sent \(w.sent) failed \(w.failed) skipped \(w.skipped) · cache written \(w.usage.cacheWrite) read \(w.usage.cacheRead) tokens"
+                             + " · cost about $" + String(format: "%.4f", w.costUSD) + " (not in the cost above)")
             }
             if let cap = stoppedAtCapUSD { lines.append("stopped at the spend cap of $" + String(format: "%.2f", cap) + ": the cases marked skip did not run") }
             return lines.joined(separator: "\n") + "\n"
@@ -321,13 +348,16 @@ public enum EvalRunner {
     /// A case passes only if it passes every one of `runs` runs. The key goes to the request header only.
     /// `maxCostUSD`: no run starts once the cost so far has reached it (so the bill passes it by one run at most).
     public static func run(_ cases: [Case], key: String? = nil, live: (any Transport)? = nil, config: AgentConfig = .init(), runs: Int = 1,
-                           clock: @escaping @Sendable () -> TimeInterval = { 0 }, maxCostUSD: Double? = nil, keepTranscripts: Bool = false) async -> Scorecard {
+                           clock: @escaping @Sendable () -> TimeInterval = { 0 }, maxCostUSD: Double? = nil, keepTranscripts: Bool = false,
+                           coldGap: TimeInterval = 0, warmth: CacheWarmth = CacheWarmth()) async -> Scorecard {
         var scores: [CaseScore] = []
         var capped = false
+        // With `config.warmCache`, live: one `Agent.warm` before each run, as the app sends one when the mic opens.
+        var warm = WarmReport()
         func spent(_ current: Usage) -> Double {
             let all = scores.reduce(current) { Usage(input: $0.input + $1.usage.input, output: $0.output + $1.usage.output,
                                                      cacheWrite: $0.cacheWrite + $1.usage.cacheWrite, cacheRead: $0.cacheRead + $1.usage.cacheRead) }
-            return config.models.agent.pricing.cost(all)
+            return config.models.agent.pricing.cost(all) + warm.costUSD
         }
         for c in cases {
             var score = CaseScore(id: c.id, pass: false, passes: 0, runs: 0, failures: [], latenciesMs: [], rounds: [], usage: Usage(), skipped: false)
@@ -335,7 +365,27 @@ public enum EvalRunner {
             for _ in 0..<max(1, runs) {
                 if let cap = maxCostUSD, spent(score.usage) >= cap { capped = true; break }
                 let base: any Transport = (key != nil ? live : nil) ?? ScriptedTransport(c.script ?? [])
-                let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock)
+                if let key, let live {
+                    // The pause that lets the five-minute cache run out, so the run's first request is the one
+                    // after a real pause; the warm-up then comes where the app's would, just before his words.
+                    if coldGap > 0 { try? await Task.sleep(nanoseconds: UInt64(coldGap * 1_000_000_000)) }
+                    if config.warmCache {
+                        var caseConfig = config
+                        if c.reminders { caseConfig.reminders = true }
+                        if c.memory { caseConfig.memory = true }
+                        var warmer = Agent(transport: live, config: caseConfig)
+                        warmer.warmth = warmth
+                        switch await warmer.warm(key: key) {
+                        case .sent(let u):
+                            warm.sent += 1
+                            warm.usage.input += u.input; warm.usage.output += u.output; warm.usage.cacheWrite += u.cacheWrite; warm.usage.cacheRead += u.cacheRead
+                            warm.costUSD = config.models.agent.pricing.cost(warm.usage)
+                        case .failed: warm.failed += 1
+                        case .skipped: warm.skipped += 1
+                        }
+                    }
+                }
+                let r = await once(c, transport: Metered(base, clock: clock), key: key ?? "scripted", config: config, clock: clock, warmth: warmth)
                 score.runs += 1
                 if r.failures.isEmpty { score.passes += 1 } else if score.failures.isEmpty { score.failures = r.failures }
                 // Failed live runs keep their transcript; with `keepTranscripts` every live run does (to read the bot's lines).
@@ -352,13 +402,20 @@ public enum EvalRunner {
                     score.firstEventMs = (score.firstEventMs ?? []) + r.requests.compactMap(\.firstEventMs)
                     score.firstToolMs = (score.firstToolMs ?? []) + r.requests.compactMap(\.firstToolMs)
                     score.requestMs = (score.requestMs ?? []) + r.requests.map(\.latencyMs)
+                    if let first = r.requests.first, let ms = first.firstEventMs {
+                        score.firstRequestEventMs = (score.firstRequestEventMs ?? []) + [ms]
+                        var read = 0
+                        if let body = first.responseBody, case .object(let root)? = JSONValue.parse(Data(body.utf8)), let u = Usage.from(root["usage"]) { read = u.cacheRead }
+                        score.firstRequestCacheRead = (score.firstRequestCacheRead ?? []) + [read]
+                    }
                 }
             }
             if score.runs == 0 { score.skipped = true; score.pastCap = true }
             score.pass = score.runs > 0 && score.passes == score.runs
             scores.append(score)
         }
-        return Scorecard(mode: key == nil ? "scripted" : "live", config: config, runs: max(1, runs), cases: scores, stoppedAtCapUSD: capped ? maxCostUSD : nil)
+        return Scorecard(mode: key == nil ? "scripted" : "live", config: config, runs: max(1, runs), cases: scores, stoppedAtCapUSD: capped ? maxCostUSD : nil,
+                         warm: config.warmCache && key != nil ? warm : nil)
     }
 
     struct RunResult {
@@ -383,7 +440,8 @@ public enum EvalRunner {
     }
 
     /// One run of one case through a real Session and Agent.
-    static func once(_ c: Case, transport: Metered, key: String, config base: AgentConfig, clock: @escaping @Sendable () -> TimeInterval) async -> RunResult {
+    static func once(_ c: Case, transport: Metered, key: String, config base: AgentConfig, clock: @escaping @Sendable () -> TimeInterval,
+                     warmth: CacheWarmth = CacheWarmth()) async -> RunResult {
         var r = RunResult()
         var config = base
         if c.reminders { config.reminders = true }
@@ -393,6 +451,7 @@ public enum EvalRunner {
         session.pricing = config.models.agent.pricing
         var agent = Agent(transport: transport, config: config)
         agent.clock = clock
+        agent.warmth = warmth
         let entries = Entries()
         agent.developerLog = { if $0.firstEventMs != nil { entries.add($0) } }
         var date = Calendar.offload.date(c.now.day, c.now.time) ?? Date(timeIntervalSince1970: 0)

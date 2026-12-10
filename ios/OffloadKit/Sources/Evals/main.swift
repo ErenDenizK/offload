@@ -17,6 +17,9 @@ import OffloadKit
 //   --replay <bundle.json> (run one logged turn again live and compare the end state; with --model),
 //   --stream (stream the requests and print time to first event, to the first tool name and to the end),
 //   --max-usd <dollars> (start no further run once the cost so far has reached it),
+//   --warm (live: one cache warm-up before each run, as the app sends when the mic opens; `AgentConfig.warmCache`),
+//   --cold-gap <seconds> (live: wait this long before each run, so the 5-minute cache has run out; 310 for a cold
+//   start. With --stream the card's "first request of each run" line then compares with and without --warm),
 //   --only <id,id> (only these cases; with --runs 5 an unstable case is re-run cheaply; each line shows passes/runs).
 // The key is read from the environment only, passed to the request header, and never printed or written.
 
@@ -69,6 +72,7 @@ if let n = value("--bot-name") { config.botName = n }
 if args.contains("--no-quiet-end") { config.quietEnd = false }
 if args.contains("--propose-held") { config.proposeHeld = true }
 if args.contains("--memory") { config.memory = true }
+if args.contains("--warm") { config.warmCache = true }
 let maxUSD = value("--max-usd").flatMap(Double.init)
 
 func environmentKey() -> String {
@@ -116,7 +120,8 @@ let live: (any Transport)? = key == nil ? nil : URLSessionTransport()
 let measured = key != nil
 let clock: @Sendable () -> TimeInterval = { measured ? ProcessInfo.processInfo.systemUptime : 0 }
 let runs = value("--runs").flatMap { Int($0) } ?? (measured ? 3 : 1)
-let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock, maxCostUSD: maxUSD, keepTranscripts: args.contains("--keep-transcripts"))
+let card = await EvalRunner.run(cases, key: key, live: live, config: config, runs: runs, clock: clock, maxCostUSD: maxUSD, keepTranscripts: args.contains("--keep-transcripts"),
+                                 coldGap: value("--cold-gap").flatMap(Double.init) ?? 0)
 print(card.text, terminator: "")
 if let out = value("--json") { try? encoder.encode(card).write(to: URL(fileURLWithPath: out)) }
 let thinking = card.cases.compactMap(\.thinkingBlocks).reduce(0, +)

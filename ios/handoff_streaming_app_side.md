@@ -172,3 +172,94 @@ Not in this step: an early request for the short-sentence window, any change to 
 Cost: a dropped request is paid for (about 0.0004 dollars on Haiku); the relay's daily caps count it.
 Tests: one UI test with the fake voice where he pauses 1 s mid-sentence and goes on (one thing placed,
 with the whole sentence), and one where he stops (placed; the debug probe shows early-used 1).
+
+## Rung e: a warm cache (2026-12-10, decision log 91)
+
+The feeling: after an hour away he speaks, and the bot is as quick as in the middle of a talk. He never sees
+or hears a warm-up; nothing on the stage changes for it.
+
+What is known. Every request starts with the same tools and system prompt (about 5,300 tokens by a character
+count; 6,600 with memory and reminders on), marked for the prompt cache. Haiku 5.5 caches a prefix from 512
+tokens up, so it is cached today; the cache lives five minutes from the start of the last request that used
+it. In a talk every request reads it. After a pause of more than five minutes the first request writes it
+again, and that request is the one he waits for. A warm-up moves the writing to the moment the mic opens.
+What is NOT known: how much later the first event comes on a cold cache. The 1.0 s first-event figure was
+measured back to back, on a warm cache. The gain is measured in step 4 before the flag goes on anywhere.
+
+Kit (done, off by default):
+- `AgentConfig.warmCache = false`. Off: nothing is sent and the real requests are unchanged; on, they are
+  the same bytes too.
+- `agent.warm(key:) async -> Warmed`: `.skipped` (flag off, no key, or this prefix was sent in the last four
+  minutes by a warm-up or a real request), `.sent(Usage)`, `.failed(InterpretFailure)`. One request with
+  `max_tokens: 0`: no answer, no output tokens. It takes no Session and no conversation. `key` is the same
+  credential as for `agent.turn`; it goes over the direct connection or the relay like a turn.
+- `Session.Event.warmed(Usage)`: adds the warm-up's cost to the usage meter and returns `.persist`. Nothing
+  else in the Session changes.
+- `Agent.warmInterval` (240 s) is kept in the process (`CacheWarmth.shared`), so any Agent value the app
+  makes sees it. After a relaunch the first mic-open warms once more; that is at worst one cheap cache read.
+
+App (Mac):
+1. A developer toggle only (Settings, Tanılama), default off: `config.warmCache = UserDefaults.standard.bool(forKey: "devWarmCache")`.
+2. When the mic opens by voice (where `.startListening(voice: true)` is sent; not for typing, not for a
+   ready answer's tap), start and forget:
+   ```swift
+   Task { [agent, key] in
+       let w = await agent.warm(key: key)
+       await MainActor.run { self.warmed(w) }
+   }
+   ```
+   Never await it before listening starts, never cancel a turn for it, never show its failure.
+3. In `warmed`: on `.sent(let u)` send `session.handle(.warmed(u), at: Date())` and run the effects as for
+   any event (it is one `.persist`), then note the turn that follows (step 4). On `.failed` and `.skipped`
+   only count.
+4. Devlog, counts and numbers only, no words:
+
+   | Event | When | Values |
+   |---|---|---|
+   | `warm-sent` | `.sent` | `ms` (call to answer), `cacheWrite`, `cacheRead` (from its usage) |
+   | `warm-failed` | `.failed` | none |
+   | `warm-skipped` | `.skipped` while the flag is on | none |
+   | `warm-then-turn` | the first request of the next turn ended | `cacheRead`, `cacheWrite` of that request (`result.usage.first`), `sinceWarmMs` |
+
+   What to read from them: after a `warm-sent` with `cacheWrite` > 0 (the cache was cold and the warm-up
+   wrote it), the next `warm-then-turn` must show `cacheRead` of about the same size and `cacheWrite` small.
+   If `cacheRead` is 0 there, the warm-up is not reaching the real request's prefix: turn the flag off and
+   report the two request bodies from the developer log.
+5. Rung d's early request needs no change: it is a real request, and the kit notes it by itself.
+
+How to measure the gain live (the eval tool, from `ios/OffloadKit`, test key in the environment only). The
+cases must start on a cold cache, so each run waits out the five minutes first: six cases take half an hour
+per command and cost under a cent. Nothing else may use the same key meanwhile (the phone, another run):
+any request with this prompt warms the cache for everybody on the key.
+
+```sh
+ANTHROPIC_API_KEY=... swift run Evals --live --runs 1 --stream --cold-gap 310 --only <six plain cases> \
+  --json ../reports/evals_<date>/haiku_cold.json
+ANTHROPIC_API_KEY=... swift run Evals --live --runs 1 --stream --cold-gap 310 --warm --only <the same six> \
+  --json ../reports/evals_<date>/haiku_cold_warmed.json
+```
+
+Each card prints `first request of each run: first event p50 .. p95 .. ms (n) · found the cache cold k of n`,
+and with `--warm` a line `warm-ups: sent .. failed .. skipped .. · cache written .. read .. tokens · cost`.
+Read, in this order:
+1. Without `--warm`: "found the cache cold 6 of 6". If not, something else kept the cache warm; the run says
+   nothing.
+2. With `--warm`: `sent 6 failed 0`, cache written about 5,300 tokens per warm-up, and "found the cache cold
+   0 of 6". A failed warm-up with status 400 means the API refused the `max_tokens: 0` body as built: stop
+   and report the error text.
+3. The gain is the difference between the two first-event p50s. Compare it with a plain back-to-back
+   `--stream` run of the same six (the warm floor, about 1.0 s). Under about 150 ms the flag stays off, as
+   streaming did.
+4. Pass counts equal in all three.
+
+Cost for a normal day (Haiku 5.5: cache write 0.125, cache read 0.01 dollars per million tokens): a warm-up
+on a cold cache costs about 0.0007 dollars, but his first request then reads instead of writing, so the pair
+costs about 0.00005 more than the cold request alone would have. Twenty sittings a day: about 0.001 dollars
+more; with two mic-opens a day that lead to no words (a write nobody reads), about 0.0025 a day, under ten
+cents a month. Through the relay each warm-up is one of the tester's 150 daily requests.
+
+Not confirmed (measure before the flag goes on): the first-event gain itself; that the API accepts the body
+with this prompt's tools and the pinned API version; that the real request (which also carries the top-level
+automatic `cache_control`) reads the entry the warm-up wrote at the system block; how long a warm-up takes
+(it must be back before his words are sent: 0.7 s after his last word with rung d); the same through a
+deployed relay.

@@ -58,13 +58,31 @@ export function canonical(v: unknown): string {
 /** The prompt version a request carries: a hash of its `system` and `tools`. */
 export const promptHash = (system: unknown, tools: unknown) => sha256hex(canonical({ system, tools }));
 
+const WARM_FIELDS = ["max_tokens", "messages", "model", "output_config", "system", "tool_choice", "tools"];
+
+/** `max_tokens: 0` is the app's cache warm-up (`Agent.warmBody`): the API reads the prompt, writes the cache and
+ *  answers with no content. Accepted in that one shape only, so it cannot carry anything but the app's own prefix:
+ *  the placeholder message, tools on auto, an effort, and neither `stream` nor the top-level `cache_control`.
+ *  The model and the prompt hash are checked like any request's. */
+function refuseWarm(b: Record<string, unknown>): string | null {
+  const shape =
+    canonical(Object.keys(b).sort()) === canonical(WARM_FIELDS) &&
+    canonical(b.messages) === '[{"content":"warmup","role":"user"}]' &&
+    canonical(b.tool_choice) === '{"type":"auto"}' &&
+    /^\{"effort":"(low|medium|high)"\}$/.test(canonical(b.output_config));
+  return shape ? null : "max_tokens 0 is accepted only as the app's cache warm-up.";
+}
+
 /** Why a body is not one the app sends, or null when it is. */
 export async function refuseBody(body: unknown, env: Env): Promise<string | null> {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "The body must be a JSON object.";
   const b = body as Record<string, unknown>;
   for (const k of Object.keys(b)) if (!FIELDS.has(k)) return `The field ${k} is not accepted by this relay.`;
   if (typeof b.model !== "string" || !MODELS.includes(b.model)) return "This model is not accepted by this relay.";
-  if (!Number.isInteger(b.max_tokens) || (b.max_tokens as number) < 1 || (b.max_tokens as number) > MAX_TOKENS) {
+  if (b.max_tokens === 0) {
+    const refusal = refuseWarm(b);
+    if (refusal) return refusal;
+  } else if (!Number.isInteger(b.max_tokens) || (b.max_tokens as number) < 1 || (b.max_tokens as number) > MAX_TOKENS) {
     return `max_tokens must be a whole number from 1 to ${MAX_TOKENS}.`;
   }
   if (b.stream !== undefined && typeof b.stream !== "boolean") return "stream must be true or false.";

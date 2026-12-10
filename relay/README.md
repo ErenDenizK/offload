@@ -81,6 +81,12 @@ midnight. A tester over a limit sees the app's calm "limit" state and their word
 figures are estimates from the token counts in Claude's answers at the published prices; the real bill is in the
 Anthropic Console, and the workspace's spend limit there is the hard floor under all of this.
 
+If the app's cache warm-up is turned on (`AgentConfig.warmCache`, off by default), the app sends one extra request
+when the tester starts speaking after a pause of four minutes or more. It asks Claude for no answer, only to have
+the prompt ready, and it counts here like any request: one against `DAILY_REQUESTS_PER_TOKEN` and a small amount
+against the dollars (at most about $0.001 on Haiku). A tester who speaks in twenty separate sittings a day uses
+twenty of the 150 requests on warm-ups; raise the number if testers reach it.
+
 ## Today's spend
 
 `npm run admin -- today` shows today's requests and dollars, in total and per tester. The Anthropic Console's usage
@@ -150,7 +156,7 @@ Before anything reaches Claude, as `RELAY_CONTRACT.md` asks:
 |---|---|
 | missing, unknown or revoked token | 401 `authentication_error` |
 | any path other than `POST /v1/messages` and `GET /v1/models/{model}` | 404 `not_found_error` |
-| a model other than `claude-sonnet-5-5` or `claude-haiku-5-5`; `max_tokens` above 4000; a top-level field the app does not send; a system prompt and tools whose fingerprint is not in `PROMPT_HASHES`; a body that is not JSON | 400 `invalid_request_error` |
+| a model other than `claude-sonnet-5-5` or `claude-haiku-5-5`; `max_tokens` above 4000; `max_tokens` 0 in anything but the app's cache warm-up (one fixed shape: the placeholder message `warmup`, tools on auto, an effort, no `stream`, no top-level `cache_control`; see `RELAY_CONTRACT.md`); a top-level field the app does not send; a system prompt and tools whose fingerprint is not in `PROMPT_HASHES`; a body that is not JSON | 400 `invalid_request_error` |
 | a body over 512 KB (524,288 bytes; checked on `content-length` and on the bytes received) | 413 `request_too_large` |
 | a tester's daily requests or dollars used up | 429 `rate_limit_error`, `retry-after` = seconds to Istanbul midnight |
 | the day's total dollars used up, or stopped by you | 402 `billing_error` |
