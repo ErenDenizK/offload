@@ -19,7 +19,7 @@ export const TOKENS = {
   "e-spring": "cubic-bezier(.3,1.35,.5,1)",
   "fg": "#f7eee4",
   "fg-2": "#ddd0d4",
-  "fg-3": "#ad9fae",
+  "fg-3": "#bbacbc",
   "fg-4": "#857889",
   "font-display": "ui-rounded, \"SF Pro Rounded\", -apple-system, Inter, system-ui, sans-serif",
   "font-lyric": "ui-rounded, \"SF Pro Rounded\", -apple-system, Inter, system-ui, sans-serif",
