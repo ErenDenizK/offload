@@ -29,9 +29,9 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 18 | Wood world | L | proof sheet, one end rejected | next round; lowest priority | his pick |
 | 19 | Sounds for the first run and world change | M reports what plays today, L decides | DONE: reported and decided (§85): no new sounds in the first run or on a world change | the double haptic on waking the bot (M) | a recorded decision |
 | 20 | Things in order as joined blocks (relations) | later (G) | three variants drawn | not in the finished version | - |
-| 21 | Memory about him ("Bildiklerim", §56): what is kept, how he sees and deletes it, how it reaches the bot | L | kit BUILT behind a flag (§90; kit 212 tests, 12 scripted cases); nothing live yet | live check by M (the never-list is the risk), then the page per `ios/handoff_memory_app_side.md` | a fact he told the bot shows on the page and can be deleted |
+| 21 | Memory about him ("Bildiklerim", §56): what is kept, how he sees and deletes it, how it reaches the bot | L | kit built and checked live: the never-list held in every run; five faults of manner corrected in the memory section (not yet re-run) | re-run by M, then the page and the stage line (M), flag off on the phone until the lead says | a fact he told the bot shows on the page and can be deleted |
 | 22 | A first widget: the deadline horizon | M | BUILT (a2627ad), off by default, simulator only; read by the lead | his yes to a new App ID, then `install_phone_widget.sh`; later the app's own leaf and type | on his home screen |
-| 23 | Proposal turns in fewer requests; the no-date gate inside proposals; an add with a day and no said words | L | date gaps closed; `proposeHeld` left OFF; the real cause of slow proposal turns found (refused proposals, not look-ups) and fixed in schema and reader (kit 213) | live: a03 and a08 requests per run (M) | a proposal turn in one request, measured |
+| 23 | Proposal turns in fewer requests; the no-date gate inside proposals; an add with a day and no said words | L | DONE (§89): proposal turns take one request (measured live: 3.5 to 4.2 s, was 7 s); date gaps closed; `proposeHeld` left off | reaches the phone with the next install | a proposal turn in one request, measured |
 Owed by the lead (design source): the contrast lift lives in the app (`Theme/Tones.swift`); the frozen sketch and `design/tokens.json` still hold the old third tone. Put the lift into the sketch's theme, re-extract, check the goldens, then `Tones.lift` goes to zero (values in `docs/SESSION_MESSAGES.md`, 2026-12-10). Not urgent: the app is right either way.
 
 Open question, his (T123), no work started: whether the app's distinctive look (textured worlds, the clay bot) helps or limits it for a wide audience, and whether to simplify or add another direction. The lead's view: finish in the present look, show five people, decide from their reaction; the worlds system already lets a new skin be added later without touching the structure.
@@ -172,7 +172,7 @@ the request leaves 0.7 s after his last word, so on the simulator with a canned 
 0.43 s after the silence window ends (1.55 s without); the bot nods the moment the window ends. Expected from his
 last word: about 2.9 s to placed, of which 1.8 s is the window that keeps him from being cut off. Cost per turn is
 about a twelfth. Not measured: any of this on his phone and network; turns that need a proposal still take two
-or three requests (6 to 9 s).
+or three requests (6 to 9 s); since §89 they take one request, 3.5 to 4.2 s measured live.
 
 ## How the route stays adaptable
 
