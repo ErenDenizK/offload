@@ -10,6 +10,8 @@ public struct Offer: Hashable, Sendable {
         case dayDoesNotFit(moving: String)
         /// Something with a date passed while the app was closed (a plain fact, once).
         case passedWhileAway(title: String)
+
+        var isDayDoesNotFit: Bool { if case .dayDoesNotFit = self { return true } else { return false } }
     }
 
     public var kind: Kind

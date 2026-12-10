@@ -16,10 +16,14 @@ public struct Snapshot: Hashable, Codable, Sendable {
     /// What the bot keeps about him ("Bildiklerim"). nil while nothing was ever kept and his switch was never
     /// touched, so a file from before it, and a file without it, are the same bytes.
     public var knows: Knows?
+    /// Notifications that ask (`Asks.swift`): his switch, the one pending ask, and the record its limits need.
+    /// nil while the switch was never turned on, so a file from before it, and a file without it, are the same bytes.
+    public var asks: AskHistory?
 
     public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil,
-                lastOpened: Date? = nil, shownOffers: [String]? = nil, trace: TraceLog? = nil, knows: Knows? = nil) {
+                lastOpened: Date? = nil, shownOffers: [String]? = nil, trace: TraceLog? = nil, knows: Knows? = nil, asks: AskHistory? = nil) {
         self.knows = knows
+        self.asks = asks
         self.state = state
         self.queue = queue
         self.usage = usage
@@ -43,6 +47,7 @@ public struct Snapshot: Hashable, Codable, Sendable {
         shownOffers = try? c.decode([String].self, forKey: .shownOffers)
         trace = try? c.decode(TraceLog.self, forKey: .trace)
         knows = try? c.decode(Knows.self, forKey: .knows)
+        asks = try? c.decode(AskHistory.self, forKey: .asks)
     }
 }
 
@@ -187,6 +192,18 @@ public struct Session: Sendable {
         /// A cache warm-up went through (`Agent.warm` returned `.sent`): its cost joins the usage meter like
         /// any request's. Nothing else changes: no phase, no words, no conversation, no trace record.
         case warmed(Usage)
+        /// "Sana sorabilirim", his switch for notifications that ask (off until he turns it on). Turning it
+        /// off and on again brings back a kind that had gone quiet.
+        case asking(Bool)
+        /// The reminder page's settings, given after every launch and whenever they change: asks are planned
+        /// only while reminders are on. Not stored; until it is sent, nothing is asked.
+        case reminders(ReminderSettings)
+        /// "Sonra" on a thing's reminder: it got its answer, so that thing is not asked about this evening.
+        case remindedLater(ThingID)
+        /// A button of an ask, tapped on the notification (in the background, after unlock). Applied once,
+        /// and only if the ask is the pending one and still says what is true; otherwise nothing changes.
+        /// Never send `.appeared` for a background answer: the app did not open.
+        case askAnswered(id: String, AskAction)
     }
 
     public enum Effect: Hashable, Sendable {
@@ -235,6 +252,7 @@ public struct Session: Sendable {
         didSet {
             // What a turn did to the facts is part of the same step: a new step, or none, leaves none of it.
             lastKept = []
+            undoIsOfAsk = false
             guard lastUndo != nil else { undoExpiresAt = nil; return }
             let window = eventDate.addingTimeInterval(TraceLog.undoWindow)
             // Never into the next day: the last instant before local midnight at the latest.
@@ -261,6 +279,23 @@ public struct Session: Sendable {
     public private(set) var log: [LogLine] = []
     private var lastOpened: Date?
     private var shownOffers: [String] = []
+    /// Notifications that ask: the switch, the pending ask, the limits' record (`Asks.swift`).
+    private var asks: AskHistory
+    /// Off until the app sends `.reminders`: a Session that was never told asks nothing.
+    private var reminderSettings = ReminderSettings(enabled: false)
+    /// True while `lastUndo` holds the inverse of an answer given from a notification.
+    private var undoIsOfAsk = false
+    /// The one ask the app should have scheduled (id, fire time, line, the two actions), or the one that
+    /// fired and waits; nil when there is none. Read it after every `.persist`: remove any other ask
+    /// request, and add this one if its `fireDate` is still ahead.
+    public var ask: PlannedAsk? { asks.pending }
+    /// "Sana sorabilirim" as stored.
+    public var asking: Bool { asks.on }
+    /// The one line about an answer given from a notification, from the first open after it until his
+    /// next change or the next day. nil before that open: a background answer shows nothing by itself.
+    public var askNotice: AskNotice? { asks.notice.flatMap { $0.shownOn == nil ? nil : $0 } }
+    /// "Geri al" beside `askNotice`: the plain `.undo` takes the answer back, until midnight or his next change.
+    public var canUndoAsk: Bool { undoIsOfAsk && lastUndo != nil }
     /// Pricing of the agent's model, for the usage log and the trace.
     public var pricing: Pricing = ModelConfig.testing.agent.pricing
     /// The on-device trace of how utterances were handled (no words unless `setTraceStoresText(true)`).
@@ -303,6 +338,7 @@ public struct Session: Sendable {
         shownOffers = snapshot.shownOffers ?? []
         self.trace = trace ?? snapshot.trace ?? TraceLog()
         knows = snapshot.knows ?? Knows()
+        asks = snapshot.asks ?? AskHistory()
     }
 
     /// The owner's debug switch: keep his words in the trace (on the device only). Turning it off erases them.
@@ -316,11 +352,25 @@ public struct Session: Sendable {
 
     public var snapshot: Snapshot {
         Snapshot(state: state, queue: queue, usage: usage, line: line, lastOpened: lastOpened, shownOffers: shownOffers.isEmpty ? nil : shownOffers,
-                 trace: trace.records.isEmpty ? nil : trace, knows: knows == Knows() ? nil : knows)
+                 trace: trace.records.isEmpty ? nil : trace, knows: knows == Knows() ? nil : knows, asks: asks == AskHistory() ? nil : asks)
     }
     public var canUndo: Bool { lastUndo != nil }
 
     public mutating func handle(_ event: Event, at date: Date) -> [Effect] {
+        let before = state
+        let effects = run(event, at: date)
+        // Everything that is saved may have changed what there is to ask: the pending ask follows it.
+        guard effects.contains(.persist) else { return effects }
+        switch event {
+        case .appeared, .askAnswered, .asking, .remindedLater: break
+        // His next change ends the line about a notification's answer (its "Geri al" went with `lastUndo`).
+        default: if asks.notice != nil, state != before { asks.notice = nil }
+        }
+        replanAsk(at: date)
+        return effects
+    }
+
+    private mutating func run(_ event: Event, at date: Date) -> [Effect] {
         let now = Now(date, calendar: calendar)
         eventDate = date
         if let until = undoExpiresAt, date > until { lastUndo = nil }
@@ -331,7 +381,10 @@ public struct Session: Sendable {
             lastOpened = date
             mayRetrySoon = true
             shownOffers = shownOffers.filter { $0.hasSuffix(now.day.iso) }
-            if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso) {
+            openAsks(now: now)
+            // A full day he already answered about from a notification, yes or no, is not asked about again here.
+            if phase == .idle, let offer = Offers.first(state, now: now, lastSeen: seen), !shownOffers.contains(offer.key + "@" + now.day.iso),
+               !(offer.kind.isDayDoesNotFit && asks.answeredFull(offer.day)) {
                 trace.begin(offer.key + "@" + now.day.iso, words: "", at: date, versions: [])
                 trace.update(offer.key + "@" + now.day.iso) { $0.proposal = "shown"; $0.route = "offer" }
                 phase = .proposal(Proposal(words: "", source: .offer(offer.kind), draft: offer.draft, answers: [], offerKey: offer.key,
@@ -450,10 +503,11 @@ public struct Session: Sendable {
 
         case .eraseAll:
             // Held ids go on after an erase: a turn still in flight keeps its own id to itself.
-            let lastID = queue.lastID, calendar = calendar
+            let lastID = queue.lastID, calendar = calendar, reminderSettings = reminderSettings
             self = Session()
             queue.reserveIDs(through: lastID)
             self.calendar = calendar
+            self.reminderSettings = reminderSettings
             return [.erase]
 
         case .knows(let edit):
@@ -484,7 +538,99 @@ public struct Session: Sendable {
         case .warmed(let u):
             usage.record(u, at: date, pricing: pricing)
             return [.persist]
+
+        case .asking(let on):
+            guard asks.on != on else { return [] }
+            asks.on = on
+            asks.quiet = [:]
+            if !on {
+                // One that already fired still counts for "one a day" and "one per thing"; one that did not is withdrawn.
+                if let p = asks.pending, p.fired(now) { asks.sent.append(.init(day: p.day, kind: p.kind, thing: p.thing)) }
+                asks.pending = nil
+            }
+            return [.persist]
+
+        case .reminders(let settings):
+            reminderSettings = settings
+            let was = asks.pending
+            replanAsk(at: date)
+            return asks.pending == was ? [] : [.persist]
+
+        case .remindedLater(let id):
+            guard asks.on else { return [] }
+            asks.snoozed.append(.init(thing: id, day: now.day, time: now.time))
+            return [.persist]
+
+        case .askAnswered(let id, let action):
+            // A second delivery, an old notification, a button of another kind, or the switch turned off
+            // since: nothing changes and nothing is said.
+            guard asks.on, let ask = asks.pending, ask.id == id, ask.actions.contains(action) else { return [] }
+            asks.pending = nil
+            var sent = AskHistory.Sent(day: ask.day, kind: ask.kind, thing: ask.thing, answer: .declined)
+            if action == .leave {
+                asks.quiet[ask.kind.rawValue, default: 0] += 1
+                asks.sent.append(sent)
+                return [.persist]
+            }
+            // Time alone is settled first, as on an open, so what is stored for "Geri al" is his thing only.
+            let settled = Reducer.settle(state, now: now)
+            // The utterance id makes it idempotent in the state itself, beside the pending record.
+            let out = AskPlan.ops(for: action, of: ask, in: settled, now: now).map {
+                Reducer.reduce(settled, $0, now: now, utterance: "ask-" + id, dates: dates)
+            }
+            guard let out, !out.replayed, out.rejected.isEmpty, !out.applied.isEmpty else {
+                // He answered, so it is not silence: the run of quiet asks is left as it is.
+                sent.answer = .stale
+                asks.sent.append(sent)
+                asks.notice = AskNotice(id: id, result: .stale, title: ask.title, day: now.day)
+                return [.persist]
+            }
+            state = out.state
+            // Whatever could be undone before is no longer the last change; this one's undo waits for the open.
+            lastUndo = nil
+            lastChanges = nil
+            sent.answer = .applied
+            asks.sent.append(sent)
+            asks.quiet[ask.kind.rawValue] = nil
+            asks.notice = AskNotice(id: id, result: action == .close ? .closed : .moved, title: ask.title, day: now.day,
+                                    before: out.undos.flatMap(\.before))
+            return [.persist]
         }
+    }
+
+    // MARK: - Notifications that ask
+
+    /// The pending ask follows the state: withdrawn, replaced or planned, until it fires. One that fired
+    /// stays as it is until he answers or opens the app.
+    private mutating func replanAsk(at date: Date) {
+        guard asks.on else { return }
+        let now = Now(date, calendar: calendar)
+        if let p = asks.pending, p.fired(now) { return }
+        asks.pending = AskPlan.plan(state, now: now, history: asks, reminders: reminderSettings, shownOffers: shownOffers, calendar: calendar)
+    }
+
+    /// On an open: an ask that fired and got no answer ends here, leaving only its counts; the line
+    /// about an answered one is shown, with "Geri al" while it is still the day of the answer.
+    private mutating func openAsks(now: Now) {
+        asks.snoozed.removeAll { $0.day != now.day }
+        if let p = asks.pending, p.fired(now) {
+            asks.sent.append(.init(day: p.day, kind: p.kind, thing: p.thing))
+            asks.quiet[p.kind.rawValue, default: 0] += 1
+            asks.pending = nil
+        }
+        guard var notice = asks.notice else { return }
+        if let shown = notice.shownOn, shown < now.day {
+            asks.notice = nil
+            return
+        }
+        notice.shownOn = notice.shownOn ?? now.day
+        asks.notice = notice
+        guard notice.result != .stale, notice.day == now.day, !undoIsOfAsk else { return }
+        // The undo is made again from the stored things (an `Outcome` is not stored), and held for the
+        // rest of the day instead of the moment after a placing; it never crosses midnight.
+        lastUndo = [Reducer.restoring(notice.before, utterance: "ask-" + notice.id, in: state)]
+        if let midnight = calendar.date(now.day.adding(days: 1), ClockTime(hour: 0, minute: 0)!) { undoExpiresAt = midnight.addingTimeInterval(-0.001) }
+        undoIsOfAsk = true
     }
 
     /// The turn `.finish(words)` would start at this moment, without starting it: the session does not change.

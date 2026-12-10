@@ -134,6 +134,15 @@ public enum Reducer {
         return s
     }
 
+    /// An outcome whose undo puts `things` back as they were and forgets `utterance`. For a change whose
+    /// undo must outlive the process that made it (an answer given from a notification): only the things
+    /// as they were are stored, and the outcome is made again from them when the app opens.
+    public static func restoring(_ things: [Thing], utterance: String?, in state: OffloadState) -> Outcome {
+        var out = Outcome(state: state, applied: [], undos: [Undo(before: things, added: [], nextNumber: state.nextNumber)], rejected: [:])
+        out.utterance = utterance
+        return out
+    }
+
     // MARK: - Date words
 
     /// How far ahead a value the model computed may lie when the words themselves were not understood.
