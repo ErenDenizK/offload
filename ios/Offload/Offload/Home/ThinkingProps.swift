@@ -38,11 +38,14 @@ import os
     /// The column's landing (the lead's option e): how far below the foot the prop's floor is, and its x.
     enum Column {
         /// The floor under the bot, in bot units below its foot line (96): the laptop's open lid stays clear of the ball.
-        static let floorDrop = 62.0
+        static let floorDrop = 74.0
         /// The arc's sideways bulge (toward the screen edge, away from the lyric) at mid-flight.
         static let bulge = -14.0
-        /// Props are drawn this much smaller than the sketch's so the laptop fits the column with the side inset.
-        static let scale = 0.82
+        /// The laptop open is about the bot's own width (lead, second pass): it reads as a laptop on the dark ground.
+        static let scale = 1.15
+        /// The gaze down to a prop is this much deeper than the sketch's: at the app's size the sketch's travel reads
+        /// as looking forward.
+        static let gazeDown = 1.9
     }
     struct Def { let home: CGPoint; let s0: Double; let spot: Double; let spin: Double; let box: (Double, Double, Double, Double) }
     /// home: the stow point behind the ball (bot units); spot: the landing x; box: the outline at scale 1 around the base.
@@ -250,7 +253,7 @@ import os
             else { gx.to(-0.75, .look); gy.to(-0.9, .look); grow.to(0.93, .slow) }
         }
         if !answered {
-            pose.gazeX = gx.x; pose.gazeY = gy.x; pose.grow = grow.x
+            pose.gazeX = gx.x; pose.gazeY = gy.x > 0 ? gy.x * Column.gazeDown : gy.x; pose.grow = grow.x
         } else if !handedBack {
             handedBack = true; rig.adopt(gazeX: gx.x, gazeY: gy.x, grow: grow.x)
         }
@@ -434,21 +437,22 @@ enum ThinkingDrawing {
         var l = ctx
         l.translateBy(x: pp.x, y: pp.y); l.rotate(by: .degrees(pp.r))
         l.scaleBy(x: ks * (1 + w.lapSq * 0.03), y: ks * (1 - w.lapSq * 0.05))
-        let plum = Gradient(colors: [P.surface3.mix(P.fg4, 0.25).color, P.surface3.color, P.surface2.mix(P.ink, 0.4).color])
+        // the sketch's lighter plum (hi / mid / lo), made from the world's own surfaces lifted toward fg4
+        let plum = Gradient(colors: [P.surface3.mix(P.fg4, 0.6).color, P.surface3.mix(P.fg4, 0.35).color, P.surface3.mix(P.ink, 0.1).color])
         let shellG = GraphicsContext.Shading.linearGradient(plum, startPoint: CGPoint(x: -28, y: -20), endPoint: CGPoint(x: 23, y: 4))
         l.fill(poly([H1, F1, add(F1, CGPoint(x: 0, y: th)), add(H1, CGPoint(x: 0, y: th))]), with: shellG)
-        l.fill(poly([F1, F2, add(F2, CGPoint(x: 0, y: th)), add(F1, CGPoint(x: 0, y: th))]), with: .color(P.surface2.mix(P.ink, 0.5).color))
-        l.fill(poly([H1, F1, F2, H2]), with: .linearGradient(Gradient(colors: [P.surface3.mix(P.fg4, 0.12).color, P.surface3.color]),
+        l.fill(poly([F1, F2, add(F2, CGPoint(x: 0, y: th)), add(F1, CGPoint(x: 0, y: th))]), with: .color(P.surface3.mix(P.ink, 0.25).color))
+        l.fill(poly([H1, F1, F2, H2]), with: .linearGradient(Gradient(colors: [P.surface3.mix(P.fg4, 0.5).color, P.surface3.mix(P.fg4, 0.3).color]),
                                                              startPoint: CGPoint(x: -28, y: -3), endPoint: CGPoint(x: 23, y: -15)))
         var edge = Path(); edge.addLines([H1, F1, F2]); l.stroke(edge, with: .color(P.fg.color.opacity(0.16)), lineWidth: 0.5)
         let kd = min(1, max(0, w.key / 4)), ki = w.keyIndex % keys.count
         for (i, k) in keys.enumerated() {
             let on = i == ki ? kd : 0
             var kk = l; if on > 0 { kk.translateBy(x: 0, y: on * 0.6) }
-            kk.fill(poly(k), with: .color(P.surface2.mix(P.ink, 0.55).mix(world.cream.mid, on * 0.55).color))
+            kk.fill(poly(k), with: .color(P.surface3.mix(P.ink, 0.3).mix(world.cream.mid, on * 0.55).color))
             var top = Path(); top.addLines([k[0], k[1]]); kk.stroke(top, with: .color(P.fg.color.opacity(0.13)), lineWidth: 0.35)
         }
-        l.fill(poly(pad), with: .color(P.surface3.mix(P.fg4, 0.08).color))
+        l.fill(poly(pad), with: .color(P.surface3.mix(P.fg4, 0.42).color))
         // the lid unfolds about its hinge
         let cvec = CGPoint(x: (F1.x - H1.x) * 0.95, y: (F1.y - H1.y) * 0.95 - 1.5)
         let vec = CGPoint(x: cvec.x * cos(ph) + openVec.x * sin(ph), y: cvec.y * cos(ph) + openVec.y * sin(ph))
@@ -460,10 +464,10 @@ enum ThinkingDrawing {
         var sc = l; sc.opacity = min(1, max(0, (op - 0.25) * 3)); sc.fill(poly(S), with: .color(P.ink.color))
         let li = w.light * min(1, max(0, (op - 0.3) * 3))
         if li > 0.01 {
-            var lit = l; lit.opacity = li * (0.7 + 0.3 * kd)
+            var lit = l; lit.opacity = min(1, li * (0.9 + 0.3 * kd))
             lit.fill(poly(S), with: .radialGradient(Gradient(colors: [world.cream.top.color, world.cream.mid.color, world.cream.low.color]),
                                                     center: lerp(S[0], S[2], 0.45), startRadius: 0, endRadius: 22))
-            var beam = l; beam.opacity = li * 0.1 * (1 + kd * 0.6); beam.addFilter(.blur(radius: 2.4)); beam.blendMode = .screen
+            var beam = l; beam.opacity = li * 0.28 * (1 + kd * 0.6); beam.addFilter(.blur(radius: 2.4)); beam.blendMode = .screen
             beam.fill(poly([S[1], S[2], CGPoint(x: 40, y: -52), CGPoint(x: 20, y: -30)]), with: .color(world.cream.top.color))
         }
         var hinge = Path(); hinge.move(to: H1); hinge.addLine(to: H2)
@@ -524,7 +528,7 @@ enum ThinkingDrawing {
         guard glow > 0.01 else { return }
         var l = ctx
         l.clip(to: SVGPath.path(Tokens.Bot.elements.first { $0["class"] == "o-rig-shape" }?["d"] ?? ""))
-        l.opacity = glow * 0.5; l.blendMode = .screen
+        l.opacity = min(1, glow) * 0.85; l.blendMode = .screen   // the sketch's face light (glow × .85)
         let r = CGRect(x: 16, y: 58, width: 68, height: 50)
         l.fill(Path(ellipseIn: r), with: .radialGradient(Gradient(colors: [world.cream.top.color.opacity(0.95), .clear]),
                                                         center: CGPoint(x: r.midX, y: r.maxY - 6), startRadius: 0, endRadius: 38))

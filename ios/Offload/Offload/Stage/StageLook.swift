@@ -221,7 +221,7 @@ struct StageLook: View {
                 .scaleEffect(StageLayout.botScale)
                 .onChange(of: model.phase == .think, initial: true) { _, thinking in
                     guard ThinkingWait.enabled else { return }
-                    if thinking { wait = ThinkingWait(reduceMotion: reduceMotion) } else { wait?.answer() }
+                    if thinking { wait = ThinkingWait(reduceMotion: reduceMotion || A11y.forceReduceMotion) } else { wait?.answer() }
                 }
                 .opacity(drawsBot ? 1 : 0)
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }

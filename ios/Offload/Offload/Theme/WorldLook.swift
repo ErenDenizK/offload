@@ -160,6 +160,14 @@ extension EnvironmentValues {
 
 /// 5.2: Debug `-reduceTransparency` stands in for the phone's setting (the simulator's cannot be set per launch).
 enum A11y {
+    /// Debug `-reduceMotion` stands in for the phone's Reduce Motion (the recordings of the still pose).
+    static let forceReduceMotion: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-reduceMotion")
+        #else
+        false
+        #endif
+    }()
     static let forceReduceTransparency: Bool = {
         #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-reduceTransparency")

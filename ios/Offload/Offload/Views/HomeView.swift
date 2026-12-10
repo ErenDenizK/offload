@@ -818,7 +818,7 @@ struct BotLineView: View {
     var onHold: (Bool) -> Void = { _ in }
 
     var body: some View {
-        if let text = model.botLineOverride?.text ?? model.session.line.map(Words.bot), on {
+        if let text = model.botLineOverride?.text ?? model.session.line.map(Words.bot), on, model.session.askNotice == nil {   // §91: the ask's line stands alone
             let override = model.botLineOverride != nil
             let s = Tokens.Surfaces.botSay
             HStack(alignment: .lastTextBaseline, spacing: s.padding[1]) {

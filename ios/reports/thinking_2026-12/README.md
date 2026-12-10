@@ -40,3 +40,19 @@ simulator recordings. They drop frames under the Mac's load, so judge the motion
 - **The laptop** is about 40 pt wide and dark on the dark ground; its screen light is faint.
 - **Magnifier, down-front:** the bot does not roll to the glass, and the glass does not magnify its eye. In the sketch both need the prop beside the bot. Here it searches through the glass from above, and the glass nudges along the floor.
 - **Not verified:** Reduce Motion, and the magnifier, in a recording.
+
+## Pass 2 (lead, 2026-12-10)
+
+Files:
+- `pass2_9_strip.png`: the 9 s case. The answer came at 9.02 s.
+- `pass2_reduce_motion_strip.png`: Reduce Motion (debug `-reduceMotion`), 9 s.
+- `pass2_gaze_closeup.png`: at 2.25 s the bot looks up at the cloud; at 8.87 s it looks down at the laptop.
+
+What changed:
+- **Laptop:**
+  - It is drawn at `Column.scale` 1.15 (it was 0.82), so when open it is about the bot's width. The floor moved down to `floorDrop` 74 so the lid stays clear of the ball.
+  - The deck and lid use a lighter plum, made from the world's own surfaces lifted toward fg4.
+  - The screen is brighter, its beam is about three times stronger, and the light it throws on the face is at the sketch's × .85.
+- **Gaze:** the downward gaze to a prop is 1.9 times the sketch's (`Column.gazeDown`). The upward look at the cloud is unchanged.
+- **Magnifier:** not built in this pass. It comes only with streaming, which is off.
+- **Reduce Motion:** one still pose, no cloud, no prop. The rows come when the answer arrives.
