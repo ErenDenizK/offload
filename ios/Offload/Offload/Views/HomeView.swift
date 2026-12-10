@@ -129,7 +129,7 @@ struct HomeView: View {
                     .id(model.dataGeneration)   // a new data set: a new home, built from scratch
                     .environment(\.tour, tour)
                     .environment(\.picking, model.picking)
-                    .environment(\.waitingWords, model.session.queue.waiting.count)
+                    .environment(\.waitingWords, waitingWords)
                     .modifier(PickerSwipe(picker: picker, on: model.picking))
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
@@ -288,6 +288,16 @@ struct HomeView: View {
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
+    }
+
+    /// §79: held sentences only. The sentence of the turn in flight sits in the queue too (thinking, placing): it is
+    /// not "waiting", or the line would flash on every turn.
+    private var waitingWords: Int {
+        let n = model.session.queue.waiting.count
+        switch model.session.phase {
+        case .thinking, .placing: return max(0, n - 1)
+        default: return n
+        }
     }
 
     // MARK: The world picker (§65)
