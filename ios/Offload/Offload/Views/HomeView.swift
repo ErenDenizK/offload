@@ -116,6 +116,8 @@ struct HomeView: View {
                                         }
                                         // The pop's bot is home when the pop has left (the travel spring settles).
                                         await Self.until { !pop.isOpen }
+                                        await waitForTourSlot()
+                                        if let carry { tour.carried = carry }   // a cut tour's end cleared it
                                         tour.active = true
                                         await runTour(added: [], changed: [id.rawValue], fromStage: false, carry: carry)
                                     }
@@ -202,10 +204,15 @@ struct HomeView: View {
             for row in talkRows where !(added + changed).contains(row.id) { if row.added { added.append(row.id) } else { changed.append(row.id) } }
             talkRows = []
             // The new things wait clear until the bot brings them (they are in the state already).
-            tour.pending = Set(added); tour.glowAt = [:]; tour.active = !(added + changed).isEmpty
+            let visits = !(added + changed).isEmpty, busy = tour.active
+            if !busy { tour.pending = Set(added); tour.glowAt = [:]; tour.active = visits }
             Task {
                 try? await Task.sleep(for: .seconds(Self.heardHold(rows: added.count + changed.count)))
-                if tour.active { await runTour(added: added, changed: changed) } else { showingHeard = false }
+                if busy && visits {   // another tour still runs: it is cut, this one waits for it to end
+                    await waitForTourSlot()
+                    tour.pending = Set(added); tour.glowAt = [:]; tour.active = true
+                }
+                if visits && tour.active { await runTour(added: added, changed: changed) } else { showingHeard = false }
                 BotCue.play(.settled, after: Self.nodDelay)   // placing held (prototype endTour → settle "held")
             }
         }
@@ -218,8 +225,9 @@ struct HomeView: View {
             guard let id = model.openFromReminder?.rawValue else { return }
             Task {
                 try? await Task.sleep(for: .seconds(0.8))   // a cold launch: the home lays out first
-                guard model.openFromReminder?.rawValue == id, !stageOpen, !tour.active, !pop.isOpen else { return }
+                guard model.openFromReminder?.rawValue == id, !stageOpen, !pop.isOpen else { return }
                 model.openFromReminder = nil
+                await waitForTourSlot()
                 tour.pending = []; tour.glowAt = [:]; tour.active = true
                 await runTour(added: [], changed: [id], fromStage: false)
             }
@@ -228,6 +236,10 @@ struct HomeView: View {
         .overlay(alignment: .topLeading) {   // the pending reminders, for the UI tests (they cannot read iOS's list)
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.pending").accessibilityValue(model.pendingProbe)
+        }
+        .overlay(alignment: .bottomLeading) {   // batch 3.3: how often the app was told it appeared
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("debug.appeared").accessibilityValue("\(model.appearedCount)")
         }
         #endif
         // The light answers him: it listens while he speaks (his level swells it), calms into one pool while the bot
@@ -628,6 +640,14 @@ struct HomeView: View {
     static let landedAt = 0.02
 
     /// Waits a display frame at a time until `done` holds (at most 3 s).
+    /// One tour at a time (batch 3.4): a new tour cuts the running one and waits for its fly-home to end, so the
+    /// first's completion never clears the second's bot mid-flight.
+    private func waitForTourSlot() async {
+        guard tour.active else { return }
+        tour.cut += 1
+        await Self.until { !tour.active }
+    }
+
     static func until(_ done: @MainActor () -> Bool) async {
         for _ in 0..<180 where !done() { try? await Task.sleep(for: .seconds(1.0 / 60)) }
     }

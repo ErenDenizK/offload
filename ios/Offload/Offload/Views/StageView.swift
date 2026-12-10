@@ -122,7 +122,8 @@ struct StageView: View {
         m.past = onScreen && !all.isEmpty ? Array(all.dropLast()) : all
         for (i, d) in StageLook.dayHeads(m.past, now: model.now).enumerated() { m.past[i].day = d }
         if onScreen { m.saidNow = all.last?.said ?? (phaseWords.isEmpty ? nil : phaseWords) }
-        if model.speechDownloading { m.note = String(localized: "speech.downloading") }
+        if model.interrupted { m.note = String(localized: "speech.interrupted") }
+        else if model.speechDownloading { m.note = String(localized: "speech.downloading") }
         else if let p = model.speechProblem {
             m.note = Words.speech(p)
             if p == .microphoneDenied || p == .recognitionDenied { m.noteLink = String(localized: "speech.settingsTarget") }

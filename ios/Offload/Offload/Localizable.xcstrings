@@ -5206,6 +5206,24 @@
           }
         }
       }
+    },
+    "speech.interrupted": {
+      "comment": "Batch 3.2: a call or an alarm cut in while he spoke; the words wait in the field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something cut in. What you said is still here; go on by typing or with the mic."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araya bir şey girdi. Söylediğin burada duruyor; yazarak ya da mikrofonla sürdürebilirsin."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

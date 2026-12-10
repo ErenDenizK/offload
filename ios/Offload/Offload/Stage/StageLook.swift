@@ -313,7 +313,7 @@ struct StageLook: View {
                 ((time ?? Text(verbatim: "")) + Text(verbatim: a)).modifier(TextRoleModifier(role: Tokens.Text.popSay))
                     .foregroundStyle(world.palette.fg2.color)
             }
-            ForEach(Array(e.rows.enumerated()), id: \.offset) { _, r in heardRow((area: r.area, title: r.title, place: r.place)) }
+            ForEach(Array(e.rows.enumerated()), id: \.offset) { _, r in heardRow((area: r.area, title: r.title, place: r.place), landed: true) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -445,14 +445,17 @@ struct StageLook: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func heardRow(_ h: (area: Tokens.AreaKey, title: String, place: String)) -> some View {
+    private func heardRow(_ h: (area: Tokens.AreaKey, title: String, place: String), landed: Bool = false) -> some View {
         let S = Tokens.Surfaces.self, a = world.marks[h.area], R = Tokens.Marks.Ring.self
         return HStack(spacing: 0) {
             // Before placing, the heard thing wears the outline ring, not a filled mark. The ring's slot colour is
             // the area's mark in this world (Tokens.Marks.Ring.color, built from World.marks: WORLDS.md §3).
-            Circle().strokeBorder(a.color, lineWidth: R.stroke)
-                .frame(width: R.diameter, height: R.diameter)
-                .frame(width: R.column)
+            // An earlier exchange's rows have landed: the filled mark (batch 3.5, D70 #19).
+            Group {
+                if landed { MarkView(area: h.area, state: .open) }
+                else { Circle().strokeBorder(a.color, lineWidth: R.stroke).frame(width: R.diameter, height: R.diameter) }
+            }
+            .frame(width: R.column)
             Text(verbatim: h.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle))
                 .foregroundStyle(world.resolve(S.heardTitle.text!, area: a).color)
                 .padding(.leading, S.heardRow.gap)

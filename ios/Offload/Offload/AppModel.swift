@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Observation
 import UIKit
@@ -25,6 +26,12 @@ final class AppModel {
     private(set) var hasKey: Bool
     /// True while the stage takes typed words.
     private(set) var typing = false
+    /// Batch 3.2: a call, Siri or an alarm cut in while the voice listened; the words wait in the field, unsent.
+    private(set) var interrupted = false
+    #if DEBUG
+    /// Batch 3.3: how many times the app was told it appeared (the UI test of the day change reads it).
+    private(set) var appearedCount = 0
+    #endif
     /// The stage's wait phase (prototype core.js `waiting()`, prototype_v13.html:3449; NEXT.md D70 #3): nothing was said
     /// for `waitAfter` after the mic opened, so the mic is off, the stage stays with the talk so far and the bot last;
     /// the mic listens again, the keyboard types, the bot closes. The Session stays in listening with no words.
@@ -297,6 +304,27 @@ final class AppModel {
                 MainActor.assumeIsolated { self?.rescheduleReminders() }
             })
         }
+        // Batch 3.3: open across midnight (or a clock change), the day turns over as a return to the front does.
+        clockObservers.append(NotificationCenter.default.addObserver(forName: UIApplication.significantTimeChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                DevLog.shared.event("day-changed", [:])
+                self?.send(.appeared)
+            }
+        })
+        // Batch 3.2: an interruption (a call, Siri, an alarm) while the voice listens keeps the words, unsent.
+        clockObservers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            let began = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) == .began
+            MainActor.assumeIsolated { if began { self?.audioInterrupted() } }
+        })
+        #if DEBUG
+        // `-postDayChangeAfter <s>`: the day-change notice, s seconds after launch.
+        if let s = Self.debugSeconds("-postDayChangeAfter") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(s))
+                NotificationCenter.default.post(name: UIApplication.significantTimeChangeNotification, object: nil)
+            }
+        }
+        #endif
         // Feedback (the haptic engine and five audio players) costs ~235 ms on the main thread to create (simulator,
         // 2026-12-01). Created lazily it landed on his first touch and stalled that gesture; it is made here, after the
         // first frame, where nothing is being touched yet.
@@ -446,7 +474,11 @@ final class AppModel {
         firstRunFollows()
         if case .assisted = event, session.line != nil, botLineOverride?.sticky != true { botLineOverride = nil }
         switch event {
-        case .appeared: remindersOnForeground()
+        case .appeared:
+            remindersOnForeground()
+            #if DEBUG
+            appearedCount += 1
+            #endif
         case .assisted: considerAskingToNotify()
         case .startListening: notifyAsk = nil
         default: break
@@ -504,6 +536,7 @@ final class AppModel {
     /// The mic or keyboard button on home.
     func beginListening(voice: Bool) {
         waiting = false
+        interrupted = false
         speechProblem = nil
         let useVoice = voice && engine != .typed
         typing = !useVoice
@@ -522,6 +555,7 @@ final class AppModel {
 
     /// Typing on the stage.
     func type(_ text: String) {
+        interrupted = false
         if typing {
             let engine = typedEngine
             Task { await engine.type(text) }
@@ -540,8 +574,17 @@ final class AppModel {
     }
 
     /// The app leaves the screen while the stage listens: stop the engine; its final text finishes the utterance.
+    /// Typing is not finished (batch 3.1): the draft stays on the stage and nothing is sent.
     func finishIfListening() {
+        guard !typing else { return }
         if case .listening = session.phase { finishListening() }
+    }
+
+    /// Batch 3.2: the mic stops, the words heard so far go into the field, unsent, with a calm note.
+    func audioInterrupted() {
+        guard !typing, activeEngine != nil, case .listening = session.phase else { return }
+        interrupted = true
+        switchToTyping()
     }
 
     func cancelListening() {
@@ -553,6 +596,7 @@ final class AppModel {
     /// The mic again from the wait phase: the same utterance (still empty) listens on.
     func resumeListening() {
         waiting = false
+        interrupted = false
         speechProblem = nil
         run(.startSpeech)
     }
@@ -595,6 +639,20 @@ final class AppModel {
                 listenLead = Task { [weak self] in
                     try? await Task.sleep(for: .seconds(Self.listenLeadTime))
                     guard !Task.isCancelled, let self, case .listening = self.session.phase, !self.typing, self.activeEngine == nil else { return }
+                    #if DEBUG
+                    if let words = FakeVoiceEngine.words {
+                        self.startEngine(FakeVoiceEngine(words: words))
+                        // `-interruptAfter <s>`: a synthetic interruption s seconds after the voice starts listening.
+                        if let s = Self.debugSeconds("-interruptAfter") {
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .seconds(s))
+                                NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                                                userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+                            }
+                        }
+                        return
+                    }
+                    #endif
                     self.startEngine(AppleSpeechEngine(model: model, onDownload: self.downloadFlag))
                     Feedback.shared.micListening = true
                     self.armWait()
@@ -967,6 +1025,38 @@ extension AppModel {
         let a = ProcessInfo.processInfo.arguments
         let shift = a.firstIndex(of: "-sampleShiftDays").flatMap { a.indices.contains($0 + 1) ? Double(a[$0 + 1]) : nil } ?? 0
         return d.timeIntervalSinceNow + shift * 86_400
+    }
+}
+#endif
+
+#if DEBUG
+extension AppModel {
+    static func debugSeconds(_ flag: String) -> Double? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: flag), i + 1 < a.count else { return nil }
+        return Double(a[i + 1])
+    }
+}
+
+/// UI tests (batch 3.2): `-fakeVoice '<words>'`: a voice engine that "hears" the words at once and holds them until it
+/// is stopped (no microphone on the simulator). It is not a TypedEngine, so the stage is in the voice mode.
+actor FakeVoiceEngine: SpeechEngine {
+    static var words: String? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-fakeVoice"), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
+    let words: String
+    private var continuation: AsyncStream<SpeechUpdate>.Continuation?
+    init(words: String) { self.words = words }
+    func start() async throws(SpeechFailure) -> AsyncStream<SpeechUpdate> {
+        let (stream, c) = AsyncStream.makeStream(of: SpeechUpdate.self)
+        continuation = c
+        c.yield(.partial(words))
+        return stream
+    }
+    func stop() async {
+        continuation?.yield(.final(words)); continuation?.finish(); continuation = nil
     }
 }
 #endif
