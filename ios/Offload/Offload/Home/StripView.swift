@@ -145,7 +145,7 @@ struct StripView: View {
             Text(String(localized: "strip.all")).modifier(TextRoleModifier(role: Tokens.Text.stripName))
                 .foregroundStyle(world.resolve(S.stripName.text!, area: world.palette.fg).color)
             Spacer(minLength: 0)
-            Text(String(localized: "strip.all.count \(Words.spelled(items.count))")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+            Text(String(localized: "strip.all.count \(items.count) \(Words.spelled(items.count))")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                 .foregroundStyle(world.resolve(S.stripMoreArea.text!, area: world.palette.fg).color)
         }
             .padding(EdgeInsets(top: S.stripMore.padding[0], leading: S.stripMore.padding[3], bottom: S.stripMore.padding[2], trailing: S.stripMore.padding[1]))
@@ -209,7 +209,9 @@ struct StripView: View {
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.stripBar))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("strip.bar")   // UI tests: the scrub
-        .accessibilityValue(Text(verbatim: "\(Int(driver.target.rounded()))"))
+        #if DEBUG
+        .accessibilityValue(Text(verbatim: "\(Int(driver.target.rounded()))"))   // UI tests: the scrub (never read in Release)
+        #endif
     }
 
     // MARK: Day bar scrub
@@ -328,7 +330,7 @@ struct StripCard: View {
                     Text(verbatim: it.due).modifier(TextRoleModifier(role: T.dueHour, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(world.resolve(S.stripLeafHour.text!, area: a).color)
                         .popPart("hour")
-                    Text(verbatim: Tokens.areaName[it.area] ?? "").modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
+                    Text(verbatim: Words.area(it.area)).modifier(TextRoleModifier(role: T.rowArea, lineHeight: S.stripLeafHour.size[1].pt))
                         .foregroundStyle(world.derive(.areaNameText, a).color)
                         .popPart("area")
                 }

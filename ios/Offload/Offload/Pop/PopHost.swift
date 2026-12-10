@@ -435,7 +435,7 @@ struct PopHead: View {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Work.titleToDays) {
                     WorkBand(work: w).frame(height: S.workDays.size[1].pt)
                     HStack(spacing: 0) {
-                        Text(String(localized: "band.done \(Words.number(w.doneAmount))")).foregroundStyle(world.resolve(S.popBandLine.text!, area: a).color)
+                        Text(String(localized: "band.done \(Words.amount(w.doneAmount, w.unit))")).foregroundStyle(world.resolve(S.popBandLine.text!, area: a).color)
                         Spacer(minLength: 0)
                         Text(String(localized: "band.today")).foregroundStyle(world.resolve(S.popBandToday.text!, area: a).color)
                         Spacer(minLength: 0)

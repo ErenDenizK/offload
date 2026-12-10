@@ -322,8 +322,8 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Offload;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Söylediklerini yazıya çevirmek için mikrofonu kullanırım. Ses bu telefonda kalır.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediklerini bu telefonda, cihazdaki konuşma tanımayla yazıya çevirmek için.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Söylediğini yazıya çevirmek için mikrofonu yalnızca sen konuşurken kullanırım. Ses kaydedilmez ve bu telefondan çıkmaz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediğini bu telefonun kendi konuşma tanımasıyla yazıya çeviririm. Yazıya dönen cümlen, yerine konması için Claude'a (Anthropic) gider.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -360,8 +360,8 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Offload;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Söylediklerini yazıya çevirmek için mikrofonu kullanırım. Ses bu telefonda kalır.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediklerini bu telefonda, cihazdaki konuşma tanımayla yazıya çevirmek için.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Söylediğini yazıya çevirmek için mikrofonu yalnızca sen konuşurken kullanırım. Ses kaydedilmez ve bu telefondan çıkmaz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Söylediğini bu telefonun kendi konuşma tanımasıyla yazıya çeviririm. Yazıya dönen cümlen, yerine konması için Claude'a (Anthropic) gider.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

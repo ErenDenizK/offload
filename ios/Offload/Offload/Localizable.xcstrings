@@ -143,30 +143,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ hours done"
+            "value": "%@ done"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ saati bitti"
+            "value": "%@ bitti"
           }
         }
       }
     },
-    "band.due %@ %@": {
+    "band.due.day %@": {
       "extractionState": "manual",
       "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ teslim"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "due %1$@ %2$@"
+            "value": "due %@"
           }
-        },
+        }
+      }
+    },
+    "band.due.time %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$@ teslim"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "due %1$@ %2$@"
           }
         }
       }
@@ -194,7 +211,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I didn't hear anything."
+            "value": "I didn’t hear anything."
           }
         },
         "tr": {
@@ -211,7 +228,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I didn't quite catch that; could you say it again?"
+            "value": "I didn’t quite catch that; could you say it again?"
           }
         },
         "tr": {
@@ -262,13 +279,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I can't connect right now; test again later."
+            "value": "I can’t connect right now; you can try again later."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu an bağlanamadım; sonra tekrar sına."
+            "value": "Şu an bağlanamadım; sonra yeniden deneyebilirsin."
           }
         }
       }
@@ -279,13 +296,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I couldn't test it right now; try again later."
+            "value": "I couldn’t test it right now; you can try again later."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu an sınayamadım; sonra tekrar dene."
+            "value": "Şu an sınayamadım; sonra yeniden deneyebilirsin."
           }
         }
       }
@@ -388,23 +405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yarım saat"
-          }
-        }
-      }
-    },
-    "choice.hours %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ hours"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ saat"
           }
         }
       }
@@ -545,23 +545,6 @@
         }
       }
     },
-    "choice.steps %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ steps"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ adım"
-          }
-        }
-      }
-    },
     "choice.toToday": {
       "extractionState": "manual",
       "localizations": {
@@ -585,7 +568,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To tomorrow"
+            "value": "Tomorrow"
           }
         },
         "tr": {
@@ -619,7 +602,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The whole work…"
+            "value": "The whole thing…"
           }
         },
         "tr": {
@@ -875,7 +858,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "today's share done"
+            "value": "today’s part done"
           }
         },
         "tr": {
@@ -1006,7 +989,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is dropped"
+            "value": "%@ is let go"
           }
         },
         "tr": {
@@ -1063,7 +1046,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ yeniden açılır"
+            "value": "%@ geri açılır"
           }
         }
       }
@@ -1108,7 +1091,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It's busy right now. I have what you said; I'll place it shortly."
+            "value": "It’s busy right now. I have what you said; I’ll place it shortly."
           }
         },
         "tr": {
@@ -1142,7 +1125,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I need a key to understand. I have what you said; I'll place it once you add one in Settings."
+            "value": "I need a key to understand. I have what you said; I’ll place it once you add one in Settings."
           }
         },
         "tr": {
@@ -1159,7 +1142,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I can't connect right now. I have what you said; I'll place it once I'm connected."
+            "value": "I can’t connect right now. I have what you said; I’ll place it once I’m connected."
           }
         },
         "tr": {
@@ -1176,13 +1159,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the key"
+            "value": "See the key"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarı aç"
+            "value": "Anahtara bak"
           }
         }
       }
@@ -1193,7 +1176,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I couldn't place this. Your words are still here; you can say it another way."
+            "value": "I couldn’t place this. Your words are still here; you can say it another way."
           }
         },
         "tr": {
@@ -1210,7 +1193,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The key has reached its spend limit. I have what you said; I'll place it when the limit opens."
+            "value": "The key has reached its spend limit. I have what you said; I’ll place it when the limit opens."
           }
         },
         "tr": {
@@ -1227,13 +1210,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The answer is taking long. I have what you said; I'll place it shortly."
+            "value": "The answer is taking a while. I have what you said; I’ll place it shortly."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cevap gecikti. Söylediğin bende; birazdan yerleştiririm."
+            "value": "Cevap uzun sürüyor. Söylediğin bende; birazdan yerleştiririm."
           }
         }
       }
@@ -1244,7 +1227,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I didn't quite get it. Your words are still here; could you say it again?"
+            "value": "I didn’t quite get it. Your words are still here; could you say it again?"
           }
         },
         "tr": {
@@ -1476,19 +1459,19 @@
         }
       }
     },
-    "home.closedYesterday %@": {
+    "home.closedYesterday": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ things closed yesterday"
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dün %@ şey kapandı"
+            "value": "Dün kapananlar burada."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday’s closed things are here."
           }
         }
       }
@@ -1646,19 +1629,41 @@
         }
       }
     },
-    "overview.title %@": {
+    "overview.title %lld %@": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ deadlines"
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ teslim"
+            "value": "%2$@ teslim"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ %#@unit@"
+          },
+          "substitutions": {
+            "unit": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "deadline"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "deadlines"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1958,13 +1963,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing closed this week."
+            "value": "What you close rests here."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hafta kapanan bir şey yok."
+            "value": "Kapattıkların burada durur."
           }
         }
       }
@@ -2173,57 +2178,6 @@
         }
       }
     },
-    "pop.at %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ at %2$@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@."
-          }
-        }
-      }
-    },
-    "pop.on %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@."
-          }
-        }
-      }
-    },
-    "pop.onPart %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$@."
-          }
-        }
-      }
-    },
     "pop.orSay": {
       "extractionState": "manual",
       "localizations": {
@@ -2237,57 +2191,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ya da söyle"
-          }
-        }
-      }
-    },
-    "pop.undated": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No date; I'm holding it."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarihi yok, ben tutuyorum."
-          }
-        }
-      }
-    },
-    "pop.weekly %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every %1$@ at %2$@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her %1$@ %2$@."
-          }
-        }
-      }
-    },
-    "pop.work %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ in all, %2$@ left."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toplam %1$@, %2$@ kaldı."
           }
         }
       }
@@ -2383,7 +2286,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If it is all done, I’ll close it."
+            "value": "If it’s all done, I’ll close it."
           }
         },
         "tr": {
@@ -2400,13 +2303,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I can bring it forward."
+            "value": "Today is light; I can move it to today."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstersen öne alayım."
+            "value": "Bugün hafif; istersen bugüne alayım."
           }
         }
       }
@@ -2491,7 +2394,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teslim tarihi geçti."
+            "value": "Teslim günü geçti."
           }
         }
       }
@@ -2536,7 +2439,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Holding it for %@."
+            "value": "I’m holding it for %@."
           }
         },
         "tr": {
@@ -2553,13 +2456,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last hour %@."
+            "value": "Due at %@."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son saat %@."
+            "value": "Teslim saati %@."
           }
         }
       }
@@ -2570,13 +2473,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shall we set a new date?"
+            "value": "Shall I give it a new date?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni bir tarih koyalım mı?"
+            "value": "Yeni bir tarih vereyim mi?"
           }
         }
       }
@@ -2587,7 +2490,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next share %1$@, %2$@."
+            "value": "Next part %1$@, %2$@."
           }
         },
         "tr": {
@@ -2638,13 +2541,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today’s part is closed."
+            "value": "Today’s part is done."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugünkü kısım kapandı."
+            "value": "Bugünkü pay bitti."
           }
         }
       }
@@ -2672,7 +2575,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No date; I am holding it."
+            "value": "No date; I’m holding it."
           }
         },
         "tr": {
@@ -2892,13 +2795,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turkish recognition is downloading…"
+            "value": "Speech recognition is downloading to this phone…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Türkçe tanıma indiriliyor…"
+            "value": "Konuşma tanıma bu telefona iniyor…"
           }
         }
       },
@@ -2910,7 +2813,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The microphone is off. You can turn it on in the phone's settings, or type."
+            "value": "The microphone is off. You can turn it on in the phone’s settings, or type."
           }
         },
         "tr": {
@@ -2927,7 +2830,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speech recognition is off. You can turn it on in the phone's settings, or type."
+            "value": "Speech recognition is off. You can turn it on in the phone’s settings, or type."
           }
         },
         "tr": {
@@ -2944,7 +2847,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "the phone's settings"
+            "value": "the phone’s settings"
           }
         },
         "tr": {
@@ -2960,13 +2863,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone has no on-device Turkish recognition. You can type for now."
+            "value": "This phone has no speech recognition for this language. You can type for now."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefonda cihaz üstünde Türkçe tanıma yok. Şimdilik yazabilirsin."
+            "value": "Bu telefonda bu dil için konuşma tanıma yok. Şimdilik yazabilirsin."
           }
         }
       },
@@ -3038,7 +2941,8 @@
             "value": "Kapat"
           }
         }
-      }
+      },
+      "comment": "Batch 5.1: the stage bot's VoiceOver name when touching it closes the stage."
     },
     "stage.done": {
       "extractionState": "manual",
@@ -3080,13 +2984,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap me to close."
+            "value": "Touching me closes this."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapatmak için bana dokun."
+            "value": "Bana dokununca kapanır."
           }
         }
       }
@@ -3097,13 +3001,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I stopped listening. Tap the mic or type."
+            "value": "I stopped listening. I can listen again, or you can type."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinlemeyi durdurdum. Mikrofona dokun ya da yaz."
+            "value": "Dinlemeyi bıraktım. İstersen yeniden dinlerim, istersen yazabilirsin."
           }
         }
       }
@@ -3125,19 +3029,41 @@
         }
       }
     },
-    "strip.all.count %@": {
+    "strip.all.count %lld %@": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ deadlines"
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ teslim"
+            "value": "%2$@ teslim"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ %#@unit@"
+          },
+          "substitutions": {
+            "unit": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "deadline"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "deadlines"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -3193,19 +3119,31 @@
         }
       }
     },
-    "unit.steps %@": {
+    "unit.steps %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ steps"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld step"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steps"
+                }
+              }
+            }
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ adım"
+            "value": "%lld adım"
           }
         }
       }
@@ -3267,7 +3205,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Space"
+            "value": "Surroundings"
           }
         },
         "tr": {
@@ -3386,13 +3324,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The name is optional. The bot does not say its own name; you say “Pamuk, plan tomorrow”."
+            "value": "You do not have to give me a name. If you do, I won’t say it myself; you say “Pamuk, plan tomorrow”."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ad isteğe bağlı. Bot kendi adını söylemez; sen “Pamuk, yarını planla” dersin."
+            "value": "Ad vermek zorunda değilsin. Verirsen kendi adımı söylemem; sen “Pamuk, yarını planla” dersin."
           }
         }
       }
@@ -3454,13 +3392,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What I heard from you. Have me forget what is wrong or old."
+            "value": "What I keep from what you tell me will be here. For now I keep nothing."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senden duyduklarım. Yanlış ya da eski olanı unuttur."
+            "value": "Senden duyup aklımda tuttuklarım burada duracak. Şimdilik bir şey tutmuyorum."
           }
         }
       }
@@ -3590,13 +3528,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you say words from another language now and then, I understand them too."
+            "value": "If you say words from another language now and then, I understand most of them."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arada başka dilden kelimeler söylersen onları da anlarım."
+            "value": "Arada başka dilden kelimeler söylersen çoğunu anlarım."
           }
         }
       }
@@ -3661,13 +3599,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "One thing you said is waiting; I'll place it as soon as I can."
+                  "value": "One thing you said is waiting; I’ll place it as soon as I can."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld things you said are waiting; I'll place them as soon as I can."
+                  "value": "%lld things you said are waiting; I’ll place them as soon as I can."
                 }
               }
             }
@@ -3874,13 +3812,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can also come here by holding the bot."
+            "value": "You can also come here by holding me."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buraya bota basılı tutarak da gelebilirsin."
+            "value": "Buraya bana basılı tutarak da gelebilirsin."
           }
         }
       }
@@ -3897,7 +3835,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bitti"
+            "value": "Tamam"
           }
         }
       }
@@ -4197,7 +4135,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your voice: I turn what you say into text on this phone, with Apple's on-device speech recognition. The audio does not leave the phone. If the recognition model for your language is not on the phone yet, it is downloaded once from Apple; if the phone has no on-device recognition, I ask you to type."
+            "value": "Your voice: I turn what you say into text on this phone, with Apple’s on-device speech recognition. The audio does not leave the phone. If the recognition model for your language is not on the phone yet, it is downloaded once from Apple; if the phone has no on-device recognition, I ask you to type."
           }
         },
         "tr": {
@@ -4214,7 +4152,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your things, days and settings stay only on this phone, in the app's own space; while the phone is locked, your file stays encrypted. If your phone's backup (iCloud or a computer) is on, it is included like other apps' data."
+            "value": "Your things, days and settings stay only on this phone, in the app’s own space; while the phone is locked, your file stays encrypted. If your phone’s backup (iCloud or a computer) is on, it is included like other apps’ data."
           }
         },
         "tr": {
@@ -4248,7 +4186,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you say: to understand it, I send the sentence you said or typed, what you said earlier in this talk, and a summary of the things on your list (their names, days and times) to Anthropic's Claude API. It goes with your own key; with the answer, I place things."
+            "value": "What you say: to understand it, I send the sentence you said or typed, what you said earlier in this talk, and a summary of the things on your list (their names, days and times) to Anthropic’s Claude API. It goes with your own key; with the answer, I place things."
           }
         },
         "tr": {
@@ -4350,7 +4288,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All right, I won't; everything stays here."
+            "value": "All right, I won’t; everything stays here."
           }
         },
         "tr": {
@@ -4605,7 +4543,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turned off in the phone's settings."
+            "value": "Turned off in the phone’s settings."
           }
         },
         "tr": {
@@ -5013,7 +4951,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can turn it on in the phone's settings, or type."
+            "value": "You can turn it on in the phone’s settings, or type."
           }
         },
         "tr": {
@@ -5047,7 +4985,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What's on your mind?"
+            "value": "What’s on your mind?"
           }
         },
         "tr": {
@@ -5115,7 +5053,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It lets me reach Claude. You get one on Anthropic's site; using it costs money."
+            "value": "It lets me reach Claude. You get one on Anthropic’s site; using it costs money."
           }
         },
         "tr": {
@@ -5166,7 +5104,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All right. I have what you said; I'll place it once there's a key."
+            "value": "All right. I have what you said; I’ll place it once there’s a key."
           }
         },
         "tr": {
@@ -5187,13 +5125,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld thing you said is waiting; I'll place it when I'm connected."
+                  "value": "%lld thing you said is waiting; I’ll place it when I’m connected."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld things you said are waiting; I'll place them when I'm connected."
+                  "value": "%lld things you said are waiting; I’ll place them when I’m connected."
                 }
               }
             }
@@ -5224,6 +5162,131 @@
           }
         }
       }
+    },
+    "settings.sound.appLanguage": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama ve botun cevapları telefonunun dilini izler (Türkçe ya da İngilizce). Burada konuştuğun dili seçersin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app and the bot’s replies follow your phone’s language (Turkish or English). Here you choose the language you speak."
+          }
+        }
+      }
+    },
+    "stage.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      },
+      "comment": "Batch 5.1: the stage bot's VoiceOver name while typing with words."
+    },
+    "world.stop.deep": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derin deniz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep sea"
+          }
+        }
+      },
+      "comment": "A named stop of the surroundings (World.stopName)."
+    },
+    "world.stop.jewel": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mücevher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jewel"
+          }
+        }
+      },
+      "comment": "A named stop of the surroundings (World.stopName)."
+    },
+    "world.stop.lagoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagün"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagoon"
+          }
+        }
+      },
+      "comment": "A named stop of the surroundings (World.stopName)."
+    },
+    "world.stop.lamp": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lamba"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lamp"
+          }
+        }
+      },
+      "comment": "A named stop of the surroundings (World.stopName)."
+    },
+    "world.stop.plum": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erik ve kayısı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plum and apricot"
+          }
+        }
+      },
+      "comment": "A named stop of the surroundings (World.stopName)."
     }
   },
   "version": "1.0"

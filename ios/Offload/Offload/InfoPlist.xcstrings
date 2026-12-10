@@ -21,16 +21,16 @@
     "NSMicrophoneUsageDescription": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I use the microphone to turn what you say into text. The audio stays on this phone."
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Söylediklerini yazıya çevirmek için mikrofonu kullanırım. Ses bu telefonda kalır."
+            "value": "Söylediğini yazıya çevirmek için mikrofonu yalnızca sen konuşurken kullanırım. Ses kaydedilmez ve bu telefondan çıkmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I use the microphone only while you speak, to turn what you say into text. The audio is not recorded and does not leave this phone."
           }
         }
       }
@@ -38,16 +38,16 @@
     "NSSpeechRecognitionUsageDescription": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To turn what you say into text with on-device speech recognition on this phone."
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Söylediklerini bu telefonda, cihazdaki konuşma tanımayla yazıya çevirmek için."
+            "value": "Söylediğini bu telefonun kendi konuşma tanımasıyla yazıya çeviririm. Yazıya dönen cümlen, yerine konması için Claude'a (Anthropic) gider."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I turn what you say into text with this phone’s own speech recognition. The written sentence then goes to Claude (Anthropic) so it can be put in its place."
           }
         }
       }

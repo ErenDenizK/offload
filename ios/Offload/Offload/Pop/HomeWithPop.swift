@@ -40,6 +40,8 @@ extension PopContent {
 /// The home with its pop: the sharp home, a blurred copy that is always in the hierarchy at opacity p (blur present
 /// from the first visible frame, never inserted on demand), and the pop layer above both.
 struct HomeWithPop: View {
+    @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+    private var reduceTransparency: Bool { systemReduceTransparency || A11y.forceReduceTransparency }
     @Environment(\.world) private var world
     let data: HomeData
     let state: OffloadState
@@ -109,7 +111,8 @@ struct HomeWithPop: View {
                     // Over the blurred home (its copy present from the first frame at opacity p); a tap outside closes.
                     DriverFade(driver: sheet, rising: true) {
                         ZStack {
-                            home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim).allowsHitTesting(false).accessibilityHidden(true)
+                            Group { if reduceTransparency { OpaqueVeil() } else { home(skin: 1, bot: 0).blur(radius: Tokens.Blur.scrim) } }   // 5.2
+                                .allowsHitTesting(false).accessibilityHidden(true)
                             world.resolve(Tokens.Surfaces.scrim.ground!, area: world.palette.fg).color
                                 .ignoresSafeArea()   // edge to edge, as the pop's scrim and the stage's veil (D64 #2)
                         }
@@ -177,6 +180,7 @@ struct HomeWithPop: View {
     /// match within the run-to-run noise; flattening after it brightened the blurred marks).
     /// No bot under the blur: its own blur filter made every frame cost ~45 ms.
     @ViewBuilder private func blurredCopy(_ still: World?) -> some View {
+        if reduceTransparency { OpaqueVeil().transformEnvironment(\.world) { if let still { $0 = still } } } else {   // 5.2
         switch Self.copy {
         case "blur", "plain":
             home(skin: 1, bot: 0).blur(radius: Self.copy == "plain" ? 0 : Tokens.Blur.scrim)
@@ -187,6 +191,7 @@ struct HomeWithPop: View {
         default:
             home(skin: 1, bot: 0).drawingGroup().blur(radius: Tokens.Blur.scrim)
                 .transformEnvironment(\.world) { if let still { $0 = still } }
+        }
         }
     }
 

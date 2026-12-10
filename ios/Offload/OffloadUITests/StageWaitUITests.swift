@@ -12,7 +12,7 @@ final class StageWaitUITests: XCTestCase {
         app.launch()
         let bot = app.descendants(matching: .any)["stage.bot"].firstMatch
         XCTAssertTrue(bot.waitForExistence(timeout: 10), "the stage did not open")
-        let line = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "stopped listening", "Dinlemeyi durdurdum")).firstMatch
+        let line = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "stopped listening", "Dinlemeyi bıraktım")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 5), "the wait line is not shown")
         sleep(1)
         bot.tap()

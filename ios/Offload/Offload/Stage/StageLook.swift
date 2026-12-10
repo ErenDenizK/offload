@@ -27,6 +27,8 @@ struct StageModel {
     var past: [PastExchange] = []
     /// What he said in the exchange on screen (the column shows it above the bot's answer).
     var saidNow: String? = nil
+    /// 5.1: the bot's VoiceOver name, what touching it does in this phase (nil while it thinks: hidden).
+    var botLabel: String? = String(localized: "stage.close")
 }
 
 struct PastExchange: Hashable {
@@ -205,8 +207,9 @@ struct StageLook: View {
                 .opacity(drawsBot ? 1 : 0)
                 .onGeometryChange(for: CGPoint.self, of: { g in let f = g.frame(in: .global); return CGPoint(x: f.midX, y: f.midY) }) { onBotCenter($0) }
                 .pressTap(enabled: model.phase != .think, onBot)   // 4.4: no press while it thinks
-                .accessibilityLabel(String(localized: "stage.done"))
+                .accessibilityLabel(model.botLabel ?? "")
                 .accessibilityIdentifier("stage.bot")   // UI tests: the stage's bot
+                .accessibilityRepresentation { if let l = model.botLabel { Button(l, action: onBot).accessibilityIdentifier("stage.bot") } }   // 5.1: nothing to read while it thinks
                 .offset(x: columnMode ? slotOrigin.x : botOrigin.x, y: columnMode ? slotOrigin.y : botOrigin.y)
                 .animation(Anim.spring(Tokens.Motion.travel), value: botDrop)
                 .animation(Anim.spring(Tokens.Motion.travel), value: columnMode)

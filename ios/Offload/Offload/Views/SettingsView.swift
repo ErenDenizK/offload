@@ -90,7 +90,7 @@ struct SettingsView: View {
         }
     }
 
-    @AppStorage(SettingsKey.botName) private var botName = ""
+    @AppStorage(SettingsKey.botTalk) private var botTalk = 1
     @AppStorage(SettingsKey.speechLanguage) private var speechLanguage = SettingsKey.turkish
 
     private var root: some View {
@@ -98,7 +98,7 @@ struct SettingsView: View {
             SetGroup {
                 SetRow(title: String(localized: "settings.ortam"), value: "\(model.worldID.name) · \(World.stopName(model.worldID, model.fullness))", action: onPicker)
                     .accessibilityIdentifier("settings.ortam")
-                SetRow(title: String(localized: "settings.bot"), value: botName.isEmpty ? String(localized: "settings.bot.unnamed") : botName) { push(.bot) }
+                SetRow(title: String(localized: "settings.bot"), value: botTalk == 0 ? String(localized: "settings.bot.talk.less") : String(localized: "settings.bot.talk.usual")) { push(.bot) }
                 SetRow(title: String(localized: "settings.sound"), value: speechLanguage == SettingsKey.english ? "English" : "Türkçe") { push(.sound) }
                 SetRow(title: String(localized: "settings.data"), value: String(localized: "settings.data.here")) { push(.data) }
                 SetRow(title: String(localized: "settings.notify"),
@@ -154,24 +154,26 @@ private struct BotPage: View {
     @Environment(\.world) private var world
     @AppStorage(SettingsKey.botName) private var botName = ""
     @AppStorage(SettingsKey.botTalk) private var botTalk = 1
+    /// Strings audit (b): the name is never sent to the agent, so its line and note stay hidden until it is.
+    static let nameReachesAgent = false
     var body: some View {
         VStack(alignment: .leading, spacing: NativeChoices.Settings.noteGap) {
             SetGroup {
-                SetLine(title: String(localized: "settings.bot.name")) {
+                if Self.nameReachesAgent { SetLine(title: String(localized: "settings.bot.name")) {
                     TextField("", text: $botName, prompt: Text(String(localized: "settings.bot.unnamed")).foregroundStyle(world.palette.fg3.color))
                         .multilineTextAlignment(.trailing)
                         .modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
                         .foregroundStyle(world.palette.fg2.color)
                         .submitLabel(.done)
                         .onChange(of: botName) { if botName.count > 16 { botName = String(botName.prefix(16)) } }
-                }
+                } }
                 SetLine(title: String(localized: "settings.bot.talk")) {
                     ClaySegment(options: [String(localized: "settings.bot.talk.less"), String(localized: "settings.bot.talk.usual")], selection: $botTalk)
                 }
                 SetRow(title: String(localized: "settings.key.section"),
                        value: model.hasKey ? String(localized: "settings.key.on") : String(localized: "settings.key.off")) { push(.key) }
             }
-            SetNote(text: String(localized: "settings.bot.note"))
+            if Self.nameReachesAgent { SetNote(text: String(localized: "settings.bot.note")) }
         }
     }
 }
@@ -278,6 +280,8 @@ private struct SoundPage: View {
                                                    set: { speechLanguage = $0 == 1 ? SettingsKey.english : SettingsKey.turkish }))
                 }
             }
+            SetNote(text: String(localized: "settings.sound.appLanguage"))   // 5.4: which language the app and the bot use
+                .accessibilityIdentifier("settings.sound.appLanguage")
             SetNote(text: String(localized: "settings.sound.note"))
             SetGroup {
                 SetLine(title: String(localized: "settings.sound.sounds")) { ClaySwitch(isOn: $sounds) }

@@ -100,12 +100,12 @@ final class FirstRunUITests: XCTestCase {
 
     func testFreshRunTurkish() {
         walk(tr, "tr", name: "Pamuk", said: "annemi ara bugün",
-             words: ["first": "Aklında ne var?", "thing": "Annemi ara", "never": "What's on your mind"])
+             words: ["first": "Aklında ne var?", "thing": "Annemi ara", "never": "What’s on your mind"])
     }
 
     func testFreshRunEnglish() {
         walk(en, "en", name: "Pip", said: "call mom annemi ara bugün",
-             words: ["first": "What's on your mind?", "thing": "Annemi ara", "never": "Aklında|Merhaba|Bana bir isim"])
+             words: ["first": "What’s on your mind?", "thing": "Annemi ara", "never": "Aklında|Merhaba|Bana bir isim"])
     }
 
     func testWakesOnlyAtTouch() {

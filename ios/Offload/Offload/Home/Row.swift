@@ -102,7 +102,7 @@ struct RowView: View {
         }
         case "leaf": if let l = row.leaf { LeafView(area: row.area, weekday: l.weekday, day: l.day, form: leafForm) }
         case "area":
-            Text(verbatim: Tokens.areaName[row.area] ?? "").font(Tokens.Text.rowArea.font)
+            Text(verbatim: Words.area(row.area)).font(Tokens.Text.rowArea.font)
                 .foregroundStyle(world.resolve(p.area.text!, area: a).color)
                 .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
         default: EmptyView()
@@ -118,7 +118,7 @@ struct RowView: View {
     }
 
     private func detail(_ p: (plate: Surface, title: Surface, meta: Surface, area: Surface, mark: MarkLook), _ a: RGBA) -> some View {
-        let areaWord = Text(verbatim: Tokens.areaName[row.area] ?? "")
+        let areaWord = Text(verbatim: Words.area(row.area))
             .font(Tokens.Text.rowArea.font)
             .foregroundStyle(world.resolve(p.area.text!, area: a).color)
         let rest = row.facts.isEmpty ? Text(verbatim: "") : Text(verbatim: " · " + row.facts)

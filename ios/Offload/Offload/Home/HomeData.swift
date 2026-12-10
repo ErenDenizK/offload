@@ -42,6 +42,7 @@ struct PinnedWork: Sendable {
     let share: RowModel
     /// Done so far, and the due line ("Cuma 17:00 teslim").
     var doneAmount: Double = 0
+    var unit: WorkUnit = .hours
     var dueLine: String = ""
     /// The open form's columns (earlier days folded into one).
     var columns: [Column] = []
@@ -135,7 +136,7 @@ struct HomeData: Sendable {
                                                     items: rest.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
         let yesterday = now.day.adding(days: -1)
         let closed = Views.history(state).first { $0.day == yesterday }?.things.count ?? 0
-        closedYesterday = closed == 0 ? nil : String(localized: "home.closedYesterday \(Words.spelled(closed))")
+        closedYesterday = closed == 0 ? nil : String(localized: "home.closedYesterday")
         // Önümüzde: one stack per later day 1…6 that holds things (prototype model → coming).
         ahead = (1...6).compactMap { n -> GroupModel? in
             let day = now.day.adding(days: n)
@@ -196,11 +197,12 @@ struct HomeData: Sendable {
                                 .filter { !$0.isEmpty }.joined(separator: " · "),
                              form: .open)
         let dueLine = t.deadline.map { d in
-            String(localized: "band.due \(Words.weekday(d.day)) \(d.time.map { Words.time($0, on: d.day) } ?? "")")
+            d.time.map { String(localized: "band.due.time \(Words.weekday(d.day)) \(Words.time($0, on: d.day))") }
+                ?? String(localized: "band.due.day \(Words.weekday(d.day))")
         } ?? ""
         return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.map { dueWord($0, now: now) } ?? "",
                           leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) },
-                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, dueLine: dueLine,
+                          segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, unit: w.unit, dueLine: dueLine,
                           columns: columns)
     }
 }
@@ -209,24 +211,24 @@ extension Words {
     /// A count in words, as the prototype says it ("dört", "üç").
     /// One spell-out formatter (making one opens an ICU rule set: ~7 % of a stage open's main-thread spike when it was
     /// made per call; `string(from:)` is thread-safe).
-    private static let spellOut: NumberFormatter = { let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Locale.current; return f }()
+    private static let spellOut: NumberFormatter = { let f = NumberFormatter(); f.numberStyle = .spellOut; f.locale = Words.textLocale; return f }()
     static func spelled(_ n: Int) -> String {
         spellOut.string(from: NSNumber(value: n)) ?? "\(n)"
     }
     static func weekdayShort(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
-        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.abbreviated))
+        return d.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: calendar.timeZone).weekday(.abbreviated))
     }
     static func weekdayLong(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
-        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide))
+        return d.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: calendar.timeZone).weekday(.wide))
     }
     /// "23–27 Kasım" (one month) or "30 Kasım – 4 Aralık".
     static func range(_ a: Day, _ b: Day) -> String {
         guard let da = calendar.date(a), let db = calendar.date(b) else { return a.iso }
         let tz = calendar.timeZone
-        if a.month == b.month { return dayNumber(a) + "–" + db.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide)) }
-        return da.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide)) + " – " + db.formatted(Date.FormatStyle(timeZone: tz).day().month(.wide))
+        if a.month == b.month { return dayNumber(a) + "–" + db.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: tz).day().month(.wide)) }
+        return da.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: tz).day().month(.wide)) + " – " + db.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: tz).day().month(.wide))
     }
     /// The first letter upper-cased in the app's locale ("beş teslim" → "Beş teslim").
     static func capitalized(_ s: String) -> String {
@@ -235,6 +237,6 @@ extension Words {
     }
     static func dayNumber(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
-        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).day())
+        return d.formatted(Date.FormatStyle(locale: Words.textLocale, timeZone: calendar.timeZone).day())
     }
 }

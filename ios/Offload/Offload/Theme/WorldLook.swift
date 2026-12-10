@@ -87,7 +87,15 @@ extension WorldID {
 extension World {
     /// The named stop nearest to a fullness (Erik ve kayısı, Lamba, … ; Lagün, Derin deniz).
     static func stopName(_ id: WorldID, _ fullness: Double) -> String {
-        stops(id).min { abs($0.at - fullness) < abs($1.at - fullness) }?.name ?? ""
+        let name = stops(id).min { abs($0.at - fullness) < abs($1.at - fullness) }?.name ?? ""
+        switch name {   // the generated names are Turkish; the catalog holds both
+        case "Erik ve kayısı": return String(localized: "world.stop.plum")
+        case "Lamba": return String(localized: "world.stop.lamp")
+        case "Mücevher": return String(localized: "world.stop.jewel")
+        case "Lagün": return String(localized: "world.stop.lagoon")
+        case "Derin deniz": return String(localized: "world.stop.deep")
+        default: return name
+        }
     }
 }
 
@@ -118,4 +126,24 @@ private struct PickingKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// The world picker is open (§65): the home's own sideways drags (the strip) give way to the world's swipe.
     var picking: Bool { get { self[PickingKey.self] } set { self[PickingKey.self] = newValue } }
+}
+
+/// 5.2: Debug `-reduceTransparency` stands in for the phone's setting (the simulator's cannot be set per launch).
+enum A11y {
+    static let forceReduceTransparency: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-reduceTransparency")
+        #else
+        false
+        #endif
+    }()
+}
+
+/// 5.2: with Reduce Transparency on, a covered home is not drawn blurred: the world's veil ground, opaque, stands in.
+struct OpaqueVeil: View {
+    @Environment(\.world) private var world
+    var body: some View {
+        let c = world.resolve(Tokens.Surfaces.stageVeil.ground!, area: world.palette.fg)
+        RGBA(unit: c.r, c.g, c.b, 1).color.ignoresSafeArea()
+    }
 }

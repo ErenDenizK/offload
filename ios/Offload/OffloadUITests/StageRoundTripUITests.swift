@@ -18,7 +18,7 @@ final class StageRoundTripUITests: XCTestCase {
         let win = app.windows.firstMatch.frame
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: win.width - 50, dy: win.height - 84)).tap()
         sleep(2)
-        let stageBot = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label == %@", "Done", "Bitti")).firstMatch
+        let stageBot = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@", "stage.bot")).firstMatch
         if stageBot.exists { stageBot.tap() } else { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 47, dy: 314)).tap() }
         sleep(3)
         let after = label.frame

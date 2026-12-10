@@ -24,38 +24,38 @@ enum Words {
 
     static func time(_ t: ClockTime, on day: Day) -> String {
         guard let d = calendar.date(day, t) else { return t.hhmm }
-        return d.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: calendar.timeZone))
+        return d.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: textLocale, timeZone: calendar.timeZone))
     }
 
     static func dateLine(_ now: Now) -> String {
         guard let d = calendar.date(now.day) else { return now.day.iso }
         // The header's own order ("Cumartesi, 28 Kasım"), not the locale's default date order.
         let f = DateFormatter()
-        f.calendar = calendar; f.timeZone = calendar.timeZone; f.locale = Locale.current
+        f.calendar = calendar; f.timeZone = calendar.timeZone; f.locale = textLocale   // 5.3: the app's language
         f.dateFormat = String(localized: "date.header.format")
         return f.string(from: d)
     }
 
     static func dayMonth(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
-        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).day().month(.wide))
+        return d.formatted(Date.FormatStyle(locale: textLocale, timeZone: calendar.timeZone).day().month(.wide))
     }
 
     static func weekday(_ day: Day) -> String {
         guard let d = calendar.date(day) else { return day.iso }
-        return d.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.wide))
+        return d.formatted(Date.FormatStyle(locale: textLocale, timeZone: calendar.timeZone).weekday(.wide))
     }
 
     static func weekday(_ w: Weekday, near now: Now) -> String {
         weekday(now.day.adding(days: (w.index - now.day.weekday.index + 7) % 7))
     }
 
-    static func number(_ x: Double) -> String { x.formatted(.number) }
+    static func number(_ x: Double) -> String { x.formatted(.number.locale(textLocale)) }
 
     static func amount(_ a: Double, _ unit: WorkUnit) -> String {
         switch unit {
-        case .hours: return Measurement(value: a, unit: UnitDuration.hours).formatted(.measurement(width: .wide))
-        case .steps: return String(localized: "unit.steps \(number(a))")
+        case .hours: return Measurement(value: a, unit: UnitDuration.hours).formatted(.measurement(width: .wide).locale(textLocale))
+        case .steps: return a == a.rounded() ? String(localized: "unit.steps \(Int(a))") : number(a)
         }
     }
 
@@ -74,6 +74,18 @@ enum Words {
     }
 
     // MARK: Areas and parts of the day
+
+    /// The area word on a row or a card, in the app's language (Tokens.areaName holds the Turkish only).
+    static func area(_ k: Tokens.AreaKey) -> String {
+        switch k {
+        case .ev: return area(.home)
+        case .`is`: return area(.work)
+        case .kendim: return area(.myself)
+        case .okul: return area(.school)
+        case .resmi: return area(.official)
+        case .sosyal: return area(.social)
+        }
+    }
 
     static func area(_ a: Area) -> String {
         switch a {
@@ -133,7 +145,7 @@ enum Words {
     static func dayLine(_ entries: [DayEntry], on day: Day) -> String {
         guard !entries.isEmpty else { return String(localized: "dayline.empty") }
         let items = entries.map { "\(time($0.start, on: day)) \($0.title)" }
-        return items.formatted(.list(type: .and)) + "."
+        return items.formatted(.list(type: .and).locale(textLocale)) + "."
     }
 
     static func detail(_ parts: [Home.Detail], now: Now) -> String {
@@ -181,21 +193,8 @@ enum Words {
 
     // MARK: Pop
 
-    static func facts(_ facts: [Home.Fact], now: Now) -> String {
-        facts.map { f -> String in
-            switch f {
-            case .work(let total, let left, let unit): return String(localized: "pop.work \(amount(total, unit)) \(amount(left, unit))")
-            case .deadline(let d, let fact): return sentence(deadline(d, fact, now: now)) + "."
-            case .undated: return String(localized: "pop.undated")
-            case .on(let d, let offset, let p):
-                let day = relativeDay(d, offset: offset)
-                return p.map { String(localized: "pop.onPart \(day) \(part($0))") } ?? String(localized: "pop.on \(day)")
-            case .at(let d, let offset, let t): return String(localized: "pop.at \(relativeDay(d, offset: offset)) \(time(t, on: d))")
-            case .weekly(let w, let t): return String(localized: "pop.weekly \(weekday(w, near: now)) \(time(t, on: now.day))")
-            case .note(let n): return n
-            }
-        }.joined(separator: " ")
-    }
+    /// "today" and "tomorrow" in lower case for the middle of a sentence; a weekday keeps its capital.
+    static func lowerDay(_ day: String, _ offset: Int) -> String { offset <= 1 ? day.lowercased(with: textLocale) : day }
 
     static func relativeDay(_ d: Day, offset: Int) -> String {
         switch offset {
@@ -225,7 +224,7 @@ enum Words {
         case .day(let d, let offset): return offset == 1 ? String(localized: "day.tomorrow") : weekday(d)
         case .amount(let a, let unit):
             if unit == .hours && a == 0.5 { return String(localized: "choice.halfHour") }
-            return unit == .hours ? String(localized: "choice.hours \(number(a))") : String(localized: "choice.steps \(number(a))")
+            return amount(a, unit)   // plural with its unit ("1 hour", "2 steps")
         }
     }
 
@@ -234,12 +233,14 @@ enum Words {
         switch s {
         case .note(let n): return n
         case .undated: return String(localized: "say.undated")
-        case .holding(let d, let offset): return String(localized: "say.holding \(relativeDay(d, offset: offset))")
+        case .holding(let d, let offset):   // the day starts the Turkish line and sits mid-line in English
+            let day = relativeDay(d, offset: offset)
+            return String(localized: "say.holding \(textLocale.language.languageCode == .turkish ? day : lowerDay(day, offset))")
         case .lastHour(let t): return String(localized: "say.lastHour \(time(t, on: now.day))")
         case .deadlinePassed: return String(localized: "say.deadlinePassed")
         case .freeUntil(let t): return String(localized: "say.freeUntil \(time(t, on: now.day))")
         case .noShareToday: return String(localized: "say.noShareToday")
-        case .nextShare(let d, let offset, let a, let u): return String(localized: "say.nextShare \(relativeDay(d, offset: offset)) \(amount(a, u))")
+        case .nextShare(let d, let offset, let a, let u): return String(localized: "say.nextShare \(lowerDay(relativeDay(d, offset: offset), offset)) \(amount(a, u))")
         case .shareClosed: return String(localized: "say.shareClosed")
         case .closed: return String(localized: "say.closed")
         case .dropped: return String(localized: "say.dropped")

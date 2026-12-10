@@ -115,6 +115,14 @@ struct StageView: View {
                 m = StageModel(phase: .heard)
             }
         }
+        // 5.1: the bot's name says what touching it does (bot()): speaking, it sends ("Tamam"); typing with words,
+        // "Gönder"; thinking, nothing (hidden); everywhere else it closes.
+        switch m.phase {
+        case .speak: m.botLabel = String(localized: "stage.done")
+        case .typing: m.botLabel = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? String(localized: "stage.close") : String(localized: "stage.send")
+        case .think: m.botLabel = nil
+        default: break
+        }
         let onScreen: Bool = { if case .listening = model.session.phase { return false }
                                if case .thinking = model.session.phase { return false }
                                return true }()

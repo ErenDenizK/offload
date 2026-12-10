@@ -25,9 +25,9 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: c.gap) {
                 VStack(alignment: .leading, spacing: Tokens.Gap.Header.dateToSentence) {
-                    Text(verbatim: Words.capitalized(String(localized: "strip.label").lowercased(with: Locale.current))).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+                    Text(verbatim: Words.capitalized(String(localized: "strip.label").lowercased(with: Words.textLocale))).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                         .foregroundStyle(world.resolve(S.overviewLeft.text!, area: world.palette.fg).color)
-                    Text(verbatim: Words.capitalized(String(localized: "overview.title \(Words.spelled(items.count))")))
+                    Text(verbatim: Words.capitalized(String(localized: "overview.title \(items.count) \(Words.spelled(items.count))")))
                         .modifier(TextRoleModifier(role: Self.title))
                         .foregroundStyle(world.resolve(S.overviewDayname.text!, area: world.palette.fg).color)
                 }
@@ -39,7 +39,7 @@ struct OverviewView: View {
                                 .modifier(TextRoleModifier(role: Tokens.Text.overviewDayName))
                                 .foregroundStyle(world.resolve(S.overviewDayname.text!, area: world.palette.fg).color)
                             Spacer(minLength: 0)
-                            Text(verbatim: day == today ? String(localized: "day.today").lowercased(with: Locale.current) : its[0].due)
+                            Text(verbatim: day == today ? String(localized: "day.today").lowercased(with: Words.textLocale) : its[0].due)
                                 .modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
                                 .foregroundStyle(world.resolve(S.overviewLeft.text!, area: world.palette.fg).color)
                         }

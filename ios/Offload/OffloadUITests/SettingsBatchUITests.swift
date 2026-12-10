@@ -79,10 +79,11 @@ final class SettingsBatchUITests: XCTestCase {
     }
 
     func testEraseResetsTheSettings() {
+        // The name line is hidden until the name reaches the agent (strings audit b): the talk level stands in.
         var app = launch(["-open", "settings.bot"])
-        let name = app.textFields.firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 10), "no name field")
-        name.tap(); name.typeText("Pamuk\n")
+        let less = app.buttons["Az"].firstMatch
+        XCTAssertTrue(less.waitForExistence(timeout: 10), "no talk choice")
+        less.tap()
         app.terminate()
         app = launch(["-open", "settings.sound"])
         let english = app.buttons["English"].firstMatch
@@ -91,7 +92,7 @@ final class SettingsBatchUITests: XCTestCase {
         app.terminate()
         app = launch(["-open", "settings"])
         XCTAssertTrue(row(app, "Bot").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.debugDescription.contains("Pamuk"), "the name was not stored")
+        XCTAssertFalse(app.debugDescription.contains("Olağan"), "the talk level was not stored")
         XCTAssertTrue(app.debugDescription.contains("English"), "the language was not stored")
         app.terminate()
 
@@ -104,7 +105,7 @@ final class SettingsBatchUITests: XCTestCase {
         app.terminate()
         app = launch(["-open", "settings"])
         XCTAssertTrue(row(app, "Bot").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.debugDescription.contains("Adsız") && !app.debugDescription.contains("Pamuk"), "the name survived erase")
+        XCTAssertTrue(app.debugDescription.contains("Olağan"), "the talk level survived erase")
         XCTAssertTrue(app.debugDescription.contains("Türkçe") && !app.debugDescription.contains("English"), "the language survived erase")
         shot("settings_after_erase", app)
     }

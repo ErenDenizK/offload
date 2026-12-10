@@ -5,6 +5,8 @@ import OffloadKit
 /// Feeling: "everything is held". The date, one sentence about the day, the day's things, the bot's
 /// one line, and two ways to put something down (speak, type).
 struct HomeView: View {
+    @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+    private var reduceTransparency: Bool { systemReduceTransparency || A11y.forceReduceTransparency }
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSettings = false
@@ -168,6 +170,7 @@ struct HomeView: View {
                     .padding(.bottom, BotView.bottomGap + max(0, d - BotLineView.twoLines))
             }
             .blur(radius: stageOpen || showSettings || model.firstRun == .voice ? Tokens.Blur.scrim : 0)
+            .overlay { if reduceTransparency && (stageOpen || showSettings || model.firstRun == .voice) { OpaqueVeil() } }   // 5.2
             .allowsHitTesting(!stageOpen)
 
             if stageOpen, model.firstRun == .key, case .held(let words, _) = model.session.phase {
