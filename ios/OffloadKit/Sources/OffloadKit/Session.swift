@@ -13,9 +13,13 @@ public struct Snapshot: Hashable, Codable, Sendable {
     public var shownOffers: [String]?
     /// The on-device trace (`Trace.swift`); never sent anywhere.
     public var trace: TraceLog?
+    /// What the bot keeps about him ("Bildiklerim"). nil while nothing was ever kept and his switch was never
+    /// touched, so a file from before it, and a file without it, are the same bytes.
+    public var knows: Knows?
 
     public init(state: OffloadState = .init(), queue: OfflineQueue = .init(), usage: UsageLog = .init(), line: BotLine? = nil,
-                lastOpened: Date? = nil, shownOffers: [String]? = nil, trace: TraceLog? = nil) {
+                lastOpened: Date? = nil, shownOffers: [String]? = nil, trace: TraceLog? = nil, knows: Knows? = nil) {
+        self.knows = knows
         self.state = state
         self.queue = queue
         self.usage = usage
@@ -38,6 +42,7 @@ public struct Snapshot: Hashable, Codable, Sendable {
         lastOpened = try? c.decode(Date.self, forKey: .lastOpened)
         shownOffers = try? c.decode([String].self, forKey: .shownOffers)
         trace = try? c.decode(TraceLog.self, forKey: .trace)
+        knows = try? c.decode(Knows.self, forKey: .knows)
     }
 }
 
@@ -109,6 +114,10 @@ public struct Session: Sendable {
         public var now: Now
         /// Everything the last turn applied (empty when there is nothing to undo).
         public var undo: [Outcome] = []
+        /// What the bot keeps about him as the turn starts, and what the last turn did to it (for the `undo`
+        /// tool). Read by the agent only with `AgentConfig.memory`.
+        public var knows = Knows()
+        public var knowsUndo: [Knows.Change] = []
         /// The id the turn is applied under; applying it twice changes nothing.
         public var utterance: String { "held-\(heldID)" }
 
@@ -119,6 +128,7 @@ public struct Session: Sendable {
         public func isAnswered(by early: AssistCall) -> Bool {
             heldID == early.heldID && words == early.words && conversation == early.conversation
                 && state == early.state && undo == early.undo && now.day == early.now.day
+                && knows == early.knows && knowsUndo == early.knowsUndo
         }
     }
 
@@ -131,7 +141,11 @@ public struct Session: Sendable {
         public var rows: [EffectRow]
         /// The turn first took back the change before it.
         public var undid = false
-        public var changedNothing: Bool { rows.isEmpty && !undid }
+        /// What the turn kept, corrected or forgot about him, in order: the app shows one line for each
+        /// ("Aklımda tutuyorum: ...", "Düzelttim: ...", "Unuttum: ..."), the first two with "Unut". A fact he
+        /// then forgets leaves this list. Always empty without `AgentConfig.memory`.
+        public var kept: [Knows.Change] = []
+        public var changedNothing: Bool { rows.isEmpty && !undid && kept.isEmpty }
     }
 
     public struct Placing: Hashable, Sendable {
@@ -167,6 +181,9 @@ public struct Session: Sendable {
         case decline
         case dismiss
         case eraseAll
+        /// His own hand on what the bot keeps about him: the page's add, forget, forget all and switch, and
+        /// "Unut" on the stage line. Never part of a turn's undo; the bot is told once, with his next words.
+        case knows(Knows.Edit)
     }
 
     public enum Effect: Hashable, Sendable {
@@ -213,6 +230,8 @@ public struct Session: Sendable {
     /// Everything one turn (or one tap) changed, undone together.
     private var lastUndo: [Outcome]? {
         didSet {
+            // What a turn did to the facts is part of the same step: a new step, or none, leaves none of it.
+            lastKept = []
             guard lastUndo != nil else { undoExpiresAt = nil; return }
             let window = eventDate.addingTimeInterval(TraceLog.undoWindow)
             // Never into the next day: the last instant before local midnight at the latest.
@@ -220,6 +239,11 @@ public struct Session: Sendable {
             undoExpiresAt = min(window, midnight.map { $0.addingTimeInterval(-0.001) } ?? window)
         }
     }
+    /// What the step in `lastUndo` kept, corrected or forgot about him: taken back with it. A turn that
+    /// changed only this leaves `lastUndo` empty but not nil, so "Geri al" is there for it too.
+    private var lastKept: [Knows.Change] = []
+    /// What the bot keeps about him ("Bildiklerim"): changed by a turn's `keep` and `forget`, and by `.knows`.
+    public private(set) var knows: Knows
     /// Undo is for the moment after a placing, and never crosses midnight: after this time `.undo`
     /// takes nothing back (nil when there is nothing to undo). `canUndo` turns false with the first event after it.
     public private(set) var undoExpiresAt: Date?
@@ -261,8 +285,8 @@ public struct Session: Sendable {
     /// midnight; stored days and times have no zone and never move with it. Kept through "erase everything".
     public var calendar: Calendar = .offload
     /// The prompt version the agent sends, for the trace: set it with the agent's config
-    /// (`PromptVersions.agent(reminders: config.reminders)`). The default matches `AgentConfig()`.
-    public var promptVersion = PromptVersions.agent(reminders: AgentConfig().reminders)
+    /// (`PromptVersions.agent(reminders: config.reminders, memory: config.memory)`). The default matches `AgentConfig()`.
+    public var promptVersion = PromptVersions.agent(reminders: AgentConfig().reminders, memory: AgentConfig().memory)
 
     /// `usage` and `trace`, when given, replace the snapshot's own: the app can keep the meter and the
     /// trace in a file of their own (one that outlives sample days and reinstalls) and hand them to
@@ -275,6 +299,7 @@ public struct Session: Sendable {
         lastOpened = snapshot.lastOpened
         shownOffers = snapshot.shownOffers ?? []
         self.trace = trace ?? snapshot.trace ?? TraceLog()
+        knows = snapshot.knows ?? Knows()
     }
 
     /// The owner's debug switch: keep his words in the trace (on the device only). Turning it off erases them.
@@ -288,7 +313,7 @@ public struct Session: Sendable {
 
     public var snapshot: Snapshot {
         Snapshot(state: state, queue: queue, usage: usage, line: line, lastOpened: lastOpened, shownOffers: shownOffers.isEmpty ? nil : shownOffers,
-                 trace: trace.records.isEmpty ? nil : trace)
+                 trace: trace.records.isEmpty ? nil : trace, knows: knows == Knows() ? nil : knows)
     }
     public var canUndo: Bool { lastUndo != nil }
 
@@ -377,10 +402,13 @@ public struct Session: Sendable {
 
         case .undo:
             guard let outcomes = lastUndo else { return [] }
+            let facts = lastKept
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
+            for c in facts.reversed() { knows.revert(c) }
             lastUndo = nil
             lastChanges = nil
             conversation?.note("he tapped undo; everything the last change did was taken back")
+            if !facts.isEmpty { conversation?.noteKnows("what your last turn kept or forgot about him was taken back with it") }
             if let last = lastPlacedTrace, date.timeIntervalSince(last.at) <= TraceLog.undoWindow {
                 trace.update(last.id) { $0.undoneAfter = date.timeIntervalSince(last.at) }
             }
@@ -424,6 +452,31 @@ public struct Session: Sendable {
             queue.reserveIDs(through: lastID)
             self.calendar = calendar
             return [.erase]
+
+        case .knows(let edit):
+            switch edit {
+            case .add(let text, let kind):
+                guard case .success(let change) = knows.keeping(kind, text, on: now.day), knows.apply(change) else { return [] }
+                conversation?.noteKnows("he added \(change.fact.id) to Bildiklerim himself (\(kind.rawValue): \(change.fact.text))")
+            case .forget(let ids):
+                let gone = knows.facts.filter { ids.contains($0.id) }
+                guard !gone.isEmpty else { return [] }
+                for f in gone { knows.apply(.forgot(f)) }
+                // The stage line of a fact he just forgot goes with it.
+                lastChanges?.kept.removeAll { ids.contains($0.fact.id) }
+                conversation?.noteKnows("he deleted \(gone.map(\.id).joined(separator: ", ")) from Bildiklerim")
+            case .forgetAll:
+                guard !knows.facts.isEmpty else { return [] }
+                knows.forgetAll()
+                lastChanges?.kept = []
+                conversation?.noteKnows("he deleted everything from Bildiklerim; you keep nothing about him now")
+            case .turn(let on):
+                guard knows.on != on else { return [] }
+                knows.on = on
+                conversation?.noteKnows(on ? "he turned keeping on again; " + knows.block
+                                           : "he turned keeping off: keep nothing, and treat what you kept about him as unknown")
+            }
+            return [.persist]
         }
     }
 
@@ -475,7 +528,8 @@ public struct Session: Sendable {
             conversation = Conversation(id: "a\(item.id)")
             log = []
         }
-        let call = AssistCall(token: token, heldID: item.id, words: item.text, conversation: conversation!, state: state, now: now, undo: lastUndo ?? [])
+        let call = AssistCall(token: token, heldID: item.id, words: item.text, conversation: conversation!, state: state, now: now, undo: lastUndo ?? [],
+                              knows: knows, knowsUndo: lastKept)
         assistInFlight = call
         return [.assist(call)]
     }
@@ -535,9 +589,11 @@ public struct Session: Sendable {
         var undone = false
         // The undo the agent used is the one it saw. If the last change is another one by now (a tap
         // while it worked), nothing is taken back, and what the turn built on that undo is not applied.
-        let undoMissed = result.undid && lastUndo != call.undo
+        let undoMissed = result.undid && (lastUndo != call.undo || lastKept != call.knowsUndo)
         if result.undid, !undoMissed, let outcomes = lastUndo {
+            let facts = lastKept
             state = outcomes.reversed().reduce(state) { Reducer.undo($1, in: $0) }
+            for c in facts.reversed() { knows.revert(c) }
             lastUndo = nil
             lastPlacedTrace = nil
             undone = true
@@ -548,26 +604,36 @@ public struct Session: Sendable {
             if onStage { phase = .idle }
             return [.persist] + startNextCall()
         }
-        lastChanges = Changes(utterance: tid, rows: Simulator.rows(from: state, to: out.state, today: call.now.day), undid: undone)
+        // What the turn kept or forgot about him, applied to the real list. A change that no longer fits
+        // (he changed the list on the page while the turn ran) is left out.
+        var kept: [Knows.Change] = []
+        for c in undoMissed ? [] : result.kept where knows.apply(c) { kept.append(c) }
+        let factsMissed = kept.count != result.kept.count
+        lastChanges = Changes(utterance: tid, rows: Simulator.rows(from: state, to: out.state, today: call.now.day), undid: undone, kept: kept)
         conversation = result.conversation
         conversation?.lastActivity = date
         state = out.state
         if !out.applied.isEmpty {
             lastUndo = [out]
             lastPlacedTrace = (tid, date)
+        } else if !kept.isEmpty {
+            // Only facts changed: the step holds no outcome, and "Geri al" still takes it back.
+            lastUndo = []
         } else if (lastUndo ?? []) == call.undo {
             // A turn that applied nothing ends the moment for undo (unless he changed something by touch meanwhile).
             lastUndo = nil
         }
+        if !kept.isEmpty { lastKept = kept }
         // His things changed under the turn (a tap while it ran) and an action no longer applied:
         // the agent's sentence may claim it, so the code's own summary stands in.
-        let diverged = !out.rejected.isEmpty || undoMissed
+        let diverged = !out.rejected.isEmpty || undoMissed || factsMissed
+        if factsMissed { conversation?.noteKnows("what you keep about him changed while you worked; not everything you kept or forgot was applied") }
         trace.update(tid) { r in
             r.ops = Dictionary(grouping: out.applied, by: { $0.action.name }).mapValues(\.count)
             r.rejections += out.rejected.values.map(TraceLog.code)
             if undone { r.ops["undo"] = 1 }
         }
-        if diverged { conversation?.note("his things changed while you worked; not everything you did was applied. Read the view.") }
+        if !out.rejected.isEmpty || undoMissed { conversation?.note("his things changed while you worked; not everything you did was applied. Read the view.") }
         let added = out.state.things.map(\.id).filter { !before.contains($0) }
         var changed: [ThingID] = []
         for id in out.applied.compactMap(\.action.target) where !changed.contains(id) { changed.append(id) }
@@ -598,7 +664,9 @@ public struct Session: Sendable {
         case .reply(let said):
             let text = diverged ? nil : said
             log.append(LogLine(fromUser: false, text: text))
-            if !out.applied.isEmpty {
+            // A fact kept or forgotten is something the turn did: the stage shows it like a placing, with the
+            // app's own line for each change (`lastChanges.kept`) and "Geri al".
+            if !out.applied.isEmpty || !kept.isEmpty {
                 line = text.map(BotLine.said) ?? summary
                 if onStage {
                     phase = .placing(placing)

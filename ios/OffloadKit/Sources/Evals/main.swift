@@ -8,7 +8,8 @@ import OffloadKit
 // Options: --cases <file.jsonl> (default Evals/cases.jsonl), --json <out.json> (the scorecard as JSON),
 //   --runs N (each case N times; it passes only N of N; default 1, live 3), --model sonnet|haiku|<id>,
 //   --effort low|medium|high (default medium), --no-thinking (sends thinking disabled; a measurement), --says-less (his talk level "Az"),
-//   --bot-name <name> (the name he gave the bot), --no-quiet-end (the results of plain
+//   --bot-name <name> (the name he gave the bot), --memory (every case with the bot's memory on, to see that
+//   the other cases hold with its prompt section and tools; the k cases turn it on themselves), --no-quiet-end (the results of plain
 //   captures go back to the model for a line, as before decision log 83),
 //   --propose-held (a message whose one action was held for his yes ends as a proposal made by code; off by default), --keep-transcripts (live: every run's transcript, not only the failed ones),
 //   --transcripts <file> (live: the failed runs' tool calls and text;
@@ -67,6 +68,7 @@ config.saysLess = args.contains("--says-less")
 if let n = value("--bot-name") { config.botName = n }
 if args.contains("--no-quiet-end") { config.quietEnd = false }
 if args.contains("--propose-held") { config.proposeHeld = true }
+if args.contains("--memory") { config.memory = true }
 let maxUSD = value("--max-usd").flatMap(Double.init)
 
 func environmentKey() -> String {

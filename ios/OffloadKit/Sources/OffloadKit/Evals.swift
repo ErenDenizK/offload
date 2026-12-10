@@ -4,7 +4,7 @@ import OffloadCore
 /// Evals that grade the end state. A case is starting things (fake data), one or more steps in order
 /// (his words, or a tap), and what must be true afterwards: things present or absent with their day,
 /// part, time, deadline, kind and area, counts, and how each turn behaved (asked, proposed, replied,
-/// changed nothing). Each case runs through the real `Session` and `Agent`; offline the model's
+/// changed nothing). A case may also turn the bot's memory on and say which facts are kept at the end. Each case runs through the real `Session` and `Agent`; offline the model's
 /// answers come from the case's script, with `--live` from the API. Run: `swift run Evals` (README).
 public enum EvalRunner {
     public enum Step: Hashable, Sendable {
@@ -35,8 +35,26 @@ public enum EvalRunner {
         public var remind: Int?
     }
 
+    /// One expected fact among what the bot keeps about him: found by its text.
+    public struct FactExpect: Hashable, Sendable {
+        /// Any of these, as a part of the text (case and Turkish i folded).
+        public var match: [String]
+        /// Exactly this many (default: at least one). 0 means none.
+        public var count: Int?
+        public var kind: String?
+    }
+
     public struct Expect: Hashable, Sendable {
         public var things: [ThingExpect] = []
+        /// What the bot keeps about him at the end (`"knows"`), fact by fact.
+        public var knows: [FactExpect] = []
+        /// Facts at the end, minus facts at the start (`"kept"`).
+        public var kept: Int?
+        /// The facts are exactly as at the start (`"knows_unchanged"`).
+        public var knowsUnchanged = false
+        /// Parts the bot's lines of the run must hold, and must not (`"says"`, `"says_not"`; case folded).
+        public var says: [String] = []
+        public var saysNot: [String] = []
         /// Open things at the end, minus open things at the start.
         public var added: Int?
         /// His things are exactly as at the start.
@@ -58,6 +76,10 @@ public enum EvalRunner {
         public var expect: Expect
         /// Runs with `AgentConfig.reminders` on (`"reminders": true` in the case file), whatever the run's config.
         public var reminders = false
+        /// Runs with `AgentConfig.memory` on (`"memory": true`), with these facts kept at the start (`"knows"`:
+        /// objects with id, kind and text; fake content only).
+        public var memory = false
+        public var knows = Knows()
     }
 
     public struct CaseScore: Hashable, Codable, Sendable {
@@ -129,7 +151,7 @@ public enum EvalRunner {
 
         init(mode: String, config: AgentConfig, runs: Int, cases: [CaseScore], stoppedAtCapUSD: Double? = nil) {
             self.stoppedAtCapUSD = stoppedAtCapUSD
-            promptVersion = PromptVersions.agent(reminders: config.reminders)
+            promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory)
             self.mode = mode
             model = config.models.agent.id
             effort = config.models.agent.effort + (config.models.agent.thinking ? "" : " no-thinking")
@@ -213,6 +235,24 @@ public enum EvalRunner {
                         return x
                     }
                 }
+                if case .array(let items)? = e["knows"] {
+                    expect.knows = items.compactMap { item in
+                        guard case .object(let fo) = item else { return nil }
+                        var match: [String] = []
+                        if let m = s(fo, "match") { match = [m] }
+                        if case .array(let ms)? = fo["match"] { match = ms.compactMap { if case .string(let x) = $0 { return x } else { return nil } } }
+                        var x = FactExpect(match: match, kind: s(fo, "kind"))
+                        if case .number(let n)? = fo["count"] { x.count = Int(n) }
+                        return x
+                    }
+                }
+                if case .number(let n)? = e["kept"] { expect.kept = Int(n) }
+                if e["knows_unchanged"] == .bool(true) { expect.knowsUnchanged = true }
+                func strings(_ k: String) -> [String] {
+                    guard case .array(let a)? = e[k] else { return [] }
+                    return a.compactMap { if case .string(let x) = $0 { return x } else { return nil } }
+                }
+                expect.says = strings("says"); expect.saysNot = strings("says_not")
                 if case .number(let n)? = e["added"] { expect.added = Int(n) }
                 if e["unchanged"] == .bool(true) { expect.unchanged = true }
                 if case .object(let r)? = e["reference"], case .array(let items)? = r["ops"] { expect.reference = items.compactMap { try? Op(json: $0) } }
@@ -220,8 +260,16 @@ public enum EvalRunner {
                     expect.orReference = alts.compactMap { if case .array(let items) = $0 { return items.compactMap { try? Op(json: $0) } } else { return nil } }
                 }
             }
+            var facts: [Knows.Fact] = []
+            if case .array(let items)? = o["knows"] {
+                facts = items.compactMap { item in
+                    guard case .object(let fo) = item, let id = s(fo, "id"), let kind = s(fo, "kind").flatMap(Knows.Fact.Kind.init(rawValue:)),
+                          let text = s(fo, "text") else { return nil }
+                    return Knows.Fact(id: id, kind: kind, text: text, kept: now.day)
+                }
+            }
             return Case(id: id, note: s(o, "note"), now: now, start: state(o["things"], now: now), steps: steps, script: script, expect: expect,
-                        reminders: o["reminders"] == .bool(true))
+                        reminders: o["reminders"] == .bool(true), memory: o["memory"] == .bool(true), knows: Knows(facts: facts))
         }
     }
 
@@ -339,8 +387,9 @@ public enum EvalRunner {
         var r = RunResult()
         var config = base
         if c.reminders { config.reminders = true }
-        var session = Session(Snapshot(state: c.start))
-        session.promptVersion = PromptVersions.agent(reminders: config.reminders)
+        if c.memory { config.memory = true }
+        var session = Session(Snapshot(state: c.start, knows: c.knows == Knows() ? nil : c.knows))
+        session.promptVersion = PromptVersions.agent(reminders: config.reminders, memory: config.memory)
         session.pricing = config.models.agent.pricing
         var agent = Agent(transport: transport, config: config)
         agent.clock = clock
@@ -362,6 +411,7 @@ public enum EvalRunner {
             }
         }
 
+        var said: [String] = []
         for (i, step) in c.steps.enumerated() {
             date = date.addingTimeInterval(5)
             switch step {
@@ -388,6 +438,7 @@ public enum EvalRunner {
                 case .unclear: got = "unclear"
                 default: got = "reply"
                 }
+                if let l = session.log.last, !l.fromUser, let t = l.text { said.append(t) }
                 if got.hasPrefix("failure") || got == "unclear" { r.failures.append("turn \(i + 1): \(got)") }
                 else if let end, !end.split(separator: "|").contains(Substring(got)) { r.failures.append("turn \(i + 1): expected \(end), got \(got)") }
                 if let changes, changes != (session.state.things != before) {
@@ -403,6 +454,7 @@ public enum EvalRunner {
         r.end = session.state
         r.requests = entries.all
         r.failures += check(c.expect, start: c.start, end: session.state, now: c.now)
+        r.failures += check(c.expect, start: c.knows, end: session.knows, said: said)
         return r
     }
 
@@ -478,6 +530,27 @@ public enum EvalRunner {
             let first = differences(ops)
             if !first.isEmpty, !e.orReference.contains(where: { differences($0).isEmpty }) { out += first }
         }
+        return out
+    }
+
+    /// What does not hold of what the bot keeps about him at the end, and of what it said (empty: passes).
+    public static func check(_ e: Expect, start: Knows, end: Knows, said: [String]) -> [String] {
+        var out: [String] = []
+        for x in e.knows {
+            let name = x.match.joined(separator: "|")
+            let found = end.facts.filter { f in x.match.contains { fold(f.text).contains(fold($0)) } }
+            if let n = x.count {
+                if found.count != n { out.append("fact \"\(name)\": expected \(n), found \(found.count)" + (found.isEmpty ? "" : " (\(found.map(\.text).joined(separator: " | ")))")) }
+            } else if found.isEmpty {
+                out.append("fact \"\(name)\": not found among \(end.facts.map(\.text))")
+            }
+            if let k = x.kind, !found.isEmpty, !found.contains(where: { $0.kind.rawValue == k }) { out.append("fact \"\(name)\": kind \(found[0].kind.rawValue), expected \(k)") }
+        }
+        if let n = e.kept, end.facts.count - start.facts.count != n { out.append("expected \(n) more facts kept, got \(end.facts.count - start.facts.count): \(end.facts.map(\.text))") }
+        if e.knowsUnchanged, end.facts != start.facts { out.append("expected what he let it keep to stay as it was; now: \(end.facts.map(\.text))") }
+        let all = fold(said.joined(separator: "\n"))
+        for p in e.says where !all.contains(fold(p)) { out.append("the bot's lines do not hold \"\(p)\"") }
+        for p in e.saysNot where all.contains(fold(p)) { out.append("the bot's lines hold \"\(p)\"") }
         return out
     }
 

@@ -1,0 +1,28 @@
+{
+  "version": "memory-tools-2026-12-10.1",
+  "tools": [
+    {
+      "name": "keep",
+      "description": "Keep one lasting fact about him that he said himself: a person and how he knows them, something that repeats, his work or school, a lasting preference about his days. Applies at once and returns the fact's id; the app shows him the line with a way to forget it. Returns similar when you already keep it (send replaces if it changed, otherwise do nothing), full when there is no room (tell him in one line), not_kept for what is never kept.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["person", "routine", "work", "other"] },
+          "text": { "type": "string", "description": "One short sentence, at most 80 characters, in his language, said to him in second person (\"Annen Ayşe; pazar akşamları onu arıyorsun.\")." },
+          "said": { "type": "string", "description": "His own words this came from, as he said them in this conversation." },
+          "replaces": { "type": "string", "description": "The id of the fact this corrects (\"k3\"); it keeps that id." }
+        },
+        "required": ["kind", "text", "said"]
+      }
+    },
+    {
+      "name": "forget",
+      "description": "Forget facts you keep about him, by id: when he asks, or when he says one is no longer true. Applies at once; the app shows him what was forgotten.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "ids": { "type": "array", "items": { "type": "string" }, "description": "Fact ids from the knows list (\"k1\")." } },
+        "required": ["ids"]
+      }
+    }
+  ]
+}

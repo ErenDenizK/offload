@@ -139,4 +139,11 @@ public enum PromptVersions {
 
     /// The version the model was sent: `agent` with reminders on, marked "+no-reminders" without them.
     public static func agent(reminders: Bool) -> String { agent + (reminders ? "" : "+no-reminders") }
+
+    /// With `AgentConfig.memory` the memory section and its two tools are added, each from a file with a
+    /// version of its own, named after the rest ("...+memory-...+memory-tools-..."). Without it the string
+    /// is the one above, unchanged.
+    public static func agent(reminders: Bool, memory: Bool) -> String {
+        agent(reminders: reminders) + (memory ? "+" + PromptFile.version("agent_memory") + "+" + PromptFile.jsonVersion("agent_memory_tools") : "")
+    }
 }

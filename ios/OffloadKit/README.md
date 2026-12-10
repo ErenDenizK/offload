@@ -69,7 +69,12 @@ and `changes`, or a `tap`: yes, no, undo, answer:...), the model's scripted answ
 expectations on the end state (`things` matched by title with count, state, day, part, time, deadline, kind, area;
 `added`; `unchanged`; or `reference` operations whose effect is the expected change). l01–l28 are modelled on the
 live failures (dictations 49, 51, 59) with fake things and paraphrased sentences; the rest are the earlier capture
-and question cases, converted. Each case runs through the real `Session` and `Agent`. From `ios/OffloadKit`:
+and question cases, converted. k01–k12 are the bot's memory about him (decision log §90): each carries
+`"memory": true` (the case runs with `AgentConfig.memory` on, as `"reminders": true` does for reminders), may start
+with kept facts (`"knows"`: id, kind, text), and may expect facts at the end (`expect.knows` matched by text with
+count and kind; `kept`, the change in their number; `knows_unchanged`) and parts of the bot's lines (`says`,
+`says_not`). `--memory` runs every case with the memory on. Each case runs through the real `Session` and `Agent`.
+From `ios/OffloadKit`:
 
     swift run Evals                                   # scripted answers, no network (as in CI)
     ANTHROPIC_API_KEY=sk-... swift run Evals --live   # the real API; the key is read from the environment only

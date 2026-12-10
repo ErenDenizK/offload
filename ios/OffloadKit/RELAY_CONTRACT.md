@@ -65,10 +65,14 @@ The relay accepts a request only when its prompt is one the app ships:
   characters, where `canonical` is JSON with the keys of every object sorted, no spaces, and strings and
   numbers as JavaScript's `JSON.stringify` writes them. So the hash depends on the content, not on how the app
   formatted its JSON.
-- The accepted hashes are the relay's `PROMPT_HASHES` setting. For each prompt version they are four: Turkish
+- The accepted hashes are the relay's `PROMPT_HASHES` setting. For each prompt version they are eight: Turkish
   and English (`AgentConfig.language`), each with `AgentConfig.reminders` off (the default; version suffix
-  `+no-reminders`) and on. `relay/scripts/prompt-hash.ts` prints them, rebuilding `system` and `tools` from
-  `Prompts/` as `Agent.system(_:reminders:)` and `Agent.tools(reminders:)` do.
+  `+no-reminders`) and on, and each of those with `AgentConfig.memory` off (the default; no suffix) and on
+  (suffix `+memory-...+memory-tools-...`: the memory section follows the system text, and `keep` and `forget`
+  follow the tools). `relay/scripts/prompt-hash.ts` prints them, rebuilding `system` and `tools` from
+  `Prompts/` as `Agent.system(_:reminders:memory:)` and `Agent.tools(reminders:memory:)` do.
+- What he let the bot keep about him is never part of the hash: it travels in `messages` (the first turn's
+  text of a conversation), like the name he gave the bot.
 - A build that changes a prompt file or how those two functions build the prompt needs its hashes published on
   the relay before testers get it; the relay's tests fail until they are.
 
