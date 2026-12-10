@@ -149,6 +149,10 @@ final class FirstRunUITests: XCTestCase {
         sleep(3)
         XCTAssertTrue(app.staticTexts["Olur. Söylediğin bende; anahtar gelince yerleştiririm."].waitForExistence(timeout: 5), "the promise is not by the bot")
         XCTAssertFalse(app.staticTexts["Annemi ara"].exists, "placed without a key")
+        // §79: the held sentence shows as one quiet line on the home.
+        let waiting = el(app, "home.waiting")
+        XCTAssertTrue(waiting.waitForExistence(timeout: 5), "no waiting line")
+        XCTAssertTrue(waiting.label.contains("1 söz bekliyor; bağlanınca yerleştiririm."), waiting.label)
         shot("tr_08e_home", app)
     }
 

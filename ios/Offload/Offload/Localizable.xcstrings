@@ -5176,6 +5176,36 @@
           }
         }
       }
+    },
+    "home.waiting %lld": {
+      "comment": "§79: words held (no network, no key, a busy service), one quiet line on the home.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thing you said is waiting; I'll place it when I'm connected."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things you said are waiting; I'll place them when I'm connected."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld söz bekliyor; bağlanınca yerleştiririm."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

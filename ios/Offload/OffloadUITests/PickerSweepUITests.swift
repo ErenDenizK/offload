@@ -39,4 +39,28 @@ final class PickerSweepUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed, "the picker did not answer Tamam (hung?)")
         XCTAssertLessThan(Date().timeIntervalSince(t0), 3, "Tamam took too long")
     }
+
+    /// Batch 2.4: while the world picker is open, the home answers no tap (no sheet, no pop); "Tamam" still closes.
+    func testHomeIsDeafWhilePicking() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-firstRun", "done", "-resetSample", "light", "-open", "picker"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let done = any["picker.done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 15), "the picker did not open")
+        sleep(1)
+        let label = any["strip.label"].firstMatch
+        XCTAssertTrue(label.exists)
+        label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertFalse(any["overview.card"].firstMatch.exists, "a sheet opened while picking")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.62)).tap()   // the home's rows
+        sleep(1)
+        XCTAssertFalse(any["pop.talk"].firstMatch.exists, "a pop opened while picking")
+        done.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: done)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed, "Tamam did not close")
+        label.tap()
+        XCTAssertTrue(any["overview.card"].firstMatch.waitForExistence(timeout: 5), "the home is still deaf after picking")
+    }
 }

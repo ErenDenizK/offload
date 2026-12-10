@@ -126,7 +126,8 @@ struct HomeWithPop: View {
                         }
                     }) {
                         if past { PastView(state: state, today: data.now.day, onClose: closeSheet, plated: false, onCard: $0) }
-                        else { OverviewView(items: data.deadlines, today: data.now.day, onClose: closeSheet, plated: false, onCard: $0) }
+                        else { OverviewView(items: data.deadlines, today: data.now.day, onClose: closeSheet, plated: false, onCard: $0,
+                                            onOpen: openFromOverview) }
                     }
                 }
                 PopLayer(pop: pop, content: content, size: geo.size) { action in
@@ -152,6 +153,15 @@ struct HomeWithPop: View {
     }
 
     /// Back into its source on the same spring, from wherever it is; the sheet leaves when it is home.
+    /// Batch 2.1: a row in "Teslimler" closes the sheet and opens its thing's pop. The pop grows from the strip's card
+    /// when its frame is known (the card the sheet came from); otherwise from the row itself, never from the corner.
+    private func openFromOverview(_ id: String, _ row: CGRect) {
+        closeSheet()
+        let source = "dl:" + id
+        if pop.sources[source] == nil, row != .zero { pop.sources["ov:" + id] = row }
+        pop.open(source: pop.sources[source] != nil ? source : "ov:" + id, thing: id)
+    }
+
     private func closeSheet() {
         sheet.go(to: 0)
         sheet.onFrame = { [sheet] v in

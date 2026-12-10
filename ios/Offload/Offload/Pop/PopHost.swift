@@ -242,6 +242,8 @@ struct PopLayer: View {
             if pop.bot.target == 1, v >= Self.arriveAt, !arrived { arrived = true }
         }
         .onChange(of: pop.thingID) { arrived = false }
+        // VoiceOver's escape (two-finger Z) closes the pop, as it closes the sheets (batch 2.5).
+        .accessibilityAction(.escape) { if pop.isOpen { pop.close() } }
     }
 
     /// The head's content: one element with the source when the source shows the head itself (a row, a share); after

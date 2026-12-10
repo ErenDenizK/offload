@@ -97,8 +97,6 @@ enum NativeChoices {
 
     /// T90: the empty home's clock (sketches/empty/index.html).
     enum EmptyHome {
-        /// Layout A: the line's baseline this far above the bot's band.
-        static let lineAboveBand: CGFloat = 16
         /// The clock's letter spacing (em), as the study's.
         static let clockTracking: CGFloat = -0.02
     }

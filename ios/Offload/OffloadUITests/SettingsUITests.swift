@@ -12,7 +12,7 @@ final class SettingsUITests: XCTestCase {
         app.launch()
         let gear = app.descendants(matching: .any)["stage.settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 10), "no settings control on the resting bar")
-        sleep(1)
+        sleep(2)   // the resting bar settles (on a loaded Mac a tap at 1 s fell through the moving bar)
         gear.tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings.ortam"].firstMatch.waitForExistence(timeout: 5), "settings did not open")
     }

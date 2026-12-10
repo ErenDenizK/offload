@@ -58,7 +58,8 @@ struct HomeView: View {
 
     var body: some View {
         // Re-read the clock each minute: the day turns over while the app stays open (midnight rollover).
-        firstRunLayer(TimelineView(.everyMinute) { _ in content })
+        TimelineView(.everyMinute) { _ in content }
+            .modifier(FirstRunLayer(model: model, picker: picker, openPicker: openPicker))
     }
 
     @ViewBuilder private var content: some View {
@@ -128,6 +129,7 @@ struct HomeView: View {
                     .id(model.dataGeneration)   // a new data set: a new home, built from scratch
                     .environment(\.tour, tour)
                     .environment(\.picking, model.picking)
+                    .environment(\.waitingWords, model.session.queue.waiting.count)
                     .modifier(PickerSwipe(picker: picker, on: model.picking))
                     // Any touch during the tour finishes it at once (prototype: tap or scroll ends the tour).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
@@ -183,6 +185,7 @@ struct HomeView: View {
             #endif
             if model.picking {
                 WorldPickerBar(picker: picker, onDone: closePicker).transition(.opacity)
+                    .environment(\.picking, false)   // the picker's own controls answer while the home does not (batch 2.4)
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: stageOpen)
@@ -286,44 +289,6 @@ struct HomeView: View {
         }
         .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: showSettings)
     }
-
-    /// The first run's layers over the home (split out of `content` for the type checker).
-    private func firstRunLayer<V: View>(_ v: V) -> some View {
-        v
-        // The first run (docs/handoff/first_run_native.md): the void for steps 1 to 4, the veil for step 6; what is
-        // under them is out of VoiceOver's reach.
-        .accessibilityHidden(firstRunCovers)
-        .overlay {
-            switch model.firstRun {
-            case .intro, .name: FirstRunVoid().transition(.opacity)
-            case .voice: FirstRunVoice().transition(.opacity)
-            default: EmptyView()
-            }
-        }
-        .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: model.firstRun)
-        // Step 5: the home is the world picker; "Tamam" only after one swipe (not under VoiceOver).
-        .onChange(of: model.firstRun, initial: true) {
-            guard model.firstRun == .world else { return }
-            Task {
-                // As the void leaves, the home lays out; open once it has (a few tries, never twice).
-                for _ in 0..<10 {
-                    try? await Task.sleep(for: .seconds(0.6))
-                    guard model.firstRun == .world, !model.picking else { return }
-                    guard homeSize.width > 0 else { continue }
-                    picker.requiresSwipeBeforeConfirm = !UIAccessibility.isVoiceOverRunning && WorldID.allCases.count > 1
-                    openPicker()
-                }
-            }
-        }
-        #if DEBUG
-        .overlay(alignment: .topTrailing) {   // the first run's step, for the UI tests
-            Color.clear.frame(width: 1, height: 1)
-                .accessibilityElement().accessibilityIdentifier("firstRun.probe").accessibilityValue(model.firstRun.rawValue)
-        }
-        #endif
-    }
-
-    private var firstRunCovers: Bool { [.intro, .name, .voice].contains(model.firstRun) }
 
     // MARK: The world picker (§65)
 
@@ -880,4 +845,49 @@ private struct LiveLight: View {
 struct LiveWorld: ViewModifier {
     @Environment(AppModel.self) private var model
     func body(content: Content) -> some View { content.environment(\.world, model.world) }
+}
+
+/// The first run's layers over the home (docs/handoff/first_run_native.md): the void for steps 1 to 4, the veil for
+/// step 6 (what is under them is out of VoiceOver's reach), and step 5's picker. A modifier of its own: it reads only
+/// the run's step, so the home's own state does not pass through it.
+private struct FirstRunLayer: ViewModifier {
+    let model: AppModel
+    let picker: WorldPickerState
+    let openPicker: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        // Hidden only while covered: an `.accessibilityHidden(false)` here un-hid the blurred copies of the home
+        // below it, and the UI tests' first match became a copy that takes no tap.
+        Group {
+            if [.intro, .name, .voice].contains(model.firstRun) { content.accessibilityHidden(true) } else { content }
+        }
+            .overlay {
+                switch model.firstRun {
+                case .intro, .name: FirstRunVoid().transition(.opacity)
+                case .voice: FirstRunVoice().transition(.opacity)
+                default: EmptyView()
+                }
+            }
+            .animation(reduceMotion ? .easeInOut(duration: Tokens.Motion.reducedMotionFade) : Anim.spring(Tokens.Motion.scene), value: model.firstRun)
+            .task(id: model.firstRun) {
+                // Step 5: as the void leaves, the home lays out; the picker opens ("Tamam" only after one swipe, not
+                // under VoiceOver), and opens again if anything closed it before "Tamam" moved the run on.
+                guard model.firstRun == .world else { return }
+                for _ in 0..<40 {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    guard model.firstRun == .world, !Task.isCancelled else { return }
+                    if !model.picking {
+                        picker.requiresSwipeBeforeConfirm = !UIAccessibility.isVoiceOverRunning && WorldID.allCases.count > 1
+                        openPicker()
+                    }
+                }
+            }
+            #if DEBUG
+            .overlay(alignment: .topTrailing) {   // the first run's step, for the UI tests
+                Color.clear.frame(width: 1, height: 1)
+                    .accessibilityElement().accessibilityIdentifier("firstRun.probe").accessibilityValue(model.firstRun.rawValue)
+            }
+            #endif
+    }
 }

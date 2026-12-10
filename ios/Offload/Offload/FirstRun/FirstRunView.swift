@@ -67,9 +67,12 @@ struct FirstRunVoid: View {
         VStack {
             HStack {
                 Spacer()
-                Text(String(localized: "firstRun.skip")).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                    .foregroundStyle(world.palette.fg3.color)
-                    .padding(Tokens.Space.gutter)
+                // Readable, in the second tone, on a 44 pt target (lead, 12-10).
+                Text(String(localized: "firstRun.skip")).modifier(TextRoleModifier(role: Tokens.Text.pieceFull))
+                    .foregroundStyle(world.palette.fg2.color)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .padding(.horizontal, Tokens.Space.gutter - 8)
+                    .padding(.top, 4)
                     .contentShape(Rectangle())
                     .pressTap { toName() }
                     .accessibilityIdentifier("firstRun.skip")
@@ -454,10 +457,11 @@ struct FirstRunVeil: View {
                         .foregroundStyle(world.palette.fg.color).multilineTextAlignment(.center)
                         .padding(.horizontal, Tokens.Space.gutter).padding(.top, 18)
                         .accessibilityIdentifier(identifier)
-                    Text(noted).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
-                        .foregroundStyle(world.palette.fg3.color).multilineTextAlignment(.center)
+                    // The helper line at the bot line's size and tone (lead, as walk W5): readable, still apart.
+                    Text(noted).modifier(TextRoleModifier(role: Tokens.Text.stageSay))
+                        .foregroundStyle(world.palette.fg.color).multilineTextAlignment(.center)
                         .tint(world.palette.accent.color)
-                        .padding(.horizontal, Tokens.Space.gutter * 2).padding(.top, 48)
+                        .padding(.horizontal, Tokens.Space.gutter).padding(.top, 48)
                         .accessibilityIdentifier("firstRun.note")
                     Spacer(minLength: 0)
                     FirstRunChoiceRow(choices: choices).padding(.bottom, d / 2)

@@ -17,7 +17,7 @@ struct GroupView: View {
     /// The pile of marks before the name (the past's day stacks have none).
     var showsSign = true
     var onTitle: () -> Void = {}
-    var onPiece: (String) -> Void = { _ in }
+    var onPiece: ((String) -> Void)? = nil
     /// The pop's source while a pop is open: that piece is the pop's plate (hidden here, as a row is).
     var popSource: String? = nil
 
@@ -106,7 +106,7 @@ struct GroupPieces: View {
     @Environment(\.world) private var world
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
     var open = true
-    var onPiece: (String) -> Void = { _ in }
+    var onPiece: ((String) -> Void)? = nil
     var popSource: String? = nil
     static let spreadScale = Tokens.Motion.StackPieces.spreadScale
     /// Each piece on its own `stack` spring (StaggerDriver): spread from the title in reading order, stagger(i);
@@ -246,7 +246,7 @@ struct GroupPieces: View {
             .opacity(it.id == popSource ? 0 : 1)
             .modifier(Landing(id: it.id, corners: (square ? S.pieceSquare : S.piece).corners ?? .square)).environment(\.placedArea, a)
             .id(it.id)
-            .pressTap { onPiece(it.id) }
+            .modifier(PiecePress(id: it.id, onPiece: onPiece))
     }
 }
 
@@ -298,3 +298,12 @@ private struct SlotProbe: ViewModifier {
 
 /// A size kept outside observation.
 final class SizeBox { var s: CGSize = .zero }
+
+/// A piece answers a press only where it opens something (batch 2.3: the past's pieces do not pretend).
+private struct PiecePress: ViewModifier {
+    let id: String
+    let onPiece: ((String) -> Void)?
+    func body(content: Content) -> some View {
+        if let onPiece { content.pressTap { onPiece(id) } } else { content }
+    }
+}

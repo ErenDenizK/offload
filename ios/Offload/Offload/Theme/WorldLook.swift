@@ -91,6 +91,29 @@ extension World {
     }
 }
 
+private struct WaitingWordsKey: EnvironmentKey { static let defaultValue = 0 }
+extension EnvironmentValues {
+    /// §79: how many held sentences wait to be placed (the session's queue); the home shows one quiet line.
+    var waitingWords: Int { get { self[WaitingWordsKey.self] } set { self[WaitingWordsKey.self] = newValue } }
+}
+
+/// §79: "1 söz bekliyor; bağlanınca yerleştiririm." in the second tone, under the day line; nothing when none wait.
+struct WaitingWordsLine: View {
+    @Environment(\.world) private var world
+    @Environment(\.waitingWords) private var count
+    var body: some View {
+        if count > 0 {
+            Text(String(localized: "home.waiting \(count)"))
+                .modifier(TextRoleModifier(role: Tokens.Text.headerSub))
+                .foregroundStyle(world.palette.fg2.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Tokens.Gap.Header.sentenceToSub)
+                .accessibilityIdentifier("home.waiting")
+                .transition(.opacity)
+        }
+    }
+}
+
 private struct PickingKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// The world picker is open (§65): the home's own sideways drags (the strip) give way to the world's swipe.

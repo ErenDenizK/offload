@@ -615,7 +615,6 @@ extension SettingsView {
                                 selection: Binding(get: { engines.firstIndex(of: model.engine) ?? 0 }, set: { model.engine = engines[$0] }))
                 }
                 SetLine(title: "Ses ışığı") { VoiceStrengthRow() }
-                SetLine(title: "Boş ev") { EmptyLayoutRow() }
                 SetLine(title: "Bot 30 Hz") { Bot30Row() }
             }
             SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")
@@ -720,16 +719,6 @@ private struct VoiceStrengthRow: View {
             ClaySlider(value: Binding(get: { k }, set: { k = $0; LightInputs.shared.setVoiceStrength($0) }), width: 130, range: 0...5)
             Text(verbatim: String(format: "%.1f", k)).font(.footnote.monospacedDigit()).frame(width: 28)
         }
-    }
-}
-#endif
-
-#if DEBUG
-/// The empty home's layout (T90), for him to compare on the phone.
-private struct EmptyLayoutRow: View {
-    @AppStorage(ClockPage.layoutKey) private var layout = "B"
-    var body: some View {
-        ClaySegment(options: ["A", "B"], selection: Binding(get: { layout == "A" ? 0 : 1 }, set: { layout = $0 == 0 ? "A" : "B" }))
     }
 }
 #endif

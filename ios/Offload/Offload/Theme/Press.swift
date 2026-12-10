@@ -8,20 +8,26 @@ struct PressTap: ViewModifier {
     var scale: Double = Tokens.Press.scale
     /// A long press, only where the spec has one (the bot → Settings, TEMP).
     var hold: (() -> Void)? = nil
+    /// False: no squash, no haptic, no action (batch 2.4). Also off while the world picker is open: nothing on the
+    /// home answers a tap then (the picker's own bar is outside that environment).
+    var enabled = true
     static let holdDuration: Double = 0.5
     /// The prototype releases a press after 8 px of movement (pointermove > 8).
     static let slop: CGFloat = 8
     @State private var pressed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.picking) private var picking
+    private var live: Bool { enabled && !picking }
 
     func body(content: Content) -> some View {
         content
             .environment(\.pressing, pressed && !reduceMotion)
             .scaleEffect(pressed && !reduceMotion ? scale : 1)
             .animation(Anim.spring(Tokens.Motion.press), value: pressed)
-            .onTapGesture(perform: action)
+            .onTapGesture { if live { action() } }
             .onLongPressGesture(minimumDuration: hold == nil ? .infinity : Self.holdDuration, maximumDistance: Self.slop,
-                                perform: { hold?() }) { down in
+                                perform: { if live { hold?() } }) { down in
+                guard live || !down else { return }
                 // TEMP haptic at touch-down: the spec's contact moments have none for a plain press; the lightest
                 // (selection) until the lead names one.
                 if down && !pressed { Feedback.shared.play(.selection) }
@@ -32,8 +38,8 @@ struct PressTap: ViewModifier {
 }
 
 extension View {
-    func pressTap(scale: Double = Tokens.Press.scale, hold: (() -> Void)? = nil, _ action: @escaping () -> Void) -> some View {
-        modifier(PressTap(action: action, scale: scale, hold: hold))
+    func pressTap(scale: Double = Tokens.Press.scale, hold: (() -> Void)? = nil, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        modifier(PressTap(action: action, scale: scale, hold: hold, enabled: enabled))
     }
 }
 

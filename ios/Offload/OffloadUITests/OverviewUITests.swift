@@ -31,12 +31,27 @@ final class OverviewUITests: XCTestCase {
         openOverview()   // tap() fails if the label is not hittable
     }
 
+    /// Batch 2.1: a row in "Teslimler" closes the sheet and opens that thing's pop.
+    func testRowOpensItsThing() {
+        openOverview()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'overview.row.'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no row in the overview")
+        let title = String(row.label.split(separator: ",").first ?? "")
+        row.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: card)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed, "the overview stayed")
+        XCTAssertTrue(app.descendants(matching: .any)["pop.talk"].firstMatch.waitForExistence(timeout: 5), "no pop")
+        XCTAssertTrue(app.staticTexts[title].exists, "the pop is not \(title)")
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "overview_row_pop"; shot.lifetime = .keepAlways; add(shot)
+    }
+
     // The escape gesture (accessibilityAction(.escape)) is not covered: XCUITest cannot perform it,
     // and a hardware Escape key press does not reach it.
     func testOverviewClosesOnTapOutsideCard() {
         openOverview()
         // Between the status bar (a tap there means scroll-to-top) and the card's top.
-        let statusBar: CGFloat = 62, top = card.frame.minY
+        // The card is a container now (its rows keep their own identifiers); its first line marks its top.
+        let statusBar: CGFloat = 62, top = card.staticTexts.firstMatch.frame.minY - 24
         XCTAssertGreaterThan(top - statusBar, 20, "no room to tap above the card")
         app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: app.frame.midX, dy: (statusBar + top) / 2)).tap()

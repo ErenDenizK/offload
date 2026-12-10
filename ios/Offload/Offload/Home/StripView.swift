@@ -196,7 +196,7 @@ struct StripView: View {
                         .padding(.top, S.stripDay.padding[0])
                         .frame(width: dayW, height: geo.size.height, alignment: .top)
                         .contentShape(Rectangle())
-                        .onTapGesture { if let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: driver.velocity) } }
+                        .onTapGesture { if !picking, let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: driver.velocity) } }
                     }
                 }
                 .offset(x: -shift)
@@ -220,7 +220,7 @@ struct StripView: View {
     /// settles on the day under the finger (its first deadline from that day on, core.js `sc.dayTo`). The prototype's
     /// bar drag carries the days at once too (core.js barEl pointermove).
     private func scrubGesture(dayW: CGFloat, shift: CGFloat) -> HorizontalPan {
-        HorizontalPan(changed: { location, _ in
+        var pan = HorizontalPan(changed: { location, _ in
             if scrub == nil { scrub = (shift, nil); barPan = true; dragStart = nil }
             guard let s = scrub else { return }
             let d = max(0, min(barDays.count - 1, Int(((location.x + s.shift) / dayW).rounded(.down))))
@@ -234,6 +234,8 @@ struct StripView: View {
             scrub = nil
             if let d = s.day { slide(to: Double(card(fromDay: d)), velocity: nil) }
         })
+        pan.enabled = !picking   // while picking, the bar does not scrub (batch 2.4)
+        return pan
     }
 
     /// The days from today to card i's day (the last card for anything past the end).

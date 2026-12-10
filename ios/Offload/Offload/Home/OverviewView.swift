@@ -14,6 +14,9 @@ struct OverviewView: View {
     var plated = true
     /// The card's frame in the sheet's own space (the full screen), for the plate to grow to.
     var onCard: (CGRect) -> Void = { _ in }
+    /// A row tapped (§73, batch 2.1): its thing's id and the row's frame in the sheet's space.
+    var onOpen: ((String, CGRect) -> Void)? = nil
+    @State private var rowFrames: [String: CGRect] = [:]
 
     var body: some View {
         let S = Tokens.Surfaces.self, c = S.overviewCard
@@ -48,6 +51,7 @@ struct OverviewView: View {
             .background(Plate(surface: c).opacity(plated ? 1 : 0))
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(sheetSpace)) }) { onCard($0) }
             .contentShape(Rectangle()).onTapGesture {}   // taps on the card stay on the card
+            .accessibilityElement(children: .contain)   // a container: its rows keep their own identifiers
             .accessibilityIdentifier("overview.card")   // UI tests: the sheet is open
             .padding(.horizontal, Tokens.Space.gutter)
             .padding(.top, OverviewView.sheetTop)
@@ -83,5 +87,11 @@ struct OverviewView: View {
         }
         .frame(minHeight: Tokens.Surfaces.piece.size[1].pt)
         .background(Plate(surface: S.overviewRow, area: a))
+        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(sheetSpace)) }) { rowFrames[it.id] = $0 }
+        .pressTap { onOpen?(it.id, rowFrames[it.id] ?? .zero) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(it.title), \(it.hour)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("overview.row." + it.id)
     }
 }

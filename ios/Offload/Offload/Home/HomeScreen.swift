@@ -294,30 +294,25 @@ struct UnderStatusBar: ViewModifier {
 }
 
 /// The empty home (§66, T88 #7, T90; sketches/empty/index.html): when he holds nothing, the page is a clock; the bot
-/// stays in its corner and the rest is the world's texture and light. Two layouts for him to judge on the phone
-/// (Settings › Geliştirici › "Boş ev", default B):
-/// B "Başlığın yerinde": one line in the date's slot and role ("<date> · Bugün açık."); the clock hangs from the
-///   sentence's cap line at three times its size, weight 700, its ink on the gutter.
-/// A "Bant": the clock's digits are the bot's height, in the bot's band (digit tops on its top, baseline on its
-///   bottom); the same line 16 above the band; text stops one gutter before the bot.
+/// stays in its corner and the rest is the world's texture and light. One layout, "Başlığın yerinde" (batch 2.2):
+/// one line in the date's slot and role ("<date> · Bugün açık."); the clock hangs from the sentence's cap line at
+/// three times its size, weight 700, its ink on the gutter.
 /// The time is live (HH:mm); its digits change without motion.
 /// Feeling: a clear day, nothing waiting.
 struct ClockPage: View {
     let data: HomeData
     let height: CGFloat
-    @AppStorage(ClockPage.layoutKey) private var layout = "B"
     @Environment(\.world) private var world
-    static let layoutKey = "emptyHome.layout"
 
     var body: some View {
         TimelineView(.everyMinute) { tl in
             let t = Self.clock.string(from: tl.date)
-            if layout == "A" { band(t) } else { inPlace(t) }
+            inPlace(t)
         }
         .accessibilityElement(children: .combine)
     }
 
-    // B: the header's own slots.
+    // The header's own slots.
     private func inPlace(_ t: String) -> some View {
         let T = Tokens.Text.self, S = Tokens.Surfaces.self
         let f = Self.clockFont(size: T.headerSentence.size * 3)
@@ -333,29 +328,10 @@ struct ClockPage: View {
                     .alignmentGuide(.firstTextBaseline) { d in d[.firstTextBaseline] - drop }
             }
             .padding(.top, Tokens.Gap.Header.dateToSentence)
+            WaitingWordsLine()   // §79, under the clock on the empty home
         }
         .padding(.horizontal, Tokens.Space.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    // A: in the bot's band.
-    private func band(_ t: String) -> some View {
-        let T = Tokens.Text.self, S = Tokens.Surfaces.self, d = BotView.diameter
-        let f = Self.clockFont(size: 100 * d / Self.digitTop(Self.clockFont(size: 100)))
-        return ZStack(alignment: .bottomLeading) {
-            // Both on their baselines (an alignment guide ignores padding: the heights go in as offsets).
-            clockText(t, f)
-                .alignmentGuide(.bottom) { v in v[.lastTextBaseline] }
-                .offset(y: -BotView.bottomGap - f.descender)   // the stack's bottom is the clock's descender line
-            Text(verbatim: "\(data.date) · \(data.sentence)").modifier(TextRoleModifier(role: T.headerDate))
-                .foregroundStyle(world.resolve(S.headerDate.text!, area: world.palette.fg).color)
-                .lineLimit(1)
-                .alignmentGuide(.bottom) { v in v[.lastTextBaseline] }
-                .offset(y: -(BotView.bottomGap + d + NativeChoices.EmptyHome.lineAboveBand) - f.descender)
-        }
-        .padding(.leading, Tokens.Space.gutter)
-        .padding(.trailing, BotView.rightGap + d + Tokens.Space.gutter)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
     }
 
     /// The clock, its ink (not its box) on the gutter: the first digit's side bearing is taken back.
