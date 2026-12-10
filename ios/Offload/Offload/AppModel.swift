@@ -468,7 +468,16 @@ final class AppModel {
         turnTiming(event)
         #endif
         session.calendar = calendar
+        let wasThinking: Bool = { if case .thinking = session.phase { return true } else { return false } }()
         let effects = session.handle(event, at: date)
+        // Speed rung (a), stage 0: the moment his words are whole, before any request, the bot nods: it heard and
+        // holds them (docs/research/key_cost_speed_2026-12-09.md §3, row 0). Same call as the phase change.
+        if !wasThinking, case .thinking = session.phase {
+            BotCue.play(.nod)
+            #if DEBUG
+            DevLog.shared.event("heard-nod", ["sinceLastWordMs": turnLastWordAt.map { (Date().timeIntervalSince($0) * 1000).rounded() } ?? -1])
+            #endif
+        }
         for effect in effects { run(effect) }
         syncLog()
         firstRunFollows()
