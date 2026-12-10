@@ -50,9 +50,15 @@ struct HomeView: View {
     /// The heard rows hold before the stage closes (Tokens.Stage.Hold).
     static func heardHold(rows: Int) -> Double { Tokens.Stage.Hold.heardHold + Tokens.Stage.Hold.heardHoldPerRow * Double(rows) }
 
+    /// 3.8: relaunched at step 8, the phase is idle and his words wait in the queue: the key step shows them again.
+    private var resumedKeyWords: String? {
+        guard model.firstRun == .key, case .idle = model.session.phase else { return nil }
+        return model.session.queue.first?.text
+    }
+
     private var stageOpen: Bool {
         switch model.session.phase {
-        case .idle: return model.notifyAsk != nil
+        case .idle: return model.notifyAsk != nil || resumedKeyWords != nil
         case .placing: return showingHeard
         default: return true
         }
@@ -178,6 +184,8 @@ struct HomeView: View {
 
             if stageOpen, model.firstRun == .key, case .held(let words, _) = model.session.phase {
                 FirstRunKey(words: words).transition(.opacity)   // step 8 in place of the stage's held line
+            } else if let words = resumedKeyWords {
+                FirstRunKey(words: words).transition(.opacity)
             } else if stageOpen {
                 StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true },
                           onKeyPage: { settingsStart = .key; showSettings = true })

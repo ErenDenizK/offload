@@ -113,7 +113,7 @@ struct FirstRunVoid: View {
 
     private func touchedBot() {
         switch moment {
-        case .asleep: Feedback.shared.play(.selection); moment = .waking
+        case .asleep: moment = .waking   // pressTap already gave the selection haptic (§85)
         case .waking: moment = .show(0)
         case .show: toName()
         case .name: break

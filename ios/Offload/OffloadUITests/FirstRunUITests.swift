@@ -191,4 +191,83 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertEqual(step(app), "intro")
         shot("tr_11_afterErase", app)
     }
+
+    // MARK: The five owed (brief §6.1)
+
+    private func typeFirst(_ app: XCUIApplication, _ said: String = "annemi ara bugün") {
+        XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
+        sleep(1); press(el(app, "home.bot")); sleep(2)
+        app.typeText(said + "\n")
+    }
+
+    /// 3.7: the check offline: the line under the field, the key kept, then failure.offline, the run done.
+    func testKeyCheckOffline() {
+        clean(tr)
+        let app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedNoKey", "-cannedFail", "offline"], tr)
+        typeFirst(app)
+        XCTAssertTrue(waitStep(app, "key", 20), "not at the key: \(step(app))")
+        let key = el(app, "firstRun.key.field")
+        press(key); key.typeText("sk-ant-fake-for-tests\n")
+        XCTAssertTrue(el(app, "firstRun.key.under").waitForExistence(timeout: 10), "no line under the field")
+        XCTAssertEqual(el(app, "firstRun.key.under").label, "Şu an bağlanamadım; sonra yeniden deneyebilirsin.")
+        shot("tr_08d_checkOffline", app)
+        XCTAssertTrue(waitStep(app, "done", 15), "not done: \(step(app))")
+        XCTAssertFalse(app.staticTexts["Annemi ara"].exists, "placed while offline")
+    }
+
+    /// 3.4 with a key: offline on the first sentence: no key step, the words held, the run done.
+    func testFirstSentenceOfflineWithKey() {
+        clean(tr)
+        let app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedFail", "offline"], tr)
+        typeFirst(app)
+        XCTAssertTrue(waitStep(app, "done", 20), "not done: \(step(app))")
+        XCTAssertFalse(el(app, "firstRun.key.ask").exists, "a key step with a key")
+        XCTAssertFalse(app.staticTexts["Annemi ara"].exists, "placed while offline")
+        shot("tr_07_offlineWithKey", app)
+    }
+
+    /// Step 4: a name moves on to the world; a relaunch at step 4 is an empty line (3.8: stored only on Return). Where
+    /// the name shows (Settings › Bot) is hidden while it does not reach the agent (§84), so the stored value is not read here.
+    func testNameStoredOrBlank() {
+        clean(tr)
+        var app = launch(["-firstRun", "name", "-removeSample"], tr)
+        let field = el(app, "firstRun.name.field")
+        XCTAssertTrue(field.waitForExistence(timeout: 15))
+        field.typeText("Pamuk\n")
+        XCTAssertTrue(waitStep(app, "world"), "a name did not move on")
+        app.terminate()
+        app = launch(["-firstRun", "name", "-removeSample"], tr)
+        XCTAssertTrue(el(app, "firstRun.name.field").waitForExistence(timeout: 15))
+        el(app, "firstRun.name.field").typeText("\n")
+        XCTAssertTrue(waitStep(app, "world"), "a blank name did not move on")
+    }
+
+    /// 3.8: killed at world, voice (both granted), firstThing and key: each relaunch resumes where the table says.
+    func testResumeAfterKill() {
+        clean(tr)
+        let perm = ["-permissions", "mic=granted,speech=granted"]
+        for (s, want) in [("world", "world"), ("voice", "firstThing"), ("firstThing", "firstThing")] {
+            var app = launch(["-firstRun", s, "-removeSample"] + perm, tr)
+            sleep(3); app.terminate()
+            app = launch(["-removeSample"] + perm, tr)
+            XCTAssertTrue(waitStep(app, want, 15), "killed at \(s): resumed at \(step(app)), not \(want)")
+            app.terminate()
+        }
+        var app = launch(["-firstRun", "firstThing", "-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedNoKey"], tr)
+        typeFirst(app)
+        XCTAssertTrue(waitStep(app, "key", 20), "not at the key: \(step(app))")
+        app.terminate()
+        app = launch(["-removeSample", "-permissions", "mic=denied,speech=denied", "-cannedAI", canned, "-cannedNoKey"], tr)
+        XCTAssertTrue(waitStep(app, "key", 15), "killed at the key: resumed at \(step(app))")
+        XCTAssertTrue(el(app, "firstRun.key.field").waitForExistence(timeout: 10), "the key step is not shown after the relaunch")
+        shot("tr_08_resumedKey", app)
+    }
+
+    /// An update: his file exists and no step is stored: the home, done.
+    func testUpdateSkips() {
+        let app = launch(["-resetSample", "light", "-firstRun.step", ""], tr)
+        XCTAssertTrue(el(app, "home.bot").waitForExistence(timeout: 15))
+        XCTAssertTrue(waitStep(app, "done", 5), "an update started the first run: \(step(app))")
+        XCTAssertFalse(el(app, "firstRun.asleep").exists)
+    }
 }

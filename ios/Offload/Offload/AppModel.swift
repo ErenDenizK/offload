@@ -272,7 +272,10 @@ final class AppModel {
         }()
         session = Session(snapshot, usage: meter.usage, trace: meter.trace)
         let hasFile: Bool = { switch loaded { case .loaded?, .notYetReadable?: true; default: false } }()
-        let step = Self.loadFirstRun(hasFile: hasFile)
+        var step = Self.loadFirstRun(hasFile: hasFile)
+        if step == .key, snapshot.queue.isEmpty {   // 3.8: step 8 only while his words wait; else step 7
+            step = .firstThing; UserDefaults.standard.set(step.rawValue, forKey: Self.firstRunKey)
+        }
         firstRun = step
         if step == .intro { Self.defaultSpeechLanguage() }
         if step == .firstThing { botLineOverride = (String(localized: "firstRun.first.ask"), true) }
