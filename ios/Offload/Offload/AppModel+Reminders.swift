@@ -182,6 +182,12 @@ extension AppModel {
                     ?? (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate() else { return nil }
             return (d, f.string(from: d) + "|" + r.content.body)
         }.sorted { $0.0 < $1.0 }.map(\.1).joined(separator: "\n")
+        let today = now.day
+        let placed = session.state.things.filter { $0.state == .open }.map { t -> String in
+            let off = (t.when.day ?? t.pickedFor).flatMap { d in (-30...60).first { today.adding(days: $0) == d } }
+            return "thing|\(t.title)|" + (off.map { $0 >= 0 ? "+\($0)" : "\($0)" } ?? "-")
+        }.sorted().joined(separator: "\n")
+        pendingProbe = "askSaved:\(askSavedCount)\n" + placed + "\n" + pendingProbe
         pendingProbe = "done:\(session.state.things.filter { $0.state == .done }.count)\nstatus:\(notifyStatus.rawValue) asked:\(UserDefaults.standard.bool(forKey: Self.notifyAskedKey) ? 1 : 0) on:\(reminderSettings.enabled ? 1 : 0) plan:\(plan(enabled: true).count) paused:\(remindersPaused ? 1 : 0) things:\(session.state.things.count)\nflag:\(remindersLive ? 1 : 0)\(session.promptVersion == PromptVersions.agent(reminders: true) ? 1 : 0)\n" + pendingProbe
     }
 

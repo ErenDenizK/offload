@@ -46,6 +46,7 @@ extension AppModel {
         let saved = handleQuietly(.askAnswered(id: id, action), refresh: true)
         #if DEBUG
         DevLog.shared.event("ask-answered", ["saved": saved ? 1 : 0])
+        if saved { askSavedCount += 1 }
         #endif
         if saved { rescheduleReminders() }
     }

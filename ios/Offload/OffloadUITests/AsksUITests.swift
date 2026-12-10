@@ -135,11 +135,24 @@ final class AsksUITests: XCTestCase {
         XCTAssertEqual(asks.count, 1, "pending: \(pending(app))")
         XCTAssertTrue(asks.first?.hasPrefix("ask 20:30|Yarına hepsi sığmıyor. ") == true && asks.first?.hasSuffix(" ertesi güne alayım mı?|ask.full") == true,
                       "not the full-day ask: \(asks)")
+        // The thing it names, and every open thing's day before the answer ("thing|title|+n" from today).
+        let moving = asks.first.map { String($0.dropFirst("ask 20:30|Yarına hepsi sığmıyor. ".count).prefix { $0 != "|" }) }
+            .map { $0.replacingOccurrences(of: " ertesi güne alayım mı?", with: "") } ?? ""
+        let before = pending(app).filter { $0.hasPrefix("thing|") }
+        XCTAssertEqual(before.filter { $0 == "thing|\(moving)|+1" }.count, 1, "\(moving) not on tomorrow: \(before)")
         app.terminate()
         app = launch(["-clockAt", "20:35", "-askAnswerTwice", "ask.move"])
         let notice = app.staticTexts["home.askNotice"].firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 10), "no line at the open")
         XCTAssertTrue(notice.label.hasSuffix(": bildirimden taşıdım."), notice.label)
+        sleep(2)
+        // Applied once: the thing sits on the day after tomorrow exactly once, nothing else moved, and the second
+        // delivery saved nothing.
+        let after = pending(app)
+        let rows = after.filter { $0.hasPrefix("thing|") }
+        XCTAssertTrue(after.contains("askSaved:1"), "the second delivery changed something, or the first nothing: \(after)")
+        XCTAssertEqual(rows.filter { $0.hasPrefix("thing|\(moving)|") }, ["thing|\(moving)|+2"], "not moved exactly once: \(rows)")
+        XCTAssertEqual(rows.filter { !$0.hasPrefix("thing|\(moving)|") }, before.filter { !$0.hasPrefix("thing|\(moving)|") }, "something else moved")
         shot(app, "asks_home_full_moved")
     }
 }

@@ -35,6 +35,8 @@ final class AppModel {
     var lastContact = ""
     /// Batch 3.3: how many times the app was told it appeared (the UI test of the day change reads it).
     private(set) var appearedCount = 0
+    /// §91 tests: how many ask answers changed his things (a second delivery must not).
+    var askSavedCount = 0
     #endif
     /// The stage's wait phase (prototype core.js `waiting()`, prototype_v13.html:3449; NEXT.md D70 #3): nothing was said
     /// for `waitAfter` after the mic opened, so the mic is off, the stage stays with the talk so far and the bot last;
