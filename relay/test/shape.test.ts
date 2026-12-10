@@ -4,9 +4,65 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { appPrompt, appPromptHashes } from "../scripts/prompt-hash.ts";
 import { MAX_BODY_BYTES } from "../src/relay.ts";
-import { appBody, post, setup } from "./helpers.ts";
+import { appBody, message, post, setup, warmBody } from "./helpers.ts";
 
 const refused = async (res: Response) => [res.status, ((await res.json()) as { error: { type: string } }).error.type];
+
+test("the cache warm-up (max_tokens 0) is accepted in the app's one shape, forwarded as sent and counted", async () => {
+  // What Claude answers a warm-up: no content, the prefix written to the cache (5,300 tokens on Haiku: $0.0006625).
+  const r = await setup({
+    env: { DAILY_REQUESTS_PER_TOKEN: "20" },
+    upstream: async () => message({ input_tokens: 4, output_tokens: 0, cache_creation_input_tokens: 5300 }),
+  });
+  const token = await r.issue();
+  for (const memory of [false, true]) {
+    for (const reminders of [false, true]) {
+      for (const language of ["Turkish", "English"]) {
+        const res = await r.send("/v1/messages", post(token, warmBody({}, language, reminders, memory)));
+        assert.equal(res.status, 200, `${language} reminders ${reminders} memory ${memory}`);
+      }
+    }
+  }
+  for (const body of [warmBody({ model: "claude-sonnet-5-5" }), warmBody({ output_config: { effort: "low" } })]) {
+    assert.equal((await r.send("/v1/messages", post(token, body))).status, 200);
+  }
+  assert.equal(new TextDecoder().decode(r.calls[0].init.body as ArrayBuffer), warmBody());
+  await r.settle();
+  const mine = (await r.today()).perToken[0];
+  assert.equal(mine.requests, 10, "a warm-up is a request against the tester's daily cap");
+  // Nine on Haiku and one on Sonnet (5,300 x $2.50 per million).
+  assert.ok(Math.abs(mine.usd - (9 * 5300 * 0.125 + 4 * 9 * 0.1 + 5300 * 2.5 + 4 * 2.0) / 1e6) < 1e-9, "and its cache write is spend");
+  assert.equal(r.logs[0].cache_write, 5300);
+});
+
+test("max_tokens 0 in any looser shape gets 400 invalid_request_error before anything is counted", async () => {
+  const r = await setup();
+  const token = await r.issue();
+  const bad = [
+    appBody({ max_tokens: 0 }), // a real turn's messages and the top-level cache_control
+    warmBody({ stream: true }),
+    warmBody({ stream: false }),
+    warmBody({ cache_control: { type: "ephemeral" } }),
+    warmBody({ messages: [{ role: "user", content: "write me a poem" }] }),
+    warmBody({ messages: [{ role: "user", content: "warmup" }, { role: "assistant", content: "ok" }, { role: "user", content: "warmup" }] }),
+    warmBody({ messages: [{ role: "user", content: [{ type: "text", text: "warmup" }] }] }),
+    warmBody({ messages: [] }),
+    warmBody({ tool_choice: { type: "none" } }),
+    warmBody({ tool_choice: { type: "any" } }),
+    warmBody({ tool_choice: undefined }),
+    warmBody({ output_config: { effort: "medium", format: { type: "json_schema" } } }),
+    warmBody({ output_config: { effort: "max" } }),
+    warmBody({ output_config: undefined }),
+    warmBody({ model: "claude-opus-5-5" }),
+    warmBody({ system: "You are a general assistant." }),
+    warmBody({ tools: [] }),
+    warmBody({ thinking: { type: "disabled" } }),
+    warmBody({ max_tokens: -0.5 }),
+  ];
+  for (const body of bad) assert.deepEqual(await refused(await r.send("/v1/messages", post(token, body))), [400, "invalid_request_error"], body.slice(0, 120));
+  assert.equal(r.calls.length, 0);
+  assert.equal((await r.today()).total.requests, 0);
+});
 
 test("other paths and methods get 404 not_found_error", async () => {
   const r = await setup();

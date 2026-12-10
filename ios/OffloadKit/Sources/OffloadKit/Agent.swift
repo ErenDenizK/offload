@@ -141,6 +141,11 @@ public struct AgentConfig: Hashable, Sendable {
     /// (`Knows.block`), the prompt gains its memory section, and the two tools act on a working copy of the
     /// list. The prompt version differs between the two.
     public var memory = false
+    /// Speed ladder rung e, off until it is measured live: `Agent.warm` (called when he starts listening)
+    /// sends one request that asks for no answer, so the tools and system prompt are in the prompt cache
+    /// before his words arrive. Off: `warm` sends nothing and no request is noted. The real requests are
+    /// the same bytes either way.
+    public var warmCache = false
     /// One line, at most 40 characters; nil when nothing is left.
     var cleanBotName: String? {
         guard let n = botName?.split(whereSeparator: \.isNewline).first.map(String.init)?
@@ -276,6 +281,9 @@ public struct Agent: Sendable {
     public var firstToolSeen: (@Sendable (ToolSeen) -> Void)?
     /// Reads his date words (Turkish with English words); its reading wins over the model's value.
     public var dates: any DateResolver = TableDateResolver(.mixed)
+    /// When this process last sent each cached prefix (`Agent.warm`). Shared by default: the cache is the
+    /// server's and outlives any one Agent value.
+    public var warmth: CacheWarmth = .shared
     /// For the log's latencies only.
     public var clock: @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
 
@@ -341,6 +349,8 @@ public struct Agent: Sendable {
             let request = HTTPRequest(url: Self.base(config).appendingPathComponent("v1/messages"), method: "POST",
                                       headers: Self.headers(key: key, config: config), body: body, timeout: config.timeout)
             let t0 = clock()
+            // The wall clock, not `clock`: the cache's lifetime runs on while the device sleeps.
+            let sentAt = Date()
             var entry = DeveloperLogEntry(turn: utterance, round: round, requestBody: String(decoding: body, as: UTF8.self), status: nil,
                                           responseBody: nil, transportError: nil, latencyMs: 0)
             let response: HTTPResponse
@@ -376,6 +386,8 @@ public struct Agent: Sendable {
             entry.latencyMs = Int((clock() - t0) * 1000)
             developerLog?(entry)
             entries.append(entry)
+            // A real request reads or writes the same prefix, so no warm-up is due for a while after it.
+            if config.warmCache, (200..<300).contains(response.status) { warmth.touch(Self.prefix(config, key: key), at: sentAt) }
             if case .object(let root)? = JSONValue.parse(response.body), let u = Usage.from(root["usage"]) { usage.append(u) }
             switch conv.receive(response, now: now, dates: dates, final: last) {
             case .again: continue
@@ -519,6 +531,20 @@ public struct Agent: Sendable {
             "output_config": .object(["effort": .string(config.models.agent.effort)]),
         ]
         if !config.models.agent.thinking { body["thinking"] = .object(["type": .string("disabled")]) }
+        return .object(body)
+    }
+
+    /// The cache warm-up (claude-api reference, prompt-caching.md "Pre-warming the cache", read 2026-12-10):
+    /// `max_tokens: 0` makes the API read the prompt, write the cache at the system block's breakpoint and
+    /// return at once with no content and no output tokens. Built from the real request, so model, tools,
+    /// system, effort and thinking are the same bytes; what differs is what the reference asks for: no
+    /// top-level `cache_control` (automatic caching would key an entry to the placeholder), a placeholder
+    /// user message that is read and never answered, and never `stream` (rejected with `max_tokens: 0`).
+    public static func warmBody(config: AgentConfig) -> JSONValue {
+        guard case .object(var body) = messageBody(Conversation(id: "warm"), config: config, tools: true) else { return .null }
+        body["max_tokens"] = .number(0)
+        body["cache_control"] = nil
+        body["messages"] = .array([.object(["role": .string("user"), "content": .string("warmup")])])
         return .object(body)
     }
 

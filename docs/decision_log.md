@@ -1179,3 +1179,12 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Decided by the lead where the proposal left a question: the switch "Sana sorabilirim" is off by default and sits under the reminders switch; his earlier "Ver" does not turn asks on. Asking is a step further than telling, so he opts in.
 - To build: the kit planner first (like `ReminderPlan`), then the app. Not started.
 
+
+
+## §92 (2026-12-10): a cache warm-up is built, behind a flag (speed ladder, rung e)
+
+- Established first: the tools and system prompt are about 5,300 tokens (18,400 characters; 6,600 tokens with reminders and memory on; the same in both languages), far over Haiku 5.5's 512-token minimum for the prompt cache. So the prefix is cached today, for five minutes after each request; the request that pays is the first one after a longer pause.
+- Built in the kit, OFF by default (`AgentConfig.warmCache`): `Agent.warm(key:)`, for the moment the mic opens, sends one request with `max_tokens: 0` and the placeholder message the API reference documents, with the real request's model, tools, system text, effort and thinking, the breakpoint on the system block and no automatic caching. At most one per four minutes per prefix (a minute under the cache's five), and none within four minutes of a real request. It touches no Session; its cost joins the usage meter through `Session.Event.warmed`. A failure is reported for the log only and not retried.
+- The relay accepts `max_tokens: 0` in that one shape only and counts it against the tester's caps like any request.
+- Not decided: turning it on. The gain is unknown (the 1.0 s to the first event was measured on a warm cache). It is measured with the eval tool's new `--cold-gap 310` with and without `--warm`; under about 150 ms it stays off. Extra cost for a normal day is about 0.003 dollars at most.
+- In code: kit 223 tests, relay 30. Nothing verified live. App side: `ios/handoff_streaming_app_side.md`, "Rung e: a warm cache".

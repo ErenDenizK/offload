@@ -28,6 +28,27 @@ The app never sends `x-api-key` or `authorization` to the relay, and has no key 
 When the app streams (stage 1 of the study, behind a flag), the body carries `"stream": true` and nothing else
 changes.
 
+### The cache warm-up (behind `AgentConfig.warmCache`, off by default)
+
+When he starts listening, the app may send one more body to `{base}/v1/messages`: `Agent.warmBody`. It makes the
+API write the tools and system prompt to the prompt cache and answer at once with no content
+(`"content": []`, `"stop_reason": "max_tokens"`, a `usage` with the cache tokens and no output tokens). It is the
+real request with exactly these differences, and the relay accepts `max_tokens: 0` in this shape only:
+
+| Field | In the warm-up |
+|---|---|
+| `max_tokens` | `0` |
+| `messages` | exactly `[{"role":"user","content":"warmup"}]` |
+| `tool_choice` | exactly `{"type":"auto"}` |
+| `output_config` | exactly `{"effort": "low" \| "medium" \| "high"}` (the same effort as the real requests) |
+| `model`, `tools`, `system` | as in a real request: an allowed model, a published prompt hash |
+| `cache_control` (top level), `stream`, anything else | absent |
+
+The app sends at most one per four minutes per prompt version (and none within four minutes of a real request).
+The relay forwards it byte for byte like any request, counts it as one request against the device's daily cap and
+its cache write or read against the dollar caps, and answers refusals and failures in the same shapes. The app
+shows nothing for a warm-up, whatever the answer.
+
 ## What the relay must add
 
 - `x-api-key`: the owner's key, from the relay's secret store. Never logged, never returned.
@@ -43,7 +64,8 @@ changes.
 | Missing, unknown or revoked install token | 401, `authentication_error` |
 | Any path or method other than the two above | 404, `not_found_error` |
 | `model` not in the allowed list (`claude-sonnet-5-5`, `claude-haiku-5-5`) | 400, `invalid_request_error` |
-| `max_tokens` above 4000 | 400, `invalid_request_error` |
+| `max_tokens` above 4000, or not a whole number from 1 up | 400, `invalid_request_error` |
+| `max_tokens` 0 in any body that is not exactly the cache warm-up above | 400, `invalid_request_error` |
 | The hash of `system` plus `tools` not one of the published prompt versions (see "Prompt hash" below) | 400, `invalid_request_error` |
 | Any other top-level field than the ones the app sends (`model`, `max_tokens`, `cache_control`, `tools`, `tool_choice`, `system`, `messages`, `output_config`, `stream`) | 400, `invalid_request_error` |
 | A body over 512 KB (524,288 bytes), by its `content-length` or by the bytes received | 413, `request_too_large` |
