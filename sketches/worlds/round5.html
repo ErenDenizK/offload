@@ -933,12 +933,12 @@ body.rows .sec{margin:22px 0 -6px}
   ];
 
   const ERIK_C = {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', light: '#ffbf9e', glow: '#b58ad6', ink: '#1b151d', surface: '#2e2531', surface2: '#2a2130', surface3: '#3a3040',
-    fg: '#f7eee4', fg2: '#ddd0d4', fg3: '#ad9fae', fg4: '#857889', on: '#2d2030', accent: '#f4b08e', ctl: '#37303d', mklo: '#3a1a36',
+    fg: '#f7eee4', fg2: '#ddd0d4', fg3: '#bbacbc', fg4: '#857889', on: '#2d2030', accent: '#f4b08e', ctl: '#37303d', mklo: '#3a1a36',
     creamA: '#f8efe3', creamB: '#e6d9c8', hi: '#fff0e4', shade: '#08040e', cshade: '#50323c',
     bot: '#f4b08e', botHi: '#fadbcc', botHi2: '#f7c6ae', botLo: '#d18d71', botSh: '#8c422c', botEye: '#3b2431', botBlush: '#ec8c8a'};
   const ERIK_MARKS = {lilac: '#c8acef', butter: '#efd28d', apricot: '#f4b08e', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3'};
   const LAGUN_C = {top: '#1d5a62', mid: '#0e2a31', deep: '#040e12', light: '#a6f1e1', glow: '#4f9fc4', ink: '#0f1a1e', surface: '#1e3137', surface2: '#1a2a30', surface3: '#2a3e44',
-    fg: '#eef6f1', fg2: '#c7dad6', fg3: '#8ea9a9', fg4: '#678384', on: '#16282d', accent: '#93ddd0', ctl: '#293c42', mklo: '#0e343b',
+    fg: '#eef6f1', fg2: '#cfe2de', fg3: '#8ea9a9', fg4: '#678384', on: '#16282d', accent: '#93ddd0', ctl: '#293c42', mklo: '#0e343b',
     creamA: '#f4eddd', creamB: '#ddd3bd', hi: '#ecfaf4', shade: '#020a0e', cshade: '#284448',
     bot: '#efcdb0', botHi: '#f7e6d8', botHi2: '#f2d8c2', botLo: '#cdb097', botSh: '#7f4a34', botEye: '#1c2c30', botBlush: '#e69a8c'};
   const DERIN_S = {top: [.28, .05, 246], mid: [.185, .035, 248], deep: [.1, .025, 250], light: [.82, .075, 205], glow: [.55, .1, 262],
@@ -956,12 +956,17 @@ body.rows .sec{margin:22px 0 -6px}
     quietBg: X([L - .08, C * .8, h + 4]), quietRim: rgba(rim, .16), creamA: X([.95, .03, cream]), creamB: X([.875, .045, cream - 6]),
     cshade: X([.42, .04, h]), mklo: X([L - .04, .06, h + 10]), shade: X([.07, .025, h + 10])});
   const CURVED = {sw: .75, sc: 1, speed: .9, mode: 3};
+  /* Contrast (decision log §87): the third text tone lifted in its own hue (OKLab lightness only, from the 8-bit
+     colour) until its worst measured case reads 4.5 to 1: stone +.043, water +.024; in water the second tone by the
+     same step, so the ladder stays apart. Written as the resulting colours, per stop. Before: Erik #ad9fae (above),
+     Lamba #ad9b9c, Mücevher #c2a79e; Lagün fg3 #99b4b4 and fg2 #c7dad6 (above), Derin fg3 #99b3b9 and fg2 #c8d5dd. */
+  const TONES = {lamba: {fg3: '#bba8a9'}, mucevher: {fg3: '#d0b4ab'}, lagun: {fg3: '#a0bcbc'}, derin: {fg2: '#d0dde5', fg3: '#a0bbc1'}};
 
   G.WORLDS = [
     {id: 'erik', name: 'Erik ve kayısı', group: 'tas', feel: 'Bir uç: bugünkü varsayılan.', why: 'Taş.', mat: 1, u: {sw: 1.12, sc: .95, speed: 1.12}, c: ERIK_C, marks: ERIK_MARKS},
     {id: 'erik-lamba', name: 'Lamba', group: 'tas', feel: 'Orta: daha dolgun, daha sıcak; 4. turla aynı.', why: 'Taş.', mat: 1, u: {sw: 1.3, sc: .95, speed: 1.0, warm: .55}, pull: [50, .15],
       s: {top: [.42, .075, 10], mid: [.27, .045, 4], deep: [.15, .026, 8], light: [.87, .12, 58], glow: [.68, .1, 32],
-        surfH: 12, surfC: .034, fgH: 70, creamH: 68, accent: [.82, .12, 55], bot: [.8, .11, 52]},
+        surfH: 12, surfC: .034, fgH: 70, creamH: 68, accent: [.82, .12, 55], bot: [.8, .11, 52], over: TONES.lamba},
       marks: {lilac: [.78, .1, 305], butter: [.87, .11, 88], apricot: [.8, .12, 50], sky: [.8, .07, 248], rose: [.76, .11, 10], sand: [.82, .06, 72]}},
     // mücevher: the room's colour kept; plates retuned to garnet clay with a warm gold rim, so the blocks
     // belong to the wine room instead of sitting on it as grey-brown boxes
@@ -969,14 +974,14 @@ body.rows .sec{margin:22px 0 -6px}
       mat: 1, u: {sw: 1.4, sc: .9, speed: 1.05},
       s: {top: [.35, .085, 18], mid: [.22, .05, 8], deep: [.11, .026, 0], light: [.88, .1, 55], glow: [.6, .11, 30],
         surfH: 10, surfC: .036, fgH: 72, creamH: 72, accent: [.8, .13, 48], bot: [.8, .1, 48],
-        over: {surface: [.31, .05, 14], surface2: [.285, .045, 12], surface3: [.37, .05, 16], ctl: [.34, .045, 14], fg3: [.75, .035, 40], fg4: [.62, .035, 30]}},
+        over: {surface: [.31, .05, 14], surface2: [.285, .045, 12], surface3: [.37, .05, 16], ctl: [.34, .045, 14], fg3: TONES.mucevher.fg3, fg4: [.62, .035, 30]}},
       extra: Object.assign(PLATES(10, .31, .045, [.9, .07, 70], 76), {quietBg: X([.235, .04, 12])}),
       marks: {lilac: [.75, .13, 304], butter: [.87, .13, 86], apricot: [.76, .14, 50], sky: [.75, .11, 250], rose: [.72, .15, 6], sand: [.82, .07, 125]}},
 
     {id: 'lagun', name: 'Lagün', group: 'su', feel: 'Bir uç: sığ su, ıslak cam, mercan.', why: 'Su.', mat: 2, u: CURVED, spk: ['#f4ecd8', '#b9efe6'],
-      c: Object.assign({}, LAGUN_C, CAM(0)), marks: REEF},
+      c: Object.assign({}, LAGUN_C, CAM(0), TONES.lagun), marks: REEF},
     {id: 'derin', name: 'Derin deniz', group: 'su', feel: 'Öbür uç: koyu su, aynı cam, aynı mercan.', why: 'Su.', mat: 2, u: CURVED, spk: ['#a9f1ff', '#c9b4ff'],
-      c: Object.assign({}, derinC, CAM(18)), marks: REEF},
+      c: Object.assign({}, derinC, CAM(18), TONES.derin), marks: REEF},
 
     // wood: one light (leaf shade, mode 4) and one floor (clay: velvet made each light gap glitter like a stain) for all three, so the slider moves without a cut
     {id: 'zeytin', name: 'Zeytinlik', group: 'orman', feel: 'Akşam zeytinliği: gümüş-yeşil, ılık altın ışık; plakalar zeytin ağacı kabuğu.', why: 'Orman, en açık.',

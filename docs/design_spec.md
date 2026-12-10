@@ -45,7 +45,7 @@ Each block carries `src`: `runtime` (read from the running page), `theme` (Kil's
 ## 3. Colour: palette and state → style
 
 Palette (Kil, "Erik ve kayısı"): ink `#1b151d`, surface `#2e2531`, surface-2 `#2a2130`, surface-3 `#3a3040`,
-fg `#f7eee4` / fg-2 `#ddd0d4` / fg-3 `#ad9fae` / fg-4 `#857889`, on (text on cream) `#2d2030`, accent apricot
+fg `#f7eee4` / fg-2 `#ddd0d4` / fg-3 `#bbacbc` (lifted from `#ad9fae`, decision log §87) / fg-4 `#857889`, on (text on cream) `#2d2030`, accent apricot
 `#f4b08e`; room top `#5c3651`, mid `#2b1e2c`, deep `#0f0a11`; light `#ffbf9e`, glow `#b58ad6`; cream parts
 `#efe4d5` (`#f8efe3` → `#e0d3c3`). Lines `rgba(255,240,228,.08 / .15)`. Scrim `rgba(15,10,17,.42)`, stage veil `.34`.
 

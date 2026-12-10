@@ -1,6 +1,6 @@
 {
  "build": "design/reference/prototype_v13.html",
- "clock": "Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kasım 14:20",
+ "clock": "Playwright fake clock from 2026-11-28 14:20; the prototype data says Cumartesi 28 Kas\u0131m 14:20",
  "light": "quality forced Q2; stills drawn at light time 0 s unless a state says otherwise (states.<id>.lightTime, uniforms drawn in states.<id>.light); motions with the live light",
  "motions": {
   "dayline.close": {
@@ -243,8 +243,8 @@
    "trigger": "A => A.click('[data-k=\"pin:donem#b\"]')"
   }
  },
- "shell": "defaults (header 35 %, Gren off, Zemin düz kil)",
- "stamp": "decaf31 · 29.11 15:40",
+ "shell": "defaults (header 35 %, Gren off, Zemin d\u00fcz kil)",
+ "stamp": "f149d3b \u00b7 10.12 14:30",
  "states": {
   "dayline.open": {
    "data": {
@@ -1291,7 +1291,7 @@
     "listen": 0,
     "settle": [
      195,
-     1070.8656005859375,
+     1069.005615234375,
      2.1279999999999997
     ],
     "think": 0,
@@ -2005,7 +2005,7 @@
       358,
       44
      ],
-     "stack:g:Alışveriş": [
+     "stack:g:Al\u0131\u015fveri\u015f": [
       16,
       346.5,
       358,
@@ -2277,7 +2277,7 @@
       358,
       44
      ],
-     "stack:g:Alışveriş": [
+     "stack:g:Al\u0131\u015fveri\u015f": [
       16,
       523.5,
       358,
@@ -3238,7 +3238,7 @@
    "note": null,
    "pageErrors": [],
    "regions": [],
-   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bugün değil', 1); }"
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bug\u00fcn de\u011fil', 1); }"
   },
   "menu.pickDay": {
    "data": {
@@ -3415,7 +3415,7 @@
    "note": null,
    "pageErrors": [],
    "regions": [],
-   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bugün değil', 1); await A.menu('Bir gün seç', 1); }"
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bug\u00fcn de\u011fil', 1); await A.menu('Bir g\u00fcn se\u00e7', 1); }"
   },
   "menu.whole": {
    "data": {
@@ -3574,7 +3574,7 @@
    "note": null,
    "pageErrors": [],
    "regions": [],
-   "steps": "{ await A.pop('[data-k=\"share:donem\"] .o-thing-body'); await A.menu('Bütün iş', 3); }"
+   "steps": "{ await A.pop('[data-k=\"share:donem\"] .o-thing-body'); await A.menu('B\u00fct\u00fcn i\u015f', 3); }"
   },
   "overview": {
    "data": {
@@ -4279,7 +4279,7 @@
    },
    "lightTime": 0,
    "load": "light",
-   "note": "a closed thing: Geri aç",
+   "note": "a closed thing: Geri a\u00e7",
    "pageErrors": [],
    "regions": [],
    "steps": "{ await A.scrollTo('[data-k=\"burs\"]'); await A.click('[data-k=\"burs\"] .o-mark'); await A.run(1400); await A.pop('[data-k=\"burs\"]'); }"
@@ -5118,7 +5118,7 @@
    },
    "lightTime": 0,
    "load": "light",
-   "note": "a passed deadline: Bitti / Yeni tarih / Tarihsiz kalsın / Bırak",
+   "note": "a passed deadline: Bitti / Yeni tarih / Tarihsiz kals\u0131n / B\u0131rak",
    "pageErrors": [],
    "regions": [],
    "steps": "{ await A.scrollTo('[data-k=\"burs\"]'); await A.pop('[data-k=\"burs\"] .o-thing-body'); }"
@@ -5826,7 +5826,7 @@
    "regions": [
     "staj"
    ],
-   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('Bırak', 2); await A.idle(); await A.run(800); }"
+   "steps": "{ await A.scrollTo('[data-k=\"staj\"]'); await A.pop('[data-k=\"staj\"] .o-thing-body'); await A.menu('B\u0131rak', 2); await A.idle(); await A.run(800); }"
   },
   "row.open": {
    "data": {
@@ -7047,7 +7047,7 @@
       358,
       44
      ],
-     "stack:g:Alışveriş": [
+     "stack:g:Al\u0131\u015fveri\u015f": [
       16,
       386.5,
       358,
@@ -7276,7 +7276,7 @@
       358,
       44
      ],
-     "stack:g:Alışveriş": [
+     "stack:g:Al\u0131\u015fveri\u015f": [
       16,
       497.5,
       358,
@@ -7353,7 +7353,7 @@
      406.8856201171875,
      0.7519999999999989
     ],
-    "think": 0.00005038356770804866,
+    "think": 5.038356770804866e-05,
     "time": 0,
     "uT": 14,
     "uTComposite": 0,
@@ -7857,7 +7857,7 @@
    },
    "file": "golden/stage.typing.webp",
    "light": {
-    "listen": 0.000004725991394352008,
+    "listen": 4.725991394352008e-06,
     "settle": [
      0,
      0,
@@ -9477,5 +9477,5 @@
   }
  },
  "theme": "kil",
- "viewport": "phone area 390 × 780 CSS px (= pt), deviceScaleFactor 2 → 780 × 1560 px"
+ "viewport": "phone area 390 \u00d7 780 CSS px (= pt), deviceScaleFactor 2 \u2192 780 \u00d7 1560 px"
 }

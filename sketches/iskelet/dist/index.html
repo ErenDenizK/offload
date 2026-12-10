@@ -516,7 +516,7 @@ body.is-full .sh-ctl .sh-aid{min-height:30px;order:-1}
   <button data-q aria-label="Işık kalitesi">Işık <b class="sh-q">oto</b></button>
   <button data-grain aria-pressed="false" aria-label="Bulanık yüzeylerde gren">Gren</button>
   <button data-notes aria-pressed="false">Notlar</button>
-  <span class="sh-stamp" title="Bu sürüm">sürüm decaf31 · 29.11 15:40</span>
+  <span class="sh-stamp" title="Bu sürüm">sürüm f149d3b · 10.12 14:30</span>
 </div></div>
 <div class="sh-menu" id="sh-menu" role="menu" hidden></div>
 <aside class="sh-notes" id="sh-notes" hidden>
@@ -4232,8 +4232,8 @@ Hareketler yay (spring) çalışma zamanında: her hareket ortasında tersine d�
   'use strict';
   if (!window.OLI || !OLI.theme) return;
 
-  /* ---------- palette: Erik ve kayısı ---------- */
-  const PA = {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', ink: '#1b151d', surface: '#2e2531', fg: '#f7eee4', fg2: '#ddd0d4', fg3: '#ad9fae', fg4: '#857889', on: '#2d2030',
+  /* ---------- palette: Erik ve kayısı (fg3 was #ad9fae: OKLab lightness +.043, decision log §87) ---------- */
+  const PA = {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', ink: '#1b151d', surface: '#2e2531', fg: '#f7eee4', fg2: '#ddd0d4', fg3: '#bbacbc', fg4: '#857889', on: '#2d2030',
     light: '#ffbf9e', glow: '#b58ad6', c: {lilac: '#c8acef', apricot: '#f4b08e', butter: '#efd28d', sky: '#a9c4ec', rose: '#eba2ad', sand: '#e3c8a3'}};
   const SLAB = (k = 12) => `linear-gradient(180deg,rgba(255,240,228,.034),rgba(255,240,228,0) 60%),color-mix(in oklab,${PA.surface} ${100 - k}%,var(--o-c,${PA.surface}))`;
   const LIFT = 'inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8)';
