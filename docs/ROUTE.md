@@ -23,12 +23,15 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | 12 | TestFlight checklist from the facts | L | WRITTEN (`docs/handoff/testflight_checklist.md`); Apple-side requirements unverified (network) | verify the Apple rows when the membership exists | every line is checked or has an owner |
 | 13 | Data safety tests: update, reinstall, full disk; export | M | DONE in tests: update, erase in flight, unreadable file, a failed save, export holds his things only (2117ed7) | install | tests pass; full disk tells him |
 | 14 | The full unit and UI suites on the Mac | M | never run (machine load) | waits for the time Eren sets aside | green, or a list of failures |
-| 15 | Icon: dark and tinted variants | L, M | later | after the first run is on the phone | in the catalog |
+| 15 | Icon: dark and tinted variants | L, M | asked of M (T124): variants from the existing art, screenshots first | after the first run is on the phone | in the catalog |
 | 16 | Bot presence at rest: float, livelier eyes, softer shadow (the proposal's numbers; decided by the lead, §73) | M | BUILT (581dff8) with the proposal's numbers; not installed, the phone is offline to the Mac | install when the phone is back; he judges | on the phone |
-| 17 | Thinking state: the bot's thinking gestures (magnifier, thinking cloud, laptop, coffee for a long wait) as what he sees while he waits (T123) | L designs round 6 (entrances and exits), then M builds a prop system | sketches at round 5; nothing in the app | round 6 after the first run is on the phone; a trigger table (which gesture when) | a wait of more than a second shows a gesture, on the phone |
+| 17 | Thinking state: the bot's thinking gestures (magnifier, thinking cloud, laptop, coffee for a long wait) as what he sees while he waits (T123) | L designs round 6 (entrances and exits), then M builds a prop system | round 6 running (an agent, T124): entrances and exits, a trigger table | round 6 after the first run is on the phone; a trigger table (which gesture when) | a wait of more than a second shows a gesture, on the phone |
 | 18 | Wood world | L | proof sheet, one end rejected | next round; lowest priority | his pick |
 | 19 | Sounds for the first run and world change | M reports what plays today, L decides | DONE: reported and decided (§85): no new sounds in the first run or on a world change | the double haptic on waking the bot (M) | a recorded decision |
 | 20 | Things in order as joined blocks (relations) | later (G) | three variants drawn | not in the finished version | - |
+| 21 | Memory about him ("Bildiklerim", §56): what is kept, how he sees and deletes it, how it reaches the bot | L | a proposal is being written (an agent, T124) | the lead decides from the proposal; kit first | a fact he told the bot shows on the page and can be deleted |
+| 22 | A first widget: the deadline horizon | M | asked (T124): feasibility under the Personal Team, then small and medium | screenshots to the lead | on his home screen |
+| 23 | Proposal turns in fewer requests; the no-date gate inside proposals; an add with a day and no said words | L | an agent is on it in the kit (T124) | merge behind a flag, then one live check | a proposal turn in one request, measured |
 Owed by the lead (design source): the contrast lift lives in the app (`Theme/Tones.swift`); the frozen sketch and `design/tokens.json` still hold the old third tone. Put the lift into the sketch's theme, re-extract, check the goldens, then `Tones.lift` goes to zero (values in `docs/SESSION_MESSAGES.md`, 2026-12-10). Not urgent: the app is right either way.
 
 Open question, his (T123), no work started: whether the app's distinctive look (textured worlds, the clay bot) helps or limits it for a wide audience, and whether to simplify or add another direction. The lead's view: finish in the present look, show five people, decide from their reaction; the worlds system already lets a new skin be added later without touching the structure.
@@ -161,6 +164,15 @@ Order (the rule from 2026-12-05: one observation, then one change):
   two and a half. The first reaction is what he feels; it does not need the model.
 - Before any change to request parameters the lead reads the current API documentation (model ids, effort,
   streaming); nothing from memory.
+
+Then and now, on paper (T124). What he last used: Sonnet, one whole turn p50 2.6 to 2.8 s (p95 6.7 s), sent only
+after 1.8 s of silence, nothing shown until the answer: about 4.5 s from his last word to the placed thing. Now, in
+code and waiting for an install: Haiku with the quiet end, turn p50 2.2 s (p95 5.3 s) measured live on 75 cases;
+the request leaves 0.7 s after his last word, so on the simulator with a canned 1.5 s answer the thing is placed
+0.43 s after the silence window ends (1.55 s without); the bot nods the moment the window ends. Expected from his
+last word: about 2.9 s to placed, of which 1.8 s is the window that keeps him from being cut off. Cost per turn is
+about a twelfth. Not measured: any of this on his phone and network; turns that need a proposal still take two
+or three requests (6 to 9 s).
 
 ## How the route stays adaptable
 

@@ -2162,3 +2162,14 @@ Verbatim (dictated): "1,5 saniye harika bir süre. Benim eski testlerde, bak ço
 | 2 | Better animations or modes for thinking | ROUTE queue 17: the bot's thinking gestures become the thinking state |
 | 3 | Were the bot reaction studies (magnifier, glasses, laptop) ported; what was prepared and never implemented; add them to the list | answered in chat: not ported; ROUTE queue 16 to 20 lists every designed-and-not-built study |
 | 4 | His one worry: does the current style help globally, or does the design system restrict us; he has a notion of simplifying or adding other design directions; he does not know | the lead's view in chat; recorded as an open question in ROUTE (not decided, no work started) |
+
+## T124 (2026-12-10): no reason to stand idle; work on everything "later"; is the AI really faster, on paper
+
+Verbatim (dictated): "Boşta durman için bir sebep yok. Yapılabilecek iyileştirmeler, ek özellikler. Daha sonra yapmak dediğimiz her türlü iş üzerine konuşalım. Tabii benim üzerinde başına durmam gereken bazı test gerektiren durumlar var. Onlara bir şey yapamam. Ama hani uygulamayı kurmadan uzaktan yürütebileceğim, ekleme yapabileceğim, önceden planladığımız her türlü şey iyileştirme üzerine çalışılabilir. Gerekirse kapsamlı bir ajan ordusu bile yapabiliriz sırf hızlandırmak için. Gerçekten yapay zeka sistemini hızlandırabildik mi bu arada? Hani kağıt üstünde verimiz ya da en azından bir değerlerimiz var mı? Benim uzun zaman önce test ettiğim versiyonla kıyasladığımızda. Yani şu an test edemiyorum ama hani"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | There is no reason to stand idle: improvements, added features, everything we called "later" can be worked on without an install | four agents started the same hour (thinking gestures round 6, the memory proposal, proposal-turn speed and the open gates in the kit, the design source for the contrast lift); the Mac session given the icon variants and a widget; ROUTE queue updated |
+| 2 | Tests that need him at the phone stay his; he cannot do them now | nothing asked of him; ROUTE "For Eren" unchanged |
+| 3 | An army of agents is fine if it speeds things up | used as parallel agents in worktrees, each with one bounded brief |
+| 4 | Did we really make the AI faster; are there numbers on paper against the version he tested long ago | answered in chat with the table (Sonnet then against Haiku now, measured and not measured); recorded in ROUTE's slow-turn section |
