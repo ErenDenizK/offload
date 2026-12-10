@@ -1,0 +1,13 @@
+== l09 failed run 1
+fail: "kahvaltı" (open): expected 1, found 0
+fail: expected 2 more open things, got 1
+request 1
+  call add {"area":"social","day":"2026-11-30","note":"Kahvaltıdan sonra","span":"bugün kahvaltı edip sonra da dayımı aramam gerekiyor","title":"Dayımı ara","when_said":"bugün"}
+== k02 failed run 1
+fail: turn 1: expected no change, got a change
+fail: expected no change; changed: add thing day 2026-12-01, add thing day 2026-12-03
+fail: fact "spor": expected 1, found 0
+fail: expected 1 more facts kept, got 0: []
+request 1
+  call add {"area":"myself","day":"2026-12-01","span":"salı perşembe spora gidiyorum","title":"Spora git","when_said":"salı"}
+  call add {"allow_similar":true,"area":"myself","day":"2026-12-03","span":"salı perşembe spora gidiyorum","title":"Spora git","when_said":"perşembe"}

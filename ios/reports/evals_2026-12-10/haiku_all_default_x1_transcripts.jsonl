@@ -1,0 +1,7 @@
+== k02 failed run 1
+fail: turn 1: expected no change, got a change
+fail: expected no change; changed: add thing day 2026-12-01, add thing day 2026-12-03
+request 1
+  call add {"area":"myself","day":"2026-12-01","span":"salı perşembe spora gidiyorum","title":"Spora git","when_said":"salı"}
+  call add {"allow_similar":true,"area":"myself","day":"2026-12-03","span":"salı perşembe spora gidiyorum","title":"Spora git","when_said":"perşembe"}
+  call keep {"kind":"routine","said":"salı perşembe spora gidiyorum","text":"Salı ve perşembe spora gidiyorsun."}

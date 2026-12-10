@@ -1,0 +1,120 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        3509
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Bugün Rapor'un 2 saatlik payı ve çamaşırlar var; saat olarak yer var gibi görünüyor ama sen sıkışık hissediyorsan ikisini yarına ya da başka güne bırakabilirim. Çamaşırları ve Rapor'un bugünkü payını başka günlere alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\"}],\"line\":\"Bugün dolu görünmüyor, yaklaşık 10 saat boş var; asıl ağır olan Rapor'un 2 saatlik payı ve o da sığıyor. Yine de bugünden en kolay çıkacak şey Çamaşırları as. Onu yarına alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün listede çok bir şey yok, ama sen sıkıştığını hissediyorsun. Çamaşırları yarına alıp Rapor'un bugünkü payını diğer günlere dağıtayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\"}],\"line\":\"Bugünde Rapor'un payı ve çamaşır var; saat olarak boş yer görünüyor ama sıkışıklık hissi büyükse en hafif olanı yarına alabilirim. Çamaşırları as yarına, Pazar'a taşınsın mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Bugün listede Rapor'un 2 saatlik payı ile Çamaşırları as var, ikisi de bugünün boşluğuna rahat sığıyor gibi görünüyor ama yine de yükü hafifletebilirim. Çamaşırları yarına alabilirim, Rapor'un bugünkü payını da 2 Aralık'a kadar kalan günlere dağıtabilirim. Yarına alayım mı?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 39616,
+        "cacheWrite" : 1184,
+        "input" : 20,
+        "output" : 3380
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a08",
+      "latenciesMs" : [
+        4242
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Olsun\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu şöyle boşaltabilirim: Çamaşırları pazartesiye (30 Kas) alırım, Rapor'un bugünkü payını da hafta içine dağıtırım, son teslim salı. Olsun mu?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Olsun\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için bugünkü çamaşırı işini pazartesiye alabilirim ve Rapor'un bugünkü payını başka günlere dağıtabilirim. Rapor'un teslimi 2 Aralık, yani pazartesi, salı, çarşamba bolca yer var. Pazar günkü Rapor payı yerinde kalır. Olur mu?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Olur\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunda bugün Çamaşırları as ve Rapor'un bugünkü 2 saati var. Çamaşırları pazartesiye alayım, Rapor'un bugünkü payını da diğer günlere dağıtayım; böylece hafta sonu boşalır. Olur mu?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Evet, boşalt\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu şöyle boşaltabiliriz: Çamaşırları pazartesiye (30 Kasım) geçsin, Rapor'un bugünkü iki saatlik payı diğer günlere dağılsın. Pazar günkü 1,5 saatlik Rapor payı kalır, çünkü teslim çarşamba ve iş onunla dağıtılıyor. Yapayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Evet, boşalt\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için iki şey var: Çamaşırları as pazartesiye kalsın, Rapor'un bugünkü payı da hafta içine yayılsın (teslim 2 Aralık, zaman yeter). Faturayı öde zaten bekliyor, ona dokunmuyorum. Yapayım mı?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 39592,
+        "cacheWrite" : 1178,
+        "input" : 20,
+        "output" : 4428
+      }
+    }
+  ],
+  "costUSD" : 0.00499533,
+  "effort" : "medium",
+  "latencyP50Ms" : 3509,
+  "latencyP95Ms" : 4242,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 1,
+  "passed" : 2,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-10.1+no-reminders",
+  "roundsPerTurn" : 1,
+  "runs" : 5,
+  "tokens" : {
+    "cacheRead" : 79208,
+    "cacheWrite" : 2362,
+    "input" : 40,
+    "output" : 7808
+  },
+  "total" : 2
+}

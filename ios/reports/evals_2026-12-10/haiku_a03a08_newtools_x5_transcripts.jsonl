@@ -1,0 +1,30 @@
+== a03 failed run 1
+request 1
+  call propose {"answers":["Yarına al","Kalsın"],"changes":[{"do":"not_today","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Bugün Rapor'un 2 saatlik payı ve çamaşırlar var; saat olarak yer var gibi görünüyor ama sen sıkışık hissediyorsan ikisini yarına ya da başka güne bırakabilirim. Çamaşırları ve Rapor'un bugünkü payını başka günlere alayım mı?"}
+== a03 failed run 2
+request 1
+  call propose {"answers":["Yarına al","Kalsın"],"changes":[{"day":"2026-11-29","do":"move","id":"t1"}],"line":"Bugün dolu görünmüyor, yaklaşık 10 saat boş var; asıl ağır olan Rapor'un 2 saatlik payı ve o da sığıyor. Yine de bugünden en kolay çıkacak şey Çamaşırları as. Onu yarına alayım mı?"}
+== a03 failed run 3
+request 1
+  call propose {"answers":["Yarına al","Kalsın"],"changes":[{"do":"not_today","id":"t1","span":"Çamaşırları as"},{"do":"not_today","id":"w1","span":"Rapor"}],"line":"Bugün listede çok bir şey yok, ama sen sıkıştığını hissediyorsun. Çamaşırları yarına alıp Rapor'un bugünkü payını diğer günlere dağıtayım mı?"}
+== a03 failed run 4
+request 1
+  call propose {"answers":["Yarına al","Kalsın"],"changes":[{"day":"2026-11-29","do":"move","id":"t1"}],"line":"Bugünde Rapor'un payı ve çamaşır var; saat olarak boş yer görünüyor ama sıkışıklık hissi büyükse en hafif olanı yarına alabilirim. Çamaşırları as yarına, Pazar'a taşınsın mı?"}
+== a03 failed run 5
+request 1
+  call propose {"answers":["Yarına al","Kalsın"],"changes":[{"do":"not_today","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Bugün listede Rapor'un 2 saatlik payı ile Çamaşırları as var, ikisi de bugünün boşluğuna rahat sığıyor gibi görünüyor ama yine de yükü hafifletebilirim. Çamaşırları yarına alabilirim, Rapor'un bugünkü payını da 2 Aralık'a kadar kalan günlere dağıtabilirim. Yarına alayım mı?"}
+== a08 failed run 1
+request 1
+  call propose {"answers":["Olsun","Kalsın"],"changes":[{"day":"2026-11-30","do":"move","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Hafta sonunu şöyle boşaltabilirim: Çamaşırları pazartesiye (30 Kas) alırım, Rapor'un bugünkü payını da hafta içine dağıtırım, son teslim salı. Olsun mu?"}
+== a08 failed run 2
+request 1
+  call propose {"answers":["Olsun","Kalsın"],"changes":[{"day":"2026-11-30","do":"move","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Hafta sonunu boşaltmak için bugünkü çamaşırı işini pazartesiye alabilirim ve Rapor'un bugünkü payını başka günlere dağıtabilirim. Rapor'un teslimi 2 Aralık, yani pazartesi, salı, çarşamba bolca yer var. Pazar günkü Rapor payı yerinde kalır. Olur mu?"}
+== a08 failed run 3
+request 1
+  call propose {"answers":["Olur","Kalsın"],"changes":[{"day":"2026-11-30","do":"move","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Hafta sonunda bugün Çamaşırları as ve Rapor'un bugünkü 2 saati var. Çamaşırları pazartesiye alayım, Rapor'un bugünkü payını da diğer günlere dağıtayım; böylece hafta sonu boşalır. Olur mu?"}
+== a08 failed run 4
+request 1
+  call propose {"answers":["Evet, boşalt","Kalsın"],"changes":[{"day":"2026-11-30","do":"move","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Hafta sonunu şöyle boşaltabiliriz: Çamaşırları pazartesiye (30 Kasım) geçsin, Rapor'un bugünkü iki saatlik payı diğer günlere dağılsın. Pazar günkü 1,5 saatlik Rapor payı kalır, çünkü teslim çarşamba ve iş onunla dağıtılıyor. Yapayım mı?"}
+== a08 failed run 5
+request 1
+  call propose {"answers":["Evet, boşalt","Kalsın"],"changes":[{"day":"2026-11-30","do":"move","id":"t1"},{"do":"not_today","id":"w1"}],"line":"Hafta sonunu boşaltmak için iki şey var: Çamaşırları as pazartesiye kalsın, Rapor'un bugünkü payı da hafta içine yayılsın (teslim 2 Aralık, zaman yeter). Faturayı öde zaten bekliyor, ona dokunmuyorum. Yapayım mı?"}

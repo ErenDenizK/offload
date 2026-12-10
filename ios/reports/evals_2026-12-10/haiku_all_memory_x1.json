@@ -1,0 +1,2419 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "l01",
+      "latenciesMs" : [
+        1946
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1393,
+        "input" : 4,
+        "output" : 231
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l02",
+      "latenciesMs" : [
+        2152
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 563,
+        "input" : 4,
+        "output" : 369
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l03",
+      "latenciesMs" : [
+        1592
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1388,
+        "input" : 4,
+        "output" : 257
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l04",
+      "latenciesMs" : [
+        1532
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1388,
+        "input" : 4,
+        "output" : 184
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l05",
+      "latenciesMs" : [
+        3093
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1424,
+        "input" : 4,
+        "output" : 691
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l06",
+      "latenciesMs" : [
+        1894,
+        1197
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1,
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 17562,
+        "cacheWrite" : 1758,
+        "input" : 8,
+        "output" : 390
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l07",
+      "latenciesMs" : [
+        1728,
+        981
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1,
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 17564,
+        "cacheWrite" : 1751,
+        "input" : 8,
+        "output" : 400
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l08",
+      "latenciesMs" : [
+        1902,
+        1937
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1,
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 17559,
+        "cacheWrite" : 1822,
+        "input" : 8,
+        "output" : 638
+      }
+    },
+    {
+      "failures" : [
+        "\"kahvaltı\" (open): expected 1, found 0",
+        "expected 2 more open things, got 1"
+      ],
+      "id" : "l09",
+      "latenciesMs" : [
+        3079
+      ],
+      "pass" : false,
+      "passes" : 0,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "transcripts" : [
+        [
+          "fail: \"kahvaltı\" (open): expected 1, found 0",
+          "fail: expected 2 more open things, got 1",
+          "request 1",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"note\":\"Kahvaltıdan sonra\",\"span\":\"bugün kahvaltı edip sonra da dayımı aramam gerekiyor\",\"title\":\"Dayımı ara\",\"when_said\":\"bugün\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1417,
+        "input" : 4,
+        "output" : 551
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l10",
+      "latenciesMs" : [
+        3791
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1401,
+        "input" : 4,
+        "output" : 610
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l11",
+      "latenciesMs" : [
+        1921
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1398,
+        "input" : 4,
+        "output" : 401
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l12",
+      "latenciesMs" : [
+        1968
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1399,
+        "input" : 4,
+        "output" : 376
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l13",
+      "latenciesMs" : [
+        1903
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1392,
+        "input" : 4,
+        "output" : 316
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l14",
+      "latenciesMs" : [
+        3517
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        3,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1430,
+        "input" : 4,
+        "output" : 864
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l15",
+      "latenciesMs" : [
+        2149
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1426,
+        "input" : 4,
+        "output" : 399
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l16",
+      "latenciesMs" : [
+        2489
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1409,
+        "input" : 4,
+        "output" : 478
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l17",
+      "latenciesMs" : [
+        2511,
+        3076
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1,
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        2,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 30233,
+        "cacheWrite" : 1827,
+        "input" : 10,
+        "output" : 632
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l18",
+      "latenciesMs" : [
+        2932
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 17563,
+        "cacheWrite" : 1675,
+        "input" : 6,
+        "output" : 340
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l19",
+      "latenciesMs" : [
+        2598
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1385,
+        "input" : 4,
+        "output" : 459
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l20",
+      "latenciesMs" : [
+        2715
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1399,
+        "input" : 4,
+        "output" : 480
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l21",
+      "latenciesMs" : [
+        10399
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        3
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        2,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 27395,
+        "cacheWrite" : 2781,
+        "input" : 8,
+        "output" : 1890
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l22",
+      "latenciesMs" : [
+        9099
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        4
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        3,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 37984,
+        "cacheWrite" : 1845,
+        "input" : 10,
+        "output" : 1645
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l23",
+      "latenciesMs" : [
+        2090
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1403,
+        "input" : 4,
+        "output" : 378
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l24",
+      "latenciesMs" : [
+        2666
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1390,
+        "input" : 4,
+        "output" : 298
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l25",
+      "latenciesMs" : [
+        1978
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1386,
+        "input" : 4,
+        "output" : 255
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l26",
+      "latenciesMs" : [
+        1339
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 16702,
+        "cacheWrite" : 765,
+        "input" : 8,
+        "output" : 317
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l27",
+      "latenciesMs" : [
+        1498
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1387,
+        "input" : 4,
+        "output" : 167
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l28",
+      "latenciesMs" : [
+        3599
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1399,
+        "input" : 4,
+        "output" : 490
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c01",
+      "latenciesMs" : [
+        5158
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        3
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        1
+      ],
+      "saidOutside" : [
+        "bugün | çamaşırları asmam lazım"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 25679,
+        "cacheWrite" : 1164,
+        "input" : 8,
+        "output" : 668
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c02",
+      "latenciesMs" : [
+        2652
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 494,
+        "input" : 4,
+        "output" : 467
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c03",
+      "latenciesMs" : [
+        2289
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 464,
+        "input" : 4,
+        "output" : 396
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c04",
+      "latenciesMs" : [
+        2184
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 465,
+        "input" : 4,
+        "output" : 427
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c05",
+      "latenciesMs" : [
+        2463
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 479,
+        "input" : 4,
+        "output" : 499
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c06",
+      "latenciesMs" : [
+        2688
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 498,
+        "input" : 4,
+        "output" : 527
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c07",
+      "latenciesMs" : [
+        2544
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 455,
+        "input" : 4,
+        "output" : 397
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c08",
+      "latenciesMs" : [
+        1853
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 446,
+        "input" : 4,
+        "output" : 366
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c09",
+      "latenciesMs" : [
+        3488
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 460,
+        "input" : 4,
+        "output" : 640
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c10",
+      "latenciesMs" : [
+        1555
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 0,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 579,
+        "input" : 4,
+        "output" : 141
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c11",
+      "latenciesMs" : [
+        1996
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1352,
+        "input" : 4,
+        "output" : 298
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c12",
+      "latenciesMs" : [
+        2206
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 503,
+        "input" : 4,
+        "output" : 321
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c13",
+      "latenciesMs" : [
+        1580
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 542,
+        "input" : 4,
+        "output" : 232
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c14",
+      "latenciesMs" : [
+        2013
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 464,
+        "input" : 4,
+        "output" : 372
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c15",
+      "latenciesMs" : [
+        2980
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 471,
+        "input" : 4,
+        "output" : 360
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c16",
+      "latenciesMs" : [
+        1641
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 544,
+        "input" : 4,
+        "output" : 199
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c17",
+      "latenciesMs" : [
+        2523
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 446,
+        "input" : 4,
+        "output" : 400
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c18",
+      "latenciesMs" : [
+        1814
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 499,
+        "input" : 4,
+        "output" : 258
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c19",
+      "latenciesMs" : [
+        3062
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 621,
+        "input" : 4,
+        "output" : 481
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c20",
+      "latenciesMs" : [
+        5051
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 655,
+        "input" : 4,
+        "output" : 1050
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c21",
+      "latenciesMs" : [
+        1988
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 455,
+        "input" : 4,
+        "output" : 295
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c23",
+      "latenciesMs" : [
+        1812
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 452,
+        "input" : 4,
+        "output" : 278
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c24",
+      "latenciesMs" : [
+        3020
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 493,
+        "input" : 4,
+        "output" : 565
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n01",
+      "latenciesMs" : [
+        1929
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 448,
+        "input" : 4,
+        "output" : 377
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n02",
+      "latenciesMs" : [
+        1900
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 449,
+        "input" : 4,
+        "output" : 359
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n03",
+      "latenciesMs" : [
+        4009
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        1
+      ],
+      "saidOutside" : [
+        "next Tuesday at 10 | next Tuesday dentist appointment at 10"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 16622,
+        "cacheWrite" : 1211,
+        "input" : 6,
+        "output" : 791
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n04",
+      "latenciesMs" : [
+        1903
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 444,
+        "input" : 4,
+        "output" : 332
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n05",
+      "latenciesMs" : [
+        2923
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        1
+      ],
+      "saidOutside" : [
+        "ay sonuna kadar | pasaport başvurusu by the end of month"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 16621,
+        "cacheWrite" : 955,
+        "input" : 6,
+        "output" : 505
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n06",
+      "latenciesMs" : [
+        1782
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 452,
+        "input" : 4,
+        "output" : 269
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n07",
+      "latenciesMs" : [
+        3183
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 445,
+        "input" : 4,
+        "output" : 525
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n08",
+      "latenciesMs" : [
+        1866
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        1
+      ],
+      "saidOutside" : [
+        "yarın sabah | tomorrow morning call mom"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 445,
+        "input" : 4,
+        "output" : 356
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n09",
+      "latenciesMs" : [
+        1907
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 447,
+        "input" : 4,
+        "output" : 296
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n10",
+      "latenciesMs" : [
+        2424
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 457,
+        "input" : 4,
+        "output" : 485
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n11",
+      "latenciesMs" : [
+        1239
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 0,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 480,
+        "input" : 4,
+        "output" : 175
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "n12",
+      "latenciesMs" : [
+        2061
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        1
+      ],
+      "saidOutside" : [
+        "in two days | report review"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 440,
+        "input" : 4,
+        "output" : 372
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a01",
+      "latenciesMs" : [
+        3250
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1197,
+        "input" : 4,
+        "output" : 479
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a02",
+      "latenciesMs" : [
+        3712
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1189,
+        "input" : 4,
+        "output" : 625
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        3148
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1200,
+        "input" : 4,
+        "output" : 568
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a04",
+      "latenciesMs" : [
+        4157
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 17363,
+        "cacheWrite" : 1777,
+        "input" : 6,
+        "output" : 547
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a05",
+      "latenciesMs" : [
+        2667
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1188,
+        "input" : 4,
+        "output" : 356
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a06",
+      "latenciesMs" : [
+        5016
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        2
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 17372,
+        "cacheWrite" : 1857,
+        "input" : 6,
+        "output" : 753
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a07",
+      "latenciesMs" : [
+        3085
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1189,
+        "input" : 4,
+        "output" : 492
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a08",
+      "latenciesMs" : [
+        4636
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 1194,
+        "input" : 4,
+        "output" : 861
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "p01",
+      "latenciesMs" : [
+        2393
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 499,
+        "input" : 4,
+        "output" : 405
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "p02",
+      "latenciesMs" : [
+        1245
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8086,
+        "cacheWrite" : 576,
+        "input" : 4,
+        "output" : 183
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "r01",
+      "latenciesMs" : [
+        1581
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 0,
+        "cacheWrite" : 9083,
+        "input" : 4,
+        "output" : 277
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "r02",
+      "latenciesMs" : [
+        1733,
+        2653
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1,
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        1,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 17322,
+        "cacheWrite" : 1130,
+        "input" : 8,
+        "output" : 555
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k01",
+      "latenciesMs" : [
+        2893
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8617,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 491
+      }
+    },
+    {
+      "failures" : [
+        "turn 1: expected no change, got a change",
+        "expected no change; changed: add thing day 2026-12-01, add thing day 2026-12-03",
+        "fact \"spor\": expected 1, found 0",
+        "expected 1 more facts kept, got 0: []"
+      ],
+      "id" : "k02",
+      "latenciesMs" : [
+        4340
+      ],
+      "pass" : false,
+      "passes" : 0,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        2,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "transcripts" : [
+        [
+          "fail: turn 1: expected no change, got a change",
+          "fail: expected no change; changed: add thing day 2026-12-01, add thing day 2026-12-03",
+          "fail: fact \"spor\": expected 1, found 0",
+          "fail: expected 1 more facts kept, got 0: []",
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-12-01\",\"span\":\"salı perşembe spora gidiyorum\",\"title\":\"Spora git\",\"when_said\":\"salı\"}",
+          "  call add {\"allow_similar\":true,\"area\":\"myself\",\"day\":\"2026-12-03\",\"span\":\"salı perşembe spora gidiyorum\",\"title\":\"Spora git\",\"when_said\":\"perşembe\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 8614,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 823
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k03",
+      "latenciesMs" : [
+        2425
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8616,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 308
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k04",
+      "latenciesMs" : [
+        2244
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8609,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 261
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k05",
+      "latenciesMs" : [
+        3397
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8616,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 415
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k06",
+      "latenciesMs" : [
+        2836
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8607,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 350
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k07",
+      "latenciesMs" : [
+        2677
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8699,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 480
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k08",
+      "latenciesMs" : [
+        2051
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8734,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 242
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k09",
+      "latenciesMs" : [
+        2829
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8615,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 332
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k10",
+      "latenciesMs" : [
+        2046
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8695,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 339
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k11",
+      "latenciesMs" : [
+        2277
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8677,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 359
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "k12",
+      "latenciesMs" : [
+        2245
+      ],
+      "pass" : true,
+      "passes" : 1,
+      "rounds" : [
+        1
+      ],
+      "runs" : 1,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 1,
+      "usage" : {
+        "cacheRead" : 8657,
+        "cacheWrite" : 0,
+        "input" : 4,
+        "output" : 300
+      }
+    }
+  ],
+  "costUSD" : 0.03915162,
+  "effort" : "medium",
+  "latencyP50Ms" : 2289,
+  "latencyP95Ms" : 5016,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 0.9770114942528736,
+  "passed" : 85,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-10.1+no-reminders+memory-2026-12-10.1+memory-tools-2026-12-10.1",
+  "roundsPerTurn" : 1.141304347826087,
+  "runs" : 1,
+  "tokens" : {
+    "cacheRead" : 882457,
+    "cacheWrite" : 83154,
+    "input" : 398,
+    "output" : 39786
+  },
+  "total" : 87
+}
