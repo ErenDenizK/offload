@@ -28,6 +28,24 @@ enum NativeChoices {
     static let markCentroidPull = 1.0
 
     /// D64 #5 / A68-02: the light answering him (lead 2026-11-30, POOL "light reacts to voice, touch"): calm, never flickering.
+    /// The bot at rest (ROUTE queue 16, ios/reports/rest_rig.md "Proposal"): a float, a breath that squashes,
+    /// a livelier gaze that comes back to the centre, a rare look aside, a shadow that answers the float. No size
+    /// change; under Reduce Motion none of it (the blink stays).
+    enum RestLife {
+        /// Breath: bob (viewBox units of 100) and squash share at the breath's peak (sx gets 0.75 of it).
+        static let bob = 0.8, squash = 0.018, squashX = 0.75
+        /// Float: hover height (units) ± share, on slow noise of about this period (s).
+        static let hover = 3.0, hoverVary = 0.4, hoverPeriod = 5.0
+        /// Shadow: 1 − this × the hover's share of its highest (higher = smaller and lighter).
+        static let shadowGive = 0.15
+        /// Gaze: a saccade every few seconds within ± this range, a share of them back to the centre, eased at this rate (/s).
+        static let saccadeEvery = 1.4...3.4, saccadeX = 0.7, saccadeY = 0.45, backToCentre = 0.3, gazeEase = 8.0
+        /// A rare idle: a look to one side and back.
+        static let lookEvery = 25.0...45.0, lookFor = 1.2, lookX = 0.9
+        /// The gap between the two blinks of a double one (s).
+        static let doubleBlinkGap = 0.2
+    }
+
     enum Light {
         /// The input level: a buffer's RMS in dB, from this floor over this span to 0…1.
         static let voiceFloorDB = -55.0

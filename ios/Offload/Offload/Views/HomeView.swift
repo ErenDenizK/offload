@@ -263,6 +263,11 @@ struct HomeView: View {
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.contact").accessibilityValue(model.lastContact)
         }
+        .overlay(alignment: .topLeading) {   // rung d: early sent, used, dropped; ms from .finish to placed
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("debug.early")
+                .accessibilityValue(Text(verbatim: "\(model.earlyCounts.sent),\(model.earlyCounts.used),\(model.earlyCounts.dropped),\(Int(model.lastFinishToPlacedMs))"))
+        }
         .overlay(alignment: .topTrailing) {   // W3: the file an unreadable snapshot was kept aside as
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("debug.aside").accessibilityValue(model.debugKeptAside)

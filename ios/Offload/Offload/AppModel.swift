@@ -525,6 +525,7 @@ final class AppModel {
             DevLog.shared.event("speech-end", ["sinceLastWordMs": ms(turnLastWordAt), "typed": typing ? 1 : 0])
             turnSpeechEndAt = Date(); turnSentAt = nil
         case .assisted:
+            lastFinishToPlacedMs = ms(turnSpeechEndAt)
             DevLog.shared.event("turn-shown", ["sinceLastWordMs": ms(turnLastWordAt), "sinceSpeechEndMs": ms(turnSpeechEndAt),
                                                "sinceSentMs": ms(turnSentAt)])
         default: break
@@ -693,8 +694,23 @@ final class AppModel {
             #if DEBUG
             turnSentAt = Date()
             #endif
+            let earlyTask = takeEarly(for: call)
             agentTask = Task {
-                let result = await agent.turn(call, key: key)
+                var reused: AssistResult?
+                if let earlyTask {
+                    let r = await earlyTask.value
+                    if case .success = r.outcome { reused = r }   // a failed early result is not reused
+                }
+                let result: AssistResult
+                if let reused {
+                    result = reused
+                    #if DEBUG
+                    self.earlyCounts.used += 1
+                    DevLog.shared.event("early-used", [:])
+                    #endif
+                } else {
+                    result = await agent.turn(call, key: key)   // no early one, or it failed: the call as before
+                }
                 guard !Task.isCancelled else { return }
                 self.send(.assisted(token: call.token, result))
             }
@@ -803,13 +819,81 @@ final class AppModel {
     static let finishedMinWords = 4
     private var silenceTask: Task<Void, Never>?
 
+    // MARK: Rung d: sending early (ios/handoff_streaming_app_side.md "Rung d", decision log 83)
+
+    /// Debug `-noEarly`: the turn leaves at `.finish` as before (the comparison for rung d's timing).
+    static let noEarly: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-noEarly")
+        #else
+        false
+        #endif
+    }()
+    /// How old his last partial is when the turn leaves early (s). The windows above do not change.
+    static let earlyAfter: Double = 0.7
+    /// The early turn: the call `.finish` would start, and its request in flight.
+    private var early: (call: Session.AssistCall, words: String, task: Task<AssistResult, Never>)?
+    #if DEBUG
+    /// Rung d: the time from `.finish` to the turn shown (ms), for the probe.
+    private(set) var lastFinishToPlacedMs: Double = -1
+    /// Devlog counts and the UI tests' probe: early-sent, early-used, early-dropped.
+    private(set) var earlyCounts = (sent: 0, used: 0, dropped: 0)
+    #endif
+
+    private func sendEarly(_ words: String) {
+        guard let call = session.preview(words, at: date) else { return }
+        var key = keychain.read()
+        #if DEBUG
+        if let k = cannedKey { key = k }
+        #endif
+        let agent = agent
+        early = (call, words, Task { await agent.turn(call, key: key) })
+        #if DEBUG
+        earlyCounts.sent += 1
+        DevLog.shared.event("early-sent", ["words": Double(words.split(whereSeparator: \.isWhitespace).count)])
+        #endif
+    }
+
+    /// Rung d steps 2 and 4: he went on, left, typed, was interrupted or erased: the early request is thrown away
+    /// (it was paid for; nothing of it reaches the session).
+    private func dropEarly() {
+        guard let e = early else { return }
+        e.task.cancel(); early = nil
+        #if DEBUG
+        earlyCounts.dropped += 1
+        DevLog.shared.event("early-dropped", [:])
+        #endif
+    }
+
+    /// Rung d step 3: the early result when the real call asks exactly what it asked (and it did not fail).
+    private func takeEarly(for call: Session.AssistCall) -> Task<AssistResult, Never>? {
+        guard let e = early else { return nil }
+        early = nil
+        guard call.isAnswered(by: e.call) else {
+            e.task.cancel()
+            #if DEBUG
+            earlyCounts.dropped += 1
+            DevLog.shared.event("early-dropped", ["mismatch": 1])
+            #endif
+            return nil
+        }
+        return e.task
+    }
+
     private func armSilence(_ words: String) {
         silenceTask?.cancel()
+        if words != early?.words { dropEarly() }   // rung d step 2: he went on; the same words again keep it
         guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let count = words.split(whereSeparator: \.isWhitespace).count
         silenceTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.silenceEnd))
+            // Rung d step 1: his last partial 700 ms old, settled, four or more words: the turn leaves now; the
+            // silence window below still decides when he has finished.
+            try? await Task.sleep(for: .seconds(Self.earlyAfter))
             guard !Task.isCancelled, let self, case .listening = self.session.phase, !self.typing else { return }
+            if self.early == nil, count >= Self.finishedMinWords, !Self.noEarly, await (self.activeEngine as? AppleSpeechEngine)?.settled ?? true,
+               !Task.isCancelled { self.sendEarly(words) }
+            try? await Task.sleep(for: .seconds(Self.silenceEnd - Self.earlyAfter))
+            guard !Task.isCancelled, case .listening = self.session.phase, !self.typing else { return }
             let settled = await (self.activeEngine as? AppleSpeechEngine)?.settled ?? true
             if count < Self.finishedMinWords || !settled {
                 try? await Task.sleep(for: .seconds(Self.silenceEndUnfinished - Self.silenceEnd))
@@ -820,6 +904,9 @@ final class AppModel {
     }
 
     private func stopEngine() {
+        // Rung d step 4: leaving, typing, an interruption, erase. Not at `.finish` (the phase is thinking by then and
+        // the early turn is about to be taken).
+        if !{ if case .thinking = session.phase { return true } else { return false } }() { dropEarly() }
         listenLead?.cancel(); listenLead = nil
         Feedback.shared.micListening = false
         waitTask?.cancel(); waitTask = nil
@@ -1069,14 +1156,30 @@ actor FakeVoiceEngine: SpeechEngine {
         guard let i = a.firstIndex(of: "-fakeVoice"), i + 1 < a.count else { return nil }
         return a[i + 1]
     }
-    let words: String
+    /// Rung d tests: `-fakeVoiceMore '<words>'` comes `-fakeVoiceGap s` (default 1) after the first words, as a
+    /// pause mid-sentence and then more of it.
+    static var more: (words: String, gap: Double)? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-fakeVoiceMore"), i + 1 < a.count else { return nil }
+        let g = a.firstIndex(of: "-fakeVoiceGap").flatMap { $0 + 1 < a.count ? Double(a[$0 + 1]) : nil } ?? 1
+        return (a[i + 1], g)
+    }
+    private(set) var words: String
     private var continuation: AsyncStream<SpeechUpdate>.Continuation?
     init(words: String) { self.words = words }
     func start() async throws(SpeechFailure) -> AsyncStream<SpeechUpdate> {
         let (stream, c) = AsyncStream.makeStream(of: SpeechUpdate.self)
         continuation = c
         c.yield(.partial(words))
+        if let more = Self.more {
+            Task { try? await Task.sleep(for: .seconds(more.gap)); await self.goOn(more.words) }
+        }
         return stream
+    }
+    private func goOn(_ more: String) {
+        guard let c = continuation else { return }
+        words += " " + more
+        c.yield(.partial(words))
     }
     func stop() async {
         continuation?.yield(.final(words)); continuation?.finish(); continuation = nil

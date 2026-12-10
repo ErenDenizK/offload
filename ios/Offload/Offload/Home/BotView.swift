@@ -55,9 +55,11 @@ struct BotView: View {
 /// The rig's moods (prototype MOODS): openness, gaze target, drift, size, breath period (s) and how much it breathes.
 struct BotMood: Equatable, Sendable {
     var open = 1.0, gx = 0.0, gy = 0.0, drift = 1.0, grow = 1.0, breath = 5.5, bobK = 0.45
+    /// At rest on the home: the rest life (NativeChoices.RestLife) in place of the plain drift and bob.
+    var rest = false
     /// False: the eyes stay where `open` puts them (asleep: shut, no blink).
     var blinks = true
-    static let idle = BotMood()
+    static let idle = BotMood(rest: true)
     /// The first run's step 1: eyes held at the closed line, no blink, a slower breath, no drift.
     static let asleep = BotMood(open: 0.06, gx: 0, gy: 0.4, drift: 0, grow: 0.98, breath: 9, bobK: 0.35, blinks: false)
     static let attend = BotMood(open: 1.05, gx: -0.55, gy: 0.1, drift: 0.3, grow: 1.02, breath: 4.5, bobK: 0.5)
@@ -106,6 +108,8 @@ struct BotMood: Equatable, Sendable {
 
 /// One frame of the rig: eye openness (mood × blink), gaze, breath bob (viewBox units) and size.
 struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0, sx = 1.0, sy = 1.0
+    /// The shadow on the ground under a floating body: its scale and opacity (1 at rest on the ground).
+    var shadow = 1.0
     static let rest = BotPose() }
 
 /// The rig's clock-driven state (prototype bot rig `frame`): blink schedule, drift target, eased gaze and size.
@@ -118,6 +122,8 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
     private var nextBlink = 2 + Double.random(in: 0..<3), blinkT = -1.0, double = false
     private var driftT = 0.0, drift = (x: 0.0, y: 0.0)
     private var gaze = (x: 0.0, y: 0.0), grow = 1.0, open = 1.0
+    private var saccadeT = 0.0, saccade = (x: 0.0, y: 0.0)
+    private var lookAt = Double.random(in: NativeChoices.RestLife.lookEvery), lookT = -1.0, lookSide = 1.0
     private let noise: [Double] = (0..<64).map { _ in Double.random(in: 0..<1) }
 
     private func vnoise(_ x: Double) -> Double {
@@ -142,7 +148,28 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         driftT -= dt
         if driftT <= 0 { driftT = 2 + Double.random(in: 0..<4); drift = (Double.random(in: -1...1) * 0.6, Double.random(in: -1...1) * 0.35) }
         let d = calm ? 0 : m.drift
-        gaze = (ease(gaze.x, m.gx + drift.x * d, dt * 5), ease(gaze.y, m.gy + drift.y * d, dt * 5))
+        let R = NativeChoices.RestLife.self
+        if m.rest && !calm {
+            // A saccade every 1.4–3.4 s, some of them back to the centre; now and then a look aside and back.
+            saccadeT -= dt
+            if saccadeT <= 0 {
+                saccadeT = Double.random(in: R.saccadeEvery)
+                saccade = Double.random(in: 0..<1) < R.backToCentre ? (0, 0)
+                    : (Double.random(in: -1...1) * R.saccadeX, Double.random(in: -1...1) * R.saccadeY)
+            }
+            lookAt -= dt
+            if lookT < 0, lookAt <= 0 { lookT = 0; lookSide = Bool.random() ? 1 : -1 }
+            var gx = m.gx + saccade.x, gy = m.gy + saccade.y
+            if lookT >= 0 {
+                lookT += dt
+                let q = lookT / R.lookFor
+                if q >= 1 { lookT = -1; lookAt = Double.random(in: R.lookEvery) }
+                else { let h = sin(.pi * q); gx = gx * (1 - h) + lookSide * R.lookX * h; gy *= 1 - h }
+            }
+            gaze = (ease(gaze.x, gx, dt * R.gazeEase), ease(gaze.y, gy, dt * R.gazeEase))
+        } else {
+            gaze = (ease(gaze.x, m.gx + drift.x * d, dt * 5), ease(gaze.y, m.gy + drift.y * d, dt * 5))
+        }
         var blink = 1.0
         if blinkT < 0, m.blinks { nextBlink -= dt; if nextBlink <= 0 { blinkT = 0 } }
         if blinkT >= 0 {
@@ -152,18 +179,28 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
             if q >= 1 {
                 blink = 1; blinkT = -1
                 if double { nextBlink = 3 + Double.random(in: 0..<4); double = false }
-                else if Double.random(in: 0..<1) < 0.15 { double = true; nextBlink = 0.12 }
+                else if Double.random(in: 0..<1) < 0.15 { double = true; nextBlink = NativeChoices.RestLife.doubleBlinkGap }
                 else { nextBlink = 3 + Double.random(in: 0..<4) }
             }
         }
         open = ease(open, m.open, dt * 6)
         grow = ease(grow, m.grow, dt * 4)
-        var bob = calm ? 0 : vnoise(t / m.breath * 1.6) * 1.4 * m.bobK
+        let breathN = calm ? 0 : vnoise(t / m.breath * 1.6)
+        var bob = m.rest ? breathN * R.bob : breathN * 1.4 * m.bobK
+        // At rest the breath squashes a little, and the body floats above its shadow.
+        let breathSq = m.rest ? breathN * R.squash : 0
+        var shadow = 1.0
+        if m.rest && !calm {
+            let hover = R.hover * (1 + R.hoverVary * vnoise(t / R.hoverPeriod + 31))
+            bob -= hover
+            shadow = 1 - R.shadowGive * hover / (R.hover * (1 + R.hoverVary))
+        }
         // The gesture on top (none under Reduce Motion: posture stays, the blink stays).
         let g = calm ? (sq: 0.0, gy: 0.0, gyA: 0.0) : BotCue.offsets(at: t)
         bob += g.gy
         let gy = gaze.y + g.gyA, o = open * blink
-        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow, sx: 1 + g.sq * 0.7, sy: 1 - g.sq)
+        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow,
+                       sx: 1 + g.sq * 0.7 + breathSq * R.squashX, sy: 1 - g.sq - breathSq, shadow: shadow)
     }
 }
 
@@ -178,6 +215,15 @@ enum BotDrawing {
     /// Every gradient stop and fill is the world's (`World.repaintBot`, docs/handoff/WORLDS.md §4.4).
     static func drawAll(in ctx: inout GraphicsContext, size: CGSize, pose: BotPose, world w: World) {
         let k = size.width / 100
+        // The shadow stays on the ground (no bob, no float); it shrinks and fades as the body rises.
+        if pose.shadow != 1, var sh = Tokens.Bot.elements.first(where: { $0["class"] == "o-rig-shadow" }) {
+            var s = ctx
+            s.translateBy(x: size.width / 2, y: size.height / 2); s.scaleBy(x: pose.grow, y: pose.grow)
+            s.translateBy(x: -size.width / 2, y: -size.height / 2); s.scaleBy(x: k, y: k)
+            sh["rx"] = "\(num(sh, "rx") * pose.shadow)"; sh["ry"] = "\(num(sh, "ry") * pose.shadow)"
+            sh["opacity"] = "\(num(sh, "opacity") * pose.shadow)"
+            draw(sh, world: w, in: &s)
+        }
         ctx.translateBy(x: size.width / 2, y: size.height / 2)
         ctx.scaleBy(x: pose.grow, y: pose.grow)
         ctx.translateBy(x: -size.width / 2, y: -size.height / 2 + pose.bob * k)
@@ -185,6 +231,7 @@ enum BotDrawing {
         // The gesture's squash, from the bot's foot (viewBox 50, 92), as the prototype's body transform.
         ctx.translateBy(x: 50, y: 92); ctx.scaleBy(x: pose.sx, y: pose.sy); ctx.translateBy(x: -50, y: -92)
         for var e in Tokens.Bot.elements {
+            if pose.shadow != 1, e["class"] == "o-rig-shadow" { continue }   // drawn above, on the ground
             switch e["class"] {
             case "el", "er":
                 let side: Double = e["class"] == "el" ? -1 : 1
