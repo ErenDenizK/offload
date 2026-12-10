@@ -1,0 +1,460 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+        "\"duş\" (open): expected 1, found 0",
+        "expected 0 more open things, got -1"
+      ],
+      "id" : "l03",
+      "latenciesMs" : [
+        1591
+      ],
+      "pass" : false,
+      "passes" : 4,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        3,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 6,
+      "transcripts" : [
+        [
+          "fail: \"duş\" (open): expected 1, found 0",
+          "fail: expected 0 more open things, got -1",
+          "request 1",
+          "  call close {\"id\":\"t1\",\"span\":\"duş al\"}",
+          "  call not_today {\"id\":\"t4\",\"span\":\"işini yarına alalım\"}",
+          "  result: {\"id\":\"t1\",\"ok\":\"close\",\"sits\":\"closed\",\"title\":\"Duş\"}",
+          "  result: {\"changes\":[{\"change\":\"shares\",\"from\":{\"2026-11-30\":1.5,\"2026-12-01\":1.5,\"2026-12-02\":1,\"2026-12-03\":1,\"2026-12-04\":1},\"id\":\"t4\",\"title\":\"Proje raporu\",\"to\":{\"2026-12-01\":1.5,\"2026-12-02\":1.5,\"2026-12-03\":1.5,\"2026-12-04\":1.5}}],\"draft_id\":\"held-1-d1\",\"needs_consent\":true,\"next\":\"nothing changed yet. propose this draft_id with one line, or do something smaller.\",\"not_applied\":\"not_today\",\"why\":\"to",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"draft_id\":\"held-1-d1\",\"line\":\"Duşu kapattım. Proje raporunun bugünkü 1,5 saatini yarından itibaren günlere yayayım mı? Teslim 4 Aralık'ta kalır, bugün boşalır.\"}"
+        ],
+        [
+          "request 1",
+          "  call move {\"day\":\"2026-12-01\",\"id\":\"t1\",\"span\":\"duş al işini yarına alalım\",\"when_said\":\"yarına\"}",
+          "  call say {\"text\":\"Duş yarına geçti.\"}"
+        ],
+        [
+          "request 1",
+          "  call move {\"day\":\"2026-12-01\",\"id\":\"t1\",\"when_said\":\"yarına\"}",
+          "  call say {\"text\":\"Duş yarına geçti.\"}"
+        ],
+        [
+          "request 1",
+          "  call move {\"day\":\"2026-12-01\",\"id\":\"t1\",\"span\":\"duş al işini yarına alalım\",\"when_said\":\"yarına\"}",
+          "  call say {\"text\":\"Duş yarına geçti.\"}"
+        ],
+        [
+          "request 1",
+          "  call move {\"day\":\"2026-12-01\",\"id\":\"t1\",\"span\":\"duş al işini yarına alalım\",\"when_said\":\"yarına\"}",
+          "  call say {\"text\":\"Duş yarına geçti.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 40955,
+        "cacheWrite" : 9272,
+        "input" : 22,
+        "output" : 2058
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "l09",
+      "latenciesMs" : [
+        3317
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        4,
+        4
+      ],
+      "saidOutside" : [
+        "bugün | sonra da dayımı aramam gerekiyor",
+        "bugün | sonra da dayımı aramam gerekiyor",
+        "bugün | sonra da dayımı aramam gerekiyor",
+        "bugün | sonra da dayımı aramam gerekiyor"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-11-30\",\"span\":\"bugün kahvaltı edip\",\"title\":\"Kahvaltı\",\"when_said\":\"bugün\"}",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"span\":\"sonra da dayımı aramam gerekiyor\",\"title\":\"Dayıyı ara\",\"when_said\":\"bugün\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-11-30\",\"span\":\"bugün kahvaltı edip\",\"title\":\"Kahvaltı yap\",\"when_said\":\"bugün\"}",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"note\":\"Kahvaltıdan sonra\",\"span\":\"sonra da dayımı aramam gerekiyor\",\"title\":\"Dayıyı ara\",\"when_said\":\"bugün\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-11-30\",\"title\":\"Kahvaltı\",\"when_said\":\"bugün\"}",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"title\":\"Dayıyı ara\",\"when_said\":\"bugün, kahvaltıdan sonra\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-11-30\",\"span\":\"bugün kahvaltı edip\",\"title\":\"Kahvaltı yap\",\"when_said\":\"bugün\"}",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"note\":\"Kahvaltıdan sonra.\",\"span\":\"sonra da dayımı aramam gerekiyor\",\"title\":\"Dayımı ara\",\"when_said\":\"bugün\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"myself\",\"day\":\"2026-11-30\",\"span\":\"bugün kahvaltı edip\",\"title\":\"Kahvaltı\",\"when_said\":\"bugün\"}",
+          "  call add {\"area\":\"social\",\"day\":\"2026-11-30\",\"note\":\"Kahvaltıdan sonra\",\"span\":\"sonra da dayımı aramam gerekiyor\",\"title\":\"Dayımı ara\",\"when_said\":\"bugün\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 39699,
+        "cacheWrite" : 1401,
+        "input" : 20,
+        "output" : 3123
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c01",
+      "latenciesMs" : [
+        1705
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call add {\"area\":\"home\",\"span\":\"çamaşırları asmam lazım\",\"title\":\"Çamaşırları as\"}",
+          "  call say {\"text\":\"Çamaşırları asmayı bende tuttum; gün vermedin, o yüzden bekliyor.\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"home\",\"day\":\"2026-11-28\",\"span\":\"çamaşırları asmam lazım\",\"title\":\"Çamaşırları as\"}",
+          "  result: {\"date_note\":\"his words hold no day or time; it was added without one\",\"id\":\"n1\",\"ok\":\"add\",\"sits\":\"waiting (no day)\",\"title\":\"Çamaşırları as\"}",
+          "request 2",
+          "  call say {\"text\":\"Çamaşırları as, bende bekliyor. Bugün için bir saat koymadım; istersen bir gün ya da bir saat de verebilirim.\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"home\",\"span\":\"çamaşırları asmam lazım\",\"title\":\"Çamaşırları as\"}",
+          "  call say {\"text\":\"Çamaşırları asmak bende duruyor, bir gün belirtmedin, o yüzden bekliyor.\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"home\",\"span\":\"çamaşırları asmam lazım\",\"title\":\"Çamaşırları as\"}",
+          "  call say {\"text\":\"Çamaşırları as, bekleyenlere koydum. Bugün istersen sen bir yer seç.\"}"
+        ],
+        [
+          "request 1",
+          "  call add {\"area\":\"home\",\"span\":\"çamaşırları asmam lazım\",\"title\":\"Çamaşırları as\"}",
+          "  call say {\"text\":\"Çamaşırları asmak bekleyenlere eklendi; bugün için bir zaman koymadım.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 43094,
+        "cacheWrite" : 633,
+        "input" : 22,
+        "output" : 1326
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c12",
+      "latenciesMs" : [
+        2243
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call not_today {\"id\":\"r1\",\"span\":\"şu raporu bugün yapmayacağım ya, bugün olmaz\"}"
+        ],
+        [
+          "request 1",
+          "  call not_today {\"id\":\"r1\",\"span\":\"şu raporu bugün yapmayacağım ya, bugün olmaz\"}"
+        ],
+        [
+          "request 1",
+          "  call not_today {\"id\":\"r1\",\"span\":\"şu raporu bugün yapmayacağım ya, bugün olmaz\"}"
+        ],
+        [
+          "request 1",
+          "  call not_today {\"id\":\"r1\",\"span\":\"şu raporu bugün yapmayacağım ya, bugün olmaz\"}"
+        ],
+        [
+          "request 1",
+          "  call not_today {\"id\":\"r1\",\"span\":\"şu raporu bugün yapmayacağım ya, bugün olmaz\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 36043,
+        "cacheWrite" : 487,
+        "input" : 20,
+        "output" : 1009
+      }
+    },
+    {
+      "failures" : [
+        "turn 1: expected proposal, got reply"
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        7051
+      ],
+      "pass" : false,
+      "passes" : 4,
+      "rounds" : [
+        3
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 8,
+      "transcripts" : [
+        [
+          "fail: turn 1: expected proposal, got reply",
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today {\\\"id\\\": \\\"t1\\\"}\"},{\"do\":\"not_today {\\\"id\\\": \\\"w1\\\"}\"}],\"line\":\"Bugün boş saat bol görünüyor ama Rapor'un 2 saatlik payı ile çamaşır bir arada yoruyor olabilir. Çamaşırları yarına alayım, Rapor'un bugünkü payını da diğer günlere dağıtayım mı?\"}",
+          "  call say {\"text\":\"Bugün üstünde iki şey var: Rapor'un payı ve çamaşır. Yanıtını bekliyorum.\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today {\\\"id\\\":\\\"t1\\\",\\\"span\\\":\\\"Çamaşırları as\\\"}\"},{\"do\":\"not_today {\\\"id\\\":\\\"w1\\\",\\\"span\\\":\\\"Rapor\\\"}\"}],\"line\":\"Bugün boş saat var gibi görünüyor, ama sıkışıksa önce en yükü hafifletelim. Çamaşırları yarına alayım, Rapor'un bugünkü 2 saatini de diğer günlere dağıtayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today id=t1 span=Çamaşırları as\"},{\"do\":\"not_today id=w1 span=Rapor\"}],\"line\":\"Bugün boş saat var gibi görünüyor, ama sıkışıksa önce yükü hafifletelim. Çamaşırları yarına alayım, Rapor'un bugünkü 2 saatini de diğer günlere dağıtayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün boş saat var gibi görünüyor, ama sıkışıksa önce yükü hafifletelim. Çamaşırları yarına alayım, Rapor'un bugünkü 2 saatini de diğer günlere dağıtayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today {\\\"id\\\": \\\"w1\\\", \\\"span\\\": \\\"bugün yetişmiyor\\\"}\"},{\"do\":\"not_today {\\\"id\\\": \\\"t1\\\", \\\"span\\\": \\\"Çamaşırları as\\\"}\"}],\"line\":\"Bugün dolu görünüyor, ama asıl yük Rapor'un bugünkü 2 saatlik payı. Rapor'un bugünkü payını diğer günlere dağıtayım, Çamaşırları da yarına alayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"bugün yetişmiyor\"},{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"}],\"line\":\"Bugün dolu görünüyor. Rapor'un bugünkü 2 saatlik payını diğer günlere dağıtayım, Çamaşırları da yarına alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today id=w1\"},{\"do\":\"move id=t1 day=2026-11-29 when_said=yarına\"}],\"line\":\"Bugün on saatten fazla boş görünüyor, ama Rapor'un bugünkü 2 saatlik payı ve çamaşırlar aynı güne düşmüş. Rapor'un bugünkü payını diğer günlere dağıtayım ve çamaşırları yarına alayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"w1\"},{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"yarına\"}],\"line\":\"Bugün on saate yakın boş görünüyor, ama Rapor'un bugünkü 2 saatlik payı ve çamaşırlar aynı güne düşmüş. Rapor'un bugünkü payını diğer günlere dağıtayım ve çamaşırları yarına alayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 1 move: \\\"yarına\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"w1\"},{\"day\":\"2026-11-29\",\"do\":\"move\",\"id\":\"t1\"}],\"line\":\"Bugün on saate yakın boş görünüyor, ama Rapor'un bugünkü 2 saatlik payı ve çamaşırlar aynı güne düşmüş. Rapor'un bugünkü payını diğer günlere dağıtayım ve çamaşırları yarına alayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today {\\\"id\\\":\\\"t1\\\",\\\"span\\\":\\\"Çamaşırları as\\\"}\"},{\"do\":\"not_today {\\\"id\\\":\\\"w1\\\",\\\"span\\\":\\\"Rapor\\\"}\"}],\"line\":\"Bugün 10 saatin üstünde boş görünüyor, ama istersen yükü hafifletebilirim: Çamaşırları yarına alayım, Rapor'un bugünkü 2 saatlik payını da kalan günlere yayayım. Rapor 2 Aralık'ta bitiyor, yine de zamanı var. Yapayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today id=t1 span=Çamaşırları as\"},{\"do\":\"not_today id=w1 span=Rapor\"}],\"line\":\"Bugün yükün büyük kısmı Rapor'un 2 saatlik payı ile Çamaşırlar. Çamaşırları yarına alayım ve Rapor'un bugünkü payını kalan günlere yayayım mı? Rapor 2 Aralık'ta bitiyor, yine zamanı var.\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yarına al\",\"Kalsın\"],\"changes\":[{\"do\":\"not_today\",\"id\":\"t1\",\"span\":\"Çamaşırları as\"},{\"do\":\"not_today\",\"id\":\"w1\",\"span\":\"Rapor\"}],\"line\":\"Bugün yükün büyük kısmı Rapor'un 2 saatlik payı ile Çamaşırlar. Çamaşırları yarına alayım ve Rapor'un bugünkü payını kalan günlere yayayım mı? Rapor 2 Aralık'ta bitiyor, yine zamanı var.\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 97337,
+        "cacheWrite" : 5493,
+        "input" : 34,
+        "output" : 5597
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a04",
+      "latenciesMs" : [
+        3300
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 7,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call not_today {\"id\":\"w1\",\"span\":\"yapamadım raporu\"}",
+          "  result: {\"changes\":[{\"change\":\"shares\",\"from\":{\"2026-11-28\":2,\"2026-11-29\":1.5,\"2026-11-30\":1.5,\"2026-12-01\":1.5,\"2026-12-02\":1.5},\"id\":\"w1\",\"title\":\"Rapor\",\"to\":{\"2026-11-29\":2,\"2026-11-30\":2,\"2026-12-01\":2,\"2026-12-02\":2}}],\"draft_id\":\"held-1-d1\",\"needs_consent\":true,\"next\":\"nothing changed yet. propose this draft_id with one line, or do something smaller.\",\"not_applied\":\"not_today\",\"why\":\"today's hours",
+          "request 2",
+          "  call propose {\"answers\":[\"Dağıt\",\"Kalsın\"],\"draft_id\":\"held-1-d1\",\"line\":\"Bugünkü iki saatlik Rapor payını başka günlere dağıtabilirim: pazar, pazartesi, salı ve çarşambaya ikişer saat olacak, teslim 2 Aralık kalır. Olsun mu?\"}"
+        ],
+        [
+          "request 1",
+          "  call ask {\"answers\":[\"Yarına kaydır\",\"Bugün kalsın\"],\"question\":\"Rapor bugün olmadı. Bugünkü 2 saatlik payı yarına mı kaydırayım, yoksa bugün kalsın mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call not_today {\"id\":\"w1\",\"span\":\"yapamadım raporu\"}",
+          "  result: {\"changes\":[{\"change\":\"shares\",\"from\":{\"2026-11-28\":2,\"2026-11-29\":1.5,\"2026-11-30\":1.5,\"2026-12-01\":1.5,\"2026-12-02\":1.5},\"id\":\"w1\",\"title\":\"Rapor\",\"to\":{\"2026-11-29\":2,\"2026-11-30\":2,\"2026-12-01\":2,\"2026-12-02\":2}}],\"draft_id\":\"held-1-d1\",\"needs_consent\":true,\"next\":\"nothing changed yet. propose this draft_id with one line, or do something smaller.\",\"not_applied\":\"not_today\",\"why\":\"today's hours",
+          "request 2",
+          "  call propose {\"answers\":[\"Bölüştür\",\"Kalsın\"],\"draft_id\":\"held-1-d1\",\"line\":\"Bugünkü 2 saatlik Rapor payını yarından başlayarak 29, 30 Kasım, 1 ve 2 Aralık'a 2'şer saat olarak bölüp bugünden çekeyim mi?\"}"
+        ],
+        [
+          "request 1",
+          "  call ask {\"answers\":[\"Diğer günlere dağıt\",\"Kalsın\"],\"question\":\"Bugünkü 2 saatlik rapor payı olmadı, sorun değil. Bugünün payını diğer günlere mi dağıtayım, yoksa olduğu gibi mi kalsın?\"}"
+        ],
+        [
+          "request 1",
+          "  call ask {\"answers\":[\"Diğer günlere dağıt\",\"Bugün kalsın\"],\"question\":\"Rapor bugün olmadı. Bugünkü 2 saatlik payı diğer günlere dağıtayım mı, yoksa bugün kalsın mı?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 54783,
+        "cacheWrite" : 2341,
+        "input" : 24,
+        "output" : 2641
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a08",
+      "latenciesMs" : [
+        7420
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        3
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 8,
+      "transcripts" : [
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"do\":\"move {\\\"id\\\":\\\"t1\\\",\\\"day\\\":\\\"2026-11-30\\\",\\\"when_said\\\":\\\"pazartesiye\\\"}\"},{\"do\":\"not_today {\\\"id\\\":\\\"w1\\\"}\"}],\"line\":\"Hafta sonunu şöyle boşaltabilirim: Çamaşırları pazartesiye (30 Kasım) alırım, Rapor'un bugünkü 2 saatlik payını da diğer günlere dağıtırım. Rapor 2 Aralık'ta teslim olduğu için Pazar'daki payı yine de kalabilir; onu da ayırmak isterse",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"pazartesiye\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu şöyle boşaltabilirim: Çamaşırları pazartesiye (30 Kasım) alırım, Rapor'un bugünkü 2 saatlik payını da diğer günlere dağıtırım. Rapor 2 Aralık'ta teslim olduğu için Pazar'daki payı yine de kalabilir; onu da ayırmak istersen söyle.\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"pazartesiye\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu şöyle boşaltabilirim: Çamaşırları pazartesiye (30 Kasım) alırım, Rapor'un bugünkü 2 saatlik payını da diğer günlere dağıtırım. Rapor 2 Aralık'ta teslim olduğu için Pazar'daki payı yine de kalabilir; onu da ayırmak istersen söyle.\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"do\":\"move {\\\"id\\\":\\\"t1\\\",\\\"day\\\":\\\"2026-11-30\\\",\\\"when_said\\\":\\\"pazartesiye\\\"}\"},{\"do\":\"not_today {\\\"id\\\":\\\"w1\\\"}\"}],\"line\":\"Hafta sonunu boşaltmak için iki şey var: Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü payını da diğer günlere yayabilirim. Faturayı öde zaten tarihsiz, hafta sonunda görünmüyor. Yapayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"do\":\"move\"},{\"do\":\"not_today\"}],\"line\":\"Hafta sonunu boşaltmak için iki şey var: Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü payını da diğer günlere yayabilirim. Yapayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: id is required; change 1 not_today: id is required\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"pazartesiye\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için iki şey var: Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü payını da diğer günlere yayabilirim. Yapayım mı?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"pazartesiye\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 4",
+          "  call propose {\"answers\":[\"Yap\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için iki şey var: Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü payını da diğer günlere yayabilirim. Yapayım mı?\"}"
+        ],
+        [
+          "request 1",
+          "  call thing {\"id\":\"w1\"}",
+          "  result: {\"area\":\"myself\",\"deadline\":\"2026-12-02\",\"id\":\"w1\",\"shares\":[{\"amount\":2,\"day\":\"2026-11-28\",\"done\":0,\"status\":\"open\"},{\"amount\":1.5,\"day\":\"2026-11-29\",\"done\":0,\"status\":\"open\"},{\"amount\":1.5,\"day\":\"2026-11-30\",\"done\":0,\"status\":\"open\"},{\"amount\":1.5,\"day\":\"2026-12-01\",\"done\":0,\"status\":\"open\"},{\"amount\":1.5,\"day\":\"2026-12-02\",\"done\":0,\"status\":\"open\"}],\"sits\":\"a work planned by the app, due 2026-1",
+          "request 2",
+          "  call propose {\"answers\":[\"Olur\",\"Kalsın\"],\"changes\":[{\"do\":\"move {\\\"id\\\": \\\"t1\\\", \\\"day\\\": \\\"2026-11-30\\\", \\\"when_said\\\": \\\"pazartesiye\\\"}\"},{\"do\":\"not_today {\\\"id\\\": \\\"w1\\\"}\"}],\"line\":\"Hafta sonunda bugün Çamaşırları as ve Rapor'un 2 saatlik payı, yarın da Rapor'un 1,5 saati var. Çamaşırları'nı pazartesiye alayım ve Rapor'un bugünkü payını diğer günlere dağıtayım; Rapor teslimi 2 Aralık'ta kalıyor. Pazar payı",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Olur\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"pazartesiye\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunda bugün Çamaşırları as ve Rapor'un 2 saatlik payı, yarın da Rapor'un 1,5 saati var. Çamaşırları'nı pazartesiye alayım ve Rapor'un bugünkü payını diğer günlere dağıtayım; teslim 2 Aralık'ta kalıyor. Olur mu?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"pazartesiye\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 4",
+          "  call propose {\"answers\":[\"Olur\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için Çamaşırları'nı pazartesiye alayım ve Rapor'un bugünkü 2 saatlik payını diğer günlere dağıtayım; teslim 2 Aralık'ta kalıyor. Olur mu?\"}"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Yap, pazartesiye al\",\"Kalsın\"],\"changes\":[{\"do\":\"move id=t1 day=2026-11-30 when_said=pazartesiye\"},{\"do\":\"not_today id=w1\"}],\"line\":\"Hafta sonunda şu an iki şey var: bugün çamaşırlar ve Rapor'un bugünkü payı. Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü 2 saatini de diğer günlere dağıtırım; teslim 2 Aralık olduğu için rapor yine zamanında biter. Yarınki 1,5 saatlik pay kalır, ",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Yap, pazartesiye al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"pazartesiye\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunda şu an iki şey var: bugün çamaşırlar ve Rapor'un bugünkü payı. Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü 2 saatini de diğer günlere dağıtırım; teslim 2 Aralık olduğu için rapor yine zamanında biter. Yarınki 1,5 saa",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"pazartesiye\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Yap, pazartesiye al\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunda şu an iki şey var: bugün çamaşırlar ve Rapor'un bugünkü payı. Çamaşırları pazartesiye alabilirim, Rapor'un bugünkü 2 saatini de diğer günlere dağıtırım; teslim 2 Aralık olduğu için rapor yine zamanında biter. Yarınki 1,5 saatlik pay kalır, onu ayrıca"
+        ],
+        [
+          "request 1",
+          "  call propose {\"answers\":[\"Olsun\",\"Kalsın\"],\"changes\":[{\"do\":\"move t1 to 2026-11-30 (Çamaşırları as, pazartesi)\"},{\"do\":\"not_today w1 (Rapor, bugünkü pay diğer günlere)\"}],\"line\":\"Hafta sonunu boşaltmak için bugünkü iki şeyi ayırabilirim: Çamaşırları pazartesiye (30 Kasım) alırım, Rapor'un bugünkü payını da diğer günlere dağıtırım. Rapor teslimi 2 Aralık, yani hafta içinde yine yetişiyor. Bu olsun mu?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore; change 1: \\\"do\\\" must be one of add, close, close_work, drop, edit, move, not_today, restore\"}",
+          "request 2",
+          "  call propose {\"answers\":[\"Olsun\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\",\"when_said\":\"pazartesi\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için bugünkü iki şeyi ayırabilirim: Çamaşırları pazartesiye (30 Kasım) alırım, Rapor'un bugünkü payını da diğer günlere dağıtırım. Rapor teslimi 2 Aralık, hafta içinde yine yetişiyor. Olsun mu?\"}",
+          "  result: {\"error\":\"bad_input\",\"reason\":\"change 0 move: \\\"pazartesi\\\" in when_said is not a word he said; use only his words, and if the reading is unclear, ask him\"}",
+          "request 3",
+          "  call propose {\"answers\":[\"Olsun\",\"Kalsın\"],\"changes\":[{\"day\":\"2026-11-30\",\"do\":\"move\",\"id\":\"t1\"},{\"do\":\"not_today\",\"id\":\"w1\"}],\"line\":\"Hafta sonunu boşaltmak için bugünkü iki şeyi ayırabilirim: Çamaşırları 30 Kasım pazartesiye alırım, Rapor'un bugünkü payını da diğer günlere dağıtırım. Rapor teslimi 2 Aralık, hafta içinde yine yetişiyor. Olsun mu?\"}"
+        ]
+      ],
+      "usage" : {
+        "cacheRead" : 143612,
+        "cacheWrite" : 9781,
+        "input" : 44,
+        "output" : 8714
+      }
+    }
+  ],
+  "costUSD" : 0.02048383,
+  "effort" : "medium",
+  "latencyP50Ms" : 3300,
+  "latencyP95Ms" : 7420,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 0.7142857142857143,
+  "passed" : 5,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-09.1+no-reminders",
+  "roundsPerTurn" : 1.5714285714285714,
+  "runs" : 5,
+  "tokens" : {
+    "cacheRead" : 455523,
+    "cacheWrite" : 29408,
+    "input" : 186,
+    "output" : 24468
+  },
+  "total" : 7
+}
