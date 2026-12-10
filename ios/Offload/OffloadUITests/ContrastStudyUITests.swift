@@ -6,11 +6,13 @@ import XCTest
 @MainActor
 final class ContrastStudyUITests: XCTestCase {
     private let out = ProcessInfo.processInfo.environment["CONTRAST_OUT"] ?? "/private/tmp/contrast"
+    /// More launch arguments for the whole run (CONTRAST_ARGS, space-separated), e.g. `-contrastStudy`.
+    private let extra = (ProcessInfo.processInfo.environment["CONTRAST_ARGS"] ?? "").split(separator: " ").map(String.init)
 
     private func launch(_ world: String, _ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-firstRun", "done", "-resetSample", "light", "-stillLight", "-paletteProbe", "-world", world,
-                               "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + args
+                               "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra + args
         app.launch()
         return app
     }
@@ -34,6 +36,15 @@ final class ContrastStudyUITests: XCTestCase {
     }
 
     func testMeasureScreens() {
+        if let only = ProcessInfo.processInfo.environment["CONTRAST_ONLY"] {   // settings pages only, e.g. "settings.notify"
+            for world in ["stone", "water"] {
+                for page in only.split(separator: " ").map(String.init) {
+                    let app = launch(world, ["-open", page]); sleep(2)
+                    save("\(world)_\(page)", app); app.terminate()
+                }
+            }
+            return
+        }
         for world in ["stone", "water"] {
             var app = launch(world, [])
             XCTAssertTrue(app.descendants(matching: .any)["home.bot"].firstMatch.waitForExistence(timeout: 15))

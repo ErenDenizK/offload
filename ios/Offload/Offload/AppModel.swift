@@ -65,7 +65,7 @@ final class AppModel {
         didSet { if !Self.worldFromArgs { UserDefaults.standard.set(fullness, forKey: Self.fullnessKey) } }
     }
     /// Every colour and light value the views read, through the environment (`\.world`).
-    var world: World { fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(worldID, fullness: fullness) }
+    var world: World { ContrastStudy.apply(fade.map { World.mix($0.from, $0.to, $0.t) } ?? World.world(worldID, fullness: fullness)) }
     /// A change of world in progress (Worlds step 5): the colours mix, the light cross-fades two pictures.
     private(set) var fade: WorldFade?
     private var fadeTask: Task<Void, Never>?

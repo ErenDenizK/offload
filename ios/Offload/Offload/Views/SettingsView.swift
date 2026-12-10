@@ -262,7 +262,7 @@ private struct NotifyPage: View {
                 SetExample(time: "10:59", line: Words.reminder(.now(title: String(localized: "settings.notify.exTitle2"))),
                            choices: [String(localized: "reminder.close"), String(localized: "reminder.later")])
             }
-            .opacity(s.enabled && !blocked ? 1 : NativeChoices.Settings.dimmed)
+            .opacity(s.enabled && !blocked ? 1 : ContrastStudy.on ? ContrastStudy.examplesDimmed : NativeChoices.Settings.dimmed)
         }
     }
 }
