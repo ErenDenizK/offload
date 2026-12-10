@@ -67,7 +67,8 @@ public struct Session: Sendable {
 
     public struct Proposal: Hashable, Sendable {
         public enum Source: Hashable, Sendable {
-            /// The agent's own line (never nil now; the type is kept for the app).
+            /// The agent's own line; nil when code made the proposal from a held draft
+            /// (`AgentConfig.proposeHeld`): the app's own line stands in.
             case assistant(line: String?)
             /// The quiet line on opening.
             case offer(Offer.Kind)

@@ -30,6 +30,10 @@ public struct Effect: Hashable, Sendable {
 
     /// The effect gate: a capture that would do more than he said becomes a proposal.
     public var needsConsent: Bool { !unnamed.isEmpty || newlyUnplaced > 0 || newOverlap || !spread.isEmpty }
+
+    /// Every reason for his yes can be read in the rows (a thing he did not name, a work spread over days).
+    /// Hours that no longer fit and an overlap are in no row: only a line in words can tell him those.
+    public var showsItsReasons: Bool { newlyUnplaced == 0 && !newOverlap }
 }
 
 public struct EffectRow: Hashable, Sendable {
