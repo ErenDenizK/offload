@@ -162,6 +162,15 @@ Order (the rule from 2026-12-05: one observation, then one change):
 - Before any change to request parameters the lead reads the current API documentation (model ids, effort,
   streaming); nothing from memory.
 
+Then and now, on paper (T124). What he last used: Sonnet, one whole turn p50 2.6 to 2.8 s (p95 6.7 s), sent only
+after 1.8 s of silence, nothing shown until the answer: about 4.5 s from his last word to the placed thing. Now, in
+code and waiting for an install: Haiku with the quiet end, turn p50 2.2 s (p95 5.3 s) measured live on 75 cases;
+the request leaves 0.7 s after his last word, so on the simulator with a canned 1.5 s answer the thing is placed
+0.43 s after the silence window ends (1.55 s without); the bot nods the moment the window ends. Expected from his
+last word: about 2.9 s to placed, of which 1.8 s is the window that keeps him from being cut off. Cost per turn is
+about a twelfth. Not measured: any of this on his phone and network; turns that need a proposal still take two
+or three requests (6 to 9 s).
+
 ## How the route stays adaptable
 
 - After every install his remarks are archived, each gets a row here, and this file is rewritten. A remark about
