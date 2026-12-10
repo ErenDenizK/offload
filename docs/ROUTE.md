@@ -10,7 +10,7 @@ M = the Mac session (app code, installs). L = the lead and its agents (kit, core
 | # | Work | Who | State | Next action | Done when |
 |---|---|---|---|---|---|
 | 1 | Reminders in the app (§74) | M | ON THE PHONE since 73dbd8c (2026-12-10 01:01); UI tests 3 of 3 | his eye: a reminder arriving | a thing with a time notifies on his phone |
-| 2 | The first run, native (nine steps) | M | ON THE PHONE since eac57cc; UI tests 13 of 13 at 7d27482 (a fault after a kill at the key step fixed, not yet installed) | the picker sometimes does not open in the Turkish walk (2 of 5 on the simulator): a fault M is finding; VoiceOver shots need the phone; his eye after a "delete everything" | a cold walk on his phone reaches a first held thing |
+| 2 | The first run, native (nine steps) | M | ON THE PHONE since eac57cc; UI tests 13 of 13 at 7d27482 (a fault after a kill at the key step fixed, not yet installed) | the picker bar sometimes never appears at the world step (seen only under heavy machine load; cause unknown; a user would be stuck): M builds a guard now and finds the cause on a quiet machine; VoiceOver shots need the phone; his eye after a "delete everything" | a cold walk on his phone reaches a first held thing |
 | 3 | Home and sheets (batch 2): overview row opens the thing; one empty home; I1, I2, I6 | M | ON THE PHONE since 8b8f1ec (2026-12-10 04:18) | his eye | on the phone with its list |
 | 4 | Words that wait shown on the home (§79) | M | ON THE PHONE since 8b8f1ec | his eye, when offline | offline sentence shows the line, lands when online |
 | 5 | Interruptions (batch 3) | M | ON THE PHONE (ec24525); the tour wait has no test | his eye | on the phone |
