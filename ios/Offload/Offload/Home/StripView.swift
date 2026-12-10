@@ -67,7 +67,7 @@ struct StripView: View {
             .padding(.horizontal, S.stripLabel.padding[1])
             .frame(height: S.stripLabel.size[1].pt)
             .contentShape(Rectangle())
-            .pressTap { if !items.isEmpty { onAll() } }
+            .pressTap(enabled: !items.isEmpty) { onAll() }   // 4.2: no press when there is nothing to open
             if items.isEmpty {
                 Text(String(localized: "strip.none")).modifier(TextRoleModifier(role: T.rowMeta))
                     .foregroundStyle(world.resolve(S.stripNone.text!, area: world.palette.fg).color)
@@ -196,7 +196,8 @@ struct StripView: View {
                         .padding(.top, S.stripDay.padding[0])
                         .frame(width: dayW, height: geo.size.height, alignment: .top)
                         .contentShape(Rectangle())
-                        .onTapGesture { if !picking, let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: driver.velocity) } }
+                        // 4.1: a day with a deadline takes the common press (no squash: the bar is one surface); others none.
+                        .pressTap(scale: 1, enabled: due != nil) { if let k = items.firstIndex(where: { $0.day == d }) { slide(to: Double(k), velocity: driver.velocity) } }
                     }
                 }
                 .offset(x: -shift)

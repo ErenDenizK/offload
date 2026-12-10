@@ -28,7 +28,6 @@ struct RowView: View {
     var plated = true
     /// Another plate for this row's ground (the share attached under an open work).
     var platedWith: Surface? = nil
-    @State private var pressed = false
     #if DEBUG
     @State private var plateWidth: CGFloat = 0
     #endif
@@ -81,8 +80,6 @@ struct RowView: View {
         // The whole plate takes the tap: a quiet row has no ground (only an inset line), so without this only its
         // text and mark were hit (the "Staj maili" pop that did not open).
         .contentShape((p.plate.corners ?? .square).shape)
-        .scaleEffect(pressed ? Tokens.Press.scale : 1)
-        .animation(Anim.spring(Tokens.Motion.press), value: pressed)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("row.plate")   // UI tests: every row on the home is one width
         #if DEBUG
