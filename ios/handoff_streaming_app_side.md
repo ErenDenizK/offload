@@ -141,3 +141,34 @@ interleaved, so a few minutes of API weather sit between them.
   delta carries to the block's field of the same name, so it holds whatever the name is, as long as
   it matches the block's field. The equality test uses this assumption.
 - Whether a relay host forwards a streamed body unbuffered (in `RELAY_CONTRACT.md`).
+
+## Rung d: sending early (2026-12-10, decision log 83)
+
+The feeling: he stops speaking and the thing is placed; the pause that checks whether he has finished is not
+added on top of the model's time.
+
+Today the app waits 1800 ms of silence (3000 ms under four words or with a volatile result) and only then
+sends. The silence windows do NOT change: he is never cut off sooner. What changes is that the request
+leaves earlier and is thrown away if he goes on.
+
+Kit (done, 176 tests):
+- `Session.preview(_ words:, at:) -> AssistCall?`: the turn `.finish(words)` would start now, without
+  starting it. The session does not change. nil when `.finish` would not start a turn.
+- `AssistCall.isAnswered(by early:) -> Bool`: the real call asks exactly what the early one asked.
+
+App (Mac):
+1. While listening by voice, when his last partial is 700 ms old, the result is settled and there are four
+   or more words: `let early = session.preview(words, at: now)`; run `agent.turn(early, key:)` in a task and
+   keep (early, task). Do not hand anything to the session.
+2. A new partial with different words: cancel the task, drop it. Same words again: keep it.
+3. When the silence window ends and `.finish` produces `.assist(call)`: if `call.isAnswered(by: early)`,
+   await the early task and send `.assisted(token: call.token, result)`; otherwise run the call as today.
+   A failed early result is not reused: run the call again.
+4. Leaving the stage, switching to typing, an interruption, erase: cancel and drop.
+5. The stage shows nothing new while the early request runs; the nod still comes at `.finish`.
+6. Devlog counts only: early-sent, early-used, early-dropped, and the time from `.finish` to placed.
+
+Not in this step: an early request for the short-sentence window, any change to the windows, streaming.
+Cost: a dropped request is paid for (about 0.0004 dollars on Haiku); the relay's daily caps count it.
+Tests: one UI test with the fake voice where he pauses 1 s mid-sentence and goes on (one thing placed,
+with the whole sentence), and one where he stops (placed; the debug probe shows early-used 1).

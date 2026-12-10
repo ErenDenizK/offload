@@ -528,3 +528,23 @@ private func assistCall(_ effects: [Session.Effect]) -> Session.AssistCall? {
     #expect(rig.session.line != .said("Duş kapandı."))
     #expect(rig.session.trace.records.last?.rejections.contains("alreadyClosed") == true)
 }
+
+// MARK: - Sending early (speed ladder, rung d)
+
+@Test func aPreviewIsTheTurnFinishWouldStartAndChangesNothing() async throws {
+    var rig = Rig(script: [[use("add", #"{"title":"Süt al"}"#), use("say", #"{"text":"Süt listede."}"#)]])
+    _ = rig.session.handle(.startListening(voice: false), at: rig.clock)
+    let early = try #require(rig.session.preview("süt al", at: rig.clock))
+    #expect(rig.session.queue.isEmpty && rig.session.state.things.isEmpty, "a preview holds and changes nothing")
+    // He went on speaking: the early call does not answer the longer sentence.
+    let longer = try #require(rig.session.preview("süt al bir de ekmek", at: rig.clock))
+    #expect(!longer.isAnswered(by: early))
+    // He stopped: the real turn, a second later, asks the same thing.
+    let result = await rig.agent.turn(early, key: rig.key)
+    rig.clock = rig.clock.addingTimeInterval(1)
+    let effects = rig.session.handle(.finish("süt al"), at: rig.clock)
+    let real = try #require(effects.compactMap { e -> Session.AssistCall? in if case .assist(let c) = e { return c } else { return nil } }.first)
+    #expect(real.isAnswered(by: early))
+    _ = rig.session.handle(.assisted(token: real.token, result), at: rig.clock)
+    #expect(rig.titles() == ["Süt al"] && rig.transport.seen.count == 1, "one request, made early")
+}

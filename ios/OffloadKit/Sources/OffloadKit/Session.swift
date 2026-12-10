@@ -110,6 +110,15 @@ public struct Session: Sendable {
         public var undo: [Outcome] = []
         /// The id the turn is applied under; applying it twice changes nothing.
         public var utterance: String { "held-\(heldID)" }
+
+        /// True when `early`, a call from `Session.preview`, asked the model exactly what this call asks: the
+        /// same words under the same held id, over the same conversation, things and undo, on the same day.
+        /// Its result can then be given to the session as this call's result. The token and the second it was
+        /// made in may differ.
+        public func isAnswered(by early: AssistCall) -> Bool {
+            heldID == early.heldID && words == early.words && conversation == early.conversation
+                && state == early.state && undo == early.undo && now.day == early.now.day
+        }
     }
 
     /// Everything the last turn (or tap, or accepted draft) changed, one row per thing: added, closed,
@@ -415,6 +424,19 @@ public struct Session: Sendable {
             self.calendar = calendar
             return [.erase]
         }
+    }
+
+    /// The turn `.finish(words)` would start at this moment, without starting it: the session does not change.
+    /// For sending early while he may still be speaking (speed ladder, rung d): the app runs this call when he
+    /// has been silent for a short while, discards it if he goes on, and when the real `.finish` comes and its
+    /// call `isAnswered(by:)` this one, gives the early result instead of asking again. nil when `.finish`
+    /// would not start a turn now (nothing said, a turn in flight, words already waiting).
+    public func preview(_ words: String, at date: Date) -> AssistCall? {
+        var copy = self
+        for e in copy.handle(.finish(words), at: date) {
+            if case .assist(let call) = e { return call }
+        }
+        return nil
     }
 
     // MARK: - Steps
