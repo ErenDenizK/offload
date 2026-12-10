@@ -77,7 +77,10 @@ private func placeholders(_ s: String) -> Int {
         let values = try #require(strings[catalogKey], "missing in Localizable.xcstrings: \(key)")
         #expect(values["tr"] != nil && values["en"] != nil, "\(key) needs tr and en")
         for (lang, v) in values {
-            #expect(placeholders(v) == placeholders(key), "\(key) [\(lang)] placeholders")
+            // A value with numbered arguments may leave one out (Turkish shows the spelled number only) or hand
+            // one to a plural substitution ("%#@unit@").
+            let numbered = v.contains("$") && placeholders(v) <= placeholders(key)
+            #expect(placeholders(v) == placeholders(key) || numbered, "\(key) [\(lang)] placeholders")
         }
     }
     #expect(Set(strings.keys).subtracting(matched).isEmpty, "unused keys: \(Set(strings.keys).subtracting(matched).sorted())")

@@ -110,6 +110,8 @@ private func expectedTalk(_ p: ProtoPop, thing: Thing, light: Bool, load: String
     if let why = shown?.why, facts.contains(why) { facts = facts.replacingOccurrences(of: " " + why, with: "").replacingOccurrences(of: why, with: "") }
     if let line = shown?.line, facts == line { facts = thing.note ?? "" }
     facts = facts.replacingOccurrences(of: " Bugün araya sığar gibi.", with: "")
+    // Native: a closed or dropped thing's pop says the request alone; the head row already says its state.
+    if facts == "Kapanmıştı." || facts == "Bırakmıştın." { facts = "" }
     if !light && request == "Bugün hafif; istersen öne alayım." { request = "İstersen bugüne alayım." }
     return [facts, request]
 }

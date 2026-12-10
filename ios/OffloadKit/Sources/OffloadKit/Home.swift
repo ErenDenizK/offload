@@ -349,7 +349,7 @@ public enum Home {
         case undated
         /// "Yarın için tutuyorum." / "Pazartesi için tutuyorum." (offset 1 reads "Yarın").
         case holding(Day, offset: Int)
-        /// "Son saat 23:59." (the leaf already shows the day).
+        /// "Teslim saati 23:59." (the leaf already shows the day).
         case lastHour(ClockTime)
         /// "Teslim tarihi geçti." A fact, never lateness.
         case deadlinePassed
@@ -361,9 +361,9 @@ public enum Home {
         case nextShare(Day, offset: Int, amount: Double, unit: WorkUnit)
         /// "Bugünkü kısım kapandı."
         case shareClosed
-        /// "Kapanmıştı."
+        /// "Bitti." Not shown in the pop (the head row says it); kept for other callers.
         case closed
-        /// "Bırakmıştın."
+        /// "Bıraktın." Not shown in the pop; kept for other callers.
         case dropped
         /// When a time or part of day that passed on an earlier day was: "Dün 15:00." (`Detail.passed`).
         case passed(Day, offset: Int, time: ClockTime?, part: PartOfDay?)
@@ -376,11 +376,11 @@ public enum Home {
         case bringToday
         /// "Bugün hafif; istersen öne alayım." (only when today weighs light or open, the header's weight rule).
         case bringForward
-        /// "Yeni bir tarih koyalım mı?"
+        /// "Yeni bir tarih vereyim mi?"
         case newDate
-        /// "İstersen geri açarım."
+        /// "İstersen geri açayım."
         case reopen
-        /// "Hepsi mi bitti?"
+        /// "Hepsi bittiyse kapatayım."
         case allDone
         /// "İstersen bugüne pay koyarım."
         case shareToday
@@ -395,8 +395,8 @@ public enum Home {
         }
         let today = now.day, note = t.note.map { [Say.note($0)] } ?? []
         switch t.state {
-        case .done: return say([.closed], .reopen)
-        case .dropped: return say([.dropped], .reopen)
+        case .done: return say([], .reopen)   // the head row already says it is done
+        case .dropped: return say([], .reopen)
         case .open: break
         }
         if let w = t.work {

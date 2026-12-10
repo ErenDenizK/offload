@@ -1094,3 +1094,10 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - Known gap kept: an add that carries a day with no said words at all is not stopped by §81's check (closing it breaks the path where a day comes without said words).
 - In code: kit 175 tests. The quiet end is not yet on the phone.
 
+## §84 (2026-12-10): after batch 5
+
+- English summary lines speak in the first person like the bot's other lines ("I added it.", "I closed it.", "I took it off today."); Turkish stays.
+- The talk-level control ("Ne kadar konuşsun") is hidden until it reaches the bot, like the name line: a control that changes nothing does not ship (§73). Both stay on the list of things not given up.
+- A closed or dropped thing's pop says the request alone; the head row already says its state.
+- From the access audit: Reduce Motion, unnamed elements and small strip targets are fixed in code by the Mac session. Dynamic Type (ignored on every screen) and the contrast of the second and third tones over the water touch the look, so they are designed first, not patched.
+
