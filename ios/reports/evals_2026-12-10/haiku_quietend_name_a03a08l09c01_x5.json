@@ -1,0 +1,141 @@
+{
+  "cases" : [
+    {
+      "failures" : [
+
+      ],
+      "id" : "l09",
+      "latenciesMs" : [
+        3182
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        1
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        4,
+        4
+      ],
+      "saidOutside" : [
+        "bugün | sonra da dayımı aramam gerekiyor",
+        "bugün | dayımı aramam gerekiyor",
+        "bugün | sonra da dayımı aramam gerekiyor",
+        "bugün | dayımı aramam gerekiyor"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 5,
+      "usage" : {
+        "cacheRead" : 41100,
+        "cacheWrite" : 8900,
+        "input" : 22,
+        "output" : 3060
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "c01",
+      "latenciesMs" : [
+        3002
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        2
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        3
+      ],
+      "saidOutside" : [
+        "ya şey, çamaşırları asmam lazım | çamaşırları asmam lazım",
+        "ya şey, çamaşırları asmam lazım | çamaşırları asmam lazım",
+        "ya şey, çamaşırları asmam lazım | çamaşırları asmam lazım"
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 2,
+      "usage" : {
+        "cacheRead" : 58076,
+        "cacheWrite" : 672,
+        "input" : 26,
+        "output" : 1344
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a03",
+      "latenciesMs" : [
+        6080
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        2
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 6,
+      "usage" : {
+        "cacheRead" : 70843,
+        "cacheWrite" : 4342,
+        "input" : 28,
+        "output" : 4457
+      }
+    },
+    {
+      "failures" : [
+
+      ],
+      "id" : "a08",
+      "latenciesMs" : [
+        9001
+      ],
+      "pass" : true,
+      "passes" : 5,
+      "rounds" : [
+        3
+      ],
+      "runs" : 5,
+      "saidInSpan" : [
+        0,
+        0
+      ],
+      "skipped" : false,
+      "thinkingBlocks" : 8,
+      "usage" : {
+        "cacheRead" : 96656,
+        "cacheWrite" : 7631,
+        "input" : 34,
+        "output" : 7168
+      }
+    }
+  ],
+  "costUSD" : 0.013385375,
+  "effort" : "medium",
+  "latencyP50Ms" : 3182,
+  "latencyP95Ms" : 9001,
+  "mode" : "live",
+  "model" : "claude-haiku-5-5",
+  "passRate" : 1,
+  "passed" : 4,
+  "promptVersion" : "agent-2026-12-10.1+agent-tools-2026-12-09.1+no-reminders",
+  "roundsPerTurn" : 2,
+  "runs" : 5,
+  "tokens" : {
+    "cacheRead" : 266675,
+    "cacheWrite" : 21545,
+    "input" : 110,
+    "output" : 16029
+  },
+  "total" : 4
+}
