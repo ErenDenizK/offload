@@ -177,10 +177,11 @@ struct HomeScreen: View {
             }
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
-                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)   // §93: the hairline gap in a run
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)   // rows that follow a morph above them (work, groups)
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
                     .modifier(Landing(id: HomeScreen.thingID(r.id), corners: RowView.plate(r.form).joined(r.join).corners ?? .square)).environment(\.placedArea, world.marks[r.area])
+                    // §93: the hairline gap in a run, after the landing so its glow starts at the plate's edge
+                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)
                     .id(HomeScreen.thingID(r.id))
             }
             ForEach(data.groups) { g in
@@ -188,9 +189,10 @@ struct HomeScreen: View {
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
-                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)   // §93: the hairline gap in a run
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)
                     .modifier(Landing(id: HomeScreen.thingID(r.id), corners: RowView.plate(r.form).joined(r.join).corners ?? .square)).environment(\.placedArea, world.marks[r.area])
+                    // §93: the hairline gap in a run, after the landing so its glow starts at the plate's edge
+                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)
                     .id(HomeScreen.thingID(r.id))
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
             }
