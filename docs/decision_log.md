@@ -1201,3 +1201,28 @@ From `docs/research/integration_seams_2026-12-06.md` (a code-reading review; eac
 - In code: the prompt section and the field live in files of their own (`agent_relations.txt`, `agent_relations_tools.json`), added after the rest, so the default prompt and its relay hashes are unchanged; with the flag on the version gains "+relations-2026-12-10.1+relations-tools-2026-12-10.1". Eight more hashes are published (sixteen current), every old one kept; all sixteen were checked against what the Swift code builds. Core 120 tests, kit 277 (94 scripted eval cases of 95), relay 31. The eight order cases are o01 to o08 (the r ids belong to the reminder cases); `--relations` runs every case with it on. Nothing verified live.
 - Accepted for now and watched: a thing behind a work shows under the work's share on each of its days; "after A" lands at the end of A's run; the pop menu does not know a row is on today through its run.
 - App side: `ios/handoff_relations_app_side.md` (the developer switch, rows joined by neighbour for variant a, eight UI tests, and what to check live before the flag goes on).
+
+## §94 (2026-12-11): the turn must be followable (T125)
+
+Feeling served: "I saw where each thing went." Calm, never a blur of motion.
+
+His report from the phone: only the thinking part shows; the bot deals things out too fast to follow. Measured on the simulator at the phone's build (`ios/reports/turn_2026-12/`) and read on the frames by the lead:
+
+- The bot's line and the card stay 1.2 to 1.5 s, for three things too.
+- When the stage leaves, the home shows from its top for half a second and then jumps a whole screen down in 0.5 s: the place is lost.
+- During the tour the bot shrinks to a small dot and sits ON the new piece, covering its title while it lands.
+- A new piece with no day is a half-width chip inside "Bekleyenler" that looks the same as its neighbours; its glow cannot be told apart at a glance.
+- Rows land 1.1 s apart; that pace is not the fault, the missing mark is.
+
+Decided by the lead (timings are his eye's to confirm on the phone):
+
+1. **Hold:** line and card stay 1.6 s + 0.3 s per changed thing, at most 3.2 s. A tap on the stage still ends it at once.
+2. **No detour:** the home is already at the destination when the stage's blur lifts; the scroll happens under the blur. The home's top is not shown in between.
+3. **The bot never covers what it places:** it stops beside the piece (trailing side, or above when there is no room), no smaller than about 60 % of its rest size; the piece grows out from the bot's side (scale 0.6 to 1 with a fade, about 350 ms) while the bot looks at it.
+4. **The mark:** a just-placed piece is clearly brighter than its neighbours for the glow's time; it must be picked out in a still frame by someone who does not know which is new. The 4.2 s stays.
+5. **Pace:** 1.1 s per row stays until he has seen 1 to 4.
+6. **Proposal card:** the reasons sit under the question in the smaller, dimmer text style with a gap, not as one paragraph.
+
+Reduce Motion: no travel and no growth; the piece and its mark appear in place, one after another at the same pace.
+
+Not decided: whether anything about the turn should be drawn at the very top of the screen. Today nothing is; his sentence may mean that. Asked.
