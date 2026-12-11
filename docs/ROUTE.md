@@ -192,11 +192,11 @@ or three requests (6 to 9 s); since §89 they take one request, 3.5 to 4.2 s mea
 | # | What | Why only he can |
 |---|---|---|
 | 2 | Apple Developer Program (the enrolment that answered "contact us") | money and identity; ends the 7-day signing and is required for TestFlight |
-| 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready | an account and a recurring cost |
+| 3 | A host for the relay (one small account, a few dollars a month at most) when the code is ready LATER by his word (T127): first an app that works among people he knows, and the Apple membership | an account and a recurring cost |
 | 5 | His eye, when things reach the phone: the first run, a reminder arriving | taste, on the device |
 | 6 | A time when the Mac is quiet, for the full unit and UI suites | they need the machine under low load |
 | 7 | DONE 2026-12-10 (installed fd75285; only the VoiceOver walk still needs his word). Was: the phone reachable by the Mac: ten finished pieces wait for one install (early sending, rest life, the picker fix, the save line, name and talk level, export, strip cards) | only he holds the phone |
-| 9 | A yes to one new App ID on his Apple account, for the widget (free; the Personal Team allows 10 in 7 days). Until then the widget lives on the simulator only | his account |
-| 10 | A yes to installing the `playwright` node package on the Mac (a non-Apple package), only to re-capture two design goldens and the motion strips there. Not needed for the app | installs are his to allow |
+| 9 | DONE 2026-12-11: his yes given (T127); the Mac registers the one App ID and installs the widget | his account |
+| 10 | DONE 2026-12-11: his yes given (T127) for the `playwright` node package on the Mac, for goldens and motion strips only | installs are his to allow |
 | 11 | The warm-cache measurement (rung e): the Mac session may no longer read the API key, so two commands wait for him to start in his own shell on the Mac (they are in `ios/handoff_streaming_app_side.md`, "Rung e"; under a cent, about an hour); the live check of relations (cases o01 to o08 with `--relations`, a few cents) waits the same way. Not urgent: the flag stays off until then | the key is his |
-| 8 | The bot's usual length: about 33 words a line when it speaks ("Az" is about 13). Too long, or right | taste; he reads it on the phone |
+| 8 | CLOSED 2026-12-11: he has no opinion; the usual level stays | taste; he reads it on the phone |

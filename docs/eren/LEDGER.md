@@ -2193,3 +2193,17 @@ Verbatim (dictated): "Bu oyna sahnesini kastetmiştim. Benden bekleyen bir takı
 |---|---|---|
 | 1 | By "the bar at the top" he meant the stage (lead's reading of "oyna sahnesi": the stage where the turn plays) | §94 closed on this point: nothing new is drawn at the very top; the work is the stage and the tour |
 | 2 | Are decisions waiting for him; if not, go on working | answered in chat with the short list from ROUTE "For Eren"; none blocks the work, which goes on |
+
+## T127 (2026-12-11): yes to the App ID and playwright; he has never seen a prop; priorities
+
+Verbatim (dictated): "Tamam, widget için yeni bir app ID yapalım. Çünkü benim mailime dönmüyorlar. Make a playwright kurabilirsin. VoiceOver gerekli bir özellik değil. Hani sırada daha sonra bir listeye kalkabilir. Ben animasyonların hiçbirinde şey görmedim bu arada. Hani bu laptop, kahve, büyüteç bunların hiçbirini görmedim. Bahsettiğim hata buydu. Ya gözükmüyor, gelmiyor. Öyle bir şey gelmiyor. Uzun beklemede hiçbir şey çıkarılmıyor. Problemim o zaten. Botun olağan konuşması hakkında bir fikrim yok. Developer program abi mailime dönmüyor. Tamam, relay daha sonra. Önce bir tanıdıklar içinde çalışan bir uygulama yapmak ve Apple üyeliğini geçirmek lazım. Feedback'im bu şekilde."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Yes to a new App ID for the widget (Apple does not answer his mail about the programme) | passed to the Mac as his word: register the one App ID, install with the widget; ROUTE For Eren 9 done |
+| 2 | Playwright may be installed on the Mac (lead's reading of "Make a playwright kurabilirsin") | passed to the Mac as his word; ROUTE For Eren 10 done |
+| 3 | VoiceOver is not a needed feature; it can move to a later list | the VoiceOver walk moved to "later" in ROUTE; nothing drives his phone |
+| 4 | He has seen none of the props (laptop, coffee, magnifier) in any animation; this was the fault he meant in T125: in a long wait nothing is brought out | the lead's T125 reading was partly wrong (the tour faults are real but were not his complaint); cause to be proven by the Mac (threshold of 5.5 s against real waits of about 2 s, or a fault on the device); §95 |
+| 5 | No opinion on the bot's usual length | closed: the usual level stays; ROUTE For Eren 8 removed |
+| 6 | The Developer Program does not answer his mail | stays his; the lead wrote him two other ways to reach Apple, in chat |
+| 7 | Relay later. First an app that works among people he knows, and the Apple membership | ROUTE order: the app for acquaintances first; relay after the membership |

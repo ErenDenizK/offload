@@ -1226,3 +1226,14 @@ Decided by the lead (timings are his eye's to confirm on the phone):
 Reduce Motion: no travel and no growth; the piece and its mark appear in place, one after another at the same pace.
 
 Closed (T126): by "the bar at the top" he meant the stage. Nothing new is drawn at the very top of the screen.
+
+## §95 (2026-12-11): the props must be seen in ordinary waits (T127)
+
+He has never seen the laptop, the coffee or the magnifier on the phone. Likely cause, to be proven by the Mac: the laptop comes out at 5.5 s, and since Haiku and the quiet end a turn's wait is about 2 s, so almost no wait reaches it. A gesture nobody sees does not exist.
+
+Decided by the lead:
+- The cloud from 0.6 s; the **laptop from 1.5 s**; the **coffee from 6 s** (built now: the laptop stays, a cup arrives beside it). The magnifier still waits for streaming.
+- The answer is never held back for a prop. When the answer arrives while a prop is out or arriving, the bot puts it away as part of showing its line (about 300 ms, overlapping the line's entrance), never an abrupt cut.
+- A prop that has started to come out finishes arriving in at most 400 ms, so it is never a flicker.
+- Off in release until he has seen it; on in debug.
+- The developer page gets a row that plays an 8 s wait with canned words, so he and the tests can see the whole sequence without waiting for a slow answer.
