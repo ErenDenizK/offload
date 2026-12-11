@@ -164,11 +164,14 @@ struct HomeScreen: View {
     private var today: some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
         return VStack(alignment: .leading, spacing: G.rowToRow) {
-            Text(String(localized: "section.today").uppercased(with: Words.textLocale))
-                .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-                .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
-                .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
-                .padding(.bottom, G.labelToFirst - G.rowToRow)
+            // No label over an empty today (everything moved to later days): the ahead label is then the first.
+            if !data.todayEmpty {
+                Text(String(localized: "section.today").uppercased(with: Words.textLocale))
+                    .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
+                    .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
+                    .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
+                    .padding(.bottom, G.labelToFirst - G.rowToRow)
+            }
             if let w = data.pinned {
                 WorkView(work: w, shareSkin: skin(w.share.id), open: workOpen, onBack: toggleWork, onShare: { onOpen(w.share.id, w.id) })
             }
@@ -195,7 +198,7 @@ struct HomeScreen: View {
                 GroupView(group: w, open: groupsOpen.contains(w.id), onTitle: { toggle(w.id) }, onPiece: { onOpen($0, $0) }, popSource: popSource)
             }
             if !data.ahead.isEmpty {
-                label(String(localized: "section.ahead"))
+                label(String(localized: "section.ahead"), first: data.todayEmpty)
                 // Önümüzde's day stacks open like the others (prototype stackHTML: data-act="stack").
                 ForEach(data.ahead) { g in
                     GroupView(group: g, open: groupsOpen.contains(g.id), onTitle: { toggle(g.id) }, onPiece: { onOpen($0, $0) }, popSource: popSource)
@@ -228,12 +231,13 @@ struct HomeScreen: View {
 
     static func thingID(_ rowID: String) -> String { rowID.split(separator: ":").last.map(String.init) ?? rowID }
 
-    private func label(_ s: String) -> some View {
+    /// A section label after today; `first` (today has no label) drops the gap above it, which the strip already gave.
+    private func label(_ s: String, first: Bool = false) -> some View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
         return Text(verbatim: s.uppercased(with: Words.textLocale))
             .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
             .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
-            .padding(EdgeInsets(top: Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
+            .padding(EdgeInsets(top: first ? 0 : Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
             .padding(.bottom, G.labelToFirst - G.rowToRow)
     }
 }

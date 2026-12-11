@@ -69,6 +69,8 @@ struct HomeData: Sendable {
     /// "Dün n şey kapandı": what was closed yesterday (the core's history), nil when nothing.
     let closedYesterday: String?
     let now: Now
+    /// Today holds no row, stack or work (its label is not drawn).
+    var todayEmpty: Bool { pinned == nil && today.isEmpty && groups.isEmpty && picks.isEmpty && waiting == nil }
 
     /// Display samples the core does not hold (the Gallery's, from the prototype): the header words and the
     /// "since" words of waiting things.
