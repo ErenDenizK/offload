@@ -18,7 +18,7 @@ it builds a throwaway repository and must end with "All cases passed."
 | `hooks/pre-commit` | every commit | a `YYYY-MM-DD HH:MM` in a record file later than now plus five minutes | a planned time is written as a date only |
 | `install_gate.sh` | before and after every install to the device | a dirty tree; an install with nothing he would see | commit first; `--anyway "<reason>"`, written into the row |
 | `hooks/archive_message.sh` | every message the owner sends | nothing (never blocks) | |
-| `hooks/stop_check.sh` | every time the lead is about to stop | uncommitted files; his newest message `M<n>` not named in the ledger | commit, or `.gitignore` what never belongs; `M<n>: nothing to act on` in the ledger |
+| `hooks/stop_check.sh` | every time the lead is about to stop | an uncommitted file listed in `record_paths.txt`; his newest message `M<n>` not named in the ledger | commit the record file; `M<n>: nothing to act on` in the ledger |
 
 ## The lines in a commit message
 
@@ -47,7 +47,7 @@ that catches everything teaches agents to write `not yet` by reflex.
 **pre-commit.** Record files are listed in `tools/record_paths.txt` (paths or globs). The
 `Rewritten on` line must be new in this commit; an old one does not excuse a later cut. The
 secret check looks only at added lines and names file and line, never the text. It looks for
-`sk-` followed by 20 or more key characters (this covers `sk-ant-` keys), `ghp_` tokens, `AKIA`
+`sk-` at a word start (so `task-`, `risk-`, `desk-` in prose or names are not keys) followed by 20 or more key characters (this covers `sk-ant-` keys), `ghp_` tokens, `AKIA`
 access keys, private key blocks, and `API_KEY=` or `API_KEY:` with a value of eight or more
 key characters that does not read as a placeholder (your, example, placeholder, changeme,
 dummy, xxxx). A bare prefix in prose (`sk-ant-`) is not refused, so documents can name it.
@@ -71,13 +71,20 @@ A non-zero count of `Observed: not yet` is a question to ask before installing: 
 be observed now, on this install, and the result written down?
 
 **archive_message.sh** (Claude Code `UserPromptSubmit`). Appends each of his messages verbatim
-to `docs/owner/inbox/<YYYY-MM-DD>.md` as `## M<n> at <HH:MM>`; the counter is in
-`docs/owner/inbox/.count`. Skips commands (`/...`) and empty messages. It prints nothing, so
-nothing enters the conversation. The inbox is a raw archive and is committed; the ledger stays
-the place where his points are itemised and traced.
+to `<inbox>/<YYYY-MM-DD>.md` as `## M<n> at <HH:MM>`; the counter is `<inbox>/.count`. Skips
+commands (`/...`) and empty messages. It prints nothing, so nothing enters the conversation.
+Where `<inbox>` is: *what* a raw archive of his words; *why* the repository may become public and
+his words may be personal, so by default the inbox is `owner_inbox` inside `.git` (local, never
+tracked, never pushed). It becomes `docs/owner/inbox` (tracked) only when `docs/owner/PRIVATE_REPO`
+exists, which the lead creates only after he has said the repository is private. *Look again* when
+the repository's visibility changes (delete the marker, move the folder out of the repo) and when
+a clone is made: the local inbox does not travel. The ledger stays the place where his points are
+itemised and traced, and it is what the repository keeps.
 
 **stop_check.sh** (Claude Code `Stop`). Blocks the stop with exit code 2 and the reason on
-stderr while anything is uncommitted, or while `M<n>` (the newest id) does not appear in
+stderr while a file matching `record_paths.txt` is uncommitted (other uncommitted files, and
+unpushed commits, do not block: an ordinary turn is not a reason to commit, and pushing needs his
+word; look again if turns end with record files lost), or while `M<n>` (the newest id) does not appear in
 `docs/owner/LEDGER.md`. Name the ids in the ledger section that traces them, for example
 `## T7 (M12, M13): ...`. When `stop_hook_active` is true (the stop was already blocked once in
 a row) it allows the stop, so it cannot loop; it will block again at the next stop.

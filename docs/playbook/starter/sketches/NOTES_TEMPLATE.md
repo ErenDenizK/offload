@@ -1,6 +1,6 @@
 # <Study>: state for the next agent (read this first)
 
-Page: `<file>` (link). Round <n>.
+Page: `<file>` (link). Round <n>. Drawn as: <grey structure draft (direction talked through, no approved look) / change on the approved screen>.
 
 ## Decided
 - <his verdicts, each with its ledger id>

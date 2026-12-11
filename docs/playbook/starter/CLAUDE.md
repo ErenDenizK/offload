@@ -14,7 +14,7 @@ section of `docs/work_system.md`. Where this way of working comes from: `docs/pl
 - Nothing he says may be lost: archive long messages verbatim in `docs/owner/LEDGER.md` and
   itemise them there. Long unbroken messages are dictated (mis-heard words); read for meaning.
 - Feeling first, then utility, then technique. Write down the feeling a screen serves before building it.
-- Skeleton first, conditionally: a surface whose direction has been talked through with him and that
+- Structure draft first, conditionally: a surface whose direction has been talked through with him and that
   has no approved look is drawn as a grey structure draft on the real grid; if the direction is
   unclear or an approved look exists, draw the change on top of the approved screen. He judges
   before it is built. (Why and when to look again: `docs/playbook/05_design_method.md`.)
@@ -39,7 +39,7 @@ section of `docs/work_system.md`. Where this way of working comes from: `docs/pl
 ## Layout
 
 - `docs/` — brief, decision log, ledger, state, pool, research.
-- `sketches/` — browser sketches and skeleton boards. Throwaway studies, never product code.
+- `sketches/` — browser sketches and structure drafts. Throwaway studies, never product code.
   Each study keeps a `NOTES.md` (state, rules, verdicts, next step).
 - `ios/` — the app target (thin) and its Swift packages (logic, tested without a device).
 - `design/` — tokens and the generators that turn them into code.

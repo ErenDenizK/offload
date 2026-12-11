@@ -45,7 +45,9 @@ git diff --cached -U0 --no-color --no-ext-diff | awk -v OFS="$tab" '
 ' > "$tmp/added"
 
 # (b) Secrets. The location is printed, never the text.
-key='sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN ([A-Z]+ )?PRIVATE KEY'
+# sk- counts only at a word start (so "task-", "risk-", "desk-" in prose or identifiers are not keys)
+# and followed by 20 or more key characters, as real keys are (sk-ant-..., sk-proj-...).
+key='(^|[^A-Za-z0-9_])sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN ([A-Z]+ )?PRIVATE KEY'
 api='API_KEY *[=:] *["'\'']?[A-Za-z0-9_/+.-]{8,}'
 placeholder='your|example|placeholder|changeme|dummy|xxxx'
 while IFS="$tab" read -r path line text; do

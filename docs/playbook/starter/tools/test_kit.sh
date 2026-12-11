@@ -33,7 +33,6 @@ printf 'line\n' > app/main.txt
 
 run tools/setup.sh;  result $(passed && has "core.hooksPath = tools/hooks"; echo $?) "setup: sets the hooks path"
 run tools/setup.sh;  result $(passed && [ "$(git config core.hooksPath)" = tools/hooks ]; echo $?) "setup: runs again without harm"
-[ -d docs/owner/inbox ]; result $? "setup: creates the inbox folder"
 
 # 1. commit-msg: Visible line
 git add -A
@@ -121,6 +120,18 @@ run commit "Config template
 
 Visible: none";                                result $(passed; echo $?) "pre-commit: accepts placeholders and a bare key prefix"
 
+# 3b2. pre-commit: sk- inside ordinary words is not a key; a real key shape is (built by concatenation)
+printf 'See the task-list and risk-assessment-of-the-desk-organiser-module and disk-usage-monitoring-report\n' > app/notes.txt; git add app/notes.txt
+run commit "Notes
+
+Visible: none";                                result $(passed; echo $?) "pre-commit: task-list, risk-..., desk-... are not keys"
+fake="sk-""ant-""$(printf 'x%.0s' $(seq 1 40))"
+printf 'token = %s\n' "$fake" > app/notes.txt; git add app/notes.txt
+run commit "Notes
+
+Visible: none";                                result $(refused && has "app/notes.txt line 1" && ! has "$fake"; echo $?) "pre-commit: refuses sk-ant- plus 40 characters"
+clean
+
 # 3c. pre-commit: date-times in records
 future=$(date -r $(( $(date +%s) + 7200 )) '+%Y-%m-%d %H:%M' 2>/dev/null || date -d '+2 hours' '+%Y-%m-%d %H:%M')
 past=$(date -r $(( $(date +%s) - 7200 )) '+%Y-%m-%d %H:%M' 2>/dev/null || date -d '-2 hours' '+%Y-%m-%d %H:%M')
@@ -163,46 +174,53 @@ run tools/install_gate.sh;                     result $(passed && has "1. The li
 # 5. UserPromptSubmit archive hook
 export CLAUDE_PROJECT_DIR="$repo"
 day=$(date '+%Y-%m-%d')
+inbox="$repo/.git/owner_inbox"
 feed() { printf '%s' "$2" > "$work/input.json"; out=$("$1" < "$work/input.json" 2>&1); rc=$?; }
 feed tools/hooks/archive_message.sh '{"hook_event_name": "UserPromptSubmit", "prompt": "Kartlar \u00e7ok h\u0131zl\u0131 kay\u0131yor\nikinci sat\u0131r"}'
-result $(passed && [ -z "$out" ] && grep -q '^## M1 at ' "docs/owner/inbox/$day.md" && grep -q 'ikinci satır' "docs/owner/inbox/$day.md"; echo $?) "archive: appends the message verbatim as M1, prints nothing"
+result $(passed && [ -z "$out" ] && grep -q '^## M1 at ' "$inbox/$day.md" && grep -q 'ikinci satır' "$inbox/$day.md"; echo $?) "archive: appends the message verbatim as M1 (inside .git), prints nothing"
+[ ! -e docs/owner/inbox ] && [ -z "$(git status --porcelain)" ]; result $? "archive: by default writes to no tracked path"
 feed tools/hooks/archive_message.sh '{"prompt": "/clear"}'
-result $(passed && [ -z "$out" ] && [ "$(cat docs/owner/inbox/.count)" = 1 ]; echo $?) "archive: skips a command"
+result $(passed && [ -z "$out" ] && [ "$(cat "$inbox/.count")" = 1 ]; echo $?) "archive: skips a command"
 feed tools/hooks/archive_message.sh '{"prompt": "  "}'
-result $(passed && [ -z "$out" ] && [ "$(cat docs/owner/inbox/.count)" = 1 ]; echo $?) "archive: skips an empty message"
+result $(passed && [ -z "$out" ] && [ "$(cat "$inbox/.count")" = 1 ]; echo $?) "archive: skips an empty message"
 feed tools/hooks/archive_message.sh 'not json'
 result $(passed && [ -z "$out" ]; echo $?) "archive: exits 0 silently on broken input"
 feed tools/hooks/archive_message.sh '{"prompt": "second"}'
-result $(passed && [ "$(cat docs/owner/inbox/.count)" = 2 ] && grep -q '^## M2 at ' "docs/owner/inbox/$day.md"; echo $?) "archive: counts on to M2"
+result $(passed && [ "$(cat "$inbox/.count")" = 2 ] && grep -q '^## M2 at ' "$inbox/$day.md"; echo $?) "archive: counts on to M2"
 
 # 6. Stop hook
 stop() { feed tools/hooks/stop_check.sh "{\"hook_event_name\": \"Stop\", \"stop_hook_active\": $1}"; }
-stop false;                                result $(refused && [ "$rc" -eq 2 ] && has "not committed" && has "M2"; echo $?) "stop: blocks with uncommitted files and an untraced message"
+printf '\n## scratch\n' >> docs/owner/LEDGER.md
+stop false;                                result $(refused && [ "$rc" -eq 2 ] && has "not committed" && has "M2"; echo $?) "stop: blocks with an uncommitted record file and an untraced message"
 stop true;                                 result $(passed; echo $?) "stop: allows the stop when stop_hook_active is true"
 git add -A; commit "Inbox
 
 Visible: none"
 stop false;                                result $(refused && [ "$rc" -eq 2 ] && has "M2" && ! has "not committed"; echo $?) "stop: blocks while the newest message is not in the ledger"
 printf '\n## M1, M2 (%s)\nM2: nothing to act on\n' "$past" >> docs/owner/LEDGER.md
-stop false;                                result $(refused && has "not committed" && ! has "M2 (docs"; echo $?) "stop: a traced message no longer blocks"
+stop false;                                result $(refused && has "not committed" && ! has "M2 (the inbox"; echo $?) "stop: a traced message no longer blocks"
 git add -A; commit "Trace M1 M2
 
 Visible: none"
 stop false;                                result $(passed; echo $?) "stop: allows the stop when all is committed and traced"
+echo more >> app/main.txt; echo new > app/scratch.txt
+stop false;                                result $(passed; echo $?) "stop: a turn with no record changes is not stopped (edited and untracked non-record files)"
+clean
 printf '\n## M12\n' >> docs/owner/LEDGER.md; git add -A; commit "Other id
 
 Visible: none"
-echo 1 > docs/owner/inbox/.count; git add -A; commit "Count
-
-Visible: none"
+echo 1 > "$inbox/.count"
 stop false;                                result $(passed; echo $?) "stop: M1 is found in the ledger"
-echo 3 > docs/owner/inbox/.count; git add -A; commit "Count
-
-Visible: none"
+echo 3 > "$inbox/.count"
 printf '\n## M30\n' >> docs/owner/LEDGER.md; git add -A; commit "Other id
 
 Visible: none"
 stop false;                                result $(refused && has "M3"; echo $?) "stop: M30 in the ledger does not count as M3"
+
+# 7. Opt-in: only the owner's marker moves the archive into the tracked tree
+mkdir -p docs/owner; : > docs/owner/PRIVATE_REPO
+feed tools/hooks/archive_message.sh '{"prompt": "private repo message"}'
+result $(passed && grep -q 'private repo message' "docs/owner/inbox/$day.md"; echo $?) "archive: with docs/owner/PRIVATE_REPO the inbox is docs/owner/inbox"
 
 echo
 if [ "$failed" -eq 0 ]; then echo "All cases passed."; else echo "Some cases failed."; fi
