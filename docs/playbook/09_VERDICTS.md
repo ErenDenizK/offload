@@ -8,7 +8,7 @@ The condensed judgment of the whole project. Each chapter ends with its own "Met
 |---|---|---|---|
 | 1 | Verbatim ledger with an item table per message | Nothing lost; the owner's trust; rework avoided | 03 |
 | 2 | Promise, one core feeling and a never-list in his words | Settles behaviour and copy disputes without asking him | 04 |
-| 3 | Greybox on the real grid before any look or code | One-message verdicts; both skips were rejected outright | 05 |
+| 3 | Greybox on the real grid before any look or code, ONLY for a screen whose direction was talked through and that has no approved look (else: the change on top of the approved screen) | One-message verdicts; both skips were rejected outright | 05 |
 | 4 | A clear data model and a pure, tested core before UI | UI and AI decisions became lookups; survived a rebuild | 04, 06 |
 | 5 | Logic in packages testable without a device | A session without Xcode shipped half the app | 06 |
 | 6 | One frozen visual source → tokens → generated code | A value changes in one place; defaults provable | 05, 06 |

@@ -4,7 +4,7 @@ Status: the system (2026-11-29). Draft by the lead, rewritten after one
 research pass. Applies to every study page, the review hub
 (`sketches/review/`) and chat messages to him.
 
-Why: he has ADHD and reviews by eye, in batches. Boxes of sentences make
+Why: long explanation tires him and he reviews by eye, in batches (he does not have ADHD; corrected 2026-12-11). Boxes of sentences make
 him stop reading (dictation 21). He looks at many things side by side
 and dictates (EYE.md). Nothing may be hidden, but the important must
 come forward (dictation 19).

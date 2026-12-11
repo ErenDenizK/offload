@@ -45,7 +45,7 @@ For an AI lead. This is a model built from about 95 archived messages over six d
 - He will supply assets (generated images, photos, pen sketches) if asked precisely.
 
 ## His constraints as a person
-- ADHD: long text is not read; many open threads are not reviewed. One or two things at a time.
+- Long text tires him and is not read; many open threads are not reviewed. One or two things at a time. (He does not have ADHD; "DEHB'li birine anlatır gibi anlat" is his phrase for this. Corrected by him, 2026-12-11.)
 - A student with exams: availability comes in bursts; the project must survive days of silence without drifting.
 - He is learning engineering: explain causes plainly; he likes to understand, briefly.
 - Budget-aware: he watches token spend and asks whether work is "mantıklı".

@@ -14,8 +14,10 @@ section of `docs/work_system.md`. Where this way of working comes from: `docs/pl
 - Nothing he says may be lost: archive long messages verbatim in `docs/owner/LEDGER.md` and
   itemise them there. Long unbroken messages are dictated (mis-heard words); read for meaning.
 - Feeling first, then utility, then technique. Write down the feeling a screen serves before building it.
-- Skeleton first: a new surface or flow is drawn as a black-and-white greybox on the real grid
-  and judged by him before it gets a look or is built.
+- Skeleton first, conditionally: a surface whose direction has been talked through with him and that
+  has no approved look is drawn as a grey structure draft on the real grid; if the direction is
+  unclear or an approved look exists, draw the change on top of the approved screen. He judges
+  before it is built. (Why and when to look again: `docs/playbook/05_design_method.md`.)
 - The lead reviews every result before he sees it. Say what is built, what is only written,
   and what was never tried on a phone.
 - When a decision is made, record it in `docs/decision_log.md` with the ledger id that caused it.

@@ -763,7 +763,7 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | id | item | status | trace |
 |---|---|---|---|
 | D21-01 | Do everything that needs doing; he is not a good prompter: understand his goals; work the best two hours | In progress | `docs/PLAN.md` |
-| D21-02 | Do not present explanations as boxes of text; with ADHD he cannot read "Neye bak / Mantık / Ne zaman" for six or seven items; much text makes him stop reading | Decided | `docs/presentation_system.md`; WS; EYE Presentation |
+| D21-02 | Do not present explanations as boxes of text; he said to explain as to someone with ADHD (his phrase for tiring long text; he does not have ADHD, corrected 2026-12-11); he cannot read "Neye bak / Mantık / Ne zaman" for six or seven items; much text makes him stop reading | Decided | `docs/presentation_system.md`; WS; EYE Presentation |
 | D21-03 | Use colour codes, highlights, different boxes so nothing escapes the eye; research how to present to him; design a system for it | In progress | `docs/PLAN.md` step 8a; `docs/presentation_system.md` |
 | D21-04 | Tell him only what will be done and when to come back | Answered | chat 11-29 |
 | D21-05 | Take past experience into account: what system work was wasted and what was not; do only steps that truly pay | Decided | WS "Budget review", "Review load"; PLAN |
