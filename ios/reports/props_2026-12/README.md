@@ -17,3 +17,15 @@ the laptop came at 5.5 s, so almost no wait reached it. Timing, not the build.
 
 Open: on the answer the lid shuts and the laptop drops (≈ 170 ms), but the bot leaves for the line at ≈ 250 ms and what
 is still out (the cup, the last of the laptop) goes with that cut instead of finishing its stow.
+
+## Second pass (lead, same day)
+
+Laptop leaves at 1.2 s and opens as it lands; the cloud stays until it is down; the cup about 40 % of the bot's width
+with readable steam; faster stow (spring 0.22 s). Re-shot `wait_2_2.jpg` and `wait_8.jpg`:
+
+- 2.2 s: cloud from +0.9; laptop lands +1.6–1.8, lid opening +1.9, screen lit from ≈ +2.0 (wait clock ≈ 1.85) with the
+  cloud still above until ≈ +2.2; answer at clock 2.29; laptop shut and shrinking at 2.46, gone by 2.53.
+- 8 s: cup lands at clock ≈ 6.2, steam visible; answer at 8.05; laptop gone and cup shrinking under the bot at 8.22,
+  all away by 8.29 (≈ 240 ms), so the bot's leave no longer cuts a full prop. The bot's travel was not held (holding
+  it would delay the line by about 0.35 s, over the 150 ms limit).
+- `wait_4.jpg` is from the first pass.

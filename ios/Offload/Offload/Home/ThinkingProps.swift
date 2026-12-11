@@ -6,7 +6,7 @@ import os
 /// Feeling: while he waits he sees that the bot is on it, calmly; never a spinner, never a show.
 ///
 /// One wait from his speech's end to the answer: 0 s the existing nod (BotCue, played by AppModel), 0.36 s the think
-/// pose with a slow sway, 0.6 s the clay cloud above the head, 1.5 s one prop chosen once (the magnifier when the first
+/// pose with a slow sway, 0.6 s the clay cloud above the head, 1.2 s one prop chosen once (the magnifier when the first
 /// tool name is a read, otherwise the laptop), 6 s a cup of coffee beside the laptop (§95: most real waits are about
 /// 2 s, so the props must come early to be seen). The answer is never held back: the bot puts the props away as its
 /// line comes in (about 0.3 s); a prop that has begun to arrive finishes arriving first (at most 0.4 s), so it never
@@ -41,7 +41,7 @@ import os
 
     // MARK: Trigger table and geometry (round 6 NOTES)
 
-    enum TH { static let pose = 0.36, cloud = 0.6, second = 1.5, coffee = 6.0 }
+    enum TH { static let pose = 0.36, cloud = 0.6, second = 1.0, coffee = 6.0 }   // lead: the laptop leaves at 1.2 (second + 0.2), lit by ~1.7
     /// §95: an arriving prop lands within `arrive` s; a started arrival is never turned back before it.
     static let arrive = 0.4
     /// The column's landing (the lead's option e): how far below the foot the prop's floor is, and its x.
@@ -62,10 +62,12 @@ import os
         .laptop: Def(home: CGPoint(x: 53, y: 73), s0: 0.7, spot: 58, spin: -12, box: (-44, 36, -40, 4)),
         .lens: Def(home: CGPoint(x: 50, y: 88), s0: 0.64, spot: 48, spin: -8, box: (-25, 25, -72, 2)),
         // §95: the cup lands at the laptop's front right corner, in front of it, clear of his words.
-        .cup: Def(home: CGPoint(x: 62, y: 84), s0: 0.5, spot: 90, spin: -10, box: (-10, 13, -17, 1)),
+        .cup: Def(home: CGPoint(x: 62, y: 84), s0: 0.5, spot: 116, spin: -10, box: (-10, 13, -17, 1)),
     ]
     /// The sketch draws the laptop 1.5 times its own units.
     nonisolated static let lapK = 1.5
+    /// The cup drawn about 40 % of the bot's width (lead, §95 second pass).
+    nonisolated static let cupK = 1.6
     nonisolated static var floorY: Double { 96 + Column.floorDrop }
 
     // MARK: State
@@ -139,7 +141,6 @@ import os
         stage = 2; sway = false; queue = []
         let p = Self.prop(forTool: tool)
         chosen = p
-        bubble.to(0, .slow)
         // eyes go down to where it will land (down-front)
         gx.to(-0.3, .eye); gy.to(0.9, .eye); rot.to(0, .move); grow.to(0.97, .soft)
         at(0.2) { [unowned self] in bring(p) }
@@ -155,7 +156,9 @@ import os
             rot.v += -40; sq.v += 0.6; rot.to(0, .heavy); sq.to(0, .move); gx.to(-0.35, .look); gy.to(1.0, .look)
             sq.set(.wob); rot.set(.move); rot.to(0, .heavy)
         }
-        at(0.5) { [unowned self] in if p == .laptop { lapIn() } else { lensIn() } }   // §95: once it has landed (was 0.75)
+        // lead: it opens as it lands (was after landing), and the cloud stays until it is down
+        at(0.3) { [unowned self] in if p == .laptop { lapIn() } else { lensIn() } }
+        at(0.45) { [unowned self] in bubble.to(0, .slow) }
     }
 
     private func update(_ p: Prop, _ f: (inout PropState) -> Void) { var s = st(p); f(&s); put(p, s) }
@@ -171,7 +174,7 @@ import os
 
     private func lapIn() {
         lidOpen.to(1, .heavy)
-        at(0.26) { [unowned self] in light.to(1, .soft) }
+        at(0.12) { [unowned self] in light.to(1, .soft) }
         at(0.36) { [unowned self] in glow.to(1, .slow); rot.to(-2, .heavy); gx.to(-0.4, .look); gy.to(0.95, .look) }
         at(0.9) { [unowned self] in lapCycle() }
     }
@@ -257,7 +260,7 @@ import os
             let arriving = !s.landed && (s.since.map { t - $0 < Self.arrive } ?? false)
             // in front once it no longer touches the ball (the switch is never seen)
             if s.u.t == 1, !s.front, !overlaps(p, s) { s.front = true }
-            if s.wantsHome, !arriving, p != .laptop || lidOpen.x < 0.3 {
+            if s.wantsHome, !arriving, p != .laptop || lidOpen.x < 0.6 {
                 // back behind while it does not touch the ball, then home on the same spring
                 if !s.front || !overlaps(p, s) {
                     s.front = false; s.wantsHome = false; s.landed = false; s.homing = true; s.since = nil; s.u.to(0, .stow)
@@ -305,7 +308,7 @@ import os
     }
 
     private func overlaps(_ p: Prop, _ st: PropState) -> Bool {
-        let pp = placed(p), b = Self.defs[p]!.box, k = p == .laptop ? Self.lapK : 1
+        let pp = placed(p), b = Self.defs[p]!.box, k = p == .laptop ? Self.lapK : (p == .cup ? Self.cupK : 1)
         let c = cos(pp.r * .pi / 180), s = sin(pp.r * .pi / 180)
         for i in 0...6 { for j in 0...6 {
             let lx = (b.0 + (b.1 - b.0) * Double(i) / 6) * pp.s * k, ly = (b.2 + (b.3 - b.2) * Double(j) / 6) * pp.s * k
@@ -403,7 +406,7 @@ struct PropSpring {
             case .eye: (0.15, 0); case .look: (0.34, 0); case .move: (0.42, 0.1); case .glide: (0.5, 0.06); case .soft: (0.6, 0)
             case .slow: (1.0, 0); case .heavy: (0.55, 0.2); case .leave: (0.42, 0); case .wob: (0.5, 0.34); case .snap: (0.2, 0.05)
             case .hop: (0.34, 0); case .carry: (0.2, 0.12); case .lag: (0.32, 0.3); case .roll: (0.95, 0.1); case .bub: (1.4, 0.1); case .rise: (0.5, 0.1)
-            case .toss: (0.7, 0.2); case .arrive: (0.5, 0.15); case .stow: (0.36, 0.1)   // §95: lands in ~0.35 s, away in ~0.25 s
+            case .toss: (0.7, 0.2); case .arrive: (0.5, 0.15); case .stow: (0.22, 0.05)   // §95: away within ~0.25 s, before the bot leaves for the line
             }
         }
     }
@@ -544,9 +547,9 @@ enum ThinkingDrawing {
     /// §95: the coffee, a clay mug in the cream of the bot's world with a handle on the right and two slow wisps.
     static func cup(_ w: ThinkingWait.Frame, _ pp: ThinkingWait.Placed, in ctx: inout GraphicsContext, world: World) {
         let C = world.cream, P = world.palette
-        shadow(&ctx, x: pp.x, rx: 12 * pp.s, opacity: min(1, pp.uc * 4) * min(1, max(0, 1 - (ThinkingWait.floorY - pp.y) / 22)) * 0.9)
+        shadow(&ctx, x: pp.x, rx: 12 * ThinkingWait.cupK * pp.s, opacity: min(1, pp.uc * 4) * min(1, max(0, 1 - (ThinkingWait.floorY - pp.y) / 22)) * 0.9)
         var l = ctx
-        l.translateBy(x: pp.x, y: pp.y); l.rotate(by: .degrees(pp.r)); l.scaleBy(x: pp.s, y: pp.s)
+        l.translateBy(x: pp.x, y: pp.y); l.rotate(by: .degrees(pp.r)); l.scaleBy(x: pp.s * ThinkingWait.cupK, y: pp.s * ThinkingWait.cupK)
         let sand = Gradient(colors: [C.top.color, C.mid.color, C.low.color])
         var handle = Path(); handle.addArc(center: CGPoint(x: 7.5, y: -8), radius: 4.2, startAngle: .degrees(-70), endAngle: .degrees(70), clockwise: false)
         l.stroke(handle, with: .color(C.mid.color), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
@@ -562,7 +565,7 @@ enum ThinkingDrawing {
             let ph = (t * 0.45 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1), x0 = Double(i) * 4 - 2
             var wisp = Path(); wisp.move(to: CGPoint(x: x0, y: -18 - ph * 4))
             wisp.addCurve(to: CGPoint(x: x0 + 1, y: -28 - ph * 6), control1: CGPoint(x: x0 + 3, y: -21 - ph * 5), control2: CGPoint(x: x0 - 2.5, y: -25 - ph * 5))
-            l.stroke(wisp, with: .color(C.top.color.opacity(0.5 * k * sin(.pi * ph))), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+            l.stroke(wisp, with: .color(C.top.color.opacity(0.75 * k * sin(.pi * ph))), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
         }
     }
 
