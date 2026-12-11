@@ -213,6 +213,8 @@ final class RelationsUITests: XCTestCase {
         app = turn([laundryToday, market3, food], said: "Bugün çamaşırları as markete git sonra yemek yap", until: "Yemek yap")
         XCTAssertEqual(order(row(app, market)), "order=above,below")
         shot(app, "relations_lead_three_today")
+        sleep(10)   // the tour is over: where the bot rests
+        shot(app, "relations_lead_three_today_rest")
         // The closed middle: the market closes; the laundry and the food stay joined around it.
         row(app, market).tap()
         let done = app.buttons["Bitti"].firstMatch
