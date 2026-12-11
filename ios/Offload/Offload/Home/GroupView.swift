@@ -8,6 +8,8 @@ struct GroupModel: Identifiable, Sendable {
     let areas: [Tokens.AreaKey]
     let count: Int
     var items: [(id: String, area: Tokens.AreaKey, title: String)] = []
+    /// §93: how each piece joins its neighbours in a run (empty with relations off).
+    var joins: [String: RowJoin] = [:]
 }
 
 struct GroupView: View {
@@ -28,7 +30,7 @@ struct GroupView: View {
                 .popSource("stack:" + group.id)   // where the tour bot stops to open it (D59 #21)
             // The pieces are always there: closed, each one is folded into the title (invisible), so opening spreads
             // them out of it and closing gathers them back into it, and a tap mid-way turns each one from where it is.
-            GroupPieces(items: group.items, open: open, onPiece: onPiece, popSource: popSource)
+            GroupPieces(items: group.items, joins: group.joins, open: open, onPiece: onPiece, popSource: popSource)
                 .padding(EdgeInsets(top: S.groupInner.padding[0], leading: S.groupInner.padding[3], bottom: S.groupInner.padding[2], trailing: S.groupInner.padding[1]))
                 // D59 #19: gathering (and spreading), the pieces pass behind the header: nothing of them is drawn above
                 // the title's bottom edge, so they slide under it instead of over its name and count. Free sideways
@@ -44,7 +46,7 @@ struct GroupView: View {
         // the title and the pieces' slots never move with the height.
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         // The body grows on `stack` frame by frame (rows below follow the live height).
-        .modifier(AnimatedHeight(height: S.groupTitle.size[1].pt + (open ? GroupPieces.height(group.items) + S.groupInner.padding[0] + S.groupInner.padding[2] : 0),
+        .modifier(AnimatedHeight(height: S.groupTitle.size[1].pt + (open ? GroupPieces.height(group.items, joins: group.joins) + S.groupInner.padding[0] + S.groupInner.padding[2] : 0),
                                  key: nil))
         .motionProbe("[data-k=\"stack:\(group.id)\"]")
         .background(Plate(surface: open ? S.groupOpen : S.group))
@@ -107,6 +109,8 @@ struct GroupView: View {
 struct GroupPieces: View {
     @Environment(\.world) private var world
     let items: [(id: String, area: Tokens.AreaKey, title: String)]
+    /// §93: a piece in a run is a full row, under the one it comes after, the hairline gap between them.
+    var joins: [String: RowJoin] = [:]
     var open = true
     var onPiece: ((String) -> Void)? = nil
     var popSource: String? = nil
@@ -119,23 +123,24 @@ struct GroupPieces: View {
         let S = Tokens.Surfaces.self, gap = S.groupInner.gap
         let _ = driver.seed(open ? 1 : 0)
         GeometryReader { geo in
-            let rows = Self.layout(items, width: geo.size.width)
-            let tops = Self.tops(rows, of: items.count)
-            VStack(spacing: gap) {
+            let rows = Self.layout(items, width: geo.size.width, joins: joins)
+            let tops = Self.tops(rows, of: items.count, joins: joins)
+            VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
                     HStack(spacing: gap) {
                         ForEach(row, id: \.id) { it in
-                            let k = Self.kind(it.title, of: items.count)
+                            let k = Self.kind(it.title, of: items.count, joined: joins[it.id] != nil)
                             piece(it, square: k == .square)
                                 .frame(width: Self.width(k, in: geo.size.width))
                                 .modifier(PieceSpread(driver: driver, id: it.id, rise: tops[r], key: "[data-k=\"\(it.id)\"]"))
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, r == 0 ? 0 : Self.gap(above: row, joins))
                 }
             }
         }
-        .frame(height: Self.height(items))
+        .frame(height: Self.height(items, joins: joins))
         .onChange(of: open) { _, open in
             let n = items.count
             driver.go(to: open ? 1 : 0, delays: items.indices.map { i in
@@ -144,20 +149,26 @@ struct GroupPieces: View {
         }
     }
 
-    static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)], of n: Int) -> Bool {
-        row.first.map { kind($0.title, of: n) == .square } ?? false
+    static func isSquare(_ row: [(id: String, area: Tokens.AreaKey, title: String)], of n: Int, joins: [String: RowJoin] = [:]) -> Bool {
+        row.first.map { kind($0.title, of: n, joined: joins[$0.id] != nil) == .square } ?? false
     }
 
     /// How far each row's pieces rise to sit folded in the title: from their place to the title's top + titleOffset
     /// (design_spec §5.6), measured from the group's top (title, then the inner padding, then the rows above).
-    static func tops(_ rows: [[(id: String, area: Tokens.AreaKey, title: String)]], of n: Int) -> [CGFloat] {
+    static func tops(_ rows: [[(id: String, area: Tokens.AreaKey, title: String)]], of n: Int, joins: [String: RowJoin] = [:]) -> [CGFloat] {
         let S = Tokens.Surfaces.self
         var y = S.groupTitle.size[1].pt + Tokens.Gap.Group.titleToInner + S.groupInner.padding[0], out: [CGFloat] = []
-        for row in rows {
+        for (i, row) in rows.enumerated() {
+            if i > 0 { y += gap(above: row, joins) }
             out.append(y - Tokens.Motion.StackPieces.titleOffset)
-            y += (isSquare(row, of: n) ? S.pieceSquare : S.piece).size[1].pt + S.groupInner.gap
+            y += (isSquare(row, of: n, joins: joins) ? S.pieceSquare : S.piece).size[1].pt
         }
         return out
+    }
+
+    /// The gap above a row of pieces: the hairline when its piece joins the one above (§93), else the stack's gap.
+    static func gap(above row: [(id: String, area: Tokens.AreaKey, title: String)], _ joins: [String: RowJoin]) -> CGFloat {
+        row.first.flatMap { joins[$0.id] }?.above == true ? RowJoin.gap : Tokens.Surfaces.groupInner.gap
     }
 
     static func fits(_ title: String) -> Bool {
@@ -181,7 +192,8 @@ struct GroupPieces: View {
     enum Kind { case full, half, square }
     /// One piece's form (prototype piecesOf, prototype_v13.html:2365): ≥ 9 things, a square where the name fits one;
     /// 4–8, a half row where it fits half a row; else a full row.
-    static func kind(_ title: String, of n: Int) -> Kind {
+    static func kind(_ title: String, of n: Int, joined: Bool = false) -> Kind {
+        if joined { return .full }   // §93: a run stacks one under the other
         if n >= 9 { return fits(title) ? .square : .full }
         if n >= 4 { return fitsHalf(title) ? .half : .full }
         return .full
@@ -189,10 +201,10 @@ struct GroupPieces: View {
 
     /// Rows of one form each: the fitting pieces first in reading order (the prototype's CSS order), squares four to a
     /// row, halves two, then the full rows. A short last row keeps its pieces' width.
-    static func layout(_ items: [(id: String, area: Tokens.AreaKey, title: String)], width: CGFloat) -> [[(id: String, area: Tokens.AreaKey, title: String)]] {
+    static func layout(_ items: [(id: String, area: Tokens.AreaKey, title: String)], width: CGFloat, joins: [String: RowJoin] = [:]) -> [[(id: String, area: Tokens.AreaKey, title: String)]] {
         let n = items.count
         func chunks(_ k: Kind, _ size: Int) -> [[(id: String, area: Tokens.AreaKey, title: String)]] {
-            let xs = items.filter { kind($0.title, of: n) == k }
+            let xs = items.filter { kind($0.title, of: n, joined: joins[$0.id] != nil) == k }
             return stride(from: 0, to: xs.count, by: size).map { Array(xs[$0..<min($0 + size, xs.count)]) }
         }
         return chunks(.square, 4) + chunks(.half, 2) + chunks(.full, 1)
@@ -208,10 +220,10 @@ struct GroupPieces: View {
         }
     }
 
-    static func height(_ items: [(id: String, area: Tokens.AreaKey, title: String)]) -> CGFloat {
-        let S = Tokens.Surfaces.self, rows = layout(items, width: 0)
-        let h = rows.map { isSquare($0, of: items.count) ? S.pieceSquare.size[1].pt : S.piece.size[1].pt }.reduce(0, +)
-        return h + S.groupInner.gap * CGFloat(max(0, rows.count - 1))
+    static func height(_ items: [(id: String, area: Tokens.AreaKey, title: String)], joins: [String: RowJoin] = [:]) -> CGFloat {
+        let S = Tokens.Surfaces.self, rows = layout(items, width: 0, joins: joins)
+        let h = rows.map { isSquare($0, of: items.count, joins: joins) ? S.pieceSquare.size[1].pt : S.piece.size[1].pt }.reduce(0, +)
+        return h + rows.dropFirst().map { gap(above: $0, joins) }.reduce(0, +)
     }
 
     /// A piece's own content (its mark and name in its form), without its plate: drawn here and, as the pop's source
@@ -240,15 +252,35 @@ struct GroupPieces: View {
     }
 
     private func piece(_ it: (id: String, area: Tokens.AreaKey, title: String), square: Bool) -> some View {
-        let S = Tokens.Surfaces.self, a = world.marks[it.area]
+        let S = Tokens.Surfaces.self, a = world.marks[it.area], join = joins[it.id]
+        let plate = (square ? S.pieceSquare : S.piece).joined(join)
         let content = Self.content(it, square: square, in: world)
         return content
-            .background(Plate(surface: square ? S.pieceSquare : S.piece, area: a))
+            .background(Plate(surface: plate, area: a))
             .popSource(it.id)
             .opacity(it.id == popSource ? 0 : 1)
-            .modifier(Landing(id: it.id, corners: (square ? S.pieceSquare : S.piece).corners ?? .square)).environment(\.placedArea, a)
+            .modifier(Landing(id: it.id, corners: plate.corners ?? .square)).environment(\.placedArea, a)
             .id(it.id)
             .modifier(PiecePress(id: it.id, onPiece: onPiece))
+            .modifier(JoinedPiece(join: join))
+    }
+}
+
+/// §93: a piece in a run is one VoiceOver element that says what it comes after (the corners are the only visible
+/// cue); in debug builds its value carries the four flags for the UI tests. A piece in no run is left as it was.
+private struct JoinedPiece: ViewModifier {
+    let join: RowJoin?
+    func body(content: Content) -> some View {
+        if let join {
+            #if DEBUG
+            let value = [join.spoken, join.code].compactMap { $0 }.joined(separator: " ")
+            #else
+            let value = join.spoken ?? ""
+            #endif
+            content.accessibilityElement(children: .combine).accessibilityValue(Text(verbatim: value)).accessibilityIdentifier("piece.joined")
+        } else {
+            content
+        }
     }
 }
 

@@ -174,6 +174,7 @@ struct HomeScreen: View {
             }
             ForEach(data.today) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)   // §93: the hairline gap in a run
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)   // rows that follow a morph above them (work, groups)
                     .transition(.opacity.combined(with: .scale(scale: Tokens.Press.scale, anchor: .top)))
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, world.marks[r.area])
@@ -184,6 +185,7 @@ struct HomeScreen: View {
             }
             ForEach(data.picks) { r in
                 RowView(row: r).popSource(r.id).opacity(skin(r.id)).pressTap { onOpen(r.id, HomeScreen.thingID(r.id)) }
+                    .padding(.top, r.join?.above == true ? RowJoin.gap - G.rowToRow : 0)   // §93: the hairline gap in a run
                     .motionProbe((reports ? "rect:" : "blur:") + r.id)
                     .modifier(Landing(id: HomeScreen.thingID(r.id))).environment(\.placedArea, world.marks[r.area])
                     .id(HomeScreen.thingID(r.id))

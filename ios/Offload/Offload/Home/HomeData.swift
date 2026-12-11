@@ -74,7 +74,7 @@ struct HomeData: Sendable {
     /// "since" words of waiting things.
     struct Display: Sendable { var sentence: String?; var sub: String?; var since: [String: String] = [:] }
 
-    init(_ state: OffloadState, now: Now, display: Display = Display(sentence: nil, sub: nil)) {
+    init(_ state: OffloadState, now: Now, display: Display = Display(sentence: nil, sub: nil), relations: Bool = false) {
         self.now = now
         date = Words.dateLine(now)
         sentence = display.sentence ?? Words.header(Home.header(state, now: now))
@@ -101,50 +101,61 @@ struct HomeData: Sendable {
 
         // Today's rows in the things' own order: today's things (works not pinned show their share), a passed
         // deadline as a fact (lead ruling 2), and what was closed today stays where it was, in its done form.
-        var rows: [RowModel] = []
+        var rows: [(Thing, RowModel)] = []
         for t in state.things where t.id != work?.id && t.group == nil && t.kind != .fixed {
             let isToday = todays.contains { $0.id == t.id }
             let passed = t.work == nil && t.state == .open && t.deadline.map { if case .passed = Views.deadlineFact($0, now: now) { true } else { false } } == true
             let closedToday = t.state != .open && t.closedOn == now.day
             if let w = t.work, isToday, let s = w.shares.first(where: { $0.day == now.day }) {
                 let step = w.stepNames.indices.contains(Int(w.done)) ? w.stepNames[Int(w.done)] : t.title
-                rows.append(RowModel(id: "share:" + t.id.rawValue, area: Tokens.AreaKey(t.area), title: step,
+                rows.append((t, RowModel(id: "share:" + t.id.rawValue, area: Tokens.AreaKey(t.area), title: step,
                                      facts: [t.title, String(localized: "detail.shareToday \(Words.amount(s.amount - s.done, w.unit))")].joined(separator: " · "),
                                      form: .open, hour: t.deadline?.time.map { Words.time($0, on: now.day) },
-                                     leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }))
+                                     leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) })))
             } else if t.work == nil && t.pickedFor == nil && (isToday || passed || closedToday) {
-                rows.append(HomeData.row(t, now: now))
+                rows.append((t, HomeData.row(t, now: now)))
             }
         }
-        today = rows
 
         let byID = Dictionary(state.things.map { ($0.id.rawValue, $0) }, uniquingKeysWith: { a, _ in a })
         groups = Views.groups(state).compactMap { g in
-            let ts = g.ids.compactMap { byID[$0.rawValue] }.filter { t in todays.contains { $0.id == t.id } }
-            guard ts.count > 1 else { return nil }   // ruling 7: a stack of one is a row
+            let found = g.ids.compactMap { byID[$0.rawValue] }.filter { t in todays.contains { $0.id == t.id } }
+            guard found.count > 1 else { return nil }   // ruling 7: a stack of one is a row
+            let (ts, joins) = HomeData.stack(found, in: state, relations: relations)
             return GroupModel(id: "g:" + g.name, name: g.name, areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count,
-                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
+                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) }, joins: joins)
         }
         let waitingThings = Views.waiting(state)
         // Undated things picked for today (the core's pickedFor), quiet, after the stacks.
-        picks = state.things.filter { $0.pickedFor == now.day && $0.state == .open && $0.work == nil && $0.group == nil && $0.deadline == nil }.map { t in
-            RowModel(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, facts: display.since[t.id.rawValue] ?? "", form: .quiet)
+        let picked = state.things.filter { $0.pickedFor == now.day && $0.state == .open && $0.work == nil && $0.group == nil && $0.deadline == nil }.map { t in
+            (t, RowModel(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, facts: display.since[t.id.rawValue] ?? "", form: .quiet))
         }
-        let rest = waitingThings.filter { $0.pickedFor == nil }
+        // §93: with relations on, today's rows and the picks are one list for the runs' sake (the pinned work is left
+        // out: a run after it shows its earlier-elsewhere corner).
+        if relations {
+            let joined = HomeData.joinToday(rows, picked, in: state)
+            today = joined.today
+            picks = joined.picks
+        } else {
+            today = rows.map(\.1)
+            picks = picked.map(\.1)
+        }
+        let (rest, restJoins) = HomeData.stack(waitingThings.filter { $0.pickedFor == nil }, in: state, relations: relations)
         waiting = rest.isEmpty ? nil : GroupModel(id: "waiting", name: String(localized: "stack.waiting"),
                                                     areas: rest.map { Tokens.AreaKey($0.area) }, count: rest.count,
-                                                    items: rest.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
+                                                    items: rest.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) }, joins: restJoins)
         let yesterday = now.day.adding(days: -1)
         let closed = Views.history(state).first { $0.day == yesterday }?.things.count ?? 0
         closedYesterday = closed == 0 ? nil : String(localized: "home.closedYesterday")
         // Önümüzde: one stack per later day 1…6 that holds things (prototype model → coming).
         ahead = (1...6).compactMap { n -> GroupModel? in
             let day = now.day.adding(days: n)
-            let ts = DayView.things(state, on: day, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
-            guard !ts.isEmpty else { return nil }
+            let found = DayView.things(state, on: day, today: now.day).filter { $0.kind != .fixed && $0.work == nil }
+            guard !found.isEmpty else { return nil }
+            let (ts, joins) = HomeData.stack(found, in: state, relations: relations)
             return GroupModel(id: "day:" + day.iso, name: n == 1 ? String(localized: "day.tomorrow") : Words.capitalized(Words.weekdayLong(day)),
                               areas: ts.map { Tokens.AreaKey($0.area) }, count: ts.count,
-                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) })
+                              items: ts.map { (id: $0.id.rawValue, area: Tokens.AreaKey($0.area), title: $0.title) }, joins: joins)
         }
     }
 

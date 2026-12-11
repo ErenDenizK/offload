@@ -17,6 +17,8 @@ struct RowModel: Identifiable, Sendable {
     var note: String? = nil
     /// A mark other than the form's own (a share shows the share mark).
     var mark: MarkLook? = nil
+    /// §93: how it joins its neighbours in a run (nil: joins nothing, always with relations off).
+    var join: RowJoin? = nil
 }
 
 /// A thing on the home (design_spec §5.4): the plate of its form, the mark column, title, detail, and the leaf.
@@ -76,17 +78,19 @@ struct RowView: View {
         .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
         // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.
         .modifier(AnimatedHeight(height: (well ? S.done : S.row).size[1].pt, key: "[data-k=\"\(row.id)\"]"))
-        .background(Plate(surface: platedWith ?? p.plate, area: a).opacity(plated ? 1 : 0))
+        .background(Plate(surface: (platedWith ?? p.plate).joined(row.join), area: a).opacity(plated ? 1 : 0))
         // The whole plate takes the tap: a quiet row has no ground (only an inset line), so without this only its
         // text and mark were hit (the "Staj maili" pop that did not open).
-        .contentShape((p.plate.corners ?? .square).shape)
+        .contentShape((p.plate.joined(row.join).corners ?? .square).shape)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("row.plate")   // UI tests: every row on the home is one width
         #if DEBUG
         // The laid-out plate width for the UI tests (the combined element's frame is not the plate's: a work's share
         // reports the union with its work).
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { plateWidth = $0 }
-        .accessibilityValue(Text(verbatim: "w=\(Int(plateWidth.rounded()))"))
+        .accessibilityValue(Text(verbatim: [row.join?.spoken, "w=\(Int(plateWidth.rounded()))", row.join?.code, row.join == nil ? nil : "form=\(row.form)"].compactMap { $0 }.joined(separator: " ")))
+        #else
+        .accessibilityValue(Text(verbatim: row.join?.spoken ?? ""))
         #endif
     }
 

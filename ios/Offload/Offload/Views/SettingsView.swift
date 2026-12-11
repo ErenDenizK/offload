@@ -763,6 +763,10 @@ extension SettingsView {
                     ClaySwitch(isOn: Binding(get: { model.memoryOn }, set: { model.setMemoryFlag($0) }))
                         .accessibilityIdentifier("developer.memory")
                 }
+                SetLine(title: "Sıralı şeyler (§93)") {
+                    ClaySwitch(isOn: Binding(get: { model.relationsOn }, set: { model.setRelationsFlag($0) }))
+                        .accessibilityIdentifier("developer.relations")
+                }
                 SetLine(title: "Düşünürken eşyalar") {
                     ThinkingPropsRow()
                 }

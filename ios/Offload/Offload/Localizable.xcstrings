@@ -2365,6 +2365,23 @@
         }
       }
     },
+    "row.a11y.after %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şundan sonra: %@"
+          }
+        }
+      }
+    },
     "row.note.done": {
       "extractionState": "manual",
       "localizations": {

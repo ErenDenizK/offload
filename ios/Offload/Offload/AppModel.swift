@@ -148,7 +148,7 @@ final class AppModel {
 
     func applyRemindersFlag() {
         let on = remindersLive
-        let version = PromptVersions.agent(reminders: on, memory: agent.config.memory)
+        let version = PromptVersions.agent(reminders: on, memory: agent.config.memory, relations: agent.config.relations)
         guard agent.config.reminders != on || session.promptVersion != version else { return }
         agent.config.reminders = on
         session.promptVersion = version
@@ -174,7 +174,27 @@ final class AppModel {
     func setMemoryFlag(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: Self.memoryKey)
         agent.config.memory = on
-        session.promptVersion = PromptVersions.agent(reminders: agent.config.reminders, memory: on)
+        session.promptVersion = PromptVersions.agent(reminders: agent.config.reminders, memory: on, relations: agent.config.relations)
+    }
+    #endif
+
+    /// §93: things said in order ("relations"). The build's flag: off by default in every build, debug included,
+    /// until the lead has read screenshots; on with the developer switch (Geliştirici) or `-relations` (UI tests);
+    /// always off in release. It governs the bot (prompt section, the `after` field) and the joined rows.
+    static let relationsKey = "debug.relations"
+    static var relationsFlag: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-relations") || UserDefaults.standard.bool(forKey: relationsKey)
+        #else
+        false
+        #endif
+    }
+    var relationsOn: Bool { agent.config.relations }
+    #if DEBUG
+    func setRelationsFlag(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: Self.relationsKey)
+        agent.config.relations = on
+        session.promptVersion = PromptVersions.agent(reminders: agent.config.reminders, memory: agent.config.memory, relations: on)
     }
     #endif
     /// The one question waits for the home to settle; then it is on the stage.
@@ -316,6 +336,7 @@ final class AppModel {
         let language = AppLanguage(code: Bundle.main.preferredLocalizations.first)
         var config = AgentConfig(language: language)   // reminders off until they can arrive (applyRemindersFlag)
         config.memory = Self.memoryFlag
+        config.relations = Self.relationsFlag
         #if DEBUG
         let canned = CannedTransport.fromArguments
         cannedKey = canned == nil || ProcessInfo.processInfo.arguments.contains("-cannedNoKey") ? nil : "canned"   // -cannedNoKey: the first run's key step
@@ -343,7 +364,7 @@ final class AppModel {
             MainActor.assumeIsolated { self?.reloadIfWaiting() }
         }
         session.pricing = config.models.agent.pricing
-        session.promptVersion = PromptVersions.agent(reminders: false, memory: config.memory)
+        session.promptVersion = PromptVersions.agent(reminders: false, memory: config.memory, relations: config.relations)
         Notifier.shared.model = self
         Notifier.shared.start()
         Notifier.shared.flush()

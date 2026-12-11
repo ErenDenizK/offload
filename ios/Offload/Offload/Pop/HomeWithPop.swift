@@ -28,10 +28,10 @@ extension PopContent {
         if source.hasPrefix("dl:"), let it = data.deadlines.first(where: { "dl:" + $0.id == source }) {
             sourceSurface = Tokens.Surfaces.stripCard; sourceArea = it.area; sourceCard = it
         } else if rows.contains(where: { $0.id == source }) {
-            sourceSurface = source.hasPrefix("share:") && workOpen ? Tokens.Surfaces.shareAttached : RowView.plate(row.form)
+            sourceSurface = (source.hasPrefix("share:") && workOpen ? Tokens.Surfaces.shareAttached : RowView.plate(row.form)).joined(row.join)
         } else if let g = (data.groups + (data.waiting.map { [$0] } ?? []) + data.ahead).first(where: { $0.items.contains { $0.id == source } }) {
-            let square = GroupPieces.isSquare(GroupPieces.layout(g.items, width: 0).first { $0.contains { $0.id == source } } ?? [], of: g.items.count)
-            sourceSurface = square ? Tokens.Surfaces.pieceSquare : Tokens.Surfaces.piece
+            let square = GroupPieces.isSquare(GroupPieces.layout(g.items, width: 0, joins: g.joins).first { $0.contains { $0.id == source } } ?? [], of: g.items.count, joins: g.joins)
+            sourceSurface = (square ? Tokens.Surfaces.pieceSquare : Tokens.Surfaces.piece).joined(g.joins[source])
             if let it = g.items.first(where: { $0.id == source }) { sourcePiece = (it, square) }
         }
     }

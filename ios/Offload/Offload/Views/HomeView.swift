@@ -96,13 +96,13 @@ struct HomeView: View {
                 let restingBot = !stageOpen && !travelling && tour.bot == nil
                 // §84.3: while the bot's line shows at the bottom, the past line under the list gives way.
                 let lineShown = (lineOn || model.botLineOverride?.sticky == true) && restingBot && !pop.isOpen
-                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion, model.picking, lineShown], pastHidden: lineShown) { HomeWithPop(data: HomeData(state, now: now), state: state, height: geo.size.height,
+                StableHome(key: [state, now, geo.size.height, restingBot, reduceMotion, model.picking, lineShown, model.relationsOn], pastHidden: lineShown) { HomeWithPop(data: HomeData(state, now: now, relations: model.relationsOn), state: state, height: geo.size.height,
                             choose: { id, action in
                                 // A move: the thing waits unseen in its new place, the pop closes into its old place,
                                 // and the bot carries it over (runTour `carry`).
                                 let moves = Self.moves(action) && !reduceMotion, src = pop.from, srcScroll = pop.fromScroll
                                 // The carried thing looks as it did where it was touched (its row before the change).
-                                let before = HomeData(model.session.state, now: model.now)
+                                let before = HomeData(model.session.state, now: model.now, relations: model.relationsOn)
                                 let shown = (before.today + before.picks + (before.pinned.map { [$0.share] } ?? [])).first { $0.id == pop.sourceKey }
                                 if moves { pop.keepSource = true; tour.pending.insert(id.rawValue) }
                                 #if DEBUG
@@ -547,7 +547,7 @@ struct HomeView: View {
         let T = NativeChoices.Tour.self
         var rng = SeededRandom(ids.joined(separator: ","))
         var lastJitter: CGFloat?
-        let data = HomeData(model.session.state, now: model.now)
+        let data = HomeData(model.session.state, now: model.now, relations: model.relationsOn)
         let stacks = data.groups + (data.waiting.map { [$0] } ?? []) + data.ahead
         let s: CGFloat = 0.62, z = d * s
         func beside(_ r: CGRect, _ dy: CGFloat) -> CGPoint {
@@ -695,7 +695,7 @@ struct HomeView: View {
 
     /// Thing ids in the order the home draws them (prototype place → walk).
     private func homeOrder() -> [String] {
-        let data = HomeData(model.session.state, now: model.now)
+        let data = HomeData(model.session.state, now: model.now, relations: model.relationsOn)
         return (data.today.map(\.id) + data.groups.flatMap { $0.items.map(\.id) } + data.picks.map(\.id)
                 + (data.waiting?.items.map(\.id) ?? []) + data.ahead.flatMap { $0.items.map(\.id) }).map(HomeScreen.thingID)
     }
