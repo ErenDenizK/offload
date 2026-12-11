@@ -763,7 +763,7 @@ WG2 = `sketches/objects/work_group2/`, DL2 = `sketches/objects/deadlines2/`. CP5
 | id | item | status | trace |
 |---|---|---|---|
 | D21-01 | Do everything that needs doing; he is not a good prompter: understand his goals; work the best two hours | In progress | `docs/PLAN.md` |
-| D21-02 | Do not present explanations as boxes of text; with ADHD he cannot read "Neye bak / Mantık / Ne zaman" for six or seven items; much text makes him stop reading | Decided | `docs/presentation_system.md`; WS; EYE Presentation |
+| D21-02 | Do not present explanations as boxes of text; he said to explain as to someone with ADHD (his phrase for tiring long text; he does not have ADHD, corrected 2026-12-11); he cannot read "Neye bak / Mantık / Ne zaman" for six or seven items; much text makes him stop reading | Decided | `docs/presentation_system.md`; WS; EYE Presentation |
 | D21-03 | Use colour codes, highlights, different boxes so nothing escapes the eye; research how to present to him; design a system for it | In progress | `docs/PLAN.md` step 8a; `docs/presentation_system.md` |
 | D21-04 | Tell him only what will be done and when to come back | Answered | chat 11-29 |
 | D21-05 | Take past experience into account: what system work was wasted and what was not; do only steps that truly pay | Decided | WS "Budget review", "Review load"; PLAN |
@@ -2173,3 +2173,14 @@ Verbatim (dictated): "Boşta durman için bir sebep yok. Yapılabilecek iyileşt
 | 2 | Tests that need him at the phone stay his; he cannot do them now | nothing asked of him; ROUTE "For Eren" unchanged |
 | 3 | An army of agents is fine if it speeds things up | used as parallel agents in worktrees, each with one bounded brief |
 | 4 | Did we really make the AI faster; are there numbers on paper against the version he tested long ago | answered in chat with the table (Sonnet then against Haiku now, measured and not measured); recorded in ROUTE's slow-turn section |
+
+## T125 (2026-12-11): the animations do not show at the top; dealing the work out is too fast; watch the tests with a cheap model; the current version may be installed
+
+Verbatim (dictated): "Yaptığın animasyon testlerini bir, izler misin ucuz bir modelle? Çünkü şey gözükmüyor abi, yaptığın animasyonlar bu en üstteki toolbar'da gözükmüyor. Hani, işi dağıtması falan çok hızlı oluyor. Yani hiçbir şey anlaşılmıyor. Sadece düşünme kısmı var. Onun dışında ana oturum güncel versiyonu telefonuma kurabilir."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Watch the animation tests, with a cheap model | the Mac records a real turn frame by frame (strips with times); a cheap-model agent in the cloud reads the strips and reports what a person can follow; ROUTE queue row 26 |
+| 2 | The animations do not show in the bar at the very top (lead's reading: the stage at the top of the screen, where his words and the things appear during a turn) | same recording; the Mac lists what is drawn there today and for how long |
+| 3 | Dealing the work out (the bot placing things) is so fast that nothing can be followed; only the thinking part is there | measured in the same recording (duration of each phase); the lead then slows and separates the phases; ROUTE queue row 26 |
+| 4 | The main session may install the current version on his phone | passed to the Mac the same hour as his word for one install of the head, not launched |
