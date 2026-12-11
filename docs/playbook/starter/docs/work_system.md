@@ -16,7 +16,7 @@
    Short: a table of what changed, what is not there yet, what he must do.
 9. **Git hygiene.** Agents work in their own worktree, or one at a time in the main checkout staging only
    their own files. Stage and commit in one step. Nothing that does not build is pushed.
-10. **Skeleton first**, then the look, then the build. Prove a look with one still before anything moves.
+10. **Structure before build, conditionally.** A grey structure draft only for a surface whose direction has been talked through with him and that has no approved look; otherwise draw the change on top of the approved screen. Then the build. Prove a look with one still before anything moves. (`docs/playbook/05_design_method.md`.)
 11. **Nothing he says is lost.** Verbatim in the ledger, itemised, every open item with exactly one home.
 12. **Product steps over small tests.** A verification run happens only when the next step depends on it.
 

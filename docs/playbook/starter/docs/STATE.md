@@ -13,7 +13,7 @@ Updated: <date>
 - <three to five lines: what must be true for a complete first version>
 
 ## Secondary surfaces (listed early, built in this order)
-| Surface | Skeleton | Look | Built | Settled |
+| Surface | Structure draft (only if no approved look) | Look | Built | Settled |
 |---|---|---|---|---|
 | First run | | | | |
 | Empty state | | | | |
