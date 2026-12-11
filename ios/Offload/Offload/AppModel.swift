@@ -483,6 +483,11 @@ final class AppModel {
         tellSessionReminders()
         debugAskingOn()
         debugAnswerAskTwice()
+        // §95: `-waitDemo <seconds>` plays the developer page's canned wait after launch (the strips, the tests).
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-waitDemo"), i + 1 < ProcessInfo.processInfo.arguments.count,
+           let secs = Double(ProcessInfo.processInfo.arguments[i + 1]) {
+            Task { @MainActor [weak self] in try? await Task.sleep(for: .seconds(1.4)); self?.playWaitDemo(seconds: secs) }
+        }
         if let words = CannedTransport.autoSay {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
@@ -760,7 +765,12 @@ final class AppModel {
             #endif
             agent.config.botName = Self.storedBotName   // §86: the name he gave it, read at each turn (Settings may change it)
             agent.config.saysLess = Self.storedSaysLess
+            #if DEBUG
+            var agent = agent
+            if let demo = waitDemo { agent = demo; waitDemo = nil; key = "canned" }   // §95: the developer page's wait
+            #else
             let agent = agent
+            #endif
             #if DEBUG
             turnSentAt = Date()
             #endif
@@ -918,6 +928,24 @@ final class AppModel {
     private(set) var lastFinishToPlacedMs: Double = -1
     /// Devlog counts and the UI tests' probe: early-sent, early-used, early-dropped.
     private(set) var earlyCounts = (sent: 0, used: 0, dropped: 0)
+    #endif
+
+    #if DEBUG
+    /// §95: the developer page's "8 sn bekleme göster": the next turn goes to a canned agent that answers after
+    /// `seconds` with one line (no request leaves, nothing is placed); the words are typed for him.
+    @ObservationIgnored private var waitDemo: Agent?
+    func playWaitDemo(seconds: Double = 8) {
+        let script = #"[[{"type":"tool_use","name":"say","input":{"text":"Sekiz saniye bekledim; bu bir denemeydi."}}]]"#
+        waitDemo = Agent(transport: CannedTransport(script: Data(script.utf8), delay: seconds), config: agent.config)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(0.6))   // settings closes first
+            self?.beginListening(voice: false)
+            try? await Task.sleep(for: .seconds(0.3))
+            self?.type("bekleme denemesi")
+            try? await Task.sleep(for: .seconds(0.8))
+            self?.finishListening()
+        }
+    }
     #endif
 
     private func sendEarly(_ words: String) {

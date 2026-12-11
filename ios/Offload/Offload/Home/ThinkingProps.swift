@@ -6,9 +6,11 @@ import os
 /// Feeling: while he waits he sees that the bot is on it, calmly; never a spinner, never a show.
 ///
 /// One wait from his speech's end to the answer: 0 s the existing nod (BotCue, played by AppModel), 0.36 s the think
-/// pose with a slow sway, 1 s the clay cloud above the head, 5.5 s one prop chosen once (the magnifier when the first
-/// tool name is a read, otherwise the laptop). The answer cuts whatever runs and never waits for an exit; a cut in
-/// flight turns the prop back on its arc. Reduce Motion: one still pose, no cloud, no prop. Coffee is not built.
+/// pose with a slow sway, 0.6 s the clay cloud above the head, 1.5 s one prop chosen once (the magnifier when the first
+/// tool name is a read, otherwise the laptop), 6 s a cup of coffee beside the laptop (§95: most real waits are about
+/// 2 s, so the props must come early to be seen). The answer is never held back: the bot puts the props away as its
+/// line comes in (about 0.3 s); a prop that has begun to arrive finishes arriving first (at most 0.4 s), so it never
+/// flickers. Reduce Motion: one still pose, no cloud, no prop.
 ///
 /// The lead's layout (e), 2026-12-10: the prop lands in the bot's own column, just BELOW it and in front of it (the
 /// lyric beside the bot never moves); it comes out from behind the ball along one flat arc turned downward and goes
@@ -33,13 +35,15 @@ import os
     static weak var current: ThinkingWait?
     static func firstTool(_ name: String) { current?.firstTool(name) }
 
-    enum Prop { case laptop, lens }
+    enum Prop { case laptop, lens, cup }
     /// Stage 2's prop by the first tool name: a read looks something up (the magnifier); anything else, or no name, works.
     static func prop(forTool name: String?) -> Prop { ["view", "thing"].contains(name ?? "") ? .lens : .laptop }
 
     // MARK: Trigger table and geometry (round 6 NOTES)
 
-    enum TH { static let pose = 0.36, cloud = 1.0, second = 5.5 }
+    enum TH { static let pose = 0.36, cloud = 0.6, second = 1.5, coffee = 6.0 }
+    /// §95: an arriving prop lands within `arrive` s; a started arrival is never turned back before it.
+    static let arrive = 0.4
     /// The column's landing (the lead's option e): how far below the foot the prop's floor is, and its x.
     enum Column {
         /// The floor under the bot, in bot units below its foot line (96): the laptop's open lid stays clear of the ball.
@@ -57,6 +61,8 @@ import os
     static let defs: [Prop: Def] = [
         .laptop: Def(home: CGPoint(x: 53, y: 73), s0: 0.7, spot: 58, spin: -12, box: (-44, 36, -40, 4)),
         .lens: Def(home: CGPoint(x: 50, y: 88), s0: 0.64, spot: 48, spin: -8, box: (-25, 25, -72, 2)),
+        // §95: the cup lands at the laptop's front right corner, in front of it, clear of his words.
+        .cup: Def(home: CGPoint(x: 62, y: 84), s0: 0.5, spot: 90, spin: -10, box: (-10, 13, -17, 1)),
     ]
     /// The sketch draws the laptop 1.5 times its own units.
     nonisolated static let lapK = 1.5
@@ -77,8 +83,12 @@ import os
     // body channels (the sketch's C): gaze, size, turn (deg), shift and squash, the screen's light on the face
     var gx = PropSpring(0), gy = PropSpring(0), grow = PropSpring(1), rot = PropSpring(0), px = PropSpring(0), py = PropSpring(0), sq = PropSpring(0), glow = PropSpring(0)
     // props
-    struct PropState { var u = PropSpring(0, .toss), sq = PropSpring(0, .wob); var landed = false, wantsHome = false, homing = false, front = false }
-    var lap = PropState(), lens = PropState()
+    struct PropState { var u = PropSpring(0, .toss), sq = PropSpring(0, .wob); var landed = false, wantsHome = false, homing = false, front = false
+        /// The wait's time when its arrival began (nil: not arriving).
+        var since: Double? }
+    var lap = PropState(), lens = PropState(), cup = PropState()
+    func st(_ p: Prop) -> PropState { switch p { case .laptop: lap; case .lens: lens; case .cup: cup } }
+    private func put(_ p: Prop, _ s: PropState) { switch p { case .laptop: lap = s; case .lens: lens = s; case .cup: cup = s } }
     var lidOpen = PropSpring(0), light = PropSpring(0), key = PropSpring(0, .leave), keyIndex = 0
     var lensX = PropSpring(48), lensRot = PropSpring(0)
     var bubble = PropSpring(0), headX = PropSpring(50, .lag), headY = PropSpring(14, .lag)
@@ -114,7 +124,7 @@ import os
 
     private func stageCloud() {
         stage = 1
-        bubble.to(1, .bub)
+        bubble.to(1, .rise)   // the second reader's (a): the cloud readable within about 0.3 s of its start (was .bub, ~0.9 s)
         at(0.7) { [unowned self] in gx.to(0.45, .slow); gy.to(-1.15, .slow) }
         func look(_ n: Int) {
             at(0) { [unowned self] in
@@ -133,20 +143,31 @@ import os
         // eyes go down to where it will land (down-front)
         gx.to(-0.3, .eye); gy.to(0.9, .eye); rot.to(0, .move); grow.to(0.97, .soft)
         at(0.2) { [unowned self] in bring(p) }
+        at(TH.coffee - TH.second) { [unowned self] in stageCoffee() }   // queued after the clear above, or it is lost
     }
 
     private func bring(_ p: Prop) {
         if p == .lens { lensX.snap(Self.defs[.lens]!.spot) }
         rot.to(3.5, .snap); sq.to(0.04, .snap)
         at(0.12) { [unowned self] in
-            update(p) { $0.u.to(1, .toss); $0.wantsHome = false; $0.homing = false }
+            let now = t
+            update(p) { $0.u.to(1, .arrive); $0.wantsHome = false; $0.homing = false; $0.since = now }
             rot.v += -40; sq.v += 0.6; rot.to(0, .heavy); sq.to(0, .move); gx.to(-0.35, .look); gy.to(1.0, .look)
             sq.set(.wob); rot.set(.move); rot.to(0, .heavy)
         }
-        at(0.75) { [unowned self] in if p == .laptop { lapIn() } else { lensIn() } }
+        at(0.5) { [unowned self] in if p == .laptop { lapIn() } else { lensIn() } }   // §95: once it has landed (was 0.75)
     }
 
-    private func update(_ p: Prop, _ f: (inout PropState) -> Void) { if p == .laptop { f(&lap) } else { f(&lens) } }
+    private func update(_ p: Prop, _ f: (inout PropState) -> Void) { var s = st(p); f(&s); put(p, s) }
+
+    /// §95: at 6 s, a cup arrives beside the open laptop; the bot glances at it and goes back to the screen.
+    private func stageCoffee() {
+        guard chosen == .laptop, !answered else { return }
+        gx.to(0.2, .eye); gy.to(1.0, .eye)
+        let now = t
+        update(.cup) { $0.u.to(1, .arrive); $0.wantsHome = false; $0.homing = false; $0.since = now }
+        at(0.7) { [unowned self] in gx.to(-0.4, .look); gy.to(0.95, .look) }
+    }
 
     private func lapIn() {
         lidOpen.to(1, .heavy)
@@ -200,7 +221,8 @@ import os
         bubble.to(0, .slow)
         lap.wantsHome = lap.u.x > 0.02 || lap.u.t > 0
         lens.wantsHome = lens.u.x > 0.02 || lens.u.t > 0
-        lidOpen.to(0, .move); light.to(0, .soft)
+        cup.wantsHome = cup.u.x > 0.02 || cup.u.t > 0
+        lidOpen.to(0, .snap); light.to(0, .eye)   // §95: put away as the line comes in (was .move / .soft)
         rot.to(0, .move); px.to(0, .roll); glow.to(0, .soft); lensRot.to(0, .wob)
         at(0.06) { [unowned self] in sq.to(-0.045, .snap); py.to(-1.4, .snap) }
         at(0.3) { [unowned self] in sq.to(0.03, .slow); py.to(0.2, .slow) }
@@ -209,7 +231,7 @@ import os
 
     /// Nothing is left to draw or move: the bot is the rig's again.
     var finished: Bool {
-        answered && lap.u.x < 0.01 && lens.u.x < 0.01 && lap.u.t == 0 && lens.u.t == 0 && bubble.x < 0.01
+        answered && [lap, lens, cup].allSatisfy { $0.u.x < 0.01 && $0.u.t == 0 } && bubble.x < 0.01
             && abs(rot.x) < 0.05 && abs(sq.x) < 0.002 && abs(py.x) < 0.02 && abs(px.x) < 0.02
     }
 
@@ -225,25 +247,27 @@ import os
         }
         if py.x > 1.6, py.v > 0 { py.x = 1.6; py.v = 0 }
         headX.to(50 + px.x, .lag); headY.to(14 + py.x, .lag)
-        lap.u.step(dt); lap.sq.step(dt); lens.u.step(dt); lens.sq.step(dt)
+        lap.u.step(dt); lap.sq.step(dt); lens.u.step(dt); lens.sq.step(dt); cup.u.step(dt); cup.sq.step(dt)
         if cloudUp { for i in 0..<5 { leaveK[i] = sm((max(0, bubble.x) - 0.35 - Double(i) * 0.07) / 0.3) } }
         if bubble.v < -0.05 { if cloudUp { leaveAt = max(0, bubble.x) }; cloudUp = false } else if bubble.v > 0.05 { cloudUp = true }
-        for p in [Prop.laptop, .lens] {
-            var s = p == .laptop ? lap : lens
+        for p in [Prop.laptop, .lens, .cup] {
+            var s = st(p)
             if !s.landed, s.u.t == 1, s.u.x > 0.97, s.u.v > 0 { s.landed = true; s.sq.v += 2.4 }
+            // §95: a started arrival finishes first (it lands, or its `arrive` time passes), so it never flickers.
+            let arriving = !s.landed && (s.since.map { t - $0 < Self.arrive } ?? false)
             // in front once it no longer touches the ball (the switch is never seen)
             if s.u.t == 1, !s.front, !overlaps(p, s) { s.front = true }
-            if s.wantsHome, p != .laptop || lidOpen.x < 0.3 {
+            if s.wantsHome, !arriving, p != .laptop || lidOpen.x < 0.3 {
                 // back behind while it does not touch the ball, then home on the same spring
                 if !s.front || !overlaps(p, s) {
-                    s.front = false; s.wantsHome = false; s.landed = false; s.homing = true; s.u.to(0, .toss)
+                    s.front = false; s.wantsHome = false; s.landed = false; s.homing = true; s.since = nil; s.u.to(0, .stow)
                     rot.set(.move); rot.v += -26; sq.set(.wob); sq.v += 0.3
                 }
             }
             if s.homing, s.u.x < 0.06, s.u.v < 0 { s.homing = false; sq.set(.wob); sq.v += 0.5 }
-            if p == .laptop { lap = s } else { lens = s }
+            put(p, s)
         }
-        let clear = lap.u.x < 0.02 && lens.u.x < 0.02 && lap.u.t == 0 && lens.u.t == 0
+        let clear = [lap, lens, cup].allSatisfy { $0.u.x < 0.02 && $0.u.t == 0 }
         if clear != gate.clear { let g = gate; DispatchQueue.main.async { g.clear = clear } }
     }
 
@@ -272,7 +296,7 @@ import os
 
     struct Placed: Sendable { let x: Double; let y: Double; let s: Double; let r: Double; let uc: Double }
     func placed(_ p: Prop) -> Placed {
-        let d = Self.defs[p]!, st = p == .laptop ? lap : lens, u = st.u.x, uc = min(1, max(0, u))
+        let d = Self.defs[p]!, u = st(p).u.x, uc = min(1, max(0, u))
         let spot = p == .lens ? lensX.x : d.spot
         let x = d.home.x + (spot - d.home.x) * u + Column.bulge * sin(.pi * uc)
         let y = min(Self.floorY, d.home.y + (Self.floorY - d.home.y) * uc)
@@ -296,11 +320,11 @@ import os
         return dx * dx + dy * dy < 1
     }
 
-    func isFront(_ p: Prop) -> Bool { p == .laptop ? lap.front : lens.front }
+    func isFront(_ p: Prop) -> Bool { st(p).front }
 
     /// What one frame draws, taken on the main actor before the canvas renders.
     struct Frame: Sendable {
-        var lap: Placed?, lens: Placed?, lapFront = false, lensFront = false
+        var lap: Placed?, lens: Placed?, cup: Placed?, lapFront = false, lensFront = false, cupFront = false
         var lid = 0.0, light = 0.0, key = 0.0, keyIndex = 0, lapSq = 0.0, lensSq = 0.0, lensRot = 0.0, glint = 0.0
         var cloud: [Puff] = [], cloudOpacity = 0.0, cloudCentre = CGPoint.zero
         /// The wait's own clock (s), for the recordings' `-thinkingClock` label; nil once answered.
@@ -310,13 +334,14 @@ import os
         var f = Frame()
         if visible(.laptop) { f.lap = placed(.laptop) }
         if visible(.lens) { f.lens = placed(.lens) }
-        f.lapFront = lap.front; f.lensFront = lens.front
+        if visible(.cup) { f.cup = placed(.cup) }
+        f.lapFront = lap.front; f.lensFront = lens.front; f.cupFront = cup.front
         f.lid = lidOpen.x; f.light = light.x; f.key = key.x; f.keyIndex = keyIndex; f.lapSq = lap.sq.x; f.lensSq = lens.sq.x
         f.lensRot = lensRot.x; f.glint = nz(t * 0.5 + 30); f.clock = t; f.answeredAt = answeredAt
         if let c = cloud() { f.cloud = c.puffs; f.cloudOpacity = c.opacity; f.cloudCentre = c.centre }
         return f
     }
-    func visible(_ p: Prop) -> Bool { let s = p == .laptop ? lap : lens; return s.u.x > 0.012 || s.u.t > 0 }
+    func visible(_ p: Prop) -> Bool { let s = st(p); return s.u.x > 0.012 || s.u.t > 0 }
 
     // MARK: Cloud
 
@@ -372,13 +397,13 @@ func sm(_ x: Double) -> Double { let x = max(0, min(1, x)); return x * x * (3 - 
 /// The skeleton's spring (round 6 SP): k = (2π/d)², c = 4π(1−bounce)/d, stepped at 1/240 s.
 struct PropSpring {
     enum Name {
-        case eye, look, move, glide, soft, slow, heavy, leave, wob, snap, hop, carry, lag, roll, bub, toss
+        case eye, look, move, glide, soft, slow, heavy, leave, wob, snap, hop, carry, lag, roll, bub, rise, toss, arrive, stow
         var db: (Double, Double) {
             switch self {
             case .eye: (0.15, 0); case .look: (0.34, 0); case .move: (0.42, 0.1); case .glide: (0.5, 0.06); case .soft: (0.6, 0)
             case .slow: (1.0, 0); case .heavy: (0.55, 0.2); case .leave: (0.42, 0); case .wob: (0.5, 0.34); case .snap: (0.2, 0.05)
-            case .hop: (0.34, 0); case .carry: (0.2, 0.12); case .lag: (0.32, 0.3); case .roll: (0.95, 0.1); case .bub: (1.4, 0.1)
-            case .toss: (0.7, 0.2)
+            case .hop: (0.34, 0); case .carry: (0.2, 0.12); case .lag: (0.32, 0.3); case .roll: (0.95, 0.1); case .bub: (1.4, 0.1); case .rise: (0.5, 0.1)
+            case .toss: (0.7, 0.2); case .arrive: (0.5, 0.15); case .stow: (0.36, 0.1)   // §95: lands in ~0.35 s, away in ~0.25 s
             }
         }
     }
@@ -410,6 +435,7 @@ enum ThinkingDrawing {
     static func props(_ w: ThinkingWait.Frame, front: Bool, in ctx: inout GraphicsContext, world: World) {
         if let p = w.lap, w.lapFront == front { laptop(w, p, in: &ctx, world: world) }
         if let p = w.lens, w.lensFront == front { lens(w, p, in: &ctx, world: world) }
+        if let p = w.cup, w.cupFront == front { cup(w, p, in: &ctx, world: world) }
     }
 
     // Laptop (sketch LAPD, three-quarter view, only moving in the plane)
@@ -513,6 +539,31 @@ enum ThinkingDrawing {
         let a0 = (-140 + w.glint * 6) * .pi / 180, gr = lensR - 3.2
         var glint = Path(); glint.addArc(center: c, radius: gr, startAngle: .radians(a0), endAngle: .radians(a0 + 42 * .pi / 180), clockwise: false)
         l.stroke(glint, with: .color(C.top.color.opacity(0.62)), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+    }
+
+    /// §95: the coffee, a clay mug in the cream of the bot's world with a handle on the right and two slow wisps.
+    static func cup(_ w: ThinkingWait.Frame, _ pp: ThinkingWait.Placed, in ctx: inout GraphicsContext, world: World) {
+        let C = world.cream, P = world.palette
+        shadow(&ctx, x: pp.x, rx: 12 * pp.s, opacity: min(1, pp.uc * 4) * min(1, max(0, 1 - (ThinkingWait.floorY - pp.y) / 22)) * 0.9)
+        var l = ctx
+        l.translateBy(x: pp.x, y: pp.y); l.rotate(by: .degrees(pp.r)); l.scaleBy(x: pp.s, y: pp.s)
+        let sand = Gradient(colors: [C.top.color, C.mid.color, C.low.color])
+        var handle = Path(); handle.addArc(center: CGPoint(x: 7.5, y: -8), radius: 4.2, startAngle: .degrees(-70), endAngle: .degrees(70), clockwise: false)
+        l.stroke(handle, with: .color(C.mid.color), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+        var body = Path()
+        body.move(to: CGPoint(x: -7.5, y: -15)); body.addLine(to: CGPoint(x: 7.5, y: -15))
+        body.addLine(to: CGPoint(x: 6.8, y: -2)); body.addQuadCurve(to: CGPoint(x: -6.8, y: -2), control: CGPoint(x: 0, y: 1.2)); body.closeSubpath()
+        l.fill(body, with: .linearGradient(sand, startPoint: CGPoint(x: -7.5, y: -15), endPoint: CGPoint(x: 7.5, y: 0)))
+        l.fill(Path(ellipseIn: CGRect(x: -7.5, y: -16.6, width: 15, height: 3.2)), with: .color(C.low.color))
+        l.fill(Path(ellipseIn: CGRect(x: -6.2, y: -16.1, width: 12.4, height: 2.3)), with: .color(P.ink.mix(P.surface2, 0.3).color))
+        let k = min(1, max(0, (pp.uc - 0.9) * 10))   // the wisps only once it stands
+        guard k > 0, let t = w.clock else { return }
+        for i in 0..<2 {
+            let ph = (t * 0.45 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1), x0 = Double(i) * 4 - 2
+            var wisp = Path(); wisp.move(to: CGPoint(x: x0, y: -18 - ph * 4))
+            wisp.addCurve(to: CGPoint(x: x0 + 1, y: -28 - ph * 6), control1: CGPoint(x: x0 + 3, y: -21 - ph * 5), control2: CGPoint(x: x0 - 2.5, y: -25 - ph * 5))
+            l.stroke(wisp, with: .color(C.top.color.opacity(0.5 * k * sin(.pi * ph))), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+        }
     }
 
     #if DEBUG

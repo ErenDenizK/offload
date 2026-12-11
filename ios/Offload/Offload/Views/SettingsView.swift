@@ -770,6 +770,12 @@ extension SettingsView {
                 SetLine(title: "Düşünürken eşyalar") {
                     ThinkingPropsRow()
                 }
+                // §95: an 8 s wait with canned words and a canned answer (no request, nothing placed), to see it all.
+                SetRow(title: "8 sn bekleme göster", value: "", chevron: false) {
+                    onClose()
+                    model.playWaitDemo()
+                }
+                .accessibilityIdentifier("developer.waitDemo")
             }
             SetNote(text: String(localized: "settings.usage \(Words.number(Double(model.session.usage.calls))) \(Words.cost(model.session.usage.totalCostUSD))")
                     + (model.session.queue.waiting.isEmpty ? "" : " " + String(localized: "settings.held \(Words.number(Double(model.session.queue.waiting.count)))")))
