@@ -1225,4 +1225,4 @@ Decided by the lead (timings are his eye's to confirm on the phone):
 
 Reduce Motion: no travel and no growth; the piece and its mark appear in place, one after another at the same pace.
 
-Not decided: whether anything about the turn should be drawn at the very top of the screen. Today nothing is; his sentence may mean that. Asked.
+Closed (T126): by "the bar at the top" he meant the stage. Nothing new is drawn at the very top of the screen.

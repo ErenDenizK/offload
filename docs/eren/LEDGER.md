@@ -2184,3 +2184,12 @@ Verbatim (dictated): "Yaptığın animasyon testlerini bir, izler misin ucuz bir
 | 2 | The animations do not show in the bar at the very top (lead's reading: the stage at the top of the screen, where his words and the things appear during a turn) | same recording; the Mac lists what is drawn there today and for how long |
 | 3 | Dealing the work out (the bot placing things) is so fast that nothing can be followed; only the thinking part is there | measured in the same recording (duration of each phase); the lead then slows and separates the phases; ROUTE queue row 26 |
 | 4 | The main session may install the current version on his phone | passed to the Mac the same hour as his word for one install of the head, not launched |
+
+## T126 (2026-12-11): he meant the stage; are any decisions waiting for him
+
+Verbatim (dictated): "Bu oyna sahnesini kastetmiştim. Benden bekleyen bir takım kararların var mı? Yoksa çalışabilirsin işlerin üstünde."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | By "the bar at the top" he meant the stage (lead's reading of "oyna sahnesi": the stage where the turn plays) | §94 closed on this point: nothing new is drawn at the very top; the work is the stage and the tour |
+| 2 | Are decisions waiting for him; if not, go on working | answered in chat with the short list from ROUTE "For Eren"; none blocks the work, which goes on |
