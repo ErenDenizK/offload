@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İlk açılış</title>
+<!--
+  Offload sketch: the first run, playing on the script's clock (docs/research/onboarding_script_2026-12-12.md, DL §98).
+  Feeling: something small wakes for you, takes the first thing out of your hands, and tells you plainly where it put it.
+  The bot's ball, eyes, springs and blink are copied from sketches/bot_reactions/round7.html (rig units = the bot's viewBox 100).
+  Tokens: the Kil skin (sketches/iskelet/themes/kil.js) and design/tokens.json; worlds: Erik, Lagün and Derin deniz
+  (sketches/worlds/round4_src/worlds.js, the handed-over stone and water stops).
+  The test bench beside the phone is deliberately in another look; it is not part of the app.
+-->
+<style>
+:root{
+  /* page */
+  --page:#0f0a11; --page-2:#1b151d;
+  /* the phone (Erik ve kayısı; the picker re-dresses these live) */
+  --ink:#1b151d; --top:#5c3651; --mid:#2b1e2c; --deep:#0f0a11; --light:#ffbf9e; --glow:#b58ad6;
+  --surface:#2e2531; --surface-3:#3a3040; --ctl:#37303d; --fg:#f7eee4; --fg-2:#ddd0d4; --fg-3:#bbacbc; --fg-4:#857889;
+  --accent:#f4b08e; --cream-a:#f8efe3; --cream-b:#e6d9c8; --on:#2d2030;
+  --bot:#f4b08e; --bot-hi:#f7c6ae; --bot-lo:#d18d71; --bot-shade:#8c422c; --bot-gloss:#fffaf2; --bot-ink:#3b2431; --bot-catch:#fff6ec; --bot-blush:#ec8c8a;
+  --tag-sand:#e3c8a3; --tag-rose:#eba2ad;
+  --void:#1b151d;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  /* skeleton sizes (tokens.json) */
+  --gutter:16px; --fs-micro:11.5px; --fs-small:13.5px; --fs-body:16px; --fs-say:20px; --fs-display:31px;
+  --r-thing:18px; --r-control:22px; --r-pop:26px;
+  --depth-1:inset 0 1px 0 rgba(255,240,228,.065),0 1px 1px rgba(8,4,14,.45),0 10px 18px -12px rgba(8,4,14,.8);
+  /* bench (a different look on purpose) */
+  --bench:#141a22; --bench-line:rgba(190,214,240,.28); --bench-fg:#b9c8da; --bench-dim:#7f90a6; --bench-hi:#e4eef9;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;max-width:1280px;margin:0 auto;padding:20px 16px 64px;align-items:start}
+.phonecol{position:sticky;top:20px}
+.phonebox{position:relative;border-radius:55px;box-shadow:0 0 0 6px #0a060b,0 0 0 7px rgba(255,240,228,.1),0 30px 60px -30px rgba(0,0,0,.9)}
+.side{min-width:0;display:flex;flex-direction:column;gap:22px}
+@media (max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding:16px 16px 48px}
+  .phonecol{position:static}
+}
+
+/* ================= the phone (1 px = 1 pt) ================= */
+.phone{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;border-radius:55px;overflow:hidden;overflow:clip;background:var(--void);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+.phone *{-webkit-tap-highlight-color:transparent}
+.lay{position:absolute;inset:0}
+.strip{position:absolute;top:0;left:0;height:852px;width:1179px;will-change:transform}
+.wbg{position:absolute;top:0;width:393px;height:852px}
+.wlight{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.status{position:absolute;left:0;right:0;top:0;height:54px;z-index:9;pointer-events:none;font-size:17px;font-weight:620;color:var(--fg)}
+.status .tm{position:absolute;left:52px;top:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.status .ic{position:absolute;right:30px;top:21px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border-radius:4px;background:var(--fg);opacity:.95}
+.status .wifi{width:16px;height:12px;border-radius:12px 12px 2px 2px/12px 12px 2px 2px;background:var(--fg);clip-path:polygon(50% 100%,0 15%,100% 15%)}
+.homeind{position:absolute;left:129.5px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,240,228,.5);z-index:12;pointer-events:none}
+
+/* home: the clock page */
+.date{position:absolute;left:16px;top:188px;font-size:var(--fs-small);font-weight:620;letter-spacing:.04em;color:var(--fg-3);white-space:nowrap}
+.clock{position:absolute;left:12px;top:212px;font-size:84px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.slabel{position:absolute;left:18px;font-size:var(--fs-micro);font-weight:620;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap;z-index:3}
+.piece{position:absolute;left:16px;width:361px;height:64px;border-radius:var(--r-thing);background:var(--surface);box-shadow:var(--depth-1);display:flex;align-items:center;z-index:3;transform-origin:100% 100%}
+.piece .lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,246,236,.2),rgba(255,246,236,.1));
+  box-shadow:inset 0 0 0 1.5px rgba(255,236,220,.5),0 0 26px 2px color-mix(in oklab,var(--accent) 45%,transparent)}
+.piece .mk{flex:none;width:50px;display:grid;place-items:center}
+.piece .pb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.piece .pt{font-size:var(--fs-body);font-weight:620;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piece .pa{font-size:var(--fs-small);font-weight:650;white-space:nowrap}
+.piece .ph{flex:none;padding:0 16px 0 8px;font-size:var(--fs-small);font-weight:620;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.mkr{filter:drop-shadow(0 1px 1px rgba(8,4,14,.55)) drop-shadow(0 3px 3px rgba(8,4,14,.3));overflow:visible}
+.mkq{filter:drop-shadow(0 1px 1px rgba(8,4,14,.35));overflow:visible}
+.chip{position:absolute;left:0;top:0;height:40px;border-radius:14px;background:var(--surface-3);box-shadow:var(--depth-1);display:flex;align-items:center;gap:6px;padding:0 12px 0 6px;z-index:8;pointer-events:none;white-space:nowrap;font-size:15px;font-weight:620;color:var(--fg)}
+.chip svg{width:22px;height:22px}
+
+/* veil over the home for asks */
+.dim{position:absolute;inset:0;z-index:2;background:rgba(15,10,17,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
+
+/* the void and its words */
+.void{position:absolute;inset:0;z-index:5;background:var(--void);pointer-events:none}
+.big{position:absolute;left:16px;width:361px;text-align:center;z-index:6;font-size:var(--fs-say);line-height:1.3;font-weight:620;color:var(--fg);text-wrap:balance;pointer-events:none}
+.hint{position:absolute;left:16px;width:361px;text-align:center;z-index:6;font-size:var(--fs-small);font-weight:500;color:var(--fg-2);pointer-events:none}
+.plate{position:absolute;left:66.5px;width:260px;height:56px;z-index:6;border-radius:var(--r-control);background:var(--ctl);
+  box-shadow:inset 0 1.5px 2.5px rgba(8,4,14,.6),0 1px 0 rgba(255,240,228,.06)}
+.plate input{all:unset;box-sizing:border-box;width:100%;height:100%;padding:0 18px;text-align:center;font-family:var(--font);font-size:var(--fs-say);font-weight:620;color:var(--fg);caret-color:var(--accent);-webkit-user-select:text;user-select:text;cursor:text}
+.plate input::placeholder{color:var(--fg-3)}
+.plate.is-set input{caret-color:transparent;cursor:default}
+
+/* buttons of the app */
+.btn{position:absolute;z-index:6;height:52px;border:0;border-radius:var(--r-control);font-family:var(--font);font-size:17px;font-weight:620;cursor:pointer;
+  background:var(--surface-3);color:var(--fg);box-shadow:var(--depth-1)}
+.btn.lit{background:linear-gradient(180deg,rgba(255,253,248,.5) 0%,rgba(255,253,248,0) 34%,rgba(90,60,70,0) 66%,rgba(90,60,70,.13) 100%),radial-gradient(120% 140% at 15% 0%,var(--cream-a),var(--cream-b));color:var(--on)}
+.quiet{position:absolute;z-index:6;height:44px;padding:0 14px;border:0;background:transparent;font-family:var(--font);font-size:var(--fs-small);font-weight:620;color:var(--fg-3);cursor:pointer;border-radius:14px}
+.btn:focus-visible,.quiet:focus-visible,.opt:focus-visible,.pickstep:focus-visible{outline:2px solid var(--fg-2);outline-offset:2px}
+
+/* the bot's line on the home */
+.pill{position:absolute;z-index:7;max-width:291px;padding:11px 16px;border-radius:var(--r-control);background:var(--surface);box-shadow:var(--depth-1),0 10px 24px -12px rgba(8,4,14,.7);
+  font-size:var(--fs-body);line-height:22px;font-weight:500;color:var(--fg);pointer-events:none;text-wrap:pretty}
+.undo{position:absolute;z-index:7;height:34px;padding:0 10px;border:0;background:transparent;font-family:var(--font);font-size:var(--fs-small);font-weight:650;color:var(--accent);cursor:pointer;border-radius:12px}
+
+/* the ask (the stage's choice style, on the home) */
+.ask{position:absolute;left:16px;width:361px;z-index:6;pointer-events:none}
+.ask .q{font-size:var(--fs-say);line-height:1.3;font-weight:620;color:var(--fg);text-wrap:pretty}
+.ask .n{margin-top:6px;font-size:var(--fs-small);font-weight:500;color:var(--fg-3)}
+.opt{position:absolute;left:16px;width:361px;height:64px;z-index:6;border:0;border-radius:var(--r-pop);background:var(--surface);box-shadow:var(--depth-1),0 14px 28px -16px rgba(8,4,14,.8);
+  font-family:var(--font);font-size:var(--fs-say);font-weight:620;color:var(--fg);text-align:left;padding:0 20px;cursor:pointer;transform-origin:0 50%;white-space:nowrap}
+
+/* the picker */
+.pickstep{position:absolute;left:16px;width:44px;height:44px;border-radius:22px;border:0;z-index:7;background:var(--surface-3);box-shadow:var(--depth-1);cursor:pointer;display:grid;place-items:center}
+.pickstep i{display:block;width:5px;height:5px;border-radius:3px;background:var(--fg-2);box-shadow:-8px 1px 0 -1px var(--fg-3),8px -1px 0 1px var(--fg-2)}
+.dots{position:absolute;left:146.5px;width:100px;z-index:7;text-align:center;pointer-events:none}
+.dots .wn{font-size:var(--fs-small);font-weight:620;letter-spacing:.04em;color:var(--fg-2);white-space:nowrap}
+.dots .dd{margin:6px auto 0;display:inline-flex;gap:7px;padding:9px 12px;border-radius:14px;background:linear-gradient(180deg,var(--cream-a),var(--cream-b))}
+.dots .dd i{width:7px;height:7px;border-radius:4px;background:color-mix(in oklab,var(--on) 35%,var(--cream-b))}
+.dots .dd i.on{background:var(--on)}
+.pickline{position:absolute;left:16px;width:361px;text-align:center;z-index:7;font-size:var(--fs-small);font-weight:500;color:var(--fg-2);pointer-events:none}
+
+/* system placeholders: neutral grey, not ours */
+.sys{position:absolute;left:61.5px;width:270px;z-index:10;border-radius:16px;background:#4a4a4e;color:#f2f2f2;font-family:-apple-system,system-ui,sans-serif;text-align:center;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.sys .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#bdbdc2;padding:14px 14px 2px}
+.sys .bd{font-size:14px;line-height:1.35;padding:2px 16px 14px;color:#e6e6ea}
+.sys .row{display:flex;border-top:1px solid #5e5e63}
+.sys button{flex:1;height:44px;border:0;background:transparent;color:#d8d8dc;font:inherit;font-size:16px;cursor:pointer}
+.sys button + button{border-left:1px solid #5e5e63}
+.sysveil{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.35);pointer-events:none}
+
+.botsvg{position:absolute;inset:0;width:393px;height:852px;z-index:8;pointer-events:none;overflow:visible}
+
+/* ================= bench ================= */
+.bench{background:var(--bench);border:1px dashed var(--bench-line);border-radius:12px;padding:14px;font-family:var(--mono);color:var(--bench-fg);font-size:12.5px;line-height:1.45}
+.bench h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bench-dim);margin:0 0 10px;font-weight:600}
+.bench .now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 10px}
+.bench .bn{font-size:22px;color:var(--bench-hi);font-weight:600}
+.bench .bt{color:var(--bench-fg)}
+.bench .clk{font-variant-numeric:tabular-nums;color:var(--bench-hi)}
+.bench .grp{margin:0 0 10px}
+.bench .grp>span{display:block;color:var(--bench-dim);margin:0 0 5px}
+.bench .btns{display:flex;flex-wrap:wrap;gap:6px}
+.tb{font:inherit;font-size:12.5px;color:var(--bench-fg);background:transparent;border:1px solid var(--bench-line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:34px}
+.tb[aria-pressed="true"]{background:rgba(190,214,240,.14);color:var(--bench-hi);border-color:rgba(190,214,240,.55)}
+.tb:focus-visible,.bench select:focus-visible{outline:2px solid rgba(190,214,240,.7);outline-offset:2px}
+.bench select{font:inherit;font-size:12.5px;color:var(--bench-fg);background:#0e131a;border:1px solid var(--bench-line);border-radius:6px;padding:6px 8px;min-height:34px;max-width:100%}
+.bench .res{color:var(--bench-hi);min-height:1.45em}
+.bench table{width:100%;border-collapse:collapse;font-size:12px}
+.bench td,.bench th{padding:3px 6px;border-bottom:1px solid rgba(190,214,240,.1);text-align:left;font-weight:400;white-space:nowrap}
+.bench th{color:var(--bench-dim)}.bench th.n{text-align:right}
+.bench td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bench tr.cur td{color:var(--bench-hi);background:rgba(190,214,240,.07)}
+.bench .tblw{overflow-x:auto}
+.bench .ln{color:var(--bench-fg);word-break:break-word}
+
+/* ================= notes ================= */
+.notes{background:var(--page-2);border-radius:22px;padding:6px 20px 20px;color:var(--fg-2)}
+.notes h2{font-size:22px;font-weight:700;color:var(--fg);margin:16px 0 4px;letter-spacing:-.01em}
+.notes h3{font-size:12px;font-weight:620;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:20px 0 8px}
+.notes p,.notes li{font-size:15px;margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes b{color:var(--fg);font-weight:620}
+.notes .q{font-size:17px;font-weight:620;color:var(--fg)}
+.notes table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px}
+.notes td{background:#251d28;padding:8px 10px;vertical-align:top}
+.notes td:first-child{border-radius:12px 0 0 12px;color:var(--fg);font-weight:620;white-space:nowrap}
+.notes td:last-child{border-radius:0 12px 12px 0}
+.notes .tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phonecol">
+    <div class="phonebox" id="pbox">
+      <div class="phone" id="ph" aria-label="Telefon: ilk açılış">
+        <div class="strip" id="strip"></div>
+        <div class="status" id="status"><span class="tm" id="stm">14:20</span><span class="ic"><span class="wifi"></span><span class="bat"></span></span></div>
+        <div class="date ck" id="date"></div>
+        <div class="clock ck" id="clock"></div>
+        <div class="slabel ck" id="lab0"></div>
+        <div class="piece ck" id="pc0"><div class="lit"></div><div class="mk"></div><div class="pb"><div class="pt"></div><div class="pa"></div></div><div class="ph"></div></div>
+        <div class="slabel ck" id="lab1">Bekleyenler</div>
+        <div class="piece ck" id="pc1"><div class="lit"></div><div class="mk"></div><div class="pb"><div class="pt"></div><div class="pa"></div></div><div class="ph"></div></div>
+        <div class="dim" id="dim"></div>
+        <div class="ask ck" id="ask"><div class="q" id="askq"></div><div class="n" id="askn"></div></div>
+        <button class="opt ck" id="opt0" type="button"></button>
+        <button class="opt ck" id="opt1" type="button"></button>
+        <button class="quiet ck" id="gerek" type="button">Gerek yok</button>
+        <button class="btn ck" id="ver0" type="button">Verme</button>
+        <button class="btn lit ck" id="ver1" type="button">Ver</button>
+        <div class="void" id="void"></div>
+        <div class="big ck" id="big"></div>
+        <div class="hint ck" id="hint">Uyandırmak için ona dokun.</div>
+        <div class="plate ck" id="plate"><input id="name" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Bana bir isim ver."></div>
+        <button class="quiet ck" id="sonra4" type="button">Sonra</button>
+        <button class="btn ck" id="degis" type="button">Değiştir</button>
+        <button class="btn lit ck" id="tamam5" type="button">Tamam</button>
+        <div class="pill ck" id="pill"></div>
+        <button class="undo ck" id="undo" type="button">Geri al</button>
+        <button class="pickstep ck" id="pstep" type="button" aria-label="Doluluk"><i></i></button>
+        <div class="dots ck" id="dots"><div class="wn" id="wname"></div><div class="dd" id="dd"><i></i><i></i><i></i></div></div>
+        <button class="btn lit ck" id="tamam10" type="button">Tamam</button>
+        <div class="pickline ck" id="pline">Sayfanın havasını seç: yana kaydır.</div>
+        <button class="quiet ck" id="sonra11" type="button">Sonra</button>
+        <svg class="botsvg" id="botsvg" viewBox="0 0 393 852" aria-hidden="true"></svg>
+        <div class="chip" id="chip"></div>
+        <div class="sysveil" id="sysveil"></div>
+        <div class="sys" id="sysN"><div class="tag">Sistemin uyarısı · yer tutucu</div><div class="bd">iOS burada bildirim izni sorar.</div><div class="row"><button type="button" id="sysNo">İzin Verme</button><button type="button" id="sysYes">İzin Ver</button></div></div>
+        <div class="sys" id="sysM"><div class="tag">Uygulamanın perdesi ve sistemin uyarıları · yer tutucu</div><div class="bd">Mikrofon ve konuşma tanıma burada sorulur, sonra sahne dinler. Bu taslak konuşmayı çizmiyor.</div><div class="row"><button type="button" id="sysMok">Devam</button></div></div>
+        <div class="homeind"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <section class="bench" aria-label="Deneme tezgâhı">
+      <h2>Tezgâh · uygulamanın parçası değil</h2>
+      <div class="now"><span class="bn" id="bBeat">1</span><span class="bt" id="bName">Uyuyor</span></div>
+      <div class="grp"><span>Saat</span><div class="clk" id="bClock">toplam 0,0 sn · vuruş 0,0 sn</div><div id="bBudget"></div></div>
+      <div class="grp"><span>Kendi oynasın</span><div class="btns">
+        <button class="tb" type="button" id="autoFast" aria-pressed="false">Hızlı kullanıcı</button>
+        <button class="tb" type="button" id="autoSlow" aria-pressed="false">Yavaş kullanıcı</button>
+      </div><div class="res" id="bRes"></div></div>
+      <div class="grp"><span>Oynatma</span><div class="btns">
+        <button class="tb" type="button" id="restart">Baştan</button>
+        <button class="tb" type="button" id="half" aria-pressed="false">Yarım hız</button>
+        <button class="tb" type="button" id="rmb" aria-pressed="false">Hareketi azalt</button>
+        <select id="jump" aria-label="Vuruşa atla"></select>
+      </div></div>
+      <div class="grp"><span>Şu anki söz</span><div class="ln" id="bLine">–</div></div>
+      <div class="grp"><span>Vuruşlar (ölçülen / senaryo hızlı · yavaş)</span><div class="tblw"><table id="bTable"></table></div></div>
+    </section>
+    <section class="notes" id="notes"></section>
+  </div>
+</div>
+
+<script>
+var NOTES = `<h2>Notlar</h2>
+<p>İlk açılışın tamamı, senaryonun saatiyle oynuyor. Botun söylediği her söz senaryonun kuralı kadar duruyor; soru soran her an seni bekliyor.</p>
+<h3>Denenen</h3>
+<div class="tw"><table><tbody>
+<tr><td>Uyku</td><td>Kapalı göz kendi şekli: tek yumuşak aşağı yay. 5. saniyede halka, 15. saniyede ipucu. Boşluğa ilk dokunuşta bot yarı açık gözle oraya bakar, halka ve ipucu hemen gelir; ikinci dokunuşta uyanır.</td></tr>
+<tr><td>İsim</td><td>Çizgi yok: kontrol yüzeyinde 260 × 56 bir plaka, imleç kayısı. "Ben {Ad}." ve Tamam / Değiştir.</td></tr>
+<tr><td>Boş sayfa</td><td>Işık aşağıdan yükselir, bot köşesine uçar. Sayfada yalnızca tarih ve saat.</td></tr>
+<tr><td>İlk iki şey</td><td>Bot seçeneği elinden alır, taşır, parçanın altında sağda durur; parça botun tarafından büyür ve 4,2 sn parlak kalır. Söz botun yanında: nereye ve neden.</td></tr>
+<tr><td>Bildirim</td><td>Uygulamanın kendi sorusu; iOS'un uyarısı gri bir yer tutucu.</td></tr>
+<tr><td>Dünya</td><td>Üç dünya: Erik, Lagün, Derin deniz. Yana kaydır; ilk kaydırıştan sonra Tamam.</td></tr>
+<tr><td>Son</td><td>Bota dokununca halka; "Sonra" ya da 10 sn sonra dinlenen sayfa.</td></tr>
+</tbody></table></div>
+<h3>İşe yarayan</h3>
+<ul>
+<li>Parça hiç örtülmüyor; durgun bir karede yeni olan hemen seçiliyor.</li>
+<li>Söz botun yanında çıkınca "nereye koydu" sorusu kendiliğinden cevaplanıyor.</li>
+<li>Dünyayı kendi iki şeyinin altında değiştirmek, boş sayfadakinden çok daha anlamlı görünüyor.</li>
+</ul>
+<h3>Zayıf olan</h3>
+<ul>
+<li>Senaryodaki tutma süreleri (2: 1,6 sn, 5b: 2,6 sn, 6: 2,4 sn, 7b: 3,2 sn) kendi kuralının altında kalıyor; burada kural kazanıyor, hızlı yol bu yüzden biraz uzun.</li>
+<li>Bot yerleştirirken parçanın altında, ana ekrandaki köşesinden uzakta konuşuyor: sözün yeri bir kez değişiyor.</li>
+<li>Saat sayfası üstte: §73'teki alttaki yerleşim parçalarla çakışıyor.</li>
+<li>Dolgunluk düğmesi burada yalnızca ışığı değiştiriyor.</li>
+</ul>
+<h3>Benim fikirlerim</h3>
+<ul>
+<li>Parça yerine oturduktan sonra bot bir an ona, sonra sana bakıyor; "yük indi" hissi için gövdesi bir parça aşağı yerleşebilir.</li>
+<li>11. vuruştaki halka 1. vuruştakiyle aynı: aynı hareket, aynı anlam. Bunu ilk gerçek konuşmada bir kez daha göstermek öğretmeyi bitirir.</li>
+</ul>
+<h3>Soru</h3>
+<p class="q">Bot bir şeyi yerleştirirken sözünü parçanın yanında, kendi durduğu yerde mi söylesin, yoksa söz her zaman sağ alttaki köşesinde mi kalsın?</p>`;
+</script>
+<script>
+(function () {
+  'use strict';
+  /* ================= utilities ================= */
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+  const eo = x => { x = cl(x); return 1 - Math.pow(1 - x, 3); };
+  const f2 = x => (+x).toFixed(2);
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = s => s.toFixed(1).replace('.', ',');
+
+  /* springs: the skeleton's model (round 7); d = response in s, b = bounce */
+  const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], soft: [.6, 0], slow: [1.0, 0], heavy: [.55, .2], wob: [.5, .34],
+    snap: [.2, .05], hop: [.34, 0], fly: [.62, .1], dart: [.4, .06], rise: [.6, .12]};
+  const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
+  class Ch {
+    constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
+    set(n) { const s = springOf(n); this.k = s.k; this.c = s.c; }
+    to(t, n) { this.t = t; if (n) this.set(n); }
+    step(dt) { for (let s = dt; s > 1e-7; s -= 1 / 240) { const h = Math.min(1 / 240, s), a = -this.k * (this.x - this.t) - this.c * this.v; this.v += a * h; this.x += this.v * h; } }
+    snap(x) { this.x = this.t = x; this.v = 0; }
+  }
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noise(seed) { const r = rng(seed), tab = Array.from({length: 64}, r); const n = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return tab[i & 63] * (1 - u) + tab[(i + 1) & 63] * u; }; return x => (n(x) * .67 + n(x * 2.1 + 17) * .33) * 2 - 1; }
+
+  /* ================= the script's numbers ================= */
+  const W = 393, H = 852;
+  const HOLD = text => Math.min(4, Math.max(2, .9 + .055 * [...text].length));   // counted from the end of the 0.3 s entrance
+  const FADE = .3, TAP_MIN = .8, GLOW = 4.2;
+  const POS = {centre: [196.5, 410], up: [196.5, H * .17], corner: [345, 768], pickTop: [345, 128]};
+  const SIZE = {void: 60, home: 56, carry: 50};
+  const BEATS = [
+    ['1', 'Uyuyor', 1.6, 16], ['2', 'Uyanış', 1.0, 2.4], ['3', 'Ne olduğu', 1.4, 4.8], ['4', 'İsim', 4, 15], ['5', 'Onay', 1.5, 4], ['5b', 'İsimsiz', null, 2.6],
+    ['6', 'Boş sayfa', 1.8, 3.4], ['7', 'İlk şey', 2, 6], ['7b', 'Yerleşti', 3.25, 4.95], ['8', 'Bildirim', 4, 10.6], ['9', 'İkinci şey', 2, 6], ['9b', 'Bekleyende', 3.25, 4.95],
+    ['10', 'Dünya', 4, 20], ['11', 'Konuş', 1.5, 10], ['12', 'Dinlenme', null, null]];
+  const BEAT = Object.fromEntries(BEATS.map(b => [b[0], {id: b[0], name: b[1], fast: b[2], slow: b[3]}]));
+  // the three worlds (handed-over stone and water stops); the picker mixes these live
+  const WORLDS = [
+    {name: 'Erik', c: {top: '#5c3651', mid: '#2b1e2c', deep: '#0f0a11', light: '#ffbf9e', glow: '#b58ad6', ink: '#1b151d', surface: '#2e2531', 'surface-3': '#3a3040', ctl: '#37303d',
+      fg: '#f7eee4', 'fg-2': '#ddd0d4', 'fg-3': '#bbacbc', accent: '#f4b08e', 'cream-a': '#f8efe3', 'cream-b': '#e6d9c8', on: '#2d2030',
+      bot: '#f4b08e', 'bot-hi': '#f7c6ae', 'bot-lo': '#d18d71', 'bot-shade': '#8c422c', 'bot-ink': '#3b2431', 'bot-blush': '#ec8c8a'}},
+    {name: 'Lagün', c: {top: '#1d5a62', mid: '#0e2a31', deep: '#040e12', light: '#a6f1e1', glow: '#4f9fc4', ink: '#0f1a1e', surface: '#1e3137', 'surface-3': '#2a3e44', ctl: '#293c42',
+      fg: '#eef6f1', 'fg-2': '#c7dad6', 'fg-3': '#8ea9a9', accent: '#93ddd0', 'cream-a': '#f4eddd', 'cream-b': '#ddd3bd', on: '#16282d',
+      bot: '#efcdb0', 'bot-hi': '#f2d8c2', 'bot-lo': '#cdb097', 'bot-shade': '#7f4a34', 'bot-ink': '#1c2c30', 'bot-blush': '#e69a8c'}},
+    {name: 'Derin deniz', c: {top: '#122b40', mid: '#051421', deep: '#00030a', light: '#88d3db', glow: '#5171ac', ink: '#0d151c', surface: '#202b35', 'surface-3': '#2d3843', ctl: '#29343f',
+      fg: '#e6f3f7', 'fg-2': '#c8d5dd', 'fg-3': '#95a2ad', accent: '#8ddfdf', 'cream-a': '#f8efe0', 'cream-b': '#e4d7c3', on: '#1b2731',
+      bot: '#e4c8b0', 'bot-hi': '#f0dccb', 'bot-lo': '#c4a78f', 'bot-shade': '#734a2f', 'bot-ink': '#15232f', 'bot-blush': '#dc8b8d'}}];
+  const FULL = [.55, .85, 1.15];
+
+  // fake clock: ?t=HH:MM, else the phone's own
+  const qp = new URLSearchParams(location.search);
+  const T0real = Date.now(), tq = /^(\d{1,2}):(\d{2})$/.exec(qp.get('t') || '');
+  const base = (() => { const d = new Date(); if (tq) d.setHours(+tq[1], +tq[2], 0, 0); return d.getTime(); })();
+  const now = () => new Date(base + (Date.now() - T0real));
+  const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  // Turkish suffixes after a clock time, from the last spoken word of the hour (19 → dokuz, 10 → on)
+  const LOC = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'], DAT = ['a', 'e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'];
+  const LOC10 = {10: 'da', 20: 'de'}, DAT10 = {10: 'a', 20: 'ye'};
+  const hourLoc = h => `${String(h).padStart(2, '0')}:00'${LOC10[h] || LOC[h % 10]}`;
+  const hourDat = h => `${String(h).padStart(2, '0')}:00'${DAT10[h] || DAT[h % 10]}`;
+
+  /* ================= marks (Kil: the cloud is Kendim, the flower is Ev) ================= */
+  const circ = (cx, cy, r) => `M${f2(cx - r)} ${f2(cy)}a${r} ${r} 0 1 0 ${f2(2 * r)} 0a${r} ${r} 0 1 0 ${f2(-2 * r)} 0Z`;
+  const SHAPE = {
+    sand: circ(7.6, 14.6, 4.6) + circ(12.4, 10.8, 5.9) + circ(17.1, 14.1, 4.5) + circ(10.6, 16.4, 4.2) + circ(14.8, 16.5, 4.1),
+    rose: [0, 1, 2, 3, 4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return circ(12 + Math.cos(a) * 5.4, 12.4 + Math.sin(a) * 5.4, 4.8); }).join('') + circ(12, 12.4, 4.4)};
+  const MKDEFS = '<defs><radialGradient id="mk-hi" cx=".34" cy=".24" r=".62"><stop offset="0" stop-color="#fffaf2" stop-opacity=".62"/><stop offset=".58" stop-color="#fffaf2" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="mk-lo" cx=".7" cy=".96" r=".78"><stop offset="0" stop-color="#3a1a36" stop-opacity=".42"/><stop offset=".7" stop-color="#3a1a36" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="mk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2" stop-opacity=".55"/><stop offset=".5" stop-color="#fffaf2" stop-opacity="0"/><stop offset="1" stop-color="#3a1a36" stop-opacity=".35"/></linearGradient></defs>';
+  function mark(slot, undated, size = 25) {
+    const d = SHAPE[slot], c = `var(--tag-${slot})`;
+    const body = undated
+      ? `<path d="${d}" style="fill:color-mix(in oklab,color-mix(in oklab,${c} 58%,var(--fg-3)) 62%,var(--surface))"/><path d="${d}" fill="url(#mk-lo)" opacity=".7"/><path d="${d}" fill="url(#mk-hi)" opacity=".45"/>`
+      : `<path d="${d}" style="fill:${c}"/><path d="${d}" fill="url(#mk-lo)"/><path d="${d}" fill="url(#mk-hi)"/><path d="${d}" fill="none" stroke="url(#mk-rim)" stroke-width=".9"/>`;
+    return `<svg class="${undated ? 'mkq' : 'mkr'}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  }
+  const areaColor = slot => `color-mix(in oklab,var(--tag-${slot}) 75%,var(--fg))`;
+
+  /* ================= the bot (round 7's ball, eyes and springs) ================= */
+  const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
+  const BODY_CY = 14 + 82 * .58;   // the ball's centre in its viewBox; its foot is at y 96
+
+  // CLOSED EYE: one soft downward arc, drawn as its own shape (not a squeezed ellipse).
+  // Kept in this one function so the closed-eye study (T132 #1) can replace it.
+  function closedEye(cx, cy) { return `M${f2(cx - 5.6)} ${f2(cy - 1.2)}Q${f2(cx)} ${f2(cy + 3.4)} ${f2(cx + 5.6)} ${f2(cy - 1.2)}`; }
+
+  const botSvg = $('botsvg');
+  botSvg.innerHTML = `${MKDEFS}<defs>
+      <radialGradient id="bc" cx="46%" cy="40%" r="62%"><stop offset="0" style="stop-color:var(--bot-hi)"/><stop offset=".52" style="stop-color:var(--bot)"/><stop offset="1" style="stop-color:var(--bot-lo)"/></radialGradient>
+      <radialGradient id="bh" cx="32%" cy="22%" r="48%"><stop offset="0" style="stop-color:var(--bot-gloss);stop-opacity:.46"/><stop offset="1" style="stop-color:var(--bot-gloss);stop-opacity:0"/></radialGradient>
+      <radialGradient id="bs" cx="70%" cy="78%" r="60%"><stop offset="0" style="stop-color:var(--bot-shade);stop-opacity:.4"/><stop offset="1" style="stop-color:var(--bot-shade);stop-opacity:0"/></radialGradient>
+      <radialGradient id="bsh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".55"/><stop offset=".6" stop-color="#08040e" stop-opacity=".25"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      <filter id="fz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+    </defs>
+    <circle id="ring" fill="none" style="stroke:var(--fg-2)" stroke-width="1.5" opacity="0"/>
+    <g id="botg">
+      <ellipse id="bshadow" fill="url(#bsh)"/>
+      <g id="ball">
+        <path d="${CLAY}" fill="url(#bc)"/><path d="${CLAY}" fill="url(#bs)"/><path d="${CLAY}" fill="url(#bh)"/>
+        <g><ellipse cx="22" cy="66" rx="7" ry="3.6" style="fill:var(--bot-blush)" opacity=".24" filter="url(#fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" style="fill:var(--bot-blush)" opacity=".24" filter="url(#fz)"/></g>
+        <ellipse id="el" style="fill:var(--bot-ink)"/><ellipse id="er" style="fill:var(--bot-ink)"/>
+        <path id="al" fill="none" style="stroke:var(--bot-ink)" stroke-width="2.3" stroke-linecap="round"/><path id="ar" fill="none" style="stroke:var(--bot-ink)" stroke-width="2.3" stroke-linecap="round"/>
+        <circle id="cl" r="1.7" style="fill:var(--bot-catch)" opacity=".9"/><circle id="cr" r="1.7" style="fill:var(--bot-catch)" opacity=".9"/>
+      </g>
+    </g>`;
+  const BE = {g: $('botg'), ball: $('ball'), sh: $('bshadow'), el: $('el'), er: $('er'), al: $('al'), ar: $('ar'), cl: $('cl'), cr: $('cr'), ring: $('ring')};
+  const nz = noise(11);
+
+  const bot = {
+    reset(pos, size, open) {
+      this.x = new Ch(pos[0], 'fly'); this.y = new Ch(pos[1], 'fly'); this.D = new Ch(size, 'soft');
+      this.rot = new Ch(0, 'move'); this.sq = new Ch(0, 'wob'); this.gx = new Ch(0, 'look'); this.gy = new Ch(.2, 'look');
+      this.open = new Ch(open, 'soft'); this.op = 1; this.fade = null; this.sleep = open < .5; this.blinkS = null; this.nextBlink = 2.5; this.ringAt = null; this.pulseAt = null; BE.ring.setAttribute('opacity', 0);
+    },
+    moveTo(p, n = 'fly') { if (S.rm) { this.fadeMove(p); return; } this.x.to(p[0], n); this.y.to(p[1], n); },
+    fadeMove(p) { this.fade = {t0: S.T, p}; },
+    snapTo(p) { this.x.snap(p[0]); this.y.snap(p[1]); },
+    size(d) { if (S.rm) this.D.snap(d); else this.D.to(d, 'soft'); },
+    look(gx, gy, n = 'look') { this.gx.to(gx, n); this.gy.to(gy, n); },
+    kick(o) { for (const [k, v] of Object.entries(o)) this[k].v += v; },
+    eyes(o, n = 'soft') { if (S.rm) this.open.snap(o); else this.open.to(o, n); },
+    blink() { if (!this.sleep) this.blinkS = {t: 0, c: .07, h: .03, o: .11}; },
+    nod() { if (S.rm) return; this.look(this.gx.t, .8, 'eye'); this.kick({sq: 1.3}); at(.34, () => this.look(this.gx.t, .3)); },
+    antic() { if (!S.rm) this.kick({sq: 1.2, rot: -14}); },
+    ring() { if (S.rm) this.pulseAt = S.T; else { this.ringAt = S.T; this.kick({sq: -.5}); } },
+    step(dt) {
+      for (const k of ['x', 'y', 'D', 'rot', 'sq', 'gx', 'gy', 'open']) this[k].step(dt);
+      if (this.fade) { const u = (S.T - this.fade.t0) / .2; if (u >= 1 && !this.fade.moved) { this.snapTo(this.fade.p); this.fade.moved = true; } if (u >= 2) this.fade = null; }
+      if (!this.blinkS && !this.sleep && (this.nextBlink -= dt) <= 0) { this.blink(); this.nextBlink = 3 + Math.random() * 4; }
+      if (this.blinkS) { this.blinkS.t += dt; const b = this.blinkS; if (b.t >= b.c + b.h + b.o) this.blinkS = null; }
+    },
+    pos() { return [this.x.x, this.y.x]; },
+    rect() { const D = this.D.x; return {x: this.x.x - D * .5, y: this.y.x - D * .47, w: D, h: D * .93}; },
+    draw() {
+      const D = this.D.x, k = D / 88, slow = this.sleep ? 4.4 : 3.2;
+      const br = Math.sin(S.T * 2 * Math.PI / slow) * (this.sleep ? .035 : .012) + nz(S.T * .3) * .006;
+      const sq = this.sq.x + br, sx = 1 + sq * .75, sy = 1 - sq;
+      const footY = this.y.x + (96 - BODY_CY) * k;
+      BE.ball.setAttribute('transform', `translate(${f2(this.x.x)} ${f2(footY)}) rotate(${f2(this.rot.x)}) scale(${f2(k * sx)} ${f2(k * sy)}) translate(-50 -96)`);
+      BE.sh.setAttribute('cx', f2(this.x.x)); BE.sh.setAttribute('cy', f2(footY + 1)); BE.sh.setAttribute('rx', f2(D * .36 * sx)); BE.sh.setAttribute('ry', f2(D * .05 + 1));
+      // eyes: open ellipse, or the closed arc, crossing over near shut
+      let bl = 1;
+      if (this.blinkS) { const b = this.blinkS, u = b.t; bl = u < b.c ? 1 - sm(u / b.c) : u < b.c + b.h ? 0 : sm((u - b.c - b.h) / b.o); }
+      const o = cl(this.open.x * bl, 0, 1.2), gx = this.gx.x, gy = this.gy.x;
+      const arcOp = 1 - sm(o / .2), ellOp = sm((o - .08) / .14);
+      [[BE.el, BE.al, BE.cl, -1], [BE.er, BE.ar, BE.cr, 1]].forEach(([el, ar, c, side]) => {
+        const cx = 50 + side * 15.5 + gx * 5, ry = 9.6 * Math.max(o, .12), cy = 47 + gy * 4.5 + 9.6 * (1 - Math.min(1, o)) * .45;
+        el.setAttribute('cx', f2(cx)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', 5.6); el.setAttribute('ry', f2(ry)); el.setAttribute('opacity', f2(ellOp));
+        ar.setAttribute('d', closedEye(50 + side * 15.5 + gx * 2, 51 + gy * 2)); ar.setAttribute('opacity', f2(arcOp));
+        c.setAttribute('cx', f2(cx + 1.4)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .6 ? .9 : 0);
+      });
+      // opacity: fades (Reduce Motion moves), the Reduce Motion pulse
+      let op = this.op;
+      if (this.fade) { const u = (S.T - this.fade.t0) / .2; op *= u < 1 ? 1 - u : u < 2 ? u - 1 : 1; }
+      if (this.pulseAt != null) { const u = (S.T - this.pulseAt) / .9; if (u < 1) op *= 1 - .4 * Math.sin(Math.PI * u); else this.pulseAt = null; }
+      BE.g.setAttribute('opacity', f2(op));
+      // the touch ring: a thin circle grows from the centre to 1.6x the bot's size and fades (0.9 s)
+      if (this.ringAt != null) { const u = (S.T - this.ringAt) / .9;
+        if (u < 1) { BE.ring.setAttribute('cx', f2(this.x.x)); BE.ring.setAttribute('cy', f2(this.y.x)); BE.ring.setAttribute('r', f2(D * (.3 + .5 * eo(u)))); BE.ring.setAttribute('opacity', f2(.75 * (1 - sm(u)) * sm(u * 6))); }
+        else { this.ringAt = null; BE.ring.setAttribute('opacity', 0); } }
+    }
+  };
+
+  /* ================= state, clock, tweens ================= */
+  let S, Q = [];
+  const A = {};   // animated values: {a, b, t0, d}
+  const tw = (k, v) => { A[k] = {a: v, b: v, t0: 0, d: 0}; };
+  const val = k => { const t = A[k]; if (!t) return 0; if (t.d <= 0) return t.b; const u = cl((S.T - t.t0) / t.d); return t.a + (t.b - t.a) * sm(u); };
+  const to = (k, b, d = FADE) => { if (!A[k]) tw(k, 0); const v = val(k); A[k] = {a: v, b, t0: S.T, d: S.rm && d > .2 ? Math.min(d, .25) : d}; };
+  const snap = (k, v) => tw(k, v);
+  const at = (dt, fn) => { Q.push({t: S.T + dt, fn, beat: null}); };
+  const atB = (dt, fn) => { Q.push({t: S.T + dt, fn, beat: S.beatSeq}); };
+
+  function fresh() {
+    S = {T: 0, beat: null, beatSeq: 0, beatT0: 0, name: '', things: [null, null], world: 0, wp: new Ch(0, 'move'), full: 1, stray: 0, line: null, log: [], beats: [],
+      auto: S && S.auto || null, rm: S ? S.rm : false, speed: S ? S.speed : 1, done: false, total: null, picker: false, swiped: false, drag: null, lift: 0, nudge: null, carry: null,
+      opts: [], askKind: null, waitSince: null};
+    Q = [];
+    for (const k of Object.keys(A)) delete A[k];
+    ['void', 'big', 'hint', 'plate', 'sonra4', 'c5', 'pill', 'undo', 'dim', 'ask', 'opt0', 'opt1', 'gerek', 'ver', 'sysN', 'sysM', 'picker', 'tamam10', 'pline', 'sonra11',
+      'lab0', 'lab1', 'pc0', 'pc1', 'g0', 'g1', 's0', 's1', 'chip', 'reveal', 'fadeIn', 'pillx'].forEach(k => tw(k, 0));
+    snap('void', 1); snap('reveal', 0);
+    bot.reset(POS.centre, SIZE.void, 0);
+    $('name').value = ''; $('plate').classList.remove('is-set'); $('name').readOnly = false;
+  }
+
+  /* ================= lines ================= */
+  // every line is logged with when it showed and when it went, so the hold rule can be checked
+  function endLine(by) { const L = S.line; if (!L) return; L.end = S.T; L.by = by; S.line = null; }
+  function say(kind, text, opt = {}) {
+    endLine('replaced');
+    const L = {beat: S.beat, kind, text, shown: S.T, rule: HOLD(text), auto: !!opt.next, end: null, by: null, hold: opt.hold || null};
+    S.line = L; S.log.push(L);
+    if (kind === 'big') { $('big').textContent = text; snap('big', 0); to('big', 1); }
+    else if (kind === 'pill') { $('pill').textContent = text; placePill(opt.at || 'corner'); snap('pillx', 0); snap('pill', 0); to('pill', 1); }
+    else if (kind === 'ask') { $('askq').textContent = text; $('askn').textContent = opt.note || ''; snap('ask', 0); to('ask', 1); }
+    if (opt.next) {
+      L.next = opt.next;
+      const hold = Math.max(L.rule, opt.hold || 0);
+      const seq = S.beatSeq;
+      atB(FADE + hold, () => { if (S.line === L && S.beatSeq === seq) { endLine('time'); opt.next(); } });
+    }
+    return L;
+  }
+  function hideLine(kind) { if (kind === 'big') to('big', 0, .25); if (kind === 'pill') to('pill', 0, .25); if (kind === 'ask') to('ask', 0, .25); }
+  // a tap ends an auto line early, but only once it has been seen for 0.8 s
+  function tapLine() {
+    const L = S.line; if (!L || !L.auto || L.end != null) return false;
+    if (S.T - L.shown < TAP_MIN) return true;
+    endLine('tap'); L.next(); return true;
+  }
+  function placePill(where) {
+    const p = $('pill');
+    p.style.visibility = 'hidden'; p.style.left = '0px'; p.style.top = '0px';
+    const w = p.offsetWidth, h = p.offsetHeight;
+    let right, cy;
+    if (where === 'corner') { right = POS.corner[0] - SIZE.home / 2 - 10; cy = POS.corner[1]; }
+    else { right = where[0]; cy = where[1]; }
+    p.style.left = f2(right - w) + 'px'; p.style.top = f2(cy - h / 2) + 'px'; p.style.visibility = '';
+    $('undo').style.top = f2(cy + h / 2 + 4) + 'px'; $('undo').style.left = f2(right - 80) + 'px'; $('undo').style.width = '80px';
+  }
+
+  /* ================= beats ================= */
+  function go(id) {
+    endLine('beat');
+    S.beatSeq++; Q = Q.filter(e => e.beat == null);
+    const prev = S.beats[S.beats.length - 1]; if (prev && prev.end == null) prev.end = S.T;
+    S.beat = id; S.beatT0 = S.T; S.beats.push({id, start: S.T, end: null});
+    S.waitSince = S.T;
+    B[id]();
+    if (window.__onBeat) window.__onBeat(id);
+  }
+  const bt = () => S.T - S.beatT0;
+  const thing = i => S.things[i];
+
+  // the home's layout: section label + piece; dated first, undated under it
+  const SLOT = [{lab: 350, top: 368}, {lab: 456, top: 474}];
+  const botBeside = i => [W - 16 - SIZE.carry / 2, SLOT[i].top + 64 + 14 + SIZE.carry / 2];
+
+  function setPiece(i, th) {
+    const el = $('pc' + i);
+    el.style.top = SLOT[i].top + 'px'; $('lab' + i).style.top = SLOT[i].lab + 'px';
+    if (!th) return;
+    el.querySelector('.mk').innerHTML = mark(th.slot, !th.hour);
+    el.querySelector('.pt').textContent = th.title;
+    el.querySelector('.pa').textContent = th.area; el.querySelector('.pa').style.color = areaColor(th.slot);
+    el.querySelector('.ph').textContent = th.hour ? String(th.hour).padStart(2, '0') + ':00' : '';
+    if (i === 0) $('lab0').textContent = th.day === 'today' ? 'Bugün' : 'Yarın';
+  }
+  function dateLine() {
+    const d = now(), t = thing(0), free = !t || t.day !== 'today';
+    return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}${free ? ' · Bugün açık.' : ''}`;
+  }
+
+  const B = {};
+  B['1'] = () => {
+    bot.reset(POS.centre, SIZE.void, 0); snap('void', 1); snap('fadeIn', 0); to('fadeIn', 1, .6);
+    S.stray = 0; S.hintShown = false;
+    const hintAt = S.rm ? 5 : 15;
+    atB(5, function loop() { bot.ring(); atB(6, loop); });
+    atB(hintAt, showHint);
+  };
+  function showHint() { if (S.hintShown) return; S.hintShown = true; $('hint').style.top = f2(POS.centre[1] + SIZE.void / 2 + 26) + 'px'; to('hint', 1); }
+  function strayTouch(x, y) {
+    if (S.stray === 0) {
+      S.stray = 1;
+      const dx = cl((x - bot.x.x) / 120, -1, 1), dy = cl((y - bot.y.x) / 160, -1, 1);
+      bot.sleep = false; bot.eyes(.45, 'look'); bot.look(dx * 1.1, dy * 1.1);
+      atB(.6, () => { bot.eyes(0, 'soft'); bot.look(0, .2, 'slow'); atB(.35, () => { bot.sleep = true; }); });
+      bot.ring(); showHint();
+    } else go('2');
+  }
+  B['2'] = () => {
+    to('hint', 0, .25);
+    bot.sleep = false; bot.eyes(1, S.rm ? 'soft' : 'heavy'); bot.look(0, .2);
+    if (!S.rm) { bot.kick({sq: -.8}); }
+    atB(.5, () => { $('big').style.top = f2(POS.centre[1] + SIZE.void / 2 + 22) + 'px'; say('big', 'Merhaba.', {next: () => go('3')}); });
+    atB(1.15, () => bot.blink()); atB(1.5, () => bot.look(0, .35));
+  };
+  B['3'] = () => {
+    to('big', 0, .2);
+    bot.moveTo(POS.up, 'rise'); if (!S.rm) bot.kick({sq: .8});
+    atB(.6, () => { $('big').style.top = f2(POS.up[1] + SIZE.void / 2 + 22) + 'px'; bot.look(0, .3); say('big', 'Aklındakileri bana söylersin; ben yerleştirip tutarım.', {next: () => go('4')}); });
+  };
+  B['4'] = () => {
+    bot.moveTo(POS.up, 'rise');
+    $('big').style.top = f2(POS.up[1] + SIZE.void / 2 + 22) + 'px';
+    const back = S.changing; S.changing = false;
+    to('c5', 0, .2);
+    if (!back) { snap('big', 0); }
+    say('big', 'Bana bir isim ver.');
+    const inp = $('name'); inp.readOnly = false; $('plate').classList.remove('is-set');
+    $('plate').style.top = f2(POS.up[1] + SIZE.void / 2 + 22 + 26 + 22) + 'px';
+    $('sonra4').style.top = f2(POS.up[1] + SIZE.void / 2 + 22 + 26 + 22 + 56 + 18) + 'px';
+    const show = () => { to('plate', 1); to('sonra4', 1); try { inp.focus({preventScroll: true}); const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) { /* no focus in some frames */ } };
+    if (back) show(); else atB(.3, show);
+    bot.look(0, 1.05);
+  };
+  function submitName() {
+    if (S.beat !== '4' || val('plate') < .5) return;
+    const v = $('name').value.trim();
+    if (v) go('5'); else go('5b');
+  }
+  B['5'] = () => {
+    const inp = $('name'); inp.blur(); inp.readOnly = true; $('plate').classList.add('is-set');
+    to('sonra4', 0, .2); to('big', 0, .2);
+    bot.look(0, .4); bot.nod();
+    const n = inp.value.trim().slice(0, 16);
+    atB(.4, () => { say('big', `Ben ${n}.`); bot.look(0, .25); });
+    atB(.7, () => to('c5', 1));
+  };
+  B['5b'] = () => {
+    $('name').blur(); $('name').value = ''; to('plate', 0, .25); to('sonra4', 0, .2); to('big', 0, .2);
+    bot.look(0, .25);
+    atB(.3, () => say('big', 'Olur. Ayarlardan sonra da verebilirsin.', {next: () => go('6')}));
+  };
+  B['6'] = () => {
+    if (S.beats.length > 1 && S.beats[S.beats.length - 2].id === '5') S.name = $('name').value.trim();
+    to('big', 0, .25); to('plate', 0, .25); to('c5', 0, .25); to('sonra4', 0, .2);
+    // the void opens: the light rises from below (Reduce Motion: a cross-fade)
+    if (S.rm) to('void', 0, .4); else { snap('reveal', 0); to('reveal', 1, .8); }
+    atB(.25, () => bot.antic());
+    atB(.3, () => { bot.moveTo(POS.corner, 'fly'); bot.size(SIZE.home); bot.look(.3, .4); });
+    atB(1.0, () => { say('pill', 'Burası senin sayfan. Şimdilik boş.', {next: () => go('7')}); bot.look(-.6, .2); });
+  };
+  function homeOpen() { snap('void', 0); snap('reveal', 1); }
+
+  // the options are computed from the clock when beat 7 opens and never change while shown
+  function firstOptions() {
+    const d = now(), late = d.getHours() * 60 + d.getMinutes() > 18 * 60 + 30;
+    return [
+      {label: late ? 'Yarın akşam 7\'de annemi ara' : 'Akşam 7\'de annemi ara', title: 'Annemi ara', area: 'Kendim', slot: 'sand', day: late ? 'tomorrow' : 'today', hour: 19},
+      {label: 'Yarın 10\'da dişçiyi ara', title: 'Dişçiyi ara', area: 'Kendim', slot: 'sand', day: 'tomorrow', hour: 10}];
+  }
+  const SECOND = [{label: 'Bir ara kitap al', title: 'Kitap al', area: 'Kendim', slot: 'sand'}, {label: 'Bir ara dolabı topla', title: 'Dolabı topla', area: 'Ev', slot: 'rose'}];
+
+  function openAsk(q, opts, extra) {
+    to('dim', 1, .3);
+    const base = extra ? 556 : 586;
+    $('ask').style.top = (base - 92) + 'px';
+    opts.forEach((o, i) => { const b = $('opt' + i); b.textContent = o.label; b.style.top = (base + i * 72) + 'px'; b.style.transform = ''; });
+    $('gerek').style.top = (base + 144 + 2) + 'px'; $('gerek').style.left = '16px';
+    say('ask', q);
+    atB(.4, () => { to('opt0', 1); to('opt1', 1); if (extra) to('gerek', 1); });
+    bot.look(-.8, -.2);
+  }
+  B['7'] = () => {
+    homeOpen(); to('pill', 0, .25); to('undo', 0, .2);
+    bot.moveTo(POS.corner); bot.size(SIZE.home);
+    S.opts = firstOptions(); S.askKind = 0;
+    openAsk('İlk şeyi birlikte koyalım. Hangisi?', S.opts, false);
+  };
+  B['9'] = () => {
+    homeOpen(); to('pill', 0, .25); to('undo', 0, .2);
+    bot.moveTo(POS.corner); bot.size(SIZE.home);
+    S.opts = SECOND; S.askKind = 1;
+    openAsk('Bir de günü olmayan bir şey koyalım mı?', SECOND, true);
+  };
+
+  // placing: the chosen option stays, the other fades; the bot takes it, carries it, stops beside its place
+  // (never on it), and the piece grows out from the bot's side; the glow keeps 4.2 s
+  function pick(i) {
+    if (!(S.beat === '7' || S.beat === '9') || S.carry || val('opt' + i) < .5) return;
+    const slot = S.askKind, o = S.opts[i];
+    const th = Object.assign({}, o); if (slot === 1) { th.day = null; th.hour = null; }
+    S.things[slot] = th; setPiece(slot, th);
+    endLine('answer'); to('ask', 0, .25);
+    to('opt' + (1 - i), 0, .3); to('gerek', 0, .2);
+    if (slot === 0) $('date').textContent = dateLine();
+    const ob = $('opt' + i), oy = parseFloat(ob.style.top);
+    const chip = $('chip'); chip.innerHTML = mark(o.slot, slot === 1, 22) + `<span>${th.title}</span>`;
+    const cw = chip.offsetWidth;
+    const C = S.carry = {slot, i, t0: S.T, cw, oy, phase: 0};
+    if (S.rm) {
+      at(.3, () => { to('opt' + i, 0, .2); to('dim', 0, .3); bot.fadeMove(botBeside(slot)); bot.size(SIZE.carry); });
+      at(.5, () => land(C));
+      return;
+    }
+    // 0.3: the bot comes for it; the option folds into the piece in its hand
+    at(.3, () => {
+      bot.antic(); bot.size(SIZE.carry);
+      C.hand = [16 + cw + 10 + SIZE.carry / 2, oy + 32];
+      bot.moveTo(C.hand, 'dart'); bot.look(-1, .3);
+      C.phase = 1; ob.style.transform = ''; to('opt' + i, 0, .3);
+    });
+    at(.55, () => { snap('chip', 0); to('chip', 1, .2); C.phase = 2; });
+    at(.6, () => to('dim', 0, .5));   // the blur lifts with the home already in place
+    // 0.75 to 1.4: the carry to its place
+    at(.75, () => { C.phase = 3; bot.moveTo(botBeside(slot), 'dart'); bot.look(-.9, -.6); if (!S.rm) bot.kick({sq: .5, rot: 10}); });
+    at(1.4, () => land(C));
+  }
+  function land(C) {
+    if (S.carry !== C) return;
+    const slot = C.slot;
+    to('chip', 0, .15); C.phase = 4;
+    if (S.rm) { snap('pc' + slot, 1); snap('lab' + slot, 1); snap('s' + slot, 1); }
+    else { snap('s' + slot, 0); to('s' + slot, 1, .35); to('pc' + slot, 1, .35); to('lab' + slot, 1, .35); }
+    snap('g' + slot, 1); at(GLOW - .6, () => to('g' + slot, 0, .6));
+    bot.look(-1, -.9); if (!S.rm) bot.kick({sq: .4});
+    at(.35, () => {
+      S.carry = null; bot.look(-.8, -.8);
+      const th = thing(slot), bp = botBeside(slot);
+      const text = slot === 0
+        ? `Saati var; ${th.day === 'today' ? 'bugünün' : 'yarının'} çizgisine, ${hourDat(th.hour)} koydum.`
+        : 'Bunun günü yok; unutulmasın diye burada tutuyorum.';
+      go(slot === 0 ? '7b' : '9b');
+      say('pill', text, {at: [bp[0] - SIZE.carry / 2 - 10, bp[1]], next: () => go(slot === 0 ? '8' : '10')});
+      to('undo', 1, .3);
+      atB(1.1, () => bot.look(.1, .2));
+    });
+  }
+  B['7b'] = B['9b'] = () => { /* entered from land(); the line is said there */ };
+  function undo() {
+    if (!(S.beat === '7b' || S.beat === '9b') || val('undo') < .5) return;
+    const slot = S.beat === '7b' ? 0 : 1;
+    endLine('undo'); to('pill', 0, .2); to('undo', 0, .2);
+    to('pc' + slot, 0, .3); to('lab' + slot, 0, .3); snap('g' + slot, 0);
+    if (!S.rm) { snap('s' + slot, 1); to('s' + slot, .6, .3); }
+    S.things[slot] = null;
+    at(.3, () => { if (slot === 0) $('date').textContent = dateLine(); go(slot === 0 ? '7' : '9'); });
+  }
+
+  B['8'] = () => {
+    homeOpen(); to('pill', 0, .25); to('undo', 0, .2);
+    bot.moveTo(POS.corner); bot.size(SIZE.home); bot.look(-.5, .1);
+    const h = thing(0).hour;
+    to('dim', 1, .3);
+    $('ask').style.top = '520px';
+    say('ask', 'Saati gelince sana haber vereyim mi?', {note: `${hourLoc(h)}, bir kez.`});
+    $('ver0').style.cssText = `left:16px;top:640px;width:174.5px`; $('ver1').style.cssText = `left:202.5px;top:640px;width:174.5px`;
+    atB(.4, () => to('ver', 1));
+    S.notify = 'ask';
+  };
+  function notifyAnswer(yes) {
+    if (S.beat !== '8' || S.notify !== 'ask' || val('ver') < .5) return;
+    endLine('answer'); to('ask', 0, .25); to('ver', 0, .25);
+    if (yes) { bot.nod(); S.notify = 'ios'; atB(.3, () => { snap('sysN', 0); to('sysN', 1, .25); }); }
+    else { S.notify = 'done'; to('dim', 0, .3); atB(.3, () => notifyLine(false)); }
+  }
+  function iosAnswer(yes) {
+    if (S.beat !== '8' || S.notify !== 'ios' || val('sysN') < .5) return;
+    S.notify = 'done'; to('sysN', 0, .2); to('dim', 0, .3);
+    atB(.3, () => notifyLine(yes));
+  }
+  function notifyLine(yes) {
+    const h = thing(0).hour;
+    say('pill', yes ? `Tamam, ${hourLoc(h)} haber veririm.` : 'Tamam, haber vermem; hepsi burada duruyor.', {next: () => go('9'), hold: 2.6});
+    bot.look(-.5, .2); if (yes) bot.nod();
+  }
+
+  B['10'] = () => {
+    homeOpen(); to('pill', 0, .25); to('undo', 0, .2); to('dim', 0, .2); to('opt0', 0, .2); to('opt1', 0, .2); to('gerek', 0, .2);
+    to('ask', 0, .25);
+    S.picker = true; S.swiped = false;
+    bot.moveTo(POS.pickTop, 'fly'); bot.size(SIZE.home); bot.look(-.4, .5);
+    atB(.5, () => { to('picker', 1, .3); to('pline', 1, .3); S.pickLine = S.T; });
+    if (!S.rm) atB(.5, () => { S.nudge = S.T; });
+    $('tamam10').style.cssText = 'left:260px;top:762px;width:117px';
+  };
+  function worldGo(i, from) {
+    if (!S.picker) return;
+    const n = cl(i, 0, WORLDS.length - 1);
+    S.world = n; S.wp.to(n, 'move');
+    if (!S.swiped && (n !== from)) { S.swiped = true; to('pline', 0, .3); to('tamam10', 1, .3); }
+    bot.look(n > from ? .8 : -.8, .2); at(.6, () => bot.look(-.4, .5));
+  }
+  function closePicker() {
+    if (S.beat !== '10' || !S.swiped || val('tamam10') < .5) return;
+    S.picker = false; to('picker', 0, .3); to('tamam10', 0, .3); to('pline', 0, .2);
+    S.wp.to(S.world, 'move');
+    at(.5, () => go('11'));
+  }
+  B['11'] = () => {
+    to('pill', 0, .2); to('undo', 0, .2); to('picker', 0, .2); to('tamam10', 0, .2); to('pline', 0, .2); to('dim', 0, .2);
+    S.picker = false;
+    bot.moveTo(POS.corner, 'fly'); bot.size(SIZE.home); bot.look(-.3, .2);
+    $('sonra11').style.cssText = 'left:16px;top:804px;height:32px';
+    atB(.5, () => { say('pill', 'Bundan sonra seçmen gerekmez; bana dokun, söyle.'); to('sonra11', 1); bot.look(-.2, .35); });
+    atB(1.2, function loop() { if (S.beat !== '11' || S.mic) return; bot.ring(); atB(6, loop); });
+    atB(10.5, () => { if (S.beat === '11' && !S.mic) go('12'); });
+  };
+  function micTouch() {
+    if (S.beat !== '11' || S.mic || bt() < .5) return;
+    S.mic = true; endLine('answer'); to('pill', 0, .2); to('sonra11', 0, .2);
+    snap('sysM', 0); to('sysM', 1, .25);
+  }
+  B['12'] = () => {
+    S.mic = false;
+    to('pill', 0, .2); to('sonra11', 0, .2); to('sysM', 0, .2);
+    bot.moveTo(POS.corner); bot.look(-.2, .3);
+    atB(.2, () => {
+      say('pill', 'Aklına geleni söyle, unut. Ben tutuyorum.');
+      S.done = true; S.total = S.T; finishAuto();
+      atB(.9, () => bot.blink());
+      atB(.3 + 8, () => { endLine('time'); A.pillx = {a: 0, b: -24, t0: S.T, d: S.rm ? 0 : .4}; to('pill', 0, .4); });
+    });
+  };
+
+  /* ================= input ================= */
+  const phone = $('ph'), pbox = $('pbox');
+  let scale = 1;
+  function layout() {
+    const narrow = innerWidth <= 760;
+    scale = narrow ? Math.min(1.25, (Math.min(innerWidth, document.documentElement.clientWidth) - 32) / W) : Math.min(1, Math.max(.55, (innerHeight - 40) / H));
+    phone.style.transform = `scale(${scale})`;
+    pbox.style.width = (W * scale) + 'px'; pbox.style.height = (H * scale) + 'px';
+    pbox.style.borderRadius = (55 * scale) + 'px';
+  }
+  addEventListener('resize', layout); layout();
+  const local = e => { const r = phone.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+  const onBot = (x, y) => Math.hypot(x - bot.x.x, y - bot.y.x) < bot.D.x * .5 + 10;
+
+  phone.addEventListener('pointerdown', e => {
+    if (e.target.closest('button,input')) return;
+    if (S.beat === '4') { e.preventDefault(); return; }   // keep the keyboard up
+    const [x, y] = local(e);
+    if (S.picker) { S.drag = {x0: x, w0: S.wp.x, id: e.pointerId, from: S.world}; phone.setPointerCapture(e.pointerId); return; }
+    if (S.auto && !e.isTrusted) return;
+    touch(x, y);
+  });
+  phone.addEventListener('pointermove', e => {
+    if (!S.drag || e.pointerId !== S.drag.id) return;
+    const [x] = local(e); let p = S.drag.w0 - (x - S.drag.x0) / W;
+    if (p < 0) p = p * .3; if (p > WORLDS.length - 1) p = WORLDS.length - 1 + (p - WORLDS.length + 1) * .3;
+    S.wp.snap(p);
+  });
+  const endDrag = e => {
+    if (!S.drag || e.pointerId !== S.drag.id) return;
+    const [x] = local(e), dx = x - S.drag.x0, from = S.drag.from; S.drag = null;
+    let n = from; if (dx < -40) n = from + 1; else if (dx > 40) n = from - 1;
+    S.wp.v = 0; worldGo(n, from);
+  };
+  phone.addEventListener('pointerup', endDrag); phone.addEventListener('pointercancel', endDrag);
+  // the swipe on keys, too
+  phone.addEventListener('keydown', e => { if (S.picker && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { worldGo(S.world + (e.key === 'ArrowRight' ? 1 : -1), S.world); e.preventDefault(); } });
+
+  function touch(x, y) {
+    const b = S.beat;
+    if (b === '1') { if (bt() < .3) return; if (onBot(x, y)) go('2'); else strayTouch(x, y); return; }
+    if (b === '11') { if (onBot(x, y)) micTouch(); return; }
+    if (S.carry) return;
+    tapLine();
+  }
+  $('name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
+  $('sonra4').addEventListener('click', () => { if (S.beat === '4' && val('sonra4') > .5) { $('name').value = ''; go('5b'); } });
+  $('tamam5').addEventListener('click', () => { if (S.beat === '5' && val('c5') > .5) go('6'); });
+  $('degis').addEventListener('click', () => { if (S.beat === '5' && val('c5') > .5) { S.changing = true; go('4'); } });
+  $('opt0').addEventListener('click', () => pick(0)); $('opt1').addEventListener('click', () => pick(1));
+  $('gerek').addEventListener('click', () => { if (S.beat === '9' && val('gerek') > .5) { endLine('answer'); to('ask', 0, .25); to('opt0', 0, .25); to('opt1', 0, .25); to('gerek', 0, .2); to('dim', 0, .3); atB(.3, () => go('10')); } });
+  $('undo').addEventListener('click', undo);
+  $('ver1').addEventListener('click', () => notifyAnswer(true)); $('ver0').addEventListener('click', () => notifyAnswer(false));
+  $('sysYes').addEventListener('click', () => iosAnswer(true)); $('sysNo').addEventListener('click', () => iosAnswer(false));
+  $('tamam10').addEventListener('click', closePicker);
+  $('pstep').addEventListener('click', () => { if (S.picker && val('picker') > .5) S.full = (S.full + 1) % FULL.length; });
+  $('sonra11').addEventListener('click', () => { if (S.beat === '11' && val('sonra11') > .5 && !S.mic) go('12'); });
+  $('sysMok').addEventListener('click', () => { if (S.beat === '11' && S.mic) go('12'); });
+
+  /* ================= worlds ================= */
+  const strip = $('strip');
+  strip.innerHTML = WORLDS.map((w, i) => `<div class="wbg" style="left:${i * W}px;background:linear-gradient(180deg,${w.c.top} 0%,${w.c.mid} 46%,${w.c.deep} 100%)"><div class="wlight" id="wl${i}"></div></div>`).join('');
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mixHex = (a, b, t) => { const A2 = hexRgb(a), B2 = hexRgb(b); return '#' + A2.map((v, i) => Math.round(v + (B2[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  let lastWp = null;
+  function dressWorld(p) {
+    if (lastWp !== null && Math.abs(p - lastWp) < .002) return; lastWp = p;
+    const i0 = Math.floor(cl(p, 0, 2)), i1 = Math.min(2, i0 + 1), t = cl(p - i0);
+    const c0 = WORLDS[i0].c, c1 = WORLDS[i1].c;
+    for (const k of Object.keys(c0)) phone.style.setProperty('--' + k, mixHex(c0[k], c1[k], t));
+    $('wname').textContent = WORLDS[Math.round(cl(p, 0, 2))].name;
+    [...$('dd').children].forEach((d, i) => d.classList.toggle('on', i === Math.round(cl(p, 0, 2))));
+  }
+
+  /* ================= render ================= */
+  const vis = (id, k, extra) => { const el = $(id), v = val(k); el.style.opacity = f2(v); el.style.visibility = v < .01 ? 'hidden' : 'visible'; el.style.pointerEvents = A[k].b > .5 && v > .3 ? 'auto' : 'none'; if (extra) extra(el, v); return v; };
+  function render() {
+    if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; }   // focus must never scroll the phone's inside
+    // the light that rises from below (a mask on the void)
+    const rv = val('reveal'), vv = val('void');
+    const vo = $('void');
+    if (rv > 0 && rv < 1) { const p = -30 + rv * 160; const m = `linear-gradient(to top, transparent ${f2(p)}%, #000 ${f2(p + 30)}%)`; vo.style.webkitMaskImage = vo.style.maskImage = m; }
+    else vo.style.webkitMaskImage = vo.style.maskImage = '';
+    vo.style.opacity = f2(vv); vo.style.visibility = rv >= 1 || vv <= .01 ? 'hidden' : 'visible';
+    // world strip
+    const wp = S.wp.x;
+    let nud = 0; if (S.nudge != null) { const u = (S.T - S.nudge) / .9; if (u < 1) nud = .09 * Math.sin(Math.PI * u) * (1 - .3 * u); else S.nudge = null; }
+    strip.style.transform = `translateX(${f2(-(wp + nud) * W)}px)`;
+    dressWorld(wp + nud);
+    WORLDS.forEach((w, i) => { const L = $('wl' + i), k = FULL[S.full];
+      const dx = 30 * Math.sin(S.T * .11 + i), dy = 10 * Math.sin(S.T * .07 + i * 2);
+      L.style.background = `radial-gradient(80% 46% at ${f2(66 + dx / 4)}% ${f2(8 + dy / 6)}%, color-mix(in oklab,${w.c.light} ${f2(26 * k)}%,transparent), transparent 72%),radial-gradient(70% 40% at 20% 92%, color-mix(in oklab,${w.c.glow} ${f2(16 * k)}%,transparent), transparent 70%)`; });
+    // status and clock
+    const d = now(); $('stm').textContent = hhmm(d); $('clock').textContent = hhmm(d);
+    const covered = rv <= 0 && vv > .99; $('date').style.visibility = $('clock').style.visibility = covered ? 'hidden' : 'visible';
+    if (!S.dateSet || S.T - S.dateSet > 1) { $('date').textContent = dateLine(); S.dateSet = S.T; }
+    $('status').style.opacity = f2(val('fadeIn'));
+    // void words
+    vis('big', 'big', (el, v) => { el.style.transform = S.rm ? '' : `translateY(${f2((1 - v) * 6)}px)`; });
+    vis('hint', 'hint');
+    vis('plate', 'plate');
+    vis('sonra4', 'sonra4', el => { el.style.left = '146.5px'; el.style.width = '100px'; });
+    const c5 = val('c5');
+    [['degis', 16], ['tamam5', 202.5]].forEach(([id, x]) => { const el = $(id); el.style.left = x + 'px'; el.style.top = '744px'; el.style.width = '174.5px';
+      el.style.opacity = f2(c5); el.style.visibility = c5 < .01 ? 'hidden' : 'visible'; el.style.pointerEvents = A.c5.b > .5 && c5 > .3 ? 'auto' : 'none'; el.style.transform = S.rm ? '' : `translateY(${f2((1 - c5) * 10)}px)`; });
+    // home
+    for (const i of [0, 1]) {
+      const th = thing(i), el = $('pc' + i), s = val('s' + i), g = val('g' + i);
+      vis('lab' + i, 'lab' + i);
+      vis('pc' + i, 'pc' + i, () => { el.style.transform = S.rm ? '' : `scale(${f2(.6 + .4 * s)})`; el.querySelector('.lit').style.opacity = f2(g); });
+      el.style.pointerEvents = 'none';
+      if (!th && val('pc' + i) < .01) el.style.visibility = 'hidden';
+      // the first thing stays above the veil while the next question is asked
+      el.style.zIndex = 3; $('lab' + i).style.zIndex = 3;
+    }
+    const dim = val('dim'); $('dim').style.opacity = f2(dim); $('dim').style.visibility = dim < .01 ? 'hidden' : 'visible';
+    vis('ask', 'ask', (el, v) => { el.style.transform = S.rm ? '' : `translateY(${f2((1 - v) * 8)}px)`; });
+    ['opt0', 'opt1'].forEach(id => vis(id, id, (el, v) => { if (!(S.carry && S.carry.i === +id[3] && S.carry.phase >= 1)) el.style.transform = S.rm ? '' : `translateY(${f2((1 - v) * 12)}px)`;
+      else { const u = cl((S.T - S.carry.t0 - .3) / .3); el.style.transform = `scale(${f2(1 - .5 * eo(u))},${f2(1 - .38 * eo(u))})`; } }));
+    vis('gerek', 'gerek');
+    const vv2 = val('ver'); ['ver0', 'ver1'].forEach(id => { const el = $(id); el.style.opacity = f2(vv2); el.style.visibility = vv2 < .01 ? 'hidden' : 'visible'; el.style.pointerEvents = A.ver.b > .5 && vv2 > .3 ? 'auto' : 'none'; });
+    vis('pill', 'pill', (el, v) => { el.style.transform = `translateX(${f2(val('pillx'))}px)` + (S.rm ? '' : ` translateY(${f2((1 - v) * 4)}px)`); });
+    vis('undo', 'undo');
+    // picker
+    const pk = val('picker');
+    [['pstep', 'picker'], ['dots', 'picker']].forEach(([id]) => { const el = $(id); el.style.opacity = f2(pk); el.style.visibility = pk < .01 ? 'hidden' : 'visible'; el.style.pointerEvents = id === 'pstep' && A.picker.b > .5 ? 'auto' : 'none'; });
+    $('pstep').style.top = '766px'; $('dots').style.top = '742px';
+    vis('tamam10', 'tamam10');
+    vis('pline', 'pline', el => { el.style.top = '706px'; });
+    vis('sonra11', 'sonra11');
+    // system placeholders
+    const sn = vis('sysN', 'sysN', el => { el.style.top = '330px'; }), sm2 = vis('sysM', 'sysM', el => { el.style.top = '320px'; });
+    $('sysveil').style.opacity = f2(Math.max(sn, sm2)); $('sysveil').style.visibility = Math.max(sn, sm2) < .01 ? 'hidden' : 'visible';
+    // the piece in the bot's hand
+    const ch = $('chip'), cv = val('chip');
+    if (S.carry && cv > .01) { const C = S.carry, bx = bot.x.x - bot.D.x / 2 - 8 - C.cw, by = bot.y.x - 20; ch.style.transform = `translate(${f2(bx)}px,${f2(by)}px)`; }
+    ch.style.opacity = f2(cv); ch.style.visibility = cv < .01 ? 'hidden' : 'visible';
+    bot.op = val('fadeIn');
+    bot.draw();
+  }
+
+  /* ================= the clock ================= */
+  let last = 0;
+  function frame(ts) {
+    const real = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+    if (!S.paused) advance(real * S.speed);
+    requestAnimationFrame(frame);
+  }
+  function advance(dt) {
+    const steps = Math.max(1, Math.ceil(dt / (1 / 60)));
+    for (let i = 0; i < steps; i++) {
+      const h = dt / steps; S.T += h;
+      let guard = 0;
+      while (Q.length && guard++ < 200) {
+        let j = -1, tmin = Infinity; for (let k = 0; k < Q.length; k++) if (Q[k].t <= S.T && Q[k].t < tmin) { tmin = Q[k].t; j = k; }
+        if (j < 0) break;
+        const e = Q.splice(j, 1)[0]; if (e.beat != null && e.beat !== S.beatSeq) continue; e.fn();
+      }
+      bot.step(h); S.wp.step(h);
+      if (S.auto) driveAuto();
+    }
+    render(); bench();
+  }
+
+  /* ================= play by itself: a fast user and a slow user ================= */
+  const PLAN = {
+    fast: {b1: 1.6, name: 'Pamuk', nameStart: 1.0, perChar: .5, nameEnter: 4.0, tamam: 1.5, pick: 2.0, pick7: 0, pick9: 0, ver: 1.5, ios: 1.5, swipes: [2.0], tamam10: 4.0, sonra11: 1.5, tapLines: true},
+    slow: {b1: 16, name: 'Pamuk', nameStart: 6, perChar: 1.1, nameEnter: 15, tamam: 4, pick: 6, pick7: 1, pick9: 1, ver: 4, ios: 4, swipes: [8, 14], tamam10: 20, sonra11: null, tapLines: false}};
+  function startAuto(kind) {
+    restart(); S.auto = {kind, P: PLAN[kind], did: {}};
+    setPressed();
+  }
+  function finishAuto() {
+    if (!S.auto) return;
+    const k = S.auto.kind, tot = S.total;
+    $('bRes').textContent = `${k === 'fast' ? 'Hızlı' : 'Yavaş'} kullanıcı bitirdi: ${fmt(tot)} sn (senaryo ${k === 'fast' ? 'yaklaşık 31 sn' : 'yaklaşık 1 dk 48 sn'})`;
+    window.__autoResult = {kind: k, total: tot, beats: S.beats.map(b => ({id: b.id, d: (b.end == null ? S.T : b.end) - b.start}))};
+    S.auto = null; setPressed();
+  }
+  function driveAuto() {
+    const a = S.auto, P = a.P, b = S.beat, t = bt(), once = (k, fn) => { if (!a.did[b + k + S.beatSeq]) { a.did[b + k + S.beatSeq] = 1; fn(); } };
+    const L = S.line;
+    if (P.tapLines && L && L.auto && L.end == null && S.T - L.shown >= TAP_MIN) { tapLine(); return; }
+    if (b === '1' && t >= P.b1) once('w', () => go('2'));
+    else if (b === '4') {
+      const inp = $('name'), n = Math.floor((t - P.nameStart) / P.perChar) + 1;
+      if (t >= P.nameStart && inp.value.length < Math.min(P.name.length, n)) inp.value = P.name.slice(0, Math.min(P.name.length, n));
+      if (t >= P.nameEnter && inp.value === P.name) once('e', submitName);
+    }
+    else if (b === '5' && t >= P.tamam) once('t', () => go('6'));
+    else if (b === '7' && t >= P.pick) once('p', () => pick(P.pick7));
+    else if (b === '9' && t >= P.pick) once('p', () => pick(P.pick9));
+    else if (b === '8') { if (S.notify === 'ask' && t >= P.ver) once('v', () => notifyAnswer(true));
+      if (S.notify === 'ios') { if (!a.iosAt) a.iosAt = S.T; if (S.T - a.iosAt >= P.ios) once('i', () => { a.iosAt = null; iosAnswer(true); }); } }
+    else if (b === '10') { P.swipes.forEach((s, i) => { if (t >= s) once('s' + i, () => worldGo(S.world + 1, S.world)); }); if (t >= P.tamam10) once('k', closePicker); }
+    else if (b === '11' && P.sonra11 != null && t >= P.sonra11) once('s', () => go('12'));
+  }
+
+  /* ================= bench ================= */
+  const jump = $('jump');
+  jump.innerHTML = '<option value="">Vuruşa atla…</option>' + ['1', '2', '3', '4', '5', '5b', '6', '7', '8', '9', '10', '11', '12'].map(id => `<option value="${id}">${id} · ${BEAT[id].name}</option>`).join('');
+  jump.addEventListener('change', () => { if (jump.value) jumpTo(jump.value); jump.value = ''; });
+  $('restart').addEventListener('click', () => { if (S.auto) S.auto = null; restart(); setPressed(); });
+  $('half').addEventListener('click', () => { S.speed = S.speed === 1 ? .5 : 1; setPressed(); });
+  $('rmb').addEventListener('click', () => { S.rm = !S.rm; setPressed(); restart(); });
+  $('autoFast').addEventListener('click', () => startAuto('fast'));
+  $('autoSlow').addEventListener('click', () => startAuto('slow'));
+  function setPressed() {
+    $('half').setAttribute('aria-pressed', S.speed !== 1); $('rmb').setAttribute('aria-pressed', S.rm);
+    $('autoFast').setAttribute('aria-pressed', !!(S.auto && S.auto.kind === 'fast')); $('autoSlow').setAttribute('aria-pressed', !!(S.auto && S.auto.kind === 'slow'));
+  }
+  let lastTable = '';
+  function bench() {
+    const b = BEAT[S.beat] || BEAT['1'];
+    $('bBeat').textContent = b.id; $('bName').textContent = b.name;
+    $('bClock').textContent = `toplam ${fmt(S.T)} sn · vuruş ${fmt(bt())} sn${S.speed !== 1 ? ' · yarım hız' : ''}${S.rm ? ' · hareket azaltıldı' : ''}`;
+    $('bBudget').textContent = `senaryo: hızlı ${b.fast == null ? '–' : fmt(b.fast) + ' sn'} · yavaş ${b.slow == null ? '–' : fmt(b.slow) + ' sn'}`;
+    const L = S.line;
+    $('bLine').textContent = L ? `“${L.text}” · ${fmt(S.T - L.shown)} sn görünür · kural ${fmt(L.rule)} sn${L.auto ? ' (+0,3 giriş), dokunuş 0,8 sn sonra' : ' · bekler'}` : '–';
+    const rows = S.beats.map((x, i) => { const d = (x.end == null ? S.T : x.end) - x.start, bb = BEAT[x.id];
+      return `<tr class="${i === S.beats.length - 1 && !S.done ? 'cur' : ''}"><td>${x.id}</td><td>${bb.name}</td><td class="n">${fmt(d)}</td><td class="n">${bb.fast == null ? '–' : fmt(bb.fast)}</td><td class="n">${bb.slow == null ? '–' : fmt(bb.slow)}</td></tr>`; }).join('');
+    const html = `<tr><th>#</th><th>vuruş</th><th class="n">ölçülen</th><th class="n">hızlı</th><th class="n">yavaş</th></tr>${rows}${S.total != null ? `<tr><td></td><td>toplam (12'nin sözüne)</td><td class="n">${fmt(S.total)}</td><td class="n">31</td><td class="n">108</td></tr>` : ''}`;
+    if (html !== lastTable) { $('bTable').innerHTML = html; lastTable = html; }
+  }
+
+  function restart() {
+    $('bRes').textContent = '';
+    const keepAuto = null; fresh(); S.auto = keepAuto; lastWp = null;
+    $('sysN').style.opacity = 0;
+    go('1');
+  }
+  // jump: rebuild the state that beat needs (a name, the things already placed), then enter it
+  function jumpTo(id) {
+    if (S.auto) S.auto = null; setPressed();
+    fresh(); lastWp = null;
+    const n = ['1', '2', '3', '4', '5', '5b', '6', '7', '8', '9', '10', '11', '12'].indexOf(id);
+    if (n >= 3) bot.reset(POS.up, SIZE.void, 1);
+    if (n >= 1 && n < 3) bot.reset(POS.centre, SIZE.void, 0);
+    if (id === '5') $('name').value = 'Pamuk';
+    if (n >= 6) { S.name = 'Pamuk'; snap('void', 0); snap('reveal', 1); bot.reset(id === '6' ? POS.up : POS.corner, id === '6' ? SIZE.void : SIZE.home, 1); if (id === '6') { snap('void', 1); snap('reveal', 0); } }
+    if (n >= 8) { S.opts = firstOptions(); S.things[0] = Object.assign({}, S.opts[0]); setPiece(0, S.things[0]); ['pc0', 'lab0', 's0'].forEach(k => snap(k, 1)); }
+    if (n >= 10) { S.things[1] = Object.assign({}, SECOND[0], {day: null, hour: null}); setPiece(1, S.things[1]); ['pc1', 'lab1', 's1'].forEach(k => snap(k, 1)); }
+    if (id === '5') { snap('plate', 1); snap('big', 1); S.beatSeq++; S.beat = '4'; }
+    snap('fadeIn', 1); S.beats = [];
+    S.T = 0; go(id);
+  }
+
+  /* ================= start ================= */
+  fresh(); setPiece(0, null); setPiece(1, null);
+  $('notes').innerHTML = NOTES;
+  go('1');
+  requestAnimationFrame(frame);
+
+  // for the test script
+  window.__fr = {
+    get S() { return S; }, bot, val, go, jumpTo, startAuto, restart, HOLD,
+    botRect() { const r = bot.rect(); return r; },
+    setRM(v) { S.rm = v; setPressed(); },
+    swipe(d) { worldGo(S.world + d, S.world); },
+    touch(x, y) { touch(x, y); },
+    advance(t) { S.paused = true; let k = t; while (k > 1e-6) { const h = Math.min(1 / 60, k); advance(h); k -= h; } },
+    pause(v) { S.paused = v; }
+  };
+})();
+</script>
+</body>
+</html>
