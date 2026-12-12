@@ -93,6 +93,7 @@ final class SettingsBatchUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Save to Files")).firstMatch.exists,
                       "the sheet offers no save to Files")
         shot("verin_share_sheet", app)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: NSTemporaryDirectory() + "verin_share_sheet.png"))
         app.terminate()
         // The row's value is read when Verin is drawn: a relaunch sees the copy the tap wrote, then clears it.
         let again = launch(["-open", "settings.data"])

@@ -427,7 +427,7 @@ private struct DataPage: View {
                 SetNote(text: String(localized: "settings.data.held \(held)")).accessibilityIdentifier("settings.data.held")
             }
             SetGroup {
-                ShareLink(item: ExportCopy(model: model), preview: SharePreview(String(localized: "settings.data.file"))) {
+                ShareLink(item: ExportCopy(model: model), preview: SharePreview(String(localized: "settings.data.file"), image: Image("ShareMark"))) {
                     SetRowFace(title: String(localized: "settings.data.export"), value: String(localized: "settings.data.export.action"), chevron: false)
                 }
                 .buttonStyle(PressButtonStyle())   // 4.1: the common press

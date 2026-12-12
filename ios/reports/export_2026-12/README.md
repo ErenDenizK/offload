@@ -13,5 +13,6 @@ The lead asked whether "Hepsini bir dosyaya al / Dışa aktar" does anything. It
     `ActivityListView` and its Save to Files.
   - It then relaunches to see the copy the tap wrote, and clears it.
   - The "looking writes no export" test also starts clean now.
-- Still to see: the sheet on the phone, at the next install. The sheet's file icon is the generic grid, because
-  `SharePreview` has no image. This is cosmetic: a later choice of whether to give it the app's mark.
+- The share preview now carries the app's mark (`ShareMark`, a 180 px copy of the app icon), at the lead's word. The
+  still shows it.
+- Still to see: the sheet on the phone, at the next install.
