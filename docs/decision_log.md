@@ -1246,3 +1246,12 @@ Decided by the lead:
 - **Carrying while the page moves** (replaces §94 item 2 if the Mac's cost is modest): the bot is drawn above the page, so it can lift the piece from the card, hold it while the page travels beneath, and set it down. Then the scroll has a reason he can see. Until the cost is known, §94 item 2 stands.
 - **The deadline card's morph:** the text's line break travels with the morph instead of jumping at the end.
 - A more living bot at rest: ideas only, in round 7's notes; nothing built until real use begins.
+
+## §97 (2026-12-12): round 7 approved; props also at rest (T130)
+
+He saw round 7 playing and likes it ("Tam düzgünmüş ... Ben beğendim"). His earlier anger came from a sheet of stills that caught the in-between moments.
+
+- **Stage:** built as drawn in round 7. Placement A (straight in front, low) is the lead's pick between the two he saw; he named neither, so B stays one constant away.
+- **At rest (his word, overrides §96's "never as decoration at rest"):** on the home, when nothing is happening, the bot now and then takes out a prop for a while, from the beside set (it has room there). Calm and rare, the lead's numbers until he has seen it: the first time after about 25 s at rest, staying about 10 s, then not again for at least 90 s; the laptop most times, the coffee sometimes; put away at once when he touches the screen, speaks, or anything moves. Never during a turn, the tour, the picker or the first run. Reduce Motion: none. On in debug, off in release until he has seen it on the phone.
+- **At work on the home** (§96) stays: the beside laptop while a real job runs, if the Mac's measurement finds one that takes over a second.
+- The magnifier is drawn but not built; it still needs to know that the bot is reading.

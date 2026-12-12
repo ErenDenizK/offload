@@ -119,3 +119,7 @@ Times (s after speech end): nod 0, pose 0.36, cloud 0.6 (`rise` 0.55/0.10), eyes
 - At put-away the laptop's far corner shows for one or two frames at the ball's right edge as it slides behind (continuous, not a pop).
 - The three home moments (Bugüne al, export, held sentences being processed) need the Mac to confirm which of them really last over 1 s.
 - Living bot at rest: ideas only, in the page's notes (glance at a newly added item; shadow breathing with the body; settle a little lower when something is done).
+
+
+### Verdict on round 7 (2026-12-12, T130)
+Approved by Eren once he saw it play ("Tam düzgünmüş ... Ben beğendim"). He did not choose between A and B; the lead builds A. He also wants the props when the bot is idle (§97). Do not show him motion as a sheet of stills again.

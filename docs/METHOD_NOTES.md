@@ -127,3 +127,7 @@ Round 7 was sent to him as a loose HTML file, which does not run in the app, bec
 - A sketch reaches him only as a published artifact, opened and checked by the lead at phone width first.
 - The lead reads the page itself (not the agent's report, not two stills) before saying anything about it.
 - A design study is his to judge: no native order from a sketch before his verdict. The lead may recommend, never pre-empt.
+
+## Motion is shown moving (2026-12-12, T130)
+
+He judged round 7 "senseless and poor" from a sheet of stills, and "exactly right" once he saw it play: the stills were sampled at the in-between moments, where anything in motion looks broken. Frame sheets are the lead's and the agents' checking tool. To him, motion goes as a playing page (a published artifact) or on the phone; a still only for a state that is meant to hold.

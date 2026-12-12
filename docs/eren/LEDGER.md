@@ -2230,3 +2230,14 @@ Verbatim (typed): "HTML otomatik runlayamıyorum bu oturumda. Neden? Ya çok man
 |---|---|---|
 | 1 | He cannot run the HTML in this session; why | the lead sent the page as a file instead of publishing it as before, to skip reading the agent's file first; published as an artifact the same hour; METHOD_NOTES |
 | 2 | Everything is made without sense; the work is of poor quality; why did this happen | answered plainly in chat: the round was handed to an agent whole, the lead read two screenshots, chose a placement and ordered a native build before he had seen anything; the native order is withdrawn until he rules; METHOD_NOTES |
+
+## T130 (2026-12-12): round 7 is right; he liked it; also when idle; start building with the other gaps
+
+Verbatim (typed): "Tam düzgünmüş abi bu arada. Ben kare kare gördüğüm için karelerin timingleri de tam spesifik anlara ve çok bozuk durduğu anlara geliyor. Ben beğendim. Bunlar idle'dayken de gelsin, ben beğendim. Hani diğer bahsettiğim tüm eksikliklerle beraber havuzdan çekilsin de üretilmeye başlansın. Ben beğendim bunu, güzel."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | It was right after all: he had seen it frame by frame, and the frames fell on the moments where it looks broken | METHOD_NOTES: motion goes to him as a playing page, never as a sheet of stills |
+| 2 | He likes round 7 | verdict recorded in `sketches/bot_reactions/NOTES.md`; §97: placement A is built (the lead's pick between the two he saw; he named neither) |
+| 3 | These should come when the bot is idle too | §97: at rest on the home the bot now and then takes out a prop for a while (overrides §96's "never at rest") |
+| 4 | Pull it from the pool with all the other gaps he named and start producing | order to the Mac the same hour: round 7 on the stage, the idle props, with §94, the carry, the morph |
