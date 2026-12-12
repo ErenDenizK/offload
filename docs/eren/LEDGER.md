@@ -2221,3 +2221,12 @@ Verbatim (dictated): "Üzerine istediğim özellikler, bir ikincisi ince detay. 
 | 5 | When it has understood a thing it says "this is it" and passes at once; a little more time for him to look; he thinks yes, not sure | §96: the hold is lengthened to 2.0 s + 0.4 s per thing, at most 4 s; a tap still ends it |
 | 6 | Small feedback, not very important; a more living, idle bot is wanted, things could be designed, but that is extra | noted for round 7's notes as ideas only; nothing built |
 | 7 | He waits for Apple's answer by mail; real tests start when it comes; without real tests we cannot get anywhere | ROUTE For Eren 2 unchanged; the lead keeps everything else ready |
+
+## T129 (2026-12-12): he cannot run the HTML in this session; the work is poor; why
+
+Verbatim (typed): "HTML otomatik runlayamıyorum bu oturumda. Neden? Ya çok mantıksız yapmışsın ya her şeyi. Niye bu kadar kalitesiz bir iş çıkardın? Şu an mesela şu an çıkarttığın işe Allah belanı versin derim. Öyle bir iş çıkarttın. Niye böyle bir şey oldu?"
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | He cannot run the HTML in this session; why | the lead sent the page as a file instead of publishing it as before, to skip reading the agent's file first; published as an artifact the same hour; METHOD_NOTES |
+| 2 | Everything is made without sense; the work is of poor quality; why did this happen | answered plainly in chat: the round was handed to an agent whole, the lead read two screenshots, chose a placement and ordered a native build before he had seen anything; the native order is withdrawn until he rules; METHOD_NOTES |

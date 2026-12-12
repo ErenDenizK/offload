@@ -119,3 +119,11 @@ fault.
 - The picker bar that never appeared showed up while the Mac was heavily loaded, and load was the easy story. It reproduced at load 5 to 15. The cause was structural: a SwiftUI view wrapped in `if ... { content.modifier } else { content }` is two different views, so each change of the condition built a second home and faded the first out, and anything that opened during the fade opened in both.
 - Rules kept: never branch a whole screen on state to add a modifier (apply the modifier with a value instead); a timing fault gets a log of appear and disappear events before a theory; "it only fails under load" is a place to look, not a cause; a dead end for the user gets a guard at once, and the cause is still found.
 
+
+## A sketch he cannot open is not delivered (2026-12-12, T129)
+
+Round 7 was sent to him as a loose HTML file, which does not run in the app, because publishing it meant reading the agent's file first and the lead skipped that. In the same message the lead announced its own choice of placement and had already ordered the native build, on two screenshots, before he had seen anything. He called the work senseless and poor.
+
+- A sketch reaches him only as a published artifact, opened and checked by the lead at phone width first.
+- The lead reads the page itself (not the agent's report, not two stills) before saying anything about it.
+- A design study is his to judge: no native order from a sketch before his verdict. The lead may recommend, never pre-empt.
