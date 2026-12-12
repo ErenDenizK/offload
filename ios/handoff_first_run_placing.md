@@ -1,8 +1,8 @@
 # Placing without a request: the app side (handoff, 2026-12-12)
 
-For the Mac session that owns `ios/Offload`. For the first run's beats 7 and 9 (decision log §100,
+For the Mac session (`ios/Offload`): the first run's beats 7 and 9 (decision log §100,
 `docs/research/onboarding_script_2026-12-12.md`). Kit side done and tested on Linux (`ReadyTests.swift`).
-Feeling to keep: he taps one small thing and sees it carried to its place, with no wait and nothing asked of him.
+Feeling: he taps one small thing and sees it carried to its place, with no wait and nothing asked of him.
 
 ## 1. The event
 
@@ -20,9 +20,8 @@ extension Session {
 case placeReady(id: String, [Session.ReadyThing], say: String?)        // Session.Event
 ```
 
-`session.handle(.placeReady(...), at: Date())` needs no key, no transport and no network. It builds the
-same `Op(.add(NewThing))` the `add` tool builds and applies it through `Reducer.reduce`, as a turn does.
-`kind` stays `.thing` for all four options (`.fixed` is a class that passes and is never ticked).
+No key, no transport, no network. It builds the same `Op(.add(NewThing))` the `add` tool builds and
+applies it through `Reducer.reduce`, as a turn does. `kind` stays `.thing` for all four options.
 
 ## 2. The four options
 
@@ -54,10 +53,9 @@ The areas are a guess (nil is what an add with no area gets). Titles and lines a
   ("Ekledim.") here, so `session.line.map(Words.bot)` gives no line; a spoken turn with no line of its
   own gives `.placed(...)` instead. That is how the two are told apart.
 - Undo: `session.canUndo` is true; `.undo` removes every thing of the event as one step, returns
-  `[.persist]`, sets `line = .undone` and the phase to idle, exactly as after a spoken turn. The same
-  window applies (`undoExpiresAt`).
+  `[.persist]`, sets `line = .undone` and the phase to idle, as after a spoken turn (same `undoExpiresAt`).
 - Reminders: nothing special. `ReminderPlan.plan(session.state, ...)` after the `.persist` gives the
-  timed thing its reminder at its hour, as for a spoken one; a thing with no day gets none.
+  timed thing its reminder at its hour, as for a spoken one.
 
 ## 4. When nothing happens (no effects, nothing changed)
 
