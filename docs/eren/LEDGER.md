@@ -2241,3 +2241,12 @@ Verbatim (typed): "Tam düzgünmüş abi bu arada. Ben kare kare gördüğüm i�
 | 2 | He likes round 7 | verdict recorded in `sketches/bot_reactions/NOTES.md`; §97: placement A is built (the lead's pick between the two he saw; he named neither) |
 | 3 | These should come when the bot is idle too | §97: at rest on the home the bot now and then takes out a prop for a while (overrides §96's "never at rest") |
 | 4 | Pull it from the pool with all the other gaps he named and start producing | order to the Mac the same hour: round 7 on the stage, the idle props, with §94, the carry, the morph |
+
+## T131 (2026-12-12): the diagonal one, always on the inward side
+
+Verbatim (dictated): "Şunu söyledim mi hatırlamıyorum bu arada. Çaprazlı olanı iyi ama hani sağ çaprazında mı olacak, sol çaprazında mı ekrana göre değişebilir. Yani bot ekranın sağındaysa prop sol çaprazında olur. Ekranın solundaysa prop sağ çaprazında olur. Hani ters yönü olur. Böylece hani dışarı bakıyormuş gibi hissettirmez. Hep içeri bakar."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The diagonal one is good | §97 corrected: placement B (diagonal) is built, not A |
+| 2 | Which diagonal depends on where the bot is: bot at the right of the screen, prop at its left diagonal; bot at the left, prop at its right diagonal; so it never seems to look outward, always inward | §97 addendum: one rule for every prop, stage and home; passed to the Mac |
