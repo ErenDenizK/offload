@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapalı göz</title>
+<!--
+  Offload sketch, bot reactions: the CLOSED eye and the way there (T130 follow-up, Eren: "the closed eye looks like a bug,
+  because we squeeze it in code").
+  Feeling: a closed eye must read as rest, never as breakage. Closed = "I'm here, resting", so it still reads as an
+  eye: a drawn lid line with weight and round ends, not a squeezed sliver.
+  The bot (clay ball, gradients, blush, open eyes) is copied from round7.html unchanged; only the closing and the
+  closed shape are new. Each candidate is ONE eye path (4 cubics: left corner, top, right corner, bottom) whose
+  points move with the closure k (0 open .. 1 closed) through three drawn keys (open, half, closed), piecewise linear
+  in k. The open key is the exact round 7 ellipse, so the open eye does not change.
+  Units: the bot's viewBox 100 (d = 67.2 pt in the app: 1 unit = 0.672 pt).
+-->
+<style>
+:root{
+  --bg-top:#5c3651; --bg-mid:#2b1e2c; --bg-deep:#0f0a11;
+  --surface:#2e2531; --surface-2:#2a2130; --surface-3:#3a3040;
+  --fg:#f7eee4; --fg-2:#ddd0d4; --fg-3:#ad9fae; --fg-4:#857889;
+  --line:rgba(255,240,228,.08); --line-2:rgba(255,240,228,.15);
+  --apricot:#f4b08e;
+  --bot-hi:#f7c6ae; --bot:#f4b08e; --bot-lo:#d18d71; --bot-shade:#8c422c; --bot-gloss:#fffaf2;
+  --bot-ink:#3b2431; --bot-catch:#fff6ec; --bot-blush:#ec8c8a;
+  /* the room behind the bots (the world); erik = round 7 */
+  --room-top:#5c3651; --room-mid:#2b1e2c; --room-deep:#0f0a11; --room-light:#ffbf9e;
+  --bench:#161118; --bench-line:rgba(214,226,251,.22); --bench-fg:#b9c3d8; --bench-dim:#8e98ae;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+/* the other two worlds (design/worlds.json: stone/Lamba, water/Lagün); room and bot only */
+.world[data-world="lamba"]{--room-top:#703b44; --room-mid:#391d24; --room-deep:#140709; --room-light:#ffc083;
+  --bot-hi:#f8bc97; --bot:#f6a97a; --bot-lo:#d49169; --bot-shade:#812200; --bot-ink:#2e1c1e; --bot-blush:#dc8b8d}
+.world[data-world="lagun"]{--room-top:#1d5a62; --room-mid:#0e2a31; --room-deep:#040e12; --room-light:#a6f1e1;
+  --bot-hi:#f2d8c2; --bot:#efcdb0; --bot-lo:#cdb097; --bot-shade:#7f4a34; --bot-ink:#1c2c30; --bot-blush:#e69a8c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg-deep);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+.backdrop{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(90% 60% at 70% 0%,rgba(92,54,81,.85),rgba(92,54,81,0) 70%),
+  linear-gradient(180deg,var(--bg-mid),var(--bg-deep) 70%)}
+h1{font-size:31px;font-weight:700;letter-spacing:-.022em;margin:0}
+.lede{color:var(--fg-3);font-size:13.5px;margin:6px 0 0;max-width:720px}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+nav.jump a{color:var(--fg-2);font-size:13.5px;text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--surface-3)}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:40px 0 4px;scroll-margin-top:60px}
+.sub{color:var(--fg-3);font-size:13.5px;margin:0 0 14px;max-width:760px}
+
+/* test bench: outside the bots, a different look on purpose */
+.bench{background:var(--bench);border:1px dashed var(--bench-line);border-radius:14px;padding:12px 14px 12px;font-family:var(--mono);color:var(--bench-fg);font-size:12.5px;margin:0 0 14px}
+.bench .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--bench-dim);margin:0 0 8px}
+.bench .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start}
+.bench .grp{margin:0 0 8px}
+.bench .grp > span{display:block;color:var(--bench-dim);margin:0 0 5px}
+.bench .btns{display:flex;flex-wrap:wrap;gap:6px}
+.tb{font:inherit;font-size:12.5px;color:var(--bench-fg);background:transparent;border:1px solid var(--bench-line);border-radius:8px;padding:7px 10px;cursor:pointer;min-height:34px}
+.tb[aria-pressed="true"]{background:rgba(214,226,251,.12);color:#e6ecf8;border-color:rgba(214,226,251,.45)}
+.tb:focus-visible,.bench input:focus-visible{outline:2px solid rgba(214,226,251,.6);outline-offset:2px}
+.bench input[type=range]{width:min(320px,100%);accent-color:#c9d2e4;margin:4px 0 0}
+.now{position:sticky;top:0;z-index:5;margin:0 -16px 12px;padding:8px 16px;background:rgba(22,17,24,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-bottom:1px dashed var(--bench-line);font-family:var(--mono);font-size:12.5px;color:var(--bench-fg);display:flex;gap:10px;align-items:center}
+.now b{color:#e6ecf8;font-weight:600}
+.now .bar{flex:1;height:3px;border-radius:2px;background:rgba(214,226,251,.14);overflow:hidden;max-width:240px}
+.now .bar i{display:block;height:100%;width:0;background:rgba(214,226,251,.6)}
+
+/* the candidates */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.card{min-width:0}
+.card h3{font-size:15px;font-weight:620;margin:0 0 2px}
+.card p.why{color:var(--fg-3);font-size:13.5px;margin:0 0 8px;min-height:38px}
+.card.today h3{color:var(--fg-2)}
+.stage{position:relative;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px;padding:10px 10px 10px 4px;
+  background:radial-gradient(120% 80% at 30% 0%,var(--room-top),transparent 70%),linear-gradient(180deg,var(--room-mid),var(--room-deep));
+  box-shadow:inset 0 0 0 1px var(--line)}
+.stage svg{display:block}
+.big{width:100%;height:auto;aspect-ratio:1/1;max-width:300px;margin:0 auto}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:6px 0}
+.side figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.side figcaption{font-size:11.5px;color:var(--fg-4)}
+.real{width:67.2px;height:auto}
+.zoom{width:104px;height:110px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.card .how{font-size:12.5px;color:var(--fg-4);margin:6px 2px 0}
+
+.notes{background:var(--surface-2);border-radius:26px;padding:8px 22px 22px}
+.notes h3{font-size:13.5px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:22px 0 8px}
+.notes p,.notes li{font-size:16px;color:var(--fg-2);margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes b{color:var(--fg);font-weight:620}
+.notes .q{color:var(--fg);font-size:17px;font-weight:620}
+
+@media (max-width:520px){
+  h1{font-size:26px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-template-columns:minmax(0,1fr) 104px}
+  .zoom{width:96px;height:102px}
+}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="page">
+  <header>
+    <h1>Kapalı göz</h1>
+    <p class="lede">Botun gözü kapanırken bugün elips dikeyde ezilip bir çizgiye iniyor; parıltı yarı yolda bir anda sönüyor. Burada her aday kendi çizilmiş kapalı gözüne sahip: açık göz aynı, yalnızca kapanış yolu ve kapalı hali değişiyor. Hepsi aynı anda, aynı sırayla oynuyor.</p>
+    <nav class="jump"><a href="#adaylar">Adaylar</a><a href="#notlar">Notlar</a></nav>
+  </header>
+
+  <h2 id="adaylar">Adaylar</h2>
+  <p class="sub">Büyük bot, yanında gerçek boy (uygulamadaki 67 pt) ve sol göz yakından. Kesik çizgili kutular yalnızca deneme düğmeleri.</p>
+
+  <div class="now" aria-live="off"><span>Şimdi:</span> <b id="nowName">…</b><span class="bar"><i id="nowBar"></i></span></div>
+
+  <div class="bench" aria-label="Deneme düğmeleri">
+    <p class="lbl">Deneme</p>
+    <div class="row">
+      <div class="grp"><span>Durum</span><div class="btns" id="states"></div></div>
+      <div class="grp"><span>Hız</span><div class="btns"><button class="tb" type="button" id="slow" aria-pressed="false">Yarım hız</button></div></div>
+      <div class="grp"><span>Dünya</span><div class="btns" id="worlds"></div></div>
+      <div class="grp"><span>Kapanma (elle, durdurur)</span><input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Kapanma"></div>
+    </div>
+  </div>
+
+  <div class="world" id="world" data-world="erik">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <h2 id="notlar">Notlar</h2>
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+var NOTES = `<h3>Duygu</h3>
+<p>Kapalı göz dinlenme gibi okunmalı, bozulma gibi değil. "Buradayım, dinleniyorum": kapalıyken de göz olduğu belli, ağırlığı ve yuvarlak uçları olan çizilmiş bir kapak çizgisi.</p>
+<h3>Denenen</h3>
+<ul>
+<li><b>Bugünkü:</b> elips dikeyde eziliyor. Kapalıyken ince bir eksi işareti kalıyor, parıltı yarı yolda bir anda sönüyor. Hata gibi görünmesinin sebebi bu.</li>
+<li><b>1 · Kapak:</b> üst kapak iniyor; kenarı önce kemer, yarıda düz, sonunda aşağı kıvrık. Kapalıyken yuvarlak uçlu, ortası kalın bir yay (∪) kalıyor. Uyku yüzü.</li>
+<li><b>2 · Hoşnut:</b> alt kapak yanaktan yukarı itiyor; kapalıyken yukarı kıvrık yay (∩). Gülümseyen kapalı göz.</li>
+<li><b>3 · Kil izi:</b> Kapak gibi kapanıyor ama sonunda mürekkep kilin içine bastırılmış bir çizgiye dönüyor: koyu oluk, altında ışık alan ince bir kenar.</li>
+<li><b>4 · Kil kapak:</b> gözün üstüne gerçekten kilden bir kapak geliyor; kapalıyken gözün yeri hafif bir kabarıklık, altında yay.</li>
+</ul>
+<h3>İşe yarayan</h3>
+<ul>
+<li>Kapanış artık bir ölçek değil, bir yol: kapak iniyor ve parıltıyı örtüyor. Hızlı kırpmada parıltı yerinde kalıp kapağın altında kayboluyor; okurken kapak yarıda durunca parıltı yavaşça görünen kısma iniyor, göz canlı kalıyor.</li>
+<li>Yuvarlak uçlar ve ortadaki kalınlık sayesinde kapalı göz gerçek boyda da çizik ya da eksi gibi okunmuyor.</li>
+<li>Uykuya dalış artık bir anlatı: kapak ağırlaşıyor, bir kez direniyor, sonra iniyor.</li>
+</ul>
+<h3>Zayıf olan</h3>
+<ul>
+<li><b>Hoşnut</b> uyku için yanlış duygu veriyor (uyurken gülümsüyor) ve okurken yarı kapalı hali sırıtma gibi okunuyor. Tek başına seçilemez; ancak hoşnutluk anı için ikinci bir kapalı hal olabilir.</li>
+<li><b>Kil izi</b> büyükte güzel ama gerçek boyda ışıklı kenar neredeyse kayboluyor; kırpmada renk geçişi fark edilmiyor bile.</li>
+<li><b>Kil kapak</b> büyükte heykel gibi; gerçek boyda kabarıklık okunmuyor ve 1 ile aynı görünüyor. Bedeline değmiyor.</li>
+<li>Okurken yarı kapalı bakış kurala yakın duruyor ("göz kısık kalmaz"). Burada kapak bakışla birlikte iniyor ve bakış kalkınca açılıyor; kısık kalmıyor.</li>
+</ul>
+<h3>Benim seçimim</h3>
+<p><b>1 · Kapak.</b> En sade, her boyda okunuyor ve tek bir yol üç durumu da veriyor: kırpma, uyku, ekrana bakış. Hoşnut yay, ileride "iş bitti, rahatladı" anı için aynı yolun ikinci bir kapalı hali olarak saklanabilir; ayrı bir çizim gerekmez.</p>
+<h3>Soru</h3>
+<p class="q">Uyurken gözün yayı aşağı mı kıvrılsın (1, dinlenen) yoksa yukarı mı (2, hoşnut)?</p>`;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- springs (round 7's model; d = response in s, b = bounce, as SwiftUI .spring(duration:bounce:)) ---------------- */
+  const SP = {eye: [.15, 0], look: [.34, 0], move: [.42, .1], soft: [.6, 0], slow: [1.0, 0], drowsy: [1.4, 0], heavy: [.55, .2], snap: [.2, .05]};
+  const springOf = n => { const [d, b] = SP[n] || SP.soft; return {k: Math.pow(2 * Math.PI / d, 2), c: 4 * Math.PI * (1 - b) / d}; };
+  class Ch {
+    constructor(x, n = 'soft') { this.x = this.t = x; this.v = 0; this.set(n); }
+    set(n) { const s = springOf(n); this.k = s.k; this.c = s.c; }
+    to(t, n) { this.t = t; if (n) this.set(n); }
+    step(dt) { for (let s = dt; s > 1e-7; s -= 1 / 240) { const h = Math.min(1 / 240, s), a = -this.k * (this.x - this.t) - this.c * this.v; this.v += a * h; this.x += this.v * h; } }
+    snap(x) { this.x = this.t = x; this.v = 0; }
+  }
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+  const f2 = x => (+x).toFixed(2);
+
+  /* ---------------- the bot (round 7, unchanged) ---------------- */
+  const CLAY = (() => { const x0 = 6, x1 = 94, y0 = 14, y1 = 96, w = x1 - x0, h = y1 - y0, ty = h * .58, by = h * .42, k = .5523, mx = 50, my = y0 + ty;
+    return `M${x0} ${my}C${x0} ${my - ty * k} ${mx - w / 2 * k} ${y0} ${mx} ${y0}C${mx + w / 2 * k} ${y0} ${x1} ${my - ty * k} ${x1} ${my}C${x1} ${my + by * k} ${mx + w * .46 * k} ${y1} ${mx} ${y1}C${mx - w * .46 * k} ${y1} ${x0} ${my + by * k} ${x0} ${my}Z`; })();
+
+  /* ---------------- the eye keys (eye-local units: origin at the eye's centre, y down) ----------------
+     A key: corners L, R; top-edge middle T and bottom-edge middle B; ht, hb = horizontal handle half-lengths at T, B;
+     lu, ld, ru, rd = the handles leaving the corners up (top edge) and down (bottom edge). Vertical corner handles
+     give the closed shape round ends (never a sharp scratch). */
+  const K = .5523, RX = 5.6, RY = 9.6;
+  const OPEN = {L: [-RX, 0], R: [RX, 0], T: [0, -RY], B: [0, RY], ht: RX * K, hb: RX * K, lu: [0, -RY * K], ld: [0, RY * K], ru: [0, -RY * K], rd: [0, RY * K]};
+  const sym = o => Object.assign({}, o, {R: [-o.L[0], o.L[1]], ru: [-o.lu[0], o.lu[1]], rd: [-o.ld[0], o.ld[1]]});
+  // 1 Kapak: the upper lid comes down; its edge goes from arch to flat (half) to a downward curve; closed = ∪ band
+  const LID_HALF = sym({L: [-5.7, .6], T: [0, -.9], B: [0, 9.5], ht: 3.5, hb: 3.15, lu: [1.3, -.25], ld: [0, 5.1]});
+  const LID_SHUT = sym({L: [-6.0, 1.4], T: [0, 5.0], B: [0, 8.0], ht: 3.4, hb: 3.7, lu: [.3, -.65], ld: [-.1, 1.0]});
+  // 2 Hoşnut: the lower lid rises from the cheek; closed = ∩ band
+  const JOY_HALF = sym({L: [-5.7, 1.2], T: [0, -5.6], B: [0, 3.8], ht: 3.3, hb: 3.5, lu: [0, -3.6], ld: [0, 1.1]});
+  const JOY_SHUT = sym({L: [-6.0, 3.6], T: [0, -.5], B: [0, 2.5], ht: 3.7, hb: 3.5, lu: [0, -.95], ld: [0, .85]});
+  // 3 Kil izi: as Kapak, a thinner band that turns from ink into a groove pressed in the clay
+  const CRE_SHUT = sym({L: [-6.0, 1.6], T: [0, 5.3], B: [0, 7.6], ht: 3.4, hb: 3.6, lu: [.3, -.6], ld: [-.1, .85]});
+  // 4 Kil kapak: Kapak's path; a clay lid fills the eye above the edge
+  const CAND = {
+    today: {name: 'Bugünkü · ezilen elips', why: 'Bugün uygulamada olan: elips dikeyde ezilir, en sonda ince bir çizgi kalır; parıltı yarı yolda birden söner.', today: true,
+      how: 'ry = 9,6 × (1 − k), en az 0,67; parıltı k > 0,6 iken birden kapanır.'},
+    lid: {name: '1 · Kapak', why: 'Üst kapak iner, kenarı kemerden düze, sonra aşağı kıvrılır. Kapalıyken yuvarlak uçlu bir yay: dinlenen göz.', keys: [OPEN, LID_HALF, LID_SHUT],
+      how: 'Tek yol, 4 eğri; kapanma k ile köşe ve tutamaçlar açık → yarım → kapalı arasında kayar.'},
+    joy: {name: '2 · Hoşnut', why: 'Alt kapak yanaktan yukarı iter; kapalıyken yukarı kıvrık yay. Gülümseyen kapalı göz.', keys: [OPEN, JOY_HALF, JOY_SHUT],
+      how: 'Aynı yol; bu kez alt kenar ∪ → düz → ∩ olur, üst kenar onu takip eder.'},
+    crease: {name: '3 · Kil izi', why: 'Kapak gibi kapanır; sonunda mürekkep kile bastırılmış bir çizgiye döner: koyu oluk, altında ışık alan kenar.', keys: [OPEN, LID_HALF, CRE_SHUT], crease: true,
+      how: 'Kapak yolu; k > 0,7 sonrası mürekkep → oluk rengi, altına ince ışık kenarı.'},
+    clay: {name: '4 · Kil kapak', why: 'Gözün üstüne kilden bir kapak gelir; kapalıyken gözün yeri hafif bir kabarıklık, altında yay.', keys: [OPEN, LID_HALF, LID_SHUT], clayLid: true,
+      how: 'Kapak yolu; açık elipsin üst kenarı ile kapak kenarı arası kil renginde dolar.'}
+  };
+  const ORDER = ['today', 'lid', 'joy', 'crease', 'clay'];
+
+  const lp = (a, b, t) => a + (b - a) * t, lp2 = (a, b, t) => [lp(a[0], b[0], t), lp(a[1], b[1], t)];
+  function lerpKey(a, b, t) { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? lp2(a[k], b[k], t) : lp(a[k], b[k], t); return o; }
+  // piecewise linear through the three drawn keys (k = 0, .5, 1); continuous, no pop between drawings
+  const keyAt = (keys, k) => k <= .5 ? lerpKey(keys[0], keys[1], k / .5) : lerpKey(keys[1], keys[2], (k - .5) / .5);
+  const P = (p, ox, oy) => f2(p[0] + ox) + ' ' + f2(p[1] + oy);
+  const ad = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  function eyePath(q, ox, oy) {
+    const {L, R, T, B, ht, hb, lu, ld, ru, rd} = q;
+    return `M${P(L, ox, oy)}C${P(ad(L, lu), ox, oy)} ${P([T[0] - ht, T[1]], ox, oy)} ${P(T, ox, oy)}C${P([T[0] + ht, T[1]], ox, oy)} ${P(ad(R, ru), ox, oy)} ${P(R, ox, oy)}` +
+      `C${P(ad(R, rd), ox, oy)} ${P([B[0] + hb, B[1]], ox, oy)} ${P(B, ox, oy)}C${P([B[0] - hb, B[1]], ox, oy)} ${P(ad(L, ld), ox, oy)} ${P(L, ox, oy)}Z`;
+  }
+  // the region between the open eye's top and the lid's edge (the clay lid of candidate 4)
+  function lidPath(q, ox, oy) {
+    const o = OPEN, {L, R, T, ht, lu, ru} = q;
+    return `M${P(o.L, ox, oy)}C${P(ad(o.L, o.lu), ox, oy)} ${P([-o.ht, o.T[1]], ox, oy)} ${P(o.T, ox, oy)}C${P([o.ht, o.T[1]], ox, oy)} ${P(ad(o.R, o.ru), ox, oy)} ${P(o.R, ox, oy)}` +
+      `L${P(R, ox, oy)}C${P(ad(R, ru), ox, oy)} ${P([T[0] + ht, T[1]], ox, oy)} ${P(T, ox, oy)}C${P([T[0] - ht, T[1]], ox, oy)} ${P(ad(L, lu), ox, oy)} ${P(L, ox, oy)}Z`;
+  }
+  // the lit lip under the groove (candidate 3): the bottom edge, 0.95 lower
+  function lipPath(q, ox, oy) {
+    const {L, R, B, hb, ld, rd} = q, d = .95;
+    return `M${P(R, ox + .2, oy + d * .5)}C${P(ad(R, rd), ox, oy + d)} ${P([B[0] + hb, B[1]], ox, oy + d)} ${P(B, ox, oy + d)}C${P([B[0] - hb, B[1]], ox, oy + d)} ${P(ad(L, ld), ox, oy + d)} ${P(L, ox - .2, oy + d * .5)}`;
+  }
+
+  /* ---------------- one drawn bot (a candidate in one view) ---------------- */
+  let N = 0;
+  function makeBot(svg, cand) {
+    const id = 'b' + (++N), C = CAND[cand];
+    const g = (o, s) => `<stop offset="${o}" style="stop-color:var(${s})"/>`;
+    const ga = (o, s, a) => `<stop offset="${o}" style="stop-color:var(${s});stop-opacity:${a}"/>`;
+    svg.innerHTML = `<defs>
+      <radialGradient id="${id}c" cx="46%" cy="40%" r="62%">${g(0, '--bot-hi')}${g(.52, '--bot')}${g(1, '--bot-lo')}</radialGradient>
+      <radialGradient id="${id}h" cx="32%" cy="22%" r="48%">${ga(0, '--bot-gloss', .46)}${ga(1, '--bot-gloss', 0)}</radialGradient>
+      <radialGradient id="${id}s" cx="70%" cy="78%" r="60%">${ga(0, '--bot-shade', .4)}${ga(1, '--bot-shade', 0)}</radialGradient>
+      <radialGradient id="${id}sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#08040e" stop-opacity=".62"/><stop offset=".6" stop-color="#08040e" stop-opacity=".3"/><stop offset="1" stop-color="#08040e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}fll" cx="50%" cy="50%" r="50%">${ga(0, '--room-light', .16)}${ga(1, '--room-light', 0)}</radialGradient>
+      <linearGradient id="${id}lid" x1="0" y1="0" x2=".2" y2="1">${ga(0, '--bot-hi', 0)}${ga(.55, '--bot-hi', .22)}${ga(.86, '--bot-lo', .45)}${ga(1, '--bot-shade', .55)}</linearGradient>
+      <filter id="${id}lz" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".7"/></filter>
+      <filter id="${id}fz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <filter id="${id}sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".35"/></filter>
+      <clipPath id="${id}ecl"><path class="ckl"/></clipPath><clipPath id="${id}ecr"><path class="ckr"/></clipPath>
+    </defs>
+    <ellipse cx="50" cy="99" rx="44" ry="6" fill="url(#${id}fll)"/>
+    <ellipse class="bsh" cx="50" cy="96" rx="31" ry="4.2" fill="url(#${id}sh)"/>
+    <g class="ball">
+      <path d="${CLAY}" fill="url(#${id}c)"/><path d="${CLAY}" fill="url(#${id}s)"/><path d="${CLAY}" fill="url(#${id}h)"/>
+      <g class="blush"><ellipse cx="22" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/><ellipse cx="78" cy="66" rx="7" ry="3.6" fill="var(--bot-blush)" opacity=".24" filter="url(#${id}fz)"/></g>
+      ${C.today
+        ? `<ellipse class="el" fill="var(--bot-ink)"/><ellipse class="er" fill="var(--bot-ink)"/>
+           <circle class="cl" r="1.7" fill="var(--bot-catch)" opacity=".9"/><circle class="cr" r="1.7" fill="var(--bot-catch)" opacity=".9"/>`
+        : ['l', 'r'].map(s => `
+          ${C.clayLid ? `<path class="lid${s}" fill="url(#${id}lid)" filter="url(#${id}lz)"/>` : ''}
+          <path class="e${s}" fill="var(--bot-ink)"/>
+          ${C.crease ? `<path class="g${s}" fill="var(--bot-shade)"/><path class="lip${s}" fill="none" stroke="var(--bot-gloss)" stroke-width=".7" stroke-linecap="round" filter="url(#${id}sb)"/>` : ''}
+          <circle class="c${s}" r="1.7" fill="var(--bot-catch)" opacity=".9" clip-path="url(#${id}ec${s})"/>`).join('')}
+    </g>`;
+    const q = s => svg.querySelector(s);
+    const E = {ball: q('.ball'), bsh: q('.bsh'), blush: q('.blush')};
+    ['l', 'r'].forEach(s => { E['e' + s] = q('.e' + s); E['c' + s] = q('.c' + s); E['ck' + s] = q('.ck' + s); E['lid' + s] = q('.lid' + s); E['g' + s] = q('.g' + s); E['lip' + s] = q('.lip' + s); });
+
+    return function draw(S) {
+      // S: k (closure incl. blink), gx, gy, br (breath, -1..1), sink, kh (held closure without blinks, on its own spring)
+      const sy = 1 - S.br * .016, sx = 1 + S.br * .01;
+      E.ball.setAttribute('transform', `translate(50 ${f2(96 + S.sink)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-50 -96)`);
+      E.bsh.setAttribute('rx', f2(31 * (1 + S.br * .015)));
+      E.blush.setAttribute('transform', `translate(${f2(S.gx * 1.2)} 0)`);
+      [['l', -1], ['r', 1]].forEach(([s, side]) => {
+        const ox = 50 + side * 15.5 + S.gx * 5, oy = 47 + S.gy * 4.5;
+        if (C.today) {
+          // exactly round 7: o = max(.07, lid × blink); ry squeezed; the eye sinks; the catch light pops off below .4
+          const o = Math.max(.07, 1 - S.k), ry = 9.6 * o, cy = oy + 9.6 * (1 - Math.min(1, o)) * .45;
+          const el = E['e' + s] || q('.e' + s), c = q('.c' + s);
+          el.setAttribute('cx', f2(ox)); el.setAttribute('cy', f2(cy)); el.setAttribute('rx', '5.6'); el.setAttribute('ry', f2(ry));
+          c.setAttribute('cx', f2(ox + 1.4)); c.setAttribute('cy', f2(cy - ry * .45)); c.setAttribute('opacity', o > .4 ? .9 : 0);
+          return;
+        }
+        const key = keyAt(C.keys, cl(S.k)), d = eyePath(key, ox, oy);
+        E['e' + s].setAttribute('d', d); E['ck' + s].setAttribute('d', d);
+        // the catch light: its y follows the held lid on its own spring (a blink just covers it); it shrinks only
+        // when the visible eye is too thin to hold it, and the eye path clips it, so it never pops
+        const room = key.B[1] - key.T[1], r = 1.7 * cl((room - 7) / 3.2);
+        const cy0 = Math.max(-4.32, keyAt(C.keys, cl(S.kh)).T[1] + 2.2), cyc = Math.min(cy0, key.B[1] - r - .4);
+        const c = E['c' + s]; c.setAttribute('cx', f2(ox + 1.4)); c.setAttribute('cy', f2(oy + cyc)); c.setAttribute('r', f2(r));
+        c.setAttribute('opacity', f2(.9 * cl(r / .7)));
+        if (C.crease) {
+          const t = sm((S.k - .7) / .3);
+          E['e' + s].setAttribute('opacity', f2(1 - t));
+          E['g' + s].setAttribute('d', d); E['g' + s].setAttribute('opacity', f2(t * .8));
+          E['lip' + s].setAttribute('d', lipPath(key, ox, oy)); E['lip' + s].setAttribute('opacity', f2(t * .42));
+        }
+        if (C.clayLid) E['lid' + s].setAttribute('d', lidPath(key, ox, oy));
+      });
+    };
+  }
+
+  /* ---------------- one shared performance: all candidates play the same state at once ---------------- */
+  const CH = {k: new Ch(0, 'eye'), gx: new Ch(0, 'look'), gy: new Ch(0, 'look'), br: new Ch(0, 'slow'), sink: new Ch(0, 'slow'), kh: new Ch(0, 'look')};
+  let blinkS = null;
+  // blink: 70 ms down, 20 ms held, 100 ms up (smoothstep each way), on top of whatever the lid holds
+  const blink = (c = .07, h = .02, o = .1) => { blinkS = {t: 0, c, h, o}; };
+  const to = (o, n) => () => { for (const k in o) CH[k].to(o[k], n); };
+  const OPENP = {k: 0, gx: 0, gy: 0, br: 0, sink: 0};
+  const STATES = {
+    blink: {name: 'Göz kırpma', dur: 2.4, cues: [[0, to(OPENP, 'look')], [.5, () => blink()], [1.45, () => blink()], [1.75, () => blink()]]},
+    read: {name: 'Okurken (yarı kapalı, ekrana)', dur: 4.2, cues: [[0, to({gy: .75, gx: -.25, br: 0, sink: 0}, 'look')], [0, to({k: .38}, 'soft')],
+      [.9, to({gx: .05}, 'eye')], [1.3, to({gx: .3}, 'eye')], [1.8, to({gx: -.25, gy: .85}, 'eye')], [2.2, to({gx: .05}, 'eye')], [2.55, () => blink()],
+      [2.9, to({gx: .3}, 'eye')], [3.5, to({gy: 0, gx: 0}, 'look')], [3.5, to({k: 0}, 'soft')]]},
+    side: {name: 'Yana bakış, yarı kapalı', dur: 4.0, cues: [[0, to({gx: -1, gy: .1, br: 0, sink: 0}, 'look')], [0, to({k: .45}, 'soft')],
+      [1.6, to({gx: 1}, 'look')], [2.3, () => blink()], [3.2, to({gx: 0, gy: 0}, 'look')], [3.2, to({k: 0}, 'soft')]]},
+    asleep: {name: 'Uykuya dalış', dur: 4.6, cues: [[0, to({gx: 0, gy: .2, br: 0}, 'slow')], [0, to({k: .3}, 'slow')],
+      [1.1, to({k: .6}, 'drowsy')], [1.1, to({gy: .35, sink: .6}, 'drowsy')], [2.2, to({k: .32}, 'soft')], [2.6, to({k: .72, gy: .45}, 'drowsy')], [3.4, to({k: 1, sink: 1.1}, 'drowsy')], [3.4, to({br: 1}, 'drowsy')]]},
+    sleep: {name: 'Uyku (nefes)', dur: 5.0, cues: [[0, to({k: 1, gy: .45, gx: 0, sink: 1.1, br: 1}, 'slow')]]},
+    wake: {name: 'Uyanış', dur: 2.6, cues: [[0, to({br: 0}, 'soft')], [0, to({k: .45}, 'look')], [.4, to({k: .7}, 'eye')], [.62, to({k: 0}, 'move')], [.62, to({gy: 0, sink: 0}, 'move')],
+      [1.5, () => blink()]]},
+    rest: {name: 'Açık, dinlenirken', dur: 1.2, cues: [[0, to(OPENP, 'look')]]}
+  };
+  const LOOP = ['blink', 'read', 'side', 'asleep', 'sleep', 'wake', 'rest'];
+  let mode = 'all', cur = null, slow = false, manual = null, loopI = 0, T = 0;
+  function start(name) {
+    cur = {name, t: 0, q: STATES[name].cues.slice().sort((a, b) => a[0] - b[0])};
+    document.getElementById('nowName').textContent = STATES[name].name;
+  }
+  function play(m) {
+    manual = null; mode = m; document.getElementById('scrub').value = 0;
+    document.querySelectorAll('#states .tb').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+    if (m === 'all') { loopI = 0; start(LOOP[0]); } else start(m);
+  }
+
+  const bots = [];
+  function build() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = ORDER.map(c => `<article class="card${c === 'today' ? ' today' : ''}" data-c="${c}">
+      <h3>${CAND[c].name}</h3><p class="why">${CAND[c].why}</p>
+      <div class="stage">
+        <svg class="big" viewBox="0 4 100 100" role="img" aria-label="${CAND[c].name}, büyük"></svg>
+        <div class="side">
+          <figure><svg class="real" viewBox="0 4 100 100" role="img" aria-label="gerçek boy"></svg><figcaption>gerçek boy</figcaption></figure>
+          <figure><svg class="zoom" viewBox="19.5 31 30 32" role="img" aria-label="sol göz yakından"></svg><figcaption>sol göz</figcaption></figure>
+        </div>
+      </div>
+      <p class="how">${CAND[c].how}</p>
+    </article>`).join('');
+    grid.querySelectorAll('.card').forEach(card => card.querySelectorAll('svg').forEach(svg => bots.push(makeBot(svg, card.dataset.c))));
+  }
+
+  function state() {
+    let b = 0;
+    if (blinkS) { const s = blinkS, u = s.t; b = u < s.c ? sm(u / s.c) : u < s.c + s.h ? 1 : sm(1 - (u - s.c - s.h) / s.o); }
+    const base = cl(CH.k.x, 0, 1.05);
+    return {k: Math.min(1, base + (1 - Math.min(1, base)) * b), gx: CH.gx.x, gy: CH.gy.x, br: CH.br.x * Math.sin(T * 2 * Math.PI / 4.2), sink: CH.sink.x, kh: CH.kh.x};
+  }
+  function render(S) { for (const d of bots) d(S); }
+
+  function tick(dt) {
+    T += dt;
+    if (cur) {
+      cur.t += dt;
+      while (cur.q.length && cur.q[0][0] <= cur.t) cur.q.shift()[1]();
+      const D = STATES[cur.name].dur;
+      document.getElementById('nowBar').style.width = (cl(cur.t / D) * 100).toFixed(1) + '%';
+      if (cur.t >= D) { if (mode === 'all') { loopI = (loopI + 1) % LOOP.length; start(LOOP[loopI]); } else start(cur.name); }
+    }
+    if (blinkS) { blinkS.t += dt; if (blinkS.t >= blinkS.c + blinkS.h + blinkS.o) blinkS = null; }
+    // the held closure (without blinks), on its own spring: the catch light settles under the held lid's edge
+    CH.kh.to(cl(CH.k.t), 'look');
+    for (const c of Object.values(CH)) c.step(dt);
+    if (!manual) render(state());
+  }
+
+  // test hooks for the screenshots (outside the bots)
+  window.EYES = {
+    freeze(o) { manual = Object.assign({k: 0, gx: 0, gy: 0, br: 0, sink: 0}, o);
+      manual.kh = o.held != null ? o.held : manual.k; render(manual); },
+    play, world(w) { setWorld(w); }
+  };
+
+  function setWorld(w) {
+    document.getElementById('world').dataset.world = w;
+    document.querySelectorAll('#worlds .tb').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w));
+  }
+
+  function init() {
+    document.getElementById('notes').innerHTML = NOTES;
+    build();
+    const sb = document.getElementById('states');
+    sb.innerHTML = [['all', 'Hepsi (döngü)'], ...['blink', 'read', 'side', 'asleep', 'sleep', 'wake'].map(k => [k, STATES[k].name])]
+      .map(([m, n]) => `<button class="tb" type="button" data-m="${m}" aria-pressed="false">${n}</button>`).join('');
+    sb.addEventListener('click', e => { const b = e.target.closest('.tb'); if (b) play(b.dataset.m); });
+    const wb = document.getElementById('worlds');
+    wb.innerHTML = [['erik', 'Erik'], ['lamba', 'Lamba'], ['lagun', 'Lagün']].map(([w, n]) => `<button class="tb" type="button" data-w="${w}" aria-pressed="false">${n}</button>`).join('');
+    wb.addEventListener('click', e => { const b = e.target.closest('.tb'); if (b) setWorld(b.dataset.w); });
+    setWorld('erik');
+    const sl = document.getElementById('slow');
+    sl.addEventListener('click', () => { slow = !slow; sl.setAttribute('aria-pressed', slow); });
+    const sc = document.getElementById('scrub');
+    sc.addEventListener('input', () => { cur = null; mode = 'manual'; document.getElementById('nowName').textContent = 'Elle: kapanma ' + (+sc.value).toFixed(2);
+      document.querySelectorAll('#states .tb').forEach(b => b.setAttribute('aria-pressed', false));
+      CH.k.snap(+sc.value); CH.gx.to(0); CH.gy.to(0); CH.br.to(0); blinkS = null; });
+    play('all');
+    let last = performance.now();
+    const loop = now => { const dt = Math.min(.05, (now - last) / 1000) * (slow ? .5 : 1); last = now; tick(dt); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

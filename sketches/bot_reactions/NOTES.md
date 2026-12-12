@@ -123,3 +123,48 @@ Times (s after speech end): nod 0, pose 0.36, cloud 0.6 (`rise` 0.55/0.10), eyes
 
 ### Verdict on round 7 (2026-12-12, T130)
 Approved by Eren once he saw it play ("Tam düzgünmüş ... Ben beğendim"). He did not choose between A and B; the lead builds A. He also wants the props when the bot is idle (§97). Do not show him motion as a sheet of stills again.
+
+## Eyes: the closed eye (T130 follow-up, LEDGER "the closed eye looks like a bug")
+
+Page: `eyes.html` (self-contained; the bot is round 7's, unchanged). Frames: `shots/eyes_*.png` (`eyes_live_lid_sequence.png` is real playback of the pick).
+Feeling: a closed eye reads as rest, never as breakage: "I'm here, resting". Closed, it is still clearly an eye: a drawn lid line with weight and round ends.
+
+### The fault today
+`ry = 9.6 · o` with `o = max(.07, lid · blink)`, the eye sinking `9.6 · (1 − o) · .45`; closed it is a 11.2 × 1.3 sliver (a minus sign) and the catch light switches off at once when `o < .4`.
+
+### Candidates (all share one path model; the open key is the exact round 7 ellipse)
+- **1 Kapak (pick):** the upper lid comes down; its edge goes arch → flat (half) → downward curve. Closed: a ∪ band, 3.0 thick in the middle, round ends. Sleep face.
+- **2 Hoşnut:** the lower lid rises from the cheek. Closed: a ∩ band. Content face; wrong for sleep, and its half-closed reads as a grin.
+- **3 Kil izi:** Kapak's path, closed band 2.3 thick; past k 0.7 the ink cross-fades into a groove (`--bot-shade` at 0.8) with a lit lip below (`--bot-gloss`, stroke 0.7, opacity 0.42, blur 0.35). Lovely enlarged; at real size the lip is lost and mid-way the colour is muddy.
+- **4 Kil kapak:** Kapak's path plus a clay lid filling the open ellipse above the lid edge (vertical gradient to `--bot-shade` 0.55 at the edge, blur 0.7). At real size it is indistinguishable from 1.
+
+### Geometry (eye-local units of the bot's viewBox 100; origin at the eye centre (50 ± 15.5 + 5·gx, 47 + 4.5·gy), y down)
+One closed path of four cubics: L → T → R (top edge), R → B → L (bottom edge).
+`M L  C L+lu, T−(ht,0), T  C T+(ht,0), R+ru, R  C R+rd, B+(hb,0), B  C B−(hb,0), L+ld, L Z`; mirror: R = (−L.x, L.y), ru = (−lu.x, lu.y), rd = (−ld.x, ld.y).
+
+| key (k) | L | T | B | ht | hb | lu | ld |
+|---|---|---|---|---|---|---|---|
+| open (0) | (−5.6, 0) | (0, −9.6) | (0, 9.6) | 3.093 | 3.093 | (0, −5.302) | (0, 5.302) |
+| Kapak half (0.5) | (−5.7, 0.6) | (0, −0.9) | (0, 9.5) | 3.5 | 3.15 | (1.3, −0.25) | (0, 5.1) |
+| Kapak closed (1) | (−6.0, 1.4) | (0, 5.0) | (0, 8.0) | 3.4 | 3.7 | (0.3, −0.65) | (−0.1, 1.0) |
+| Hoşnut half | (−5.7, 1.2) | (0, −5.6) | (0, 3.8) | 3.3 | 3.5 | (0, −3.6) | (0, 1.1) |
+| Hoşnut closed | (−6.0, 3.6) | (0, −0.5) | (0, 2.5) | 3.7 | 3.5 | (0, −0.95) | (0, 0.85) |
+
+Interpolation: piecewise linear in k through the three keys (0 → 0.5 → 1); every number is lerped, so the shape morphs continuously and never swaps drawings. Native: one `Shape` with `animatableData` = k (or the 20 numbers). Earlier tries with vertical corner handles at half made "horns" (corners poking up) around k 0.75–0.9; the handles above fix that.
+
+Catch light (r 1.7, at (+1.4, y), `--bot-catch` 0.9), clipped by the eye path:
+- y = min(max(−4.32, T_y(kh) + 2.2), B_y(k) − r − 0.4), where kh = the HELD closure (without blinks) on spring `look` 0.34/0. So in a blink it stays and the lid covers it; when the lid is held (reading) it settles just under the lid edge and the eye stays alive.
+- r = 1.7 · clamp((B_y − T_y − 7) / 3.2); opacity 0.9 · clamp(r / 0.7). It shrinks away as the eye gets heavy (k ≈ 0.6 → 0.75), never pops.
+
+### Timing
+- Blink: closure = base + (1 − base) · b; b goes 0 → 1 in 70 ms (smoothstep), held 20 ms, 1 → 0 in 100 ms (smoothstep). Double blink: second one 300 ms after the first starts.
+- Reading (laptop): gaze (−0.25…0.3, 0.75–0.85), k → 0.38 on `soft` 0.6/0; hops every ~0.4 s; one blink; back to k 0 when the gaze lifts. This is the lid following the lowered gaze, not a held squint (rule "never stays squinted").
+- Side look: gx ±1, gy 0.1, k → 0.45 on `soft`; one blink; back to 0.
+- Falling asleep (4.6 s): k 0.3 `slow` 1.0/0 → at 1.1 s 0.6 `drowsy` 1.4/0 (gy 0.35, sink 0.6) → at 2.2 s back to 0.32 `soft` (it resists once) → at 2.6 s 0.72 `drowsy` (gy 0.45) → at 3.4 s 1.0 `drowsy`, sink 1.1, breathing on.
+- Sleeping: k 1, gy 0.45; breathing = the ball scaled about its foot (50, 96): sx = 1 + 0.010·s, sy = 1 − 0.016·s, s = sin(2πt / 4.2 s); the closed eye rides the ball.
+- Waking (2.6 s): k 0.45 `look` → at 0.40 s 0.7 `eye` 0.15/0 (a heavy flutter) → at 0.62 s 0 `move` 0.42/0.10 with gaze and sink back → blink at 1.5 s.
+
+### Open
+- Eren's verdict: ∪ (1) or ∩ (2) for sleep (the page's question). Hoşnut could stay as a second closed shape of the same path for a relieved "done" moment.
+- The closed band's tips are soft but not fully round at 1× — fine at @3x in frames, not seen on a device.
+- Worlds: Erik, Lamba, Lagün tokens taken from `design/worlds.json` (room + bot); the ink colour per world reads well on all three.
