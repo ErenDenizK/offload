@@ -72,3 +72,50 @@ eye 0.15/0 · look 0.34/0 · move 0.42/0.10 · heavy 0.55/0.20 · soft 0.60/0 ·
 - States per prop: stowed → arriving → out (loop) → leaving → stowed, plus a "wants home" flag held until its gates open (lid closed, no overlap).
 - One controller per wait: start (at speech end), firstTool(name), answer(), reduceMotion; a cue queue on its own clock that answer() clears; any spring target may change on any frame.
 - Z-order: one layer behind the body and one in front; a prop changes layer only when its outline does not touch the body.
+
+## Round 7: props in front of the bot (DL §96, T128)
+
+Page: `round7.html` (self-contained; bot, springs, cup, magnifier, cloud and the side laptop copied from round 6). Frames: `shots/round7_*.png`.
+Feeling: while he waits the bot sits at its own little desk: the laptop in front of it, its face lit by the screen. Busy and calm; nothing reaches his words.
+
+### What was drawn
+- Stage at real proportions (393 × 852 pt): bot frame centre (gutter + d/2, 0.36 H), d = 67.2 pt; his words at x = 97.4 pt in dim lyric; answer line and rows below (rows rise only once the props are hidden, at most 0.4 s after the answer).
+- A new laptop drawing **seen from behind**: base slab, deck (hidden behind the lid except a sliver at its far corner), the lid's back facing us (plum gradient, soft sheen, a plain round mark), a lit rim on its top edge and a blurred spill of screen light over that edge; the face light (`fl`, clipped to the ball) centred on the lid's top. The screen itself is never seen: it faces the bot.
+- Two placements: **A** straight in front and low; **B** diagonal toward the words' side (screen turned up-left to the bot). Each: cloud 0.6 s, laptop 1.2 s opening as it lands, cup 6 s, gaze on the screen with a reading loop (3.5 s), put-away on the answer, cut at any moment, Reduce Motion pose. A magnifier variant in front (glass over the right eye, magnifying what is behind it at 1.35×).
+- Home: the round 6 beside set on one real job ("Bugüne al", job 3.2 s: laptop from 1.0 s, away on completion, the work's day dots re-spread). A 0.6 s job shows nothing.
+
+### Entrances, exits, layers
+- Every prop still starts behind the ball (no scaling: each stow point is chosen so the ball hides it whole, checked against the think pose's grow 0.93–0.97).
+- Low props (laptop shut, cup) slide **forward from behind the ball's lower edge** on a short cubic (P0 stow, P1 = stow + (bulge, 16), P2 = spot + (bulge/2, −14), P3 spot), spring `slide` 0.55/0.14; the shut laptop clears the ball's outline at u ≈ 0.72, switches to the front layer there, and only then opens (`heavy`). The lid rising is what overlaps the bot.
+- The tall magnifier goes **over the head** (P1, P2 at y = foot − 132), spring `arc` 0.80/0.12; the cloud leaves when it launches; it switches to front at the apex (u ≈ 0.4) where nothing overlaps.
+- Put-away: lid shuts on `shut` 0.12/0, the prop switches behind only when its outline is clear, then slides home on `stow` 0.20/0. Measured until fully hidden: **A 237 ms**, B 292 ms (wider footprint); cup hidden at 121–129 ms; magnifier ≈ 410 ms (it goes back over the head on `leave`). An arrival that has begun lands first (≤ 0.4 s, §95); a 1.4 s answer: laptop lands 1.68, home by 1.82.
+- Verified per 1/60 s over waits of 1.4, 2.2, 4, 6.2 and 8 s: no prop ever in the front layer while overlapping the ball on its way home; every prop hidden on its first visible frame; no prop point left of 23 pt or right of 89 pt (text column at 97.4 pt); lowest prop point 364.5 pt vs the first row's top at 373 pt.
+
+### Numbers for native (bot units: the bot's viewBox 100, d = 67.2 pt, 1 unit = 0.672 pt = 0.01 d; offsets from the foot (50, 96), x right, y down)
+
+| | A (recommended) | B |
+|---|---|---|
+| laptop hinge centre | (+3, +24) = (0.03 d, 0.24 d) | (+20, +23) |
+| laptop turn (screen toward the bot) | 0.08 | 0.30 |
+| laptop size | half width 34, depth 52, base 3.4, lid = depth; floor foreshortening 0.42, verticals 0.9, open 98° | same |
+| laptop stow (hinge) | (+1 + 23·turn, −30) | same formula |
+| lid top when open | ≈ foot − 19 (covers the ball's lowest ≈ 23 %) | ≈ foot − 18 |
+| cup base | (+40, +38), handle left | (−20, +40), handle right |
+| cup size | 1.75 × round 6's cup: body 35 wide (0.35 d ≈ 40 % of the ball's width), steam strands 30 long, width 4 / 3.2, peak opacity 0.62 | same |
+| cup stow | (0, −12) | same |
+| magnifier foot | (+14, +17); stem 52, glass r 17, ring 4.4 | (+28, +16) |
+| magnifier stow | (0, −3), launched without the squash (its top would show) | same |
+| gaze on the screen | gx 0.05, gy 0.7–0.85 (reading hops ±0.25) | gx 0.42 |
+| face light | screen-light radial, rx 40 ry 34 bot units, centred 4 above the lid's top centre, × 0.85 | same |
+
+Times (s after speech end): nod 0, pose 0.36, cloud 0.6 (`rise` 0.55/0.10), eyes to the spot 1.0, launch 1.2 (shove 0.1 s before), laptop lands ≈ 1.68, lid open ≈ 1.89, light on +0.14 after opening, cloud out at launch + 0.6, cup launch 6.0 (lands ≈ 6.46, the bot glances at it and its breath bends the steam, back to the screen after 1.3 s). Reduce Motion: no travel, no cloud; at 1.2 s the laptop is simply there (opacity on `fade` 0.36/0, open, lit), at the answer it fades on `quick` 0.22/0.
+
+### Recommendation
+**A.** The light falls on the middle of the face and "sitting behind its laptop" reads best; it keeps the widest gap to the words (8 pt at the cup, 21 pt at the laptop); its put-away meets the 240 ms. B gives a livelier three-quarter laptop and frees the right side, but its cup is squeezed into the left corner and its exit is ~300 ms.
+
+### Still open
+- Eren's verdict A or B (the page's question).
+- The magnifier's over-the-head route is the one long path; maybe the stage needs no magnifier (lean into the laptop's screen instead).
+- At put-away the laptop's far corner shows for one or two frames at the ball's right edge as it slides behind (continuous, not a pop).
+- The three home moments (Bugüne al, export, held sentences being processed) need the Mac to confirm which of them really last over 1 s.
+- Living bot at rest: ideas only, in the page's notes (glance at a newly added item; shadow breathing with the body; settle a little lower when something is done).
