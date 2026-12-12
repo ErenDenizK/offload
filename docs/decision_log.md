@@ -1237,3 +1237,12 @@ Decided by the lead:
 - A prop that has started to come out finishes arriving in at most 400 ms, so it is never a flicker.
 - Off in release until he has seen it; on in debug.
 - The developer page gets a row that plays an 8 s wait with canned words, so he and the tests can see the whole sequence without waiting for a slow answer.
+
+## §96 (2026-12-12): props in front of the bot on the stage; the beside set for the home; a longer hold; carrying while the page moves (T128)
+
+- **On the stage the prop sits in front of the bot**, a little forward and a little diagonal, overlapping its lower edge, never clipped by the screen's edge and never over his words. Drawn first as round 7 of `sketches/bot_reactions`, through the same passes as round 6 (entrances, exits, cut at any moment, Reduce Motion pose); native after the lead has read it.
+- **The beside set is kept** for the bot on the home, where it has room: it is used when the bot really does a job there and he waits (round 7 names the moments). Never as decoration at rest.
+- **The hold** (replaces §94 item 1): the line and card stay 2.0 s + 0.4 s per changed thing, at most 4 s. A tap ends it at once.
+- **Carrying while the page moves** (replaces §94 item 2 if the Mac's cost is modest): the bot is drawn above the page, so it can lift the piece from the card, hold it while the page travels beneath, and set it down. Then the scroll has a reason he can see. Until the cost is known, §94 item 2 stands.
+- **The deadline card's morph:** the text's line break travels with the morph instead of jumping at the end.
+- A more living bot at rest: ideas only, in round 7's notes; nothing built until real use begins.
