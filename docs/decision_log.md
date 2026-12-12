@@ -1257,3 +1257,15 @@ He saw round 7 playing and likes it ("Tam düzgünmüş ... Ben beğendim"). His
 - The magnifier is drawn but not built; it still needs to know that the bot is reading.
 
 **§97 addendum (T131): the diagonal, always inward.** He chose the diagonal placement (B), not A. The side is not fixed: the prop sits on the diagonal toward the screen's middle. Bot at the left (the stage): right diagonal. Bot at the right (the home's corner): left diagonal, mirrored, the bot's gaze with it. The bot never looks out of the screen. This holds for every prop, at work and at rest; on the home the mirrored diagonal placement is used where it fits, the beside set (which already sits on the inward side) where it does not.
+
+## §98 (2026-12-12): the first run is rewritten as a script with times (T132)
+
+The script is `docs/research/onboarding_script_2026-12-12.md` (twelve beats, about 31 s for a fast user, about 1 min 48 s for a slow one). Read by the lead and accepted as the base for a playing sketch; nothing native changes before he has seen it play.
+
+- The run does something real before it asks for anything: after waking and one line of what the bot is, he names it in a designed plate (no hairline), the bot says the name back, the void opens into his EMPTY home, and the first thing is chosen from two buttons and placed with the bot saying where and why. The wordless show on a sample page is removed.
+- A touch anywhere is answered while the bot sleeps; a ring on the bot at 5 s and a hint line at 15 s teach the touch.
+- **Supersedes §63's order:** the world is chosen after the first things, over his own home, so a swipe changes something he recognises.
+- **Clarifies §74:** the notification question may fall inside the first run, because the first timed thing is placed there; that is §74's own trigger. It is still never asked before a timed thing exists.
+- The microphone is asked only when he first touches the bot to speak; the key step only then. Beats 1 to 10 need no model and no network.
+- The name is confirmed with "Tamam" / "Değiştir" (his words: it should confirm the name).
+- Needs that do not exist yet: a local placing path, the plate field, the touch ring, the half-open look, new stored steps.
