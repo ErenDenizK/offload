@@ -162,6 +162,39 @@ public struct Session: Sendable {
         public var caught: [String] = []
     }
 
+    /// A thing placed by a button instead of by words (the first run's fixed choices): what an `add` takes,
+    /// with its day counted from the event's date. Nothing about it is heard or said.
+    public struct ReadyThing: Hashable, Sendable {
+        public enum On: Hashable, Sendable {
+            /// Waits with no day, as an add with no day does.
+            case noDay
+            /// A clock time on the day this many days after the event's date (0 = today, 1 = tomorrow).
+            case day(Int, hour: Int, minute: Int)
+        }
+        public var title: String
+        public var kind: Kind
+        /// nil is what an add with no area gets.
+        public var area: Area?
+        public var on: On
+
+        public init(_ title: String, kind: Kind = .thing, area: Area? = nil, on: On = .noDay) {
+            self.title = title
+            self.kind = kind
+            self.area = area
+            self.on = on
+        }
+
+        /// The same op the `add` tool makes; nil for a time that does not exist (25:00).
+        func op(from today: Day) -> Op? {
+            var when = When.none
+            if case .day(let offset, let hour, let minute) = on {
+                guard let time = ClockTime(hour: hour, minute: minute) else { return nil }
+                when = .time(today.adding(days: offset), time)
+            }
+            return Op(.add(NewThing(title: title, kind: kind, area: area, when: when)))
+        }
+    }
+
     public enum Event: Hashable, Sendable {
         /// The app opened or came back: re-plan works for today, retry held words.
         case appeared
@@ -204,6 +237,12 @@ public struct Session: Sendable {
         /// and only if the ask is the pending one and still says what is true; otherwise nothing changes.
         /// Never send `.appeared` for a background answer: the app did not open.
         case askAnswered(id: String, AskAction)
+        /// Places ready things with no request (no key, no network), as one undoable step that ends like a
+        /// spoken turn's adds: `.placing`, `lastChanges`, `.persist` and `.settle`. `say` becomes the line;
+        /// nil leaves no line at all. Only when idle, and all or nothing: otherwise, or with an id that is
+        /// already applied, nothing changes and there are no effects. Nothing joins the conversation, the
+        /// short log, the trace or the usage meter.
+        case placeReady(id: String, [ReadyThing], say: String?)
     }
 
     public enum Effect: Hashable, Sendable {
@@ -595,6 +634,25 @@ public struct Session: Sendable {
             asks.notice = AskNotice(id: id, result: action == .close ? .closed : .moved, title: ask.title, day: now.day,
                                     before: out.undos.flatMap(\.before))
             return [.persist]
+
+        case .placeReady(let id, let things, let say):
+            guard phase == .idle else { return [] }
+            let ops = things.compactMap { $0.op(from: now.day) }
+            guard ops.count == things.count else { return [] }
+            // The id is kept in the state itself, as a turn's is: a second delivery is a replay, also after a relaunch.
+            let tid = "ready-" + id
+            let out = Reducer.reduce(state, ops, now: now, utterance: tid, dates: dates)
+            guard !out.replayed, out.rejected.isEmpty, !out.applied.isEmpty else { return [] }
+            let before = Set(state.things.map(\.id))
+            lastChanges = Changes(utterance: tid, rows: Simulator.rows(from: state, to: out.state, today: now.day))
+            state = out.state
+            lastUndo = [out]
+            lastPlacedTrace = nil
+            token = Self.tokens.next()
+            phase = .placing(Placing(token: token, added: out.state.things.map(\.id).filter { !before.contains($0) }, changed: []))
+            // No summary stands in for a missing line here: nil is no line.
+            line = say.map(BotLine.said)
+            return [.persist, .settle(token: token, after: Self.placingSeconds)]
         }
     }
 

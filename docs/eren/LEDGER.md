@@ -2241,3 +2241,59 @@ Verbatim (typed): "Tam düzgünmüş abi bu arada. Ben kare kare gördüğüm i�
 | 2 | He likes round 7 | verdict recorded in `sketches/bot_reactions/NOTES.md`; §97: placement A is built (the lead's pick between the two he saw; he named neither) |
 | 3 | These should come when the bot is idle too | §97: at rest on the home the bot now and then takes out a prop for a while (overrides §96's "never at rest") |
 | 4 | Pull it from the pool with all the other gaps he named and start producing | order to the Mac the same hour: round 7 on the stage, the idle props, with §94, the carry, the morph |
+
+## T131 (2026-12-12): the diagonal one, always on the inward side
+
+Verbatim (dictated): "Şunu söyledim mi hatırlamıyorum bu arada. Çaprazlı olanı iyi ama hani sağ çaprazında mı olacak, sol çaprazında mı ekrana göre değişebilir. Yani bot ekranın sağındaysa prop sol çaprazında olur. Ekranın solundaysa prop sağ çaprazında olur. Hani ters yönü olur. Böylece hani dışarı bakıyormuş gibi hissettirmez. Hep içeri bakar."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The diagonal one is good | §97 corrected: placement B (diagonal) is built, not A |
+| 2 | Which diagonal depends on where the bot is: bot at the right of the screen, prop at its left diagonal; bot at the left, prop at its right diagonal; so it never seems to look outward, always inward | §97 addendum: one rule for every prop, stage and home; passed to the Mac |
+
+## T132 (2026-12-12): closed eyes, onboarding step by step, settings from the talk, things that do not work, the world change
+
+Verbatim (dictated): "Onboarding üzerine çalışalım. Onboarding'de çok fazla problem. Ya şöyle, bir kere ben bir şeyden itiraf edeceğim. Botun gözü kapalı hali çirkin duruyor. Yani bug'lı gibi duruyor. Gözünü böyle kodla scale ederek kıstığımız için kötü duruyor. Hani daha iyi bir şey bulunabilir mi bilmiyorum kapalı hali için. Hani ama gerçekten mantıklı, göze güzel gözükecek bir şey. İkincisi onboarding. Onboarding'i adım adım süreler, ne kadar ne sürecek, nasıl sürecek, kullanıcıdan ne isteyecek, nasıl tepki verecek, bunları detaylandırarak, süreleri de hesaplayarak yapacağız. Kullanıcı ilk açtığında nasıl tıklayacağını vesaire bilmesi lazım, ekranı tıklaması gerektiğini. Ondan sonra sorulan sorularda atıyorum bir isim girdim. Bu arada altı çizili bar çok kötü bir şeymiş isim girmek için. Hani daha farklı oraya bir kutucuk başka bir şey tasarlanabilir ya da isim girmek için yer tasarlanabilir. Ondan sonra hani ismini onaylasın, bir şeyleri kabul etsin. Yani kullanıcının girdiği bilgileri ya da özelliklere de fayda sağlasın. Ya da işte annemi ara zarturt uygulama açılırken tamamen dolu bir şeye ekleniyor. Boş bir sayfa işte annemi arayla başlaması lazım. Hani orada dikteyle de değil, hani seçimle de olabilir. Hani bir iki seçenek soruyor işte annemi ara ya da bilmem ne yap. Hani şeklinde, tuş şeklinde de olabilir hani. Bizim bu konuşma şeklinde. Seçersin onu, senin programına ona uygun bir şekilde ekler. Böyle adım adım onboarding'i yaparsın. Her şeyin süresi ağır sana göstererek, verdiğin etkileşimlere tepki vererek değişir. Yani ve uygulama nasıl çalıştığını anlatır bu sürede. Bak sen bana bu komut verdin. Ben bunu işte buraya bu şekilde yerleştiriyorum. Haberin olsun. Hani kendi görevini de iyi açıklayacak. Ad verdiğin zaman adının olan onboarding şeyi. İkinci şey. Ben ayarlar sohbetten açıldığı için bu şöyle hoşuma gitmedi. Bası tutarak açtığım için ben normalde fark etmiyordum ama şeyden açtığım zaman bu garip hissettiriyor. Konuşma kısmından açtığım zaman konuşma menüsünün üzerine açıyor ayarlar ve bu kötü. Hani olabilir. Konuşma menüsü kapanır. Normal ekran üzerinde açılır gibi olabilir. Ayrıca orada bazı bir şey var. Yani yukarı kaydırdığımda kesiliyor abi. Hani tam onaylama çizgilerinin orada bir çizgi var. Orada tüm UI yok oluyor. Hani bilmiyorum, alttan kaymaya devam edebilir, ekranın üstüne göre farklı bir şey olabilir. Böyle bir problem var. Bunun dışında da hani bir takım işte çalışmayan bir iki kısım var. İşte mesela tanılamayı yenile çalışmıyor. Bir takım şeyler çalışmıyor. Onun dışında hani bu ayarlar ekranının genel açılması, kesilmesi düzeltelim. Onboarding iyileştirelim. Aynı şekilde ana ekranda olacağımız için de istendiği gibi çalışsın ortam. Şu an ortam zaten doğru dürüst çalışmıyor bile. Onun dışında ortam değiştirirken renk değişiyor ama alttan gelen bir siyahlık, bazı şeyler ya da bazı arka kutucukların renkleri takılıyor bu kademe değiştirirken falan. Bunlar da ince ayar edilsin. Çünkü zaten yapacağımız ana işler bittiği için ben artık şu an çok detay iş veriyorum sana doğal olarak. Hani artık kalite, küçük kalite çözümleri."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The bot's closed eyes look ugly, like a bug: the eye is squeezed by scaling it in code. Something that really makes sense and looks good | a maker draws a closed-eye study that plays (blink, sleep, squint); ROUTE row 28 |
+| 2 | Onboarding has many problems. Redo it step by step: how long each step lasts, how it runs, what it asks of the user, how it reacts; with the durations worked out | a thinker writes the script with times from what exists; then a playing sketch; ROUTE row 29 |
+| 3 | At first open the user must know how to tap, that the screen is to be tapped | in the script (row 29) |
+| 4 | The underlined bar for entering the name is very bad; a box or another designed place to enter the name | in the script and the sketch (row 29) |
+| 5 | Then it should confirm the name, accept things; what the user enters should serve the features | in the script (row 29) |
+| 6 | "Annemi ara" is added into a completely full page as the app opens; it must start from an empty page with "annemi ara" | in the script (row 29): the first thing lands on an empty home, no sample data |
+| 7 | Not necessarily by dictation: a choice, one or two options as buttons, in the style of our talk; he picks, it is added to his plan in a fitting way | in the script (row 29) |
+| 8 | Each step's time, slow, showing him, reacting to what he does; and it explains how the app works meanwhile: "you gave me this, I put it here like this, so you know"; it explains its own job well; the name he gave is used | in the script (row 29) |
+| 9 | Settings opened from the talk opens over the talk menu, which is bad; the talk menu could close and settings open over the normal screen | order to the Mac; ROUTE row 30 |
+| 10 | In settings, scrolling up, the content is cut at a line near the top; all UI vanishes there; it could keep sliding under, or the top could be treated differently | order to the Mac (row 30) |
+| 11 | A few parts do not work, for example "Tanılamayı yenile"; some things do not work | the Mac audits every control on settings and its pages and lists what does nothing (row 30) |
+| 12 | The settings screen's opening and its cut in general: fix | row 30 |
+| 13 | The world ("ortam") must work as wanted on the home; now it does not even work properly | the Mac reproduces and reports what fails (row 31) |
+| 14 | When the world changes the colour changes but a blackness comes from below, and some back plates' colours lag while the level changes | the Mac films it at slow speed and fixes (row 31) |
+| 15 | The main work is done; from now on he gives detail work, small quality fixes | noted: the queue is quality work; nothing new is started beside it |
+
+## T133 (2026-12-12): the closed eyes: all far better; Hoşnut for blinks, lid or clay mark for sleep; decide by trying in the app
+
+Verbatim (dictated): "Söylemek istediğim şey yukarıya kalması sanki daha iyi bir izlenim. Bilmiyorum. Yani böyle ufak göz kırpmalarda böyle olması daha mı iyi ama kapak olması daha mı iyi? Ama bir de animasyon olarak kısılma animasyonunda en iyi animasyon bence Hoşnut'unki yani. Diğerleri bir tık garip geliyor. Ama hep Hoşnut mu yoksa bence kapak ve kilizi de güzel. Hani eksperimente ederek göreceğiz gibi yani. Hiç önceki halinden kat kat daha iyi bu örneklerin hepsi. Hani ama kullanıcıya daha pozitif bir vibe vermesi güzel olabilir. Hoşnut ama hep hoşnut olmuyor. Hani kapakla da değişebilir. Yani bir kere hepsinin geçiş animasyonu gelsin, düzelsin. Hani normal uyurken belki kapakla olur ama günlük olarak gözünü kırptığında belirli aralıklarla hoşnut kapatır. Hani kullanıcıyı onaylar gibi pozitif bir vibe. Ama uyurken gerçekten aşağı doğru da uyuyabilir, diğer türlü de uyuyabilir. Ama kapağa göre kilizi sanki bir tık daha mı iyi acaba? Ama uygulama içinde değişebilir bu fikir."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Curving upward seems the better impression; the squint animation of Hoşnut is the best, the others feel a little odd | §99: Hoşnut is the default for blinks and squints |
+| 2 | Not always Hoşnut; the lid and the clay mark are good too; we will see by experimenting | §99: all three built natively, switchable on the developer page |
+| 3 | Every one of them is many times better than before | the squeezed ellipse is retired (§99) |
+| 4 | A more positive feeling for the user is good: in everyday blinking, at intervals, it closes Hoşnut, as if affirming him | §99: default mapping |
+| 5 | Asleep it may be the lid (downward), or the other; the clay mark may be a little better than the lid; this may change in the app | §99: sleep defaults to the clay mark, the lid one switch away |
+| 6 | First get all their transition animations in and right | order to the Mac |
+
+## T134 (2026-12-12): the onboarding concept is good; better examples; try it natively; a little more effect
+
+Verbatim (dictated): "Yine onboarding'in konsepti bayağı iyi. Örnekler iyileştirilebilir. Yani annemi ara dışında mesela dişçi randevusu oluşturmak değil, gerçekten kullanıcının işine yarayabilecek bir şey olabilir. Hani test için bile olsa yanlış bir şey olmasa, annemi ara bence hoş bir, hani ailevi bağ, bence herkesin ihtiyacı olabilecek bir görev. Dolayısıyla hani böyle kendi sorumluluk bilincimizle, motivasyonumuzla bunu ekliyoruz. Yani güzel, yani ben mantığı beğendim. Native olmadığı için müthiş durmuyor ama artık bu native'de denenebilir bir şey bence. Hani güzel, bir tık daha efektlerle bir tık daha vurucu yapılabilir bir takım şeyler. Genel ben beğendim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The onboarding's concept is quite good; he likes the logic; overall he likes it | verdict recorded; §100 |
+| 2 | The examples can be better: beside "annemi ara", not a dentist appointment but something that could really be of use to the user; nothing false even as a test | §100: every option is a thing anyone may really want to do; the options rewritten in the script |
+| 3 | "Annemi ara" is good: a family bond, something everyone may need; we add it out of our own sense of responsibility | kept as the first option (§100) |
+| 4 | It does not look great because it is not native; it can now be tried natively | order to the Mac the same hour; ROUTE row 29 |
+| 5 | Some things can be a little more striking with a few more effects | §100: three moments get the app's real light and material natively (waking, the void opening into the home, the placing); the lead reads them before he does |

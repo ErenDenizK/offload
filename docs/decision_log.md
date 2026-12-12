@@ -1255,3 +1255,38 @@ He saw round 7 playing and likes it ("Tam düzgünmüş ... Ben beğendim"). His
 - **At rest (his word, overrides §96's "never as decoration at rest"):** on the home, when nothing is happening, the bot now and then takes out a prop for a while, from the beside set (it has room there). Calm and rare, the lead's numbers until he has seen it: the first time after about 25 s at rest, staying about 10 s, then not again for at least 90 s; the laptop most times, the coffee sometimes; put away at once when he touches the screen, speaks, or anything moves. Never during a turn, the tour, the picker or the first run. Reduce Motion: none. On in debug, off in release until he has seen it on the phone.
 - **At work on the home** (§96) stays: the beside laptop while a real job runs, if the Mac's measurement finds one that takes over a second.
 - The magnifier is drawn but not built; it still needs to know that the bot is reading.
+
+**§97 addendum (T131): the diagonal, always inward.** He chose the diagonal placement (B), not A. The side is not fixed: the prop sits on the diagonal toward the screen's middle. Bot at the left (the stage): right diagonal. Bot at the right (the home's corner): left diagonal, mirrored, the bot's gaze with it. The bot never looks out of the screen. This holds for every prop, at work and at rest; on the home the mirrored diagonal placement is used where it fits, the beside set (which already sits on the inward side) where it does not.
+
+## §98 (2026-12-12): the first run is rewritten as a script with times (T132)
+
+The script is `docs/research/onboarding_script_2026-12-12.md` (twelve beats, about 31 s for a fast user, about 1 min 48 s for a slow one). Read by the lead and accepted as the base for a playing sketch; nothing native changes before he has seen it play.
+
+- The run does something real before it asks for anything: after waking and one line of what the bot is, he names it in a designed plate (no hairline), the bot says the name back, the void opens into his EMPTY home, and the first thing is chosen from two buttons and placed with the bot saying where and why. The wordless show on a sample page is removed.
+- A touch anywhere is answered while the bot sleeps; a ring on the bot at 5 s and a hint line at 15 s teach the touch.
+- **Supersedes §63's order:** the world is chosen after the first things, over his own home, so a swipe changes something he recognises.
+- **Clarifies §74:** the notification question may fall inside the first run, because the first timed thing is placed there; that is §74's own trigger. It is still never asked before a timed thing exists.
+- The microphone is asked only when he first touches the bot to speak; the key step only then. Beats 1 to 10 need no model and no network.
+- The name is confirmed with "Tamam" / "Değiştir" (his words: it should confirm the name).
+- Needs that do not exist yet: a local placing path, the plate field, the touch ring, the half-open look, new stored steps.
+
+## §99 (2026-12-12): the closed eye is drawn, three ways, tried in the app (T133)
+
+He saw the study play (`sketches/bot_reactions/eyes.html`): every candidate is far better than the squeezed ellipse, which is retired. He will choose by using it.
+
+- Built natively: **Hoşnut** (the lower lid rises, closed ∩), **Kapak** (the upper lid comes down, closed ∪) and **Kil izi** (the lid's path ending in a groove pressed into the clay). One eye path whose points move through three drawn keys; the open eye is unchanged; the catch light is covered by the lid, never switched off. Geometry and times are in the "Eyes" section of `sketches/bot_reactions/NOTES.md`.
+- **Defaults, his leaning:** blinks and the squint while reading close as Hoşnut (a small affirming look); asleep and falling asleep use Kil izi. The developer page has two pickers (blink and squint; sleep), each with the three, so he can try every pairing on the phone.
+- Candidate 4 (the clay lid) is dropped: at real size it equals Kapak.
+- Open after use: whether every blink is Hoşnut or only some ("at intervals").
+
+## §100 (2026-12-12): the new first run is approved and goes native (T134)
+
+He played the sketch (`sketches/flow/first_run.html`): the concept and its logic are good; it can be tried natively; a few moments may be more striking.
+
+- Built natively from the script (§98) and the sketch, beat for beat, with the script's hold rule.
+- **Options (his word: really of use, nothing false even as a sample):** first thing "Akşam 7'de annemi ara" (kept) or "Yarın öğlen bir arkadaşına yaz"; no-day thing "Bir ara yürüyüşe çık" or "Bir ara fotoğrafları yedekle". They are placed as his real things.
+- The bot's line sits beside the piece it has just placed during the run; from the notification question on it is back at the bot's corner (the lead's call; he did not answer the sketch's question).
+- **More striking, with what the app already has, no new language:** the waking (the eyes from §99, the world's light touching the bot), the void opening into the home (the real moving light rising, not a gradient), and the placing (the carry, the growth, the placed glow at full strength). The lead reads films of the three before the install.
+- The old first run stays in the code behind a developer switch until he has walked the new one on the phone.
+
+**§100 addendum (kit): placing without a request.** `Session.Event.placeReady(id:, [ReadyThing], say:)` places button-chosen things with no request, key or network, through the same reducer call a turn uses, and ends in the same state: `.placing` with the added ids, one undo step, the usual reminder plan. Nothing is recorded as heard; no trace, no usage. Idempotent by id (kept in the persisted applied utterances; undo frees it). Idle only; all or nothing. A nil `say` leaves the line nil. The agent's similar-exists and consent gates are skipped on purpose: they are dialogue with the model. App side: `ios/handoff_first_run_placing.md`.
