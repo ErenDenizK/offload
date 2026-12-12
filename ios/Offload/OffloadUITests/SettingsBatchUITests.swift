@@ -59,7 +59,7 @@ final class SettingsBatchUITests: XCTestCase {
     }
 
     func testReturnSavesTheKeyAndLookingWritesNoExport() {
-        var app = launch(["-open", "settings.data"])
+        var app = launch(["-removeExports", "-open", "settings.data"])
         let export = row(app, "Hepsini bir dosyaya al")
         XCTAssertTrue(export.waitForExistence(timeout: 10), "Verin did not open")
         app.terminate()
@@ -77,6 +77,29 @@ final class SettingsBatchUITests: XCTestCase {
         XCTAssertTrue(row(app, "Sına").waitForExistence(timeout: 5), "Return did not save the key")
         tapRow(app, "Anahtarı sil")   // leave the simulator without a key for the other tests
         XCTAssertTrue(row(app, "Sına").waitForNonExistence(timeout: 5), "the key was not removed")
+    }
+
+    /// Dışa aktar does something: a tap writes the export copy and asks for the share sheet, which shows the file
+    /// with its save and copy actions. (On the simulator the panel's synthetic taps and screenshots did not show the
+    /// sheet; XCUITest's tap does.)
+    func testExportWritesTheFileAndOpensTheShareSheet() {
+        let app = launch(["-resetSample", "full", "-removeExports", "-open", "settings.data"])
+        let export = row(app, "Hepsini bir dosyaya al")
+        XCTAssertTrue(export.waitForExistence(timeout: 10), "Verin did not open")
+        XCTAssertEqual(export.value as? String, "no copy", "a copy was in tmp before the tap")
+        export.tap()
+        let sheet = app.descendants(matching: .any)["ActivityListView"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15), "the share sheet did not open")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Save to Files")).firstMatch.exists,
+                      "the sheet offers no save to Files")
+        shot("verin_share_sheet", app)
+        app.terminate()
+        // The row's value is read when Verin is drawn: a relaunch sees the copy the tap wrote, then clears it.
+        let again = launch(["-open", "settings.data"])
+        XCTAssertTrue(row(again, "Hepsini bir dosyaya al").waitForExistence(timeout: 10))
+        XCTAssertEqual(row(again, "Hepsini bir dosyaya al").value as? String, "copy", "the tap wrote no export file")
+        again.terminate()
+        let clean = launch(["-removeExports", "-removeSample"]); sleep(2); clean.terminate()
     }
 
     func testEraseResetsTheSettings() {

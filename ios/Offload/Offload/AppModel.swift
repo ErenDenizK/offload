@@ -1307,6 +1307,7 @@ extension AppModel {
         // `-resetSample [light|full|empty]` (UI tests): the sample day loads fresh at launch, whatever the last run
         // left behind (a moved thing once left a pending question that broke the tests). Default: light.
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-removeExports") { Self.removeExports() }   // the export test starts with no copy in tmp
         if args.contains("-eraseAll") { eraseAll(); return }   // meter_check: the same erase as Settings, at launch
         if args.contains("-removeSample") { removeSample(); return }   // checks: back to his own data at launch
         if let i = args.firstIndex(of: "-resetSample") {
