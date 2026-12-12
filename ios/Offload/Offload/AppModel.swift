@@ -555,7 +555,19 @@ final class AppModel {
         #endif
         session.calendar = calendar
         let wasThinking: Bool = { if case .thinking = session.phase { return true } else { return false } }()
+        #if DEBUG
+        let t0 = CACurrentMediaTime()
+        #endif
         let effects = session.handle(event, at: date)
+        #if DEBUG
+        let t1 = CACurrentMediaTime()
+        defer {
+            // The jobs' timings (lead, 12 Dec): a choice (Bugüne al and the rest) from the event to its saved state.
+            if case .choose = event {
+                DevLog.shared.event("time-choose", ["handleMs": (t1 - t0) * 1000, "allMs": (CACurrentMediaTime() - t0) * 1000])
+            }
+        }
+        #endif
         // Speed rung (a), stage 0: the moment his words are whole, before any request, the bot nods: it heard and
         // holds them (docs/research/key_cost_speed_2026-12-09.md §3, row 0). Same call as the phase change.
         if !wasThinking, case .thinking = session.phase {
@@ -805,7 +817,13 @@ final class AppModel {
             if waitingForData {
                 DevLog.shared.event("save-skipped", ["notYetReadable": 1])
             } else {
+                #if DEBUG
+                let t = CACurrentMediaTime()
                 saveNow()
+                DevLog.shared.event("time-save", ["ms": (CACurrentMediaTime() - t) * 1000])
+                #else
+                saveNow()
+                #endif
             }
             Meter.save(usage: session.usage, trace: session.trace)
             Evidence.write(session.trace)
@@ -1176,6 +1194,10 @@ final class AppModel {
     /// Writes the export copy now (the share sheet asks for it when he taps "Dışa aktar").
     func writeExport() throws -> URL {
         let url = Self.exportURL(on: date)
+        #if DEBUG
+        let t = CACurrentMediaTime()
+        defer { DevLog.shared.event("time-export", ["ms": (CACurrentMediaTime() - t) * 1000]) }
+        #endif
         try Self.exportData(session.snapshot).write(to: url, options: .atomic)
         return url
     }

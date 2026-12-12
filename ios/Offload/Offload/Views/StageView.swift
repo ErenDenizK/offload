@@ -10,6 +10,7 @@ struct StageView: View {
     @Environment(AppModel.self) private var model
     var drawsBot = true
     var onBotCenter: (CGPoint) -> Void = { _ in }
+    var onHeardFrame: (CGRect) -> Void = { _ in }
     var onSettings: (() -> Void)? = nil
     /// Opens settings on the key page (a missing, refused or spent key).
     var onKeyPage: () -> Void = {}
@@ -26,7 +27,7 @@ struct StageView: View {
             Color.clear.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { available = $0 }
             GeometryReader { geo in
                 StageLook(model: look, size: geo.size, editor: editable ? AnyView(field) : nil,
-                          onKey: key, onTalk: talk, onBot: bot, onSettings: onSettings, drawsBot: drawsBot, onBotCenter: onBotCenter,
+                          onKey: key, onTalk: talk, onBot: bot, onSettings: onSettings, drawsBot: drawsBot, onBotCenter: onBotCenter, onHeardFrame: onHeardFrame,
                           keyboard: available > 0 ? max(0, geo.size.height - available) : 0)
             }
             .ignoresSafeArea(.keyboard)

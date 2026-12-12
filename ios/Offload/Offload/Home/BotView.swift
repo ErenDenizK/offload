@@ -88,7 +88,7 @@ struct BotMood: Equatable, Sendable {
     var blinks = true
     static let idle = BotMood(rest: true)
     /// The first run's step 1: eyes held at the closed line, no blink, a slower breath, no drift.
-    static let asleep = BotMood(open: 0.06, gx: 0, gy: 0.4, drift: 0, grow: 0.98, breath: 9, bobK: 0.35, blinks: false)
+    static let asleep = BotMood(open: 0, gx: 0, gy: 0.4, drift: 0, grow: 0.98, breath: 9, bobK: 0.35, blinks: false)
     static let attend = BotMood(open: 1.05, gx: -0.55, gy: 0.1, drift: 0.3, grow: 1.02, breath: 4.5, bobK: 0.5)
     static let listen = BotMood(open: 1.18, gx: 0.6, gy: -0.05, drift: 0, grow: 1.1, breath: 2.4, bobK: 0.7)
     static let wait = BotMood(open: 0.95, gx: 0.2, gy: -0.7, drift: 0.4, grow: 0.97, breath: 5, bobK: 0.4)
@@ -133,7 +133,7 @@ struct BotMood: Equatable, Sendable {
     }
 }
 
-/// One frame of the rig: eye openness (mood × blink), gaze, breath bob (viewBox units) and size.
+/// One frame of the rig: the eyes' held openness and the blink's closure, gaze, breath bob (viewBox units) and size.
 struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0, sx = 1.0, sy = 1.0
     /// The thinking state's body (round 6): a turn about the foot (degrees), a shift (bot units), the screen's light.
     var rot = 0.0, px = 0.0, py = 0.0, glow = 0.0
@@ -141,6 +141,8 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
     var glowAt: CGPoint? = nil
     /// The shadow on the ground under a floating body: its scale and opacity (1 at rest on the ground).
     var shadow = 1.0
+    /// §99: the blink's closure over the held openness (0 none, 1 shut), and whether the eyes close as in sleep.
+    var blink = 0.0, sleepy = false
     static let rest = BotPose() }
 
 /// The rig's clock-driven state (prototype bot rig `frame`): blink schedule, drift target, eased gaze and size.
@@ -153,6 +155,9 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
     private var nextBlink = 2 + Double.random(in: 0..<3), blinkT = -1.0, double = false
     private var driftT = 0.0, drift = (x: 0.0, y: 0.0)
     private var gaze = (x: 0.0, y: 0.0), grow = 1.0, open = 1.0
+    /// §99: the sleep shape from the moment the eyes are held shut (asleep) until they are fully open again, so the
+    /// shape never swaps while the eye is closed.
+    private var sleepShape = false
     private var saccadeT = 0.0, saccade = (x: 0.0, y: 0.0)
     private var lookAt = Double.random(in: NativeChoices.RestLife.lookEvery), lookT = -1.0, lookSide = 1.0
     private let noise: [Double] = (0..<64).map { _ in Double.random(in: 0..<1) }
@@ -204,20 +209,21 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         } else {
             gaze = (ease(gaze.x, m.gx + drift.x * d, dt * 5), ease(gaze.y, m.gy + drift.y * d, dt * 5))
         }
-        var blink = 1.0
+        // §99: the blink closes the eye from where it is held (70 ms down, 20 held, 100 up).
+        var blink = 0.0
         if blinkT < 0, m.blinks { nextBlink -= dt; if nextBlink <= 0 { blinkT = 0 } }
         if blinkT >= 0 {
             blinkT += dt
-            let q = blinkT / 0.16
-            blink = q < 0.5 ? 1 - q * 2 * 0.92 : 0.08 + (q - 0.5) * 2 * 0.92
-            if q >= 1 {
-                blink = 1; blinkT = -1
+            blink = EyeShape.blink(at: blinkT)
+            if blinkT >= EyeShape.blinkLength {
+                blink = 0; blinkT = -1
                 if double { nextBlink = 3 + Double.random(in: 0..<4); double = false }
                 else if Double.random(in: 0..<1) < 0.15 { double = true; nextBlink = NativeChoices.RestLife.doubleBlinkGap }
                 else { nextBlink = 3 + Double.random(in: 0..<4) }
             }
         }
         open = ease(open, m.open, dt * 6)
+        if !m.blinks { sleepShape = true } else if open > 0.98 { sleepShape = false }
         grow = ease(grow, m.grow, dt * 4)
         let breathN = calm ? 0 : vnoise(t / m.breath * 1.6)
         var bob = m.rest ? breathN * R.bob : breathN * 1.4 * m.bobK
@@ -232,9 +238,9 @@ struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0
         // The gesture on top (none under Reduce Motion: posture stays, the blink stays).
         let g = calm ? (sq: 0.0, gy: 0.0, gyA: 0.0) : BotCue.offsets(at: t)
         bob += g.gy
-        let gy = gaze.y + g.gyA, o = open * blink
-        return BotPose(open: o, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow,
-                       sx: 1 + g.sq * 0.7 + breathSq * R.squashX, sy: 1 - g.sq - breathSq, shadow: shadow)
+        let gy = gaze.y + g.gyA
+        return BotPose(open: open, gazeX: gaze.x, gazeY: gy, bob: bob, grow: grow,
+                       sx: 1 + g.sq * 0.7 + breathSq * R.squashX, sy: 1 - g.sq - breathSq, shadow: shadow, blink: blink, sleepy: sleepShape)
     }
 }
 
@@ -271,20 +277,65 @@ enum BotDrawing {
             if pose.shadow != 1, e["class"] == "o-rig-shadow" { continue }   // drawn above, on the ground
             switch e["class"] {
             case "el", "er":
-                let side: Double = e["class"] == "el" ? -1 : 1
-                let cx = (num(e, "cx") - side * 0) + pose.gazeX * 5, cy = num(e, "cy") + pose.gazeY * 4.5
-                e["cx"] = "\(cx)"; e["cy"] = "\(cy)"; e["ry"] = "\(max(0.6, 9.6 * pose.open))"
+                drawEye(e, pose: pose, world: w, in: &ctx)
+                continue
             case "cl", "cr":
-                let ry = 9.6 * pose.open
-                e["cx"] = "\(num(e, "cx") + pose.gazeX * 5)"
-                e["cy"] = "\(num(e, "cy") + 9.6 * 0.45 - ry * 0.45 + pose.gazeY * 4.5)"
-                e["opacity"] = pose.open > 0.35 ? "1" : "0"
+                drawCatch(e, pose: pose, world: w, in: &ctx)
+                continue
             default: break
             }
             draw(e, world: w, in: &ctx)
         }
         ThinkingDrawing.faceLight(pose.glow, at: pose.glowAt, in: &ctx, world: w)
     }
+
+    /// §99: the eye's closure now: the held closure, and the blink closing it from there.
+    private static func closure(_ pose: BotPose) -> (shape: EyeClose, k: Double, kh: Double, tall: Double) {
+        let kh = 1 - min(1, max(0, pose.open))
+        return (pose.sleepy ? EyeClose.sleep : EyeClose.blink, kh + (1 - kh) * pose.blink, kh, max(1, pose.open))
+    }
+
+    private static func eyeCentre(_ e: [String: String], _ pose: BotPose) -> CGPoint {
+        CGPoint(x: num(e, "cx") + pose.gazeX * 5, y: num(e, "cy") + pose.gazeY * 4.5)
+    }
+
+    /// The eye: one path through the three keys of its closing shape (EyeShape); Kil izi turns into a groove with a lit
+    /// lip as it shuts.
+    private static func drawEye(_ e: [String: String], pose: BotPose, world w: World, in ctx: inout GraphicsContext) {
+        let c = closure(pose), o = eyeCentre(e, pose), q = EyeShape.key(c.shape, c.k)
+        let path = EyeShape.path(q, at: o, tall: c.tall)
+        let ink = cssColor(e["fill"] ?? "").map { w.repaintBot($0).color } ?? .black
+        let t = c.shape == .kilIzi ? EyeShape.crease(c.k) : 0
+        var l = ctx
+        l.opacity = 1 - t
+        l.fill(path, with: .color(ink))
+        guard t > 0 else { return }
+        var g = ctx
+        g.opacity = 0.8 * t
+        g.fill(path, with: .color(w.repaintBot(Self.shade).color))
+        var lip = ctx
+        lip.opacity = 0.42 * t
+        lip.addFilter(.blur(radius: 0.35))
+        lip.stroke(EyeShape.lip(q, at: o), with: .color(w.repaintBot(Self.gloss).color), style: StrokeStyle(lineWidth: 0.7, lineCap: .round))
+    }
+
+    /// The catch light: it rides the held lid and the eye's path clips it (a blink covers it, never switches it off).
+    private static func drawCatch(_ e: [String: String], pose: BotPose, world w: World, in ctx: inout GraphicsContext) {
+        let c = closure(pose), side = e["class"] == "cl" ? "el" : "er"
+        guard let eye = Tokens.Bot.elements.first(where: { $0["class"] == side }) else { return }
+        let o = eyeCentre(eye, pose), cl = EyeShape.catchLight(c.shape, k: c.k, kh: c.kh)
+        guard cl.r > 0.01 else { return }
+        let x = num(e, "cx") + pose.gazeX * 5, y = o.y + cl.dy * c.tall
+        var l = ctx
+        l.clip(to: EyeShape.path(EyeShape.key(c.shape, c.k), at: o, tall: c.tall))
+        l.opacity = cl.opacity
+        if let col = cssColor(e["fill"] ?? "") {
+            l.fill(Path(ellipseIn: CGRect(x: x - cl.r, y: y - cl.r, width: 2 * cl.r, height: 2 * cl.r)), with: .color(w.repaintBot(col).color))
+        }
+    }
+
+    /// The prototype bot's shade and gloss (eyes.html --bot-shade, --bot-gloss), repainted per world.
+    private static let shade = RGBA(0x8c, 0x42, 0x2c, 1), gloss = RGBA(0xff, 0xfa, 0xf2, 1)
 
     static func num(_ e: [String: String], _ k: String) -> CGFloat { CGFloat(Double(e[k] ?? "") ?? 0) }
 

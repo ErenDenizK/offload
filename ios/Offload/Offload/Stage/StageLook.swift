@@ -103,6 +103,8 @@ struct StageLook: View {
     var drawsBot = true
     /// The stage bot's centre in global space, for the travelling bot to fly to and from.
     var onBotCenter: (CGPoint) -> Void = { _ in }
+    /// The first heard row's frame in global space: the one thing a turn placed is lifted from there (carry one).
+    var onHeardFrame: (CGRect) -> Void = { _ in }
     @State private var breathe = false
     /// The caught grounds' growth: 0 → 1 on `stack` whenever the current line's caught runs change.
     @State private var grow: Double = 1
@@ -191,7 +193,9 @@ struct StageLook: View {
                 // The lead's layout (e): the rows wait while a thinking prop is still in the bot's column.
                 if !model.heard.isEmpty, wait?.gate.clear ?? true {
                     VStack(spacing: Tokens.Gap.Today.rowToRow) {
-                        ForEach(Array(model.heard.enumerated()), id: \.offset) { _, h in heardRow(h) }
+                        ForEach(Array(model.heard.enumerated()), id: \.offset) { i, h in
+                            heardRow(h).onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { if i == 0 { onHeardFrame($0) } }
+                        }
                     }
                     .padding(.leading, Tokens.Space.gutter - x)
                     .transition(riseIn)

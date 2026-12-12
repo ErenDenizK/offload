@@ -21,6 +21,8 @@ struct HomeView: View {
 
     /// While placing, the stage shows what it heard (ring rows) for `heardHold`, then closes so the things land home.
     @State private var showingHeard = false
+    /// The stage's first heard row, in global space (carry one: the one new thing is lifted from there).
+    @State private var heardFrame: CGRect?
     /// D64 #15: while the talk goes on (the stage is open), the home stays as it was when the stage opened; what the
     /// turns changed shows only when the talk ends, through the tour (also after a turn that ended in a question or
     /// a proposal, answered or dismissed). `frozenAt` is the last change set already shown then.
@@ -199,7 +201,7 @@ struct HomeView: View {
             } else if let words = resumedKeyWords {
                 FirstRunKey(words: words).transition(.opacity)
             } else if stageOpen {
-                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true },
+                StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onHeardFrame: { heardFrame = $0 }, onSettings: { showSettings = true },
                           onKeyPage: { settingsStart = .key; showSettings = true })
                     .simultaneousGesture(TapGesture().onEnded { if showingHeard { holdTap += 1 } })   // §94.1: a tap ends the hold
                     .transition(.opacity)
@@ -255,7 +257,17 @@ struct HomeView: View {
                     await waitForTourSlot()
                     tour.pending = Set(added); tour.glowAt = [:]; tour.active = true
                 }
-                if visits && tour.active { await runTour(added: added, changed: changed) } else { showingHeard = false }
+                // Carry one (lead, 12 Dec): one new thing is lifted from the stage card's row at the end of the hold and
+                // carried down to its place while the home scrolls beneath. Several things stay as before.
+                var carry: Carried?
+                if visits, tour.active, !reduceMotion, added.count == 1, changed.isEmpty, let f = heardFrame,
+                   let t = model.session.state.things.first(where: { $0.id.rawValue == added[0] }) {
+                    carry = Carried(id: added[0], row: HomeData.row(t, now: model.now),
+                                    from: f.offsetBy(dx: -homeOrigin.x, dy: -homeOrigin.y), fixed: true)
+                    tour.carried = carry; tour.held = 0
+                }
+                heardFrame = nil
+                if visits && tour.active { await runTour(added: added, changed: changed, carry: carry) } else { showingHeard = false }
                 BotCue.play(.settled, after: Self.nodDelay)   // placing held (prototype endTour → settle "held")
             }
         }
@@ -526,6 +538,13 @@ struct HomeView: View {
         tour.botScale = fromStage ? StageLayout.botScale : 1
         frozen = nil   // the talk is over: the home takes what it changed as the stage leaves (new things wait clear)
         tour.dimmed = []; tour.growFrom = [:]; tour.scroll = nil
+        // Carry one: the thing rises from the stage card's row into the stage bot's hold while the stage is still up
+        // (the end of the hold), so it is already held when the stage clears and the page starts beneath it.
+        if let c = carry, c.fixed, alive, !reduceMotion {
+            tour.carried = c
+            withAnimation(Anim.spring(Tokens.Motion.carry)) { tour.held = 1 }
+            Feedback.shared.play(.selection)
+        }
         let order = homeOrder()
         let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
         // §94 second reader (c): the first thing's stack opens under the blur, so the reflow is done before the first
@@ -561,7 +580,9 @@ struct HomeView: View {
             tour.focus = nil; tour.bot = nil; tour.active = false
             return
         }
-        if let c = carry, alive {
+        if let c = carry, c.fixed, alive {
+            try? await Task.sleep(for: .seconds(max(0, Self.springSettle(Tokens.Motion.carry) - Self.underBlurSettle)))
+        } else if let c = carry, alive {
             // Pick up (D53 #8): the bot goes to the thing where its pop closed, the thing rises into the bot's hold
             // on `carry`, and rides there to its new place (the visit below lands it from the bot).
             tour.carried = c
@@ -840,7 +861,10 @@ struct HomeView: View {
         // In scroll-content coordinates: where it was set down moves with the home's scroll (the clamp of a column
         // coming down, a tour scroll) until it rises into the hold.
         let h = tour.held, z = BotView.diameter * tour.botScale, r = c.rect(at: pop.scroll)
-        let hold = CGPoint(x: p.x + tour.bow.width, y: p.y + tour.bow.height + z / 2 + r.height * Self.heldScale / 2)
+        // Held, it stays whole on the screen (the stage's bot stands at the left edge: carry one lifts it there).
+        let half = r.width * Self.heldScale / 2 + 4
+        let hold = CGPoint(x: min(max(p.x + tour.bow.width, half), max(half, homeSize.width - half)),
+                           y: p.y + tour.bow.height + z / 2 + r.height * Self.heldScale / 2)
         let at = CGPoint(x: r.midX + (hold.x - r.midX) * h, y: r.midY + (hold.y - r.midY) * h)
         let _ = MotionProbe.shared.log(".o-carried", CGRect(x: at.x - r.width / 2, y: at.y - r.height / 2, width: r.width, height: r.height), opacity: 1)
         return RowView(row: c.row)

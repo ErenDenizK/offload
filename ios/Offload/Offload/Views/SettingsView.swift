@@ -611,6 +611,23 @@ private struct ThinkingPropsRow: View {
     @AppStorage(ThinkingWait.enabledKey) private var on = true
     var body: some View { ClaySwitch(isOn: $on).accessibilityIdentifier("developer.thinkingProps") }
 }
+
+/// Geliştirici (§99): one of the three closed eyes (Hoşnut, Kapak, Kil izi).
+private struct EyeCloseRow: View {
+    let key: String
+    let fallback: EyeClose
+    @AppStorage private var raw: String
+    init(key: String, fallback: EyeClose) {
+        self.key = key; self.fallback = fallback
+        _raw = AppStorage(wrappedValue: fallback.rawValue, key)
+    }
+    var body: some View {
+        let all = EyeClose.allCases
+        ClaySegment(options: ["Hoşnut", "Kapak", "Kil izi"],
+                    selection: Binding(get: { all.firstIndex(of: EyeClose(rawValue: raw) ?? fallback) ?? 0 }, set: { raw = all[$0].rawValue }))
+            .accessibilityIdentifier("developer." + key)
+    }
+}
 #endif
 
 private struct SetNote: View {
@@ -770,6 +787,9 @@ extension SettingsView {
                 SetLine(title: "Düşünürken eşyalar") {
                     ThinkingPropsRow()
                 }
+                // §99: how the eyes close, to try every pairing on the phone.
+                SetLine(title: "Kırpma, kısma") { EyeCloseRow(key: "debug.eyeBlink", fallback: .hosnut) }
+                SetLine(title: "Uyku") { EyeCloseRow(key: "debug.eyeSleep", fallback: .kilIzi) }
                 // §95: an 8 s wait with canned words and a canned answer (no request, nothing placed), to see it all.
                 SetRow(title: "8 sn bekleme göster", value: "", chevron: false) {
                     onClose()

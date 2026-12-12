@@ -52,8 +52,10 @@ struct Carried {
     /// as the row it was would have).
     let from: CGRect
     var scroll: CGFloat = 0
+    /// Lifted from the stage's card (not from the home): it stays where it was on screen while the home scrolls.
+    var fixed = false
     /// Where it is now on the home, at the home's live scroll.
-    func rect(at liveScroll: CGFloat) -> CGRect { from.offsetBy(dx: 0, dy: scroll - liveScroll) }
+    func rect(at liveScroll: CGFloat) -> CGRect { fixed ? from : from.offsetBy(dx: 0, dy: scroll - liveScroll) }
 }
 
 private struct TourKey: EnvironmentKey { static let defaultValue: TourState? = nil }
