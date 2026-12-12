@@ -1278,3 +1278,13 @@ He saw the study play (`sketches/bot_reactions/eyes.html`): every candidate is f
 - **Defaults, his leaning:** blinks and the squint while reading close as Hoşnut (a small affirming look); asleep and falling asleep use Kil izi. The developer page has two pickers (blink and squint; sleep), each with the three, so he can try every pairing on the phone.
 - Candidate 4 (the clay lid) is dropped: at real size it equals Kapak.
 - Open after use: whether every blink is Hoşnut or only some ("at intervals").
+
+## §100 (2026-12-12): the new first run is approved and goes native (T134)
+
+He played the sketch (`sketches/flow/first_run.html`): the concept and its logic are good; it can be tried natively; a few moments may be more striking.
+
+- Built natively from the script (§98) and the sketch, beat for beat, with the script's hold rule.
+- **Options (his word: really of use, nothing false even as a sample):** first thing "Akşam 7'de annemi ara" (kept) or "Yarın öğlen bir arkadaşına yaz"; no-day thing "Bir ara yürüyüşe çık" or "Bir ara fotoğrafları yedekle". They are placed as his real things.
+- The bot's line sits beside the piece it has just placed during the run; from the notification question on it is back at the bot's corner (the lead's call; he did not answer the sketch's question).
+- **More striking, with what the app already has, no new language:** the waking (the eyes from §99, the world's light touching the bot), the void opening into the home (the real moving light rising, not a gradient), and the placing (the carry, the growth, the placed glow at full strength). The lead reads films of the three before the install.
+- The old first run stays in the code behind a developer switch until he has walked the new one on the phone.

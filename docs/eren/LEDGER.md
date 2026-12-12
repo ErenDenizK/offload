@@ -2285,3 +2285,15 @@ Verbatim (dictated): "Söylemek istediğim şey yukarıya kalması sanki daha iy
 | 4 | A more positive feeling for the user is good: in everyday blinking, at intervals, it closes Hoşnut, as if affirming him | §99: default mapping |
 | 5 | Asleep it may be the lid (downward), or the other; the clay mark may be a little better than the lid; this may change in the app | §99: sleep defaults to the clay mark, the lid one switch away |
 | 6 | First get all their transition animations in and right | order to the Mac |
+
+## T134 (2026-12-12): the onboarding concept is good; better examples; try it natively; a little more effect
+
+Verbatim (dictated): "Yine onboarding'in konsepti bayağı iyi. Örnekler iyileştirilebilir. Yani annemi ara dışında mesela dişçi randevusu oluşturmak değil, gerçekten kullanıcının işine yarayabilecek bir şey olabilir. Hani test için bile olsa yanlış bir şey olmasa, annemi ara bence hoş bir, hani ailevi bağ, bence herkesin ihtiyacı olabilecek bir görev. Dolayısıyla hani böyle kendi sorumluluk bilincimizle, motivasyonumuzla bunu ekliyoruz. Yani güzel, yani ben mantığı beğendim. Native olmadığı için müthiş durmuyor ama artık bu native'de denenebilir bir şey bence. Hani güzel, bir tık daha efektlerle bir tık daha vurucu yapılabilir bir takım şeyler. Genel ben beğendim."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | The onboarding's concept is quite good; he likes the logic; overall he likes it | verdict recorded; §100 |
+| 2 | The examples can be better: beside "annemi ara", not a dentist appointment but something that could really be of use to the user; nothing false even as a test | §100: every option is a thing anyone may really want to do; the options rewritten in the script |
+| 3 | "Annemi ara" is good: a family bond, something everyone may need; we add it out of our own sense of responsibility | kept as the first option (§100) |
+| 4 | It does not look great because it is not native; it can now be tried natively | order to the Mac the same hour; ROUTE row 29 |
+| 5 | Some things can be a little more striking with a few more effects | §100: three moments get the app's real light and material natively (waking, the void opening into the home, the placing); the lead reads them before he does |
