@@ -79,6 +79,28 @@ import os
     nonisolated static let lensR = 17.0, lensL = 52.0, lensRing = 4.4
     nonisolated static let foot = CGPoint(x: 50, y: 96)
 
+    /// The box a landed prop takes, in bot units (mirrored by side): the laptop with its lid fully open, the cup with
+    /// its handle and its steam, the magnifier on its stem. The home keeps an idle prop off text with it (§97).
+    nonisolated static func reach(_ p: Prop, place P: Placement, side: Double) -> CGRect {
+        let f = foot
+        var pts: [CGPoint]
+        switch p {
+        case .laptop:
+            let h = CGPoint(x: f.x + P.lap.x, y: f.y + P.lap.y), g = lapGeom(turn: P.lap.turn, open: 1.1, wob: 0)
+            pts = [g.A0, g.B0, g.A1, g.B1, g.A2, g.B2, g.At, g.Bt, g.A3].map { CGPoint(x: h.x + $0.x, y: h.y + $0.y) }
+        case .cup:
+            let b = CGPoint(x: f.x + P.cup.x, y: f.y + P.cup.y), K = cupK, hx = P.cup.flip ? 17.0 : -17
+            pts = [CGPoint(x: b.x - 10.5 * K, y: b.y), CGPoint(x: b.x + 10.5 * K, y: b.y - 20.4 * K - 24),
+                   CGPoint(x: b.x + hx * K, y: b.y)]
+        case .lens:
+            let b = CGPoint(x: f.x + P.lens.x, y: f.y + P.lens.y), R = lensR + lensRing
+            pts = [CGPoint(x: b.x - R - 13, y: b.y), CGPoint(x: b.x + R + 13, y: b.y - lensL - R)]
+        }
+        if side < 0 { pts = pts.map { CGPoint(x: 100 - $0.x, y: $0.y) } }
+        let xs = pts.map(\.x), ys = pts.map(\.y)
+        return CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
+    }
+
     /// Each prop's path: a cubic from its stow point to its spot (the low ones forward from behind the ball's lower
     /// edge, the magnifier over the head).
     nonisolated static func paths(_ P: Placement) -> [Prop: [CGPoint]] {

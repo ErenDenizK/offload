@@ -70,6 +70,7 @@ struct HomeScreen: View {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
             BotView(idleProps: true)
+                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { r in if reports { IdleProps.shared.bot = r } }
                 .environment(\.botStill, botStill || botOpacity == 0)
                 .contentShape(Circle())
                 .pressTap(hold: { onBotLong?() }) { onBot?() }
@@ -148,6 +149,7 @@ struct HomeScreen: View {
         }
         .coordinateSpace(.named(popSpace))
         .onPreferenceChange(PopSourceKey.self) { v in MainActor.assumeIsolated { if reports { onSources(v) } } }
+        .onPreferenceChange(InkKey.self) { v in MainActor.assumeIsolated { if reports { IdleProps.shared.ink = v } } }
     }
 
     private var column: some View {
@@ -174,7 +176,7 @@ struct HomeScreen: View {
             if !data.todayEmpty {
                 Text(String(localized: "section.today").uppercased(with: Words.textLocale))
                     .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-                    .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
+                    .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color).ink()
                     .padding(EdgeInsets(top: 0, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
                     .padding(.bottom, G.labelToFirst - G.rowToRow)
             }
@@ -244,7 +246,7 @@ struct HomeScreen: View {
         let S = Tokens.Surfaces.self, G = Tokens.Gap.Today.self
         return Text(verbatim: s.uppercased(with: Words.textLocale))
             .modifier(TextRoleModifier(role: Tokens.Text.sectionLabel))
-            .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color)
+            .foregroundStyle(world.resolve(S.sectionLabel.text!, area: world.palette.fg).color).ink()
             .padding(EdgeInsets(top: first ? 0 : Tokens.Gap.Home.stripToToday, leading: S.sectionLabel.padding[3], bottom: S.sectionLabel.padding[2], trailing: S.sectionLabel.padding[1]))
             .padding(.bottom, G.labelToFirst - G.rowToRow)
     }

@@ -29,3 +29,16 @@ with readable steam; faster stow (spring 0.22 s). Re-shot `wait_2_2.jpg` and `wa
   all away by 8.29 (≈ 240 ms), so the bot's leave no longer cuts a full prop. The bot's travel was not held (holding
   it would delay the line by about 0.35 s, over the 150 ms limit).
 - `wait_4.jpg` is from the first pass.
+
+## Round 7 B and §97 idle props (12 Dec)
+
+- `b_wait8.jpg`, `b_wait22.jpg`: placement B on the stage, 8 s and 2.2 s canned waits (the bot's corner every 100 ms
+  from the end of speech). Cloud, laptop out ≈ 1.8 s after speech, cup at clock ≈ 6; everything away ≈ 260 ms after the
+  answer.
+- `idle_laptop_beside_6gun.jpg`, `idle_cup_beside_6gun.jpg`: the idle prop on the home beside the "6 gün" row
+  (sample data). Neither touches text.
+- Never on text: home text (row titles, details, notes, hours, leaves, group names, counts and pieces, section labels)
+  reports its frame; before a prop comes out, its landed box (lid fully open; the cup with handle and steam) plus 4 pt
+  must touch none of it. The chosen prop, else the other one; with no room for either the moment is skipped and the
+  90 s gap starts. Checked on the sim: with the "23:59" of "Sonuç bölümünü yaz" scrolled beside the bot, every moment
+  logged `idle-prop-skip`.

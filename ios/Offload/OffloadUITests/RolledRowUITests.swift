@@ -4,16 +4,17 @@ import XCTest
 /// that was as a plain fact. On the light sample (today Saturday 28 Nov) a canned turn adds "Kargo al" today at 15:00
 /// and "Çiçek sula" this evening; the app then opens 1, 3 and 8 days later (the sample's clock moved on), in Turkish
 /// and English. The row reads "dün 15:00" / weekday / date, the part "dün akşam", the pop starts "Dün 15:00.", and no
-/// row or pop says "gecikti" / "overdue". Texts are printed (ROLLED lines) and screenshots attached.
+/// row or pop says "gecikti" / "overdue". His words carry the day and time (a day sent with no date word in his words
+/// is dropped, c01, and the thing would wait undated; no apostrophe in a launch argument: with one, -autoSay never ran). Texts are printed (ROLLED lines) and screenshots attached.
 @MainActor
 final class RolledRowUITests: XCTestCase {
     private struct Expect { let shift: Int; let row: String; let part: String?; let pop: String }
 
     private func check(lang: String, locale: String, _ cases: [Expect]) {
-        let add = #"[[{"type":"tool_use","name":"add","input":{"title":"Kargo al","day":"{{today}}","time":"15:00","allow_similar":true,"span":"kargo al"}},{"type":"tool_use","name":"add","input":{"title":"Çiçek sula","day":"{{today}}","part":"evening","allow_similar":true,"span":"çiçek sula"}},{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#
+        let add = #"[[{"type":"tool_use","name":"add","input":{"title":"Kargo al","day":"{{today}}","time":"15:00","allow_similar":true,"span":"kargo al","when_said":"bugün saat 15"}},{"type":"tool_use","name":"add","input":{"title":"Çiçek sula","day":"{{today}}","part":"evening","allow_similar":true,"span":"çiçek sula","when_said":"akşam"}},{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#
         let langArgs = ["-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         let first = XCUIApplication()
-        first.launchArguments += ["-firstRun", "done"]; first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "kargo al çiçek sula"] + langArgs
+        first.launchArguments += ["-firstRun", "done"]; first.launchArguments += ["-resetSample", "light", "-stillLight", "-cannedAI", add, "-cannedDelay", "0.5", "-autoSay", "bugün saat 15 kargo al akşam çiçek sula"] + langArgs
         first.launch()
         sleep(25)   // the canned turn places both and the tour ends
         first.terminate()

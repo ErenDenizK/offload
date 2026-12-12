@@ -13,6 +13,9 @@ import SwiftUI
 
     /// The prop out now (the resting bot draws it), until it has gone home.
     private(set) var wait: ThinkingWait?
+    /// The text on the home (global coordinates) and the resting bot's frame there: a prop never covers text (lead, §97).
+    var ink: [CGRect] = []
+    var bot: CGRect = .zero
     private var resting = false, restSince: Date?, lastEnd: Date?, outAt: Date?, timer: Task<Void, Never>?
 
     static var first: Double { fast ? 2 : 25 }
@@ -65,12 +68,31 @@ import SwiftUI
         if let o = outAt, now.timeIntervalSince(o) >= Self.stay { putAway() }
         guard resting, wait == nil, let since = restSince, now.timeIntervalSince(since) >= Self.first else { return }
         if let e = lastEnd, now.timeIntervalSince(e) < Self.gap { return }
-        wait = ThinkingWait(reduceMotion: false, side: -1, idle: Self.pick(), place: ThinkingWait.placeHome)
+        // The chosen prop, else the other one where it has room; with no room for either, this moment is skipped.
+        let first = Self.pick(), other: ThinkingWait.Prop = first == .laptop ? .cup : .laptop
+        guard let prop = [first, other].first(where: fits) else {
+            lastEnd = now
+            #if DEBUG
+            DevLog.shared.event("idle-prop-skip", ["ink": Double(ink.count)])
+            #endif
+            return
+        }
+        wait = ThinkingWait(reduceMotion: false, side: -1, idle: prop, place: ThinkingWait.placeHome)
         outAt = now
         #if DEBUG
-        DevLog.shared.event("idle-prop", ["laptop": wait?.idle == .laptop ? 1 : 0])
+        DevLog.shared.event("idle-prop", ["laptop": prop == .laptop ? 1 : 0, "ink": Double(ink.count), "botX": bot.midX, "botY": bot.midY])
         #endif
     }
+
+    /// The prop's landed box on the screen, a little grown, touches no text.
+    private func fits(_ p: ThinkingWait.Prop) -> Bool {
+        guard bot.width > 0 else { return false }
+        let d = BotView.diameter, k = d / 100, b = ThinkingWait.reach(p, place: ThinkingWait.placeHome, side: -1)
+        let r = CGRect(x: bot.midX - d / 2 + b.minX * k, y: bot.midY - d / 2 + b.minY * k, width: b.width * k, height: b.height * k)
+            .insetBy(dx: -Self.inkMargin, dy: -Self.inkMargin)
+        return !ink.contains { $0.intersects(r) }
+    }
+    static let inkMargin: CGFloat = 4
 
     private static func pick() -> ThinkingWait.Prop {
         #if DEBUG
@@ -79,4 +101,26 @@ import SwiftUI
         #endif
         return Double.random(in: 0..<1) < laptopShare ? .laptop : .cup
     }
+}
+
+
+/// Text on the home reports its frame, so an idle prop is never put over it (only while idle props are on).
+struct InkKey: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) { value += nextValue() }
+}
+
+private struct InkTag: ViewModifier {
+    func body(content: Content) -> some View {
+        if IdleProps.enabled {
+            content.background(GeometryReader { g in Color.clear.preference(key: InkKey.self, value: [g.frame(in: .global)]) })
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Text an idle prop must not cover (§97).
+    func ink() -> some View { modifier(InkTag()) }
 }

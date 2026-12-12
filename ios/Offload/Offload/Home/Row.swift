@@ -59,21 +59,21 @@ struct RowView: View {
                 .frame(width: S.rowMark.size[0].pt)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: Tokens.Gap.Row.titleToMeta) {
-                Self.title(row, p.title, a, world).popPart("title")
-                if !well { detail(p, a) }
+                Self.title(row, p.title, a, world).popPart("title").ink()
+                if !well { detail(p, a).ink() }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let note = row.note, well {
                 Text(verbatim: note).modifier(TextRoleModifier(role: T.rowMeta))
-                    .foregroundStyle(world.resolve(p.meta.text!, area: a).color)
+                    .foregroundStyle(world.resolve(p.meta.text!, area: a).color).ink()
             }
             if !well, let hour = row.hour {
                 Text(verbatim: hour).modifier(TextRoleModifier(role: T.dueHour))
                     .foregroundStyle(world.resolve(S.leafHour.text!, area: a).color)
-                    .popPart("hour")
+                    .popPart("hour").ink()
                     .padding(.trailing, row.leaf == nil ? 0 : Tokens.Gap.Row.hourToLeaf)
             }
-            if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day).popPart("leaf") }
+            if !well, let leaf = row.leaf { LeafView(area: row.area, weekday: leaf.weekday, day: leaf.day).popPart("leaf").ink() }
         }
         .padding(EdgeInsets(top: S.rowBody.padding[0], leading: 0, bottom: S.rowBody.padding[2], trailing: S.rowBody.padding[1]))
         // The forms' measured heights (two-line plate, the well); the change runs on `settle` frame by frame.

@@ -64,10 +64,10 @@ struct GroupView: View {
         let order = [2, 1, 0]
         HStack(spacing: G.signToHead) {
             if showsSign { sign(piles: piles, order: order) }
-            Text(verbatim: group.name).modifier(TextRoleModifier(role: T.groupName))
+            Text(verbatim: group.name).modifier(TextRoleModifier(role: T.groupName)).ink()
                 .foregroundStyle(world.resolve(S.groupName.text!, area: world.palette.fg).color)
             Spacer(minLength: 0)
-            Text(verbatim: "\(group.count)").modifier(TextRoleModifier(role: T.groupCount))
+            Text(verbatim: "\(group.count)").modifier(TextRoleModifier(role: T.groupCount)).ink()
                 .foregroundStyle(world.resolve(S.groupCount.text!, area: world.palette.fg).color)
         }
         .padding(EdgeInsets(top: S.groupTitle.padding[0], leading: G.titleToSign, bottom: S.groupTitle.padding[2], trailing: G.countToEnd))
@@ -235,14 +235,14 @@ struct GroupPieces: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MarkView(area: it.area, state: .open).popPart("mark")
                     Spacer(minLength: 0)
-                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title")
+                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title").ink()
                 }
                 .padding(Tokens.Gap.Group.innerToPiece)
                 .frame(maxWidth: .infinity, minHeight: S.pieceSquare.size[1].pt, maxHeight: S.pieceSquare.size[1].pt, alignment: .topLeading)
             } else {
                 HStack(spacing: 0) {
                     MarkView(area: it.area, state: .open).popPart("mark").frame(width: S.rowMark.size[0].pt)
-                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title")
+                    Text(verbatim: it.title).modifier(TextRoleModifier(role: Tokens.Text.rowTitle)).lineLimit(1).popPart("title").ink()
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, minHeight: S.piece.size[1].pt, maxHeight: S.piece.size[1].pt)
