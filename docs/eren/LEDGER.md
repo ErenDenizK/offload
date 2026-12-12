@@ -2272,3 +2272,16 @@ Verbatim (dictated): "Onboarding üzerine çalışalım. Onboarding'de çok fazl
 | 13 | The world ("ortam") must work as wanted on the home; now it does not even work properly | the Mac reproduces and reports what fails (row 31) |
 | 14 | When the world changes the colour changes but a blackness comes from below, and some back plates' colours lag while the level changes | the Mac films it at slow speed and fixes (row 31) |
 | 15 | The main work is done; from now on he gives detail work, small quality fixes | noted: the queue is quality work; nothing new is started beside it |
+
+## T133 (2026-12-12): the closed eyes: all far better; Hoşnut for blinks, lid or clay mark for sleep; decide by trying in the app
+
+Verbatim (dictated): "Söylemek istediğim şey yukarıya kalması sanki daha iyi bir izlenim. Bilmiyorum. Yani böyle ufak göz kırpmalarda böyle olması daha mı iyi ama kapak olması daha mı iyi? Ama bir de animasyon olarak kısılma animasyonunda en iyi animasyon bence Hoşnut'unki yani. Diğerleri bir tık garip geliyor. Ama hep Hoşnut mu yoksa bence kapak ve kilizi de güzel. Hani eksperimente ederek göreceğiz gibi yani. Hiç önceki halinden kat kat daha iyi bu örneklerin hepsi. Hani ama kullanıcıya daha pozitif bir vibe vermesi güzel olabilir. Hoşnut ama hep hoşnut olmuyor. Hani kapakla da değişebilir. Yani bir kere hepsinin geçiş animasyonu gelsin, düzelsin. Hani normal uyurken belki kapakla olur ama günlük olarak gözünü kırptığında belirli aralıklarla hoşnut kapatır. Hani kullanıcıyı onaylar gibi pozitif bir vibe. Ama uyurken gerçekten aşağı doğru da uyuyabilir, diğer türlü de uyuyabilir. Ama kapağa göre kilizi sanki bir tık daha mı iyi acaba? Ama uygulama içinde değişebilir bu fikir."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Curving upward seems the better impression; the squint animation of Hoşnut is the best, the others feel a little odd | §99: Hoşnut is the default for blinks and squints |
+| 2 | Not always Hoşnut; the lid and the clay mark are good too; we will see by experimenting | §99: all three built natively, switchable on the developer page |
+| 3 | Every one of them is many times better than before | the squeezed ellipse is retired (§99) |
+| 4 | A more positive feeling for the user is good: in everyday blinking, at intervals, it closes Hoşnut, as if affirming him | §99: default mapping |
+| 5 | Asleep it may be the lid (downward), or the other; the clay mark may be a little better than the lid; this may change in the app | §99: sleep defaults to the clay mark, the lid one switch away |
+| 6 | First get all their transition animations in and right | order to the Mac |

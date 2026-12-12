@@ -1269,3 +1269,12 @@ The script is `docs/research/onboarding_script_2026-12-12.md` (twelve beats, abo
 - The microphone is asked only when he first touches the bot to speak; the key step only then. Beats 1 to 10 need no model and no network.
 - The name is confirmed with "Tamam" / "Değiştir" (his words: it should confirm the name).
 - Needs that do not exist yet: a local placing path, the plate field, the touch ring, the half-open look, new stored steps.
+
+## §99 (2026-12-12): the closed eye is drawn, three ways, tried in the app (T133)
+
+He saw the study play (`sketches/bot_reactions/eyes.html`): every candidate is far better than the squeezed ellipse, which is retired. He will choose by using it.
+
+- Built natively: **Hoşnut** (the lower lid rises, closed ∩), **Kapak** (the upper lid comes down, closed ∪) and **Kil izi** (the lid's path ending in a groove pressed into the clay). One eye path whose points move through three drawn keys; the open eye is unchanged; the catch light is covered by the lid, never switched off. Geometry and times are in the "Eyes" section of `sketches/bot_reactions/NOTES.md`.
+- **Defaults, his leaning:** blinks and the squint while reading close as Hoşnut (a small affirming look); asleep and falling asleep use Kil izi. The developer page has two pickers (blink and squint; sleep), each with the three, so he can try every pairing on the phone.
+- Candidate 4 (the clay lid) is dropped: at real size it equals Kapak.
+- Open after use: whether every blink is Hoşnut or only some ("at intervals").
