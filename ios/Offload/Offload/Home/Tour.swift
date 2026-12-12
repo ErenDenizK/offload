@@ -20,6 +20,12 @@ final class TourState {
     /// A scroll the home makes to bring a thing into the comfortable band (bumped per request).
     var scroll: String?
     var scrollTick = 0
+    /// §94.2: the scroll is made at once, unanimated (under the stage's blur, before the tour starts).
+    var scrollInstant = false
+    /// §94.3: where a new thing grows from (the side the bot stands on); nil: the old flight from `from`.
+    var growFrom: [String: UnitPoint] = [:]
+    /// Glows already passed on to a newer piece: they dim to half, so the newest mark stands out.
+    var dimmed: Set<String> = []
     var botScale: CGFloat = 1
     /// The path's bow: an offset perpendicular to the way, out on `land`, back on `travel` (prototype travel).
     var bow: CGSize = .zero
@@ -62,13 +68,25 @@ struct Landing: ViewModifier {
     /// piece in a stack (12) as a row (18).
     var corners: Corners = Tokens.Surfaces.row.corners ?? .square
     @Environment(\.tour) private var tour
+    /// §94.3 and the second reader's (d): local until the lead moves them into the tokens.
+    static let growFrom: CGFloat = 0.6
+    /// A waiting thing (not yet placed, not growing) is drawn at this scale about its centre.
+    static let waitingScale: CGFloat = 0.35
+    static let growSeconds: Double = 0.35
+    static let dimmedShare: Double = 0.5
 
     func body(content: Content) -> some View {
         if let tour {
-            let waiting = tour.pending.contains(id), f = tour.from[id] ?? .zero
+            let waiting = tour.pending.contains(id), grow = tour.growFrom[id], f = grow == nil ? tour.from[id] ?? .zero : .zero
             content
-                .overlay { if let at = tour.glowAt[id] { PlacedGlow(id: id, at: at, corners: corners) } }
-                .scaleEffect(waiting ? 0.35 : 1)
+                .overlay {
+                    if let at = tour.glowAt[id] {
+                        PlacedGlow(id: id, at: at, corners: corners)
+                            .opacity(tour.dimmed.contains(id) ? Self.dimmedShare : 1)
+                    }
+                }
+                // §94.3: a new thing grows out of the bot's side (0.6 → 1 with a fade); a carried one flies from the bot.
+                .scaleEffect(waiting ? (grow != nil ? Self.growFrom : Self.waitingScale) : 1, anchor: grow ?? .center)
                 .offset(waiting ? f : .zero)
                 .opacity(waiting ? 0 : 1)
         } else {
@@ -87,17 +105,25 @@ struct PlacedGlow: View {
     @State private var on = 1.0
     @State private var landed = false
     static let duration = Tokens.Stage.Placed.glow
+    static let washShare: Double = 0.16, edgeShare: Double = 0.75, edgeWidth: CGFloat = 1.5
 
     var body: some View {
         // A true ellipse 120 × 70 at the mark (prototype radial-gradient(120px 70px at 26px 50%)): the gradient is
         // drawn in a space squashed vertically, the box itself is not scaled.
         let c = world.derive(.placedGlow, area ?? world.palette.fg).color
-        Canvas { ctx, size in
-            var g = ctx
-            g.translateBy(x: 26, y: size.height / 2)
-            g.scaleBy(x: 1, y: 70.0 / 120.0)
-            g.fill(Path(ellipseIn: CGRect(x: -120, y: -120, width: 240, height: 240)),
-                   with: .radialGradient(Gradient(colors: [c, c.opacity(0)]), center: .zero, startRadius: 0, endRadius: 120))
+        // §94.4: the mark must be picked out in a still: a wash over the whole plate and a lit edge in the area's
+        // colour, with the prototype's radial at the mark on top. Shares local until the lead moves them into tokens.
+        let lit = (area ?? world.palette.fg).color
+        ZStack {
+            corners.shape.fill(lit.opacity(Self.washShare))
+            Canvas { ctx, size in
+                var g = ctx
+                g.translateBy(x: 26, y: size.height / 2)
+                g.scaleBy(x: 1, y: 70.0 / 120.0)
+                g.fill(Path(ellipseIn: CGRect(x: -120, y: -120, width: 240, height: 240)),
+                       with: .radialGradient(Gradient(colors: [c, c.opacity(0)]), center: .zero, startRadius: 0, endRadius: 120))
+            }
+            corners.shape.stroke(lit.opacity(Self.edgeShare), lineWidth: Self.edgeWidth * 2)   // half of it inside the clip
         }
         .clipShape(corners.shape)
         // The light gathers where it landed (prototype emit('land')), once, from the glow's place on screen.

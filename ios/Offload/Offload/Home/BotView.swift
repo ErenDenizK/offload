@@ -8,13 +8,15 @@ struct BotView: View {
     var mood: BotMood = .idle
     /// The thinking state's wait (round 6, behind `-thinkingProps`): the body's moves, the cloud and the props.
     var thinking: ThinkingWait? = nil
+    /// The home's resting bot: it draws the prop it takes out at rest (§97, IdleProps), read on every frame.
+    var idleProps = false
     @Environment(\.botStill) private var still
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rig = BotRig()
     @Environment(\.world) private var world
 
     var body: some View {
-        let w = world, d = Self.diameter, m = d * (thinking == nil ? Self.bleed : Self.thinkingBleed)
+        let w = world, d = Self.diameter, m = d * (thinking == nil && !idleProps ? Self.bleed : Self.thinkingBleed)
         Group {
             if still {
                 Canvas { ctx, _ in ctx.translateBy(x: m, y: m); BotDrawing.drawAll(in: &ctx, size: CGSize(width: d, height: d), pose: .rest, world: w) }
@@ -24,7 +26,7 @@ struct BotView: View {
                 // bot is held still and the blurred copies draw no bot. Geliştirici › "Bot 30 Hz" compares the old rate.
                 TimelineView(.animation(minimumInterval: BotRig.slow ? BotRig.interval : nil)) { tl in
                     let now = tl.date.timeIntervalSinceReferenceDate
-                    let wait = thinking.flatMap { $0.finished ? nil : $0 }
+                    let wait = (thinking ?? (idleProps ? IdleProps.shared.wait : nil)).flatMap { $0.finished ? nil : $0 }
                     let pose: BotPose = {
                         var p = rig.pose(at: now, mood: mood, calm: reduceMotion)
                         if let wait { wait.tick(now); wait.apply(to: &p, rig: rig) }
@@ -135,6 +137,8 @@ struct BotMood: Equatable, Sendable {
 struct BotPose { var open = 1.0, gazeX = 0.0, gazeY = 0.0, bob = 0.0, grow = 1.0, sx = 1.0, sy = 1.0
     /// The thinking state's body (round 6): a turn about the foot (degrees), a shift (bot units), the screen's light.
     var rot = 0.0, px = 0.0, py = 0.0, glow = 0.0
+    /// Where the screen's light falls on the face (ball units; nil: the default, below-front).
+    var glowAt: CGPoint? = nil
     /// The shadow on the ground under a floating body: its scale and opacity (1 at rest on the ground).
     var shadow = 1.0
     static let rest = BotPose() }
@@ -279,7 +283,7 @@ enum BotDrawing {
             }
             draw(e, world: w, in: &ctx)
         }
-        ThinkingDrawing.faceLight(pose.glow, in: &ctx, world: w)
+        ThinkingDrawing.faceLight(pose.glow, at: pose.glowAt, in: &ctx, world: w)
     }
 
     static func num(_ e: [String: String], _ k: String) -> CGFloat { CGFloat(Double(e[k] ?? "") ?? 0) }

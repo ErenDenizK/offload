@@ -31,9 +31,10 @@ final class SettingsBatchUITests: XCTestCase {
 
     func testRootHasNoDeadRowAndAboutOpens() {
         for (lang, leaves) in [(tr, "Telefondan ne çıkar"), (en, "What leaves the phone")] {
-            let app = launch(["-open", "settings"], lang)
+            // Memory is on by default in debug (§90 second addendum); with it off, as in release, there is no memory row.
+            let app = launch(["-open", "settings", "-noMemory"], lang)
             XCTAssertTrue(app.descendants(matching: .any)["settings.about"].waitForExistence(timeout: 10), "no About row")
-            XCTAssertFalse(row(app, "Bildiklerim").exists || row(app, "What I know").exists, "the memory row is shown")
+            XCTAssertFalse(row(app, "Bildiklerim").exists || row(app, "What I know").exists, "the memory row is shown with memory off")
             XCTAssertTrue(row(app, "Bildirimler").exists || row(app, "Notifications").exists, "no notifications row (reminders batch)")
             shot("settings_root_\(lang[1])", app)
             app.descendants(matching: .any)["settings.about"].firstMatch

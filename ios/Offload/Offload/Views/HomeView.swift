@@ -9,6 +9,7 @@ struct HomeView: View {
     private var reduceTransparency: Bool { systemReduceTransparency || A11y.forceReduceTransparency }
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var settingsStart: SetPage?
     /// The one bot flies between its rest and the stage on `travel` (recorded stage.open / stage.close).
@@ -47,8 +48,12 @@ struct HomeView: View {
     /// The nod fires with the outcome (the prototype has no delay); the pop bot is still, so the resting one nods
     /// as the pop leaves.
     static let nodDelay: Double = 0
-    /// The heard rows hold before the stage closes (Tokens.Stage.Hold).
-    static func heardHold(rows: Int) -> Double { Tokens.Stage.Hold.heardHold + Tokens.Stage.Hold.heardHoldPerRow * Double(rows) }
+    /// §94.1, §96: the line and the card hold 2.0 s + 0.4 s per changed thing, at most 4 s, before the stage closes; a tap
+    /// on the stage ends the hold at once. Local until the lead moves them into the tokens (they replace Tokens.Stage.Hold).
+    static let holdBase: Double = 2.0, holdPerThing: Double = 0.4, holdMax: Double = 4.0
+    static func heardHold(rows: Int) -> Double { min(holdMax, holdBase + holdPerThing * Double(rows)) }
+    /// Bumped by a tap on the stage while it holds what it placed (§94.1).
+    @State private var holdTap = 0
 
     /// 3.8: relaunched at step 8, the phase is idle and his words wait in the queue: the key step shows them again.
     private var resumedKeyWords: String? {
@@ -154,6 +159,7 @@ struct HomeView: View {
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if tour.active { tour.cut += 1 } }, including: tour.active ? .all : .subviews)
                     // A touch or scroll on the home hushes the bot's line (prototype pointerdown / scroll → hushFloat).
                     .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in
+                        IdleProps.shared.poke()   // §97: any touch puts the resting bot's prop away at once
                         if lineOn, !tour.active, Date().timeIntervalSince(lineAt) > BotLineView.hushAfter { lineOn = false }
                     })
             }
@@ -195,6 +201,7 @@ struct HomeView: View {
             } else if stageOpen {
                 StageView(drawsBot: !travelling, onBotCenter: { stageBot = $0 }, onSettings: { showSettings = true },
                           onKeyPage: { settingsStart = .key; showSettings = true })
+                    .simultaneousGesture(TapGesture().onEnded { if showingHeard { holdTap += 1 } })   // §94.1: a tap ends the hold
                     .transition(.opacity)
             }
             // Above the blur and the stage: the one bot in flight.
@@ -241,7 +248,9 @@ struct HomeView: View {
             Task {
                 // §90: a kept line carries "Unut"; it stays long enough to read and reach (AppModel.keptLineSeconds).
                 let kept = model.session.lastChanges?.kept.isEmpty == false
-                try? await Task.sleep(for: .seconds(max(Self.heardHold(rows: added.count + changed.count), kept ? AppModel.keptLineSeconds : 0)))
+                let hold = max(Self.heardHold(rows: added.count + changed.count), kept ? AppModel.keptLineSeconds : 0)
+                let tapAt = holdTap, end = Date().addingTimeInterval(hold)
+                while Date() < end, holdTap == tapAt { try? await Task.sleep(for: .seconds(0.05)) }
                 if busy && visits {   // another tour still runs: it is cut, this one waits for it to end
                     await waitForTourSlot()
                     tour.pending = Set(added); tour.glowAt = [:]; tour.active = true
@@ -251,6 +260,8 @@ struct HomeView: View {
             }
         }
         .onChange(of: stageOpen) { releaseOrFreeze() }
+        // §97: the resting bot may take out a prop now and then, only while nothing else is going on.
+        .onChange(of: idleReady, initial: true) { IdleProps.shared.setResting(idleReady, reduceMotion: reduceMotion || A11y.forceReduceMotion) }
         // §74 point 7: the one question comes once the home has settled (no talk, no tour, no pop).
         .onChange(of: tour.active) { askToNotifyWhenSettled() }
         .onChange(of: model.notifyAskPending) { askToNotifyWhenSettled() }
@@ -514,13 +525,39 @@ struct HomeView: View {
         tour.bot = fromStage ? stagePoint : rest
         tour.botScale = fromStage ? StageLayout.botScale : 1
         frozen = nil   // the talk is over: the home takes what it changed as the stage leaves (new things wait clear)
+        tour.dimmed = []; tour.growFrom = [:]; tour.scroll = nil
+        let order = homeOrder()
+        let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
+        // §94 second reader (c): the first thing's stack opens under the blur, so the reflow is done before the first
+        // landing. (§94.2, the scroll under the blur, is on hold: it did not take on the sim; the home scrolls during
+        // the first flight, as before.)
+        if showingHeard, let first = ids.first, alive {
+            tour.focus = first
+            _ = await settledFrame(of: first, alive: { alive })
+            try? await Task.sleep(for: .seconds(Self.underBlurSettle))
+        }
         showingHeard = false
-        if reduceMotion {   // access A7: no flight and no scroll; the things fade into their places, lit, with one contact
+        if reduceMotion {
+            // Access A7 and §94: no flight, no scroll in sight, no growth: each thing appears in its place with its
+            // mark, one after another at the tour's pace; the rest together.
+            tour.bot = nil
+            try? await Task.sleep(for: .seconds(Tokens.Motion.reducedMotionFade))
+            for (i, id) in ids.enumerated() where alive && i < Self.visits {
+                tour.focus = id
+                if let r = await awaitFrame(of: id, alive: { alive }), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
+                    instantScroll(to: id)
+                }
+                withAnimation(.easeInOut(duration: Tokens.Motion.reducedMotionFade)) {
+                    tour.dimmed.formUnion(tour.glowAt.keys)
+                    _ = tour.pending.remove(id); tour.glowAt[id] = Date()
+                }
+                Feedback.shared.play(.land)
+                try? await Task.sleep(for: .seconds(Self.reducedPace))
+            }
             withAnimation(.easeInOut(duration: Tokens.Motion.reducedMotionFade)) {
                 for id in tour.pending { tour.glowAt[id] = Date() }
                 tour.pending = []; tour.carried = nil
             }
-            Feedback.shared.play(.land)
             tour.focus = nil; tour.bot = nil; tour.active = false
             return
         }
@@ -538,8 +575,6 @@ struct HomeView: View {
                 try? await Task.sleep(for: .seconds(Self.springSettle(Tokens.Motion.carry)))
             }
         }
-        let order = homeOrder()
-        let ids = (added + changed).sorted { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
         // D59 #21 (lead's rulings): the home and the bot move together, never in turns (the prototype's overlap: the
         // stack opens and the home scrolls during the flight, which re-aims as the thing's place moves); at a closed
         // stack the bot first stops at its title and opens it itself; seeded variation (bow size, beside point, dwell,
@@ -549,9 +584,21 @@ struct HomeView: View {
         var lastJitter: CGFloat?
         let data = HomeData(model.session.state, now: model.now, relations: model.relationsOn)
         let stacks = data.groups + (data.waiting.map { [$0] } ?? []) + data.ahead
-        let s: CGFloat = 0.62, z = d * s
-        func beside(_ r: CGRect, _ dy: CGFloat) -> CGPoint {
-            CGPoint(x: min(homeSize.width - z / 2 - 4, r.maxX - z * 0.3), y: r.minY + min(r.height / 2, 24) + dy)
+        let s = Self.tourScale, z = d * s
+        // §94.3: the bot never covers what it places: beside the thing on its trailing side, or above its trailing
+        // end when there is no room on the side (a row the width of the home). `side(r)` says which.
+        // A waiting thing is drawn at 0.35 about its centre (Landing), and its source is measured inside that shrink:
+        // undo it, so the bot stands beside the whole plate it is about to place.
+        func plate(_ r: CGRect, _ id: String?) -> CGRect {
+            guard let id, tour.pending.contains(id), tour.growFrom[id] == nil, tour.from[id] == nil, r.width > 0, r.height > 0 else { return r }
+            let k = 1 / Landing.waitingScale
+            return CGRect(x: r.midX - r.width * k / 2, y: r.midY - r.height * k / 2, width: r.width * k, height: r.height * k)
+        }
+        func trailing(_ m: CGRect, _ id: String? = nil) -> Bool { let r = plate(m, id); return r.maxX + Self.besideGap + z <= homeSize.width - 4 }
+        func beside(_ m: CGRect, _ dy: CGFloat, _ id: String? = nil) -> CGPoint {
+            let r = plate(m, id)
+            return trailing(r) ? CGPoint(x: r.maxX + Self.besideGap + z / 2, y: r.midY + dy)
+                        : CGPoint(x: min(homeSize.width - z / 2 - 4, r.maxX - z / 2), y: r.minY - Self.besideGap - z / 2 - abs(dy))
         }
         for (i, id) in ids.enumerated() where alive {
             if i == Self.visits { break }
@@ -589,19 +636,33 @@ struct HomeView: View {
             tourProbe += "visit:" + id + " "
             #endif
             // (a) Scroll during the flight when the thing is outside the comfortable band.
-            if let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
+            if alive, let r = frame(of: id), r.minY < 0.2 * homeSize.height || r.maxY > homeSize.height - 170 {
                 tour.scroll = pop.sources.contains { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") } ? id : "dl:" + id
                 tour.scrollTick += 1
             }
-            let target = await flight(to: { self.frame(of: id).map { beside($0, jitter) } }, scale: s, bowK: bowK, alive: { alive })
+            let target = await flight(to: { self.frame(of: id).map { beside($0, jitter, id) } }, scale: s, bowK: bowK, alive: { alive })
             guard alive, let target, let r = frame(of: id) else { break }
-            if tour.pending.contains(id) {
+            #if DEBUG
+            DevLog.shared.event("tour-place-" + Self.fileSafe(id), ["rx": r.minX, "ry": r.minY, "rw": r.width, "rh": r.height,
+                                                                    "tx": target.x, "ty": target.y, "w": homeSize.width,
+                                                                    "z": z, "trailing": trailing(r) ? 1 : 0, "bx": tour.bot?.x ?? -1, "by": tour.bot?.y ?? -1])
+            #endif
+            if tour.pending.contains(id), tour.carried?.id == id {
                 // Jump (unanimated) to the bot, then land from there on its own transaction.
                 tour.from[id] = CGSize(width: target.x - r.midX, height: target.y - r.midY)
                 try? await Task.sleep(for: .seconds(1.0 / 60))
                 // The carried copy leaves the bot as the thing itself lands (one thing, handed over on `land`).
-                withAnimation(Anim.spring(Tokens.Motion.land)) { _ = tour.pending.remove(id); if tour.carried?.id == id { tour.carried = nil } }
+                withAnimation(Anim.spring(Tokens.Motion.land)) { _ = tour.pending.remove(id); tour.carried = nil }
+            } else if tour.pending.contains(id) {
+                // §94.3: the thing grows out of the bot's side (0.6 → 1 with a fade) while the bot looks at it.
+                tour.growFrom[id] = trailing(r, id) ? .leading : .topTrailing
+                try? await Task.sleep(for: .seconds(1.0 / 60))
+                let dx = r.midX - target.x, dy = r.midY - target.y, m = max(1, hypot(dx, dy))
+                tour.gaze = CGPoint(x: dx / m, y: dy / m)
+                withAnimation(.easeOut(duration: Landing.growSeconds)) { _ = tour.pending.remove(id) }
             }
+            // The newest mark stands out: the earlier ones of this tour dim to half (the second reader's (d)).
+            withAnimation(.easeOut(duration: Landing.growSeconds)) { tour.dimmed.formUnion(tour.glowAt.keys) }
             tour.glowAt[id] = Date()
             Feedback.shared.play(.land)
             BotCue.play(.nod)
@@ -616,6 +677,13 @@ struct HomeView: View {
             } else {
                 try? await Task.sleep(for: .seconds(dwell))
             }
+        }
+        tour.gaze = nil
+        // T80 #1 (b) with §94: the first scroll now starts as the stage closes, so a touch can cut the tour while the
+        // page is still travelling; it lands at once, and nothing moves after the cut.
+        if !alive, tour.scroll != nil {
+            tour.scrollInstant = true; tour.scrollTick += 1
+            try? await Task.sleep(for: .seconds(2.0 / 60)); tour.scrollInstant = false
         }
         // The rest (and everything left on a touch) arrive together.
         #if DEBUG
@@ -640,6 +708,20 @@ struct HomeView: View {
     }
 
     /// A thing's frame as soon as the home reports it (bounded by NativeChoices.Tour.frameWait), nil if it never comes.
+    /// §94.2: the thing's frame once it has held still for a few frames (its stack opened, the home's reflow done).
+    private func settledFrame(of id: String, alive: () -> Bool) async -> CGRect? {
+        guard var last = await awaitFrame(of: id, alive: alive) else { return nil }
+        var still = 0
+        let end = Date().addingTimeInterval(NativeChoices.Tour.frameWait)
+        while alive(), still < 4, Date() < end {
+            try? await Task.sleep(for: .seconds(1.0 / 60))
+            guard let r = frame(of: id) else { continue }
+            still = abs(r.minY - last.minY) < 0.5 && abs(r.height - last.height) < 0.5 ? still + 1 : 0
+            last = r
+        }
+        return last
+    }
+
     private func awaitFrame(of id: String, alive: () -> Bool) async -> CGRect? {
         let end = Date().addingTimeInterval(NativeChoices.Tour.frameWait)
         while alive(), Date() < end {
@@ -690,6 +772,21 @@ struct HomeView: View {
 
     /// Visits before the sweep (prototype visitN).
     static let visits = 5
+    /// §94: the tour bot's scale (no smaller than about 60 % of its rest size), its gap to the thing it stands beside,
+    /// the settle under the blur before it lifts, and the Reduce Motion pace (the tour's 1.1 s per row). Local until
+    /// the lead moves them into the tokens.
+    static let tourScale: CGFloat = 0.66
+    static let besideGap: CGFloat = 6
+    static let underBlurSettle: Double = 0.35
+    static let reducedPace: Double = 1.1
+
+    /// §94.2: the home set at once so the thing sits in the comfortable band (its stack opened first, on `focus`).
+    private func instantScroll(to id: String) {
+        tour.scroll = pop.sources.contains { HomeScreen.thingID($0.key) == id && !$0.key.hasPrefix("dl:") } ? id : "dl:" + id
+        tour.scrollInstant = true
+        tour.scrollTick += 1
+        Task { @MainActor in try? await Task.sleep(for: .seconds(2.0 / 60)); tour.scrollInstant = false }
+    }
     /// About when a spring has come to rest (its response × 1.4).
     static func springSettle(_ s: Spring) -> Double { 2 * .pi / sqrt(s.stiffness) * 1.4 }
 
@@ -775,6 +872,13 @@ struct HomeView: View {
     /// The window's size in points (the light spans the whole screen).
     static var screenSize: CGSize {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { $0.isKeyWindow }?.bounds.size ?? .zero
+    }
+
+    /// §97: at rest on the home: no turn, stage, tour, flight, pop, picker, settings or first run, the app in front.
+    private var idleReady: Bool {
+        guard case .idle = model.session.phase else { return false }
+        return !stageOpen && !travelling && tour.bot == nil && !tour.active && !pop.isOpen && !model.picking && !showSettings
+            && model.firstRun == .done && scenePhase == .active
     }
 
     private var isPlacing: Bool { if case .placing = model.session.phase { return true } else { return false } }

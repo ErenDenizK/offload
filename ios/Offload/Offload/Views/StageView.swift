@@ -91,7 +91,8 @@ struct StageView: View {
             let choices: [(String, () -> Void)] = p.draft != nil
                 ? [(String(localized: "proposal.yes"), { model.send(.accept) }), (String(localized: "proposal.no"), { model.send(.decline) })]
                 : [(String(localized: "ask.leave"), { model.send(.decline) })]
-            m = StageModel(phase: .ask, botLine: proposalLine(p) + (rows.isEmpty ? "" : "\n" + rows) + turnRows(p.source), ask: ask(choices))
+            m = StageModel(phase: .ask, botLine: proposalLine(p) + turnRows(p.source), ask: ask(choices))
+            m.reasons = rows.isEmpty ? nil : rows   // §94.6: under the question, smaller and dimmer, after a gap
         case .assistant(let t):
             m = StageModel(phase: .ask, botLine: (t.text ?? String(localized: "assistant.fallback")) + turnRows(nil),
                            ask: ask(t.answers.map { a in (a, { model.send(.answer(a)) }) } + [close]))

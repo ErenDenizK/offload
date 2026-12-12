@@ -69,7 +69,7 @@ struct HomeScreen: View {
         .overlay(alignment: .bottomTrailing) {
             // At rest bottom-right, at the frame's distance from the right and bottom edges on any device.
             // Not drawn where it is invisible: a live rig inside the blurred copy re-rasterised the blur every frame.
-            BotView()
+            BotView(idleProps: true)
                 .environment(\.botStill, botStill || botOpacity == 0)
                 .contentShape(Circle())
                 .pressTap(hold: { onBotLong?() }) { onBot?() }
@@ -109,6 +109,7 @@ struct HomeScreen: View {
                         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in
                             liveScroll.y = y
                             guard reports else { return }
+                            IdleProps.shared.poke()   // §97: movement on the screen puts the prop away
                             onScroll?(y)
                             if liveScroll.idle, shared?.scrollY != y { shared?.scrollY = y }
                             MotionProbe.shared.log("scroll:sharp", CGRect(x: 0, y: y, width: 0, height: 0))
@@ -122,7 +123,12 @@ struct HomeScreen: View {
                             // 0.2 H … H − 170) on `travel`.
                             guard let id = tour?.scroll else { return }
                             let y = (0.2 * height + height - 170) / 2 / max(1, height)
-                            withAnimation(Anim.spring(Tokens.Motion.travel)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: y)) }
+                            if tour?.scrollInstant == true {   // §94.2: under the stage's blur, at once
+                                var t = Transaction(); t.disablesAnimations = true
+                                withTransaction(t) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: y)) }
+                            } else {
+                                withAnimation(Anim.spring(Tokens.Motion.travel)) { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: y)) }
+                            }
                         }
                 }
             }

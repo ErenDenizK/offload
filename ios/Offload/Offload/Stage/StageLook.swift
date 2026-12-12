@@ -12,6 +12,8 @@ struct StageModel {
     var earlier: [Lyric] = []
     var current: Lyric? = nil
     var botLine: String? = nil
+    /// §94.6: a proposal's reasons (what the draft changes), under the question in the small, dim style, after a gap.
+    var reasons: String? = nil
     var heard: [(area: Tokens.AreaKey, title: String, place: String)] = []
     /// §90: what the turn kept, corrected or forgot about him, one line each in the app's own words; "Unut" on the
     /// first two.
@@ -179,6 +181,7 @@ struct StageLook: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .transition(riseIn)
                 }
+                if let reasons = model.reasons { reasonsText(reasons).transition(riseIn) }
                 if !model.kept.isEmpty {
                     VStack(alignment: .leading, spacing: Tokens.Gap.Today.rowToRow) {
                         ForEach(Array(model.kept.enumerated()), id: \.offset) { _, k in keptLine(k) }
@@ -365,6 +368,7 @@ struct StageLook: View {
                     Text(verbatim: line).modifier(TextRoleModifier(role: St.botLine.role))
                         .foregroundStyle(world.repaint(St.botLine.color).color).fixedSize(horizontal: false, vertical: true)
                 }
+                if let reasons = model.reasons { reasonsText(reasons) }
                 if !model.ask.isEmpty {
                     MenuView(items: model.ask, textInset: StageLayout.askTextInset, choose: choose)
                     Text(String(localized: "pop.orSay")).modifier(TextRoleModifier(role: Tokens.Text.menuOr))
@@ -377,6 +381,14 @@ struct StageLook: View {
         }
         .padding(.top, U * 8)
         .padding(.bottom, U * 2)
+    }
+
+    /// §94.6: the reasons under a proposal's question: the small meta role in the hint's tone, a gap above.
+    private func reasonsText(_ reasons: String) -> some View {
+        Text(verbatim: reasons).modifier(TextRoleModifier(role: Tokens.Text.rowMeta))
+            .foregroundStyle(world.repaint(Tokens.Stage.Hint.color).color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Tokens.Space.u * 2)
     }
 
     /// The quiet line under the block. Under the typed field (a speech problem, the model downloading) it is a helper

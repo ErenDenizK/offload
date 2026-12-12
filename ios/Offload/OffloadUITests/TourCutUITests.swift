@@ -15,8 +15,13 @@ final class TourCutUITests: XCTestCase {
         XCTAssertTrue(stageBot.waitForExistence(timeout: 15), "the stage did not open")
         let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: stageBot)
         XCTAssertEqual(XCTWaiter().wait(for: [closed], timeout: 20), .completed, "the stage did not close")
-        // The tour runs now: a touch on a quiet part of the home cuts it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18)).tap()
+        // §96: the stage's bot leaves for the tour while the heard sentence is still held, and a tap there ends that
+        // hold (the tour starts). So a first touch may only end the hold; the second, a beat later, cuts the tour (on
+        // a quiet part of the home, where it does nothing else).
+        let quiet = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+        quiet.tap()
+        usleep(400_000)
+        quiet.tap()
         sleep(1)
         // Rows of the light sample (the new one lands in Bekleyenler, which a cut tour may leave closed). Their
         // distances from one another must not change after the cut; a scroll moves them all alike.

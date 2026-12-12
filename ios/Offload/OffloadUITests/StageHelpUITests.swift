@@ -1,6 +1,6 @@
 import XCTest
 
-/// Walk review W1 and W2: a missing key on the stage offers "Anahtarı aç" above "Kapat", and it opens settings on the
+/// Walk review W1 and W2: a missing key on the stage offers "Anahtara bak" (batch 5 wording) above "Kapat", and it opens settings on the
 /// key page; a refused speech permission's line carries "Telefonun ayarlarından" as a link that opens the phone's
 /// settings. Turkish, light sample, canned paths only.
 @MainActor
@@ -10,11 +10,14 @@ final class StageHelpUITests: XCTestCase {
     func testMissingKeyOpensTheKeyPage() {
         let app = XCUIApplication()
         app.launchArguments += ["-firstRun", "done"]; app.launchArguments += ["-resetSample", "light", "-stillLight", "-autoSay", "walk"] + tr
+        // Canned transport with no canned key: the turn never reaches the network, and the empty keychain gives noKey.
+        app.launchArguments += ["-cannedAI", #"[[{"type":"tool_use","name":"say","input":{"text":"ok"}}]]"#, "-cannedNoKey"]
         app.launch()
-        let open = app.buttons["Anahtarı aç"]
+        let open = app.buttons["Anahtara bak"]
         XCTAssertTrue(open.waitForExistence(timeout: 25), "no key choice on the stage")
-        XCTAssertTrue(app.buttons["Kapat"].exists, "Kapat is gone")
-        XCTAssertLessThan(open.frame.minY, app.buttons["Kapat"].frame.minY, "the key choice is not above Kapat")
+        let closes = app.buttons.matching(identifier: "Kapat").allElementsBoundByIndex   // the stage's and another one
+        XCTAssertFalse(closes.isEmpty, "Kapat is gone")
+        XCTAssertTrue(closes.contains { open.frame.minY < $0.frame.minY }, "the key choice is not above Kapat")
         open.tap()
         XCTAssertTrue(app.buttons["settings.back"].waitForExistence(timeout: 8), "settings did not open on a page")
         let key = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "anahtar")).firstMatch
