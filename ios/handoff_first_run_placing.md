@@ -64,8 +64,7 @@ The areas are a guess (nil is what an add with no area gets). Titles and lines a
   `state.appliedUtterances` as `"ready-<id>"`, so this holds after a relaunch too. An `.undo` frees the
   id again, like a turn's; "erase everything" frees all.
 - The list is empty, or one thing cannot be placed (empty title, hour 25, a negative day): none is.
-
-So: check for empty effects, and do not advance the first run on them.
+- So: check for empty effects, and do not advance the first run on them.
 
 ## 5. What it leaves out, and what the app must not do
 
@@ -74,8 +73,7 @@ thing in its view like any other), no line in `session.log`, no trace record, no
 words on the thing, no memory or relations change.
 
 - Do not send `.startListening` / `.finish` with a made-up sentence, and do not call `Agent` for these.
-- Do not pass `say: ""` for "no line": pass nil.
-- Do not reuse an id for a different choice; use one id per beat. A double tap is safe (not idle, then a replay).
+- Pass nil, not `say: ""`, for no line. One id per beat; a double tap is safe (not idle, then a replay).
 - `StageView` reads heard rows only for `utterance.hasPrefix("held-")`: keep it so, nothing was heard.
 - `AppModel` advances the first run on `.placing` today: beat 7's placing must not end the first run.
 - No praise after the placing, no exclamation marks in `say`.
