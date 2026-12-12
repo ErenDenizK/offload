@@ -89,7 +89,7 @@ struct HomeData: Sendable {
         deadlines = upcoming.map { t in
             let d = t.deadline!
             return StripItem(id: t.id.rawValue, area: Tokens.AreaKey(t.area), title: t.title, day: d.day,
-                             due: HomeData.dueWord(d, now: now), weekday: Words.weekdayShort(d.day), dayNumber: Words.dayNumber(d.day),
+                             due: HomeData.dueWord(d, now: now) ?? "", weekday: Words.weekdayShort(d.day), dayNumber: Words.dayNumber(d.day),
                              hour: (d.time ?? ClockTime(hour: 23, minute: 59)!).hhmm)
         }
         let lastDue = upcoming.map(\.deadline!.day).max() ?? now.day
@@ -161,11 +161,13 @@ struct HomeData: Sendable {
         }
     }
 
-    static func dueWord(_ d: Deadline, now: Now) -> String {
+    /// The deadline's word beside its leaf; nil once its day has passed: the leaf already shows that day, and no status
+    /// word is said (decision log, the rolled thing; lead 12 Dec: "geçti" goes).
+    static func dueWord(_ d: Deadline, now: Now) -> String? {
         switch Views.deadlineFact(d, now: now) {
         case .daysLeft(0): return d.time.map { Words.time($0, on: d.day) } ?? String(localized: "day.today")
         case .daysLeft(let n): return String(localized: "due.days \(n)")
-        case .passed: return String(localized: "due.passed")
+        case .passed: return nil
         }
     }
 
@@ -186,7 +188,7 @@ struct HomeData: Sendable {
             return nil
         }.first ?? ""
         return RowModel(id: t.id.rawValue, area: area, title: t.title, facts: passed, form: form,
-                        hour: t.deadline.map { dueWord($0, now: now) },
+                        hour: t.deadline.flatMap { dueWord($0, now: now) },
                         leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) }, note: note)
     }
 
@@ -213,7 +215,7 @@ struct HomeData: Sendable {
             d.time.map { String(localized: "band.due.time \(Words.weekday(d.day)) \(Words.time($0, on: d.day))") }
                 ?? String(localized: "band.due.day \(Words.weekday(d.day))")
         } ?? ""
-        return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.map { dueWord($0, now: now) } ?? "",
+        return PinnedWork(id: t.id.rawValue, area: area, title: t.title, due: t.deadline.flatMap { dueWord($0, now: now) } ?? "",
                           leaf: t.deadline.map { (Words.weekdayShort($0.day), Words.dayNumber($0.day)) },
                           segments: segs.map { (kind: $0.0, amount: $0.1) }, share: share, doneAmount: w.done, unit: w.unit, dueLine: dueLine,
                           columns: columns)

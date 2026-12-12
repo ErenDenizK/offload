@@ -35,6 +35,11 @@ final class RolledRowUITests: XCTestCase {
                 print("ROLLED \(lang) +\(e.shift) part row: \(r2.label)")
                 XCTAssertTrue(r2.label.contains(p), "\(lang) +\(e.shift): row \"\(r2.label)\" lacks \"\(p)\"")
             }
+            // A deadline whose day passed (the sample's "Burs formu") says its day, never "geçti" / "passed".
+            for r in app.descendants(matching: .any).matching(identifier: "row.plate").allElementsBoundByIndex {
+                let l = r.label.lowercased()
+                XCTAssertFalse(l.contains("geçti") || l.contains("passed"), "status word in row: \(r.label)")
+            }
             for _ in 0..<4 where row.frame.maxY > app.frame.maxY - 140 {   // under the fold: bring it up past the bot
                 app.swipeUp(velocity: .slow); sleep(1)
             }
@@ -47,7 +52,7 @@ final class RolledRowUITests: XCTestCase {
             XCTAssertTrue(texts.contains { $0.contains(e.pop) }, "\(lang) +\(e.shift): the pop does not say \"\(e.pop)\"")
             for t in texts + [row.label] {
                 let l = t.lowercased()
-                XCTAssertFalse(l.contains("gecik") || l.contains("overdue") || l.contains(" late"), "guilt word in: \(t)")
+                XCTAssertFalse(l.contains("gecik") || l.contains("overdue") || l.contains(" late") || l.contains("geçti") || l.contains("passed"), "guilt word in: \(t)")
             }
             app.terminate()
         }

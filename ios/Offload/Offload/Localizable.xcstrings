@@ -1034,23 +1034,6 @@
         }
       }
     },
-    "due.passed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "passed"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "geçti"
-          }
-        }
-      }
-    },
     "effect.added %@": {
       "extractionState": "manual",
       "localizations": {
