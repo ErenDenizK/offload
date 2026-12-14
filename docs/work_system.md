@@ -2,6 +2,8 @@
 
 **This section is the rule. Everything below it is history: where it disagrees, this wins.** Written after Eren asked the lead to audit its own way of working (ledger T84).
 
+> **This week (T135, 2026-12-14 to 2026-12-21):** the lead runs no sub-agents. What needs a second pair of hands goes to Codex CLI on the Mac. Look again on 2026-12-21 or at his word.
+
 ## What went wrong (the lead's audit of itself)
 
 - **Too many fronts at once.** Nine review pages were open for Eren at one time (worlds, bot, relations, first run, settings, icon, scenarios …). He reviews one at a time; the rest aged and some were rebuilt before he had looked.

@@ -2297,3 +2297,14 @@ Verbatim (dictated): "Yine onboarding'in konsepti bayağı iyi. Örnekler iyile�
 | 3 | "Annemi ara" is good: a family bond, something everyone may need; we add it out of our own sense of responsibility | kept as the first option (§100) |
 | 4 | It does not look great because it is not native; it can now be tried natively | order to the Mac the same hour; ROUTE row 29 |
 | 5 | Some things can be a little more striking with a few more effects | §100: three moments get the app's real light and material natively (waking, the void opening into the home, the placing); the lead reads them before he does |
+
+## T135 (2026-12-14): one job: an app icon proposal through Codex CLI with GPT image; no Opus agents under the lead this week
+
+Verbatim (typed): "Senden tek bir iş istiyorum. Uygulama ikonu için bizim SVG'li çizdiğimizi değil de aynı konsepte, aynı mantıkta bir şeyi GPT image kullanarak Codex CLI'ına talep etmeni istiyorum. Ekstra bir proses yok, ekstra bir şey isteme. Sadece hani bundan sonra altında Opus ajanı çalıştırmanı istemiyorum bu hafta boyunca. Bir ihtiyacın olursa Codex'le işini çöz. Yani şu anlık senden sadece uygulama ikonu önerisi istiyorum zaten."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | One job: for the app icon, not the one we drew in SVG but the same concept and logic, requested from Codex CLI using GPT image | brief written (`docs/handoff/icon_codex_brief.md`); Codex is not in the cloud container, so the Mac session runs it there; ROUTE row 15 |
+| 2 | No extra process, ask for nothing extra | one brief, one run, the pictures to him; no rounds, no agents |
+| 3 | For this week, no Opus agents run under the lead; if something is needed, solve it with Codex | rule recorded at the top of `docs/work_system.md`; the lead spawns no sub-agents until 2026-12-21 unless he says otherwise |
+| 4 | For now he wants only the icon proposal from the lead | nothing new is started by the lead; what the Mac session already holds is his to stop or keep |
