@@ -2308,3 +2308,13 @@ Verbatim (typed): "Senden tek bir iş istiyorum. Uygulama ikonu için bizim SVG'
 | 2 | No extra process, ask for nothing extra | one brief, one run, the pictures to him; no rounds, no agents |
 | 3 | For this week, no Opus agents run under the lead; if something is needed, solve it with Codex | rule recorded at the top of `docs/work_system.md`; the lead spawns no sub-agents until 2026-12-21 unless he says otherwise |
 | 4 | For now he wants only the icon proposal from the lead | nothing new is started by the lead; what the Mac session already holds is his to stop or keep |
+
+## T136 (2026-12-14): reach offload-mac_01 if you can; a cloud session does not please him; moving the lead to the Mac makes sense
+
+Verbatim (typed): "Şöyle sen offload-mac_01 Oturumuna iletişim kuramıyor musun? Hani kurabiliyorsan onu yap, yoksa ben hani başka bir çözüm yapacağım. Senin bulutta kalmış bir oturum olman beni zaten çok mutlu etmiyor. Herhalde yeni bir sohbet açmadan da migrate'leyemem seni. Bilmiyorum o yüzden. Yani senin lokale alınman aslında çok mantıklı olur. Çünkü Mac'imi artık hiç kapatmıyorum."
+
+| # | What he said | Where it went |
+|---|---|---|
+| 1 | Can you not reach the offload-mac_01 session; if you can, do it; otherwise he finds another way | the session was archived; unarchived at his word and the icon job sent to it alone (delivered; it shows as disconnected, so it runs only once Claude Code on the Mac picks it up) |
+| 2 | A lead that lives in the cloud does not please him; moving it to the Mac makes sense, since the Mac is never off now | answered in chat: everything the lead knows is in the repo (STATE, ROUTE, LEDGER, decision log, session messages), so a lead started on the Mac loses nothing; `docs/handoff/lead_to_mac.md` written as its first page |
+| 3 | He supposes it cannot be migrated without opening a new chat | answered in chat, with what the lead is and is not sure of |
