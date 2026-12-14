@@ -14,3 +14,7 @@ One run, no rounds. Ask Codex CLI to generate the pictures with its image tool (
 > Make four variants that differ only in: (1) centred, (2) slightly off-centre and a little higher, (3) rising from the lower right corner, (4) as 1 with the eyes reaching very slightly beyond the body's outline.
 
 **Save to:** `ios/reports/icon_gpt_2026-12/icon_1.png` to `icon_4.png`, plus one sheet `icon_sheet.png` showing each at 1024, 180 and 60 px on the plum ground. Nothing goes into the app's asset catalog.
+
+## How it is run (2026-12-14)
+
+The Mac session is archived and no folder of the Mac is offered to the cloud session, so the lead cannot start Codex. Eren runs one command in the repo's folder on the Mac (given to him in chat); Codex reads this file itself.
